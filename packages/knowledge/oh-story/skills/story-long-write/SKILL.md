@@ -72,6 +72,14 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
   - **补上并记下**：具名配角、势力、复用地点属性、能力形态、规矩、刻度、新伏笔、新关系或承诺、留给主角的物件；排纲先落档再引用，正文照写并逐条进申报表（无写 `0`；末行「本章没写成的」），主会话核对入追踪；新伏笔按本卷伏笔表顺号追加（不算改卷纲）。
   - **先问作者**：新主线事件或反转、金手指规则与力量档位、真相或伏笔结算、物价财富尺度、读者期待、提前写后续章、改细纲结果或人物决定、卷纲加主线、碰本卷主打线或后期揭秘、冲突既有规矩；正文不写，排纲挂起列候选问作者。拿不准：写时按补上记下，处置按先问作者。
 
+## 工作區 wiki-root 集成（有 wiki-root 的工作區強制）
+
+工作區含 `wiki-root/SCHEMA.md`（LLMWiki KB）時本節強制；無 KB 的工作區跳過本節。規則皆為 2026-11-30 製作人裁決。
+
+- **KB-first（先查 KB 再作答）**：凡涉及本書設定、角色、制度、年表事實的回答或寫作判斷，先以 wiki-query 查詢 KB 再作答；KB 事實優先於記憶與通用假設，KB 讀不到就明說，不補細節。引用處標 `[[slug]]` 來源頁，讓下一個人能回查。
+- **設定維護鉤子**：任何工單改動 raw 設定 md（`wiki-root/raw/**.md`）後，接跑 `python3 wiki-root/bin/x-tag-line.py` 與 `python3 wiki-root/bin/tags-reference.py`（merge-only 重掃 tags lines 與參考頁）；git pre-commit hook 會自動兜底並重 stage 已 staged 的 raw 檔，skill 端先跑是為了即時拿到反饋，兩層都要保險。
+- **SSOT 指針**：深度工作區約定（術語總錄先行、x-tag inline XML、口徑裁決落檔、保真審計、五錨卷綱、禁令自檢）以工作區 `AGENTS.md` 與 `wiki-root/SCHEMA.md` 為準，本 skill 不複製內容；與 skill 預設衝突時，工作區約定優先，衝突無法調和即停手回報。
+
 ## 流程衔接
 
 **流水线：** 长篇 ｜ **位置：** 写作（第 3/3 步）

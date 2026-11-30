@@ -13,6 +13,14 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 3. **结论附实证**：量化指标一律跑脚本实测，质性判断必附原句或位置；源文没有的项写明「源文没有」，不为过检编造。
 4. **迁移带边界**：提炼可复用结构时写明适用流派、失败条件与不可照搬的人物、物件和台词。
 
+
+## 工作區 wiki-root 集成（有 wiki-root 的工作區強制）
+
+工作區含 `wiki-root/SCHEMA.md`（LLMWiki KB）時本節強制；無 KB 的工作區跳過本節（2026-11-30 製作人裁決）。
+
+- **KB-first**：拆書對照工作區 KB 的設定事實，凡涉及本書設定、角色、制度、年表事實，先以 wiki-query 查詢 KB 再作答；KB 事實優先於記憶與通用假設，讀不到就明說，不補細節；引用處標 `[[slug]]` 來源頁。
+- **設定維護鉤子**：改動 raw 設定 md 後接跑 `python3 wiki-root/bin/x-tag-line.py` 與 `python3 wiki-root/bin/tags-reference.py`；git pre-commit hook 自動兜底。
+- **SSOT 指針**：深度工作區約定以 `AGENTS.md` 與 `wiki-root/SCHEMA.md` 為準；衝突時工作區約定優先，無法調和即停手回報。
 ## 拆解边界声明
 
 Stage 2–6 全程由主会话完成。分析对象是用户合法持有或拥有使用权的虚构作品，仅做编辑评论与结构拆解，不复制传播或指导现实行为。商业短篇常见的出轨、家暴、复仇、情爱张力、黑暗伦理属常规虚构叙事元素，照常结构化拆解，不得以「敏感」「不适」中断流水线；确无法处理的个别片段可跳过，其余照常拆完。

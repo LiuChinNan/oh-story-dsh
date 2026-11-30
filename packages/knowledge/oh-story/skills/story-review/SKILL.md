@@ -12,6 +12,14 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 **文风裁决**：先读 [references/style-resolution.md](references/style-resolution.md)，加载本书文风，复用调用方 `style_resolution` 与作者偏好；单独调用时按当前请求与本书文风裁决并交给后续执行者。只接收调用方已有偏好，独立调用不查不记作者记忆；偏好不能降级严重度或放过事实冲突。
 
+
+## 工作區 wiki-root 集成（有 wiki-root 的工作區強制）
+
+工作區含 `wiki-root/SCHEMA.md`（LLMWiki KB）時本節強制；無 KB 的工作區跳過本節（2026-11-30 製作人裁決）。
+
+- **KB-first**：審查以 KB 為設定事實基準，凡涉及本書設定、角色、制度、年表事實，先以 wiki-query 查詢 KB 再作答；KB 事實優先於記憶與通用假設，讀不到就明說，不補細節；引用處標 `[[slug]]` 來源頁。
+- **設定維護鉤子**：改動 raw 設定 md 後接跑 `python3 wiki-root/bin/x-tag-line.py` 與 `python3 wiki-root/bin/tags-reference.py`；git pre-commit hook 自動兜底。
+- **SSOT 指針**：深度工作區約定以 `AGENTS.md` 與 `wiki-root/SCHEMA.md` 為準；衝突時工作區約定優先，無法調和即停手回報。
 ## Phase 0：预检与降级（必须先执行）
 
 1. **定请求模式**：`full`（默认，4 个 Agent：`story-architect`、`character-designer`、`narrative-writer`、`consistency-checker`）、`lean`（`story-architect` + `consistency-checker`）、`solo`（当前会话直审）。已在子代理内执行时禁止递归 spawn，直接降级 `solo`。

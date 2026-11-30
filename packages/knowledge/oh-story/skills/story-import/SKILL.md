@@ -10,6 +10,14 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 > 子代理兼容：只查当前宿主已部署角色（Claude `.claude/agents/`、OpenCode `.opencode/agents/`、Codex `.codex/agents/`、Antigravity `.agents/agents/`、ZCode 插件注册），缺失或派发失败才降级主会话串行并一句白话告知。读 `.story-deployed` 的 `agents_version`：与 `agents_version: 47` 不一致照常派发，仅白话提示更新（<47 跑 `/story-setup` 后新开会话；>47 先更新套件）。
 
+
+## 工作區 wiki-root 集成（有 wiki-root 的工作區強制）
+
+工作區含 `wiki-root/SCHEMA.md`（LLMWiki KB）時本節強制；無 KB 的工作區跳過本節（2026-11-30 製作人裁決）。
+
+- **KB-first**：導入映射工作區 KB 的既有設定，凡涉及本書設定、角色、制度、年表事實，先以 wiki-query 查詢 KB 再作答；KB 事實優先於記憶與通用假設，讀不到就明說，不補細節；引用處標 `[[slug]]` 來源頁。
+- **設定維護鉤子**：改動 raw 設定 md 後接跑 `python3 wiki-root/bin/x-tag-line.py` 與 `python3 wiki-root/bin/tags-reference.py`；git pre-commit hook 自動兜底。
+- **SSOT 指針**：深度工作區約定以 `AGENTS.md` 與 `wiki-root/SCHEMA.md` 為準；衝突時工作區約定優先，無法調和即停手回報。
 ## 名词与目录边界（硬约束）
 
 - `{导入书名}`：作者自己已写的书，分析源固定为 `拆文库/{导入书名}/`；**绝不**登记为对标，**绝不**把 `拆文库/{导入书名}/` 或项目 `设定/` 复制进 `对标/`。

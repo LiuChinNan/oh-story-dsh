@@ -12,6 +12,14 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 >
 > Spawn 版本提示（不阻断 spawn）：读项目根 `.story-deployed` 的 `agents_version`。与 `agents_version: 47` 不一致时照常检查并 spawn，仅一句白话提示「分析助手是旧版，运行 /story-setup（ZCode 先更新插件）后新开会话」（>47 另提示先更新 oh-story-claudecode，勿用旧版降级覆盖）。
 
+
+## 工作區 wiki-root 集成（有 wiki-root 的工作區強制）
+
+工作區含 `wiki-root/SCHEMA.md`（LLMWiki KB）時本節強制；無 KB 的工作區跳過本節（2026-11-30 製作人裁決）。
+
+- **KB-first**：拆書對照工作區 KB 的設定事實，凡涉及本書設定、角色、制度、年表事實，先以 wiki-query 查詢 KB 再作答；KB 事實優先於記憶與通用假設，讀不到就明說，不補細節；引用處標 `[[slug]]` 來源頁。
+- **設定維護鉤子**：改動 raw 設定 md 後接跑 `python3 wiki-root/bin/x-tag-line.py` 與 `python3 wiki-root/bin/tags-reference.py`；git pre-commit hook 自動兜底。
+- **SSOT 指針**：深度工作區約定以 `AGENTS.md` 與 `wiki-root/SCHEMA.md` 為準；衝突時工作區約定優先，無法調和即停手回報。
 ## 分析边界与运行约定
 
 1. 只据可读原文与已有资料下结论，缺失写「未知/文本未明确」，不虚构事实、不把结果倒推成早有计划；硬事实附章节、`source_locator` 或 5–15 字定位词，推断标证据等级。

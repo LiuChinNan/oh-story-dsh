@@ -8,6 +8,8 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 ## 1. 读取规则（先读后写）
 
+> 工作區含 `wiki-root/SCHEMA.md`（LLMWiki KB）時強制（2026-11-30 製作人裁決）：設定、角色、制度、年表事實先以 wiki-query 查 KB 再作答（KB-first），KB 事實優先於記憶與通用假設，讀不到就明說，引用處標 `[[slug]]`；改動 raw 設定 md 後接跑 `python3 wiki-root/bin/x-tag-line.py` 與 `python3 wiki-root/bin/tags-reference.py`（pre-commit hook 自動兜底）；深度工作區約定以 `AGENTS.md` 與 `wiki-root/SCHEMA.md` 為準，衝突時工作區約定優先。無 KB 的工作區跳過本段。
+
 短篇同会话跑完 Phase 1–4，默认读本文件＋题材包切片：用 `node {skill 根}/scripts/slice-genre-pack.js --stage plan|write` 按阶段取节（构思/提纲 `plan` 取 **1–3 节**，写正文 `write` 取 **4–5 节**；兜底 `通用短篇.md`）。
 
 14 流派（`references/genre-styles/`）：追妻火葬场、总裁豪门、世情打脸、宅斗宫斗、年代重生打脸、脑洞设定流、复仇打脸、甜宠、男频都市反杀、双男主、悬疑（含民俗）、校园青春暗恋、仙侠奇幻末世、通用短篇。
