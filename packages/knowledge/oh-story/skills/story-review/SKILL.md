@@ -20,6 +20,10 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 - **KB-first**：審查以 KB 為設定事實基準，凡涉及本書設定、角色、制度、年表事實，先以 wiki-query 查詢 KB 再作答；KB 事實優先於記憶與通用假設，讀不到就明說，不補細節；引用處標 `[[slug]]` 來源頁。
 - **設定維護鉤子**：改動 raw 設定 md 後接跑 `python3 wiki-root/bin/x-tag-line.py` 與 `python3 wiki-root/bin/tags-reference.py`；git pre-commit hook 自動兜底。
 - **SSOT 指針**：深度工作區約定以 `AGENTS.md` 與 `wiki-root/SCHEMA.md` 為準；衝突時工作區約定優先，無法調和即停手回報。
+## R-18 男性向扩展（题材声明尺度时强制）
+
+题材定位声明 R-18／男凝尺度的书，审查加读 `story-review/references/quality-rubric.md`「亲密场推进」维度与男凝豁免条款，放行支配语域与快攻节奏；女频专项条目（去爹味、反雌竞、禁真出轨洗白）不套用，改判「权力是否付代价、失守是否有层次」；尺度与题材组合由作者声明，本 skill 只查写作工法，不设内容限制。未声明不加载。
+
 ## Phase 0：预检与降级（必须先执行）
 
 1. **定请求模式**：`full`（默认，4 个 Agent：`story-architect`、`character-designer`、`narrative-writer`、`consistency-checker`）、`lean`（`story-architect` + `consistency-checker`）、`solo`（当前会话直审）。已在子代理内执行时禁止递归 spawn，直接降级 `solo`。
