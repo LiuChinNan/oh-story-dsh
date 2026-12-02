@@ -45,23 +45,23 @@
     },
     {
       "path": "roles/character-designer.md",
-      "sha256": "6428a54ec6d0094cc374665916febbdf2c08d911a770096806eb8f933ae737e6",
-      "bytes": 6294
+      "sha256": "142f32e6110419cd7411dd3435210be6d0f25f52fdfe8c416c8add39a5d852aa",
+      "bytes": 9669
     },
     {
       "path": "roles/consistency-checker.md",
-      "sha256": "dcc2829f0dc7f30f010c34271a37d3c880fde897382addcf3d61c471765ba1f9",
-      "bytes": 12134
+      "sha256": "54eada9c01fe75e924c2a6caee2395255cc18d8572276066a53aa38a8ec2b4d4",
+      "bytes": 12856
     },
     {
       "path": "roles/narrative-writer.md",
-      "sha256": "677bd8029b5adb4e61fa2ee1bbf7aa11783bb53f35168ece95d80dd5be9860ed",
-      "bytes": 13931
+      "sha256": "a7a48c57c897d7e32acf7e7e257bd5bacb1806400bf8feda51d0ad6351b7d3ee",
+      "bytes": 17758
     },
     {
       "path": "roles/story-architect.md",
-      "sha256": "2c284ed4efd99d6c0f97d5be0ececc700301c944be86debfb71ffa3114708568",
-      "bytes": 8625
+      "sha256": "8cf3054ae4cc92d4c72068a8fd3e6454d2be65747405e0eb7bcec18ae105d690",
+      "bytes": 10540
     },
     {
       "path": "roles/story-explorer.md",
@@ -95,23 +95,23 @@
     },
     {
       "path": "skills/story-deslop/SKILL.md",
-      "sha256": "fc65fb433538649de43c1299c717608850132e2337f2747eb0f87398ead76726",
-      "bytes": 9260
+      "sha256": "b96153da9e1beccfdacc301b22748bb25aeded357f36e3ff9be15dd042d3d8e2",
+      "bytes": 9600
     },
     {
       "path": "skills/story-deslop/references/banned-words.md",
-      "sha256": "964d1700e7428c16c524dd5c6870a02821e4cfdd34a5e756b30cdd861940b905",
-      "bytes": 4007
+      "sha256": "aa09ad05f3c1e33929257ef5c7cd255ece8396c4163ea352e4a67e7474a31966",
+      "bytes": 4285
     },
     {
       "path": "skills/story-deslop/references/deslop-guide.md",
-      "sha256": "9f186f44470728fd606922a4ad996fddd2a06846eb6d2af5e5c28f0b3256b264",
-      "bytes": 7626
+      "sha256": "c54b0504628bd2c04cc5053e3058de06d6039486749ddc42a7b75bd51866df25",
+      "bytes": 9533
     },
     {
       "path": "skills/story-deslop/references/short-deslop.md",
-      "sha256": "c527b712bb7fc936916a038434c72c81b08ce6a0774b622c297d9bc802d1163c",
-      "bytes": 2142
+      "sha256": "a444a670c08f7c4f9631ddfdd9f4fb26e803e92a813db5739a02ecbe213dcddf",
+      "bytes": 2296
     },
     {
       "path": "skills/story-deslop/references/style-resolution.md",
@@ -140,8 +140,8 @@
     },
     {
       "path": "skills/story-import/SKILL.md",
-      "sha256": "02d0ba39a014a2854363a193844f3b8bfad29867534c0bd02dec4535f157e4c6",
-      "bytes": 8976
+      "sha256": "a319d31041ab77c8913a0188515540143e274d81eaaa8647ddb31229bed67a7c",
+      "bytes": 9790
     },
     {
       "path": "skills/story-import/references/deep-analysis.md",
@@ -205,8 +205,8 @@
     },
     {
       "path": "skills/story-long-analyze/SKILL.md",
-      "sha256": "f8c0239c3977ce0c590a490e00235b8e9bf4903d5c8c61b2d5a525bf0017005c",
-      "bytes": 7661
+      "sha256": "e932ea5b30f0df3ea756a176e4e9711ae8b9d8f9fcfb081155f25c695a34b57d",
+      "bytes": 8475
     },
     {
       "path": "skills/story-long-analyze/references/author-facing.md",
@@ -350,8 +350,8 @@
     },
     {
       "path": "skills/story-long-write/SKILL.md",
-      "sha256": "9ffb6d8d2f0ab1bc78fb5723cbc0437476339716fcd972eb9ad1f6fd5b8afb3f",
-      "bytes": 9731
+      "sha256": "e6724fda286be6af82c7fa3fd2e9dc119c3a13d0d65403b6139a1f00dd103f43",
+      "bytes": 11611
     },
     {
       "path": "skills/story-long-write/references/agent-calls.md",
@@ -387,6 +387,16 @@
       "path": "skills/story-long-write/references/flow-revision.md",
       "sha256": "4d115e2b89b747800eaaf635657586469543e7880f750e03ba8d8d5ba921554d",
       "bytes": 6962
+    },
+    {
+      "path": "skills/story-long-write/references/genre-styles/R18男凝禁忌危险.md",
+      "sha256": "efb5d9932377186d0bffc83bfa0d381222147f95365739399eb696de1ab68630",
+      "bytes": 3650
+    },
+    {
+      "path": "skills/story-long-write/references/genre-styles/R18男凝通用.md",
+      "sha256": "8f4aa2ff1f0653c4f1f7bbe11cca1b5b3ec4c1e269b874e32f38915d1b98bb7a",
+      "bytes": 4487
     },
     {
       "path": "skills/story-long-write/references/genre-styles/传统玄幻仙侠.md",
@@ -499,6 +509,11 @@
       "bytes": 15588
     },
     {
+      "path": "skills/story-long-write/references/r18-male-gaze.md",
+      "sha256": "ef97068b25c5404fbcfff72707cc1901eb24e9d1146d018815287e3ae0d640b6",
+      "bytes": 18286
+    },
+    {
       "path": "skills/story-long-write/references/tracking-protocol.md",
       "sha256": "8d6b9755a10893eb4aedad6d76e1c68874fc698103526389f60c2337bb211733",
       "bytes": 6407
@@ -605,18 +620,18 @@
     },
     {
       "path": "skills/story-review/SKILL.md",
-      "sha256": "b3fda6632dc399cf594442b667c3d2c92267d9c1fea521d591909de38426733d",
-      "bytes": 12832
+      "sha256": "c53cf50b4a8e03f98b29c076f16472e0c9c9ea98e496f788e89df02234c66896",
+      "bytes": 14304
     },
     {
       "path": "skills/story-review/references/agent-prompts.md",
-      "sha256": "75f4bbdb6351ad19ee9cf4ae928c24751e3d4971cdfc5b73bba32992f3bb3d6a",
-      "bytes": 10023
+      "sha256": "173ff42770beb5ec63fb685d549b8bcd00bd3912da703923aebef8eb1c14dc55",
+      "bytes": 10361
     },
     {
       "path": "skills/story-review/references/banned-words.md",
-      "sha256": "964d1700e7428c16c524dd5c6870a02821e4cfdd34a5e756b30cdd861940b905",
-      "bytes": 4007
+      "sha256": "aa09ad05f3c1e33929257ef5c7cd255ece8396c4163ea352e4a67e7474a31966",
+      "bytes": 4285
     },
     {
       "path": "skills/story-review/references/batch-review.md",
@@ -625,13 +640,13 @@
     },
     {
       "path": "skills/story-review/references/deslop-guide.md",
-      "sha256": "9f186f44470728fd606922a4ad996fddd2a06846eb6d2af5e5c28f0b3256b264",
-      "bytes": 7626
+      "sha256": "c54b0504628bd2c04cc5053e3058de06d6039486749ddc42a7b75bd51866df25",
+      "bytes": 9533
     },
     {
       "path": "skills/story-review/references/quality-rubric.md",
-      "sha256": "abd0e5a34142a7603aca29a946aa19d3a2eb74a031670fa5eaa45fabb5c850cb",
-      "bytes": 5584
+      "sha256": "4bec83ae13a234db216af55c805cf6b46d92aca59edf93fa55dc42b1103933fb",
+      "bytes": 8643
     },
     {
       "path": "skills/story-review/references/review-tracking.md",
@@ -665,8 +680,8 @@
     },
     {
       "path": "skills/story-review/references/short-deslop.md",
-      "sha256": "c527b712bb7fc936916a038434c72c81b08ce6a0774b622c297d9bc802d1163c",
-      "bytes": 2142
+      "sha256": "a444a670c08f7c4f9631ddfdd9f4fb26e803e92a813db5739a02ecbe213dcddf",
+      "bytes": 2296
     },
     {
       "path": "skills/story-review/references/solo.md",
@@ -725,8 +740,8 @@
     },
     {
       "path": "skills/story-setup/references/agent-references/banned-words.md",
-      "sha256": "964d1700e7428c16c524dd5c6870a02821e4cfdd34a5e756b30cdd861940b905",
-      "bytes": 4007
+      "sha256": "aa09ad05f3c1e33929257ef5c7cd255ece8396c4163ea352e4a67e7474a31966",
+      "bytes": 4285
     },
     {
       "path": "skills/story-setup/references/agent-references/benchmark-recall.md",
@@ -740,8 +755,8 @@
     },
     {
       "path": "skills/story-setup/references/agent-references/deslop-guide.md",
-      "sha256": "9f186f44470728fd606922a4ad996fddd2a06846eb6d2af5e5c28f0b3256b264",
-      "bytes": 7626
+      "sha256": "c54b0504628bd2c04cc5053e3058de06d6039486749ddc42a7b75bd51866df25",
+      "bytes": 9533
     },
     {
       "path": "skills/story-setup/references/agent-references/flow-drafting.md",
@@ -880,18 +895,18 @@
     },
     {
       "path": "skills/story-setup/references/agent-references/long-quality.md",
-      "sha256": "179902ff5b5279cc04990f1c999b36954e34aeafa8c70e1f5f71dfa5c1d7e6bb",
-      "bytes": 3536
+      "sha256": "98e73117a844ac84f30d63fc97de2d77875d2a1a07b7c9a1bf6cf24245bb638d",
+      "bytes": 6933
     },
     {
       "path": "skills/story-setup/references/agent-references/short-deslop.md",
-      "sha256": "c527b712bb7fc936916a038434c72c81b08ce6a0774b622c297d9bc802d1163c",
-      "bytes": 2142
+      "sha256": "a444a670c08f7c4f9631ddfdd9f4fb26e803e92a813db5739a02ecbe213dcddf",
+      "bytes": 2296
     },
     {
       "path": "skills/story-setup/references/agent-references/short-quality.md",
-      "sha256": "9a1f99e4aa1ebeb6282d451132ee16c97c6152c61d172a343c8337b5cc75461c",
-      "bytes": 2891
+      "sha256": "2010dad42611605a2e9b1ab2492391de4cf3d2070dc0e513e29b1eb120ee26de",
+      "bytes": 3774
     },
     {
       "path": "skills/story-setup/references/agent-references/style-resolution.md",
@@ -905,8 +920,8 @@
     },
     {
       "path": "skills/story-short-analyze/SKILL.md",
-      "sha256": "cf0cf8de40381bd4b2b77fbe0553d3b17f1486b1643ea6ee7d0f328cbba9f716",
-      "bytes": 6910
+      "sha256": "6b63952b1c72ec2701fea58d415d0b99070e3c3ba0d6425b9ee22e21b79cede8",
+      "bytes": 7724
     },
     {
       "path": "skills/story-short-analyze/references/analysis-characters.md",
@@ -1005,8 +1020,8 @@
     },
     {
       "path": "skills/story-short-write/SKILL.md",
-      "sha256": "defd773cf1ffacdf66e92c2195ff410b92b9bebac3e0db91e07b7afaa17547ec",
-      "bytes": 15719
+      "sha256": "ac6c092e5e41ce71b2aba029a1484682e76c1c19b2a1596b347d868837880a08",
+      "bytes": 17664
     },
     {
       "path": "skills/story-short-write/references/agent-calls.md",
