@@ -40,38 +40,38 @@
     },
     {
       "path": "roles/chapter-extractor.md",
-      "sha256": "2658adcb3d0e2e23fc158af7005031ac4b11ab9210e3b6cd342bcd34ac43a543",
-      "bytes": 14423
+      "sha256": "6d0ca6e266a6cc5d8774f4cb19f203bd547c2d3c3ab83de950667be015edbd89",
+      "bytes": 18404
     },
     {
       "path": "roles/character-designer.md",
-      "sha256": "142f32e6110419cd7411dd3435210be6d0f25f52fdfe8c416c8add39a5d852aa",
-      "bytes": 9669
+      "sha256": "cd0006852ca489876adb7b69827bfad74814cdaa6329053e6d7c97e3fda4158f",
+      "bytes": 13650
     },
     {
       "path": "roles/consistency-checker.md",
-      "sha256": "54eada9c01fe75e924c2a6caee2395255cc18d8572276066a53aa38a8ec2b4d4",
-      "bytes": 12856
+      "sha256": "1b10ff368a8b40c1e31347b9b168af0df3e970a5c91493f1e468d0daf69e5eb3",
+      "bytes": 17555
     },
     {
       "path": "roles/narrative-writer.md",
-      "sha256": "a7a48c57c897d7e32acf7e7e257bd5bacb1806400bf8feda51d0ad6351b7d3ee",
-      "bytes": 17758
+      "sha256": "8595881f7f4e15d7dbbb24d4b77da28057e4012e9b24518f8467abc0f0f03fcd",
+      "bytes": 35090
     },
     {
       "path": "roles/story-architect.md",
-      "sha256": "8cf3054ae4cc92d4c72068a8fd3e6454d2be65747405e0eb7bcec18ae105d690",
-      "bytes": 10540
+      "sha256": "5eac8dc19ec1bb6963a31824d41831f9ca1d1e03066888bd532075f4b255e6fd",
+      "bytes": 14752
     },
     {
       "path": "roles/story-explorer.md",
-      "sha256": "2f2768477f2ac6f9ea8f9835b7586911dc74bc0725b437ccd1877f093ac38dd3",
-      "bytes": 11333
+      "sha256": "ad876237362f002de21cca9d2f1e197297f3e65eccae5069d4c946d68fdb0362",
+      "bytes": 15320
     },
     {
       "path": "roles/story-researcher.md",
-      "sha256": "ab704712d1d71bf938844e6050c0900e9d15631d3b4deb5286a61afeb6d3080a",
-      "bytes": 10358
+      "sha256": "4fe9b19039a0204c109d4ea78d3ab15ec864c49b71433290174f0126b17a6ec7",
+      "bytes": 14339
     },
     {
       "path": "skills/browser-cdp/SKILL.md",
@@ -80,8 +80,8 @@
     },
     {
       "path": "skills/story-cover/SKILL.md",
-      "sha256": "f3f90ae9be8a4887d6a64e895d130dad1e2c0fd69b1f5464204285fe4abe8098",
-      "bytes": 10462
+      "sha256": "6427c58916e452ff65a749ee64c1ef65e2a7a8b254480093fb72c0b51c146103",
+      "bytes": 10484
     },
     {
       "path": "skills/story-cover/references/api-fallback.md",
@@ -95,8 +95,8 @@
     },
     {
       "path": "skills/story-deslop/SKILL.md",
-      "sha256": "b96153da9e1beccfdacc301b22748bb25aeded357f36e3ff9be15dd042d3d8e2",
-      "bytes": 9600
+      "sha256": "3e43ee23f08b66585f640d32603cfe97f65eaeae9f0d0bd7ca8d63ccd1db8607",
+      "bytes": 9975
     },
     {
       "path": "skills/story-deslop/references/banned-words.md",
@@ -105,23 +105,23 @@
     },
     {
       "path": "skills/story-deslop/references/deslop-guide.md",
-      "sha256": "c54b0504628bd2c04cc5053e3058de06d6039486749ddc42a7b75bd51866df25",
-      "bytes": 9533
+      "sha256": "6ec14c1cfda18f9a8a9b011be98bd26759cc7f22bcc0d9f320e5a7dda0368e28",
+      "bytes": 10605
     },
     {
       "path": "skills/story-deslop/references/short-deslop.md",
-      "sha256": "a444a670c08f7c4f9631ddfdd9f4fb26e803e92a813db5739a02ecbe213dcddf",
-      "bytes": 2296
+      "sha256": "fbca35fc8a239f669081a72d02f23566df8ed747ceca322d20ee37f8cdc3f4a2",
+      "bytes": 2759
     },
     {
       "path": "skills/story-deslop/references/style-resolution.md",
-      "sha256": "466b6d66756c0cce6c94887262d8c8f9c457fbc74871d7207493509e36d48315",
-      "bytes": 1519
+      "sha256": "302109111005d3efa0182cbab5b34bce9a115afd41b5bc14dcf727473c6ce7f7",
+      "bytes": 1528
     },
     {
       "path": "skills/story-deslop/scripts/check-ai-patterns.js",
-      "sha256": "ad82a95586f97c01d0772c6c138dc31c85dd15668ba3aef56fe3440a53e5bbca",
-      "bytes": 125472
+      "sha256": "c2538536364022382c2f230d0d0dcbd6be625dc5cc5e00fb2a3472bb07f33a8c",
+      "bytes": 125610
     },
     {
       "path": "skills/story-deslop/scripts/check-degeneration.js",
@@ -134,59 +134,69 @@
       "bytes": 19480
     },
     {
+      "path": "skills/story-deslop/scripts/package.json",
+      "sha256": "a51bff776fdd53226e2e67d8f654d17dadfe3decc8bf8bf869cba3aff9813826",
+      "bytes": 44
+    },
+    {
       "path": "skills/story-deslop/scripts/style-whitelist.js",
       "sha256": "b8c24d80976c97be71cd219457bd6e7e7cae770fc3aec51db77bb747b8eb197a",
       "bytes": 1786
     },
     {
       "path": "skills/story-import/SKILL.md",
-      "sha256": "a319d31041ab77c8913a0188515540143e274d81eaaa8647ddb31229bed67a7c",
-      "bytes": 9790
+      "sha256": "319e269551b7370a62a2d5cde058ab7883c3c52e5e9de3877f12fdc8b6451857",
+      "bytes": 9856
     },
     {
       "path": "skills/story-import/references/deep-analysis.md",
-      "sha256": "f4833fd259cc7ee44da00090572fc6bd2b32d60fd0d6d7aed3d1a665cac84ad9",
-      "bytes": 4392
+      "sha256": "4612755f87b343689932440a28312d1efa00a40b5a5536ea0f869b13889f8992",
+      "bytes": 4402
     },
     {
       "path": "skills/story-import/references/import-report.md",
-      "sha256": "bed36c911f9f9cc0b47d787756c7effa4f75530d346ba1f28bb61dd8e964ae35",
-      "bytes": 3387
+      "sha256": "20b35b1fb81ad03385c8a2313a6dccb09f1a81065ad0627116c5488c4cd05857",
+      "bytes": 3406
     },
     {
       "path": "skills/story-import/references/import-tracking.md",
-      "sha256": "c777361019e82d95a646c117613e2cacbf020645960a8fb2d1da9a2cbf7dcec7",
-      "bytes": 4633
+      "sha256": "8ea5c4338d2ba5649cf950873dbc1d52f208e6885d7c659e4b036e10e4848588",
+      "bytes": 4643
     },
     {
       "path": "skills/story-import/references/outline-reverse-rules.md",
-      "sha256": "86ee7f4ca8c3f3acfad4fdf527d3e222fe05b958aec3dfb171edcdc64012bb46",
-      "bytes": 5805
+      "sha256": "6fabf3da2ca00190278ff5faac8e3f2383bb4681d25ff3930c8da0b194f503fa",
+      "bytes": 5803
     },
     {
       "path": "skills/story-import/references/outline-reverse.md",
-      "sha256": "3d2f1ab161b2cd14a2b06cc1c1706ae76b3d538d42a1470332a730f94db8a359",
-      "bytes": 3309
+      "sha256": "3a8ca4d2582835de932a2e87752d7b801c025062f08dee243fe6811f997bcd77",
+      "bytes": 3311
     },
     {
       "path": "skills/story-import/references/structure-mapping-long.md",
-      "sha256": "6e7da994a26b6e3702c2b05378375af433b2202317b49d52d547d59f77961033",
-      "bytes": 11297
+      "sha256": "8cf55e988c9cc0bfca5cdf64321b8d28754e5e247ab74ab0d303c72d3a48d636",
+      "bytes": 11365
     },
     {
       "path": "skills/story-import/references/structure-mapping-short.md",
-      "sha256": "63f05728e2fe39033275c10f9ad6afffcdbb6d93d5e74d3a9ff18803a393eb57",
-      "bytes": 6391
+      "sha256": "7d45659855d9622440915f81ae16a280e1f4ea4ffa5b76412c77b17a53427c0a",
+      "bytes": 6407
     },
     {
       "path": "skills/story-import/scripts/build_outline_brief.js",
-      "sha256": "a5185b81714a9617693fa1e6f88347d6706e307fc7724368234ae9f95af90ac1",
-      "bytes": 16701
+      "sha256": "bf9d8f14138bbec15a9cb7456c2752fad13c16a113d6a8839e73c220e9f19fcd",
+      "bytes": 16980
     },
     {
       "path": "skills/story-import/scripts/check-outline-contract.js",
-      "sha256": "158e849cbe299496a341997f8b0a749e87c88150efb1795a3087feeb12f45ad8",
-      "bytes": 16697
+      "sha256": "6911ae032aa27bebf2f7c01e70e89693f2d466d07b3e117d85b41950d0cfcaa3",
+      "bytes": 17774
+    },
+    {
+      "path": "skills/story-import/scripts/layout.js",
+      "sha256": "93408e80f8b324b0ac6efc965411f846441bfe7ed3fe2305e9b6403ae5b559a8",
+      "bytes": 16093
     },
     {
       "path": "skills/story-import/scripts/outline_view.js",
@@ -194,64 +204,69 @@
       "bytes": 16411
     },
     {
+      "path": "skills/story-import/scripts/package.json",
+      "sha256": "a51bff776fdd53226e2e67d8f654d17dadfe3decc8bf8bf869cba3aff9813826",
+      "bytes": 44
+    },
+    {
       "path": "skills/story-import/scripts/tracking_commit.js",
-      "sha256": "5a33e6d7001842d17dd351c5bf497ef0d22a64a77f4cbc3afa68e1357703fa2f",
-      "bytes": 108792
+      "sha256": "8596a704eddbcd176e68d52d786dec99f2559285e9599c5ffb90fd7a8b495128",
+      "bytes": 110790
     },
     {
       "path": "skills/story-import/scripts/wordcount_core.js",
-      "sha256": "4879d05ba1b517a91e33259ecee83e79274928fd4933aa3380a95117edbf6bf2",
-      "bytes": 23754
+      "sha256": "face3222ed8099d6bf41b3123bf438ac6df93a8a7a180deae728f2a954c28aa8",
+      "bytes": 24968
     },
     {
       "path": "skills/story-long-analyze/SKILL.md",
-      "sha256": "e932ea5b30f0df3ea756a176e4e9711ae8b9d8f9fcfb081155f25c695a34b57d",
-      "bytes": 8475
+      "sha256": "94114996557820b7d1170e9fcf92216caecb8f1870220ab4f0ab048f30644185",
+      "bytes": 8466
     },
     {
       "path": "skills/story-long-analyze/references/author-facing.md",
-      "sha256": "a29aa96310aeedd377788d674d94df6fee318bab930f2bcf3cd23dd829526472",
-      "bytes": 8776
+      "sha256": "76ea8c64cc7ea07840b7eb4ed600a298f106d6e04c6414d5884db5a998b8f4ff",
+      "bytes": 8715
     },
     {
       "path": "skills/story-long-analyze/references/pipeline-ops.md",
-      "sha256": "dfa9121078b1b5501bd179634d4b27126b1caedadd36119fe48604c22f492b04",
-      "bytes": 5624
+      "sha256": "9d9262ad8c74d4377d4a399d1d8901dfc8ee556199f4f7e4e0dfdf33ff89bfdc",
+      "bytes": 5618
     },
     {
       "path": "skills/story-long-analyze/references/stage1-golden-chapters.md",
-      "sha256": "260a47d6cd7b9cd205b728b048ff34e7416a1da8b181d82d761bef8ee2ecc282",
-      "bytes": 6111
+      "sha256": "86496fbb18d0ed71d1aac36a66788724f635986e6a3db7acec127cb0190b5151",
+      "bytes": 6097
     },
     {
       "path": "skills/story-long-analyze/references/stage2-extraction.md",
-      "sha256": "b175196983174a7aa87b1b72d65e2fc748e5ffd372fad923e08b0c85b34c3b12",
-      "bytes": 6321
+      "sha256": "e3b689d0a0b71ce1a3e9c73b56c14e2bd5ae627c2a1a55fefd0751067db5dde0",
+      "bytes": 6329
     },
     {
       "path": "skills/story-long-analyze/references/stage3-plot-rhythm.md",
-      "sha256": "ad7924b9479fbb0bdbf65016f6f44798041f6383b8c75878266f16816239cc5e",
-      "bytes": 11331
+      "sha256": "e43efec6c465a1cb35a5c6070d505e23f219685e13a68fc518310156c1b0f0a4",
+      "bytes": 11308
     },
     {
       "path": "skills/story-long-analyze/references/stage4-characters-settings.md",
-      "sha256": "f13f88ce25dedb0aa4d5814ac5e29129559c7a04babe2b2a8c886f925e184b03",
-      "bytes": 3559
+      "sha256": "708ad2817afcca12d6ff6c5a902fb9b671faac754dc5792d1e17ccca3fe6ae5c",
+      "bytes": 3573
     },
     {
       "path": "skills/story-long-analyze/references/stage5-report.md",
-      "sha256": "bfacfc940271c2165731d220770ecfc86335cd58c6814ee404a6034fe64e8b76",
-      "bytes": 2571
+      "sha256": "100bf7e1992b0539a061f47c66b691ac1413a150d26871dff252f8972107da43",
+      "bytes": 2558
     },
     {
       "path": "skills/story-long-analyze/references/style-profile-generator.md",
-      "sha256": "750cafb269915d77a1823c3b66ab7f677c1c33b005f3f2487faedc052f116e36",
-      "bytes": 6107
+      "sha256": "9e2b57ab3ea1ae09574dedcffd4c6d5b9f6a9154982d062398e6420e9bc6b9dd",
+      "bytes": 6097
     },
     {
       "path": "skills/story-long-analyze/references/synthesis-inputs.md",
-      "sha256": "2c6b980e8b0f9a74b0839f54552cdcaacf61fa0629d3044a0e23201f096fc7b4",
-      "bytes": 2084
+      "sha256": "f73572f77a937a237d08a8fd2fa8f88fd646bf7b2e96d6614ac3690af3e3cdd4",
+      "bytes": 2082
     },
     {
       "path": "skills/story-long-analyze/scripts/build_chapter_index.js",
@@ -260,18 +275,28 @@
     },
     {
       "path": "skills/story-long-analyze/scripts/inspect_existing_assets.js",
-      "sha256": "8f22126f731cc38a7db32457484504daffbd9751e9c9c29797b7489fa89f0f39",
-      "bytes": 34673
+      "sha256": "4e0774e6f18341d5e025944d29b6f9856ea6db2aeb1a12971fc370ec9104fa89",
+      "bytes": 34812
+    },
+    {
+      "path": "skills/story-long-analyze/scripts/layout.js",
+      "sha256": "93408e80f8b324b0ac6efc965411f846441bfe7ed3fe2305e9b6403ae5b559a8",
+      "bytes": 16093
     },
     {
       "path": "skills/story-long-analyze/scripts/manage_analysis_run.js",
-      "sha256": "f082494780035eea79b00ea2fcd11019aa8f052d291b7e070f90f1170dd7403d",
-      "bytes": 76687
+      "sha256": "35820c5a067f3ada5f1bf44c3fae70717f76c925e5c85fef1b6cc44b6c1fc7cc",
+      "bytes": 76683
+    },
+    {
+      "path": "skills/story-long-analyze/scripts/package.json",
+      "sha256": "a51bff776fdd53226e2e67d8f654d17dadfe3decc8bf8bf869cba3aff9813826",
+      "bytes": 44
     },
     {
       "path": "skills/story-long-analyze/scripts/render_relation_chart.py",
-      "sha256": "2cc59b80aada707c2c92273508e4e8881b2016e00bfe0790bd33f3fa37c0a5b5",
-      "bytes": 19518
+      "sha256": "f24cf6962514a05692cd912f9ff8147357deaa95e15854cc5e4c7ee753cdee07",
+      "bytes": 19747
     },
     {
       "path": "skills/story-long-scan/SKILL.md",
@@ -339,6 +364,11 @@
       "bytes": 16979
     },
     {
+      "path": "skills/story-long-scan/scripts/package.json",
+      "sha256": "a51bff776fdd53226e2e67d8f654d17dadfe3decc8bf8bf869cba3aff9813826",
+      "bytes": 44
+    },
+    {
       "path": "skills/story-long-scan/scripts/qidian-rank-scraper.js",
       "sha256": "8223d4b888daf3bec4c135f93edfdc7e0ce1a126a46f3b2fd5a524542c673002",
       "bytes": 49572
@@ -350,43 +380,48 @@
     },
     {
       "path": "skills/story-long-write/SKILL.md",
-      "sha256": "e6724fda286be6af82c7fa3fd2e9dc119c3a13d0d65403b6139a1f00dd103f43",
-      "bytes": 11611
+      "sha256": "a854aff2beb7570008b7beff9b4e0c8c0f3a517d81645630a61375f7131fce84",
+      "bytes": 12715
     },
     {
       "path": "skills/story-long-write/references/agent-calls.md",
-      "sha256": "62e4211c424fc85059ce9330a0e15855df9603b57fffd45e1350235e761a0b71",
-      "bytes": 4503
+      "sha256": "fed40d2bf693d3b417bd43d21af54d5bf80150c3ea20f04a172b57c0f5ffe62e",
+      "bytes": 4507
+    },
+    {
+      "path": "skills/story-long-write/references/artifact-layout.md",
+      "sha256": "068d4c2f5c6fba46ca80608b3da2d5067a149fef48a2d9874c8604bc96449f6e",
+      "bytes": 14092
     },
     {
       "path": "skills/story-long-write/references/author-memory.md",
-      "sha256": "cd91eae29da15aa075eefd454c401f7ede2f892c48c034b8945ac46cb3f95f7a",
-      "bytes": 6296
+      "sha256": "f82fc3d20d0f33d591e18dcd91ebc11c22c37c845ee5d92d01c6923957a49e15",
+      "bytes": 6305
     },
     {
       "path": "skills/story-long-write/references/benchmark-recall.md",
-      "sha256": "bc6b65e4dd3f37c64df598b12846f46b1f8fd8c7eae145560c47ac9526c158e9",
-      "bytes": 4101
+      "sha256": "d7bf0929b0af77d799858c362ef4ca56ff14e06b25fa203dea36acca03ef988f",
+      "bytes": 4126
     },
     {
       "path": "skills/story-long-write/references/flow-drafting.md",
-      "sha256": "4864ed2c184750996be196a3b77f1a232e869996f3ce4478a9f90f75b26c4ba2",
-      "bytes": 10539
+      "sha256": "4dd125311277b27332d66a808e190c2145db31a15b6ee015745bd0cd923a9310",
+      "bytes": 11085
     },
     {
       "path": "skills/story-long-write/references/flow-opening-plan.md",
-      "sha256": "f479d45c59b70c05495806788e72ae03d9887bfcf78c1c2caf6bd864c0b950fb",
-      "bytes": 11782
+      "sha256": "4e07dc6bc99f5813088ef4838cec95b1025f79b7115d9e01589cb8a9ddc1c885",
+      "bytes": 11786
     },
     {
       "path": "skills/story-long-write/references/flow-outline.md",
-      "sha256": "9f551518be3ff3ac5cc025c80af77fd4dcf7fee352d731c8370353d7b070e4b8",
-      "bytes": 10964
+      "sha256": "0d750134dbfb1c1c2c6f7444345f55417df9039b8c603d87cb50c678e45bd982",
+      "bytes": 10975
     },
     {
       "path": "skills/story-long-write/references/flow-revision.md",
-      "sha256": "4d115e2b89b747800eaaf635657586469543e7880f750e03ba8d8d5ba921554d",
-      "bytes": 6962
+      "sha256": "e8a3fb0d2ad7d3917b1ca6445645251c06c231d74e8a232900df3ab6f9a8c0db",
+      "bytes": 6966
     },
     {
       "path": "skills/story-long-write/references/genre-styles/R18男凝禁忌危险.md",
@@ -510,33 +545,33 @@
     },
     {
       "path": "skills/story-long-write/references/r18-male-gaze.md",
-      "sha256": "ef97068b25c5404fbcfff72707cc1901eb24e9d1146d018815287e3ae0d640b6",
-      "bytes": 18286
+      "sha256": "923b42857ea1b4ae905d5e0ab4dbbe67705db5a2acd8f319fb9428e4e49b432b",
+      "bytes": 20091
     },
     {
       "path": "skills/story-long-write/references/tracking-protocol.md",
-      "sha256": "8d6b9755a10893eb4aedad6d76e1c68874fc698103526389f60c2337bb211733",
-      "bytes": 6407
+      "sha256": "faf8c3ddcab0fe86701de78aa66f4e78d9e6a7c44902221a40a18df84519502c",
+      "bytes": 6395
     },
     {
       "path": "skills/story-long-write/scripts/author_memory_commit.js",
-      "sha256": "861efe6589b4b497c0303838e2c75f78f4861d71d427916c141d30cfdbad3725",
-      "bytes": 71638
+      "sha256": "d1b28a3e5022610a3c85e1f31213908ccf99dd5896c027cca2c086c781b902c3",
+      "bytes": 72159
     },
     {
       "path": "skills/story-long-write/scripts/build_architect_brief.js",
-      "sha256": "a48b87512ae37e8a0c74c012fb9af005c0a0578ad6cf8f32ae5d11819437c593",
-      "bytes": 20212
+      "sha256": "624d1de14ceb3ac50306fd24c7e3572bac2a6025881036140e2533a1e3081b2a",
+      "bytes": 20448
     },
     {
       "path": "skills/story-long-write/scripts/build_writer_prompt.js",
-      "sha256": "1d5457b3222832f8128643af37f7146e0c6e444d8593b99e6415d9d6314428b6",
-      "bytes": 76303
+      "sha256": "0d8fea672eb2c6e138f7663ae4245b5a2de4f258b3087c7e9fe9582fbf8fad37",
+      "bytes": 77386
     },
     {
       "path": "skills/story-long-write/scripts/check-ai-patterns.js",
-      "sha256": "ad82a95586f97c01d0772c6c138dc31c85dd15668ba3aef56fe3440a53e5bbca",
-      "bytes": 125472
+      "sha256": "c2538536364022382c2f230d0d0dcbd6be625dc5cc5e00fb2a3472bb07f33a8c",
+      "bytes": 125610
     },
     {
       "path": "skills/story-long-write/scripts/check-degeneration.js",
@@ -545,13 +580,23 @@
     },
     {
       "path": "skills/story-long-write/scripts/check-outline-contract.js",
-      "sha256": "158e849cbe299496a341997f8b0a749e87c88150efb1795a3087feeb12f45ad8",
-      "bytes": 16697
+      "sha256": "6911ae032aa27bebf2f7c01e70e89693f2d466d07b3e117d85b41950d0cfcaa3",
+      "bytes": 17774
     },
     {
       "path": "skills/story-long-write/scripts/check-outline-copy.js",
-      "sha256": "8184bdf8b38cbe49953b7131380263ae97e1b8dfcc069240cdd5c0965ae5164f",
-      "bytes": 19496
+      "sha256": "acc65cc5c52dd73ecf4df47ce7c197700822b4fa5cbadb9484deffd2abf4ee81",
+      "bytes": 19927
+    },
+    {
+      "path": "skills/story-long-write/scripts/layout.js",
+      "sha256": "93408e80f8b324b0ac6efc965411f846441bfe7ed3fe2305e9b6403ae5b559a8",
+      "bytes": 16093
+    },
+    {
+      "path": "skills/story-long-write/scripts/migrate-layout.js",
+      "sha256": "2f4dcdac2eeb7a15d96bae440e8a24ac686a7f8f60ef5bd9daa7ad3bb0df25df",
+      "bytes": 11694
     },
     {
       "path": "skills/story-long-write/scripts/normalize-punctuation.js",
@@ -562,6 +607,11 @@
       "path": "skills/story-long-write/scripts/outline_view.js",
       "sha256": "95fedf697d6804b791abf42c988c12af5bd44e62a825a1ab4ee152ab6fbac305",
       "bytes": 16411
+    },
+    {
+      "path": "skills/story-long-write/scripts/package.json",
+      "sha256": "a51bff776fdd53226e2e67d8f654d17dadfe3decc8bf8bf869cba3aff9813826",
+      "bytes": 44
     },
     {
       "path": "skills/story-long-write/scripts/storyctl.js",
@@ -575,18 +625,18 @@
     },
     {
       "path": "skills/story-long-write/scripts/tracking_commit.js",
-      "sha256": "5a33e6d7001842d17dd351c5bf497ef0d22a64a77f4cbc3afa68e1357703fa2f",
-      "bytes": 108792
+      "sha256": "8596a704eddbcd176e68d52d786dec99f2559285e9599c5ffb90fd7a8b495128",
+      "bytes": 110790
     },
     {
       "path": "skills/story-long-write/scripts/wordcount_core.js",
-      "sha256": "4879d05ba1b517a91e33259ecee83e79274928fd4933aa3380a95117edbf6bf2",
-      "bytes": 23754
+      "sha256": "face3222ed8099d6bf41b3123bf438ac6df93a8a7a180deae728f2a954c28aa8",
+      "bytes": 24968
     },
     {
       "path": "skills/story-publish/SKILL.md",
-      "sha256": "164ecc019e9641152cf6bb00c3313ef1ffb8f64f0c3a25ecdb4089aaa10a2d0f",
-      "bytes": 8641
+      "sha256": "160a13352de739fe86103cff9da7628ee00ed1117097ed481f337867564c11c3",
+      "bytes": 8649
     },
     {
       "path": "skills/story-publish/references/fanqie-content-tags.md",
@@ -619,14 +669,19 @@
       "bytes": 14756
     },
     {
+      "path": "skills/story-publish/scripts/package.json",
+      "sha256": "a51bff776fdd53226e2e67d8f654d17dadfe3decc8bf8bf869cba3aff9813826",
+      "bytes": 44
+    },
+    {
       "path": "skills/story-review/SKILL.md",
-      "sha256": "c53cf50b4a8e03f98b29c076f16472e0c9c9ea98e496f788e89df02234c66896",
-      "bytes": 14304
+      "sha256": "71a2931168109dd7f63f7bc59e4f9748154bf1629231c755626dd1ec2a886c63",
+      "bytes": 14334
     },
     {
       "path": "skills/story-review/references/agent-prompts.md",
-      "sha256": "173ff42770beb5ec63fb685d549b8bcd00bd3912da703923aebef8eb1c14dc55",
-      "bytes": 10361
+      "sha256": "1bf87cacc1c40630ba5b477a1b3f05b69d0202ca8f8fb848793e415034517778",
+      "bytes": 10390
     },
     {
       "path": "skills/story-review/references/banned-words.md",
@@ -635,23 +690,23 @@
     },
     {
       "path": "skills/story-review/references/batch-review.md",
-      "sha256": "09dd0cd6dfd6fe7a84e09adb96ac26e939f6f78e581d75342bf78f35d499ec91",
-      "bytes": 2107
+      "sha256": "343d295019b8e13da3d1d300e9b608fbcd74bd6f94c37d4771761c197c284713",
+      "bytes": 2112
     },
     {
       "path": "skills/story-review/references/deslop-guide.md",
-      "sha256": "c54b0504628bd2c04cc5053e3058de06d6039486749ddc42a7b75bd51866df25",
-      "bytes": 9533
+      "sha256": "6ec14c1cfda18f9a8a9b011be98bd26759cc7f22bcc0d9f320e5a7dda0368e28",
+      "bytes": 10605
     },
     {
       "path": "skills/story-review/references/quality-rubric.md",
-      "sha256": "4bec83ae13a234db216af55c805cf6b46d92aca59edf93fa55dc42b1103933fb",
-      "bytes": 8643
+      "sha256": "0c126b799e6285227cf12868d657f0c03b501c1c2236cde787f7d0b5ff646291",
+      "bytes": 10841
     },
     {
       "path": "skills/story-review/references/review-tracking.md",
-      "sha256": "e8e109ad7e0f0e7044b3e7df50b7369e0ce9f33e729fc06ccdc454b0a40cd2f6",
-      "bytes": 3787
+      "sha256": "21881910c112dcb573e59eb2f0a12396a24ae3acfc352027d080caf3f5487910",
+      "bytes": 3784
     },
     {
       "path": "skills/story-review/references/rubrics/fanqie.md",
@@ -670,33 +725,33 @@
     },
     {
       "path": "skills/story-review/references/rubrics/short-shuang.md",
-      "sha256": "f79d3703746a0d8567177017dd1618819dccc7e76a75fbd3451288dfc35b10ba",
-      "bytes": 2176
+      "sha256": "cf7d5b1c828736cc451a30f5dc211b3ce2955c3ef0f49f3ba329c27857bb6340",
+      "bytes": 2178
     },
     {
       "path": "skills/story-review/references/rubrics/zhihu.md",
-      "sha256": "ef432bf8b3c52e20c89d28c9b31c79811da455598c1875bd52a2ad5e0ab6188c",
-      "bytes": 1968
+      "sha256": "58e6ef4822fae5d622314b2500b11ef39c80a613e21a670155a78bf939f96157",
+      "bytes": 1970
     },
     {
       "path": "skills/story-review/references/short-deslop.md",
-      "sha256": "a444a670c08f7c4f9631ddfdd9f4fb26e803e92a813db5739a02ecbe213dcddf",
-      "bytes": 2296
+      "sha256": "fbca35fc8a239f669081a72d02f23566df8ed747ceca322d20ee37f8cdc3f4a2",
+      "bytes": 2759
     },
     {
       "path": "skills/story-review/references/solo.md",
-      "sha256": "a836ed8f06a2d4c7a3570ca7cbe3a89484a42674a87c0c26959a8b91bae8b877",
-      "bytes": 2563
+      "sha256": "f577ab6652bcd3866d7b9b2bf3d9db79cd4ed08a9c68689cd9c7e749c065cfba",
+      "bytes": 2567
     },
     {
       "path": "skills/story-review/references/style-resolution.md",
-      "sha256": "466b6d66756c0cce6c94887262d8c8f9c457fbc74871d7207493509e36d48315",
-      "bytes": 1519
+      "sha256": "302109111005d3efa0182cbab5b34bce9a115afd41b5bc14dcf727473c6ce7f7",
+      "bytes": 1528
     },
     {
       "path": "skills/story-review/scripts/check-ai-patterns.js",
-      "sha256": "ad82a95586f97c01d0772c6c138dc31c85dd15668ba3aef56fe3440a53e5bbca",
-      "bytes": 125472
+      "sha256": "c2538536364022382c2f230d0d0dcbd6be625dc5cc5e00fb2a3472bb07f33a8c",
+      "bytes": 125610
     },
     {
       "path": "skills/story-review/scripts/check-degeneration.js",
@@ -704,9 +759,19 @@
       "bytes": 27198
     },
     {
+      "path": "skills/story-review/scripts/layout.js",
+      "sha256": "93408e80f8b324b0ac6efc965411f846441bfe7ed3fe2305e9b6403ae5b559a8",
+      "bytes": 16093
+    },
+    {
       "path": "skills/story-review/scripts/normalize-punctuation.js",
       "sha256": "7878501392482365f385f279889b9e75b5934ad889cfdf37166a8873c0900db7",
       "bytes": 19480
+    },
+    {
+      "path": "skills/story-review/scripts/package.json",
+      "sha256": "a51bff776fdd53226e2e67d8f654d17dadfe3decc8bf8bf869cba3aff9813826",
+      "bytes": 44
     },
     {
       "path": "skills/story-review/scripts/style-whitelist.js",
@@ -715,18 +780,18 @@
     },
     {
       "path": "skills/story-review/scripts/tracking_commit.js",
-      "sha256": "5a33e6d7001842d17dd351c5bf497ef0d22a64a77f4cbc3afa68e1357703fa2f",
-      "bytes": 108792
+      "sha256": "8596a704eddbcd176e68d52d786dec99f2559285e9599c5ffb90fd7a8b495128",
+      "bytes": 110790
     },
     {
       "path": "skills/story-review/scripts/wordcount_core.js",
-      "sha256": "4879d05ba1b517a91e33259ecee83e79274928fd4933aa3380a95117edbf6bf2",
-      "bytes": 23754
+      "sha256": "face3222ed8099d6bf41b3123bf438ac6df93a8a7a180deae728f2a954c28aa8",
+      "bytes": 24968
     },
     {
       "path": "skills/story-setup/SKILL.md",
-      "sha256": "8bed7c55999ce745b6c9468b0cfa7eaa8097b5aead03babbfcd6374d7474c33e",
-      "bytes": 17263
+      "sha256": "677b507f27a40e461e204de7eec89694185fc7e0d30a457971d278af84771255",
+      "bytes": 17267
     },
     {
       "path": "skills/story-setup/references/agent-references/agent-quality.md",
@@ -735,8 +800,13 @@
     },
     {
       "path": "skills/story-setup/references/agent-references/agent-reference-profiles.md",
-      "sha256": "d68009c79bec9f5801a9d4468baa1ae50f35e7a6bc5ae724a14c12c11017a040",
-      "bytes": 4095
+      "sha256": "41bf3fdacd5533a6580ff999e54e7d3071a61a1ac62ab698b55355e4c226f89b",
+      "bytes": 4093
+    },
+    {
+      "path": "skills/story-setup/references/agent-references/artifact-layout.md",
+      "sha256": "49b846c03a8ea3e59503fc9a8b5c33487f1ab76b09b5d4bb54e0bf0cb80c66a2",
+      "bytes": 12788
     },
     {
       "path": "skills/story-setup/references/agent-references/banned-words.md",
@@ -745,33 +815,33 @@
     },
     {
       "path": "skills/story-setup/references/agent-references/benchmark-recall.md",
-      "sha256": "bc6b65e4dd3f37c64df598b12846f46b1f8fd8c7eae145560c47ac9526c158e9",
-      "bytes": 4101
+      "sha256": "d7bf0929b0af77d799858c362ef4ca56ff14e06b25fa203dea36acca03ef988f",
+      "bytes": 4126
     },
     {
       "path": "skills/story-setup/references/agent-references/benchmark-style-load.md",
-      "sha256": "60f74065b341870f0de90aab957cf4ded28e4e18c1acaa59058506bd5796537e",
-      "bytes": 10243
+      "sha256": "6ba79c8026f764ae71ebeb291e06a283c663ade7ab5647fa8f075601e5c196d5",
+      "bytes": 10264
     },
     {
       "path": "skills/story-setup/references/agent-references/deslop-guide.md",
-      "sha256": "c54b0504628bd2c04cc5053e3058de06d6039486749ddc42a7b75bd51866df25",
-      "bytes": 9533
+      "sha256": "6ec14c1cfda18f9a8a9b011be98bd26759cc7f22bcc0d9f320e5a7dda0368e28",
+      "bytes": 10605
     },
     {
       "path": "skills/story-setup/references/agent-references/flow-drafting.md",
-      "sha256": "4864ed2c184750996be196a3b77f1a232e869996f3ce4478a9f90f75b26c4ba2",
-      "bytes": 10539
+      "sha256": "4dd125311277b27332d66a808e190c2145db31a15b6ee015745bd0cd923a9310",
+      "bytes": 11085
     },
     {
       "path": "skills/story-setup/references/agent-references/flow-opening-plan.md",
-      "sha256": "f479d45c59b70c05495806788e72ae03d9887bfcf78c1c2caf6bd864c0b950fb",
-      "bytes": 11782
+      "sha256": "4e07dc6bc99f5813088ef4838cec95b1025f79b7115d9e01589cb8a9ddc1c885",
+      "bytes": 11786
     },
     {
       "path": "skills/story-setup/references/agent-references/flow-outline.md",
-      "sha256": "9f551518be3ff3ac5cc025c80af77fd4dcf7fee352d731c8370353d7b070e4b8",
-      "bytes": 10964
+      "sha256": "0d750134dbfb1c1c2c6f7444345f55417df9039b8c603d87cb50c678e45bd982",
+      "bytes": 10975
     },
     {
       "path": "skills/story-setup/references/agent-references/format-and-structure.md",
@@ -900,8 +970,8 @@
     },
     {
       "path": "skills/story-setup/references/agent-references/short-deslop.md",
-      "sha256": "a444a670c08f7c4f9631ddfdd9f4fb26e803e92a813db5739a02ecbe213dcddf",
-      "bytes": 2296
+      "sha256": "fbca35fc8a239f669081a72d02f23566df8ed747ceca322d20ee37f8cdc3f4a2",
+      "bytes": 2759
     },
     {
       "path": "skills/story-setup/references/agent-references/short-quality.md",
@@ -910,18 +980,18 @@
     },
     {
       "path": "skills/story-setup/references/agent-references/style-resolution.md",
-      "sha256": "466b6d66756c0cce6c94887262d8c8f9c457fbc74871d7207493509e36d48315",
-      "bytes": 1519
+      "sha256": "302109111005d3efa0182cbab5b34bce9a115afd41b5bc14dcf727473c6ce7f7",
+      "bytes": 1528
     },
     {
       "path": "skills/story-setup/references/diagnostics.md",
-      "sha256": "33ef34fd09dbb13be559ea5ec636654981200856721da459ad4da00aae8889ce",
-      "bytes": 4369
+      "sha256": "b6dfdc9de374286c09cc50fd40b009d499855259d1f469fa21728eb434af4f88",
+      "bytes": 4373
     },
     {
       "path": "skills/story-short-analyze/SKILL.md",
-      "sha256": "6b63952b1c72ec2701fea58d415d0b99070e3c3ba0d6425b9ee22e21b79cede8",
-      "bytes": 7724
+      "sha256": "4464a802c2b59f3341e9303c41344f4f6a30eb8b5f3ec286816e6a1c7c593e88",
+      "bytes": 7734
     },
     {
       "path": "skills/story-short-analyze/references/analysis-characters.md",
@@ -950,23 +1020,28 @@
     },
     {
       "path": "skills/story-short-analyze/references/output-contract.md",
-      "sha256": "a9fbfd61a7fdb994c03898b6a2911100ca0a3dc1f82a0302b55f45659a6a8bb0",
-      "bytes": 7460
+      "sha256": "196ac9232fa4ffdb630862e4623db0e44ddab05143ac10d33be6ff98b0d4669a",
+      "bytes": 7353
     },
     {
       "path": "skills/story-short-analyze/references/stage2-3-structure-emotion.md",
-      "sha256": "c866c234fee05591072ea51ad821f11794972fff5d1f74cd05155a499ee945b2",
-      "bytes": 9753
+      "sha256": "fa8f4649c5d2508026720e37fce8aa4353c4456faa85592aee1072a6dcd377e3",
+      "bytes": 9741
     },
     {
       "path": "skills/story-short-analyze/references/stage4-6-reversal-summary.md",
-      "sha256": "85c4044d6116ceee0380ef39ea38e1ccc35ff8fad6c14b16c8fe2c4a67693c34",
-      "bytes": 15971
+      "sha256": "8d9f918814644fb6777d25a106004e252413f38d997f94b4a4068d00d6abbd15",
+      "bytes": 15970
     },
     {
       "path": "skills/story-short-analyze/scripts/measure-short-metrics.js",
       "sha256": "2b781a176b418e975879a5a3a70b03e030e89fc808db0a58e52acdbfff63bd0e",
       "bytes": 26382
+    },
+    {
+      "path": "skills/story-short-analyze/scripts/package.json",
+      "sha256": "a51bff776fdd53226e2e67d8f654d17dadfe3decc8bf8bf869cba3aff9813826",
+      "bytes": 44
     },
     {
       "path": "skills/story-short-scan/SKILL.md",
@@ -1019,24 +1094,29 @@
       "bytes": 14404
     },
     {
+      "path": "skills/story-short-scan/scripts/package.json",
+      "sha256": "a51bff776fdd53226e2e67d8f654d17dadfe3decc8bf8bf869cba3aff9813826",
+      "bytes": 44
+    },
+    {
       "path": "skills/story-short-write/SKILL.md",
-      "sha256": "ac6c092e5e41ce71b2aba029a1484682e76c1c19b2a1596b347d868837880a08",
-      "bytes": 17664
+      "sha256": "233b476444c8380eda6f29b742721d378bef044383a4dcbc35c77860e39a48df",
+      "bytes": 17694
     },
     {
       "path": "skills/story-short-write/references/agent-calls.md",
-      "sha256": "b606228764a469de5dff33e0c2e99cb810fce3e4a52516d85024fbe958d717ff",
-      "bytes": 2323
+      "sha256": "bd60857d7f02cc8edfef2d9ad08e73cf36d431bbf4ed8094858d543a4b797d5f",
+      "bytes": 2331
     },
     {
       "path": "skills/story-short-write/references/author-memory.md",
-      "sha256": "cd91eae29da15aa075eefd454c401f7ede2f892c48c034b8945ac46cb3f95f7a",
-      "bytes": 6296
+      "sha256": "f82fc3d20d0f33d591e18dcd91ebc11c22c37c845ee5d92d01c6923957a49e15",
+      "bytes": 6305
     },
     {
       "path": "skills/story-short-write/references/benchmark-recall.md",
-      "sha256": "387e50ee496f4fddd32ba2a5ff7a568122a2ab1592bd43ada5a668dc87748d74",
-      "bytes": 3390
+      "sha256": "d7db16c82b0cce1a74dc432b6b80be4cbfe37f2d86194ec488a104e75a819a4a",
+      "bytes": 3405
     },
     {
       "path": "skills/story-short-write/references/genre-styles/世情打脸.md",
@@ -1110,13 +1190,13 @@
     },
     {
       "path": "skills/story-short-write/scripts/author_memory_commit.js",
-      "sha256": "861efe6589b4b497c0303838e2c75f78f4861d71d427916c141d30cfdbad3725",
-      "bytes": 71638
+      "sha256": "d1b28a3e5022610a3c85e1f31213908ccf99dd5896c027cca2c086c781b902c3",
+      "bytes": 72159
     },
     {
       "path": "skills/story-short-write/scripts/check-ai-patterns.js",
-      "sha256": "ad82a95586f97c01d0772c6c138dc31c85dd15668ba3aef56fe3440a53e5bbca",
-      "bytes": 125472
+      "sha256": "c2538536364022382c2f230d0d0dcbd6be625dc5cc5e00fb2a3472bb07f33a8c",
+      "bytes": 125610
     },
     {
       "path": "skills/story-short-write/scripts/check-degeneration.js",
@@ -1125,18 +1205,23 @@
     },
     {
       "path": "skills/story-short-write/scripts/check-delivery-contract.js",
-      "sha256": "0d8fc0afd0614ae2a9e0fcb08ed182e38baca2048246d415a3bc644b72cea168",
-      "bytes": 37980
+      "sha256": "26873ca0325d8a61fcb18e220408adbd79de4f657f609df3490715c59120766f",
+      "bytes": 38130
     },
     {
       "path": "skills/story-short-write/scripts/check-outline-copy.js",
-      "sha256": "8184bdf8b38cbe49953b7131380263ae97e1b8dfcc069240cdd5c0965ae5164f",
-      "bytes": 19496
+      "sha256": "acc65cc5c52dd73ecf4df47ce7c197700822b4fa5cbadb9484deffd2abf4ee81",
+      "bytes": 19927
     },
     {
       "path": "skills/story-short-write/scripts/check-phase2-contract.js",
-      "sha256": "4f179e4e6b17c02dfd95b94d5ddfe26d984a7a15f736d5f083fbed811dc3e638",
-      "bytes": 31326
+      "sha256": "32143e89878dd9e64cf5a889c10c61d432b295d484266434d4f20bfb7108d939",
+      "bytes": 31188
+    },
+    {
+      "path": "skills/story-short-write/scripts/layout.js",
+      "sha256": "93408e80f8b324b0ac6efc965411f846441bfe7ed3fe2305e9b6403ae5b559a8",
+      "bytes": 16093
     },
     {
       "path": "skills/story-short-write/scripts/normalize-punctuation.js",
@@ -1144,9 +1229,14 @@
       "bytes": 19480
     },
     {
+      "path": "skills/story-short-write/scripts/package.json",
+      "sha256": "a51bff776fdd53226e2e67d8f654d17dadfe3decc8bf8bf869cba3aff9813826",
+      "bytes": 44
+    },
+    {
       "path": "skills/story-short-write/scripts/slice-genre-pack.js",
-      "sha256": "77fb0f7db5959aa3cecc8a85457c5b046f35391f8ad02e3677513049e63ad71e",
-      "bytes": 10506
+      "sha256": "3e3a75eba3c4123e4ac2eda1c43f14519c29c8c24792045f8dad67550ec2ad72",
+      "bytes": 10571
     },
     {
       "path": "skills/story-short-write/scripts/style-whitelist.js",
@@ -1155,8 +1245,8 @@
     },
     {
       "path": "skills/story/SKILL.md",
-      "sha256": "899943bda4b1630d8f57a5ac95b4c78502383ac0431ae34c9f580648b56d19a2",
-      "bytes": 9693
+      "sha256": "57ac28ee5daad7c2d39a8998286d9fdd96bba34e1ba3062d6041ee7c7bcd7b33",
+      "bytes": 9716
     },
     {
       "path": "skills/story/VERSION",
