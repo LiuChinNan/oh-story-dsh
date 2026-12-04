@@ -4,15 +4,15 @@
 
 ## 原则与来源顺序
 
-1. 如实刻画作者的竖屏网文写法与量化特征，不用文学评论话术替代实测指标；情绪与节奏权威以 `剧情/情绪模块.md`、`剧情/节奏.md` 为准，`文风.md` 只管语言节奏、对白口吻与原文语感切片。
+1. 如实刻画作者的竖屏网文写法与量化特征，不用文学评论话术替代实测指标；情绪与节奏权威以 `plot/情绪模块.md`、`plot/节奏.md` 为准，`文风.md` 只管语言节奏、对白口吻与原文语感切片。
 2. 已有完整 `文风.md` 原样保留（用户要求增强才更新）；不重扫全书，最多按索引行号定点读 4–6 段原文；缺原文和有效样本时报错停止，不生成空锚点文风。
-3. 来源优先级：① 既有 `文风.md` → ② 非空 `_style-sample.txt`（Stage 1 已预存 2–3 段）→ ③ 黄金三章深度拆解短引 → ④ 批次缓存、摘要与 `拆文报告.md` → ⑤ 不足 4–6 段时按 `chapter_index.csv` 挑覆盖高频基调的章，按行号各取 200–300 字（最长不超过 400 字）连续原文补齐 `_style-sample.txt`。
+3. 来源优先级：① 既有 `文风.md` → ② 非空 `_style-sample.txt`（Stage 1 已预存 2–3 段）→ ③ 黄金三章深度拆解短引 → ④ 批次缓存、摘要与 `report.md` → ⑤ 不足 4–6 段时按 `chapter_index.csv` 挑覆盖高频基调的章，按行号各取 200–300 字（最长不超过 400 字）连续原文补齐 `_style-sample.txt`。
 
 ## 单独重建与报告回填
 
 1. 跑检查器确认 `stage_repairs` 含 `stage6_style` 或 `stage6`；`_style-sample.txt` 已有 4–6 段有效原文直接用，不足且缺索引时单建索引（不写 `_progress.md`），再跑 `prose-stats` 确定性出数（**严禁目测估算**）：
    ```text
-   node "{story-long-analyze skill 根}/scripts/build_chapter_index.js" --source "{拆文目录}/原文/原文.txt" --output "{拆文目录}/chapter_index.csv" --locator-path "原文/原文.txt"
+   node "{story-long-analyze skill 根}/scripts/build_chapter_index.js" --source "{拆文目录}/source/原文.txt" --output "{拆文目录}/chapter_index.csv" --locator-path "source/原文.txt"
    node "{story-long-analyze skill 根}/scripts/manage_analysis_run.js" prose-stats --root "{拆文目录}" --file "_style-sample.txt"
    ```
 2. 按模板落盘 `文风.md`（总上限 3,600 字：量化与技法 ≤1,400 字，4–6 段 200–300 字原文锚点 ≤2,100 字，记录与不建议模仿 ≤100 字），再标记完成：
@@ -29,7 +29,7 @@
 
 ## 生成记录
 <!-- 机器读取字段：文风可用（由写作检索助手读取） -->
-- 参考资料：拆文报告.md、黄金三章深度拆解、章节摘要、原文摘录
+- 参考资料：report.md、黄金三章深度拆解、章节摘要、原文摘录
 - 抽样章节：第 {K1}/{K2}/{K3}/{K4}[/{K5}/{K6}] 章（每段 200–300 字连续原文）
 - 生成时间：{date}
 - 适用对标书路径：deconstructions/{书名}/
@@ -53,7 +53,7 @@
 - 章内切换：{紧张/压抑/爽/轻松切换频次与急转手法，无急转写无}（依据：已有资料 / 原文锚点 / 样本不足）
 - 跨章周期：{前 20 章（不足按实际）每章基调走势，识别“压 N 章爽 1 章”周期}
 
-## 可借鉴技巧（从 拆文报告.md 直接引用）
+## 可借鉴技巧（从 report.md 直接引用）
 - 写法技巧 Top 5：1. {技巧名}：{一句话用法}
 - 可借鉴套路 Top 3：1. {套路名}：{适用场景}
 

@@ -31,6 +31,7 @@ Status: proposed
 - 文档：改 56 份，旧路径 token 残留扫描为 0（契约的别名为对照表本身）；`story-long-write/references` 与 `story-setup/references/agent-references` 同名档哈希一致，deslop 共享副本三份哈希一致。
 - 新增 `scripts/tests/creative-layout.test.mjs`（`pnpm test:layout`，node:test）：解析、别号、config、短篇档名、迁移干跑／套用／幂等、symlink 跳过，7 项全过。
 - 外挂新增 `tests/creative-paths.test.ts` 与 `tests/native-hooks.test.ts` 的「English story layout」段；全套 `vitest run` 41 个测试档、378 项全过；`tsc --noEmit` 与 `eslint`（改动的 7 个档）均无错。
+- 拆文树（第三批）：`layout.js` 加 `resolveDeconstructionLayout`／`resolveBenchmarkLayout`；`inspect_existing_assets.js`、`manage_analysis_run.js`、`render_relation_chart.py` 接上；新增 `scripts/tests/deconstruction-layout.test.mjs`（7 项：英文树解析、旧树可读不写、benchmark 映射、inspect 识别、两棵树的 plan、脚本零中文目录 join）；skill 文档改写改为只动代码围篱与行内代码，散文里的「剧情/角色」不再被误切，五份 `layout.js` 副本哈希一致。
 
 ## Risks
 

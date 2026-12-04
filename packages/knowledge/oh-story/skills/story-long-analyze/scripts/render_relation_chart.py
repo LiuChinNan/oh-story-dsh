@@ -25,8 +25,10 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 
-RELATION_FILE = Path("角色") / "角色关系.md"
-CHART_DIR = Path("人物关系图")
+RELATION_FILE = Path("characters") / "角色关系.md"
+RELATION_FILE_LEGACY = Path("角色") / "角色关系.md"
+CHART_DIR = Path("relations")
+CHART_DIR_LEGACY = Path("人物关系图")
 CHART_MD = CHART_DIR / "人物关系图.md"
 CORE_PNG = CHART_DIR / "核心人物关系.png"
 EVOLUTION_PNG = CHART_DIR / "关键关系演变.png"
@@ -363,13 +365,15 @@ def draw_png(relations: List[Dict[str, str]], font_path: str, root: Path) -> Lis
 
 def render(root: Path, want_png: bool) -> Dict[str, object]:
     source = root / RELATION_FILE
+    if not source.exists() and (root / RELATION_FILE_LEGACY).exists():
+        source = root / RELATION_FILE_LEGACY
     try:
         text = source.read_text(encoding="utf-8-sig")
     except OSError:
-        raise ChartError("relation_file_missing", "还没有 角色/角色关系.md，先整理人物关系，再生成关系图。")
+        raise ChartError("relation_file_missing", "还没有 characters/角色关系.md，先整理人物关系，再生成关系图。")
     relations, skipped = parse_relations(text)
     if not relations:
-        raise ChartError("relation_table_empty", "角色/角色关系.md 里没有认得出的关系表（需要「主体 → 客体」一列），关系图没有生成。")
+        raise ChartError("relation_table_empty", "characters/角色关系.md 里没有认得出的关系表（需要「主体 → 客体」一列），关系图没有生成。")
     # The Markdown chart is the main result: write it before trying any picture.
     atomic_write(root / CHART_MD, render_markdown(root.name, relations, "").encode("utf-8"))
     png_written = []  # type: List[str]

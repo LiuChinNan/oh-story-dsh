@@ -1,20 +1,20 @@
 # Stage 5：主报告、完整概要与选题回填
 
-Stage 5 时刻读本文件与 [synthesis-inputs.md](synthesis-inputs.md)。`拆文报告.md` 的模板与写法见 [author-facing.md](author-facing.md)「拆文报告.md」。
+Stage 5 时刻读本文件与 [synthesis-inputs.md](synthesis-inputs.md)。`report.md` 的模板与写法见 [author-facing.md](author-facing.md)「拆文报告.md」。
 
 ## 备份与标记
 
-生成新的 `拆文报告.md` 前先执行：
+生成新的 `report.md` 前先执行：
 
 ```text
 node "{story-long-analyze skill 根}/scripts/manage_analysis_run.js" mark-stage --root "{拆文目录}" --stage stage5 --prepare
 ```
 
-若有旧报告，命令会完整备份到 `_analysis_cache/legacy/拆文报告.md`（不覆盖首份备份，内容变化时另存带 hash 的历史备份），其他旧产物与已有摘要不得覆盖。新报告和完整概要落盘后再运行不带 `--prepare` 的 `mark-stage` 标记完成。
+若有旧报告，命令会完整备份到 `_analysis_cache/legacy/report.md`（不覆盖首份备份，内容变化时另存带 hash 的历史备份），其他旧产物与已有摘要不得覆盖。新报告和完整概要落盘后再运行不带 `--prepare` 的 `mark-stage` 标记完成。
 
 ## 完整概要
 
-根据已落盘的 `剧情/故事线.md`（含故事框架）与剧情单元写 500–1000 字全书概要，涵盖主线推进阶段、核心角色作用、关键转折与因果，替换 `概要.md` 中的「首版概要」为「全书概要」，基本信息和卷段表保留。
+根据已落盘的 `plot/故事线.md`（含故事框架）与剧情单元写 500–1000 字全书概要，涵盖主线推进阶段、核心角色作用、关键转折与因果，替换 `summary.md` 中的「首版概要」为「全书概要」，基本信息和卷段表保留。
 
 ## 报告
 

@@ -1,6 +1,6 @@
 # 追踪初始化与核心角色快照反推（仅长篇）
 
-Phase 4 完整读取本文件。截止章、残稿决定与卷划分取自导入记录；证据取自 `deconstructions/{导入书名}/`（`角色/*.md`、`角色/角色关系.md`、`章节/第N章_摘要.md`、`剧情/*.md`）与项目 `outline/`，不重读原文。
+Phase 4 完整读取本文件。截止章、残稿决定与卷划分取自导入记录；证据取自 `deconstructions/{导入书名}/`（`characters/*.md`、`characters/角色关系.md`、`chapters/第N章_摘要.md`、`plot/*.md`）与项目 `outline/`，不重读原文。
 
 **强制规则**：必须通过 `scripts/tracking_commit.js init` 一次性生成 `tracking/`，禁模型手写追踪文件；已有 `_tracking-state.json` 时禁再次 `init`（旧追踪无此 JSON 时，`init` 自动原样归档至 `tracking/_旧追踪存档/`）。
 

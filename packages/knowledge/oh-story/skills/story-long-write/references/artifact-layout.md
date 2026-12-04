@@ -152,6 +152,26 @@ node {skill 根}/scripts/migrate-layout.js --project {書目錄} --apply    # �
 - 遷移後要人工處理的引用：工作區 `AGENTS.md`、wiki 頁、書內互相引用的 Markdown 連結、以及任何寫死的絕對路徑。工具會把含舊名的檔案列成 warnings，不自動改。
 - 回滾：改名是逐項可逆的；先抄一份目錄清單（工具輸出的 plan 即清單）再 `--apply`。
 
+## 八點五、拆文產物樹（deconstructions/{書}/）
+
+拆文是分析產物，不是書稿，但形狀照同一套規則：資料夾英文、舊名可讀、寫入只寫英文。短篇拆文用同一棵樹的根層。
+
+| 結構名 | 寫入（唯一） | 讀取相容（舊名） |
+|---|---|---|
+| 原文 | source/ | 原文/ |
+| 逐章拆解 | chapters/ | 章節/、章节/ |
+| 劇情 | plot/ | 劇情/、剧情/ |
+| 角色 | characters/ | 角色/ |
+| 設定 | settings/ | 設定/、设定/ |
+| 人物關係圖 | relations/ | 人物關係圖/、人物关系图/ |
+| 報告 | report.md | 拆文報告.md、拆文报告.md |
+| 概要 | summary.md | 概要.md |
+| 快速預覽 | preview.md | 快速預覽.md、快速预览.md |
+| 情節節點（短篇） | plot-points.md | 情節節點.md、情节节点.md |
+| 寫作手法（短篇） | craft.md | 寫作手法.md、写作手法.md |
+
+書內 `benchmarks/{書}/` 是拆文產物的複本，同樣用 `chapters/`、`plot/`、`characters/`、`settings/`、`style.md`、`report.md`。解析在 `layout.js` 的 `resolveDeconstructionLayout()` 與 `resolveBenchmarkLayout()`，測試在 `scripts/tests/deconstruction-layout.test.mjs`。
+
 ## 九、腳本接線現況
 
 以下腳本已改走 `layout.js`，不再自帶中文目錄常量；`story-review` 與 `story-import` 的共用副本已與 `story-long-write` 對齊（同時帶上繁簡欄位別名）。

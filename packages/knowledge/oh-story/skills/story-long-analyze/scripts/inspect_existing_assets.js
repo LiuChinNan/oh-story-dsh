@@ -10,7 +10,12 @@
 
 const fs = require("fs");
 const path = require("path");
+const layoutCore = require("./layout.js");
 const { decodeUtf8Strict, parseCsvRows, parseStrictInt, isAsciiDigits } = require("./build_chapter_index.js");
+
+function decon(root) {
+  return layoutCore.resolveDeconstructionLayout(root);
+}
 
 const SUMMARY_RE = /^第0*(\d+)章_摘要\.md$/;
 const GOLDEN_RE = /^第0*(\d+)章_深度拆解\.md$/;
@@ -459,7 +464,7 @@ function legacyMappingCheck(root, indexRows) {
   const progressText = readText(path.join(root, "_progress.md"));
   const boundaries = readLegacyBoundaries(progressText);
   const legacyProgress = progressText !== null && (boundaries.length > 0 || !progressText.includes(STATE_START));
-  const [, summarySources] = collectNumberedFiles(path.join(root, "章节"), SUMMARY_RE);
+  const [, summarySources] = collectNumberedFiles(decon(root).dir("chapters"), SUMMARY_RE);
   const oldChapters = new Set();
   for (const [chapter, filePath] of summarySources.entries()) {
     if (summaryKind(filePath) === "upstream_summary") {
@@ -468,7 +473,7 @@ function legacyMappingCheck(root, indexRows) {
   }
   const oldKinds = oldChapters.size ? ["逐章摘要"] : [];
   if (legacyProgress) {
-    const [golden] = collectNumberedFiles(path.join(root, "章节"), GOLDEN_RE);
+    const [golden] = collectNumberedFiles(decon(root).dir("chapters"), GOLDEN_RE);
     if (golden.length) {
       for (const ch of golden) oldChapters.add(ch);
       oldKinds.unshift("开头三章拆解");
@@ -564,8 +569,8 @@ function inspect(rootArg, expectedOverride) {
   const indexIdentities = readIndexIdentities(path.join(root, "chapter_index.csv"));
   const [managedStatePresent, managedStages] = readManagedStages(progressText);
 
-  const [summaries, summarySources, duplicateSummaries] = collectNumberedFiles(path.join(root, "章节"), SUMMARY_RE);
-  const [golden, goldenSources, duplicateGolden] = collectNumberedFiles(path.join(root, "章节"), GOLDEN_RE);
+  const [summaries, summarySources, duplicateSummaries] = collectNumberedFiles(decon(root).dir("chapters"), SUMMARY_RE);
+  const [golden, goldenSources, duplicateGolden] = collectNumberedFiles(decon(root).dir("chapters"), GOLDEN_RE);
 
   let preferredPaths = new Map();
   let preferredKinds = new Map();
@@ -592,9 +597,9 @@ function inspect(rootArg, expectedOverride) {
   }
   if (expected === null) {
     const [declared, source] = readDeclaredTotal([
-      path.join(root, "拆文报告.md"),
-      path.join(root, "概要.md"),
-      path.join(root, "快速预览.md"),
+      decon(root).path("report"),
+      decon(root).path("summary"),
+      decon(root).path("preview"),
     ]);
     expected = declared;
     expectedSource = source ? path.basename(source) : null;
@@ -616,23 +621,23 @@ function inspect(rootArg, expectedOverride) {
   const outOfRangeSummaries = expected ? Array.from(summarySet).filter((ch) => !expectedSet.has(ch)).sort((a, b) => a - b) : [];
 
   const primary = {
-    emotion_module: nonempty(path.join(root, "剧情", "情绪模块.md")),
-    rhythm: nonempty(path.join(root, "剧情", "节奏.md")),
+    emotion_module: nonempty(path.join(decon(root).dir("plot"), "情绪模块.md")),
+    rhythm: nonempty(path.join(decon(root).dir("plot"), "节奏.md")),
   };
-  const plotDir = path.join(root, "剧情");
+  const plotDir = decon(root).dir("plot");
   const excludedPlotNames = new Set(["README.md", "故事线.md", "节奏.md", "情绪模块.md", "散落情节.md"]);
   const assets = {
-    report: nonempty(path.join(root, "拆文报告.md")),
-    style: nonempty(path.join(root, "文风.md")),
+    report: nonempty(decon(root).path("report")),
+    style: nonempty(decon(root).path("style")),
     storyline: nonempty(path.join(plotDir, "故事线.md")),
     plot_units: isDir(plotDir)
       ? anyNonempty(listMdFiles(plotDir, false).filter((p) => !excludedPlotNames.has(path.basename(p))))
       : false,
-    characters: isDir(path.join(root, "角色"))
-      ? anyNonempty(listMdFiles(path.join(root, "角色"), false).filter((p) => path.basename(p) !== "角色关系.md"))
+    characters: isDir(decon(root).dir("characters"))
+      ? anyNonempty(listMdFiles(decon(root).dir("characters"), false).filter((p) => path.basename(p) !== "角色关系.md"))
       : false,
-    settings: isDir(path.join(root, "设定"))
-      ? anyNonempty(listMdFiles(path.join(root, "设定"), true))
+    settings: isDir(decon(root).dir("settings"))
+      ? anyNonempty(listMdFiles(decon(root).dir("settings"), true))
       : false,
     batch_cache: isDir(path.join(root, "_analysis_cache"))
       ? anyNonempty(listMdFiles(path.join(root, "_analysis_cache"), false).filter((p) => path.basename(p).startsWith("批次-")))

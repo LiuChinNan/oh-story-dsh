@@ -22,7 +22,7 @@ node "{story-long-analyze skill 根}/scripts/manage_analysis_run.js" digest --ro
 Stage 3–5 产物落盘后再标完成（Stage 3 需 `节奏.md` 与 `情绪模块.md` 齐备；Stage 4 需至少 1 份角色档案与 1 份设定；Stage 5 需主报告）：
 
 ```text
-node "{story-long-analyze skill 根}/scripts/manage_analysis_run.js" mark-stage --root "{拆文目录}" --stage stage3 --output "剧情/节奏.md"
+node "{story-long-analyze skill 根}/scripts/manage_analysis_run.js" mark-stage --root "{拆文目录}" --stage stage3 --output "plot/节奏.md"
 ```
 
 ## 事实保真

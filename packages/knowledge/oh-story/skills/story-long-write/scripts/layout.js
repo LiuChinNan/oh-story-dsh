@@ -66,6 +66,42 @@ const SPEC_FILES = Object.freeze({
   trackingState: { dir: 'tracking', names: { en: '_tracking-state.json', 'zh-CN': '_tracking-state.json', 'zh-TW': '_tracking-state.json' } },
 });
 
+// Deconstruction (拆文) artifacts live under deconstructions/{book}/ and are produced by the
+// analyze skills; they are a different tree from a book folder but follow the same rules.
+const DECONSTRUCTION_DIRS = Object.freeze({
+  source: ['source', '原文'],
+  chapters: ['chapters', '章節', '章节'],
+  plot: ['plot', '劇情', '剧情'],
+  characters: ['characters', '角色'],
+  settings: ['settings', '設定', '设定'],
+  relations: ['relations', '人物關係圖', '人物关系图'],
+  cache: ['_analysis_cache'],
+});
+
+const DECONSTRUCTION_FILES = Object.freeze({
+  report: ['report.md', '拆文報告.md', '拆文报告.md'],
+  summary: ['summary.md', '概要.md'],
+  preview: ['preview.md', '快速預覽.md', '快速预览.md'],
+  style: ['style.md', '文風.md', '文风.md'],
+  plotPoints: ['plot-points.md', '情節節點.md', '情节节点.md'],
+  craft: ['craft.md', '寫作手法.md', '写作手法.md'],
+  meta: ['_meta.json'],
+  progress: ['_progress.md'],
+  chapterIndex: ['chapter_index.csv'],
+});
+
+const BENCHMARK_DIRS = Object.freeze({
+  chapters: ['chapters', '章節', '章节'],
+  plot: ['plot', '劇情', '剧情'],
+  characters: ['characters', '角色'],
+  settings: ['settings', '設定', '设定'],
+});
+
+const BENCHMARK_FILES = Object.freeze({
+  style: ['style.md', '文風.md', '文风.md'],
+  report: ['report.md', '拆文報告.md', '拆文报告.md'],
+});
+
 const SHORT_FILES = Object.freeze({
   manuscript: ['manuscript.md', '正文.md'],
   settings: ['settings.md', '設定.md', '设定.md', '題材與大綱.md', '题材与大纲.md'],
@@ -284,6 +320,47 @@ function resolveBookLayout(bookDir, options = {}) {
   return layout;
 }
 
+function resolveFlatLayout(root, dirAliases, fileAliases) {
+  const base = path.resolve(root);
+  const dirs = {};
+  for (const [key, names] of Object.entries(dirAliases)) dirs[key] = pick(base, names);
+  const layout = {
+    root: base,
+    dirs,
+    dir(key) {
+      if (!dirs[key]) throw new Error('unknown layout dir: ' + key);
+      return dirs[key];
+    },
+    writeDir(key) {
+      const names = dirAliases[key];
+      if (!names) throw new Error('unknown layout dir: ' + key);
+      return path.join(base, names[0]);
+    },
+    path(key) {
+      const names = fileAliases[key];
+      if (!names) throw new Error('unknown layout file: ' + key);
+      return firstExisting(base, names) || path.join(base, names[0]);
+    },
+    writePath(key) {
+      const names = fileAliases[key];
+      if (!names) throw new Error('unknown layout file: ' + key);
+      return path.join(base, names[0]);
+    },
+    rel(target) {
+      return path.relative(base, target).split(path.sep).join('/');
+    },
+  };
+  return layout;
+}
+
+function resolveDeconstructionLayout(root) {
+  return resolveFlatLayout(root, DECONSTRUCTION_DIRS, DECONSTRUCTION_FILES);
+}
+
+function resolveBenchmarkLayout(root) {
+  return resolveFlatLayout(root, BENCHMARK_DIRS, BENCHMARK_FILES);
+}
+
 function resolveWorkspaceLayout(workspaceDir) {
   const root = path.resolve(workspaceDir);
   return {
@@ -339,6 +416,12 @@ module.exports = {
   SUB_DIRS,
   SPEC_FILES,
   SHORT_FILES,
+  DECONSTRUCTION_DIRS,
+  DECONSTRUCTION_FILES,
+  BENCHMARK_DIRS,
+  BENCHMARK_FILES,
+  resolveDeconstructionLayout,
+  resolveBenchmarkLayout,
   findWorkspace,
   readConfig,
   resolveBookLayout,

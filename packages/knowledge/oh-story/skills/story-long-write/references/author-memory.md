@@ -36,7 +36,7 @@
 | 明确接受助手提出的长期做法 | 记，`source=accepted_suggestion` |
 | 像长期习惯但范围含糊 | 先问「以后都这样吗？只管这本书还是都这样？」，确认再记 |
 | 与已有习惯相反 | 问换掉旧的（`replace`）还是本次例外（只照做） |
-| 一次性要求、成稿推测模式、小说settings/剧情事实 | 不记入 |
+| 一次性要求、成稿推测模式、小说设定/剧情事实 | 不记入 |
 
 `quote` 写原话，`assertion` 一句话（≤120B，超长仅 `warnings`），例外合在同一条，背景写 `reason`。`scope.level`：`book | genre | workflow | global`；`kind`：`prose_style | story_design | workflow | delivery | interaction`；`confidence`/`importance`：`low | medium | high`；`source`：`explicit_user | accepted_suggestion | manual`。
 

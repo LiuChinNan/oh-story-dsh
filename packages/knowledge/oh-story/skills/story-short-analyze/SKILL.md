@@ -35,10 +35,10 @@ Stage 2–6 全程由主会话完成。分析对象是用户合法持有或拥�
 
 ### Step 2：备份原文并跑实测脚本
 
-先将原文存入 `deconstructions/{书名}/原文/`（复制源文件，或将贴出正文存为 `原文.md`），再运行零依赖计测脚本拿到确定性字数与网感指标（命令中的 `scripts/` 相对本 skill 根目录）：
+先将原文存入 `deconstructions/{书名}/source/`（复制源文件，或将贴出正文存为 `原文.md`），再运行零依赖计测脚本拿到确定性字数与网感指标（命令中的 `scripts/` 相对本 skill 根目录）：
 
 ```bash
-node scripts/measure-short-metrics.js --json deconstructions/{书名}/原文/{原文文件}
+node scripts/measure-short-metrics.js --json deconstructions/{书名}/source/{原文文件}
 ```
 
 按脚本输出的 `total_chars` 做长短篇路由：
@@ -79,7 +79,7 @@ node scripts/measure-short-metrics.js --json deconstructions/{书名}/原文/{�
 
 ## Stage 2–6：按时刻串行拆解
 
-输出固定落盘 `deconstructions/{书名}/`（`原文/`、`拆文报告.md`、`情节节点.md`、`写作手法.md`、`_meta.json`，下游 `story-short-write` 按固定文件名读取，不可改名）。管道按 `2 → 3 → 4 → 5 → 6` 严格串行，分两个时刻按需读取参考；题材参考只观察实况，不跨技能读长篇资料。
+输出固定落盘 `deconstructions/{书名}/`（`source/`、`report.md`、`plot-points.md`、`craft.md`、`_meta.json`，下游 `story-short-write` 按固定文件名读取，不可改名）。管道按 `2 → 3 → 4 → 5 → 6` 严格串行，分两个时刻按需读取参考；题材参考只观察实况，不跨技能读长篇资料。
 
 | 时刻 | 必读参考 | 按条件加读 | 阶段交接 |
 |---|---|---|---|
@@ -87,7 +87,7 @@ node scripts/measure-short-metrics.js --json deconstructions/{书名}/原文/{�
 | Stage 4–6（反转、网感手法、人物首尾、综合评估与验收） | [output-contract.md](references/output-contract.md)、[stage4-6-reversal-summary.md](references/stage4-6-reversal-summary.md) | 细拆三层反差、动机链、反派、关系或感情线：[analysis-characters.md](references/analysis-characters.md) | 通过验收，`stages_completed` 含 6 |
 | 拆完后作者要求同类对比或逐节节奏 | [optional-modules.md](references/optional-modules.md) | — | — |
 
-每阶段写盘顺序、断点续跑与 Stage 6 三道验收（报告表达自检、`_meta.json` 校验、`[BLOCK]` 清单扫描）以 [references/output-contract.md](references/output-contract.md) 为唯一真源；任一阻断回对应 Stage 补齐（源文没有的写明「源文没有」），`[WARN]` 缺项记入 `拆文报告.md` 末尾「待补」清单。
+每阶段写盘顺序、断点续跑与 Stage 6 三道验收（报告表达自检、`_meta.json` 校验、`[BLOCK]` 清单扫描）以 [references/output-contract.md](references/output-contract.md) 为唯一真源；任一阻断回对应 Stage 补齐（源文没有的写明「源文没有」），`[WARN]` 缺项记入 `report.md` 末尾「待补」清单。
 
 ## 完成汇报（验收全通过并写入 Stage 6 后）
 

@@ -8,10 +8,10 @@
 
 ```text
 {书名}/
-├── settings/           # premise.md、synopsis.md、relationships.md、style.md(可选)、角色/、势力/、世界观/
+├── settings/           # premise.md、synopsis.md、relationships.md、style.md(可选)、characters/、势力/、世界观/
 ├── outline/           # outline.md、volume-XX.md(走 outline_view.js 取段)、chapter-XXX.md
 ├── chapters/           # 第XXX章_章名.md（写完直接落盘）
-├── benchmarks/{书名}/    # 从 deconstructions/ 复制的章节、角色、剧情、设定、style.md、拆文报告.md
+├── benchmarks/{书名}/    # 从 deconstructions/ 复制的章节、角色、剧情、设定、style.md、report.md
 ├── tracking/           # _tracking-state.json(主数据)、context.md(7栏)、records/、characters/、foreshadow.md、timeline/
 └── .story/         # outline-notes/{剧情段编号}.md、work/ch-NNN/(临时文件，提交后自动删除)
 ```

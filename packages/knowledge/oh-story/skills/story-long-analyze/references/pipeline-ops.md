@@ -15,7 +15,7 @@
 需读原文时建/校索引，Stage 1/6 量化体检一律跑 `prose-stats`（禁目测估算）：
 
 ```text
-node "{story-long-analyze skill 根}/scripts/build_chapter_index.js" --source "{拆文目录}/原文/原文.txt" --output "{拆文目录}/chapter_index.csv" --locator-path "原文/原文.txt"
+node "{story-long-analyze skill 根}/scripts/build_chapter_index.js" --source "{拆文目录}/source/原文.txt" --output "{拆文目录}/chapter_index.csv" --locator-path "source/原文.txt"
 node "{story-long-analyze skill 根}/scripts/manage_analysis_run.js" prose-stats --root "{拆文目录}" --chapters 1-3
 ```
 
@@ -57,7 +57,7 @@ node "{story-long-analyze skill 根}/scripts/manage_analysis_run.js" mark-stage 
 - **原文变更**：确认后加 `--rebuild`（沿用旧口径含 `--fold-prologue`；前段错位或缩水不写索引）。追加新章标 `pending_chapters`；改已拆章只失效该批缓存不覆旧摘要。
 - **旧成果章号错位**：写索引前核对旧章界，对不上即停（`plan` 亦拒）。有楔子给三选，无楔子给后两项：
   1. **按旧章号继续（推荐）**：加 `--fold-prologue` 把楔子/序章/引子/第0章并进第 1 章（输出 `folded_into_first_chapter`），沿用旧成果并在报告注明。
-  2. **按新章号重拆**：将 `原文/` 外所有旧章号产物挪进 `_analysis_cache/legacy/旧章号/` 后从 Stage 0 重拆。
+  2. **按新章号重拆**：将 `source/` 外所有旧章号产物挪进 `_analysis_cache/legacy/旧章号/` 后从 Stage 0 重拆。
   3. **换新目录整本重拆**。
 - 口径建错先删 `chapter_index.csv` 重建。跳号/重号按序编 `chapter`、原号留 `source_chapter` 报 `numbering_anomalies`；短句误判标题请修原文后 `--rebuild`。
 
@@ -66,6 +66,6 @@ node "{story-long-analyze skill 根}/scripts/manage_analysis_run.js" mark-stage 
 拆完逐项核对，通过再按 [author-facing.md](author-facing.md)「全部拆完」汇报（检查不写进汇报）：
 
 - 重跑检查器与计划器：完整项目为 `direct_use`，本次 `continue` 无待处理批次；
-- 完整管道及续跑确认 `拆文报告.md`「文风一句话」已按 `文风.md` 补齐（单补文风不改旧报告）；
+- 完整管道及续跑确认 `report.md`「文风一句话」已按 `文风.md` 补齐（单补文风不改旧报告）；
 - 受保护旧产物未被改写，既有 `schema_version` 未变；新投影字段可被导入与写作读取；
 - 回填 `选题决策.md` 时只改题材匹配行。

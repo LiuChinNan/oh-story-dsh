@@ -1,13 +1,13 @@
 # Stage 0–1：概要初稿与黄金三章
 
-开头时刻（Phase 1 到 Stage 1 停下来问）读本文件；`快速预览.md` 与话术见 [author-facing.md](author-facing.md)。
+开头时刻（Phase 1 到 Stage 1 停下来问）读本文件；`preview.md` 与话术见 [author-facing.md](author-facing.md)。
 
 ## Stage 0 机械索引与概要初稿
 
 全新和部分完成且要读原文时建索引（完整旧成果或纯增强不建；原文变化或章号错位见 [pipeline-ops.md](pipeline-ops.md#原文变化与章号对不上)）：
 
 ```text
-node "{story-long-analyze skill 根}/scripts/build_chapter_index.js" --source "{拆文目录}/原文/原文.txt" --output "{拆文目录}/chapter_index.csv" --locator-path "原文/原文.txt"
+node "{story-long-analyze skill 根}/scripts/build_chapter_index.js" --source "{拆文目录}/source/原文.txt" --output "{拆文目录}/chapter_index.csv" --locator-path "source/原文.txt"
 ```
 
 概要初稿只据章节标题、卷段与首末抽样写约 200 字（完整版由 Stage 5 替换「首版概要」，见 [stage5-report.md](stage5-report.md)）。「总章数：N」须独占一行供检查器读取：
@@ -30,7 +30,7 @@ node "{story-long-analyze skill 根}/scripts/build_chapter_index.js" --source "{
 
 ## Stage 1 黄金三章
 
-拆为三个单章文件：`章节/第1章_深度拆解.md`、`第2章_深度拆解.md`、`第3章_深度拆解.md`（不足三章只拆已有章）。
+拆为三个单章文件：`chapters/第1章_深度拆解.md`、`第2章_深度拆解.md`、`第3章_深度拆解.md`（不足三章只拆已有章）。
 
 ### 黄金三章网感量化体检表
 
@@ -75,7 +75,7 @@ node "{story-long-analyze skill 根}/scripts/manage_analysis_run.js" prose-stats
 ```text
 <!-- STYLE_SAMPLE:v1 -->
 ## 片段 A
-source_locator: 原文/原文.txt:L{起始行}-L{结束行}
+source_locator: source/原文.txt:L{起始行}-L{结束行}
 基调: {开篇钩子/紧张/爽点打脸/悬念卡点}
 示范点: {竖屏短段开篇 / 对白推拉打脸 / 章末断章卡点}
 {200—300字连续原句，保留原始断行}
@@ -83,7 +83,7 @@ source_locator: 原文/原文.txt:L{起始行}-L{结束行}
 
 ## 快速预览与题材爽点形态
 
-Stage 1 交付 `快速预览.md`（见 [author-facing.md](author-facing.md)「快速预览.md」），只用 Stage 0/1 已有数据；「基本信息」「黄金三章评分」与终态 `拆文报告.md` 同名同结构，终态生成后不删。
+Stage 1 交付 `preview.md`（见 [author-facing.md](author-facing.md)「快速预览.md」），只用 Stage 0/1 已有数据；「基本信息」「黄金三章评分」与终态 `report.md` 同名同结构，终态生成后不删。
 
 | 题材 | 释放层形态 | 反应层来源 | 铺垫层缺口 |
 |---|---|---|---|

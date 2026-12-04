@@ -25,7 +25,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 1. 只据可读原文与已有资料下结论，缺失写「未知/文本未明确」，不虚构事实、不把结果倒推成早有计划；硬事实附章节、`source_locator` 或 5–15 字定位词，推断标证据等级。
 2. 区分客观发生、文本披露、读者与角色所知；量化网感与爽点节奏，不用文学散文评价替代实测数据；只迁移抽象机制，不复刻专有设定、事件链、场面或原句。
 3. 作者可见回复与报告按 [references/author-facing.md](references/author-facing.md) 说白话、编号带人话名，`author_message` 原意转述。
-4. 脚本用 `node`（18+），Stage 4 关系图用 Python（见 stage4-characters-settings.md）。`{story-long-analyze skill 根}` 为本目录，`{拆文目录}` 为 `deconstructions/{书名}/`。首次拆书存 TXT 至 `{拆文目录}/原文/原文.txt`（非 UTF-8 先转 UTF-8）。不足 2 万字或无章标题建议改用 `/story-short-analyze`（作者坚持或导入调用则照常按长篇拆；无章标题时 `build_chapter_index.js` 加 `--allow-single-chapter` 按整篇单章建表）。
+4. 脚本用 `node`（18+），Stage 4 关系图用 Python（见 stage4-characters-settings.md）。`{story-long-analyze skill 根}` 为本目录，`{拆文目录}` 为 `deconstructions/{书名}/`。首次拆书存 TXT 至 `{拆文目录}/source/原文.txt`（非 UTF-8 先转 UTF-8）。不足 2 万字或无章标题建议改用 `/story-short-analyze`（作者坚持或导入调用则照常按长篇拆；无章标题时 `build_chapter_index.js` 加 `--allow-single-chapter` 按整篇单章建表）。
 
 ## 按时刻读
 
@@ -57,7 +57,7 @@ node "{story-long-analyze skill 根}/scripts/inspect_existing_assets.js" --root 
 | `recommended_path` | 动作 |
 |---|---|
 | `new_analysis` | Stage 0 建索引 → Stage 1 → 停下来问 → Stage 2–6 |
-| `continue_partial` | 补缺索引与前三章深拆/`快速预览.md`（不覆已有）标 `stage1` → `plan --intent continue` 补缺章 → Stage 3–6 |
+| `continue_partial` | 补缺索引与前三章深拆/`preview.md`（不覆已有）标 `stage1` → `plan --intent continue` 补缺章 → Stage 3–6 |
 | `direct_use` | 完整旧成果直接使用，不建索引不读原文；要求增强才 `plan --intent enhance` |
 | `repair_stages` | 逐章已齐只缺后续产物：按下表逐项补 |
 | `enhance_existing` | 有逐章但不成套：总章数不明先建索引再查；缺摘要 `plan --intent continue` 从旧成果补；增强用 `--intent enhance` |
@@ -72,7 +72,7 @@ node "{story-long-analyze skill 根}/scripts/inspect_existing_assets.js" --root 
 
 ### 固定交付接口
 
-`拆文报告.md`、`概要.md`、`快速预览.md`、`文风.md`、`章节/第1–3章_深度拆解.md`、`章节/第N章_摘要.md`、`剧情/README.md`、`剧情/故事线.md`、剧情单元、`剧情/节奏.md`、`剧情/情绪模块.md`、`剧情/散落情节.md`、`角色/`、`设定/`、`人物关系图/`、`chapter_index.csv`、`_progress.md`、`_analysis_cache/`、`_style-sample.txt`。
+`report.md`、`summary.md`、`preview.md`、`文风.md`、`chapters/第1–3章_深度拆解.md`、`chapters/第N章_摘要.md`、`plot/README.md`、`plot/故事线.md`、剧情单元、`plot/节奏.md`、`plot/情绪模块.md`、`plot/散落情节.md`、`characters/`、`settings/`、`relations/`、`chapter_index.csv`、`_progress.md`、`_analysis_cache/`、`_style-sample.txt`。
 
 ## 各阶段要点与状态
 

@@ -379,7 +379,7 @@ function charsByChapter(rows) {
 }
 
 function summaryPath(root, chapter) {
-  return path.join(root, "章节", `第${chapter}章_摘要.md`);
+  return path.join(decon(root).dir("chapters"), `第${chapter}章_摘要.md`);
 }
 
 function cacheComplete(filePath) {
@@ -1277,9 +1277,9 @@ function stageRequiredOutputs(root, stage) {
     const expected = inspect(root, null).expected_chapters || 3;
     const required = [];
     for (let ch = 1; ch <= Math.min(3, expected); ch += 1) {
-      required.push(`章节/第${ch}章_深度拆解.md`);
+      required.push(`chapters/第${ch}章_深度拆解.md`);
     }
-    required.push("快速预览.md");
+    required.push("preview.md");
     if (existsPath(path.join(root, "_style-sample.txt"))) {
       required.push("_style-sample.txt");
     }
@@ -1292,31 +1292,31 @@ function stageRequiredOutputs(root, stage) {
     }
     const required = [];
     for (let ch = 1; ch <= expected; ch += 1) {
-      required.push(`章节/第${ch}章_摘要.md`);
+      required.push(`chapters/第${ch}章_摘要.md`);
     }
     return required;
   }
   if (stage === "stage3") {
-    return ["剧情/情绪模块.md", "剧情/节奏.md"];
+    return ["plot/情绪模块.md", "plot/节奏.md"];
   }
   if (stage === "stage4") {
-    const characterFiles = listMdFiles(path.join(root, "角色"), false).filter(
+    const characterFiles = listMdFiles(decon(root).dir("characters"), false).filter(
       (p) => path.basename(p) !== "角色关系.md" && fileSize(p) > 0
     );
-    const settingFiles = listMdFiles(path.join(root, "设定"), true).filter((p) => fileSize(p) > 0);
+    const settingFiles = listMdFiles(decon(root).dir("settings"), true).filter((p) => fileSize(p) > 0);
     const missing = [];
-    if (!characterFiles.length) missing.push("角色/*.md");
-    if (!settingFiles.length) missing.push("设定/**/*.md");
+    if (!characterFiles.length) missing.push("characters/*.md");
+    if (!settingFiles.length) missing.push("settings/**/*.md");
     if (missing.length) {
       throw new RunError("stage_output_missing", missing.join(","));
     }
     return [relPosix(root, characterFiles[0]), relPosix(root, settingFiles[0])];
   }
   if (stage === "stage5") {
-    return ["拆文报告.md"];
+    return ["report.md"];
   }
   if (stage === "stage6") {
-    return ["文风.md"];
+    return ["style.md"];
   }
   throw new RunError("stage_unknown", stage);
 }
@@ -1327,14 +1327,14 @@ function markStageCommand(args) {
     if (args.stage !== "stage5") {
       throw new RunError("prepare_stage_unsupported", args.stage);
     }
-    const reportPath = path.join(root, "拆文报告.md");
-    const backupPath = path.join(root, "_analysis_cache", "legacy", "拆文报告.md");
+    const reportPath = decon(root).path("report");
+    const backupPath = path.join(decon(root).dir("cache"), "legacy", "report.md");
     let created = false;
     let selectedBackup = backupPath;
     if (isFile(reportPath)) {
       const reportData = fs.readFileSync(reportPath);
       if (existsPath(backupPath) && !fs.readFileSync(backupPath).equals(reportData)) {
-        selectedBackup = path.join(path.dirname(backupPath), `拆文报告.${sha256(reportData).slice(0, 12)}.md`);
+        selectedBackup = path.join(path.dirname(backupPath), `report.${sha256(reportData).slice(0, 12)}.md`);
       }
       if (!existsPath(selectedBackup)) {
         atomicWrite(selectedBackup, reportData);
@@ -1484,7 +1484,7 @@ function digestCommand(args) {
     if (!fields.length && args.points === "none") {
       throw new RunError("digest_empty_request", "pass --fields and/or --points");
     }
-    const chapterDir = path.join(root, "章节");
+    const chapterDir = decon(root).dir("chapters");
     const chapterFiles = new Map();
     if (isDir(chapterDir)) {
       for (const name of fs.readdirSync(chapterDir).sort()) {
