@@ -21,6 +21,7 @@
     "test:dsh": "pnpm test:dsh:native",
     "test:dsh:native": "tsx scripts/native-dsh-smoke.ts",
     "test:dsh:real": "tsx scripts/native-dsh-real.ts",
+    "test:layout": "node --test scripts/tests/creative-layout.test.mjs",
     "test:release": "node --test scripts/release.test.mjs",
     "test:upstream-updates": "node --test scripts/upstream-updates.test.mjs",
     "upstream:updates": "node scripts/upstream-updates.mjs --dry-run",

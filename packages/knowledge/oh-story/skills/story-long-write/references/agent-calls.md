@@ -18,7 +18,7 @@ Prompt：
 ```text
 项目目录：{书目录}
 任务包：{任务包路径}
-先完整读取任务包（已内置对应 flow 手册、白话模板与流派包；细纲任务另附本批卷纲取段），严格按包内要求落盘；作者已定的决定在 设定/题材定位.md。
+先完整读取任务包（已内置对应 flow 手册、白话模板与流派包；细纲任务另附本批卷纲取段），严格按包内要求落盘；作者已定的决定在 settings/premise.md。
 交付后只回：写了哪些文件、核心要点、要作者定的事（无写「无」）。
 ```
 
@@ -36,7 +36,7 @@ Prompt：
   任务描述：审查+去AI味
   检查范围：第 {N} 章
   流派包：{匹配到的 agent-references/genre-styles/{流派}.md}
-  文风路径：{设定/文风.md 路径，无写「无」}
+  文风路径：{settings/style.md 路径，无写「无」}
   作者偏好：{prose_style 查询 lines，无写「无」}
   触发项：{chapter check 报出的 blocking / review_required 行号与类别}
   执行边界：按 deslop-guide.md 三层方法与 banned-words.md 词表定点修复，不误删正常网文短段、直写情绪与合理反应词；不新增剧情。
@@ -60,6 +60,6 @@ Prompt：
 
 ## 4. character-designer / consistency-checker / story-explorer（按需）
 
-- **character-designer**（仅作者明确要求深化单人设时）：`项目目录：{书目录}\n任务类型：角色设定\n对象与要求：{角色与要求}`，确认后写进 `设定/角色/`。
+- **character-designer**（仅作者明确要求深化单人设时）：`项目目录：{书目录}\n任务类型：角色设定\n对象与要求：{角色与要求}`，确认后写进 `settings/characters/`。
 - **consistency-checker**（申报非 `0` 或日更批末一次）：`项目目录：{书目录}\n检查范围：{章节}\n检查类型：事实冲突+伏笔断线+角色属性不一致\n本章新增申报：{申报表或 0}\n状态：last_committed_chapter={N}，state_revision={R}`。只读相关设定与追踪条目，按 S1–S4 报出并给登记/修复/先问作者建议。
 - **story-explorer**（召回降档不成立时）：查询 `benchmark_style_load`，传项目目录、章号、目标基调与爽点类型，返回 `style_profile_path`、情绪模块、节奏、匹配章、**原文语感锚点片段**与 `gaps`。

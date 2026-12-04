@@ -17,6 +17,7 @@
 
 const fs = require('fs')
 const path = require('path')
+const layoutCore = require('./layout.js')
 
 // 小节大纲按列名找列，不按位置：新旧列名都认，老书的 小节大纲.md 不迁移也能继续写。
 // 第一个名字是现行列名（SKILL.md 的小节大纲模板），其余是旧名。
@@ -63,14 +64,11 @@ function verify(projectDir, options = {}) {
   const strict = Boolean(options && options.strict)
   const project = path.resolve(projectDir)
   const skillRoot = path.resolve(__dirname, '..')
-  const primarySettings = path.join(project, '设定.md')
-  const altSettings = path.join(project, '题材与大纲.md')
-  const settingsName = fs.existsSync(primarySettings)
-    ? '设定.md'
-    : (fs.existsSync(altSettings) ? '题材与大纲.md' : '设定.md')
-  const settingsFile = path.join(project, settingsName)
-  const outlineFile = path.join(project, '小节大纲.md')
-  const charactersFile = path.join(project, '人物表.md')
+  const short = layoutCore.resolveBookLayout(project)
+  const settingsFile = short.shortFile('settings')
+  const settingsName = path.basename(settingsFile)
+  const outlineFile = short.shortFile('sections')
+  const charactersFile = short.shortFile('characters')
   const settingsRead = readUtf8(settingsFile)
   const outlineRead = readUtf8(outlineFile)
   const checks = []

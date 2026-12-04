@@ -51,8 +51,8 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 本文件的"书目录""当前书"按此查找：
 
 1. 项目根 `.active-book` 指向项目内现有目录即当前书。
-2. 否则从项目根往下最多 4 层找（跳过 `.` 开头目录、`node_modules`、`拆文库/`、`对标/`），含 `追踪/`、`正文/` 子目录、`正文.md` 文件、`设定/题材定位.md`，或同时含 `设定.md` 与 `小节大纲.md` 的是书目录；找到多本又无 `.active-book` 时问作者选（同「多书切换」）。
-3. 篇幅：有 `正文/` 或 `设定/` 子目录为长篇，有 `正文.md` 或 `设定.md` 为短篇。
+2. 否则从项目根往下最多 4 层找（跳过 `.` 开头目录、`node_modules`、`deconstructions/`、`benchmarks/`），含 `tracking/`、`chapters/` 子目录、`manuscript.md` 文件、`settings/premise.md`，或同时含 `settings.md` 与 `sections.md` 的是书目录；找到多本又无 `.active-book` 时问作者选（同「多书切换」）。
+3. 篇幅：有 `chapters/` 或 `settings/` 子目录为长篇，有 `manuscript.md` 或 `settings.md` 为短篇。
 
 没找到书目录时：创建写作项目先跑 `/story-setup`；只讨论结构、选题、扫榜或拆文时直接路由。找到书目录后按目标 skill 的环境检查继续，需初始化或补部署时跑 `/story-setup`。
 

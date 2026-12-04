@@ -15,6 +15,7 @@ const path = require('node:path');
 const { performance } = require('node:perf_hooks');
 
 const wordcountCore = require('./wordcount_core.js');
+const layoutCore = require('./layout.js');
 
 const INPUT_SCHEMA_VERSION = 1;
 const TRACKING_SCHEMA_VERSION = 4;
@@ -85,8 +86,10 @@ const RETIRED_TRACKING_PATHS = [
   '时间线.md',
   '摘要',
   '时间线/事件库.json',
+  'timeline/events.json',
 ];
-const RETIRED_ARCHIVE_DIR = '_旧追踪存档';
+const RETIRED_ARCHIVE_DIRS = ['_retired-archive', '_旧追踪存档', '_舊追蹤存檔'];
+const RETIRED_ARCHIVE_DIR = RETIRED_ARCHIVE_DIRS[0];
 
 const RECOUNT_HINT =
   '修订请用 story-long-write 的 storyctl.js chapter commit（带外用 chapter accept-current-length）' +
@@ -385,8 +388,50 @@ function writeIfChanged(filePath, payload) {
   _hooks.atomicWriteText(filePath, payload);
 }
 
+function trackingLayout(project) {
+  return layoutCore.resolveBookLayout(path.resolve(String(project)));
+}
+
 function trackingRoot(project) {
-  return path.join(path.resolve(String(project)), '追踪');
+  return trackingLayout(project).dir('tracking');
+}
+
+function pickIn(base, names) {
+  const hit = names.map((name) => path.join(base, name)).find((candidate) => exists(candidate));
+  return hit || path.join(base, names[0]);
+}
+
+const VIEW_LEGACY = Object.freeze({
+  'context.md': ['上下文.md'],
+  'foreshadow.md': ['伏笔.md', '伏筆.md'],
+  'timeline/author-truth.md': ['时间线/作者真相.md', '時間線/作者真相.md'],
+  'timeline/reader-known.md': ['时间线/读者已知.md', '時間線/讀者已知.md'],
+});
+
+function resolveViewPath(tracking, relative) {
+  const direct = path.join(tracking, relative);
+  if (exists(direct)) return direct;
+  for (const legacy of VIEW_LEGACY[relative] || []) {
+    const candidate = path.join(tracking, legacy);
+    if (exists(candidate)) return candidate;
+  }
+  if (relative.startsWith('characters/')) {
+    const legacy = path.join(tracking, '角色状态', path.basename(relative));
+    if (exists(legacy)) return legacy;
+  }
+  return direct;
+}
+
+function recordsDir(tracking) {
+  return pickIn(tracking, ['records', '逐章记录', '逐章記錄']);
+}
+
+function charactersDir(tracking) {
+  return pickIn(tracking, ['characters', '角色状态', '角色狀態']);
+}
+
+function timelineDirName(tracking) {
+  return pickIn(tracking, ['timeline', '时间线', '時間線']);
 }
 
 function statePath(project) {
@@ -406,7 +451,7 @@ function withProjectWriteLock(project, fn, { timeoutSeconds = 10.0 } = {}) {
       if (err && err.code === 'EEXIST') {
         if (performance.now() >= deadline) {
           throw new TrackingError(
-            'tracking commit lock is busy or stale; retry, or remove 追踪/.tracking-commit.lock after confirming no commit is running'
+            'tracking commit lock is busy or stale; retry, or remove tracking/.tracking-commit.lock after confirming no commit is running'
           );
         }
         sleepMs(50);
@@ -440,12 +485,22 @@ function padChapter(chapter) {
   return s.padStart(Math.max(3, s.length), '0');
 }
 
+function chapterRecordName(chapter) {
+  return `ch-${padChapter(chapter)}.md`;
+}
+
 function deltaPath(tracking, chapter) {
-  return path.join(tracking, '逐章记录', `第${padChapter(chapter)}章.md`);
+  const dir = recordsDir(tracking);
+  const legacy = path.join(dir, `第${padChapter(chapter)}章.md`);
+  const canonical = path.join(dir, chapterRecordName(chapter));
+  return exists(legacy) && !exists(canonical) ? legacy : canonical;
 }
 
 function chapterWorkDir(project, chapter) {
-  return path.join(String(project), '.story', 'work', `第${padChapter(chapter)}章`);
+  const base = path.join(String(project), '.story', 'work');
+  const canonical = path.join(base, `ch-${padChapter(chapter)}`);
+  const legacy = path.join(base, `第${padChapter(chapter)}章`);
+  return exists(legacy) && !exists(canonical) ? legacy : canonical;
 }
 
 function findRetiredTrackingPaths(tracking) {
@@ -465,14 +520,17 @@ function requireNoRetiredTrackingPaths(tracking) {
   requireCondition(found.length === 0, `retired tracking files are not supported: ${found.join(', ')}`);
 }
 
-const MANAGED_EMPTY_SUBDIRS = new Set(['逐章记录', '角色状态', '时间线']);
+const MANAGED_EMPTY_SUBDIRS = new Set([
+  'records', 'characters', 'timeline',
+  '逐章记录', '逐章記錄', '角色状态', '角色狀態', '时间线', '時間線',
+]);
 
 function findPreexistingTrackingEntries(tracking) {
   if (!isDir(tracking)) return [];
   return fs
     .readdirSync(tracking)
     .filter((name) => {
-      if (name === RETIRED_ARCHIVE_DIR || name === '.tracking-commit.lock' || name.endsWith('.lock')) {
+      if (RETIRED_ARCHIVE_DIRS.includes(name) || name === '.tracking-commit.lock' || name.endsWith('.lock')) {
         return false;
       }
       if (MANAGED_EMPTY_SUBDIRS.has(name)) {
@@ -493,7 +551,7 @@ function archiveRetiredTrackingPaths(tracking) {
   for (const relative of preexisting) {
     requireCondition(
       !exists(path.join(archive, relative)),
-      `追踪/${RETIRED_ARCHIVE_DIR}/${relative} already exists; move it away before initializing`
+      `tracking/${RETIRED_ARCHIVE_DIR}/${relative} already exists; move it away before initializing`
     );
   }
   for (const relative of preexisting) {
@@ -1255,7 +1313,7 @@ function buildInitTemplate(project = null) {
   let bookTitle = '请填书名';
   if (project) {
     try {
-      const profile = path.join(path.resolve(String(project)), '设定', '题材定位.md');
+      const profile = trackingLayout(project).path('premise');
       if (exists(profile)) {
         const raw = fs.readFileSync(profile, 'utf8');
         const match = /^[ \t]*[-*+]?[ \t]*\**书名\**[ \t]*[：:][ \t]*(.+)$/m.exec(raw);
@@ -1668,29 +1726,29 @@ function mergeTransaction(state, transaction) {
 function renderViews(state) {
   const revision = state.state_revision;
   const views = {
-    '上下文.md': renderContext(state),
-    '伏笔.md': renderForeshadow(state.foreshadow, revision),
+    'context.md': renderContext(state),
+    'foreshadow.md': renderForeshadow(state.foreshadow, revision),
   };
   const { author, reader } = renderTimelineViews(state.timeline, revision);
-  views['时间线/作者真相.md'] = author;
-  views['时间线/读者已知.md'] = reader;
+  views['timeline/author-truth.md'] = author;
+  views['timeline/reader-known.md'] = reader;
   for (const [name, snapshot] of Object.entries(state.characters)) {
-    views[`角色状态/${name}.md`] = renderSnapshot(name, snapshot, state.last_committed_chapter, revision);
+    views[`characters/${name}.md`] = renderSnapshot(name, snapshot, state.last_committed_chapter, revision);
   }
   return views;
 }
 
 function writeViews(tracking, views) {
-  writeIfChanged(path.join(tracking, '上下文.md'), views['上下文.md']);
-  for (const relative of Object.keys(views).filter((p) => p !== '上下文.md').sort()) {
+  writeIfChanged(path.join(tracking, 'context.md'), views['context.md']);
+  for (const relative of Object.keys(views).filter((p) => p !== 'context.md').sort()) {
     writeIfChanged(path.join(tracking, relative), views[relative]);
   }
   const expectedCharFiles = new Set(
     Object.keys(views)
-      .filter((rel) => rel.startsWith('角色状态/'))
+      .filter((rel) => rel.startsWith('characters/'))
       .map((rel) => path.basename(rel))
   );
-  const charDir = path.join(tracking, '角色状态');
+  const charDir = charactersDir(tracking);
   fs.mkdirSync(charDir, { recursive: true });
   for (const name of fs.readdirSync(charDir)) {
     if (name.endsWith('.md') && !expectedCharFiles.has(name)) {
@@ -1721,7 +1779,7 @@ function warnSizes(views, deltaPayload = null, warningsOut = null) {
       );
     }
   }
-  const contextSize = byteSize(views['上下文.md']);
+  const contextSize = byteSize(views['context.md']);
   if (contextSize > CONTEXT_MAX_BYTES) {
     emitWarning(
       `hot context is ${contextSize} bytes; recommended cap is <= ${CONTEXT_MAX_BYTES} bytes（不影响本次提交，建议精简活跃角色或状态行）`,
@@ -1731,7 +1789,7 @@ function warnSizes(views, deltaPayload = null, warningsOut = null) {
     emitWarning(`hot context is ${contextSize} bytes; target is <= ${CONTEXT_TARGET_BYTES}`, warningsOut);
   }
   for (const [relative, payload] of Object.entries(views)) {
-    if (!relative.startsWith('角色状态/')) continue;
+    if (!relative.startsWith('characters/')) continue;
     const size = byteSize(payload);
     if (size > SNAPSHOT_TARGET_BYTES) {
       const chars = charLen(payload);
@@ -1804,7 +1862,7 @@ function initializeLocked(project, document, { warningsOut = null } = {}) {
   const views = renderViews(state);
   const statePayload = jsonPayload(state);
   const archived = archiveRetiredTrackingPaths(tracking);
-  for (const sub of ['逐章记录', '角色状态', '时间线']) {
+  for (const sub of ['records', 'characters', 'timeline']) {
     fs.mkdirSync(path.join(tracking, sub), { recursive: true });
   }
   writeViews(tracking, views);
@@ -1813,7 +1871,7 @@ function initializeLocked(project, document, { warningsOut = null } = {}) {
   warnSizes(views, null, warningsOut);
   if (archived.length) {
     emit(
-      `NOTE: 旧追踪结构已原样移入 追踪/${RETIRED_ARCHIVE_DIR}/：${archived.join(', ')}；` +
+      `NOTE: 旧追踪结构已原样移入 tracking/${RETIRED_ARCHIVE_DIR}/：${archived.join(', ')}；` +
         '当前状态以本次 init 输入为准，旧文件不参与解析。',
       { error: true }
     );
@@ -1941,7 +1999,7 @@ function checkProject(project, { strict = false, warningsOut = null, driftWarnin
       driftWarnings.push({
         type: 'missing_delta',
         chapter,
-        file: `逐章记录/第${padChapter(chapter)}章.md`,
+        file: `records/${chapterRecordName(chapter)}`,
         message,
         prompt: '请询问作者：该章是否为有意跳章，或需要补交该章记录？',
       });
@@ -1952,14 +2010,14 @@ function checkProject(project, { strict = false, warningsOut = null, driftWarnin
   for (const name of state.context.active_character_names) {
     lastSnapshotUpdateByChar.set(name, state.imported_through_chapter);
   }
-  const deltaDir = path.join(tracking, '逐章记录');
+  const deltaDir = recordsDir(tracking);
   if (isDir(deltaDir)) {
     for (const name of fs.readdirSync(deltaDir).sort()) {
-      if (!/^第.*章\.md$/.test(name)) continue;
+      if (!/^(?:ch-\d+\.md|第.*章\.md)$/.test(name)) continue;
       const fullPath = path.join(deltaDir, name);
-      const match = /^第(\d+)章\.md$/.exec(name);
+      const match = /^(?:ch-(\d+)\.md|第(\d+)章\.md)$/.exec(name);
       requireCondition(match !== null, `chapter delta has an invalid filename: ${name}`);
-      const chapter = asInt(Number(match[1]), `chapter delta ${name}`, { minimum: 1 });
+      const chapter = asInt(Number(match[1] || match[2]), `chapter delta ${name}`, { minimum: 1 });
       requireCondition(
         path.resolve(fullPath) === path.resolve(deltaPath(tracking, chapter)),
         `chapter delta ${chapter} filename is not canonical`
@@ -2013,7 +2071,7 @@ function checkProject(project, { strict = false, warningsOut = null, driftWarnin
   }
   const expectedViews = renderViews(state);
   for (const [relative, expected] of Object.entries(expectedViews)) {
-    const filePath = path.join(tracking, relative);
+    const filePath = resolveViewPath(tracking, relative);
     if (!exists(filePath)) {
       if (strict) {
         throw new TrackingError(`derived view is missing: ${relative}`);
@@ -2046,10 +2104,10 @@ function checkProject(project, { strict = false, warningsOut = null, driftWarnin
   }
   const expectedCharFiles = new Set(
     Object.keys(expectedViews)
-      .filter((rel) => rel.startsWith('角色状态/'))
+      .filter((rel) => rel.startsWith('characters/'))
       .map((rel) => path.basename(rel))
   );
-  const charDir = path.join(tracking, '角色状态');
+  const charDir = charactersDir(tracking);
   const actualCharFiles = new Set(isDir(charDir) ? fs.readdirSync(charDir).filter((n) => n.endsWith('.md')) : []);
   const sameFiles =
     actualCharFiles.size === expectedCharFiles.size &&
@@ -2073,7 +2131,7 @@ function checkProject(project, { strict = false, warningsOut = null, driftWarnin
     });
     emit(`WARNING: ${message}`, { error: true });
   }
-  const proseDir = path.join(path.resolve(String(project)), '正文');
+  const proseDir = trackingLayout(project).dir('chapters');
   if (isDir(proseDir) && isPlainObject(state.wordcount_records)) {
     const recordedChapters = Object.keys(state.wordcount_records)
       .map((k) => Number(k))
@@ -2098,7 +2156,7 @@ function checkProject(project, { strict = false, warningsOut = null, driftWarnin
         continue;
       }
       if (currentSha !== record.body_sha256) {
-        const relFile = path.join('正文', path.basename(bodyPath)).replace(/\\/g, '/');
+        const relFile = trackingLayout(project).rel(bodyPath);
         const message =
           `第${chapter}章正文（${path.basename(bodyPath)}）的 body_sha256 与已提交追踪记录不一致` +
           `（记录 ${record.body_sha256.slice(0, 12)}…，现为 ${currentSha.slice(0, 12)}…；` +
@@ -2228,14 +2286,14 @@ function draftTransaction(project, chapter, { state = null, allowGap = false } =
     const match = titleRe.exec(outline);
     if (match) title = match[1].trim();
   } catch {
-    const outlineDir = path.join(String(project), '大纲');
+    const outlineDir = trackingLayout(project).dir('outline');
     if (isDir(outlineDir)) {
-      const outlineRe = /^细纲_第(\d+)章/;
+      const outlineRe = /^(?:chapter-(\d{3})|[細细][綱纲]_第(\d+)章)/;
       const candidates = fs
         .readdirSync(outlineDir)
         .filter((n) => {
           const m = outlineRe.exec(n);
-          return m && Number(m[1]) === chapter && n.endsWith('.md');
+          return m && Number(m[1] || m[2]) === chapter && n.endsWith('.md');
         })
         .sort();
       for (const name of candidates) {
@@ -2585,7 +2643,7 @@ function main(argv = process.argv.slice(2)) {
       let fill;
       if (document.mode === 'revision' && !recordPrefilled) {
         fill =
-          `这是修订，但本章逐章记录缺失或读不了（追踪/逐章记录/第${padChapter(args.chapter)}章.md），delta 没有预填：` +
+          `这是修订，但本章逐章记录缺失或读不了（tracking/records/ch-${padChapter(args.chapter)}.md），delta 没有预填：` +
           '按修订后正文把本章完整记录整份写上（结果、承诺、角色变化、伏笔、时间线、约束），没写的项不会进记录。' +
           '角色快照、伏笔、时间线写截至最新已写章的当前值（已有核心角色的当前快照见 snapshot_files）；已兑现的长期约束/连贯性风险可从 context 删掉并把原文放进 delta.retired_context_items（角色退役仍仅限 append）。' +
           '正文改过就用 story-long-write 的 storyctl.js chapter commit 提交（重新计数并清理本章工作目录）。' +

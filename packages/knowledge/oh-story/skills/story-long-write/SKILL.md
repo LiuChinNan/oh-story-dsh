@@ -22,12 +22,20 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 - **22 份流派包（按书只读命中 1 份）**：男频 `references/genre-styles/都市脑洞系统.md`、`references/genre-styles/都市日常神豪.md`、`references/genre-styles/都市高武异能.md`、`references/genre-styles/传统玄幻仙侠.md`、`references/genre-styles/玄幻脑洞反套路.md`、`references/genre-styles/历史架空权谋.md`、`references/genre-styles/末世规则科幻.md`、`references/genre-styles/悬疑灵异.md`、`references/genre-styles/西幻游戏同人.md`、`references/genre-styles/动漫男频衍生.md`、`references/genre-styles/官场商战职场.md`、`references/genre-styles/男频年代乡村.md`；女频与双男主 `references/genre-styles/现言脑洞快穿.md`、`references/genre-styles/豪门虐恋追妻.md`、`references/genre-styles/古言宅斗重生.md`、`references/genre-styles/幻想言情仙侠.md`、`references/genre-styles/女频年代军婚.md`、`references/genre-styles/年代种田经商.md`、`references/genre-styles/女频末世天灾囤货.md`、`references/genre-styles/青春甜宠文娱.md`、`references/genre-styles/双男主.md`；兜底 `references/genre-styles/通用长篇.md`。
 - **R-18 男性向扩展**：题材定位声明男性向 R-18 尺度（男凝向）的书，立项、排纲、写作、审查与去味全程加读 `references/r18-male-gaze.md`（尺度分级、男凝三轴、亲密场工法、禁忌引擎、防疲劳三闸与卖座结构；尺度问题上它优先于通用默认值与去味词表）；流派包改读男凝包 `references/genre-styles/` 下 `R18男凝通用.md`、`R18男凝禁忌危险.md`（按亚类型命中 1 份，未命中用 `R18男凝通用.md` 兜底，不与全龄包混读）；只声明 R-18 的女性向／腐向书不加载本扩展，只适用 deslop 的 R-18 豁免；未声明不读。
-- 派 `story-architect` 时主会话读对应流程手册与 `agent-calls.md`；派 `narrative-writer` 时由它按自身读取表读，不得用临时 prompt 替代。写正文/改稿前读本书 `设定/文风.md`。
+- 派 `story-architect` 时主会话读对应流程手册与 `agent-calls.md`；派 `narrative-writer` 时由它按自身读取表读，不得用临时 prompt 替代。写chapters/改稿前读本书 `settings/style.md`。
 - **记下本轮约束**：重读请求、细纲与卷纲，原样记下字数范围、必发生、禁发生、时间锚与停笔点；参考文件不覆盖既定事实，作者字数范围写入细纲「字数范围」。
 
 > 专业 agent 只查当前宿主：Claude `.claude/agents`、OpenCode `.opencode/agents`、Codex `.codex/agents` TOML、Antigravity `.agents/agents`（`invoke_subagent` + 同名 `TypeName`）；ZCode 查已启用插件注册角色，用 `Agent` 工具按实际 schema 派发，不要求 `.zcode/agents`。返回 unknown agent 按降级处理，不因他端目录存在而降级。
 >
 > 版本：项目根 `.story-deployed` 的 `agents_version` 与 `agents_version: 47` 不一致时照常检查并 spawn，只提示一句「写作助手是旧版，运行 /story-setup（ZCode 先更新插件）后新开会话」；大于 47 时补充提示先更新 oh-story-claudecode。仅当前宿主角色缺失或无调用能力时降级 solo/direct，对作者只说「这次我自己写」。
+
+## 项目目录与语言（权威）
+
+目录形状、设定档名与内容语言，一律以 [references/artifact-layout.md](references/artifact-layout.md) 为准：结构名（`settings/`、`outline/`、`chapters/`、`tracking/`、`benchmarks/`、`deconstructions/`）固定英文，只有书名目录保留任意语言；设定档名默认英文，可由 `spec_file_names` 切到 zh-CN／zh-TW；设定／大纲／追踪三层的叙述语言由书内 `.story/config.json` 的 `spec_language` 决定（`en`／`zh-CN`／`zh-TW`，缺省 `zh-CN`）。
+
+- 解析与建立走 `node {skill 根}/scripts/layout.js`；一次性改名走 `node {skill 根}/scripts/migrate-layout.js --project {书目录}`（默认乾跑，加 `--apply` 才动磁盘）。
+- 读写规则：读取英文名优先，其次繁中旧名，再次简中旧名；写入只写英文名，不新建旧名。symlink 层（例如指到 `wiki-root/raw/` 的 `settings/`）只报告、不改名。
+- 本文件与 flow-* 手册里的路径例子正在分批换成英文树；例子与本契约不一致时，以契约与解析器为准。
 
 ## 平台与男女频速查
 
@@ -47,7 +55,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 | 场景 | 触发条件 | 执行流程 |
 |---|---|---|
 | **结构讨论** | "只讨论/推敲故事结构" | 只交方案，不建工程、不写文件 |
-| **大纲规划** | "写大纲/规划剧情/规划第X卷/开新卷" | 走 `flow-opening-plan.md` 到卷纲后停，不出细纲、不建追踪 |
+| **大纲规划** | "写outline/规划剧情/规划第X卷/开新卷" | 走 `flow-opening-plan.md` 到卷纲后停，不出细纲、不建追踪 |
 | **细纲规划** | "出细纲/补纲/扩纲/写或修改第N章细纲" | 走 `flow-outline.md`；只补/改点名范围，不写正文 |
 | **开书** | "帮我开书"（未限层级） | 定方向 → 定设定 → 出卷纲 → 前 10 章细纲，**最远停在细纲交付，不自动写正文** |
 | **定设定** | "定设定"，或有题材定位缺角色关系 | 走 `flow-opening-plan.md` 定设定后停 |
@@ -67,7 +75,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 - `{skill 根}` 为本 skill 目录。
 - **卷纲严禁整读**：一律走 `node {skill 根}/scripts/outline_view.js --chapter {章号} {卷纲路径}`（或 `--unit`/`--contract`/`--toc`）。
-- **追踪统一走事务脚本**：读写走 `node {skill 根}/scripts/tracking_commit.js` 与 `storyctl.js`，主数据在 `追踪/_tracking-state.json`，派生视图自动生成不手改（见 `references/tracking-protocol.md`）。
+- **追踪统一走事务脚本**：读写走 `node {skill 根}/scripts/tracking_commit.js` 与 `storyctl.js`，主数据在 `tracking/_tracking-state.json`，派生视图自动生成不手改（见 `references/tracking-protocol.md`）。
 - **新增物三级**（排纲、正文、处置共用；只看下章需不需要知道它存在过）：
   - **直接写**：微连接、路人、器物、地名细部、一次性对话、现场细节；不申报。
   - **补上并记下**：具名配角、势力、复用地点属性、能力形态、规矩、刻度、新伏笔、新关系或承诺、留给主角的物件；排纲先落档再引用，正文照写并逐条进申报表（无写 `0`；末行「本章没写成的」），主会话核对入追踪；新伏笔按本卷伏笔表顺号追加（不算改卷纲）。

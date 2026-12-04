@@ -1,13 +1,13 @@
 # 汇报与激活时刻
 
-Phase 5 只读本文件和导入记录（`{书目录}/.story/work/导入记录.md`），不重读迁移规则。
+Phase 5 只读本文件和导入记录（`{书目录}/.story/work/import-log.md`），不重读迁移规则。
 
 ## Step 1：收尾自检
 
 未通过先回对应时刻修：
 - 导入记录此前进度均已勾选（短篇跳过细纲与追踪）。
-- **长篇**：`正文/` 章数 = 导入章数；每章有 `大纲/细纲_第XXX章.md` 且全量跑 `node {story-import skill 根}/scripts/check-outline-contract.js --json {书目录}/大纲/细纲_第*.md` 无 `hard_failures`；跑 `node {story-import skill 根}/scripts/tracking_commit.js check --project {书目录}` 无 `drift_warnings`；无卷界者已确认卷划分；`拆文库/{导入书名}/` 未复制进 `对标/`。
-- **短篇**：`正文.md`、`设定.md`、`小节大纲.md` 齐全，未建 `追踪/`、`大纲/`、`正文/`。
+- **长篇**：`chapters/` 章数 = 导入章数；每章有 `outline/chapter-XXX.md` 且全量跑 `node {story-import skill 根}/scripts/check-outline-contract.js --json {书目录}/outline/细纲_第*.md` 无 `hard_failures`；跑 `node {story-import skill 根}/scripts/tracking_commit.js check --project {书目录}` 无 `drift_warnings`；无卷界者已确认卷划分；`deconstructions/{导入书名}/` 未复制进 `benchmarks/`。
+- **短篇**：`manuscript.md`、`settings.md`、`sections.md` 齐全，未建 `tracking/`、`outline/`、`chapters/`。
 
 ## Step 2：导入完成报告
 
@@ -56,5 +56,5 @@ Phase 5 只读本文件和导入记录（`{书目录}/.story/work/导入记录.m
 ## Step 3：项目激活
 
 - 将 `.active-book` 指向 `{导入书名}` 目录，在导入记录勾「汇报与激活」。
-- 确认目录可被写作 skill 识别（长篇 `正文/` + `大纲/`；短篇 `正文.md` + `设定.md` + `小节大纲.md`）。
+- 确认目录可被写作 skill 识别（长篇 `chapters/` + `outline/`；短篇 `manuscript.md` + `settings.md` + `sections.md`）。
 - 可选验证：当前宿主 `story-explorer` 可用时，可派发交叉验证（Prompt：`项目目录：{dir}\n查询类型：progress\n查询参数：导入验证`）。

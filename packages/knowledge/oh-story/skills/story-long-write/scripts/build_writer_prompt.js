@@ -45,7 +45,8 @@ const MISSED_SHOWN = 8;
 const LONG_WRITE_WORKFLOWS = new Set([
   '长篇', '长篇写作', '写长篇', '长篇连载', '长篇网文', '长篇正文', 'story-long-write',
 ]);
-const WORKSPACE_MARKERS = ['.active-book', '长篇', '短篇', '拆文库'];
+const WORKSPACE_MARKERS = ['.active-book', '长篇', '短篇', '拆文库', 'deconstructions'];
+const layoutCore = require('./layout.js');
 const GENRE_CARD_DIR = path.resolve(__dirname, '..', 'references', 'genre-styles');
 const FALLBACK_CARD = path.join(GENRE_CARD_DIR, '通用长篇.md');
 
@@ -151,7 +152,7 @@ function findChapterFile(directory, chapter, prefix) {
   return null;
 }
 
-const RANGE_OUTLINE_RE = /^细纲_第(\d+)[-–—~～至到]第?(\d+)章.*\.md$/;
+const RANGE_OUTLINE_RE = /^(?:chapter-0*(\d+)-0*(\d+)|[細细][綱纲]_第(\d+)[-–—~～至到]第?(\d+)章.*)\.md$/;
 
 function extractChapterSlice(text, chapter) {
   const lines = text.split(/\r?\n/);
@@ -170,16 +171,26 @@ function extractChapterSlice(text, chapter) {
 }
 
 function findOutlineFile(outlineDir, chapter) {
-  const direct = findChapterFile(outlineDir, chapter, '细纲_');
-  if (direct) return { file: direct, fromRangeFile: false };
   if (!isDir(outlineDir)) return null;
-  for (const name of fs.readdirSync(outlineDir).sort()) {
+  const names = fs.readdirSync(outlineDir).sort();
+  const singleMatchers = [
+    new RegExp(`^chapter-0*${chapter}\\.md$`, 'i'),
+    new RegExp(`^[細细][綱纲]_第0*${chapter}章.*\\.md$`),
+  ];
+  for (const name of names) {
+    const full = path.join(outlineDir, name);
+    if (!isFile(full) || name.includes('_原稿_')) continue;
+    if (singleMatchers.some((pattern) => pattern.test(name))) {
+      return { file: full, fromRangeFile: false };
+    }
+  }
+  for (const name of names) {
     const full = path.join(outlineDir, name);
     if (!isFile(full) || name.includes('_原稿_')) continue;
     const match = RANGE_OUTLINE_RE.exec(name);
     if (!match) continue;
-    const start = Number(match[1]);
-    const end = Number(match[2]);
+    const start = Number(match[1] || match[3]);
+    const end = Number(match[2] || match[4]);
     if (Number.isInteger(start) && Number.isInteger(end) && start <= chapter && chapter <= end) {
       return { file: full, fromRangeFile: true };
     }
@@ -234,9 +245,30 @@ function unitIdFrom(field) {
   return match ? match[1] || match[0] : null;
 }
 
+function bookLayout(project) {
+  return layoutCore.resolveBookLayout(path.resolve(String(project)));
+}
+
+function premisePath(project) {
+  return bookLayout(project).path('premise');
+}
+
+function authorMemoryDir(root) {
+  const base = path.join(root, '.story');
+  for (const name of ['author-memory', '作者記憶', '作者记忆']) {
+    if (isDir(path.join(base, name))) return path.join(base, name);
+  }
+  return path.join(base, 'author-memory');
+}
+
+function hasBookLevelMemory(root) {
+  const dir = authorMemoryDir(root);
+  return ['book-level', '书级', '書級'].some((name) => isDir(path.join(dir, name)));
+}
+
 function ownNames(project) {
   const names = new Set([path.basename(project)]);
-  const text = stripHtmlComments(readText(path.join(project, '设定', '题材定位.md')));
+  const text = stripHtmlComments(readText(premisePath(project)));
   const match = /^[ \t]*[-*+]?[ \t]*\**书名\**[ \t]*[：:][ \t]*(.+)$/m.exec(text);
   if (match && !match[1].includes('{')) {
     const cleaned = match[1].replace(/[（(][^）)]*[）)]/g, '').trim().replace(/^《+|》+$/g, '');
@@ -246,7 +278,7 @@ function ownNames(project) {
 }
 
 function benchmarkRegistry(project) {
-  const text = stripHtmlComments(readText(path.join(project, '设定', '题材定位.md')));
+  const text = stripHtmlComments(readText(premisePath(project)));
   const values = [];
   for (const label of ['主对标书', '对标']) {
     const re = new RegExp(`^[ \\t>]*(?:[-*+][ \\t]*)?\\**${label}\\**[ \\t]*[：:][ \\t]*(.*)$`, 'gm');
@@ -317,18 +349,18 @@ function truncateChars(text, maxChars) {
 }
 
 function recentTimelineAnchors(project) {
-  const stateFile = path.join(project, '追踪', '_tracking-state.json');
+  const stateFile = path.join(bookLayout(project).dir('tracking'), '_tracking-state.json');
   if (!isFile(stateFile)) return null;
   const raw = readText(stateFile);
-  if (!raw) return { error: '追踪/_tracking-state.json 为空或不可读，请先修复或重新 /story-import，不能带着损毁状态继续写正文' };
+  if (!raw) return { error: 'tracking/_tracking-state.json 为空或不可读，请先修复或重新 /story-import，不能带着损毁状态继续写正文' };
   let state;
   try {
     state = JSON.parse(raw);
   } catch (err) {
-    return { error: `追踪/_tracking-state.json 无法解析（${err.message}），请先修复或重新 /story-import，不能带着损毁状态继续写正文` };
+    return { error: `tracking/_tracking-state.json 无法解析（${err.message}），请先修复或重新 /story-import，不能带着损毁状态继续写正文` };
   }
   if (!state || typeof state !== 'object' || Array.isArray(state)) {
-    return { error: '追踪/_tracking-state.json 顶层不是合法对象，请先修复或重新 /story-import' };
+    return { error: 'tracking/_tracking-state.json 顶层不是合法对象，请先修复或重新 /story-import' };
   }
   let events = [];
   if (state.timeline && typeof state.timeline === 'object' && !Array.isArray(state.timeline)) {
@@ -417,7 +449,7 @@ function recentTimelineAnchors(project) {
 }
 
 function previousChapterTail(project, chapter) {
-  const prev = findChapterFile(path.join(project, '正文'), chapter - 1, '');
+  const prev = findChapterFile(bookLayout(project).dir('chapters'), chapter - 1, '');
   const text = prev ? readText(prev) : null;
   if (!text) return { prev, tail: null };
   const nonEmpty = text.replace(/\s+$/, '').split(/\r?\n/).filter((ln) => ln.trim());
@@ -433,7 +465,7 @@ function previousChapterTail(project, chapter) {
 
 function scopedMemoryValues(workspace) {
   const values = { genre: new Set(), workflow: new Set() };
-  const state = readText(path.join(workspace, '.story', '作者记忆', '_author-memory-state.json'));
+  const state = readText(path.join(authorMemoryDir(workspace), '_author-memory-state.json'));
   let items = [];
   try {
     const parsed = state ? JSON.parse(state) : {};
@@ -459,7 +491,7 @@ function scopedMemoryValues(workspace) {
 }
 
 function memoryStateKind(directory) {
-  const text = readText(path.join(directory, '.story', '作者记忆', '_author-memory-state.json'));
+  const text = readText(path.join(authorMemoryDir(directory), '_author-memory-state.json'));
   if (!text) return null;
   let document;
   try {
@@ -492,7 +524,7 @@ function findWorkspace(project) {
   if (parent !== resolved && ['长篇', '短篇'].includes(path.basename(parent))) {
     return { workspace: path.dirname(parent), recognised: true };
   }
-  if (memoryStateKind(resolved) === 'project' || isDir(path.join(resolved, '.story', '作者记忆', '书级'))) {
+  if (memoryStateKind(resolved) === 'project' || hasBookLevelMemory(resolved)) {
     return { workspace: resolved, recognised: true };
   }
   let home = null;
@@ -514,7 +546,7 @@ function findWorkspace(project) {
 }
 
 function genreLine(project) {
-  const text = stripHtmlComments(readText(path.join(project, '设定', '题材定位.md')));
+  const text = stripHtmlComments(readText(premisePath(project)));
   const labels = ['题材参考包', '题材类型', '流派', '题材', '主类型', '子类型'];
   const parts = [];
   for (const label of labels) {
@@ -593,7 +625,7 @@ function genreChannelTier(cardBasename, affinity, isStrictBl = false) {
 const UMBRELLA_ALIASES = new Set(['幻想言情', '现代言情', '古代言情']);
 
 function matchGenreCards(project) {
-  const profileText = stripHtmlComments(readText(path.join(project, '设定', '题材定位.md')));
+  const profileText = stripHtmlComments(readText(premisePath(project)));
   const raw = genreLine(project).toLowerCase();
   const affinity = detectChannelAffinity(profileText, raw);
   const hasBgCue = affinity === 'female' || affinity === 'male' || BG_CHANNEL_CUE_RE.test(raw);
@@ -670,12 +702,15 @@ function matchGenreCards(project) {
 
 function benchmarkSearchRoots(project) {
   const { workspace } = findWorkspace(project);
+  const book = bookLayout(project);
+  const workspaceLayout = layoutCore.resolveWorkspaceLayout(workspace);
   const roots = [
-    path.join(project, '对标'),
-    path.join(project, '拆文库'),
+    book.dir('benchmarks'),
+    book.dir('benchmarks'),
+    path.join(path.dirname(project), 'deconstructions'),
     path.join(path.dirname(project), '拆文库'),
   ];
-  const workspaceLibrary = path.join(workspace, '拆文库');
+  const workspaceLibrary = workspaceLayout.deconstructions;
   if (!roots.includes(workspaceLibrary)) {
     roots.push(workspaceLibrary);
   }
@@ -700,7 +735,7 @@ function benchmarkNameCandidates(raw) {
 }
 
 function rawPrimaryBenchmarkValues(project) {
-  const text = stripHtmlComments(readText(path.join(project, '设定', '题材定位.md')));
+  const text = stripHtmlComments(readText(premisePath(project)));
   const explicit = /^[ \t>]*(?:[-*+][ \t]*)?\**主对标书\**[ \t]*[：:][ \t]*(.*)$/m.exec(text);
   if (explicit) {
     const v = explicit[1].trim();
@@ -1099,7 +1134,7 @@ function collectProseSlices(text, { allowUnheadedFence = true } = {}) {
     i += 1;
   }
   if (!slices.length) {
-    // 兼容导入书/本书 设定/文风.md 使用 `## 原文语感锚点切片` + ```text 代码块
+    // 兼容导入书/本书 settings/style.md 使用 `## 原文语感锚点切片` + ```text 代码块
     let k = 0;
     while (k < lines.length) {
       const h2 = /^##\s+(.+)$/.exec(lines[k]);
@@ -1133,7 +1168,7 @@ function collectProseSlices(text, { allowUnheadedFence = true } = {}) {
     }
   }
   if (!slices.length && allowUnheadedFence) {
-    // 兼容无二级/三级切片小节头、直接放 ```text 代码块的 设定/文风.md
+    // 兼容无二级/三级切片小节头、直接放 ```text 代码块的 settings/style.md
     let inFence = false;
     let current = [];
     let blockIdx = 0;
@@ -1187,7 +1222,7 @@ function extractProseSlices(text, chapter = 1, maxSlices = 2, genreHint = '', op
 }
 
 function authorDecided(project) {
-  const text = stripHtmlComments(readText(path.join(project, '设定', '题材定位.md')));
+  const text = stripHtmlComments(readText(premisePath(project)));
   const match = /^##[ \t]*作者已定[^\n]*\n([\s\S]*?)(?=^#{1,2}[ \t]|$(?![\r\n]))/m.exec(text);
   if (!match) return { decided: null, cut: false };
   const lines = match[1]
@@ -1221,7 +1256,7 @@ function queryAuthorMemory(project) {
       missed: [],
       skipped: {},
       error:
-        '认不出创作工作区（书目录及祖先都没有 .active-book、长篇/、短篇/、拆文库/ 或项目级作者记忆），' +
+        '认不出创作工作区（书目录及祖先都没有 .active-book、长篇/、短篇/、deconstructions/ 或项目级作者记忆），' +
         '书目录里却是本书的记忆；先按 author-memory.md「存放与路由」定好 --workspace',
     };
   }
@@ -1300,11 +1335,11 @@ function queryAuthorMemory(project) {
 }
 
 function learnHeadingForm(project, chapter, title) {
-  const body = path.join(project, '正文');
+  const body = bookLayout(project).dir('chapters');
   if (!isDir(body)) {
     return {
       headingLine: null,
-      how: chapter === 1 ? '首章尚无前文标题参照，按默认格式写' : '正文/ 目录不存在',
+      how: chapter === 1 ? '首章尚无前文标题参照，按默认格式写' : 'chapters/ 目录不存在',
     };
   }
   const pattern = /^(#*)([ \t　]*)第(0*\d+)章([ \t　]*)(.*)$/;
@@ -1321,7 +1356,7 @@ function learnHeadingForm(project, chapter, title) {
     }
   }
   if (best === null) {
-    return { headingLine: null, how: '正文/ 下没有可解析标题行的既有章，写手按自身规则处理' };
+    return { headingLine: null, how: 'chapters/ 下没有可解析标题行的既有章，写手按自身规则处理' };
   }
   const hit = best[1];
   const [, level, gap1, digits, gap2] = hit;
@@ -1339,7 +1374,7 @@ function learnHeadingForm(project, chapter, title) {
 function build(project, chapter, report, options = {}) {
   const allowGap = Boolean(options && options.allowGap);
   const errors = [];
-  const outlineDir = path.join(project, '大纲');
+  const outlineDir = bookLayout(project).dir('outline');
   const outlineHit = findOutlineFile(outlineDir, chapter);
   if (outlineHit === null) {
     return { prompt: null, errors: [`必在块缺失：${outlineDir} 下没有第 ${chapter} 章细纲`] };
@@ -1370,7 +1405,7 @@ function build(project, chapter, report, options = {}) {
     `本次任务：写第 ${chapter} 章，全章一次写完。开始前先按「参考文件体系」逐行独立判定命中并读取，命中即必读，未命中不预加载；交付摘要里报出读了哪几个。`,
     `项目目录：${project}`,
     `章节：第 ${chapter} 章`,
-    `最终输出路径：${path.join(project, '正文', `第${pad3(chapter)}章_${title}.md`)}`,
+    `最终输出路径：${path.join(bookLayout(project).dir('chapters'), `第${pad3(chapter)}章_${title}.md`)}`,
   ];
   const { headingLine, how } = learnHeadingForm(project, chapter, title);
   if (headingLine) {
@@ -1381,7 +1416,7 @@ function build(project, chapter, report, options = {}) {
   }
   parts.push(`细纲文件（动笔前完整读到 EOF）：${outlineFile}`);
 
-  const stateFile = path.join(project, '追踪', '上下文.md');
+  const stateFile = bookLayout(project).path('context');
   const stateText = readText(stateFile);
   if (!stateText) {
     errors.push(`必在块缺失：读不到 ${stateFile}`);
@@ -1395,7 +1430,7 @@ function build(project, chapter, report, options = {}) {
     }
   }
 
-  const styleFile = path.join(project, '设定', '文风.md');
+  const styleFile = bookLayout(project).path('style');
   const customStyle = hasCustomStyle(readText(styleFile));
   const registry = benchmarkRegistry(project);
   const mine = ownNames(project);
@@ -1418,16 +1453,16 @@ function build(project, chapter, report, options = {}) {
   const noBenchmark = registry === 'none' || (registry === 'missing' && !hasBooks);
   if (customStyle) {
     parts.push(`文风：读 ${styleFile} 全文（本书文风；表达与通用写法冲突时按它写，不覆盖细纲事实与信息边界）`);
-    report.push('文风：本书有 设定/文风.md，已给路径');
+    report.push('文风：本书有 settings/style.md，已给路径');
   } else if (noBenchmark) {
     if (primaryGenreName) {
-      parts.push(`文风：本书没有 设定/文风.md，也不对标——按作者这次的要求和本书流派包（${primaryGenreName}）语感写`);
+      parts.push(`文风：本书没有 settings/style.md，也不对标——按作者这次的要求和本书流派包（${primaryGenreName}）语感写`);
     } else {
-      parts.push('文风：本书没有 设定/文风.md，也不对标——按作者这次的要求和通用写法写');
+      parts.push('文风：本书没有 settings/style.md，也不对标——按作者这次的要求和通用写法写');
     }
     report.push(`文风：无文风文件、无对标${registry === 'none' ? '（作者登记了不对标）' : ''}`);
   } else {
-    parts.push(`——— 文风 ———\n${SLOT_MARK} 本书没有 设定/文风.md：按 benchmark-recall.md 取主对标文风，填路径与要点`);
+    parts.push(`——— 文风 ———\n${SLOT_MARK} 本书没有 settings/style.md：按 benchmark-recall.md 取主对标文风，填路径与要点`);
     report.push('文风：无文风文件、有对标——主对标文风归主会话填');
   }
 
@@ -1477,7 +1512,7 @@ function build(project, chapter, report, options = {}) {
   }
 
   const targetEmotion = extractAny(outlineText, OUTLINE_MUST['目标情绪']);
-  const legacyCardPath = path.join(project, '设定', '题材正文提示卡.md');
+  const legacyCardPath = path.join(bookLayout(project).dir('settings'), '题材正文提示卡.md');
   const cardText = readText(legacyCardPath);
   const hasLegacyCard = substantive(cardText);
   const engine = extractAny(unitBlock || '', ENGINE_FIELD_NAMES);
@@ -1690,7 +1725,7 @@ function build(project, chapter, report, options = {}) {
           `——— 近期时间锚点（相对时间如「昨晚/昨天」须对照此表与当前故事时间）———\n${timelineAnchor.text}`,
         ]
       : []),
-    `——— 本节速记 ———\n${SLOT_MARK} 筛自 \`追踪/上下文.md\`：在场角色状态、下章承诺、连贯性风险、活跃伏笔（只给禁令，不下放作者侧真相）、本章相关卷级禁忌、久别角色是否补读快照。`,
+    `——— 本节速记 ———\n${SLOT_MARK} 筛自 \`tracking/context.md\`：在场角色状态、下章承诺、连贯性风险、活跃伏笔（只给禁令，不下放作者侧真相）、本章相关卷级禁忌、久别角色是否补读快照。`,
     `——— 涉及角色 ———\n${SLOT_MARK} 列出本章要读的角色卡（本节速记已给全状态者不列）。`
   );
 
@@ -1705,7 +1740,7 @@ function build(project, chapter, report, options = {}) {
   }
   if (hasLegacyCard) {
     parts.push(
-      `——— 兼容旧版题材正文提示卡（可选补充）———\n本书已有 ${legacyCardPath}，可按需作补充校准；与本章流派包冲突时以作者本轮要求和本书 设定/文风.md 为准。`
+      `——— 兼容旧版题材正文提示卡（可选补充）———\n本书已有 ${legacyCardPath}，可按需作补充校准；与本章流派包冲突时以作者本轮要求和本书 settings/style.md 为准。`
     );
   }
   parts.push(
@@ -1715,7 +1750,7 @@ function build(project, chapter, report, options = {}) {
   const { decided, cut } = authorDecided(project);
   if (decided) {
     const note = cut
-      ? `\n（超过 ${AUTHOR_DECIDED_CHARS} 字已截断，其余见 ${path.join(project, '设定', '题材定位.md')}「作者已定」，动笔前读完）`
+      ? `\n（超过 ${AUTHOR_DECIDED_CHARS} 字已截断，其余见 ${premisePath(project)}「作者已定」，动笔前读完）`
       : '';
     parts.push(
       `——— 作者已定（本书的决定，高于作者记忆，与细纲冲突以细纲为准并在交付摘要里说明）———\n${decided}${note}`
@@ -1851,12 +1886,13 @@ function main(argv = process.argv.slice(2)) {
     return 2;
   }
 
-  const outlineHit = findOutlineFile(path.join(project, '大纲'), args.chapter);
+  const outlineRoot = bookLayout(project).dir('outline');
+  const outlineHit = findOutlineFile(outlineRoot, args.chapter);
   const rawOutline = outlineHit ? readText(outlineHit.file) || '' : '';
   const slicedOutline = outlineHit && outlineHit.fromRangeFile ? extractChapterSlice(rawOutline, args.chapter) || '' : rawOutline;
   const title = outlineHit ? extractTitle(slicedOutline, args.chapter) : null;
   if (title) {
-    const proseDir = path.join(project, '正文');
+    const proseDir = bookLayout(project).dir('chapters');
     const ownChapterRe = new RegExp(`^第0*${args.chapter}章`);
     const clashes = isDir(proseDir)
       ? fs

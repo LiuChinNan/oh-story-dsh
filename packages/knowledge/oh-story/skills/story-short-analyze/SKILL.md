@@ -35,10 +35,10 @@ Stage 2–6 全程由主会话完成。分析对象是用户合法持有或拥�
 
 ### Step 2：备份原文并跑实测脚本
 
-先将原文存入 `拆文库/{书名}/原文/`（复制源文件，或将贴出正文存为 `原文.md`），再运行零依赖计测脚本拿到确定性字数与网感指标（命令中的 `scripts/` 相对本 skill 根目录）：
+先将原文存入 `deconstructions/{书名}/原文/`（复制源文件，或将贴出正文存为 `原文.md`），再运行零依赖计测脚本拿到确定性字数与网感指标（命令中的 `scripts/` 相对本 skill 根目录）：
 
 ```bash
-node scripts/measure-short-metrics.js --json 拆文库/{书名}/原文/{原文文件}
+node scripts/measure-short-metrics.js --json deconstructions/{书名}/原文/{原文文件}
 ```
 
 按脚本输出的 `total_chars` 做长短篇路由：
@@ -54,7 +54,7 @@ node scripts/measure-short-metrics.js --json 拆文库/{书名}/原文/{原文�
 
 ### Step 4：续跑检查与初始化
 
-检查 `拆文库/{书名}/_meta.json`：不存在则初始化（`version: "2.1"`、`word_count`、`genre_detected`、`created_at`、`stages_completed: []`、`last_stage_in_progress: null`）进入 Stage 2；已存在则按白话问作者（不提文件名、字段名和 Stage 编号），完整续跑与存档规则见 [references/output-contract.md](references/output-contract.md)。
+检查 `deconstructions/{书名}/_meta.json`：不存在则初始化（`version: "2.1"`、`word_count`、`genre_detected`、`created_at`、`stages_completed: []`、`last_stage_in_progress: null`）进入 Stage 2；已存在则按白话问作者（不提文件名、字段名和 Stage 编号），完整续跑与存档规则见 [references/output-contract.md](references/output-contract.md)。
 
 拆到一半时（1 续跑、2 存档重拆、3 取消）：
 
@@ -79,7 +79,7 @@ node scripts/measure-short-metrics.js --json 拆文库/{书名}/原文/{原文�
 
 ## Stage 2–6：按时刻串行拆解
 
-输出固定落盘 `拆文库/{书名}/`（`原文/`、`拆文报告.md`、`情节节点.md`、`写作手法.md`、`_meta.json`，下游 `story-short-write` 按固定文件名读取，不可改名）。管道按 `2 → 3 → 4 → 5 → 6` 严格串行，分两个时刻按需读取参考；题材参考只观察实况，不跨技能读长篇资料。
+输出固定落盘 `deconstructions/{书名}/`（`原文/`、`拆文报告.md`、`情节节点.md`、`写作手法.md`、`_meta.json`，下游 `story-short-write` 按固定文件名读取，不可改名）。管道按 `2 → 3 → 4 → 5 → 6` 严格串行，分两个时刻按需读取参考；题材参考只观察实况，不跨技能读长篇资料。
 
 | 时刻 | 必读参考 | 按条件加读 | 阶段交接 |
 |---|---|---|---|
@@ -93,7 +93,7 @@ node scripts/measure-short-metrics.js --json 拆文库/{书名}/原文/{原文�
 
 <!-- author-report -->
 ```md
-《{书名}》拆完了，结果在 `拆文库/{书名}/`。
+《{书名}》拆完了，结果在 `deconstructions/{书名}/`。
 - 这篇靠什么抓人：{一句话故事核}
 - 写法速览：{一句话概括断段与对话节奏}，开篇在{导语首句/第1节前段等位置}切入冲突，收尾走{清算/火葬场/发糖/回甘/留白}
 - 最值得学的{一到三}点：{白话，各附一句原文或情节例子}

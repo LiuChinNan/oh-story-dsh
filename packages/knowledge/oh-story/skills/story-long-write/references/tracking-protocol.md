@@ -4,16 +4,16 @@
 
 ## 一、长篇项目目录树
 
-只讨论不建工程；规划阶段只建 `设定/` 与 `大纲/`，**首次写正文前才建 `追踪/`**。
+只讨论不建工程；规划阶段只建 `settings/` 与 `outline/`，**首次写正文前才建 `tracking/`**。
 
 ```text
 {书名}/
-├── 设定/           # 题材定位.md、全书梗概.md、关系.md、文风.md(可选)、角色/、势力/、世界观/
-├── 大纲/           # 大纲.md、卷纲_第X卷.md(走 outline_view.js 取段)、细纲_第XXX章.md
-├── 正文/           # 第XXX章_章名.md（写完直接落盘）
-├── 对标/{书名}/    # 从 拆文库/ 复制的章节、角色、剧情、设定、文风.md、拆文报告.md
-├── 追踪/           # _tracking-state.json(主数据)、上下文.md(7栏)、逐章记录/、角色状态/、伏笔.md、时间线/
-└── .story/         # 排纲笔记/{剧情段编号}.md、work/第NNN章/(临时文件，提交后自动删除)
+├── settings/           # premise.md、synopsis.md、relationships.md、style.md(可选)、角色/、势力/、世界观/
+├── outline/           # outline.md、volume-XX.md(走 outline_view.js 取段)、chapter-XXX.md
+├── chapters/           # 第XXX章_章名.md（写完直接落盘）
+├── benchmarks/{书名}/    # 从 deconstructions/ 复制的章节、角色、剧情、设定、style.md、拆文报告.md
+├── tracking/           # _tracking-state.json(主数据)、context.md(7栏)、records/、characters/、foreshadow.md、timeline/
+└── .story/         # outline-notes/{剧情段编号}.md、work/ch-NNN/(临时文件，提交后自动删除)
 ```
 
 ## 二、首章追踪初始化（仅 `_tracking-state.json` 不存在时）
@@ -39,8 +39,8 @@ node {skill 根}/scripts/tracking_commit.js init   --project {书目录} --input
 node {skill 根}/scripts/tracking_commit.js check  --project {书目录} [--strict]
 node {skill 根}/scripts/tracking_commit.js draft  --project {书目录} --chapter {N} [--allow-gap]
 node {skill 根}/scripts/storyctl.js chapter check  --project {书目录} --chapter {N} [--fix-punctuation] [--plain] [--min-chars MIN --max-chars MAX]
-node {skill 根}/scripts/storyctl.js chapter commit --project {书目录} --chapter {N} --input {书目录}/.story/work/第{NNN}章/tracking.json [--ack <id>:<理由> | --ack-all <理由>] [--allow-gap]
-node {skill 根}/scripts/storyctl.js chapter accept-current-length --project {书目录} --chapter {N} --input {书目录}/.story/work/第{NNN}章/tracking.json [--ack <id>:<理由>] [--force]
+node {skill 根}/scripts/storyctl.js chapter commit --project {书目录} --chapter {N} --input {书目录}/.story/work/ch-{NNN}/tracking.json [--ack <id>:<理由> | --ack-all <理由>] [--allow-gap]
+node {skill 根}/scripts/storyctl.js chapter accept-current-length --project {书目录} --chapter {N} --input {书目录}/.story/work/ch-{NNN}/tracking.json [--ack <id>:<理由>] [--force]
 ```
 
 - **`chapter check`**：`ready`（exit 0）/ `review_required`（exit 0，有风格复核项）/ `needs_decision`（exit 0，字数出带，超字附净删区间）/ `blocked`（exit 1，退化或硬伤）/ `invalid`（exit 1）/ `tool_unavailable`（exit 3）。
@@ -72,8 +72,8 @@ node {skill 根}/scripts/storyctl.js chapter accept-current-length --project {�
 }
 ```
 
-- `draft` 预填 `expected_state_revision` 并导出快照到 `work/第NNN章/snapshots/`；`append` 填 `delta` 与变化快照，`revision` 在预填记录上修订（禁交 `retired_characters`）。
+- `draft` 预填 `expected_state_revision` 并导出快照到 `work/ch-NNN/snapshots/`；`append` 填 `delta` 与变化快照，`revision` 在预填记录上修订（禁交 `retired_characters`）。
 - `context`：`init` 收 6 项；`commit` 收前 4 项（`recent_chapters`/`next_chapter_commitments` 脚本自算，手填 exit 2）。
 - `character_snapshots` 角色须同见 `character_changes`（单句过场配角可免；单章 `delta` 2048–3584B 为非阻断提醒）；`active_character_names` 仅列已有快照者（≤20）。删改约束写 `delta.retired_context_items`，退场写 `delta.retired_characters`（仅 `append`，禁同笔改快照）。
-- `timeline_events`：`reveal_status` 取 `未揭示|部分揭示|已揭示`，未揭示时 `reveal_chapter` 须为 `null`。单视图上限 65536B（`上下文.md` 7 栏：`当前位置/长期约束/核心角色状态/活跃伏笔/近三章速记/下一章承诺/连贯性风险`）。
+- `timeline_events`：`reveal_status` 取 `未揭示|部分揭示|已揭示`，未揭示时 `reveal_chapter` 须为 `null`。单视图上限 65536B（`context.md` 7 栏：`当前位置/长期约束/核心角色状态/活跃伏笔/近三章速记/下一章承诺/连贯性风险`）。
 - **长跑防漂**：① 核心角色年龄/职级锚进 `identity`，易混人名称谓进 `continuity_risks`；② 换卷定期盘点 `long_term_constraints`（留随迁老配角、未结旧账与当前上限），久未出场的核心角色记进 `continuity_risks` 或退场。

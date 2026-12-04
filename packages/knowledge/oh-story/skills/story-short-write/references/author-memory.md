@@ -6,13 +6,13 @@
 
 ## 边界与优先级
 
-从高到低：1. 安全、授权、平台交付、字数与文件协议（句长/视角/修辞/标点偏好不算硬性限制） → 2. 当前请求明确要求 → 3. 本书 `设定/文风.md`、题材定位、细纲与设定 → 4. 本书作者记忆 → 5. 题材/流程/全局作者记忆 → 6. 对标与通用方法。低优先级只补缺项，不改小说事实、审稿标准或剧情意图。
+从高到低：1. 安全、授权、平台交付、字数与文件协议（句长/视角/修辞/标点偏好不算硬性限制） → 2. 当前请求明确要求 → 3. 本书 `settings/style.md`、题材定位、细纲与设定 → 4. 本书作者记忆 → 5. 题材/流程/全局作者记忆 → 6. 对标与通用方法。低优先级只补缺项，不改小说事实、审稿标准或剧情意图。
 
 ## 存放与路由
 
-两级：`{工作区}/.story/作者记忆/` 存 global / genre / workflow（编号 `AP`）；`{书}/.story/作者记忆/` 存 book（编号 `BP`）。`作者画像.md` 与 `变更记录.md` 由 state 自动生成，勿手改（手改 `check` 报 `drift_warnings`）。
+两级：`{工作区}/.story/author-memory/` 存 global / genre / workflow（编号 `AP`）；`{书}/.story/author-memory/` 存 book（编号 `BP`）。`作者画像.md` 与 `变更记录.md` 由 state 自动生成，勿手改（手改 `check` 报 `drift_warnings`）。
 
-- `--workspace` 必传（多书根/`.active-book`/`长篇/`/`短篇/`/`拆文库/`所在目录，禁传用户主目录；独立单篇短篇未套工作区时传短篇目录）；涉及本书必传 `--book-root`。
+- `--workspace` 必传（多书根/`.active-book`/`长篇/`/`短篇/`/`deconstructions/`所在目录，禁传用户主目录；独立单篇短篇未套工作区时传短篇目录）；涉及本书必传 `--book-root`。
 - `forget` 按 `item_id` 路由，`remember`/`replace` 按 `scope.level` 路由。`replace` 不跨级：本书例外直接 `remember` 为 book；全局改本书拆 `forget` + `remember`。
 
 ## 查询
@@ -36,7 +36,7 @@
 | 明确接受助手提出的长期做法 | 记，`source=accepted_suggestion` |
 | 像长期习惯但范围含糊 | 先问「以后都这样吗？只管这本书还是都这样？」，确认再记 |
 | 与已有习惯相反 | 问换掉旧的（`replace`）还是本次例外（只照做） |
-| 一次性要求、成稿推测模式、小说设定/剧情事实 | 不记入 |
+| 一次性要求、成稿推测模式、小说settings/剧情事实 | 不记入 |
 
 `quote` 写原话，`assertion` 一句话（≤120B，超长仅 `warnings`），例外合在同一条，背景写 `reason`。`scope.level`：`book | genre | workflow | global`；`kind`：`prose_style | story_design | workflow | delivery | interaction`；`confidence`/`importance`：`low | medium | high`；`source`：`explicit_user | accepted_suggestion | manual`。
 

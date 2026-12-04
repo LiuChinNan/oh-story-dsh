@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const layoutCore = require('./layout.js');
 
 const SKILL_ROOT = path.resolve(__dirname, '..');
 const GENRE_DIR = path.join(SKILL_ROOT, 'references', 'genre-styles');
@@ -62,9 +63,10 @@ function parseGenrePacks(genreDir = GENRE_DIR) {
 }
 
 function extractGenreFromProject(projectDir) {
+  const short = layoutCore.resolveBookLayout(projectDir);
   const candidates = [
-    path.join(projectDir, '设定.md'),
-    path.join(projectDir, '设定', '题材定位.md'),
+    short.shortFile('settings'),
+    short.path('premise'),
   ];
   for (const filePath of candidates) {
     if (!fs.existsSync(filePath)) continue;

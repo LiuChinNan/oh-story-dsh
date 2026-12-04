@@ -95,13 +95,14 @@ function roleSession(root: string, label: string | undefined): Session {
 const allow = async (): Promise<PreToolDecision> => ({ kind: "allow" });
 
 function outlineDenial(chapter: number, outline: string): string {
-  return `Oh Story 阻止写入第 ${String(chapter)} 章：未找到对应的 ${outline}/细纲_第${String(chapter).padStart(3, "0")}章*.md。`
+  const padded = String(chapter).padStart(3, "0");
+  return `Oh Story 阻止写入第 ${String(chapter)} 章：未找到对应的 ${outline}/chapter-${padded}.md（旧名 细纲_第${padded}章*.md）。`
     + "先按 story-long-write 单章流程补建细纲再写正文。";
 }
 
-async function importMarker(book: string): Promise<void> {
+async function importMarker(book: string, name = "importing.md"): Promise<void> {
   await mkdir(join(book, ".story", "work"), { recursive: true });
-  await writeFile(join(book, ".story", "work", "导入中.md"), "导入《旧稿》\n");
+  await writeFile(join(book, ".story", "work", name), "导入《旧稿》\n");
 }
 
 describe("native DSH prose guards", () => {
@@ -164,7 +165,7 @@ describe("native DSH prose guards", () => {
   it("opens the import window with DSH's marker only while Tracking state is absent", async () => {
     // Upstream story-import structure-mapping-long.md: Step 1 creates 大纲/ and 追踪/,
     // Step 2 copies the manuscript into 正文/, Step 10 writes 细纲, Phase 4 runs init.
-    expect(IMPORT_MARKER).toBe(".story/work/导入中.md");
+    expect(IMPORT_MARKER).toBe(".story/work/importing.md");
     const root = await workspace("oh-story-hook-import-");
     await mkdir(join(root, "大纲"));
     await mkdir(join(root, "追踪"));
@@ -175,6 +176,14 @@ describe("native DSH prose guards", () => {
     await expect(validateStoryMutation(localDshFs(), mutation)).resolves.toBeUndefined();
     await writeFile(join(root, "追踪", "_tracking-state.json"), VALID_TRACKING_STATE);
     await expect(validateStoryMutation(localDshFs(), mutation)).resolves.toBe(outlineDenial(7, "大纲"));
+  });
+
+  it("still honors the legacy import marker name", async () => {
+    const root = await workspace();
+    await mkdir(join(root, "大纲"));
+    const mutation = { root, path: "正文/第001章.md", chapter: 1 };
+    await importMarker(root, "导入中.md");
+    await expect(validateStoryMutation(localDshFs(), mutation)).resolves.toBeUndefined();
   });
 
   it("reads the import marker from the book directory, not the workspace root", async () => {
@@ -578,7 +587,7 @@ describe("registered native hooks", () => {
     const fresh = await reminderFor(book);
     expect(fresh).toContain(escaped(postWriteReminderText("正文/第001章.md", { trackingUninitialized: true })));
     for (const step of [
-      "本书还没有 追踪/_tracking-state.json",
+      "本书还没有 tracking/_tracking-state.json",
       "draft 之前先按 story-long-write references/flow-drafting.md 与 references/tracking-protocol.md 的初始化步骤",
       "last_chapter=0 的初始化事务存书目录 .story/work/init.json",
       "运行 scripts/tracking_commit.js init，再运行 tracking_commit.js check，通过后删掉 init.json",
@@ -626,7 +635,7 @@ describe("registered native hooks", () => {
       "review_required",
       "--ack <rule-id>:<理由>",
       "mode=revision",
-      "追踪/_tracking-state.json",
+      "tracking/_tracking-state.json",
       "派生 Tracking 视图只由这些脚本写入，绝不手改"
     ]) expect(text).toContain(rule);
   });
@@ -667,7 +676,7 @@ describe("registered native hooks", () => {
     const shortRoot = await workspace("oh-story-short-gate-");
     await writeFile(join(shortRoot, "设定.md"), "# 设定\n");
     await expect(validateStoryMutation(localDshFs(), { root: shortRoot, path: "正文.md" }))
-      .resolves.toContain("缺少同目录 小节大纲.md");
+      .resolves.toContain("缺少同目录 sections.md");
     await writeFile(join(shortRoot, "小节大纲.md"), "# 小节大纲\n");
     await expect(validateStoryMutation(localDshFs(), { root: shortRoot, path: "正文.md" }))
       .resolves.toBeUndefined();
@@ -675,7 +684,7 @@ describe("registered native hooks", () => {
     await mkdir(join(shortRoot, "短篇二"));
     await writeFile(join(shortRoot, "短篇二", "设定.md"), "# 设定\n");
     await expect(validateStoryMutation(localDshFs(), { root: shortRoot, path: "短篇二/正文.md" }))
-      .resolves.toContain("短篇二/小节大纲.md");
+      .resolves.toContain("短篇二/sections.md");
 
     // 2. _tracking-state.json corruption / schema v4 / missing integer fields gate (root and multi-book)
     const trackRoot = await workspace("oh-story-track-gate-");
@@ -820,3 +829,53 @@ describe("registered native hooks", () => {
     expect(JSON.stringify(decision.additionalContexts)).toContain("正文/第005章.md");
   });
 });
+
+describe("English story layout", () => {
+  it("detects prose under chapters/ and multi-book chapters/ paths", () => {
+    expect(detectStoryMutation("write", { file_path: "chapters/第001章_开局.md" }, "/books/demo"))
+      .toMatchObject({ path: "chapters/第001章_开局.md", chapter: 1 });
+    expect(detectStoryMutation("write", { file_path: "我的书/chapters/第002章_回声.md" }, "/books"))
+      .toMatchObject({ path: "我的书/chapters/第002章_回声.md", chapter: 2 });
+    expect(detectStoryMutation("write", { file_path: "outline/chapter-001.md" }, "/books/demo")).toBeUndefined();
+  });
+
+  it("requires outline/chapter-NNN.md before a new chapter", async () => {
+    const root = await workspace("oh-story-hook-en-");
+    await mkdir(join(root, "outline"));
+    await mkdir(join(root, "tracking"));
+    const mutation = { root, path: "chapters/第001章_开局.md", chapter: 1 };
+    await expect(validateStoryMutation(localDshFs(), mutation)).resolves.toBe(outlineDenial(1, "outline"));
+    await writeFile(join(root, "outline", "chapter-001.md"), OUTLINE);
+    await expect(validateStoryMutation(localDshFs(), mutation)).resolves.toBeUndefined();
+  });
+
+  it("accepts an interval outline file for a covered chapter", async () => {
+    const root = await workspace("oh-story-hook-en-range-");
+    await mkdir(join(root, "outline"));
+    await mkdir(join(root, "tracking"));
+    await writeFile(join(root, "outline", "chapter-001-003.md"), OUTLINE);
+    await expect(validateStoryMutation(localDshFs(), { root, path: "chapters/第002章.md", chapter: 2 }))
+      .resolves.toBeUndefined();
+  });
+
+  it("blocks an empty English outline with the same 细纲 rule", async () => {
+    const root = await workspace("oh-story-hook-en-empty-");
+    await mkdir(join(root, "outline"));
+    await mkdir(join(root, "tracking"));
+    await writeFile(join(root, "outline", "chapter-001.md"), "# 第一章\n\n##　情节点\n- 待定\n");
+    await expect(validateStoryMutation(localDshFs(), { root, path: "chapters/第001章.md", chapter: 1 }))
+      .resolves.toBe(`Oh Story 阻止写入第 1 章：细纲 outline/chapter-001.md 是空的（不计 # 号和空白不到 30 字）。`
+        + "先按 story-long-write 单章流程把细纲写完整（这章发生什么、主角做什么选择），再写正文。");
+  });
+
+  it("reads tracking/_tracking-state.json and reports corrupt state", async () => {
+    const root = await workspace("oh-story-hook-en-track-");
+    await mkdir(join(root, "outline"));
+    await mkdir(join(root, "tracking"));
+    await writeFile(join(root, "outline", "chapter-001.md"), OUTLINE);
+    await writeFile(join(root, "tracking", "_tracking-state.json"), "{ not json");
+    await expect(validateStoryMutation(localDshFs(), { root, path: "chapters/第001章.md", chapter: 1 }))
+      .resolves.toContain("tracking/_tracking-state.json");
+  });
+});
+

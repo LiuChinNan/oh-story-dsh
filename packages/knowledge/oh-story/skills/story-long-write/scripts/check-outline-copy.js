@@ -39,6 +39,7 @@
 'use strict'
 const fs = require('fs')
 const path = require('path')
+const layoutCore = require('./layout.js')
 
 const MIN_RUN = 16 // 判定阈值：连续重合 >15 字，即 >=16
 const REPORT_TOP = 8 // 最多列出的片段数
@@ -173,7 +174,7 @@ function splitByAnchors(frag, anchors) {
   return { rest, anchoredLen }
 }
 
-const RANGE_OUTLINE_RE = /^细纲_第(\d+)[-–—~～至到]第?(\d+)章.*\.md$/
+const RANGE_OUTLINE_RE = /^(?:chapter-0*(\d+)-0*(\d+)|[細细][綱纲]_第(\d+)[-–—~～至到]第?(\d+)章.*)\.md$/
 
 function extractChapterSlice(text, chapter) {
   const lines = text.split(/\r?\n/)
@@ -200,26 +201,30 @@ function parseProseChapter(proseFile) {
 function findOutline(proseFile) {
   const base = path.basename(proseFile)
   // 短篇没有章号：正文.md 与 小节大纲.md 在同目录平铺
-  if (base === '正文.md') {
-    const sibling = path.join(path.dirname(proseFile), '小节大纲.md')
-    return fs.existsSync(sibling) ? { file: sibling, chapter: null, fromRangeFile: false } : null
+  if (base === '正文.md' || base === 'manuscript.md') {
+    const dirPath = path.dirname(proseFile)
+    const sibling = ['sections.md', '小節大綱.md', '小节大纲.md']
+      .map((name) => path.join(dirPath, name))
+      .find((candidate) => fs.existsSync(candidate))
+    return sibling ? { file: sibling, chapter: null, fromRangeFile: false } : null
   }
   const wanted = parseProseChapter(proseFile)
   if (!wanted) return null
-  const dir = path.join(path.dirname(path.dirname(proseFile)), '大纲')
+  const bookRoot = path.dirname(path.dirname(proseFile));
+  const dir = layoutCore.resolveBookLayout(bookRoot).dir('outline')
   try {
     const entries = fs.readdirSync(dir).sort()
     for (const file of entries) {
-      const fm = file.match(/^细纲_第(\d+)章.*\.md$/)
-      if (fm && Number(fm[1]) === wanted) {
+      const fm = file.match(/^(?:chapter-0*(\d+)|[細细][綱纲]_第(\d+)章).*\.md$/)
+      if (fm && Number(fm[1] || fm[2]) === wanted) {
         return { file: path.join(dir, file), chapter: wanted, fromRangeFile: false }
       }
     }
     for (const file of entries) {
       const rm = file.match(RANGE_OUTLINE_RE)
       if (!rm) continue
-      const start = Number(rm[1])
-      const end = Number(rm[2])
+      const start = Number(rm[1] || rm[3])
+      const end = Number(rm[2] || rm[4])
       if (Number.isInteger(start) && Number.isInteger(end) && start <= wanted && wanted <= end) {
         return { file: path.join(dir, file), chapter: wanted, fromRangeFile: true }
       }
@@ -261,7 +266,7 @@ function main() {
   if (
     !explicitOutline &&
     proseFiles.length >= 2 &&
-    /^(?:小节大纲|细纲_.*)\.md$/.test(path.basename(proseFiles[0]))
+    /^(?:sections|小节大纲|小節大綱|细纲|細綱|chapter-\d{3}(?:-\d{3})?).*\.md$/.test(path.basename(proseFiles[0]))
   ) {
     return reportUsageError(`首个位置参数 "${proseFiles[0]}" 是大纲/细纲文件，请显式使用 --outline "${proseFiles[0]}"`)
   }
@@ -415,7 +420,7 @@ function checkOne(proseFile, explicitOutline, { quiet = false } = {}) {
   if (!quiet) {
     // 短篇没有细纲：原话登记在 小节大纲.md 表格下方，措辞按短篇说，长篇原文不变。
     // 这一分支的提示文字归短篇写作维护：改短篇的小节大纲字段名时同改这里，再同步副本。
-    const isShort = path.basename(outlineFile) === '小节大纲.md'
+    const isShort = /^(?:sections|小节大纲|小節大綱)\.md$/.test(path.basename(outlineFile))
     const guidance = isShort
       ? `逐条对照原文判断：确属把小节大纲叙述搬进正文就重写——大纲只锁功能与结果，句子在正文现场写；誓词、关键原话、固定专名等功能性重合可保留。每条都要有结论，不为归零机械改写。保留项由主会话登记进小节大纲.md 表格下方「原样出现的原话：」行下（每行一条原话，缩进写；旧书叫「复沓锚句」，照认）再复检——子代理只重写正文或标 \`[需复核]\` 交回，不改小节大纲。`
       : `逐条对照原文判断：确属把细纲叙述搬进正文就重写——细纲只锁功能与结果，句子在正文现场写；系统面板、誓词、案卷原话、固定专名等功能性重合可保留。每条都要有结论，不为归零机械改写。保留项由主会话补进细纲「原样出现的原话」——子代理只重写正文或标 \`[需复核]\` 交回，不改大纲细纲。`

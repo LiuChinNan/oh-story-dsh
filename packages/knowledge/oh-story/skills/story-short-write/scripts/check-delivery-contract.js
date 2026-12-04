@@ -21,6 +21,7 @@
 
 const fs = require('fs')
 const path = require('path')
+const layoutCore = require('./layout.js')
 
 const MARKERS = [
   { style: 'numeric-heading', pattern: /^###\s*\d+\.?$/ },
@@ -257,18 +258,18 @@ function countNarrationEmDashes(bodyLines) {
 }
 
 function detectPaywallSection(project) {
-  for (const name of ['设定.md', '题材与大纲.md']) {
-    const file = path.join(project, name)
-    if (!fs.existsSync(file)) continue
+  const short = layoutCore.resolveBookLayout(project)
+  const settingsFile = short.shortFile('settings')
+  if (fs.existsSync(settingsFile)) {
     try {
-      const text = fs.readFileSync(file, 'utf8')
+      const text = fs.readFileSync(settingsFile, 'utf8')
       const match = text.match(/付费点\s*[：:]\s*第?\s*(\d+)\s*节/)
-      if (match) return { section: Number(match[1]), source: name }
+      if (match) return { section: Number(match[1]), source: path.basename(settingsFile) }
     } catch {
       // ignore unreadable optional file
     }
   }
-  const outlineFile = path.join(project, '小节大纲.md')
+  const outlineFile = short.shortFile('sections')
   if (fs.existsSync(outlineFile)) {
     try {
       const lines = fs.readFileSync(outlineFile, 'utf8').split(/\r?\n/)
@@ -290,7 +291,7 @@ function detectPaywallSection(project) {
         rowIndex++
         if (/付费点/.test(trimmed)) hits.push(rowIndex)
       }
-      if (hits.length === 1) return { section: hits[0], source: '小节大纲.md' }
+      if (hits.length === 1) return { section: hits[0], source: 'sections.md' }
     } catch {
       // ignore unreadable optional file
     }
@@ -300,7 +301,7 @@ function detectPaywallSection(project) {
 
 function detectTargetChars(project) {
   if (!project) return null
-  for (const name of ['设定.md', '题材与大纲.md']) {
+  for (const name of ['settings.md', '题材与大纲.md']) {
     const file = path.join(project, name)
     if (!fs.existsSync(file)) continue
     try {
@@ -433,7 +434,7 @@ function makeCheck(id, ok, evidence, expected, repair, severity = 'blocking') {
     id,
     ok,
     severity,
-    file: '正文.md',
+    file: 'manuscript.md',
     evidence,
     expected,
     references: ['SKILL.md'],
@@ -444,16 +445,16 @@ function makeCheck(id, ok, evidence, expected, repair, severity = 'blocking') {
 function verify(projectDir, contract, options = {}) {
   const strict = Boolean(options && options.strict)
   const project = path.resolve(projectDir)
-  const bodyFile = path.join(project, '正文.md')
+  const bodyFile = layoutCore.resolveBookLayout(project).shortFile('manuscript')
   const bodyRead = readBody(bodyFile)
   const checks = []
 
   checks.push(makeCheck(
     'delivery.body-readable',
     bodyRead.ok,
-    bodyRead.ok ? '正文.md 存在且非空' : (bodyRead.error || '正文.md 为空'),
-    '项目目录下存在非空的 正文.md',
-    '只补建或恢复 正文.md；不要改动设定与大纲。',
+    bodyRead.ok ? 'manuscript.md 存在且非空' : (bodyRead.error || 'manuscript.md 为空'),
+    '项目目录下存在非空的 manuscript.md',
+    '只补建或恢复 manuscript.md；不要改动设定与大纲。',
     'blocking'
   ))
   if (!bodyRead.ok) return report(project, contract, checks, { strict })
@@ -868,10 +869,10 @@ function runCounts(target, asJson) {
   const resolved = path.resolve(target)
   const filePath = (fs.existsSync(resolved) && fs.statSync(resolved).isFile())
     ? resolved
-    : path.join(resolved, '正文.md')
+    : layoutCore.resolveBookLayout(resolved).shortFile('manuscript')
   const bodyRead = readBody(filePath)
   if (!bodyRead.ok) {
-    const msg = bodyRead.error || '正文.md 为空'
+    const msg = bodyRead.error || 'manuscript.md 为空'
     if (asJson) {
       process.stdout.write(`${JSON.stringify({ ok: false, file: filePath, error: msg }, null, 2)}\n`)
     } else {
@@ -916,7 +917,7 @@ function main(argv) {
       ...report(path.resolve(parsed.project), parsed.contract, [], { strict: parsed.strict }),
       scope: 'parameters-only',
       body_verified: false,
-      note: '--check-contract 仅校验参数契约，未扫描 正文.md；终稿验收请去掉 --check-contract 运行。',
+      note: '--check-contract 仅校验参数契约，未扫描 manuscript.md；终稿验收请去掉 --check-contract 运行。',
     }
     : { ...verify(parsed.project, parsed.contract, { strict: parsed.strict }), body_verified: true }
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`)

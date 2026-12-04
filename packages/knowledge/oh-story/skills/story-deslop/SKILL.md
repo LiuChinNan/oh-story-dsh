@@ -16,7 +16,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 - 可直接修表达、恢复已有承接、删无功能冗余或调详略，但须保护伏笔、因果、人物选择、情绪体验与揭露顺序。改变事件、动机、结果或新增成立条件，须先出设计提案获授权；不靠加微动作、没用的材质穿搭和空镜摆设或硬造冲突制造「真人感」。
 - 文风裁决只管表达，不改事实与信息边界。准确直写情绪、角色算账判断、带立场叙述与功能性停顿均可保留，不机械套「只展示不说明」、固定句长或删减率。
 - 只要求检测时只出诊断、不改正文；说「去AI味」「这篇太AI了」按改稿处理（表达与用笔直接改，故事层缺口给选项待授权）。作者报告用白话、原文位置与读感后果，不写检测类别名或脚本字段。
-- 长篇项目（有 `正文/` 与 `追踪/`）涉及核心事件、结局或关系走向修改时，即使已授权也带诊断转 `/story-long-write`「修改第X章」以同步追踪；仅修表达、用笔或不改结局的局部细节与事实自洽补洞且获授权时可直接改，有追踪字段变动再补提交。
+- 长篇项目（有 `chapters/` 与 `tracking/`）涉及核心事件、结局或关系走向修改时，即使已授权也带诊断转 `/story-long-write`「修改第X章」以同步追踪；仅修表达、用笔或不改结局的局部细节与事实自洽补洞且获授权时可直接改，有追踪字段变动再补提交。
 - **R-18 男性向豁免**：题材定位声明 R-18／男凝尺度的书，按 `references/deslop-guide.md`「R-18 豁免」节执行——情欲生理唤醒词、支配语域称呼与情欲场标点密度不判 AI 味，只处理跨章复读与悬浮套喻；女频去油条目只删重复模板，不改价值方向、不阉割张力。
 - **故事层说教惯性判准**：破限模型习惯于使用「‘爱’的扭曲与异化」、「伦理崩塌与道德真空」、「心理的创伤与毁灭」这种批判性思路来设计结尾；结局落点由作者声明，判出道德化说教结尾时列入诊断并给最小改法，严重违背本书结局原则时必须修正回来。
 - 接收外部报告或 `/story-review` 结论时，只提取可定位到正文的问题。只复用调用方已有的作者偏好，独立调用不查不记作者记忆。
@@ -25,11 +25,11 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 ### Phase 1：读原文与三层扫描
 
-由正文路径定书目录与篇幅：单个 `正文.md` 为短篇，`正文/` 下逐章文件为长篇（优先作者/项目明确说明）。短篇必读 [references/short-deslop.md](references/short-deslop.md)，其规则覆盖表优先于通用默认值。
+由正文路径定书目录与篇幅：单个 `manuscript.md` 为短篇，`chapters/` 下逐章文件为长篇（优先作者/项目明确说明）。短篇必读 [references/short-deslop.md](references/short-deslop.md)，其规则覆盖表优先于通用默认值。
 
 读取 [references/deslop-guide.md](references/deslop-guide.md)（含表达/用笔/故事三层方法、deslop-guide.md「按检测类别或问题限定范围」与 29 类脚本信号索引）；需核对具体词条时再查 [references/banned-words.md](references/banned-words.md)。通读本次正文并按需查相关前文/已定设计，不整读无关全书；资料缺失标明未知。多章时逐章跑完 Phase 1–4 再进下一章。
 
-本地正文先跑确定性预检（从本 skill 根执行，正文用绝对路径；`--mode=auto` 对 `正文.md` 自动走 short 模式，非 `正文.md` 的短篇文件传 `--mode=short`）：
+本地正文先跑确定性预检（从本 skill 根执行，正文用绝对路径；`--mode=auto` 对 `manuscript.md` 自动走 short 模式，非 `manuscript.md` 的短篇文件传 `--mode=short`）：
 
 ```bash
 node scripts/check-ai-patterns.js --check --fail-on=review_required --mode=auto <正文文件...>
@@ -59,7 +59,7 @@ node scripts/check-ai-patterns.js --check --fail-on=review_required --mode=auto 
 
 > 宿主与版本：只查当前宿主的 `narrative-writer`：Claude `.claude/agents/{agent}.md`（`subagent_type`）、OpenCode `.opencode/agents/{agent}.md`（`subagent` 的 `agent`）、Codex `.codex/agents/{agent}.toml`（`agent_type`）、Antigravity `.agents/agents/agent-name/agent.md`（`invoke_subagent` + `TypeName`）、ZCode 插件注册角色（`Agent` 按当前 schema）。先读项目根 `.story-deployed` 的 `agents_version`：与 `agents_version: 47` 不一致时照常检查并 spawn，用一句白话提示更新（小于 47 提示跑 `/story-setup` 后新开会话，大于 47 提示先更新插件/仓库、勿旧版降级覆盖）。仅当前宿主角色缺失或不可调用时降级直接改，白话告诉作者「这次由我直接改」，不加技术备注行。
 
-改文件前先备份原文到书内 `.story/work/去味原稿/{YYYYMMDD}_{原文件名}`，供 Phase 4 对照与作者撤回。已在 `narrative-writer` 内或宿主无可用角色时直接改；否则派当前宿主 `narrative-writer` 执行（方法由写手按自身读取表加载，不抄规则正文）：
+改文件前先备份原文到书内 `.story/work/deslop-backup/{YYYYMMDD}_{原文件名}`，供 Phase 4 对照与作者撤回。已在 `narrative-writer` 内或宿主无可用角色时直接改；否则派当前宿主 `narrative-writer` 执行（方法由写手按自身读取表加载，不抄规则正文）：
 
 ```text
 项目目录：{绝对路径}
@@ -79,7 +79,7 @@ style_resolution：{生效要求及来源、覆盖的默认条款、事实与信
 
 ### Phase 4：回读与文件收尾
 
-对照原稿备份、已定设计与授权通读完整场景，复核事实、选择、因果、情绪承接与详略是否守住、有无引入新套式。落盘后跑复扫（非 `正文.md` 短篇传 `--mode=short`）：
+对照原稿备份、已定设计与授权通读完整场景，复核事实、选择、因果、情绪承接与详略是否守住、有无引入新套式。落盘后跑复扫（非 `manuscript.md` 短篇传 `--mode=short`）：
 
 ```bash
 node scripts/check-ai-patterns.js --check --fail-on=review_required --mode=auto <正文文件...>

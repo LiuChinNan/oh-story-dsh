@@ -12,31 +12,36 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse: parseVolume, sliceArc, stripRetired, unitChapterRange } = require('./outline_view.js');
 const { genreLine, matchGenreCards, sliceGenrePack } = require('./build_writer_prompt.js');
+const layoutCore = require('./layout.js');
+
+function bookLayout(project) {
+  return layoutCore.resolveBookLayout(path.resolve(String(project)));
+}
 
 const SKILL_ROOT = path.resolve(__dirname, '..');
 const REFERENCES = path.join(SKILL_ROOT, 'references');
 const GENRE_STYLE_DIR = path.join(REFERENCES, 'genre-styles');
 const FALLBACK_STYLE = path.join(GENRE_STYLE_DIR, '通用长篇.md');
-const WORK_DIR = ['.story', 'work', '排纲'];
+const WORK_DIR = ['.story', 'work', 'outline'];
 const FENCE_OPEN_RE = /^[ ]{0,3}(`{3,}|~{3,})([^\n]*)$/;
 const FENCE_TAG_RE = /(?:^|\s)template=(\S+)/;
 
-const BENCHMARK_REF = ['benchmark-recall.md', null, '`设定/题材定位.md`「对标登记」有对标书或 ≥2 本对标'];
+const BENCHMARK_REF = ['benchmark-recall.md', null, '`settings/premise.md`「对标登记」有对标书或 ≥2 本对标'];
 const CONDITIONAL = {
   world: [BENCHMARK_REF],
   volume: [BENCHMARK_REF],
   outline: [BENCHMARK_REF],
 };
 const TEMPLATE_TARGETS = {
-  题材定位: '设定/题材定位.md',
-  全书梗概: '设定/全书梗概.md',
-  关系: '设定/关系.md',
-  主角卡: '设定/角色/{名}.md（主角）',
-  配角卡: '设定/角色/{名}.md（配角）',
-  大纲: '大纲/大纲.md',
-  卷纲: '大纲/卷纲_第X卷.md',
-  细纲: '大纲/细纲_第XXX章.md',
-  排纲笔记: '.story/排纲笔记/{剧情段编号}.md',
+  题材定位: 'settings/premise.md',
+  全书梗概: 'settings/synopsis.md',
+  关系: 'settings/relationships.md',
+  主角卡: 'settings/characters/{name}.md（主角）',
+  配角卡: 'settings/characters/{name}.md（配角）',
+  大纲: 'outline/outline.md',
+  卷纲: 'outline/volume-{NN}.md',
+  细纲: 'outline/chapter-{NNN}.md',
+  排纲笔记: '.story/outline-notes/{剧情段编号}.md',
 };
 const NEW_ADDITION_TIERS =
   '**新增物三级**（缺东西时三种处理；只看下一章需不需要知道它存在过）：\n' +
@@ -228,7 +233,7 @@ function compress(numbers) {
 }
 
 function listVolumeFiles(project) {
-  const dir = path.join(project, '大纲');
+  const dir = bookLayout(project).dir('outline');
   let entries;
   try {
     entries = fs.readdirSync(dir);
@@ -236,7 +241,7 @@ function listVolumeFiles(project) {
     return [];
   }
   return entries
-    .filter((name) => /^卷纲_.*\.md$/.test(name))
+    .filter((name) => /^(?:volume-\d+\.md|[卷捲][綱纲]_.*\.md)$/.test(name))
     .sort()
     .map((name) => path.join(dir, name));
 }
@@ -278,7 +283,7 @@ function unitClosures(project, first, last) {
       }
       given = true;
       found.push([
-        `${volumeName} · 剧情段 ${unit}（第${span[0]}-${span[1]}章；排纲笔记写 .story/排纲笔记/${unit}.md）`,
+        `${volumeName} · 剧情段 ${unit}（第${span[0]}-${span[1]}章；排纲笔记写 .story/outline-notes/${unit}.md）`,
         text,
       ]);
     }
@@ -312,9 +317,9 @@ function build(task, volume, chapters, project = null, rulesOnly = false) {
   if (task === 'world') {
     head =
       '# 任务包：出核心设定提案\n\n' +
-      '按下面「核心设定方法」与模板，把核心设定写成文件：`设定/题材定位.md`（在定方向时已写的部分上补全，「题材框架」留到出卷纲补，不删作者已定的内容）、' +
-      '`设定/全书梗概.md`、`设定/关系.md`、主角与关键角色的 `设定/角色/{名}.md`、影响全书的 `设定/世界观/{主题}.md`。' +
-      '作者定下的话都在 `设定/题材定位.md`，先读它；物价、收入、力量档位这类全书刻度按下附「新增物三级」属问作者，只给 1–2 个候选。' +
+      '按下面「核心设定方法」与模板，把核心设定写成文件：`settings/premise.md`（在定方向时已写的部分上补全，「题材框架」留到出卷纲补，不删作者已定的内容）、' +
+      '`settings/synopsis.md`、`settings/relationships.md`、主角与关键角色的 `settings/characters/{name}.md`、影响全书的 `settings/world/{topic}.md`。' +
+      '作者定下的话都在 `settings/premise.md`，先读它；物价、收入、力量档位这类全书刻度按下附「新增物三级」属问作者，只给 1–2 个候选。' +
       `不出卷纲、不写正文。${outside}交付后只回：写了哪些文件、主角与核心冲突各一句、要作者定的事（没有写「无」）。`;
     const opening = readReference('flow-opening-plan.md');
     parts = [
@@ -328,9 +333,9 @@ function build(task, volume, chapters, project = null, rulesOnly = false) {
     const label = volume ? `第${volume}卷` : '本卷';
     head =
       `# 任务包：出${label}卷纲\n\n` +
-      `只交付 \`大纲/大纲.md\` 的分卷表（已有只补本卷行）、\`大纲/卷纲_第${volume || 'X'}卷.md\`，` +
-      '并补齐 `设定/题材定位.md`「题材框架」的「关键转折节点」（标题写 `## 题材框架`，其余小节不动）；' +
-      '不出细纲、不写正文、不建 `追踪/`。本书方向、设定与作者已定的事读 `设定/`。' +
+      `只交付 \`outline/outline.md\` 的分卷表（已有只补本卷行）、\`outline/volume-XX.md\`，` +
+      '并补齐 `settings/premise.md`「题材框架」的「关键转折节点」（标题写 `## 题材框架`，其余小节不动）；' +
+      '不出细纲、不写正文、不建 `tracking/`。本书方向、设定与作者已定的事读 `settings/`。' +
       `${outside}交付后只回：写了哪些文件、四个排纲问题的结论、要作者定的事（没有写「无」）。`;
     const opening = readReference('flow-opening-plan.md');
     parts = [
@@ -341,8 +346,8 @@ function build(task, volume, chapters, project = null, rulesOnly = false) {
     const [first, last] = chapters;
     head =
       `# 任务包：出第${first}-${last}章细纲\n\n` +
-      `只交付 \`大纲/细纲_第${pad3(first)}章\` 到第${pad3(last)}章，以及排纲笔记（\`.story/排纲笔记/{剧情段编号}.md\`）与必要的设定补全，` +
-      '不写正文、不建 `追踪/`。本批涉及的卷纲剧情段附在包末（已按段取好），卷纲本身不整读；设定从 `设定/` 定点读；' +
+      `只交付 \`outline/chapter-${pad3(first)}.md\` 到 chapter-${pad3(last)}.md，以及排纲笔记（\`.story/outline-notes/{剧情段编号}.md\`）与必要的设定补全，` +
+      '不写正文、不建 `tracking/`。本批涉及的卷纲剧情段附在包末（已按段取好），卷纲本身不整读；设定从 `settings/` 定点读；' +
       `${outside}交付后只回：写了哪些文件、每章一句核心事件、要作者定的事（没有写「无」）。`;
     const outlineDoc = readReference('flow-outline.md');
     let methodBlock = section(outlineDoc, '排纲方法');
@@ -484,12 +489,12 @@ function main(argv = process.argv.slice(2)) {
   fs.mkdirSync(outDir, { recursive: true });
   const name =
     args.task === 'world'
-      ? '核心设定.md'
+      ? 'core-settings.brief.md'
       : args.task === 'volume'
         ? args.volume
-          ? `卷纲_第${args.volume}卷.md`
-          : '卷纲.md'
-        : `细纲_第${pad3(chapters[0])}-${pad3(chapters[1])}章.md`;
+          ? `volume-${String(args.volume).padStart(2, '0')}.brief.md`
+          : 'volume.brief.md'
+        : `chapter-${pad3(chapters[0])}-${pad3(chapters[1])}.brief.md`;
   const out = path.join(outDir, name);
   fs.writeFileSync(out, text, 'utf8');
   process.stdout.write(

@@ -67,7 +67,9 @@ const RANK = { low: 0, medium: 1, high: 2 };
 
 const STORE_PREFIX = { project: 'AP', book: 'BP' };
 const ID_PREFIXES = Object.values(STORE_PREFIX);
-const SINGLE_ROOT_BOOK_DIR = '书级';
+const SINGLE_ROOT_BOOK_DIR = 'book-level';
+const MEMORY_DIR_NAMES = ['author-memory', '作者記憶', '作者记忆'];
+const BOOK_LEVEL_NAMES = ['book-level', '书级', '書級'];
 const MIGRATE_PREFIX = 'migrate:';
 
 const NO_CANDIDATES =
@@ -377,8 +379,23 @@ function realOrResolve(p) {
   }
 }
 
+function authorMemoryRoot(root) {
+  const base = path.join(realOrResolve(root), '.story');
+  for (const name of MEMORY_DIR_NAMES) {
+    if (exists(path.join(base, name))) return path.join(base, name);
+  }
+  return path.join(base, 'author-memory');
+}
+
+function bookLevelDir(memoryRoot) {
+  for (const name of BOOK_LEVEL_NAMES) {
+    if (exists(path.join(memoryRoot, name))) return path.join(memoryRoot, name);
+  }
+  return path.join(memoryRoot, 'book-level');
+}
+
 function projectStore(workspace) {
-  return new Store('project', path.join(realOrResolve(workspace), '.story', '作者记忆'), null);
+  return new Store('project', authorMemoryRoot(workspace), null);
 }
 
 function peekBookName(statePath) {
@@ -453,8 +470,8 @@ function isSingleRoot(workspace, bookRoot) {
 }
 
 function bookMemoryRoot(workspace, bookRoot) {
-  const root = path.join(realOrResolve(bookRoot), '.story', '作者记忆');
-  return isSingleRoot(workspace, bookRoot) ? path.join(root, SINGLE_ROOT_BOOK_DIR) : root;
+  const root = authorMemoryRoot(bookRoot);
+  return isSingleRoot(workspace, bookRoot) ? bookLevelDir(root) : root;
 }
 
 function soleLegacyBookName(project) {
@@ -527,7 +544,7 @@ function resolveTargetStore(kind, workspace, bookRoot, book) {
   }
   requireCondition(
     bookRoot !== null && bookRoot !== undefined,
-    'book 级条目须传 --book-root {书目录}——记忆随书存放在 {书}/.story/作者记忆/，不再写进工作区的项目级 store'
+    'book 级条目须传 --book-root {书目录}——记忆随书存放在 {书}/.story/author-memory/，不再写进工作区的项目级 store'
   );
   return bookStore(workspace, bookRoot, book);
 }
@@ -641,7 +658,7 @@ function validateState(value, { store }) {
       !Object.prototype.hasOwnProperty.call(state, 'book'),
       'project-level state must not carry state.book：这份其实是书级 state。--workspace 指到了' +
         '长篇/、短篇/ 下的书目录时，改传创作工作区根、书目录放 --book-root；只有书根就是工作区' +
-        '（单书布局）时，带 --book-root {工作区} 重跑任一命令即自动移进 .story/作者记忆/书级/'
+        '（单书布局）时，带 --book-root {工作区} 重跑任一命令即自动移进 .story/author-memory/书级/'
     );
   }
   const revision = asInt(state.state_revision, 'state.state_revision');
@@ -955,7 +972,7 @@ function requireScopeFitsStore(state, scope) {
   if (book === null) {
     requireCondition(
       scope.level !== 'book',
-      'book 级条目须传 --book-root {书目录}——记忆随书存放在 {书}/.story/作者记忆/，不再写进工作区的项目级 store'
+      'book 级条目须传 --book-root {书目录}——记忆随书存放在 {书}/.story/author-memory/，不再写进工作区的项目级 store'
     );
   } else {
     requireCondition(
@@ -1162,9 +1179,9 @@ function scopeLabel(scope) {
 function storeCaption(state) {
   const book = state.book ?? null;
   if (book === null) {
-    return '项目级记忆（全局、题材、流程）；各书的书级记忆住在各自书目录的 .story/作者记忆/。';
+    return '项目级记忆（全局、题材、流程）；各书的书级记忆住在各自书目录的 .story/author-memory/。';
   }
-  return `本书「${book}」的书级记忆；全局、题材、流程记忆住在工作区的 .story/作者记忆/。`;
+  return `本书「${book}」的书级记忆；全局、题材、流程记忆住在工作区的 .story/author-memory/。`;
 }
 
 function renderProfile(state) {

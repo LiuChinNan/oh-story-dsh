@@ -405,18 +405,30 @@ export function fileActivityLabel(path: string | undefined): string | undefined 
     if (isPublishRootFile(name)) return "发布资料";
     const section = isMultiBookStoryPath(normalized) ? parts[1] : parts[0];
     switch (section) {
-      case "拆文库": return "拆文分析";
-      case "扫榜": return "榜单分析";
-      case "封面": return "封面设计";
-      case "对标": return "对标资料";
-      case "参考资料": return "参考资料";
+      case "拆文库":
+      case "deconstructions": return "拆文分析";
+      case "扫榜":
+      case "scans": return "榜单分析";
+      case "封面":
+      case "covers": return "封面设计";
+      case "对标":
+      case "benchmarks": return "对标资料";
+      case "参考资料":
+      case "references": return "参考资料";
       case "正文":
-      case "正文.md": return "小说正文";
+      case "chapters":
+      case "正文.md":
+      case "manuscript.md": return "小说正文";
       case "大纲":
-      case "小节大纲.md": return "大纲规划";
+      case "outline":
+      case "小节大纲.md":
+      case "sections.md": return "大纲规划";
       case "设定":
-      case "设定.md": return "小说设定";
-      case "追踪": return "状态追踪";
+      case "settings":
+      case "设定.md":
+      case "settings.md": return "小说设定";
+      case "追踪":
+      case "tracking": return "状态追踪";
       default: return "小说文件";
     }
   }

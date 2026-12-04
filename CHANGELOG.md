@@ -11,6 +11,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- **英文项目目录契约**：新增 `packages/knowledge/oh-story/skills/story-long-write/references/artifact-layout.md`——目录名固定英文（书名目录例外），设定档名与内容语言由书内 `.story/config.json` 的 `spec_file_names`／`spec_language` 决定；附 `scripts/layout.js` 解析器与 `scripts/migrate-layout.js` 迁移器（默认乾跑、symlink 层只告警），旧中文树仍可读。
+- **外挂兼容英文树**：`creative-paths.ts` 目录常量、`native-hooks.ts` 正文／细纲／追踪／导入判定、`workspace-route.ts` 书籍识别与工作台分组同时认英文与旧中文路径；短篇支援 `manuscript.md`／`settings.md`／`sections.md`。
+
+### Changed
+
+- 56 份 skill 文档的目录与设定档名改写为英文树；`story-review`／`story-import` 的 `tracking_commit`、`wordcount_core` 副本与 `story-long-write` 对齐（同时带上繁简字段别名）。
+- 各 skill `scripts/` 加 `package.json`（`type: commonjs`），repo 内可直接执行；新增 `pnpm test:layout` 与 `scripts/tests/creative-layout.test.mjs`。
+
 ## [0.1.29] - 2026-11-28
 
 本版本收窄 DeepSeek Harness 宿主兼容范围至 `0.2.2-rc.5` 与 `0.2.3-alpha.x`（移除 `<0.2.2-rc.5` 兼容层）；仍停留在 DSH `0.2.0-rc.2` 或 `0.2.1` 的环境请固定插件 `0.1.28` 或升级 DSH。既有小说、短剧、游戏与视频项目无需迁移。

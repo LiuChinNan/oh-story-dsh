@@ -852,7 +852,7 @@ function printHelp() {
     "usage: inspect_existing_assets.js --root ROOT [--expected-chapters N] [--compact]\n\n" +
     "Inspect reusable long-analysis assets without changing user files.\n\n" +
     "options:\n" +
-    "  --root ROOT                拆文库/{书名} 目录\n" +
+    "  --root ROOT                deconstructions/{书名} 目录\n" +
     "  --expected-chapters N      已知总章数；省略时按标准路径优先推断\n" +
     "  --compact                  省略逐章数组，输出适合运行路由读取的范围摘要\n" +
     "  -h, --help                 show this help message and exit\n"

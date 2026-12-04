@@ -1,6 +1,6 @@
 # 逐批反推细纲（长篇导入）
 
-卷纲写定后，从章节摘要反推每章细纲，一批一个任务包。进度记在导入记录（`{书目录}/.story/work/导入记录.md`）的「细纲：已验收到第 B 章」；续跑从第 B+1 章起整批重做，这一批里已经存在但没验收的细纲文件按新任务包重写覆盖。
+卷纲写定后，从章节摘要反推每章细纲，一批一个任务包。进度记在导入记录（`{书目录}/.story/work/import-log.md`）的「细纲：已验收到第 B 章」；续跑从第 B+1 章起整批重做，这一批里已经存在但没验收的细纲文件按新任务包重写覆盖。
 
 ## Step 1：生成本批任务包
 
@@ -9,7 +9,7 @@
 ```text
 node {story-import skill 根}/scripts/build_outline_brief.js --project {书目录} --chapters {A-B} [--analysis {拆文目录}]
 ```
-> 书目录名与 `拆文库/{导入书名}/` 不同名时须显式传 `--analysis`，避免找不到摘要退回读原文。
+> 书目录名与 `deconstructions/{导入书名}/` 不同名时须显式传 `--analysis`，避免找不到摘要退回读原文。
 
 脚本将反推规则与模板（[outline-reverse-rules.md](outline-reverse-rules.md) 全文）、测好的历史长度、摘要要点和覆盖本批的卷纲剧情单元卡，拼成 `{书目录}/.story/work/排纲/导入细纲_第AAA-BBB章.md`。历史长度按 `visible_chars_v1` 计算；执行者要读的总量超过约 25K 字时脚本自动少排几章（可少于 10 章）。以 stdout JSON 的 `chapters` 为实际范围、`next` 为下一批起点，`null` 表示已到最后一章。缺摘要的章改读正文，所需正文量也计入总量。
 
@@ -17,7 +17,7 @@ node {story-import skill 根}/scripts/build_outline_brief.js --project {书目�
 
 ## Step 2：写本批细纲
 
-- **有 story-architect**（导入记录写着可用，按 SKILL.md 顶部的当前宿主角色来源检查，ZCode 查插件注册角色）：主会话只取任务包路径，不读包的内容。Prompt：`项目目录：{dir}\n任务包：{任务包路径}\n先完整读取任务包，按包里的规则与模板完成；作者已定的事在 .story/work/导入记录.md，对话内容不会传给你\n交付后只回任务包开头要求的几项`。Antigravity 用 `invoke_subagent` + `TypeName: "story-architect"`。
+- **有 story-architect**（导入记录写着可用，按 SKILL.md 顶部的当前宿主角色来源检查，ZCode 查插件注册角色）：主会话只取任务包路径，不读包的内容。Prompt：`项目目录：{dir}\n任务包：{任务包路径}\n先完整读取任务包，按包里的规则与模板完成；作者已定的事在 .story/work/import-log.md，对话内容不会传给你\n交付后只回任务包开头要求的几项`。Antigravity 用 `invoke_subagent` + `TypeName: "story-architect"`。
 - **没有**：主会话完整读取任务包，按包内规则写本批；不另读包外写作技法，也不整读拆文库摘要。
 
 ## Step 3：验收与交接

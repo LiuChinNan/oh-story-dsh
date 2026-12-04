@@ -538,9 +538,10 @@ for (let i = 2; i < process.argv.length; i += 1) {
 
 function resolveMode(fullPath, requestedMode) {
   if (requestedMode === 'short' || requestedMode === 'long') return requestedMode;
-  if (path.basename(fullPath) === '正文.md') {
+  if (path.basename(fullPath) === '正文.md' || path.basename(fullPath) === 'manuscript.md') {
     const dir = path.dirname(fullPath);
-    if (fs.existsSync(path.join(dir, '设定.md')) || fs.existsSync(path.join(dir, '小节大纲.md'))) {
+    const shortMarkers = ['settings.md', '設定.md', '设定.md', 'sections.md', '小節大綱.md', '小节大纲.md'];
+    if (shortMarkers.some((name) => fs.existsSync(path.join(dir, name)))) {
       return 'short';
     }
   }

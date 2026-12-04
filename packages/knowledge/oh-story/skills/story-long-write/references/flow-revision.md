@@ -33,18 +33,18 @@
 
 ### Step 1：定章与范围
 
-1. 定位 `正文/第{X}章_*.md`（按章号或章名查，找不到就问）。
+1. 定位 `chapters/第{X}章_*.md`（按章号或章名查，找不到就问）。
 2. 点到具体场面 → **局部修改**；说「重写/回炉」→ **整章重写**；拿不准用白话选项问：`1. 只改点到的地方（推荐） / 2. 按原细纲整章重写 / 3. 先改细纲再重写（先走 flow-outline.md）`。
 
 ### Step 2：按范围加载上下文
 
-- **必读**：待改章全文、`大纲/细纲_第{X}章.md`、`tracking_commit.js check`（取 `state_revision`）与 `追踪/上下文.md`（缺 state 停下先走 `/story-import`）。
-- **局部修改**：前章看末尾几段（第 1 章无）、后章看开头几段；只读涉及角色卡与 `追踪/角色状态/`。
-- **整章重写**：前后两章全文 + 细纲点名设定；第 1 章看 `设定/题材定位.md` 与流派包切片。
+- **必读**：待改章全文、`outline/细纲_第{X}章.md`、`tracking_commit.js check`（取 `state_revision`）与 `tracking/context.md`（缺 state 停下先走 `/story-import`）。
+- **局部修改**：前章看末尾几段（第 1 章无）、后章看开头几段；只读涉及角色卡与 `tracking/characters/`。
+- **整章重写**：前后两章全文 + 细纲点名设定；第 1 章看 `settings/premise.md` 与流派包切片。
 
 ### Step 3：备份、改写与检测
 
-1. **备份与计字**：复制原稿到 `.story/work/修订原稿/{YYYYMMDD}_{原文件名}`（不放 `正文/`）；改章名须先移走旧正文文件防双文件撞车；跑 `node {skill 根}/scripts/storyctl.js wordcount measure --file {正文文件}` 记原字数。
+1. **备份与计字**：复制原稿到 `.story/work/revision-backup/{YYYYMMDD}_{原文件名}`（不放 `chapters/`）；改章名须先移走旧正文文件防双文件撞车；跑 `node {skill 根}/scripts/storyctl.js wordcount measure --file {正文文件}` 记原字数。
 2. **改写**：有 `narrative-writer` 按 `agent-calls.md`「大修改写」派发；否则按 `flow-drafting.md` 与流派包自改。局部改不动范围外，不擅加细纲外剧情。
 3. **改后检测**：跑 `node {skill 根}/scripts/storyctl.js chapter check --project {书目录} --chapter {X} --fix-punctuation --plain`，复核动作碎句、空景摆设与零阻力过场；删旁白点评句须留口语转折免缩成碎句。硬伤清零，`review_required` 改净或附 `--ack <rule-id>:<理由>`；欠字不补、超字净删一次，仍超请作者选；篇幅变化明显时明说。
 4. 核对人物、伏笔、物件流转、数值账目与时间线无冲突；外部事实不明先查证。
@@ -55,7 +55,7 @@
 
 1. 跑 `node {skill 根}/scripts/tracking_commit.js draft --project {书目录} --chapter {X}`，对照新正文保留有效项、修正推翻项。
 2. 逐项重算受影响伏笔（到最新章 M）、时间线（删标 `action=delete`）与核心角色截至 M 章快照；X ≤ `imported_through_chapter` 自动生覆盖记录；连改多章时全局约束改写与退役集中放最后改完的章 M，免反复退役撑大体积。
-3. 跑 `node {skill 根}/scripts/storyctl.js chapter commit --project {书目录} --chapter {X} --input {书目录}/.story/work/第{XXX}章/tracking.json`（字数带外给 `1. 按现长度收下 / 2. 再调整 / 3. 退回原稿`，选 1 用 `accept-current-length` 或 `--ack length:<理由>`，不到目标一半坚持才加 `--force`）。
+3. 跑 `node {skill 根}/scripts/storyctl.js chapter commit --project {书目录} --chapter {X} --input {书目录}/.story/work/ch-{XXX}/tracking.json`（字数带外给 `1. 按现长度收下 / 2. 再调整 / 3. 退回原稿`，选 1 用 `accept-current-length` 或 `--ack length:<理由>`，不到目标一半坚持才加 `--force`）。
 4. 跑 `tracking_commit.js check --project {书目录}` 确认干净，并扫后续章看是否受影响。
 
 ### Step 5：向作者汇报（白话，不带代码块围栏）
@@ -65,7 +65,7 @@
 第{X}章《{章名}》改好了，原稿留着，想退回随时说：
 - {改了什么：原来怎样 → 现在怎样}
 {篇幅变化明显时补一句字数变化；无明显变化就删}
-{后面章受影响时：「第{X+1}章《{章名}》里{某设定/情节}还按旧说法，要一起改吗？1. 一起改（推荐）2. 先不动」；不受影响写「后面的章不受影响」}
+{后面章受影响时：「第{X+1}章《{章名}》里{某settings/情节}还按旧说法，要一起改吗？1. 一起改（推荐）2. 先不动」；不受影响写「后面的章不受影响」}
 ```
 
 连续改多章时逐章走 Step 1–5。

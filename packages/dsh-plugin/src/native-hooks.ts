@@ -79,11 +79,14 @@ interface ProseLocation {
 function proseLocation(path: string): ProseLocation | undefined {
   const segments = path.split("/");
   const name = segments.at(-1) ?? "";
-  if (name === "正文.md") {
+  if ((SHORT_BODY_FILES as readonly string[]).includes(name)) {
     return { book: segments.slice(0, -1).join("/"), name, kind: "short" };
   }
   if (segments.length < 2 || name.startsWith(".") || !/\.md$/iu.test(name)) return undefined;
-  const index = segments.lastIndexOf("正文", segments.length - 2);
+  const index = Math.max(
+    segments.lastIndexOf("chapters", segments.length - 2),
+    segments.lastIndexOf("正文", segments.length - 2)
+  );
   if (index < 0) return undefined;
   return { book: segments.slice(0, index).join("/"), name, kind: "long" };
 }
@@ -186,9 +189,22 @@ async function existsDirectory(fs: StoryFileSystem, root: string, path: string, 
     .then((info) => info?.type === "directory", () => false);
 }
 
-/** A long-form book has 大纲/ or 追踪/; plain workspaces that merely contain 正文/ stay unguarded. */
+const LONG_BOOK_DIRS = ["outline", "大纲"] as const;
+const TRACKING_DIRS = ["tracking", "追踪"] as const;
+const SETTINGS_DIRS = ["settings", "设定"] as const;
+const SETTINGS_FILES = ["settings.md", "设定.md"] as const;
+const SHORT_BODY_FILES = ["manuscript.md", "正文.md"] as const;
+
+async function existsAnyInBook(fs: StoryFileSystem, root: string, book: string, names: readonly string[], signal?: AbortSignal): Promise<boolean> {
+  for (const name of names) {
+    if (await exists(fs, root, inBook(book, name), signal)) return true;
+  }
+  return false;
+}
+
+/** A long-form book has outline/ or tracking/ (legacy 大纲/ 追踪/); plain workspaces that merely contain chapters/ stay unguarded. */
 async function isLongFormBook(fs: StoryFileSystem, root: string, book: string, signal?: AbortSignal): Promise<boolean> {
-  return await exists(fs, root, inBook(book, "大纲"), signal) || await exists(fs, root, inBook(book, "追踪"), signal);
+  return await existsAnyInBook(fs, root, book, LONG_BOOK_DIRS, signal) || await existsAnyInBook(fs, root, book, TRACKING_DIRS, signal);
 }
 
 /** Post-write hard-defect checks also cover books with only 设定/ (or 设定.md), matching upstream isProsePath. */
@@ -200,11 +216,13 @@ async function isPostWriteProseBook(
   signal?: AbortSignal
 ): Promise<boolean> {
   if (kind === "short") {
-    return exists(fs, root, inBook(book, "设定.md"), signal);
+    return await existsAnyInBook(fs, root, book, SETTINGS_FILES, signal);
   }
-  return await isLongFormBook(fs, root, book, signal)
-    || await existsDirectory(fs, root, inBook(book, "设定"), signal)
-    || await exists(fs, root, inBook(book, "设定.md"), signal);
+  if (await isLongFormBook(fs, root, book, signal)) return true;
+  for (const name of SETTINGS_DIRS) {
+    if (await existsDirectory(fs, root, inBook(book, name), signal)) return true;
+  }
+  return await existsAnyInBook(fs, root, book, SETTINGS_FILES, signal);
 }
 
 /** Upstream story_hook_core.js `OUTLINE_MIN_CHARS` (Oh Story 0.8.1). */
@@ -226,27 +244,38 @@ async function outlineIsEmpty(fs: StoryFileSystem, outline: FsTarget, signal?: A
   return Array.from(body.replace(/[ \t\r\n\f\v\u3000]/gu, "")).length < OUTLINE_MIN_CHARS;
 }
 
-/** The chapter's 细纲 files (single-chapter or interval `细纲_第A-B章*.md`, matching Oh Story 0.13.0). */
-async function chapterOutlines(fs: StoryFileSystem, root: string, book: string, chapter: number, signal?: AbortSignal): Promise<FsDirEntry[]> {
-  const entries = await target(fs, root, inBook(book, "大纲"), signal)
+async function firstDirInBook(fs: StoryFileSystem, root: string, book: string, names: readonly string[], signal?: AbortSignal): Promise<string> {
+  for (const name of names) {
+    const path = inBook(book, name);
+    if (await existsDirectory(fs, root, path, signal)) return path;
+  }
+  return inBook(book, names[0] ?? "");
+}
+
+/** The chapter's outline files: `chapter-NNN.md` or the legacy `细纲_第N章*.md` / `細綱_第N章*.md`, single or interval. */
+async function chapterOutlines(fs: StoryFileSystem, root: string, book: string, chapter: number, signal?: AbortSignal): Promise<{ dir: string; files: FsDirEntry[] }> {
+  const outlineDir = await firstDirInBook(fs, root, book, LONG_BOOK_DIRS, signal);
+  const entries = await target(fs, root, outlineDir, signal)
     .then((directory) => fs.listDir(directory, signal))
     .catch(() => []);
-  return entries.filter((entry) => {
+  const files = entries.filter((entry) => {
     if (entry.type !== "file") return false;
-    const single = /^细纲_第0*(\d+)章.*\.md$/u.exec(entry.name);
-    if (single !== null) return Number(single[1]) === chapter;
-    const range = /^细纲_第0*(\d+)[-–—~～至到]第?0*(\d+)章.*\.md$/u.exec(entry.name);
+    // Range files first: "chapter-001-003.md" would also satisfy a naive single-chapter prefix match.
+    const range = /^(?:chapter-0*(\d+)-0*(\d+)|[細细][綱纲]_第0*(\d+)[-–—~～至到]第?0*(\d+)章).*\.md$/u.exec(entry.name);
     if (range !== null) {
-      const start = Number(range[1]);
-      const end = Number(range[2]);
+      const start = Number(range[1] ?? range[3]);
+      const end = Number(range[2] ?? range[4]);
       return start <= end && chapter >= start && chapter <= end;
     }
+    const single = /^(?:chapter-0*(\d+)\.md|[細细][綱纲]_第0*(\d+)章.*\.md)$/u.exec(entry.name);
+    if (single !== null) return Number(single[1] ?? single[2]) === chapter;
     return false;
   })
     .sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0));
+  return { dir: outlineDir, files };
 }
 
-const TRACKING_STATE = "追踪/_tracking-state.json";
+const TRACKING_STATE_CANDIDATES = ["tracking/_tracking-state.json", "追踪/_tracking-state.json"] as const;
 const TRACKING_STATE_READ_LIMIT = 2 * 1024 * 1024;
 
 /**
@@ -255,10 +284,19 @@ const TRACKING_STATE_READ_LIMIT = 2 * 1024 * 1024;
  * the model create it before copying chapters and delete it once
  * `tracking_commit.js init` and `check` succeed.
  */
-export const IMPORT_MARKER = ".story/work/导入中.md";
+export const IMPORT_MARKER = ".story/work/importing.md";
+const IMPORT_MARKER_CANDIDATES = [IMPORT_MARKER, ".story/work/导入中.md"] as const;
+
+async function firstExistingInBook(fs: StoryFileSystem, root: string, book: string, candidates: readonly string[], signal?: AbortSignal): Promise<string | undefined> {
+  for (const candidate of candidates) {
+    const path = inBook(book, candidate);
+    if (await exists(fs, root, path, signal)) return path;
+  }
+  return undefined;
+}
 
 async function hasTrackingState(fs: StoryFileSystem, root: string, book: string, signal?: AbortSignal): Promise<boolean> {
-  return exists(fs, root, inBook(book, TRACKING_STATE), signal);
+  return (await firstExistingInBook(fs, root, book, TRACKING_STATE_CANDIDATES, signal)) !== undefined;
 }
 
 /**
@@ -274,7 +312,7 @@ async function trackingCheckpointHardIssue(
   book: string,
   signal?: AbortSignal
 ): Promise<string | undefined> {
-  const statePath = inBook(book, TRACKING_STATE);
+  const statePath = (await firstExistingInBook(fs, root, book, TRACKING_STATE_CANDIDATES, signal)) ?? inBook(book, TRACKING_STATE_CANDIDATES[0]);
   if (!(await exists(fs, root, statePath, signal))) return undefined;
   if (fs.readBytes === undefined) return undefined;
   let parsed: unknown;
@@ -312,7 +350,7 @@ async function trackingCheckpointHardIssue(
  * Any other `拆文库/*` entry — an analysed 对标 book — is never a signal.
  */
 async function hasImportSignal(fs: StoryFileSystem, root: string, book: string, signal?: AbortSignal): Promise<boolean> {
-  if (await exists(fs, root, inBook(book, IMPORT_MARKER), signal)) return true;
+  if ((await firstExistingInBook(fs, root, book, IMPORT_MARKER_CANDIDATES, signal)) !== undefined) return true;
   const bookName = book === "" ? lastSegment(root) : lastSegment(book);
   return bookName !== "" && await exists(fs, root, `拆文库/${bookName}`, signal);
 }
@@ -347,9 +385,10 @@ export async function validateStoryMutation(
   if (kind === "short") {
     if (await exists(fs, mutation.root, mutation.path, signal)) return undefined;
     if (await hasImportSignal(fs, mutation.root, book, signal)) return undefined;
-    if (!(await exists(fs, mutation.root, inBook(book, "设定.md"), signal))) return undefined;
-    if (!(await exists(fs, mutation.root, inBook(book, "小节大纲.md"), signal))) {
-      return `Oh Story 阻止写入短篇正文 ${mutation.path}：缺少同目录 ${inBook(book, "小节大纲.md")}。先按 story-short-write 完成「小节大纲.md」再写正文。`;
+    if (!(await existsAnyInBook(fs, mutation.root, book, SETTINGS_FILES, signal))) return undefined;
+    const sections = await firstExistingInBook(fs, mutation.root, book, ["sections.md", "小节大纲.md"], signal);
+    if (sections === undefined) {
+      return `Oh Story 阻止写入短篇正文 ${mutation.path}：缺少同目录 ${inBook(book, "sections.md")}（旧名 小节大纲.md）。先按 story-short-write 完成「sections.md」再写正文。`;
     }
     return undefined;
   }
@@ -362,7 +401,7 @@ export async function validateStoryMutation(
   }
   const existingChapter = await exists(fs, mutation.root, mutation.path, signal);
   if (!existingChapter) {
-    const outlines = await chapterOutlines(fs, mutation.root, book, mutation.chapter, signal);
+    const { dir: outlineDir, files: outlines } = await chapterOutlines(fs, mutation.root, book, mutation.chapter, signal);
     const [first] = outlines;
     if (first !== undefined) {
       let hasContent = false;
@@ -373,12 +412,12 @@ export async function validateStoryMutation(
         }
       }
       if (!hasContent) {
-        return `Oh Story 阻止写入第 ${String(mutation.chapter)} 章：细纲 ${inBook(book, "大纲")}/${first.name} 是空的（不计 # 号和空白不到 ${String(OUTLINE_MIN_CHARS)} 字）。`
+        return `Oh Story 阻止写入第 ${String(mutation.chapter)} 章：细纲 ${outlineDir}/${first.name} 是空的（不计 # 号和空白不到 ${String(OUTLINE_MIN_CHARS)} 字）。`
           + "先按 story-long-write 单章流程把细纲写完整（这章发生什么、主角做什么选择），再写正文。";
       }
     } else {
       const padded = String(mutation.chapter).padStart(3, "0");
-      return `Oh Story 阻止写入第 ${String(mutation.chapter)} 章：未找到对应的 ${inBook(book, "大纲")}/细纲_第${padded}章*.md。`
+      return `Oh Story 阻止写入第 ${String(mutation.chapter)} 章：未找到对应的 ${outlineDir}/chapter-${padded}.md（旧名 细纲_第${padded}章*.md）。`
         + "先按 story-long-write 单章流程补建细纲再写正文。";
     }
   }
@@ -568,7 +607,8 @@ async function duplicateChapterTitleDefects(
   book: string,
   signal?: AbortSignal
 ): Promise<string[]> {
-  const entries = await target(fs, root, inBook(book, "正文"), signal)
+  const bodyDir = await firstDirInBook(fs, root, book, ["chapters", "正文"], signal);
+  const entries = await target(fs, root, bodyDir, signal)
     .then((directory) => fs.listDir(directory, signal))
     .catch(() => []);
   const titles = new Map<string, string[]>();
@@ -643,14 +683,14 @@ export function postWriteReminderText(path: string, options: PostWriteReminderOp
     "每次写入正文都会出现这条提醒，一章写到一半时也会；它不表示本章已经完成，也不是作者的新写作要求，继续当前步骤即可。",
     ...options.trackingUninitialized === true
       ? [
-          "本书还没有 追踪/_tracking-state.json。新书写第一章时，draft 之前先按 story-long-write references/flow-drafting.md 与 references/tracking-protocol.md 的初始化步骤，构造 last_chapter=0 的初始化事务存书目录 .story/work/init.json，运行 scripts/tracking_commit.js init，再运行 tracking_commit.js check，通过后删掉 init.json；",
+          "本书还没有 tracking/_tracking-state.json。新书写第一章时，draft 之前先按 story-long-write references/flow-drafting.md 与 references/tracking-protocol.md 的初始化步骤，构造 last_chapter=0 的初始化事务存书目录 .story/work/init.json，运行 scripts/tracking_commit.js init，再运行 tracking_commit.js check，通过后删掉 init.json；",
           "书里在本章之前已有正文时不要初始化，停下来改走 story-import 的「旧追踪项目迁移」。"
         ]
       : [],
     "等本章写完收尾时再提交追踪：新章先用 story-long-write 的 scripts/tracking_commit.js draft 生成本章草稿，填好后执行 scripts/storyctl.js chapter commit（作者接受当前长度时用 chapter accept-current-length）；",
     "若 commit 返回 review_required（软门禁重点复核），优先修改对应处；如确认剧情需要保留，重新执行 commit 并附 `--ack <rule-id>:<理由>`（或 `--ack-all <理由>`）。",
     "修改已提交的章节按 references/flow-revision.md 提交一次 mode=revision 事务；导入既有正文时由 story-import 在迁移后用 tracking_commit.js init 统一初始化。",
-    "追踪/_tracking-state.json 以及 上下文.md、角色状态/、伏笔.md、时间线/、逐章记录/ 等派生 Tracking 视图只由这些脚本写入，绝不手改。</oh-story-post-write>"
+    "tracking/_tracking-state.json 以及 context.md、characters/、foreshadow.md、timeline/、records/ 等派生 Tracking 视图只由这些脚本写入，绝不手改。</oh-story-post-write>"
   ].join("");
 }
 

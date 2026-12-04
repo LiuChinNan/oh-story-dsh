@@ -1,4 +1,7 @@
-export const STORY_DIRECTORIES = ["正文", "大纲", "设定", "追踪", "对标", "参考资料", "拆文库", "扫榜", "封面"] as const;
+export const STORY_DIRECTORIES = [
+  "chapters", "outline", "settings", "tracking", "benchmarks", "references", "deconstructions", "scans", "covers",
+  "正文", "大纲", "设定", "追踪", "对标", "参考资料", "拆文库", "扫榜", "封面"
+] as const;
 export const DRAMA_DIRECTORIES = ["输入", "项目开发", "设定集", "剧集", "交付", "创作者决策", "审查"] as const;
 export const GAME_DIRECTORY = "game-adaptations";
 export const VIDEO_DIRECTORY = "video-recaps";
@@ -6,7 +9,7 @@ export const VIDEO_DIRECTORY = "video-recaps";
 // prose workspace can consume the shared listing budget.
 export const CREATIVE_DIRECTORIES = [VIDEO_DIRECTORY, GAME_DIRECTORY, ...STORY_DIRECTORIES, ...DRAMA_DIRECTORIES] as const;
 /** Oh Story short fiction keeps one book as three files at the book root (DSH: the workspace root). */
-export const SHORT_STORY_FILES = ["正文.md", "设定.md", "小节大纲.md"] as const;
+export const SHORT_STORY_FILES = ["manuscript.md", "settings.md", "sections.md", "正文.md", "设定.md", "小节大纲.md"] as const;
 export const SHORT_STORY_FILE_SET: ReadonlySet<string> = new Set<string>(SHORT_STORY_FILES);
 export const ROOT_FILES: ReadonlySet<string> = new Set<string>(["short-drama.json", ...SHORT_STORY_FILES]);
 /** High-volume build/dependency/VCS directories never scanned or surfaced by creative routes. */

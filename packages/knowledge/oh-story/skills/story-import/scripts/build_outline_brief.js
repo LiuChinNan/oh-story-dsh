@@ -4,12 +4,18 @@
  * build_outline_brief.js — 拼出导入长篇「逐批反推细纲」的任务包。
  *
  * 用法:
- *   node build_outline_brief.js --project <书目录> --chapters A-B [--analysis <拆文库/导入书名>]
+ *   node build_outline_brief.js --project <书目录> --chapters A-B [--analysis <deconstructions/导入书名>]
  * Exit: 0 = 已写出；2 = 参数错误、正文或卷纲缺失、长度测不出。
  */
 
 const fs = require('node:fs');
 const path = require('node:path');
+
+const layoutCore = require('./layout.js');
+
+function bookLayout(project) {
+  return layoutCore.resolveBookLayout(path.resolve(String(project)));
+}
 const { isUnitCard, parse: parseVolume, unitChapterRange } = require('./outline_view.js');
 const { METRIC, WordcountError, findChapterFile, measureWordcount, readUtf8Strict } = require('./wordcount_core.js');
 
@@ -66,7 +72,7 @@ function parseRange(value) {
 }
 
 function lastBodyChapter(project) {
-  const proseDir = path.join(project, '正文');
+  const proseDir = bookLayout(project).dir('chapters');
   let entries;
   try {
     entries = fs.readdirSync(proseDir);
@@ -86,7 +92,7 @@ function lastBodyChapter(project) {
 }
 
 function hasExistingOutlines(project, first, last) {
-  const outlineDir = path.join(project, '大纲');
+  const outlineDir = bookLayout(project).dir('outline');
   try {
     if (!fs.statSync(outlineDir).isDirectory()) return false;
   } catch {
@@ -127,7 +133,7 @@ function measure(project, chapter) {
   let body;
   let text;
   try {
-    body = findChapterFile(path.join(project, '正文'), chapter, { outline: false });
+    body = findChapterFile(bookLayout(project).dir('chapters'), chapter, { outline: false });
     ({ text } = readUtf8Strict(body));
   } catch (err) {
     fail(`ERROR: 第${chapter}章正文读不到（${err.message}），先完成正文迁移`);
@@ -294,19 +300,19 @@ function chapterBlock(project, analysis, chapter, first) {
 }
 
 function unitCards(project, first, last) {
-  const dir = path.join(project, '大纲');
+  const dir = bookLayout(project).dir('outline');
   let volumes = [];
   try {
     volumes = fs
       .readdirSync(dir)
-      .filter((name) => /^卷纲_第.*卷\.md$/.test(name))
+      .filter((name) => /^(?:volume-\d+\.md|[卷捲][綱纲]_第.*卷\.md)$/.test(name))
       .sort()
       .map((name) => path.join(dir, name));
   } catch {
     volumes = [];
   }
   if (!volumes.length) {
-    fail('ERROR: 大纲/ 下没有卷纲，先在结构迁移时刻写定卷纲');
+    fail('ERROR: outline/ 下没有卷纲，先在结构迁移时刻写定卷纲');
   }
   const out = [];
   const projectName = path.basename(project);
@@ -320,7 +326,7 @@ function unitCards(project, first, last) {
       if (span === null || span[0] > last || span[1] < first) continue;
       const nextSame = sections.find((other) => other.start > sec.start && other.level <= sec.level);
       const end = nextSame ? nextSame.start : lines.length;
-      out.push(`来源：\`${projectName}/大纲/${volumeName}\``, '', ...lines.slice(sec.start, end), '');
+      out.push(`来源：\`${projectName}/outline/${volumeName}\``, '', ...lines.slice(sec.start, end), '');
     }
   }
   if (!out.length) {
@@ -338,9 +344,9 @@ function render(project, first, last, blocks) {
   const projectParent = path.dirname(project);
   const head =
     `# 任务包：反推第${first}-${last}章细纲（导入）\n\n` +
-    `只交付 \`${projectName}/大纲/细纲_第${pad3(first)}章.md\` 到 \`细纲_第${pad3(last)}章.md\`，每章一个文件（已有的同名文件按本包重写覆盖）；` +
-    '不改正文、卷纲和 `设定/`，不建 `追踪/`。证据用下方每章的摘要要点，不整读拆文库摘要；某个字段要点里没有、' +
-    `又必须写实际内容时，只回看该章正文的相关段落。作者已定的事在 \`${projectName}/.story/work/导入记录.md\`；` +
+    `只交付 \`${projectName}/outline/chapter-${pad3(first)}.md\` 到 \`chapter-${pad3(last)}.md\`，每章一个文件（已有的同名文件按本包重写覆盖）；` +
+    '不改正文、卷纲和 `settings/`，不建 `tracking/`。证据用下方每章的摘要要点，不整读 deconstructions 摘要；某个字段要点里没有、' +
+    `又必须写实际内容时，只回看该章正文的相关段落。作者已定的事在 \`${projectName}/.story/work/import-log.md\`；` +
     '不要另读本包以外的写作技法文件。交付后只回：写了哪些文件、每章一句核心事件、' +
     '证据不足标了 [待补充] 的要点（没有写「无」）。\n\n' +
     '包里提到的检查由主会话在你交付后跑，你不执行命令；需要的测量结果已放进包里。';
@@ -458,7 +464,8 @@ function main(argv = process.argv.slice(2)) {
       fail(`ERROR: 正文只迁到第${final}章，范围超出`);
     }
     checkBatchSize(project, first, last, final);
-    const analysis = path.resolve(args.analysis || path.join(path.dirname(project), '拆文库', path.basename(project)));
+    const library = layoutCore.resolveWorkspaceLayout(path.dirname(project)).deconstructions;
+    const analysis = path.resolve(args.analysis || path.join(library, path.basename(project)));
     result = build(project, analysis, first, last);
   } catch (err) {
     if (err instanceof OutlineBriefError) {

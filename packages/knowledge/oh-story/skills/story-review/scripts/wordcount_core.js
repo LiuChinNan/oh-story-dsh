@@ -9,6 +9,8 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const layoutCore = require('./layout.js');
+
 const WORDCOUNT_SCHEMA = 'story-wordcount-result/v1';
 const MEASUREMENT_SCHEMA = 'story-wordcount-measurement/v1';
 const CHECKPOINT_SCHEMA = 'story-wordcount-checkpoint/v1';
@@ -38,7 +40,18 @@ const _RANGE_VALUE_RE = new RegExp(
 const _METRIC_VALUE_RE = new RegExp(`^([A-Za-z0-9_-]+)[ \\t]*${_NOTE}$`);
 const _HAS_DIGIT_RE = /[0-9０-９]/;
 
-const BOOK_DIRS = ['设定', '大纲', '正文', '追踪'];
+const BOOK_DIRS = ['settings', 'outline', 'chapters', 'tracking'];
+const BOOK_DIR_NAMES = Object.values(layoutCore.BOOK_DIRS)
+  .flat()
+  .filter((name) => !name.startsWith('.'));
+
+function bookLayout(project) {
+  return layoutCore.resolveBookLayout(path.resolve(String(project)));
+}
+
+function hasStoryDirs(root) {
+  return BOOK_DIR_NAMES.some((name) => _isDir(path.join(root, name)));
+}
 const _RECORD_FIELDS = new Set(['metric', 'target', 'actual', 'status', 'resolution', 'body_sha256']);
 
 class WordcountError extends Error {
@@ -63,9 +76,12 @@ function stripBom(value) {
 }
 
 function _fieldValues(text, label) {
-  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // label 可為單一字面或多個等價字面（簡繁並存時兩形都認；輸出訊息仍用第一個）。
+  const labels = (Array.isArray(label) ? label : [label])
+    .map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const escaped = labels.join('|');
   const pattern = new RegExp(
-    `^[ \\t>]*(?:[-*+][ \\t]*)?(?:\\*\\*)?${escaped}(?:\\*\\*)?[ \\t]*[:：][ \\t]*(.*?)[ \\t]*$`,
+    `^[ \\t>]*(?:[-*+][ \\t]*)?(?:\\*\\*)?(?:${escaped})(?:\\*\\*)?[ \\t]*[:：][ \\t]*(.*?)[ \\t]*$`,
     'gm'
   );
   const values = [];
@@ -85,7 +101,7 @@ function _number(raw) {
 }
 
 function parseTargetField(text) {
-  const raws = _numericFieldValues(stripBom(normalizeNewlines(text)), '字数目标');
+  const raws = _numericFieldValues(stripBom(normalizeNewlines(text)), ['字数目标', '字數目標']);
   if (raws.length === 0) {
     return { status: 'missing', value: null, raw: raws };
   }
@@ -101,7 +117,7 @@ function parseTargetField(text) {
 }
 
 function parseRangeField(text) {
-  const raws = _numericFieldValues(stripBom(normalizeNewlines(text)), '字数范围');
+  const raws = _numericFieldValues(stripBom(normalizeNewlines(text)), ['字数范围', '字數範圍']);
   if (raws.length === 0) {
     return { status: 'missing', value: null, raw: raws };
   }
@@ -121,7 +137,7 @@ function parseRangeField(text) {
 }
 
 function parseMetricField(text) {
-  const raws = _fieldValues(stripBom(normalizeNewlines(text)), '字数口径');
+  const raws = _fieldValues(stripBom(normalizeNewlines(text)), ['字数口径', '字數口徑']);
   const matches = raws.map((raw) => _METRIC_VALUE_RE.exec(raw));
   const ok =
     raws.length === 0 ||
@@ -159,7 +175,7 @@ function _realpathOrResolve(targetPath) {
 function resolveBookDir(project) {
   const root = String(project);
   const marker = path.join(root, '.active-book');
-  if (BOOK_DIRS.some((name) => _isDir(path.join(root, name))) || !_isFile(marker)) {
+  if (hasStoryDirs(root) || !_isFile(marker)) {
     return root;
   }
   const lines = fs.readFileSync(marker, 'utf8').split(/\r?\n/);
@@ -448,8 +464,14 @@ function rangeFromOutline(value) {
   return parsed.value;
 }
 
-const _SINGLE_OUTLINE_RE = /^细纲_第(\d+)章.*\.md$/;
-const _RANGE_OUTLINE_RE = /^细纲_第(\d+)[-–—~～至到]第?(\d+)章.*\.md$/;
+const _SINGLE_OUTLINE_RES = [
+  /^chapter-0*(\d+)\.md$/i,
+  /^(?:[細细][綱纲])_第(\d+)章.*\.md$/,
+];
+const _RANGE_OUTLINE_RES = [
+  /^chapter-0*(\d+)-0*(\d+)\.md$/i,
+  /^(?:[細细][綱纲])_第(\d+)[-–—~～至到]第?(\d+)章.*\.md$/,
+];
 const _BODY_CHAPTER_RE = /^第(\d+)章(?:[_\- 　].*)?\.md$/;
 const _CHAPTER_SLICE_HEADING_RE = /^#{2,3}[ \t]*第[ \t]*(\d+)[ \t]*章(?:[：:\s]|$)/;
 
@@ -457,25 +479,36 @@ function _chapterNumberFromName(name, { outline }) {
   if (name.includes('_原稿_')) {
     return null;
   }
-  const pattern = outline ? _SINGLE_OUTLINE_RE : _BODY_CHAPTER_RE;
-  const match = pattern.exec(name);
-  if (!match) return null;
-  const num = Number(match[1]);
-  return Number.isInteger(num) && num >= 1 ? num : null;
+  if (!outline) {
+    const bodyMatch = _BODY_CHAPTER_RE.exec(name);
+    if (!bodyMatch) return null;
+    const bodyNum = Number(bodyMatch[1]);
+    return Number.isInteger(bodyNum) && bodyNum >= 1 ? bodyNum : null;
+  }
+  for (const pattern of _SINGLE_OUTLINE_RES) {
+    const match = pattern.exec(name);
+    if (!match) continue;
+    const num = Number(match[1]);
+    if (Number.isInteger(num) && num >= 1) return num;
+  }
+  return null;
 }
 
 function _outlineRangeFromName(name) {
   if (name.includes('_原稿_')) {
     return null;
   }
-  const match = _RANGE_OUTLINE_RE.exec(name);
-  if (!match) return null;
-  const start = Number(match[1]);
-  const end = Number(match[2]);
-  if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1 || start > end) {
-    return null;
+  for (const pattern of _RANGE_OUTLINE_RES) {
+    const match = pattern.exec(name);
+    if (!match) continue;
+    const start = Number(match[1]);
+    const end = Number(match[2]);
+    if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1 || start > end) {
+      return null;
+    }
+    return { start, end };
   }
-  return { start, end };
+  return null;
 }
 
 function extractChapterSlice(text, chapter) {
@@ -507,7 +540,10 @@ function findChapterFile(directory, chapter, { outline }) {
   for (const name of entries) {
     const fullPath = path.join(directory, name);
     if (_isFile(fullPath) && _chapterNumberFromName(name, { outline }) === chapter) {
-      matches.push(fullPath);
+      const real = fs.realpathSync(fullPath);
+      if (!matches.some((one) => fs.realpathSync(one) === real)) {
+        matches.push(fullPath);
+      }
     }
   }
   const label = outline ? 'outline' : 'body';
@@ -537,7 +573,8 @@ function readUtf8Strict(filePath) {
 }
 
 function readChapterOutline(project, chapter) {
-  const outlinePath = findChapterFile(path.join(path.resolve(String(project)), '大纲'), chapter, { outline: true });
+  const outlineRoot = bookLayout(project).dir('outline');
+  const outlinePath = findChapterFile(outlineRoot, chapter, { outline: true });
   let text;
   try {
     ({ text } = readUtf8Strict(outlinePath));
@@ -566,7 +603,8 @@ function effectiveAuthorRange(outline, authorRange = null) {
 
 function readProjectChapter(project, chapter, authorRange = null) {
   const { outlinePath, outline } = readChapterOutline(project, chapter);
-  const bodyPath = findChapterFile(path.join(path.resolve(String(project)), '正文'), chapter, { outline: false });
+  const bodyRoot = bookLayout(project).dir('chapters');
+  const bodyPath = findChapterFile(bodyRoot, chapter, { outline: false });
   return {
     outlinePath,
     bodyPath,
@@ -650,7 +688,8 @@ function wordcountRecordDrift(project, chapter, value) {
   const record = normalizeWordcountRecord(value);
   const root = path.resolve(String(project));
   const { outline } = readChapterOutline(root, chapter);
-  const bodyPath = findChapterFile(path.join(root, '正文'), chapter, { outline: false });
+  const bodyRootAlt = bookLayout(root).dir('chapters');
+  const bodyPath = findChapterFile(bodyRootAlt, chapter, { outline: false });
   let bodyBytes;
   try {
     bodyBytes = fs.readFileSync(bodyPath);
@@ -702,6 +741,7 @@ module.exports = {
   METRIC,
   RESOLUTIONS,
   BOOK_DIRS,
+  BOOK_DIR_NAMES,
   WordcountError,
   require: requireCondition,
   normalizeNewlines,

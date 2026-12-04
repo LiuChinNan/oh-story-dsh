@@ -406,7 +406,7 @@ def main() -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", required=True, type=Path, help="拆文库/{书名} 目录")
+    parser.add_argument("--root", required=True, type=Path, help="deconstructions/{书名} 目录")
     parser.add_argument("--png", action="store_true", help="also draw PNG pictures when a Chinese font exists")
     args = parser.parse_args()
     try:

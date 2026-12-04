@@ -14,6 +14,7 @@
 
 const fs = require('fs')
 const path = require('path')
+const layoutCore = require('./layout.js')
 const {
   METRIC: CALIBER,
   parseTargetField: parseWordcountTarget,
@@ -22,20 +23,28 @@ const {
 } = require('./wordcount_core.js')
 
 const FIELD_NAMES = [
-  ['核心事件'], ['字数目标'], ['属于哪段剧情', '单元ID/位置'], ['目标情绪'],
-  ['主角目标/关键选择'], ['章首钩子'], ['爽点'],
+  ['核心事件'], ['字数目标', '字數目標'],
+  ['属于哪段剧情', '属于哪段劇情', '屬於哪段劇情', '单元ID/位置', '單元ID/位置'],
+  ['目标情绪', '目標情緒'], ['主角目标/关键选择', '主角目標/關鍵選擇'],
+  ['章首钩子', '章首鉤子'], ['爽点', '爽點'],
 ]
 const FIELDS = FIELD_NAMES.map((names) => names[0])
 const SOFT_FIELD_NAMES = [
-  ['核心事件'], ['属于哪段剧情', '单元ID/位置'], ['章首钩子'], ['爽点'],
+  ['核心事件'], ['属于哪段剧情', '属于哪段劇情', '屬於哪段劇情', '单元ID/位置', '單元ID/位置'],
+  ['章首钩子', '章首鉤子'], ['爽点', '爽點'],
 ]
 const SOFT_FIELDS = SOFT_FIELD_NAMES.map((names) => names[0])
-const SUBSECTION_NAMES = [['这章怎么走', '内容概括'], ['情节安排'], ['人物关系和出场顺序'], ['情节细化']]
+const SUBSECTION_NAMES = [
+  ['这章怎么走', '内容概括', '這章怎麼走', '內容概括'], ['情节安排', '情節安排'],
+  ['人物关系和出场顺序', '人物關係和出場順序'], ['情节细化', '情節細化'],
+]
 const SUBSECTIONS = SUBSECTION_NAMES.map((names) => names[0])
-const FIVE_ACT = ['起因', '发展', '转折', '高潮', '结尾']
+const FIVE_ACT_NAMES = [['起因'], ['发展', '發展'], ['转折', '轉折'], ['高潮'], ['结尾', '結尾']]
+const FIVE_ACT = FIVE_ACT_NAMES.map((names) => names[0])
 const PLOT_HEADER_FIRST = /^(?:#|序号)$/
-const INTENT_FIELDS = ['目标情绪', '主角目标/关键选择']
-const REF_DIR_PREFIX = /^(?:设定|大纲|追踪|正文|读者笔记|对标)\//
+const INTENT_FIELD_NAMES = [['目标情绪', '目標情緒'], ['主角目标/关键选择', '主角目標/關鍵選擇']]
+const INTENT_FIELDS = INTENT_FIELD_NAMES.map((names) => names[0])
+const REF_DIR_PREFIX = /^(?:settings|outline|tracking|chapters|benchmarks|deconstructions|设定|大纲|追踪|正文|读者笔记|对标|設定|大綱|追蹤|筆記|對標)\//
 const TEMPLATE_REFERENCES = ['references/flow-outline.md', 'references/outline-reverse-rules.md']
   .filter((rel) => fs.existsSync(path.join(__dirname, '..', rel)))
 
@@ -72,16 +81,16 @@ function parseTableRow(line) {
 function resolveBookRoot(file, projectRoot) {
   if (projectRoot) return path.resolve(projectRoot)
   const parent = path.dirname(path.resolve(file))
-  return path.basename(parent) === '大纲' ? path.dirname(parent) : null
+  return ['outline', '大纲', '大綱'].includes(path.basename(parent)) ? path.dirname(parent) : null
 }
 
 function hasExistingChapterProse(file, projectRoot) {
   const bookRoot = resolveBookRoot(file, projectRoot)
-  const chMatch = path.basename(file).match(/^细纲_第0*(\d+)章.*\.md$/)
+  const chMatch = path.basename(file).match(/^(?:chapter-0*(\d+)|[細细][綱纲]_第0*(\d+)章).*\.md$/)
   if (!bookRoot || !chMatch) return false
-  const wanted = Number(chMatch[1])
+  const wanted = Number(chMatch[1] || chMatch[2])
   if (!Number.isInteger(wanted) || wanted < 1) return false
-  const proseDir = path.join(bookRoot, '正文')
+  const proseDir = layoutCore.resolveBookLayout(bookRoot).dir('chapters')
   try {
     return fs.readdirSync(proseDir).some((entry) => {
       if (entry.includes('_原稿_')) return false
@@ -176,11 +185,14 @@ function verify(file, projectRoot = null, options = {}) {
 
   const missingIntent = []
   const hollowIntent = []
-  for (const field of INTENT_FIELDS) {
-    const match = text.match(new RegExp(`^\\s*[-*+]\\s*\\*{0,2}${field.replace('/', '\\/')}\\*{0,2}\\s*[：:]\\s*(.*)$`, 'm'))
+  for (const names of INTENT_FIELD_NAMES) {
+    const field = names[0]
+    const match = names
+      .map((one) => text.match(new RegExp(`^\\s*[-*+]\\s*\\*{0,2}${one.replace('/', '\\/')}\\*{0,2}\\s*[：:]\\s*(.*)$`, 'm')))
+      .find(Boolean) || null
     if (!match) {
       missingIntent.push(field)
-    } else if (match[1].replace(/\[待补充\]|\{[^}]*\}/g, '').replace(/[\s、，,。;；]/g, '').length === 0) {
+    } else if (match[1].replace(/\[待补充\]|\[待補充\]|\{[^}]*\}/g, '').replace(/[\s、，,。;；]/g, '').length === 0) {
       hollowIntent.push(field)
     }
   }
@@ -206,7 +218,7 @@ function verify(file, projectRoot = null, options = {}) {
     'advisory'
   ))
 
-  const missingActs = FIVE_ACT.filter((act) => !fieldPattern(act).test(text))
+  const missingActs = FIVE_ACT_NAMES.filter((names) => !names.some((act) => fieldPattern(act).test(text))).map((names) => names[0])
   checks.push(makeCheck(
     'outline.five-act', missingActs.length === 0, name,
     missingActs.length ? `「这章怎么走」缺：${missingActs.join('、')}` : '「这章怎么走」五行齐全',
@@ -224,10 +236,10 @@ function verify(file, projectRoot = null, options = {}) {
     }
   }
   const extraColumnsOk = (extra) => {
-    const kinds = extra.map((cell) => (/分辨率/.test(cell) ? 'res' : (/执行边界|分寸/.test(cell) ? 'bound' : null)))
+    const kinds = extra.map((cell) => (/分辨率|解析度/.test(cell) ? 'res' : (/执行边界|執行邊界|分寸/.test(cell) ? 'bound' : null)))
     return !kinds.includes(null) && new Set(kinds).size === kinds.length && (!kinds.includes('bound') || kinds[kinds.length - 1] === 'bound')
   }
-  const headerOk = Boolean(header) && /功能标签|作用/.test(header[2]) && extraColumnsOk(header.slice(3))
+  const headerOk = Boolean(header) && /功能标签|功能標籤|作用/.test(header[2]) && extraColumnsOk(header.slice(3))
   checks.push(makeCheck(
     'outline.plotpoint-table', headerOk, name,
     header ? `表头：${header.join(' | ')}` : '未找到 | # | 情节点 | 作用 | 表头',
@@ -297,17 +309,17 @@ function report(file, checks, extra = {}, options = {}) {
 }
 
 function resolveChapter(project, chapter) {
-  const dir = path.join(project, '大纲')
+  const dir = layoutCore.resolveBookLayout(project).dir('outline')
   let entries
   try { entries = fs.readdirSync(dir) } catch (error) { return { error: `无法读取 ${dir}：${error.message}` } }
   const wanted = Number(chapter)
   const hit = entries.find((entry) => {
-    const match = entry.match(/^细纲_第0*(\d+)章.*\.md$/)
-    return match && Number(match[1]) === wanted
+    const match = entry.match(/^(?:chapter-0*(\d+)|[細细][綱纲]_第0*(\d+)章).*\.md$/)
+    return match && Number(match[1] || match[2]) === wanted
   })
   if (hit) return { file: path.join(dir, hit), fromRangeFile: false }
   const rangeHit = entries.find((entry) => {
-    const match = entry.match(/^细纲_第0*(\d+)[-–—~～至到]第?0*(\d+)章.*\.md$/)
+    const match = entry.match(/^(?:细纲|細綱)_第0*(\d+)[-–—~～至到]第?0*(\d+)章.*\.md$/)
     if (!match) return false
     const start = Number(match[1])
     const end = Number(match[2])

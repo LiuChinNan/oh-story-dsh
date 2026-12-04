@@ -517,10 +517,11 @@ class WorkspaceRequestError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
 
-const STORY_AUXILIARY_GROUPS = new Set(["拆文库", "扫榜", "封面", "发布资料", "对标", "参考资料"]);
+const STORY_AUXILIARY_GROUPS = new Set(["拆文库", "扫榜", "封面", "发布资料", "对标", "参考资料", "deconstructions", "scans", "covers", "benchmarks", "references"]);
 
 const GROUP_ORDER: Readonly<Record<WorkbenchMode, readonly string[]>> = {
-  story: ["短篇", "正文", "大纲", "设定", "追踪", "拆文库", "扫榜", "封面", "发布资料", "对标", "参考资料"],
+  story: ["短篇", "正文", "大纲", "设定", "追踪", "拆文库", "扫榜", "封面", "发布资料", "对标", "参考资料",
+    "chapters", "outline", "settings", "tracking", "deconstructions", "scans", "covers", "benchmarks"],
   drama: ["项目", "输入", "项目开发", "设定集", "剧集", "审查", "创作者决策", "交付"],
   game: ["game-adaptations"],
   video: ["video-recaps"]
@@ -536,7 +537,8 @@ function groupForPath(path: string): string {
 }
 
 function isTrackingPath(path: string | undefined): boolean {
-  return path !== undefined && (path.startsWith("追踪/") || path.includes("/追踪/"));
+  return path !== undefined && (path.startsWith("追踪/") || path.includes("/追踪/")
+    || path.startsWith("tracking/") || path.includes("/tracking/"));
 }
 
 async function json<T>(response: Response): Promise<T> {

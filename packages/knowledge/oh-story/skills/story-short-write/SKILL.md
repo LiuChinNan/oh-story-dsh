@@ -14,11 +14,11 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 14 流派（`references/genre-styles/`）：追妻火葬场、总裁豪门、世情打脸、宅斗宫斗、年代重生打脸、脑洞设定流、复仇打脸、甜宠、男频都市反杀、双男主、悬疑（含民俗）、校园青春暗恋、仙侠奇幻末世、通用短篇。
 
-3 份冷路径文件**仅命中时按需读**：有 `对标/`/`拆文库/`/参考书 → `references/benchmark-recall.md`；管理习惯 → `references/author-memory.md`（完成即停）；作者要求派助手 → `references/agent-calls.md`。
+3 份冷路径文件**仅命中时按需读**：有 `benchmarks/`/`deconstructions/`/参考书 → `references/benchmark-recall.md`；管理习惯 → `references/author-memory.md`（完成即停）；作者要求派助手 → `references/agent-calls.md`。
 
 > 宿主派发：Claude `.claude/agents`（`subagent_type`）、OpenCode `.opencode/agents`（`subagent`）、Codex `.codex/agents` TOML（`agent_type`）、Antigravity `.agents/agents`（`invoke_subagent`）、ZCode 插件注册角色（`Agent`）；OpenClaw/Reasonix 或缺角色直接自写只说「这次我自己写」。`.story-deployed` 的 `agents_version` ≠ `agents_version: 47` 时照常派发，仅提示升 `/story-setup`（>47 先更仓）。有作者记忆写前跑 `node {skill 根}/scripts/author_memory_commit.js query --workspace {工作区} --book-root {项目目录} --kind prose_style --kind story_design [--genre {题材}] [--workflow 短篇]`（去味仅 `prose_style`），`lines` 作倾向，没装下的交稿原话告知。
 
-优先级：本次要求 ＞ `设定.md`「文风约定」「作者已定」 ＞ 作者记忆 ＞ 对标原文切片 ＞ 题材包 ＞ 本文件默认。
+优先级：本次要求 ＞ `settings.md`「文风约定」「作者已定」 ＞ 作者记忆 ＞ 对标原文切片 ＞ 题材包 ＞ 本文件默认。
 
 ---
 
@@ -65,9 +65,9 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 | 细思极恐 | 悬疑、规则、民俗 | 悬疑 / 仙侠奇幻末世 |
 | 共鸣感动 | 现实、家庭、婚姻 | 世情打脸 / 追妻火葬场 / 校园青春暗恋 |
 
-### Phase 2：写 `设定.md` 与 `小节大纲.md`
+### Phase 2：写 `settings.md` 与 `sections.md`
 
-跑 `slice-genre-pack.js --stage plan --genre {题材}` 取 **1–3 节**（有对标读 `benchmark-recall.md`），白话定卖点、导语与付费点落盘；作者设定照用不抠刑侦，起名避开常见 AI 高频套名（如陆砚深/林晚/顾沉舟等，作者指定除外）。**导入的书**：`设定.md` 有「已写部分的写法」（旧称「本书续写基线」）时只补 `[待补充]`，不改已写节。
+跑 `slice-genre-pack.js --stage plan --genre {题材}` 取 **1–3 节**（有对标读 `benchmark-recall.md`），白话定卖点、导语与付费点落盘；作者设定照用不抠刑侦，起名避开常见 AI 高频套名（如陆砚深/林晚/顾沉舟等，作者指定除外）。**导入的书**：`settings.md` 有「已写部分的写法」（旧称「本书续写基线」）时只补 `[待补充]`，不改已写节。
 
 <!-- 机器按名读取：目标平台、目标字数、平台基调、一句话梗概、这篇靠什么撑住、这篇用的套路、文风约定、作者已定、构思要点（题材、反派五字段、反转类型、反转在、付费点）；小节大纲五列名与「原样出现的原话」。改名须同步检查脚本与导入模板。 -->
 
@@ -143,9 +143,9 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 **导入的书**：读「已写部分的写法」，正文从第 N+1 节接着写，不改已写节。
 
-1. **锁参数**：作者字数范围优先（单数取 95%–105%，未给取 `设定.md` 与大纲节数）。写前跑 `check-delivery-contract.js --json --check-contract --min-chars {MIN} --max-chars {MAX} --sections {N} {短篇目录}`（exit 2 调参数）。
+1. **锁参数**：作者字数范围优先（单数取 95%–105%，未给取 `settings.md` 与大纲节数）。写前跑 `check-delivery-contract.js --json --check-contract --min-chars {MIN} --max-chars {MAX} --sections {N} {短篇目录}`（exit 2 调参数）。
 2. **校准语感**：每批前跑 `slice-genre-pack.js --stage write --project {短篇目录}` 重读 **4–5 节**（或对标切片），找准短段口语节奏再下笔。
-3. **2–3 节/批写 `正文.md`**（续写重读导语与尾 400 字；**写完前 2 节、付费点及每批后跑 `check-delivery-contract.js --counts --json`**，盯住 `lines` 与 `avg_chars ≤26` 防硬并同行、付费累计 ≤`目标×0.44`，单节明显超重时现场瘦身，全篇略留收束余量）：导语（150–300 字）直续第 1 节（控好篇幅、禁复述）→ 第 2 节至付费点（32%–44%）阶梯加压 → 付费首拍即兑现 → 末段清算或首尾呼应。
+3. **2–3 节/批写 `manuscript.md`**（续写重读导语与尾 400 字；**写完前 2 节、付费点及每批后跑 `check-delivery-contract.js --counts --json`**，盯住 `lines` 与 `avg_chars ≤26` 防硬并同行、付费累计 ≤`目标×0.44`，单节明显超重时现场瘦身，全篇略留收束余量）：导语（150–300 字）直续第 1 节（控好篇幅、禁复述）→ 第 2 节至付费点（32%–44%）阶梯加压 → 付费首拍即兑现 → 末段清算或首尾呼应。
 4. **红线**：叙述/对话/心理禁 `第X章`/`上一章`/`本章`/`前文`/`后文`/`伏笔`/`细纲`/`读者`（仅标题与节标记可用）；欠字扩现场对话，超字压重复解释。
 
 ## 字数统计
@@ -158,7 +158,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 1. **网感与一致快检**：自查开篇直入冲突、无整块长段、导语兑现、无间接引语与前段纯回忆，并做**前后一致检查**（可派 `consistency-checker`，否则自查动机、时间线、伏笔、人名出身、金额日期守恒、道具流转、关键人物铺垫及所处时代/行业常识自洽）。
 2. **短篇去味**：只砍①公文/长段说教腔②鸡汤与电影旁白抒情尾③没用的材质穿搭环境摆设与油腻氛围词④纯动作碎句与复述⑤工程词。**放行**直写情绪反应（`脸色一变/心口一沉`）、剧透、围观、吐槽与自然 `！`/`？`。`.deslop-whitelist`（一行一句，上行 `# 来源：…`）**只记作者明确写法，禁自行放行**。
-3. **短篇模式验收**（脚本位于 `{skill 根}/scripts/`）：依次跑 `node …/normalize-punctuation.js --mode=short {短篇目录}/正文.md`（盐言混用加 `--quote-mode=yan`，其余加 `--quote-mode=curly`）、`node …/check-ai-patterns.js --mode=short --check --fail-on=review_required {短篇目录}/正文.md`、`node …/check-degeneration.js --check --fail-on=blocking {短篇目录}/正文.md`、`node …/check-outline-copy.js --outline {短篇目录}/小节大纲.md {短篇目录}/正文.md`（刻意前后呼应、要原样重复的句子记在大纲末 `原样出现的原话：`，逐行缩进写）与 `node …/check-delivery-contract.js --json --min-chars {MIN} --max-chars {MAX} --sections {N} {短篇目录}`。硬错（exit 1）最多修 2 轮，仍不过停告作者；exit 2 或未跑成不得声称通过；正文禁留 `<!-- 自检 -->`。
+3. **短篇模式验收**（脚本位于 `{skill 根}/scripts/`）：依次跑 `node …/normalize-punctuation.js --mode=short {短篇目录}/manuscript.md`（盐言混用加 `--quote-mode=yan`，其余加 `--quote-mode=curly`）、`node …/check-ai-patterns.js --mode=short --check --fail-on=review_required {短篇目录}/manuscript.md`、`node …/check-degeneration.js --check --fail-on=blocking {短篇目录}/manuscript.md`、`node …/check-outline-copy.js --outline {短篇目录}/sections.md {短篇目录}/manuscript.md`（刻意前后呼应、要原样重复的句子记在大纲末 `原样出现的原话：`，逐行缩进写）与 `node …/check-delivery-contract.js --json --min-chars {MIN} --max-chars {MAX} --sections {N} {短篇目录}`。硬错（exit 1）最多修 2 轮，仍不过停告作者；exit 2 或未跑成不得声称通过；正文禁留 `<!-- 自检 -->`。
 4. **白话交付**：只报字数、节数、亮点与下步，禁提脚本名与编号。
 
 ## 流程衔接

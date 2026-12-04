@@ -834,13 +834,19 @@ async function isNovelBookDirectory(realm: WorkspaceRealm, bookTarget: FsTarget,
   const entries = await realm.fs.listDir(bookTarget, signal).catch(() => []);
   const dirs = new Set(entries.filter((entry) => entry.type === "directory").map((entry) => entry.name));
   const files = new Set(entries.filter((entry) => entry.type === "file").map((entry) => entry.name));
-  if (dirs.has("正文") || dirs.has("追踪") || dirs.has("大纲") || files.has("正文.md")) return true;
-  if (files.has("设定.md") && files.has("小节大纲.md")) return true;
-  if (dirs.has("设定")) {
-    const settingTarget = entries.find((entry) => entry.type === "directory" && entry.name === "设定")?.target;
+  const longDirs = ["chapters", "outline", "tracking", "正文", "大纲", "追踪"];
+  const shortBodies = ["manuscript.md", "正文.md"];
+  if (longDirs.some((name) => dirs.has(name)) || shortBodies.some((name) => files.has(name))) return true;
+  const shortSettings = ["settings.md", "设定.md"];
+  const shortOutlines = ["sections.md", "小节大纲.md"];
+  if (shortSettings.some((name) => files.has(name)) && shortOutlines.some((name) => files.has(name))) return true;
+  const settingsDir = ["settings", "设定"].find((name) => dirs.has(name));
+  if (settingsDir !== undefined) {
+    const settingTarget = entries.find((entry) => entry.type === "directory" && entry.name === settingsDir)?.target;
     if (settingTarget !== undefined) {
       const settingEntries = await realm.fs.listDir(settingTarget, signal).catch(() => []);
-      if (settingEntries.some((entry) => entry.type === "file" && entry.name === "题材定位.md")) return true;
+      const premises = ["premise.md", "题材定位.md"];
+      if (settingEntries.some((entry) => entry.type === "file" && premises.includes(entry.name))) return true;
     }
   }
   return false;
@@ -1417,7 +1423,8 @@ async function handleApiFetch(
       const { files, truncated } = await listFiles(realm, signal);
       const trackingPaths = files
         .map((file) => file.path)
-        .filter((path) => path === "追踪/_tracking-state.json" || path.endsWith("/追踪/_tracking-state.json"));
+        .filter((path) => path === "tracking/_tracking-state.json" || path.endsWith("/tracking/_tracking-state.json")
+          || path === "追踪/_tracking-state.json" || path.endsWith("/追踪/_tracking-state.json"));
       const requestHost = request.headers.get("host") ?? undefined;
       const [trackingErrors, dramaError, games, videos] = await Promise.all([
         Promise.all(trackingPaths.map((path) => metadataError(realm, files, path, options.maxBytes, signal))),
