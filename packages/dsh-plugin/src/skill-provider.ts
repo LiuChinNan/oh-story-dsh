@@ -49,7 +49,6 @@ const DSH_SKILL_OVERRIDES: Readonly<Partial<Record<string, string>>> = {
   "story-deslop": "Use the bundled narrative-writer Role through oh_story_role when specialist review is useful. Never inspect platform agent directories.",
   "story-short-analyze": "Use oh_story_role for specialist analysis. Never inspect platform agent directories or require external Agent deployment.",
   "story-short-write": `All named Roles are provided through oh_story_role. Do not inspect platform agent files; preserve the upstream short-fiction workflow and quality gates. ${DSH_AUTHOR_MEMORY_WORKSPACE}`,
-  "browser-cdp": "Use only browser or web capabilities visible in the current DSH preset. Do not start a parallel browser host; if no compatible capability is visible, explain the limitation.",
   "story-cover": "Use only image-generation or HTTP capabilities visible in the current DSH preset. Never assume a separate Codex or Claude runtime. When no such capability is visible, offer the upstream prompt-only mode instead of a paid API.",
   "story-publish": "Prepare the listing file only. Never sign in to, fill in, or submit anything on a platform's author backend, even when a browser tool is visible in the current DSH preset; hand the author the saved 发布资料 file instead."
 };
@@ -182,16 +181,6 @@ Agent 过程通过右侧动态栏或官方 Chat 查看。禁止启动独立 Dash
 
 题材、角色、节奏、冲突、开篇和写作方法资料位于 references/agent-references/；
 只加载当前任务需要的文件。`,
-  "browser-cdp": `# browser-cdp — DSH 浏览器能力适配
-
-本 Skill 不启动 Chrome、CDP 端口、独立浏览器 Host 或 setup-cdp-chrome.js。
-仅使用当前 DSH Preset 已暴露的 web_search、web_fetch 或浏览器工具完成网页读取、
-榜单采集和资料核验。保持以下原则：
-
-1. 优先使用结构化搜索/抓取工具；需要登录态或交互页面时才使用可见浏览器能力。
-2. 尊重站点条款、访问频率与用户授权；不绕过验证码、付费墙或访问控制。
-3. 记录来源 URL、采集时间、失败项和数据质量，不把推断写成页面事实。
-4. 当前 Preset 没有兼容能力时，说明缺失能力和可行的手工步骤，不另起运行时。`,
   "story-long-scan": `# story-long-scan — DSH 原生长篇扫榜
 
 基于可核验样本识别长篇网文趋势，不运行打包脚本、不提取登录凭据，也不绕过验证码、

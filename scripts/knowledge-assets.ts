@@ -18,7 +18,6 @@ export const ohStoryPlatformGlue = [
   "story/assets/",
   "story/references/dashboard-and-update.md",
   "story/scripts/dashboard-server.mjs",
-  "browser-cdp/scripts/setup-cdp-chrome.js",
   "story-setup/references/antigravity/",
   "story-setup/references/codex/",
   "story-setup/references/generic/",

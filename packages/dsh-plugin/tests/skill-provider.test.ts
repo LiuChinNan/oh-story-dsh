@@ -104,7 +104,10 @@ describe("Oh Story bundled skill provider", () => {
     expect(route?.content).not.toContain("dashboard-server.mjs");
     const browserCandidate = candidates.find((candidate) => candidate.name === "browser-cdp");
     const browser = await provider.get(browserCandidate!, {});
-    expect(browser?.content).not.toContain("setup-cdp-chrome.js 9222");
+    // The CDP Skill ships verbatim: it detects, starts, and drives a debugging Chrome.
+    expect(browser?.content).toContain("setup-cdp-chrome.js 9222 --detect-only");
+    expect(browser?.content).toContain("agent-browser --cdp 9222");
+    expect(browser?.content).not.toContain("Do not start a parallel browser host");
     for (const name of ["story-long-scan", "story-short-scan"]) {
       const candidate = candidates.find((value) => value.name === name);
       const scan = await provider.get(candidate!, {});

@@ -75,8 +75,13 @@
     },
     {
       "path": "skills/browser-cdp/SKILL.md",
-      "sha256": "3a012fe45aa26aa4c7ddadb38e744bf686699a0d98b26ef2ae4896ac69f9351c",
-      "bytes": 6253
+      "sha256": "917b1ba16fdccb5b697a99e074236431c40c0a88211e7d00a1a21a669f01f08f",
+      "bytes": 8276
+    },
+    {
+      "path": "skills/browser-cdp/scripts/setup-cdp-chrome.js",
+      "sha256": "b1d59fba9cf1c51e28a68f34c6fae9addfe5a6af14719b1e3bfebb5d052f43cf",
+      "bytes": 41213
     },
     {
       "path": "skills/story-cover/SKILL.md",
