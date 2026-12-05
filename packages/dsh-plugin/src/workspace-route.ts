@@ -834,18 +834,18 @@ async function isNovelBookDirectory(realm: WorkspaceRealm, bookTarget: FsTarget,
   const entries = await realm.fs.listDir(bookTarget, signal).catch(() => []);
   const dirs = new Set(entries.filter((entry) => entry.type === "directory").map((entry) => entry.name));
   const files = new Set(entries.filter((entry) => entry.type === "file").map((entry) => entry.name));
-  const longDirs = ["chapters", "outline", "tracking", "正文", "大纲", "追踪"];
+  const longDirs = ["chapters", "outline", "tracking", "正文", "大纲", "追蹤", "大綱", "設定"];
   const shortBodies = ["manuscript.md", "正文.md"];
   if (longDirs.some((name) => dirs.has(name)) || shortBodies.some((name) => files.has(name))) return true;
-  const shortSettings = ["settings.md", "设定.md"];
-  const shortOutlines = ["sections.md", "小节大纲.md"];
+  const shortSettings = ["settings.md", "设定.md", "設定.md"];
+  const shortOutlines = ["sections.md", "小节大纲.md", "小節大綱.md"];
   if (shortSettings.some((name) => files.has(name)) && shortOutlines.some((name) => files.has(name))) return true;
-  const settingsDir = ["settings", "设定"].find((name) => dirs.has(name));
+  const settingsDir = ["settings", "设定", "設定"].find((name) => dirs.has(name));
   if (settingsDir !== undefined) {
     const settingTarget = entries.find((entry) => entry.type === "directory" && entry.name === settingsDir)?.target;
     if (settingTarget !== undefined) {
       const settingEntries = await realm.fs.listDir(settingTarget, signal).catch(() => []);
-      const premises = ["premise.md", "题材定位.md"];
+      const premises = ["premise.md", "题材定位.md", "題材定位.md"];
       if (settingEntries.some((entry) => entry.type === "file" && premises.includes(entry.name))) return true;
     }
   }

@@ -682,3 +682,111 @@ describe("workspace route security, media, scanning, and preflight", () => {
     }
   });
 });
+
+describe("workspace listing matches real fs-local symlink semantics", () => {
+  it("lists a symlinked settings folder because fs-local reports the resolved type", async () => {
+    const root = await mkdtemp(join(tmpdir(), "dsh-ws-real-"));
+    tempDirs.push(root);
+    await mkdir(join(root, "wiki-root/raw/book/settings"), { recursive: true });
+    await mkdir(join(root, "book"), { recursive: true });
+    await writeFile(join(root, "wiki-root/raw/book/settings/premise.md"), "# premise", "utf8");
+    await symlink("../wiki-root/raw/book/settings", join(root, "book/settings"), "dir");
+
+    const fs = {
+      resolve: vi.fn(async (path: string, opts?: { readonly cwd?: string }): Promise<FsTarget> => {
+        const joined = isAbsolute(path) ? resolve(path) : resolve(opts?.cwd ?? root, path);
+        const canonical = await realpath(joined).catch(() => joined);
+        return { targetKey: canonical as FsTarget["targetKey"], displayPath: canonical };
+      }),
+      processPath: (target: FsTarget) => target.displayPath,
+      contains: (parent: FsTarget, child: FsTarget) => {
+        const rel = relative(parent.displayPath, child.displayPath);
+        return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+      },
+      stat: vi.fn(async (target: FsTarget): Promise<FsInfo | undefined> => stat(target.displayPath).then((info) => ({
+        version: `${String(info.size)}:${String(info.mtimeMs)}` as FsVersion,
+        type: info.isFile() ? "file" : info.isDirectory() ? "directory" : "other",
+        size: info.size
+      }), () => undefined)),
+      listDir: vi.fn(async (target: FsTarget): Promise<FsDirEntry[]> => {
+        const items = await readdir(target.displayPath, { withFileTypes: true });
+        return Promise.all(items.map(async (entry): Promise<FsDirEntry> => {
+          const childPath = join(target.displayPath, entry.name);
+          const canonical = await realpath(childPath).catch(() => childPath);
+          const info = await stat(canonical).catch(() => undefined);
+          const type = info?.isFile() ? "file" : info?.isDirectory() ? "directory" : "other";
+          return {
+            name: entry.name,
+            type,
+            target: { targetKey: canonical as FsTarget["targetKey"], displayPath: childPath },
+            ...(info === undefined ? {} : { size: info.size, version: `${String(info.size)}:${String(info.mtimeMs)}` as FsVersion })
+          };
+        }));
+      }),
+      readBytes: vi.fn(async (target: FsTarget) => readFile(target.displayPath)),
+      readByteRange: vi.fn(async (target: FsTarget, range: { offset: number; length: number }) => {
+        const all = await readFile(target.displayPath);
+        return all.subarray(range.offset, range.offset + range.length);
+      })
+    } as unknown as FileSystem;
+
+    const harness = createHarness(root, fs);
+    const res = await harness.invokeApi("GET", "/api/oh-story/workspace?sessionId=sess-1");
+    const payload = JSON.parse(res.body.toString("utf8")) as WorkspacePayload;
+    expect(payload.files.map((file) => file.path)).toContain("book/settings/premise.md");
+  });
+});
+
+describe("workspace book detection accepts traditional-script spec filenames", () => {
+  it("detects a book whose settings folder only holds 題材定位.md behind a symlink", async () => {
+    const root = await mkdtemp(join(tmpdir(), "dsh-ws-trad-"));
+    tempDirs.push(root);
+    await mkdir(join(root, "wiki-root/raw/book/settings"), { recursive: true });
+    await mkdir(join(root, "book"), { recursive: true });
+    await writeFile(join(root, "wiki-root/raw/book/settings/題材定位.md"), "# 題材定位", "utf8");
+    await symlink("../wiki-root/raw/book/settings", join(root, "book/settings"), "dir");
+
+    const fs = {
+      resolve: vi.fn(async (path: string, opts?: { readonly cwd?: string }): Promise<FsTarget> => {
+        const joined = isAbsolute(path) ? resolve(path) : resolve(opts?.cwd ?? root, path);
+        const canonical = await realpath(joined).catch(() => joined);
+        return { targetKey: canonical as FsTarget["targetKey"], displayPath: canonical };
+      }),
+      processPath: (target: FsTarget) => target.displayPath,
+      contains: (parent: FsTarget, child: FsTarget) => {
+        const rel = relative(parent.displayPath, child.displayPath);
+        return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+      },
+      stat: vi.fn(async (target: FsTarget): Promise<FsInfo | undefined> => stat(target.displayPath).then((info) => ({
+        version: `${String(info.size)}:${String(info.mtimeMs)}` as FsVersion,
+        type: info.isFile() ? "file" : info.isDirectory() ? "directory" : "other",
+        size: info.size
+      }), () => undefined)),
+      listDir: vi.fn(async (target: FsTarget): Promise<FsDirEntry[]> => {
+        const items = await readdir(target.displayPath, { withFileTypes: true });
+        return Promise.all(items.map(async (entry): Promise<FsDirEntry> => {
+          const childPath = join(target.displayPath, entry.name);
+          const canonical = await realpath(childPath).catch(() => childPath);
+          const info = await stat(canonical).catch(() => undefined);
+          const type = info?.isFile() ? "file" : info?.isDirectory() ? "directory" : "other";
+          return {
+            name: entry.name,
+            type,
+            target: { targetKey: canonical as FsTarget["targetKey"], displayPath: childPath },
+            ...(info === undefined ? {} : { size: info.size, version: `${String(info.size)}:${String(info.mtimeMs)}` as FsVersion })
+          };
+        }));
+      }),
+      readBytes: vi.fn(async (target: FsTarget) => readFile(target.displayPath)),
+      readByteRange: vi.fn(async (target: FsTarget, range: { offset: number; length: number }) => {
+        const all = await readFile(target.displayPath);
+        return all.subarray(range.offset, range.offset + range.length);
+      })
+    } as unknown as FileSystem;
+
+    const harness = createHarness(root, fs);
+    const res = await harness.invokeApi("GET", "/api/oh-story/workspace?sessionId=sess-1");
+    const payload = JSON.parse(res.body.toString("utf8")) as WorkspacePayload;
+    expect(payload.files.map((file) => file.path)).toContain("book/settings/題材定位.md");
+  });
+});
