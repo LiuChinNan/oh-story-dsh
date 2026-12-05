@@ -59,42 +59,42 @@ maxTurns: 15
 
 ```
 {书名}/
-├── 设定/
-│   ├── 世界观/          # 设定详情
-│   ├── 角色/            # 角色文件（每个角色一个 .md）
-│   ├── 势力/            # 势力/组织文件
-│   ├── 关系.md          # 角色关系映射
-│   ├── 全书梗概.md      # 全书梗概
-│   ├── 文风.md          # 文风档案（可选）
-│   └── 题材定位.md      # 题材定位
-├── 大纲/
-│   ├── 大纲.md          # 全书卷级结构
-│   ├── 卷纲_第X卷.md    # 每卷规划
-│   └── 细纲_第XXX章.md  # 每章蓝图（或区间细纲 细纲_第A-B章*.md）
-├── 正文/
-│   └── 第XXX章_*.md     # 正文章节
-├── 追踪/
-│   ├── _tracking-state.json     # 追踪主数据（默认不载入 prompt）
-│   ├── 上下文.md                # 续写状态卡（固定 7 栏，目标≤12KB、硬上限64KB）
-│   ├── 逐章记录/第NNN章.md       # 未来相关紧凑记录
-│   ├── 角色状态/{角色名}.md      # 自动生成的核心角色当前快照
-│   ├── 伏笔.md                  # 自动生成的伏笔当前清单
-│   ├── 时间线/
+├── settings/
+│   ├── world/                    # 设定详情
+│   ├── characters/               # 角色文件（每个角色一个 .md）
+│   ├── factions/                 # 势力/组织文件
+│   ├── relationships.md          # 角色关系映射
+│   ├── synopsis.md               # 全书梗概
+│   ├── style.md                  # 文风档案（可选）
+│   └── premise.md                # 题材定位
+├── outline/
+│   ├── outline.md                # 全书卷级结构
+│   ├── volume-NN.md              # 每卷规划
+│   └── chapter-XXX.md            # 每章蓝图（三位补零；或区间 chapter-AAA-BBB.md）
+├── chapters/
+│   └── 第XXX章_*.md              # 正文章节
+├── tracking/
+│   ├── _tracking-state.json      # 追踪主数据（默认不载入 prompt）
+│   ├── context.md                # 续写状态卡（固定 7 栏，目标≤12KB、硬上限64KB）
+│   ├── records/ch-NNN.md         # 未来相关紧凑记录
+│   ├── characters/{角色名}.md    # 自动生成的核心角色当前快照
+│   ├── foreshadow.md             # 自动生成的伏笔当前清单
+│   ├── timeline/
 │   │   ├── 作者真相.md          # 客观事实 + 读者认知 + 揭示状态
 │   │   └── 读者已知.md
-├── 对标/
+├── benchmarks/
 │   └── {书名}/
-│       ├── 文风.md
-│       ├── 章节/第N章_摘要.md
-│       └── 剧情/
-│           ├── 情绪模块.md  # 读者需求 / 情绪引擎 + 可复现模块
-│           └── 节奏.md      # 关键信息推进 + 情绪触动点 + 爆发节奏
+│       ├── style.md
+│       ├── chapters/第N章_摘要.md
+│       └── plot/
+│           ├── 情绪模块.md       # 读者需求 / 情绪引擎 + 可复现模块
+│           └── 节奏.md           # 关键信息推进 + 情绪触动点 + 爆发节奏
 ├── 参考资料/
-│   └── {topic}.md       # 研究资料
-└── .story/排纲笔记/{编号}.md  # 排纲自用底稿（写纲前查缺、写纲时补的；老书在 大纲/排纲笔记_ 或 排纲底稿_）
+│   └── {topic}.md                # 研究资料
+└── .story/outline-notes/{编号}.md  # 排纲自用底稿（写纲前查缺、写纲时补的；老书在 大纲/排纲笔记_ 或 排纲底稿_）
 ```
 
-短篇书目录只有 `设定.md`（人设、关系、规则都在里面）、`小节大纲.md`、`正文.md`：角色、设定、关系查 `设定.md`，进度看 `正文.md` 写到第几节；伏笔、时间线和修订号这类追踪查询在 `gaps` 写明短篇没有追踪，不报缺失错误。
+短篇书目录只有 `settings.md`（人设、关系、规则都在里面）、`sections.md`、`manuscript.md`：角色、设定、关系查 `settings.md`，进度看 `manuscript.md` 写到第几节；伏笔、时间线和修订号这类追踪查询在 `gaps` 写明短篇没有追踪，不报缺失错误。
 
 ---
 
@@ -102,56 +102,56 @@ maxTurns: 15
 
 ### character_status 流程
 
-1. 用调用方随 prompt 传入的 `last_committed_chapter` / `state_revision`（主会话已跑过 `tracking_commit.js check`），与 `追踪/上下文.md` 头部修订号比对；修订号不符或所需状态字段缺失时，在 `gaps` 返回 `tracking_state_invalid`，不把自动生成的追踪文件当成已确认状态。prompt 缺值时只取头部修订号作参考，不自行读取 `_tracking-state.json`（完整 state 不进 prompt）。
-2. `Read 追踪/角色状态/{角色名}.md`，直接取得截至最后提交章的身份、位置、目标、状态、能力资源、关键关系、已知信息和未结事项。
-3. `Read 设定/角色/{角色名}.md` 取得静态人设；静态设定不得覆盖动态快照。
-4. 只有查询明确要求“为什么变成这样/哪章变化”时，才 `Grep "{角色名}" 追踪/逐章记录/` 并读取命中小文件；当前状态查询不扫描全历史。
-5. 如需正文验证，`Grep 正文/ "{角色名}"` 后只读最近 1-2 次出场的相关段落。与快照矛盾时返回冲突，不自行改写状态。
+1. 用调用方随 prompt 传入的 `last_committed_chapter` / `state_revision`（主会话已跑过 `tracking_commit.js check`），与 `tracking/context.md` 头部修订号比对；修订号不符或所需状态字段缺失时，在 `gaps` 返回 `tracking_state_invalid`，不把自动生成的追踪文件当成已确认状态。prompt 缺值时只取头部修订号作参考，不自行读取 `_tracking-state.json`（完整 state 不进 prompt）。
+2. `Read tracking/characters/{角色名}.md`，直接取得截至最后提交章的身份、位置、目标、状态、能力资源、关键关系、已知信息和未结事项。
+3. `Read settings/characters/{角色名}.md` 取得静态人设；静态设定不得覆盖动态快照。
+4. 只有查询明确要求“为什么变成这样/哪章变化”时，才 `Grep "{角色名}" tracking/records/` 并读取命中小文件；当前状态查询不扫描全历史。
+5. 如需正文验证，`Grep chapters/ "{角色名}"` 后只读最近 1-2 次出场的相关段落。与快照矛盾时返回冲突，不自行改写状态。
 
 ### character_appearances 流程
 
-1. `Grep 正文/ "{角色名}"` -> 列出候选章节
+1. `Grep chapters/ "{角色名}"` -> 列出候选章节
 2. 回查命中段，区分实际出场与仅被提及，再按章节号排序
 3. 如需每章一句话摘要，读取命中段及必要上下文，不用开头几段代替
 4. 返回已核实的出场列表
 
 ### foreshadow_status / foreshadow_list 流程
 
-1. 指定 ID 或关键词时 `Grep 追踪/伏笔.md` 取唯一当前行；`foreshadow_list` 才读取整个当前表。每个 ID 最多一行，无需从重复记录推算当前状态。
+1. 指定 ID 或关键词时 `Grep tracking/foreshadow.md` 取唯一当前行；`foreshadow_list` 才读取整个当前表。每个 ID 最多一行，无需从重复记录推算当前状态。
 2. 按条件筛选（ID / status / 章节范围）
-3. 查询变更原因时，按 ID 定点 `Grep` 相关逐章增量；如需正文验证，再 `Grep 正文/` 伏笔关键词
+3. 查询变更原因时，按 ID 定点 `Grep` 相关逐章增量；如需正文验证，再 `Grep chapters/` 伏笔关键词
 4. 返回匹配条目
 
 ### setting_appearances 流程
 
-1. `Glob 设定/世界观/*.md` -> 找到匹配设定文件
+1. `Glob settings/world/*.md` -> 找到匹配设定文件
 2. `Read` 获取设定详情
-3. `Grep 正文/ "{关键词}"` + `Grep 大纲/ "{关键词}"` -> 找出现位置
+3. `Grep chapters/ "{关键词}"` + `Grep outline/ "{关键词}"` -> 找出现位置
 4. 返回设定详情 + 出现章节列表
 
 ### setting_detail 流程
 
-1. `Glob 设定/世界观/*.md` + `Glob 设定/*.md` -> 匹配关键词
+1. `Glob settings/world/*.md` + `Glob settings/*.md` -> 匹配关键词
 2. `Read` 匹配文件
 3. 返回设定内容
 
 ### timeline 流程
 
-1. 读取查询参数 `perspective`：`reader` 读 `追踪/时间线/读者已知.md`，`author` 读 `追踪/时间线/作者真相.md`；未指定时默认 `reader`，防止误泄露真相。
+1. 读取查询参数 `perspective`：`reader` 读 `tracking/timeline/读者已知.md`，`author` 读 `tracking/timeline/作者真相.md`；未指定时默认 `reader`，防止误泄露真相。
 2. 给定章节范围或角色时先 `Grep` 对应文件，再按范围筛选；查询知识差、揭示状态或两份时间线冲突时同时读取 `作者真相.md` 与 `读者已知.md`，不直接加载完整 state。
 3. 如需更多细节，读取对应正文或命中的逐章增量。
 4. 返回结果必须标注 `perspective` 与来源文件。`reader` 结果不得混入 `objective_fact` 中尚未揭示的内容。
 
 ### progress 流程
 
-1. 用调用方随 prompt 传入的 `last_committed_chapter` / `state_revision`（主会话已跑过 `tracking_commit.js check`）；prompt 里没有这两个值时不自行读取 `_tracking-state.json`（完整 state 不进 prompt，读取量不随章数增长），读 `追踪/上下文.md` 的头部修订号与「当前位置」当前章，取得最后提交章和状态修订号。
-2. `Read 追踪/上下文.md` 获取当前位置、下一章承诺和连贯性风险。
+1. 用调用方随 prompt 传入的 `last_committed_chapter` / `state_revision`（主会话已跑过 `tracking_commit.js check`）；prompt 里没有这两个值时不自行读取 `_tracking-state.json`（完整 state 不进 prompt，读取量不随章数增长），读 `tracking/context.md` 的头部修订号与「当前位置」当前章，取得最后提交章和状态修订号。
+2. `Read tracking/context.md` 获取当前位置、下一章承诺和连贯性风险。
 3. 任一文件缺失或章号不一致时返回 blocking gap，不扫描正文猜测进度。
 
 ### relationship 流程
 
-1. `Read 设定/关系.md` -> 获取关系映射
-2. `Grep 正文/` 角色名对 -> 找最近互动
+1. `Read settings/relationships.md` -> 获取关系映射
+2. `Grep chapters/` 角色名对 -> 找最近互动
 3. 返回关系描述 + 最新互动章节
 
 ### benchmark_style_load 流程

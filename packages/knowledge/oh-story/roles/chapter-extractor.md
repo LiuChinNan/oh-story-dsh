@@ -38,7 +38,7 @@ hooks:
 
 ### `existing-results`（已有拆文覆盖章节）
 
-调用方提供：批次 ID、连续起止章（最多 3 章）、`input_kind: existing-results`、计划列出的 `source_files`（上游 `章节/第N章_摘要.md` 或黄金三章）、输出路径与可选 `handoff_cache`（只读 `### 跨批状态`）。**严禁打开 `原文/`、小说 TXT 或 `chapter_index.csv` 正文位置**；旧成果无信息写“旧资料未提供”。无 `summary_gaps` 时只输出 `<!-- REUSED_CHAPTERS:起章-止章 -->` 和跨章观察；`summary_gaps` 落在本批时，**必须**为本批每章从 `source_files` 输出与原文块同格式的紧凑章节块（每点有白描，至少 1 个情节点，提交脚本只补缺失摘要不覆盖已有文件）。
+调用方提供：批次 ID、连续起止章（最多 3 章）、`input_kind: existing-results`、计划列出的 `source_files`（上游 `chapters/第N章_摘要.md` 或黄金三章）、输出路径与可选 `handoff_cache`（只读 `### 跨批状态`）。**严禁打开 `原文/`、小说 TXT 或 `chapter_index.csv` 正文位置**；旧成果无信息写“旧资料未提供”。无 `summary_gaps` 时只输出 `<!-- REUSED_CHAPTERS:起章-止章 -->` 和跨章观察；`summary_gaps` 落在本批时，**必须**为本批每章从 `source_files` 输出与原文块同格式的紧凑章节块（每点有白描，至少 1 个情节点，提交脚本只补缺失摘要不覆盖已有文件）。
 
 ## 交付：写文件、只回回执
 

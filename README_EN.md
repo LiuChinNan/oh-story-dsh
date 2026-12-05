@@ -176,7 +176,7 @@ Copy and adapt any starter prompt below:
 
 **Plan the next chapter of an existing manuscript**
 
-> Read `追踪/上下文.md`, `[正文/第020章.md]`, and the relevant character sheets, then plan the next chapter. Propose two distinct conflict angles — what each character wants, what pushes back, and how the situation shifts by the end of the scene. Let's settle the chapter outline in Chat before editing files.
+> Read `tracking/context.md`, `[chapters/第020章.md]`, and the relevant character sheets, then plan the next chapter. Propose two distinct conflict angles — what each character wants, what pushes back, and how the situation shifts by the end of the scene. Let's settle the chapter outline in Chat before editing files.
 
 **Short drama, game adaptation, and video recap**
 
@@ -192,7 +192,7 @@ Excerpts below come from the sample workspaces in this repository (synced from t
 
 ### 1. Novel: continuity tracking and outline gate
 
-Before chapter 21 is drafted, [`追踪/上下文.md`](scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网/追踪/上下文.md) records the current story position, active foreshadowing threads, and continuity risks (translated):
+Before chapter 21 is drafted, [`tracking/context.md`](scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网/tracking/context.md) records the current story position, active foreshadowing threads, and continuity risks (translated):
 
 ```markdown
 ## Current position
@@ -209,7 +209,7 @@ Before chapter 21 is drafted, [`追踪/上下文.md`](scripts/demo-fixtures/stor
 If the agent tries to draft prose before the chapter outline exists, the plugin's pre-execute hook blocks the write on the spot (translated):
 
 ```text
-Oh Story blocked writing Chapter 21: no matching 大纲/细纲_第021章*.md found. Build the chapter outline via the story-long-write single-chapter flow before drafting prose.
+Oh Story blocked writing Chapter 21: no matching outline/chapter-021.md found (legacy 细纲_第021章*.md). Build the chapter outline via the story-long-write single-chapter flow before drafting prose.
 ```
 
 ### 2. Short drama: one shot locked across five files

@@ -49,14 +49,14 @@ const videoPrompt = "请打开 Video Studio，确认 smoke-recap 的原片、剪
 const videoReply = "Video Studio 已就绪。左侧可以切换原片、剪后片与最终成片，查看运行清单与环境检查；右侧继续使用原生对话。";
 const dramaCreatorFiles = ["剧本.md", "视觉设定.md", "分镜.md", "图片提示词.md", "视频提示词.md"] as const;
 const agentMutationPrompt = "AGENT_WRITE_SMOKE：请使用 write 工具创建指定测试文件。";
-const agentMutationPath = "设定/角色/_agent-write-smoke.md";
+const agentMutationPath = "settings/characters/_agent-write-smoke.md";
 const agentMutationContent = "# Agent 写入验证\n\n这段正文由真实 DSH Agent 工具调用流式写入。\n\n- 文件树自动定位\n- 编辑器同步更新\n";
 const agentMutationReply = "测试文件已通过 write 工具创建。";
 const plainProjectName = "plain-workspace";
 const plainPrompt = "PLAIN_WORKSPACE_SMOKE：确认这是一个没有创作项目的普通 DSH workspace。";
 const plainReply = "这是一个普通 workspace，没有创作项目。";
 const plainWritePrompt = "PLAIN_WRITE_SMOKE：请使用 write 工具在这个 workspace 中创建小说正文文件。";
-const plainWritePath = "正文/第001章_通用会话.md";
+const plainWritePath = "chapters/第001章_通用会话.md";
 const plainWriteContent = "# 通用会话中的第一章\n\n创作文件出现后，工作台才接管这次对话的布局。\n";
 const plainWriteReply = "正文文件已创建。";
 const gameUpdatePrompt = "GAME_BUILD_UPDATE_SMOKE：请使用 write 工具写入游戏构建版本标记。";
@@ -521,7 +521,7 @@ async function main(): Promise<void> {
     // creative directory, so the plugin has a place to write into later but nothing
     // to show yet.
     await Promise.all([
-      mkdir(join(plainRoot, "正文"), { recursive: true }),
+      mkdir(join(plainRoot, "chapters"), { recursive: true }),
       writeFile(join(plainRoot, "README.md"), "# Plain DSH workspace\n\n没有小说、短剧、游戏或视频项目。\n"),
       writeFile(join(plainRoot, "src", "main.ts"), "export const main = (): string => \"plain\";\n")
     ]);
@@ -1012,7 +1012,7 @@ async function main(): Promise<void> {
     const generatedGame = storyWorkspacePayload.games?.find((game) => game.id === generatedGameId);
     const generatedVideo = storyWorkspacePayload.videos?.find((video) => video.id === "smoke-recap");
     if (!storyWorkspaceResponse.ok || storyWorkspacePayload.cwd !== await realpath(storyRoot)
-      || !storyWorkspacePayload.files?.some((file) => file.path.startsWith("正文/"))
+      || !storyWorkspacePayload.files?.some((file) => file.path.startsWith("chapters/"))
       || storyWorkspacePayload.games?.some((game) => game.id.startsWith("workspace:")) !== false
       || storyWorkspacePayload.games.find((game) => game.id === altGameId)?.title !== altGameTitle
       || generatedGame?.previewUrl === undefined
@@ -1102,7 +1102,7 @@ async function main(): Promise<void> {
     if (escapedMedia.status !== 403) throw new Error(`Media route allowed path traversal: ${String(escapedMedia.status)}.`);
     const escaped = await dshFetch(`${origin}/api/oh-story/file?sessionId=${encodeURIComponent(storySession.sessionId)}&path=${encodeURIComponent("../package.json")}`);
     if (escaped.ok) throw new Error("Workspace route allowed path traversal.");
-    const chapterPath = "正文/第001章_军宣新星.md";
+    const chapterPath = "chapters/第001章_军宣新星.md";
     const chapterUrl = `${origin}/api/oh-story/file?sessionId=${encodeURIComponent(storySession.sessionId)}&path=${encodeURIComponent(chapterPath)}`;
     const chapterResponse = await dshFetch(chapterUrl);
     const chapter = await chapterResponse.json() as { readonly content?: string; readonly version?: string };
@@ -1147,7 +1147,7 @@ async function main(): Promise<void> {
     });
     if (!restoreChapter.ok) throw new Error(`Workspace CAS fixture restore failed: ${String(restoreChapter.status)}.`);
 
-    const trackingPath = "追踪/_tracking-state.json";
+    const trackingPath = "tracking/_tracking-state.json";
     const trackingUrl = `${origin}/api/oh-story/file?sessionId=${encodeURIComponent(storySession.sessionId)}&path=${encodeURIComponent(trackingPath)}`;
     const trackingResponse = await dshFetch(trackingUrl);
     const tracking = await trackingResponse.json() as { readonly content?: string; readonly version?: string };
@@ -1594,8 +1594,8 @@ async function main(): Promise<void> {
       });
       if (!restoredResponse.ok) throw new Error(`Could not restore the editor smoke fixture: ${String(restoredResponse.status)}.`);
 
-      await openGroup(page, "大纲");
-      await selectFile(page, "大纲/细纲_第001章.md");
+      await openGroup(page, "outline");
+      await selectFile(page, "outline/chapter-001.md");
       await selectFile(page, chapterPath);
       await page.getByRole("tab", { name: "源码", exact: true }).click();
       const conflictEditor = page.getByRole("textbox", { name: chapterPath });
@@ -1616,7 +1616,7 @@ async function main(): Promise<void> {
       await page.getByTitle("刷新").click();
       const conflictAlert = page.getByRole("alert").filter({ hasText: chapterPath });
       await conflictAlert.waitFor({ state: "visible", timeout: 10_000 });
-      await selectFile(page, "大纲/细纲_第001章.md");
+      await selectFile(page, "outline/chapter-001.md");
       if (await page.getByRole("alert").count() !== 0) throw new Error("A file conflict leaked into a different editor tab.");
       await selectFile(page, chapterPath);
       await conflictAlert.waitFor({ state: "visible", timeout: 10_000 });
@@ -1633,20 +1633,20 @@ async function main(): Promise<void> {
       });
       if (!conflictRestore.ok) throw new Error("Could not restore the browser conflict fixture.");
       await previewTab.click();
-      await openGroup(page, "大纲");
-      await selectFile(page, "大纲/细纲_第001章.md");
-      const outline = page.getByRole("article", { name: "大纲/细纲_第001章.md 渲染预览" });
+      await openGroup(page, "outline");
+      await selectFile(page, "outline/chapter-001.md");
+      const outline = page.getByRole("article", { name: "outline/chapter-001.md 渲染预览" });
       await outline.waitFor({ state: "visible", timeout: 10_000 });
       if (await outline.locator("h1, h2, h3").count() === 0 || await outline.locator("li").count() === 0) throw new Error("Markdown preview did not render the real outline structure.");
       await captureDemoFrame(page, "story", 2);
-      await openGroup(page, "设定");
+      await openGroup(page, "settings");
       await openFolder(page, "角色");
-      await selectFile(page, "设定/角色/江晨.md");
-      await page.getByRole("article", { name: "设定/角色/江晨.md 渲染预览" }).waitFor({ state: "visible", timeout: 10_000 });
+      await selectFile(page, "settings/characters/江晨.md");
+      await page.getByRole("article", { name: "settings/characters/江晨.md 渲染预览" }).waitFor({ state: "visible", timeout: 10_000 });
       await captureDemoFrame(page, "story", 3);
-      await openGroup(page, "追踪");
-      await selectFile(page, "追踪/_tracking-state.json");
-      await page.getByRole("textbox", { name: "追踪/_tracking-state.json" }).waitFor({ state: "visible", timeout: 10_000 });
+      await openGroup(page, "tracking");
+      await selectFile(page, "tracking/_tracking-state.json");
+      await page.getByRole("textbox", { name: "tracking/_tracking-state.json" }).waitFor({ state: "visible", timeout: 10_000 });
       await captureDemoFrame(page, "story", 4);
 
       await selectSession(page, storyWorkspace.workspace.title, gameSessionTitle);

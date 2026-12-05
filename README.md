@@ -174,7 +174,7 @@ npx -y @deepseek-ai/dsh@0.2.2-rc.5 --profile story --port 3081  # 创作工作�
 
 **已有稿件讨论续写**
 
-> 先读《追踪/上下文.md》、[正文/第020章.md] 和相关角色设定，帮我规划下一章的剧情推进。给两个不同的冲突切入方案，分别说明人物动机、阻力以及这场戏打完后的局面变化；先在对话里敲定细纲方向，暂不改文件。
+> 先读《tracking/context.md》、[chapters/第020章.md] 和相关角色设定，帮我规划下一章的剧情推进。给两个不同的冲突切入方案，分别说明人物动机、阻力以及这场戏打完后的局面变化；先在对话里敲定细纲方向，暂不改文件。
 
 **短剧、游戏改编与视频解说**
 
@@ -190,7 +190,7 @@ npx -y @deepseek-ai/dsh@0.2.2-rc.5 --profile story --port 3081  # 创作工作�
 
 ### 1. 小说：剧情追踪与细纲拦截
 
-动笔写第 21 章前，[`追踪/上下文.md`](scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网/追踪/上下文.md) 记录了当前剧情位置、未回收伏笔与连贯性风险：
+动笔写第 21 章前，[`tracking/context.md`](scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网/tracking/context.md) 记录了当前剧情位置、未回收伏笔与连贯性风险：
 
 ```markdown
 ## 当前位置
@@ -207,7 +207,7 @@ npx -y @deepseek-ai/dsh@0.2.2-rc.5 --profile story --port 3081  # 创作工作�
 若 Agent 跳过细纲直接写正文，插件会在写入前当场拦截：
 
 ```text
-Oh Story 阻止写入第 21 章：未找到对应的 大纲/细纲_第021章*.md。先按 story-long-write 单章流程补建细纲再写正文。
+Oh Story 阻止写入第 21 章：未找到对应的 outline/chapter-021.md（旧名 细纲_第021章*.md）。先按 story-long-write 单章流程补建细纲再写正文。
 ```
 
 ### 2. 短剧：五份文档锁定同一镜头

@@ -6,7 +6,7 @@
     "releaseVersion": "0.13.0",
     "agentsVersion": 47
   },
-  "generatedAt": "2026-11-28T14:07:50.275Z",
+  "generatedAt": "2026-12-05T14:59:24.497Z",
   "skills": [
     "browser-cdp",
     "story",
@@ -40,8 +40,8 @@
     },
     {
       "path": "roles/chapter-extractor.md",
-      "sha256": "6d0ca6e266a6cc5d8774f4cb19f203bd547c2d3c3ab83de950667be015edbd89",
-      "bytes": 18404
+      "sha256": "e98fa83e7a5a4a44f793be137f636c88038e63876e1f109fb131b5da96725cea",
+      "bytes": 18406
     },
     {
       "path": "roles/character-designer.md",
@@ -50,13 +50,13 @@
     },
     {
       "path": "roles/consistency-checker.md",
-      "sha256": "1b10ff368a8b40c1e31347b9b168af0df3e970a5c91493f1e468d0daf69e5eb3",
-      "bytes": 17555
+      "sha256": "27a318582c78251dfaca8da8a9e27715f657a7a9b0e7b6822e871f0827796cb2",
+      "bytes": 17581
     },
     {
       "path": "roles/narrative-writer.md",
-      "sha256": "8595881f7f4e15d7dbbb24d4b77da28057e4012e9b24518f8467abc0f0f03fcd",
-      "bytes": 35090
+      "sha256": "14bf7634b886b00440ce3e21e2dbe1124cc88c2ea785d5086a48bab319176fb0",
+      "bytes": 35109
     },
     {
       "path": "roles/story-architect.md",
@@ -65,8 +65,8 @@
     },
     {
       "path": "roles/story-explorer.md",
-      "sha256": "ad876237362f002de21cca9d2f1e197297f3e65eccae5069d4c946d68fdb0362",
-      "bytes": 15320
+      "sha256": "cbee5ca3cc3154d6c83a8e0b766b8a0012748f182bf96b182530d49d403e2c7f",
+      "bytes": 15451
     },
     {
       "path": "roles/story-researcher.md",
