@@ -24,6 +24,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 - **R-18 男性向扩展**：题材定位声明男性向 R-18 尺度（男凝向）的书，立项、排纲、写作、审查与去味全程加读 `references/r18-male-gaze.md`（尺度分级、男凝三轴、亲密场工法、禁忌引擎、防疲劳三闸与卖座结构；尺度问题上它优先于通用默认值与去味词表）；流派包改读男凝包 `references/genre-styles/` 下 `R18男凝通用.md`、`R18男凝禁忌危险.md`（按亚类型命中 1 份，未命中用 `R18男凝通用.md` 兜底，不与全龄包混读）；只声明 R-18 的女性向／腐向书不加载本扩展，只适用 deslop 的 R-18 豁免；未声明不读。
 - 派 `story-architect` 时主会话读对应流程手册与 `agent-calls.md`；派 `narrative-writer` 时由它按自身读取表读，不得用临时 prompt 替代。写正文/改稿前读本书 `settings/style.md`。
 - **记下本轮约束**：重读请求、细纲与卷纲，原样记下字数范围、必发生、禁发生、时间锚与停笔点；参考文件不覆盖既定事实，作者字数范围写入细纲「字数范围」。
+- **纲完整性闸门（进卷纲、细纲、写正文任一步前先查）**：逐级核对上一级模板要求的章节是否已写全——卷纲段落清单见 `references/flow-opening-plan.md` 卷纲模板，细纲段落清单见 `references/flow-outline.md` 细纲白话模板，该书的章纲层若建档且非空也照其模板核对（层不存在或已清空只报告「该层未启用」，不算失败，交作者定）。缺段时停下，用白话列出缺哪几段，问「纲还没写全，要继续吗？」；只有作者明确同意才继续，agent 不得自行判定缺段可忽略。各层段落是否齐全以模板区块为单一真相源，卷纲另跑 `outline_view.js --check --strict` 核对作用域标注。
 
 > 专业 agent 只查当前宿主：Claude `.claude/agents`、OpenCode `.opencode/agents`、Codex `.codex/agents` TOML、Antigravity `.agents/agents`（`invoke_subagent` + 同名 `TypeName`）；ZCode 查已启用插件注册角色，用 `Agent` 工具按实际 schema 派发，不要求 `.zcode/agents`。返回 unknown agent 按降级处理，不因他端目录存在而降级。
 >
@@ -87,6 +88,8 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 - **KB-first（先查 KB 再作答）**：凡涉及本書設定、角色、制度、年表事實的回答或寫作判斷，先以 wiki-query 查詢 KB 再作答；KB 事實優先於記憶與通用假設，KB 讀不到就明說，不補細節。引用處標 `[[slug]]` 來源頁，讓下一個人能回查。
 - **設定維護鉤子**：任何工單改動 raw 設定 md（`wiki-root/raw/**.md`）後，接跑 `python3 wiki-root/bin/x-tag-line.py` 與 `python3 wiki-root/bin/tags-reference.py`（merge-only 重掃 tags lines 與參考頁）；git pre-commit hook 會自動兜底並重 stage 已 staged 的 raw 檔，skill 端先跑是為了即時拿到反饋，兩層都要保險。
+- **正文标记纪律**：正文叙述与正文对话中出现的登记词，凡工作区术语总录已登记（有 `<x-tag id>`）者一律带标记，不得脱标；未入录者不得自铸标记，先照术语总录第三节流程入录再使用。细则见工作区术语总录 1.5。
+- **对话说话者标记**：正文对话每一段标明说话者，写法 `<x-speaker owner_id="UUID">说话者标准形</x-speaker>`，owner_id 为该角色在工作区术语总录的登记 UUID；该标记只承载说话者身份，照剔除契约还原为纯文本。正文可用代名词维持自然语感，禁用代名词的纪律只禁设定层与大纲层。
 - **SSOT 指針**：深度工作區約定（術語總錄先行、x-tag inline XML、口徑裁決落檔、保真審計、五錨卷綱、禁令自檢）以工作區 `AGENTS.md` 與 `wiki-root/SCHEMA.md` 為準，本 skill 不複製內容；與 skill 預設衝突時，工作區約定優先，衝突無法調和即停手回報。
 
 ## 流程衔接

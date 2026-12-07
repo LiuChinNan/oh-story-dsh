@@ -75,5 +75,7 @@ node {skill 根}/scripts/storyctl.js chapter accept-current-length --project {�
 - `draft` 预填 `expected_state_revision` 并导出快照到 `work/ch-NNN/snapshots/`；`append` 填 `delta` 与变化快照，`revision` 在预填记录上修订（禁交 `retired_characters`）。
 - `context`：`init` 收 6 项；`commit` 收前 4 项（`recent_chapters`/`next_chapter_commitments` 脚本自算，手填 exit 2）。
 - `character_snapshots` 角色须同见 `character_changes`（单句过场配角可免；单章 `delta` 2048–3584B 为非阻断提醒）；`active_character_names` 仅列已有快照者（≤20）。删改约束写 `delta.retired_context_items`，退场写 `delta.retired_characters`（仅 `append`，禁同笔改快照）。
-- `timeline_events`：`reveal_status` 取 `未揭示|部分揭示|已揭示`，未揭示时 `reveal_chapter` 须为 `null`。单视图上限 65536B（`context.md` 7 栏：`当前位置/长期约束/核心角色状态/活跃伏笔/近三章速记/下一章承诺/连贯性风险`）。
+- `timeline_events`：`reveal_status` 取 `未揭示|部分揭示|已揭示`，未揭示时 `reveal_chapter` 须为 `null`。
+- 卷纲的「Timeline」节（`flow-opening-plan.md` 的 `template=卷纲`）同用这套字段：事件按故事时间升序逐条，每节标题为自由日期时间串，条目字段为 `objective_fact`／`reader_knowledge`／`reveal_status`／`reveal_chapter`／`characters`。单视图上限 65536B（`context.md` 7 栏：`当前位置/长期约束/核心角色状态/活跃伏笔/近三章速记/下一章承诺/连贯性风险`）。
 - **长跑防漂**：① 核心角色年龄/职级锚进 `identity`，易混人名称谓进 `continuity_risks`；② 换卷定期盘点 `long_term_constraints`（留随迁老配角、未结旧账与当前上限），久未出场的核心角色记进 `continuity_risks` 或退场。
+- 卷纲「Timeline」的两处例外都不进 `timeline_events`：①「未排程事件」小节收录已有事件、尚无日期者，`story_time` 写「待定」，另填 `why_undated` 与 `candidate_windows`，定日后整节移入日期小节；②「卷级事件盘点」节逐条一行列出本卷全部卷级事件与其 `story_time`，是整卷重排的清单，事件名的 `id`、标记与释义由项目的受控词汇表（术语总录）词块承载，本节只投影。
