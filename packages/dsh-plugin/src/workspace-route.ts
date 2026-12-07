@@ -7,7 +7,7 @@ import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 import type { Context } from "@deepseek-ai/cordis";
 import type { Agent } from "@deepseek-ai/dsh-agent";
-import { FsError, type FileSystem, type FsInfo, type FsTarget, type FsVersion } from "@deepseek-ai/dsh-fs";
+import { FsError, type FileSystem, type FsDirEntry, type FsInfo, type FsTarget, type FsVersion } from "@deepseek-ai/dsh-fs";
 import type {} from "@deepseek-ai/dsh-host-webserver";
 import type { SandboxPolicyService } from "@deepseek-ai/dsh-sandbox-policy";
 import { SessionId } from "@deepseek-ai/dsh-session";
@@ -791,7 +791,6 @@ async function assertNoSymlinkSegments(realm: WorkspaceRealm, relativePath: stri
 
 async function creativeTarget(realm: WorkspaceRealm, path: string, kind: "text" | "media" = "text", signal?: AbortSignal): Promise<FsTarget> {
   assertCreativePath(path, kind);
-  await assertNoSymlinkSegments(realm, path, signal);
   const creativeRootPath = creativeRootDirectory(path);
   if (creativeRootPath === undefined) throw new WorkspaceHttpError(403, "文件路径不在创作工作台中。");
   const resolveOpts = signal === undefined ? { cwd: realm.cwd } : { cwd: realm.cwd, signal };
@@ -830,9 +829,24 @@ async function readVersionedFile(fs: FileSystem, target: FsTarget, maxBytes: num
   throw new WorkspaceHttpError(409, "文件正在被修改，请重试。");
 }
 
+// Resolve a listed child to a directory target, following symlinks even when the filesystem backend labels listed children by their link type.
+async function directoryEntryTarget(realm: WorkspaceRealm, entry: FsDirEntry, signal?: AbortSignal): Promise<FsTarget | undefined> {
+  if (entry.type === "directory") return entry.target;
+  if (entry.type === "file") return undefined;
+  const info = await realm.fs.stat(entry.target, signal).catch(() => undefined);
+  return info?.type === "directory" ? entry.target : undefined;
+}
+
 async function isNovelBookDirectory(realm: WorkspaceRealm, bookTarget: FsTarget, signal?: AbortSignal): Promise<boolean> {
   const entries = await realm.fs.listDir(bookTarget, signal).catch(() => []);
+  const linkedDirs = new Map<string, FsTarget>();
+  for (const entry of entries) {
+    if (entry.type === "directory" || entry.type === "file") continue;
+    const target = await directoryEntryTarget(realm, entry, signal);
+    if (target !== undefined) linkedDirs.set(entry.name, target);
+  }
   const dirs = new Set(entries.filter((entry) => entry.type === "directory").map((entry) => entry.name));
+  for (const name of linkedDirs.keys()) dirs.add(name);
   const files = new Set(entries.filter((entry) => entry.type === "file").map((entry) => entry.name));
   const longDirs = ["chapters", "outline", "tracking", "正文", "大纲", "追蹤", "大綱", "設定"];
   const shortBodies = ["manuscript.md", "正文.md"];
@@ -877,8 +891,9 @@ async function listFiles(realm: WorkspaceRealm, signal?: AbortSignal): Promise<{
       if (truncated) return;
       if (entry.name.startsWith(".") || SKIPPED_SCAN_DIRECTORIES.has(entry.name) || !realm.fs.contains(realm.root, entry.target)) continue;
       const childPath = `${path}/${entry.name}`;
-      if (entry.type === "directory") {
-        if (!skipVideoDirectory(childPath)) await walk(childPath, entry.target, depth + 1);
+      const childDirectory = entry.type === "directory" ? entry.target : await directoryEntryTarget(realm, entry, signal);
+      if (childDirectory !== undefined) {
+        if (!skipVideoDirectory(childPath)) await walk(childPath, childDirectory, depth + 1);
       } else if (entry.type === "file" && (editableCreativePath(childPath) || MEDIA_TYPES.has(pathExtension(entry.name)))) {
         const info = entry.version === undefined || entry.size === undefined ? await realm.fs.stat(entry.target, signal) : undefined;
         const version = entry.version ?? info?.version;
@@ -924,8 +939,9 @@ async function listFiles(realm: WorkspaceRealm, signal?: AbortSignal): Promise<{
       const info = entry.version === undefined || entry.size === undefined ? await realm.fs.stat(entry.target, signal) : undefined;
       const version = entry.version ?? info?.version;
       if (version !== undefined) pushFile({ path: entry.name, bytes: entry.size ?? info?.size ?? 0, version, kind: "text" });
-    } else if (entry.type === "directory" && !creativeDirSet.has(entry.name)) {
-      if (bookRoots.has(entry.name) || await isNovelBookDirectory(realm, entry.target, signal)) {
+    } else if (!creativeDirSet.has(entry.name)) {
+      const bookDirectory = entry.type === "directory" ? entry.target : entry.type === "file" ? undefined : await directoryEntryTarget(realm, entry, signal);
+      if (bookDirectory !== undefined && (bookRoots.has(entry.name) || await isNovelBookDirectory(realm, bookDirectory, signal))) {
         bookRoots.add(entry.name);
       }
     }
@@ -940,10 +956,11 @@ async function listFiles(realm: WorkspaceRealm, signal?: AbortSignal): Promise<{
     const shortFileSet = new Set<string>(SHORT_STORY_FILES);
     for (const entry of bookEntries) {
       if (truncated) break;
-      if (entry.name.startsWith(".") || SKIPPED_SCAN_DIRECTORIES.has(entry.name) || !realm.fs.contains(bookTarget, entry.target)) continue;
+      if (entry.name.startsWith(".") || SKIPPED_SCAN_DIRECTORIES.has(entry.name) || !realm.fs.contains(realm.root, entry.target)) continue;
       const childPath = `${book}/${entry.name}`;
-      if (entry.type === "directory" && storyDirSet.has(entry.name)) {
-        await walk(childPath, entry.target, 2);
+      const childDirectory = entry.type === "directory" ? entry.target : entry.type === "file" ? undefined : await directoryEntryTarget(realm, entry, signal);
+      if (childDirectory !== undefined && storyDirSet.has(entry.name)) {
+        await walk(childPath, childDirectory, 2);
       } else if (entry.type === "file" && (shortFileSet.has(entry.name) || isPublishRootFile(entry.name))) {
         const info = entry.version === undefined || entry.size === undefined ? await realm.fs.stat(entry.target, signal) : undefined;
         const version = entry.version ?? info?.version;
