@@ -4,6 +4,7 @@
 // Watches the pinned upstream Skill sets and DeepSeek Harness for new releases and keeps one
 // GitHub issue per (dependency, version) so a sync is never missed. It only reads upstream state
 // and writes issues in this repository; syncing stays a reviewed PR (see .agents/notes).
+// Oh Story is first-party in this repository and is deliberately not watched.
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -14,7 +15,6 @@ export const label = "upstream-update";
 const markerPattern = /<!-- upstream-update:([a-z0-9-]+)@([^\s>]+) -->/;
 
 export const skillSets = [
-  { key: "oh-story", name: "Oh Story", set: "oh-story", sync: "assets:sync:story", env: "OH_STORY_UPSTREAM_DIR" },
   { key: "drama", name: "Drama Skills", set: "drama", sync: "assets:sync:drama", env: "DRAMA_SKILLS_UPSTREAM_DIR" },
   { key: "novel-to-game", name: "NovelToGame", set: "novel-to-game", sync: "assets:sync:game", env: "NOVEL_TO_GAME_UPSTREAM_DIR" },
   { key: "video-recap", name: "video-recap-skills", set: "video-recap", sync: "assets:sync:video", env: "VIDEO_RECAP_UPSTREAM_DIR" },

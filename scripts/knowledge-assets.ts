@@ -1,24 +1,18 @@
-import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
-import { basename, join, resolve } from "node:path";
+import { join } from "node:path";
 
-import {
-  git,
-  isPortableSourceAsset,
-  manifestFiles,
-  matchesExcludedPrefix,
-  portableRelative,
-  repoRoot,
-  type ManifestFileEntry
-} from "./asset-sync-utils.js";
+import { repoRoot } from "./asset-sync-utils.js";
 
+/**
+ * Oh Story is maintained in this repository (it is the fork of record), so its bundle has no
+ * sync step, no upstream pin, and no neighbouring checkout. Drama, NovelToGame, and video-recap
+ * keep their upstream parity scripts; this set does not.
+ */
 export const ohStoryRoot = join(repoRoot, "packages/knowledge/oh-story");
 
 /**
- * Skills this repo maintains itself on top of the pinned upstream snapshot.
- * Upstream has no such directory, so a full `pnpm assets:sync:story` would delete them;
- * synchronizeAssets refuses to run until the owning checkout ships them or they are dropped here.
+ * Upstream workspace and platform glue DSH replaces or cannot ship. `pnpm build` drops these from
+ * the packaged bundle; `scripts/check-oh-story-index.ts` fails if one reappears.
  */
-export const ohStoryLocalSkills = ["story-assets"] as const;
 export const ohStoryPlatformGlue = [
   // Ignored local backup, not an upstream runtime asset.
   "story-long-analyze.zip",
@@ -49,92 +43,3 @@ export const ohStoryPlatformGlue = [
   "story-setup/scripts/copy-path-safety.js",
   "story-setup/UPGRADING.md"
 ] as const;
-
-export interface AssetManifest {
-  readonly schemaVersion: 2;
-  readonly upstream: {
-    readonly repository: string;
-    readonly commit: string;
-    readonly releaseVersion: string;
-    readonly agentsVersion: number;
-  };
-  readonly generatedAt: string;
-  readonly skills: readonly string[];
-  readonly roles: readonly string[];
-  readonly files: readonly ManifestFileEntry[];
-}
-
-export function upstreamRoot(): string {
-  return resolve(process.env.OH_STORY_UPSTREAM_DIR ?? join(repoRoot, "..", "oh-story-claudecode"));
-}
-
-export async function buildManifest(root: string, generatedAt: string): Promise<AssetManifest> {
-  const skills = (await readdir(join(ohStoryRoot, "skills"), { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .sort();
-  const roles = (await readdir(join(ohStoryRoot, "roles"), { withFileTypes: true }))
-    .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
-    .map((entry) => basename(entry.name, ".md"))
-    .sort();
-  const releaseVersion = (await readFile(join(root, "skills/story/VERSION"), "utf8")).trim();
-  const writeSkill = await readFile(join(root, "skills/story-long-write/SKILL.md"), "utf8");
-  const agentsVersionMatch = /agents_version:\s*(\d+)/u.exec(writeSkill);
-  if (agentsVersionMatch?.[1] === undefined) {
-    throw new Error("Unable to locate the upstream agents_version contract.");
-  }
-  const agentsVersion = Number(agentsVersionMatch[1]);
-  const commit = await git(root, "rev-parse", "HEAD");
-  const repository = await git(root, "remote", "get-url", "origin");
-  return {
-    schemaVersion: 2,
-    upstream: { repository, commit, releaseVersion, agentsVersion },
-    generatedAt,
-    skills,
-    roles,
-    files: await manifestFiles(ohStoryRoot)
-  };
-}
-
-export async function synchronizeAssets(): Promise<AssetManifest> {
-  const source = upstreamRoot();
-  const sourceStats = await stat(source).catch(() => undefined);
-  if (!sourceStats?.isDirectory()) {
-    throw new Error(`Oh Story upstream not found: ${source}. Set OH_STORY_UPSTREAM_DIR.`);
-  }
-  const missingLocals: string[] = [];
-  for (const skill of ohStoryLocalSkills) {
-    const bundled = await stat(join(ohStoryRoot, "skills", skill)).catch(() => undefined);
-    const upstream = await stat(join(source, "skills", skill)).catch(() => undefined);
-    if (bundled?.isDirectory() && !upstream?.isDirectory()) missingLocals.push(skill);
-  }
-  if (missingLocals.length > 0) {
-    throw new Error(
-      `Refusing to sync: ${missingLocals.map((skill) => `skills/${skill}`).join(", ")} is maintained in this repo but absent from ${source}. `
-      + "A sync would delete it. Ship it upstream first, or remove it from ohStoryLocalSkills."
-    );
-  }
-  await rm(ohStoryRoot, { recursive: true, force: true });
-  await mkdir(ohStoryRoot, { recursive: true });
-  const sourceSkills = join(source, "skills");
-  await cp(sourceSkills, join(ohStoryRoot, "skills"), {
-    recursive: true,
-    dereference: false,
-    filter: (path) => isPortableSourceAsset(path)
-      && !matchesExcludedPrefix(portableRelative(sourceSkills, path), ohStoryPlatformGlue)
-  });
-  await cp(join(source, "skills/story-setup/references/templates/agents"), join(ohStoryRoot, "roles"), { recursive: true });
-  await cp(join(source, "LICENSE"), join(ohStoryRoot, "LICENSE.upstream"));
-  const generatedAt = new Date().toISOString();
-  const manifest = await buildManifest(source, generatedAt);
-  await writeFile(join(ohStoryRoot, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-  return manifest;
-}
-
-export async function readManifest(): Promise<AssetManifest> {
-  return JSON.parse(await readFile(join(ohStoryRoot, "manifest.json"), "utf8")) as AssetManifest;
-}
-
-export async function currentOhStoryFiles(): Promise<AssetManifest["files"]> {
-  return manifestFiles(ohStoryRoot);
-}

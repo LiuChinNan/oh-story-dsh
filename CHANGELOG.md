@@ -22,6 +22,8 @@
 - 拆文产物树英文化：`deconstructions/{书}/` 与 `benchmarks/{书}/` 改用 `source/`、`chapters/`、`plot/`、`characters/`、`settings/`、`relations/` 与 `report.md`、`plot-points.md`、`craft.md`；`inspect_existing_assets`、`manage_analysis_run`、`render_relation_chart` 与相关文档改走同一解析器，旧中文名可读。
 - 56 份 skill 文档的目录与设定档名改写为英文树；`story-review`／`story-import` 的 `tracking_commit`、`wordcount_core` 副本与 `story-long-write` 对齐（同时带上繁简字段别名）。
 - 各 skill `scripts/` 加 `package.json`（`type: commonjs`），repo 内可直接执行；新增 `pnpm test:layout` 与 `scripts/tests/creative-layout.test.mjs`。
+- **开书与导入时建立视觉设定**：`settings/visual-assets.md` 进入设定档契约（`premise`／`synopsis`／`relationships`／`style` 同列），开书定方向时写入顶部 `- 制作形态：` 与 `- 时代背景：` 两行，导入时建同样两行；条目仍由 `/story-assets` 按需拆。`story-setup` 的部署计数与 DSH 说明同步为 15 个技能。
+- **Oh Story 改本仓第一方维护**：取消上游同步（删除 `assets:sync:story` 与上游一致性检查），`manifest.json` 改为 `schemaVersion` 3 的登记表（skills、roles、版本、`agents_version`，不含逐文件哈希），改由 `pnpm assets:index:story` 重写、`check-oh-story-index` 核对；drama、game、video 三套的上游同步与哈希校验不变。
 - **知识资产守卫**：`scripts/knowledge-assets.ts` 新增 `ohStoryLocalSkills`，`pnpm assets:sync:story` 在会删除本地维护技能时拒绝执行；`check-upstream-parity` 由写死的 14 个改为对照 manifest，并在不一致时逐条列出差异路径。
 
 ## [0.1.29] - 2026-11-28

@@ -8,7 +8,7 @@
 
 ```text
 {书名}/
-├── settings/           # premise.md、synopsis.md、relationships.md、style.md(可选)、characters/、势力/、世界观/
+├── settings/           # premise.md、synopsis.md、relationships.md、style.md(可选)、visual-assets.md(可选)、characters/、势力/、世界观/
 ├── outline/           # outline.md、volume-XX.md(走 outline_view.js 取段)、chapter-XXX.md
 ├── chapters/           # 第XXX章_章名.md（写完直接落盘）
 ├── benchmarks/{书名}/    # 从 deconstructions/ 复制的章节、角色、剧情、设定、style.md、report.md

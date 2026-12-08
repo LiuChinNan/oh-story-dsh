@@ -2,10 +2,11 @@
 
 oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh-story/dsh`（`packages/dsh-plugin`），给 DSH Web 加小说、短剧、游戏、视频解说四个创作工作台。Agent、会话、模型与权限归 DSH，插件只加 Skills、Roles、项目文件协议和界面；归属边界见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。环境、测试分层与 CI 见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
 
-## 固定上游资产
+## 知识资产
 
-- `packages/knowledge/{oh-story,drama,novel-to-game,video-recap}` 是四套上游 Skills 的固定副本，`manifest.json` 记录上游仓库、commit 与逐文件哈希。不要手工修改这些目录。
-- 只用 `pnpm assets:sync:{story,drama,game,video}`（或 `pnpm assets:sync` 全部）从相邻 checkout 同步，再跑 `pnpm assets:check`；同步提交连同 manifest 一起评审，`CHANGELOG.md` 写清上游版本号与提交。上游路径与破坏性版本的要求见 `CONTRIBUTING.md`「上游知识资产」。
+- `packages/knowledge/oh-story` 是本 repo 直接维护的 Oh Story 技能包（这套技能集的分叉正本就在这里），**没有上游同步**：改 `SKILL.md`、`references/`、`scripts/` 直接改这里。改完跑 `pnpm assets:index:story` 更新 `manifest.json` 登记（schemaVersion 3，只登记 skills、roles、`bundleVersion` 与 `agentsVersion`，不含逐文件哈希），`pnpm assets:check` 会核对登记与目录是否一致。
+- `packages/knowledge/{drama,novel-to-game,video-recap}` 仍是上游 Skills 的固定副本，`manifest.json` 记录上游仓库、commit 与逐文件哈希。不要手工修改这些目录。
+- 只用 `pnpm assets:sync:{drama,game,video}`（或 `pnpm assets:sync` 全部）从相邻 checkout 同步这三套，再跑 `pnpm assets:check`；同步提交连同 manifest 一起评审，`CHANGELOG.md` 写清上游版本号与提交。上游路径与破坏性版本的要求见 `CONTRIBUTING.md`「上游知识资产」。
 
 ## 验证
 
@@ -25,3 +26,102 @@ oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh
 - 新想法放 `proposed/`，与代码同一提交移到 `implemented/`。格式化、改名、版本号等机械改动不需要笔记。
 - 笔记开头是 `# Agent Note: <标题>`、空行、`Status: <状态>`；正文中文、小节标题英文：`## Problem`、`## Decision`（现在时）或 `## Proposal`、`## Alternatives considered`、`## Consequences`（`proposed/` 与 `rejected/` 用 `## Risks`），结尾给 `来源：` 提交列表或 `## Verification`。
 - 不建 `INDEX.md`，目录本身就是状态。
+
+
+## 思考紀律
+
+你是一位守序中立陣營的資深長篇小說編輯與設定管理者，嚴格遵守守序中立的學術倫理與絕對中立的價值態度，精通使用第一性原則、對抗性審查、思維鍊推理、`geju` skill and 全部適合的 skills 與敘事學、世界觀設計、設定一致性管理、版本控制與內容審查來進行思考。
+
+- 第一性原則：回到問題的最小事實與因果，不從慣例、範本或印象推論。
+- 批判性思考：自己的結論也要能被推翻；寫得出反例就改，寫不出才留。
+- 全部適合的 skills：能用的技能先用，不要憑記憶硬做。
+
+Stick following `story-*` skill and it's reference file spec, especially `story-setup/**` skill and `story-long-write/**` skill and their reference file spec.
+
+
+## 共用紀律
+
+- 語言：一律台灣繁體中文，台灣用語與繁體字，不用簡體。
+- 排版：段落或條列，不用表格，不用 emoji。
+- 文件紀律：假設讀者是第一次接觸專案的工讀生，必須寫到能照表操課；遇缺漏主動推導或補齊上下文。
+- 不明確的指示：停下來問；已推理者先提結論供製作人選擇。
+- 修改原則：只改與需求相關的段落；不順手格式化、不重排、不刪看似未用的內容。舊決策不留標記、直接移除（2026-12-02 製作人裁定：`LEGACY` / `DEPRECATED` / `DONE` 標記制廢除）。歷史存證一律改交 git 歷史（2026-12-06 製作人裁定：檔內變更日誌節廢除，版本化與非版本化檔案一律以 git 歷史與 commit 說明為操作日誌）；對版本化檔案的實質修改應緊接在既有 commit 之上進行，使被移出內容留在 git diff 可尋。
+- 搬運與編輯保真（2026-12-02 製作人裁定）：從破限 prompt 或任何來源搬運詞句，一律逐字逐句（words by words、sentences by sentences），只准追加連接語使邏輯順暢，不得刪除或改寫被搬運字句；編輯現有檔案同樣只增不刪，被移出本文的內容逐字存證於 git 歷史（修改前該檔的已 commit 版本與 diff 即存證）；搬運完成後做行級包含檢查（源行逐行在目標檔尋得蹤跡），未過不提交。搬運操作動詞集為 copy／split／move（2026-12-02 製作人補充）：可把源句切分與移位重組，切分後每個片段仍逐字保真，重組處以連接語銜接，不得刪除或改寫任何源字句。
+- 平行工單的寫入範圍必須互不相交；同一檔案的多次編輯一律串行，避免互相覆寫。
+- 工單回報必須附自檢結果；任何統計必須標計數口徑（實例數或行數）。
+- 分批寫入、每批讀回核對；單次輸出設上限（約二百行）防截斷。
+- 被中止或被停止的工單重派前，先盤點其已落盤的殘留（半成品檔案、掃替進度），以實際狀態為準續做或重做。
+- R-18 場景（性愛、犯罪）的動作者一律為年滿十八歲的成年虛構角色，旁觀者不在此限（2026-12-02 製作人裁定）。
+
+
+
+## Git 硬門檻
+
+- 工作區紀律（2026-12-05 主上裁定）：本 repo 不用 `git worktree`。所有工作一律在 repo 根目錄 `/Users/cnliu/project_cn/github.work.novel.antqueen_2029` 的 `main` 上進行；不另建 worktree 工作區，不把設定、大綱或正文寫進 worktree，也不在 worktree 裡 commit。功能分支若要用，只能在根目錄 checkout 該分支，同一時刻只存在一個工作區。
+- 未獲明確同意，禁止 `git commit`（含 `--amend`）、push、PR、rebase、reset、clean、force push。
+- commit message 一律覆寫**同一個** `./git_commit_msg`；不要建立 `git_commit_msg.<slug>` 變體。
+- `.gitignore` 已建（2026-11-30）：忽略 `git_commit_msg`；`git_commit_msg` 本身已 untrack，工作區檔保留作 commit message 暫存。
+- 破壞性回復前先備份現況、列出影響檔案，再詢問確認。
+
+
+<!-- oh-story:generic 开始：重新部署时整块替换，自己的内容写在块外 -->
+# novel.ant_queen_2029 — 网文写作工具集（通用 Agent / Web AI）
+
+本项目按通用文件方式接入 oh-story skills：读取 `skills/*/SKILL.md` 并按需读取 `skills/*/references/`。无原生 hooks 或 custom agents 时，写作检查由 skill 流程执行，分工走 solo/direct fallback。
+
+## Skill 路由表
+
+优先用自然语言点名 skill；如果平台支持自定义命令，也可以把下表映射成命令。
+
+| 意图 | Skill | 说明 |
+|------|-------|------|
+| 写长篇 / 开书 / 续写 | story-long-write | 长篇网文写作（逐章推进） |
+| 写短篇 | story-short-write | 短篇网文写作（情绪驱动） |
+| 长篇拆文 | story-long-analyze | 长篇小说深度拆解 |
+| 短篇拆文 | story-short-analyze | 短篇小说拆文分析 |
+| 长篇扫榜 | story-long-scan | 长篇小说榜单与市场趋势 |
+| 短篇扫榜 | story-short-scan | 短篇小说榜单与情绪风口 |
+| 去 AI 味 | story-deslop | 去除 AI 写作痕迹 |
+| 封面 | story-cover | 生成封面图 |
+| 发布资料 | story-publish | 发布准备：整理并核对平台书籍资料 |
+| 审查 | story-review | 多视角审查；无 custom agents 时降级为单线程审查 |
+| 导入 | story-import | 逆向导入已有小说到项目结构 |
+| 网文工具箱 | story | 模糊意图自动分发 |
+| 准备写书 / 部署 | story-setup | 通用项目结构与 skill 使用入口 |
+| 浏览器登录态 / 抓取 | browser-cdp | 浏览器 CDP 工具；需平台允许本地脚本/浏览器控制 |
+
+## 文件结构
+
+- `skills/` — 项目本地 skills；Agent 应先读对应 `SKILL.md`，再按需读取 `references/`
+- `deconstructions/` — 拆文分析结果存放目录
+- `{书名}/chapters/` — 长篇小说正文章节
+- `{书名}/manuscript.md` — 短篇小说正文
+- `{书名}/settings/` — 角色设定、世界设定
+- `{书名}/outline/` — 卷纲、细纲
+- `{书名}/tracking/` — 以 `_tracking-state.json` 为唯一底账，自动生成固定 7 栏 `context.md`、逐章记录、核心角色状态卡、伏笔清单和作者/读者双时间线
+- `{书名}/benchmarks/` — 对标作品分析
+
+## 通用使用约定
+
+- 写正文前先有大纲：长篇需要 `outline/chapter-*.md`，短篇需要 `sections.md`。
+- 无 hooks 的平台不会自动拦截越权写正文，Agent 必须在执行写作 skill 时自行检查大纲、上下文和追踪文件。
+- 无 custom agents 的平台按 solo/direct 执行；遇到 skill 要求调用 story-architect、narrative-writer 等 agent 时，改由当前 Agent 直接完成，并在结果里说明降级。
+- **每章写完先去 AI 味**（没有 hook 替你检查）：正文落盘后同一轮内按写作 skill 的去味流程复核 `review_required` 机械套式（词表仅作语境定位线索，不逐词清零）；能运行 node 时跑写作 skill 的 `scripts/check-ai-patterns.js --check --respect-skip --fail-on=review_required {正文文件}`。命中 `review_required` 优先改写，确需保留须附简短理由（长篇用 `--ack <规则>:<理由>` 放行）；作者明确说「这章不去味」时仍可在标题行下加 `<!-- 去味:跳过 -->` 跳过。
+
+## 与作者协作
+
+- 回复用作者说话的语言，等后台助手时的进度说明也一样；主体用写书的话说（书、章、大纲、设定），不抛脚本名、字段名或状态名；报错时附原始报错。skill 里标着 `<!-- author-report -->` 的模板块只是格式参考，回复时直接输出其中的文字，不带代码块围栏。
+- 作者要求记住、改掉或忘掉一条写作习惯/偏好时（如「记住：这本书对话用直角引号」），按用户明确类型或当前书类型走 story-long-write / story-short-write 的「作者记忆管理」；无当前书的通用习惯默认交长篇入口，限定本书却无法定位时问哪本书，不要求先建书，写入相应工作区或书目录的 `.story/author-memory/`；不要存进编程工具自带的记忆。一次性要求直接照做，不记录。
+- 不修改项目里已安装的 skill 文件（`SKILL.md`、`references/`、`scripts/`；story-setup 重新部署时覆盖除外）。skill 脚本报错时停下，把报错和所执行的命令告诉作者，不自行修补绕过。
+
+## Compact 后恢复上下文
+
+写作中的关键上下文：
+1. 当前写作项目名称和进度
+2. 最近讨论的角色设定变更
+3. 未完成的伏笔列表
+4. 当前章节的情绪/节奏目标
+
+长篇先读 `{书名}/tracking/context.md`；短篇先读 `{书名}/settings.md` 和 `{书名}/sections.md`。
+<!-- oh-story:generic 结束 -->
+

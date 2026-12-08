@@ -50,7 +50,7 @@ const DSH_SKILL_OVERRIDES: Readonly<Partial<Record<string, string>>> = {
   "story-short-analyze": "Use oh_story_role for specialist analysis. Never inspect platform agent directories or require external Agent deployment.",
   "story-short-write": `All named Roles are provided through oh_story_role. Do not inspect platform agent files; preserve the upstream short-fiction workflow and quality gates. ${DSH_AUTHOR_MEMORY_WORKSPACE}`,
   "story-cover": "Use only image-generation or HTTP capabilities visible in the current DSH preset. Never assume a separate Codex or Claude runtime. When no such capability is visible, offer the upstream prompt-only mode instead of a paid API.",
-  "story-assets": "Write only the book's settings/visual-assets.md (舊名 settings/视觉设定.md, settings/視覺設定.md). Read chapters and outline scenes for evidence; never rewrite 正文 or 细纲, and never generate the cover, illustration, or adaptation prompts yourself — hand the settled entries to story-cover or to the short-drama workspace. This Skill ships no validation script: report structural problems in plain words and leave rule-level checking to story-review.",
+  "story-assets": "Write only the book's settings/visual-assets.md (舊名 settings/视觉设定.md, settings/視覺設定.md). Read chapters and outline scenes for evidence; never rewrite 正文 or 细纲, and never generate the cover, illustration, or adaptation prompts yourself — hand the settled entries to story-cover or to the short-drama workspace. After writing, run node scripts/check-assets.js --project <书目录> from the Skill root: it hard-blocks heading format, missing 外观特征, empty or 无 角色声线, 提示词名称 spelling, 连戏锁 syntax and duplicate LOCK ids, and any CH{章号}-S{场次} that is absent from the outline scenes. Report its findings in plain words; never hand-fix the script.",
   "story-publish": "Prepare the listing file only. Never sign in to, fill in, or submit anything on a platform's author backend, even when a browser tool is visible in the current DSH preset; hand the author the saved 发布资料 file instead."
 };
 const DSH_DRAMA_BRIDGE = [
@@ -165,7 +165,7 @@ Agent 过程通过右侧动态栏或官方 Chat 查看。禁止启动独立 Dash
 1. 检查现有正文、设定、大纲和追踪文件，已有内容绝不覆盖。
 2. 根据用户声明与现有结构判断长篇/短篇：有 正文/ 或 设定/ 子目录的是长篇，有 正文.md
    或 设定.md 文件的是短篇；无法可靠判断时请求确认。
-3. 长篇按需建立 正文/、设定/、大纲/。初始化、开书、大纲和细纲阶段都不建 追踪/，
+3. 长篇按需建立 正文/、设定/、大纲/。设定层的档名一律照 artifact-layout.md：premise.md、synopsis.md、relationships.md、style.md（选配）、visual-assets.md（选配，视觉设定；顶部两行「- 制作形态：」与「- 时代背景：」由开书定方向时写入，条目交 story-assets）。初始化、开书、大纲和细纲阶段都不建 追踪/，
    也不写 追踪/_tracking-state.json：追踪在第一章正文动笔前，由 story-long-write
    单章流程用它的 scripts/tracking_commit.js init 初始化（事务 JSON 放书目录
    .story/work/，check 通过后删掉），之后每章由脚本提交。_tracking-state.json 与

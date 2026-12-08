@@ -31,17 +31,18 @@ DEEPSEEK_API_KEY_FILE=/path/to/key pnpm test:dsh:real
 
 测试脚本会使用独立的临时 DSH home 与作品目录，错误和日志均会脱敏；请勿把凭据写入仓库文件。
 
-## 上游知识资产
+## 知识资产
 
-- Oh Story：`packages/knowledge/oh-story`
+- Oh Story：`packages/knowledge/oh-story`（本 repo 直接维护，无上游同步）
 - Drama Skills：`packages/knowledge/drama`
 - NovelToGame：`packages/knowledge/novel-to-game`
 - video-recap-skills：`packages/knowledge/video-recap`
 
-从本地相邻目录同步：
+Oh Story 这套技能集的分叉正本就是本 repo，改技能直接改 `packages/knowledge/oh-story`，改完跑 `pnpm assets:index:story` 刷新登记；它没有相邻 checkout、没有同步脚本，也没有上游版本 pin。`scripts/check-oh-story-index.ts` 只核对登记（skills、roles、版本与 `agents_version`）与目录一致，并确认打包排除项没有回流。
+
+其余三套从本地相邻目录同步：
 
 ```bash
-OH_STORY_UPSTREAM_DIR=/path/to/oh-story-claudecode pnpm assets:sync:story
 DRAMA_SKILLS_UPSTREAM_DIR=/path/to/drama-skills pnpm assets:sync:drama
 NOVEL_TO_GAME_UPSTREAM_DIR=/path/to/novel-to-game pnpm assets:sync:game
 VIDEO_RECAP_UPSTREAM_DIR=/path/to/video-recap-skills pnpm assets:sync:video
