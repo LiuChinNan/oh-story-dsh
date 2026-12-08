@@ -37,6 +37,7 @@
 │   ├── style.md                 # 文風（選配）
 │   ├── visual-assets.md         # 視覺設定（人物／造型／地點／道具／聲線／連戲鎖；選配）
 │   ├── visual-prompts.md        # 圖片提示詞（設定圖／插圖；選配）
+│   ├── illustrations/            # 插圖產物：IMG-<編號>_v<N>.png 與同名 .prompt.txt（選配）
 │   ├── characters/{名}.md       # 角色卡，一角色一檔
 │   ├── factions/{名}.md         # 勢力，一勢力一檔
 │   └── world/{主題}.md          # 世界觀，一主題一檔
@@ -87,6 +88,7 @@
 | 追蹤／逐章記錄 | tracking/records/ | tracking/逐章記錄/、追踪/逐章记录/ |
 | 追蹤／角色狀態 | tracking/characters/ | tracking/角色狀態/、追踪/角色状态/ |
 | 追蹤／時間線 | tracking/timeline/ | tracking/時間線/、追踪/时间线/ |
+| 插圖產物 | illustrations/ | 插画/、插圖/ |
 | 排綱筆記 | .story/outline-notes/ | .story/排綱筆記/、.story/排纲笔记/ |
 | 作者記憶 | .story/author-memory/ | .story/作者記憶/、.story/作者记忆/ |
 | 章節工作目錄 | .story/work/ch-{NNN}/ | .story/work/第{NNN}章/ |

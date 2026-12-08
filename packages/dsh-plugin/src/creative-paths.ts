@@ -1,6 +1,6 @@
 export const STORY_DIRECTORIES = [
-  "chapters", "outline", "settings", "tracking", "benchmarks", "references", "deconstructions", "scans", "covers",
-  "正文", "大纲", "设定", "追踪", "对标", "参考资料", "拆文库", "扫榜", "封面"
+  "chapters", "outline", "settings", "tracking", "benchmarks", "references", "deconstructions", "scans", "covers", "illustrations",
+  "正文", "大纲", "设定", "追踪", "对标", "参考资料", "拆文库", "扫榜", "封面", "插画", "插圖"
 ] as const;
 export const DRAMA_DIRECTORIES = ["输入", "项目开发", "设定集", "剧集", "交付", "创作者决策", "审查"] as const;
 export const GAME_DIRECTORY = "game-adaptations";

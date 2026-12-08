@@ -20,7 +20,7 @@
 
 The Host entry registers nine contributions in the current Cordis context:
 
-1. An `oh-story` Skill provider for 16 novel Skills maintained in this repository (Oh Story is first-party here; `story-assets` and `story-image-prompts` were ported from the Drama skill set).
+1. An `oh-story` Skill provider for 17 novel Skills maintained in this repository (Oh Story is first-party here; `story-assets` and `story-image-prompts` were ported from the Drama skill set, while `story-illustrate` is a thin DSH-native batch wrapper).
 2. A `short-drama` Skill provider for 12 pinned Drama Skills.
 3. A `novel-to-game` Skill provider for 5 pinned game-production Skills.
 4. A `video-recap` Skill provider for the 2 pinned video Skills (`video-recap` and `video-reference`), both user-invocable.
@@ -75,7 +75,7 @@ Live file following reads streamed tool blocks from `chat.timeline` (including t
 
 ## Upstream assets
 
-- `packages/knowledge/oh-story/manifest.json`: a first-party registry (`schemaVersion` 3, `source: first-party`) listing the 16 Skills, 7 Roles, `bundleVersion` 0.13.0, and `agents_version` 47. This set has no upstream sync, no pinned commit, and no neighbouring checkout: skills are edited here, `pnpm assets:index:story` rewrites the registry, and `scripts/check-oh-story-index.ts` fails when the registry, `skills/story/VERSION`, `agents_version`, or the packaging exclusions drift. Author-memory scripts (`scripts/author_memory_commit.mjs`) stay owned by `story-long-write` and `story-short-write`; `story` routes memory requests there, while standalone `story-review` and `story-deslop` neither read nor write author memory.
+- `packages/knowledge/oh-story/manifest.json`: a first-party registry (`schemaVersion` 3, `source: first-party`) listing the 17 Skills, 7 Roles, `bundleVersion` 0.13.0, and `agents_version` 47. This set has no upstream sync, no pinned commit, and no neighbouring checkout: skills are edited here, `pnpm assets:index:story` rewrites the registry, and `scripts/check-oh-story-index.ts` fails when the registry, `skills/story/VERSION`, `agents_version`, or the packaging exclusions drift. Author-memory scripts (`scripts/author_memory_commit.mjs`) stay owned by `story-long-write` and `story-short-write`; `story` routes memory requests there, while standalone `story-review` and `story-deslop` neither read nor write author memory.
 - `packages/knowledge/drama/manifest.json`: Drama Skills `0.13.0` (`7fed9dfcd33c5a3134ff1b51709dd826488b5aab`), 12 Skills, 9 compiled Python scripts, and per-file hashes. Character-bound `reference_audio` is validated before submission (`seedance` and `minimax-h3` accept it by default; custom external configs must declare `reference_roles`), and mixed static/video sequence assembly preserves `SHOT`/`IMG` still versus `MOTION`/`GROUP` video source identity.
 - `packages/knowledge/novel-to-game/manifest.json`: NovelToGame `0.9.0` (`48328cd756cd400e617e97dc3bd5c4b42cda3f72`), 5 Skills and per-file hashes; upstream example games are excluded to keep the package lightweight.
 - `packages/knowledge/video-recap/manifest.json`: video-recap-skills `0.9.0` (`94994e217078d112d84f86d60e026074cf680338`), `video-recap` and `video-reference` (both user-invocable), including `plan.py` shot planning, `references/long-form.md` continuous long-form recap mode, `timeline.json` v3 / `check.json` v1, and per-file hashes.

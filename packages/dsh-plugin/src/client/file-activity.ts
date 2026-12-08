@@ -411,6 +411,9 @@ export function fileActivityLabel(path: string | undefined): string | undefined 
       case "scans": return "榜单分析";
       case "封面":
       case "covers": return "封面设计";
+      case "插画":
+      case "插圖":
+      case "illustrations": return "插图";
       case "对标":
       case "benchmarks": return "对标资料";
       case "参考资料":

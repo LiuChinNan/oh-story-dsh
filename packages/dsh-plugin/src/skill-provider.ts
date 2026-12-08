@@ -52,6 +52,7 @@ const DSH_SKILL_OVERRIDES: Readonly<Partial<Record<string, string>>> = {
   "story-cover": "Use only image-generation or HTTP capabilities visible in the current DSH preset. Never assume a separate Codex or Claude runtime. When no such capability is visible, offer the upstream prompt-only mode instead of a paid API.",
   "story-assets": "Write only the book's settings/visual-assets.md (舊名 settings/视觉设定.md, settings/視覺設定.md). Read chapters and outline scenes for evidence; never rewrite 正文 or 细纲, and never generate the cover, illustration, or adaptation prompts yourself — hand the settled entries to story-cover or to the short-drama workspace. After writing, run node scripts/check-assets.js --project <书目录> from the Skill root: it hard-blocks heading format, missing 外观特征, empty or 无 角色声线, 提示词名称 spelling, 连戏锁 syntax and duplicate LOCK ids, and any CH{章号}-S{场次} that is absent from the outline scenes. Report its findings in plain words; never hand-fix the script.",
   "story-image-prompts": "Write only the book's settings/visual-prompts.md (舊名 settings/图片提示词.md, settings/圖片提示詞.md). It holds text-free sheet, illustration, and lookdev prompts with IMG- ids; the cover with title and author name stays with story-cover. Never call an image model or write image files yourself — hand the prompts to the author. After writing, run node scripts/check-prompts.js --project <书目录> from the Skill root: it hard-blocks bad IMG headings and duplicate ids, a missing or malformed 参考 field, non-quote lines inside 可复制提示词, entry ids or file paths inside the prompt body, and any 连戏锁 lock word named by 插画项 that the prompt body drops.",
+  "story-illustrate": "Run only the entries the author just confirmed, one entry per call, and only through an image capability visible in the current DSH preset; when none is visible, stop and tell the author in plain words instead of switching to a paid API. Save each result as illustrations/IMG-<id>_v<N>.png with a sibling .prompt.txt holding the exact prompt text sent, never overwriting an older version. Use scripts/list-pending.js --project <书目录> to build the confirmation list. Never edit settings/visual-prompts.md or settings/visual-assets.md from this Skill, and never start a job ledger, confirmation code, or resumable queue.",
   "story-publish": "Prepare the listing file only. Never sign in to, fill in, or submit anything on a platform's author backend, even when a browser tool is visible in the current DSH preset; hand the author the saved 发布资料 file instead."
 };
 const DSH_DRAMA_BRIDGE = [
@@ -137,6 +138,8 @@ const DSH_NATIVE_SKILLS: Readonly<Partial<Record<string, string>>> = {
   settings/visual-assets.md；只为长篇服务，短篇直接说明不适用
 - 图片提示词（把视觉设定写成可复制的设定图／插图／定调图提示词）：story-image-prompts，
   写入 settings/visual-prompts.md；含书名笔名的封面仍归 story-cover
+- 出插图（把已定稿的图片提示词跑成图）：story-illustrate，存到本书 illustrations/；
+  先列清单等作者确认，只用当前可见的生图能力，不擅自切付费接口
 - 整理平台建书资料（发布资料、建书表单、平台书名/简介/标签）：story-publish；只说「开书」
   照常进 story-long-write
 - 查本书的角色、伏笔、进度或设定：用 oh_story_role 调用 story-explorer；查外部资料：
