@@ -31,7 +31,7 @@ license: MIT
 ## 站内衔接
 
 - 书稿正文与细纲分场是唯一取材来源：`chapters/第{NNN}章_{章名}.md` 与 `outline/chapter-{NNN}.md` 的「#### 分场」；设定层现有 `settings/characters/{名}.md`、`settings/world/{主题}.md` 的人物身份与场所功能照抄，不另立第二套事实。
-- 需要写正文或细纲时回 `story-long-write`；本书要出封面或宣发图时交 `story-cover`，本技能只提供已定性的外观条目。
+- 需要写正文或细纲时回 `story-long-write`；要把这些条目写成可复制的设定图／插图提示词，交 `story-image-prompts`（写 `settings/visual-prompts.md`）；含书名与笔名的封面交 `story-cover`。本技能只提供已定性的外观条目。
 - 本书要改编成短剧、短影音或广播剧时，本文件是移交底稿：分镜、图片提示词、视频提示词与配音由短剧工作区的 `short-drama` 系列技能接手，本技能不预写这些文档。
 
 ## 按需查阅

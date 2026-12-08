@@ -97,4 +97,5 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 **流水线：** 长篇 ｜ **位置：** 写作（第 3/3 步）
 
 - 写完去 AI 味：`/story-deslop` ｜ 多视角审查：`/story-review` ｜ 拆参考书：`/story-long-analyze` ｜ 扫榜选题：`/story-long-scan` ｜ 写短篇：`/story-short-write`
-- 要拆人物、造型、地点、道具的外观与声线，或本书要出封面、插图、宣发图：`/story-assets`（写入 `settings/visual-assets.md`，不在正文流程内自动启动）
+- 要拆人物、造型、地点、道具的外观与声线：`/story-assets`（写入 `settings/visual-assets.md`，不在正文流程内自动启动）
+- 要把这些设定写成可复制的设定图／插图提示词：`/story-image-prompts`（写入 `settings/visual-prompts.md`；含书名笔名的封面仍归 `/story-cover`）

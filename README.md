@@ -33,7 +33,7 @@
 
 | 工作台 | 内置技能包（随插件固定版本打包） | 常用入口 |
 | --- | --- | --- |
-| **小说** | Oh Story 0.13.0 · 15 Skills（本仓库直接维护） · 7 Roles | `/story`、`/story-long-write`、`/story-review`、`/story-publish` |
+| **小说** | Oh Story 0.13.0 · 16 Skills（本仓库直接维护） · 7 Roles | `/story`、`/story-long-write`、`/story-review`、`/story-publish` |
 | **短剧** | [Drama Skills 0.13.0](https://github.com/zenstory-ai/drama-skills/releases/tag/v0.13.0) · 12 Skills | `/short-drama`、`/short-drama-write`、`/short-drama-storyboard`、`/short-drama-edit` |
 | **互动游戏** | [NovelToGame 0.9.0](https://github.com/zenstory-ai/novel-to-game/releases/tag/v0.9.0) · 5 Skills | `/novel-to-game quick`、`/game-build`、`/game-qa` |
 | **视频解说** | [video-recap-skills 0.9.0](https://github.com/zenstory-ai/video-recap-skills/releases/tag/v0.9.0) · 2 Skills | `/video-recap`、`/video-reference` |

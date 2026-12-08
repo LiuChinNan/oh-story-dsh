@@ -51,6 +51,7 @@ const DSH_SKILL_OVERRIDES: Readonly<Partial<Record<string, string>>> = {
   "story-short-write": `All named Roles are provided through oh_story_role. Do not inspect platform agent files; preserve the upstream short-fiction workflow and quality gates. ${DSH_AUTHOR_MEMORY_WORKSPACE}`,
   "story-cover": "Use only image-generation or HTTP capabilities visible in the current DSH preset. Never assume a separate Codex or Claude runtime. When no such capability is visible, offer the upstream prompt-only mode instead of a paid API.",
   "story-assets": "Write only the book's settings/visual-assets.md (舊名 settings/视觉设定.md, settings/視覺設定.md). Read chapters and outline scenes for evidence; never rewrite 正文 or 细纲, and never generate the cover, illustration, or adaptation prompts yourself — hand the settled entries to story-cover or to the short-drama workspace. After writing, run node scripts/check-assets.js --project <书目录> from the Skill root: it hard-blocks heading format, missing 外观特征, empty or 无 角色声线, 提示词名称 spelling, 连戏锁 syntax and duplicate LOCK ids, and any CH{章号}-S{场次} that is absent from the outline scenes. Report its findings in plain words; never hand-fix the script.",
+  "story-image-prompts": "Write only the book's settings/visual-prompts.md (舊名 settings/图片提示词.md, settings/圖片提示詞.md). It holds text-free sheet, illustration, and lookdev prompts with IMG- ids; the cover with title and author name stays with story-cover. Never call an image model or write image files yourself — hand the prompts to the author. After writing, run node scripts/check-prompts.js --project <书目录> from the Skill root: it hard-blocks bad IMG headings and duplicate ids, a missing or malformed 参考 field, non-quote lines inside 可复制提示词, entry ids or file paths inside the prompt body, and any 连戏锁 lock word named by 插画项 that the prompt body drops.",
   "story-publish": "Prepare the listing file only. Never sign in to, fill in, or submit anything on a platform's author backend, even when a browser tool is visible in the current DSH preset; hand the author the saved 发布资料 file instead."
 };
 const DSH_DRAMA_BRIDGE = [
@@ -134,6 +135,8 @@ const DSH_NATIVE_SKILLS: Readonly<Partial<Record<string, string>>> = {
 - 封面：story-cover（只要封面提示词、不生图时也走它）
 - 视觉设定（拆人物、造型、地点、道具的外观与声线，跨章连戏锁）：story-assets，写入本书
   settings/visual-assets.md；只为长篇服务，短篇直接说明不适用
+- 图片提示词（把视觉设定写成可复制的设定图／插图／定调图提示词）：story-image-prompts，
+  写入 settings/visual-prompts.md；含书名笔名的封面仍归 story-cover
 - 整理平台建书资料（发布资料、建书表单、平台书名/简介/标签）：story-publish；只说「开书」
   照常进 story-long-write
 - 查本书的角色、伏笔、进度或设定：用 oh_story_role 调用 story-explorer；查外部资料：
