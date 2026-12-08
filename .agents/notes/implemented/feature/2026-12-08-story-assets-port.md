@@ -1,6 +1,6 @@
 # Agent Note: 把短劇視覺設定技能移植成長篇小說的 story-assets
 
-Status: Proposed
+Status: Implemented
 
 ## Problem
 
@@ -44,4 +44,4 @@ Status: Proposed
 - `pnpm test:assets` 12 項全過：合格文件通過並核對場次、缺頂部欄位／錯標題／缺外觀／聲線為 `无`／提示詞名稱過短／連戲鎖重複與造型範圍錯／章不存在／場次超出／無 `--project` 時跳過場次／軟提醒與 `--strict`／檔案讀不到。
 - `pnpm assets:check` 全綠：十個既有差異檔依製作人裁定一併納入 manifest 重算。
 
-來源：本次工作區改動（未提交）。依約定與代碼同一提交時移到 `implemented/`。
+來源：`bed3675` feat(story-assets): 從短劇 short-drama-assets 移植長篇視覺設定技能。
