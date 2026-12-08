@@ -6,10 +6,11 @@
     "releaseVersion": "0.13.0",
     "agentsVersion": 47
   },
-  "generatedAt": "2026-12-05T14:59:24.497Z",
+  "generatedAt": "2026-12-08T12:34:46.238Z",
   "skills": [
     "browser-cdp",
     "story",
+    "story-assets",
     "story-cover",
     "story-deslop",
     "story-import",
@@ -40,13 +41,13 @@
     },
     {
       "path": "roles/chapter-extractor.md",
-      "sha256": "e98fa83e7a5a4a44f793be137f636c88038e63876e1f109fb131b5da96725cea",
-      "bytes": 18406
+      "sha256": "a445078bdacfae0003bdff06711f4e01067345e9470342fa111c6068c3582c7c",
+      "bytes": 18993
     },
     {
       "path": "roles/character-designer.md",
-      "sha256": "cd0006852ca489876adb7b69827bfad74814cdaa6329053e6d7c97e3fda4158f",
-      "bytes": 13650
+      "sha256": "176ae47d79b66b8bcb04bfaa32760ecd61b8a24a242851825d6e022b6280d01d",
+      "bytes": 10732
     },
     {
       "path": "roles/consistency-checker.md",
@@ -55,13 +56,13 @@
     },
     {
       "path": "roles/narrative-writer.md",
-      "sha256": "14bf7634b886b00440ce3e21e2dbe1124cc88c2ea785d5086a48bab319176fb0",
-      "bytes": 35109
+      "sha256": "8a0027aa40e01e882f7bf4194dcc95583e77a6fcc54d066457073278f0d6624d",
+      "bytes": 32198
     },
     {
       "path": "roles/story-architect.md",
-      "sha256": "5eac8dc19ec1bb6963a31824d41831f9ca1d1e03066888bd532075f4b255e6fd",
-      "bytes": 14752
+      "sha256": "7d83524a620e44393ec0f1be5d993efd0a330c36d106c2fe8b08b67f5dc39964",
+      "bytes": 11839
     },
     {
       "path": "roles/story-explorer.md",
@@ -70,8 +71,8 @@
     },
     {
       "path": "roles/story-researcher.md",
-      "sha256": "4fe9b19039a0204c109d4ea78d3ab15ec864c49b71433290174f0126b17a6ec7",
-      "bytes": 14339
+      "sha256": "92c4fbcb5ad9f1b77dd3649e3829c66fd5d7eb58bdc1c6e2ecebd272714cc59f",
+      "bytes": 14923
     },
     {
       "path": "skills/browser-cdp/SKILL.md",
@@ -82,6 +83,46 @@
       "path": "skills/browser-cdp/scripts/setup-cdp-chrome.js",
       "sha256": "b1d59fba9cf1c51e28a68f34c6fae9addfe5a6af14719b1e3bfebb5d052f43cf",
       "bytes": 41213
+    },
+    {
+      "path": "skills/story-assets/SKILL.md",
+      "sha256": "f6b46d1b092d5eceb03c0be8597a56259318288d37709cfcae70ea2aee1a7d8e",
+      "bytes": 5877
+    },
+    {
+      "path": "skills/story-assets/references/asset-design-guide.md",
+      "sha256": "869793aaa83ef3da790fa02ad1dcd03ab071589f084f5e2870143b90d722391c",
+      "bytes": 11605
+    },
+    {
+      "path": "skills/story-assets/references/continuity-and-locks.md",
+      "sha256": "b91e8a369fb82f78032e869ee972d8460e3c8bece0c047948d7f5c9b01f649f1",
+      "bytes": 4471
+    },
+    {
+      "path": "skills/story-assets/references/stage-contract.md",
+      "sha256": "8f68868590e8758405cabaf518f14b15fc38b499c13c74c5e893f9c3ff37cccc",
+      "bytes": 4349
+    },
+    {
+      "path": "skills/story-assets/references/voice-direction.md",
+      "sha256": "10930c44c923e3cbdef47cacef9cc5a4d3b622172bbeea316b02153c02256c20",
+      "bytes": 5582
+    },
+    {
+      "path": "skills/story-assets/scripts/check-assets.js",
+      "sha256": "2891f303f589ad80f095081bd0b3821fbf12577a42e692cead5e5740fc02fd84",
+      "bytes": 11388
+    },
+    {
+      "path": "skills/story-assets/scripts/layout.js",
+      "sha256": "29172c74d45d17323d0490c53814e209ba45fc1b2393ead7be838519d6284160",
+      "bytes": 16221
+    },
+    {
+      "path": "skills/story-assets/scripts/package.json",
+      "sha256": "a51bff776fdd53226e2e67d8f654d17dadfe3decc8bf8bf869cba3aff9813826",
+      "bytes": 44
     },
     {
       "path": "skills/story-cover/SKILL.md",
@@ -200,8 +241,8 @@
     },
     {
       "path": "skills/story-import/scripts/layout.js",
-      "sha256": "93408e80f8b324b0ac6efc965411f846441bfe7ed3fe2305e9b6403ae5b559a8",
-      "bytes": 16093
+      "sha256": "29172c74d45d17323d0490c53814e209ba45fc1b2393ead7be838519d6284160",
+      "bytes": 16221
     },
     {
       "path": "skills/story-import/scripts/outline_view.js",
@@ -285,8 +326,8 @@
     },
     {
       "path": "skills/story-long-analyze/scripts/layout.js",
-      "sha256": "93408e80f8b324b0ac6efc965411f846441bfe7ed3fe2305e9b6403ae5b559a8",
-      "bytes": 16093
+      "sha256": "29172c74d45d17323d0490c53814e209ba45fc1b2393ead7be838519d6284160",
+      "bytes": 16221
     },
     {
       "path": "skills/story-long-analyze/scripts/manage_analysis_run.js",
@@ -385,8 +426,8 @@
     },
     {
       "path": "skills/story-long-write/SKILL.md",
-      "sha256": "a854aff2beb7570008b7beff9b4e0c8c0f3a517d81645630a61375f7131fce84",
-      "bytes": 12715
+      "sha256": "f8f57db1bbd1b501df7448d72f31ae929f7301b8616da3bc9a0d6d4f89da10ab",
+      "bytes": 14315
     },
     {
       "path": "skills/story-long-write/references/agent-calls.md",
@@ -395,8 +436,8 @@
     },
     {
       "path": "skills/story-long-write/references/artifact-layout.md",
-      "sha256": "068d4c2f5c6fba46ca80608b3da2d5067a149fef48a2d9874c8604bc96449f6e",
-      "bytes": 14092
+      "sha256": "fa53cfa2d275f87b638d0e7258a90330dc564ecd431ee0c51bbe02324c95f60b",
+      "bytes": 14506
     },
     {
       "path": "skills/story-long-write/references/author-memory.md",
@@ -410,18 +451,18 @@
     },
     {
       "path": "skills/story-long-write/references/flow-drafting.md",
-      "sha256": "4dd125311277b27332d66a808e190c2145db31a15b6ee015745bd0cd923a9310",
-      "bytes": 11085
+      "sha256": "21f7a1ce2a767d6ddefae5766f53b13cfbd15c97ddfd0e2b2c07a5d8faaed209",
+      "bytes": 11507
     },
     {
       "path": "skills/story-long-write/references/flow-opening-plan.md",
-      "sha256": "4e07dc6bc99f5813088ef4838cec95b1025f79b7115d9e01589cb8a9ddc1c885",
-      "bytes": 11786
+      "sha256": "615eb0bea6dc76b6b7dcdf0ee22a56f5c7ecd9bf1d17120391938e2190fa6764",
+      "bytes": 15494
     },
     {
       "path": "skills/story-long-write/references/flow-outline.md",
-      "sha256": "0d750134dbfb1c1c2c6f7444345f55417df9039b8c603d87cb50c678e45bd982",
-      "bytes": 10975
+      "sha256": "d16b1422721b440fe9222e278476109e912b34ce1aaa84ba149516f93a1cbed8",
+      "bytes": 11695
     },
     {
       "path": "skills/story-long-write/references/flow-revision.md",
@@ -555,8 +596,8 @@
     },
     {
       "path": "skills/story-long-write/references/tracking-protocol.md",
-      "sha256": "faf8c3ddcab0fe86701de78aa66f4e78d9e6a7c44902221a40a18df84519502c",
-      "bytes": 6395
+      "sha256": "316980861f7605043874b4d9dc3a5372496403713aff815aaba1e7c86505fddf",
+      "bytes": 7163
     },
     {
       "path": "skills/story-long-write/scripts/author_memory_commit.js",
@@ -595,8 +636,8 @@
     },
     {
       "path": "skills/story-long-write/scripts/layout.js",
-      "sha256": "93408e80f8b324b0ac6efc965411f846441bfe7ed3fe2305e9b6403ae5b559a8",
-      "bytes": 16093
+      "sha256": "29172c74d45d17323d0490c53814e209ba45fc1b2393ead7be838519d6284160",
+      "bytes": 16221
     },
     {
       "path": "skills/story-long-write/scripts/migrate-layout.js",
@@ -765,8 +806,8 @@
     },
     {
       "path": "skills/story-review/scripts/layout.js",
-      "sha256": "93408e80f8b324b0ac6efc965411f846441bfe7ed3fe2305e9b6403ae5b559a8",
-      "bytes": 16093
+      "sha256": "29172c74d45d17323d0490c53814e209ba45fc1b2393ead7be838519d6284160",
+      "bytes": 16221
     },
     {
       "path": "skills/story-review/scripts/normalize-punctuation.js",
@@ -810,8 +851,8 @@
     },
     {
       "path": "skills/story-setup/references/agent-references/artifact-layout.md",
-      "sha256": "49b846c03a8ea3e59503fc9a8b5c33487f1ab76b09b5d4bb54e0bf0cb80c66a2",
-      "bytes": 12788
+      "sha256": "e800a9f8e66a3bdfb2c25dbaf26333aad7c22fb8354ad553379cfa84c22c33ba",
+      "bytes": 13013
     },
     {
       "path": "skills/story-setup/references/agent-references/banned-words.md",
@@ -840,8 +881,8 @@
     },
     {
       "path": "skills/story-setup/references/agent-references/flow-opening-plan.md",
-      "sha256": "4e07dc6bc99f5813088ef4838cec95b1025f79b7115d9e01589cb8a9ddc1c885",
-      "bytes": 11786
+      "sha256": "fff9b9ec55f153a1161e4ecf54ea0f5bc7509db9faec237d70cfad82a1e764a0",
+      "bytes": 13202
     },
     {
       "path": "skills/story-setup/references/agent-references/flow-outline.md",
@@ -1225,8 +1266,8 @@
     },
     {
       "path": "skills/story-short-write/scripts/layout.js",
-      "sha256": "93408e80f8b324b0ac6efc965411f846441bfe7ed3fe2305e9b6403ae5b559a8",
-      "bytes": 16093
+      "sha256": "29172c74d45d17323d0490c53814e209ba45fc1b2393ead7be838519d6284160",
+      "bytes": 16221
     },
     {
       "path": "skills/story-short-write/scripts/normalize-punctuation.js",
@@ -1250,8 +1291,8 @@
     },
     {
       "path": "skills/story/SKILL.md",
-      "sha256": "57ac28ee5daad7c2d39a8998286d9fdd96bba34e1ba3062d6041ee7c7bcd7b33",
-      "bytes": 9716
+      "sha256": "89fefdea8dce816c73a1c6644c8554122d0e3bd23d549729af0afd4654056686",
+      "bytes": 9853
     },
     {
       "path": "skills/story/VERSION",

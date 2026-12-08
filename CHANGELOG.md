@@ -15,12 +15,14 @@
 
 - **英文项目目录契约**：新增 `packages/knowledge/oh-story/skills/story-long-write/references/artifact-layout.md`——目录名固定英文（书名目录例外），设定档名与内容语言由书内 `.story/config.json` 的 `spec_file_names`／`spec_language` 决定；附 `scripts/layout.js` 解析器与 `scripts/migrate-layout.js` 迁移器（默认乾跑、symlink 层只告警），旧中文树仍可读。
 - **外挂兼容英文树**：`creative-paths.ts` 目录常量、`native-hooks.ts` 正文／细纲／追踪／导入判定、`workspace-route.ts` 书籍识别与工作台分组同时认英文与旧中文路径；短篇支援 `manuscript.md`／`settings.md`／`sections.md`。
+- **新增 `story-assets` 技能（本地维护）**：从短剧技能包的 `short-drama-assets` 移植，改写成小说语汇，把人物、造型、地点、道具、角色声线与跨章连戏锁写进本书 `settings/visual-assets.md`（旧名 `settings/视觉设定.md`／`settings/視覺設定.md`）；只服务长篇，场景锚定细纲分场的 `CH{三位章号}-S{场次}`，封面、插图与改编提示词仍由 `story-cover` 与短剧技能产出。`story` 路由、`story-long-write` 流程衔接、`artifact-layout.md`、六份 `layout.js` 的 `SPEC_FILES` 与 DSH 桥接同步接入；附 `scripts/check-assets.js` 硬校验条目格式、必填外观、声线空值与 `无`、提示词名称拼写、连戏锁语法与编号唯一性，以及 `CH{三位章号}-S{场次}` 是否真在细纲分场存在（`pnpm test:assets` 12 项，已纳入 `pnpm verify`）。
 
 ### Changed
 
 - 拆文产物树英文化：`deconstructions/{书}/` 与 `benchmarks/{书}/` 改用 `source/`、`chapters/`、`plot/`、`characters/`、`settings/`、`relations/` 与 `report.md`、`plot-points.md`、`craft.md`；`inspect_existing_assets`、`manage_analysis_run`、`render_relation_chart` 与相关文档改走同一解析器，旧中文名可读。
 - 56 份 skill 文档的目录与设定档名改写为英文树；`story-review`／`story-import` 的 `tracking_commit`、`wordcount_core` 副本与 `story-long-write` 对齐（同时带上繁简字段别名）。
 - 各 skill `scripts/` 加 `package.json`（`type: commonjs`），repo 内可直接执行；新增 `pnpm test:layout` 与 `scripts/tests/creative-layout.test.mjs`。
+- **知识资产守卫**：`scripts/knowledge-assets.ts` 新增 `ohStoryLocalSkills`，`pnpm assets:sync:story` 在会删除本地维护技能时拒绝执行；`check-upstream-parity` 由写死的 14 个改为对照 manifest，并在不一致时逐条列出差异路径。
 
 ## [0.1.29] - 2026-11-28
 

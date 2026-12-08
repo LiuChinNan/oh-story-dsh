@@ -12,6 +12,13 @@ import {
 } from "./asset-sync-utils.js";
 
 export const ohStoryRoot = join(repoRoot, "packages/knowledge/oh-story");
+
+/**
+ * Skills this repo maintains itself on top of the pinned upstream snapshot.
+ * Upstream has no such directory, so a full `pnpm assets:sync:story` would delete them;
+ * synchronizeAssets refuses to run until the owning checkout ships them or they are dropped here.
+ */
+export const ohStoryLocalSkills = ["story-assets"] as const;
 export const ohStoryPlatformGlue = [
   // Ignored local backup, not an upstream runtime asset.
   "story-long-analyze.zip",
@@ -62,13 +69,11 @@ export function upstreamRoot(): string {
 }
 
 export async function buildManifest(root: string, generatedAt: string): Promise<AssetManifest> {
-  const skillRoot = join(root, "skills");
-  const rolesRoot = join(root, "skills/story-setup/references/templates/agents");
-  const skills = (await readdir(skillRoot, { withFileTypes: true }))
+  const skills = (await readdir(join(ohStoryRoot, "skills"), { withFileTypes: true }))
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
-  const roles = (await readdir(rolesRoot, { withFileTypes: true }))
+  const roles = (await readdir(join(ohStoryRoot, "roles"), { withFileTypes: true }))
     .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
     .map((entry) => basename(entry.name, ".md"))
     .sort();
@@ -96,6 +101,18 @@ export async function synchronizeAssets(): Promise<AssetManifest> {
   const sourceStats = await stat(source).catch(() => undefined);
   if (!sourceStats?.isDirectory()) {
     throw new Error(`Oh Story upstream not found: ${source}. Set OH_STORY_UPSTREAM_DIR.`);
+  }
+  const missingLocals: string[] = [];
+  for (const skill of ohStoryLocalSkills) {
+    const bundled = await stat(join(ohStoryRoot, "skills", skill)).catch(() => undefined);
+    const upstream = await stat(join(source, "skills", skill)).catch(() => undefined);
+    if (bundled?.isDirectory() && !upstream?.isDirectory()) missingLocals.push(skill);
+  }
+  if (missingLocals.length > 0) {
+    throw new Error(
+      `Refusing to sync: ${missingLocals.map((skill) => `skills/${skill}`).join(", ")} is maintained in this repo but absent from ${source}. `
+      + "A sync would delete it. Ship it upstream first, or remove it from ohStoryLocalSkills."
+    );
   }
   await rm(ohStoryRoot, { recursive: true, force: true });
   await mkdir(ohStoryRoot, { recursive: true });

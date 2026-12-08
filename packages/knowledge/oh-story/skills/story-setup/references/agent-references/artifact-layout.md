@@ -35,6 +35,7 @@
 │   ├── synopsis.md              # 全書梗概
 │   ├── relationships.md         # 人物關係
 │   ├── style.md                 # 文風（選配）
+│   ├── visual-assets.md         # 視覺設定（人物／造型／地點／道具／聲線／連戲鎖；選配）
 │   ├── characters/{名}.md       # 角色卡，一角色一檔
 │   ├── factions/{名}.md         # 勢力，一勢力一檔
 │   └── world/{主題}.md          # 世界觀，一主題一檔
@@ -101,6 +102,7 @@
 | synopsis | settings/synopsis.md | settings/全书梗概.md | settings/全書梗概.md |
 | relationships | settings/relationships.md | settings/关系.md | settings/關係.md |
 | style | settings/style.md | settings/文风.md | settings/文風.md |
+| visual-assets | settings/visual-assets.md | settings/视觉设定.md | settings/視覺設定.md |
 | outline | outline/outline.md | outline/大纲.md | outline/大綱.md |
 | volume（第 N 卷） | outline/volume-{NN}.md | outline/卷纲_第{N}卷.md | outline/卷綱_第{N}卷.md |
 | chapter outline（第 N 章） | outline/chapter-{NNN}.md | outline/细纲_第{NNN}章.md | outline/細綱_第{NNN}章.md |

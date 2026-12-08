@@ -15,8 +15,9 @@ describe("Oh Story bundled skill provider", () => {
     const listed = await provider.list({});
     if (!Array.isArray(listed)) throw new Error("Expected a complete bundled catalog.");
     const candidates = listed;
-    expect(candidates).toHaveLength(14);
+    expect(candidates).toHaveLength(15);
     expect(candidates.map((candidate) => candidate.name)).toContain("story-long-write");
+    expect(candidates.map((candidate) => candidate.name)).toContain("story-assets");
     expect(candidates.every((candidate) => candidate.source === "bundled" && candidate.invocation.modelInvocable)).toBe(true);
     const selected = candidates.find((candidate) => candidate.name === "story-long-write");
     expect(selected).toBeDefined();

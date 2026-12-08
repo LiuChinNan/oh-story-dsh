@@ -50,6 +50,7 @@ const DSH_SKILL_OVERRIDES: Readonly<Partial<Record<string, string>>> = {
   "story-short-analyze": "Use oh_story_role for specialist analysis. Never inspect platform agent directories or require external Agent deployment.",
   "story-short-write": `All named Roles are provided through oh_story_role. Do not inspect platform agent files; preserve the upstream short-fiction workflow and quality gates. ${DSH_AUTHOR_MEMORY_WORKSPACE}`,
   "story-cover": "Use only image-generation or HTTP capabilities visible in the current DSH preset. Never assume a separate Codex or Claude runtime. When no such capability is visible, offer the upstream prompt-only mode instead of a paid API.",
+  "story-assets": "Write only the book's settings/visual-assets.md (舊名 settings/视觉设定.md, settings/視覺設定.md). Read chapters and outline scenes for evidence; never rewrite 正文 or 细纲, and never generate the cover, illustration, or adaptation prompts yourself — hand the settled entries to story-cover or to the short-drama workspace. This Skill ships no validation script: report structural problems in plain words and leave rule-level checking to story-review.",
   "story-publish": "Prepare the listing file only. Never sign in to, fill in, or submit anything on a platform's author backend, even when a browser tool is visible in the current DSH preset; hand the author the saved 发布资料 file instead."
 };
 const DSH_DRAMA_BRIDGE = [
@@ -131,6 +132,8 @@ const DSH_NATIVE_SKILLS: Readonly<Partial<Record<string, string>>> = {
   续写；导完短篇用 /story-short-write 补完构思
 - 审稿与去 AI 味：story-review、story-deslop
 - 封面：story-cover（只要封面提示词、不生图时也走它）
+- 视觉设定（拆人物、造型、地点、道具的外观与声线，跨章连戏锁）：story-assets，写入本书
+  settings/visual-assets.md；只为长篇服务，短篇直接说明不适用
 - 整理平台建书资料（发布资料、建书表单、平台书名/简介/标签）：story-publish；只说「开书」
   照常进 story-long-write
 - 查本书的角色、伏笔、进度或设定：用 oh_story_role 调用 story-explorer；查外部资料：

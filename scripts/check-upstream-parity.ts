@@ -8,7 +8,18 @@ const execFileAsync = promisify(execFile);
 const manifest = await readManifest();
 const actualFiles = await currentOhStoryFiles();
 if (JSON.stringify(actualFiles) !== JSON.stringify(manifest.files)) {
-  throw new Error("Bundled knowledge files differ from manifest; run pnpm assets:sync.");
+  const expected = new Map(manifest.files.map((file) => [file.path, file]));
+  const actual = new Map(actualFiles.map((file) => [file.path, file]));
+  const changed = [...actual].filter(([path, file]) => {
+    const pinned = expected.get(path);
+    return pinned === undefined || pinned.sha256 !== file.sha256 || pinned.bytes !== file.bytes;
+  }).map(([path]) => path);
+  const removed = manifest.files.filter((file) => !actual.has(file.path)).map((file) => file.path);
+  throw new Error(
+    "Bundled knowledge files differ from manifest; run pnpm assets:sync.\n"
+    + (changed.length > 0 ? `  changed or unpinned: ${changed.join(", ")}\n` : "")
+    + (removed.length > 0 ? `  missing: ${removed.join(", ")}\n` : "")
+  );
 }
 const forbiddenPortableAssets = manifest.files.filter(({ path }) =>
   path.includes("/__pycache__/") || path.endsWith(".pyc") || path.endsWith("/.DS_Store")
@@ -31,8 +42,8 @@ const skills = (await readdir(join(ohStoryRoot, "skills"), { withFileTypes: true
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
   .sort();
-if (skills.length !== 14 || JSON.stringify(skills) !== JSON.stringify(manifest.skills)) {
-  throw new Error(`Expected 14 pinned skills, found ${skills.length}.`);
+if (JSON.stringify(skills) !== JSON.stringify(manifest.skills)) {
+  throw new Error(`Bundled skills differ from manifest (bundle ${skills.length}, manifest ${manifest.skills.length}); run pnpm assets:sync.`);
 }
 const releaseVersion = (await readFile(join(ohStoryRoot, "skills/story/VERSION"), "utf8")).trim();
 if (releaseVersion !== manifest.upstream.releaseVersion) {

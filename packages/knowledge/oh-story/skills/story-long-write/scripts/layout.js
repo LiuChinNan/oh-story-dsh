@@ -60,6 +60,7 @@ const SPEC_FILES = Object.freeze({
   synopsis: { dir: 'settings', names: { en: 'synopsis.md', 'zh-CN': '全书梗概.md', 'zh-TW': '全書梗概.md' } },
   relationships: { dir: 'settings', names: { en: 'relationships.md', 'zh-CN': '关系.md', 'zh-TW': '關係.md' } },
   style: { dir: 'settings', names: { en: 'style.md', 'zh-CN': '文风.md', 'zh-TW': '文風.md' } },
+  visualAssets: { dir: 'settings', names: { en: 'visual-assets.md', 'zh-CN': '视觉设定.md', 'zh-TW': '視覺設定.md' } },
   outline: { dir: 'outline', names: { en: 'outline.md', 'zh-CN': '大纲.md', 'zh-TW': '大綱.md' } },
   context: { dir: 'tracking', names: { en: 'context.md', 'zh-CN': '上下文.md', 'zh-TW': '上下文.md' } },
   foreshadow: { dir: 'tracking', names: { en: 'foreshadow.md', 'zh-CN': '伏笔.md', 'zh-TW': '伏筆.md' } },

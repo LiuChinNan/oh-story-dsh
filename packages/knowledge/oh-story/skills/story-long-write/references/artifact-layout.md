@@ -35,6 +35,7 @@
 │   ├── synopsis.md              # 全書梗概
 │   ├── relationships.md         # 人物關係
 │   ├── style.md                 # 文風（選配）
+│   ├── visual-assets.md         # 視覺設定（人物／造型／地點／道具／聲線／連戲鎖；選配）
 │   ├── characters/{名}.md       # 角色卡，一角色一檔
 │   ├── factions/{名}.md         # 勢力，一勢力一檔
 │   └── world/{主題}.md          # 世界觀，一主題一檔
@@ -101,6 +102,7 @@
 | synopsis | settings/synopsis.md | settings/全书梗概.md | settings/全書梗概.md |
 | relationships | settings/relationships.md | settings/关系.md | settings/關係.md |
 | style | settings/style.md | settings/文风.md | settings/文風.md |
+| visual-assets | settings/visual-assets.md | settings/视觉设定.md | settings/視覺設定.md |
 | outline | outline/outline.md | outline/大纲.md | outline/大綱.md |
 | volume（第 N 卷） | outline/volume-{NN}.md | outline/卷纲_第{N}卷.md | outline/卷綱_第{N}卷.md |
 | chapter outline（第 N 章） | outline/chapter-{NNN}.md | outline/细纲_第{NNN}章.md | outline/細綱_第{NNN}章.md |
@@ -194,6 +196,7 @@ node {skill 根}/scripts/migrate-layout.js --project {書目錄} --apply    # �
 - **story-setup**：建專案與部署時寫入 `.story/config.json`；`references/agent-references/` 是 story-long-write 的鏡像，改源檔後同步。
 - **story-import**：匯入時一次建好英文樹；拆文來源改讀 `deconstructions/`。
 - **story-review／story-deslop／story-long-analyze／story-short-write／story-short-analyze**：只讀寫自己碰到的層，同樣經解析器；不得自帶一套中文常量。
+- **story-assets**：只寫 `settings/visual-assets.md`，條目與 `CH{三位章號}-S{場次}` 對齊；封面與插圖提示詞由 `story-cover` 產出，本 skill 不寫下游檔案。
 - **story（總入口）／story-cover／story-publish／story-long-scan／story-short-scan**：文件提到路徑處照本契約改寫，不新增邏輯。
 - **DSH 外掛**：`packages/dsh-plugin/src/creative-paths.ts` 是外掛側的同一份契約，必須同時認英文與舊名，否則工作台看不到新目錄。
 
