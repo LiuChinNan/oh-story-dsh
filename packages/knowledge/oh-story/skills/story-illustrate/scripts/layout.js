@@ -216,6 +216,11 @@ function specName(kind, language, number) {
   if (kind === 'record') {
     return language === 'en' ? 'ch-' + pad(number, 3) + '.md' : '第' + pad(number, 3) + '章.md';
   }
+  if (kind === 'storyboard') {
+    if (language === 'en') return 'storyboard-' + pad(number, 3) + '.md';
+    const stem = language === 'zh-TW' ? '分鏡_第' : '分镜_第';
+    return stem + pad(number, 3) + '章.md';
+  }
   const entry = SPEC_FILES[kind];
   if (!entry) throw new Error('unknown spec file kind: ' + kind);
   return entry.names[language] || entry.names.en;
@@ -240,6 +245,10 @@ function specNameCandidates(kind, value) {
   }
   if (kind === 'record') {
     return [specName('record', 'en', value), specName('record', 'zh-CN', value), '第' + value + '章.md', 'ch-' + value + '.md'];
+  }
+  if (kind === 'storyboard') {
+    return [specName('storyboard', 'en', value), specName('storyboard', 'zh-CN', value), specName('storyboard', 'zh-TW', value),
+      '分镜_第' + pad(value, 3) + '章.md', '分鏡_第' + pad(value, 3) + '章.md'];
   }
   const entry = SPEC_FILES[kind];
   return [entry.names.en, entry.names['zh-TW'], entry.names['zh-CN']];
@@ -284,7 +293,7 @@ function resolveBookLayout(bookDir, options = {}) {
         const parent = dirs[entry.dir] || path.join(root, BOOK_DIRS[entry.dir][0]);
         return firstExisting(parent, specNameCandidates(kind, value)) || path.join(parent, specName(kind, config.spec_file_names, value));
       }
-      const numbered = kind === 'volume' || kind === 'chapterOutline' || kind === 'record';
+      const numbered = kind === 'volume' || kind === 'chapterOutline' || kind === 'record' || kind === 'storyboard';
       if (!numbered) throw new Error('unknown spec path kind: ' + kind);
       const parent = kind === 'record' ? this.dir('tracking.records') : dirs.outline;
       return firstExisting(parent, specNameCandidates(kind, value)) || this.writePath(kind, value);

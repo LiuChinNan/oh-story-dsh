@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 import { OH_STORY_ROLE_NAMES, loadBundledRole, loadBundledRolePersonas } from "../src/role-provider.js";
 
 describe("bundled Oh Story roles", () => {
-  it("loads all seven upstream role definitions as native DSH personas", async () => {
-    expect(OH_STORY_ROLE_NAMES).toHaveLength(7);
+  it("loads all eight upstream role definitions as native DSH personas", async () => {
+    expect(OH_STORY_ROLE_NAMES).toHaveLength(8);
     const root = resolve(import.meta.dirname, "../../knowledge/oh-story/roles");
     const personas = await loadBundledRolePersonas(root);
-    expect(personas.size).toBe(7);
+    expect(personas.size).toBe(8);
     for (const name of OH_STORY_ROLE_NAMES) {
       const source = await readFile(resolve(root, `${name}.md`), "utf8");
       const persona = await loadBundledRole(name, root);

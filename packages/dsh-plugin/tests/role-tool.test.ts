@@ -117,7 +117,7 @@ function dshTools(role: string, upstream: readonly string[]): readonly string[] 
 }
 
 describe("native Oh Story Role tool", () => {
-  it("exposes all seven upstream personas through one DSH tool schema", async () => {
+  it("exposes all eight upstream personas through one DSH tool schema", async () => {
     const tool = await createOhStoryRoleTool();
     expect(tool.name).toBe(OH_STORY_ROLE_TOOL_NAME);
     expect(tool.parameters).toMatchObject({

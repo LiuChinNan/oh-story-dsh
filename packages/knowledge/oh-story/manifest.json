@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "source": "first-party",
   "bundleVersion": "0.13.0",
-  "agentsVersion": 47,
+  "agentsVersion": 48,
   "skills": [
     "browser-cdp",
     "story",
@@ -28,6 +28,7 @@
     "consistency-checker",
     "narrative-writer",
     "story-architect",
+    "story-director",
     "story-explorer",
     "story-researcher"
   ]

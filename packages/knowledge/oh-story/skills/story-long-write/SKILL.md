@@ -15,7 +15,8 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 | 时刻 | 必读 | 条件满足才读 |
 |---|---|---|
 | 立项、定设定、出卷纲 | `references/flow-opening-plan.md` + 命中 1 份流派包 | 有对标：`references/benchmark-recall.md`；子代理：`references/agent-calls.md` |
-| 出细纲、补纲 | `references/flow-outline.md` + 命中流派包 | 有对标：`references/benchmark-recall.md`；子代理：`references/agent-calls.md` |
+| 排分镜 | `references/flow-storyboard.md` + 命中流派包 | 子代理：`references/agent-calls.md` |
+| 出细纲、补纲 | `references/flow-outline.md` + 命中流派包（已有 `outline/storyboard-{NNN}.md` 时另读 `references/flow-storyboard.md` 的投影表） | 有对标：`references/benchmark-recall.md`；子代理：`references/agent-calls.md` |
 | 写一章、日更 | `references/flow-drafting.md` + 命中流派包 | 降档不成立或取对标切片：`references/benchmark-recall.md`；子代理：`references/agent-calls.md`；首章初始化/追踪报错：`references/tracking-protocol.md` |
 | 大修、回炉 | `references/flow-revision.md` + `references/flow-drafting.md`「正文笔法与竖屏网感」+ 流派包 | 子代理：`references/agent-calls.md`；追踪报错：`references/tracking-protocol.md` |
 | 管理作者习惯 | `references/author-memory.md`（完成即停，不建书不写正文） | — |
@@ -28,7 +29,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 > 专业 agent 只查当前宿主：Claude `.claude/agents`、OpenCode `.opencode/agents`、Codex `.codex/agents` TOML、Antigravity `.agents/agents`（`invoke_subagent` + 同名 `TypeName`）；ZCode 查已启用插件注册角色，用 `Agent` 工具按实际 schema 派发，不要求 `.zcode/agents`。返回 unknown agent 按降级处理，不因他端目录存在而降级。
 >
-> 版本：项目根 `.story-deployed` 的 `agents_version` 与 `agents_version: 47` 不一致时照常检查并 spawn，只提示一句「写作助手是旧版，运行 /story-setup（ZCode 先更新插件）后新开会话」；大于 47 时补充提示先更新 oh-story-claudecode。仅当前宿主角色缺失或无调用能力时降级 solo/direct，对作者只说「这次我自己写」。
+> 版本：项目根 `.story-deployed` 的 `agents_version` 与 `agents_version: 48` 不一致时照常检查并 spawn，只提示一句「写作助手是旧版，运行 /story-setup（ZCode 先更新插件）后新开会话」；大于 48 时补充提示先更新 oh-story-claudecode。仅当前宿主角色缺失或无调用能力时降级 solo/direct，对作者只说「这次我自己写」。
 
 ## 项目目录与语言（权威）
 
@@ -99,4 +100,5 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 - 写完去 AI 味：`/story-deslop` ｜ 多视角审查：`/story-review` ｜ 拆参考书：`/story-long-analyze` ｜ 扫榜选题：`/story-long-scan` ｜ 写短篇：`/story-short-write`
 - 要拆人物、造型、地点、道具的外观与声线：`/story-assets`（写入 `settings/visual-assets.md`，不在正文流程内自动启动）
 - 要把这些设定写成可复制的设定图／插图提示词：`/story-image-prompts`（写入 `settings/visual-prompts.md`；含书名笔名的封面仍归 `/story-cover`）
+- 要排分镜（视点、揭露顺序、声音、剪接点）或作者要电影感：走 `references/flow-storyboard.md`，由 `story-director` 产出 `outline/storyboard-{NNN}.md`，细纲再按映射表投影
 - 提示词写好后要真的出图：`/story-illustrate`（存到 `illustrations/`，逐条确认后调用宿主生图能力）

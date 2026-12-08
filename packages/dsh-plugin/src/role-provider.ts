@@ -8,6 +8,7 @@ export const OH_STORY_ROLE_NAMES = [
   "consistency-checker",
   "narrative-writer",
   "story-architect",
+  "story-director",
   "story-explorer",
   "story-researcher"
 ] as const;

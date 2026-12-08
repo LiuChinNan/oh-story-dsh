@@ -35,7 +35,7 @@
 
 | Workbench | Bundled skill suite (pinned per release) | Main entry points |
 | --- | --- | --- |
-| **Novel** | Oh Story 0.13.0 · 17 Skills (maintained in this repository) · 7 Roles | `/story`, `/story-long-write`, `/story-review`, `/story-publish` |
+| **Novel** | Oh Story 0.13.0 · 17 Skills (maintained in this repository) · 8 Roles | `/story`, `/story-long-write`, `/story-review`, `/story-publish` |
 | **Short drama** | [Drama Skills 0.13.0](https://github.com/zenstory-ai/drama-skills/releases/tag/v0.13.0) · 12 Skills | `/short-drama`, `/short-drama-write`, `/short-drama-storyboard`, `/short-drama-edit` |
 | **Interactive game** | [NovelToGame 0.9.0](https://github.com/zenstory-ai/novel-to-game/releases/tag/v0.9.0) · 5 Skills | `/novel-to-game quick`, `/game-build`, `/game-qa` |
 | **Video recap** | [video-recap-skills 0.9.0](https://github.com/zenstory-ai/video-recap-skills/releases/tag/v0.9.0) · 2 Skills | `/video-recap`, `/video-reference` |

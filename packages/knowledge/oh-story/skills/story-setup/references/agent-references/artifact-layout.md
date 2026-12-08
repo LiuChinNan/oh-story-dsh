@@ -44,6 +44,7 @@
 ├── outline/                     # 大綱層
 │   ├── outline.md               # 總綱與分卷表
 │   ├── volume-{NN}.md           # 卷綱，NN 兩位數
+│   ├── storyboard-{NNN}.md      # 分鏡，一章一檔；分鏡為源、細綱為投影
 │   └── chapter-{NNN}.md         # 細綱，NNN 三位數；區間用 chapter-{AAA}-{BBB}.md
 ├── chapters/                    # 正文層（章節檔名見第一節第 2 條）
 ├── benchmarks/{書名}/           # 對標層：從 deconstructions/ 複製來的章節、角色、劇情、設定、文風
@@ -111,6 +112,7 @@
 | volume（第 N 卷） | outline/volume-{NN}.md | outline/卷纲_第{N}卷.md | outline/卷綱_第{N}卷.md |
 | chapter outline（第 N 章） | outline/chapter-{NNN}.md | outline/细纲_第{NNN}章.md | outline/細綱_第{NNN}章.md |
 | chapter outline（區間 A-B） | outline/chapter-{AAA}-{BBB}.md | outline/细纲_第{AAA}-{BBB}章.md | outline/細綱_第{AAA}-{BBB}章.md |
+| storyboard（第 N 章） | outline/storyboard-{NNN}.md | outline/分镜_第{NNN}章.md | outline/分鏡_第{NNN}章.md |
 | context | tracking/context.md | tracking/上下文.md | tracking/上下文.md |
 | foreshadow | tracking/foreshadow.md | tracking/伏笔.md | tracking/伏筆.md |
 | chapter record（第 N 章） | tracking/records/ch-{NNN}.md | tracking/records/第{NNN}章.md | tracking/records/第{NNN}章.md |
