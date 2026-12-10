@@ -28,14 +28,26 @@ Oh Story 目前有追蹤協議（狀態卡、伏筆、時間線、讀者認知�
 
 ## 待辦與 TDD 清單
 
-1. 資料模型與 linter（已完成第一版）：`validate`、`check-state`、交叉引用、成年門檻。測試：合法目錄零錯誤、未成年親密事件被擋、相反特質被擋、固定時間事件月份錯誤被擋。
-2. NPC 產生器（已完成第一版，待測試）：同 seed 同結果、產生結果可通過 `check-state`。
-3. 卷綱排程（已完成第一版，待測試）：12 格、保留 1/3/5 只重排其他格、固定時間事件不得錯月、章節必須遞增。
-4. 候選稿→定稿：移植 `candidate.js`（save/list/accept/discard、備份、追蹤回寫），測試涵蓋定稿後正文變更且候選消失。
-5. 反推設定：移植 `reverse-settings.js`（plan/ingest/apply/status、草稿與正式分離、合併策略、備份）。
-6. preset 結構與 key 對照：8 個結構範本轉 JSON，fmkeys/jsonkeys/datakeys 轉 JSON 並接上 linter。
-7. 資產與專案資料 linter 合併成單一入口，納入 `pnpm verify`。
-8. 每一項完成後跑對應測試，再進行下一個 commit。
+已完成並有測試（`pnpm test:story-sim`，17 項）：
+
+1. 資料模型與 linter：`validate`、`check-state`、交叉引用、成年門檻。
+2. NPC 產生器：同 seed 同結果、產生結果可通過 `check-state`、未成年不給三圍與性欲類型。
+3. 卷綱排程：12 格、保留指定格只重排其他格、固定時間事件不得錯月、章節必須遞增、事件不重複。
+4. `plan edit`：固定時間事件自動帶入月份、換事件時清除舊評分。
+5. 事件歷史的 `ageMin`：未成年不得記錄成人事件。
+
+待做（依序，一項一個 commit）：
+
+6. 把 `test:story-sim` 納入 `pnpm verify`。
+7. schema 漂移：`person-state.schema.json` 目前沒有任何程式載入，required 清單已與 `validatePersonState` 不一致（schema 要求 `desires`、又拒絕 `club`）。二選一：刪掉 schema，或加漂移測試釘住兩邊一致。
+8. 寫入紀律：`plan regen`/`plan edit` 驗證失敗時不要寫檔；`--start-month` 改變時保留格要重驗月窗；`validatePlan` 補月序檢查。
+9. 個人狀態與 `_tracking-state.json` 的單向邊界：目錄模式在名冊缺少角色時給 warning。
+10. 把 story-sim 接進 `story-long-write/SKILL.md` 與 references（目前是孤島，skill 契約沒有任何入口）。
+11. 候選稿→定稿：移植 `candidate.js`（save/list/accept/discard、備份、追蹤回寫），測試涵蓋定稿後正文變更且候選消失。
+12. 反推設定：移植 `reverse-settings.js`（plan/ingest/apply/status、草稿與正式分離、合併策略、備份）。
+13. preset 結構與 key 對照：8 個結構範本轉 JSON，fmkeys/jsonkeys/datakeys 轉 JSON 並接上 linter。
+14. 資產與專案資料 linter 合併成單一入口，納入 `pnpm verify`。
+15. 每一項完成後跑對應測試，再進行下一個 commit。
 
 ## Risks
 
@@ -46,7 +58,8 @@ Oh Story 目前有追蹤協議（狀態卡、伏筆、時間線、讀者認知�
 
 ## Verification
 
-- `node scripts/story-sim.js validate` 應為 0 error。
-- `node scripts/story-sim.js npc --seed 7 --age 18` 通過 `check-state`。
+- `node packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js validate` 應為 0 error。
+- `node .../story-sim.js npc --seed 7 --age 18` 通過 `check-state`。
 - `plan regen --keep 1,3,5` 後被保留的格子內容不變。
+- `pnpm test:story-sim` 全綠。
 - 最終跑 `pnpm verify`。
