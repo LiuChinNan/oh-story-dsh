@@ -12,6 +12,7 @@ import type { SandboxPolicyService } from "@deepseek-ai/dsh-sandbox-policy";
 import { SessionId } from "@deepseek-ai/dsh-session";
 import type {} from "@deepseek-ai/dsh-typert-registry";
 import {
+  BOOK_MARKER_DIRECTORIES,
   CREATIVE_DIRECTORIES,
   creativeRootDirectory,
   editableCreativePath,
@@ -23,8 +24,11 @@ import {
   pathExtension,
   ROOT_FILES,
   safeRelativePath,
+  SETTINGS_PREMISE_FILES,
+  SHORT_STORY_FILE_FAMILIES,
   SHORT_STORY_FILE_SET,
-  SKIPPED_SCAN_DIRECTORIES
+  SKIPPED_SCAN_DIRECTORIES,
+  STORY_DIRECTORY_FAMILIES
 } from "./creative-paths.js";
 import {
   OH_STORY_API_PREFIX,
@@ -32,6 +36,7 @@ import {
   WELCOME_GUIDE_DEFAULT,
   WORKBENCH_CSS_API_PATH,
   WORKBENCH_ROUTES,
+  WORKBENCH_STYLESHEETS,
   WORKBENCH_STYLESHEET_ID,
   type WorkbenchRoute,
   type WorkspaceFile,
@@ -129,10 +134,7 @@ export async function loadWorkbenchStylesheet(
         if (css !== undefined && css.trim() !== "") break;
       }
       if (css === undefined || css.trim() === "") {
-        const sourceFiles = [
-          resolve(here, "client/plugin.css"),
-          resolve(here, "client/tool-card.css")
-        ];
+        const sourceFiles = WORKBENCH_STYLESHEETS.map((file) => resolve(here, "client", file));
         const parts = await Promise.all(sourceFiles.map((file) => readText(file).catch(() => "")));
         css = parts.filter((part) => part.trim() !== "").join("\n");
       }
@@ -454,19 +456,18 @@ async function isNovelBookDirectory(realm: WorkspaceRealm, bookTarget: FsTarget,
   const dirs = new Set(entries.filter((entry) => entry.type === "directory").map((entry) => entry.name));
   for (const name of linkedDirs.keys()) dirs.add(name);
   const files = new Set(entries.filter((entry) => entry.type === "file").map((entry) => entry.name));
-  const longDirs = ["chapters", "outline", "tracking", "正文", "大纲", "追蹤", "大綱", "設定"];
-  const shortBodies = ["manuscript.md", "正文.md"];
+  const longDirs = BOOK_MARKER_DIRECTORIES;
+  const shortBodies = SHORT_STORY_FILE_FAMILIES.manuscript;
   if (longDirs.some((name) => dirs.has(name)) || shortBodies.some((name) => files.has(name))) return true;
-  const shortSettings = ["settings.md", "设定.md", "設定.md"];
-  const shortOutlines = ["sections.md", "小节大纲.md", "小節大綱.md"];
+  const shortSettings = SHORT_STORY_FILE_FAMILIES.settings;
+  const shortOutlines = SHORT_STORY_FILE_FAMILIES.sections;
   if (shortSettings.some((name) => files.has(name)) && shortOutlines.some((name) => files.has(name))) return true;
-  const settingsDir = ["settings", "设定", "設定"].find((name) => dirs.has(name));
+  const settingsDir = STORY_DIRECTORY_FAMILIES.settings.find((name) => dirs.has(name));
   if (settingsDir !== undefined) {
     const settingTarget = entries.find((entry) => entry.type === "directory" && entry.name === settingsDir)?.target;
     if (settingTarget !== undefined) {
       const settingEntries = await realm.fs.listDir(settingTarget, signal).catch(() => []);
-      const premises = ["premise.md", "题材定位.md", "題材定位.md"];
-      if (settingEntries.some((entry) => entry.type === "file" && premises.includes(entry.name))) return true;
+      if (settingEntries.some((entry) => entry.type === "file" && (SETTINGS_PREMISE_FILES as readonly string[]).includes(entry.name))) return true;
     }
   }
   return false;
@@ -713,7 +714,7 @@ async function handleApiFetch(
         signal
       );
     }
-    if (routeName === WORKBENCH_ROUTES.file && (request.method === "PUT" || request.method === "POST")) {
+    if (routeName === WORKBENCH_ROUTES.file && request.method === "POST") {
       const realm = await workspaceRealm(context, url, signal);
       const path = url.searchParams.get("path");
       if (path === null) throw new WorkspaceHttpError(400, "缺少文件路径。");

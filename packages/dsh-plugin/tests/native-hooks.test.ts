@@ -1,6 +1,6 @@
 import { mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, isAbsolute, join, relative, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { Context } from "@deepseek-ai/cordis";
 import type { FileSystem, FsDirEntry, FsInfo, FsTarget } from "@deepseek-ai/dsh-fs";
 import SessionStore, { type Session, type SessionEvent } from "@deepseek-ai/dsh-session";
@@ -12,6 +12,7 @@ import {
   detectProseHardDefects,
   detectStoryMutation,
   IMPORT_MARKER,
+  LEGACY_IMPORT_MARKER,
   postWriteReminderText,
   registerOhStoryHooks,
   validateAnalysisInputWrite,
@@ -100,9 +101,10 @@ function outlineDenial(chapter: number, outline: string): string {
     + "先按 story-long-write 单章流程补建细纲再写正文。";
 }
 
-async function importMarker(book: string, name = "importing.md"): Promise<void> {
-  await mkdir(join(book, ".story", "work"), { recursive: true });
-  await writeFile(join(book, ".story", "work", name), "导入《旧稿》\n");
+async function importMarker(book: string, relativePath = IMPORT_MARKER): Promise<void> {
+  const path = join(book, relativePath);
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, "导入《旧稿》\n");
 }
 
 describe("native DSH prose guards", () => {
@@ -179,10 +181,11 @@ describe("native DSH prose guards", () => {
   });
 
   it("still honors the legacy import marker name", async () => {
+    expect(LEGACY_IMPORT_MARKER).toBe(".story/work/导入中.md");
     const root = await workspace();
     await mkdir(join(root, "大纲"));
     const mutation = { root, path: "正文/第001章.md", chapter: 1 };
-    await importMarker(root, "导入中.md");
+    await importMarker(root, LEGACY_IMPORT_MARKER);
     await expect(validateStoryMutation(localDshFs(), mutation)).resolves.toBeUndefined();
   });
 

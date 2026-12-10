@@ -1,3 +1,5 @@
+import { objectRecord } from "../value-guards.js";
+
 const TITLE_KEYS = [
   "display_name", "title", "name", "shot_id", "scene_id", "episode_id", "character_id",
   "location_id", "view_id", "prop_id", "state_id", "decision_id", "occurrence_id", "record_id", "id"
@@ -11,10 +13,6 @@ export interface JsonlRecord {
   readonly type?: string;
   readonly status?: string;
   readonly error?: string;
-}
-
-function objectRecord(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
 }
 
 function stringField(record: Record<string, unknown>, keys: readonly string[]): string | undefined {

@@ -4,6 +4,7 @@ import { relative, resolve } from "node:path";
 import { build, transform } from "esbuild";
 
 import { isLocalArtifactPath } from "../packages/dsh-plugin/build-path-policy.js";
+import { OH_STORY_PACKAGE_ID, WORKBENCH_STYLESHEETS } from "../packages/dsh-plugin/src/plugin-contract.js";
 import { matchesExcludedPrefix } from "./asset-sync-utils.js";
 import { ohStoryPlatformGlue, ohStoryRoot } from "./knowledge-assets.js";
 
@@ -24,10 +25,7 @@ await mkdir(outputRoot, { recursive: true });
 // Emit a single minified external stylesheet for the workbench + tool cards so Wave 2b
 // can serve it via `/api/oh-story/workbench.css` instead of
 // inlining ~135 KB of CSS into `lib/client.js`.
-const workbenchCssFiles = [
-  resolve(packageRoot, "src/client/plugin.css"),
-  resolve(packageRoot, "src/client/tool-card.css")
-];
+const workbenchCssFiles = WORKBENCH_STYLESHEETS.map((file) => resolve(packageRoot, "src/client", file));
 const rawWorkbenchCss = (await Promise.all(workbenchCssFiles.map((file) => readFile(file, "utf8")))).join("\n");
 const minifiedWorkbenchCss = await transform(rawWorkbenchCss, {
   loader: "css",
@@ -68,7 +66,7 @@ await build({
   define: { "process.env.NODE_ENV": '"production"' },
   minify: true,
   external: ["@deepseek-ai/*", "react", "react/jsx-runtime", "react-dom", "react-dom/client"],
-  banner: { js: "window.__ModuleLoader__.load({id:\"@oh-story/dsh\",factory:(require)=>{var module={exports:{}};var exports=module.exports;" },
+  banner: { js: `window.__ModuleLoader__.load({id:"${OH_STORY_PACKAGE_ID}",factory:(require)=>{var module={exports:{}};var exports=module.exports;` },
   footer: { js: ";return module.exports;}});" }
 });
 

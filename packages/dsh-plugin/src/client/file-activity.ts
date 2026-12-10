@@ -7,14 +7,17 @@ import type {
 } from "@deepseek-ai/dsh-client-ui-conversation/client";
 import {
   creativeRootForPath,
+  EDITABLE_EXTENSIONS,
   editableCreativePath,
   isCreativeRootPath,
   isMultiBookStoryPath,
   isPublishRootFile,
+  pathExtension,
   safeRelativePath,
   SHORT_STORY_FILE_SET
 } from "../creative-paths.js";
 import { FILE_MUTATION_TOOLS } from "../plugin-contract.js";
+import { directoryLabel, shortFileLabel } from "./workbench-catalog.js";
 
 export type MutationToolName = "write" | "edit" | "str_replace_editor";
 
@@ -327,6 +330,22 @@ export function workbenchModeForPath(path: string | undefined): WorkbenchMode | 
   return creativeRootForPath(path) === undefined ? undefined : "story";
 }
 
+/** How the workbench previews a selected file, decided from the shared editable-extension table. */
+export interface FilePreviewKind {
+  readonly markdown: boolean;
+  readonly jsonl: boolean;
+  readonly structured: boolean;
+  readonly previewable: boolean;
+}
+
+export function filePreviewKind(path: string | undefined): FilePreviewKind {
+  const extension = path === undefined ? undefined : pathExtension(path);
+  const markdown = extension === EDITABLE_EXTENSIONS.markdown;
+  const jsonl = extension === EDITABLE_EXTENSIONS.jsonl;
+  const structured = jsonl || extension === EDITABLE_EXTENSIONS.json;
+  return { markdown, jsonl, structured, previewable: markdown || jsonl };
+}
+
 /** Human-facing Chinese label for a creative workspace file activity (Story v0.11.0). */
 export function fileActivityLabel(path: string | undefined): string | undefined {
   if (path === undefined || path === "") return undefined;
@@ -338,36 +357,8 @@ export function fileActivityLabel(path: string | undefined): string | undefined 
   if (mode === "story") {
     if (isPublishRootFile(name)) return "发布资料";
     const section = isMultiBookStoryPath(normalized) ? parts[1] : parts[0];
-    switch (section) {
-      case "拆文库":
-      case "deconstructions": return "拆文分析";
-      case "扫榜":
-      case "scans": return "榜单分析";
-      case "封面":
-      case "covers": return "封面设计";
-      case "插画":
-      case "插圖":
-      case "illustrations": return "插图";
-      case "对标":
-      case "benchmarks": return "对标资料";
-      case "参考资料":
-      case "references": return "参考资料";
-      case "正文":
-      case "chapters":
-      case "正文.md":
-      case "manuscript.md": return "小说正文";
-      case "大纲":
-      case "outline":
-      case "小节大纲.md":
-      case "sections.md": return "大纲规划";
-      case "设定":
-      case "settings":
-      case "设定.md":
-      case "settings.md": return "小说设定";
-      case "追踪":
-      case "tracking": return "状态追踪";
-      default: return "小说文件";
-    }
+    if (section === undefined) return "小说文件";
+    return shortFileLabel(section) ?? directoryLabel(section) ?? "小说文件";
   }
 
   return undefined;
@@ -379,24 +370,24 @@ export function preferredWorkbenchFile(
   mode: WorkbenchMode
 ): string | undefined {
   const matching = files.filter((file) => workbenchModeForPath(file.path) === mode);
-  const preferences = mode === "story"
+  const preferences: readonly ((path: string) => boolean)[] = mode === "story"
     ? [
-        /^正文\/.*\.md$/u,
-        /^[^/]+\/正文\/.*\.md$/u,
-        /^正文\.md$/u,
-        /^[^/]+\/正文\.md$/u,
-        /^小节大纲\.md$/u,
-        /^大纲\/.*\.md$/u,
-        /^[^/]+\/大纲\/.*\.md$/u,
-        /^发布资料-[^/]+\.md$/u,
-        /^拆文库\/.*\.md$/u,
-        /^扫榜\/.*\.md$/u,
-        /^封面\/.*\.md$/u,
-        /\.md$/u
+        (path) => /^正文\/.*\.md$/u.test(path),
+        (path) => /^[^/]+\/正文\/.*\.md$/u.test(path),
+        (path) => /^正文\.md$/u.test(path),
+        (path) => /^[^/]+\/正文\.md$/u.test(path),
+        (path) => /^小节大纲\.md$/u.test(path),
+        (path) => /^大纲\/.*\.md$/u.test(path),
+        (path) => /^[^/]+\/大纲\/.*\.md$/u.test(path),
+        isPublishRootFile,
+        (path) => /^拆文库\/.*\.md$/u.test(path),
+        (path) => /^扫榜\/.*\.md$/u.test(path),
+        (path) => /^封面\/.*\.md$/u.test(path),
+        (path) => /\.md$/u.test(path)
       ]
     : [];
-  for (const pattern of preferences) {
-    const match = matching.find((file) => pattern.test(file.path));
+  for (const matches of preferences) {
+    const match = matching.find((file) => matches(file.path));
     if (match !== undefined) return match.path;
   }
   return matching[0]?.path;

@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { renderSkillContent } from "@deepseek-ai/dsh-skill";
 import { describe, expect, it } from "vitest";
 import { createOhStorySkillProvider, parseBundledSkill } from "../src/skill-provider.js";
+import { BOOK_MARKER_DIRECTORIES, SHORT_STORY_FILE_FAMILIES } from "../src/creative-paths.js";
 
 const skillRoot = resolve(import.meta.dirname, "../../knowledge/oh-story/skills");
 
@@ -85,8 +86,12 @@ describe("Oh Story bundled skill provider", () => {
     expect(route?.content).toContain("无当前书的\n  通用习惯默认交 story-long-write");
     expect(route?.content).toContain("路由层不读写作者记忆文件");
     // Oh Story 0.9.0 story/SKILL.md 「书目录判定」: one rule for routing, review and cover.
-    for (const phrase of [".active-book", "最多 4 层", "有 正文/\n或 设定/ 子目录的是长篇，有 正文.md 或 设定.md 文件的是短篇"]) {
+    for (const phrase of [".active-book", "最多 4 层"]) {
       expect(route?.content).toContain(phrase);
+    }
+    // The prompt names every alias the host accepts instead of a hand-kept subset.
+    for (const alias of [...BOOK_MARKER_DIRECTORIES, ...Object.values(SHORT_STORY_FILE_FAMILIES).flat()]) {
+      expect(route?.content, alias).toContain(alias);
     }
     expect(route?.content).not.toContain("加载本 skill 的");
     for (const phrase of ["不写正文", "「开一本长篇或接着写」", "「更多（拆书、扫榜、导入旧稿、审稿、封面、发布资料）」"]) {
@@ -157,7 +162,8 @@ describe("Oh Story bundled skill provider", () => {
       "never offer the author Step 4's choice to install a writing environment with /story-setup",
       "build_outline_brief.js, outline_view.js --check --strict, tracking_commit.js init and check, check-outline-contract.js with Node",
       "mirrors the outline gate of upstream proseBlockReason for books with 大纲/ or 追踪/",
-      "open an import window before Step 2 copies any chapter: create .story/work/导入中.md in the book directory",
+      "open an import window before Step 2 copies any chapter: create .story/work/importing.md in the book directory",
+      "The legacy spelling .story/work/导入中.md is still accepted",
       "delete it right after Phase 4's tracking_commit.js init and check both succeed",
       "only holds while 追踪/_tracking-state.json is absent"
     ]) expect(importSkill?.content).toContain(importRule);

@@ -154,12 +154,15 @@ export function currentChapter(state: FlowProjectState): ChapterState | undefine
 
 type Requirement = (state: FlowProjectState, options?: FlowOptions) => boolean;
 
+const STEP_DEPENDENCIES = new Set<string>();
+
 function isDisabled(options: FlowOptions | undefined, stepId: string): boolean {
   return options?.disabled?.includes(stepId) ?? false;
 }
 
 /** A requirement on an earlier step that stops applying when that step is disabled. */
 function after(stepId: string, fact: (state: FlowProjectState) => boolean): Requirement {
+  STEP_DEPENDENCIES.add(stepId);
   return (state, options) => isDisabled(options, stepId) || fact(state);
 }
 
@@ -319,6 +322,20 @@ const CLOSING_STEPS: FlowStep[] = [
 /** The single registry. Order is the flow order. */
 export const STORY_FLOW_STEPS: FlowStep[] = [...BOOK_STEPS, ...VOLUME_STEPS, ...CLOSING_STEPS];
 
+/** Referenced ids that name no known step; shared by the registry self-check and its tests. */
+export function findUnknownDependencies(knownIds: Iterable<string>, referencedIds: Iterable<string>): string[] {
+  const known = new Set(knownIds);
+  return [...new Set(referencedIds)].filter((id) => !known.has(id));
+}
+
+/**
+ * `after()` ids that name no declared step. A typo would silently treat the
+ * dependency as satisfied, so validateFlowState reports these too.
+ */
+export function unknownStepDependencies(): string[] {
+  return findUnknownDependencies(STORY_FLOW_STEPS.map((step) => step.id), STEP_DEPENDENCIES);
+}
+
 function findNext(state: FlowProjectState, options: FlowOptions | undefined, tier?: FlowTier): FlowStep | null {
   for (const step of STORY_FLOW_STEPS) {
     if (tier !== undefined && step.tier !== tier) continue;
@@ -367,6 +384,7 @@ export function tierProgress(state: FlowProjectState, options: FlowOptions = {})
  */
 export function validateFlowState(state: FlowProjectState, options: FlowOptions = {}): string[] {
   const errors: string[] = [];
+  for (const id of unknownStepDependencies()) errors.push(`未知的步驟依賴 ${id}`);
   const checkCount = (field: string, value: number): void => {
     if (!Number.isInteger(value) || value < 0) {
       errors.push(`${field} 必須是非負整數（目前 ${String(value)}）`);

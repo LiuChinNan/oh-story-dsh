@@ -7,6 +7,7 @@ import {
   creativeRelativePath,
   fileActivityLabel,
   fileMutations,
+  filePreviewKind,
   jsonStringPrefix,
   latestSettledMutation,
   latestSettledMutationTurn,
@@ -297,6 +298,8 @@ describe("official DSH file activity", () => {
     expect(creativeRelativePath("/books/short/笔记.md", cwd)).toBeUndefined();
     expect(workbenchModeForPath("笔记.md")).toBeUndefined();
     expect(preferredWorkbenchFile([{ path: "设定.md" }, { path: "小节大纲.md" }, { path: "正文.md" }], "story")).toBe("正文.md");
+    // The publish predicate allows a bare 发布资料.md, so it ranks above 拆文库/.
+    expect(preferredWorkbenchFile([{ path: "拆文库/报告.md" }, { path: "发布资料.md" }], "story")).toBe("发布资料.md");
   });
 
 });
@@ -343,6 +346,26 @@ describe("v0.11.0 story activity recognition", () => {
     }
     expect(fileActivityLabel("笔记.md")).toBeUndefined();
     expect(fileActivityLabel(undefined)).toBeUndefined();
+  });
+
+  it("labels every declared alias through its family", () => {
+    for (const [path, label] of [
+      ["追蹤/狀態.md", "状态追踪"],
+      ["大綱/卷綱.md", "大纲规划"],
+      ["設定/人物.md", "小说设定"],
+      ["設定.md", "小说设定"],
+      ["小節大綱.md", "大纲规划"]
+    ] as const) {
+      expect(fileActivityLabel(path), path).toBe(label);
+    }
+  });
+
+  it("derives preview kinds from the shared editable-extension table", () => {
+    expect(filePreviewKind("正文/a.md")).toEqual({ markdown: true, jsonl: false, structured: false, previewable: true });
+    expect(filePreviewKind("正文/a.jsonl")).toEqual({ markdown: false, jsonl: true, structured: true, previewable: true });
+    expect(filePreviewKind("正文/a.json")).toEqual({ markdown: false, jsonl: false, structured: true, previewable: false });
+    expect(filePreviewKind("正文/a.txt")).toEqual({ markdown: false, jsonl: false, structured: false, previewable: false });
+    expect(filePreviewKind(undefined)).toEqual({ markdown: false, jsonl: false, structured: false, previewable: false });
   });
 
   it("finds adjacent story chapters in natural Chinese order for root and multi-book 正文/ directories", () => {

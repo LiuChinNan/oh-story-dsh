@@ -6,7 +6,9 @@ describe("DSH workspace media boundary", () => {
     for (const name of [
       "正文.md",
       "设定.md",
+      "設定.md",
       "小节大纲.md",
+      "小節大綱.md",
       "发布资料.md",
       "发布资料-番茄.md",
       "拆文库/样本书/拆文报告.md",
@@ -17,6 +19,9 @@ describe("DSH workspace media boundary", () => {
       "雪夜渡/发布资料-起点.md",
       "短篇集/正文.md",
       "系列/第一部/正文/第001章.md",
+      "追蹤/第001章.md",
+      "大綱/卷綱.md",
+      "設定/人物.md",
       "a/b/c/d/正文/第001章.md"
     ]) {
       expect(() => { assertCreativePath(name, "text"); }, name).not.toThrow();

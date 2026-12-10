@@ -11,13 +11,14 @@ import type { ToolCallViewProps } from "@deepseek-ai/dsh-client-ui-tool/client";
 import { Component, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { isPublishRootFile, isTrackingPath, resolveRelativeSegments } from "../creative-paths.js";
-import { OH_STORY_PLUGIN_NAME, WORKBENCH_ROUTES, WORKBENCH_STYLESHEET_ID, type WorkspaceFile, type WorkspaceFilePayload, type WorkspacePayload } from "../plugin-contract.js";
+import { OH_STORY_PACKAGE_ID, OH_STORY_PLUGIN_NAME, WORKBENCH_ROUTES, WORKBENCH_STYLESHEET_ID, type WorkspaceFile, type WorkspaceFilePayload, type WorkspacePayload } from "../plugin-contract.js";
 import {
   adjacentStoryChapters,
   creativeRelativePath,
   DEFAULT_WORKBENCH_MODE,
   fileActivityLabel,
   fileMutations,
+  filePreviewKind,
   latestSettledMutation,
   latestSettledMutationTurn,
   mutatingCallIds,
@@ -57,6 +58,8 @@ import { focusChatContext } from "./chat-context.js";
 import { WorkbenchModeTabs } from "./workbench-mode-tabs.js";
 import { createWorkbenchModesStore, resolveVisibleWorkbench } from "./workbench-settings.js";
 import { WorkbenchSettingsButton, WorkbenchSettingsPanel } from "./workbench-settings-panel.js";
+import { setLayoutAttribute, STORY_PANES, WORKBENCH_LAYOUT_ATTRIBUTES, type StoryPane } from "./workbench-layout.js";
+import { storyGroupRank } from "./workbench-catalog.js";
 import { endpoint, handleTabKey, ohStoryEndpointUrl } from "./workbench-ui.js";
 
 const workbenchModesStore = createWorkbenchModesStore(workbenchPreferenceStorage());
@@ -357,17 +360,8 @@ class WorkspaceRequestError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
 
-const STORY_AUXILIARY_GROUPS = new Set(["拆文库", "扫榜", "封面", "发布资料", "对标", "参考资料", "deconstructions", "scans", "covers", "benchmarks", "references"]);
-
-const GROUP_ORDER: Readonly<Record<WorkbenchMode, readonly string[]>> = {
-  story: ["短篇", "正文", "大纲", "设定", "追踪", "拆文库", "扫榜", "封面", "发布资料", "对标", "参考资料",
-    "chapters", "outline", "settings", "tracking", "deconstructions", "scans", "covers", "benchmarks"]
-};
-
 const EDITOR_MODES = ["preview", "source"] as const;
 type EditorMode = (typeof EDITOR_MODES)[number];
-const STORY_PANES = ["studio", "chat"] as const;
-type StoryPane = (typeof STORY_PANES)[number];
 
 function groupForPath(path: string): string {
   if (SHORT_STORY_FILES.has(path)) return "短篇";
@@ -679,11 +673,7 @@ function CreativeWorkbench({
   const saving = buffer?.saving === true;
   const fileError = buffer?.error;
   const conflict = buffer?.conflict;
-  const selectedLower = selected?.toLocaleLowerCase();
-  const markdown = selectedLower?.endsWith(".md") === true;
-  const jsonl = selectedLower?.endsWith(".jsonl") === true;
-  const structured = jsonl || selectedLower?.endsWith(".json") === true;
-  const previewable = markdown || jsonl;
+  const { markdown, structured, previewable } = filePreviewKind(selected);
   const editorMode = useStore((memory) => memory.editorMode);
   const setEditorMode = actions.setEditorMode;
   const modeSelection = useRef(selected);
@@ -1100,20 +1090,8 @@ function CreativeWorkbench({
       files.push(file);
       value.set(directory, files);
     }
-    const order = GROUP_ORDER[workbench];
-    const groupRank = (name: string): number => {
-      if (workbench === "story") {
-        const idx = order.indexOf(name);
-        if (idx >= 0 && !STORY_AUXILIARY_GROUPS.has(name)) return idx;
-        // Place multi-book `{书名}/` folders right after core story groups and ahead of auxiliary folders.
-        if (idx < 0) return 5;
-        return idx + 1;
-      }
-      const idx = order.indexOf(name);
-      return idx < 0 ? order.length : idx;
-    };
     return [...value.entries()].sort(([left], [right]) => (
-      groupRank(left) - groupRank(right) || left.localeCompare(right, "zh-Hans-CN")
+      storyGroupRank(left) - storyGroupRank(right) || left.localeCompare(right, "zh-Hans-CN")
     ));
   }, [activityPath, buffers, workbench, workspace]);
 
@@ -1653,14 +1631,14 @@ function SessionWorkbenchBridge({ sessionId, useSession, useSessions, useChat, u
       // measurement beside it rather than over it: the CSS takes the larger, so
       // writing the variable DSH also owns can never turn into a resize duel.
       scroller.style.setProperty("--oh-story-composer-height", `${String(composerSeat()?.getBoundingClientRect().height ?? 0)}px`);
-      scroller.dataset.ohStoryWorkbench = workbench;
-      scroller.dataset.ohStoryFiles = storyFilesOpen ? "open" : "closed";
-      scroller.dataset.ohStorySidebar = storySidebarCollapsed ? "collapsed" : "open";
-      scroller.dataset.ohStudioPane = storyPane;
+      setLayoutAttribute(scroller, "workbench", workbench);
+      setLayoutAttribute(scroller, "files", storyFilesOpen ? "open" : "closed");
+      setLayoutAttribute(scroller, "sidebar", storySidebarCollapsed ? "collapsed" : "open");
+      setLayoutAttribute(scroller, "studioPane", storyPane);
       const compactAt = 620;
       const mediumAt = 900;
       const layout = scroller.clientWidth < compactAt ? "compact" : scroller.clientWidth < mediumAt ? "medium" : "wide";
-      if (scroller.dataset.ohStoryLayout !== layout) scroller.dataset.ohStoryLayout = layout;
+      if (scroller.getAttribute(WORKBENCH_LAYOUT_ATTRIBUTES.layout.attribute) !== layout) setLayoutAttribute(scroller, "layout", layout);
       setCompactLayout((current) => current === (layout === "compact") ? current : layout === "compact");
       if (parked) scroller.scrollTop = scroller.scrollHeight - scroller.clientHeight;
     };
@@ -1705,11 +1683,7 @@ function SessionWorkbenchBridge({ sessionId, useSession, useSessions, useChat, u
       scroller.style.removeProperty("--oh-story-scroll-height");
       scroller.style.removeProperty("--oh-story-compact-bar-height");
       scroller.style.removeProperty("--oh-story-composer-height");
-      delete scroller.dataset.ohStoryLayout;
-      delete scroller.dataset.ohStoryWorkbench;
-      delete scroller.dataset.ohStudioPane;
-      delete scroller.dataset.ohStoryFiles;
-      delete scroller.dataset.ohStorySidebar;
+      for (const { attribute } of Object.values(WORKBENCH_LAYOUT_ATTRIBUTES)) scroller.removeAttribute(attribute);
     };
   }, [open, storyFilesOpen, storyPane, storySidebarCollapsed, target, workbench]);
   return <>
@@ -1813,7 +1787,7 @@ export function apply(context: ClientContext): void {
   });
   context.slots.inject("plugins.bundle.config", () => context.slots.register({
     name: "plugins.bundle.config",
-    key: "@oh-story/dsh"
+    key: OH_STORY_PACKAGE_ID
   }, ({ view }) => <><OnceWorkbenchStylesheet /><OhStoryPluginConfig view={view} controller={controller} /></>));
   context.slots.inject("conversation.hero.frame", () => context.slots.register({
     name: "conversation.hero.frame",

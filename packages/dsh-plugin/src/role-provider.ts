@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { BUNDLED_REFERENCE_PREFIX, bundledKnowledgePath, OH_STORY_KNOWLEDGE_ROOT } from "./bundled-paths.js";
+import { FRONTMATTER } from "./frontmatter.js";
 
 export const OH_STORY_ROLE_NAMES = [
   "chapter-extractor",
@@ -16,7 +17,7 @@ export const OH_STORY_ROLE_NAMES = [
 export type OhStoryRoleName = typeof OH_STORY_ROLE_NAMES[number];
 
 function roleBody(source: string): string {
-  const frontmatter = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/u.exec(source);
+  const frontmatter = FRONTMATTER.exec(source);
   return source.slice(frontmatter?.[0].length ?? 0).trim();
 }
 

@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  BOOK_DIRECTORY_FAMILIES,
+  BOOK_MARKER_DIRECTORIES,
   CREATIVE_DIRECTORIES,
+  EDITABLE_EXTENSIONS,
+  SHORT_STORY_FILE_FAMILIES,
   SHORT_STORY_FILES,
   SHORT_STORY_FILE_SET,
+  STORY_DIRECTORY_FAMILIES,
   creativeRootDirectory,
   creativeRootForPath,
   editableCreativePath,
@@ -12,7 +17,10 @@ import {
   isStoryDirectory,
   isTrackingPath,
   isTrackingStatePath,
-  resolveRelativeSegments
+  lastPathSegment,
+  resolveRelativeSegments,
+  shortStoryFileFamily,
+  storyDirectoryFamily
 } from "../src/creative-paths.js";
 
 describe("creative paths: English story layout", () => {
@@ -93,5 +101,47 @@ describe("creative paths: English story layout", () => {
     expect(resolveRelativeSegments(["", "a"])).toEqual(["a"]);
     expect(resolveRelativeSegments(["a", ".."])).toEqual([]);
     expect(resolveRelativeSegments(["..", "a"])).toBeUndefined();
+  });
+
+  it("accepts every declared directory and short-file alias in listing and editing", () => {
+    for (const spellings of Object.values(STORY_DIRECTORY_FAMILIES)) {
+      for (const name of spellings) {
+        expect(isStoryDirectory(name), name).toBe(true);
+        expect(isCreativeRootPath(`${name}/sample.md`), name).toBe(true);
+        expect(storyDirectoryFamily(name), name).toBeDefined();
+      }
+    }
+    for (const spellings of Object.values(SHORT_STORY_FILE_FAMILIES)) {
+      for (const name of spellings) {
+        expect(SHORT_STORY_FILE_SET.has(name), name).toBe(true);
+        expect(isCreativeRootPath(name), name).toBe(true);
+        expect(isMultiBookStoryPath(`我的书/${name}`), name).toBe(true);
+        expect(shortStoryFileFamily(name), name).toBeDefined();
+      }
+    }
+  });
+
+  it("derives every book marker from the canonical directory families", () => {
+    for (const family of BOOK_DIRECTORY_FAMILIES) {
+      for (const alias of STORY_DIRECTORY_FAMILIES[family]) {
+        expect(BOOK_MARKER_DIRECTORIES, alias).toContain(alias);
+        expect(isStoryDirectory(alias), alias).toBe(true);
+      }
+    }
+  });
+
+  it("shares one editable-extension table", () => {
+    for (const extension of Object.values(EDITABLE_EXTENSIONS)) {
+      expect(editableCreativePath(`正文/a${extension}`), extension).toBe(true);
+    }
+    expect(editableCreativePath("正文/a.exe")).toBe(false);
+  });
+
+  it("defines one last-segment rule, including empty segments", () => {
+    expect(lastPathSegment("a/b/c.md")).toBe("c.md");
+    expect(lastPathSegment("a\\b\\c.md")).toBe("c.md");
+    expect(lastPathSegment("a/b/")).toBe("b");
+    expect(lastPathSegment("")).toBe("");
+    expect(lastPathSegment("/")).toBe("");
   });
 });

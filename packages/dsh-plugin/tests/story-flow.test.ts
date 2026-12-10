@@ -8,9 +8,11 @@ import {
   MIN_WORLD_ENTRIES,
   STORY_FLOW_STEPS,
   currentChapter,
+  findUnknownDependencies,
   nextStep,
   settingsGateMet,
   tierProgress,
+  unknownStepDependencies,
   validateFlowState,
   type BookState,
   type ChapterActionId,
@@ -616,5 +618,12 @@ describe("validateFlowState invalid inputs", () => {
       })
     }));
     expect(errors.filter((error) => error.includes("重複"))).toEqual(["章號 1 重複", "章號 2 重複"]);
+  });
+
+  it("resolves every declared step dependency and reports a typo", () => {
+    expect(unknownStepDependencies()).toEqual([]);
+    expect(findUnknownDependencies(["a", "b"], ["a", "typo", "typo"])).toEqual(["typo"]);
+    // The registry self-check feeds validateFlowState, so a typo cannot pass silently.
+    expect(validateFlowState(state()).filter((error) => error.includes("未知的步驟依賴"))).toEqual([]);
   });
 });

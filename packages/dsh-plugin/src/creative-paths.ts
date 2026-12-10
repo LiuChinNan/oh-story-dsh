@@ -1,13 +1,41 @@
-export const STORY_DIRECTORIES = [
-  "chapters", "outline", "settings", "tracking", "benchmarks", "references", "deconstructions", "scans", "covers", "illustrations",
-  "正文", "大纲", "设定", "追踪", "对标", "参考资料", "拆文库", "扫榜", "封面", "插画", "插圖"
-] as const;
+/** One family per story directory concept, listing every accepted spelling. */
+export const STORY_DIRECTORY_FAMILIES = {
+  chapters: ["chapters", "正文"],
+  outline: ["outline", "大纲", "大綱"],
+  settings: ["settings", "设定", "設定"],
+  tracking: ["tracking", "追踪", "追蹤"],
+  benchmarks: ["benchmarks", "对标"],
+  references: ["references", "参考资料"],
+  deconstructions: ["deconstructions", "拆文库"],
+  scans: ["scans", "扫榜"],
+  covers: ["covers", "封面"],
+  illustrations: ["illustrations", "插画", "插圖"]
+} as const;
+
+export type StoryDirectoryFamily = keyof typeof STORY_DIRECTORY_FAMILIES;
+
+/** Every accepted story directory spelling. */
+export const STORY_DIRECTORIES: readonly string[] = Object.values(STORY_DIRECTORY_FAMILIES).flat();
 /** Every creative workbench directory; the Story workbench is the only workbench. */
 export const CREATIVE_DIRECTORIES = STORY_DIRECTORIES;
+
+/** One family per short-story root file concept, listing every accepted spelling. */
+export const SHORT_STORY_FILE_FAMILIES = {
+  manuscript: ["manuscript.md", "正文.md"],
+  settings: ["settings.md", "设定.md", "設定.md"],
+  sections: ["sections.md", "小节大纲.md", "小節大綱.md"]
+} as const;
+
+export type ShortStoryFileFamily = keyof typeof SHORT_STORY_FILE_FAMILIES;
+
 /** Oh Story short fiction keeps one book as three files at the book root (DSH: the workspace root). */
-export const SHORT_STORY_FILES = ["manuscript.md", "settings.md", "sections.md", "正文.md", "设定.md", "小节大纲.md"] as const;
+export const SHORT_STORY_FILES: readonly string[] = Object.values(SHORT_STORY_FILE_FAMILIES).flat();
 export const SHORT_STORY_FILE_SET: ReadonlySet<string> = new Set<string>(SHORT_STORY_FILES);
 export const ROOT_FILES: ReadonlySet<string> = SHORT_STORY_FILE_SET;
+
+/** Files under a settings directory that mark that directory as a book. */
+export const SETTINGS_PREMISE_FILES = ["premise.md", "题材定位.md", "題材定位.md"] as const;
+
 /** High-volume build/dependency/VCS directories never scanned or surfaced by creative routes. */
 export const SKIPPED_SCAN_DIRECTORIES: ReadonlySet<string> = new Set([
   "node_modules",
@@ -18,13 +46,18 @@ export const SKIPPED_SCAN_DIRECTORIES: ReadonlySet<string> = new Set([
   "__pycache__"
 ]);
 
+/** Directory families whose presence marks a novel book root. */
+export const BOOK_DIRECTORY_FAMILIES = ["chapters", "outline", "tracking", "settings"] as const satisfies readonly StoryDirectoryFamily[];
+/** Every spelling of a book-marker directory. */
+export const BOOK_MARKER_DIRECTORIES: readonly string[] = BOOK_DIRECTORY_FAMILIES.flatMap((family) => STORY_DIRECTORY_FAMILIES[family]);
+
 const STORY_DIRECTORY_SET: ReadonlySet<string> = new Set<string>(STORY_DIRECTORIES);
 const CREATIVE_DIRECTORY_SET: ReadonlySet<string> = STORY_DIRECTORY_SET;
 
 /** The Tracking state file kept at the root of a book's Tracking directory. */
 export const TRACKING_STATE_FILE = "_tracking-state.json";
-/** Both directory spellings Oh Story accepts for Tracking. */
-export const TRACKING_DIRECTORIES = ["tracking", "追踪"] as const;
+/** Every directory spelling Oh Story accepts for Tracking. */
+export const TRACKING_DIRECTORIES = STORY_DIRECTORY_FAMILIES.tracking;
 const TRACKING_DIRECTORY_SET: ReadonlySet<string> = new Set<string>(TRACKING_DIRECTORIES);
 
 /**
@@ -59,13 +92,27 @@ export function isTrackingStatePath(path: string): boolean {
   return parts.at(-1) === TRACKING_STATE_FILE && parent !== undefined && TRACKING_DIRECTORY_SET.has(parent);
 }
 
-const EDITABLE_EXTENSIONS = new Set([".md", ".txt", ".json", ".jsonl"]);
+/** Every file type the workbench can edit; the host gate and the client preview share it. */
+export const EDITABLE_EXTENSIONS = {
+  markdown: ".md",
+  text: ".txt",
+  json: ".json",
+  jsonl: ".jsonl"
+} as const;
+const EDITABLE_EXTENSION_SET = new Set<string>(Object.values(EDITABLE_EXTENSIONS));
 const PUBLISH_ROOT_FILE_PATTERN = /^发布资料(?:-[^/]+)?\.md$/u;
 export const MAX_BOOK_PREFIX_DEPTH = 4;
 
+/**
+ * Final non-empty segment of a path, treating both `/` and `\` as separators.
+ * A trailing separator is ignored; a path with no segment returns "".
+ */
+export function lastPathSegment(path: string): string {
+  return path.replaceAll("\\", "/").split("/").filter((part) => part !== "").at(-1) ?? "";
+}
+
 export function pathExtension(path: string): string {
-  const slash = path.lastIndexOf("/");
-  const name = slash < 0 ? path : path.slice(slash + 1);
+  const name = lastPathSegment(path);
   const dot = name.lastIndexOf(".");
   return dot <= 0 ? "" : name.slice(dot).toLowerCase();
 }
@@ -83,9 +130,9 @@ export function safeRelativePath(path: string): boolean {
 }
 
 /**
- * Match a multi-book novel layout `{bookPrefix}/{正文|大纲|设定|追踪|...}/...` or
- * `{bookPrefix}/{正文.md|设定.md|小节大纲.md|发布资料*.md}`, allowing nested book roots
- * up to depth 4 (matching Oh Story v0.11.0 `.active-book` discovery).
+ * Match a multi-book novel layout `{bookPrefix}/{story directory}/...` or
+ * `{bookPrefix}/{short-story root file | publish file}`, allowing nested book roots
+ * up to {@link MAX_BOOK_PREFIX_DEPTH} (matching Oh Story `.active-book` discovery).
  */
 function multiBookCreativeRoot(path: string): string | undefined {
   const parts = path.split("/");
@@ -107,7 +154,7 @@ function multiBookCreativeRoot(path: string): string | undefined {
   return undefined;
 }
 
-/** Multi-book novel layouts keep books in `{书名}/{正文|大纲|设定|追踪|...}/` or `{书名}/正文.md` (up to depth 4). */
+/** Multi-book novel layouts keep books in `{书名}/{story directory}/` or `{书名}/{story root file}`. */
 export function isMultiBookStoryPath(path: string): boolean {
   return multiBookCreativeRoot(path) !== undefined;
 }
@@ -139,9 +186,25 @@ export function creativeRootDirectory(path: string): string | undefined {
 }
 
 export function editableCreativePath(path: string): boolean {
-  return EDITABLE_EXTENSIONS.has(pathExtension(path));
+  return EDITABLE_EXTENSION_SET.has(pathExtension(path));
 }
 
 export function isStoryDirectory(directory: string): boolean {
   return STORY_DIRECTORY_SET.has(directory);
+}
+
+/** The directory family of an accepted spelling, if any. */
+export function storyDirectoryFamily(name: string): StoryDirectoryFamily | undefined {
+  for (const [family, spellings] of Object.entries(STORY_DIRECTORY_FAMILIES) as [StoryDirectoryFamily, readonly string[]][]) {
+    if (spellings.includes(name)) return family;
+  }
+  return undefined;
+}
+
+/** The short-story root file family of an accepted spelling, if any. */
+export function shortStoryFileFamily(name: string): ShortStoryFileFamily | undefined {
+  for (const [family, spellings] of Object.entries(SHORT_STORY_FILE_FAMILIES) as [ShortStoryFileFamily, readonly string[]][]) {
+    if (spellings.includes(name)) return family;
+  }
+  return undefined;
 }

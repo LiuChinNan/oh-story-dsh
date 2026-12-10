@@ -4,8 +4,11 @@ import { boundContextSummary, createUserMessage, type ContextFormed } from "@dee
 import type {} from "@deepseek-ai/dsh-session";
 import type { PostToolDecision, PreToolDecision, ToolExecution } from "@deepseek-ai/dsh-tools";
 import { observeOhStoryRoleDescriptor, ohStoryRoleOfSession } from "./role-identity.js";
-import { resolveRelativeSegments, TRACKING_DIRECTORIES, TRACKING_STATE_FILE } from "./creative-paths.js";
-import { FILE_MUTATION_TOOLS } from "./plugin-contract.js";
+import { lastPathSegment, resolveRelativeSegments, SHORT_STORY_FILE_FAMILIES, STORY_DIRECTORY_FAMILIES, TRACKING_DIRECTORIES, TRACKING_STATE_FILE } from "./creative-paths.js";
+import { FILE_MUTATION_TOOLS, IMPORT_MARKER, LEGACY_IMPORT_MARKER } from "./plugin-contract.js";
+import { objectRecord } from "./value-guards.js";
+
+export { IMPORT_MARKER, LEGACY_IMPORT_MARKER };
 
 declare module "@deepseek-ai/dsh-llm" {
   interface MessageSourceMap {
@@ -15,8 +18,8 @@ declare module "@deepseek-ai/dsh-llm" {
 }
 
 const MUTATION_TOOLS = new Set<string>(FILE_MUTATION_TOOLS);
-/** Directories that hold long-form prose (newest spelling first). */
-const PROSE_DIRECTORIES = ["chapters", "正文"] as const;
+/** Directories that hold long-form prose (every accepted spelling). */
+const PROSE_DIRECTORIES = STORY_DIRECTORY_FAMILIES.chapters;
 
 export interface StoryMutation {
   readonly root: string;
@@ -25,9 +28,6 @@ export interface StoryMutation {
   readonly chapter?: number;
 }
 
-function argumentRecord(args: unknown): Record<string, unknown> | undefined {
-  return typeof args === "object" && args !== null && !Array.isArray(args) ? args as Record<string, unknown> : undefined;
-}
 
 function patchTargetPaths(patch: string): string[] {
   const paths: string[] = [];
@@ -39,7 +39,7 @@ function patchTargetPaths(patch: string): string[] {
 }
 
 function mutationPaths(name: string, args: unknown): string[] {
-  const record = argumentRecord(args);
+  const record = objectRecord(args);
   if (!MUTATION_TOOLS.has(name) || record === undefined) return [];
   if (name === "apply_patch") {
     return typeof record.patch === "string" ? patchTargetPaths(record.patch) : [];
@@ -92,9 +92,6 @@ function inBook(book: string, path: string): string {
   return book === "" ? path : `${book}/${path}`;
 }
 
-function lastSegment(path: string): string {
-  return path.replaceAll("\\", "/").split("/").filter((part) => part !== "").at(-1) ?? "";
-}
 
 interface ResolvedStoryMutation {
   readonly mutation: StoryMutation;
@@ -186,10 +183,10 @@ async function existsDirectory(fs: StoryFileSystem, root: string, path: string, 
     .then((info) => info?.type === "directory", () => false);
 }
 
-const LONG_BOOK_DIRS = ["outline", "大纲"] as const;
-const SETTINGS_DIRS = ["settings", "设定"] as const;
-const SETTINGS_FILES = ["settings.md", "设定.md"] as const;
-const SHORT_BODY_FILES = ["manuscript.md", "正文.md"] as const;
+const LONG_BOOK_DIRS = STORY_DIRECTORY_FAMILIES.outline;
+const SETTINGS_DIRS = STORY_DIRECTORY_FAMILIES.settings;
+const SETTINGS_FILES = SHORT_STORY_FILE_FAMILIES.settings;
+const SHORT_BODY_FILES = SHORT_STORY_FILE_FAMILIES.manuscript;
 
 async function existsAnyInBook(fs: StoryFileSystem, root: string, book: string, names: readonly string[], signal?: AbortSignal): Promise<boolean> {
   for (const name of names) {
@@ -280,8 +277,7 @@ const TRACKING_STATE_READ_LIMIT = 2 * 1024 * 1024;
  * the model create it before copying chapters and delete it once
  * `tracking_commit.js init` and `check` succeed.
  */
-export const IMPORT_MARKER = ".story/work/importing.md";
-const IMPORT_MARKER_CANDIDATES = [IMPORT_MARKER, ".story/work/导入中.md"] as const;
+const IMPORT_MARKER_CANDIDATES = [IMPORT_MARKER, LEGACY_IMPORT_MARKER] as const;
 
 async function firstExistingInBook(fs: StoryFileSystem, root: string, book: string, candidates: readonly string[], signal?: AbortSignal): Promise<string | undefined> {
   for (const candidate of candidates) {
@@ -347,7 +343,7 @@ async function trackingCheckpointHardIssue(
  */
 async function hasImportSignal(fs: StoryFileSystem, root: string, book: string, signal?: AbortSignal): Promise<boolean> {
   if ((await firstExistingInBook(fs, root, book, IMPORT_MARKER_CANDIDATES, signal)) !== undefined) return true;
-  const bookName = book === "" ? lastSegment(root) : lastSegment(book);
+  const bookName = book === "" ? lastPathSegment(root) : lastPathSegment(book);
   return bookName !== "" && await exists(fs, root, `拆文库/${bookName}`, signal);
 }
 
@@ -382,7 +378,7 @@ export async function validateStoryMutation(
     if (await exists(fs, mutation.root, mutation.path, signal)) return undefined;
     if (await hasImportSignal(fs, mutation.root, book, signal)) return undefined;
     if (!(await existsAnyInBook(fs, mutation.root, book, SETTINGS_FILES, signal))) return undefined;
-    const sections = await firstExistingInBook(fs, mutation.root, book, ["sections.md", "小节大纲.md"], signal);
+    const sections = await firstExistingInBook(fs, mutation.root, book, SHORT_STORY_FILE_FAMILIES.sections, signal);
     if (sections === undefined) {
       return `Oh Story 阻止写入短篇正文 ${mutation.path}：缺少同目录 ${inBook(book, "sections.md")}（旧名 小节大纲.md）。先按 story-short-write 完成「sections.md」再写正文。`;
     }
@@ -445,7 +441,7 @@ const ANALYSIS_INPUT_RULE = "只允许写调用方给的 {拆文目录}/_analysi
 
 function isFileMutationCall(name: string, args: unknown): boolean {
   if (!MUTATION_TOOLS.has(name)) return false;
-  return name !== "str_replace_editor" || argumentRecord(args)?.command !== "view";
+  return name !== "str_replace_editor" || objectRecord(args)?.command !== "view";
 }
 
 function displayParent(path: string): string {
@@ -453,9 +449,6 @@ function displayParent(path: string): string {
   return index <= 0 ? path.slice(0, index + 1) : path.slice(0, index);
 }
 
-function displayName(path: string): string {
-  return path.slice(Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")) + 1);
-}
 
 async function isAnalysisDirectory(fs: StoryFileSystem, directory: string, signal?: AbortSignal): Promise<boolean> {
   return await exists(fs, directory, "chapter_index.csv", signal) || await exists(fs, directory, "_progress.md", signal);
@@ -488,12 +481,12 @@ export async function validateAnalysisInputWrite(
     return deny(path, ["路径无法解析"]);
   }
   const reasons: string[] = [];
-  const match = ANALYSIS_INPUT.exec(displayName(fileTarget.displayPath));
+  const match = ANALYSIS_INPUT.exec(lastPathSegment(fileTarget.displayPath));
   if (match === null) reasons.push("文件名必须是 输入-{RAW|REUSE}-{起章}-{止章}.md");
   else if (Number(match[2]) < 1 || Number(match[3]) < Number(match[2])) reasons.push("批次章号范围无效");
   const insideWorkspace = fs.contains(rootTarget, fileTarget);
   const cacheDirectory = displayParent(fileTarget.displayPath);
-  if (displayName(cacheDirectory) !== "_analysis_cache") reasons.push("只能写在拆文目录的 _analysis_cache/ 下");
+  if (lastPathSegment(cacheDirectory) !== "_analysis_cache") reasons.push("只能写在拆文目录的 _analysis_cache/ 下");
   else if (insideWorkspace && !(await isAnalysisDirectory(fs, displayParent(cacheDirectory), signal))) {
     reasons.push("上级目录不是拆文目录（缺 chapter_index.csv 与 _progress.md）");
   }

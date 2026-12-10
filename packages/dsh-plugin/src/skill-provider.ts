@@ -2,7 +2,16 @@ import { readdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { AGENT_REFERENCES_DIRECTORY, bundledKnowledgePath, OH_STORY_KNOWLEDGE_ROOT } from "./bundled-paths.js";
-import { OH_STORY_PLUGIN_NAME } from "./plugin-contract.js";
+import { FRONTMATTER } from "./frontmatter.js";
+import { IMPORT_MARKER, LEGACY_IMPORT_MARKER, OH_STORY_PLUGIN_NAME } from "./plugin-contract.js";
+import {
+  MAX_BOOK_PREFIX_DEPTH,
+  SETTINGS_PREMISE_FILES,
+  SHORT_STORY_FILE_FAMILIES,
+  STORY_DIRECTORY_FAMILIES,
+  type ShortStoryFileFamily,
+  type StoryDirectoryFamily
+} from "./creative-paths.js";
 import { isStrictlyInside } from "./path-utils.js";
 import {
   BUNDLED_SKILL_RANK,
@@ -12,6 +21,13 @@ import {
 } from "@deepseek-ai/dsh-skill";
 
 const STORY_PROVIDER_NAME = OH_STORY_PLUGIN_NAME;
+const ALIAS_SEPARATOR = "/";
+function directoryAliases(family: StoryDirectoryFamily, suffix = ""): string {
+  return STORY_DIRECTORY_FAMILIES[family].map((name) => `${name}${suffix}`).join(ALIAS_SEPARATOR);
+}
+function fileAliases(family: ShortStoryFileFamily): string {
+  return SHORT_STORY_FILE_FAMILIES[family].join(ALIAS_SEPARATOR);
+}
 const DSH_SKILL_BRIDGE = [
   "<oh-story-dsh-integration>",
   "This Skill is a native contribution to the current DeepSeek Harness session.",
@@ -43,7 +59,7 @@ const DSH_SKILL_OVERRIDES: Readonly<Partial<Record<string, string>>> = {
   "story-long-analyze": `Use oh_story_role for chapter extraction or specialist analysis. Never inspect platform agent directories or require a deployed external Agent definition. ${DSH_ANALYSIS_BATCHES}`,
   "story-long-write": `All named Roles are provided through oh_story_role, including story-director for storyboards. Do not check platform agent files. Keep the upstream writing, Tracking, lint, outline, revision, and quality workflows. Create and assemble 正文/ chapter files only with the write and edit tools, never through shell redirection, cp, mv, tee, or a script, so that DSH's outline guard, its Tracking reminder, and the 小说 view observe the write; upstream's own in-place chapter fixes such as storyctl.js chapter check --fix-punctuation stay as upstream describes. ${DSH_AUTHOR_MEMORY_WORKSPACE}`,
   "story-review": "All named reviewer Roles are provided through oh_story_role. Do not check platform agent files; full/lean review may use the bundled Roles directly. When a review falls back to solo in DSH, the reason is that oh_story_role or DSH's spawn runtime is unavailable in this Session (Fallback agent tool unavailable -> solo) or a Role run failed (Fallback spawn failed -> solo); say that in one plain sentence. Never tell the author that the reviewers are not installed, missing, or outdated, and never tell them to run /story-setup.",
-  "story-import": `All named Roles are provided through oh_story_role. Do not require story-setup to deploy them, never inspect platform agent directories or .story-deployed, and never offer the author Step 4's choice to install a writing environment with /story-setup: in DSH record 写作环境 in .story/work/导入记录.md as installed, with the analysis helper and story-architect both available. Phase 2 runs the story-long-analyze pipeline the DSH way below; an import counts as automatic continuation, so it uses the limited-parallel tier without asking. ${DSH_ANALYSIS_BATCHES} Run the scripts this Skill needs (build_outline_brief.js, outline_view.js --check --strict, tracking_commit.js init and check, check-outline-contract.js with Node) the same way. Keep upstream's order: in the long-form structure migration (references/structure-mapping-long.md) Step 2 copies the manuscript into 正文/, Step 10 reverse-builds the 细纲 in batches, and Phase 4 initialises Tracking. After the import, tell the author to continue a long book with /story-long-write 写第N章 (N is the next chapter after the imported ones) and a short story with /story-short-write by asking it to 补完构思. DSH's prose guard mirrors the outline gate of upstream proseBlockReason for books with 大纲/ or 追踪/, so open an import window before Step 2 copies any chapter: create .story/work/导入中.md in the book directory (the workspace root in DSH's usual single-book layout) with one line naming the book being imported, and delete it right after Phase 4's tracking_commit.js init and check both succeed. The window only holds while 追踪/_tracking-state.json is absent. 导入中.md is DSH's own marker; keep upstream's 导入记录.md exactly as the Skill describes.`,
+  "story-import": `All named Roles are provided through oh_story_role. Do not require story-setup to deploy them, never inspect platform agent directories or .story-deployed, and never offer the author Step 4's choice to install a writing environment with /story-setup: in DSH record 写作环境 in .story/work/导入记录.md as installed, with the analysis helper and story-architect both available. Phase 2 runs the story-long-analyze pipeline the DSH way below; an import counts as automatic continuation, so it uses the limited-parallel tier without asking. ${DSH_ANALYSIS_BATCHES} Run the scripts this Skill needs (build_outline_brief.js, outline_view.js --check --strict, tracking_commit.js init and check, check-outline-contract.js with Node) the same way. Keep upstream's order: in the long-form structure migration (references/structure-mapping-long.md) Step 2 copies the manuscript into 正文/, Step 10 reverse-builds the 细纲 in batches, and Phase 4 initialises Tracking. After the import, tell the author to continue a long book with /story-long-write 写第N章 (N is the next chapter after the imported ones) and a short story with /story-short-write by asking it to 补完构思. DSH's prose guard mirrors the outline gate of upstream proseBlockReason for books with 大纲/ or 追踪/, so open an import window before Step 2 copies any chapter: create ${IMPORT_MARKER} in the book directory (the workspace root in DSH's usual single-book layout) with one line naming the book being imported, and delete it right after Phase 4's tracking_commit.js init and check both succeed. The legacy spelling ${LEGACY_IMPORT_MARKER} is still accepted. The window only holds while 追踪/_tracking-state.json is absent. ${IMPORT_MARKER} is DSH's own marker; keep upstream's 导入记录.md exactly as the Skill describes.`,
   "story-deslop": "Use the bundled narrative-writer Role through oh_story_role when specialist review is useful. Never inspect platform agent directories.",
   "story-short-analyze": "Use oh_story_role for specialist analysis. Never inspect platform agent directories or require external Agent deployment.",
   "story-short-write": `All named Roles are provided through oh_story_role. Do not inspect platform agent files; preserve the upstream short-fiction workflow and quality gates. ${DSH_AUTHOR_MEMORY_WORKSPACE}`,
@@ -87,11 +103,11 @@ const DSH_NATIVE_SKILLS: Readonly<Partial<Record<string, string>>> = {
   路由层不读写作者记忆文件。仅管理习惯时完成即停，不建书、不写正文。
 
 当前书：项目根有 .active-book 且指向项目内存在的目录就是它（DSH 常见的单书布局里，
-工作区根本身就是书目录）；否则从工作区根往下最多 4 层找，跳过以 . 开头的目录、
-node_modules、拆文库/、对标/，含 追踪/、正文/ 子目录或 正文.md 文件、含
-设定/题材定位.md、或同时有 设定.md 与 小节大纲.md 的目录都算书。找到多本又没有
-.active-book 时问作者是哪本，选定后把相对路径写进项目根 .active-book。篇幅：有 正文/
-或 设定/ 子目录的是长篇，有 正文.md 或 设定.md 文件的是短篇。审稿和封面按同一规则找书。
+工作区根本身就是书目录）；否则从工作区根往下最多 ${String(MAX_BOOK_PREFIX_DEPTH)} 层找，跳过以 . 开头的目录、
+node_modules、${directoryAliases("deconstructions", "/")}、${directoryAliases("benchmarks", "/")}，含 ${directoryAliases("tracking", "/")}、${directoryAliases("chapters", "/")}、${directoryAliases("outline", "/")} 子目录或 ${fileAliases("manuscript")} 文件、含
+${directoryAliases("settings", "/")} 下的 ${SETTINGS_PREMISE_FILES.join("/")}、或同时有 ${fileAliases("settings")} 与 ${fileAliases("sections")} 的目录都算书。找到多本又没有
+.active-book 时问作者是哪本，选定后把相对路径写进项目根 .active-book。篇幅：有 ${directoryAliases("chapters", "/")}
+或 ${directoryAliases("settings", "/")} 子目录的是长篇，有 ${fileAliases("manuscript")} 或 ${fileAliases("settings")} 文件的是短篇。审稿和封面按同一规则找书。
 
 只说 /story、看不出意图时，不贴路由表，给四个白话选项：「开一本长篇或接着写」→
 story-long-write；「写一篇短篇」→ story-short-write；「把一章改得不那么 AI」→
@@ -104,8 +120,8 @@ Agent 过程通过右侧动态栏或官方 Chat 查看。禁止启动独立 Dash
 只初始化或校验当前 DSH workspace 中的小说数据，不部署任何 Agent 平台文件。
 
 1. 检查现有正文、设定、大纲和追踪文件，已有内容绝不覆盖。
-2. 根据用户声明与现有结构判断长篇/短篇：有 正文/ 或 设定/ 子目录的是长篇，有 正文.md
-   或 设定.md 文件的是短篇；无法可靠判断时请求确认。
+2. 根据用户声明与现有结构判断长篇/短篇：有 ${directoryAliases("chapters", "/")} 或 ${directoryAliases("settings", "/")} 子目录的是长篇，有 ${fileAliases("manuscript")}
+   或 ${fileAliases("settings")} 文件的是短篇；无法可靠判断时请求确认。
 3. 长篇按需建立 正文/、设定/、大纲/。设定层的档名一律照 artifact-layout.md：premise.md、synopsis.md、relationships.md、style.md（选配）、visual-assets.md（选配，视觉设定；顶部两行「- 制作形态：」与「- 时代背景：」由开书定方向时写入，条目交 story-assets）。初始化、开书、大纲和细纲阶段都不建 追踪/，
    也不写 追踪/_tracking-state.json：追踪在第一章正文动笔前，由 story-long-write
    单章流程用它的 scripts/tracking_commit.js init 初始化（事务 JSON 放书目录
@@ -212,7 +228,7 @@ function frontmatterValue(frontmatter: string, key: string): string | undefined 
 }
 
 export function parseBundledSkill(source: string): ParsedSkill {
-  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/u.exec(source);
+  const match = FRONTMATTER.exec(source);
   if (match?.[1] === undefined) throw new Error("Bundled skill is missing YAML frontmatter.");
   const name = frontmatterValue(match[1], "name");
   const description = frontmatterValue(match[1], "description");

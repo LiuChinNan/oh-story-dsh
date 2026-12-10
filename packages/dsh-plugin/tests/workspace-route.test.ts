@@ -13,6 +13,7 @@ import {
   WORKBENCH_CSS_API_PATH,
   type WorkspacePayload
 } from "../src/workspace-route.js";
+import { BOOK_MARKER_DIRECTORIES, SHORT_STORY_FILE_FAMILIES } from "../src/creative-paths.js";
 
 const tempDirs: string[] = [];
 afterEach(async () => {
@@ -205,6 +206,52 @@ describe("workspace route security, media, scanning, and preflight", () => {
     expect(payload.files.map((file) => file.path)).toEqual(["正文/第001章.md"]);
   });
 
+  it("lists a file for every book marker alias it detects", async () => {
+    const root = await mkdtemp(join(tmpdir(), "oh-story-route-aliases-"));
+    tempDirs.push(root);
+    const required = new Map<string, string>();
+    let index = 0;
+    for (const marker of BOOK_MARKER_DIRECTORIES) {
+      const book = `book-${String(index++)}`;
+      const tracking = marker === "tracking" || marker === "追踪" || marker === "追蹤";
+      const file = tracking ? "_tracking-state.json" : "sample.md";
+      await mkdir(join(root, book, marker), { recursive: true });
+      await writeFile(join(root, book, marker, file), tracking
+        ? `${JSON.stringify({ schema_version: 4, state_revision: 1, last_committed_chapter: 1 })}\n`
+        : "# sample\n");
+      required.set(book, `${book}/${marker}/${file}`);
+    }
+    for (const marker of SHORT_STORY_FILE_FAMILIES.manuscript) {
+      const book = `book-${String(index++)}`;
+      await mkdir(join(root, book), { recursive: true });
+      await writeFile(join(root, book, marker), "# short\n");
+      required.set(book, `${book}/${marker}`);
+    }
+    for (const marker of SHORT_STORY_FILE_FAMILIES.settings) {
+      const book = `book-${String(index++)}`;
+      await mkdir(join(root, book), { recursive: true });
+      await writeFile(join(root, book, marker), "# settings\n");
+      await writeFile(join(root, book, SHORT_STORY_FILE_FAMILIES.sections[0]), "# sections\n");
+      required.set(book, `${book}/${marker}`);
+    }
+    for (const marker of SHORT_STORY_FILE_FAMILIES.sections) {
+      const book = `book-${String(index++)}`;
+      await mkdir(join(root, book), { recursive: true });
+      await writeFile(join(root, book, marker), "# sections\n");
+      await writeFile(join(root, book, SHORT_STORY_FILE_FAMILIES.settings[0]), "# settings\n");
+      required.set(book, `${book}/${marker}`);
+    }
+
+    const harness = createHarness(root, makeLocalFs(root));
+    const res = await harness.invokeApi("GET", "/api/oh-story/workspace?sessionId=sess-1");
+    expect(res.status).toBe(200);
+    const payload = JSON.parse(res.body.toString("utf8")) as WorkspacePayload;
+    for (const [book, marker] of required) {
+      expect(payload.files.some((file) => file.path.startsWith(`${book}/`)), book).toBe(true);
+      expect(payload.files.map((file) => file.path), marker).toContain(marker);
+    }
+  });
+
   it("rejects symlinks and dotfiles in creativeTarget and uses readByteRange for remote media ranges", async () => {
     const root = await mkdtemp(join(tmpdir(), "oh-story-route-fs-"));
     tempDirs.push(root);
@@ -294,6 +341,10 @@ describe("workspace route security, media, scanning, and preflight", () => {
     ].sort());
     // /api/oh-story/file strictly obeys DSH ConnectionFetchMethod ('GET' | 'HEAD' | 'POST').
     expect(harness.fetchRoutes.get("/api/oh-story/file")?.methods).toEqual(["GET", "POST"]);
+    const putFile = await harness.fetchRoutes.get("/api/oh-story/file")!.fetch(
+      new Request("http://dsh.internal/api/oh-story/file?sessionId=sess-1&path=%E6%AD%A3%E6%96%87%2F%E7%AC%AC001%E7%AB%A0.md", { method: "PUT" })
+    );
+    expect(putFile.status).toBe(404);
 
     // Static CSS route returns minified CSS with ETag, 304, immutable cache when versioned,
     // and no-cache when unversioned or stale-versioned so upgrades never serve stale CSS.
