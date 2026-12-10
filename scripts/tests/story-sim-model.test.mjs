@@ -10,6 +10,20 @@ const scripts = resolve("packages/knowledge/oh-story/skills/story-long-write/scr
 const sim = require(join(scripts, "story-sim.js"));
 
 const catalog = sim.loadCatalog();
+const personSchema = require(join(scripts, "..", "references", "data", "story-sim", "person-state.schema.json"));
+
+describe("story-sim person-state schema", () => {
+  it("declares the same required fields as the validator", () => {
+    assert.deepEqual([...personSchema.required].sort(), [...sim.PERSON_REQUIRED_FIELDS].sort());
+  });
+
+  it("accepts every field a generated NPC emits", () => {
+    const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
+    for (const key of Object.keys(npc)) {
+      assert.ok(key in personSchema.properties, "schema 缺欄位：" + key);
+    }
+  });
+});
 
 describe("story-sim data model", () => {
   it("catalog has no errors", () => {

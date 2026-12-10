@@ -4,13 +4,14 @@
   "title": "Story Sim Person State",
   "description": "一位書中角色的 CK3 式個人追蹤狀態。檔案放在 tracking/personal/<slug>.json。",
   "type": "object",
-  "required": ["schemaVersion", "character", "name", "age", "skills", "traits", "desires", "health", "stress", "relations", "secrets", "history"],
+  "required": ["schemaVersion", "character", "name", "age", "skills", "traits", "health", "stress", "relations", "secrets", "history"],
   "additionalProperties": false,
   "properties": {
     "schemaVersion": { "const": 1 },
     "character": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "角色 slug，與檔名一致。" },
     "name": { "type": "string", "minLength": 1, "description": "顯示名稱，可以是任意語言。" },
     "age": { "type": "integer", "minimum": 0, "maximum": 200, "description": "角色年齡。涉及親密事件或性欲類型時必須年滿 18 歲。" },
+    "club": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "社團 id；必須在 clubs.json。" },
     "skills": {
       "type": "object",
       "description": "技能 id 對數值；id 必須在 skills.json。",
@@ -57,6 +58,27 @@
     "resources": {
       "type": "object",
       "additionalProperties": { "type": "integer" }
+    },
+    "appearance": {
+      "type": "object",
+      "description": "外貌。三圍（measurements）只適用於年滿 18 歲的角色。",
+      "properties": {
+        "heightCm": { "type": "integer", "minimum": 100, "maximum": 250 },
+        "weightKg": { "type": "integer", "minimum": 20, "maximum": 300 },
+        "skinTone": { "type": "string", "minLength": 1 },
+        "hair": { "type": "string", "minLength": 1 },
+        "eyes": { "type": "string", "minLength": 1 },
+        "face": { "type": "string", "minLength": 1 },
+        "measurements": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bust": { "type": "integer", "minimum": 30, "maximum": 200 },
+            "waist": { "type": "integer", "minimum": 30, "maximum": 200 },
+            "hip": { "type": "integer", "minimum": 30, "maximum": 200 }
+          }
+        }
+      }
     },
     "relations": {
       "type": "array",

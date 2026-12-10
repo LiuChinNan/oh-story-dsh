@@ -60,6 +60,10 @@ const CONDITION_KEYS = new Set([
   'traitsAny', 'traitsAll', 'traitsNone', 'skillsMin', 'stateMin', 'stateMax', 'tracking', 'chapterMin', 'ageMin',
 ]);
 const STATE_FIELDS = new Set(['stress', 'health']);
+const PERSON_REQUIRED_FIELDS = [
+  'schemaVersion', 'character', 'name', 'age', 'skills', 'traits',
+  'health', 'stress', 'relations', 'secrets', 'history',
+];
 const REQUIREMENT_EXTRA_KEYS = new Set(['charactersMin', 'relationsMin']);
 const COST_KEYS = new Set(['chapter']);
 
@@ -579,8 +583,7 @@ function validatePersonState(state, catalog) {
     collect(errors, 'schema', where, '狀態必須是 JSON 物件');
     return { errors, warnings };
   }
-  const required = ['schemaVersion', 'character', 'name', 'age', 'skills', 'traits', 'health', 'stress', 'relations', 'secrets', 'history'];
-  for (const field of required) {
+  for (const field of PERSON_REQUIRED_FIELDS) {
     if (state[field] === undefined) collect(errors, 'schema', where, '缺少必填欄位：' + field);
   }
   if (state.schemaVersion !== 1) collect(errors, 'schema', where, 'schemaVersion 必須是 1');
@@ -1407,6 +1410,7 @@ if (require.main === module) {
 
 module.exports = {
   DEFAULT_DATA_DIR,
+  PERSON_REQUIRED_FIELDS,
   SimError,
   loadCatalog,
   validateCatalog,
