@@ -124,6 +124,19 @@ describe("story-sim person state files", () => {
     }
   });
 
+  it("blocks a minor whose history includes an adult-only event", () => {
+    const npc = sim.generateNpc(catalog, { seed: 3, age: 17 });
+    npc.history = [{ chapter: 1, event: "evt-intimacy-crossroads" }];
+    const report = sim.validatePersonState(npc, catalog);
+    assert.ok(report.errors.some((item) => item.code === "age-min"));
+  });
+
+  it("accepts an adult with the same event history", () => {
+    const npc = sim.generateNpc(catalog, { seed: 3, age: 18 });
+    npc.history = [{ chapter: 1, event: "evt-intimacy-crossroads" }];
+    assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
+  });
+
   it("never gives a minor measurements or an intimacy profile", () => {
     for (let seed = 1; seed <= 30; seed += 1) {
       const npc = sim.generateNpc(catalog, { seed, age: 17 });

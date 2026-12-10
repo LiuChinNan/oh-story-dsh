@@ -711,6 +711,10 @@ function validatePersonState(state, catalog) {
         collect(errors, 'unknown-ref', where + '.history', '未知事件：' + entry.event);
         continue;
       }
+      const minAge = event.conditions && event.conditions.ageMin;
+      if (isInt(minAge) && isInt(state.age) && state.age < minAge) {
+        collect(errors, 'age-min', where + '.history', '事件 ' + entry.event + ' 需要年滿 ' + minAge + ' 歲');
+      }
       if (entry.option !== undefined) {
         const ids = new Set((event.options || []).map((option) => option.id));
         if (!ids.has(entry.option)) {
