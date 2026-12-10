@@ -1123,6 +1123,16 @@ function writePlan(file, plan) {
   fs.renameSync(tmp, target);
 }
 
+/** Validate first, then write. An invalid plan never reaches the disk. */
+function savePlanChecked(file, plan, catalog) {
+  const report = validatePlan(plan, catalog);
+  if (report.errors.length) {
+    throw new SimError('卷綱驗證失敗，未寫入 ' + path.resolve(file) + '：\n' + formatReport('plan', report));
+  }
+  writePlan(file, plan);
+  return report;
+}
+
 function loadPeople(dir, catalog) {
   if (!dir) return [];
   if (!isDir(dir)) throw new SimError('角色狀態目錄不存在：' + dir);
@@ -1345,8 +1355,13 @@ function main(argv) {
           plan, catalog, people, parseIndexSet(options.values.keep),
           intOption(options, 'seed', plan.seed || 1), intOption(options, 'start-month', 9),
         );
-        const after = validatePlan(plan, catalog);
-        writePlan(file, plan);
+        let after;
+        try {
+          after = savePlanChecked(file, plan, catalog);
+        } catch (error) {
+          process.stderr.write(error.message + '\n');
+          return 1;
+        }
         process.stdout.write(formatPlan(plan) + '\n');
         process.stdout.write('  result: ' + after.errors.length + ' error(s), ' + after.warnings.length + ' warning(s)\n');
         return after.errors.length ? 1 : 0;
@@ -1360,11 +1375,16 @@ function main(argv) {
           month: options.values.month === undefined ? undefined : intOption(options, 'month'),
           chapter: options.values.chapter === undefined ? undefined : intOption(options, 'chapter'),
         });
-        const report = validatePlan(plan, catalog);
-        writePlan(file, plan);
+        let report;
+        try {
+          report = savePlanChecked(file, plan, catalog);
+        } catch (error) {
+          process.stderr.write(error.message + '\n');
+          return 1;
+        }
         process.stdout.write(formatPlan(plan) + '\n');
         process.stdout.write('  result: ' + report.errors.length + ' error(s), ' + report.warnings.length + ' warning(s)\n');
-        return report.errors.length ? 1 : 0;
+        return 0;
       }
       if (sub === 'show') {
         const plan = readPlan(requiredOption(options, 'file'));
@@ -1398,6 +1418,7 @@ module.exports = {
   newVolumePlan,
   regenPlan,
   editSlot,
+  savePlanChecked,
   validatePlan,
   scoreCandidate,
   monthOrder,

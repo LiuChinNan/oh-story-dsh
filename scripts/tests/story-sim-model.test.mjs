@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -94,6 +94,38 @@ describe("story-sim plan edit", () => {
   it("rejects a slot outside 1..12", () => {
     const plan = sim.newVolumePlan({ chapters: 12 });
     assert.throws(() => sim.editSlot(plan, catalog, { slot: 13 }), /1\.\.12/);
+  });
+});
+
+describe("story-sim plan write discipline", () => {
+  it("does not overwrite a plan file when the edit is invalid", () => {
+    const dir = mkdtempSync(join(tmpdir(), "story-sim-"));
+    try {
+      const file = join(dir, "vol-1.json");
+      const plan = sim.newVolumePlan({ chapters: 12 });
+      sim.regenPlan(plan, catalog, [], new Set(), 11, 9);
+      writeFileSync(file, JSON.stringify(plan, null, 2) + "\n");
+      const before = readFileSync(file, "utf8");
+      const edited = JSON.parse(before);
+      sim.editSlot(edited, catalog, { slot: 1, event: "cal-national-competition", month: 12 });
+      assert.throws(() => sim.savePlanChecked(file, edited, catalog), /未寫入/);
+      assert.equal(readFileSync(file, "utf8"), before);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("writes a valid plan", () => {
+    const dir = mkdtempSync(join(tmpdir(), "story-sim-"));
+    try {
+      const file = join(dir, "vol-1.json");
+      const plan = sim.newVolumePlan({ chapters: 12 });
+      sim.regenPlan(plan, catalog, [], new Set(), 11, 9);
+      sim.savePlanChecked(file, plan, catalog);
+      assert.deepEqual(JSON.parse(readFileSync(file, "utf8")), plan);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
