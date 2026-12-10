@@ -21,7 +21,7 @@ function storage(entries: Record<string, string> = {}): WorkbenchPreferenceStora
 }
 
 function workspace(overrides: Partial<Parameters<typeof hasCreativeProject>[0]> = {}) {
-  return { files: [], games: [], videos: [], ...overrides } as NonNullable<Parameters<typeof hasCreativeProject>[0]>;
+  return { files: [], ...overrides } as NonNullable<Parameters<typeof hasCreativeProject>[0]>;
 }
 
 describe("creative project presence", () => {
@@ -29,10 +29,9 @@ describe("creative project presence", () => {
     expect(hasCreativeProject(undefined)).toBe(false);
   });
 
-  it("recognizes creative files, workspace games and video projects", () => {
+  it("recognizes creative files", () => {
     expect(hasCreativeProject(workspace({ files: [{ path: "正文/第001章.md" }] }))).toBe(true);
-    expect(hasCreativeProject(workspace({ games: [{ id: "letter" }] }))).toBe(true);
-    expect(hasCreativeProject(workspace({ videos: [{ id: "recap" }] }))).toBe(true);
+    expect(hasCreativeProject(workspace())).toBe(false);
   });
 });
 

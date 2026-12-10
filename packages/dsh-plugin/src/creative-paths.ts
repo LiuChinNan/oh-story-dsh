@@ -2,16 +2,11 @@ export const STORY_DIRECTORIES = [
   "chapters", "outline", "settings", "tracking", "benchmarks", "references", "deconstructions", "scans", "covers", "illustrations",
   "正文", "大纲", "设定", "追踪", "对标", "参考资料", "拆文库", "扫榜", "封面", "插画", "插圖"
 ] as const;
-export const DRAMA_DIRECTORIES = ["输入", "项目开发", "设定集", "剧集", "交付", "创作者决策", "审查"] as const;
-export const GAME_DIRECTORY = "game-adaptations";
-export const VIDEO_DIRECTORY = "video-recaps";
-// Preview studios need only a small manifest-driven subset, so discover them before a very large
-// prose workspace can consume the shared listing budget.
-export const CREATIVE_DIRECTORIES = [VIDEO_DIRECTORY, GAME_DIRECTORY, ...STORY_DIRECTORIES, ...DRAMA_DIRECTORIES] as const;
+export const CREATIVE_DIRECTORIES = [...STORY_DIRECTORIES] as const;
 /** Oh Story short fiction keeps one book as three files at the book root (DSH: the workspace root). */
 export const SHORT_STORY_FILES = ["manuscript.md", "settings.md", "sections.md", "正文.md", "设定.md", "小节大纲.md"] as const;
 export const SHORT_STORY_FILE_SET: ReadonlySet<string> = new Set<string>(SHORT_STORY_FILES);
-export const ROOT_FILES: ReadonlySet<string> = new Set<string>(["short-drama.json", ...SHORT_STORY_FILES]);
+export const ROOT_FILES: ReadonlySet<string> = SHORT_STORY_FILE_SET;
 /** High-volume build/dependency/VCS directories never scanned or surfaced by creative routes. */
 export const SKIPPED_SCAN_DIRECTORIES: ReadonlySet<string> = new Set([
   "node_modules",
@@ -23,12 +18,9 @@ export const SKIPPED_SCAN_DIRECTORIES: ReadonlySet<string> = new Set([
 ]);
 
 const STORY_DIRECTORY_SET: ReadonlySet<string> = new Set<string>(STORY_DIRECTORIES);
-const DRAMA_DIRECTORY_SET: ReadonlySet<string> = new Set<string>(DRAMA_DIRECTORIES);
 const CREATIVE_DIRECTORY_SET: ReadonlySet<string> = new Set<string>(CREATIVE_DIRECTORIES);
 
 const EDITABLE_EXTENSIONS = new Set([".md", ".txt", ".json", ".jsonl"]);
-const GAME_EDITABLE_EXTENSIONS = new Set([...EDITABLE_EXTENSIONS, ".html", ".css", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx"]);
-const VIDEO_EDITABLE_EXTENSIONS = new Set([...EDITABLE_EXTENSIONS, ".srt", ".ass"]);
 const PUBLISH_ROOT_FILE_PATTERN = /^发布资料(?:-[^/]+)?\.md$/u;
 export const MAX_BOOK_PREFIX_DEPTH = 4;
 
@@ -91,8 +83,8 @@ export function isCreativeRootPath(path: string): boolean {
 
 /**
  * The authoritative creative root directory that must contain `path` after resolution.
- * Returns `""` for workspace-root creative files (such as `正文.md`, `short-drama.json`,
- * or `发布资料*.md`), which are confined to the workspace root itself.
+ * Returns `""` for workspace-root creative files (such as `正文.md` or `发布资料*.md`),
+ * which are confined to the workspace root itself.
  */
 export function creativeRootDirectory(path: string): string | undefined {
   if (!safeRelativePath(path)) return undefined;
@@ -104,16 +96,9 @@ export function creativeRootDirectory(path: string): string | undefined {
 }
 
 export function editableCreativePath(path: string): boolean {
-  const extensions = path.startsWith(`${GAME_DIRECTORY}/`) ? GAME_EDITABLE_EXTENSIONS
-    : path.startsWith(`${VIDEO_DIRECTORY}/`) ? VIDEO_EDITABLE_EXTENSIONS
-      : EDITABLE_EXTENSIONS;
-  return extensions.has(pathExtension(path));
+  return EDITABLE_EXTENSIONS.has(pathExtension(path));
 }
 
 export function isStoryDirectory(directory: string): boolean {
   return STORY_DIRECTORY_SET.has(directory);
-}
-
-export function isDramaDirectory(directory: string): boolean {
-  return DRAMA_DIRECTORY_SET.has(directory);
 }

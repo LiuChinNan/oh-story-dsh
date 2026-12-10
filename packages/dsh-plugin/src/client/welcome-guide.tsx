@@ -152,17 +152,14 @@ export class WelcomeGuideController {
 }
 
 export interface WelcomeStarterCard {
-  readonly id: "story" | "drama" | "game" | "video";
+  readonly id: "story";
   readonly title: string;
   readonly subtitle: string;
   readonly prompt: string;
 }
 
 export const WELCOME_STARTERS: readonly WelcomeStarterCard[] = [
-  { id: "story", title: "写小说", subtitle: "从设定、大纲到长短篇正文连载", prompt: "/story" },
-  { id: "drama", title: "编短剧", subtitle: "写剧本、拆视觉分镜并生成素材成片", prompt: "/short-drama" },
-  { id: "game", title: "做互动游戏", subtitle: "把故事改编为可试玩的互动小说游戏", prompt: "/novel-to-game quick" },
-  { id: "video", title: "剪视频解说", subtitle: "梳理原片故事主线、配解说与字幕成片", prompt: "/video-recap" }
+  { id: "story", title: "写小说", subtitle: "从设定、大纲到长短篇正文连载", prompt: "/story" }
 ];
 
 function WelcomeStarterGrid({ onStartPrompt }: { readonly onStartPrompt?: ((prompt: string) => boolean) | undefined }) {
@@ -237,7 +234,7 @@ export function WelcomeGuide({
       >{dismissing ? "关闭中…" : "关闭欢迎引导"}</button>}
     </div>
     {error !== undefined && <p className="oh-story-plugin-config-error" role="alert">{error}</p>}
-    <p>打开已有作品目录时，小说、短剧、游戏、视频工作台会自动展开。从空白会话开始创作，点下面任一方向，或直接说说想写什么。</p>
+    <p>打开已有作品目录时，小说工作台会自动展开。从空白会话开始创作，点下面任一方向，或直接说说想写什么。</p>
     <WelcomeStarterGrid onStartPrompt={onStartPrompt} />
     <details className="oh-story-welcome-details">
       <summary>使用说明与会话模式</summary>

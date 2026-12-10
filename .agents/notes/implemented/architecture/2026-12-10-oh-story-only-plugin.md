@@ -8,7 +8,7 @@ Status: Implemented
 
 ## Decision
 
-插件只打包 `packages/knowledge/oh-story`。drama、novel-to-game、video-recap 三套知識資產與其同步／校驗工具鏈移除；`assets:check` 只跑 oh-story 索引，`demo` 只跑 story。client／server 的其他工作台程式碼另段移除，不與本段混用。
+插件只打包 `packages/knowledge/oh-story`。drama、novel-to-game、video-recap 三套知識資產與其同步／校驗工具鏈移除；`assets:check` 只跑 oh-story 索引，`demo` 只跑 story。同一輪也移除 client／server 的其他工作台程式碼、路由、工具、測試與文件，只保留通用工作台外殼與 oh-story 路徑。
 
 ## Alternatives considered
 
@@ -17,10 +17,12 @@ Status: Implemented
 
 ## Consequences
 
-- `pnpm test:unit` 由 380 項降為 350 項，少掉的是已移除工作台的測試；oh-story 的 describe 全部保留。
-- `pnpm test:dsh` 的原生煙霧測試仍期待三個已移除的知識目錄，下一段要一起修。
-- README、CHANGELOG、docs 與插件 package 描述仍提到舊工作台，待文件段更新。
+- `pnpm test:unit` 由 380 項降為 161 項，少掉的是已移除工作台的測試；oh-story 的 describe 全部保留。
+- `plugin.css` 由 136 KB 降到 42 KB；原生煙霧測試由 3,233 行降到約 1,290 行。
+- README、ARCHITECTURE、VALIDATION、CHANGELOG 與 package 描述已同步為 oh-story-only。
+- `docs/images/` 的舊工作台截圖、`AGENTS.md` 與 `CONTRIBUTING.md` 的四工作台說明尚未清理。
 
 ## Verification
 
-- `pnpm assets:check`、`pnpm build`、`pnpm test:unit` 通過。
+- `pnpm assets:check`、`pnpm build`、`pnpm test:unit`、`pnpm verify` 通過。
+- `pnpm test:dsh` 在 DSH `0.2.2-rc.5` 通過（單一 oh-story 工作台、17 Skills、local fixture provider）。

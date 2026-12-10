@@ -7,16 +7,12 @@ import type {
 } from "@deepseek-ai/dsh-client-ui-conversation/client";
 import {
   editableCreativePath,
-  GAME_DIRECTORY,
   isCreativeRootPath,
-  isDramaDirectory,
   isMultiBookStoryPath,
   isPublishRootFile,
   isStoryDirectory,
-  pathExtension,
   safeRelativePath,
-  SHORT_STORY_FILE_SET,
-  VIDEO_DIRECTORY
+  SHORT_STORY_FILE_SET
 } from "../creative-paths.js";
 
 export type MutationToolName = "write" | "edit" | "str_replace_editor";
@@ -38,13 +34,10 @@ interface JsonStringPrefix {
   readonly complete: boolean;
 }
 
-export type WorkbenchMode = "story" | "drama" | "game" | "video";
+export type WorkbenchMode = "story";
 
 const WORKBENCH_LABELS: Readonly<Record<WorkbenchMode, string>> = {
-  story: "小说",
-  drama: "短剧",
-  game: "游戏",
-  video: "视频"
+  story: "小说"
 };
 
 export function workbenchLabel(mode: WorkbenchMode): string {
@@ -327,79 +320,19 @@ export function creativeRelativePath(path: string | undefined, cwd: string | und
 
 export function workbenchModeForPath(path: string | undefined): WorkbenchMode | undefined {
   if (path === undefined || path === "") return undefined;
-  if (path === "short-drama.json") return "drama";
   if (SHORT_STORY_FILE_SET.has(path) || isPublishRootFile(path) || isMultiBookStoryPath(path)) return "story";
   const directory = path.split("/", 1)[0];
   if (directory !== undefined && isStoryDirectory(directory)) return "story";
-  if (directory !== undefined && isDramaDirectory(directory)) return "drama";
-  if (directory === GAME_DIRECTORY) return "game";
-  if (directory === VIDEO_DIRECTORY) return "video";
   return undefined;
 }
 
-const VIDEO_ACTIVITY_LABELS: Readonly<Record<string, string>> = {
-  "EDIT_PLAN.md": "剪辑与旁白方案",
-  "BRIEF.md": "需求与画幅",
-  "MEDIA_NOTES.md": "素材笔记",
-  "STORYBOARD.md": "分镜脚本",
-  "SCRIPT.md": "解说脚本",
-  "PROMO.md": "宣发文案",
-  "REFERENCE_NOTES.md": "参考笔记",
-  "reference_metrics.json": "参考指标",
-  "timeline.json": "成片时间线",
-  "check.json": "成片体检",
-  "probe.json": "媒体探测",
-  "transcript.json": "原声转写",
-  "measure.json": "配音实测",
-  "plan.json": "配镜报告",
-  "narration.json": "解说稿",
-  "recap_story_plan.json": "故事规划",
-  "assembly_manifest.json": "装配清单",
-  "preview.mp4": "粗剪预览",
-  "edited_source.mp4": "剪后画面",
-  "final.mp4": "最终成片"
-};
-
-const GAME_ACTIVITY_LABELS: Readonly<Record<string, string>> = {
-  "PRODUCT_BRIEF.md": "游戏立项书",
-  "SOURCE_BIBLE.md": "原著与故事依据",
-  "CONCEPT.md": "游戏核心构想",
-  "GAME_DESIGN.md": "游戏设计稿",
-  "ART_DIRECTION.md": "游戏美术方向",
-  "BUILD_BRIEF.md": "试玩构建说明",
-  "verification.json": "游戏验证报告"
-};
-
-const AUDIO_EXTENSIONS = new Set([".mp3", ".wav", ".m4a", ".aac", ".flac"]);
-const VIDEO_EXTENSIONS = new Set([".mp4", ".mov", ".mkv", ".webm"]);
-
-/** Human-facing Chinese label for a creative workspace file activity (Video v0.8.0 / Story v0.11.0 / Drama v0.13.0 / Game v0.9.0). */
+/** Human-facing Chinese label for a creative workspace file activity (Story v0.11.0). */
 export function fileActivityLabel(path: string | undefined): string | undefined {
   if (path === undefined || path === "") return undefined;
   const normalized = path.replaceAll("\\", "/");
   const parts = normalized.split("/");
   const name = parts.at(-1) ?? "";
-  const ext = pathExtension(name);
   const mode = workbenchModeForPath(normalized);
-
-  if (mode === "video") {
-    const exact = VIDEO_ACTIVITY_LABELS[name];
-    if (exact !== undefined) return exact;
-    if (ext === ".srt") return "SRT 字幕";
-    if (ext === ".ass") return "ASS 字幕";
-    if (VIDEO_EXTENSIONS.has(ext) && (parts.includes("out") || parts.includes("outputs") || /^recap_/iu.test(name))) {
-      return "成片输出";
-    }
-    if (VIDEO_EXTENSIONS.has(ext) && parts.includes("sources")) return "原片素材";
-    return "视频项目";
-  }
-
-  if (mode === "game") {
-    const exact = GAME_ACTIVITY_LABELS[name];
-    if (exact !== undefined) return exact;
-    if (parts.includes("build")) return "游戏构建文件";
-    return "游戏项目";
-  }
 
   if (mode === "story") {
     if (isPublishRootFile(name)) return "发布资料";
@@ -436,50 +369,7 @@ export function fileActivityLabel(path: string | undefined): string | undefined 
     }
   }
 
-  if (mode === "drama") {
-    if (normalized === "short-drama.json") return "短剧项目配置";
-    if (parts.some((segment) => /^MUSIC-/u.test(segment))) return "配乐素材";
-    if (parts.some((segment) => /^GROUP-/u.test(segment))) return "镜头组素材";
-    if (AUDIO_EXTENSIONS.has(ext)) return "音频素材";
-    if (name === "剧本.md" || name.toLocaleLowerCase() === "screenplay.md") return "剧集剧本";
-    if (name === "分镜.md") return "分镜脚本";
-    if (name === "视觉设定.md") return "视觉设定";
-    if (name === "图片提示词.md") return "图片提示词";
-    if (name === "视频提示词.md") return "视频提示词";
-    if (name === "剪辑单.md") return "剪辑单";
-    switch (parts[0]) {
-      case "项目开发": return "项目开发";
-      case "设定集": return "设定集";
-      case "审查": return "审查记录";
-      case "输入": return "输入资料";
-      case "创作者决策": return "创作者决策";
-      case "交付": return "交付成果";
-      case "剧集":
-        if (parts.includes("成片")) return "成片输出";
-        if (parts.includes("制作成果")) return "制作素材";
-        return "剧集文档";
-      default: return "短剧文件";
-    }
-  }
-
   return undefined;
-}
-
-/**
- * The workbench to show when a Session first opens a workspace: the current one when it has
- * work, otherwise the first of 小说, 短剧, 游戏, 视频 that does.
- */
-export function initialWorkbenchMode(
-  current: WorkbenchMode,
-  files: readonly WorkspaceFilePath[],
-  games: readonly unknown[],
-  videos: readonly unknown[]
-): WorkbenchMode {
-  const hasWork = (mode: WorkbenchMode): boolean => mode === "game"
-    ? games.length > 0
-    : mode === "video" ? videos.length > 0 : files.some((file) => workbenchModeForPath(file.path) === mode);
-  if (hasWork(current)) return current;
-  return (["story", "drama", "game", "video"] as const).find(hasWork) ?? current;
 }
 
 /** Choose the first useful document when a creative workbench opens. */
@@ -503,36 +393,7 @@ export function preferredWorkbenchFile(
         /^封面\/.*\.md$/u,
         /\.md$/u
       ]
-    : mode === "drama" ? [
-        /^剧集\/EP0*1\/剧本\.md$/u,
-        /^剧集\/.*\/剧本\.md$/u,
-        /^剧集\/EP0*1\/screenplay\.md$/iu,
-        /^剧集\/.*\/screenplay\.md$/iu,
-        /^项目开发\/creative-brief\.md$/u,
-        /^输入\/.*\.md$/u,
-        /\.md$/u,
-        /^short-drama\.json$/u
-      ] : mode === "game" ? [
-        /^game-adaptations\/[^/]+\/PRODUCT_BRIEF\.md$/u,
-        /^game-adaptations\/[^/]+\/design\/GAME_DESIGN\.md$/u,
-        /^game-adaptations\/[^/]+\/qa\/verification\.json$/u,
-        /^game-adaptations\/[^/]+\/build\/app\/index\.html$/u,
-        /\.md$/u
-      ] : [
-        /^video-recaps\/[^/]+\/work\/EDIT_PLAN\.md$/u,
-        /^video-recaps\/[^/]+\/work\/BRIEF\.md$/u,
-        /^video-recaps\/[^/]+\/work\/STORYBOARD\.md$/u,
-        /^video-recaps\/[^/]+\/work\/SCRIPT\.md$/u,
-        /^video-recaps\/[^/]+\/work\/MEDIA_NOTES\.md$/u,
-        /^video-recaps\/[^/]+\/work\/timeline\.json$/u,
-        /^video-recaps\/[^/]+\/work\/check\.json$/u,
-        /^video-recaps\/[^/]+\/work\/REFERENCE_NOTES\.md$/u,
-        /^video-recaps\/[^/]+\/work\/reference_metrics\.json$/u,
-        /^video-recaps\/[^/]+\/work\/recap_story_plan\.json$/u,
-        /^video-recaps\/[^/]+\/work\/narration\.json$/u,
-        /^video-recaps\/[^/]+\/work\/assembly_manifest\.json$/u,
-        /^video-recaps\/[^/]+\/.*\.srt$/iu
-      ];
+    : [];
   for (const pattern of preferences) {
     const match = matching.find((file) => pattern.test(file.path));
     if (match !== undefined) return match.path;

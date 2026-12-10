@@ -3,16 +3,16 @@ import test from "node:test";
 
 import { declaredDshVersions, dshUpdates, planIssueActions, skillUpdate } from "./upstream-updates.mjs";
 
-const videoRecap = { key: "video-recap", name: "video-recap-skills", set: "video-recap", sync: "assets:sync:video", env: "VIDEO_RECAP_UPSTREAM_DIR" };
-const manifest = { upstream: { repository: "https://github.com/zenstory-ai/video-recap-skills.git", commit: "a".repeat(40), releaseVersion: "0.6.1" } };
-const release = (tag) => ({ tag_name: tag, html_url: `https://github.com/zenstory-ai/video-recap-skills/releases/tag/${tag}`, published_at: "2026-10-04T00:00:00Z" });
+const sampleSet = { key: "sample", name: "sample-skills", set: "sample", sync: "assets:sync:sample", env: "SAMPLE_UPSTREAM_DIR" };
+const manifest = { upstream: { repository: "https://github.com/example/sample-skills.git", commit: "a".repeat(40), releaseVersion: "0.6.1" } };
+const release = (tag) => ({ tag_name: tag, html_url: `https://github.com/example/sample-skills/releases/tag/${tag}`, published_at: "2026-10-04T00:00:00Z" });
 const issue = (number, state, update) => ({ number, state, body: update.body });
 
 test("a skill set is reported only when the latest release has commits the pin lacks", () => {
-  assert.equal(skillUpdate(videoRecap, manifest, release("v0.6.1"), "identical"), undefined);
-  assert.equal(skillUpdate(videoRecap, manifest, release("v0.6.1"), "behind"), undefined);
-  assert.equal(skillUpdate(videoRecap, manifest, release("v0.6.2"), "ahead")?.version, "0.6.2");
-  assert.equal(skillUpdate(videoRecap, manifest, release("v0.6.2"), "diverged")?.version, "0.6.2");
+  assert.equal(skillUpdate(sampleSet, manifest, release("v0.6.1"), "identical"), undefined);
+  assert.equal(skillUpdate(sampleSet, manifest, release("v0.6.1"), "behind"), undefined);
+  assert.equal(skillUpdate(sampleSet, manifest, release("v0.6.2"), "ahead")?.version, "0.6.2");
+  assert.equal(skillUpdate(sampleSet, manifest, release("v0.6.2"), "diverged")?.version, "0.6.2");
 });
 
 test("DSH dist-tags on declared versions or range bounds are not updates", () => {
@@ -26,8 +26,8 @@ test("DSH dist-tags on declared versions or range bounds are not updates", () =>
 });
 
 test("each dependency version opens one issue ever, and a newer skill release supersedes the open one", () => {
-  const v062 = skillUpdate(videoRecap, manifest, release("v0.6.2"), "ahead");
-  const v063 = skillUpdate(videoRecap, manifest, release("v0.6.3"), "ahead");
+  const v062 = skillUpdate(sampleSet, manifest, release("v0.6.2"), "ahead");
+  const v063 = skillUpdate(sampleSet, manifest, release("v0.6.3"), "ahead");
   const [rc3] = dshUpdates({ latest: "0.2.0-rc.3" }, new Set());
   const [alpha2] = dshUpdates({ alpha: "0.2.1-alpha.2" }, new Set());
 

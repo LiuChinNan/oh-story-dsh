@@ -7,14 +7,11 @@ import { fileURLToPath } from "node:url";
 import { runPnpm } from "./native-dsh-helpers.js";
 
 /**
- * One packaged smoke pass captures every workbench, so a single run renders all
- * four demos; naming a workbench only narrows which GIFs get written.
+ * The packaged smoke pass captures the Oh Story workbench, so one run renders
+ * its demo; naming the workbench only narrows which GIFs get written.
  */
 const demos = {
-  story: "docs/images/story-workbench-demo.gif",
-  drama: "docs/images/drama-workbench-demo.gif",
-  game: "docs/images/game-workbench-demo.gif",
-  video: "docs/images/video-workbench-demo.gif"
+  story: "docs/images/story-workbench-demo.gif"
 } as const;
 
 type Workbench = keyof typeof demos;

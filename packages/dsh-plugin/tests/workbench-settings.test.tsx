@@ -18,39 +18,35 @@ import {
 
 describe("workbench visibility preferences", () => {
   it("defaults to all modes and recovers malformed or empty preferences", () => {
-    for (const value of [undefined, null, {}, [], ["unknown"], "drama"]) {
+    for (const value of [undefined, null, {}, [], ["unknown"], "story"]) {
       expect(visibleWorkbenchModes(value)).toEqual(WORKBENCH_MODES);
     }
-    expect(visibleWorkbenchModes(["video", "drama", "video", "foreign"])).toEqual(["drama", "video"]);
   });
 
   it("preserves a visible selection or falls back when the active tab is hidden", () => {
-    expect(resolveVisibleWorkbench("video", ["drama", "video"])).toBe("video");
-    expect(resolveVisibleWorkbench("story", ["drama", "video"])).toBe("drama");
+    expect(resolveVisibleWorkbench("story", ["story"])).toBe("story");
   });
 
   it("remembers choices by workspace without touching the whole-workbench open preference", () => {
     const entries: Record<string, string> = { "oh-story.workbench./novel": "closed" };
     const storage = { getItem: (key: string) => entries[key] ?? null, setItem: (key: string, value: string) => { entries[key] = value; } };
-    writeWorkbenchModes(storage, "/drama", ["drama"]);
-    writeWorkbenchModes(storage, "/novel", ["story", "game"]);
-    expect(readWorkbenchModes(storage, "/drama")).toEqual(["drama"]);
-    expect(readWorkbenchModes(storage, "/novel")).toEqual(["story", "game"]);
+    writeWorkbenchModes(storage, "/novel", ["story"]);
+    expect(readWorkbenchModes(storage, "/novel")).toEqual(["story"]);
     expect(readWorkbenchModes(storage, "/new")).toEqual(WORKBENCH_MODES);
     expect(entries["oh-story.workbench./novel"]).toBe("closed");
-    entries[workbenchModesKey("/drama")] = "{broken";
-    expect(readWorkbenchModes(storage, "/drama")).toEqual(WORKBENCH_MODES);
-    entries[workbenchModesKey("/drama")] = "[]";
-    expect(readWorkbenchModes(storage, "/drama")).toEqual(WORKBENCH_MODES);
+    entries[workbenchModesKey("/novel")] = "{broken";
+    expect(readWorkbenchModes(storage, "/novel")).toEqual(WORKBENCH_MODES);
+    entries[workbenchModesKey("/novel")] = "[]";
+    expect(readWorkbenchModes(storage, "/novel")).toEqual(WORKBENCH_MODES);
   });
 
   it("tolerates unavailable site storage and an unknown workspace", () => {
     const refusing = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); } };
-    expect(readWorkbenchModes(refusing, "/drama")).toEqual(WORKBENCH_MODES);
-    expect(readWorkbenchModes(undefined, "/drama")).toEqual(WORKBENCH_MODES);
+    expect(readWorkbenchModes(refusing, "/novel")).toEqual(WORKBENCH_MODES);
+    expect(readWorkbenchModes(undefined, "/novel")).toEqual(WORKBENCH_MODES);
     expect(readWorkbenchModes(refusing, undefined)).toEqual(WORKBENCH_MODES);
-    expect(() => { writeWorkbenchModes(refusing, "/drama", ["drama"]); }).not.toThrow();
-    expect(() => { writeWorkbenchModes(undefined, undefined, ["drama"]); }).not.toThrow();
+    expect(() => { writeWorkbenchModes(refusing, "/novel", ["story"]); }).not.toThrow();
+    expect(() => { writeWorkbenchModes(undefined, undefined, ["story"]); }).not.toThrow();
   });
 });
 
@@ -60,15 +56,15 @@ describe("workspace-owned visibility store", () => {
     const a = vi.fn();
     const b = vi.fn();
     const otherWorkspace = vi.fn();
-    const unsubscribe = store.subscribe("/drama", a);
-    store.subscribe("/drama", b);
-    store.subscribe("/novel", otherWorkspace);
-    store.set("/drama", ["drama"]);
-    expect(store.get("/drama")).toEqual(["drama"]);
+    const unsubscribe = store.subscribe("/novel", a);
+    store.subscribe("/novel", b);
+    store.subscribe("/other", otherWorkspace);
+    store.set("/novel", ["story"]);
+    expect(store.get("/novel")).toEqual(["story"]);
     unsubscribe();
-    store.set("/drama", ["game"]);
-    expect(store.get("/drama")).toEqual(["game"]);
-    expect(store.get("/novel")).toEqual(WORKBENCH_MODES);
+    store.set("/novel", ["story"]);
+    expect(store.get("/novel")).toEqual(["story"]);
+    expect(store.get("/other")).toEqual(WORKBENCH_MODES);
     expect(a).toHaveBeenCalledTimes(1);
     expect(b).toHaveBeenCalledTimes(2);
     expect(otherWorkspace).not.toHaveBeenCalled();
@@ -78,26 +74,27 @@ describe("workspace-owned visibility store", () => {
     const entries: Record<string, string> = {};
     const storage = { getItem: (key: string) => entries[key] ?? null, setItem: (key: string, value: string) => { entries[key] = value; } };
     const store = createWorkbenchModesStore(storage);
-    expect(store.get("/drama")).toBe(store.get("/drama"));
-    store.set("/drama", ["drama"]);
-    expect(store.get("/drama")).toBe(store.get("/drama"));
-    expect(createWorkbenchModesStore(storage).get("/drama")).toEqual(["drama"]);
+    expect(store.get("/novel")).toBe(store.get("/novel"));
+    store.set("/novel", ["story"]);
+    expect(store.get("/novel")).toBe(store.get("/novel"));
+    expect(createWorkbenchModesStore(storage).get("/novel")).toEqual(["story"]);
     expect(store.get(undefined)).toEqual(WORKBENCH_MODES);
   });
 
   it("keeps the workspace choice in page memory when site storage refuses writes", () => {
     const store = createWorkbenchModesStore({ getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); } });
-    store.set("/drama", ["drama"]);
-    expect(store.get("/drama")).toEqual(["drama"]);
+    store.set("/novel", ["story"]);
+    expect(store.get("/novel")).toEqual(["story"]);
   });
 });
 
 describe("workbench settings form", () => {
   it("lists every mode for restoration but disables unchecking the last visible tab", () => {
-    const markup = renderToStaticMarkup(<WorkbenchSettingsForm modes={["drama"]} onChange={vi.fn()} />);
-    expect(markup.match(/type="checkbox"/gu)).toHaveLength(4);
+    const markup = renderToStaticMarkup(<WorkbenchSettingsForm modes={["story"]} onChange={vi.fn()} />);
+    expect(markup.match(/type="checkbox"/gu)).toHaveLength(1);
     expect(markup.match(/checked=""/gu)).toHaveLength(1);
-    expect(markup.match(/disabled=""/gu)).toHaveLength(1);
+    // The only visible tab cannot be unchecked, and "显示全部" is already satisfied.
+    expect(markup.match(/disabled=""/gu)).toHaveLength(2);
     expect(markup).toContain("至少保留一个页卡");
     expect(markup).toContain("显示全部");
     expect(markup).toContain("不删除项目");
@@ -109,7 +106,7 @@ describe("workbench settings form", () => {
   });
 
   it("wraps dialog children in .oh-workbench-settings-body and ignores clicks inside the dialog rect", () => {
-    const markup = renderToStaticMarkup(<WorkbenchSettingsPanel modes={["story", "drama"]} onChange={vi.fn()} onClose={vi.fn()} />);
+    const markup = renderToStaticMarkup(<WorkbenchSettingsPanel modes={["story"]} onChange={vi.fn()} onClose={vi.fn()} />);
     expect(markup).toContain('<div class="oh-workbench-settings-body">');
 
     const dialog = {

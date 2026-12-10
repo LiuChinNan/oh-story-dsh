@@ -7,7 +7,6 @@ import {
   creativeRelativePath,
   fileActivityLabel,
   fileMutations,
-  initialWorkbenchMode,
   jsonStringPrefix,
   latestSettledMutation,
   latestSettledMutationTurn,
@@ -269,20 +268,16 @@ describe("official DSH file activity", () => {
     expect(creativeRelativePath("/books/demo/正文/第003章.md", cwd)).toBe("正文/第003章.md");
     expect(creativeRelativePath("设定/人物.json", cwd)).toBe("设定/人物.json");
     expect(creativeRelativePath("正文/script.ts", cwd)).toBeUndefined();
-    expect(creativeRelativePath("剧集/EP001/index.html", cwd)).toBeUndefined();
-    expect(creativeRelativePath("video-recaps/ep1/work/subtitles.srt", cwd)).toBe("video-recaps/ep1/work/subtitles.srt");
-    expect(creativeRelativePath("video-recaps/ep1/work/subtitles.ass", cwd)).toBe("video-recaps/ep1/work/subtitles.ass");
+    expect(creativeRelativePath("notes/EP001/index.html", cwd)).toBeUndefined();
     expect(creativeRelativePath("/books/demo/src/app.ts", cwd)).toBeUndefined();
     expect(creativeRelativePath("/正文/越界.md", cwd)).toBeUndefined();
     expect(creativeRelativePath("../正文/逃逸.md", cwd)).toBeUndefined();
   });
 
-  it("recognizes short-drama files and chooses the matching workbench", () => {
-    const cwd = "/shows/demo";
-    expect(creativeRelativePath("/shows/demo/剧集/第01集.md", cwd)).toBe("剧集/第01集.md");
-    expect(creativeRelativePath("short-drama.json", cwd)).toBe("short-drama.json");
-    expect(creativeRelativePath(".short-drama/private.json", cwd)).toBeUndefined();
-    expect(workbenchModeForPath("剧集/第01集.md")).toBe("drama");
+  it("keeps creative resolution scoped to the story workspace", () => {
+    const cwd = "/books/demo";
+    expect(creativeRelativePath("/books/demo/notes/第01集.md", cwd)).toBeUndefined();
+    expect(creativeRelativePath(".private/state.json", cwd)).toBeUndefined();
     expect(workbenchModeForPath("正文/第001章.md")).toBe("story");
   });
 
@@ -297,42 +292,6 @@ describe("official DSH file activity", () => {
     expect(preferredWorkbenchFile([{ path: "设定.md" }, { path: "小节大纲.md" }, { path: "正文.md" }], "story")).toBe("正文.md");
   });
 
-  it("opens a new Session on the workbench that holds the workspace's work", () => {
-    expect(initialWorkbenchMode("story", [{ path: "剧集/EP001/剧本.md" }], [], [])).toBe("drama");
-    expect(initialWorkbenchMode("story", [], [{ id: "letter" }], [])).toBe("game");
-    expect(initialWorkbenchMode("story", [], [], [{}])).toBe("video");
-    expect(initialWorkbenchMode("story", [{ path: "正文.md" }, { path: "剧集/EP001/剧本.md" }], [], [])).toBe("story");
-    expect(initialWorkbenchMode("drama", [{ path: "正文/第001章.md" }, { path: "剧集/EP001/剧本.md" }], [], [])).toBe("drama");
-    // A workspace with no work keeps the current workbench.
-    expect(initialWorkbenchMode("story", [], [], [])).toBe("story");
-  });
-
-  it("recognizes NovelToGame artifacts and prefers the product brief", () => {
-    const cwd = "/games/demo";
-    expect(creativeRelativePath("/games/demo/game-adaptations/ledger/build/app/index.html", cwd))
-      .toBe("game-adaptations/ledger/build/app/index.html");
-    expect(creativeRelativePath("game-adaptations/ledger/build/app/js/main.js", cwd))
-      .toBe("game-adaptations/ledger/build/app/js/main.js");
-    expect(creativeRelativePath("game-adaptations/../secrets.txt", cwd)).toBeUndefined();
-    expect(workbenchModeForPath("game-adaptations/ledger/qa/verification.json")).toBe("game");
-    expect(preferredWorkbenchFile([
-      { path: "game-adaptations/ledger/design/GAME_DESIGN.md" },
-      { path: "game-adaptations/ledger/PRODUCT_BRIEF.md" },
-      { path: "game-adaptations/ledger/qa/verification.json" }
-    ], "game")).toBe("game-adaptations/ledger/PRODUCT_BRIEF.md");
-  });
-
-  it("prefers the v0.6 creator-first screenplay without dropping v0.5 read-only fallback", () => {
-    expect(preferredWorkbenchFile([
-      { path: "剧集/EP001/screenplay.md" },
-      { path: "项目开发/creative-brief.md" },
-      { path: "剧集/EP001/剧本.md" }
-    ], "drama")).toBe("剧集/EP001/剧本.md");
-    expect(preferredWorkbenchFile([
-      { path: "short-drama.json" },
-      { path: "剧集/EP001/screenplay.md" }
-    ], "drama")).toBe("剧集/EP001/screenplay.md");
-  });
 });
 
 describe("agent path resolution before the workspace loads", () => {
@@ -345,24 +304,7 @@ describe("agent path resolution before the workspace loads", () => {
   });
 });
 
-describe("v0.8.0 video, v0.11.0 story and v0.13.0 drama activity recognition", () => {
-  it("labels v0.8.0 video artifacts and prefers EDIT_PLAN.md / timeline.json / check.json", () => {
-    expect(fileActivityLabel("video-recaps/ep1/work/EDIT_PLAN.md")).toBe("剪辑与旁白方案");
-    expect(fileActivityLabel("video-recaps/ep1/work/timeline.json")).toBe("成片时间线");
-    expect(fileActivityLabel("video-recaps/ep1/work/check.json")).toBe("成片体检");
-    expect(fileActivityLabel("video-recaps/ep1/work/REFERENCE_NOTES.md")).toBe("参考笔记");
-    expect(fileActivityLabel("video-recaps/ep1/work/reference_metrics.json")).toBe("参考指标");
-    expect(fileActivityLabel("video-recaps/ep1/work/out/preview.mp4")).toBe("粗剪预览");
-    expect(fileActivityLabel("video-recaps/ep1/work/out/final.mp4")).toBe("最终成片");
-    expect(fileActivityLabel("video-recaps/ep1/work/out/episode_cut.mp4")).toBe("成片输出");
-    expect(fileActivityLabel("video-recaps/ep1/work/out/episode_cut.srt")).toBe("SRT 字幕");
-    expect(preferredWorkbenchFile([
-      { path: "video-recaps/ep1/work/reference_metrics.json" },
-      { path: "video-recaps/ep1/work/check.json" },
-      { path: "video-recaps/ep1/work/timeline.json" }
-    ], "video")).toBe("video-recaps/ep1/work/timeline.json");
-  });
-
+describe("v0.11.0 story activity recognition", () => {
   it("recognizes Oh Story v0.11.0 directories, publish files and multi-book paths", () => {
     const cwd = "/books/demo";
     for (const [path, label] of [
@@ -383,33 +325,12 @@ describe("v0.8.0 video, v0.11.0 story and v0.13.0 drama activity recognition", (
     ], "story")).toBe("霜雪录/正文/第001章.md");
   });
 
-  it("recognizes Drama v0.13.0 GROUP-*, MUSIC-* and audio asset activities", () => {
-    expect(workbenchModeForPath("剧集/EP001/制作成果/GROUP-EP001-01/shot.mp4")).toBe("drama");
-    expect(fileActivityLabel("剧集/EP001/制作成果/GROUP-EP001-01/shot.mp4")).toBe("镜头组素材");
-    expect(fileActivityLabel("剧集/EP001/制作成果/MUSIC-EP001-01/bgm.mp3")).toBe("配乐素材");
-    expect(fileActivityLabel("剧集/EP001/制作成果/VOICE-01/line.wav")).toBe("音频素材");
-  });
-
   it("labels every known creative directory and document without returning undefined", () => {
     for (const [path, label] of [
-      ["剧集/EP001/剪辑单.md", "剪辑单"],
-      ["项目开发/creative-brief.md", "项目开发"],
-      ["设定集/人物总表.md", "设定集"],
-      ["审查/EP001-审稿.md", "审查记录"],
-      ["输入/原著节选.md", "输入资料"],
-      ["创作者决策/视觉方向.md", "创作者决策"],
-      ["交付/EP001/成片.mp4", "交付成果"],
       ["对标/竞品拆解.md", "对标资料"],
       ["参考资料/时代考据.md", "参考资料"],
       ["霜雪录/对标/热书分析.md", "对标资料"],
-      ["霜雪录/参考资料/典故.md", "参考资料"],
-      ["game-adaptations/ledger/PRODUCT_BRIEF.md", "游戏立项书"],
-      ["game-adaptations/ledger/design/GAME_DESIGN.md", "游戏设计稿"],
-      ["game-adaptations/ledger/qa/verification.json", "游戏验证报告"],
-      ["game-adaptations/ledger/build/app/index.html", "游戏构建文件"],
-      ["game-adaptations/ledger/PLAYTEST_NOTES.md", "游戏项目"],
-      ["video-recaps/ep1/work/recap_story_plan.json", "故事规划"],
-      ["video-recaps/ep1/work/other.txt", "视频项目"]
+      ["霜雪录/参考资料/典故.md", "参考资料"]
     ] as const) {
       expect(fileActivityLabel(path), path).toBe(label);
     }

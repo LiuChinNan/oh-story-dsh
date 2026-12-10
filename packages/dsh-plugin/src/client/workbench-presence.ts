@@ -9,8 +9,6 @@ export type WorkbenchPreference = "open" | "closed";
 
 export interface WorkbenchWorkspace {
   readonly files: readonly unknown[];
-  readonly games: readonly unknown[];
-  readonly videos: readonly unknown[];
 }
 
 export interface WorkbenchPreferenceStorage {
@@ -19,10 +17,7 @@ export interface WorkbenchPreferenceStorage {
 }
 
 export function hasCreativeProject(workspace: WorkbenchWorkspace | undefined): boolean {
-  if (workspace === undefined) return false;
-  return workspace.files.length > 0
-    || workspace.videos.length > 0
-    || workspace.games.length > 0;
+  return workspace !== undefined && workspace.files.length > 0;
 }
 
 /** An explicit creator choice always wins over what the workspace happens to contain. */

@@ -2,7 +2,6 @@ import { readdir, readFile } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { bundledKnowledgePath } from "./bundled-paths.js";
-import { dramaAdapterConfigPath, dramaAdapterSummary, DRAMA_ADAPTER_CONFIG_ENV } from "./drama-adapters.js";
 import {
   BUNDLED_SKILL_RANK,
   type SkillCandidate,
@@ -11,9 +10,6 @@ import {
 } from "@deepseek-ai/dsh-skill";
 
 const STORY_PROVIDER_NAME = "oh-story";
-const DRAMA_PROVIDER_NAME = "short-drama";
-const GAME_PROVIDER_NAME = "novel-to-game";
-const VIDEO_PROVIDER_NAME = "video-recap";
 const DSH_SKILL_BRIDGE = [
   "<oh-story-dsh-integration>",
   "This Skill is a native contribution to the current DeepSeek Harness session.",
@@ -50,74 +46,11 @@ const DSH_SKILL_OVERRIDES: Readonly<Partial<Record<string, string>>> = {
   "story-short-analyze": "Use oh_story_role for specialist analysis. Never inspect platform agent directories or require external Agent deployment.",
   "story-short-write": `All named Roles are provided through oh_story_role. Do not inspect platform agent files; preserve the upstream short-fiction workflow and quality gates. ${DSH_AUTHOR_MEMORY_WORKSPACE}`,
   "story-cover": "Use only image-generation or HTTP capabilities visible in the current DSH preset. Never assume a separate Codex or Claude runtime. When no such capability is visible, offer the upstream prompt-only mode instead of a paid API.",
-  "story-assets": "Write only the book's settings/visual-assets.md (舊名 settings/视觉设定.md, settings/視覺設定.md). Read chapters and outline scenes for evidence; never rewrite 正文 or 细纲, and never generate the cover, illustration, or adaptation prompts yourself — hand the settled entries to story-cover or to the short-drama workspace. After writing, run node scripts/check-assets.js --project <书目录> from the Skill root: it hard-blocks heading format, missing 外观特征, empty or 无 角色声线, 提示词名称 spelling, 连戏锁 syntax and duplicate LOCK ids, and any CH{章号}-S{场次} that is absent from the outline scenes. Report its findings in plain words; never hand-fix the script.",
+  "story-assets": "Write only the book's settings/visual-assets.md (舊名 settings/视觉设定.md, settings/視覺設定.md). Read chapters and outline scenes for evidence; never rewrite 正文 or 细纲, and never generate the cover, illustration, or adaptation prompts yourself — hand the settled entries to story-cover. After writing, run node scripts/check-assets.js --project <书目录> from the Skill root: it hard-blocks heading format, missing 外观特征, empty or 无 角色声线, 提示词名称 spelling, 连戏锁 syntax and duplicate LOCK ids, and any CH{章号}-S{场次} that is absent from the outline scenes. Report its findings in plain words; never hand-fix the script.",
   "story-image-prompts": "Write only the book's settings/visual-prompts.md (舊名 settings/图片提示词.md, settings/圖片提示詞.md). It holds text-free sheet, illustration, and lookdev prompts with IMG- ids; the cover with title and author name stays with story-cover. Never call an image model or write image files yourself — hand the prompts to the author. After writing, run node scripts/check-prompts.js --project <书目录> from the Skill root: it hard-blocks bad IMG headings and duplicate ids, a missing or malformed 参考 field, non-quote lines inside 可复制提示词, entry ids or file paths inside the prompt body, and any 连戏锁 lock word named by 插画项 that the prompt body drops.",
   "story-illustrate": "Run only the entries the author just confirmed, one entry per call, and only through an image capability visible in the current DSH preset; when none is visible, stop and tell the author in plain words instead of switching to a paid API. Save each result as illustrations/IMG-<id>_v<N>.png with a sibling .prompt.txt holding the exact prompt text sent, never overwriting an older version. Use scripts/list-pending.js --project <书目录> to build the confirmation list. Never edit settings/visual-prompts.md or settings/visual-assets.md from this Skill, and never start a job ledger, confirmation code, or resumable queue.",
   "story-publish": "Prepare the listing file only. Never sign in to, fill in, or submit anything on a platform's author backend, even when a browser tool is visible in the current DSH preset; hand the author the saved 发布资料 file instead."
 };
-const DSH_DRAMA_BRIDGE = [
-  "<short-drama-dsh-integration>",
-  "This Skill is a native contribution to the current DeepSeek Harness session.",
-  "DSH owns the workspace, model, preset, permissions, Session Log, tools, approvals, cancellation, resume, and Agent UI.",
-  "The 短剧 tab is the creator workspace. Never start dashboard_server.py, another web server, Dashboard, Agent runtime, session transport, or model configuration.",
-  "Drama Skills uses a creator-first contract: each episode keeps only the requested documents, up to five creator-facing sources at 剧集/<EP>/剧本.md, 视觉设定.md, 分镜.md, 图片提示词.md, and 视频提示词.md. Never precreate empty documents, backfill nominal stages, or start work the creator did not request. Persisted reviews use creator-readable Markdown under 审查/; an oral review writes nothing.",
-  "剧集/<EP>/剪辑单.md is the v0.7 assembly record, not a sixth creative truth: the five creator documents stay the creative truth. It is written after readable media exists and records what reaches the cut — which footage or accepted static keyframes are kept or left unused and why, each cut's in/out timing, its subtitles, 画面文字 overlays, 音效 cues, 配音 and 环境声, post-processing such as shot-match correction or an external mix, and the delivery spec including optional 颗粒 grain and 接镜匹配. It never changes a line, a shot's job, or a declared duration; changing any of those means returning to the document that owns it.",
-  "For a v0.6 project, never create a parallel JSON/JSONL lifecycle truth, indexes, fingerprints, coverage tables, or QA records; Drama 0.9.1 no longer bundles the legacy JSON checkers, and creator_markdown_check.py is the structural check.",
-  "Never upgrade a v0.5 structured project in place or mix both contracts in one project root. Keep legacy production/audit artifacts read-only and pinned to v0.5; migrate only into a new creator-first root with manual per-episode creator confirmation.",
-  "Use only tools visible in the current DSH preset and preserve the upstream project ownership, freshness, review, and explicit production-confirmation contracts.",
-  "Use oh_story_production only for semantic production-view intents (open/focus, explicit shot order, or tracking a job that this Agent is actually executing). Cosmetic canvas layout remains creator-controlled. The tool changes only the Session projection: it does not edit creator documents, generate media, or authorize production.",
-  "Production credentials remain outside project files. Never treat a prior acceptance, preview, continuation request, or budget discussion as confirmation for a paid production run.",
-  "</short-drama-dsh-integration>"
-].join("\n");
-const DSH_DRAMA_OVERRIDES: Readonly<Partial<Record<string, string | ((skillRoot: string) => string)>>> = {
-  "short-drama": "A dashboard request means focus or use the native 短剧 tab in this DSH Session: upstream's dashboard_server.py and its assets are not bundled, so never try to run them, even where the Skill says to. New projects follow only the v0.6 creator-first contract and create only documents required by the current request.",
-  "short-drama-produce": (skillRoot) => `Use an upstream adapter only after the creator explicitly confirms the exact current job. Its source must be the current creator-first Markdown and its output belongs under 剧集/<EP>/制作成果/. DSH permissions and approval UI remain authoritative. When oh_story_production is visible, register a previewed image or video job with track_job after the confirmation is valid and before run — never at prepare time — passing the same job ID, target, modality and count the creator just approved. track_job's jobKind is image, video or composition (the assembled cut), so from this Skill it registers image and video jobs only: speech (tts) and music jobs pass through the same prepare → explicit creator confirmation → run gate but are never registered with track_job or relabelled as another kind, and their audio results stay under 剧集/<EP>/制作成果/. Optional voice references belong on the MOTION entry's separate 参考音频 line, never in 输入参考图 or the workbench image picker. Compile them as reference_audio bindings, preserve character exactly from 角色, and match the project-local audio path to that character's single 声音参考 in 视觉设定.md. 控制 and 不得控制 must both be non-empty and non-overlapping (keep sample emotion, line delivery, and room reverb in 不得控制). The bundled seedance and minimax-h3 profiles accept reference_audio by default when the configured model supports it; a custom external adapter in ${DRAMA_ADAPTER_CONFIG_ENV} must explicitly declare reference_audio in reference_roles, and any unsupported role must reject before paid submission, never drop or substitute the binding. DeepSeek generates no media: every image, video, speech, or music result comes from a provider adapter. The bundled adapters are ${dramaAdapterSummary()}; they are registered for this DSH host in ${dramaAdapterConfigPath(skillRoot).path} — pass that file as --adapter-config unless the creator names another config (${DRAMA_ADAPTER_CONFIG_ENV}). Credentials are read only from the DSH host process environment. Before preparing a paid job, name the adapter that will run it; if its variables are missing, tell the creator exactly which ones to export before starting DSH instead of failing inside run. Never read, print, or write credential values. A submitted video job is already billed, so an interrupted run is recovered, not resubmitted: when audit reports orphaned_provider_job, recover it with collect, passing --job-id — the drama job the finding names, not its provider_job_id, which collect reads from the run handle itself. collect spends nothing and does not need the confirmation gate — the gate exists to stop unintended spending — but re-running the same job does, and would charge the creator twice.`,
-  "short-drama-edit": [
-    "Assembly runs inside this DSH Session. Write 剧集/<EP>/剪辑单.md first, then run edit_tool.py check and render through the current DSH execution world; the rendered cut belongs under 剧集/<EP>/制作成果/成片/ and the 短剧 tab shows it there. ffmpeg and ffprobe come from the DSH host — when one is missing, say so instead of approximating or reporting an untested measurement as a pass.",
-    // edit_tool.py 0.12.0 `_parse_excused_item`: `- 未采用镜头：` is read before the first `## CUT-`, split on `；`, and each item matches `(MOTION|GROUP|SHOT|IMG)-…（理由：<non-empty>）`.
-    "Video cuts use existing MOTION or GROUP IDs; static-frame cuts use SHOT IDs from 分镜.md or IMG IDs from 图片提示词.md and accepted png/jpg/jpeg/webp files. On full-episode delivery (without --partial), every unused MOTION/GROUP and, when static cuts exist, every storyboard SHOT must be accounted for before the first `## CUT-` on one line: `- 未采用镜头：MOTION-…（理由：…）；GROUP-…（理由：…）；SHOT-…（理由：…）`. Join items with a full-width `；`; reasons name 文件缺失, 质量不可用 or 叙事取舍. A static CUT starts at 0.00, has a two-frame floor (0.08s at 24fps; shorter than 0.50s raises a check reminder), requires the delivery width/height/frame rate, and may use 运镜. Reusing overlapping source video ranges requires an explicit `- 重放：<叙事理由>` line in that CUT. The native production sequence accepts video and accepted keyframe images, keeps storyboard order and source identity, and dispatches /short-drama-edit in Chat; never relabel images as video or generate paid video unnecessarily.",
-    "Same-aspect-ratio video clips whose resolution or frame rate differs from the delivery spec raise a check reminder and are automatically scaled and frame-rate-converted by render. Static cuts are rendered to the delivery specification with the declared crop/motion. When check blocks on a mismatched aspect ratio (such as landscape mixed into vertical), normalise the odd clips to the delivery spec with ffmpeg in the DSH execution world, under approval, preserving the composition. Write them under 剧集/<EP>/制作成果/成片/规格统一/, an edit-owned intermediate, never beside the produce-stage originals and never over produced footage, and name them without the original's job-id token (the MOTION or GROUP ID will do). Record the crop or pad in that CUT's block (not in its 画面 line, which accepts only 亮度/饱和/色温), point 来源 at the new file, update 入点/出点 if the conversion moved them, and rerun check.",
-    "The default burned-subtitle route and the ffmpeg fallback for plain 字卡 overlays need an ffmpeg built with libass; when the host's ffmpeg lacks it, say so instead of silently dropping subtitles. Remotion renders every frame through a headless browser from a Node workspace outside the project, ~/.cache/short-drama-edit/remotion, which edit_tool.py rewrites on each run: the optional Remotion subtitle route and complex 画面文字 panels (卡片/系统面板/任务面板/角标) use it unless skipped with --screen-text-mode off or routed to --overlay-renderer; plain 字卡 falls back to ffmpeg ASS under --screen-text-mode auto when Node/Remotion is unavailable. Install Remotion (npm install in that workspace; an install from before Drama Skills 0.8 must run npm install again) only after the creator approves, through DSH approval. Without that approval, stick to plain 字卡 (with libass), use --screen-text-mode off, or leave complex panels unwritten and tell the creator. Never treat Remotion as a second Agent runtime, dashboard, or session transport.",
-    "The 声音 line in 剪辑单.md is a record, not an instruction the built-in render executes. render trims, scales/converts same-aspect-ratio clips to the delivery spec, auto-matches adjacent cuts within one scene (a CUT's 画面 correction replaces it, `- 画面：不校` skips it, and `- 接镜匹配：无` in the delivery spec turns it off), hard-joins, mixes in the `音效` lines, cross-cut `配音` and looping `环境声`, burns subtitles and 画面文字, applies optional 颗粒, and normalises loudness. A mix beyond the declared 音效/配音/环境声 lines, crossfade, transition or format conversion is an external ffmpeg step, run under approval, that writes a temporary file, ends as render does with whole-film two-pass loudnorm to the declared 交付响度 (I=<交付响度>:TP=<真峰值上限，默认 -1.5>:LRA=11, the second pass fed the first pass's measurements with linear=true, audio re-encoded as AAC 192k at 48 kHz), and only then replaces 剧集/<EP>/制作成果/成片/成片.mp4; record its command in 剪辑单.md and repeat it after any re-render, which overwrites that file. Run edit_tool.py verify last, on that delivered file, and report every 未测 item as untested, never as passed.",
-    "This stage never generates footage and never edits 剧本.md, 分镜.md, or 视频提示词.md — route those back to their owning Skill."
-  ].join(" "),
-  "short-drama-breakdown": [
-    "Measure only videos, subtitles or transcripts the creator placed in this project or named in this Session; never search for or download a benchmark through a browser or web tool unless the creator asks for it and confirms the source.",
-    "Run breakdown_tool.py through the current DSH execution world. ffmpeg and ffprobe come from the DSH host — when one is missing, say so instead of estimating cuts or durations by eye.",
-    "Register the permitted use and external model upload permission before measurement. Without recorded upload permission, use local measurement only. For reconstruction, use a tool visible in the current DSH preset that can read both video and audio. If no such tool is available, deliver only the local measurements you can verify.",
-    "Keep reconstruction under 输入/对标/<REF-ID>/还原/. It can be copied out as a separate project only when registered as owned or licensed with a recorded basis. To use the 短剧 canvas or production view for an owned or licensed reconstruction, open its project root as a separate DSH workspace. Keep it separate from the active project's episodes."
-  ].join(" "),
-  "short-drama-assets": "Keep one stable `- ID：VISUAL-*` line on every 人物/造型/地点/道具/状态 entry in 视觉设定.md, and never change an existing ID when editing its heading or text. The 生产 view identifies canvas nodes by that ID; entries without one still render, but the workbench reports their node identity as unstable."
-};
-const DSH_GAME_BRIDGE = [
-  "<novel-to-game-dsh-integration>",
-  "This Skill is a native contribution to the current DeepSeek Harness session.",
-  "DSH owns the workspace, model, preset, permissions, Session Log, tools, approvals, cancellation, resume, Todo, and Chat UI.",
-  "The 游戏 tab is the playable Game Studio. Never start a second Agent runtime, dashboard, session transport, or model configuration.",
-  "Keep the complete upstream five-Skill pipeline (novel-to-game, novel-game-analyze, game-design, game-build, game-qa) and write adaptation artifacts under game-adaptations/<project>/ exactly as the upstream contracts specify.",
-  "For a web target, keep the authoritative playable entry at build/app/index.html so Game Studio can preview it. Do not silently replace a requested non-web runtime with a web build.",
-  "The first time build/app/index.html becomes playable, tell the user in one sentence that they can already play it in the 游戏 tab and what work remains, then continue; keep the Todo list in step with the pipeline stage.",
-  "Use only DSH-visible tools and approvals. qa/verification.json remains the sole machine QA truth and must cover launch, render, input, coreLoop, outcome, and restart with real execution evidence.",
-  // NovelToGame 0.9.0: game-build starts with a graybox playable slice and game-qa Round 1 runs a cold-start blind playtest in a fresh session.
-  "When game-build's graybox playtest or game-qa's first-round blind playtest calls for a fresh agent or session that has not read the design documents or source, run it as a DSH subagent visible in this preset, giving it only the playable entry, the run instructions game-qa allows, and normal player input; in director mode, ask the user in this Session first whether a real target player can try it.",
-  "</novel-to-game-dsh-integration>"
-].join("\n");
-const DSH_VIDEO_BRIDGE = [
-  "<video-recap-dsh-integration>",
-  "This Skill is a native contribution to the current DeepSeek Harness session.",
-  "DSH owns the workspace, model, preset, permissions, Session Log, tools, approvals, cancellation, resume, Todo, Chat, and the 视频 preview Studio.",
-  "Never start a second Agent runtime, dashboard, session transport, web server, polling loop, or model configuration.",
-  "A dashboard request means the native 视频 tab in this DSH Session: upstream's dashboard.py and assets/dashboard.html are not bundled, so never try to run them, even where the Skill says to. To inspect a resource library, use the read-only scripts/library.py commands.",
-  "Keep upstream's single self-contained video-recap Skill (six stateless atomic CLIs: probe.py, frames.py, transcribe.py, tts.py, render.py, check.py plus on-demand plan.py, packaging.py, export_jianying.py, and library.py; covering 30-240s shorts and multi-episode long-form recaps via references/long-form.md) and the on-demand video-reference Skill (analyze_reference.py); video-reference extracts reusable production references only when requested and never enters the default production path. Put each project under video-recaps/<project>/, keep source media under sources/, and use work/ as the upstream work_dir (holding BRIEF.md, MEDIA_NOTES.md, EDIT_PLAN.md, PROMO.md, timeline.json, check.json, media/, and out/) so the Studio can discover authoritative creative docs, manifests, and outputs.",
-  "Video Recap 0.9.0 is local-first and centers on timeline.json v3 and check.json v1: only 100% deterministic physical damage fails check.py (ok: false); black/freeze/silence/audio-edge/overlap findings are soft warnings aggregated in review_hints[] for Agent review, and render.py warns on timing overlaps unless --strict is passed. Use plan.py (voice / build) and frames.py --shots when compiling clause-by-clause recap sections. Never fabricate measurements, speed up TTS audio to fit a window, or silently drop subtitles; confirm target aspect ratio and framing (fit: contain|cover) with the user before planning or rendering. Delivery targets -14 LUFS / -1.5 dBTP with two-pass linear loudnorm.",
-  "The Video Studio is a preview and artifact surface, not a nonlinear editor. Do not invent a second project-state format, timeline truth, or render queue; BRIEF.md, MEDIA_NOTES.md, EDIT_PLAN.md, PROMO.md, timeline.json, check.json, and the upstream artifacts remain authoritative.",
-  "Core tools (probe.py, frames.py, render.py, check.py, plan.py, export_jianying.py, library.py) never access the network. Remote ASR (ASR_API_URL / ASR_API_KEY) and cloud TTS (FISH_API_KEY / FISH_AUDIO_API_KEY, OPENAI_API_KEY, INDEX_TTS_ENDPOINT) run only when explicitly configured or selected; pass --engine local or --provider srt/embedded/whisper to stay strictly offline. Ask the user for explicit voice-owner consent before cloning a voice and record it in timeline.json meta.voice.consent.",
-  "ASR_API_KEY, FISH_API_KEY, FISH_AUDIO_API_KEY, OPENAI_API_KEY, and voice credentials stay in the host environment. Never write secrets into project files, tool arguments shown to the browser, or chat output.",
-  "Use only DSH-visible tools and approvals. Run Python 3.10+ and ffmpeg/ffprobe through the current DSH execution world, preserve cancellation, and do not install or upgrade system dependencies without explicit user approval.",
-  "When a new edited or final video is ready, tell the user that Video Studio can load it; never interrupt playback by replacing the currently loaded video silently.",
-  "</video-recap-dsh-integration>"
-].join("\n");
-
 const DSH_NATIVE_SKILLS: Readonly<Partial<Record<string, string>>> = {
   story: `# story — DSH 小说流程入口
 
@@ -301,14 +234,6 @@ export function defaultBundledSkillRoot(): string {
   return bundledKnowledgePath(import.meta.url, "oh-story/skills");
 }
 
-export function defaultDramaSkillRoot(): string {
-  return bundledKnowledgePath(import.meta.url, "drama/skills");
-}
-
-export function defaultNovelToGameSkillRoot(): string {
-  return bundledKnowledgePath(import.meta.url, "novel-to-game/skills");
-}
-
 function createBundledSkillProvider(
   providerName: string,
   skillRoot: string,
@@ -364,36 +289,4 @@ function createBundledSkillProvider(
 
 export function createOhStorySkillProvider(skillRoot = defaultBundledSkillRoot()): SkillProvider {
   return createBundledSkillProvider(STORY_PROVIDER_NAME, skillRoot, dshSkillContent);
-}
-
-export function dshDramaSkillContent(name: string, content: string, skillRoot = defaultDramaSkillRoot()): string {
-  const entry = DSH_DRAMA_OVERRIDES[name];
-  // Resolved per read, not at import: the config path follows the environment
-  // the host actually runs with, and matches what /oh-story/drama-preflight reports.
-  const override = typeof entry === "function" ? entry(skillRoot) : entry;
-  return `${DSH_DRAMA_BRIDGE}${override === undefined ? "" : `\n<skill-specific-dsh-override>${override}</skill-specific-dsh-override>`}\n\n${content}`;
-}
-
-export function createDramaSkillProvider(skillRoot = defaultDramaSkillRoot()): SkillProvider {
-  return createBundledSkillProvider(DRAMA_PROVIDER_NAME, skillRoot, (name, content) => dshDramaSkillContent(name, content, skillRoot));
-}
-
-export function dshNovelToGameSkillContent(_name: string, content: string): string {
-  return `${DSH_GAME_BRIDGE}\n\n${content}`;
-}
-
-export function createNovelToGameSkillProvider(skillRoot = defaultNovelToGameSkillRoot()): SkillProvider {
-  return createBundledSkillProvider(GAME_PROVIDER_NAME, skillRoot, dshNovelToGameSkillContent);
-}
-
-export function defaultVideoRecapSkillRoot(): string {
-  return bundledKnowledgePath(import.meta.url, "video-recap/skills");
-}
-
-export function dshVideoRecapSkillContent(_name: string, content: string): string {
-  return `${DSH_VIDEO_BRIDGE}\n\n${content}`;
-}
-
-export function createVideoRecapSkillProvider(skillRoot = defaultVideoRecapSkillRoot()): SkillProvider {
-  return createBundledSkillProvider(VIDEO_PROVIDER_NAME, skillRoot, dshVideoRecapSkillContent);
 }

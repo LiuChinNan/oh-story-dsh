@@ -7,10 +7,7 @@ import type { Context } from "@deepseek-ai/cordis";
 import type { FileSystem, FsDirEntry, FsInfo, FsPathInfo, FsTarget, FsVersion } from "@deepseek-ai/dsh-fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  createPreviewTokenSecret,
   loadWorkbenchStylesheet,
-  mintPreviewToken,
-  probeVideoPreflight,
   registerWorkspaceRoute,
   resetWorkbenchStylesheetCache,
   WORKBENCH_CSS_API_PATH,
@@ -83,18 +80,11 @@ interface RegisteredFetchRoute {
   readonly fetch: (request: Request) => Promise<Response>;
 }
 
-function createHarness(
-  cwd: string,
-  fs: FileSystem,
-  options: {
-    readonly previewSecret?: Uint8Array;
-  } = {}
-) {
-  let handler!: (request: IncomingMessage, response: ServerResponse) => Promise<void>;
+function createHarness(cwd: string, fs: FileSystem) {
+  let handler: ((request: IncomingMessage, response: ServerResponse) => Promise<void>) | undefined;
   const disposeSpy = vi.fn();
   const fetchRoutes = new Map<string, RegisteredFetchRoute>();
   const indexInjectListeners: Array<(table: unknown[]) => void> = [];
-  const requestListeners: Array<(req: IncomingMessage, res: ServerResponse, next: () => Promise<void>) => Promise<void>> = [];
   const connection = {
     fetch: {
       register: vi.fn((route: RegisteredFetchRoute) => {
@@ -116,7 +106,6 @@ function createHarness(
     },
     on: (event: string, listener: (...args: unknown[]) => unknown) => {
       if (event === "webserver/index-inject") indexInjectListeners.push(listener as (table: unknown[]) => void);
-      if (event === "webserver/request") requestListeners.push(listener as (req: IncomingMessage, res: ServerResponse, next: () => Promise<void>) => Promise<void>);
       return () => {};
     },
     get: (key: string) => key === "connection" ? connection : undefined,
@@ -131,10 +120,12 @@ function createHarness(
       }
     }
   } as unknown as Context;
-  const previewSecret = options.previewSecret ?? createPreviewTokenSecret();
-  registerWorkspaceRoute(context, { maxBytes: 1_048_576, previewTokenSecret: previewSecret });
+  registerWorkspaceRoute(context, { maxBytes: 1_048_576 });
 
   async function invoke(method: string, url: string, headers: Record<string, string> = {}): Promise<MockResponse> {
+    if (handler === undefined) {
+      return { status: 404, headers: {}, body: Buffer.from(JSON.stringify({ error: "Not found" })) };
+    }
     const request = Object.assign(new EventEmitter(), {
       method,
       url,
@@ -188,11 +179,11 @@ function createHarness(
     return { status: res.status, headers: responseHeaders, body };
   }
 
-  return { invoke, invokeApi, previewSecret, connection, fetchRoutes, indexInjectListeners, requestListeners, dispose: disposeSpy };
+  return { invoke, invokeApi, connection, fetchRoutes, indexInjectListeners, dispose: disposeSpy };
 }
 
 describe("workspace route security, media, scanning, and preflight", () => {
-  it("mounts non-game endpoints exclusively on DSH connection.fetch and rejects non-preview webServer paths", async () => {
+  it("mounts oh-story endpoints exclusively on DSH connection.fetch and rejects legacy webServer paths", async () => {
     const root = await mkdtemp(join(tmpdir(), "oh-story-route-auth-"));
     tempDirs.push(root);
     await mkdir(join(root, "正文"));
@@ -200,7 +191,7 @@ describe("workspace route security, media, scanning, and preflight", () => {
 
     const harness = createHarness(root, makeLocalFs(root));
 
-    // Legacy /oh-story/* non-game paths are no longer served on webServer.register.
+    // Legacy /oh-story/* paths are no longer served on webServer.register.
     const legacyWorkspace = await harness.invoke("GET", "/oh-story/workspace?sessionId=sess-1");
     expect(legacyWorkspace.status).toBe(404);
     const legacyConfig = await harness.invoke("GET", "/oh-story/config");
@@ -214,80 +205,14 @@ describe("workspace route security, media, scanning, and preflight", () => {
     expect(payload.files.map((file) => file.path)).toEqual(["正文/第001章.md"]);
   });
 
-  it("serves signed-token game previews to opaque-origin iframes with HTML error bridge and Range 206 audio/video", async () => {
-    const root = await mkdtemp(join(tmpdir(), "oh-story-route-preview-"));
-    tempDirs.push(root);
-    const appDir = join(root, "game-adaptations", "demo", "build", "app");
-    await mkdir(appDir, { recursive: true });
-    await writeFile(join(appDir, "index.html"), "<!doctype html><html><head><title>Demo</title></head><body>OK</body></html>");
-    await writeFile(join(appDir, "main.js"), "console.log('hi');");
-    await writeFile(join(appDir, "bgm.wav"), Buffer.from("0123456789abcdef"));
-
-    const harness = createHarness(root, makeLocalFs(root));
-
-    // Unsigned or tampered tokens are rejected even with valid Host.
-    const unsigned = await harness.invoke("GET", "/oh-story/game-preview/example/jin-ping-mei/index.html");
-    expect(unsigned.status).toBe(403);
-
-    // Mint previewUrl via authenticated /api/oh-story/workspace
-    const ws = await harness.invokeApi("GET", "/api/oh-story/workspace?sessionId=sess-1");
-    const payload = JSON.parse(ws.body.toString("utf8")) as WorkspacePayload;
-    const previewUrl = payload.games[0]?.previewUrl;
-    expect(previewUrl).toBeDefined();
-
-    // Opaque-origin sandboxed iframe loads index.html, module script, and ranged WAV without dsh-auth cookie.
-    const htmlRes = await harness.invoke("GET", previewUrl!, {
-      origin: "null",
-      "sec-fetch-site": "cross-site"
-    });
-    expect(htmlRes.status).toBe(200);
-    expect(htmlRes.body.toString("utf8")).toContain("oh-story:game-preview-error");
-    expect(String(htmlRes.headers["content-security-policy"])).toContain("https://127.0.0.1:* https://localhost:*");
-
-    const basePrefix = previewUrl!.slice(0, -"/index.html".length);
-    const scriptRes = await harness.invoke("GET", `${basePrefix}/main.js`, {
-      origin: "null",
-      "sec-fetch-site": "cross-site",
-      "sec-fetch-mode": "cors",
-      "sec-fetch-dest": "script"
-    });
-    expect(scriptRes.status).toBe(200);
-    expect(scriptRes.body.toString("utf8")).toBe("console.log('hi');");
-
-    const wavRange = await harness.invoke("GET", `${basePrefix}/bgm.wav`, {
-      origin: "null",
-      "sec-fetch-site": "cross-site",
-      range: "bytes=4-9"
-    });
-    expect(wavRange.status).toBe(206);
-    expect(wavRange.headers["content-type"]).toBe("audio/wav");
-    expect(wavRange.headers["content-range"]).toBe("bytes 4-9/16");
-    expect(wavRange.headers["content-security-policy"]).toBeDefined();
-    expect(wavRange.body.toString("utf8")).toBe("456789");
-
-    const wavHead = await harness.invoke("HEAD", `${basePrefix}/bgm.wav`, { origin: "null", "sec-fetch-site": "cross-site" });
-    expect(wavHead.status).toBe(200);
-    expect(wavHead.body.byteLength).toBe(0);
-
-    // Expired token rejected with 401.
-    const expiredToken = mintPreviewToken(harness.previewSecret, {
-      sessionId: "sess-1",
-      root: "game-adaptations/demo",
-      exp: Math.floor(Date.now() / 1_000) - 5
-    });
-    const expiredRes = await harness.invoke("GET", `/oh-story/game-preview/${expiredToken}/index.html`);
-    expect(expiredRes.status).toBe(401);
-  });
-
   it("rejects symlinks and dotfiles in creativeTarget and uses readByteRange for remote media ranges", async () => {
     const root = await mkdtemp(join(tmpdir(), "oh-story-route-fs-"));
     tempDirs.push(root);
     await mkdir(join(root, "正文"));
-    await mkdir(join(root, "剧集", "EP001"), { recursive: true });
     await writeFile(join(root, "secrets.json"), "{\"token\":\"nope\"}");
     await symlink(join(root, "secrets.json"), join(root, "正文", "leak.json"));
     await writeFile(join(root, "正文", ".hidden.md"), "hidden");
-    await writeFile(join(root, "剧集", "EP001", "clip.mp4"), Buffer.from("abcdefghijklmnop"));
+    await writeFile(join(root, "正文", "clip.mp4"), Buffer.from("abcdefghijklmnop"));
 
     const readByteRangeSpy = vi.fn(async (target: FsTarget, range: { offset: number; length: number }) => {
       const data = await readFile(target.displayPath);
@@ -304,7 +229,7 @@ describe("workspace route security, media, scanning, and preflight", () => {
 
     const rangeMedia = await harness.invokeApi(
       "GET",
-      `/api/oh-story/media?sessionId=sess-1&path=${encodeURIComponent("剧集/EP001/clip.mp4")}`,
+      `/api/oh-story/media?sessionId=sess-1&path=${encodeURIComponent("正文/clip.mp4")}`,
       { range: "bytes=2-6" }
     );
     expect(rangeMedia.status).toBe(206);
@@ -317,14 +242,12 @@ describe("workspace route security, media, scanning, and preflight", () => {
   it("skips node_modules, avoids symlink cycles, and discovers v0.11.0 story directories and multi-book workspaces", async () => {
     const root = await mkdtemp(join(tmpdir(), "oh-story-route-scan-"));
     tempDirs.push(root);
-    await mkdir(join(root, "game-adaptations", "demo", "build", "app", "node_modules", "pkg"), { recursive: true });
-    await writeFile(join(root, "game-adaptations", "demo", "build", "app", "index.html"), "<html></html>");
-    await writeFile(join(root, "game-adaptations", "demo", "build", "app", "node_modules", "pkg", "index.js"), "x");
+    await mkdir(join(root, "拆文库", "样本书", "node_modules", "pkg"), { recursive: true });
+    await writeFile(join(root, "拆文库", "样本书", "报告.md"), "# 拆文\n");
+    await writeFile(join(root, "拆文库", "样本书", "node_modules", "pkg", "index.js"), "x");
     await mkdir(join(root, "正文"));
     await writeFile(join(root, "正文", "第001章.md"), "# 1\n");
     await symlink(join(root, "正文"), join(root, "正文", "loop"));
-    await mkdir(join(root, "拆文库", "样本书"), { recursive: true });
-    await writeFile(join(root, "拆文库", "样本书", "报告.md"), "# 拆文\n");
     await mkdir(join(root, "扫榜", "20261122"), { recursive: true });
     await writeFile(join(root, "扫榜", "20261122", "选题决策.md"), "# 选题\n");
     await mkdir(join(root, "封面"), { recursive: true });
@@ -340,7 +263,6 @@ describe("workspace route security, media, scanning, and preflight", () => {
     const paths = payload.files.map((file) => file.path);
     expect(paths.some((path) => path.includes("node_modules"))).toBe(false);
     expect(paths).toEqual(expect.arrayContaining([
-      "game-adaptations/demo/build/app/index.html",
       "正文/第001章.md",
       "拆文库/样本书/报告.md",
       "扫榜/20261122/选题决策.md",
@@ -351,98 +273,9 @@ describe("workspace route security, media, scanning, and preflight", () => {
     expect(payload.truncated).toBe(false);
   });
 
-  it("reports Video Recap 0.8.0 local-first TTS/ASR preflight without dead MiMo checks", async () => {
-    const status = await probeVideoPreflight({
-      platform: "darwin",
-      env: {
-        FISH_AUDIO_API_KEY: "fish-key",
-        OPENAI_API_KEY: "sk-openai",
-        TTS_API_URL: "https://api.openai.com/v1/audio/speech",
-        INDEX_TTS_ENDPOINT: "http://127.0.0.1:9880/tts",
-        ASR_API_URL: "https://asr.example/v1/audio/transcriptions",
-        ASR_API_KEY: "asr-key"
-      },
-      probeCommand: async (command, args) => {
-        if (command === "python3" && args[0] === "--version") return "Python 3.12.2";
-        if (command === "ffmpeg" && args[0] === "-version") return "ffmpeg version 7.0";
-        if (command === "ffmpeg" && args[1] === "-filters") return " ... subtitles ... ";
-        if (command === "ffprobe") return "ffprobe version 7.0";
-        if (command === "which" && args[0] === "say") return "/usr/bin/say";
-        if (command === "which" && args[0] === "faster-whisper") return "/usr/local/bin/faster-whisper";
-        return undefined;
-      }
-    });
-    expect(status).toEqual({
-      python: { ok: true, version: "3.12.2", minimum: "3.10" },
-      ffmpeg: { ok: true, subtitles: true },
-      ffprobe: { ok: true },
-      tts: {
-        local: { ok: true, engine: "say" },
-        fish: true,
-        openai: true,
-        openaiApiKey: true,
-        indexTts: true,
-        indexTtsVoice: false
-      },
-      asr: {
-        localWhisper: { ok: true, cli: "faster-whisper" },
-        remote: true
-      }
-    });
-    expect("credentials" in status).toBe(false);
-
-    // OpenAI auto-select requires both OPENAI_API_KEY and TTS_API_URL; IndexTTS rejects userinfo `@` and non-http(s);
-    // whisper-cli requires WHISPER_MODEL_PATH to be an existing regular file.
-    const linuxStatus = await probeVideoPreflight({
-      platform: "linux",
-      env: {
-        FISH_API_KEY: "fish-primary",
-        OPENAI_API_KEY: "sk-only-key",
-        INDEX_TTS_ENDPOINT: "http://user@127.0.0.1:9880/tts",
-        WHISPER_MODEL_PATH: "/models/ggml-base.bin"
-      },
-      isFile: async (path) => path === "/models/ggml-base.bin",
-      probeCommand: async (command, args) => {
-        if (command === "which" && args[0] === "espeak-ng") return "/usr/bin/espeak-ng";
-        if (command === "which" && args[0] === "whisper-cli") return "/usr/local/bin/whisper-cli";
-        return undefined;
-      }
-    });
-    expect(linuxStatus.tts).toEqual({
-      local: { ok: true, engine: "espeak-ng" },
-      fish: true,
-      openai: false,
-      openaiApiKey: true,
-      indexTts: false,
-      indexTtsVoice: false
-    });
-    expect(linuxStatus.asr).toEqual({
-      localWhisper: { ok: true, cli: "whisper-cli" },
-      remote: false
-    });
-
-    // Missing WHISPER_MODEL_PATH file on disk reports localWhisper unavailable; Windows probes `py -3`.
-    const winStatus = await probeVideoPreflight({
-      platform: "win32",
-      env: { WHISPER_MODEL_PATH: "/nonexistent/ggml-base.bin" },
-      isFile: async () => false,
-      probeCommand: async (command, args) => {
-        if (command === "py" && args[0] === "-3" && args[1] === "--version") return "Python 3.11.8";
-        if (command === "where" && args[0] === "whisper-cli") return "C:\\bin\\whisper-cli.exe";
-        return undefined;
-      }
-    });
-    expect(winStatus.python).toEqual({ ok: true, version: "3.11.8", minimum: "3.10" });
-    expect(winStatus.asr.localWhisper).toEqual({ ok: false, cli: undefined });
-  });
-
-  it("mounts non-game endpoints on DSH 0.2.2-rc.5 connection.fetch.register, serves static CSS, and avoids duplicate trustedHosts fence", async () => {
+  it("mounts oh-story endpoints on DSH 0.2.2-rc.5 connection.fetch.register, serves static CSS, and avoids duplicate trustedHosts fence", async () => {
     const root = await mkdtemp(join(tmpdir(), "oh-story-conn-fetch-"));
     tempDirs.push(root);
-    const appDir = join(root, "game-adaptations", "demo", "build", "app");
-    await mkdir(appDir, { recursive: true });
-    await writeFile(join(appDir, "index.html"), "<!doctype html><html><head><script type=\"module\" src=\"./m.js\"></script></head><body>ok</body></html>");
-    await writeFile(join(appDir, "sprite.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a]));
     await mkdir(join(root, "系列", "第一部", "追踪"), { recursive: true });
     await writeFile(join(root, ".active-book"), "系列/第一部\n");
     await writeFile(join(root, "系列", "第一部", "追踪", "_tracking-state.json"), "{broken json");
@@ -451,13 +284,11 @@ describe("workspace route security, media, scanning, and preflight", () => {
     const fs = makeLocalFs(root);
     const harness = createHarness(root, fs);
 
-    // All 7 non-game endpoints register on connection.fetch under /api/oh-story/*
+    // All 5 endpoints register on connection.fetch under /api/oh-story/*
     expect([...harness.fetchRoutes.keys()].sort()).toEqual([
       "/api/oh-story/config",
-      "/api/oh-story/drama-preflight",
       "/api/oh-story/file",
       "/api/oh-story/media",
-      "/api/oh-story/video-preflight",
       WORKBENCH_CSS_API_PATH,
       "/api/oh-story/workspace"
     ].sort());
@@ -509,33 +340,13 @@ describe("workspace route security, media, scanning, and preflight", () => {
       "系列/第一部/追踪/_tracking-state.json"
     ]));
     expect(wsPayload.metadataErrors).toContain("系列/第一部/追踪/_tracking-state.json 不是有效的 JSON。");
-
-    // Game preview token minted for `studio.example.com` works on that host without oh-story.trustedHosts,
-    // and rejects DNS rebinding to `evil.example` and third-party Origins!
-    const previewUrl = wsPayload.games[0]?.previewUrl;
-    expect(previewUrl).toBeDefined();
-    const okPreview = await harness.invoke("GET", previewUrl!, { host: "studio.example.com", origin: "null" });
-    expect(okPreview.status).toBe(200);
-    const rebindPreview = await harness.invoke("GET", previewUrl!, { host: "evil.example", origin: "null" });
-    expect(rebindPreview.status).toBe(403);
-    const evilOriginPreview = await harness.invoke("GET", previewUrl!, { host: "studio.example.com", origin: "https://evil.example" });
-    expect(evilOriginPreview.status).toBe(403);
-
-    // Non-HTML HEAD in sendPreviewAsset answers from stat info.size without calling readBytes.
-    (fs.readBytes as ReturnType<typeof vi.fn>).mockClear();
-    const basePrefix = previewUrl!.slice(0, -"/index.html".length);
-    const headPng = await harness.invoke("HEAD", `${basePrefix}/sprite.png`, { host: "studio.example.com", origin: "null" });
-    expect(headPng.status).toBe(200);
-    expect(headPng.headers["content-length"]).toBe(6);
-    expect(headPng.body.byteLength).toBe(0);
-    expect(fs.readBytes).not.toHaveBeenCalled();
   });
 
   it("derives Content-Length and Content-Range from actual readByteRange length on short reads and returns 416 on 0 bytes", async () => {
     const root = await mkdtemp(join(tmpdir(), "oh-story-short-range-"));
     tempDirs.push(root);
-    await mkdir(join(root, "剧集", "EP001"), { recursive: true });
-    await writeFile(join(root, "剧集", "EP001", "clip.mp4"), Buffer.from("0123456789abcdef"));
+    await mkdir(join(root, "正文"), { recursive: true });
+    await writeFile(join(root, "正文", "clip.mp4"), Buffer.from("0123456789abcdef"));
 
     // Simulate file shrinking after stat (16B reported by stat, only 3 bytes left at offset 10).
     const shortReadSpy = vi.fn(async () => Buffer.from("abc"));
@@ -543,7 +354,7 @@ describe("workspace route security, media, scanning, and preflight", () => {
     const harnessShort = createHarness(root, fsShort);
     const shortRes = await harnessShort.invokeApi(
       "GET",
-      `/api/oh-story/media?sessionId=sess-1&path=${encodeURIComponent("剧集/EP001/clip.mp4")}`,
+      `/api/oh-story/media?sessionId=sess-1&path=${encodeURIComponent("正文/clip.mp4")}`,
       { range: "bytes=10-15" }
     );
     expect(shortRes.status).toBe(206);
@@ -557,7 +368,7 @@ describe("workspace route security, media, scanning, and preflight", () => {
     const harnessEmpty = createHarness(root, fsEmpty);
     const emptyRes = await harnessEmpty.invokeApi(
       "GET",
-      `/api/oh-story/media?sessionId=sess-1&path=${encodeURIComponent("剧集/EP001/clip.mp4")}`,
+      `/api/oh-story/media?sessionId=sess-1&path=${encodeURIComponent("正文/clip.mp4")}`,
       { range: "bytes=10-15" }
     );
     expect(emptyRes.status).toBe(416);
@@ -603,74 +414,20 @@ describe("workspace route security, media, scanning, and preflight", () => {
     void rootTarget;
   });
 
-  it("rejects CSP Host injection on game preview, always injects api/oh-story CSS, and refuses to cache empty CSS", async () => {
+  it("always injects api/oh-story CSS and refuses to cache empty CSS", async () => {
     const root = await mkdtemp(join(tmpdir(), "oh-story-route-hardening-"));
     tempDirs.push(root);
-    const appDir = join(root, "game-adaptations", "demo", "build", "app");
-    await mkdir(appDir, { recursive: true });
-    await writeFile(join(appDir, "index.html"), "<!doctype html><html><head></head><body>OK</body></html>");
 
     const harness = createHarness(root, makeLocalFs(root));
 
-    // 1. Game preview rejects CSP-injection Host headers (no unsanitized Host reaches CSP).
-    const ws = await harness.invokeApi("GET", "/api/oh-story/workspace?sessionId=sess-1");
-    const previewUrl = (JSON.parse(ws.body.toString("utf8")) as WorkspacePayload).games[0]?.previewUrl;
-    expect(previewUrl).toBeDefined();
-    const injectedHostRes = await harness.invoke("GET", previewUrl!, {
-      host: "127.0.0.1:3080/;script-src *",
-      origin: "null"
-    });
-    expect(injectedHostRes.status).toBe(403);
-
-    // 1b. webserver/request serves isolated-origin loopback alias game previews (DSH 0.2.3+ cross-site iframe)
-    //     while delegating unrelated paths to `next()`.
-    expect(harness.requestListeners).toHaveLength(1);
-    const nextSpy = vi.fn(async () => {});
-    const reqOther = Object.assign(new EventEmitter(), { method: "GET", url: "/api/other", headers: { host: "127.0.0.1:3080" } }) as unknown as IncomingMessage;
-    const resOther = Object.assign(new EventEmitter(), { writableEnded: false, destroyed: false }) as unknown as ServerResponse;
-    await harness.requestListeners[0]!(reqOther, resOther, nextSpy);
-    expect(nextSpy).toHaveBeenCalledOnce();
-
-    const chunks: Buffer[] = [];
-    let previewStatus = 0;
-    const resEmitter = new EventEmitter();
-    let resolvePreview!: () => void;
-    const previewDone = new Promise<void>((accept) => { resolvePreview = accept; });
-    const reqCrossSite = Object.assign(new EventEmitter(), {
-      method: "GET",
-      url: previewUrl!,
-      headers: { host: "localhost:3080", "sec-fetch-site": "cross-site", "sec-fetch-mode": "navigate", "sec-fetch-dest": "iframe" }
-    }) as unknown as IncomingMessage;
-    const resCrossSite = Object.assign(resEmitter, {
-      writableEnded: false,
-      destroyed: false,
-      headersSent: false,
-      writeHead(code: number) { previewStatus = code; this.headersSent = true; return this; },
-      write(chunk: Buffer | string) { chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)); return true; },
-      end(chunk?: Buffer | string) {
-        if (chunk !== undefined) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-        this.writableEnded = true;
-        resEmitter.emit("finish");
-        resEmitter.emit("close");
-        resolvePreview();
-        return this;
-      }
-    }) as unknown as ServerResponse;
-    const previewNext = vi.fn(async () => {});
-    await harness.requestListeners[0]!(reqCrossSite, resCrossSite, previewNext);
-    await previewDone;
-    expect(previewNext).not.toHaveBeenCalled();
-    expect(previewStatus).toBe(200);
-    expect(Buffer.concat(chunks).toString("utf8")).toContain("OK");
-
-    // 2. index-inject always emits canonical api/oh-story/workbench.css.
+    // index-inject always emits canonical api/oh-story/workbench.css.
     const injected: unknown[] = [];
     for (const listener of harness.indexInjectListeners) listener(injected);
     expect(injected).toContainEqual(expect.objectContaining({
       html: expect.stringContaining(`href="api/oh-story/workbench.css`)
     }));
 
-    // 3. loadWorkbenchStylesheet() refuses to cache empty CSS and recovers on the next call.
+    // loadWorkbenchStylesheet() refuses to cache empty CSS and recovers on the next call.
     resetWorkbenchStylesheetCache();
     try {
       const emptyAsset = await loadWorkbenchStylesheet(async () => "");

@@ -32,8 +32,7 @@ describe("DSH workspace media boundary", () => {
     for (const hidden of [
       "正文/.hidden.md",
       ".env.json",
-      "game-adaptations/demo/.env.json",
-      "game-adaptations/demo/build/app/.secret",
+      "封面/.secret.png",
       "雪夜渡/.story/work/init.json"
     ]) {
       expect(() => { assertCreativePath(hidden, "text"); }, hidden).toThrow();
@@ -41,32 +40,32 @@ describe("DSH workspace media boundary", () => {
   });
 
   it("allows previewable media only inside creator-owned workspace roots", () => {
-    expect(() => { assertCreativePath("剧集/EP001/制作成果/SHOT-001/job-001.mp4", "media"); }).not.toThrow();
-    expect(() => { assertCreativePath("交付/EP001/final.mov", "media"); }).not.toThrow();
-    expect(mediaMimeTypeForPath("剧集/EP001/角色板.WEBP")).toBe("image/webp");
-    expect(mediaMimeTypeForPath("剧集/EP001/对白.wav")).toBe("audio/wav");
+    expect(() => { assertCreativePath("封面/EP001/制作成果/SHOT-001/job-001.mp4", "media"); }).not.toThrow();
+    expect(() => { assertCreativePath("插画/EP001/final.mov", "media"); }).not.toThrow();
+    expect(mediaMimeTypeForPath("插画/角色板.WEBP")).toBe("image/webp");
+    expect(mediaMimeTypeForPath("插画/对白.wav")).toBe("audio/wav");
     for (const [extension, mime] of [["aac", "audio/aac"], ["flac", "audio/flac"]]) {
-      const path = `剧集/EP001/制作成果/声音参考/林舟.${extension}`;
+      const path = `插画/制作成果/声音参考/林舟.${extension}`;
       expect(() => { assertCreativePath(path, "media"); }).not.toThrow();
       expect(mediaMimeTypeForPath(path)).toBe(mime);
       expect(() => { assertCreativePath(path, "text"); }).toThrow();
       expect(() => { assertCreativePath(`private/林舟.${extension}`, "media"); }).toThrow();
     }
-    expect(() => { assertCreativePath("video-recaps/demo/sources/input.mkv", "media"); }).not.toThrow();
-    expect(mediaMimeTypeForPath("video-recaps/demo/sources/input.mkv")).toBe("video/x-matroska");
+    expect(() => { assertCreativePath("封面/sources/input.mkv", "media"); }).not.toThrow();
+    expect(mediaMimeTypeForPath("封面/sources/input.mkv")).toBe("video/x-matroska");
   });
 
   it("rejects traversal, external roots and executable or text masquerading as media", () => {
     for (const path of [
-      "剧集/EP001/../secret.mp4",
-      "/剧集/EP001/output.mp4",
+      "封面/../secret.mp4",
+      "/封面/output.mp4",
       "private/output.mp4",
-      "剧集/EP001/run.sh",
-      "剧集/EP001/分镜.md"
+      "封面/run.sh",
+      "封面/分镜.md"
     ]) {
       expect(() => { assertCreativePath(path, "media"); }).toThrow();
     }
-    expect(mediaMimeTypeForPath("剧集/EP001/run.sh")).toBeUndefined();
+    expect(mediaMimeTypeForPath("封面/run.sh")).toBeUndefined();
   });
 
   it("parses browser byte ranges without buffering assumptions", () => {

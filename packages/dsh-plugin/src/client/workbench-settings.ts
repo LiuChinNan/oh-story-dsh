@@ -1,7 +1,7 @@
 import type { WorkbenchMode } from "./file-activity.js";
 import type { WorkbenchPreferenceStorage } from "./workbench-presence.js";
 
-export const WORKBENCH_MODES = ["story", "drama", "game", "video"] as const satisfies readonly WorkbenchMode[];
+export const WORKBENCH_MODES = ["story"] as const satisfies readonly WorkbenchMode[];
 
 /** Keep canonical order and a reachable navigation even after invalid site data. */
 export function visibleWorkbenchModes(value: unknown): readonly WorkbenchMode[] {

@@ -26,8 +26,12 @@
 - 56 份 skill 文档的目录与设定档名改写为英文树；`story-review`／`story-import` 的 `tracking_commit`、`wordcount_core` 副本与 `story-long-write` 对齐（同时带上繁简字段别名）。
 - 各 skill `scripts/` 加 `package.json`（`type: commonjs`），repo 内可直接执行；新增 `pnpm test:layout` 与 `scripts/tests/creative-layout.test.mjs`。
 - **开书与导入时建立视觉设定**：`settings/visual-assets.md` 进入设定档契约（`premise`／`synopsis`／`relationships`／`style` 同列），开书定方向时写入顶部 `- 制作形态：` 与 `- 时代背景：` 两行，导入时建同样两行；条目仍由 `/story-assets` 按需拆。`story-setup` 的部署计数与 DSH 说明同步为 15 个技能。
-- **Oh Story 改本仓第一方维护**：取消上游同步（删除 `assets:sync:story` 与上游一致性检查），`manifest.json` 改为 `schemaVersion` 3 的登记表（skills、roles、版本、`agents_version`，不含逐文件哈希），改由 `pnpm assets:index:story` 重写、`check-oh-story-index` 核对；drama、game、video 三套的上游同步与哈希校验不变。
+- **Oh Story 改本仓第一方维护**：取消上游同步（删除 `assets:sync:story` 与上游一致性检查），`manifest.json` 改为 `schemaVersion` 3 的登记表（skills、roles、版本、`agents_version`，不含逐文件哈希），改由 `pnpm assets:index:story` 重写、`check-oh-story-index` 核对；插件只打包 Oh Story 一套知识资产。
 - **知识资产守卫**：`scripts/knowledge-assets.ts` 新增 `ohStoryLocalSkills`，`pnpm assets:sync:story` 在会删除本地维护技能时拒绝执行；`check-upstream-parity` 由写死的 14 个改为对照 manifest，并在不一致时逐条列出差异路径。
+
+### Removed
+
+- **只保留小说工作台**：移除短剧、互动游戏与视频解说的界面、浏览器路由、生产工具与相关测试，`@oh-story/dsh` 现在只提供 Oh Story 小说工作台与 Oh Story 技能集。工作台页卡只剩「小说」，`/api/oh-story/*` 只保留 `config`、`workspace`、`file`、`media` 与 `workbench.css`；游戏预览、短剧预检与视频预检路由，以及对应的画布、文稿与生产工具一并删除。`pnpm test:dsh` 的 smoke 与真实模型验证同步只保留小说流程。
 
 ## [0.1.29] - 2026-11-28
 

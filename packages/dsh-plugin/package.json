@@ -1,22 +1,14 @@
 {
   "name": "@oh-story/dsh",
   "version": "0.1.29",
-  "description": "A DSH plugin for fiction, short-drama, interactive-game, and video-recap production",
+  "description": "A DSH plugin for Oh Story fiction writing",
   "keywords": [
     "deepseek-harness",
     "dsh-plugin",
     "oh-story",
-    "drama-skills",
-    "novel-to-game",
     "creative-writing",
     "fiction-writing",
     "novel-writing",
-    "short-drama",
-    "screenwriting",
-    "interactive-fiction",
-    "game-development",
-    "video-recap",
-    "video-production",
     "ai-agents"
   ],
   "homepage": "https://github.com/zenstory-ai/oh-story-dsh#readme",
