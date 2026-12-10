@@ -3,9 +3,8 @@ import { join } from "node:path";
 import { repoRoot } from "./asset-sync-utils.js";
 
 /**
- * Oh Story is maintained in this repository (it is the fork of record), so its bundle has no
- * sync step, no upstream pin, and no neighbouring checkout. Drama, NovelToGame, and video-recap
- * keep their upstream parity scripts; this set does not.
+ * Oh Story is maintained in this repository (it is the fork of record) and is the only bundled
+ * knowledge set, so its bundle has no sync step, no upstream pin, and no neighbouring checkout.
  */
 export const ohStoryRoot = join(repoRoot, "packages/knowledge/oh-story");
 

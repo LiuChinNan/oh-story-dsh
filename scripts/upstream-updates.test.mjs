@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { declaredDshVersions, dshUpdates, planIssueActions, skillSets, skillUpdate } from "./upstream-updates.mjs";
+import { declaredDshVersions, dshUpdates, planIssueActions, skillUpdate } from "./upstream-updates.mjs";
 
-const videoRecap = skillSets.find((set) => set.key === "video-recap");
+const videoRecap = { key: "video-recap", name: "video-recap-skills", set: "video-recap", sync: "assets:sync:video", env: "VIDEO_RECAP_UPSTREAM_DIR" };
 const manifest = { upstream: { repository: "https://github.com/zenstory-ai/video-recap-skills.git", commit: "a".repeat(40), releaseVersion: "0.6.1" } };
 const release = (tag) => ({ tag_name: tag, html_url: `https://github.com/zenstory-ai/video-recap-skills/releases/tag/${tag}`, published_at: "2026-10-04T00:00:00Z" });
 const issue = (number, state, update) => ({ number, state, body: update.body });

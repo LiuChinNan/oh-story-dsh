@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /* global fetch, process */
 
-// Watches the pinned upstream Skill sets and DeepSeek Harness for new releases and keeps one
+// Watches pinned upstream Skill sets and DeepSeek Harness for new releases and keeps one
 // GitHub issue per (dependency, version) so a sync is never missed. It only reads upstream state
 // and writes issues in this repository; syncing stays a reviewed PR (see .agents/notes).
-// Oh Story is first-party in this repository and is deliberately not watched.
+// The bundled knowledge set is oh-story-only and first-party in this repository, so no Skill
+// set is watched; only DeepSeek Harness remains.
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -14,11 +15,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 export const label = "upstream-update";
 const markerPattern = /<!-- upstream-update:([a-z0-9-]+)@([^\s>]+) -->/;
 
-export const skillSets = [
-  { key: "drama", name: "Drama Skills", set: "drama", sync: "assets:sync:drama", env: "DRAMA_SKILLS_UPSTREAM_DIR" },
-  { key: "novel-to-game", name: "NovelToGame", set: "novel-to-game", sync: "assets:sync:game", env: "NOVEL_TO_GAME_UPSTREAM_DIR" },
-  { key: "video-recap", name: "video-recap-skills", set: "video-recap", sync: "assets:sync:video", env: "VIDEO_RECAP_UPSTREAM_DIR" },
-];
+export const skillSets = [];
 const dshPackage = "@deepseek-ai/dsh";
 
 function invariant(condition, message) {

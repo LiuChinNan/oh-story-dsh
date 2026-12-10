@@ -5,10 +5,7 @@ import { build, transform } from "esbuild";
 
 import { isLocalArtifactPath } from "../packages/dsh-plugin/build-path-policy.js";
 import { matchesExcludedPrefix } from "./asset-sync-utils.js";
-import { dramaPlatformGlue, dramaRoot } from "./drama-assets.js";
 import { ohStoryPlatformGlue, ohStoryRoot } from "./knowledge-assets.js";
-import { novelToGameRoot } from "./novel-to-game-assets.js";
-import { videoRecapPlatformGlue, videoRecapRoot } from "./video-recap-assets.js";
 
 const root = resolve(import.meta.dirname, "..");
 const packageRoot = resolve(root, "packages/dsh-plugin");
@@ -20,8 +17,6 @@ const ohStoryBundleExcluded = [
     .filter((entry) => entry !== "story-long-analyze.zip")
     .map((entry) => `skills/${entry}`)
 ];
-const dramaBundleExcluded = dramaPlatformGlue.map((entry) => `skills/${entry}`);
-const videoRecapBundleExcluded = videoRecapPlatformGlue.map((entry) => `skills/${entry}`);
 
 await rm(outputRoot, { recursive: true, force: true });
 await mkdir(outputRoot, { recursive: true });
@@ -93,34 +88,11 @@ await cp(ohStoryRoot, resolve(outputRoot, "oh-story"), {
   }
 });
 
-await cp(dramaRoot, resolve(outputRoot, "drama"), {
-  recursive: true,
-  filter: (source) => {
-    const bundledPath = relative(dramaRoot, source).replaceAll("\\", "/");
-    return !isLocalArtifactPath(dramaRoot, source)
-      && !matchesExcludedPrefix(bundledPath, dramaBundleExcluded);
-  }
-});
-
-await cp(novelToGameRoot, resolve(outputRoot, "novel-to-game"), {
-  recursive: true,
-  filter: (source) => !isLocalArtifactPath(novelToGameRoot, source)
-});
-
-await cp(videoRecapRoot, resolve(outputRoot, "video-recap"), {
-  recursive: true,
-  filter: (source) => {
-    const bundledPath = relative(videoRecapRoot, source).replaceAll("\\", "/");
-    return !isLocalArtifactPath(videoRecapRoot, source)
-      && !matchesExcludedPrefix(bundledPath, videoRecapBundleExcluded);
-  }
-});
-
 // The plugin's own package.json declares "type": "module", which would make Node load every
 // bundled upstream .js script (require-based checkers such as check-outline-contract.js) as ESM
 // and fail. Upstream installs them with no enclosing package type, so give each knowledge root
 // a package.json without "type": Node's default resolution then matches the upstream install.
-for (const knowledgeRoot of ["oh-story", "drama", "novel-to-game", "video-recap"]) {
+for (const knowledgeRoot of ["oh-story"]) {
   await writeFile(resolve(outputRoot, knowledgeRoot, "package.json"),
     `${JSON.stringify({ private: true, description: "Bundled upstream Skills; no module type so scripts resolve as in an upstream install." }, null, 2)}\n`);
 }
@@ -133,11 +105,7 @@ if (!outlineCheck.stdout.includes("story-long-write.outline-contract")) {
   throw new Error(`Bundled CommonJS checker failed to load: ${outlineCheck.stderr.slice(0, 300)}`);
 }
 
-for (const excluded of [
-  ...ohStoryBundleExcluded.map((entry) => `oh-story/${entry.replace(/\/$/u, "")}`),
-  ...dramaPlatformGlue.map((entry) => `drama/skills/${entry.replace(/\/$/u, "")}`),
-  ...videoRecapPlatformGlue.map((entry) => `video-recap/skills/${entry.replace(/\/$/u, "")}`)
-]) {
+for (const excluded of ohStoryBundleExcluded.map((entry) => `oh-story/${entry.replace(/\/$/u, "")}`)) {
   const present = await access(resolve(outputRoot, excluded)).then(() => true, () => false);
   if (present) throw new Error(`Release bundle retained excluded platform/scraper code: ${excluded}`);
 }
