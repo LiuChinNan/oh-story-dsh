@@ -139,13 +139,18 @@ export function volumeOutlineReady(state: FlowProjectState): boolean {
 }
 
 /**
- * The chapter the author is working on: the first one not adopted yet.
- * An empty volume is at chapter 1; a fully adopted volume has none.
+ * The chapter the author is working on: the first recorded one not adopted
+ * yet, or the next planned chapter while the outline still has chapters left.
+ * An empty volume is at chapter 1; a volume with every planned chapter
+ * adopted has none.
  */
 export function currentChapter(state: FlowProjectState): ChapterState | undefined {
   const open = state.volume.chapters.find((chapter) => !chapter.actions.includes("adopt"));
   if (open) return open;
-  return state.volume.chapters.length === 0 ? { number: 1, actions: [] } : undefined;
+  if (state.volume.chapters.length < Math.max(1, state.volume.chapterOutlines)) {
+    return { number: state.volume.chapters.length + 1, actions: [] };
+  }
+  return undefined;
 }
 
 type Requirement = (state: FlowProjectState, options?: FlowOptions) => boolean;
@@ -193,7 +198,7 @@ function chapterStep(index: number): FlowStep {
     },
     progress: (state) => ({
       done: state.volume.chapters.filter((chapter) => chapter.actions.includes(spec.id)).length,
-      total: Math.max(1, state.volume.chapters.length)
+      total: Math.max(1, state.volume.chapterOutlines, state.volume.chapters.length)
     })
   };
 }
@@ -267,10 +272,13 @@ const VOLUME_STEPS: FlowStep[] = [
     tier: "volume",
     label: "卷末體檢",
     action: "volume-checkup",
-    requires: (state) =>
-      volumeOutlineReady(state)
-      && state.volume.chapters.length > 0
-      && currentChapter(state) === undefined,
+    requires: (state, options) => all(
+      // A disabled outline step stops gating; the planned count only applies
+      // while a plan exists.
+      after("volume.outline", (current) =>
+        volumeOutlineReady(current) && current.volume.chapters.length >= current.volume.chapterOutlines),
+      (current) => currentChapter(current) === undefined
+    )(state, options),
     done: (state) => state.volume.checkupDone
   },
   {
@@ -353,11 +361,12 @@ export function tierProgress(state: FlowProjectState, options: FlowOptions = {})
 
 /**
  * Reports invalid state instead of silently accepting it: negative or
- * non-integer counts, bad chapter numbers, and chapter actions that are not a
- * clean prefix of the declared sequence. An unmet settings gate is not invalid,
- * only blocking, so it is not reported here.
+ * non-integer counts, bad chapter numbers, chapter actions that are not a
+ * clean prefix of the declared sequence, and unknown step ids in `disabled`.
+ * An unmet settings gate is not invalid, only blocking, so it is not reported
+ * here.
  */
-export function validateFlowState(state: FlowProjectState): string[] {
+export function validateFlowState(state: FlowProjectState, options: FlowOptions = {}): string[] {
   const errors: string[] = [];
   const checkCount = (field: string, value: number): void => {
     if (!Number.isInteger(value) || value < 0) {
@@ -372,6 +381,11 @@ export function validateFlowState(state: FlowProjectState): string[] {
   checkCount("volume.chapterOutlines", state.volume.chapterOutlines);
   if (!Number.isInteger(state.volume.number) || state.volume.number < 1) {
     errors.push(`volume.number 必須是正整數（目前 ${String(state.volume.number)}）`);
+  }
+
+  const knownStepIds = new Set(STORY_FLOW_STEPS.map((step) => step.id));
+  for (const stepId of options.disabled ?? []) {
+    if (!knownStepIds.has(stepId)) errors.push(`未知的停用步驟 ${stepId}`);
   }
 
   const actionIds = CHAPTER_ACTIONS.map((action) => action.id);
@@ -408,6 +422,10 @@ export function validateFlowState(state: FlowProjectState): string[] {
 
   if (state.volume.checkupDone && currentChapter(state) !== undefined) {
     errors.push("卷末體檢已完成，但仍有章節尚未採用");
+  }
+  if (state.volume.checkupDone && !isDisabled(options, "volume.outline")
+      && state.volume.chapters.length < state.volume.chapterOutlines) {
+    errors.push("卷末體檢已完成，但章節數少於規劃的章綱數");
   }
   if (state.volume.nextStarted && !state.volume.settingsBackfillDone) {
     errors.push("已開始下一卷，但尚未從正文反推設定");
