@@ -34,23 +34,9 @@ DEEPSEEK_API_KEY_FILE=/path/to/key pnpm test:dsh:real
 ## 知识资产
 
 - Oh Story：`packages/knowledge/oh-story`（本 repo 直接维护，无上游同步）
-- Drama Skills：`packages/knowledge/drama`
-- NovelToGame：`packages/knowledge/novel-to-game`
-- video-recap-skills：`packages/knowledge/video-recap`
 
 Oh Story 这套技能集的分叉正本就是本 repo，改技能直接改 `packages/knowledge/oh-story`，改完跑 `pnpm assets:index:story` 刷新登记；它没有相邻 checkout、没有同步脚本，也没有上游版本 pin。`scripts/check-oh-story-index.ts` 只核对登记（skills、roles、版本与 `agents_version`）与目录一致，并确认打包排除项没有回流。
 
-其余三套从本地相邻目录同步：
-
-```bash
-DRAMA_SKILLS_UPSTREAM_DIR=/path/to/drama-skills pnpm assets:sync:drama
-NOVEL_TO_GAME_UPSTREAM_DIR=/path/to/novel-to-game pnpm assets:sync:game
-VIDEO_RECAP_UPSTREAM_DIR=/path/to/video-recap-skills pnpm assets:sync:video
-pnpm assets:check
-```
-
-同步提交必须连同 `manifest.json` 更新一起评审，切勿手动改动固定资产或绕过哈希校验。
-若上游包含不兼容变更，PR 还须说明旧项目迁移边界，并同步更新 DSH 桥接说明、演示样例、原生浏览器测试与真实接口回归脚本；不能只核对 Skill 目录数量，也不能因为旧脚本仍在就继续沿用旧流程。
 
 ## CI 分层
 

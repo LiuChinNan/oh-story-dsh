@@ -1,12 +1,10 @@
 # AGENTS.md
 
-oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh-story/dsh`（`packages/dsh-plugin`），给 DSH Web 加小说、短剧、游戏、视频解说四个创作工作台。Agent、会话、模型与权限归 DSH，插件只加 Skills、Roles、项目文件协议和界面；归属边界见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。环境、测试分层与 CI 见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh-story/dsh`（`packages/dsh-plugin`），给 DSH Web 加小说创作工作台。Agent、会话、模型与权限归 DSH，插件只加 Skills、Roles、项目文件协议和界面；归属边界见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。环境、测试分层与 CI 见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
 
 ## 知识资产
 
 - `packages/knowledge/oh-story` 是本 repo 直接维护的 Oh Story 技能包（这套技能集的分叉正本就在这里），**没有上游同步**：改 `SKILL.md`、`references/`、`scripts/` 直接改这里。改完跑 `pnpm assets:index:story` 更新 `manifest.json` 登记（schemaVersion 3，只登记 skills、roles、`bundleVersion` 与 `agentsVersion`，不含逐文件哈希），`pnpm assets:check` 会核对登记与目录是否一致。
-- `packages/knowledge/{drama,novel-to-game,video-recap}` 仍是上游 Skills 的固定副本，`manifest.json` 记录上游仓库、commit 与逐文件哈希。不要手工修改这些目录。
-- 只用 `pnpm assets:sync:{drama,game,video}`（或 `pnpm assets:sync` 全部）从相邻 checkout 同步这三套，再跑 `pnpm assets:check`；同步提交连同 manifest 一起评审，`CHANGELOG.md` 写清上游版本号与提交。上游路径与破坏性版本的要求见 `CONTRIBUTING.md`「上游知识资产」。
 
 ## 验证
 
