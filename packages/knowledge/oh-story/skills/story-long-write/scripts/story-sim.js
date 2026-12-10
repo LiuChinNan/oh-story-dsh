@@ -11,12 +11,18 @@
  * tracking/personal/<slug>.json. The model is language-neutral: ids are
  * English snake case, display names may be any language.
  *
- * This tool only validates. It never writes files.
+ * validate/check-state/catalog only read. npc and plan init/regen/edit write
+ * the file named by --out/--file (plan writes are atomic).
  *
  * CLI:
  *   node story-sim.js validate [--data <dir>] [--json]
  *   node story-sim.js check-state <file-or-dir> [--data <dir>] [--json]
  *   node story-sim.js catalog [--data <dir>] [--json]
+ *   node story-sim.js npc [--seed N] [--name 名字] [--age N] [--club id] [--out <file>]
+ *   node story-sim.js plan init --out <file> [--volume N] [--chapters N] [--chapter-start N]
+ *   node story-sim.js plan regen --file <file> [--keep 1,3,5] [--seed N] [--states <dir>] [--start-month N]
+ *   node story-sim.js plan edit --file <file> --slot N [--event id] [--month N] [--chapter N]
+ *   node story-sim.js plan show --file <file> [--json]
  *
  * Exit codes: 0 ok, 1 invalid, 2 usage error.
  */
@@ -1073,6 +1079,39 @@ function readPlan(file) {
   return readJson(file);
 }
 
+/**
+ * Change one slot of a volume plan.
+ * A fixed calendar event sets its month; changing the event clears stale scoring.
+ */
+function editSlot(plan, catalog, options = {}) {
+  const slotIndex = options.slot;
+  if (!isInt(slotIndex) || slotIndex < 1 || slotIndex > SLOTS_PER_VOLUME) {
+    throw new SimError('--slot 需要 1..12');
+  }
+  const slot = plan.slots.find((item) => item.index === slotIndex);
+  if (!slot) throw new SimError('找不到 slot ' + slotIndex);
+  if (options.event) {
+    const calendar = catalog.calendarById.get(options.event);
+    const event = catalog.eventById.get(options.event);
+    if (!calendar && !event) throw new SimError('未知事件：' + options.event);
+    slot.eventId = options.event;
+    slot.source = calendar ? 'calendar' : 'event';
+    slot.name = (calendar || event).name;
+    slot.score = 0;
+    slot.reason = '';
+    if (isInt(options.month)) {
+      slot.month = options.month;
+    } else if (calendar && calendar.kind === 'fixed') {
+      slot.month = calendar.month;
+    }
+  } else if (isInt(options.month)) {
+    slot.month = options.month;
+  }
+  if (isInt(options.chapter)) slot.chapter = options.chapter;
+  slot.status = 'edited';
+  return slot;
+}
+
 function writePlan(file, plan) {
   const target = path.resolve(file);
   const tmp = target + '.tmp-' + process.pid;
@@ -1310,22 +1349,13 @@ function main(argv) {
       }
       if (sub === 'edit') {
         const file = requiredOption(options, 'file');
-        const slotIndex = intOption(options, 'slot', undefined);
-        if (!slotIndex) throw new SimError('--slot 需要 1..12');
         const plan = readPlan(file);
-        const slot = plan.slots.find((item) => item.index === slotIndex);
-        if (!slot) throw new SimError('找不到 slot ' + slotIndex);
-        if (options.values.event) {
-          const calendar = catalog.calendarById.get(options.values.event);
-          const event = catalog.eventById.get(options.values.event);
-          if (!calendar && !event) throw new SimError('未知事件：' + options.values.event);
-          slot.eventId = options.values.event;
-          slot.source = calendar ? 'calendar' : 'event';
-          slot.name = (calendar || event).name;
-        }
-        if (options.values.month) slot.month = intOption(options, 'month');
-        if (options.values.chapter) slot.chapter = intOption(options, 'chapter');
-        slot.status = 'edited';
+        editSlot(plan, catalog, {
+          slot: intOption(options, 'slot', undefined),
+          event: options.values.event,
+          month: options.values.month === undefined ? undefined : intOption(options, 'month'),
+          chapter: options.values.chapter === undefined ? undefined : intOption(options, 'chapter'),
+        });
         const report = validatePlan(plan, catalog);
         writePlan(file, plan);
         process.stdout.write(formatPlan(plan) + '\n');
@@ -1363,6 +1393,7 @@ module.exports = {
   generateNpc,
   newVolumePlan,
   regenPlan,
+  editSlot,
   validatePlan,
   scoreCandidate,
   monthOrder,

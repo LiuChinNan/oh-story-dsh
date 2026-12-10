@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, it } from "node:test";
 
@@ -62,5 +64,72 @@ describe("story-sim volume plan", () => {
     sim.regenPlan(plan, catalog, [], new Set(), 21, 9);
     const ids = plan.slots.map((slot) => slot.eventId).filter(Boolean);
     assert.equal(new Set(ids).size, ids.length);
+  });
+});
+
+describe("story-sim plan edit", () => {
+  it("fills the month of a fixed calendar event and clears stale scoring", () => {
+    const plan = sim.newVolumePlan({ chapters: 12 });
+    Object.assign(plan.slots[0], { eventId: "evt-quiet-respite", month: 9, score: 99, reason: "舊事件的分數" });
+    sim.editSlot(plan, catalog, { slot: 1, event: "cal-school-festival" });
+    assert.equal(plan.slots[0].eventId, "cal-school-festival");
+    assert.equal(plan.slots[0].month, 10);
+    assert.equal(plan.slots[0].score, 0);
+    assert.equal(plan.slots[0].reason, "");
+    assert.deepEqual(sim.validatePlan(plan, catalog).errors, []);
+  });
+
+  it("keeps an explicit month for a flexible calendar event", () => {
+    const plan = sim.newVolumePlan({ chapters: 12 });
+    sim.editSlot(plan, catalog, { slot: 2, event: "cal-national-competition", month: 5 });
+    assert.equal(plan.slots[1].month, 5);
+    assert.deepEqual(sim.validatePlan(plan, catalog).errors, []);
+  });
+
+  it("rejects an unknown event", () => {
+    const plan = sim.newVolumePlan({ chapters: 12 });
+    assert.throws(() => sim.editSlot(plan, catalog, { slot: 1, event: "evt-nope" }), /未知事件/);
+  });
+
+  it("rejects a slot outside 1..12", () => {
+    const plan = sim.newVolumePlan({ chapters: 12 });
+    assert.throws(() => sim.editSlot(plan, catalog, { slot: 13 }), /1\.\.12/);
+  });
+});
+
+describe("story-sim person state files", () => {
+  it("validates a directory and warns about a dangling relation", () => {
+    const dir = mkdtempSync(join(tmpdir(), "story-sim-"));
+    try {
+      const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
+      npc.relations = [{ target: "nobody-here", attitude: 10 }];
+      writeFileSync(join(dir, npc.character + ".json"), JSON.stringify(npc));
+      const report = sim.validatePersonDir(dir, catalog);
+      assert.deepEqual(report.errors, []);
+      assert.ok(report.warnings.some((item) => item.code === "dangling-relation"));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects a file whose character does not match its name", () => {
+    const dir = mkdtempSync(join(tmpdir(), "story-sim-"));
+    try {
+      const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
+      writeFileSync(join(dir, "wrong-name.json"), JSON.stringify(npc));
+      const report = sim.validatePersonDir(dir, catalog);
+      assert.ok(report.errors.some((item) => item.where.startsWith("wrong-name.json") && item.code === "schema"));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("never gives a minor measurements or an intimacy profile", () => {
+    for (let seed = 1; seed <= 30; seed += 1) {
+      const npc = sim.generateNpc(catalog, { seed, age: 17 });
+      assert.equal(npc.intimacy, null);
+      assert.equal(npc.appearance.measurements, undefined);
+      assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
+    }
   });
 });
