@@ -1,7 +1,7 @@
-import type { WorkbenchMode } from "./file-activity.js";
+import { DEFAULT_WORKBENCH_MODE, WORKBENCH_MODES, type WorkbenchMode } from "./file-activity.js";
 import type { WorkbenchPreferenceStorage } from "./workbench-presence.js";
 
-export const WORKBENCH_MODES = ["story"] as const satisfies readonly WorkbenchMode[];
+export { WORKBENCH_MODES };
 
 /** Keep canonical order and a reachable navigation even after invalid site data. */
 export function visibleWorkbenchModes(value: unknown): readonly WorkbenchMode[] {
@@ -11,7 +11,7 @@ export function visibleWorkbenchModes(value: unknown): readonly WorkbenchMode[] 
 }
 
 export function resolveVisibleWorkbench(current: WorkbenchMode, modes: readonly WorkbenchMode[]): WorkbenchMode {
-  return modes.includes(current) ? current : modes[0] ?? "story";
+  return modes.includes(current) ? current : modes[0] ?? DEFAULT_WORKBENCH_MODE;
 }
 
 export function workbenchModesKey(cwd: string): string {

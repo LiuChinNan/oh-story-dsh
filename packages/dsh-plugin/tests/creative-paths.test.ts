@@ -4,11 +4,15 @@ import {
   SHORT_STORY_FILES,
   SHORT_STORY_FILE_SET,
   creativeRootDirectory,
+  creativeRootForPath,
   editableCreativePath,
   isCreativeRootPath,
   isMultiBookStoryPath,
   isPublishRootFile,
-  isStoryDirectory
+  isStoryDirectory,
+  isTrackingPath,
+  isTrackingStatePath,
+  resolveRelativeSegments
 } from "../src/creative-paths.js";
 
 describe("creative paths: English story layout", () => {
@@ -59,5 +63,35 @@ describe("creative paths: English story layout", () => {
     expect(editableCreativePath("chapters/cover.png")).toBe(false);
     expect(CREATIVE_DIRECTORIES).toContain("chapters");
     expect(CREATIVE_DIRECTORIES).toContain("deconstructions");
+  });
+
+  it("exposes one creative-root rule for path matching and for resolved targets", () => {
+    for (const path of ["我的书/正文/第001章.md", "正文.md", "发布资料-番茄.md", "a/b/c/d/大纲/x.md"]) {
+      expect(creativeRootForPath(path)).toBe(creativeRootDirectory(path));
+      expect(isCreativeRootPath(path)).toBe(true);
+    }
+    expect(creativeRootForPath("正文.md")).toBe("");
+    expect(creativeRootForPath("笔记.md")).toBeUndefined();
+    // Only the resolved-target view rejects unsafe paths; matching alone does not.
+    expect(creativeRootForPath("../正文/逃逸.md")).toBe("../正文");
+    expect(creativeRootDirectory("../正文/逃逸.md")).toBeUndefined();
+  });
+
+  it("shares one Tracking vocabulary between directory detection and state-file reads", () => {
+    expect(isTrackingPath("tracking/context.md")).toBe(true);
+    expect(isTrackingPath("追踪/records/第1章.md")).toBe(true);
+    expect(isTrackingPath("我的书/tracking/context.md")).toBe(true);
+    expect(isTrackingPath("正文/第1章.md")).toBe(false);
+    expect(isTrackingStatePath("tracking/_tracking-state.json")).toBe(true);
+    expect(isTrackingStatePath("我的书/追踪/_tracking-state.json")).toBe(true);
+    expect(isTrackingStatePath("tracking/context.md")).toBe(false);
+    expect(isTrackingStatePath("_tracking-state.json")).toBe(false);
+  });
+
+  it("resolves dot segments identically for source paths and workspace-relative paths", () => {
+    expect(resolveRelativeSegments(["a", ".", "b", "..", "c"])).toEqual(["a", "c"]);
+    expect(resolveRelativeSegments(["", "a"])).toEqual(["a"]);
+    expect(resolveRelativeSegments(["a", ".."])).toEqual([]);
+    expect(resolveRelativeSegments(["..", "a"])).toBeUndefined();
   });
 });

@@ -281,6 +281,13 @@ describe("official DSH file activity", () => {
     expect(workbenchModeForPath("正文/第001章.md")).toBe("story");
   });
 
+  it("matches the workbench mode through the same creative-root rule as the host", () => {
+    expect(workbenchModeForPath("插画/角色.png")).toBe("story");
+    expect(workbenchModeForPath("a/b/c/d/大纲/x.md")).toBe("story");
+    expect(workbenchModeForPath("a/b/c/d/e/正文/第001章.md")).toBeUndefined();
+    expect(workbenchModeForPath("笔记.md")).toBeUndefined();
+  });
+
   it("recognizes an Oh Story short story kept as three files at the workspace root", () => {
     const cwd = "/books/short";
     for (const name of ["正文.md", "设定.md", "小节大纲.md"]) {

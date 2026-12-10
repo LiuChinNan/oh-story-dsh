@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { readFile, realpath as nodeRealpath, stat as nodeStat } from "node:fs/promises";
-import { dirname, isAbsolute, relative, resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 import type { Context } from "@deepseek-ai/cordis";
@@ -17,14 +17,30 @@ import {
   editableCreativePath,
   isCreativeRootPath,
   isPublishRootFile,
+  isStoryDirectory,
+  isTrackingStatePath,
   MAX_BOOK_PREFIX_DEPTH,
   pathExtension,
   ROOT_FILES,
   safeRelativePath,
-  SHORT_STORY_FILES,
-  SKIPPED_SCAN_DIRECTORIES,
-  STORY_DIRECTORIES
+  SHORT_STORY_FILE_SET,
+  SKIPPED_SCAN_DIRECTORIES
 } from "./creative-paths.js";
+import {
+  OH_STORY_API_PREFIX,
+  OH_STORY_PLUGIN_NAME,
+  WELCOME_GUIDE_DEFAULT,
+  WORKBENCH_CSS_API_PATH,
+  WORKBENCH_ROUTES,
+  WORKBENCH_STYLESHEET_ID,
+  type WorkbenchRoute,
+  type WorkspaceFile,
+  type WorkspacePayload
+} from "./plugin-contract.js";
+import { isStrictlyInside } from "./path-utils.js";
+
+export { WORKBENCH_CSS_API_PATH };
+export type { WorkspaceFile, WorkspacePayload };
 
 const MEDIA_TYPES: ReadonlyMap<string, string> = new Map([
   [".png", "image/png"], [".jpg", "image/jpeg"], [".jpeg", "image/jpeg"], [".webp", "image/webp"], [".gif", "image/gif"],
@@ -56,22 +72,6 @@ interface ConnectionFetchService {
   } | undefined;
 }
 
-export interface WorkspaceFile {
-  readonly path: string;
-  readonly bytes: number;
-  readonly version: string;
-  readonly kind: "text" | "media";
-  readonly mimeType?: string | undefined;
-}
-
-export interface WorkspacePayload {
-  readonly cwd: string;
-  readonly files: readonly WorkspaceFile[];
-  readonly truncated: boolean;
-  readonly metadataErrors: readonly string[];
-  readonly welcomeGuide: boolean;
-}
-
 interface WorkspaceRealm {
   readonly sessionId: string;
   readonly agent: Agent;
@@ -90,9 +90,6 @@ interface ReadFileResult {
 class WorkspaceHttpError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
-
-/** Canonical DSH `connection.fetch.register` path for the combined workbench CSS asset. */
-export const WORKBENCH_CSS_API_PATH = "/api/oh-story/workbench.css";
 
 export interface WorkbenchStylesheetAsset {
   readonly css: string;
@@ -200,6 +197,21 @@ function stringifyHeaders(headers: Readonly<Record<string, string | number>>): R
   return out;
 }
 
+/** RFC 9110 416 for a well-formed but unsatisfiable range; `undefined` means the total is unknown. */
+function rangeNotSatisfiableResponse(
+  totalSize: number | undefined,
+  extraHeaders: Readonly<Record<string, string | number>> = {}
+): Response {
+  return new Response(null, {
+    status: 416,
+    headers: stringifyHeaders({
+      "content-range": totalSize === undefined ? "bytes */*" : `bytes */${String(totalSize)}`,
+      "cache-control": "no-store",
+      ...extraHeaders
+    })
+  });
+}
+
 function jsonResponse(status: number, value: unknown): Response {
   const body = `${JSON.stringify(value)}\n`;
   return new Response(body, {
@@ -222,10 +234,7 @@ function mediaBytesResponse(
 ): Response {
   const range = parseByteRange(rangeHeader, bytes.byteLength);
   if (range === null) {
-    return new Response(null, {
-      status: 416,
-      headers: stringifyHeaders({ "content-range": `bytes */${String(bytes.byteLength)}`, "cache-control": "no-store", ...extraHeaders })
-    });
+    return rangeNotSatisfiableResponse(bytes.byteLength, extraHeaders);
   }
   const start = range?.start ?? 0;
   const end = range?.end ?? bytes.byteLength - 1;
@@ -247,8 +256,7 @@ async function hostWorkspaceFile(realm: WorkspaceRealm, target: FsTarget, expect
     nodeRealpath(realm.fs.processPath(realm.root)),
     nodeRealpath(realm.fs.processPath(target))
   ]);
-  const inside = relative(root, path);
-  if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) return undefined;
+  if (!isStrictlyInside(root, path)) return undefined;
   const local = await nodeStat(path);
   return local.isFile() && local.size === expectedSize ? path : undefined;
 }
@@ -268,10 +276,7 @@ async function workspaceMediaResponse(
   if (expectedSize !== undefined) {
     const range = parseByteRange(rangeHeader, expectedSize);
     if (range === null) {
-      return new Response(null, {
-        status: 416,
-        headers: stringifyHeaders({ "content-range": `bytes */${String(expectedSize)}`, "cache-control": "no-store", ...extraHeaders })
-      });
+      return rangeNotSatisfiableResponse(expectedSize, extraHeaders);
     }
     // A remote filesystem may expose a process path this web host cannot read; stream locally when
     // host-visible, otherwise fall back to DSH's bounded byte-range / binary API.
@@ -303,10 +308,7 @@ async function workspaceMediaResponse(
       const rawChunk = await realm.fs.readByteRange(target, { offset: range.start, length }, signal);
       const chunk = rawChunk.byteLength > length ? rawChunk.subarray(0, length) : rawChunk;
       if (chunk.byteLength === 0) {
-        return new Response(null, {
-          status: 416,
-          headers: stringifyHeaders({ "content-range": "bytes */*", "cache-control": "no-store", ...extraHeaders })
-        });
+        return rangeNotSatisfiableResponse(undefined, extraHeaders);
       }
       const actualRange: ByteRange = { start: range.start, end: range.start + chunk.byteLength - 1 };
       const totalSize = chunk.byteLength < length ? actualRange.end + 1 : expectedSize;
@@ -522,7 +524,6 @@ async function listFiles(realm: WorkspaceRealm, signal?: AbortSignal): Promise<{
 
   // Discover multi-book novel subdirectories (2nd-level `{书名}/正文/` etc., plus `.active-book` up to depth 4).
   const bookRoots = new Set<string>();
-  const creativeDirSet = new Set<string>(CREATIVE_DIRECTORIES);
   const activeBookRaw = await workspaceText(realm, ".active-book", 4_096, signal).catch(() => undefined);
   const activeBookLine = activeBookRaw?.split(/\r?\n/u).map((line) => line.trim()).find((line) => line !== "");
   const activeBook = activeBookLine?.replaceAll("\\", "/").replace(/^(?:\.\/)+/u, "").replace(/\/+$/u, "");
@@ -530,7 +531,7 @@ async function listFiles(realm: WorkspaceRealm, signal?: AbortSignal): Promise<{
     const parts = activeBook.split("/");
     if (
       parts.length <= MAX_BOOK_PREFIX_DEPTH
-      && !parts.some((segment) => SKIPPED_SCAN_DIRECTORIES.has(segment) || creativeDirSet.has(segment))
+      && !parts.some((segment) => SKIPPED_SCAN_DIRECTORIES.has(segment) || isStoryDirectory(segment))
     ) {
       bookRoots.add(activeBook);
     }
@@ -543,7 +544,7 @@ async function listFiles(realm: WorkspaceRealm, signal?: AbortSignal): Promise<{
       const info = entry.version === undefined || entry.size === undefined ? await realm.fs.stat(entry.target, signal) : undefined;
       const version = entry.version ?? info?.version;
       if (version !== undefined) pushFile({ path: entry.name, bytes: entry.size ?? info?.size ?? 0, version, kind: "text" });
-    } else if (!creativeDirSet.has(entry.name)) {
+    } else if (!isStoryDirectory(entry.name)) {
       const bookDirectory = entry.type === "directory" ? entry.target : entry.type === "file" ? undefined : await directoryEntryTarget(realm, entry, signal);
       if (bookDirectory !== undefined && (bookRoots.has(entry.name) || await isNovelBookDirectory(realm, bookDirectory, signal))) {
         bookRoots.add(entry.name);
@@ -556,16 +557,14 @@ async function listFiles(realm: WorkspaceRealm, signal?: AbortSignal): Promise<{
     const bookTarget = await realm.fs.resolve(book, resolveOpts).catch(() => undefined);
     if (bookTarget === undefined || !realm.fs.contains(realm.root, bookTarget)) continue;
     const bookEntries = await realm.fs.listDir(bookTarget, signal).catch(() => []);
-    const storyDirSet = new Set<string>(STORY_DIRECTORIES);
-    const shortFileSet = new Set<string>(SHORT_STORY_FILES);
     for (const entry of bookEntries) {
       if (truncated) break;
       if (entry.name.startsWith(".") || SKIPPED_SCAN_DIRECTORIES.has(entry.name) || !realm.fs.contains(realm.root, entry.target)) continue;
       const childPath = `${book}/${entry.name}`;
       const childDirectory = entry.type === "directory" ? entry.target : entry.type === "file" ? undefined : await directoryEntryTarget(realm, entry, signal);
-      if (childDirectory !== undefined && storyDirSet.has(entry.name)) {
+      if (childDirectory !== undefined && isStoryDirectory(entry.name)) {
         await walk(childPath, childDirectory, 2);
-      } else if (entry.type === "file" && (shortFileSet.has(entry.name) || isPublishRootFile(entry.name))) {
+      } else if (entry.type === "file" && (SHORT_STORY_FILE_SET.has(entry.name) || isPublishRootFile(entry.name))) {
         const info = entry.version === undefined || entry.size === undefined ? await realm.fs.stat(entry.target, signal) : undefined;
         const version = entry.version ?? info?.version;
         if (version !== undefined) pushFile({ path: childPath, bytes: entry.size ?? info?.size ?? 0, version, kind: "text" });
@@ -621,7 +620,7 @@ function mapFsError(error: unknown): WorkspaceHttpError | undefined {
 
 function errorToFetchResponse(context: Context, error: unknown): Response {
   const mapped = error instanceof WorkspaceHttpError ? error : mapFsError(error);
-  if (mapped === undefined) context.logger("oh-story").error("workspace route failed", error);
+  if (mapped === undefined) context.logger(OH_STORY_PLUGIN_NAME).error("workspace route failed", error);
   return jsonResponse(mapped?.status ?? 500, { error: mapped?.message ?? "Oh Story workspace operation failed." });
 }
 
@@ -661,26 +660,25 @@ async function handleStylesheetFetch(request: Request): Promise<Response> {
 
 async function handleApiFetch(
   context: Context,
-  routeName: string,
+  routeName: WorkbenchRoute,
   request: Request,
   options: WorkspaceRouteOptions
 ): Promise<Response> {
   const signal = request.signal;
   const url = new URL(request.url);
   try {
-    if (routeName === "workbench.css" && (request.method === "GET" || request.method === "HEAD")) {
+    if (routeName === WORKBENCH_ROUTES.stylesheet && (request.method === "GET" || request.method === "HEAD")) {
       return await handleStylesheetFetch(request);
     }
-    if (routeName === "config" && request.method === "GET") {
-      return jsonResponse(200, { welcomeGuide: options.welcomeGuide?.() ?? true });
+    if (routeName === WORKBENCH_ROUTES.config && request.method === "GET") {
+      return jsonResponse(200, { welcomeGuide: options.welcomeGuide?.() ?? WELCOME_GUIDE_DEFAULT });
     }
-    if (routeName === "workspace" && request.method === "GET") {
+    if (routeName === WORKBENCH_ROUTES.workspace && request.method === "GET") {
       const realm = await workspaceRealm(context, url, signal);
       const { files, truncated } = await listFiles(realm, signal);
       const trackingPaths = files
         .map((file) => file.path)
-        .filter((path) => path === "tracking/_tracking-state.json" || path.endsWith("/tracking/_tracking-state.json")
-          || path === "追踪/_tracking-state.json" || path.endsWith("/追踪/_tracking-state.json"));
+        .filter(isTrackingStatePath);
       const trackingErrors = await Promise.all(trackingPaths.map((path) => metadataError(realm, files, path, options.maxBytes, signal)));
       const metadataErrors = trackingErrors.filter((value): value is string => value !== undefined);
       const payload: WorkspacePayload = {
@@ -688,18 +686,18 @@ async function handleApiFetch(
         files,
         truncated,
         metadataErrors,
-        welcomeGuide: options.welcomeGuide?.() ?? true
+        welcomeGuide: options.welcomeGuide?.() ?? WELCOME_GUIDE_DEFAULT
       };
       return jsonResponse(200, payload);
     }
-    if (routeName === "file" && request.method === "GET") {
+    if (routeName === WORKBENCH_ROUTES.file && request.method === "GET") {
       const realm = await workspaceRealm(context, url, signal);
       const path = url.searchParams.get("path");
       if (path === null) throw new WorkspaceHttpError(400, "缺少文件路径。");
       const file = await readVersionedFile(realm.fs, await creativeTarget(realm, path, "text", signal), options.maxBytes, signal);
       return jsonResponse(200, { path, ...file });
     }
-    if (routeName === "media" && (request.method === "GET" || request.method === "HEAD")) {
+    if (routeName === WORKBENCH_ROUTES.media && (request.method === "GET" || request.method === "HEAD")) {
       const realm = await workspaceRealm(context, url, signal);
       const path = url.searchParams.get("path");
       if (path === null) throw new WorkspaceHttpError(400, "缺少媒体文件路径。");
@@ -715,7 +713,7 @@ async function handleApiFetch(
         signal
       );
     }
-    if (routeName === "file" && (request.method === "PUT" || request.method === "POST")) {
+    if (routeName === WORKBENCH_ROUTES.file && (request.method === "PUT" || request.method === "POST")) {
       const realm = await workspaceRealm(context, url, signal);
       const path = url.searchParams.get("path");
       if (path === null) throw new WorkspaceHttpError(400, "缺少文件路径。");
@@ -744,34 +742,34 @@ function buildConnectionFetchRoutes(
 ): readonly ConnectionFetchRouteSpec[] {
   return [
     {
-      path: "/api/oh-story/config",
+      path: `${OH_STORY_API_PREFIX}/${WORKBENCH_ROUTES.config}`,
       methods: ["GET"],
       requestBody: "buffered",
-      fetch: (request) => handleApiFetch(context, "config", request, options)
+      fetch: (request) => handleApiFetch(context, WORKBENCH_ROUTES.config, request, options)
     },
     {
-      path: "/api/oh-story/workspace",
+      path: `${OH_STORY_API_PREFIX}/${WORKBENCH_ROUTES.workspace}`,
       methods: ["GET"],
       requestBody: "buffered",
-      fetch: (request) => handleApiFetch(context, "workspace", request, options)
+      fetch: (request) => handleApiFetch(context, WORKBENCH_ROUTES.workspace, request, options)
     },
     {
-      path: "/api/oh-story/file",
+      path: `${OH_STORY_API_PREFIX}/${WORKBENCH_ROUTES.file}`,
       methods: ["GET", "POST"],
       requestBody: "buffered",
-      fetch: (request) => handleApiFetch(context, "file", request, options)
+      fetch: (request) => handleApiFetch(context, WORKBENCH_ROUTES.file, request, options)
     },
     {
-      path: "/api/oh-story/media",
+      path: `${OH_STORY_API_PREFIX}/${WORKBENCH_ROUTES.media}`,
       methods: ["GET", "HEAD"],
       requestBody: "buffered",
-      fetch: (request) => handleApiFetch(context, "media", request, options)
+      fetch: (request) => handleApiFetch(context, WORKBENCH_ROUTES.media, request, options)
     },
     {
       path: WORKBENCH_CSS_API_PATH,
       methods: ["GET", "HEAD"],
       requestBody: "buffered",
-      fetch: (request) => handleApiFetch(context, "workbench.css", request, options)
+      fetch: (request) => handleApiFetch(context, WORKBENCH_ROUTES.stylesheet, request, options)
     }
   ];
 }
@@ -806,14 +804,14 @@ export function registerWorkspaceRoute(context: Context, options: WorkspaceRoute
 
   if (typeof (context as { on?: unknown }).on === "function") {
     context.on("webserver/index-inject", (table) => {
-      const baseHref = "api/oh-story/workbench.css";
+      const baseHref = WORKBENCH_CSS_API_PATH.replace(/^\//u, "");
       const href = cachedWorkbenchStylesheet !== undefined
         ? `${baseHref}?v=${cachedWorkbenchStylesheet.version}`
         : baseHref;
       table.push({
         kind: "html",
         placement: "head",
-        html: `<link id="oh-story-workbench-css" rel="stylesheet" href="${href}">`
+        html: `<link id="${WORKBENCH_STYLESHEET_ID}" rel="stylesheet" href="${href}">`
       });
     });
   }

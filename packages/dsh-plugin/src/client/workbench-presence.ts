@@ -5,6 +5,8 @@
  * take the layout back.
  */
 
+import { WELCOME_GUIDE_DEFAULT } from "../plugin-contract.js";
+
 export type WorkbenchPreference = "open" | "closed";
 
 export interface WorkbenchWorkspace {
@@ -31,17 +33,27 @@ export function workbenchPreferenceKey(cwd: string): string {
 
 /** The DSH Session Store is not persisted, so the choice is kept per workspace instead. */
 export function readWorkbenchPreference(storage: WorkbenchPreferenceStorage | undefined, cwd: string | undefined): WorkbenchPreference | undefined {
-  if (storage === undefined || cwd === undefined) return undefined;
+  return cwd === undefined ? undefined : readPreference(storage, workbenchPreferenceKey(cwd));
+}
+
+export function writeWorkbenchPreference(storage: WorkbenchPreferenceStorage | undefined, cwd: string | undefined, preference: WorkbenchPreference): void {
+  if (cwd === undefined) return;
+  writePreference(storage, workbenchPreferenceKey(cwd), preference);
+}
+
+/** One encoding for every stored workbench preference: the values are `open` and `closed`. */
+function readPreference(storage: WorkbenchPreferenceStorage | undefined, key: string): WorkbenchPreference | undefined {
+  if (storage === undefined) return undefined;
   let value: string | null;
-  try { value = storage.getItem(workbenchPreferenceKey(cwd)); }
+  try { value = storage.getItem(key); }
   catch { return undefined; }
   return value === "open" || value === "closed" ? value : undefined;
 }
 
-export function writeWorkbenchPreference(storage: WorkbenchPreferenceStorage | undefined, cwd: string | undefined, preference: WorkbenchPreference): void {
-  if (storage === undefined || cwd === undefined) return;
+function writePreference(storage: WorkbenchPreferenceStorage | undefined, key: string, preference: WorkbenchPreference): void {
+  if (storage === undefined) return;
   // Private windows and blocked site data refuse to persist; the Session still keeps the choice.
-  try { storage.setItem(workbenchPreferenceKey(cwd), preference); }
+  try { storage.setItem(key, preference); }
   catch { /* the Session Store remains the in-session authority */ }
 }
 
@@ -65,17 +77,11 @@ export interface WelcomeGuideResolutionInput {
 }
 
 export function readWelcomeGuidePreference(storage: WorkbenchPreferenceStorage | undefined): WorkbenchPreference | undefined {
-  if (storage === undefined) return undefined;
-  let value: string | null;
-  try { value = storage.getItem(WELCOME_GUIDE_STORAGE_KEY); }
-  catch { return undefined; }
-  return value === "open" || value === "closed" ? value : undefined;
+  return readPreference(storage, WELCOME_GUIDE_STORAGE_KEY);
 }
 
 export function writeWelcomeGuidePreference(storage: WorkbenchPreferenceStorage | undefined, enabled: boolean): void {
-  if (storage === undefined) return;
-  try { storage.setItem(WELCOME_GUIDE_STORAGE_KEY, enabled ? "open" : "closed"); }
-  catch { /* in-memory state keeps the choice when site data is blocked */ }
+  writePreference(storage, WELCOME_GUIDE_STORAGE_KEY, enabled ? "open" : "closed");
 }
 
 /**
@@ -87,7 +93,7 @@ export function writeWelcomeGuidePreference(storage: WorkbenchPreferenceStorage 
 export function resolveWelcomeGuideEnabled(input: WelcomeGuideResolutionInput): boolean {
   if (input.optimisticValue !== undefined) return input.optimisticValue;
   if (input.formStatus === "loading") return false;
-  if (input.formStatus === "ready" && input.writable) return input.hostValue !== false;
+  if (input.formStatus === "ready" && input.writable) return input.hostValue ?? WELCOME_GUIDE_DEFAULT;
   if (input.hostValue === false || input.workspaceWelcomeGuide === false) return false;
   if (input.localPreference !== undefined) return input.localPreference === "open";
   if (input.hostValue === undefined && input.workspaceWelcomeGuide === undefined) return false;

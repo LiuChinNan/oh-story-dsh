@@ -426,13 +426,21 @@ function parseListBlock(lines: readonly string[], startIndex: number): { readonl
 }
 
 const FENCE = /^(`{3,}|~{3,})\s*([^\s`~]*)(?:\s+[^\n]*)?$/u;
+const HEADING = /^(#{1,6})\s+(.+)$/u;
+const RULE = /^(?:-{3,}|\*{3,}|_{3,})\s*$/u;
+const QUOTE = /^>\s?/u;
+
+/** One closing-fence rule for comment stripping and block parsing. */
+function fenceClose(marker: string): RegExp {
+  return new RegExp(`^${marker[0] ?? "`"}{${String(marker.length)},}\\s*$`, "u");
+}
 
 function beginsBlock(lines: readonly string[], index: number): boolean {
   const line = lines[index] ?? "";
   return FENCE.test(line)
-    || /^#{1,6}\s+/u.test(line)
-    || /^(?:-{3,}|\*{3,}|_{3,})\s*$/u.test(line)
-    || /^>\s?/u.test(line)
+    || HEADING.test(line)
+    || RULE.test(line)
+    || QUOTE.test(line)
     || matchListLine(line) !== undefined
     || parseTableHeader(line, lines[index + 1]) !== undefined;
 }
@@ -459,7 +467,7 @@ function withoutHtmlComments(lines: readonly string[]): string[] {
     const line = lines[lineIndex] ?? "";
     if (fence !== undefined) {
       output.push(line);
-      if (new RegExp(`^${fence[0] ?? "`"}{${String(fence.length)},}\\s*$`, "u").test(line)) fence = undefined;
+      if (fenceClose(fence).test(line)) fence = undefined;
       continue;
     }
     if (!inComment && FENCE.test(line)) {
@@ -510,8 +518,7 @@ export function parseMarkdownBlocks(markdown: string): MarkdownBlock[] {
     const fence = FENCE.exec(line);
     if (fence !== null) {
       const marker = fence[1] ?? "```";
-      const markerCharacter = marker[0] ?? "`";
-      const closing = new RegExp(`^${markerCharacter}{${String(marker.length)},}\\s*$`, "u");
+      const closing = fenceClose(marker);
       const code: string[] = [];
       index += 1;
       while (index < lines.length && !closing.test(lines[index] ?? "")) { code.push(lines[index] ?? ""); index += 1; }
@@ -520,13 +527,13 @@ export function parseMarkdownBlocks(markdown: string): MarkdownBlock[] {
       continue;
     }
 
-    const heading = /^(#{1,6})\s+(.+)$/u.exec(line);
+    const heading = HEADING.exec(line);
     if (heading !== null) {
       result.push({ kind: "heading", text: heading[2] ?? "", level: heading[1]?.length ?? 1 });
       index += 1;
       continue;
     }
-    if (/^(?:-{3,}|\*{3,}|_{3,})\s*$/u.test(line)) { result.push({ kind: "rule" }); index += 1; continue; }
+    if (RULE.test(line)) { result.push({ kind: "rule" }); index += 1; continue; }
 
     const tableHeader = parseTableHeader(line, lines[index + 1]);
     if (tableHeader !== undefined) {
@@ -541,10 +548,10 @@ export function parseMarkdownBlocks(markdown: string): MarkdownBlock[] {
       continue;
     }
 
-    if (/^>\s?/u.test(line)) {
+    if (QUOTE.test(line)) {
       const quote: string[] = [];
-      while (index < lines.length && /^>\s?/u.test(lines[index] ?? "")) {
-        quote.push((lines[index] ?? "").replace(/^>\s?/u, ""));
+      while (index < lines.length && QUOTE.test(lines[index] ?? "")) {
+        quote.push((lines[index] ?? "").replace(QUOTE, ""));
         index += 1;
       }
       result.push({ kind: "quote", lines: quote });

@@ -1,7 +1,9 @@
 import { readdir, readFile, realpath } from "node:fs/promises";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { defineTool, type ToolDefinition, type ToolGuard, type ToolRuntime } from "@deepseek-ai/dsh-tools";
 import { defaultBundledSkillRoot } from "./skill-provider.js";
+import { AGENT_REFERENCES_DIRECTORY, BUNDLED_REFERENCE_PREFIX, STORY_SETUP_SKILL } from "./bundled-paths.js";
+import { isStrictlyInside } from "./path-utils.js";
 
 export const OH_STORY_REFERENCE_TOOL_NAME = "oh_story_bundled_reference";
 
@@ -22,27 +24,26 @@ async function collectMarkdown(root: string, directory = root): Promise<string[]
 
 async function bundledReferences(storySetupRoot: string): Promise<readonly BundledReference[]> {
   const root = await realpath(resolve(storySetupRoot));
-  const referenceRoot = await realpath(join(root, "references", "agent-references"));
-  const referenceDirectory = relative(root, referenceRoot);
-  if (referenceDirectory === "" || referenceDirectory.startsWith("..") || isAbsolute(referenceDirectory)) {
+  const referenceRoot = await realpath(join(root, AGENT_REFERENCES_DIRECTORY));
+  if (!isStrictlyInside(root, referenceRoot)) {
     throw new Error("Bundled Oh Story reference directory escaped its package root.");
   }
   const values = await Promise.all((await collectMarkdown(referenceRoot)).map(async (path): Promise<BundledReference> => {
     const canonicalPath = await realpath(path);
     const inside = relative(referenceRoot, canonicalPath);
-    if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) {
+    if (!isStrictlyInside(referenceRoot, canonicalPath)) {
       throw new Error(`Bundled Oh Story reference escaped its package root: ${path}`);
     }
     return {
       canonicalPath,
-      name: `story-setup/references/agent-references/${inside.replaceAll("\\", "/")}`
+      name: `${BUNDLED_REFERENCE_PREFIX}/${inside.replaceAll("\\", "/")}`
     };
   }));
   return values.sort((left, right) => left.name.localeCompare(right.name));
 }
 
 export async function createOhStoryReferenceTool(
-  storySetupRoot = join(defaultBundledSkillRoot(), "story-setup")
+  storySetupRoot = join(defaultBundledSkillRoot(), STORY_SETUP_SKILL)
 ): Promise<ToolDefinition> {
   const references = await bundledReferences(storySetupRoot);
   if (references.length === 0) throw new Error("No bundled Oh Story references were found.");

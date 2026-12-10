@@ -6,14 +6,15 @@ import type {
   ToolCallBlock
 } from "@deepseek-ai/dsh-client-ui-conversation/client";
 import {
+  creativeRootForPath,
   editableCreativePath,
   isCreativeRootPath,
   isMultiBookStoryPath,
   isPublishRootFile,
-  isStoryDirectory,
   safeRelativePath,
   SHORT_STORY_FILE_SET
 } from "../creative-paths.js";
+import { FILE_MUTATION_TOOLS } from "../plugin-contract.js";
 
 export type MutationToolName = "write" | "edit" | "str_replace_editor";
 
@@ -34,7 +35,10 @@ interface JsonStringPrefix {
   readonly complete: boolean;
 }
 
-export type WorkbenchMode = "story";
+/** Every workbench mode in navigation order; the union and the label map derive from it. */
+export const WORKBENCH_MODES = ["story"] as const;
+export type WorkbenchMode = (typeof WORKBENCH_MODES)[number];
+export const DEFAULT_WORKBENCH_MODE: WorkbenchMode = WORKBENCH_MODES[0];
 
 const WORKBENCH_LABELS: Readonly<Record<WorkbenchMode, string>> = {
   story: "小说"
@@ -50,7 +54,7 @@ export interface WorkspaceFilePath {
 
 /** Oh Story short fiction: one book as three files at the workspace root. */
 export const SHORT_STORY_FILES: ReadonlySet<string> = SHORT_STORY_FILE_SET;
-const MUTATING_CALLS = new Set(["write", "edit", "str_replace_editor", "apply_patch", "bash", "run_code", "oh_story_role"]);
+const MUTATING_CALLS = new Set<string>([...FILE_MUTATION_TOOLS, "bash", "run_code", "oh_story_role"]);
 
 /** Read the latest running Assistant step, including tool-only steps hidden from the Chat list. */
 export function streamingAssistant(timeline: ConversationTimelineSnapshot): PartialAssistant | null {
@@ -110,7 +114,7 @@ function completedString(raw: string, key: string): string | undefined {
   return value?.complete === true ? value.value : undefined;
 }
 
-function parsedArgs(raw: string): Record<string, unknown> | undefined {
+export function parsedArgs(raw: string): Record<string, unknown> | undefined {
   try {
     const value = JSON.parse(raw) as unknown;
     return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
@@ -320,10 +324,7 @@ export function creativeRelativePath(path: string | undefined, cwd: string | und
 
 export function workbenchModeForPath(path: string | undefined): WorkbenchMode | undefined {
   if (path === undefined || path === "") return undefined;
-  if (SHORT_STORY_FILE_SET.has(path) || isPublishRootFile(path) || isMultiBookStoryPath(path)) return "story";
-  const directory = path.split("/", 1)[0];
-  if (directory !== undefined && isStoryDirectory(directory)) return "story";
-  return undefined;
+  return creativeRootForPath(path) === undefined ? undefined : "story";
 }
 
 /** Human-facing Chinese label for a creative workspace file activity (Story v0.11.0). */

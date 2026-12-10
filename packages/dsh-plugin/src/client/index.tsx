@@ -10,15 +10,19 @@ import type { PropsRenderSlots, PropsRuntime, PropsStore } from "@deepseek-ai/ds
 import type { ToolCallViewProps } from "@deepseek-ai/dsh-client-ui-tool/client";
 import { Component, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { isPublishRootFile, isTrackingPath, resolveRelativeSegments } from "../creative-paths.js";
+import { OH_STORY_PLUGIN_NAME, WORKBENCH_ROUTES, WORKBENCH_STYLESHEET_ID, type WorkspaceFile, type WorkspaceFilePayload, type WorkspacePayload } from "../plugin-contract.js";
 import {
   adjacentStoryChapters,
   creativeRelativePath,
+  DEFAULT_WORKBENCH_MODE,
   fileActivityLabel,
   fileMutations,
   latestSettledMutation,
   latestSettledMutationTurn,
   mutatingCallIds,
   openTurn,
+  parsedArgs,
   preferredWorkbenchFile,
   previewMutation,
   sameUndispatchedCalls,
@@ -56,13 +60,12 @@ import { WorkbenchSettingsButton, WorkbenchSettingsPanel } from "./workbench-set
 import { endpoint, handleTabKey, ohStoryEndpointUrl } from "./workbench-ui.js";
 
 const workbenchModesStore = createWorkbenchModesStore(workbenchPreferenceStorage());
-const WORKBENCH_STYLESHEET_ID = "oh-story-workbench-css";
 const MAX_STYLESHEET_RETRIES = 3;
 
 function scheduleWorkbenchStylesheetRetry(doc: Document, failedLink: HTMLLinkElement, attempt: number): void {
   if (attempt >= MAX_STYLESHEET_RETRIES || failedLink.dataset.ohStoryCssRetrying === "1") return;
   failedLink.dataset.ohStoryCssRetrying = "1";
-  const baseUrl = ohStoryEndpointUrl("workbench.css");
+  const baseUrl = ohStoryEndpointUrl(WORKBENCH_ROUTES.stylesheet);
   globalThis.setTimeout(() => {
     if (doc.head == null) return;
     const current = doc.getElementById(WORKBENCH_STYLESHEET_ID);
@@ -127,7 +130,7 @@ function ensureWorkbenchStylesheet(doc: Document | null | undefined): void {
   link.id = WORKBENCH_STYLESHEET_ID;
   link.rel = "stylesheet";
   link.dataset.ohStoryCssRetries = "0";
-  link.href = ohStoryEndpointUrl("workbench.css");
+  link.href = ohStoryEndpointUrl(WORKBENCH_ROUTES.stylesheet);
   attachWorkbenchStylesheetListeners(doc, link, 0);
   doc.head.appendChild(link);
 }
@@ -200,18 +203,8 @@ function normalizeRelativeWorkspacePath(baseFilePath: string | undefined, rawSrc
   const cleaned = decoded.replaceAll("\\", "/");
   if (cleaned === "" || cleaned.startsWith("/") || /^[a-z][a-z0-9+.-]*:/iu.test(cleaned)) return undefined;
   const baseSegments = baseFilePath === undefined ? [] : baseFilePath.split("/").slice(0, -1);
-  const combined = [...baseSegments, ...cleaned.split("/")];
-  const resolved: string[] = [];
-  for (const segment of combined) {
-    if (segment === "" || segment === ".") continue;
-    if (segment === "..") {
-      if (resolved.length === 0) return undefined;
-      resolved.pop();
-    } else {
-      resolved.push(segment);
-    }
-  }
-  return resolved.length === 0 ? undefined : resolved.join("/");
+  const resolved = resolveRelativeSegments([...baseSegments, ...cleaned.split("/")]);
+  return resolved === undefined || resolved.length === 0 ? undefined : resolved.join("/");
 }
 
 class WorkbenchErrorBoundary extends Component<
@@ -233,7 +226,7 @@ class WorkbenchErrorBoundary extends Component<
   }
 }
 
-export const name = "oh-story";
+export const name = OH_STORY_PLUGIN_NAME;
 export const inject = ["slots", "sessions", "conversation"];
 
 declare module "@deepseek-ai/dsh-client-ui-slots" {
@@ -249,26 +242,6 @@ interface ConfigFormsService {
 
 let activeWelcomeGuideController = new WelcomeGuideController();
 
-interface WorkspaceFile {
-  readonly path: string;
-  readonly bytes: number;
-  readonly version: string;
-  readonly kind: "text" | "media";
-  readonly mimeType?: string | undefined;
-}
-interface WorkspacePayload {
-  readonly cwd: string;
-  readonly files: readonly WorkspaceFile[];
-  readonly truncated?: boolean | undefined;
-  readonly metadataErrors: readonly string[];
-  readonly welcomeGuide?: boolean | undefined;
-}
-interface FilePayload {
-  readonly path: string;
-  readonly content: string;
-  readonly bytes: number;
-  readonly version: string;
-}
 interface FileBuffer {
   readonly content: string;
   readonly saved: string;
@@ -287,8 +260,8 @@ interface FileBuffer {
 interface WorkbenchMemory {
   buffers: Record<string, FileBuffer>;
   workbenchPreference: WorkbenchPreference | undefined;
-  editorMode: "preview" | "source";
-  storyPane: "studio" | "chat";
+  editorMode: EditorMode;
+  storyPane: StoryPane;
   storyFilesOpen: boolean;
   storySidebarCollapsed: boolean;
   expanded: Record<string, boolean>;
@@ -339,7 +312,7 @@ function createWorkbenchStore() {
       storySidebarCollapsed: false,
       expanded: {},
       selected: undefined,
-      workbench: "story",
+      workbench: DEFAULT_WORKBENCH_MODE,
       settledMutation: undefined,
       hydrated: false
     }),
@@ -392,16 +365,14 @@ const GROUP_ORDER: Readonly<Record<WorkbenchMode, readonly string[]>> = {
 };
 
 const EDITOR_MODES = ["preview", "source"] as const;
+type EditorMode = (typeof EDITOR_MODES)[number];
+const STORY_PANES = ["studio", "chat"] as const;
+type StoryPane = (typeof STORY_PANES)[number];
 
 function groupForPath(path: string): string {
   if (SHORT_STORY_FILES.has(path)) return "短篇";
-  if (/^发布资料(?:-[^/]+)?\.md$/u.test(path)) return "发布资料";
+  if (isPublishRootFile(path)) return "发布资料";
   return path.split("/", 1)[0] ?? "其他";
-}
-
-function isTrackingPath(path: string | undefined): boolean {
-  return path !== undefined && (path.startsWith("追踪/") || path.includes("/追踪/")
-    || path.startsWith("tracking/") || path.includes("/tracking/"));
 }
 
 async function json<T>(response: Response): Promise<T> {
@@ -505,7 +476,7 @@ function useWorkspace(sessionId: string, live: boolean): {
   useEffect(() => {
     const controller = new AbortController();
     inFlight.current = controller;
-    void fetch(endpoint("workspace", sessionId), { signal: controller.signal })
+    void fetch(endpoint(WORKBENCH_ROUTES.workspace, sessionId), { signal: controller.signal })
       .then((response) => json<WorkspacePayload>(response))
       .then((payload) => {
         // Cleared only on success: a quiet refresh that fails again must not blink the error away.
@@ -700,9 +671,9 @@ function CreativeWorkbench({
     const rootResolved = normalizeRelativeWorkspacePath(undefined, trimmed);
     const matched = (relativeResolved === undefined ? undefined : workspace?.files.find((file) => file.path === relativeResolved))
       ?? (rootResolved === undefined ? undefined : workspace?.files.find((file) => file.path === rootResolved));
-    if (matched !== undefined) return endpoint("media", sessionId, matched.path, matched.version);
+    if (matched !== undefined) return endpoint(WORKBENCH_ROUTES.media, sessionId, matched.path, matched.version);
     const targetPath = relativeResolved ?? rootResolved;
-    return targetPath === undefined ? undefined : endpoint("media", sessionId, targetPath);
+    return targetPath === undefined ? undefined : endpoint(WORKBENCH_ROUTES.media, sessionId, targetPath);
   }, [selected, sessionId, workspace?.files]);
   const dirty = buffer?.source === "human" && buffer.content !== buffer.saved;
   const saving = buffer?.saving === true;
@@ -762,7 +733,7 @@ function CreativeWorkbench({
   }, []);
 
   const revealPath = useCallback((path: string): void => {
-    const nextWorkbench = workbenchModeForPath(path) ?? "story";
+    const nextWorkbench = workbenchModeForPath(path) ?? DEFAULT_WORKBENCH_MODE;
     if (!workbenchModes.includes(nextWorkbench)) return;
     rememberEditorPosition();
     setWorkbench(nextWorkbench);
@@ -838,8 +809,8 @@ function CreativeWorkbench({
       const existing = current[selected];
       return existing === undefined ? current : { ...current, [selected]: { ...existing, error: undefined } };
     });
-    void fetch(endpoint("file", sessionId, selected), { signal: controller.signal })
-      .then((response) => json<FilePayload>(response))
+    void fetch(endpoint(WORKBENCH_ROUTES.file, sessionId, selected), { signal: controller.signal })
+      .then((response) => json<WorkspaceFilePayload>(response))
       .then((file) => {
         setFileReadErrors((current) => {
           if (!(file.path in current)) return current;
@@ -1023,7 +994,7 @@ function CreativeWorkbench({
       return existing === undefined ? current : { ...current, [path]: { ...existing, saving: true, error: undefined } };
     });
     try {
-      const file = await json<FilePayload>(await fetch(endpoint("file", sessionId, path), {
+      const file = await json<WorkspaceFilePayload>(await fetch(endpoint(WORKBENCH_ROUTES.file, sessionId, path), {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ content: submitted.content, baseVersion: submitted.version })
@@ -1052,7 +1023,7 @@ function CreativeWorkbench({
     } catch (reason) {
       if (reason instanceof WorkspaceRequestError && reason.status === 412) {
         try {
-          const theirs = await json<FilePayload>(await fetch(endpoint("file", sessionId, path)));
+          const theirs = await json<WorkspaceFilePayload>(await fetch(endpoint(WORKBENCH_ROUTES.file, sessionId, path)));
           setBuffers((current) => {
             const latest = current[path];
             if (latest === undefined) return current;
@@ -1259,7 +1230,7 @@ function CreativeWorkbench({
   }
 
   const compactPane = storyPane;
-  const selectCompactPane = (pane: "studio" | "chat"): void => {
+  const selectCompactPane = (pane: StoryPane): void => {
     actions.setStoryPane(pane);
     if (pane === "chat") actions.setStoryFilesOpen(false);
   };
@@ -1275,7 +1246,7 @@ function CreativeWorkbench({
       <details><summary>查看选中内容</summary><pre>{manualChatContext}</pre></details>
     </aside>}
     <div className="oh-story-mobile-switcher" role="tablist" aria-label="窄屏小说工作台">
-      {(["studio", "chat"] as const).map((pane) => <button
+      {STORY_PANES.map((pane) => <button
         type="button"
         role="tab"
         key={pane}
@@ -1283,7 +1254,7 @@ function CreativeWorkbench({
         aria-controls={pane === "chat" ? compactChatId : compactStoryId}
         aria-selected={compactPane === pane}
         tabIndex={compactPane === pane ? 0 : -1}
-        onKeyDown={(event) => { handleTabKey(event, ["studio", "chat"] as const, compactPane, selectCompactPane); }}
+        onKeyDown={(event) => { handleTabKey(event, STORY_PANES, compactPane, selectCompactPane); }}
         onClick={() => { selectCompactPane(pane); }}
       >{pane === "studio" ? "文稿" : "对话"}</button>)}
     </div>
@@ -1398,10 +1369,10 @@ function CreativeWorkbench({
           </div>
         : selectedMedia && selectedFile !== undefined
           ? <div className="oh-story-media-document">{selectedFile.mimeType?.startsWith("image/") === true
-              ? <img src={endpoint("media", sessionId, selectedFile.path, selectedFile.version)} alt={selectedFile.path} />
+              ? <img src={endpoint(WORKBENCH_ROUTES.media, sessionId, selectedFile.path, selectedFile.version)} alt={selectedFile.path} />
               : selectedFile.mimeType?.startsWith("audio/") === true
-                ? <audio src={endpoint("media", sessionId, selectedFile.path, selectedFile.version)} controls />
-                : <video src={endpoint("media", sessionId, selectedFile.path, selectedFile.version)} controls preload="metadata" />}</div>
+                ? <audio src={endpoint(WORKBENCH_ROUTES.media, sessionId, selectedFile.path, selectedFile.version)} controls />
+                : <video src={endpoint(WORKBENCH_ROUTES.media, sessionId, selectedFile.path, selectedFile.version)} controls preload="metadata" />}</div>
         : buffer === undefined
           ? selectedReadError !== undefined
             ? <div className="oh-story-empty" role="alert"><p>暂时无法读取 {selected}：{selectedReadError}</p><button type="button" onClick={() => { retryReadFile(selected); }}>重新读取</button></div>
@@ -1809,10 +1780,7 @@ function WorkbenchSeat({ SessionProvider, renderSlot }: WorkbenchSeatProps) {
 
 function argsOf(block: ToolCallViewProps["block"]): Record<string, unknown> {
   const raw = ("kind" in block ? block.call?.argsRaw : block.phase === "start" ? block.argsRaw : undefined) ?? "{}";
-  try {
-    const value = JSON.parse(raw) as unknown;
-    return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {};
-  } catch { return {}; }
+  return parsedArgs(raw) ?? {};
 }
 
 function resultOf(block: ToolCallViewProps["block"]): string | undefined {
@@ -1840,7 +1808,7 @@ export function apply(context: ClientContext): void {
   void context.inject(["configForms"], (child) => {
     const configForms = child.get("configForms") as ConfigFormsService | undefined;
     if (configForms === undefined) return;
-    const form = configForms.get("oh-story");
+    const form = configForms.get(OH_STORY_PLUGIN_NAME);
     child.effect(() => controller.connectForm(form));
   });
   context.slots.inject("plugins.bundle.config", () => context.slots.register({

@@ -4,6 +4,8 @@ import { boundContextSummary, createUserMessage, type ContextFormed } from "@dee
 import type {} from "@deepseek-ai/dsh-session";
 import type { PostToolDecision, PreToolDecision, ToolExecution } from "@deepseek-ai/dsh-tools";
 import { observeOhStoryRoleDescriptor, ohStoryRoleOfSession } from "./role-identity.js";
+import { resolveRelativeSegments, TRACKING_DIRECTORIES, TRACKING_STATE_FILE } from "./creative-paths.js";
+import { FILE_MUTATION_TOOLS } from "./plugin-contract.js";
 
 declare module "@deepseek-ai/dsh-llm" {
   interface MessageSourceMap {
@@ -12,7 +14,9 @@ declare module "@deepseek-ai/dsh-llm" {
   }
 }
 
-const MUTATION_TOOLS = new Set(["write", "edit", "str_replace_editor", "apply_patch"]);
+const MUTATION_TOOLS = new Set<string>(FILE_MUTATION_TOOLS);
+/** Directories that hold long-form prose (newest spelling first). */
+const PROSE_DIRECTORIES = ["chapters", "正文"] as const;
 
 export interface StoryMutation {
   readonly root: string;
@@ -52,15 +56,7 @@ function mutationPath(name: string, args: unknown): string | undefined {
 }
 
 function normalizedRelativePath(path: string): string | undefined {
-  const segments: string[] = [];
-  for (const part of path.split("/")) {
-    if (part === "" || part === ".") continue;
-    if (part === "..") {
-      if (segments.length === 0) return undefined;
-      segments.pop();
-    } else segments.push(part);
-  }
-  return segments.join("/");
+  return resolveRelativeSegments(path.split("/"))?.join("/");
 }
 
 /**
@@ -73,8 +69,10 @@ function normalizedRelativePath(path: string): string | undefined {
 interface ProseLocation {
   readonly book: string;
   readonly name: string;
-  readonly kind: "long" | "short";
+  readonly kind: ProseKind;
 }
+
+type ProseKind = "long" | "short";
 
 function proseLocation(path: string): ProseLocation | undefined {
   const segments = path.split("/");
@@ -84,8 +82,7 @@ function proseLocation(path: string): ProseLocation | undefined {
   }
   if (segments.length < 2 || name.startsWith(".") || !/\.md$/iu.test(name)) return undefined;
   const index = Math.max(
-    segments.lastIndexOf("chapters", segments.length - 2),
-    segments.lastIndexOf("正文", segments.length - 2)
+    ...PROSE_DIRECTORIES.map((directory) => segments.lastIndexOf(directory, segments.length - 2))
   );
   if (index < 0) return undefined;
   return { book: segments.slice(0, index).join("/"), name, kind: "long" };
@@ -124,14 +121,19 @@ function insideRootDisplay(root: string, candidate: string): boolean {
     : candidate.startsWith(`${root}/`);
 }
 
+/** Resolve one tool path against a workspace root; an absolute path must stay inside it. */
+function resolvedStoryMutation(root: string, rawPath: string): ResolvedStoryMutation | undefined {
+  const candidate = rawPath.replaceAll("\\", "/");
+  const absolute = candidate.startsWith("/") || /^[a-z]:\//iu.test(candidate) || /^[a-z][a-z\d+.-]*:\/\//iu.test(candidate);
+  if (absolute && !insideRootDisplay(root, candidate)) return undefined;
+  return storyMutationAt(root, absolute ? candidate.slice(root.length + 1) : candidate);
+}
+
 export function detectStoryMutation(name: string, args: unknown, cwd: string | undefined): StoryMutation | undefined {
   const rawPath = mutationPath(name, args);
   if (cwd === undefined || rawPath === undefined) return undefined;
   const root = cwd.replaceAll("\\", "/").replace(/\/$/u, "");
-  const candidate = rawPath.replaceAll("\\", "/");
-  const absolute = candidate.startsWith("/") || /^[a-z]:\//iu.test(candidate) || /^[a-z][a-z\d+.-]*:\/\//iu.test(candidate);
-  if (absolute && !insideRootDisplay(root, candidate)) return undefined;
-  return storyMutationAt(root, absolute ? candidate.slice(root.length + 1) : candidate)?.mutation;
+  return resolvedStoryMutation(root, rawPath)?.mutation;
 }
 
 type StoryFileSystem = Pick<FileSystem, "resolve" | "contains" | "stat" | "listDir"> & Partial<Pick<FileSystem, "readBytes">>;
@@ -158,12 +160,7 @@ async function storyMutations(exec: ToolExecution, fs: StoryFileSystem): Promise
     if (insideRootDisplay(rootDisplay, mutationDisplay)) {
       resolved = storyMutationAt(rootDisplay, mutationDisplay.slice(rootDisplay.length + 1));
     } else {
-      const root = cwd.replaceAll("\\", "/").replace(/\/$/u, "");
-      const candidate = path.replaceAll("\\", "/");
-      const absolute = candidate.startsWith("/") || /^[a-z]:\//iu.test(candidate) || /^[a-z][a-z\d+.-]*:\/\//iu.test(candidate);
-      if (!absolute || insideRootDisplay(root, candidate)) {
-        resolved = storyMutationAt(root, absolute ? candidate.slice(root.length + 1) : candidate);
-      }
+      resolved = resolvedStoryMutation(cwd.replaceAll("\\", "/").replace(/\/$/u, ""), path);
     }
     if (resolved !== undefined && !seen.has(resolved.mutation.path)) {
       seen.add(resolved.mutation.path);
@@ -190,7 +187,6 @@ async function existsDirectory(fs: StoryFileSystem, root: string, path: string, 
 }
 
 const LONG_BOOK_DIRS = ["outline", "大纲"] as const;
-const TRACKING_DIRS = ["tracking", "追踪"] as const;
 const SETTINGS_DIRS = ["settings", "设定"] as const;
 const SETTINGS_FILES = ["settings.md", "设定.md"] as const;
 const SHORT_BODY_FILES = ["manuscript.md", "正文.md"] as const;
@@ -204,7 +200,7 @@ async function existsAnyInBook(fs: StoryFileSystem, root: string, book: string, 
 
 /** A long-form book has outline/ or tracking/ (legacy 大纲/ 追踪/); plain workspaces that merely contain chapters/ stay unguarded. */
 async function isLongFormBook(fs: StoryFileSystem, root: string, book: string, signal?: AbortSignal): Promise<boolean> {
-  return await existsAnyInBook(fs, root, book, LONG_BOOK_DIRS, signal) || await existsAnyInBook(fs, root, book, TRACKING_DIRS, signal);
+  return await existsAnyInBook(fs, root, book, LONG_BOOK_DIRS, signal) || await existsAnyInBook(fs, root, book, TRACKING_DIRECTORIES, signal);
 }
 
 /** Post-write hard-defect checks also cover books with only 设定/ (or 设定.md), matching upstream isProsePath. */
@@ -212,7 +208,7 @@ async function isPostWriteProseBook(
   fs: StoryFileSystem,
   root: string,
   book: string,
-  kind: "long" | "short",
+  kind: ProseKind,
   signal?: AbortSignal
 ): Promise<boolean> {
   if (kind === "short") {
@@ -275,7 +271,7 @@ async function chapterOutlines(fs: StoryFileSystem, root: string, book: string, 
   return { dir: outlineDir, files };
 }
 
-const TRACKING_STATE_CANDIDATES = ["tracking/_tracking-state.json", "追踪/_tracking-state.json"] as const;
+const TRACKING_STATE_CANDIDATES = TRACKING_DIRECTORIES.map((directory) => `${directory}/${TRACKING_STATE_FILE}`);
 const TRACKING_STATE_READ_LIMIT = 2 * 1024 * 1024;
 
 /**
@@ -312,8 +308,8 @@ async function trackingCheckpointHardIssue(
   book: string,
   signal?: AbortSignal
 ): Promise<string | undefined> {
-  const statePath = (await firstExistingInBook(fs, root, book, TRACKING_STATE_CANDIDATES, signal)) ?? inBook(book, TRACKING_STATE_CANDIDATES[0]);
-  if (!(await exists(fs, root, statePath, signal))) return undefined;
+  const statePath = await firstExistingInBook(fs, root, book, TRACKING_STATE_CANDIDATES, signal);
+  if (statePath === undefined || !(await exists(fs, root, statePath, signal))) return undefined;
   if (fs.readBytes === undefined) return undefined;
   let parsed: unknown;
   try {
@@ -448,8 +444,8 @@ const ANALYSIS_INPUT = /^输入-(RAW|REUSE)-(\d+)-(\d+)\.md$/u;
 const ANALYSIS_INPUT_RULE = "只允许写调用方给的 {拆文目录}/_analysis_cache/输入-{批次ID}.md（批次 ID 如 RAW-4-6），不写其他文件。";
 
 function isFileMutationCall(name: string, args: unknown): boolean {
-  if (name === "write" || name === "edit" || name === "apply_patch") return true;
-  return name === "str_replace_editor" && argumentRecord(args)?.command !== "view";
+  if (!MUTATION_TOOLS.has(name)) return false;
+  return name !== "str_replace_editor" || argumentRecord(args)?.command !== "view";
 }
 
 function displayParent(path: string): string {
@@ -607,7 +603,7 @@ async function duplicateChapterTitleDefects(
   book: string,
   signal?: AbortSignal
 ): Promise<string[]> {
-  const bodyDir = await firstDirInBook(fs, root, book, ["chapters", "正文"], signal);
+  const bodyDir = await firstDirInBook(fs, root, book, PROSE_DIRECTORIES, signal);
   const entries = await target(fs, root, bodyDir, signal)
     .then((directory) => fs.listDir(directory, signal))
     .catch(() => []);
@@ -633,7 +629,7 @@ async function inspectWrittenProse(
   root: string,
   book: string,
   path: string,
-  kind: "long" | "short",
+  kind: ProseKind,
   signal?: AbortSignal
 ): Promise<string[]> {
   const findings: string[] = [];

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { WELCOME_GUIDE_DEFAULT, WORKBENCH_ROUTES } from "../plugin-contract.js";
 import { ohStoryEndpointUrl } from "./workbench-ui.js";
 import {
   readWelcomeGuidePreference,
@@ -34,10 +35,10 @@ export interface WelcomeGuideSnapshot {
 }
 
 async function fetchWelcomeGuideConfig(): Promise<boolean> {
-  const response = await fetch(ohStoryEndpointUrl("config"));
+  const response = await fetch(ohStoryEndpointUrl(WORKBENCH_ROUTES.config));
   if (!response.ok) throw new Error(`HTTP ${String(response.status)}`);
   const payload = await response.json() as { readonly welcomeGuide?: unknown };
-  return payload.welcomeGuide !== false;
+  return typeof payload.welcomeGuide === "boolean" ? payload.welcomeGuide : WELCOME_GUIDE_DEFAULT;
 }
 
 export class WelcomeGuideController {

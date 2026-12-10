@@ -1,7 +1,9 @@
 import { readdir, readFile } from "node:fs/promises";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { bundledKnowledgePath } from "./bundled-paths.js";
+import { AGENT_REFERENCES_DIRECTORY, bundledKnowledgePath, OH_STORY_KNOWLEDGE_ROOT } from "./bundled-paths.js";
+import { OH_STORY_PLUGIN_NAME } from "./plugin-contract.js";
+import { isStrictlyInside } from "./path-utils.js";
 import {
   BUNDLED_SKILL_RANK,
   type SkillCandidate,
@@ -9,7 +11,7 @@ import {
   type SkillProvider
 } from "@deepseek-ai/dsh-skill";
 
-const STORY_PROVIDER_NAME = "oh-story";
+const STORY_PROVIDER_NAME = OH_STORY_PLUGIN_NAME;
 const DSH_SKILL_BRIDGE = [
   "<oh-story-dsh-integration>",
   "This Skill is a native contribution to the current DeepSeek Harness session.",
@@ -121,7 +123,7 @@ Agent 过程通过右侧动态栏或官方 Chat 查看。禁止启动独立 Dash
    脚本名、字段名、状态名或文件路径；最后才简短列出创建和保留了哪些文件。
    不要配置模型、权限、Hooks 或 Session。
 
-题材、角色、节奏、冲突、开篇和写作方法资料位于 references/agent-references/；
+题材、角色、节奏、冲突、开篇和写作方法资料位于 ${AGENT_REFERENCES_DIRECTORY}/；
 只加载当前任务需要的文件。`,
   "story-long-scan": `# story-long-scan — DSH 原生长篇扫榜
 
@@ -231,7 +233,7 @@ export function dshSkillContent(name: string, content: string): string {
 }
 
 export function defaultBundledSkillRoot(): string {
-  return bundledKnowledgePath(import.meta.url, "oh-story/skills");
+  return bundledKnowledgePath(import.meta.url, `${OH_STORY_KNOWLEDGE_ROOT}/skills`);
 }
 
 function createBundledSkillProvider(
@@ -267,8 +269,7 @@ function createBundledSkillProvider(
     async get(candidate): Promise<SkillDefinition | undefined> {
       if (candidate.provider !== providerName || typeof candidate.path !== "string") return undefined;
       const path = resolve(candidate.path);
-      const relativePath = relative(root, path);
-      if (relativePath === "" || relativePath.startsWith("..") || isAbsolute(relativePath)) {
+      if (!isStrictlyInside(root, path)) {
         throw new Error("Bundled skill locator escaped the packaged skill root.");
       }
       const parsed = parseBundledSkill(await readFile(path, "utf8"));

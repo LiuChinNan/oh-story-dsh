@@ -17,9 +17,8 @@
  * This module is pure logic: no React, no DSH imports, no I/O.
  */
 
-export type FlowTier = "book" | "volume" | "closing";
-
-export const FLOW_TIERS: readonly FlowTier[] = ["book", "volume", "closing"];
+export const FLOW_TIERS = ["book", "volume", "closing"] as const;
+export type FlowTier = (typeof FLOW_TIERS)[number];
 
 export interface FlowOptions {
   /** Step ids the author switched off. Disabled steps are skipped everywhere. */
@@ -99,7 +98,7 @@ export interface ChapterState {
 export interface VolumeState {
   /** 1-based volume number. */
   number: number;
-  /** Planned chapter outlines for this volume. The outline step needs 10–12. */
+  /** Planned chapter outlines for this volume. The outline step needs {@link MIN_VOLUME_CHAPTER_OUTLINES}–{@link MAX_VOLUME_CHAPTER_OUTLINES}. */
   chapterOutlines: number;
   chapters: ChapterState[];
   checkupDone: boolean;
@@ -258,7 +257,7 @@ const VOLUME_STEPS: FlowStep[] = [
   {
     id: "volume.outline",
     tier: "volume",
-    label: "排 10–12 章章綱",
+    label: `排 ${String(MIN_VOLUME_CHAPTER_OUTLINES)}–${String(MAX_VOLUME_CHAPTER_OUTLINES)} 章章綱`,
     action: "plan-volume-outline",
     requires: all(
       after("book.first-ten-chapter-outlines", (state) => state.book.firstTenChapterOutlinesDone),

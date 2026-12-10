@@ -1,4 +1,5 @@
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
+import { OH_STORY_API_PREFIX } from "../plugin-contract.js";
 
 /** Roving-focus keyboard contract shared by every workbench tablist. */
 export function handleTabKey<T extends string>(
@@ -28,7 +29,8 @@ export function handleTabKey<T extends string>(
  * cleanly to a root-relative path in non-HTTP / jsdom environments.
  */
 export function ohStoryEndpointUrl(path: string): string {
-  const relative = `api/oh-story/${path.replace(/^\/+/u, "")}`;
+  // Document-relative on purpose: a leading slash would drop a mount-prefix proxy.
+  const relative = `${OH_STORY_API_PREFIX.replace(/^\//u, "")}/${path.replace(/^\/+/u, "")}`;
   const baseUri = typeof document === "object" && document !== null && typeof document.baseURI === "string"
     ? document.baseURI
     : undefined;
