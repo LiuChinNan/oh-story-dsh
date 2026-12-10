@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "kind": "skills",
+  "skills": [
+    { "id": "martial", "name": "武藝", "default": 20, "min": 0, "max": 100, "description": "戰鬥、體魄與臨場反應。" },
+    { "id": "intrigue", "name": "謀略", "default": 20, "min": 0, "max": 100, "description": "布局、試探、看穿他人意圖。" },
+    { "id": "learning", "name": "學識", "default": 20, "min": 0, "max": 100, "description": "知識、調查與推理。" },
+    { "id": "charm", "name": "魅力", "default": 20, "min": 0, "max": 100, "description": "說服、討喜與情感拉扯。" },
+    { "id": "agility", "name": "機敏", "default": 20, "min": 0, "max": 100, "description": "速度、潛行與逃脫。" },
+    { "id": "resolve", "name": "膽識", "default": 20, "min": 0, "max": 100, "description": "承壓、決斷與不退縮。" }
+  ]
+}

@@ -28,6 +28,7 @@
     "test:storyboard": "node --test scripts/tests/story-storyboard-contract.test.mjs",
     "test:release": "node --test scripts/release.test.mjs",
     "test:upstream-updates": "node --test scripts/upstream-updates.test.mjs",
+    "test:story-sim": "node --test scripts/tests/story-sim-model.test.mjs",
     "upstream:updates": "node scripts/upstream-updates.mjs --dry-run",
     "demo": "tsx scripts/render-workbench-demo.ts all",
     "demo:story": "tsx scripts/render-workbench-demo.ts story",

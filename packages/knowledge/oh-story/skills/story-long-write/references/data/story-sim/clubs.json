@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "kind": "clubs",
+  "clubs": [
+    { "id": "literature", "name": "文學社", "tags": ["social", "growth"], "desires": ["mastery", "belonging"] },
+    { "id": "kendo", "name": "劍道社", "tags": ["confrontation", "growth"], "desires": ["mastery", "recognition"] },
+    { "id": "drama", "name": "話劇社", "tags": ["social", "growth"], "desires": ["recognition", "intimacy"] },
+    { "id": "student-council", "name": "學生會", "tags": ["social", "decision"], "desires": ["dominance", "recognition"] },
+    { "id": "gardening", "name": "園藝社", "tags": ["rest", "social"], "desires": ["safety", "belonging"] },
+    { "id": "photography", "name": "攝影社", "tags": ["secret", "social"], "desires": ["curiosity", "intimacy"] },
+    { "id": "music", "name": "輕音社", "tags": ["social", "rest"], "desires": ["freedom", "belonging"] },
+    { "id": "athletics", "name": "運動社", "tags": ["confrontation", "growth"], "desires": ["mastery", "recognition"] }
+  ]
+}

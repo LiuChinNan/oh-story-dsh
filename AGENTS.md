@@ -125,3 +125,9 @@ Stick following `story-*` skill and it's reference file spec, especially `story-
 长篇先读 `{书名}/tracking/context.md`；短篇先读 `{书名}/settings.md` 和 `{书名}/sections.md`。
 <!-- oh-story:generic 结束 -->
 
+## 移植與 Story Sim 規格
+
+- 來源、vendor 參考與 TDD 清單見 `.agents/notes/proposed/architecture/2026-12-10-story-sim-port.md`。
+- 輕量原則：CK3 只作鍵名參考，不引入遊戲資料庫，不做回合模擬或勝負判定；數值只影響提示與排序。
+- 安全邊界：涉及親密的角色一律成年，由 linter 硬擋，不只靠提示詞。
+

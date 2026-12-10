@@ -1,0 +1,1369 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * story-sim.js - validate the CK3-style story simulation data model.
+ *
+ * The data model lives in references/data/story-sim/:
+ *   traits.json, skills.json, events.json, decisions.json,
+ *   person-state.schema.json
+ *
+ * A person state is one character's persistent tracking record, stored at
+ * tracking/personal/<slug>.json. The model is language-neutral: ids are
+ * English snake case, display names may be any language.
+ *
+ * This tool only validates. It never writes files.
+ *
+ * CLI:
+ *   node story-sim.js validate [--data <dir>] [--json]
+ *   node story-sim.js check-state <file-or-dir> [--data <dir>] [--json]
+ *   node story-sim.js catalog [--data <dir>] [--json]
+ *
+ * Exit codes: 0 ok, 1 invalid, 2 usage error.
+ */
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const DEFAULT_DATA_DIR = path.join(__dirname, '..', 'references', 'data', 'story-sim');
+const CATALOG_FILES = {
+  traits: 'traits.json',
+  skills: 'skills.json',
+  events: 'events.json',
+  decisions: 'decisions.json',
+  desires: 'desires.json',
+  intimacy: 'intimacy-profiles.json',
+  calendar: 'calendar.json',
+  clubs: 'clubs.json',
+};
+const EXPECTED_KIND = {
+  traits: 'traits',
+  skills: 'skills',
+  events: 'events',
+  decisions: 'decisions',
+  desires: 'desires',
+  intimacy: 'intimacy-profiles',
+  calendar: 'calendar',
+  clubs: 'clubs',
+};
+
+const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
+const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
+const EFFECT_PREFIXES = new Set(['trait', 'skill', 'relation', 'resource']);
+const SCALAR_EFFECTS = new Set(['stress', 'health']);
+const CONDITION_KEYS = new Set([
+  'traitsAny', 'traitsAll', 'traitsNone', 'skillsMin', 'stateMin', 'stateMax', 'tracking', 'chapterMin', 'ageMin',
+]);
+const STATE_FIELDS = new Set(['stress', 'health']);
+const REQUIREMENT_EXTRA_KEYS = new Set(['charactersMin', 'relationsMin']);
+const COST_KEYS = new Set(['chapter']);
+
+class SimError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'SimError';
+  }
+}
+
+function readJson(file) {
+  let text;
+  try {
+    text = fs.readFileSync(file, 'utf8');
+  } catch (error) {
+    throw new SimError('讀不到檔案：' + file + '（' + error.message + '）');
+  }
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    throw new SimError('JSON 解析失敗：' + file + '（' + error.message + '）');
+  }
+}
+
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isInt(value) {
+  return typeof value === 'number' && Number.isInteger(value);
+}
+
+function isDir(target) {
+  try {
+    return fs.statSync(target).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+function isFile(target) {
+  try {
+    return fs.statSync(target).isFile();
+  } catch {
+    return false;
+  }
+}
+
+function loadCatalog(dataDir = DEFAULT_DATA_DIR) {
+  if (!isDir(dataDir)) {
+    throw new SimError('資料目錄不存在：' + dataDir);
+  }
+  const docs = {};
+  for (const [key, name] of Object.entries(CATALOG_FILES)) {
+    docs[key] = readJson(path.join(dataDir, name));
+  }
+  const catalog = {
+    dataDir,
+    docs,
+    traits: Array.isArray(docs.traits.traits) ? docs.traits.traits : [],
+    skills: Array.isArray(docs.skills.skills) ? docs.skills.skills : [],
+    events: Array.isArray(docs.events.events) ? docs.events.events : [],
+    decisions: Array.isArray(docs.decisions.decisions) ? docs.decisions.decisions : [],
+  };
+  catalog.traitIds = new Set(catalog.traits.map((item) => item.id));
+  catalog.skillIds = new Set(catalog.skills.map((item) => item.id));
+  catalog.eventIds = new Set(catalog.events.map((item) => item.id));
+  catalog.decisionIds = new Set(catalog.decisions.map((item) => item.id));
+  catalog.traitById = new Map(catalog.traits.map((item) => [item.id, item]));
+  catalog.eventById = new Map(catalog.events.map((item) => [item.id, item]));
+  catalog.eventTags = new Set(
+    catalog.events.flatMap((item) => (Array.isArray(item.tags) ? item.tags : [])),
+  );
+  catalog.desires = Array.isArray(docs.desires.desires) ? docs.desires.desires : [];
+  catalog.intimacy = Array.isArray(docs.intimacy.profiles) ? docs.intimacy.profiles : [];
+  catalog.calendar = Array.isArray(docs.calendar.events) ? docs.calendar.events : [];
+  catalog.clubs = Array.isArray(docs.clubs.clubs) ? docs.clubs.clubs : [];
+  catalog.desireIds = new Set(catalog.desires.map((item) => item.id));
+  catalog.intimacyIds = new Set(catalog.intimacy.map((item) => item.id));
+  catalog.intimacyAxes = Array.isArray(docs.intimacy.axes) ? docs.intimacy.axes : [];
+  catalog.intimacyAxisIds = new Set(catalog.intimacyAxes.map((item) => item.id));
+  catalog.calendarIds = new Set(catalog.calendar.map((item) => item.id));
+  catalog.clubIds = new Set(catalog.clubs.map((item) => item.id));
+  catalog.desireById = new Map(catalog.desires.map((item) => [item.id, item]));
+  catalog.calendarById = new Map(catalog.calendar.map((item) => [item.id, item]));
+  catalog.clubById = new Map(catalog.clubs.map((item) => [item.id, item]));
+  return catalog;
+}
+
+function collect(report, code, where, message) {
+  report.push({ code, where, message });
+}
+
+function checkUniqueIds(items, label, errors) {
+  const seen = new Map();
+  for (const item of items) {
+    if (!isObject(item) || typeof item.id !== 'string') {
+      collect(errors, 'schema', label, '每一筆都必須是物件且有字串 id');
+      continue;
+    }
+    if (!ID_RE.test(item.id)) {
+      collect(errors, 'schema', label + '/' + item.id, 'id 只允許小寫英數與連字號');
+    }
+    if (seen.has(item.id)) {
+      collect(errors, 'duplicate-id', label + '/' + item.id, 'id 重複');
+    }
+    seen.set(item.id, item);
+  }
+}
+
+function validateTraits(catalog, errors, warnings) {
+  for (const trait of catalog.traits) {
+    const where = 'traits/' + (trait.id || '?');
+    if (typeof trait.name !== 'string' || !trait.name.trim()) {
+      collect(errors, 'schema', where, '缺少 name');
+    }
+    if (typeof trait.group !== 'string' || !trait.group.trim()) {
+      collect(errors, 'schema', where, '缺少 group');
+    }
+    if (trait.opposite !== undefined) {
+      if (!catalog.traitIds.has(trait.opposite)) {
+        collect(errors, 'unknown-ref', where, 'opposite 指向不存在的特質：' + trait.opposite);
+      } else if (trait.opposite === trait.id) {
+        collect(errors, 'schema', where, 'opposite 不能是自己');
+      } else {
+        const other = catalog.traitById.get(trait.opposite);
+        if (other && other.opposite !== trait.id) {
+          collect(errors, 'asymmetry', where, 'opposite 不對稱：' + trait.opposite + ' 的 opposite 是 ' + other.opposite);
+        }
+      }
+    }
+    validateEffects(trait.effects, catalog, where + '.effects', errors);
+  }
+}
+
+function validateSkills(catalog, errors) {
+  const names = new Map();
+  for (const skill of catalog.skills) {
+    const where = 'skills/' + (skill.id || '?');
+    if (typeof skill.name !== 'string' || !skill.name.trim()) {
+      collect(errors, 'schema', where, '缺少 name');
+    } else if (names.has(skill.name)) {
+      collect(errors, 'duplicate-name', where, 'name 與 ' + names.get(skill.name) + ' 重複');
+    } else {
+      names.set(skill.name, skill.id);
+    }
+    for (const field of ['default', 'min', 'max']) {
+      if (!isInt(skill[field])) {
+        collect(errors, 'schema', where, field + ' 必須是整數');
+      }
+    }
+    if (isInt(skill.min) && isInt(skill.max) && skill.min > skill.max) {
+      collect(errors, 'schema', where, 'min 大於 max');
+    }
+    if (isInt(skill.default) && isInt(skill.min) && isInt(skill.max)
+      && (skill.default < skill.min || skill.default > skill.max)) {
+      collect(errors, 'schema', where, 'default 不在 min..max 之間');
+    }
+  }
+}
+
+function validateConditions(conditions, catalog, where, errors, allowedExtras = new Set()) {
+  if (conditions === undefined) return;
+  if (!isObject(conditions)) {
+    collect(errors, 'schema', where, 'conditions 必須是物件');
+    return;
+  }
+  for (const [key, value] of Object.entries(conditions)) {
+    if (!CONDITION_KEYS.has(key) && !allowedExtras.has(key)) {
+      collect(errors, 'unknown-condition', where, '未知條件：' + key);
+      continue;
+    }
+    if (key === 'chapterMin') {
+      if (!isInt(value) || value < 1) collect(errors, 'schema', where, 'chapterMin 必須是 >= 1 的整數');
+    } else if (key === 'ageMin') {
+      if (!isInt(value) || value < 0 || value > 200) collect(errors, 'schema', where, 'ageMin 必須是 0..200 的整數');
+    } else if (key === 'traitsAny' || key === 'traitsAll' || key === 'traitsNone') {
+      if (!Array.isArray(value)) {
+        collect(errors, 'schema', where, key + ' 必須是陣列');
+        continue;
+      }
+      for (const id of value) {
+        if (!catalog.traitIds.has(id)) collect(errors, 'unknown-ref', where, key + ' 指向不存在的特質：' + id);
+      }
+    } else if (key === 'skillsMin') {
+      if (!isObject(value)) {
+        collect(errors, 'schema', where, 'skillsMin 必須是物件');
+        continue;
+      }
+      for (const [id, min] of Object.entries(value)) {
+        if (!catalog.skillIds.has(id)) collect(errors, 'unknown-ref', where, 'skillsMin 指向不存在的技能：' + id);
+        if (!isInt(min) || min < 0) collect(errors, 'schema', where, 'skillsMin.' + id + ' 必須是非負整數');
+      }
+    } else if (key === 'stateMin' || key === 'stateMax') {
+      if (!isObject(value)) {
+        collect(errors, 'schema', where, key + ' 必須是物件');
+        continue;
+      }
+      for (const [field, amount] of Object.entries(value)) {
+        if (!STATE_FIELDS.has(field)) collect(errors, 'unknown-ref', where, key + ' 未知狀態欄位：' + field);
+        if (!isInt(amount) || amount < 0 || amount > 100) collect(errors, 'schema', where, key + '.' + field + ' 必須是 0..100 的整數');
+      }
+    } else if (key === 'tracking') {
+      if (!isObject(value)) {
+        collect(errors, 'schema', where, 'tracking 必須是物件');
+        continue;
+      }
+      for (const [name, amount] of Object.entries(value)) {
+        if (!name.trim()) collect(errors, 'schema', where, 'tracking 的鍵不能是空字串');
+        if (typeof amount !== 'number') collect(errors, 'schema', where, 'tracking.' + name + ' 必須是數字');
+      }
+    } else if (key === 'charactersMin' || key === 'relationsMin') {
+      if (!isInt(value) || value < 1) collect(errors, 'schema', where, key + ' 必須是 >= 1 的整數');
+    }
+  }
+}
+
+function splitEffectKey(key) {
+  const index = key.indexOf(':');
+  if (index === -1) return { kind: key, name: null };
+  return { kind: key.slice(0, index), name: key.slice(index + 1) };
+}
+
+function validateEffects(effects, catalog, where, errors) {
+  if (effects === undefined) return;
+  if (!isObject(effects)) {
+    collect(errors, 'schema', where, 'effects 必須是物件');
+    return;
+  }
+  for (const [key, value] of Object.entries(effects)) {
+    if (!isInt(value)) {
+      collect(errors, 'schema', where, key + ' 的值必須是整數');
+      continue;
+    }
+    const { kind, name } = splitEffectKey(key);
+    if (kind === 'trait') {
+      if (!catalog.traitIds.has(name)) collect(errors, 'unknown-ref', where, '未知特質：' + name);
+    } else if (kind === 'skill') {
+      if (!catalog.skillIds.has(name)) collect(errors, 'unknown-ref', where, '未知技能：' + name);
+    } else if (kind === 'relation') {
+      if (!name || !SLUG_RE.test(name)) collect(errors, 'schema', where, 'relation 目標必須是小寫 slug：' + name);
+    } else if (kind === 'resource') {
+      if (!name || !ID_RE.test(name)) collect(errors, 'schema', where, 'resource 名稱必須是小寫 id：' + name);
+    } else if (kind === 'event') {
+      if (!name || !ID_RE.test(name)) {
+        collect(errors, 'schema', where, 'event 標籤必須是小寫 id：' + name);
+      } else if (!catalog.eventTags.has(name)) {
+        collect(errors, 'unknown-ref', where, 'event 標籤沒有任何事件使用：' + name);
+      }
+    } else if (SCALAR_EFFECTS.has(kind) && name === null) {
+      // stress / health
+    } else {
+      collect(errors, 'unknown-effect', where, '未知效果：' + key);
+    }
+  }
+}
+
+function validateEvents(catalog, errors, warnings) {
+  for (const event of catalog.events) {
+    const where = 'events/' + (event.id || '?');
+    if (typeof event.name !== 'string' || !event.name.trim()) {
+      collect(errors, 'schema', where, '缺少 name');
+    }
+    if (!isInt(event.weight) || event.weight <= 0) {
+      collect(errors, 'schema', where, 'weight 必須是正整數');
+    }
+    if (event.tags !== undefined) {
+      if (!Array.isArray(event.tags) || event.tags.some((tag) => typeof tag !== 'string' || !ID_RE.test(tag))) {
+        collect(errors, 'schema', where, 'tags 必須是小寫 id 的陣列');
+      }
+    }
+    validateConditions(event.conditions, catalog, where + '.conditions', errors);
+    if (!Array.isArray(event.options) || event.options.length === 0) {
+      collect(errors, 'schema', where, '至少需要一個 option');
+      continue;
+    }
+    const optionIds = new Set();
+    for (const option of event.options) {
+      const optWhere = where + '.options/' + (option && option.id ? option.id : '?');
+      if (!isObject(option) || typeof option.id !== 'string' || !ID_RE.test(option.id)) {
+        collect(errors, 'schema', optWhere, 'option 需要小寫 id');
+        continue;
+      }
+      if (optionIds.has(option.id)) collect(errors, 'duplicate-id', optWhere, 'option id 重複');
+      optionIds.add(option.id);
+      if (typeof option.name !== 'string' || !option.name.trim()) {
+        collect(errors, 'schema', optWhere, '缺少 name');
+      }
+      validateEffects(option.effects, catalog, optWhere + '.effects', errors);
+    }
+  }
+}
+
+function validateDecisions(catalog, errors) {
+  for (const decision of catalog.decisions) {
+    const where = 'decisions/' + (decision.id || '?');
+    if (typeof decision.name !== 'string' || !decision.name.trim()) {
+      collect(errors, 'schema', where, '缺少 name');
+    }
+    validateConditions(decision.requirements, catalog, where + '.requirements', errors, REQUIREMENT_EXTRA_KEYS);
+    if (decision.cost !== undefined) {
+      if (!isObject(decision.cost)) {
+        collect(errors, 'schema', where, 'cost 必須是物件');
+      } else {
+        for (const [key, value] of Object.entries(decision.cost)) {
+          const { kind, name } = splitEffectKey(key);
+          if (!COST_KEYS.has(kind) && kind !== 'resource') {
+            collect(errors, 'unknown-cost', where, '未知成本：' + key);
+          } else if (kind === 'resource' && (!name || !ID_RE.test(name))) {
+            collect(errors, 'schema', where, 'resource 成本名稱必須是小寫 id：' + name);
+          }
+          if (!isInt(value) || value < 0) collect(errors, 'schema', where, 'cost.' + key + ' 必須是非負整數');
+        }
+      }
+    }
+    validateEffects(decision.effects, catalog, where + '.effects', errors);
+    if (decision.cooldown !== undefined && (!isInt(decision.cooldown) || decision.cooldown < 0)) {
+      collect(errors, 'schema', where, 'cooldown 必須是非負整數');
+    }
+  }
+}
+
+function referencedIds(catalog) {
+  const traits = new Set();
+  const skills = new Set();
+  const addEffects = (effects) => {
+    for (const key of Object.keys(effects || {})) {
+      const { kind, name } = splitEffectKey(key);
+      if (kind === 'trait') traits.add(name);
+      if (kind === 'skill') skills.add(name);
+    }
+  };
+  const addConditions = (conditions) => {
+    if (!isObject(conditions)) return;
+    for (const key of ['traitsAny', 'traitsAll', 'traitsNone']) {
+      for (const id of conditions[key] || []) traits.add(id);
+    }
+    for (const id of Object.keys(conditions.skillsMin || {})) skills.add(id);
+  };
+  for (const event of catalog.events) {
+    addConditions(event.conditions);
+    for (const option of event.options || []) addEffects(option.effects);
+  }
+  for (const decision of catalog.decisions) {
+    addConditions(decision.requirements);
+    addEffects(decision.effects);
+  }
+  return { traits, skills };
+}
+
+function validateDesires(catalog, errors) {
+  for (const desire of catalog.desires) {
+    const where = 'desires/' + (desire.id || '?');
+    if (typeof desire.name !== 'string' || !desire.name.trim()) collect(errors, 'schema', where, '缺少 name');
+    if (!Array.isArray(desire.relatedTraits)) {
+      collect(errors, 'schema', where, 'relatedTraits 必須是陣列');
+    } else {
+      for (const id of desire.relatedTraits) {
+        if (!catalog.traitIds.has(id)) collect(errors, 'unknown-ref', where, '未知特質：' + id);
+      }
+    }
+    if (!Array.isArray(desire.eventTags)) {
+      collect(errors, 'schema', where, 'eventTags 必須是陣列');
+    } else {
+      for (const tag of desire.eventTags) {
+        if (!catalog.eventTags.has(tag)) collect(errors, 'unknown-ref', where, '未知事件標籤：' + tag);
+      }
+    }
+  }
+}
+
+function validateIntimacy(catalog, errors) {
+  if (catalog.docs.intimacy.adultOnly !== true) {
+    collect(errors, 'schema', 'intimacy-profiles.json', 'adultOnly 必須是 true');
+  }
+  for (const axis of catalog.intimacyAxes) {
+    const where = 'intimacy/axes/' + (axis.id || '?');
+    if (typeof axis.name !== 'string' || !axis.name.trim()) collect(errors, 'schema', where, '缺少 name');
+    if (typeof axis.description !== 'string' || !axis.description.trim()) collect(errors, 'schema', where, '缺少 description');
+  }
+  for (const profile of catalog.intimacy) {
+    const where = 'intimacy/' + (profile.id || '?');
+    if (typeof profile.name !== 'string' || !profile.name.trim()) collect(errors, 'schema', where, '缺少 name');
+    if (!Array.isArray(profile.desires)) {
+      collect(errors, 'schema', where, 'desires 必須是陣列');
+    } else {
+      for (const id of profile.desires) {
+        if (!catalog.desireIds.has(id)) collect(errors, 'unknown-ref', where, '未知欲望：' + id);
+      }
+    }
+  }
+}
+
+function validateCalendar(catalog, errors, warnings) {
+  for (const event of catalog.calendar) {
+    const where = 'calendar/' + (event.id || '?');
+    if (typeof event.name !== 'string' || !event.name.trim()) collect(errors, 'schema', where, '缺少 name');
+    if (event.kind === 'fixed') {
+      if (!isInt(event.month) || event.month < 1 || event.month > 12) {
+        collect(errors, 'schema', where, 'fixed 事件需要 1..12 的 month');
+      }
+      if (event.day !== undefined && (!isInt(event.day) || event.day < 1 || event.day > 31)) {
+        collect(errors, 'schema', where, 'day 必須是 1..31');
+      }
+    } else if (event.kind === 'flexible') {
+      const window = event.window;
+      if (!isObject(window)) {
+        collect(errors, 'schema', where, 'flexible 事件需要 window');
+      } else {
+        for (const field of ['monthStart', 'monthEnd']) {
+          if (!isInt(window[field]) || window[field] < 1 || window[field] > 12) {
+            collect(errors, 'schema', where, 'window.' + field + ' 必須是 1..12');
+          }
+        }
+        if (isInt(window.monthStart) && isInt(window.monthEnd) && window.monthStart > window.monthEnd) {
+          collect(errors, 'schema', where, 'window.monthStart 不能大於 monthEnd');
+        }
+      }
+    } else {
+      collect(errors, 'schema', where, 'kind 必須是 fixed 或 flexible');
+    }
+    for (const tag of event.tags || []) {
+      if (!catalog.eventTags.has(tag)) collect(warnings, 'unknown-tag', where, '事件標籤沒有對應事件：' + tag);
+    }
+    for (const id of event.desires || []) {
+      if (!catalog.desireIds.has(id)) collect(errors, 'unknown-ref', where, '未知欲望：' + id);
+    }
+  }
+}
+
+function validateCatalog(catalog) {
+  const errors = [];
+  const warnings = [];
+
+  for (const [key, doc] of Object.entries(catalog.docs)) {
+    const where = CATALOG_FILES[key];
+    if (!isObject(doc)) {
+      collect(errors, 'schema', where, '必須是 JSON 物件');
+      continue;
+    }
+    if (doc.schemaVersion !== 1) collect(errors, 'schema', where, 'schemaVersion 必須是 1');
+    if (doc.kind !== EXPECTED_KIND[key]) collect(errors, 'schema', where, 'kind 必須是 ' + EXPECTED_KIND[key]);
+  }
+
+  checkUniqueIds(catalog.traits, 'traits', errors);
+  checkUniqueIds(catalog.skills, 'skills', errors);
+  checkUniqueIds(catalog.events, 'events', errors);
+  checkUniqueIds(catalog.decisions, 'decisions', errors);
+
+  validateTraits(catalog, errors, warnings);
+  validateSkills(catalog, errors);
+  validateEvents(catalog, errors, warnings);
+  validateDecisions(catalog, errors);
+  validateDesires(catalog, errors);
+  validateIntimacy(catalog, errors);
+  validateCalendar(catalog, errors, warnings);
+
+  const used = referencedIds(catalog);
+  for (const trait of catalog.traits) {
+    if (trait.group === '美德' || trait.group === '惡行') continue;
+    if (!used.traits.has(trait.id)) collect(warnings, 'unused', 'traits/' + trait.id, '沒有任何事件或決策引用');
+  }
+  for (const skill of catalog.skills) {
+    if (!used.skills.has(skill.id)) collect(warnings, 'unused', 'skills/' + skill.id, '沒有任何事件或決策引用');
+  }
+
+  return {
+    errors,
+    warnings,
+    counts: {
+      traits: catalog.traits.length,
+      skills: catalog.skills.length,
+      events: catalog.events.length,
+      decisions: catalog.decisions.length,
+    },
+  };
+}
+
+function validateAppearance(appearance, age, where, errors) {
+  if (appearance === undefined) return;
+  if (!isObject(appearance)) {
+    collect(errors, 'schema', where, '必須是物件');
+    return;
+  }
+  if (appearance.heightCm !== undefined && (!isInt(appearance.heightCm) || appearance.heightCm < 100 || appearance.heightCm > 250)) {
+    collect(errors, 'schema', where + '.heightCm', '必須是 100..250 的整數');
+  }
+  if (appearance.weightKg !== undefined && (!isInt(appearance.weightKg) || appearance.weightKg < 20 || appearance.weightKg > 300)) {
+    collect(errors, 'schema', where + '.weightKg', '必須是 20..300 的整數');
+  }
+  for (const field of ['skinTone', 'hair', 'eyes', 'face']) {
+    if (appearance[field] !== undefined && (typeof appearance[field] !== 'string' || !appearance[field].trim())) {
+      collect(errors, 'schema', where + '.' + field, '必須是非空字串');
+    }
+  }
+  if (appearance.measurements !== undefined) {
+    if (!isInt(age) || age < 18) {
+      collect(errors, 'adult-only', where + '.measurements', '三圍只適用於年滿 18 歲的角色');
+    }
+    if (!isObject(appearance.measurements)) {
+      collect(errors, 'schema', where + '.measurements', '必須是物件');
+    } else {
+      for (const [field, value] of Object.entries(appearance.measurements)) {
+        if (!['bust', 'waist', 'hip'].includes(field)) collect(errors, 'schema', where + '.measurements', '未知欄位：' + field);
+        if (!isInt(value) || value < 30 || value > 200) collect(errors, 'schema', where + '.measurements.' + field, '必須是 30..200 的整數');
+      }
+    }
+  }
+}
+
+function validatePersonState(state, catalog) {
+  const errors = [];
+  const warnings = [];
+  const where = state && typeof state.character === 'string' ? 'person/' + state.character : 'person/?';
+
+  if (!isObject(state)) {
+    collect(errors, 'schema', where, '狀態必須是 JSON 物件');
+    return { errors, warnings };
+  }
+  const required = ['schemaVersion', 'character', 'name', 'age', 'skills', 'traits', 'health', 'stress', 'relations', 'secrets', 'history'];
+  for (const field of required) {
+    if (state[field] === undefined) collect(errors, 'schema', where, '缺少必填欄位：' + field);
+  }
+  if (state.schemaVersion !== 1) collect(errors, 'schema', where, 'schemaVersion 必須是 1');
+  if (typeof state.character !== 'string' || !SLUG_RE.test(state.character)) {
+    collect(errors, 'schema', where, 'character 必須是小寫 slug');
+  }
+  if (typeof state.name !== 'string' || !state.name.trim()) {
+    collect(errors, 'schema', where, 'name 不能是空字串');
+  }
+  if (!isInt(state.age) || state.age < 0 || state.age > 200) {
+    collect(errors, 'schema', where + '.age', '必須是 0..200 的整數');
+  }
+  if (state.club !== undefined && (typeof state.club !== 'string' || !ID_RE.test(state.club))) {
+    collect(errors, 'schema', where + '.club', '必須是小寫 id');
+  }
+  if (state.desires !== undefined) {
+    if (!isObject(state.desires)) {
+      collect(errors, 'schema', where + '.desires', '必須是物件');
+    } else {
+      for (const [id, level] of Object.entries(state.desires)) {
+        if (!catalog.desireIds.has(id)) collect(errors, 'unknown-ref', where + '.desires', '未知欲望：' + id);
+        if (!isInt(level) || level < 0 || level > 100) collect(errors, 'schema', where + '.desires.' + id, '必須是 0..100 的整數');
+      }
+    }
+  }
+  if (state.intimacy !== undefined && state.intimacy !== null) {
+    if (!isObject(state.intimacy)) {
+      collect(errors, 'schema', where + '.intimacy', '必須是物件或 null');
+    } else {
+      if (!catalog.intimacyIds.has(state.intimacy.profile)) {
+        collect(errors, 'unknown-ref', where + '.intimacy', '未知性欲類型：' + state.intimacy.profile);
+      }
+      if (state.intimacy.level !== undefined && (!isInt(state.intimacy.level) || state.intimacy.level < 0 || state.intimacy.level > 100)) {
+        collect(errors, 'schema', where + '.intimacy.level', '必須是 0..100 的整數');
+      }
+      if (state.intimacy.axes !== undefined) {
+        if (!isObject(state.intimacy.axes)) {
+          collect(errors, 'schema', where + '.intimacy.axes', '必須是物件');
+        } else {
+          for (const [id, value] of Object.entries(state.intimacy.axes)) {
+            if (!catalog.intimacyAxisIds.has(id)) collect(errors, 'unknown-ref', where + '.intimacy.axes', '未知軸向：' + id);
+            if (!isInt(value) || value < 0 || value > 10) collect(errors, 'schema', where + '.intimacy.axes.' + id, '必須是 0..10 的整數');
+          }
+        }
+      }
+      if (state.intimacy.layers !== undefined) {
+        if (!isObject(state.intimacy.layers)) {
+          collect(errors, 'schema', where + '.intimacy.layers', '必須是物件');
+        } else {
+          for (const [layer, axis] of Object.entries(state.intimacy.layers)) {
+            if (!['core', 'contrast', 'hidden'].includes(layer)) collect(errors, 'schema', where + '.intimacy.layers', '未知層級：' + layer);
+            if (!catalog.intimacyAxisIds.has(axis)) collect(errors, 'unknown-ref', where + '.intimacy.layers', '未知軸向：' + axis);
+          }
+        }
+      }
+      if (!isInt(state.age) || state.age < 18) {
+        collect(errors, 'adult-only', where + '.intimacy', '性欲類型只適用於年滿 18 歲的角色');
+      }
+    }
+  }
+  validateAppearance(state.appearance, state.age, where + '.appearance', errors);
+
+  if (isObject(state.skills)) {
+    for (const [id, value] of Object.entries(state.skills)) {
+      if (!catalog.skillIds.has(id)) collect(errors, 'unknown-ref', where + '.skills', '未知技能：' + id);
+      if (!isInt(value) || value < 0 || value > 100) collect(errors, 'schema', where + '.skills.' + id, '必須是 0..100 的整數');
+    }
+  } else {
+    collect(errors, 'schema', where, 'skills 必須是物件');
+  }
+
+  if (Array.isArray(state.traits)) {
+    const seen = new Set();
+    for (const id of state.traits) {
+      if (!catalog.traitIds.has(id)) collect(errors, 'unknown-ref', where + '.traits', '未知特質：' + id);
+      if (seen.has(id)) collect(errors, 'duplicate', where + '.traits', '特質重複：' + id);
+      seen.add(id);
+    }
+    for (const id of seen) {
+      const trait = catalog.traitById.get(id);
+      if (trait && trait.opposite && seen.has(trait.opposite)) {
+        collect(errors, 'opposite-pair', where + '.traits', '同時擁有相反特質：' + id + ' / ' + trait.opposite);
+      }
+    }
+  } else {
+    collect(errors, 'schema', where, 'traits 必須是陣列');
+  }
+
+  for (const field of ['health', 'stress']) {
+    const value = state[field];
+    if (!isInt(value) || value < 0 || value > 100) collect(errors, 'schema', where + '.' + field, '必須是 0..100 的整數');
+  }
+
+  if (Array.isArray(state.relations)) {
+    const targets = new Set();
+    for (const relation of state.relations) {
+      if (!isObject(relation)) {
+        collect(errors, 'schema', where + '.relations', '每一筆關係都必須是物件');
+        continue;
+      }
+      const target = relation.target;
+      if (typeof target !== 'string' || !SLUG_RE.test(target)) {
+        collect(errors, 'schema', where + '.relations', 'target 必須是小寫 slug：' + target);
+      } else if (targets.has(target)) {
+        collect(errors, 'duplicate', where + '.relations', 'target 重複：' + target);
+      } else {
+        targets.add(target);
+      }
+      if (!isInt(relation.attitude) || relation.attitude < -100 || relation.attitude > 100) {
+        collect(errors, 'schema', where + '.relations', 'attitude 必須是 -100..100 的整數');
+      }
+    }
+  } else {
+    collect(errors, 'schema', where, 'relations 必須是陣列');
+  }
+
+  if (!Array.isArray(state.secrets)) collect(errors, 'schema', where, 'secrets 必須是陣列');
+
+  if (Array.isArray(state.history)) {
+    for (const entry of state.history) {
+      if (!isObject(entry)) {
+        collect(errors, 'schema', where + '.history', '每一筆紀錄都必須是物件');
+        continue;
+      }
+      if (!isInt(entry.chapter) || entry.chapter < 1) collect(errors, 'schema', where + '.history', 'chapter 必須是 >= 1 的整數');
+      const event = catalog.eventById.get(entry.event);
+      if (!event) {
+        collect(errors, 'unknown-ref', where + '.history', '未知事件：' + entry.event);
+        continue;
+      }
+      if (entry.option !== undefined) {
+        const ids = new Set((event.options || []).map((option) => option.id));
+        if (!ids.has(entry.option)) {
+          collect(errors, 'unknown-ref', where + '.history', '事件 ' + entry.event + ' 沒有選項：' + entry.option);
+        }
+      } else if ((event.options || []).length > 0) {
+        collect(warnings, 'missing', where + '.history', '事件 ' + entry.event + ' 沒有記錄選項');
+      }
+    }
+  } else {
+    collect(errors, 'schema', where, 'history 必須是陣列');
+  }
+
+  return { errors, warnings };
+}
+
+function validatePersonDir(dir, catalog) {
+  const errors = [];
+  const warnings = [];
+  const files = fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
+  const slugs = new Set(files.map((name) => name.replace(/\.json$/, '')));
+  for (const name of files) {
+    const file = path.join(dir, name);
+    const slug = name.replace(/\.json$/, '');
+    let state;
+    try {
+      state = readJson(file);
+    } catch (error) {
+      collect(errors, 'parse', name, error.message);
+      continue;
+    }
+    const result = validatePersonState(state, catalog);
+    errors.push(...result.errors.map((item) => ({ ...item, where: name + ':' + item.where })));
+    warnings.push(...result.warnings.map((item) => ({ ...item, where: name + ':' + item.where })));
+    if (isObject(state) && state.character !== slug) {
+      collect(errors, 'schema', name, 'character（' + state.character + '）與檔名不一致');
+    }
+    for (const relation of Array.isArray(state.relations) ? state.relations : []) {
+      if (relation && typeof relation.target === 'string' && !slugs.has(relation.target)) {
+        collect(warnings, 'dangling-relation', name, '關係目標沒有對應的狀態檔：' + relation.target);
+      }
+    }
+  }
+  return { errors, warnings, files: files.length };
+}
+
+function formatReport(title, result) {
+  const lines = [title];
+  for (const item of result.errors) lines.push('  ERROR ' + item.where + ': ' + item.message);
+  for (const item of result.warnings) lines.push('  WARN  ' + item.where + ': ' + item.message);
+  lines.push('  result: ' + result.errors.length + ' error(s), ' + result.warnings.length + ' warning(s)');
+  return lines.join('\n');
+}
+
+// ---------------------------------------------------------------------------
+// Seeded random helpers: deterministic NPC generation and volume planning.
+// ---------------------------------------------------------------------------
+
+function createRng(seed) {
+  let state = (seed >>> 0) || 1;
+  return function rng() {
+    state += 0x6d2b79f5;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function randInt(rng, min, max) {
+  return min + Math.floor(rng() * (max - min + 1));
+}
+
+function pick(rng, items) {
+  return items[Math.floor(rng() * items.length)];
+}
+
+function shuffle(rng, items) {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    const other = Math.floor(rng() * (index + 1));
+    [result[index], result[other]] = [result[other], result[index]];
+  }
+  return result;
+}
+
+const NPC_SURNAMES = ['林', '沈', '顧', '蘇', '江', '陸', '白', '陳', '許', '周'];
+const NPC_GIVEN = ['妍', '舟', '澈', '寧', '曦', '遙', '嵐', '祈', '書', '棠', '衡', '雪'];
+const SKIN_TONES = ['白皙', '自然', '小麥', '深色'];
+const HAIR_STYLES = ['黑色長髮', '黑色短髮', '亞麻色中長髮', '棕色捲髮', '銀灰短髮'];
+const EYE_COLORS = ['深褐', '琥珀', '灰藍', '墨黑', '淺栗'];
+const FACE_SHAPES = ['鵝蛋臉', '圓臉', '瓜子臉', '方臉', '長臉'];
+
+/** Build one complete person state. Everything is seeded, so the same seed gives the same NPC. */
+function generateNpc(catalog, options = {}) {
+  const seed = isInt(options.seed) ? options.seed : 1;
+  const rng = createRng(seed);
+  const age = isInt(options.age) ? options.age : randInt(rng, 16, 19);
+  const name = options.name || (pick(rng, NPC_SURNAMES) + pick(rng, NPC_GIVEN));
+  const slug = options.slug || ('npc-' + seed.toString(36) + '-' + randInt(rng, 100, 999));
+
+  const traits = [];
+  for (const trait of shuffle(rng, catalog.traits)) {
+    if (traits.length >= 3) break;
+    if (trait.opposite && traits.includes(trait.opposite)) continue;
+    traits.push(trait.id);
+  }
+
+  const skills = {};
+  for (const skill of catalog.skills) {
+    let value = skill.default + randInt(rng, -8, 12);
+    for (const traitId of traits) {
+      const trait = catalog.traitById.get(traitId);
+      const bonus = trait && trait.effects ? trait.effects['skill:' + skill.id] : 0;
+      if (isInt(bonus)) value += bonus;
+    }
+    skills[skill.id] = Math.max(skill.min, Math.min(skill.max, value));
+  }
+
+  const desires = {};
+  for (const desire of shuffle(rng, catalog.desires).slice(0, 3)) {
+    desires[desire.id] = randInt(rng, 30, 90);
+  }
+
+  const club = options.club || (catalog.clubs.length ? pick(rng, catalog.clubs).id : undefined);
+
+  const appearance = {
+    heightCm: randInt(rng, 150, 185),
+    weightKg: randInt(rng, 42, 80),
+    skinTone: pick(rng, SKIN_TONES),
+    hair: pick(rng, HAIR_STYLES),
+    eyes: pick(rng, EYE_COLORS),
+    face: pick(rng, FACE_SHAPES),
+  };
+  if (age >= 18) {
+    appearance.measurements = {
+      bust: randInt(rng, 72, 100),
+      waist: randInt(rng, 55, 80),
+      hip: randInt(rng, 78, 105),
+    };
+  }
+
+  const intimacy = age >= 18 && catalog.intimacy.length
+    ? { profile: pick(rng, catalog.intimacy).id, level: randInt(rng, 20, 80) }
+    : null;
+
+  const state = {
+    schemaVersion: 1,
+    character: slug,
+    name,
+    age,
+    skills,
+    traits,
+    desires,
+    intimacy,
+    health: randInt(rng, 70, 100),
+    stress: randInt(rng, 0, 40),
+    resources: { wealth: randInt(rng, 0, 50), power: randInt(rng, 0, 10) },
+    appearance,
+    relations: [],
+    secrets: [],
+    history: [],
+  };
+  if (club) state.club = club;
+  return state;
+}
+
+// ---------------------------------------------------------------------------
+// Volume planning: 12 event slots per volume, partial regeneration.
+// ---------------------------------------------------------------------------
+
+const SLOTS_PER_VOLUME = 12;
+
+function newVolumePlan(options = {}) {
+  const volume = isInt(options.volume) ? options.volume : 1;
+  const chapterStart = isInt(options.chapterStart) ? options.chapterStart : 1;
+  const chapters = isInt(options.chapters) ? options.chapters : SLOTS_PER_VOLUME;
+  return {
+    schemaVersion: 1,
+    volume,
+    chapterStart,
+    chapterEnd: chapterStart + chapters - 1,
+    seed: isInt(options.seed) ? options.seed : 1,
+    slots: Array.from({ length: SLOTS_PER_VOLUME }, (_, index) => ({
+      index: index + 1,
+      eventId: null,
+      source: null,
+      name: null,
+      month: null,
+      chapter: chapterStart + Math.min(index, chapters - 1),
+      status: 'empty',
+      score: 0,
+      reason: '',
+    })),
+  };
+}
+
+function candidatePool(catalog) {
+  const pool = [];
+  for (const event of catalog.events) {
+    pool.push({
+      eventId: event.id, source: 'event', name: event.name, tags: event.tags || [], desires: [],
+      base: event.weight || 10, fixedMonth: null, window: null,
+    });
+  }
+  for (const event of catalog.calendar) {
+    pool.push({
+      eventId: event.id, source: 'calendar', name: event.name, tags: event.tags || [], desires: event.desires || [],
+      base: 10, fixedMonth: event.kind === 'fixed' ? event.month : null,
+      window: event.kind === 'flexible' ? event.window : null,
+    });
+  }
+  return pool;
+}
+
+/** Score one event against the cast. Higher means it fits current desires better. */
+function scoreCandidate(candidate, people, catalog) {
+  let score = candidate.base;
+  const reasons = [];
+  for (const person of people) {
+    for (const [desireId, level] of Object.entries(person.desires || {})) {
+      const desire = catalog.desireById.get(desireId);
+      if (!desire) continue;
+      const tagHits = candidate.tags.filter((tag) => desire.eventTags.includes(tag)).length;
+      const direct = candidate.desires.includes(desireId) ? 1 : 0;
+      if (!tagHits && !direct) continue;
+      const gain = Math.round(level / 20) + tagHits * 3 + direct * 5;
+      score += gain;
+      reasons.push(desire.name + '+' + gain);
+    }
+    for (const traitId of person.traits || []) {
+      const trait = catalog.traitById.get(traitId);
+      if (!trait || !trait.effects) continue;
+      for (const tag of candidate.tags) {
+        const bonus = trait.effects['event:' + tag];
+        if (isInt(bonus)) {
+          score += bonus;
+          reasons.push(trait.name + '/' + tag + (bonus > 0 ? '+' : '') + bonus);
+        }
+      }
+    }
+  }
+  return { score, reason: reasons.slice(0, 6).join('、') };
+}
+
+function monthForSlot(candidate, slot, startMonth) {
+  if (candidate.fixedMonth !== null) return candidate.fixedMonth;
+  const raw = ((startMonth - 1 + slot.index - 1) % 12) + 1;
+  if (!candidate.window) return raw;
+  const { monthStart, monthEnd } = candidate.window;
+  if (raw < monthStart) return monthStart;
+  if (raw > monthEnd) return monthEnd;
+  return raw;
+}
+
+function monthOrder(month, startMonth) {
+  return (month - startMonth + 12) % 12;
+}
+
+function neighbourOrders(plan, index, startMonth) {
+  let before = null;
+  let after = null;
+  for (const slot of plan.slots) {
+    if (!isInt(slot.month)) continue;
+    const order = monthOrder(slot.month, startMonth);
+    if (slot.index < index) before = before === null ? order : Math.max(before, order);
+    if (slot.index > index) after = after === null ? order : Math.min(after, order);
+  }
+  return { before, after };
+}
+
+/** Fill every slot not in keepSet; kept slots stay exactly as they are. */
+function regenPlan(plan, catalog, people, keepSet, seed, startMonth) {
+  const rng = createRng(seed);
+  const pool = shuffle(rng, candidatePool(catalog));
+  const used = new Set(
+    plan.slots.filter((slot) => keepSet.has(slot.index) && slot.eventId).map((slot) => slot.eventId),
+  );
+  for (const slot of plan.slots) {
+    if (!keepSet.has(slot.index)) slot.month = null;
+  }
+  for (const slot of plan.slots) {
+    if (keepSet.has(slot.index)) continue;
+    const { before, after } = neighbourOrders(plan, slot.index, startMonth);
+    let best = null;
+    for (const candidate of pool) {
+      if (used.has(candidate.eventId)) continue;
+      const month = monthForSlot(candidate, slot, startMonth);
+      const order = monthOrder(month, startMonth);
+      if (before !== null && order < before) continue;
+      if (after !== null && order > after) continue;
+      const scored = scoreCandidate(candidate, people, catalog);
+      if (!best || scored.score > best.score) best = { ...candidate, month, ...scored };
+    }
+    if (!best) {
+      Object.assign(slot, { eventId: null, source: null, name: null, status: 'empty', score: 0, reason: '沒有可用事件' });
+      continue;
+    }
+    used.add(best.eventId);
+    Object.assign(slot, {
+      eventId: best.eventId, source: best.source, name: best.name, month: best.month,
+      status: 'generated', score: best.score, reason: best.reason,
+    });
+  }
+  plan.seed = seed;
+  return plan;
+}
+
+function validatePlan(plan, catalog) {
+  const errors = [];
+  const warnings = [];
+  if (!isObject(plan)) {
+    collect(errors, 'schema', 'plan', '必須是物件');
+    return { errors, warnings };
+  }
+  if (plan.schemaVersion !== 1) collect(errors, 'schema', 'plan', 'schemaVersion 必須是 1');
+  if (!Array.isArray(plan.slots) || plan.slots.length !== SLOTS_PER_VOLUME) {
+    collect(errors, 'schema', 'plan', 'slots 必須剛好 12 個');
+    return { errors, warnings };
+  }
+  const indexes = new Set();
+  const eventIds = new Set();
+  let lastChapter = 0;
+  for (const slot of plan.slots) {
+    const where = 'slot ' + slot.index;
+    if (!isInt(slot.index) || slot.index < 1 || slot.index > SLOTS_PER_VOLUME) {
+      collect(errors, 'schema', where, 'index 必須是 1..12');
+    } else if (indexes.has(slot.index)) {
+      collect(errors, 'duplicate', where, 'index 重複');
+    } else {
+      indexes.add(slot.index);
+    }
+    if (!isInt(slot.chapter)) {
+      collect(errors, 'schema', where, 'chapter 必須是整數');
+    } else if (slot.chapter < lastChapter) {
+      collect(errors, 'order', where, 'chapter 必須遞增');
+    } else {
+      lastChapter = slot.chapter;
+    }
+    if (slot.eventId === null || slot.eventId === undefined) continue;
+    if (eventIds.has(slot.eventId)) collect(errors, 'duplicate', where, '事件重複：' + slot.eventId);
+    eventIds.add(slot.eventId);
+    const calendar = catalog.calendarById.get(slot.eventId);
+    const event = catalog.eventById.get(slot.eventId);
+    if (!calendar && !event) {
+      collect(errors, 'unknown-ref', where, '未知事件：' + slot.eventId);
+      continue;
+    }
+    if (!isInt(slot.month) || slot.month < 1 || slot.month > 12) {
+      collect(errors, 'schema', where, 'month 必須是 1..12');
+    } else if (calendar && calendar.kind === 'fixed' && slot.month !== calendar.month) {
+      collect(errors, 'time', where, calendar.name + ' 必須排在 ' + calendar.month + ' 月');
+    } else if (calendar && calendar.kind === 'flexible' && isObject(calendar.window)
+      && (slot.month < calendar.window.monthStart || slot.month > calendar.window.monthEnd)) {
+      collect(errors, 'time', where, calendar.name + ' 必須排在 ' + calendar.window.monthStart + '..' + calendar.window.monthEnd + ' 月');
+    }
+  }
+  for (let index = 1; index <= SLOTS_PER_VOLUME; index += 1) {
+    if (!indexes.has(index)) collect(errors, 'schema', 'plan', '缺少 slot ' + index);
+  }
+  return { errors, warnings };
+}
+
+function readPlan(file) {
+  if (!isFile(file)) throw new SimError('找不到卷綱檔：' + file);
+  return readJson(file);
+}
+
+function writePlan(file, plan) {
+  const target = path.resolve(file);
+  const tmp = target + '.tmp-' + process.pid;
+  fs.writeFileSync(tmp, JSON.stringify(plan, null, 2) + '\n', 'utf8');
+  fs.renameSync(tmp, target);
+}
+
+function loadPeople(dir, catalog) {
+  if (!dir) return [];
+  if (!isDir(dir)) throw new SimError('角色狀態目錄不存在：' + dir);
+  const people = [];
+  for (const name of fs.readdirSync(dir).filter((entry) => entry.endsWith('.json')).sort()) {
+    const state = readJson(path.join(dir, name));
+    const result = validatePersonState(state, catalog);
+    if (result.errors.length) {
+      throw new SimError(name + ' 有 ' + result.errors.length + ' 個錯誤，先修好再排卷綱');
+    }
+    people.push(state);
+  }
+  return people;
+}
+
+function formatPlan(plan) {
+  const lines = ['卷 ' + plan.volume + '（第 ' + plan.chapterStart + '–' + plan.chapterEnd + ' 章）'];
+  for (const slot of plan.slots) {
+    const time = isInt(slot.month) ? String(slot.month).padStart(2, '0') + '月' : '--月';
+    lines.push(
+      ' ' + String(slot.index).padStart(2, '0')
+      + '  第' + String(slot.chapter).padStart(3, '0') + '章  ' + time
+      + '  ' + String(slot.status).padEnd(9)
+      + '  ' + (slot.name || '（空）')
+      + (slot.score ? '  score ' + slot.score : '')
+      + (slot.reason ? '  ' + slot.reason : ''),
+    );
+  }
+  return lines.join('\n');
+}
+
+function intOption(options, name, fallback) {
+  const raw = options.values[name];
+  if (raw === undefined) return fallback;
+  const value = Number(raw);
+  if (!Number.isInteger(value)) throw new SimError('--' + name + ' 需要整數');
+  return value;
+}
+
+function requiredOption(options, name) {
+  const raw = options.values[name];
+  if (raw === undefined) throw new SimError('缺少 --' + name);
+  return raw;
+}
+
+function parseIndexSet(raw) {
+  const set = new Set();
+  if (!raw) return set;
+  for (const part of String(raw).split(',')) {
+    const value = Number(part.trim());
+    if (!Number.isInteger(value) || value < 1 || value > SLOTS_PER_VOLUME) {
+      throw new SimError('--keep 只接受 1..12，收到：' + part);
+    }
+    set.add(value);
+  }
+  return set;
+}
+
+function parseArgs(argv) {
+  const options = { json: false, data: DEFAULT_DATA_DIR, positional: [], values: {}, flags: {} };
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (!arg.startsWith('--')) {
+      options.positional.push(arg);
+      continue;
+    }
+    const name = arg.slice(2);
+    if (name === 'json') {
+      options.json = true;
+      continue;
+    }
+    if (name === 'help') {
+      options.help = true;
+      continue;
+    }
+    const next = argv[index + 1];
+    if (next !== undefined && !next.startsWith('--')) {
+      options.values[name] = next;
+      index += 1;
+    } else {
+      options.flags[name] = true;
+    }
+  }
+  if (options.values.data) options.data = path.resolve(options.values.data);
+  return options;
+}
+
+const USAGE = [
+  '用法：',
+  '  node story-sim.js validate [--data <dir>] [--json]',
+  '  node story-sim.js check-state <file-or-dir> [--data <dir>] [--json]',
+  '  node story-sim.js catalog [--data <dir>] [--json]',
+  '  node story-sim.js npc [--seed N] [--name 名字] [--age N] [--club id] [--out <file>]',
+  '  node story-sim.js plan init --out <file> [--volume N] [--chapters N] [--chapter-start N]',
+  '  node story-sim.js plan regen --file <file> [--keep 1,3,5] [--seed N] [--states <dir>] [--start-month N]',
+  '  node story-sim.js plan edit --file <file> --slot N [--event id] [--month N] [--chapter N]',
+  '  node story-sim.js plan show --file <file> [--json]',
+].join('\n');
+
+function main(argv) {
+  let options;
+  try {
+    options = parseArgs(argv);
+  } catch (error) {
+    process.stderr.write(error.message + '\n' + USAGE + '\n');
+    return 2;
+  }
+  if (options.help || options.positional.length === 0) {
+    process.stdout.write(USAGE + '\n');
+    return options.help ? 0 : 2;
+  }
+  const command = options.positional[0];
+  try {
+    const catalog = loadCatalog(options.data);
+    if (command === 'validate') {
+      const result = validateCatalog(catalog);
+      if (options.json) {
+        process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+      } else {
+        const counts = result.counts;
+        process.stdout.write(formatReport(
+          'story-sim validate (' + catalog.dataDir + ')\n  traits ' + counts.traits + ', skills ' + counts.skills
+          + ', events ' + counts.events + ', decisions ' + counts.decisions,
+          result,
+        ) + '\n');
+      }
+      return result.errors.length ? 1 : 0;
+    }
+    if (command === 'check-state') {
+      const target = options.positional[1];
+      if (!target) {
+        process.stderr.write('check-state 需要檔案或目錄\n' + USAGE + '\n');
+        return 2;
+      }
+      const resolved = path.resolve(target);
+      let result;
+      let title;
+      if (isDir(resolved)) {
+        result = validatePersonDir(resolved, catalog);
+        title = 'story-sim check-state ' + resolved + ' (' + result.files + ' file(s))';
+      } else if (isFile(resolved)) {
+        const state = readJson(resolved);
+        result = validatePersonState(state, catalog);
+        title = 'story-sim check-state ' + resolved;
+      } else {
+        process.stderr.write('找不到：' + resolved + '\n');
+        return 2;
+      }
+      if (options.json) {
+        process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+      } else {
+        process.stdout.write(formatReport(title, result) + '\n');
+      }
+      return result.errors.length ? 1 : 0;
+    }
+    if (command === 'catalog') {
+      const payload = {
+        traits: catalog.traits.map((item) => ({ id: item.id, name: item.name, group: item.group })),
+        skills: catalog.skills.map((item) => ({ id: item.id, name: item.name })),
+        events: catalog.events.map((item) => ({ id: item.id, name: item.name, tags: item.tags || [] })),
+        decisions: catalog.decisions.map((item) => ({ id: item.id, name: item.name })),
+      };
+      if (options.json) {
+        process.stdout.write(JSON.stringify(payload, null, 2) + '\n');
+      } else {
+        for (const [kind, items] of Object.entries(payload)) {
+          process.stdout.write(kind + ':\n');
+          for (const item of items) {
+            process.stdout.write('  ' + item.id + '  ' + item.name + (item.group ? ' (' + item.group + ')' : '') + '\n');
+          }
+        }
+      }
+      return 0;
+    }
+    if (command === 'npc') {
+      const state = generateNpc(catalog, {
+        seed: intOption(options, 'seed', 1),
+        name: options.values.name,
+        age: intOption(options, 'age', undefined),
+        club: options.values.club,
+        slug: options.values.slug,
+      });
+      const result = validatePersonState(state, catalog);
+      if (result.errors.length) {
+        process.stderr.write(formatReport('npc 產生失敗', result) + '\n');
+        return 1;
+      }
+      const text = JSON.stringify(state, null, 2) + '\n';
+      if (options.values.out) {
+        fs.writeFileSync(path.resolve(options.values.out), text, 'utf8');
+      } else {
+        process.stdout.write(text);
+      }
+      return 0;
+    }
+    if (command === 'plan') {
+      const sub = options.positional[1];
+      if (sub === 'init') {
+        const plan = newVolumePlan({
+          volume: intOption(options, 'volume', 1),
+          chapters: intOption(options, 'chapters', SLOTS_PER_VOLUME),
+          chapterStart: intOption(options, 'chapter-start', 1),
+          seed: intOption(options, 'seed', 1),
+        });
+        const file = requiredOption(options, 'out');
+        writePlan(file, plan);
+        process.stdout.write('已建立卷綱：' + path.resolve(file) + '\n' + formatPlan(plan) + '\n');
+        return 0;
+      }
+      if (sub === 'regen') {
+        const file = requiredOption(options, 'file');
+        const plan = readPlan(file);
+        const people = loadPeople(options.values.states, catalog);
+        const report = validatePlan(plan, catalog);
+        if (report.errors.length) {
+          process.stderr.write(formatReport('卷綱原有錯誤，先修好再重排', report) + '\n');
+          return 1;
+        }
+        regenPlan(
+          plan, catalog, people, parseIndexSet(options.values.keep),
+          intOption(options, 'seed', plan.seed || 1), intOption(options, 'start-month', 9),
+        );
+        const after = validatePlan(plan, catalog);
+        writePlan(file, plan);
+        process.stdout.write(formatPlan(plan) + '\n');
+        process.stdout.write('  result: ' + after.errors.length + ' error(s), ' + after.warnings.length + ' warning(s)\n');
+        return after.errors.length ? 1 : 0;
+      }
+      if (sub === 'edit') {
+        const file = requiredOption(options, 'file');
+        const slotIndex = intOption(options, 'slot', undefined);
+        if (!slotIndex) throw new SimError('--slot 需要 1..12');
+        const plan = readPlan(file);
+        const slot = plan.slots.find((item) => item.index === slotIndex);
+        if (!slot) throw new SimError('找不到 slot ' + slotIndex);
+        if (options.values.event) {
+          const calendar = catalog.calendarById.get(options.values.event);
+          const event = catalog.eventById.get(options.values.event);
+          if (!calendar && !event) throw new SimError('未知事件：' + options.values.event);
+          slot.eventId = options.values.event;
+          slot.source = calendar ? 'calendar' : 'event';
+          slot.name = (calendar || event).name;
+        }
+        if (options.values.month) slot.month = intOption(options, 'month');
+        if (options.values.chapter) slot.chapter = intOption(options, 'chapter');
+        slot.status = 'edited';
+        const report = validatePlan(plan, catalog);
+        writePlan(file, plan);
+        process.stdout.write(formatPlan(plan) + '\n');
+        process.stdout.write('  result: ' + report.errors.length + ' error(s), ' + report.warnings.length + ' warning(s)\n');
+        return report.errors.length ? 1 : 0;
+      }
+      if (sub === 'show') {
+        const plan = readPlan(requiredOption(options, 'file'));
+        process.stdout.write(options.json ? JSON.stringify(plan, null, 2) + '\n' : formatPlan(plan) + '\n');
+        return 0;
+      }
+      throw new SimError('plan 子指令必須是 init、regen、edit 或 show');
+    }
+    process.stderr.write('未知指令：' + command + '\n' + USAGE + '\n');
+    return 2;
+  } catch (error) {
+    process.stderr.write(error.message + '\n');
+    return error instanceof SimError ? 2 : 1;
+  }
+}
+
+if (require.main === module) {
+  process.exitCode = main(process.argv.slice(2));
+}
+
+module.exports = {
+  DEFAULT_DATA_DIR,
+  SimError,
+  loadCatalog,
+  validateCatalog,
+  validatePersonState,
+  validatePersonDir,
+  validateConditions,
+  validateEffects,
+  generateNpc,
+  newVolumePlan,
+  regenPlan,
+  validatePlan,
+  scoreCandidate,
+  monthOrder,
+};

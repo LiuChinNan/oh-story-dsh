@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "kind": "intimacy-profiles",
+  "adultOnly": true,
+  "note": "性欲類型只描述親密關係中的心理傾向，不描述行為。所有角色必須是年滿十八歲的成年人。",
+  "axes": [
+    { "id": "sensory", "name": "感官", "description": "身體刺激與耐受，反應先於理智。" },
+    { "id": "exchange", "name": "交換", "description": "主導與臣服之間的流動，張力來自權力位置改變。" },
+    { "id": "taboo", "name": "禁忌", "description": "把「不該」包裝成情境，用背德感推進。" },
+    { "id": "performance", "name": "展演", "description": "被看見、或被可能看見的張力。" }
+  ],
+  "profiles": [
+    { "id": "emotional-bond", "name": "情感依附", "description": "慾望與情感連結綁在一起，先有信任才有渴望。", "desires": ["intimacy", "belonging"] },
+    { "id": "exploration", "name": "探索嘗試", "description": "對沒試過的事好奇，慾望來自新鮮感。", "desires": ["curiosity", "freedom"] },
+    { "id": "dominant", "name": "支配掌控", "description": "渴望掌握節奏與局面。", "desires": ["dominance", "recognition"] },
+    { "id": "submissive", "name": "交出主導", "description": "渴望放心交給對方、被帶著走。", "desires": ["safety", "belonging"] },
+    { "id": "achievement", "name": "成就連結", "description": "把親密當成被肯定的證明。", "desires": ["recognition", "mastery"] },
+    { "id": "tension", "name": "張力拉扯", "description": "慾望來自衝突、禁忌與距離感。", "desires": ["revenge", "freedom"] },
+    { "id": "ritual", "name": "儀式安定", "description": "喜歡固定的流程與暗示，安全感帶來慾望。", "desires": ["safety", "duty"] }
+  ]
+}
