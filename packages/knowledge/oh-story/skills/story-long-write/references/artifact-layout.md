@@ -54,6 +54,7 @@
 │   ├── foreshadow.md            # 伏筆清單
 │   ├── records/ch-{NNN}.md      # 逐章記錄
 │   ├── characters/{名}.md       # 核心角色狀態卡
+│   ├── personal/{slug}.json     # 角色個人狀態（story-sim，見 story-sim.md）
 │   └── timeline/                # 時間線
 └── .story/                      # 書級狀態
     ├── config.json              # 本書設定（覆蓋工作區預設）

@@ -15,6 +15,7 @@ Oh Story 目前有追蹤協議（狀態卡、伏筆、時間線、讀者認知�
 - 既定時間事件（校園祭、文化祭、修學旅行、卒業旅行、期末考）與可選時間事件（約會、社團活動、全國比賽）分開；行事曆事件有固定月份或可排窗口。
 - 性欲類型只描述心理傾向與四軸（感官、交換、禁忌、展演），不描述行為；所有涉及親密的角色必須年滿十八歲，由 linter 硬擋。
 - 美德與惡行（七美德、七惡行）作為 core traits 匯入，與既有人格特質並存。
+- `story-long-write` 的契約要有入口：SKILL.md 指向 `references/story-sim.md`，`tracking/personal/` 列進 artifact-layout，個人狀態只單向讀 `_tracking-state.json`。
 - 後續移植來源：候選稿→定稿（Novel Studio `studio/project.py:810` accept、`:829` discard、`studio/pipeline.py:630`、`studio/native.py` `_save_candidate`）、反推設定（`studio/reverse.py`）、preset 結構與 key 正規化（`studio/presets/structures/`、`studio/fmkeys.py`、`studio/jsonkeys.py`、`studio/datakeys.py`）。
 
 ## 參考來源
@@ -35,19 +36,20 @@ Oh Story 目前有追蹤協議（狀態卡、伏筆、時間線、讀者認知�
 3. 卷綱排程：12 格、保留指定格只重排其他格、固定時間事件不得錯月、章節必須遞增、事件不重複。
 4. `plan edit`：固定時間事件自動帶入月份、換事件時清除舊評分。
 5. 事件歷史的 `ageMin`：未成年不得記錄成人事件。
+6. 寫入紀律：`plan regen`/`plan edit` 驗證失敗時不寫檔。
+7. schema 漂移測試：required 清單與 `validatePersonState` 一致，NPC 產生的欄位都在 schema。
+8. 把 `test:story-sim` 納入 `pnpm verify`。
+9. 把 story-sim 接進 `story-long-write/SKILL.md` 與 references（`references/story-sim.md`、artifact-layout 的 `tracking/personal/`）。
 
 待做（依序，一項一個 commit）：
 
-6. 把 `test:story-sim` 納入 `pnpm verify`。
-7. schema 漂移：`person-state.schema.json` 目前沒有任何程式載入，required 清單已與 `validatePersonState` 不一致（schema 要求 `desires`、又拒絕 `club`）。二選一：刪掉 schema，或加漂移測試釘住兩邊一致。
-8. 寫入紀律：`plan regen`/`plan edit` 驗證失敗時不要寫檔；`--start-month` 改變時保留格要重驗月窗；`validatePlan` 補月序檢查。
-9. 個人狀態與 `_tracking-state.json` 的單向邊界：目錄模式在名冊缺少角色時給 warning。
-10. 把 story-sim 接進 `story-long-write/SKILL.md` 與 references（目前是孤島，skill 契約沒有任何入口）。
-11. 候選稿→定稿：移植 `candidate.js`（save/list/accept/discard、備份、追蹤回寫），測試涵蓋定稿後正文變更且候選消失。
-12. 反推設定：移植 `reverse-settings.js`（plan/ingest/apply/status、草稿與正式分離、合併策略、備份）。
-13. preset 結構與 key 對照：8 個結構範本轉 JSON，fmkeys/jsonkeys/datakeys 轉 JSON 並接上 linter。
-14. 資產與專案資料 linter 合併成單一入口，納入 `pnpm verify`。
-15. 每一項完成後跑對應測試，再進行下一個 commit。
+10. 個人狀態與 `_tracking-state.json` 的單向邊界：目錄模式在名冊缺少角色時給 warning。
+11. 卷綱月序：`start-month` 存進 plan，`validatePlan` 才能檢查跨格月序；保留格在起始月改變時要重驗。
+12. 候選稿→定稿：移植 `candidate.js`（save/list/accept/discard、備份、追蹤回寫），測試涵蓋定稿後正文變更且候選消失。
+13. 反推設定：移植 `reverse-settings.js`（plan/ingest/apply/status、草稿與正式分離、合併策略、備份）。
+14. preset 結構與 key 對照：8 個結構範本轉 JSON，fmkeys/jsonkeys/datakeys 轉 JSON 並接上 linter。
+15. 資產與專案資料 linter 合併成單一入口，納入 `pnpm verify`。
+16. 每一項完成後跑對應測試，再進行下一個 commit。
 
 ## Risks
 
