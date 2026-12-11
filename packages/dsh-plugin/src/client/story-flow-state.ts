@@ -1,12 +1,22 @@
 /**
  * Derives the story-flow project state from what the workspace can prove.
  *
- * `story-flow.ts` is a pure decision engine that receives counts and flags.
- * This module is the one adapter between the real file tree and that engine:
- * it reads only file names (the workspace listing already carries them) and
- * the Tracking state JSON, never file bodies. Anything the disk cannot prove
- * (去 AI 味、審查、修訂, 卷末體檢, 下一卷) comes from the author's explicit
- * checks, kept per workspace as UI state.
+ * `story-flow.ts` is the merged decision engine: its opening tier is the six
+ * setup steps of novel-studio's `studio/setup_flow.py`, its chapter actions
+ * compress `studio/pipeline.py`'s per-chapter steps, and its volume/backfill/
+ * closing steps come from Oh Story's `story-long-write` flow documents.
+ *
+ * This module is the one adapter between a real file tree and that engine. Two
+ * layouts are supported behind one interface:
+ *
+ * - Oh Story: `settings/`, `outline/`, `chapters/`, `tracking/`, with every
+ *   documented legacy Chinese spelling.
+ * - novel-studio: `bible/`, `outline/`, `manuscript/`, `tracking/`.
+ *
+ * It reads only file names (the workspace listing already carries them) and
+ * the Tracking state JSON, never prose bodies. Anything the disk cannot prove
+ * (去 AI 味、審查、修訂, 卷末體檢, 下一卷, 完結) comes from the author's
+ * explicit checks, kept per workspace as UI state.
  */
 
 import type { WorkspaceFile } from "../plugin-contract.js";
@@ -33,17 +43,137 @@ function hasMarkdownExtension(path: string): boolean {
   return path.toLowerCase().endsWith(".md");
 }
 
+// ---------------------------------------------------------------------------
+// Layouts: one book shape per upstream, one interface for the engine adapter.
+// ---------------------------------------------------------------------------
+
+/** One parsed outline name: a single chapter or an inclusive range. */
+export type ChapterRange = readonly [start: number, end: number];
+
+export interface FlowLayout {
+  readonly id: "oh-story" | "novel-studio";
+  readonly settings: readonly string[];
+  readonly outline: readonly string[];
+  readonly chapters: readonly string[];
+  readonly tracking: readonly string[];
+  /** Full directory prefixes (relative to the book root) for one settings group. */
+  readonly characters: readonly string[];
+  readonly factions: readonly string[];
+  readonly world: readonly string[];
+  readonly drafts: readonly string[];
+  /** File names below the settings directory. */
+  readonly premise: readonly string[];
+  readonly synopsis: readonly string[];
+  /** File names below the outline directory. */
+  readonly bookOutline: readonly string[];
+  /** Tracking state file name, when this layout has one. */
+  readonly trackingState: string | undefined;
+  readonly chapterOutline: (name: string) => ChapterRange | undefined;
+  readonly volumeOutline: (name: string) => number | undefined;
+  readonly chapterText: (name: string) => number | undefined;
+}
+
+function cross(left: readonly string[], right: readonly string[]): string[] {
+  return left.flatMap((prefix) => right.map((name) => `${prefix}/${name}`));
+}
+
+function parseSingle(pattern: RegExp, name: string): number | undefined {
+  const match = pattern.exec(name);
+  const number = match === null ? Number.NaN : Number(match[1]);
+  return Number.isInteger(number) && number >= 1 ? number : undefined;
+}
+
+function parseRange(patterns: readonly RegExp[], name: string): ChapterRange | undefined {
+  for (const pattern of patterns) {
+    const match = pattern.exec(name);
+    if (match === null) continue;
+    const start = Number(match[1]);
+    const end = match[2] === undefined ? start : Number(match[2]);
+    if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1 || end < start) return undefined;
+    return [start, end];
+  }
+  return undefined;
+}
+
+const OH_CHAPTER_OUTLINE = [
+  /^chapter-(\d{1,4})(?:-(\d{1,4}))?\.md$/u,
+  /^细纲_第(\d{1,4})(?:-(\d{1,4}))?章\.md$/u,
+  /^細綱_第(\d{1,4})(?:-(\d{1,4}))?章\.md$/u
+];
+const OH_VOLUME_OUTLINE = [/^volume-(\d{1,3})\.md$/u, /^卷纲_第(\d{1,3})卷\.md$/u, /^卷綱_第(\d{1,3})卷\.md$/u];
+const OH_CHAPTER_TEXT = /^(?:第)?(\d{1,5})(?:章|[_\-. ])/u;
+
+const OH_SETTINGS = STORY_DIRECTORY_FAMILIES.settings;
+const OH_OUTLINE = STORY_DIRECTORY_FAMILIES.outline;
+const OH_CHAPTERS = STORY_DIRECTORY_FAMILIES.chapters;
+const OH_TRACKING = STORY_DIRECTORY_FAMILIES.tracking;
+
+/** Oh Story's artifact layout (`artifact-layout.md`), including legacy spellings. */
+export const OH_STORY_LAYOUT: FlowLayout = {
+  id: "oh-story",
+  settings: OH_SETTINGS,
+  outline: OH_OUTLINE,
+  chapters: OH_CHAPTERS,
+  tracking: OH_TRACKING,
+  characters: cross(OH_SETTINGS, ["characters", "角色"]),
+  factions: cross(OH_SETTINGS, ["factions", "势力", "勢力"]),
+  world: cross(OH_SETTINGS, ["world", "世界观", "世界觀"]),
+  drafts: [".story/candidates"],
+  premise: ["premise.md", "题材定位.md", "題材定位.md"],
+  synopsis: ["synopsis.md", "全书梗概.md", "全書梗概.md"],
+  bookOutline: ["outline.md", "大纲.md", "大綱.md"],
+  trackingState: TRACKING_STATE_FILE,
+  chapterOutline: (name) => parseRange(OH_CHAPTER_OUTLINE, name),
+  volumeOutline: (name) => parseSingle(OH_VOLUME_OUTLINE[0]!, name)
+    ?? parseSingle(OH_VOLUME_OUTLINE[1]!, name)
+    ?? parseSingle(OH_VOLUME_OUTLINE[2]!, name),
+  chapterText: (name) => parseSingle(OH_CHAPTER_TEXT, name)
+};
+
+const NS_VOLUME = /^vol-(\d{1,3})\.md$/u;
+const NS_CHAPTER = /^ch-(\d{1,5})\.md$/u;
+
+/** novel-studio's v3 book layout (`studio/layout.py`). */
+export const NOVEL_STUDIO_LAYOUT: FlowLayout = {
+  id: "novel-studio",
+  settings: ["bible"],
+  outline: ["outline"],
+  chapters: ["manuscript"],
+  tracking: ["tracking"],
+  characters: ["bible/characters"],
+  factions: ["bible/factions"],
+  world: ["bible/world"],
+  drafts: ["bible/drafts"],
+  premise: ["story-core.md"],
+  synopsis: ["story-core.md"],
+  bookOutline: ["book.md"],
+  trackingState: undefined,
+  chapterOutline: (name) => {
+    const number = parseSingle(NS_CHAPTER, name);
+    return number === undefined ? undefined : [number, number];
+  },
+  volumeOutline: (name) => parseSingle(NS_VOLUME, name),
+  chapterText: (name) => parseSingle(NS_CHAPTER, name)
+};
+
 /**
- * The book root that owns a path: everything before the first story directory
- * (`""` for a single book at the workspace root, `"书名"` for a multi-book
- * layout). Short-story root files belong to their own directory.
+ * A book root is anything before the first story directory. novel-studio uses
+ * its own top-level names, so they join the same marker set instead of a
+ * second root-detection rule.
  */
+const NOVEL_STUDIO_DIRECTORIES: ReadonlySet<string> = new Set(["bible", "manuscript", "candidates", "samples", "_templates", ".studio"]);
+const BOOK_ROOT_FILES: ReadonlySet<string> = new Set(["book.json"]);
+
+function isBookMarker(segment: string): boolean {
+  return storyDirectoryFamily(segment) !== undefined || NOVEL_STUDIO_DIRECTORIES.has(segment);
+}
+
 export function bookRootForPath(path: string): string | undefined {
   const parts = path.split("/");
-  const index = parts.findIndex((segment, position) => position < parts.length - 1 && storyDirectoryFamily(segment) !== undefined);
+  const index = parts.findIndex((segment, position) => position < parts.length - 1 && isBookMarker(segment));
   if (index >= 0) return parts.slice(0, index).join("/");
   const name = parts.at(-1);
-  return name !== undefined && SHORT_STORY_FILE_SET.has(name) ? parts.slice(0, -1).join("/") : undefined;
+  return name !== undefined && (SHORT_STORY_FILE_SET.has(name) || BOOK_ROOT_FILES.has(name)) ? parts.slice(0, -1).join("/") : undefined;
 }
 
 export function bookRoots(files: readonly WorkspaceFile[]): readonly string[] {
@@ -70,85 +200,100 @@ function relativeToRoot(path: string, root: string): string | undefined {
   return path.startsWith(`${root}/`) ? path.slice(root.length + 1) : undefined;
 }
 
-/** The book's Tracking state file, the only structured progress source the flow reads. */
-export function trackingStatePath(files: readonly WorkspaceFile[], root: string): string | undefined {
-  const spellings: readonly string[] = STORY_DIRECTORY_FAMILIES.tracking;
-  return files.find((file) => {
+/** Which upstream layout this book follows; a book with neither marker reads as Oh Story. */
+export function flowLayoutForBook(files: readonly WorkspaceFile[], root: string): FlowLayout {
+  const novelStudio = files.some((file) => {
     const relative = relativeToRoot(file.path, root);
-    if (relative === undefined) return false;
-    const parts = relative.split("/");
-    return parts.length === 2 && spellings.includes(parts[0] ?? "") && parts[1] === TRACKING_STATE_FILE;
-  })?.path;
+    return relative !== undefined && (relative === "book.json"
+      || relative.startsWith("bible/")
+      || relative.startsWith("manuscript/")
+      || relative.startsWith("candidates/")
+      || relative.startsWith(".studio/"));
+  });
+  return novelStudio ? NOVEL_STUDIO_LAYOUT : OH_STORY_LAYOUT;
 }
 
-function storyFiles(files: readonly WorkspaceFile[], root: string, family: keyof typeof STORY_DIRECTORY_FAMILIES): string[] {
-  const spellings: readonly string[] = STORY_DIRECTORY_FAMILIES[family];
+// ---------------------------------------------------------------------------
+// File-name projection.
+// ---------------------------------------------------------------------------
+
+function filesUnder(files: readonly WorkspaceFile[], root: string, prefixes: readonly string[]): string[] {
   return files.flatMap((file) => {
     const relative = relativeToRoot(file.path, root);
     if (relative === undefined) return [];
-    const first = relative.split("/", 1)[0];
-    return first !== undefined && spellings.includes(first) ? [relative] : [];
+    return prefixes.some((prefix) => relative === prefix || relative.startsWith(`${prefix}/`)) ? [relative] : [];
   });
 }
 
-/** Files below `settings/{group}/`, accepting every documented spelling. */
-function settingGroupFiles(files: readonly WorkspaceFile[], root: string, group: readonly string[]): string[] {
-  return storyFiles(files, root, "settings").filter((relative) => {
-    const parts = relative.split("/");
-    return parts.length >= 3 && group.includes(parts[1] ?? "");
-  });
+/** The book's Tracking state file, the only structured progress source the flow reads. */
+export function trackingStatePath(files: readonly WorkspaceFile[], root: string, layout: FlowLayout = flowLayoutForBook(files, root)): string | undefined {
+  if (layout.trackingState === undefined) return undefined;
+  return files.find((file) => {
+    const relative = relativeToRoot(file.path, root);
+    if (relative === undefined) return false;
+    return layout.tracking.some((prefix) => relative.startsWith(`${prefix}/`)) && baseName(relative) === layout.trackingState;
+  })?.path;
 }
 
-const CHAPTER_OUTLINE_PATTERNS: readonly RegExp[] = [
-  /^chapter-(\d{1,4})(?:-(\d{1,4}))?\.md$/u,
-  /^细纲_第(\d{1,4})(?:-(\d{1,4}))?章\.md$/u,
-  /^細綱_第(\d{1,4})(?:-(\d{1,4}))?章\.md$/u
-];
-
-const VOLUME_OUTLINE_PATTERNS: readonly RegExp[] = [
-  /^volume-(\d{1,3})\.md$/u,
-  /^卷纲_第(\d{1,3})卷\.md$/u,
-  /^卷綱_第(\d{1,3})卷\.md$/u
-];
-
-function matchedNumbers(paths: Iterable<string>, patterns: readonly RegExp[]): ReadonlySet<number> {
+function expandRanges(paths: Iterable<string>, parse: (name: string) => ChapterRange | undefined): ReadonlySet<number> {
   const numbers = new Set<number>();
   for (const path of paths) {
-    const name = baseName(path);
-    for (const pattern of patterns) {
-      const match = pattern.exec(name);
-      if (match === null) continue;
-      const start = Number(match[1]);
-      const end = match[2] === undefined ? start : Number(match[2]);
-      if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1 || end < start) break;
-      for (let number = start; number <= end; number += 1) numbers.add(number);
-      break;
-    }
+    const range = parse(baseName(path));
+    if (range === undefined) continue;
+    for (let number = range[0]; number <= range[1]; number += 1) numbers.add(number);
   }
   return numbers;
 }
 
-/** Chapter numbers covered by chapter outlines, expanding range files (`chapter-001-010.md`). */
-export function chapterOutlineNumbers(paths: Iterable<string>): ReadonlySet<number> {
-  return matchedNumbers(paths, CHAPTER_OUTLINE_PATTERNS);
+/** Chapter numbers covered by chapter outlines, expanding range files. */
+export function chapterOutlineNumbers(paths: Iterable<string>, layout: FlowLayout = OH_STORY_LAYOUT): ReadonlySet<number> {
+  return expandRanges(paths, layout.chapterOutline);
 }
 
-export function volumeOutlineNumbers(paths: Iterable<string>): ReadonlySet<number> {
-  return matchedNumbers(paths, VOLUME_OUTLINE_PATTERNS);
-}
-
-const CHAPTER_FILE_PATTERN = /^(?:第)?(\d{1,5})(?:章|[_\-. ])/u;
-
-/** Chapter numbers of manuscript files (`第001章_章名.md`, legacy `正文/`). */
-export function chapterNumbers(paths: Iterable<string>): ReadonlySet<number> {
+export function volumeOutlineNumbers(paths: Iterable<string>, layout: FlowLayout = OH_STORY_LAYOUT): ReadonlySet<number> {
   const numbers = new Set<number>();
   for (const path of paths) {
-    const match = CHAPTER_FILE_PATTERN.exec(baseName(path));
-    const number = match === null ? Number.NaN : Number(match[1]);
-    if (Number.isInteger(number) && number >= 1) numbers.add(number);
+    const number = layout.volumeOutline(baseName(path));
+    if (number !== undefined) numbers.add(number);
   }
   return numbers;
 }
+
+/** Chapter numbers of manuscript files. */
+export function chapterNumbers(paths: Iterable<string>, layout: FlowLayout = OH_STORY_LAYOUT): ReadonlySet<number> {
+  const numbers = new Set<number>();
+  for (const path of paths) {
+    const number = layout.chapterText(baseName(path));
+    if (number !== undefined) numbers.add(number);
+  }
+  return numbers;
+}
+
+export interface BookFiles {
+  readonly files: readonly WorkspaceFile[];
+  readonly bookRoot: string;
+  readonly layout: FlowLayout;
+  readonly settings: readonly string[];
+  readonly outline: readonly string[];
+  readonly chapters: readonly string[];
+}
+
+/** Project one book once; every derived value below reads this instead of re-scanning. */
+export function bookFiles(files: readonly WorkspaceFile[], bookRoot: string): BookFiles {
+  const layout = flowLayoutForBook(files, bookRoot);
+  return {
+    files,
+    bookRoot,
+    layout,
+    settings: filesUnder(files, bookRoot, layout.settings),
+    outline: filesUnder(files, bookRoot, layout.outline),
+    chapters: filesUnder(files, bookRoot, layout.chapters)
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Tracking snapshot.
+// ---------------------------------------------------------------------------
 
 /** The subset of `tracking/_tracking-state.json` the flow needs. */
 export interface TrackingSnapshot {
@@ -184,6 +329,10 @@ export function parseTrackingState(content: string): TrackingSnapshot | undefine
   const volumeLabel = typeof position.volume === "string" && position.volume.trim() !== "" ? position.volume : undefined;
   return { lastChapter, volumeLabel, volumeStartChapter };
 }
+
+// ---------------------------------------------------------------------------
+// Author checks: completions the disk cannot prove.
+// ---------------------------------------------------------------------------
 
 /** Author-confirmed completions for steps the disk cannot prove. */
 export interface FlowChecks {
@@ -252,6 +401,10 @@ export function toggleChapterCheck(checks: FlowChecks, stepId: string, chapter: 
   return { steps: checks.steps, chapters };
 }
 
+// ---------------------------------------------------------------------------
+// State derivation.
+// ---------------------------------------------------------------------------
+
 export interface FlowStateInput {
   readonly files: readonly WorkspaceFile[];
   readonly bookRoot: string;
@@ -261,6 +414,7 @@ export interface FlowStateInput {
 
 /** Short stories use their own three-file layout and do not run the long-form flow. */
 export function isShortStoryBook(files: readonly WorkspaceFile[], bookRoot: string): boolean {
+  if (flowLayoutForBook(files, bookRoot).id !== "oh-story") return false;
   return files.some((file) => {
     const relative = relativeToRoot(file.path, bookRoot);
     return relative !== undefined && !relative.includes("/") && SHORT_STORY_FILE_SET.has(relative);
@@ -293,31 +447,21 @@ function chapterActions(
  */
 export function deriveFlowProjectState(input: FlowStateInput): FlowProjectState {
   const { files, bookRoot, tracking, checks = EMPTY_FLOW_CHECKS } = input;
-  const settingsFiles = storyFiles(files, bookRoot, "settings");
-  const outlineFiles = storyFiles(files, bookRoot, "outline");
-  const chapterFiles = storyFiles(files, bookRoot, "chapters");
+  const book = bookFiles(files, bookRoot);
+  const { layout } = book;
 
-  const premiseFiles = settingsFiles.filter((relative) => {
-    const parts = relative.split("/");
-    return parts.length === 2 && ["premise.md", "题材定位.md", "題材定位.md"].includes(parts[1] ?? "");
-  });
-  const synopsisFiles = settingsFiles.filter((relative) => {
-    const parts = relative.split("/");
-    return parts.length === 2 && ["synopsis.md", "全书梗概.md", "全書梗概.md"].includes(parts[1] ?? "");
-  });
-  const bookOutlineFiles = outlineFiles.filter((relative) => {
-    const parts = relative.split("/");
-    return parts.length === 2 && ["outline.md", "大纲.md", "大綱.md"].includes(parts[1] ?? "");
-  });
+  const premise = filesUnder(files, bookRoot, cross(layout.settings, layout.premise));
+  const synopsis = filesUnder(files, bookRoot, cross(layout.settings, layout.synopsis));
+  const bookOutline = filesUnder(files, bookRoot, cross(layout.outline, layout.bookOutline));
 
-  const characters = settingGroupFiles(files, bookRoot, ["characters", "角色"]).filter(hasMarkdownExtension).length;
-  const factions = settingGroupFiles(files, bookRoot, ["factions", "势力", "勢力"]).filter(hasMarkdownExtension).length;
-  const worldview = settingGroupFiles(files, bookRoot, ["world", "世界观", "世界觀"]).filter(hasMarkdownExtension).length;
-  const drafts = files.filter((file) => relativeToRoot(file.path, bookRoot)?.startsWith(".story/candidates/") === true).length;
+  const characters = filesUnder(files, bookRoot, layout.characters).filter(hasMarkdownExtension).length;
+  const factions = filesUnder(files, bookRoot, layout.factions).filter(hasMarkdownExtension).length;
+  const worldview = filesUnder(files, bookRoot, layout.world).filter(hasMarkdownExtension).length;
+  const drafts = filesUnder(files, bookRoot, layout.drafts).length;
 
-  const chapterOutlines = chapterOutlineNumbers(outlineFiles);
-  const volumeOutlines = volumeOutlineNumbers(outlineFiles);
-  const written = chapterNumbers(chapterFiles);
+  const chapterOutlines = chapterOutlineNumbers(book.outline, layout);
+  const volumeOutlines = volumeOutlineNumbers(book.outline, layout);
+  const written = chapterNumbers(book.chapters, layout);
 
   const lastChapter = tracking?.lastChapter ?? 0;
   const volumeStart = tracking?.volumeStartChapter ?? 1;
@@ -333,9 +477,9 @@ export function deriveFlowProjectState(input: FlowStateInput): FlowProjectState 
 
   return {
     book: {
-      interviewDone: checked("book.interview", premiseFiles.length > 0 || synopsisFiles.length > 0),
-      coreDone: checked("book.core", synopsisFiles.length > 0),
-      outlineDone: checked("book.outline", bookOutlineFiles.length > 0),
+      interviewDone: checked("book.interview", premise.length > 0 || synopsis.length > 0),
+      coreDone: checked("book.core", synopsis.length > 0),
+      outlineDone: checked("book.outline", bookOutline.length > 0),
       firstVolumeOutlineDone: checked("book.first-volume-outline", volumeOutlines.size > 0),
       firstTenChapterOutlinesDone: checked("book.first-ten-chapter-outlines", chapterOutlines.size >= 10)
     },

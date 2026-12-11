@@ -9,7 +9,9 @@ import {
   deriveFlowProjectState,
   EMPTY_FLOW_CHECKS,
   flowChecksKey,
+  flowLayoutForBook,
   isShortStoryBook,
+  NOVEL_STUDIO_LAYOUT,
   parseTrackingState,
   readFlowChecks,
   resolveFlowChecks,
@@ -209,6 +211,59 @@ describe("deriveFlowProjectState", () => {
     expect(isShortStoryBook(BOOK_FILES, "")).toBe(false);
     const state = deriveFlowProjectState({ files, bookRoot: "" });
     expect(nextStep(state)?.id).toBe("book.interview");
+  });
+});
+
+describe("novel-studio layout", () => {
+  const NS_FILES: readonly WorkspaceFile[] = [
+    file("book.json"),
+    file("bible/story-core.md"),
+    file("bible/style.md"),
+    file("bible/characters/甲.md"),
+    file("bible/characters/乙.md"),
+    file("bible/characters/丙.md"),
+    file("bible/factions/门派.md"),
+    file("bible/drafts/草稿.md"),
+    file("outline/book.md"),
+    file("outline/volumes/vol-01.md"),
+    ...Array.from({ length: 10 }, (_, index) => file(`outline/chapters/ch-${String(index + 1).padStart(4, "0")}.md`)),
+    file("manuscript/ch-0001.md"),
+    file("manuscript/ch-0002.md")
+  ];
+
+  it("detects the layout from the book markers", () => {
+    expect(flowLayoutForBook(NS_FILES, "").id).toBe("novel-studio");
+    expect(flowLayoutForBook(BOOK_FILES, "").id).toBe("oh-story");
+  });
+
+  it("reads bible, outline, manuscript and drafts with the same engine state", () => {
+    expect(chapterNumbers(["manuscript/ch-0003.md"], NOVEL_STUDIO_LAYOUT)).toEqual(new Set([3]));
+    expect(volumeOutlineNumbers(["outline/volumes/vol-02.md"], NOVEL_STUDIO_LAYOUT)).toEqual(new Set([2]));
+    expect(chapterOutlineNumbers(["outline/chapters/ch-0007.md"], NOVEL_STUDIO_LAYOUT)).toEqual(new Set([7]));
+
+    const state = deriveFlowProjectState({ files: NS_FILES, bookRoot: "" });
+    expect(state.book).toEqual({
+      interviewDone: true,
+      coreDone: true,
+      outlineDone: true,
+      firstVolumeOutlineDone: true,
+      firstTenChapterOutlinesDone: true
+    });
+    expect(state.settings).toEqual({ characters: 3, factions: 1, worldview: 0, drafts: 1 });
+    expect(state.volume.chapterOutlines).toBe(10);
+    expect(state.volume.chapters.map((chapter) => chapter.number)).toEqual([1, 2]);
+    expect(state.volume.chapters[0]?.actions).toEqual(["write"]);
+  });
+
+  it("has no Tracking state file, so adoption stays an explicit check", () => {
+    expect(trackingStatePath(NS_FILES, "")).toBeUndefined();
+    const checked = deriveFlowProjectState({
+      files: NS_FILES,
+      bookRoot: "",
+      checks: toggleChapterCheck(toggleChapterCheck(toggleChapterCheck(EMPTY_FLOW_CHECKS, "volume.chapter.deslop", 1), "volume.chapter.review", 1), "volume.chapter.revise", 1)
+    });
+    // Adoption is the Tracking marker, not a checkbox: the chapter stays open until it is committed.
+    expect(checked.volume.chapters[0]?.actions).toEqual(["write", "deslop", "review", "revise"]);
   });
 });
 
