@@ -238,3 +238,30 @@ describe("candidate merge unit", () => {
     ].join(""));
   });
 });
+
+describe("candidate accept for JSON targets", () => {
+  it("writes canonical JSON and never merges Reviewed/Suggested sections", () => withBook((book) => {
+    const target = "settings/world.json";
+    write(book, target, '{"a":1}\n');
+    const from = write(book, "draft.json", '{"b":2}');
+    const record = candidates.saveCandidate(book, { target, from });
+
+    const result = candidates.acceptCandidate(book, record.id);
+
+    assert.equal(readFileSync(join(book, target), "utf8"), '{\n  "b": 2\n}\n');
+    assert.ok(result.backup);
+    assert.equal(readFileSync(result.backup, "utf8"), '{"a":1}\n');
+  }));
+
+  it("refuses an invalid JSON candidate and leaves the target untouched", () => withBook((book) => {
+    const target = "settings/world.json";
+    const before = '{"a":1}\n';
+    write(book, target, before);
+    const from = write(book, "draft.json", "{ not json");
+    const record = candidates.saveCandidate(book, { target, from });
+
+    assert.throws(() => candidates.acceptCandidate(book, record.id), /合法 JSON/);
+    assert.equal(readFileSync(join(book, target), "utf8"), before);
+    assert.equal(candidates.listCandidates(book).length, 1);
+  }));
+});

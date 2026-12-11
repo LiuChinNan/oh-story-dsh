@@ -504,8 +504,17 @@ function acceptCandidate(book, id) {
   const exists = isFile(target);
   if (!exists && fs.existsSync(target)) throw new CandidateError('目標不是檔案：' + target);
 
+  const isJsonTarget = path.extname(target).toLowerCase() === '.json';
   let next = record.content;
-  if (exists) {
+  if (isJsonTarget) {
+    let parsed;
+    try {
+      parsed = JSON.parse(record.content);
+    } catch (error) {
+      throw new CandidateError('候選稿不是合法 JSON：' + error.message);
+    }
+    next = JSON.stringify(parsed, null, 2) + '\n';
+  } else if (exists) {
     const current = fs.readFileSync(target, 'utf8');
     const merged = mergeSuggested(current, record.content);
     if (merged !== null) next = merged;
