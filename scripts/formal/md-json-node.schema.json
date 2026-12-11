@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oh-story.invalid/schemas/md-json-node.schema.json",
+  "title": "Oh Story Markdown-to-JSON node",
+  "description": "Node classes shared by the Markdown documents of the Oh Story bundle after conversion by scripts/md-data-to-json.mjs. The same schema describes every converted .json sibling and the tree printed by `--json`.",
+  "$ref": "#/$defs/ObjectNode",
+  "$defs": {
+    "ObjectNode": {
+      "type": "object",
+      "description": "A heading section (child class). Reserved $-keys hold the non-heading blocks of the section; every other property is a nested section, a keyed text value, or an enumeration.",
+      "properties": {
+        "$meta": { "$ref": "#/$defs/MetaNode" },
+        "$text": { "type": "array", "items": { "$ref": "#/$defs/StringNode" } },
+        "$list": { "$ref": "#/$defs/ListNode" },
+        "$table": { "$ref": "#/$defs/TableNode" },
+        "$code": { "$ref": "#/$defs/CodeNode" }
+      },
+      "additionalProperties": { "$ref": "#/$defs/ValueNode" }
+    },
+    "ValueNode": {
+      "description": "Any value a section property can hold. The alternatives are disjoint: strings split into TextNode/ScalarNode, and arrays and objects are different JSON types.",
+      "oneOf": [
+        { "$ref": "#/$defs/StringNode" },
+        { "$ref": "#/$defs/ListNode" },
+        { "$ref": "#/$defs/ObjectNode" }
+      ]
+    },
+    "StringNode": {
+      "description": "A string leaf. TextNode and ScalarNode partition strings by content shape so this oneOf stays disjoint instead of double-matching.",
+      "oneOf": [
+        { "$ref": "#/$defs/TextNode" },
+        { "$ref": "#/$defs/ScalarNode" }
+      ]
+    },
+    "TextNode": {
+      "type": "string",
+      "description": "Prose, single-line or multi-line (a paragraph runs until the next heading), kept verbatim.",
+      "not": { "$ref": "#/$defs/ScalarNode" }
+    },
+    "ScalarNode": {
+      "type": "string",
+      "description": "A string whose content is a scalar literal. The converter does not coerce types, so the class records the inferred shape instead of changing the JSON type; a value matching several patterns is a genuine ambiguity and the consumer must resolve it with oneOf or mark it unknown.",
+      "oneOf": [
+        { "pattern": "^-?\\d+$", "description": "integer" },
+        { "pattern": "^-?\\d+\\.\\d+$", "description": "float" },
+        { "enum": ["true", "false"], "description": "boolean" },
+        { "enum": ["null"], "description": "null" },
+        { "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "ISO date" }
+      ]
+    },
+    "ListNode": {
+      "type": "array",
+      "description": "An ordered block of values: $list items or an enumeration such as 候选值.",
+      "items": { "$ref": "#/$defs/StringNode" }
+    },
+    "TableNode": {
+      "type": "object",
+      "description": "A Markdown table. The header row is normalized to unique column names; each data row is an object keyed by them. A separator row is mandatory, an escaped pipe is cell content, and a duplicate header is unparsable.",
+      "required": ["header", "rows"],
+      "properties": {
+        "header": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "rows": {
+          "type": "array",
+          "items": { "type": "object", "additionalProperties": { "type": "string" } }
+        }
+      },
+      "additionalProperties": false
+    },
+    "CodeNode": {
+      "type": "array",
+      "description": "Fenced code blocks. The language is kept next to the verbatim body instead of dropping the fence info string.",
+      "items": {
+        "type": "object",
+        "required": ["lang", "text"],
+        "properties": {
+          "lang": { "type": "string" },
+          "text": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "MetaNode": {
+      "type": "object",
+      "description": "Raw frontmatter key/value strings: YAML is not re-parsed, and lines without 'key: value' are kept under $lines so nothing is lost.",
+      "properties": {
+        "$lines": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": { "type": "string" }
+    }
+  }
+}

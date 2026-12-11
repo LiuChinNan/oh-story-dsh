@@ -239,6 +239,21 @@ describe("candidate merge unit", () => {
   });
 });
 
+describe("candidate accept ledger guard", () => {
+  it("refuses the tracking ledger as a target", () => withBook((book) => {
+    const from = write(book, "draft.json", '{"characters":{}}\n');
+    const record = candidates.saveCandidate(book, { target: "tracking/_tracking-state.json", from });
+
+    assert.throws(() => candidates.acceptCandidate(book, record.id), /追蹤主帳/);
+    assert.equal(existsSync(join(book, "tracking", "_tracking-state.json")), false);
+
+    const ledger = write(book, "tracking/_tracking-state.json", '{"characters":{"a":1}}\n');
+    assert.throws(() => candidates.acceptCandidate(book, record.id), /追蹤主帳/);
+    assert.equal(readFileSync(ledger, "utf8"), '{"characters":{"a":1}}\n');
+    assert.equal(candidates.listCandidates(book).length, 1);
+  }));
+});
+
 describe("candidate accept for JSON targets", () => {
   it("writes canonical JSON and never merges Reviewed/Suggested sections", () => withBook((book) => {
     const target = "settings/world.json";

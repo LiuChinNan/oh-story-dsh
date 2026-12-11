@@ -50,13 +50,23 @@ function frontmatter(filePath) {
   return meta;
 }
 
-function loadSpec(platform, workType) {
-  const entries = fs
+function referenceEntries() {
+  return fs
     .readdirSync(REFERENCES)
-    .filter((name) => name.endsWith(".md"))
+    .filter((name) => name.endsWith(".md") || name.endsWith(".json"))
     .sort();
-  for (const name of entries) {
-    const meta = frontmatter(path.join(REFERENCES, name));
+}
+
+function referenceMeta(name) {
+  const filePath = path.join(REFERENCES, name);
+  if (!name.endsWith(".json")) return frontmatter(filePath);
+  const data = JSON.parse(readUtf8(filePath));
+  return data && typeof data.$meta === "object" && data.$meta !== null ? data.$meta : {};
+}
+
+function loadSpec(platform, workType) {
+  for (const name of referenceEntries()) {
+    const meta = referenceMeta(name);
     if (meta.platform === platform && Object.prototype.hasOwnProperty.call(meta, workType)) {
       return JSON.parse(meta[workType]);
     }
@@ -64,20 +74,23 @@ function loadSpec(platform, workType) {
   throw new Error(`没有「${platform}」的「${workType}」适配资料。`);
 }
 
-function loadOptions(name) {
-  const text = readUtf8(path.join(REFERENCES, name));
-  const blocks = text.split(/^## /m).slice(1);
-  const options = new Map();
-  for (const block of blocks) {
-    const nl = block.indexOf("\n");
-    const field = (nl >= 0 ? block.slice(0, nl) : block).trim();
-    const body = nl >= 0 ? block.slice(nl + 1) : "";
-    const values = body.match(/^候选值：(.+?)。?\s*$/m);
-    if (values) {
-      const limit = body.match(/^规则：.*?选\s*(\d+)\s*个/m);
-      options.set(field, [new Set(values[1].split("、")), limit ? parseInt(limit[1], 10) : null]);
-    }
+function collectOptions(field, node, options) {
+  if (!node || typeof node !== "object" || Array.isArray(node)) return;
+  const values = node["候选值"];
+  if (Array.isArray(values) && values.length > 0) {
+    const limit = typeof node["规则"] === "string" ? node["规则"].match(/选\s*(\d+)\s*个/) : null;
+    options.set(field, [new Set(values), limit ? parseInt(limit[1], 10) : null]);
   }
+  for (const [key, child] of Object.entries(node)) {
+    collectOptions(key, child, options);
+  }
+}
+
+// Option catalogs are JSON only. fanqie.md stays Markdown for its frontmatter
+// spec and prose, but its candidate values live in the JSON references.
+function loadOptions(name) {
+  const options = new Map();
+  collectOptions("", JSON.parse(readUtf8(path.join(REFERENCES, name))), options);
   if (!options.size) {
     throw new Error(`${name} 没有可读的候选值。`);
   }

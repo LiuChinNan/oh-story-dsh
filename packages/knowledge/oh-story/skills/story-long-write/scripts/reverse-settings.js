@@ -37,10 +37,10 @@
  * Exit codes: 0 ok, 1 invalid/conflict, 2 usage error.
  */
 
-const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const fsSafe = require('./fs-safe.js');
 const layoutCore = require('./layout.js');
 
 const REVERSE_DIR = path.join('.story', 'work', 'reverse');
@@ -50,7 +50,6 @@ const APPLIED_FILE = 'applied.json';
 const RUN_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const KINDS = new Set(['character', 'term', 'tracking', 'world', 'setting']);
 const ALLOWED_TARGET_ROOTS = new Set(['settings', 'tracking']);
-const LEDGER_TARGET = 'tracking/_tracking-state.json';
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const TERM_TARGET = 'settings/world/terms.json';
 const TRACKING_FACTS_TARGET = 'tracking/reverse-facts.json';
@@ -96,29 +95,9 @@ function requireBook(book) {
   return root;
 }
 
-/**
- * Resolve a book-relative path and prove it stays inside the book.
- * Refuses absolute paths, drive letters, backslashes and any `..` segment.
- * Returns { root, target, relative } with posix separators.
- */
+/** Resolve a book-relative path and prove it stays inside the book. */
 function resolveInside(book, rel, label) {
-  if (typeof rel !== 'string' || !rel.trim()) throw new ReverseSettingsError('缺少 ' + label);
-  if (rel.includes('\0')) throw new ReverseSettingsError(label + ' 含非法字元');
-  if (rel.includes('\\')) throw new ReverseSettingsError(label + ' 不可使用反斜線，請用 /：' + rel);
-  if (path.isAbsolute(rel) || /^[A-Za-z]:/.test(rel)) {
-    throw new ReverseSettingsError(label + ' 必須是書目錄內的相對路徑：' + rel);
-  }
-  const segments = rel.split('/');
-  if (segments.includes('..')) throw new ReverseSettingsError(label + ' 不可包含 ..：' + rel);
-  const normalized = segments.filter((segment) => segment !== '' && segment !== '.').join('/');
-  if (!normalized) throw new ReverseSettingsError(label + ' 不能是空路徑');
-  const root = path.resolve(book);
-  const target = path.resolve(root, normalized);
-  const relative = path.relative(root, target);
-  if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) {
-    throw new ReverseSettingsError(label + ' 必須在書目錄內：' + rel);
-  }
-  return { root, target, relative: normalized };
+  return fsSafe.resolveInside(book, rel, label, { ErrorClass: ReverseSettingsError });
 }
 
 /**
@@ -134,8 +113,8 @@ function resolveTarget(book, rel) {
   if (!ALLOWED_TARGET_ROOTS.has(top)) {
     throw new ReverseSettingsError('target 只允許 settings/ 或 tracking/ 底下的檔案：' + rel);
   }
-  if (resolved.relative === LEDGER_TARGET) {
-    throw new ReverseSettingsError('target 不可指向追蹤主帳 ' + LEDGER_TARGET + '：主帳只由 tracking_commit.js 寫入');
+  if (fsSafe.isTrackingLedger(resolved.relative)) {
+    throw new ReverseSettingsError('target 不可指向追蹤主帳 ' + fsSafe.TRACKING_LEDGER + '：主帳只由 tracking_commit.js 寫入');
   }
   return resolved;
 }
@@ -144,36 +123,8 @@ function timestamp() {
   return new Date().toISOString().replace(/[:.]/g, '-');
 }
 
-/** Write through a temporary file in the same directory, then rename. */
-function writeAtomic(file, data) {
-  const dir = path.dirname(file);
-  fs.mkdirSync(dir, { recursive: true });
-  const tmp = path.join(dir, '.' + path.basename(file) + '.tmp-' + process.pid + '-' + crypto.randomBytes(3).toString('hex'));
-  try {
-    fs.writeFileSync(tmp, data);
-    fs.renameSync(tmp, file);
-  } catch (error) {
-    try {
-      fs.unlinkSync(tmp);
-    } catch {
-      // The temporary file may not exist; the original error is the useful one.
-    }
-    throw error;
-  }
-}
-
 function readJsonFile(file, label) {
-  let text;
-  try {
-    text = fs.readFileSync(file, 'utf8');
-  } catch (error) {
-    throw new ReverseSettingsError('讀不到' + label + '：' + file + '（' + error.message + '）');
-  }
-  try {
-    return JSON.parse(text);
-  } catch (error) {
-    throw new ReverseSettingsError(label + ' JSON 解析失敗：' + file + '（' + error.message + '）');
-  }
+  return fsSafe.readJsonFile(file, label, { ErrorClass: ReverseSettingsError });
 }
 
 // ---------------------------------------------------------------------------
@@ -487,7 +438,7 @@ function ingest(book, options = {}) {
     source: path.basename(from),
     entries,
   };
-  writeAtomic(path.join(dir, DRAFTS_FILE), JSON.stringify(document, null, 2) + '\n');
+  fsSafe.writeAtomic(path.join(dir, DRAFTS_FILE), JSON.stringify(document, null, 2) + '\n');
   return { run: id, dir, entries: entries.length };
 }
 
@@ -610,34 +561,6 @@ function collectConflicts(plans) {
 // Apply.
 // ---------------------------------------------------------------------------
 
-function backupDirFor(root) {
-  const base = path.join(root, BACKUP_DIR);
-  const stamp = timestamp();
-  let dir = path.join(base, stamp);
-  for (let counter = 2; fs.existsSync(dir); counter += 1) dir = path.join(base, stamp + '-' + counter);
-  fs.mkdirSync(dir, { recursive: true });
-  return dir;
-}
-
-function backupFile(backupDir, root, relative) {
-  const source = path.resolve(root, relative);
-  const destination = path.join(backupDir, relative);
-  fs.mkdirSync(path.dirname(destination), { recursive: true });
-  const tmp = destination + '.tmp-' + process.pid + '-' + crypto.randomBytes(3).toString('hex');
-  try {
-    fs.copyFileSync(source, tmp);
-    fs.renameSync(tmp, destination);
-  } catch (error) {
-    try {
-      fs.unlinkSync(tmp);
-    } catch {
-      // Nothing to clean up.
-    }
-    throw error;
-  }
-  return destination;
-}
-
 function apply(book, options = {}) {
   const root = requireBook(book);
   let id = options.run;
@@ -677,13 +600,13 @@ function apply(book, options = {}) {
   const changed = plans.filter((planItem) => planItem.added.length > 0
     || planItem.conflicts.some((item) => item.forced));
   if (changed.length) {
-    const backupDir = backupDirFor(root);
+    const backupDir = fsSafe.backupDir(root, BACKUP_DIR);
     for (const planItem of changed) {
-      if (planItem.exists) backupFile(backupDir, root, planItem.target);
+      if (planItem.exists) fsSafe.backupTarget(backupDir, planItem.target, path.resolve(root, planItem.target));
     }
     for (const planItem of changed) {
       const { target } = resolveTarget(root, planItem.target);
-      writeAtomic(target, JSON.stringify(planItem.document, null, 2) + '\n');
+      fsSafe.writeAtomic(target, JSON.stringify(planItem.document, null, 2) + '\n');
     }
     report.backup = path.relative(root, backupDir).split(path.sep).join('/');
   }
@@ -706,7 +629,7 @@ function apply(book, options = {}) {
         conflicts: item.conflicts.map((conflict) => conflict.path),
       })),
     };
-    writeAtomic(appliedFile(root, id), JSON.stringify(record, null, 2) + '\n');
+    fsSafe.writeAtomic(appliedFile(root, id), JSON.stringify(record, null, 2) + '\n');
   }
   return report;
 }

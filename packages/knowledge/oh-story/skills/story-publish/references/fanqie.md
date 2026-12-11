@@ -2,12 +2,12 @@
 platform: 番茄小说
 verified_on: "2026-10-29"
 timezone: Asia/Shanghai
-长篇: {"basics": ["作者/笔名", "签约模式", "目标读者", "主角1", "主角2"], "choices": {"签约模式": ["连载模式", "完本模式"], "目标读者": ["男频", "女频"]}, "min_length": {"作品简介": 50}, "max_length": {"主角1": 5, "主角2": 5, "作品简介": 500}, "title": {"max": 15, "symbols": "！，？：【】"}, "tag_sections": {"阅读标签": {"by": "目标读者", "files": {"男频": "fanqie-reading-male.md", "女频": "fanqie-reading-female.md"}}, "内容标签": {"files": {"*": "fanqie-content-tags.md"}}}}
+长篇: {"basics": ["作者/笔名", "签约模式", "目标读者", "主角1", "主角2"], "choices": {"签约模式": ["连载模式", "完本模式"], "目标读者": ["男频", "女频"]}, "min_length": {"作品简介": 50}, "max_length": {"主角1": 5, "主角2": 5, "作品简介": 500}, "title": {"max": 15, "symbols": "！，？：【】"}, "tag_sections": {"阅读标签": {"by": "目标读者", "files": {"男频": "fanqie-reading-male.json", "女频": "fanqie-reading-female.json"}}, "内容标签": {"files": {"*": "fanqie-content-tags.json"}}}}
 ---
 
 # 番茄小说发布资料
 
-元信息 `长篇` 定义字段、选项与上限供格式检查读取；短故事规则见 `fanqie-short.md`。落盘须保留 `SKILL.md` 的 4 行 `>` 元信息头与 `# 书本名称：`。
+元信息 `长篇` 定义字段、选项与上限供格式检查读取；短故事规则见 `fanqie-short.json`。落盘须保留 `SKILL.md` 的 4 行 `>` 元信息头与 `# 书本名称：`。
 
 ## 核验范围
 
@@ -16,7 +16,7 @@ timezone: Asia/Shanghai
 
 ## 先分作品类型
 
-长篇与短故事字段不可互用：长篇先定目标读者，再读 `fanqie-reading-male.md` 或 `fanqie-reading-female.md` 及 `fanqie-content-tags.md`（未定频道不选阅读标签）；短故事只读 `fanqie-short.md`。
+长篇与短故事字段不可互用：长篇先定目标读者，再读 `fanqie-reading-male.json` 或 `fanqie-reading-female.json` 及 `fanqie-content-tags.json`（未定频道不选阅读标签）；短故事只读 `fanqie-short.json`。
 
 ## 长篇字段
 

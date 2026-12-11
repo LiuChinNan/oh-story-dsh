@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   CHAPTER_ACTIONS,
   FLOW_TIERS,
@@ -11,6 +11,7 @@ import {
   findUnknownDependencies,
   nextStep,
   settingsGateMet,
+  stepDependencies,
   tierProgress,
   unknownStepDependencies,
   validateFlowState,
@@ -622,8 +623,19 @@ describe("validateFlowState invalid inputs", () => {
 
   it("resolves every declared step dependency and reports a typo", () => {
     expect(unknownStepDependencies()).toEqual([]);
+    expect(stepDependencies()).toEqual(expect.arrayContaining(["book.settings-gate", "volume.outline"]));
     expect(findUnknownDependencies(["a", "b"], ["a", "typo", "typo"])).toEqual(["typo"]);
     // The registry self-check feeds validateFlowState, so a typo cannot pass silently.
     expect(validateFlowState(state()).filter((error) => error.includes("未知的步驟依賴"))).toEqual([]);
+  });
+
+  it("registers after() dependencies at module load, so a bad id is reported from an empty state", async () => {
+    // An empty project has no current chapter, so chapter requires() returns
+    // before evaluating its gates. The ids must already be registered anyway.
+    vi.resetModules();
+    const fresh = await import("../src/story-flow.js");
+    expect(fresh.nextStep(state())?.id).toBe("book.interview");
+    expect(fresh.stepDependencies()).toEqual(expect.arrayContaining(["book.settings-gate", "volume.outline"]));
+    expect(fresh.unknownStepDependencies([...fresh.stepDependencies(), "book.typo"])).toEqual(["book.typo"]);
   });
 });

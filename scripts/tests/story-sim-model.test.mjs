@@ -1,13 +1,20 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { execPath, pid } from "node:process";
+import { spawnSync } from "node:child_process";
 import { describe, it } from "node:test";
 
 const require = createRequire(import.meta.url);
 const scripts = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts");
 const sim = require(join(scripts, "story-sim.js"));
+const SCRIPT = join(scripts, "story-sim.js");
+
+function runSim(args, cwd) {
+  return spawnSync(execPath, [SCRIPT, ...args], { cwd, encoding: "utf8" });
+}
 
 const catalog = sim.loadCatalog();
 const personSchema = require(join(scripts, "..", "references", "data", "story-sim", "person-state.schema.json"));
@@ -189,6 +196,57 @@ describe("story-sim person state files", () => {
       assert.equal(npc.intimacy, null);
       assert.equal(npc.appearance.measurements, undefined);
       assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
+    }
+  });
+});
+
+describe("story-sim write containment", () => {
+  it("accepts a relative --out inside the working directory", () => {
+    const dir = mkdtempSync(join(tmpdir(), "story-sim-"));
+    try {
+      const result = runSim(["npc", "--out", "npc.json"], dir);
+      assert.equal(result.status, 0, result.stderr);
+      assert.ok(existsSync(join(dir, "npc.json")));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses --out outside the working directory unless --allow-outside", () => {
+    const dir = mkdtempSync(join(tmpdir(), "story-sim-"));
+    const outside = join(dir, "..", `outside-${pid}.json`);
+    try {
+      const refused = runSim(["npc", "--out", outside], dir);
+      assert.notEqual(refused.status, 0);
+      assert.match(refused.stderr, /--allow-outside/);
+      assert.equal(existsSync(outside), false);
+
+      const allowed = runSim(["npc", "--out", outside, "--allow-outside"], dir);
+      assert.equal(allowed.status, 0, allowed.stderr);
+      assert.ok(existsSync(outside));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+      rmSync(outside, { force: true });
+    }
+  });
+
+  it("refuses --file outside the working directory unless --allow-outside", () => {
+    const dir = mkdtempSync(join(tmpdir(), "story-sim-"));
+    const outside = join(dir, "..", `plan-${pid}.json`);
+    try {
+      assert.equal(runSim(["plan", "init", "--out", outside, "--allow-outside"], dir).status, 0);
+      const refused = runSim(["plan", "edit", "--file", outside, "--slot", "1", "--event", "cal-school-festival"], dir);
+      assert.notEqual(refused.status, 0);
+      assert.match(refused.stderr, /--allow-outside/);
+
+      const allowed = runSim(
+        ["plan", "edit", "--file", outside, "--slot", "1", "--event", "cal-school-festival", "--allow-outside"],
+        dir,
+      );
+      assert.equal(allowed.status, 0, allowed.stderr);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+      rmSync(outside, { force: true });
     }
   });
 });

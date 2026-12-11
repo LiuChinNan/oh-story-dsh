@@ -12,7 +12,8 @@
  * English snake case, display names may be any language.
  *
  * validate/check-state/catalog only read. npc and plan init/regen/edit write
- * the file named by --out/--file (plan writes are atomic).
+ * the file named by --out/--file (plan writes are atomic). A write target must
+ * stay inside the current working directory; --allow-outside lifts that.
  *
  * CLI:
  *   node story-sim.js validate [--data <dir>] [--json]
@@ -29,6 +30,8 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+
+const fsSafe = require('./fs-safe.js');
 
 const DEFAULT_DATA_DIR = path.join(__dirname, '..', 'references', 'data', 'story-sim');
 const CATALOG_FILES = {
@@ -75,17 +78,7 @@ class SimError extends Error {
 }
 
 function readJson(file) {
-  let text;
-  try {
-    text = fs.readFileSync(file, 'utf8');
-  } catch (error) {
-    throw new SimError('讀不到檔案：' + file + '（' + error.message + '）');
-  }
-  try {
-    return JSON.parse(text);
-  } catch (error) {
-    throw new SimError('JSON 解析失敗：' + file + '（' + error.message + '）');
-  }
+  return fsSafe.readJsonFile(file, '檔案', { ErrorClass: SimError });
 }
 
 function isObject(value) {
@@ -1120,10 +1113,21 @@ function editSlot(plan, catalog, options = {}) {
 }
 
 function writePlan(file, plan) {
+  fsSafe.writeAtomic(path.resolve(file), JSON.stringify(plan, null, 2) + '\n');
+}
+
+/**
+ * Resolve a --out/--file write target and refuse it when it leaves the
+ * working directory, unless --allow-outside was given.
+ */
+function writeTarget(file, allowOutside, label) {
   const target = path.resolve(file);
-  const tmp = target + '.tmp-' + process.pid;
-  fs.writeFileSync(tmp, JSON.stringify(plan, null, 2) + '\n', 'utf8');
-  fs.renameSync(tmp, target);
+  if (allowOutside) return target;
+  const relative = path.relative(process.cwd(), target);
+  if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) {
+    throw new SimError(label + ' 必須在目前工作目錄內：' + target + '（確定要寫到外面時加 --allow-outside）');
+  }
+  return target;
 }
 
 /** Validate first, then write. An invalid plan never reaches the disk. */
@@ -1223,15 +1227,19 @@ function parseArgs(argv) {
   return options;
 }
 
+function allowOutside(options) {
+  return options.flags['allow-outside'] === true;
+}
+
 const USAGE = [
   '用法：',
   '  node story-sim.js validate [--data <dir>] [--json]',
   '  node story-sim.js check-state <file-or-dir> [--data <dir>] [--json]',
   '  node story-sim.js catalog [--data <dir>] [--json]',
-  '  node story-sim.js npc [--seed N] [--name 名字] [--age N] [--club id] [--out <file>]',
-  '  node story-sim.js plan init --out <file> [--volume N] [--chapters N] [--chapter-start N]',
-  '  node story-sim.js plan regen --file <file> [--keep 1,3,5] [--seed N] [--states <dir>] [--start-month N]',
-  '  node story-sim.js plan edit --file <file> --slot N [--event id] [--month N] [--chapter N]',
+  '  node story-sim.js npc [--seed N] [--name 名字] [--age N] [--club id] [--out <file>] [--allow-outside]',
+  '  node story-sim.js plan init --out <file> [--volume N] [--chapters N] [--chapter-start N] [--allow-outside]',
+  '  node story-sim.js plan regen --file <file> [--keep 1,3,5] [--seed N] [--states <dir>] [--start-month N] [--allow-outside]',
+  '  node story-sim.js plan edit --file <file> --slot N [--event id] [--month N] [--chapter N] [--allow-outside]',
   '  node story-sim.js plan show --file <file> [--json]',
 ].join('\n');
 
@@ -1325,7 +1333,7 @@ function main(argv) {
       }
       const text = JSON.stringify(state, null, 2) + '\n';
       if (options.values.out) {
-        fs.writeFileSync(path.resolve(options.values.out), text, 'utf8');
+        fs.writeFileSync(writeTarget(options.values.out, allowOutside(options), '--out'), text, 'utf8');
       } else {
         process.stdout.write(text);
       }
@@ -1340,13 +1348,13 @@ function main(argv) {
           chapterStart: intOption(options, 'chapter-start', 1),
           seed: intOption(options, 'seed', 1),
         });
-        const file = requiredOption(options, 'out');
+        const file = writeTarget(requiredOption(options, 'out'), allowOutside(options), '--out');
         writePlan(file, plan);
         process.stdout.write('已建立卷綱：' + path.resolve(file) + '\n' + formatPlan(plan) + '\n');
         return 0;
       }
       if (sub === 'regen') {
-        const file = requiredOption(options, 'file');
+        const file = writeTarget(requiredOption(options, 'file'), allowOutside(options), '--file');
         const plan = readPlan(file);
         const people = loadPeople(options.values.states, catalog);
         const report = validatePlan(plan, catalog);
@@ -1370,7 +1378,7 @@ function main(argv) {
         return after.errors.length ? 1 : 0;
       }
       if (sub === 'edit') {
-        const file = requiredOption(options, 'file');
+        const file = writeTarget(requiredOption(options, 'file'), allowOutside(options), '--file');
         const plan = readPlan(file);
         editSlot(plan, catalog, {
           slot: intOption(options, 'slot', undefined),

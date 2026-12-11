@@ -40,6 +40,8 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const fsSafe = require('./fs-safe.js');
+
 const CANDIDATES_DIR = path.join('.story', 'candidates');
 const BACKUP_DIR = path.join('.story', 'work', 'candidate-backup');
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -90,29 +92,9 @@ function requireBook(book) {
   return root;
 }
 
-/**
- * Resolve a book-relative path and prove it stays inside the book.
- * Refuses absolute paths, drive letters, backslashes and any `..` segment.
- * Returns { root, target, relative } with posix separators.
- */
+/** Resolve a book-relative path and prove it stays inside the book. */
 function resolveInside(book, rel, label) {
-  if (typeof rel !== 'string' || !rel.trim()) throw new CandidateError('缺少 ' + label);
-  if (rel.includes('\0')) throw new CandidateError(label + ' 含非法字元');
-  if (rel.includes('\\')) throw new CandidateError(label + ' 不可使用反斜線，請用 /：' + rel);
-  if (path.isAbsolute(rel) || /^[A-Za-z]:/.test(rel)) {
-    throw new CandidateError(label + ' 必須是書目錄內的相對路徑：' + rel);
-  }
-  const segments = rel.split('/');
-  if (segments.includes('..')) throw new CandidateError(label + ' 不可包含 ..：' + rel);
-  const normalized = segments.filter((segment) => segment !== '' && segment !== '.').join('/');
-  if (!normalized) throw new CandidateError(label + ' 不能是空路徑');
-  const root = path.resolve(book);
-  const target = path.resolve(root, normalized);
-  const relative = path.relative(root, target);
-  if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) {
-    throw new CandidateError(label + ' 必須在書目錄內：' + rel);
-  }
-  return { root, target, relative: normalized };
+  return fsSafe.resolveInside(book, rel, label, { ErrorClass: CandidateError });
 }
 
 function truncateBytes(text, max) {
@@ -144,41 +126,8 @@ function newCandidateId() {
   return 'c-' + Date.now().toString(36) + '-' + crypto.randomBytes(3).toString('hex');
 }
 
-function timestamp() {
-  return new Date().toISOString().replace(/[:.]/g, '-');
-}
-
-/** Write through a temporary file in the same directory, then rename. */
-function writeAtomic(file, data) {
-  const dir = path.dirname(file);
-  fs.mkdirSync(dir, { recursive: true });
-  const tmp = path.join(dir, '.' + path.basename(file) + '.tmp-' + process.pid + '-' + crypto.randomBytes(3).toString('hex'));
-  try {
-    fs.writeFileSync(tmp, data);
-    fs.renameSync(tmp, file);
-  } catch (error) {
-    try {
-      fs.unlinkSync(tmp);
-    } catch {
-      // The temporary file may not exist; the original error is the useful one.
-    }
-    throw error;
-  }
-}
-
 function readCandidateFile(file) {
-  let text;
-  try {
-    text = fs.readFileSync(file, 'utf8');
-  } catch (error) {
-    throw new CandidateError('讀不到候選稿：' + file + '（' + error.message + '）');
-  }
-  let record;
-  try {
-    record = JSON.parse(text);
-  } catch (error) {
-    throw new CandidateError('候選稿 JSON 解析失敗：' + file + '（' + error.message + '）');
-  }
+  const record = fsSafe.readJsonFile(file, '候選稿', { ErrorClass: CandidateError });
   if (!isObject(record)) throw new CandidateError('候選稿必須是 JSON 物件：' + file);
   for (const field of ['id', 'target', 'createdAt', 'content']) {
     if (typeof record[field] !== 'string') throw new CandidateError('候選稿缺少字串欄位 ' + field + '：' + file);
@@ -477,30 +426,15 @@ function mergeSuggested(targetText, candidateText) {
 // ---------------------------------------------------------------------------
 
 function backupTarget(root, relative, target) {
-  const base = path.join(root, BACKUP_DIR);
-  const stamp = timestamp();
-  let dir = path.join(base, stamp);
-  for (let index = 2; fs.existsSync(dir); index += 1) dir = path.join(base, stamp + '-' + index);
-  const destination = path.join(dir, relative);
-  fs.mkdirSync(path.dirname(destination), { recursive: true });
-  const tmp = destination + '.tmp-' + process.pid + '-' + crypto.randomBytes(3).toString('hex');
-  try {
-    fs.copyFileSync(target, tmp);
-    fs.renameSync(tmp, destination);
-  } catch (error) {
-    try {
-      fs.unlinkSync(tmp);
-    } catch {
-      // Nothing to clean up.
-    }
-    throw error;
-  }
-  return destination;
+  return fsSafe.backupTarget(fsSafe.backupDir(root, BACKUP_DIR), relative, target);
 }
 
 function acceptCandidate(book, id) {
   const { record, file } = findCandidate(book, id);
   const { root, target, relative } = resolveInside(book, record.target, '候選稿 target');
+  if (fsSafe.isTrackingLedger(relative)) {
+    throw new CandidateError('候選稿 target 不可指向追蹤主帳 ' + fsSafe.TRACKING_LEDGER + '：主帳只由 tracking_commit.js 寫入');
+  }
   const exists = isFile(target);
   if (!exists && fs.existsSync(target)) throw new CandidateError('目標不是檔案：' + target);
 
@@ -521,7 +455,7 @@ function acceptCandidate(book, id) {
   }
 
   const backup = exists ? backupTarget(root, relative, target) : null;
-  writeAtomic(target, next);
+  fsSafe.writeAtomic(target, next);
   fs.unlinkSync(file);
   removeEmptyParents(path.dirname(file), path.join(root, CANDIDATES_DIR));
   return { target: relative, backup };

@@ -174,6 +174,16 @@ function chapterStepId(action: ChapterActionId): string {
   return `volume.chapter.${action}`;
 }
 
+/**
+ * Built once at module load, not inside requires(): an empty project has no
+ * current chapter, so a lazy after() call would never register its id and a
+ * typo would escape unknownStepDependencies().
+ */
+const CHAPTER_GATES = all(
+  after("book.settings-gate", settingsGateMet),
+  after("volume.outline", volumeOutlineReady)
+);
+
 function chapterStep(index: number): FlowStep {
   const spec = CHAPTER_ACTIONS[index]!;
   const earlier = CHAPTER_ACTIONS.slice(0, index);
@@ -185,10 +195,7 @@ function chapterStep(index: number): FlowStep {
     requires: (state, options) => {
       const chapter = currentChapter(state);
       if (!chapter) return false;
-      if (!all(
-        after("book.settings-gate", settingsGateMet),
-        after("volume.outline", volumeOutlineReady)
-      )(state, options)) return false;
+      if (!CHAPTER_GATES(state, options)) return false;
       return earlier.every((previous) =>
         chapter.actions.includes(previous.id) || isDisabled(options, chapterStepId(previous.id))
       );
@@ -256,6 +263,17 @@ const BOOK_STEPS: FlowStep[] = [
   }
 ];
 
+/**
+ * The checkup gate, built at module load for the same reason as
+ * {@link CHAPTER_GATES}. A disabled outline step stops gating; the planned
+ * count only applies while a plan exists.
+ */
+const CHECKUP_GATES = all(
+  after("volume.outline", (current) =>
+    volumeOutlineReady(current) && current.volume.chapters.length >= current.volume.chapterOutlines),
+  (current) => currentChapter(current) === undefined
+);
+
 const VOLUME_STEPS: FlowStep[] = [
   {
     id: "volume.outline",
@@ -274,13 +292,7 @@ const VOLUME_STEPS: FlowStep[] = [
     tier: "volume",
     label: "卷末體檢",
     action: "volume-checkup",
-    requires: (state, options) => all(
-      // A disabled outline step stops gating; the planned count only applies
-      // while a plan exists.
-      after("volume.outline", (current) =>
-        volumeOutlineReady(current) && current.volume.chapters.length >= current.volume.chapterOutlines),
-      (current) => currentChapter(current) === undefined
-    )(state, options),
+    requires: (state, options) => CHECKUP_GATES(state, options),
     done: (state) => state.volume.checkupDone
   },
   {
@@ -328,12 +340,17 @@ export function findUnknownDependencies(knownIds: Iterable<string>, referencedId
   return [...new Set(referencedIds)].filter((id) => !known.has(id));
 }
 
+/** The `after()` ids collected at module load, sorted; exposed for the self-check. */
+export function stepDependencies(): string[] {
+  return [...STEP_DEPENDENCIES].sort();
+}
+
 /**
  * `after()` ids that name no declared step. A typo would silently treat the
  * dependency as satisfied, so validateFlowState reports these too.
  */
-export function unknownStepDependencies(): string[] {
-  return findUnknownDependencies(STORY_FLOW_STEPS.map((step) => step.id), STEP_DEPENDENCIES);
+export function unknownStepDependencies(referencedIds: Iterable<string> = STEP_DEPENDENCIES): string[] {
+  return findUnknownDependencies(STORY_FLOW_STEPS.map((step) => step.id), referencedIds);
 }
 
 function findNext(state: FlowProjectState, options: FlowOptions | undefined, tier?: FlowTier): FlowStep | null {
