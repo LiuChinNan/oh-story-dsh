@@ -53,3 +53,5 @@ node {skill 根}/scripts/story-sim.js plan show --file outline/volume-001.events
 ## 驗證
 
 `pnpm test:story-sim`（node:test）。
+
+`node {skill 根}/scripts/story-lint.js --book <書目錄>` 一次檢查資料模型、角色狀態、卷綱、候選稿與反推草稿（`pnpm test:story-lint` 測它）。
