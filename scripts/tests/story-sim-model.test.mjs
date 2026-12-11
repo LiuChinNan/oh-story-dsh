@@ -32,6 +32,83 @@ describe("story-sim person-state schema", () => {
   });
 });
 
+describe("story-sim catalog schema", () => {
+  const schema = catalog.schema;
+
+  it("declares one shared envelope for every kind", () => {
+    assert.equal(schema.$defs.envelope.properties.schemaVersion.const, 1);
+    assert.equal(schema.$defs.envelope.properties.note.type, "string");
+    assert.deepEqual(
+      [...schema.$defs.envelope.properties.kind.enum].sort(),
+      ["calendar", "clubs", "decisions", "desires", "events", "intimacy-profiles", "skills", "traits"],
+    );
+    assert.equal(schema.$defs.envelope.properties.kind.enum.length, Object.keys(sim.CATALOG_FILES).length);
+  });
+
+  it("matches every catalog file", () => {
+    for (const [key, doc] of Object.entries(catalog.docs)) {
+      const errors = [];
+      sim.checkSchema(doc, schema, schema, sim.CATALOG_FILES[key], errors);
+      assert.deepEqual(errors, [], sim.CATALOG_FILES[key] + " 不符 catalog.schema.json");
+    }
+  });
+
+  it("rejects a wrong envelope kind", () => {
+    const broken = {
+      ...catalog,
+      docs: { ...catalog.docs, traits: { ...catalog.docs.traits, kind: "skills" } },
+    };
+    const report = sim.validateCatalog(broken);
+    assert.ok(report.errors.some((item) => item.where === "traits.json" && item.code === "schema"));
+  });
+
+  it("rejects a wrong schemaVersion", () => {
+    const broken = {
+      ...catalog,
+      docs: { ...catalog.docs, clubs: { ...catalog.docs.clubs, schemaVersion: 2 } },
+    };
+    const report = sim.validateCatalog(broken);
+    assert.ok(report.errors.some(
+      (item) => item.where.startsWith("clubs.json") && /必須是 1/.test(item.message),
+    ));
+  });
+
+  it("rejects an item with an unknown field", () => {
+    const brokenSkill = { ...catalog.docs.skills.skills[0], bogus: true };
+    const broken = {
+      ...catalog,
+      docs: { ...catalog.docs, skills: { ...catalog.docs.skills, skills: [brokenSkill] } },
+    };
+    const report = sim.validateCatalog(broken);
+    assert.ok(report.errors.some(
+      (item) => item.where === "skills.json.skills[0]" && /多餘欄位/.test(item.message),
+    ));
+  });
+
+  it("rejects an item that misses a required field", () => {
+    const nameless = { ...catalog.docs.clubs.clubs[0] };
+    delete nameless.name;
+    const broken = {
+      ...catalog,
+      docs: { ...catalog.docs, clubs: { ...catalog.docs.clubs, clubs: [nameless] } },
+    };
+    const report = sim.validateCatalog(broken);
+    assert.ok(report.errors.some(
+      (item) => item.where === "clubs.json.clubs[0]" && /缺少必填欄位：name/.test(item.message),
+    ));
+  });
+
+  it("rejects an intimacy catalog without adultOnly", () => {
+    const rest = { ...catalog.docs.intimacy };
+    delete rest.adultOnly;
+    const broken = { ...catalog, docs: { ...catalog.docs, intimacy: rest } };
+    const report = sim.validateCatalog(broken);
+    assert.ok(report.errors.some(
+      (item) => item.where === "intimacy-profiles.json" && /adultOnly/.test(item.message),
+    ));
+  });
+});
+
 describe("story-sim data model", () => {
   it("catalog has no errors", () => {
     assert.deepEqual(sim.validateCatalog(catalog).errors, []);

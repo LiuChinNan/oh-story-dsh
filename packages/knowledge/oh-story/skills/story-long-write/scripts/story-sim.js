@@ -4,8 +4,13 @@
  * story-sim.js - validate the CK3-style story simulation data model.
  *
  * The data model lives in references/data/story-sim/:
- *   traits.json, skills.json, events.json, decisions.json,
+ *   traits.json, skills.json, events.json, decisions.json, desires.json,
+ *   intimacy-profiles.json, calendar.json, clubs.json, catalog.schema.json,
  *   person-state.schema.json
+ *
+ * catalog.schema.json is the single source of truth for the catalog envelope
+ * (schemaVersion 1, kind, optional note) and for each kind's item shape;
+ * validateCatalog checks every catalog file against it.
  *
  * A person state is one character's persistent tracking record, stored at
  * tracking/personal/<slug>.json. The model is language-neutral: ids are
@@ -34,6 +39,7 @@ const path = require('node:path');
 const fsSafe = require('./fs-safe.js');
 
 const DEFAULT_DATA_DIR = path.join(__dirname, '..', 'references', 'data', 'story-sim');
+const CATALOG_SCHEMA_FILE = 'catalog.schema.json';
 const CATALOG_FILES = {
   traits: 'traits.json',
   skills: 'skills.json',
@@ -43,16 +49,6 @@ const CATALOG_FILES = {
   intimacy: 'intimacy-profiles.json',
   calendar: 'calendar.json',
   clubs: 'clubs.json',
-};
-const EXPECTED_KIND = {
-  traits: 'traits',
-  skills: 'skills',
-  events: 'events',
-  decisions: 'decisions',
-  desires: 'desires',
-  intimacy: 'intimacy-profiles',
-  calendar: 'calendar',
-  clubs: 'clubs',
 };
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -105,6 +101,131 @@ function isFile(target) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Minimal JSON Schema check for catalog.schema.json. It supports exactly the
+// keywords that schema uses: $ref (local pointers), allOf, oneOf, type, const,
+// enum, required, properties, additionalProperties, items, minItems, minLength,
+// pattern, minimum and maximum. The schema stays the single source of truth;
+// this evaluator only knows how to read it.
+// ---------------------------------------------------------------------------
+
+function sameJson(left, right) {
+  return JSON.stringify(left) === JSON.stringify(right);
+}
+
+function resolveRef(ref, root) {
+  const prefix = '#/';
+  if (typeof ref !== 'string' || !ref.startsWith(prefix)) {
+    throw new SimError('不支援的 $ref：' + ref);
+  }
+  let node = root;
+  for (const raw of ref.slice(prefix.length).split('/')) {
+    const key = raw.replace(/~1/g, '/').replace(/~0/g, '~');
+    if (!isObject(node) || !(key in node)) throw new SimError('$ref 無法解析：' + ref);
+    node = node[key];
+  }
+  return node;
+}
+
+function hasSchemaType(value, type) {
+  switch (type) {
+    case 'object': return isObject(value);
+    case 'array': return Array.isArray(value);
+    case 'string': return typeof value === 'string';
+    case 'integer': return isInt(value);
+    case 'number': return typeof value === 'number';
+    case 'boolean': return typeof value === 'boolean';
+    case 'null': return value === null;
+    default: return false;
+  }
+}
+
+/** The kind a oneOf branch is for, so a wrong-shaped doc reports its own errors. */
+function branchKind(schema, root) {
+  let node = schema;
+  while (isObject(node) && node.$ref !== undefined) node = resolveRef(node.$ref, root);
+  if (isObject(node) && isObject(node.properties) && isObject(node.properties.kind)) {
+    return node.properties.kind.const;
+  }
+  return undefined;
+}
+
+function checkSchema(value, schema, root, where, errors) {
+  if (!isObject(schema)) return;
+  if (schema.$ref !== undefined) {
+    checkSchema(value, resolveRef(schema.$ref, root), root, where, errors);
+  }
+  for (const sub of schema.allOf || []) {
+    checkSchema(value, sub, root, where, errors);
+  }
+  if (Array.isArray(schema.oneOf)) {
+    const branchErrors = schema.oneOf.map((sub) => {
+      const scratch = [];
+      checkSchema(value, sub, root, where, scratch);
+      return scratch;
+    });
+    const matches = branchErrors.filter((scratch) => scratch.length === 0).length;
+    if (matches !== 1) {
+      collect(errors, 'schema', where, '必須剛好符合一種資料型別，實際符合 ' + matches + ' 種');
+      if (matches === 0 && isObject(value)) {
+        const index = schema.oneOf.findIndex((sub) => branchKind(sub, root) === value.kind);
+        if (index !== -1) errors.push(...branchErrors[index]);
+      }
+    }
+  }
+  if (schema.const !== undefined && !sameJson(value, schema.const)) {
+    collect(errors, 'schema', where, '必須是 ' + JSON.stringify(schema.const));
+  }
+  if (Array.isArray(schema.enum) && !schema.enum.some((item) => sameJson(item, value))) {
+    collect(errors, 'schema', where, '必須是 ' + schema.enum.join('、') + ' 之一');
+  }
+  if (schema.type !== undefined) {
+    if (!hasSchemaType(value, schema.type)) {
+      collect(errors, 'schema', where, '型別必須是 ' + schema.type);
+      return;
+    }
+  }
+  if (typeof value === 'string') {
+    if (isInt(schema.minLength) && value.length < schema.minLength) {
+      collect(errors, 'schema', where, '長度至少 ' + schema.minLength);
+    }
+    if (typeof schema.pattern === 'string' && !new RegExp(schema.pattern).test(value)) {
+      collect(errors, 'schema', where, '不符合格式 ' + schema.pattern);
+    }
+  }
+  if (typeof value === 'number') {
+    if (typeof schema.minimum === 'number' && value < schema.minimum) {
+      collect(errors, 'schema', where, '必須 >= ' + schema.minimum);
+    }
+    if (typeof schema.maximum === 'number' && value > schema.maximum) {
+      collect(errors, 'schema', where, '必須 <= ' + schema.maximum);
+    }
+  }
+  if (Array.isArray(value)) {
+    if (isInt(schema.minItems) && value.length < schema.minItems) {
+      collect(errors, 'schema', where, '至少需要 ' + schema.minItems + ' 筆');
+    }
+    if (schema.items !== undefined) {
+      value.forEach((item, index) => checkSchema(item, schema.items, root, where + '[' + index + ']', errors));
+    }
+  }
+  if (isObject(value)) {
+    for (const key of schema.required || []) {
+      if (!(key in value)) collect(errors, 'schema', where, '缺少必填欄位：' + key);
+    }
+    const properties = isObject(schema.properties) ? schema.properties : {};
+    for (const [key, item] of Object.entries(value)) {
+      if (properties[key] !== undefined) {
+        checkSchema(item, properties[key], root, where + '.' + key, errors);
+      } else if (schema.additionalProperties === false) {
+        collect(errors, 'schema', where, '多餘欄位：' + key);
+      } else if (isObject(schema.additionalProperties)) {
+        checkSchema(item, schema.additionalProperties, root, where + '.' + key, errors);
+      }
+    }
+  }
+}
+
 function loadCatalog(dataDir = DEFAULT_DATA_DIR) {
   if (!isDir(dataDir)) {
     throw new SimError('資料目錄不存在：' + dataDir);
@@ -116,6 +237,7 @@ function loadCatalog(dataDir = DEFAULT_DATA_DIR) {
   const catalog = {
     dataDir,
     docs,
+    schema: readJson(path.join(dataDir, CATALOG_SCHEMA_FILE)),
     traits: Array.isArray(docs.traits.traits) ? docs.traits.traits : [],
     skills: Array.isArray(docs.skills.skills) ? docs.skills.skills : [],
     events: Array.isArray(docs.events.events) ? docs.events.events : [],
@@ -491,14 +613,12 @@ function validateCatalog(catalog) {
   const errors = [];
   const warnings = [];
 
-  for (const [key, doc] of Object.entries(catalog.docs)) {
-    const where = CATALOG_FILES[key];
-    if (!isObject(doc)) {
-      collect(errors, 'schema', where, '必須是 JSON 物件');
-      continue;
+  if (!isObject(catalog.schema)) {
+    collect(errors, 'schema', CATALOG_SCHEMA_FILE, '必須是 JSON 物件');
+  } else {
+    for (const [key, doc] of Object.entries(catalog.docs)) {
+      checkSchema(doc, catalog.schema, catalog.schema, CATALOG_FILES[key], errors);
     }
-    if (doc.schemaVersion !== 1) collect(errors, 'schema', where, 'schemaVersion 必須是 1');
-    if (doc.kind !== EXPECTED_KIND[key]) collect(errors, 'schema', where, 'kind 必須是 ' + EXPECTED_KIND[key]);
   }
 
   checkUniqueIds(catalog.traits, 'traits', errors);
@@ -1418,8 +1538,10 @@ if (require.main === module) {
 
 module.exports = {
   DEFAULT_DATA_DIR,
+  CATALOG_FILES,
   PERSON_REQUIRED_FIELDS,
   SimError,
+  checkSchema,
   loadCatalog,
   validateCatalog,
   validatePersonState,
