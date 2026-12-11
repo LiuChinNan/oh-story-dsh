@@ -60,6 +60,7 @@
     ├── config.json              # 本書設定（覆蓋工作區預設）
     ├── outline-notes/{段}.md    # 排綱筆記
     ├── author-memory/           # 書級記憶（BP 編號）
+    ├── candidates/              # 候選稿（candidate.js；AI 只寫 Suggested，定稿備份在 work/candidate-backup/）
     └── work/                    # 臨時：ch-{NNN}/、revision-backup/、deslop-backup/、outline/、import-log.md、import-source.md
 ```
 
