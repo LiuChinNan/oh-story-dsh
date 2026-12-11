@@ -82,11 +82,17 @@ function renderNode(node, depth, lines) {
       for (const item of value) lines.push(`- ${item}`);
       lines.push("");
     } else if (key === "$table") {
-      const escape = (cell) => cell.replace(/\|/gu, "\\|");
-      lines.push(`| ${value.header.map(escape).join(" | ")} |`);
-      lines.push(`| ${value.header.map(() => "---").join(" | ")} |`);
-      for (const row of value.rows) lines.push(`| ${value.header.map((name) => escape(row[name] ?? "")).join(" | ")} |`);
-      lines.push("");
+      const escape = (cell) => String(cell).replace(/\|/gu, "\\|");
+      for (const table of value) {
+        const header = table.length > 0 ? Object.keys(table[0]) : [];
+        if (header.length === 0) continue;
+        lines.push(`| ${header.map(escape).join(" | ")} |`);
+        lines.push(`| ${header.map(() => "---").join(" | ")} |`);
+        for (const row of table) {
+          lines.push(`| ${header.map((name) => escape(row[name] === undefined ? "" : row[name])).join(" | ")} |`);
+        }
+        lines.push("");
+      }
     } else if (key === "$code") {
       for (const block of value) lines.push("```" + block.lang, block.text, "```", "");
     } else if (Array.isArray(value)) {

@@ -43,7 +43,8 @@ const RESERVED = {
   text: "$text",
   list: "$list",
   table: "$table",
-  code: "$code"
+  code: "$code",
+  level: "$level"
 };
 
 /** A catalog paragraph `候选值：A、B、C` is an enumeration, not prose. */
@@ -52,43 +53,69 @@ const KEY_VALUE = /^([^：:\n]{1,16})：([^\n]+)$/u;
 const MAX_CATALOG_FREE_TEXT = 300;
 const TABLE_SEPARATOR = /^:?-{3,}:?$/u;
 
-/** Split one table row on unescaped pipes; `\|` is a literal pipe inside the cell. */
+/** Split one table row on unescaped pipes; `\|` and pipes inside inline code are cell content. */
 export function splitTableRow(line) {
   let text = line.trim();
   if (text.startsWith("|")) text = text.slice(1);
   if (text.endsWith("|") && !text.endsWith("\\|")) text = text.slice(0, -1);
   const cells = [];
   let cell = "";
-  for (let index = 0; index < text.length; index += 1) {
+  let index = 0;
+  while (index < text.length) {
     const char = text[index];
     if (char === "\\" && text[index + 1] === "|") {
       cell += "|";
-      index += 1;
-    } else if (char === "|") {
+      index += 2;
+      continue;
+    }
+    if (char === "`") {
+      let run = 1;
+      while (text[index + run] === "`") run += 1;
+      const closing = closingTicks(text, index + run, run);
+      const end = closing < 0 ? index + run : closing + run;
+      cell += text.slice(index, end);
+      index = end;
+      continue;
+    }
+    if (char === "|") {
       cells.push(cell.trim());
       cell = "";
-    } else {
-      cell += char;
+      index += 1;
+      continue;
     }
+    cell += char;
+    index += 1;
   }
   cells.push(cell.trim());
   return cells;
 }
 
-/** One column has one name: fold width, markdown emphasis and whitespace. */
-export function normalizeTableHeader(cell) {
-  return cell.normalize("NFKC").replace(/[*_`~]/gu, "").replace(/\s+/gu, " ").trim();
+/** Index of the next backtick run of exactly `run` characters, or -1 when the span is unclosed. */
+function closingTicks(text, from, run) {
+  let index = from;
+  while (index < text.length) {
+    if (text[index] !== "`") {
+      index += 1;
+      continue;
+    }
+    let length = 1;
+    while (text[index + length] === "`") length += 1;
+    if (length === run) return index;
+    index += length;
+  }
+  return -1;
 }
 
 /**
- * Parse a table block into `{ header, rows }`. A separator row is mandatory, headers must be
- * unique and non-empty, and every row must have one cell per header; anything else is
+ * Parse a table block into `{ header, rows }`. A separator row is mandatory, headers use the
+ * same normalization as heading keys and must be unique and non-empty, every row must have one
+ * cell per header, and cells are typed only when their literal is unambiguous. Anything else is
  * unparsable instead of guessed.
  */
 export function parseTableBlock(lines, firstLine) {
   const rows = lines.map(splitTableRow);
   if (rows.length < 2) return { ok: false, reason: `table at line ${String(firstLine)} has no separator row` };
-  const header = rows[0].map(normalizeTableHeader);
+  const header = rows[0].map(normalizeHeading);
   const separator = rows[1];
   if (separator.length !== header.length || !separator.every((cell) => TABLE_SEPARATOR.test(cell))) {
     return { ok: false, reason: `table at line ${String(firstLine)} has no separator row` };
@@ -112,11 +139,11 @@ export function parseTableBlock(lines, firstLine) {
     }
     const record = {};
     header.forEach((name, column) => {
-      record[name] = row[column];
+      record[name] = cellValue(row[column]);
     });
     records.push(record);
   }
-  return { ok: true, node: { header, rows: records } };
+  return { ok: true, header, rows: records };
 }
 
 function toPosix(path) {
@@ -174,7 +201,9 @@ function keyValue(text) {
 /**
  * Parse one Markdown document into a nested tree. Returns `{ ok: false, reason }` instead of
  * guessing when the document cannot be represented faithfully (unclosed frontmatter, unclosed
- * code fence, empty heading, or a heading level jump such as # followed by ###).
+ * code fence, empty heading). A heading that skips a level (# followed by ###) is attached to
+ * its nearest shallower ancestor and keeps its original level under `$level`, so the level is
+ * recorded instead of rejected.
  */
 export function parseMarkdown(text) {
   const lines = text.replace(/^\uFEFF/u, "").replace(/\r\n?/g, "\n").split("\n");
@@ -214,7 +243,7 @@ export function parseMarkdown(text) {
       failure ??= result.reason;
       return;
     }
-    pushArray(current(), RESERVED.table, result.node);
+    pushArray(current(), RESERVED.table, result.rows);
   };
 
   while (index < lines.length) {
@@ -254,12 +283,11 @@ export function parseMarkdown(text) {
       const level = heading[1].length;
       const title = heading[2].trim();
       if (title === "") return { ok: false, reason: `empty heading at line ${String(index + 1)}` };
-      const top = stack[stack.length - 1];
-      if (level > top.level + 1) {
-        return { ok: false, reason: `heading level jumps from ${String(top.level)} to ${String(level)} at line ${String(index + 1)}` };
-      }
       while (stack[stack.length - 1].level >= level) stack.pop();
-      const node = {};
+      // A skipped level attaches to the nearest shallower ancestor; $level keeps the original
+      // level so rendering can reproduce the source heading instead of the tree depth.
+      const ancestor = stack[stack.length - 1];
+      const node = level > ancestor.level + 1 ? { [RESERVED.level]: level } : {};
       addKey(current(), title, node);
       stack.push({ level, node });
       listItemOpen = false;
@@ -460,14 +488,91 @@ export function normalizeHeading(raw) {
   return result === "" ? raw.normalize("NFKC").trim().toLowerCase() : result;
 }
 
-/** Inferred type of one value; several types means the syntax is ambiguous, never a guess. */
+/** Types of a value that is exactly one scalar literal; empty when it is not a literal. */
+function exactScalarTypes(text) {
+  if (text === "") return [];
+  // A zero-padded number is either an integer or an identifier such as 007: record both.
+  if (/^-?0\d+$/u.test(text)) return ["integer", "string"];
+  return SCALAR_PATTERNS.filter(([, pattern]) => pattern.test(text)).map(([name]) => name);
+}
+
+/** Value classes; only literal and example values are type-inferred. */
+export const VALUE_CLASSES = ["literal", "description", "example", "enum", "template"];
+
+const TEMPLATE_MARKERS = /\{[^}\n]+\}|<[^>\n]+>|\b(?:YYYY|MM|DD|NNN?|XXX+)\b|\.\.\.|…|\$\{?[A-Z_]+\}?/u;
+const EXAMPLE_MARKERS = /^(?:例(?:如)?|比如|示例|如|e\.g\.)[：:]?\s*|^(?:❌|✅)\s*/iu;
+const DESCRIPTION_MARKERS = /[。！？；]|的|一個|这个|這個|那个|那個|表示|意味|用于|用於|用来|用來|说明|說明|描述|代表|指的是|即|也就是|可以|需要|必须|必須|不要|不能|不会|不會|若|如果|当|當|每|各|按|先|再|然后|然後|以及|并|並|与|與|或者|左右|約|大约/u;
+
+/**
+ * Class of one value: literal (a concrete value), description (it explains what something
+ * means), example (marked as an example), enum (a candidate option), or template (a
+ * placeholder). Only literal and example values are type-inferred; a description keeps its
+ * original text and never becomes a date just because it mentions one.
+ */
+export function classifyValue(value, context = {}) {
+  const text = value.trim();
+  if (context.enumeration === true) return "enum";
+  if (TEMPLATE_MARKERS.test(text)) return "template";
+  if (EXAMPLE_MARKERS.test(text)) return "example";
+  if (exactScalarTypes(text).length > 0) return "literal";
+  if (DESCRIPTION_MARKERS.test(text) || text.length > 60) return "description";
+  return "literal";
+}
+
+/**
+ * Type of a literal or example value. A whole-value scalar wins; otherwise only
+ * literals embedded in descriptive text count, and several types make it a string too.
+ */
 export function inferValueTypes(value) {
   const text = value.trim();
   if (text === "") return ["unknown"];
-  // A zero-padded number is either an integer or an identifier such as 007: record both.
-  if (/^-?0\d+$/u.test(text)) return ["integer", "string"];
-  const matches = SCALAR_PATTERNS.filter(([, pattern]) => pattern.test(text)).map(([name]) => name);
-  return matches.length > 0 ? matches : ["string"];
+  const exact = exactScalarTypes(text);
+  if (exact.length > 0) {
+    const types = new Set(exact);
+    if (/^-?0\d+$/.test(text)) types.add("string"); // "007" is a number or an id
+    return [...types].sort();
+  }
+  const types = new Set();
+  let rest = text;
+  if (/\b\d{4}-\d{2}-\d{2}\b/.test(rest)) {
+    types.add("date");
+    rest = rest.replace(/\b\d{4}-\d{2}-\d{2}\b/g, " ");
+  }
+  for (const match of rest.matchAll(/(?<![A-Za-z0-9_])(-?\d+(?:\.\d+)?)(?![A-Za-z0-9_])/g)) {
+    types.add(match[1].includes(".") ? "float" : "integer");
+  }
+  if (types.size === 0) return ["string"];
+  if (types.size > 1) types.add("string");
+  return [...types].sort();
+}
+
+/** One classified value with its original text; `type` is null unless it is literal or example. */
+export function classifyTypedValue(value, context = {}) {
+  const valueClass = classifyValue(value, context);
+  if (valueClass !== "literal" && valueClass !== "example") return { class: valueClass, type: null, text: value.trim() };
+  const text = valueClass === "example" ? value.trim().replace(EXAMPLE_MARKERS, "") : value.trim();
+  return { class: valueClass, type: inferValueTypes(text), text: value.trim() };
+}
+
+/** A table cell: convert only an unambiguous exact literal; anything else stays text. */
+export function cellValue(text) {
+  const value = text.trim();
+  const types = exactScalarTypes(value);
+  if (types.length !== 1) return value;
+  switch (types[0]) {
+    case "integer": {
+      const number = Number(value);
+      return Number.isSafeInteger(number) ? number : value;
+    }
+    case "float":
+      return Number(value);
+    case "boolean":
+      return value === "true";
+    case "null":
+      return null;
+    default:
+      return value; // an ISO date has no JSON literal, so it stays a string
+  }
 }
 
 function valuesOfText(text) {
@@ -484,15 +589,33 @@ function valuesOfText(text) {
 function analyzeHeadingBody(body) {
   const shapes = new Set();
   const values = [];
+  const tables = [];
   let paragraph = [];
+  let tableLines = [];
   let inFence = false;
   const flush = () => {
     if (paragraph.length === 0) return;
     shapes.add(paragraph.length === 1 ? "single" : "multi");
-    for (const value of valuesOfText(paragraph.join("\n"))) values.push(inferValueTypes(value));
+    recordValues(paragraph.join("\n"));
     paragraph = [];
   };
+  const recordValues = (text) => {
+    const keyed = ANALYSIS_KEY_VALUE.exec(text.trim());
+    const enumeration = keyed !== null && keyed[1].trim() === ENUM_KEY;
+    for (const value of valuesOfText(text)) values.push(classifyTypedValue(value, { enumeration }));
+  };
+  const flushTable = () => {
+    if (tableLines.length === 0) return;
+    const header = splitTableRow(tableLines[0]);
+    const separator = tableLines.length >= 2 && splitTableRow(tableLines[1]).every((cell) => TABLE_SEPARATOR.test(cell));
+    const rows = tableLines.slice(separator ? 2 : 1);
+    tables.push({ columns: header.length, rows: rows.length, separator });
+    for (const row of rows) for (const cell of splitTableRow(row)) values.push(classifyTypedValue(cell));
+    tableLines = [];
+  };
   for (const line of body) {
+    const isTable = !inFence && /^\s*\|/u.test(line);
+    if (!isTable) flushTable();
     if (/^\s{0,3}(`{3,}|~{3,})/u.test(line)) {
       flush();
       inFence = !inFence;
@@ -504,25 +627,22 @@ function analyzeHeadingBody(body) {
       flush();
       continue;
     }
-    if (/^\s*\|/u.test(line)) {
-      flush();
+    if (isTable) {
       shapes.add("list");
-      const cells = splitTableRow(line);
-      if (!cells.every((cell) => TABLE_SEPARATOR.test(cell))) {
-        for (const cell of cells) values.push(inferValueTypes(cell));
-      }
+      tableLines.push(line);
       continue;
     }
     if (/^\s*([-*+]|\d+\.)\s+/u.test(line)) {
       flush();
       shapes.add("list");
-      for (const value of valuesOfText(line.replace(/^\s*([-*+]|\d+\.)\s+/u, ""))) values.push(inferValueTypes(value));
+      recordValues(line.replace(/^\s*([-*+]|\d+\.)\s+/u, ""));
       continue;
     }
     paragraph.push(line);
   }
+  flushTable();
   flush();
-  return { shapes: [...shapes].sort(), values };
+  return { shapes: [...shapes].sort(), values, tables };
 }
 
 /** A single paragraph line `key：value` (not a URL, clock time, or markdown block) is a field key. */
@@ -581,7 +701,7 @@ function analyzeKeysForFile(text) {
 
   const headingEntries = headings.map((heading, position) => {
     const end = position + 1 < headings.length ? headings[position + 1].index : lines.length;
-    const { shapes, values } = analyzeHeadingBody(lines.slice(heading.index + 1, end));
+    const { shapes, values, tables } = analyzeHeadingBody(lines.slice(heading.index + 1, end));
     if (position + 1 < headings.length && headings[position + 1].level > heading.level) shapes.push("child");
     const types = [...new Set(values.flat())].sort();
     return {
@@ -593,13 +713,14 @@ function analyzeKeysForFile(text) {
         language: headingLanguage(heading.raw),
         colon: headingColon(heading.raw),
         shapes: shapes.sort(),
-        types
+        types,
+        tables
       },
       values
     };
   });
   const fieldEntries = fields.map((field) => {
-    const values = valuesOfText(field.text).map((value) => inferValueTypes(value));
+    const values = valuesOfText(field.text).map((value) => classifyTypedValue(value));
     const types = [...new Set(values.flat())].sort();
     return {
       key: {
@@ -739,6 +860,8 @@ export function buildKeyInventory(root) {
     language: { zh: 0, en: 0, mixed: 0, none: 0 },
     shapes: { child: 0, list: 0, single: 0, multi: 0 },
     shapeSets: {},
+    tables: 0,
+    tableRows: 0,
     types: {},
     typeSets: {},
     ambiguousValues: 0,
@@ -767,12 +890,17 @@ export function buildKeyInventory(root) {
       if (key.shapes.length === 0) totals.emptySections += 1;
       for (const shape of key.shapes) count(totals.shapes, shape);
       count(totals.shapeSets, key.shapes.join("+") || "none");
-      for (const valueTypes of values) {
+      for (const table of key.tables ?? []) {
+        totals.tables += 1;
+        totals.tableRows += table.rows;
+      }
+      for (const value of values) {
+        if (!Array.isArray(value.type)) continue; // description/enum/template carry no type
         totals.values += 1;
-        for (const type of valueTypes) count(totals.types, type);
-        count(totals.typeSets, valueTypes.join("+"));
-        if (valueTypes.length > 1) totals.ambiguousValues += 1;
-        if (valueTypes.length === 1 && valueTypes[0] === "unknown") totals.unknownValues += 1;
+        for (const type of value.type) count(totals.types, type);
+        count(totals.typeSets, value.type.join("+"));
+        if (value.type.length > 1) totals.ambiguousValues += 1;
+        if (value.type.length === 1 && value.type[0] === "unknown") totals.unknownValues += 1;
       }
       const spellings = aliases.get(key.normalized) ?? new Set();
       spellings.add(key.raw);

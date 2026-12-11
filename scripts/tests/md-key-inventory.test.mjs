@@ -202,7 +202,7 @@ describe("Oh Story key inventory", () => {
     assert.ok(entry.categories.reference > 0);
   });
 
-  it("infers value types without guessing", () => {
+  it("infers value types from descriptive text without guessing", () => {
     assert.deepEqual(inferValueTypes("18"), ["integer"]);
     assert.deepEqual(inferValueTypes("-3"), ["integer"]);
     assert.deepEqual(inferValueTypes("1.5"), ["float"]);
@@ -210,12 +210,19 @@ describe("Oh Story key inventory", () => {
     assert.deepEqual(inferValueTypes("null"), ["null"]);
     assert.deepEqual(inferValueTypes("2026-10-25"), ["date"]);
     assert.deepEqual(inferValueTypes("007"), ["integer", "string"]);
-    assert.deepEqual(inferValueTypes("0..100"), ["string"]);
-    assert.deepEqual(inferValueTypes("≥8.8"), ["string"]);
     assert.deepEqual(inferValueTypes("是"), ["string"]);
-    // Descriptive prose is a description, never a date.
     assert.deepEqual(inferValueTypes("一個發佈時間"), ["string"]);
-    assert.deepEqual(inferValueTypes("2024-01-01 左右"), ["string"]);
+    // Descriptive text carries its embedded literals: 「最多选4个」 is an integer constraint.
+    assert.deepEqual(inferValueTypes("0..100"), ["integer"]);
+    assert.deepEqual(inferValueTypes("≥8.8"), ["float"]);
+    assert.deepEqual(inferValueTypes("最多选4个"), ["integer"]);
+    assert.deepEqual(inferValueTypes("每类取前 20 本，最多 3 页"), ["integer"]);
+    assert.deepEqual(inferValueTypes("1.5 倍"), ["float"]);
+    assert.deepEqual(inferValueTypes("2024-01-01 左右"), ["date"]);
+    // Not a number: the digits are part of a word.
+    assert.deepEqual(inferValueTypes("R18"), ["string"]);
+    // Several embedded types is ambiguous, so the value stays a string too.
+    assert.deepEqual(inferValueTypes("3 到 4.5"), ["float", "integer", "string"]);
     assert.deepEqual(inferValueTypes(""), ["unknown"]);
   });
 

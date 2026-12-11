@@ -10,6 +10,7 @@
       "description": "A heading section (child class). Reserved $-keys hold the non-heading blocks of the section; every other property is a nested section, a keyed text value, or an enumeration.",
       "properties": {
         "$meta": { "$ref": "#/$defs/MetaNode" },
+        "$level": { "type": "integer", "minimum": 1, "maximum": 6, "description": "The original Markdown heading level when it skipped a level and was attached to the nearest shallower ancestor; absent when the level equals the tree depth." },
         "$text": { "type": "array", "items": { "$ref": "#/$defs/StringNode" } },
         "$list": { "$ref": "#/$defs/ListNode" },
         "$table": { "$ref": "#/$defs/TableNode" },
@@ -54,17 +55,25 @@
       "items": { "$ref": "#/$defs/StringNode" }
     },
     "TableNode": {
-      "type": "object",
-      "description": "A Markdown table. The header row is normalized to unique column names; each data row is an object keyed by them. A separator row is mandatory, an escaped pipe is cell content, and a duplicate header is unparsable.",
-      "required": ["header", "rows"],
-      "properties": {
-        "header": { "type": "array", "items": { "type": "string", "minLength": 1 } },
-        "rows": {
-          "type": "array",
-          "items": { "type": "object", "additionalProperties": { "type": "string" } }
+      "type": "array",
+      "description": "Every table of a section in document order. A table is an array of row objects keyed by the normalized header name in column order; a separator row is mandatory, an escaped pipe or a pipe inside inline code is cell content, and a duplicate header is unparsable.",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/CellNode" }
         }
-      },
-      "additionalProperties": false
+      }
+    },
+    "CellNode": {
+      "description": "A table cell after exact-literal type inference: integers and floats become JSON numbers, booleans booleans, null null; ambiguous literals, descriptive text, and ISO dates stay strings because JSON has no date literal.",
+      "oneOf": [
+        { "type": "string" },
+        { "type": "integer" },
+        { "type": "number", "not": { "type": "integer" } },
+        { "type": "boolean" },
+        { "type": "null" }
+      ]
     },
     "CodeNode": {
       "type": "array",

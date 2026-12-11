@@ -8,11 +8,11 @@
     "prose": "instructional or narrative reference markdown without a keyed value catalog"
   },
   "totals": {
-    "md": 188,
-    "data": 4,
+    "md": 184,
+    "data": 0,
     "contract": 63,
     "prose": 121,
-    "converted": 4,
+    "converted": 0,
     "kept": 184
   },
   "files": [
@@ -761,42 +761,6 @@
       "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
     },
     {
-      "path": "skills/story-publish/references/fanqie-content-tags.md",
-      "headings": 13,
-      "maxDepth": 3,
-      "classification": "data",
-      "disposition": "converted",
-      "reason": "data: 4 候选值 catalog(s); consumed as data by story-publish/scripts/check-publish-format.js#loadOptions",
-      "jsonPath": "skills/story-publish/references/fanqie-content-tags.json"
-    },
-    {
-      "path": "skills/story-publish/references/fanqie-reading-female.md",
-      "headings": 14,
-      "maxDepth": 3,
-      "classification": "data",
-      "disposition": "converted",
-      "reason": "data: 4 候选值 catalog(s); consumed as data by story-publish/scripts/check-publish-format.js#loadOptions",
-      "jsonPath": "skills/story-publish/references/fanqie-reading-female.json"
-    },
-    {
-      "path": "skills/story-publish/references/fanqie-reading-male.md",
-      "headings": 13,
-      "maxDepth": 3,
-      "classification": "data",
-      "disposition": "converted",
-      "reason": "data: 4 候选值 catalog(s); consumed as data by story-publish/scripts/check-publish-format.js#loadOptions",
-      "jsonPath": "skills/story-publish/references/fanqie-reading-male.json"
-    },
-    {
-      "path": "skills/story-publish/references/fanqie-short.md",
-      "headings": 20,
-      "maxDepth": 3,
-      "classification": "data",
-      "disposition": "converted",
-      "reason": "data: 5 候选值 catalog(s); consumed as data by story-publish/scripts/check-publish-format.js#loadOptions",
-      "jsonPath": "skills/story-publish/references/fanqie-short.json"
-    },
-    {
       "path": "skills/story-publish/references/fanqie.md",
       "headings": 5,
       "maxDepth": 3,
@@ -910,11 +874,11 @@
     },
     {
       "path": "skills/story-review/references/solo.md",
-      "headings": 0,
-      "maxDepth": 0,
+      "headings": 2,
+      "maxDepth": 2,
       "classification": "prose",
       "disposition": "keep",
-      "reason": "unparsable (heading level jumps from 1 to 3 at line 13); kept as markdown"
+      "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-review/references/style-resolution.md",
