@@ -4,6 +4,10 @@ import { WORKBENCH_MODES } from "./file-activity.js";
 export const STORY_PANES = ["studio", "chat"] as const;
 export type StoryPane = (typeof STORY_PANES)[number];
 
+/** Main-area views of the story workbench: the flow overview or the file editor. */
+export const STORY_VIEWS = ["overview", "files"] as const;
+export type StoryView = (typeof STORY_VIEWS)[number];
+
 /**
  * Layout attributes the workbench writes for plugin.css: the one list of
  * attribute names and legal values. tests/workbench-layout-contract.test.ts

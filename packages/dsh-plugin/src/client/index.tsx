@@ -11,6 +11,7 @@ import type { ToolCallViewProps } from "@deepseek-ai/dsh-client-ui-tool/client";
 import { Component, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { isPublishRootFile, isTrackingPath, resolveRelativeSegments } from "../creative-paths.js";
+import type { FlowStep } from "../story-flow.js";
 import { OH_STORY_PACKAGE_ID, OH_STORY_PLUGIN_NAME, WORKBENCH_ROUTES, WORKBENCH_STYLESHEET_ID, type WorkspaceFile, type WorkspaceFilePayload, type WorkspacePayload } from "../plugin-contract.js";
 import {
   adjacentStoryChapters,
@@ -58,8 +59,32 @@ import { focusChatContext } from "./chat-context.js";
 import { WorkbenchModeTabs } from "./workbench-mode-tabs.js";
 import { createWorkbenchModesStore, resolveVisibleWorkbench } from "./workbench-settings.js";
 import { WorkbenchSettingsButton, WorkbenchSettingsPanel } from "./workbench-settings-panel.js";
-import { setLayoutAttribute, STORY_PANES, WORKBENCH_LAYOUT_ATTRIBUTES, type StoryPane } from "./workbench-layout.js";
+import { setLayoutAttribute, STORY_PANES, WORKBENCH_LAYOUT_ATTRIBUTES, type StoryPane, type StoryView } from "./workbench-layout.js";
 import { storyGroupRank } from "./workbench-catalog.js";
+import { StoryOverview } from "./story-overview.js";
+import {
+  DEFAULT_FLOW_SETTINGS,
+  promptForAction,
+  readFlowSettings,
+  withPreset,
+  withStepEnabled,
+  writeFlowSettings,
+  type FlowPresetId,
+  type FlowSettings
+} from "./story-flow-preset.js";
+import {
+  activeBookRoot,
+  deriveFlowProjectState,
+  EMPTY_FLOW_CHECKS,
+  isShortStoryBook,
+  parseTrackingState,
+  readFlowChecks,
+  toggleChapterCheck,
+  toggleStepCheck,
+  trackingStatePath,
+  writeFlowChecks,
+  type FlowChecks
+} from "./story-flow-state.js";
 import { endpoint, handleTabKey, ohStoryEndpointUrl } from "./workbench-ui.js";
 
 const workbenchModesStore = createWorkbenchModesStore(workbenchPreferenceStorage());
@@ -267,6 +292,8 @@ interface WorkbenchMemory {
   storyPane: StoryPane;
   storyFilesOpen: boolean;
   storySidebarCollapsed: boolean;
+  /** Main-area view: the flow overview or the file editor. */
+  storyView: StoryView;
   expanded: Record<string, boolean>;
   selected: string | undefined;
   workbench: WorkbenchMode;
@@ -313,6 +340,7 @@ function createWorkbenchStore() {
       storyPane: "studio",
       storyFilesOpen: false,
       storySidebarCollapsed: false,
+      storyView: "overview",
       expanded: {},
       selected: undefined,
       workbench: DEFAULT_WORKBENCH_MODE,
@@ -343,6 +371,7 @@ function createWorkbenchStore() {
       setStoryPane: (draft, pane: WorkbenchMemory["storyPane"]) => { draft.storyPane = pane; },
       setStoryFilesOpen: (draft, open: boolean) => { draft.storyFilesOpen = open; },
       setStorySidebarCollapsed: (draft, collapsed: boolean) => { draft.storySidebarCollapsed = collapsed; },
+      setStoryView: (draft, view: WorkbenchMemory["storyView"]) => { draft.storyView = view; },
       setExpanded: (draft, update: Update<Record<string, boolean>>) => {
         draft.expanded = applyUpdate(draft.expanded, update);
       },
@@ -578,6 +607,8 @@ function CreativeWorkbench({
   const storyPane = useStore((memory) => memory.storyPane);
   const storyFilesOpen = useStore((memory) => memory.storyFilesOpen);
   const storySidebarCollapsed = useStore((memory) => memory.storySidebarCollapsed);
+  const storyView = useStore((memory) => memory.storyView);
+  const setStoryView = actions.setStoryView;
   const selected = useStore((memory) => memory.selected);
   const setSelected = actions.setSelected;
   const buffers = useStore((memory) => memory.buffers);
@@ -727,9 +758,10 @@ function CreativeWorkbench({
     if (!workbenchModes.includes(nextWorkbench)) return;
     rememberEditorPosition();
     setWorkbench(nextWorkbench);
+    setStoryView("files");
     setSelected(path);
     expandPath(path);
-  }, [expandPath, rememberEditorPosition, setWorkbench]);
+  }, [expandPath, rememberEditorPosition, setStoryView, setWorkbench]);
 
   const followAgentPath = useCallback((path: string): void => {
     expandPath(path);
@@ -1177,6 +1209,58 @@ function CreativeWorkbench({
     if (selected !== undefined) retryReadFile(selected);
     reload();
   };
+
+  // Story flow overview: workspace-derived state plus per-workspace UI presets.
+  const [flowSettings, setFlowSettings] = useState<FlowSettings>(DEFAULT_FLOW_SETTINGS);
+  const [flowChecks, setFlowChecks] = useState<FlowChecks>(EMPTY_FLOW_CHECKS);
+  const [trackingText, setTrackingText] = useState<string>();
+  useEffect(() => {
+    const storage = workbenchPreferenceStorage();
+    setFlowSettings(readFlowSettings(storage, workspace?.cwd));
+    setFlowChecks(readFlowChecks(storage, workspace?.cwd));
+  }, [workspace?.cwd]);
+  const updateFlowSettings = useCallback((next: FlowSettings): void => {
+    setFlowSettings(next);
+    writeFlowSettings(workbenchPreferenceStorage(), workspace?.cwd, next);
+  }, [workspace?.cwd]);
+  const updateFlowChecks = useCallback((next: FlowChecks): void => {
+    setFlowChecks(next);
+    writeFlowChecks(workbenchPreferenceStorage(), workspace?.cwd, next);
+  }, [workspace?.cwd]);
+  const flowBookRoot = useMemo(() => activeBookRoot(workspace?.files ?? [], selected), [selected, workspace?.files]);
+  const trackingPath = useMemo(() => trackingStatePath(workspace?.files ?? [], flowBookRoot), [flowBookRoot, workspace?.files]);
+  const trackingVersion = workspace?.files.find((file) => file.path === trackingPath)?.version;
+  useEffect(() => {
+    setTrackingText(undefined);
+    if (trackingPath === undefined) return;
+    const controller = new AbortController();
+    void fetch(endpoint(WORKBENCH_ROUTES.file, sessionId, trackingPath), { signal: controller.signal })
+      .then((response) => json<WorkspaceFilePayload>(response))
+      .then((file) => { setTrackingText(file.content); })
+      .catch(() => { /* The overview still shows file-derived progress without Tracking. */ });
+    return () => { controller.abort(); };
+  }, [sessionId, trackingPath, trackingVersion]);
+  const tracking = useMemo(() => trackingText === undefined ? undefined : parseTrackingState(trackingText), [trackingText]);
+  const flowState = useMemo(() => deriveFlowProjectState({
+    files: workspace?.files ?? [],
+    bookRoot: flowBookRoot,
+    tracking,
+    checks: flowChecks
+  }), [flowBookRoot, flowChecks, tracking, workspace?.files]);
+  const shortStoryFlow = useMemo(() => isShortStoryBook(workspace?.files ?? [], flowBookRoot), [flowBookRoot, workspace?.files]);
+  const runFlowStep = (step: FlowStep): void => {
+    const prompt = promptForAction(step.action);
+    if (prompt !== undefined) continueStoryInChat(prompt);
+  };
+  const changeFlowPreset = (id: FlowPresetId): void => { updateFlowSettings(withPreset(flowSettings, id)); };
+  const toggleFlowStep = (stepId: string, enabled: boolean): void => { updateFlowSettings(withStepEnabled(flowSettings, stepId, enabled)); };
+  const toggleFlowCheck = (stepId: string, chapter?: number): void => {
+    updateFlowChecks(chapter === undefined ? toggleStepCheck(flowChecks, stepId) : toggleChapterCheck(flowChecks, stepId, chapter));
+  };
+  const flowTrackingError = trackingText !== undefined && tracking === undefined
+    ? "狀態追蹤檔案無法解析；章節進度按 0 計算。"
+    : undefined;
+
   const selectedLabel = selected ?? `在当前工作区中选择${workbenchLabel(workbench)}文件`;
   const selectedBasename = selected?.split("/").at(-1) ?? selectedLabel;
   const selectedDirname = selected !== undefined && selected.includes("/") ? selected.slice(0, selected.lastIndexOf("/") + 1) : undefined;
@@ -1245,6 +1329,9 @@ function CreativeWorkbench({
         </span>
       </div>
       {workspace !== undefined && <div className="oh-story-workbench-nav"><WorkbenchModeTabs className="oh-story-mode-tabs" current={workbench} modes={workbenchModes} onSelect={selectWorkbench} /><WorkbenchSettingsButton onClick={() => { setSettingsOpen(true); }} /></div>}
+      <button type="button" className="oh-story-overview-link" aria-current={storyView === "overview" ? "page" : undefined} onClick={() => { setStoryView("overview"); }}>
+        <span aria-hidden>▤</span> 總覽
+      </button>
       {error !== undefined && <div className="oh-story-error" role="alert"><span>{error}</span><button type="button" onClick={refreshCreative}>重试</button></div>}
       {workspace?.metadataErrors.map((message) => <div className="oh-story-warning" key={message}>{message}</div>)}
       <nav ref={navRef} aria-label="小说项目文件">
@@ -1293,11 +1380,13 @@ function CreativeWorkbench({
           <button type="button" onClick={refreshCreative} title="刷新" aria-label="刷新项目文件">↻</button>
           <button type="button" onClick={() => { applyWorkbenchPreference("closed"); }} title="收起创作工作台" aria-label="收起创作工作台">×</button>
         </div>}
-        <span className="oh-story-editor-path" title={selected}>
-          <span>{selectedDirname !== undefined && <em className="oh-story-editor-breadcrumb">{selectedDirname}</em>}<b className="oh-story-editor-filename">{selectedBasename}</b></span>
-          <strong>{selectedBasename}</strong>
-        </span>
-        <div className="oh-story-editor-actions">
+        {storyView === "overview"
+          ? <span className="oh-story-editor-path"><b className="oh-story-editor-filename">工作台總覽</b></span>
+          : <span className="oh-story-editor-path" title={selected}>
+              <span>{selectedDirname !== undefined && <em className="oh-story-editor-breadcrumb">{selectedDirname}</em>}<b className="oh-story-editor-filename">{selectedBasename}</b></span>
+              <strong>{selectedBasename}</strong>
+            </span>}
+        {storyView === "files" && <div className="oh-story-editor-actions">
           {hasChapterNav && <div className="oh-story-chapter-steps" role="group" aria-label="快捷切换章节">
             <button type="button" className="oh-story-chapter-step" disabled={chapterNav.prev === undefined} title={chapterNav.prev === undefined ? "已是第一章" : `上一章：${chapterNav.prev}`} onClick={() => { if (chapterNav.prev !== undefined) revealPath(chapterNav.prev); }}>← 上一章</button>
             <button type="button" className="oh-story-chapter-step" disabled={chapterNav.next === undefined} title={chapterNav.next === undefined ? "已是最新章" : `下一章：${chapterNav.next}`} onClick={() => { if (chapterNav.next !== undefined) revealPath(chapterNav.next); }}>下一章 →</button>
@@ -1318,7 +1407,7 @@ function CreativeWorkbench({
           {(dirty || saving) && selected !== undefined && buffer?.missing !== true && <button className="oh-story-save" data-dirty={dirty || undefined} title="保存（⌘S / Ctrl+S）" type="button" disabled={saving} onClick={() => { void savePath(selected); }}>
             {saving ? "保存中…" : "保存"}
           </button>}
-        </div>
+        </div>}
       </header>
       {(compactLayout ? !storyFilesOpen : storySidebarCollapsed) && error !== undefined && <div className="oh-story-error" role="alert"><span>{error}</span><button type="button" onClick={refreshCreative}>重试</button></div>}
       {(compactLayout ? !storyFilesOpen : storySidebarCollapsed) && workspace?.metadataErrors.map((message) => <div className="oh-story-warning" key={message} role="status">{message}</div>)}
@@ -1336,7 +1425,21 @@ function CreativeWorkbench({
         <span>追踪文件由脚本维护，直接手改可能导致状态漂移；通常只需浏览。</span>
         <button type="button" onClick={() => { setUnlockedTracking((current) => ({ ...current, [selected]: !current[selected] })); }}>{trackingLocked ? "仍然解锁编辑" : "恢复只读"}</button>
       </div>}
-      {selected === undefined
+      {storyView === "overview"
+        ? <StoryOverview
+            bookTitle={flowBookRoot === "" ? (workspace?.cwd.split("/").at(-1) ?? "本书") : flowBookRoot}
+            volumeLabel={tracking?.volumeLabel}
+            state={flowState}
+            settings={flowSettings}
+            checks={flowChecks}
+            trackingError={flowTrackingError}
+            shortStory={shortStoryFlow}
+            onPresetChange={changeFlowPreset}
+            onStepToggle={toggleFlowStep}
+            onManualToggle={toggleFlowCheck}
+            onRunStep={runFlowStep}
+          />
+        : selected === undefined
         ? <div className="oh-story-empty">
             <p>当前工作区还没有小说文件。可在 Chat 中运行 <code>/story</code>，或直接选一个起点开始。</p>
             <div className="oh-story-empty-actions">

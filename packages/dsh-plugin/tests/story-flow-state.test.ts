@@ -1,0 +1,240 @@
+import { describe, expect, it } from "vitest";
+import type { WorkspaceFile } from "../src/plugin-contract.js";
+import {
+  activeBookRoot,
+  bookRootForPath,
+  bookRoots,
+  chapterNumbers,
+  chapterOutlineNumbers,
+  deriveFlowProjectState,
+  EMPTY_FLOW_CHECKS,
+  flowChecksKey,
+  isShortStoryBook,
+  parseTrackingState,
+  readFlowChecks,
+  resolveFlowChecks,
+  toggleChapterCheck,
+  toggleStepCheck,
+  trackingStatePath,
+  volumeOutlineNumbers,
+  writeFlowChecks
+} from "../src/client/story-flow-state.js";
+import { currentChapter, nextStep, validateFlowState, volumeOutlineReady, settingsGateMet } from "../src/story-flow.js";
+
+function file(path: string): WorkspaceFile {
+  return { path, bytes: 1, version: "v1", kind: "text" };
+}
+
+const TRACKING = JSON.stringify({
+  last_chapter: 2,
+  context: { position: { volume: "第一卷", volume_start_chapter: 1 } }
+});
+
+const BOOK_FILES: readonly WorkspaceFile[] = [
+  file("settings/premise.md"),
+  file("settings/synopsis.md"),
+  file("settings/characters/甲.md"),
+  file("settings/characters/乙.md"),
+  file("settings/characters/丙.md"),
+  file("settings/factions/门派.md"),
+  file("outline/outline.md"),
+  file("outline/volume-01.md"),
+  ...Array.from({ length: 10 }, (_, index) => file(`outline/chapter-${String(index + 1).padStart(3, "0")}.md`)),
+  file("chapters/第001章_开端.md"),
+  file("chapters/第002章_继续.md"),
+  file("tracking/_tracking-state.json")
+];
+
+describe("book roots", () => {
+  it("resolves the root for single-book, multi-book and short-story layouts", () => {
+    expect(bookRootForPath("settings/premise.md")).toBe("");
+    expect(bookRootForPath("我的书/settings/premise.md")).toBe("我的书");
+    expect(bookRootForPath("我的书/manuscript.md")).toBe("我的书");
+    expect(bookRootForPath("notes/random.md")).toBeUndefined();
+  });
+
+  it("lists each book once and prefers the selected file's book", () => {
+    const files = [file("甲书/settings/premise.md"), file("乙书/settings/characters/甲.md")];
+    expect(new Set(bookRoots(files))).toEqual(new Set(["甲书", "乙书"]));
+    expect(activeBookRoot(files, "乙书/settings/characters/甲.md")).toBe("乙书");
+    expect(activeBookRoot(files, undefined)).toBe(bookRoots(files)[0]);
+    expect(activeBookRoot([], undefined)).toBe("");
+  });
+
+  it("finds only the active book's Tracking state file", () => {
+    const files = [file("甲书/tracking/_tracking-state.json"), file("乙书/追蹤/_tracking-state.json")];
+    expect(trackingStatePath(files, "甲书")).toBe("甲书/tracking/_tracking-state.json");
+    expect(trackingStatePath(files, "乙书")).toBe("乙书/追蹤/_tracking-state.json");
+    expect(trackingStatePath(files, "")).toBeUndefined();
+  });
+});
+
+describe("file name parsing", () => {
+  it("expands chapter outline ranges and both spec-file languages", () => {
+    const numbers = chapterOutlineNumbers([
+      "outline/chapter-001-010.md",
+      "outline/细纲_第12章.md",
+      "outline/細綱_第013章.md",
+      "outline/storyboard-001.md"
+    ]);
+    expect([...numbers].sort((left, right) => left - right)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13]);
+  });
+
+  it("reads volume outlines and manuscript chapter numbers", () => {
+    expect([...volumeOutlineNumbers(["outline/volume-01.md", "outline/卷綱_第2卷.md"])]).toEqual([1, 2]);
+    expect([...chapterNumbers(["chapters/第001章_开端.md", "正文/第12章_旧名.md", "chapters/notes.md"])]).toEqual([1, 12]);
+  });
+});
+
+describe("Tracking snapshot", () => {
+  it("tolerates malformed JSON and wrong field types", () => {
+    expect(parseTrackingState("{broken")).toBeUndefined();
+    expect(parseTrackingState("[]")).toBeUndefined();
+    expect(parseTrackingState("{}")).toEqual({ lastChapter: 0, volumeLabel: undefined, volumeStartChapter: 1 });
+    expect(parseTrackingState(JSON.stringify({ last_chapter: -1, context: { position: { volume_start_chapter: 0 } } })))
+      .toEqual({ lastChapter: 0, volumeLabel: undefined, volumeStartChapter: 1 });
+    expect(parseTrackingState(JSON.stringify({ last_chapter: 1.5, context: { position: { volume: "  " } } })))
+      .toEqual({ lastChapter: 0, volumeLabel: undefined, volumeStartChapter: 1 });
+  });
+
+  it("reads the writing position", () => {
+    expect(parseTrackingState(TRACKING)).toEqual({ lastChapter: 2, volumeLabel: "第一卷", volumeStartChapter: 1 });
+  });
+});
+
+describe("deriveFlowProjectState", () => {
+  it("returns an empty state for an empty workspace", () => {
+    const state = deriveFlowProjectState({ files: [], bookRoot: "" });
+    expect(state.book).toEqual({
+      interviewDone: false,
+      coreDone: false,
+      outlineDone: false,
+      firstVolumeOutlineDone: false,
+      firstTenChapterOutlinesDone: false
+    });
+    expect(state.volume.chapters).toEqual([]);
+    expect(validateFlowState(state)).toEqual([]);
+  });
+
+  it("proves the book tier and settings gate from file names", () => {
+    const tracking = parseTrackingState(TRACKING);
+    const state = deriveFlowProjectState({ files: BOOK_FILES, bookRoot: "", tracking });
+    expect(state.book).toEqual({
+      interviewDone: true,
+      coreDone: true,
+      outlineDone: true,
+      firstVolumeOutlineDone: true,
+      firstTenChapterOutlinesDone: true
+    });
+    expect(state.settings).toEqual({ characters: 3, factions: 1, worldview: 0, drafts: 0 });
+    expect(settingsGateMet(state)).toBe(true);
+    expect(volumeOutlineReady(state)).toBe(true);
+    expect(validateFlowState(state)).toEqual([]);
+  });
+
+  it("adopts tracked chapters and keeps the next chapter open", () => {
+    const state = deriveFlowProjectState({ files: BOOK_FILES, bookRoot: "", tracking: parseTrackingState(TRACKING) });
+    expect(state.volume.chapters.map((chapter) => chapter.number)).toEqual([1, 2]);
+    expect(state.volume.chapters.every((chapter) => chapter.actions.length === 5)).toBe(true);
+    expect(currentChapter(state)).toEqual({ number: 3, actions: [] });
+  });
+
+  it("marks a written chapter and merges explicit checks, one prefix step at a time", () => {
+    const files = [...BOOK_FILES, file("chapters/第003章_新章.md")];
+    const tracking = parseTrackingState(TRACKING);
+    const written = deriveFlowProjectState({ files, bookRoot: "", tracking });
+    expect(written.volume.chapters.at(-1)).toEqual({ number: 3, actions: ["write"] });
+
+    const checked = deriveFlowProjectState({
+      files,
+      bookRoot: "",
+      tracking,
+      checks: toggleChapterCheck(EMPTY_FLOW_CHECKS, "volume.chapter.deslop", 3)
+    });
+    expect(checked.volume.chapters.at(-1)).toEqual({ number: 3, actions: ["write", "deslop"] });
+    // A later action cannot jump over an earlier uncompleted one.
+    const skipping = deriveFlowProjectState({
+      files,
+      bookRoot: "",
+      tracking,
+      checks: toggleChapterCheck(EMPTY_FLOW_CHECKS, "volume.chapter.revise", 3)
+    });
+    expect(skipping.volume.chapters.at(-1)).toEqual({ number: 3, actions: ["write"] });
+  });
+
+  it("reports a chapter gap to the flow validator instead of hiding it", () => {
+    const files = [file("chapters/第002章_b.md"), file("chapters/第005章_e.md")];
+    const state = deriveFlowProjectState({ files, bookRoot: "" });
+    expect(state.volume.chapters.map((chapter) => chapter.number)).toEqual([2, 5]);
+    expect(validateFlowState(state)).toContain("第 2 章尚未採用，不能開始第 5 章");
+  });
+
+  it("accepts explicit checks for steps the disk cannot prove", () => {
+    const state = deriveFlowProjectState({
+      files: BOOK_FILES,
+      bookRoot: "",
+      tracking: parseTrackingState(TRACKING),
+      checks: toggleStepCheck(toggleStepCheck(EMPTY_FLOW_CHECKS, "volume.checkup"), "volume.settings-backfill")
+    });
+    expect(state.volume.checkupDone).toBe(true);
+    expect(state.volume.settingsBackfillDone).toBe(true);
+  });
+
+  it("caps volume outlines at the engine maximum", () => {
+    const files = Array.from({ length: 24 }, (_, index) => file(`outline/chapter-${String(index + 1).padStart(3, "0")}.md`));
+    const state = deriveFlowProjectState({ files, bookRoot: "" });
+    expect(state.volume.chapterOutlines).toBe(12);
+    expect(volumeOutlineReady(state)).toBe(true);
+  });
+
+  it("keeps books separate in a multi-book workspace", () => {
+    const files = [
+      file("甲书/settings/characters/一.md"),
+      file("甲书/settings/characters/二.md"),
+      file("甲书/settings/characters/三.md"),
+      file("甲书/settings/world/规则.md"),
+      file("乙书/settings/characters/孤.md")
+    ];
+    const first = deriveFlowProjectState({ files, bookRoot: "甲书" });
+    const second = deriveFlowProjectState({ files, bookRoot: "乙书" });
+    expect(first.settings).toEqual({ characters: 3, factions: 0, worldview: 1, drafts: 0 });
+    expect(settingsGateMet(first)).toBe(true);
+    expect(second.settings).toEqual({ characters: 1, factions: 0, worldview: 0, drafts: 0 });
+    expect(settingsGateMet(second)).toBe(false);
+  });
+
+  it("recognises a short story and leaves the long flow untouched", () => {
+    const files = [file("manuscript.md"), file("settings.md"), file("sections.md")];
+    expect(isShortStoryBook(files, "")).toBe(true);
+    expect(isShortStoryBook(BOOK_FILES, "")).toBe(false);
+    const state = deriveFlowProjectState({ files, bookRoot: "" });
+    expect(nextStep(state)?.id).toBe("book.interview");
+  });
+});
+
+describe("flow checks storage", () => {
+  it("round-trips per workspace and tolerates malformed values", () => {
+    const entries: Record<string, string> = {};
+    const storage = {
+      getItem: (key: string) => entries[key] ?? null,
+      setItem: (key: string, value: string) => { entries[key] = value; }
+    };
+    const checks = toggleChapterCheck(toggleStepCheck(EMPTY_FLOW_CHECKS, "volume.checkup"), "volume.chapter.review", 4);
+    writeFlowChecks(storage, "/novel", checks);
+    expect(entries[flowChecksKey("/novel")]).toBeTypeOf("string");
+    expect(readFlowChecks(storage, "/novel")).toEqual(checks);
+    expect(readFlowChecks(storage, "/other")).toEqual(EMPTY_FLOW_CHECKS);
+
+    entries[flowChecksKey("/novel")] = "{broken";
+    expect(readFlowChecks(storage, "/novel")).toEqual(EMPTY_FLOW_CHECKS);
+    expect(resolveFlowChecks({ steps: { a: true, b: false }, chapters: { x: [2, 2, -1, 1.5, 3] } }))
+      .toEqual({ steps: { a: true }, chapters: { x: [2, 3] } });
+  });
+
+  it("toggles a step and a chapter off again", () => {
+    const step = toggleStepCheck(toggleStepCheck(EMPTY_FLOW_CHECKS, "volume.checkup"), "volume.checkup");
+    expect(step.steps).toEqual({});
+    const chapter = toggleChapterCheck(toggleChapterCheck(EMPTY_FLOW_CHECKS, "volume.chapter.deslop", 3), "volume.chapter.deslop", 3);
+    expect(chapter.chapters).toEqual({});
+  });
+});
