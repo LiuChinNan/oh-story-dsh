@@ -5,12 +5,16 @@
  *
  * The data model lives in references/data/story-sim/:
  *   traits.json, skills.json, events.json, decisions.json, desires.json,
- *   intimacy-profiles.json, calendar.json, clubs.json, catalog.schema.json,
- *   person-state.schema.json
+ *   intimacy-profiles.json, calendar.json, clubs.json, story-sim.schema.json,
+ *   catalog.schema.json, person-state.schema.json
  *
- * catalog.schema.json is the single source of truth for the catalog envelope
- * (schemaVersion 1, kind, optional note) and for each kind's item shape;
- * validateCatalog checks every catalog file against it.
+ * story-sim.schema.json is the single source of truth for the shared document
+ * shapes (catalog envelope and items, person state, intimacy, volume plan,
+ * settings log, timeline, candidate, reverse-settings draft, Markdown bridge,
+ * and the manuscript boundary); catalog.schema.json and person-state.schema.json
+ * are thin $ref documents into it. validateCatalog checks every catalog file
+ * against the thin catalog document, resolving the cross-file $ref by $id or
+ * relative path.
  *
  * A person state is one character's persistent tracking record, stored at
  * tracking/personal/<slug>.json. The model is language-neutral: ids are
@@ -53,6 +57,7 @@ const CATALOG_FILES = {
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
+const MANUSCRIPT_PATH_RE = /(^|\/)(chapters\/[^/]+\.md|manuscript\.md)$/;
 const EFFECT_PREFIXES = new Set(['trait', 'skill', 'relation', 'resource']);
 const SCALAR_EFFECTS = new Set(['stress', 'health']);
 const CONDITION_KEYS = new Set([
@@ -102,29 +107,117 @@ function isFile(target) {
 }
 
 // ---------------------------------------------------------------------------
-// Minimal JSON Schema check for catalog.schema.json. It supports exactly the
-// keywords that schema uses: $ref (local pointers), allOf, oneOf, type, const,
-// enum, required, properties, additionalProperties, items, minItems, minLength,
-// pattern, minimum and maximum. The schema stays the single source of truth;
-// this evaluator only knows how to read it.
+// Minimal JSON Schema check for the story-sim schemas. It supports exactly the
+// keywords those schemas use: $ref (local pointers and cross-file $id/relative
+// path references), allOf, oneOf, type, const, enum, required, properties,
+// additionalProperties, items, minItems, minLength, pattern, minimum and
+// maximum. The schemas stay the single source of truth; this evaluator only
+// knows how to read them.
 // ---------------------------------------------------------------------------
 
 function sameJson(left, right) {
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
-function resolveRef(ref, root) {
-  const prefix = '#/';
-  if (typeof ref !== 'string' || !ref.startsWith(prefix)) {
-    throw new SimError('不支援的 $ref：' + ref);
+function isSchemaContext(value) {
+  return isObject(value) && value.schemaContext === true && value.docs instanceof Map;
+}
+
+/** A resolution context: the root schema document plus every schema file seen so far. */
+function createSchemaContext(root, options = {}) {
+  const context = {
+    schemaContext: true,
+    root,
+    dir: options.dir || DEFAULT_DATA_DIR,
+    docs: new Map(),
+    fileByDoc: new Map(),
+  };
+  registerSchemaDoc(context, root, options.file);
+  if (isDir(context.dir)) {
+    for (const name of fs.readdirSync(context.dir)) {
+      if (!name.endsWith('.schema.json')) continue;
+      const file = path.join(context.dir, name);
+      registerSchemaDoc(context, readSchemaFile(file), file);
+    }
   }
-  let node = root;
-  for (const raw of ref.slice(prefix.length).split('/')) {
+  return context;
+}
+
+function registerSchemaDoc(context, doc, file) {
+  if (!isObject(doc)) return;
+  const entry = { doc, file: typeof file === 'string' ? path.resolve(file) : null };
+  if (typeof doc.$id === 'string' && doc.$id !== '') context.docs.set(doc.$id, entry);
+  if (entry.file) {
+    context.docs.set(entry.file, entry);
+    context.fileByDoc.set(doc, entry.file);
+  }
+}
+
+/** Resolve a $ref base against the current document's $id, URL or relative path. */
+function schemaUri(base, ref) {
+  if (!base) return ref;
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(base)) return new URL(ref, base).href;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(ref)) return ref;
+  return path.posix.normalize(path.posix.join(path.posix.dirname(base), ref));
+}
+
+function readSchemaFile(file) {
+  try {
+    return readJson(file);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Resolve one $ref to { schema, doc }. A broken reference is reported as an
+ * error at `where` instead of throwing, so validation keeps its location.
+ */
+function resolveRefTarget(ref, context, doc, where, errors) {
+  if (typeof ref !== 'string' || ref === '') {
+    collect(errors, 'schema-ref', where, '不支援的 $ref：' + String(ref));
+    return null;
+  }
+  const hash = ref.indexOf('#');
+  const uriPart = hash === -1 ? ref : ref.slice(0, hash);
+  const pointer = hash === -1 ? '' : ref.slice(hash + 1);
+  let targetDoc = doc;
+  if (uriPart !== '') {
+    const base = isObject(doc) && typeof doc.$id === 'string' ? doc.$id : '';
+    const uri = schemaUri(base, uriPart);
+    let entry = context.docs.get(uriPart) || context.docs.get(uri);
+    if (!entry) {
+      const currentFile = isObject(doc) ? context.fileByDoc.get(doc) : null;
+      const file = currentFile
+        ? path.resolve(path.dirname(currentFile), uriPart)
+        : path.resolve(context.dir, uriPart);
+      if (isFile(file)) {
+        const loaded = readSchemaFile(file);
+        registerSchemaDoc(context, loaded, file);
+        entry = context.docs.get(uri) || (loaded ? { doc: loaded, file } : undefined);
+      }
+    }
+    if (!entry) {
+      collect(errors, 'schema-ref', where, '無法解析 $ref：' + ref);
+      return null;
+    }
+    targetDoc = entry.doc;
+  }
+  if (pointer === '' || pointer === '/') return { schema: targetDoc, doc: targetDoc };
+  if (!pointer.startsWith('/')) {
+    collect(errors, 'schema-ref', where, '不支援的 $ref：' + ref);
+    return null;
+  }
+  let node = targetDoc;
+  for (const raw of pointer.slice(1).split('/')) {
     const key = raw.replace(/~1/g, '/').replace(/~0/g, '~');
-    if (!isObject(node) || !(key in node)) throw new SimError('$ref 無法解析：' + ref);
+    if (!isObject(node) || !(key in node)) {
+      collect(errors, 'schema-ref', where, '無法解析 $ref：' + ref);
+      return null;
+    }
     node = node[key];
   }
-  return node;
+  return { schema: node, doc: targetDoc };
 }
 
 function hasSchemaType(value, type) {
@@ -141,34 +234,49 @@ function hasSchemaType(value, type) {
 }
 
 /** The kind a oneOf branch is for, so a wrong-shaped doc reports its own errors. */
-function branchKind(schema, root) {
+function branchKind(schema, context, doc) {
   let node = schema;
-  while (isObject(node) && node.$ref !== undefined) node = resolveRef(node.$ref, root);
+  let current = doc;
+  const seen = new Set();
+  while (isObject(node) && node.$ref !== undefined) {
+    if (seen.has(node.$ref)) return undefined;
+    seen.add(node.$ref);
+    const target = resolveRefTarget(node.$ref, context, current, '', []);
+    if (!target) return undefined;
+    node = target.schema;
+    current = target.doc;
+  }
   if (isObject(node) && isObject(node.properties) && isObject(node.properties.kind)) {
     return node.properties.kind.const;
   }
   return undefined;
 }
 
-function checkSchema(value, schema, root, where, errors) {
+function checkSchema(value, schema, context, where, errors) {
+  const ctx = isSchemaContext(context) ? context : createSchemaContext(context);
+  checkSchemaDoc(value, schema, ctx, ctx.root, where, errors);
+}
+
+function checkSchemaDoc(value, schema, context, doc, where, errors) {
   if (!isObject(schema)) return;
   if (schema.$ref !== undefined) {
-    checkSchema(value, resolveRef(schema.$ref, root), root, where, errors);
+    const target = resolveRefTarget(schema.$ref, context, doc, where, errors);
+    if (target) checkSchemaDoc(value, target.schema, context, target.doc, where, errors);
   }
   for (const sub of schema.allOf || []) {
-    checkSchema(value, sub, root, where, errors);
+    checkSchemaDoc(value, sub, context, doc, where, errors);
   }
   if (Array.isArray(schema.oneOf)) {
     const branchErrors = schema.oneOf.map((sub) => {
       const scratch = [];
-      checkSchema(value, sub, root, where, scratch);
+      checkSchemaDoc(value, sub, context, doc, where, scratch);
       return scratch;
     });
     const matches = branchErrors.filter((scratch) => scratch.length === 0).length;
     if (matches !== 1) {
       collect(errors, 'schema', where, '必須剛好符合一種資料型別，實際符合 ' + matches + ' 種');
       if (matches === 0 && isObject(value)) {
-        const index = schema.oneOf.findIndex((sub) => branchKind(sub, root) === value.kind);
+        const index = schema.oneOf.findIndex((sub) => branchKind(sub, context, doc) === value.kind);
         if (index !== -1) errors.push(...branchErrors[index]);
       }
     }
@@ -206,7 +314,7 @@ function checkSchema(value, schema, root, where, errors) {
       collect(errors, 'schema', where, '至少需要 ' + schema.minItems + ' 筆');
     }
     if (schema.items !== undefined) {
-      value.forEach((item, index) => checkSchema(item, schema.items, root, where + '[' + index + ']', errors));
+      value.forEach((item, index) => checkSchemaDoc(item, schema.items, context, doc, where + '[' + index + ']', errors));
     }
   }
   if (isObject(value)) {
@@ -216,11 +324,11 @@ function checkSchema(value, schema, root, where, errors) {
     const properties = isObject(schema.properties) ? schema.properties : {};
     for (const [key, item] of Object.entries(value)) {
       if (properties[key] !== undefined) {
-        checkSchema(item, properties[key], root, where + '.' + key, errors);
+        checkSchemaDoc(item, properties[key], context, doc, where + '.' + key, errors);
       } else if (schema.additionalProperties === false) {
         collect(errors, 'schema', where, '多餘欄位：' + key);
       } else if (isObject(schema.additionalProperties)) {
-        checkSchema(item, schema.additionalProperties, root, where + '.' + key, errors);
+        checkSchemaDoc(item, schema.additionalProperties, context, doc, where + '.' + key, errors);
       }
     }
   }
@@ -616,8 +724,12 @@ function validateCatalog(catalog) {
   if (!isObject(catalog.schema)) {
     collect(errors, 'schema', CATALOG_SCHEMA_FILE, '必須是 JSON 物件');
   } else {
+    const context = createSchemaContext(catalog.schema, {
+      dir: catalog.dataDir,
+      file: path.join(catalog.dataDir, CATALOG_SCHEMA_FILE),
+    });
     for (const [key, doc] of Object.entries(catalog.docs)) {
-      checkSchema(doc, catalog.schema, catalog.schema, CATALOG_FILES[key], errors);
+      checkSchema(doc, catalog.schema, context, CATALOG_FILES[key], errors);
     }
   }
 
@@ -883,6 +995,18 @@ function formatReport(title, result) {
   for (const item of result.warnings) lines.push('  WARN  ' + item.where + ': ' + item.message);
   lines.push('  result: ' + result.errors.length + ' error(s), ' + result.warnings.length + ' warning(s)');
   return lines.join('\n');
+}
+
+/**
+ * Classify one document path against the JSON/Markdown boundary:
+ * 正文（chapters/*.md、manuscript.md）分類為 ManuscriptDocument，維持
+ * Markdown；其餘 .json 是 JSON 文件；其他副檔名未知。
+ */
+function classifyDocumentPath(file) {
+  const normalized = String(file).split(path.sep).join('/');
+  if (MANUSCRIPT_PATH_RE.test(normalized)) return 'ManuscriptDocument';
+  if (normalized.endsWith('.json')) return 'JsonDocument';
+  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -1542,6 +1666,8 @@ module.exports = {
   PERSON_REQUIRED_FIELDS,
   SimError,
   checkSchema,
+  createSchemaContext,
+  classifyDocumentPath,
   loadCatalog,
   validateCatalog,
   validatePersonState,

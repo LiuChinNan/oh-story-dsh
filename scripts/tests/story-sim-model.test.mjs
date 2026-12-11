@@ -17,32 +17,55 @@ function runSim(args, cwd) {
 }
 
 const catalog = sim.loadCatalog();
-const personSchema = require(join(scripts, "..", "references", "data", "story-sim", "person-state.schema.json"));
+const dataDir = join(scripts, "..", "references", "data", "story-sim");
+const personSchema = require(join(dataDir, "person-state.schema.json"));
+const universalSchema = require(join(dataDir, "story-sim.schema.json"));
 
 describe("story-sim person-state schema", () => {
+  const personDef = universalSchema.$defs.personState;
+
+  it("is a thin $ref into the universal schema", () => {
+    assert.equal(personSchema.$ref, "./story-sim.schema.json#/$defs/personState");
+    assert.equal(personSchema.$defs, undefined);
+  });
+
   it("declares the same required fields as the validator", () => {
-    assert.deepEqual([...personSchema.required].sort(), [...sim.PERSON_REQUIRED_FIELDS].sort());
+    assert.deepEqual([...personDef.required].sort(), [...sim.PERSON_REQUIRED_FIELDS].sort());
   });
 
   it("accepts every field a generated NPC emits", () => {
     const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
     for (const key of Object.keys(npc)) {
-      assert.ok(key in personSchema.properties, "schema 缺欄位：" + key);
+      assert.ok(key in personDef.properties, "schema 缺欄位：" + key);
     }
+  });
+
+  it("validates a generated NPC through the cross-file $ref", () => {
+    const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
+    const errors = [];
+    sim.checkSchema(npc, personSchema, personSchema, npc.character + ".json", errors);
+    assert.deepEqual(errors, []);
   });
 });
 
 describe("story-sim catalog schema", () => {
   const schema = catalog.schema;
+  const defs = universalSchema.$defs;
+
+  it("is a thin $ref into the universal schema", () => {
+    assert.equal(schema.$ref, "./story-sim.schema.json#/$defs/CatalogDocument");
+    assert.equal(schema.$defs, undefined);
+  });
 
   it("declares one shared envelope for every kind", () => {
-    assert.equal(schema.$defs.envelope.properties.schemaVersion.const, 1);
-    assert.equal(schema.$defs.envelope.properties.note.type, "string");
+    assert.equal(defs.schemaVersion.const, 1);
+    assert.equal(defs.envelope.properties.schemaVersion.$ref, "#/$defs/schemaVersion");
+    assert.equal(defs.envelope.properties.note.type, "string");
     assert.deepEqual(
-      [...schema.$defs.envelope.properties.kind.enum].sort(),
+      [...defs.envelope.properties.kind.enum].sort(),
       ["calendar", "clubs", "decisions", "desires", "events", "intimacy-profiles", "skills", "traits"],
     );
-    assert.equal(schema.$defs.envelope.properties.kind.enum.length, Object.keys(sim.CATALOG_FILES).length);
+    assert.equal(defs.envelope.properties.kind.enum.length, Object.keys(sim.CATALOG_FILES).length);
   });
 
   it("matches every catalog file", () => {
@@ -106,6 +129,63 @@ describe("story-sim catalog schema", () => {
     assert.ok(report.errors.some(
       (item) => item.where === "intimacy-profiles.json" && /adultOnly/.test(item.message),
     ));
+  });
+});
+
+describe("story-sim universal schema", () => {
+  it("resolves a cross-file $ref by $id and relative path", () => {
+    const viaThin = [];
+    sim.checkSchema(catalog.docs.traits, catalog.schema, catalog.schema, "traits.json", viaThin);
+    assert.deepEqual(viaThin, []);
+
+    const viaId = [];
+    const byId = { $id: "story-sim/by-id.schema.json", $ref: "story-sim/story-sim.schema.json#/$defs/personState" };
+    sim.checkSchema(sim.generateNpc(catalog, { seed: 7, age: 18 }), byId, byId, "npc.json", viaId);
+    assert.deepEqual(viaId, []);
+  });
+
+  it("reports a broken $ref as an error at its location", () => {
+    const broken = {
+      $id: "story-sim/broken.schema.json",
+      $ref: "./missing.schema.json#/$defs/Nope",
+    };
+    const errors = [];
+    sim.checkSchema({}, broken, broken, "broken.json", errors);
+    assert.ok(errors.some(
+      (item) => item.code === "schema-ref" && item.where === "broken.json" && /missing\.schema\.json/.test(item.message),
+    ));
+  });
+
+  it("defines intimacy exactly once", () => {
+    const intimacyDefs = (schema) => Object.keys(schema.$defs || {})
+      .filter((key) => key.startsWith("intimacy"))
+      .sort();
+    assert.deepEqual(intimacyDefs(catalog.schema), []);
+    assert.deepEqual(intimacyDefs(personSchema), []);
+    assert.deepEqual(intimacyDefs(universalSchema), [
+      "intimacyAxis",
+      "intimacyDoc",
+      "intimacyLayers",
+      "intimacyProfile",
+      "intimacyState",
+    ]);
+  });
+
+  it("classifies a manuscript path as the Markdown exception", () => {
+    assert.equal(sim.classifyDocumentPath("demo/chapters/0001-開場.md"), "ManuscriptDocument");
+    assert.equal(sim.classifyDocumentPath("demo/manuscript.md"), "ManuscriptDocument");
+    assert.equal(sim.classifyDocumentPath("demo/settings/world/world.json"), "JsonDocument");
+    assert.equal(sim.classifyDocumentPath("demo/outline/vol-1.md"), null);
+
+    const errors = [];
+    sim.checkSchema(
+      { path: "chapters/0001-開場.md", format: "markdown", converted: false },
+      universalSchema,
+      universalSchema,
+      "manuscript",
+      errors,
+    );
+    assert.deepEqual(errors, []);
   });
 });
 
