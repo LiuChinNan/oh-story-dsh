@@ -2,7 +2,6 @@
   "schema_version": 1,
   "kind": "tracking-foreshadow",
   "id": "foreshadow",
-  "body": "# 伏笔当前状态\n> 状态修订：0。每个 ID 只保留一行当前状态；历史变化见 `tracking/records/`。",
   "sections": {
     "entries": {
       "F003": {
@@ -131,6 +130,11 @@
         "importance": "高",
         "updated_chapter": 20
       }
+    },
+    "header": {
+      "title": "伏笔当前状态",
+      "note": "状态修订：0。每个 ID 只保留一行当前状态；历史变化见 `tracking/records/`。",
+      "state_revision": 0
     }
   }
 }

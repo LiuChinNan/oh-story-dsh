@@ -331,9 +331,19 @@ function structureTrackingForeshadow(document) {
   if (typeof document.body !== 'string' || !document.body.trim()) return document;
   const columns = MIGRATION_MAP.tracking?.['tracking-foreshadow']?.columns ?? {};
   const entries = { ...(document.sections?.entries ?? {}) };
+  const meta = { ...(document.sections?.meta ?? {}) };
   const lines = document.body.split(/\r?\n/u);
   const rows = tableRows(lines);
-  const remainder = lines.filter((line) => !/^\s*\|.*\|\s*$/u.test(line) && line.trim());
+  const remainder = [];
+  for (const line of lines) {
+    if (/^\s*\|.*\|\s*$/u.test(line) || !line.trim()) continue;
+    const title = /^#\s+(.+)$/u.exec(line);
+    if (title) {
+      meta.title = title[1].trim();
+      continue;
+    }
+    if (!metaLine(line, meta)) remainder.push(line);
+  }
   if (rows.length >= 2) {
     const header = rows[0].map((cell) => lookup(columns, headingKey(cell)));
     for (const row of rows.slice(1)) {
@@ -359,7 +369,11 @@ function structureTrackingForeshadow(document) {
       };
     }
   }
-  return finish(document, { ...document.sections, entries }, remainder);
+  const sections = { ...document.sections, entries };
+  if (sections.meta !== undefined && sections.header === undefined) sections.header = sections.meta;
+  delete sections.meta;
+  if (Object.keys(meta).length) sections.header = meta;
+  return finish(document, sections, remainder);
 }
 
 function structureTrackingRecord(document) {
