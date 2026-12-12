@@ -18,6 +18,8 @@
   <a href="#看看它的输出"><b>看看它的输出</b></a>
   &nbsp;·&nbsp;
   <a href="README_EN.md"><b>English</b></a>
+  &nbsp;·&nbsp;
+  <a href="README_ZH_TW.md"><b>繁體中文</b></a>
 </p>
 
 <p align="center">
@@ -33,7 +35,7 @@
 
 | 工作台 | 内置技能包（随插件固定版本打包） | 常用入口 |
 | --- | --- | --- |
-| **小说** | Oh Story 0.13.0 · 17 Skills（本仓库直接维护） · 8 Roles | `/story`、`/story-long-write`、`/story-review`、`/story-publish` |
+| **小说** | Oh Story 0.13.0 · 19 Skills（本仓库直接维护） · 8 Roles | `/story`、`/story-long-write`、`/story-proposal`、`/story-bible`、`/story-review`、`/story-publish` |
 
 > 当前版本 **v0.1.29**，默认配套 DeepSeek Harness `0.2.2-rc.5`（需 Node.js 24.9+），并已适配 `0.2.3-alpha.3`。版本记录与迁移说明见 [CHANGELOG.md](CHANGELOG.md)、[Releases](https://github.com/zenstory-ai/oh-story-dsh/releases) 与[升级问答](#升级到新版本后要做什么)。
 

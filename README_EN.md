@@ -1,4 +1,4 @@
-<!-- Last synced with README.md: 2026-12-10 -->
+<!-- Last synced with README.md: 2026-12-12 -->
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/zenstory-ai/zenstory/main/apps/web/public/brand/zenstory-ai-mark.svg" alt="ZenStory AI" width="76" height="76">
@@ -20,12 +20,14 @@
   <a href="#see-what-it-produces"><b>See what it produces</b></a>
   &nbsp;·&nbsp;
   <a href="README.md"><b>中文</b></a>
+  &nbsp;·&nbsp;
+  <a href="README_ZH_TW.md"><b>繁體中文</b></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/zenstory-ai/oh-story-dsh/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/zenstory-ai/oh-story-dsh?style=flat-square&color=22D3EE&logo=github&logoColor=white&label=Stars"></a>
   <a href="https://github.com/zenstory-ai/oh-story-dsh/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/zenstory-ai/oh-story-dsh?style=flat-square&color=081431&label=Release"></a>
-  <img alt="Workbenches 4" src="https://img.shields.io/badge/Workbenches-1-081431?style=flat-square">
+  <img alt="Workbenches 1" src="https://img.shields.io/badge/Workbenches-1-081431?style=flat-square">
   <a href="./LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/License-MIT-1F6FEB?style=flat-square"></a>
 </p>
 
@@ -35,7 +37,7 @@
 
 | Workbench | Bundled skill suite (pinned per release) | Main entry points |
 | --- | --- | --- |
-| **Novel** | Oh Story 0.13.0 · 17 Skills (maintained in this repository) · 8 Roles | `/story`, `/story-long-write`, `/story-review`, `/story-publish` |
+| **Novel** | Oh Story 0.13.0 · 19 Skills (maintained in this repository) · 8 Roles | `/story`, `/story-long-write`, `/story-proposal`, `/story-bible`, `/story-review`, `/story-publish` |
 
 > Latest release: **v0.1.29**, paired by default with DeepSeek Harness `0.2.2-rc.5` (Node.js 24.9+) and also compatible with `0.2.3-alpha.3`. See [CHANGELOG.md](CHANGELOG.md), [Releases](https://github.com/zenstory-ai/oh-story-dsh/releases), and [Upgrading](#what-do-i-do-after-upgrading) for release and migration notes.
 

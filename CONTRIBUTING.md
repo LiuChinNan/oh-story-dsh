@@ -34,6 +34,7 @@ DEEPSEEK_API_KEY_FILE=/path/to/key pnpm test:dsh:real
 ## 知识资产
 
 - Oh Story：`packages/knowledge/oh-story`（本 repo 直接维护，无上游同步）
+- 共用脚本：单一来源 `packages/knowledge/oh-story/shared/`，consumer 登记在 `shared/manifest.json`；改来源后跑 `pnpm assets:sync:shared`，`pnpm assets:check:shared` 核对副本一致（已纳入 `pnpm verify`）。
 
 Oh Story 这套技能集的分叉正本就是本 repo，改技能直接改 `packages/knowledge/oh-story`，改完跑 `pnpm assets:index:story` 刷新登记；它没有相邻 checkout、没有同步脚本，也没有上游版本 pin。`scripts/check-oh-story-index.ts` 只核对登记（skills、roles、版本与 `agents_version`）与目录一致，并确认打包排除项没有回流。
 

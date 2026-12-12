@@ -13,6 +13,8 @@
 
 ### Added
 
+- **新增 `story-proposal` 技能**：候选提案帐本。AI 只写提案，作者可全部接受、部分接受或否决；被否决的提案永久保留，下次生成前注入「不要重提」清单，并以 target 加内容指纹硬挡完全相同的重提。target 是逻辑身分（`character:林晚`、`outline.volume:2`、`chapter:12`），不是路径。附 `pool`（每个段落的 candidates、accepted_pool、current）与 `materialize`（把 accepted_pool 物化成各 kind 的 JSON 文件）。
+- **新增 `story-bible` 技能**：设定集索引与一致性检查。扫描角色、势力、世界观条目，产生 `settings/_index.json`（`kind: "bible-index"`），并报告档名与 frontmatter 名称不一致、严格或近似重复、索引缺少或过时。只读不改设定，不自动合并。
 - **英文项目目录契约**：新增 `packages/knowledge/oh-story/skills/story-long-write/references/artifact-layout.md`——目录名固定英文（书名目录例外），设定档名与内容语言由书内 `.story/config.json` 的 `spec_file_names`／`spec_language` 决定；附 `scripts/layout.js` 解析器与 `scripts/migrate-layout.js` 迁移器（默认乾跑、symlink 层只告警），旧中文树仍可读。
 - **新增 `story-image-prompts` 技能（本地维护）**：从短剧技能包的 `short-drama-image-prompts` 移植，改写成小说语汇——读 `settings/visual-assets.md` 的已定性条目，写无字设定图、插图、定调图与局部改图提示词到 `settings/visual-prompts.md`（旧名 `settings/图片提示词.md`／`settings/圖片提示詞.md`），正文固定英文，`IMG-...` 编号与 `- 参考：` 槽位语法保留；含书名笔名的封面仍归 `story-cover`。附 `scripts/check-prompts.js` 硬挡标题与编号、`- 参考：` 槽位、引用块混行、正文夹编号或路径，以及被连戏锁 `插画项：` 点名却漏掉锁定词的条目（`pnpm test:prompts` 11 项，已纳入 `pnpm verify`）。`story-assets` 的 `插画项：` 因此有了真实生产端。
 - **新增 `story-illustrate` 技能（薄壳）**：把 `settings/visual-prompts.md` 已定稿的 `IMG-` 提示词逐条交给宿主可见的生图能力，产物存到 `{书名}/illustrations/`（旧名 `插画/`、`插圖/`）的 `IMG-<编号>_v<N>.png` 与同名 `.prompt.txt`，版本只增不覆盖。先列清单等作者明确确认才调用，没有可见生图工具就停下，不擅自切付费接口；不写提示词、不改设定、不碰封面，也不建 job 台账或断点续跑。附 `scripts/list-pending.js` 算出每条的下一个版本路径（`pnpm test:illustrate` 5 项，已纳入 `pnpm verify`）。
@@ -22,6 +24,9 @@
 
 ### Changed
 
+- **书内产物改为 JSON 契约**：除章节正文外，书内产物一律 JSON，每份文件带 `schemaVersion` 与独立 `kind`，一个 kind 一份 schema、段落拆进 `$defs`。机器面输入输出都经 schema 验证，JSON 输出带 `{ "schema": "<skill>/v1", ... }` 封套。目前已落实在 `story-proposal`（提案、段落池、物化文件）与 `story-bible`（索引）；其余 kind 分批迁移，旧 Markdown 只读相容。
+- **共用脚本单一来源**：`packages/knowledge/oh-story/shared/` 成为 `layout.js`、`fs-safe.js`、`json-schema.js` 的唯一来源，consumer 登记在 `shared/manifest.json`；`pnpm assets:check:shared` 验证每份副本一致、并抓出未登记的孤儿副本，已纳入 `pnpm verify`。
+- **内置技能数 17 → 19**：新增 `story-proposal` 与 `story-bible`，`manifest.json`、`story-setup` 与 DSH 能力目录同步。
 - 拆文产物树英文化：`deconstructions/{书}/` 与 `benchmarks/{书}/` 改用 `source/`、`chapters/`、`plot/`、`characters/`、`settings/`、`relations/` 与 `report.md`、`plot-points.md`、`craft.md`；`inspect_existing_assets`、`manage_analysis_run`、`render_relation_chart` 与相关文档改走同一解析器，旧中文名可读。
 - 56 份 skill 文档的目录与设定档名改写为英文树；`story-review`／`story-import` 的 `tracking_commit`、`wordcount_core` 副本与 `story-long-write` 对齐（同时带上繁简字段别名）。
 - 各 skill `scripts/` 加 `package.json`（`type: commonjs`），repo 内可直接执行；新增 `pnpm test:layout` 与 `scripts/tests/creative-layout.test.mjs`。
