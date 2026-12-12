@@ -101,8 +101,39 @@ Item：`pending`、`accepted`、`rejected`。
 - 檢索排序：最近否決優先；預設最多 20 筆。
 - 這是提示詞層的防線，不是保證；模型仍可能換句話重提。
 
-## 六、JSON 慣例
+## 六、段落與 accepted pool
 
+每個 item 可帶 `section`。有宣告 section 的 kind：
+
+- `character`：`one_line`、`exterior`、`interior`、`voice`、`relations`、`arc`、`notes`。
+- `faction`：`one_line`、`profile`、`goals`、`rules`、`attitude`、`notes`。
+- `world`：`one_line`、`rules`、`costs`、`reader_reveal`、`plot_relation`、`notes`。
+
+沒有宣告 section 的 kind 只能寫整份文件（`section: null`）。
+
+`pool --target {kind:id}` 把帳本投影成：
+
+- `candidates`：這個 section 的所有候選，含 `proposal_id`、`item_id`、`value`、`status`、`reason`、`at`。
+- `accepted_pool`：其中 status 為 accepted 的候選，依時間排序。
+- `current`：`accepted_pool` 的最後一個值；沒有就是 null。
+
+被否決的候選不會消失：它留在 `candidates`，也留在拒絕記憶裡。
+
+## 七、物化
+
+`materialize --target {kind:id} [--apply]` 把 `accepted_pool` 的 `current` 寫成該 kind 的 JSON 文件。路徑一律用 canonical 英文目錄：
+
+- 設定條目：`settings/characters/{id}.json`、`settings/factions/{id}.json`、`settings/world/{id}.json`。
+- 設定單例：`settings/premise.json`、`settings/synopsis.json`、`settings/style.json`、`settings/relationships.json`、`settings/visual-assets.json`、`settings/visual-prompts.json`。
+- 大綱：`outline/outline.json`、`outline/volume-{NN}.json`、`outline/chapter-{NNN}.json`、`outline/storyboard-{NNN}.json`。
+- 文件形狀：`{ schemaVersion: 1, kind, id, body?, sections }`。
+- `sections`：每個段落 id 對應 `current`；沒有接受值的段落不出現。
+- `body`：沒有 section 的整份文件候選被接受時放這裡。
+- Schema：`references/data/document.schema.json`。
+- 舊的 `.md` 條目不會被刪除；它是只讀遺產，JSON 是新的寫入目標。
+- 不支援物化：`chapter`（正文是 prose）、`tracking.*`（主帳只由 `tracking_commit.js` 寫）、`outline.event`（事件是卷綱的段落，透過 `outline.volume` 物化）、外部產物（`cover`、`export.epub`、`illustration`、`book`、`rules.project`）。
+
+## 八、JSON 慣例
 - 持久化欄位用 snake_case：`schema_version`、`item_id`、`after_sha256`、`created_at`。這與 `tracking/_tracking-state.json` 一致；`story-sim` 的 camelCase 是既有例外。
 - CLI 的 `--json` 輸出用 `{ "schema": "story-proposal/v1", ... }` 封套。
 - 提案紀錄的 JSON Schema 在 `references/data/proposal.schema.json`（`$id: story-proposal/v1`，`additionalProperties: false`）。

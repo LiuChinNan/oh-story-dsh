@@ -5,6 +5,7 @@
       "file": "scripts/layout.js",
       "consumers": [
         "story-assets",
+        "story-bible",
         "story-illustrate",
         "story-image-prompts",
         "story-import",
@@ -19,6 +20,14 @@
       "file": "scripts/fs-safe.js",
       "consumers": [
         "story-long-write",
+        "story-proposal",
+        "story-bible"
+      ]
+    },
+    {
+      "file": "scripts/json-schema.js",
+      "consumers": [
+        "story-bible",
         "story-proposal"
       ]
     }

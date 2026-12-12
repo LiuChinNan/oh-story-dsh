@@ -14,6 +14,12 @@ skill 是獨立部署的：每個 skill 目錄會被整份複製到宿主，執�
 - `pnpm assets:check:shared` 接進 `pnpm verify`；`pnpm assets:sync:shared` 供維護者使用。
 - 新增 consumer 時先改 manifest，再跑 `--apply`；漏登記會被 orphan 檢查抓到。
 
+## 長期規則
+
+- 新 consumer 先登記 `shared/manifest.json`，再跑 `pnpm assets:sync:shared`。
+- 不把共用腳本複製給沒有使用的 skill。
+- `shared/` 不是 skill，不進 `manifest.json` 的 skills 清單。
+
 ## Alternatives considered
 
 - 全部 skill 都放一份：大多數 skill 不需要，會增加部署體積與漂移面。

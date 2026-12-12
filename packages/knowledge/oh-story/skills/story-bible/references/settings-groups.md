@@ -1,0 +1,50 @@
+# settings-groups：設定集分組、名稱正規化與索引格式
+
+## 一、分組
+
+- `characters` → `settings/characters/`（舊名 `角色/`）。標籤「角色」。
+- `factions` → `settings/factions/`（舊名 `勢力/`、`势力/`）。標籤「勢力」。
+- `world` → `settings/world/`（舊名 `世界觀/`、`世界观/`）。標籤「世界觀」。
+
+一個 `.md` 檔就是一個條目。底線開頭的檔案不算條目。
+
+## 二、條目的名字
+
+1. frontmatter 的 `name`，有值就用它。
+2. 否則用檔名去掉 `.md`。
+
+別名來自 frontmatter 的 `aliases`（或 `alias`）：可以是 `[a, b]` 陣列，也可以是 `a、b` 或 `a,b` 字串。
+
+一句話簡介取內文第一個非空、且不是 `#`、`>`、`<!--` 開頭的行，截到 80 字。
+
+## 三、重複判定
+
+- 嚴格重複：去掉空白、標點（`・·•-—_()（）「」『』＝`）並轉小寫後相同。例：`艾爾特雷門多` 與 `艾爾・特雷門多`。
+- 近似重複：嚴格正規化後，只差一個層級後綴（`星系`、`星域`、`星區`、`市`、`家`）。例：`凱利姆` 與 `凱利姆星域`。
+- 同一組至少要來自兩個不同的檔案。單一條目的 name 與自己的 alias 相同不算重複。
+- 近似組必須包含至少兩個不同的嚴格名稱，否則只算嚴格重複。
+
+只列出，不合併。
+
+## 四、索引格式
+
+`settings/_index.json`，`kind: "bible-index"`，schema 在 `references/data/bible-index.schema.json`：
+
+```json
+{
+  "schemaVersion": 1,
+  "kind": "bible-index",
+  "generatedBy": "story-bible",
+  "counts": { "characters": 6, "factions": 0, "world": 2, "settings": 8, "drafts": 0 },
+  "entries": [
+    { "group": "characters", "label": "角色", "name": "林晚", "aliases": ["晚晚"], "category": "", "status": "", "summary": "主角", "path": "settings/characters/林晚.md" }
+  ],
+  "duplicates": [
+    { "key": "凱利姆", "loose": true, "suggest": "settings/world/凱利姆.md", "members": [{ "name": "凱利姆", "path": "settings/world/凱利姆.md" }, { "name": "凱利姆星域", "path": "settings/world/凱利姆星域.md" }] }
+  ]
+}
+```
+
+- 排序：角色、勢力、世界觀，組內按檔名。
+- 不含日期，重跑必須位元組相同。
+- 索引是 JSON 文件，`kind` 是它的獨立身分；`counts`、`entries`、`duplicates` 各有 `$defs`。

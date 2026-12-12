@@ -39,6 +39,8 @@ AI 的草稿一律先進提案，不直接覆寫書稿。作者決定接受或�
 4. 部分接受：`accept --book {書} --id {id} --items i1,i3 --reason "其餘退回的理由"`。未選的 item 轉為 rejected。
 5. 全部否決：`reject --book {書} --id {id} --reason "理由"`。
 6. 下一次 draft 前：`context --book {書} --node {node}` 或 `--target {kind:id}`，把輸出貼進提示詞的「已否決提案（不要重提）」區塊。
+7. 看某個 target 的段落狀態：`pool --book {書} --target {kind:id}`，每個 section 有 candidates、accepted_pool 與 current。
+8. 物化：`materialize --book {書} --target {kind:id} --apply`，把 accepted_pool 寫成該 kind 的 JSON 文件。
 
 ## CLI
 
@@ -49,12 +51,14 @@ node proposal.js show    --book <dir> --id <id> [--json]
 node proposal.js accept  --book <dir> --id <id> [--all | --items i1,i2 --reason <text>]
 node proposal.js reject  --book <dir> --id <id> --reason <text>
 node proposal.js context --book <dir> [--node <node>] [--target <kind:id>] [--limit N]
+node proposal.js pool    --book <dir> --target <kind:id> [--json]
+node proposal.js materialize --book <dir> --target <kind:id> [--apply] [--json]
 node proposal.js nodes   --book <dir> [--json]
 ```
 
 退出碼：0 成功；1 無效、衝突或找不到；2 用法錯誤。
 
-`--json` 的輸出是 `{ "schema": "story-proposal/v1", ... }` 封套：`create`／`accept`／`reject` 帶 `proposal`，`list` 帶 `proposals`，`show` 帶 `proposal`，`context` 帶 `context`，`nodes` 帶 `nodes`。持久化欄位用 snake_case（`schema_version`、`item_id`、`before_sha256`），與 `tracking/_tracking-state.json` 一致；`story-sim` 的 camelCase 是既有例外。
+`--json` 的輸出是 `{ "schema": "story-proposal/v1", ... }` 封套：`create`／`accept`／`reject` 帶 `proposal`，`list` 帶 `proposals`，`show` 帶 `proposal`，`context` 帶 `context`，`nodes` 帶 `nodes`。輸入與輸出都經 `scripts/json-schema.js` 對 `references/data/*.schema.json` 驗證；失敗即非零退出，不寫檔。持久化欄位用 snake_case（`schema_version`、`item_id`、`before_sha256`），與 `tracking/_tracking-state.json` 一致；`story-sim` 的 camelCase 是既有例外。
 
 ## 檔案
 

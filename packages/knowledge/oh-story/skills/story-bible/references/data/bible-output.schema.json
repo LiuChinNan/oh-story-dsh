@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "story-bible-output/v1",
+  "title": "story-bible CLI JSON output",
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["group", "label", "name", "aliases", "category", "status", "summary", "path"],
+      "properties": {
+        "group": { "enum": ["characters", "factions", "world"] },
+        "label": { "type": "string" },
+        "name": { "type": "string", "minLength": 1 },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "category": { "type": "string" },
+        "status": { "type": "string" },
+        "summary": { "type": "string" },
+        "path": { "type": "string", "minLength": 1 }
+      }
+    },
+    "entryCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["characters", "factions", "world"],
+      "properties": {
+        "characters": { "type": "integer", "minimum": 0 },
+        "factions": { "type": "integer", "minimum": 0 },
+        "world": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "indexCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["characters", "factions", "world", "settings", "drafts"],
+      "properties": {
+        "characters": { "type": "integer", "minimum": 0 },
+        "factions": { "type": "integer", "minimum": 0 },
+        "world": { "type": "integer", "minimum": 0 },
+        "settings": { "type": "integer", "minimum": 0 },
+        "drafts": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "severity", "path", "message"],
+      "properties": {
+        "rule": { "enum": ["name-mismatch", "duplicate-name", "index-missing", "index-stale"] },
+        "severity": { "enum": ["error", "warning"] },
+        "path": { "type": "string" },
+        "message": { "type": "string", "minLength": 1 }
+      }
+    },
+    "duplicate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "loose", "suggest", "members"],
+      "properties": {
+        "key": { "type": "string" },
+        "loose": { "type": "boolean" },
+        "suggest": { "type": "string" },
+        "members": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "path"],
+            "properties": {
+              "name": { "type": "string" },
+              "path": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "list": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "counts", "drafts", "entries"],
+      "properties": {
+        "schema": { "const": "story-bible/v1" },
+        "counts": { "$ref": "#/$defs/entryCounts" },
+        "drafts": { "type": "integer", "minimum": 0 },
+        "entries": { "type": "array", "items": { "$ref": "#/$defs/entry" } }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "findings"],
+      "properties": {
+        "schema": { "const": "story-bible/v1" },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } }
+      }
+    },
+    "index": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "document"],
+      "properties": {
+        "schema": { "const": "story-bible/v1" },
+        "document": {
+          "type": "object",
+          "required": ["schemaVersion", "kind", "generatedBy", "counts", "entries", "duplicates"],
+          "properties": {
+            "schemaVersion": { "const": 1 },
+            "kind": { "const": "bible-index" },
+            "generatedBy": { "const": "story-bible" }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  }
+}

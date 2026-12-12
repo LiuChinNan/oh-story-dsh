@@ -24,12 +24,29 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const fsSafe = require('./fs-safe.js');
+const jsonSchema = require('./json-schema.js');
 const layoutModule = require('./layout.js');
 
 const PROPOSALS_DIR = path.join('.story', 'proposals');
 const BACKUP_DIR = path.join('.story', 'work', 'proposal-backup');
 const SCHEMA_VERSION = 2;
 const PROPOSAL_SCHEMA = 'story-proposal/v1';
+
+function loadSchema(name) {
+  return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', name), 'utf8'));
+}
+
+const INPUT_SCHEMA = loadSchema('proposal-input.schema.json');
+const RECORD_SCHEMA = loadSchema('proposal.schema.json');
+const DOCUMENT_SCHEMA = loadSchema('document.schema.json');
+
+function assertSchema(schema, value, label, root = schema) {
+  try {
+    jsonSchema.assertValid(schema, value, label, root);
+  } catch (error) {
+    throw new ProposalError(error.message);
+  }
+}
 
 class ProposalError extends Error {
   constructor(message) {
@@ -95,25 +112,74 @@ const TARGETS = {
   book: { singleton: true, apply: 'external' },
   'book.config': { singleton: true, path: (layout) => path.join(layout.root, '.story', 'config.json') },
   'rules.project': { singleton: true, apply: 'external' },
-  premise: { singleton: true, path: (layout) => layout.path('premise') },
-  synopsis: { singleton: true, path: (layout) => layout.path('synopsis') },
-  style: { singleton: true, path: (layout) => layout.path('style') },
-  relationships: { singleton: true, path: (layout) => layout.path('relationships') },
-  character: { path: (layout, id) => path.join(layout.dir('settings.characters'), id + '.md') },
-  faction: { path: (layout, id) => path.join(layout.dir('settings.factions'), id + '.md') },
-  world: { path: (layout, id) => path.join(layout.dir('settings.world'), id + '.md') },
-  'visual-assets': { singleton: true, path: (layout) => layout.path('visualAssets') },
-  'visual-prompts': { singleton: true, path: (layout) => layout.path('visualPrompts') },
-  'outline.book': { singleton: true, path: (layout) => layout.path('outline') },
-  'outline.volume': { numeric: true, path: (layout, id) => layout.path('volume', Number(id)) },
+  premise: {
+    singleton: true,
+    path: (layout) => layout.path('premise'),
+    document: (layout) => path.join(layout.root, 'settings', 'premise.json'),
+  },
+  synopsis: {
+    singleton: true,
+    path: (layout) => layout.path('synopsis'),
+    document: (layout) => path.join(layout.root, 'settings', 'synopsis.json'),
+  },
+  style: {
+    singleton: true,
+    path: (layout) => layout.path('style'),
+    document: (layout) => path.join(layout.root, 'settings', 'style.json'),
+  },
+  relationships: {
+    singleton: true,
+    path: (layout) => layout.path('relationships'),
+    document: (layout) => path.join(layout.root, 'settings', 'relationships.json'),
+  },
+  character: {
+    path: (layout, id) => path.join(layout.dir('settings.characters'), id + '.md'),
+    document: (layout, id) => path.join(layout.root, 'settings', 'characters', id + '.json'),
+  },
+  faction: {
+    path: (layout, id) => path.join(layout.dir('settings.factions'), id + '.md'),
+    document: (layout, id) => path.join(layout.root, 'settings', 'factions', id + '.json'),
+  },
+  world: {
+    path: (layout, id) => path.join(layout.dir('settings.world'), id + '.md'),
+    document: (layout, id) => path.join(layout.root, 'settings', 'world', id + '.json'),
+  },
+  'visual-assets': {
+    singleton: true,
+    path: (layout) => layout.path('visualAssets'),
+    document: (layout) => path.join(layout.root, 'settings', 'visual-assets.json'),
+  },
+  'visual-prompts': {
+    singleton: true,
+    path: (layout) => layout.path('visualPrompts'),
+    document: (layout) => path.join(layout.root, 'settings', 'visual-prompts.json'),
+  },
+  'outline.book': {
+    singleton: true,
+    path: (layout) => layout.path('outline'),
+    document: (layout) => path.join(layout.root, 'outline', 'outline.json'),
+  },
+  'outline.volume': {
+    numeric: true,
+    path: (layout, id) => layout.path('volume', Number(id)),
+    document: (layout, id) => path.join(layout.root, 'outline', 'volume-' + pad(Number(id), 2) + '.json'),
+  },
   'outline.event': {
     path(layout, id) {
       const [volume] = id.split('/');
       return layout.path('volume', Number(volume));
     },
   },
-  'outline.chapter': { numeric: true, path: (layout, id) => layout.path('chapterOutline', Number(id)) },
-  'outline.storyboard': { numeric: true, path: (layout, id) => layout.path('storyboard', Number(id)) },
+  'outline.chapter': {
+    numeric: true,
+    path: (layout, id) => layout.path('chapterOutline', Number(id)),
+    document: (layout, id) => path.join(layout.root, 'outline', 'chapter-' + pad(Number(id), 3) + '.json'),
+  },
+  'outline.storyboard': {
+    numeric: true,
+    path: (layout, id) => layout.path('storyboard', Number(id)),
+    document: (layout, id) => path.join(layout.root, 'outline', 'storyboard-' + pad(Number(id), 3) + '.json'),
+  },
   chapter: { numeric: true, path: (layout, id) => chapterPath(layout, Number(id)) },
   'tracking.state': { singleton: true, tracking: true, path: (layout) => layout.path('trackingState') },
   'tracking.context': { singleton: true, tracking: true, path: (layout) => layout.path('context') },
@@ -159,6 +225,13 @@ const NODES = {
 };
 
 const STATUSES = ['pending', 'accepted', 'rejected'];
+
+/** Section ids per document kind, taken from the upstream document templates. */
+const KIND_SECTIONS = {
+  character: ['one_line', 'exterior', 'interior', 'voice', 'relations', 'arc', 'notes'],
+  faction: ['one_line', 'profile', 'goals', 'rules', 'attitude', 'notes'],
+  world: ['one_line', 'rules', 'costs', 'reader_reveal', 'plot_relation', 'notes'],
+};
 
 /** Parse "kind:id" (or "kind" for a singleton) into a logical target. */
 function parseTarget(text) {
@@ -206,10 +279,13 @@ function resolveTarget(book, target) {
   const layout = layoutModule.resolveBookLayout(root);
   const targetPath = entry.path ? entry.path(layout, target.id) : null;
   const relative = targetPath === null ? null : layout.rel(targetPath);
+  const documentPath = entry.document ? entry.document(layout, target.id) : null;
   return {
     target: { kind: target.kind, id: target.id },
     path: targetPath,
     relative,
+    documentPath,
+    documentRelative: documentPath === null ? null : layout.rel(documentPath),
     tracking: Boolean(entry.tracking),
     apply: entry.tracking ? 'tracking' : entry.apply || 'file',
   };
@@ -251,6 +327,7 @@ function readProposalFile(file) {
   }
   if (!Array.isArray(record.items)) throw new ProposalError('提案缺少 items：' + file);
   if (path.basename(file) !== record.id + '.json') throw new ProposalError('提案檔名與 id 不一致：' + file);
+  assertSchema(RECORD_SCHEMA, record, '提案');
   return record;
 }
 
@@ -325,6 +402,7 @@ function rejectedMemory(book) {
 function createProposal(book, input = {}) {
   const root = requireBook(book);
   if (!isObject(input)) throw new ProposalError('提案必須是 JSON 物件');
+  assertSchema(INPUT_SCHEMA, input, '提案輸入');
   if (input.schema_version !== undefined && input.schema_version !== SCHEMA_VERSION) {
     throw new ProposalError('提案輸入 schema_version 必須是 ' + SCHEMA_VERSION);
   }
@@ -345,6 +423,13 @@ function createProposal(book, input = {}) {
     const target = parseTarget(raw.target);
     if (!NODES[node].includes(target.kind)) {
       throw new ProposalError('target ' + formatTarget(target) + ' 不屬於 node ' + node);
+    }
+    const sections = KIND_SECTIONS[target.kind];
+    if (raw.section !== undefined && raw.section !== null) {
+      if (!sections) throw new ProposalError('target ' + formatTarget(target) + ' 沒有宣告 section');
+      if (!sections.includes(raw.section)) {
+        throw new ProposalError('未知的 section：' + raw.section + '（可用：' + sections.join('、') + '）');
+      }
     }
     if (!OPS.includes(raw.op)) throw new ProposalError('未知的 op：' + raw.op);
     if (typeof raw.after !== 'string') throw new ProposalError('item ' + itemId + ' 缺少 after 字串');
@@ -373,6 +458,7 @@ function createProposal(book, input = {}) {
     return {
       item_id: itemId,
       target,
+      section: raw.section === undefined ? null : raw.section,
       op: raw.op,
       role: raw.role || 'change',
       parent_item_id: raw.parent_item_id === undefined ? null : raw.parent_item_id,
@@ -387,6 +473,7 @@ function createProposal(book, input = {}) {
 
   const record = {
     schema_version: SCHEMA_VERSION,
+    kind: 'proposal',
     id: newProposalId(),
     node,
     attempt: listProposals(root).filter((entry) => entry.node === node)
@@ -398,6 +485,7 @@ function createProposal(book, input = {}) {
     rejection: null,
     supersedes: typeof input.supersedes === 'string' ? input.supersedes : null,
   };
+  assertSchema(RECORD_SCHEMA, record, '提案');
   writeProposal(root, record, 'pending');
   return record;
 }
@@ -423,6 +511,7 @@ function rejectProposal(book, id, options = {}) {
   record.status = anyPending || anyAccepted ? 'partial' : 'rejected';
   if (record.status === 'rejected') record.rejection = { reason, at };
   fs.unlinkSync(file);
+  assertSchema(RECORD_SCHEMA, record, '提案');
   writeProposal(root, record, record.status === 'rejected' ? 'rejected' : 'pending');
   return record;
 }
@@ -532,6 +621,7 @@ function acceptProposal(book, id, options = {}) {
   record.status = aggregateStatus(record.items);
   const location = record.status === 'accepted' ? 'accepted' : record.status === 'rejected' ? 'rejected' : 'pending';
   fs.unlinkSync(file);
+  assertSchema(RECORD_SCHEMA, record, '提案');
   writeProposal(root, record, location);
   return record;
 }
@@ -557,6 +647,67 @@ function nodeDecisions(book) {
       proposal_id: record.id,
       targets: [...new Set(record.items.map((item) => formatTarget(item.target)))],
     }));
+}
+
+// ---------------------------------------------------------------------------
+// Section pool.
+// ---------------------------------------------------------------------------
+
+/** Per-section candidates and the accepted pool for one target. */
+function poolFor(book, target) {
+  const root = requireBook(book);
+  const wanted = formatTarget(target);
+  const records = [];
+  for (const status of STATUSES) {
+    for (const file of listProposalFiles(root, status)) records.push(readProposalFile(file));
+  }
+  records.sort((left, right) => left.created_at.localeCompare(right.created_at) || left.id.localeCompare(right.id));
+  const sections = {};
+  for (const record of records) {
+    for (const item of record.items) {
+      if (formatTarget(item.target) !== wanted) continue;
+      const key = item.section || '';
+      if (!sections[key]) sections[key] = { accepted_pool: [], candidates: [] };
+      const candidate = {
+        proposal_id: record.id,
+        item_id: item.item_id,
+        value: item.after,
+        status: item.status,
+        reason: item.rejection?.reason ?? null,
+        at: item.accepted_at || item.rejection?.at || record.created_at,
+      };
+      sections[key].candidates.push(candidate);
+      if (item.status === 'accepted') sections[key].accepted_pool.push(candidate);
+    }
+  }
+  for (const section of Object.values(sections)) {
+    section.current = section.accepted_pool.at(-1)?.value ?? null;
+  }
+  return { target: { kind: target.kind, id: target.id }, sections };
+}
+
+/**
+ * Project the accepted pool into the kind's JSON document. Reads the pool,
+ * writes the document only with { apply: true }, and never deletes the legacy
+ * Markdown entry.
+ */
+function materialize(book, target, options = {}) {
+  const root = requireBook(book);
+  const resolved = resolveTarget(root, target);
+  if (resolved.documentPath === null) throw new ProposalError('這個 kind 尚未支援物化：' + formatTarget(target));
+  const pool = poolFor(root, target);
+  const document = { schemaVersion: 1, kind: target.kind, id: target.id };
+  const whole = pool.sections['']?.current;
+  if (whole !== null && whole !== undefined) document.body = whole;
+  document.sections = {};
+  for (const [name, section] of Object.entries(pool.sections)) {
+    if (name !== '' && section.current !== null) document.sections[name] = section.current;
+  }
+  assertSchema(DOCUMENT_SCHEMA, document, '文件');
+  const text = JSON.stringify(document, null, 2) + '\n';
+  const before = isFile(resolved.documentPath) ? fs.readFileSync(resolved.documentPath, 'utf8') : null;
+  if (options.apply === true) fsSafe.writeAtomic(resolved.documentPath, text);
+  return { path: resolved.documentRelative, changed: before !== text, document };
 }
 
 // ---------------------------------------------------------------------------
@@ -598,6 +749,7 @@ function requiredOption(options, name) {
 }
 
 function jsonLine(payload) {
+  assertSchema({ $ref: '#/$defs/envelope' }, payload, 'proposal 輸出', RECORD_SCHEMA);
   process.stdout.write(JSON.stringify(payload, null, 2) + '\n');
 }
 
@@ -609,6 +761,8 @@ const USAGE = [
   '  node proposal.js accept  --book <dir> --id <id> [--all | --items i1,i2 --reason <text>]',
   '  node proposal.js reject  --book <dir> --id <id> --reason <text>',
   '  node proposal.js context --book <dir> [--node <node>] [--target <kind:id>] [--limit N]',
+  '  node proposal.js pool    --book <dir> --target <kind:id> [--json]',
+  '  node proposal.js materialize --book <dir> --target <kind:id> [--apply] [--json]',
   '  node proposal.js nodes   --book <dir> [--json]',
 ].join('\n');
 
@@ -685,6 +839,31 @@ function main(argv) {
       else process.stdout.write(text);
       return 0;
     }
+    if (command === 'pool') {
+      const pool = poolFor(requiredOption(options, 'book'), parseTarget(requiredOption(options, 'target')));
+      if (options.json) {
+        jsonLine({ schema: PROPOSAL_SCHEMA, pool });
+      } else if (Object.keys(pool.sections).length === 0) {
+        process.stdout.write('（沒有候選）\n');
+      } else {
+        for (const [name, section] of Object.entries(pool.sections)) {
+          process.stdout.write((name || '（整份文件）') + '  accepted=' + section.accepted_pool.length + '  candidates=' + section.candidates.length + '\n');
+        }
+      }
+      return 0;
+    }
+    if (command === 'materialize') {
+      const result = materialize(requiredOption(options, 'book'), parseTarget(requiredOption(options, 'target')), {
+        apply: options.values.apply === true,
+      });
+      if (options.json) {
+        jsonLine({ schema: PROPOSAL_SCHEMA, materialized: result });
+      } else {
+        process.stdout.write((result.changed ? '將寫入：' : '無變更：') + result.path
+          + '（' + Object.keys(result.document.sections).length + ' 個段落）\n');
+      }
+      return 0;
+    }
     if (command === 'nodes') {
       const decisions = nodeDecisions(requiredOption(options, 'book'));
       if (options.json) {
@@ -720,6 +899,7 @@ module.exports = {
   SCHEMA_VERSION,
   TARGETS,
   TARGET_KINDS,
+  KIND_SECTIONS,
   UsageError,
   acceptProposal,
   contextFor,
@@ -728,8 +908,10 @@ module.exports = {
   formatTarget,
   listProposals,
   main,
+  materialize,
   nodeDecisions,
   parseTarget,
+  poolFor,
   rejectProposal,
   resolveTarget,
   showProposal,

@@ -266,6 +266,33 @@ describe("accept", () => {
   }));
 });
 
+describe("section pool", () => {
+  it("keeps candidates, decisions and the accepted pool per section", () => withBook((book) => {
+    const first = proposals.createProposal(book, {
+      node: "opening.settings",
+      items: [
+        { item_id: "i1", target: "character:林晚", section: "interior", op: "replace", after: "內向\n" },
+        { item_id: "i2", target: "character:林晚", section: "voice", op: "replace", after: "冷淡\n" },
+      ],
+    });
+    proposals.acceptProposal(book, first.id, { items: ["i1"], reason: "聲音之後再定" });
+
+    const pool = proposals.poolFor(book, proposals.parseTarget("character:林晚"));
+    assert.equal(pool.sections.interior.current, "內向\n");
+    assert.equal(pool.sections.interior.accepted_pool.length, 1);
+    assert.equal(pool.sections.voice.accepted_pool.length, 0);
+    assert.equal(pool.sections.voice.candidates[0].status, "rejected");
+    assert.equal(pool.sections.voice.candidates[0].reason, "聲音之後再定");
+  }));
+
+  it("refuses an unknown section for a kind that declares sections", () => withBook((book) => {
+    assert.throws(() => proposals.createProposal(book, {
+      node: "opening.settings",
+      items: [{ item_id: "i1", target: "character:林晚", section: "nope", op: "replace", after: "x\n" }],
+    }), /section/);
+  }));
+});
+
 describe("node decisions", () => {
   it("reports the latest attempt per node", () => withBook((book) => {
     const first = proposals.createProposal(book, {
@@ -289,6 +316,70 @@ describe("node decisions", () => {
     assert.equal(core.attempt, 2);
     assert.equal(decisions.find((entry) => entry.node === "opening.book-outline").status, "pending");
     assert.equal(decisions.find((entry) => entry.node === "opening.settings"), undefined);
+  }));
+});
+
+describe("materialize", () => {
+  it("projects the accepted pool into the kind's JSON document", () => withBook((book) => {
+    const record = proposals.createProposal(book, {
+      node: "opening.settings",
+      items: [
+        { item_id: "i1", target: "character:林晚", section: "interior", op: "replace", after: "內向\n" },
+        { item_id: "i2", target: "character:林晚", section: "voice", op: "replace", after: "冷淡\n" },
+      ],
+    });
+    proposals.acceptProposal(book, record.id, { items: ["i1"], reason: "聲音再想" });
+
+    const dry = proposals.materialize(book, proposals.parseTarget("character:林晚"));
+    assert.equal(dry.path, "settings/characters/林晚.json");
+    assert.equal(existsSync(join(book, dry.path)), false);
+
+    proposals.materialize(book, proposals.parseTarget("character:林晚"), { apply: true });
+    const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
+    assert.equal(document.kind, "character");
+    assert.equal(document.id, "林晚");
+    assert.deepEqual(document.sections, { interior: "內向\n" });
+    assert.equal(document.sections.voice, undefined);
+  }));
+
+  it("materializes singleton and numbered kinds under canonical names", () => withBook((book) => {
+    const core = proposals.createProposal(book, {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: "全書梗概\n" }],
+    });
+    proposals.acceptProposal(book, core.id, { all: true });
+    proposals.materialize(book, proposals.parseTarget("synopsis"), { apply: true });
+    const synopsis = JSON.parse(readFileSync(join(book, "settings/synopsis.json"), "utf8"));
+    assert.equal(synopsis.kind, "synopsis");
+    assert.equal(synopsis.body, "全書梗概\n");
+
+    const volume = proposals.createProposal(book, {
+      node: "opening.volume-outline",
+      items: [{ item_id: "i1", target: "outline.volume:2", op: "create", after: "第二卷\n" }],
+    });
+    proposals.acceptProposal(book, volume.id, { all: true });
+    proposals.materialize(book, proposals.parseTarget("outline.volume:2"), { apply: true });
+    const outline = JSON.parse(readFileSync(join(book, "outline/volume-02.json"), "utf8"));
+    assert.equal(outline.kind, "outline.volume");
+    assert.equal(outline.id, "2");
+    assert.equal(outline.body, "第二卷\n");
+  }));
+
+  it("is idempotent and refuses kinds without a document path", () => withBook((book) => {
+    const record = proposals.createProposal(book, {
+      node: "opening.settings",
+      items: [{ item_id: "i1", target: "world:金手指", section: "rules", op: "create", after: "只能用一次\n" }],
+    });
+    proposals.acceptProposal(book, record.id, { all: true });
+    const target = proposals.parseTarget("world:金手指");
+
+    proposals.materialize(book, target, { apply: true });
+    const first = readFileSync(join(book, "settings/world/金手指.json"), "utf8");
+    const second = proposals.materialize(book, target, { apply: true });
+    assert.equal(second.changed, false);
+    assert.equal(readFileSync(join(book, "settings/world/金手指.json"), "utf8"), first);
+
+    assert.throws(() => proposals.materialize(book, proposals.parseTarget("chapter:1")), /尚未支援物化/);
   }));
 });
 

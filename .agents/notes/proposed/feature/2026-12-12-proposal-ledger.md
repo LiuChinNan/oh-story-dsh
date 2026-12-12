@@ -141,6 +141,7 @@ Status: Proposed
 - `reject --reason ...`：全部 pending items 轉 `rejected`，提案變 `rejected`。
 - 套用前比對 `before_sha256`；不同即衝突，不覆寫。
 - 文件 target 走 `candidate.js accept`；`tracking.*` 走 `tracking_commit.js`。
+- 每個 item 可帶 `section`；`pool --target` 投影出每個 section 的 candidates、accepted_pool 與 current。被否決的候選留在 candidates，不消失。
 - 每個 item 套用前備份到 `.story/work/proposal-backup/<提案 id>/`。
 
 ### 7. 否決記憶與重複防線
@@ -177,7 +178,7 @@ node proposal.js context --project <書> [--node ...] [--target ...] [--limit 20
 
 - `packages/knowledge/oh-story/skills/story-proposal/SKILL.md`：五個章節動作就是節點，adopt 等於最終接受。
 - `.../references/target-registry.md`：target kinds、node 對照、狀態與否決記憶。
-- `.../scripts/proposal.js`：typed target registry、node 白名單、create／list／show／accept all／accept partial／reject／context／nodes、精確指紋防重、衝突偵測、備份與原子寫入、tracking target 拒絕、external target 只記決策。
+- `.../scripts/proposal.js`：typed target registry、node 白名單、create／list／show／accept all／accept partial／reject／context／pool／materialize／nodes、精確指紋防重、衝突偵測、備份與原子寫入、tracking target 拒絕、external target 只記決策。`materialize` 把 accepted_pool 物化成各 file-backed kind 的 JSON 文件（設定條目、設定單例、大綱；canonical 英文目錄，`kind` 與 `sections` 由 `document.schema.json` 驗證）。
 - `scripts/tests/proposal.test.mjs`：17 項；另有 layout.js 與 fs-safe.js 的副本哈希一致測試。
 - `manifest.json` 已重新索引為 18 個 skills；`story-long-write` 的流程銜接已指向 `/story-proposal`。
 - 未做：近似重複（Jaccard）、`retry`、`story-flow.ts` 接線、任何 UI、tracking target 自動套用。

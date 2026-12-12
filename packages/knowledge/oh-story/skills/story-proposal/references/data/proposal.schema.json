@@ -4,9 +4,10 @@
   "title": "story-proposal ledger record",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "id", "node", "attempt", "created_at", "status", "items", "rejection", "supersedes"],
+  "required": ["schema_version", "kind", "id", "node", "attempt", "created_at", "status", "items", "rejection", "supersedes"],
   "properties": {
     "schema_version": { "const": 2 },
+    "kind": { "const": "proposal" },
     "id": { "type": "string", "pattern": "^prop-[a-z0-9]+-[0-9a-f]+$" },
     "node": { "type": "string", "minLength": 1 },
     "attempt": { "type": "integer", "minimum": 1 },
@@ -33,6 +34,14 @@
     }
   },
   "$defs": {
+    "envelope": {
+      "type": "object",
+      "required": ["schema"],
+      "properties": {
+        "schema": { "const": "story-proposal/v1" }
+      },
+      "additionalProperties": true
+    },
     "target": {
       "type": "object",
       "additionalProperties": false,
@@ -60,12 +69,18 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "item_id", "target", "op", "role", "parent_item_id", "path_hint",
+        "item_id", "target", "section", "op", "role", "parent_item_id", "path_hint",
         "before_sha256", "after", "after_sha256", "status", "rejection"
       ],
       "properties": {
         "item_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
         "target": { "$ref": "#/$defs/target" },
+        "section": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "string", "minLength": 1 }
+          ]
+        },
         "op": { "enum": ["create", "replace", "append", "delete"] },
         "role": { "enum": ["change", "finding"] },
         "parent_item_id": {
