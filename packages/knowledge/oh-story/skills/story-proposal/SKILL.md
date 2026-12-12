@@ -1,0 +1,64 @@
+---
+name: story-proposal
+version: 1.0.0
+description: "候選提案帳本。AI 只寫提案，作者可全部接受、部分接受或否決；被否決的提案永久保留，下次生成前注入避免重提。目標是邏輯身分（character:林晚、outline.volume:2、chapter:12），不是檔案路徑。觸發方式：/story-proposal、建立提案、接受提案、部分接受、否決提案、看否決紀錄。"
+metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudecode"}}
+---
+# story-proposal：候選提案帳本
+
+AI 的草稿一律先進提案，不直接覆寫書稿。作者決定接受或否決；否決的理由與原文留下來，下一次生成前先讀。
+
+這是純 skill 與 CLI 的能力，沒有專屬 UI。狀態都在書裡的 `.story/proposals/`，任何能讀檔的介面都可以顯示它。
+
+## 硬規則
+
+- Target 是邏輯身分 `kind:id`，不是路徑。路徑由 `scripts/layout.js` 解析，所以舊目錄名與 `spec_file_names` 不影響身分。
+- 接受是唯一把提案寫進正式檔的入口。
+- `tracking/_tracking-state.json` 是追蹤主帳，只有 `tracking_commit.js` 能寫；`tracking.*` target 一律拒絕由本 skill 套用。
+- 目標在提案建立後被改過（雜湊不符）就衝突，不覆寫，要求重新提案。
+- 被否決的提案不刪除。相同 target 加相同內容指紋不得重提。
+- 外部產物（封面、EPUB、插圖、整書骨架）只記決策，不代做。
+
+## 五個章節動作就是節點
+
+對齊 `story-long-write` 的章節順序，每個動作是一個 node：
+
+- `volume.chapter.write`：寫候選稿。
+- `volume.chapter.deslop`：去 AI 味後的版本。
+- `volume.chapter.review`：審查意見；每個 finding 是同一提案的子 item（`role: "finding"`）。
+- `volume.chapter.revise`：依意見修訂。
+- `volume.chapter.adopt`：定稿。接受這個提案等於採用。
+
+其他節點（開書、設定、卷綱、卷末體檢、反推設定、下一卷、收尾）見 [references/target-registry.md](references/target-registry.md)。
+
+## 工作流程
+
+1. 建立提案：`node {skill 根}/scripts/proposal.js create --book {書} --input {提案.json}`。輸入至少要 `node` 與 `items`；每個 item 有 `item_id`、`target`、`op`、`after`。可選 `schema_version: 2`；帶了但版本不符會被拒絕。完整格式見 [references/data/proposal.schema.json](references/data/proposal.schema.json)。
+2. 作者看提案：`list`、`show`。
+3. 全部接受：`accept --book {書} --id {id} --all`。
+4. 部分接受：`accept --book {書} --id {id} --items i1,i3 --reason "其餘退回的理由"`。未選的 item 轉為 rejected。
+5. 全部否決：`reject --book {書} --id {id} --reason "理由"`。
+6. 下一次 draft 前：`context --book {書} --node {node}` 或 `--target {kind:id}`，把輸出貼進提示詞的「已否決提案（不要重提）」區塊。
+
+## CLI
+
+```text
+node proposal.js create  --book <dir> --input <提案.json>
+node proposal.js list    --book <dir> [--node <node>] [--target <kind:id>] [--status <status>] [--json]
+node proposal.js show    --book <dir> --id <id> [--json]
+node proposal.js accept  --book <dir> --id <id> [--all | --items i1,i2 --reason <text>]
+node proposal.js reject  --book <dir> --id <id> --reason <text>
+node proposal.js context --book <dir> [--node <node>] [--target <kind:id>] [--limit N]
+node proposal.js nodes   --book <dir> [--json]
+```
+
+退出碼：0 成功；1 無效、衝突或找不到；2 用法錯誤。
+
+`--json` 的輸出是 `{ "schema": "story-proposal/v1", ... }` 封套：`create`／`accept`／`reject` 帶 `proposal`，`list` 帶 `proposals`，`show` 帶 `proposal`，`context` 帶 `context`，`nodes` 帶 `nodes`。持久化欄位用 snake_case（`schema_version`、`item_id`、`before_sha256`），與 `tracking/_tracking-state.json` 一致；`story-sim` 的 camelCase 是既有例外。
+
+## 檔案
+
+- `.story/proposals/pending/<id>.json`：待決、或部分接受後仍有 item 待決。
+- `.story/proposals/accepted/<id>.json`：全部接受。
+- `.story/proposals/rejected/<id>.json`：全部否決。
+- `.story/work/proposal-backup/<時間>/`：套用前的原檔備份。

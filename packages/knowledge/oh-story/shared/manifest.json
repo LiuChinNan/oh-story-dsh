@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "file": "scripts/layout.js",
+      "consumers": [
+        "story-assets",
+        "story-illustrate",
+        "story-image-prompts",
+        "story-import",
+        "story-long-analyze",
+        "story-long-write",
+        "story-proposal",
+        "story-review",
+        "story-short-write"
+      ]
+    },
+    {
+      "file": "scripts/fs-safe.js",
+      "consumers": [
+        "story-long-write",
+        "story-proposal"
+      ]
+    }
+  ]
+}

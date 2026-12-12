@@ -100,6 +100,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 **流水线：** 长篇 ｜ **位置：** 写作（第 3/3 步）
 
 - 写完去 AI 味：`/story-deslop` ｜ 多视角审查：`/story-review` ｜ 拆参考书：`/story-long-analyze` ｜ 扫榜选题：`/story-long-scan` ｜ 写短篇：`/story-short-write`
+- 候選稿的接受／部分接受／否決與否決記憶：`/story-proposal`（提案存在書裡的 `.story/proposals/`；draft 前先讀 `context` 的否決清單，不要重提）
 - 要拆人物、造型、地点、道具的外观与声线：`/story-assets`（写入 `settings/visual-assets.md`，不在正文流程内自动启动）
 - 要把这些设定写成可复制的设定图／插图提示词：`/story-image-prompts`（写入 `settings/visual-prompts.md`；含书名笔名的封面仍归 `/story-cover`）
 - 要排分镜（视点、揭露顺序、声音、剪接点）或作者要电影感：走 `references/flow-storyboard.md`，由 `story-director` 产出 `outline/storyboard-{NNN}.md`，细纲再按映射表投影

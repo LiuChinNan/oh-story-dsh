@@ -1,0 +1,309 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { describe, it } from "node:test";
+
+const require = createRequire(import.meta.url);
+const scripts = resolve("packages/knowledge/oh-story/skills/story-proposal/scripts");
+const proposals = require(join(scripts, "proposal.js"));
+
+function makeBook() {
+  return mkdtempSync(join(tmpdir(), "proposal-"));
+}
+
+function write(book, rel, text) {
+  const file = join(book, rel);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, text, "utf8");
+  return file;
+}
+
+function withBook(run) {
+  const book = makeBook();
+  try {
+    run(book);
+  } finally {
+    rmSync(book, { recursive: true, force: true });
+  }
+}
+
+describe("target identity", () => {
+  it("parses kind:id and singleton targets", () => {
+    assert.deepEqual(proposals.parseTarget("character:林晚"), { kind: "character", id: "林晚" });
+    assert.deepEqual(proposals.parseTarget("synopsis"), { kind: "synopsis", id: null });
+    assert.equal(proposals.formatTarget({ kind: "outline.volume", id: "2" }), "outline.volume:2");
+  });
+
+  it("refuses unknown kinds, missing ids and unsafe ids", () => {
+    for (const bad of ["nope:x", "character:", "character:../x", "character:a/b", "outline.volume:two", "synopsis:x"]) {
+      assert.throws(() => proposals.parseTarget(bad), proposals.ProposalError, bad);
+    }
+  });
+});
+
+describe("target resolution", () => {
+  it("resolves canonical and legacy settings paths", () => withBook((book) => {
+    write(book, "settings/characters/林晚.md", "canonical\n");
+    const canonical = proposals.resolveTarget(book, proposals.parseTarget("character:林晚"));
+    assert.equal(canonical.relative, "settings/characters/林晚.md");
+    assert.equal(canonical.tracking, false);
+    assert.equal(canonical.apply, "file");
+
+    const legacy = makeBook();
+    try {
+      write(legacy, "設定/角色/林晚.md", "legacy\n");
+      const resolved = proposals.resolveTarget(legacy, proposals.parseTarget("character:林晚"));
+      assert.equal(resolved.relative, "設定/角色/林晚.md");
+    } finally {
+      rmSync(legacy, { recursive: true, force: true });
+    }
+  }));
+
+  it("resolves numbered outline, chapter and tracking targets", () => withBook((book) => {
+    write(book, "outline/volume-02.md", "# volume\n");
+    write(book, "outline/chapter-007.md", "# chapter outline\n");
+    write(book, "chapters/第003章_標題.md", "prose\n");
+    write(book, "tracking/_tracking-state.json", "{}\n");
+
+    assert.equal(proposals.resolveTarget(book, proposals.parseTarget("outline.volume:2")).relative, "outline/volume-02.md");
+    assert.equal(proposals.resolveTarget(book, proposals.parseTarget("outline.chapter:7")).relative, "outline/chapter-007.md");
+    assert.equal(proposals.resolveTarget(book, proposals.parseTarget("chapter:3")).relative, "chapters/第003章_標題.md");
+
+    const tracking = proposals.resolveTarget(book, proposals.parseTarget("tracking.state"));
+    assert.equal(tracking.relative, "tracking/_tracking-state.json");
+    assert.equal(tracking.tracking, true);
+    assert.equal(tracking.apply, "tracking");
+  }));
+
+  it("falls back to the canonical write path when a numbered file is absent", () => withBook((book) => {
+    assert.equal(proposals.resolveTarget(book, proposals.parseTarget("outline.volume:4")).relative, "outline/volume-04.md");
+    assert.equal(proposals.resolveTarget(book, proposals.parseTarget("chapter:5")).relative, "chapters/第005章.md");
+  }));
+});
+
+function sha256(text) {
+  return createHash("sha256").update(text, "utf8").digest("hex");
+}
+
+describe("proposal creation", () => {
+  it("writes a pending proposal with computed target hashes", () => withBook((book) => {
+    write(book, "settings/characters/林晚.md", "舊內容\n");
+    const record = proposals.createProposal(book, {
+      node: "opening.settings",
+      items: [
+        { item_id: "i1", target: "character:林晚", op: "replace", after: "新內容\n" },
+        { item_id: "i2", target: "world:金手指", op: "create", after: "世界觀\n" },
+      ],
+    });
+
+    assert.match(record.id, /^prop-/);
+    assert.equal(record.status, "pending");
+    assert.equal(record.items.length, 2);
+    assert.deepEqual(record.items[0].target, { kind: "character", id: "林晚" });
+    assert.equal(record.items[0].before_sha256, sha256("舊內容\n"));
+    assert.equal(record.items[1].before_sha256, null);
+    assert.equal(record.items[1].path_hint, "settings/world/金手指.md");
+    assert.ok(existsSync(join(book, ".story/proposals/pending", record.id + ".json")));
+
+    assert.deepEqual(proposals.listProposals(book).map((item) => item.id), [record.id]);
+    assert.equal(proposals.showProposal(book, record.id).node, "opening.settings");
+  }));
+
+  it("validates node, target kinds, ops and item ids", () => withBook((book) => {
+    const item = (over) => ({ item_id: "i1", target: "character:甲", op: "replace", after: "x\n", ...over });
+    assert.throws(() => proposals.createProposal(book, { node: "nope", items: [item()] }), /未知的 node/);
+    assert.throws(() => proposals.createProposal(book, { node: "opening.core", items: [item()] }), /不屬於/);
+    assert.throws(() => proposals.createProposal(book, { node: "opening.settings", items: [item({ op: "nope" })] }), /op/);
+    assert.throws(() => proposals.createProposal(book, {
+      node: "opening.settings",
+      items: [item(), item({ target: "world:乙" })],
+    }), /重複/);
+    assert.throws(() => proposals.createProposal(book, {
+      node: "opening.settings",
+      items: [item({ parent_item_id: "i9" })],
+    }), /parent_item_id/);
+  }));
+
+  it("validates the input schema version and ships a JSON schema", () => withBook((book) => {
+    assert.throws(() => proposals.createProposal(book, {
+      schema_version: 1,
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: "x\n" }],
+    }), /schema_version/);
+
+    const file = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/proposal.schema.json");
+    const schema = JSON.parse(readFileSync(file, "utf8"));
+    assert.equal(schema.$id, "story-proposal/v1");
+    assert.equal(schema.$defs.item.properties.after.type, "string");
+  }));
+});
+
+describe("reject and rejected memory", () => {
+  it("keeps a rejected proposal and its reason", () => withBook((book) => {
+    const record = proposals.createProposal(book, {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: "新梗概\n" }],
+    });
+    proposals.rejectProposal(book, record.id, { reason: "方向不對" });
+
+    const shown = proposals.showProposal(book, record.id);
+    assert.equal(shown.status, "rejected");
+    assert.equal(shown.location, "rejected");
+    assert.equal(shown.items[0].status, "rejected");
+    assert.equal(shown.items[0].rejection.reason, "方向不對");
+    assert.deepEqual(proposals.listProposals(book, { status: "pending" }), []);
+  }));
+
+  it("renders rejected memory for one target or node", () => withBook((book) => {
+    const first = proposals.createProposal(book, {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: "被否決的梗概\n" }],
+    });
+    proposals.rejectProposal(book, first.id, { reason: "太老套" });
+    const second = proposals.createProposal(book, {
+      node: "opening.settings",
+      items: [{ item_id: "i1", target: "character:林晚", op: "create", after: "被否決的角色\n" }],
+    });
+    proposals.rejectProposal(book, second.id, { reason: "動機斷裂" });
+
+    const byTarget = proposals.contextFor(book, { target: "synopsis" });
+    assert.match(byTarget, /已否決提案/);
+    assert.match(byTarget, /太老套/);
+    assert.doesNotMatch(byTarget, /動機斷裂/);
+
+    const byNode = proposals.contextFor(book, { node: "opening.settings" });
+    assert.match(byNode, /動機斷裂/);
+    assert.doesNotMatch(byNode, /太老套/);
+  }));
+
+  it("refuses to recreate a rejected item for the same target", () => withBook((book) => {
+    const input = {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: "同一個點子\n" }],
+    };
+    const first = proposals.createProposal(book, input);
+    proposals.rejectProposal(book, first.id, { reason: "不要" });
+
+    assert.throws(() => proposals.createProposal(book, input), /已否決/);
+    assert.ok(proposals.createProposal(book, {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: "不同點子\n" }],
+    }));
+  }));
+});
+
+describe("accept", () => {
+  it("accepts every item, writes targets and backs up existing files", () => withBook((book) => {
+    write(book, "settings/characters/林晚.md", "舊\n");
+    const record = proposals.createProposal(book, {
+      node: "opening.settings",
+      items: [
+        { item_id: "i1", target: "character:林晚", op: "replace", after: "新\n" },
+        { item_id: "i2", target: "world:金手指", op: "create", after: "世界\n" },
+      ],
+    });
+
+    const result = proposals.acceptProposal(book, record.id, { all: true });
+    assert.equal(result.status, "accepted");
+    assert.equal(readFileSync(join(book, "settings/characters/林晚.md"), "utf8"), "新\n");
+    assert.equal(readFileSync(join(book, "settings/world/金手指.md"), "utf8"), "世界\n");
+    assert.equal(proposals.showProposal(book, record.id).location, "accepted");
+    assert.ok(existsSync(join(book, ".story/work/proposal-backup")));
+  }));
+
+  it("accepts part and rejects the rest with a reason", () => withBook((book) => {
+    const record = proposals.createProposal(book, {
+      node: "opening.settings",
+      items: [
+        { item_id: "i1", target: "character:甲", op: "create", after: "甲\n" },
+        { item_id: "i2", target: "character:乙", op: "create", after: "乙\n" },
+      ],
+    });
+
+    const result = proposals.acceptProposal(book, record.id, { items: ["i1"], reason: "乙先不要" });
+    assert.equal(result.status, "partial");
+    assert.equal(result.items[0].status, "accepted");
+    assert.equal(result.items[1].status, "rejected");
+    assert.equal(result.items[1].rejection.reason, "乙先不要");
+    assert.ok(existsSync(join(book, "settings/characters/甲.md")));
+    assert.ok(!existsSync(join(book, "settings/characters/乙.md")));
+    assert.equal(proposals.showProposal(book, record.id).location, "pending");
+  }));
+
+  it("refuses a stale target and writes nothing", () => withBook((book) => {
+    write(book, "settings/characters/甲.md", "原本\n");
+    const record = proposals.createProposal(book, {
+      node: "opening.settings",
+      items: [{ item_id: "i1", target: "character:甲", op: "replace", after: "提案\n" }],
+    });
+    write(book, "settings/characters/甲.md", "別人改過\n");
+
+    assert.throws(() => proposals.acceptProposal(book, record.id, { all: true }), /衝突/);
+    assert.equal(readFileSync(join(book, "settings/characters/甲.md"), "utf8"), "別人改過\n");
+    assert.equal(proposals.showProposal(book, record.id).location, "pending");
+  }));
+
+  it("refuses tracking targets and records external decisions without writing", () => withBook((book) => {
+    write(book, "tracking/_tracking-state.json", "{}\n");
+    const tracking = proposals.createProposal(book, {
+      node: "volume.checkup",
+      items: [{ item_id: "i1", target: "tracking.state", op: "replace", after: "{}\n" }],
+    });
+    assert.throws(() => proposals.acceptProposal(book, tracking.id, { all: true }), /tracking_commit/);
+    assert.equal(readFileSync(join(book, "tracking/_tracking-state.json"), "utf8"), "{}\n");
+
+    const external = proposals.createProposal(book, {
+      node: "closing.cover",
+      items: [{ item_id: "i1", target: "cover", op: "create", after: "封面提示詞\n" }],
+    });
+    const result = proposals.acceptProposal(book, external.id, { all: true });
+    assert.equal(result.status, "accepted");
+    assert.equal(result.items[0].status, "accepted");
+    assert.equal(existsSync(join(book, "covers")), false);
+  }));
+});
+
+describe("node decisions", () => {
+  it("reports the latest attempt per node", () => withBook((book) => {
+    const first = proposals.createProposal(book, {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: "a\n" }],
+    });
+    proposals.rejectProposal(book, first.id, { reason: "不行" });
+    const second = proposals.createProposal(book, {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: "b\n" }],
+    });
+    proposals.acceptProposal(book, second.id, { all: true });
+    proposals.createProposal(book, {
+      node: "opening.book-outline",
+      items: [{ item_id: "i1", target: "outline.book", op: "replace", after: "c\n" }],
+    });
+
+    const decisions = proposals.nodeDecisions(book);
+    const core = decisions.find((entry) => entry.node === "opening.core");
+    assert.equal(core.status, "accepted");
+    assert.equal(core.attempt, 2);
+    assert.equal(decisions.find((entry) => entry.node === "opening.book-outline").status, "pending");
+    assert.equal(decisions.find((entry) => entry.node === "opening.settings"), undefined);
+  }));
+});
+
+describe("cli", () => {
+  it("creates, accepts and refuses unknown commands", () => withBook((book) => {
+    const input = write(book, "input.json", JSON.stringify({
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: "梗概\n" }],
+    }));
+    assert.equal(proposals.main(["create", "--book", book, "--input", input]), 0);
+    const pending = readFileSync(join(book, ".story/proposals/pending", readdirSync(join(book, ".story/proposals/pending"))[0]), "utf8");
+    const id = JSON.parse(pending).id;
+
+    assert.equal(proposals.main(["accept", "--book", book, "--id", id, "--all"]), 0);
+    assert.equal(readFileSync(join(book, "settings/synopsis.md"), "utf8"), "梗概\n");
+    assert.equal(proposals.main(["nope"]), 2);
+  }));
+});
