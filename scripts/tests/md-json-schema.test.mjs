@@ -139,17 +139,17 @@ describe("Oh Story Markdown-to-JSON schema", () => {
   it("has a validator that accepts valid nodes and rejects invalid ones", () => {
     assert.deepEqual(validate(schema, {}), []);
     assert.deepEqual(validate(schema, { 主分类: { 规则: "必选。", 候选值: ["a", "b"] } }), []);
-    assert.deepEqual(validate(schema, { $text: ["a"], $list: ["b"], $code: [{ lang: "bash", text: "x" }] }), []);
-    assert.deepEqual(validate(schema, { $table: [[{ a: "x", n: 18, f: 1.5, b: true, z: null }]] }), []);
-    assert.deepEqual(validate(schema, { $table: [[]] }), []);
+    assert.deepEqual(validate(schema, { md_text: ["a"], md_list: ["b"], md_code: [{ lang: "bash", text: "x" }] }), []);
+    assert.deepEqual(validate(schema, { md_table: [[{ a: "x", n: 18, f: 1.5, b: true, z: null }]] }), []);
+    assert.deepEqual(validate(schema, { md_table: [[]] }), []);
     assert.notDeepEqual(validate(schema, 42), []);
-    assert.notDeepEqual(validate(schema, { $text: [1] }), []);
-    assert.notDeepEqual(validate(schema, { $list: [{}] }), []);
-    assert.notDeepEqual(validate(schema, { $table: [{ a: "x" }] }), []);
-    assert.notDeepEqual(validate(schema, { $table: [[{ a: {} }]] }), []);
-    assert.notDeepEqual(validate(schema, { $code: [{ lang: "bash" }] }), []);
+    assert.notDeepEqual(validate(schema, { md_text: [1] }), []);
+    assert.notDeepEqual(validate(schema, { md_list: [{}] }), []);
+    assert.notDeepEqual(validate(schema, { md_table: [{ a: "x" }] }), []);
+    assert.notDeepEqual(validate(schema, { md_table: [[{ a: {} }]] }), []);
+    assert.notDeepEqual(validate(schema, { md_code: [{ lang: "bash" }] }), []);
     assert.notDeepEqual(validate(schema, { section: 1.5 }), []);
-    assert.notDeepEqual(validate(schema, { $meta: { key: 7 } }), []);
+    assert.notDeepEqual(validate(schema, { md_meta: { key: 7 } }), []);
   });
 
   it("accepts every converted data file", () => {
@@ -184,7 +184,7 @@ describe("Oh Story Markdown-to-JSON schema", () => {
           return;
         }
         for (const [key, value] of Object.entries(node)) {
-          if (key === "$table") tables += value.length;
+          if (key === "md_table") tables += value.length;
           visit(value);
         }
       };
@@ -218,7 +218,7 @@ describe("Markdown table nodes", () => {
   it("normalizes the header and turns every row into an object", () => {
     const parsed = parseMarkdown("# T\n\n| 名称 | `值` |\n| --- | --- |\n| a | 1 |\n| b | 2 |\n");
     assert.equal(parsed.ok, true);
-    assert.deepEqual(parsed.tree.T.$table, [
+    assert.deepEqual(parsed.tree.T.md_table, [
       [{ 名称: "a", 值: 1 }, { 名称: "b", 值: 2 }]
     ]);
   });
@@ -226,13 +226,13 @@ describe("Markdown table nodes", () => {
   it("keeps an escaped pipe as cell content instead of a column break", () => {
     const parsed = parseMarkdown("| a | b |\n| --- | --- |\n| x \\| y | z |\n");
     assert.equal(parsed.ok, true);
-    assert.deepEqual(parsed.tree.$table[0][0], { a: "x | y", b: "z" });
+    assert.deepEqual(parsed.tree.md_table[0][0], { a: "x | y", b: "z" });
   });
 
   it("does not split a pipe inside inline code", () => {
     const parsed = parseMarkdown("| a | b |\n| --- | --- |\n| `x | y` | z |\n");
     assert.equal(parsed.ok, true);
-    assert.deepEqual(parsed.tree.$table[0][0], { a: "`x | y`", b: "z" });
+    assert.deepEqual(parsed.tree.md_table[0][0], { a: "`x | y`", b: "z" });
   });
 
   it("types an unambiguous cell literal and keeps anything else a string", () => {
@@ -240,7 +240,7 @@ describe("Markdown table nodes", () => {
       "| n | f | b | z | d | t | s |\n| --- | --- | --- | --- | --- | --- | --- |\n| 18 | 1.5 | true | null | 2026-10-25 | 007 | 最多选4个 |\n"
     );
     assert.equal(parsed.ok, true);
-    assert.deepEqual(parsed.tree.$table[0][0], {
+    assert.deepEqual(parsed.tree.md_table[0][0], {
       n: 18,
       f: 1.5,
       b: true,
@@ -254,21 +254,21 @@ describe("Markdown table nodes", () => {
   it("keeps a table without data rows as an empty row array", () => {
     const parsed = parseMarkdown("| a | b |\n| --- | --- |\n");
     assert.equal(parsed.ok, true);
-    assert.deepEqual(parsed.tree.$table, [[]]);
+    assert.deepEqual(parsed.tree.md_table, [[]]);
   });
 
   it("keeps a table under its child heading instead of flattening it", () => {
     const parsed = parseMarkdown("# T\n\n## C\n\n| a |\n| --- |\n| x |\n");
     assert.equal(parsed.ok, true);
-    assert.deepEqual(parsed.tree.T.C.$table, [[{ a: "x" }]]);
-    assert.equal(parsed.tree.T.$table, undefined);
+    assert.deepEqual(parsed.tree.T.C.md_table, [[{ a: "x" }]]);
+    assert.equal(parsed.tree.T.md_table, undefined);
   });
 
   it("keeps a table next to a list in the same section", () => {
     const parsed = parseMarkdown("# S\n\n- item\n\n| a |\n| --- |\n| x |\n");
     assert.equal(parsed.ok, true);
-    assert.deepEqual(parsed.tree.S.$list, ["item"]);
-    assert.deepEqual(parsed.tree.S.$table, [[{ a: "x" }]]);
+    assert.deepEqual(parsed.tree.S.md_list, ["item"]);
+    assert.deepEqual(parsed.tree.S.md_table, [[{ a: "x" }]]);
   });
 
   it("is unparsable without a separator row", () => {

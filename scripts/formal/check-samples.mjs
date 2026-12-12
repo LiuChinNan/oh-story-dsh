@@ -75,13 +75,13 @@ function compare(left, right, path, differences) {
 
 function renderNode(node, depth, lines) {
   for (const [key, value] of Object.entries(node)) {
-    if (key === "$meta") continue;
-    if (key === "$text") {
+    if (key === "md_meta") continue;
+    if (key === "md_text") {
       for (const text of value) lines.push(text, "");
-    } else if (key === "$list") {
+    } else if (key === "md_list") {
       for (const item of value) lines.push(`- ${item}`);
       lines.push("");
-    } else if (key === "$table") {
+    } else if (key === "md_table") {
       const escape = (cell) => String(cell).replace(/\|/gu, "\\|");
       for (const table of value) {
         const header = table.length > 0 ? Object.keys(table[0]) : [];
@@ -93,7 +93,7 @@ function renderNode(node, depth, lines) {
         }
         lines.push("");
       }
-    } else if (key === "$code") {
+    } else if (key === "md_code") {
       for (const block of value) lines.push("```" + block.lang, block.text, "```", "");
     } else if (Array.isArray(value)) {
       lines.push(`${key}：${value.join("、")}`, "");
@@ -108,11 +108,11 @@ function renderNode(node, depth, lines) {
 
 function renderMarkdown(tree) {
   const lines = [];
-  const meta = tree.$meta;
+  const meta = tree.md_meta;
   if (meta !== undefined) {
     lines.push("---");
     for (const [key, value] of Object.entries(meta)) {
-      if (key === "$lines") for (const line of value) lines.push(line);
+      if (key === "md_lines") for (const line of value) lines.push(line);
       else lines.push(`${key}: ${value}`);
     }
     lines.push("---", "");
@@ -149,23 +149,23 @@ for (const entry of converted) {
     continue;
   }
 
-  // 1. Full-content comparison. $meta is compared separately because reference updates are
+  // 1. Full-content comparison. md_meta is compared separately because reference updates are
   //    expected there; every other key must match exactly, including key order.
   const mdBody = { ...parsed.tree };
   const jsonBody = { ...jsonTree };
-  delete mdBody.$meta;
-  delete jsonBody.$meta;
+  delete mdBody.md_meta;
+  delete jsonBody.md_meta;
   const differences = [];
   compare(mdBody, jsonBody, "body", differences);
 
   // 2. The intentional metadata edits: a reference value may only gain .json for its .md.
   const metaUpdates = [];
   const metaDiffs = [];
-  const mdMeta = parsed.tree.$meta ?? {};
-  const jsonMeta = jsonTree.$meta ?? {};
-  compare(mdMeta, jsonMeta, "$meta", metaDiffs);
+  const mdMeta = parsed.tree.md_meta ?? {};
+  const jsonMeta = jsonTree.md_meta ?? {};
+  compare(mdMeta, jsonMeta, "md_meta", metaDiffs);
   for (const line of metaDiffs) {
-    const match = /^\$meta\.([^:]+): (".*") vs (".*")$/u.exec(line);
+    const match = /^md_meta\.([^:]+): (".*") vs (".*")$/u.exec(line);
     if (match !== null && JSON.parse(match[3]) === JSON.parse(match[2]).replaceAll(".md", ".json")) {
       metaUpdates.push(`${match[1]}: .md -> .json`);
     } else {
@@ -186,7 +186,7 @@ for (const entry of converted) {
     + `content diff ${differences.length}; meta reference updates ${metaUpdates.length}; round-trip diff ${roundTrip.length}`
   );
   for (const line of [...differences, ...roundTrip]) console.log(`  ${line}`);
-  for (const line of metaUpdates) console.log(`  intentional $meta update: ${line}`);
+  for (const line of metaUpdates) console.log(`  intentional md_meta update: ${line}`);
 }
 
 const label = failures === 0 ? `ALL ${converted.length} CONVERTED FILES EQUIVALENT` : `${failures} FILE(S) FAILED`;

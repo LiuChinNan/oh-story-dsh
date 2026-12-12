@@ -3239,13 +3239,13 @@
     },
     "totals": {
       "keys": 1065,
-      "definitions": 2137,
-      "references": 4240,
+      "definitions": 2135,
+      "references": 4246,
       "orphans": 157,
       "codeUsages": 256,
       "byCategory": {
         "skill": 851,
-        "reference": 4181,
+        "reference": 4185,
         "data": 108,
         "script": 1237,
         "other": 0
@@ -5678,7 +5678,8 @@
             "path": "agent 参考资料 profile 契约 > common",
             "valueClasses": [
               "description",
-              "literal"
+              "literal",
+              "template"
             ],
             "types": [
               "string"
@@ -5720,7 +5721,8 @@
         ],
         "valueClasses": [
           "description",
-          "literal"
+          "literal",
+          "template"
         ],
         "types": [
           "string"
@@ -19048,6 +19050,11 @@
             "category": "data"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/references/flow-drafting.md",
+            "line": 89,
+            "category": "reference"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/flow-opening-plan.md",
             "line": 228,
             "category": "reference"
@@ -19270,6 +19277,11 @@
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/agent-references/agent-quality.md",
             "line": 22,
+            "category": "reference"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-setup/references/agent-references/flow-drafting.md",
+            "line": 85,
             "category": "reference"
           },
           {
@@ -19680,7 +19692,7 @@
         ],
         "categories": {
           "skill": 17,
-          "reference": 95,
+          "reference": 97,
           "data": 17,
           "script": 64,
           "other": 0
@@ -21620,7 +21632,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/flow-drafting.md",
-            "line": 90,
+            "line": 91,
             "kind": "heading",
             "raw": "6. 写前看参考片段与长篇真 AI 味自查",
             "path": "正文写作、日更调度与竖屏网感(flow-drafting) > 正文笔法与竖屏网感 > 写前看参考片段与长篇真 ai 味自查",
@@ -28701,7 +28713,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/flow-drafting.md",
-            "line": 99,
+            "line": 100,
             "kind": "heading",
             "raw": "7. 名家分层与细纲拆解",
             "path": "正文写作、日更调度与竖屏网感(flow-drafting) > 正文笔法与竖屏网感 > 名家分层与细纲拆解",
@@ -57341,7 +57353,7 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/flow-drafting.md",
-            "line": 94,
+            "line": 95,
             "category": "reference"
           },
           {
@@ -62844,6 +62856,11 @@
             "category": "reference"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/references/flow-drafting.md",
+            "line": 89,
+            "category": "reference"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/flow-opening-plan.md",
             "line": 59,
             "category": "reference"
@@ -63664,6 +63681,11 @@
             "category": "reference"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-setup/references/agent-references/flow-drafting.md",
+            "line": 85,
+            "category": "reference"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/agent-references/flow-opening-plan.md",
             "line": 59,
             "category": "reference"
@@ -64416,7 +64438,7 @@
         ],
         "categories": {
           "skill": 35,
-          "reference": 314,
+          "reference": 316,
           "data": 22,
           "script": 79,
           "other": 0
@@ -69805,33 +69827,11 @@
         ],
         "definitions": [
           {
-            "file": "packages/knowledge/oh-story/skills/story-long-write/references/locale-zh-tw.md",
-            "line": 3,
-            "kind": "field",
-            "raw": "適用",
-            "path": "繁體中文(台灣)locale 標準 > 適用",
-            "valueClasses": [
-              "description"
-            ],
-            "types": []
-          },
-          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/output-spec.md",
             "line": 3,
             "kind": "field",
             "raw": "適用",
             "path": "正文輸出規格(output-spec) > 適用",
-            "valueClasses": [
-              "description"
-            ],
-            "types": []
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-setup/references/agent-references/locale-zh-tw.md",
-            "line": 3,
-            "kind": "field",
-            "raw": "適用",
-            "path": "繁體中文(台灣)locale 標準 > 適用",
             "valueClasses": [
               "description"
             ],
@@ -69845,6 +69845,11 @@
             "category": "data"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/references/locale-zh-tw.md",
+            "line": 3,
+            "category": "reference"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
             "line": 789,
             "category": "script"
@@ -69853,6 +69858,11 @@
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
             "line": 868,
             "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-setup/references/agent-references/locale-zh-tw.md",
+            "line": 3,
+            "category": "reference"
           }
         ],
         "categories": {
@@ -69864,8 +69874,7 @@
         },
         "orphanDefinition": false,
         "paths": [
-          "正文輸出規格(output-spec) > 適用",
-          "繁體中文(台灣)locale 標準 > 適用"
+          "正文輸出規格(output-spec) > 適用"
         ],
         "valueClasses": [
           "description"
@@ -78850,27 +78859,27 @@
   },
   "nodeClasses": {
     "ObjectNode": "A heading section: reserved $-keys hold blocks; every other key is a nested section, a keyed text value, or a list value.",
-    "ListNode": "An array block: $list items or an enumeration such as 候选值.",
+    "ListNode": "An array block: md_list items or an enumeration such as 候选值.",
     "TextNode": "A prose string (single- or multi-line) kept verbatim.",
     "TableNode": "A Markdown table: the normalized header plus one object per data row, keyed by header name.",
     "ScalarNode": "A string whose content is a scalar literal (integer, float, boolean, null, or ISO date); the converter keeps it a string, so the class records the inferred shape instead of coercing."
   },
   "totals": {
     "files": 190,
-    "keys": 2137,
+    "keys": 2135,
     "headings": 1918,
-    "fields": 219,
+    "fields": 217,
     "values": 10382,
-    "typedValues": 2622,
+    "typedValues": 2620,
     "emptySections": 5,
     "colon": {
       "none": 1551,
-      "fullwidth": 572,
+      "fullwidth": 570,
       "halfwidth": 14,
       "both": 0
     },
     "language": {
-      "zh": 1715,
+      "zh": 1713,
       "en": 36,
       "mixed": 386,
       "none": 0
@@ -78878,14 +78887,14 @@
     "shapes": {
       "child": 443,
       "list": 1264,
-      "single": 937,
+      "single": 935,
       "multi": 302
     },
     "shapeSets": {
       "none": 5,
       "list+multi+single": 45,
       "child+multi": 5,
-      "single": 338,
+      "single": 336,
       "child": 208,
       "list": 798,
       "multi+single": 76,
@@ -78900,18 +78909,18 @@
     "tables": 163,
     "tableRows": 927,
     "valueClasses": {
-      "literal": 2583,
-      "template": 724,
+      "literal": 2581,
+      "template": 726,
       "description": 7036,
       "example": 39
     },
     "types": {
-      "string": 2599,
+      "string": 2597,
       "unknown": 12,
       "integer": 11
     },
     "typeSets": {
-      "string": 2599,
+      "string": 2597,
       "unknown": 12,
       "integer": 11
     },
@@ -81960,16 +81969,14 @@
               "text": "短篇或输出 `manuscript.md` 时必读"
             },
             {
-              "class": "literal",
-              "type": [
-                "string"
-              ],
-              "text": "`story-setup/references/agent-references/locale-zh-tw.md`"
+              "class": "template",
+              "type": null,
+              "text": "`story-setup/references/agent-references/locale-{en\\|zh-cn\\|zh-tw}.md` 单份"
             },
             {
               "class": "description",
               "type": null,
-              "text": "语言为 zh-TW 或读者在台湾时**必读**（繁体专用字、全形标点、引号与破折号形状、量词「隻」、繁简转换；本书文风对引号另有裁决时从其裁决，同一稿不得两套混用）"
+              "text": "**写作与改写前必读**，按正文语言命中 1 份（未明示时取 spec_language；该语言份未建立时回报缺失，不套用他语言）：专用字、全形标点、引号与破折号形状、量词与繁简转换；本书文风对引号另有裁决时从其裁决，同一稿不得两套混用"
             },
             {
               "class": "literal",
@@ -103742,9 +103749,9 @@
               "text": "定角色个性／技能／欲望／性欲类型、生成 NPC、排卷纲事件或查好感关系时，读 `references/story-sim.md`，数据走 `node {skill 根}/scripts/story-sim.js`。个人状态在 `tracking/personal/<slug>.json`，主账仍是 `tracking/_tracking-state.json`，只单向读取、不回写；未满 18 岁的角色不得有三围、性欲类型或成人事件，由 linter 硬挡。"
             },
             {
-              "class": "description",
+              "class": "template",
               "type": null,
-              "text": "派 `story-architect` 时主会话读对应流程手册与 `agent-calls.md`；派 `narrative-writer` 时由它按自身读取表读，不得用临时 prompt 替代。写正文/改稿前读本书 `settings/style.md`；语言为 zh-TW 或读者在台湾时另读 `references/locale-zh-tw.md`（繁体专用字、全形标点、引号与破折号形状、量词「隻」、繁简转换；本书文风对引号另有裁决时从其裁决，但同一稿不得两套混用）。"
+              "text": "派 `story-architect` 时主会话读对应流程手册与 `agent-calls.md`；派 `narrative-writer` 时由它按自身读取表读，不得用临时 prompt 替代。写正文/改稿前读本书 `settings/style.md`；按正文语言命中 `references/locale-{en|zh-cn|zh-tw}.md` 的 1 份（未明示时取 spec_language；该语言份未建立时回报缺失，不套用他语言），内容为专用字、全形标点、引号与破折号形状、量词与繁简转换；本书文风对引号另有裁决时从其裁决，但同一稿不得两套混用。"
             },
             {
               "class": "description",
@@ -107750,12 +107757,17 @@
               "class": "description",
               "type": null,
               "text": "分镜投影出的细纲若被写成镜头流水账，`story-deslop` 的「长篇干硬镜头叙述」分支会判缺陷；回细纲重排，不在正文里补救。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "叙述者的位置也在這一族裡——客观描述角色行动和环境，不替角色感受，让对话和动作传递情绪，不做心理分析旁白；不在对话中插入旁白解释角色情感——让读者从语气和用词判断；叙述者不评论人物，也不替读者下结论——没写这一项时，模型会预设成「温和的旁白」，在章尾冒出感悟。落到硬规则：标题行以外的正文不得出现「读者」等写作工程词，改成角色能感知的故事内具体事件或相对时间。"
             }
           ]
         },
         {
           "kind": "heading",
-          "line": 90,
+          "line": 91,
           "raw": "6. 写前看参考片段与长篇真 AI 味自查",
           "normalized": "写前看参考片段与长篇真 ai 味自查",
           "language": "mixed",
@@ -107788,7 +107800,7 @@
             {
               "class": "template",
               "type": null,
-              "text": "段间单 `\\n` 不空行、无缩进、正文无 `**`、引号统一（默认 `“…”` 内 `‘…’`）、标题外零工程词（本章/上章/前文/伏笔/细纲/读者）。 段落标记 `<p id point cast>` 与细纲点号见 `references/output-spec.md`；`cast` 只放标记与细纲，正文不写代号。"
+              "text": "段间单 `\\n` 不空行、无缩进、正文无 `**`、引号统一（默认「」内『』；不得用“ ”）、标题外零工程词（本章/上章/前文/伏笔/细纲/读者）。 段落标记 `<p id point cast>` 与细纲点号见 `references/output-spec.md`；`cast` 只放标记与细纲，正文不写代号。"
             },
             {
               "class": "description",
@@ -107809,7 +107821,7 @@
         },
         {
           "kind": "heading",
-          "line": 99,
+          "line": 100,
           "raw": "7. 名家分层与细纲拆解",
           "normalized": "名家分层与细纲拆解",
           "language": "zh",
@@ -129467,33 +129479,7 @@
             {
               "class": "description",
               "type": null,
-              "text": "以台灣繁體中文寫作的正文、設定與大綱。本檔管「字與標點的正確性」；段落與對話的形狀照 `format-and-structure.md`。優先序：本書文風 > 本檔 > 通用預設——本書文風若對標點或引號另有裁決，從其裁決，但同一份稿件仍只用一套。"
-            }
-          ]
-        },
-        {
-          "kind": "field",
-          "line": 3,
-          "raw": "適用",
-          "normalized": "適用",
-          "language": "zh",
-          "colon": "fullwidth",
-          "path": [
-            "繁體中文(台灣)locale 標準",
-            "適用"
-          ],
-          "shapes": [
-            "single"
-          ],
-          "valueClasses": [
-            "description"
-          ],
-          "types": [],
-          "values": [
-            {
-              "class": "description",
-              "type": null,
-              "text": "以台灣繁體中文寫作的正文、設定與大綱。本檔管「字與標點的正確性」；段落與對話的形狀照 `format-and-structure.md`。優先序：本書文風 > 本檔 > 通用預設——本書文風若對標點或引號另有裁決，從其裁決，但同一份稿件仍只用一套。"
+              "text": "本檔是 locale 包的一份，檔名照正文語言碼取小寫（locale-zh-tw／locale-zh-cn／locale-en）；其他語言份未建立時回報缺失，不套用本檔。適用：以台灣繁體中文寫作的正文、設定與大綱。本檔管「字與標點的正確性」；段落與對話的形狀照 `format-and-structure.md`。優先序：本書文風 > 本檔 > 通用預設——本書文風若對標點或引號另有裁決，從其裁決，但同一份稿件仍只用一套。"
             }
           ]
         },
@@ -139060,7 +139046,8 @@
           ],
           "valueClasses": [
             "description",
-            "literal"
+            "literal",
+            "template"
           ],
           "types": [
             "string"
@@ -139098,16 +139085,14 @@
               "text": "判断目标读者、平台与期待"
             },
             {
-              "class": "literal",
-              "type": [
-                "string"
-              ],
-              "text": "[locale-zh-tw.md](locale-zh-tw.md)"
+              "class": "template",
+              "type": null,
+              "text": "[locale-{en|zh-cn|zh-tw}.md](locale-zh-tw.md) 单份"
             },
             {
               "class": "description",
               "type": null,
-              "text": "语言为 zh-TW 或读者在台湾时；核对繁体专用字、全形标点、引号与破折号形状、量词与繁简转换"
+              "text": "按正文语言命中 1 份（未明示时取 spec_language；该语言份未建立时回报缺失，不套用他语言）；核对专用字、全形标点、引号与破折号形状、量词与繁简转换"
             }
           ]
         },
@@ -142979,9 +142964,14 @@
               "text": "「这不是恶战。是算力碾压。他瞳孔缩至临界点，系统日志刷屏。」→ ✅：「青砖渗黑血，老道把桃木剑往地上一插：『行，撞上硬茬了。』」"
             },
             {
-              "class": "template",
+              "class": "description",
               "type": null,
-              "text": "段间单 `\\n` 不空行、无缩进、正文无 `**`、引号统一（默认 `“…”` 内 `‘…’`）、标题外零工程词（本章/上章/前文/伏笔/细纲/读者）。"
+              "text": "段间单 `\\n` 不空行、无缩进、正文无 `**`、引号统一（默认「」内『』；不得用“ ”）、标题外零工程词（本章/上章/前文/伏笔/细纲/读者）。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "叙述者的位置也在這一族裡——客观描述角色行动和环境，不替角色感受，让对话和动作传递情绪，不做心理分析旁白；不在对话中插入旁白解释角色情感——让读者从语气和用词判断；叙述者不评论人物，也不替读者下结论——没写这一项时，模型会预设成「温和的旁白」，在章尾冒出感悟。落到硬规则：标题行以外的正文不得出现「读者」等写作工程词，改成角色能感知的故事内具体事件或相对时间。"
             },
             {
               "class": "description",
@@ -164134,33 +164124,7 @@
             {
               "class": "description",
               "type": null,
-              "text": "以台灣繁體中文寫作的正文、設定與大綱。本檔管「字與標點的正確性」；段落與對話的形狀照 `format-and-structure.md`。優先序：本書文風 > 本檔 > 通用預設——本書文風若對標點或引號另有裁決，從其裁決，但同一份稿件仍只用一套。"
-            }
-          ]
-        },
-        {
-          "kind": "field",
-          "line": 3,
-          "raw": "適用",
-          "normalized": "適用",
-          "language": "zh",
-          "colon": "fullwidth",
-          "path": [
-            "繁體中文(台灣)locale 標準",
-            "適用"
-          ],
-          "shapes": [
-            "single"
-          ],
-          "valueClasses": [
-            "description"
-          ],
-          "types": [],
-          "values": [
-            {
-              "class": "description",
-              "type": null,
-              "text": "以台灣繁體中文寫作的正文、設定與大綱。本檔管「字與標點的正確性」；段落與對話的形狀照 `format-and-structure.md`。優先序：本書文風 > 本檔 > 通用預設——本書文風若對標點或引號另有裁決，從其裁決，但同一份稿件仍只用一套。"
+              "text": "本檔是 locale 包的一份，檔名照正文語言碼取小寫（locale-zh-tw／locale-zh-cn／locale-en）；其他語言份未建立時回報缺失，不套用本檔。適用：以台灣繁體中文寫作的正文、設定與大綱。本檔管「字與標點的正確性」；段落與對話的形狀照 `format-and-structure.md`。優先序：本書文風 > 本檔 > 通用預設——本書文風若對標點或引號另有裁決，從其裁決，但同一份稿件仍只用一套。"
             }
           ]
         },

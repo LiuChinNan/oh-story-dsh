@@ -39,12 +39,12 @@ export const SCHEMA_VERSION = 1;
 
 /** Reserved keys used for non-heading blocks so they can never collide with a heading. */
 const RESERVED = {
-  meta: "$meta",
-  text: "$text",
-  list: "$list",
-  table: "$table",
-  code: "$code",
-  level: "$level"
+  meta: "md_meta",
+  text: "md_text",
+  list: "md_list",
+  table: "md_table",
+  code: "md_code",
+  level: "md_level"
 };
 
 /** A catalog paragraph `候选值：A、B、C` is an enumeration, not prose. */
@@ -178,7 +178,7 @@ function parseMeta(lines) {
   for (const line of lines) {
     const separator = line.indexOf(": ");
     if (separator > 0) addKey(meta, line.slice(0, separator), line.slice(separator + 2));
-    else if (line.trim() !== "") pushArray(meta, "$lines", line);
+    else if (line.trim() !== "") pushArray(meta, "md_lines", line);
   }
   return meta;
 }
@@ -202,7 +202,7 @@ function keyValue(text) {
  * Parse one Markdown document into a nested tree. Returns `{ ok: false, reason }` instead of
  * guessing when the document cannot be represented faithfully (unclosed frontmatter, unclosed
  * code fence, empty heading). A heading that skips a level (# followed by ###) is attached to
- * its nearest shallower ancestor and keeps its original level under `$level`, so the level is
+ * its nearest shallower ancestor and keeps its original level under `md_level`, so the level is
  * recorded instead of rejected.
  */
 export function parseMarkdown(text) {
@@ -284,7 +284,7 @@ export function parseMarkdown(text) {
       const title = heading[2].trim();
       if (title === "") return { ok: false, reason: `empty heading at line ${String(index + 1)}` };
       while (stack[stack.length - 1].level >= level) stack.pop();
-      // A skipped level attaches to the nearest shallower ancestor; $level keeps the original
+      // A skipped level attaches to the nearest shallower ancestor; md_level keeps the original
       // level so rendering can reproduce the source heading instead of the tree depth.
       const ancestor = stack[stack.length - 1];
       const node = level > ancestor.level + 1 ? { [RESERVED.level]: level } : {};
@@ -436,7 +436,7 @@ export const KEY_SHAPES = ["child", "list", "single", "multi"];
 export const VALUE_TYPES = ["integer", "float", "boolean", "null", "date", "string", "unknown"];
 export const NODE_CLASSES = {
   ObjectNode: "A heading section: reserved $-keys hold blocks; every other key is a nested section, a keyed text value, or a list value.",
-  ListNode: "An array block: $list items or an enumeration such as 候选值.",
+  ListNode: "An array block: md_list items or an enumeration such as 候选值.",
   TextNode: "A prose string (single- or multi-line) kept verbatim.",
   TableNode: "A Markdown table: the normalized header plus one object per data row, keyed by header name.",
   ScalarNode: "A string whose content is a scalar literal (integer, float, boolean, null, or ISO date); the converter keeps it a string, so the class records the inferred shape instead of coercing."

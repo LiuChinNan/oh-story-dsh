@@ -61,7 +61,7 @@ function referenceMeta(name) {
   const filePath = path.join(REFERENCES, name);
   if (!name.endsWith(".json")) return frontmatter(filePath);
   const data = JSON.parse(readUtf8(filePath));
-  return data && typeof data.$meta === "object" && data.$meta !== null ? data.$meta : {};
+  return data && typeof data.md_meta === "object" && data.md_meta !== null ? data.md_meta : {};
 }
 
 function loadSpec(platform, workType) {

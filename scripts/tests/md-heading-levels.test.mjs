@@ -4,16 +4,16 @@ import { describe, it } from "node:test";
 import { parseMarkdown } from "../md-data-to-json.mjs";
 
 // A heading that skips a level is attached to its nearest shallower ancestor and keeps its
-// original level under $level, so a document with a jump is parsed instead of rejected and
+// original level under md_level, so a document with a jump is parsed instead of rejected and
 // nothing about the source heading is lost.
 
 /** Render a parsed tree back to Markdown, restoring each heading's original level. */
 function render(tree) {
   const lines = [];
-  if (tree.$meta !== undefined) {
+  if (tree.md_meta !== undefined) {
     lines.push("---");
-    for (const [key, value] of Object.entries(tree.$meta)) {
-      if (key === "$lines") for (const line of value) lines.push(line);
+    for (const [key, value] of Object.entries(tree.md_meta)) {
+      if (key === "md_lines") for (const line of value) lines.push(line);
       else lines.push(`${key}: ${value}`);
     }
     lines.push("---", "");
@@ -24,12 +24,12 @@ function render(tree) {
 
 function renderNode(node, parentLevel, lines) {
   for (const [key, value] of Object.entries(node)) {
-    if (key === "$meta" || key === "$level") continue;
-    if (key === "$text") {
+    if (key === "md_meta" || key === "md_level") continue;
+    if (key === "md_text") {
       for (const text of value) lines.push(text, "");
       continue;
     }
-    if (key === "$list") {
+    if (key === "md_list") {
       for (const item of value) {
         const [first, ...rest] = item.split("\n");
         lines.push(`- ${first}`);
@@ -38,7 +38,7 @@ function renderNode(node, parentLevel, lines) {
       continue;
     }
     if (value !== null && typeof value === "object" && !Array.isArray(value)) {
-      const level = Object.prototype.hasOwnProperty.call(value, "$level") ? value.$level : parentLevel + 1;
+      const level = Object.prototype.hasOwnProperty.call(value, "md_level") ? value.md_level : parentLevel + 1;
       lines.push(`${"#".repeat(level)} ${key}`, "");
       renderNode(value, level, lines);
       continue;
@@ -47,11 +47,11 @@ function renderNode(node, parentLevel, lines) {
   }
 }
 
-/** Original level of every heading, reconstructed from $level or the parent level. */
+/** Original level of every heading, reconstructed from md_level or the parent level. */
 function originalLevels(node, parentLevel, found) {
   for (const [key, value] of Object.entries(node)) {
-    if (key.startsWith("$") || value === null || typeof value !== "object" || Array.isArray(value)) continue;
-    const level = Object.prototype.hasOwnProperty.call(value, "$level") ? value.$level : parentLevel + 1;
+    if (key === "md_meta" || key.startsWith("$") || value === null || typeof value !== "object" || Array.isArray(value)) continue;
+    const level = Object.prototype.hasOwnProperty.call(value, "md_level") ? value.md_level : parentLevel + 1;
     found.push({ key, level });
     originalLevels(value, level, found);
   }
@@ -59,31 +59,31 @@ function originalLevels(node, parentLevel, found) {
 }
 
 describe("heading level jumps", () => {
-  it("attaches a jumped heading to the nearest shallower ancestor and records $level", () => {
+  it("attaches a jumped heading to the nearest shallower ancestor and records md_level", () => {
     const parsed = parseMarkdown("# A\n\n## B\n\n#### D\n\ntext\n");
     assert.equal(parsed.ok, true);
-    assert.deepEqual(parsed.tree, { A: { B: { D: { $level: 4, $text: ["text"] } } } });
+    assert.deepEqual(parsed.tree, { A: { B: { D: { md_level: 4, md_text: ["text"] } } } });
   });
 
   it("records the original level for a first heading that starts below level 1", () => {
     const parsed = parseMarkdown("## A\n\nbody\n");
     assert.equal(parsed.ok, true);
-    assert.deepEqual(parsed.tree, { A: { $level: 2, $text: ["body"] } });
+    assert.deepEqual(parsed.tree, { A: { md_level: 2, md_text: ["body"] } });
   });
 
   it("pops a jumped heading when a shallower sibling follows", () => {
     const parsed = parseMarkdown("## A\n\n#### B\n\n### C\n");
     assert.equal(parsed.ok, true);
-    assert.deepEqual(parsed.tree, { A: { $level: 2, B: { $level: 4 }, C: {} } });
+    assert.deepEqual(parsed.tree, { A: { md_level: 2, B: { md_level: 4 }, C: {} } });
   });
 
   it("keeps the level hierarchy after a jump instead of flattening it", () => {
     const parsed = parseMarkdown("# A\n\n### C\n\n## B\n\n#### D\n");
     assert.equal(parsed.ok, true);
-    assert.deepEqual(parsed.tree, { A: { C: { $level: 3 }, B: { D: { $level: 4 } } } });
+    assert.deepEqual(parsed.tree, { A: { C: { md_level: 3 }, B: { D: { md_level: 4 } } } });
   });
 
-  it("records no $level when the levels are consecutive", () => {
+  it("records no md_level when the levels are consecutive", () => {
     const parsed = parseMarkdown("# A\n\n## B\n\n### C\n");
     assert.equal(parsed.ok, true);
     assert.deepEqual(parsed.tree, { A: { B: { C: {} } } });
