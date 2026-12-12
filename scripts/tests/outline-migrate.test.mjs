@@ -70,7 +70,7 @@ describe("outline structure", () => {
     assert.equal(document.sections.emotional_arc, "漸進");
     assert.equal(document.sections.event_plan, "- E001 戲台失火");
     assert.equal(document.sections.word_target, "約 6 萬字");
-    assert.doesNotMatch(document.body, /字數目標/);
+    assert.equal(document.body, undefined);
 
     const core = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "core.schema.json"), "utf8"));
     const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "volume-outline.schema.json"), "utf8"));

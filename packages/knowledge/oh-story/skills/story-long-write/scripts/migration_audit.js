@@ -88,6 +88,7 @@ function audit(book) {
     let unfilled = [];
     let optionalUnfilled = [];
     let filledSet = new Set();
+    let documentSections = new Set();
     let body = { bytes: 0, reason: null };
     if (isFile(json)) {
       let document = null;
@@ -99,6 +100,7 @@ function audit(book) {
       if (document === null) {
         structure = 'invalid';
       } else {
+        documentSections = new Set(Object.keys(document.sections ?? {}));
         const rawBody = typeof document.body === 'string' ? document.body : '';
         body = { bytes: Buffer.byteLength(rawBody), reason: typeof mapping?.body === 'string' ? mapping.body : null };
         if (declared.length > 0) {
@@ -121,7 +123,7 @@ function audit(book) {
       structure,
       sections: { declared: declared.length, filled, required: required.length, unfilled, optional_unfilled: optionalUnfilled },
       undecided: Object.entries(mapping?.undecided ?? {})
-        .filter(([section]) => !filledSet.has(section))
+        .filter(([section]) => !documentSections.has(section))
         .map(([section, reason]) => ({ section, reason })),
       body,
     });

@@ -323,7 +323,9 @@ function structureVolume(document, context = {}) {
       (sections.arc_directions ??= []).push(arcDirection[2].trim());
       continue;
     }
-    if (/^(占比|風險標記|风险标记|題材|题材)[：:]/u.test(line) || /^>\s*注[：:]/u.test(line)) {
+    if (line.trim() === '---' || /^\|\s*(?:項目|项目)\s*\|\s*(?:內容|内容)\s*\|$/u.test(line.trim())) continue;
+    if (/^(占比|風險標記|风险标记|題材|题材)/u.test(line) || /^>\s*注[：:]/u.test(line)
+      || /^(無對標|无对标|以下伏筆|以下伏笔)/u.test(line)) {
       sections.balance = sections.balance ? sections.balance + '\n' + line : line;
       continue;
     }
