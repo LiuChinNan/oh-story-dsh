@@ -194,7 +194,7 @@ function sectionText(section) {
 }
 
 /** Map volume headings and table rows into sections; unmapped lines stay in body. */
-function structureVolume(document) {
+function structureVolume(document, context = {}) {
   if (typeof document.body !== 'string' || !document.body.trim()) return document;
   const sections = { ...(document.sections ?? {}) };
   const remainder = [];
@@ -247,8 +247,22 @@ function structureVolume(document) {
           handled = true;
         }
       }
-      const promiseColumn = column('伏筆 ID', '伏笔 ID', '伏筆', '伏笔');
-      if (!handled && promiseColumn >= 0) {
+      const stageColumn = column('階段', '阶段');
+      const arcChapterColumn = column('章節', '章节');
+      if (!handled && stageColumn >= 0 && arcChapterColumn >= 0) {
+        const stateColumn = column('狀態', '状态');
+        const stages = rows.slice(1).map((row) => ({
+          stage: row[stageColumn] ?? '',
+          state: stateColumn < 0 ? '' : row[stateColumn] ?? '',
+          chapters: row[arcChapterColumn] ?? '',
+        })).filter((stage) => stage.stage);
+        if (stages.length) {
+          const arc = { character_id: null, stages };
+          sections.character_arcs = [...(sections.character_arcs ?? []), arc];
+          handled = true;
+        }
+      }
+      const promiseColumn = column('伏筆 ID', '伏笔 ID', '伏筆', '伏笔');      if (!handled && promiseColumn >= 0) {
         const summaryColumn = column('內容摘要', '内容摘要', '摘要');
         const priorityColumn = column('優先級', '优先级');
         const plannedColumn = column('預計回收時機', '预计回收时机', '回收時機');
@@ -304,6 +318,11 @@ function structureVolume(document) {
   const kept = [];
   let collecting = null;
   for (const line of remainder.flatMap((entry) => entry.split('\n'))) {
+    const arcDirection = /^\*\*(本卷弧線方向|本卷弧线方向|本卷功能)\*\*\s*[：:]\s*(.+)$/u.exec(line);
+    if (arcDirection) {
+      (sections.arc_directions ??= []).push(arcDirection[2].trim());
+      continue;
+    }
     if (/^(占比|風險標記|风险标记|題材|题材)[：:]/u.test(line) || /^>\s*注[：:]/u.test(line)) {
       sections.balance = sections.balance ? sections.balance + '\n' + line : line;
       continue;

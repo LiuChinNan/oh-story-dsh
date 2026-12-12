@@ -136,6 +136,24 @@ describe("outline structure", () => {
 
     assert.ok(outline.structureOutline(book, { targets: ["book-outline", "chapter-card:1", "scene-plan:1"] }).every((row) => row.action === "unchanged"));
   }));
+  it("structures character arc tables with their direction", () => withBook((book) => {
+    write(book, "settings/characters/林晚.md", "林晚\n");
+    write(book, "outline/volume-01.md", [
+      "| 階段 | 狀態 | 章節 |",
+      "|---|---|---|",
+      "| 登場 | 陌生 | 第 1 章 |",
+      "| 成長 | 學會承擔 | 第 2–5 章 |",
+      "**本卷弧線方向**：從工具人到創作者，林晚改變。",
+      "",
+    ].join("\n"));
+    outline.migrateOutline(book, { apply: true });
+    outline.structureOutline(book, { targets: ["volume-outline:1"], apply: true });
+
+    const document = JSON.parse(readFileSync(join(book, "outline/volume-01.json"), "utf8"));
+    assert.deepEqual(document.sections.character_arcs[0].stages[1], { stage: "成長", state: "學會承擔", chapters: "第 2–5 章" });
+    assert.equal(document.sections.character_arcs[0].character_id, null);
+    assert.deepEqual(document.sections.arc_directions, ["從工具人到創作者，林晚改變。"]);
+  }));
 });
 
 describe("outline migrate", () => {

@@ -87,6 +87,18 @@
         },
         "balance": {
           "$ref": "oh-story/core/v1#/$defs/Text"
+        },
+        "character_arcs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CharacterArc"
+          }
+        },
+        "arc_directions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     }
@@ -277,6 +289,50 @@
         "summary": {
           "type": "string",
           "minLength": 1
+        }
+      }
+    },
+    "CharacterArc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stages"
+      ],
+      "properties": {
+        "character_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArcStage"
+          }
+        },
+        "direction": {
+          "type": "string"
+        }
+      }
+    },
+    "ArcStage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage",
+        "state"
+      ],
+      "properties": {
+        "stage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "type": "string"
+        },
+        "chapters": {
+          "type": "string"
         }
       }
     }
