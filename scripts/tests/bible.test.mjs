@@ -314,6 +314,21 @@ describe("structure", () => {
 });
 
 describe("structure singletons", () => {
+  it("collects a multi-line labelled block into its field", () => withBook((book) => {
+    write(book, "settings/characters/林晚.md", [
+      "## 內在分析",
+      "**秘密**",
+      "她知道戲台會倒。",
+      "**目標**：拿回劇團", "",
+    ].join("\n"));
+    bible.migrateSettings(book, { apply: true });
+    bible.structureSettings(book, { targets: ["character:林晚"], apply: true });
+
+    const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
+    assert.equal(document.sections.dramaturgy.secret, "她知道戲台會倒。");
+    assert.equal(document.sections.dramaturgy.want, "拿回劇團");
+  }));
+
   it("links character relations to relationship edge ids", () => withBook((book) => {
     write(book, "settings/relationships.md", [
       "## 關係總覽",

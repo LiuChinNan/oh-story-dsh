@@ -64,6 +64,9 @@
         },
         "adult": {
           "$ref": "#/$defs/Adult"
+        },
+        "arc_frame": {
+          "$ref": "#/$defs/ArcFrame"
         }
       }
     }
@@ -73,8 +76,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "name",
-        "role"
+        "name"
       ],
       "properties": {
         "name": {
@@ -96,6 +98,17 @@
         },
         "origin": {
           "type": "string"
+        },
+        "position": {
+          "type": "string",
+          "description": "身分／職位，作者語言"
+        },
+        "description": {
+          "type": "string",
+          "description": "一句話人物"
+        },
+        "pcr": {
+          "$ref": "#/$defs/Pcr"
         }
       }
     },
@@ -132,6 +145,10 @@
         "cost": {
           "type": "string",
           "description": "使用手段的代價"
+        },
+        "breaking_condition": {
+          "type": "string",
+          "description": "禁忌被打破的條件"
         }
       }
     },
@@ -168,6 +185,54 @@
           "items": {
             "type": "string"
           }
+        },
+        "persona": {
+          "type": "string"
+        },
+        "four_states": {
+          "$ref": "#/$defs/FourStates"
+        },
+        "quirks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "flaws": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "restrictions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "backstory": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "traits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "excludes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -186,6 +251,10 @@
         },
         "sample": {
           "type": "string"
+        },
+        "rating": {
+          "type": "string",
+          "description": "演技／淫語等分級，作者語言"
         }
       }
     },
@@ -370,6 +439,72 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 100
+        }
+      }
+    },
+    "Pcr": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "proactivity": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "capability": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "relatability": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      }
+    },
+    "FourStates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "composed": {
+          "type": "string"
+        },
+        "crack": {
+          "type": "string"
+        },
+        "collapse": {
+          "type": "string"
+        },
+        "after": {
+          "type": "string"
+        }
+      }
+    },
+    "ArcFrame": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "arc_type": {
+          "enum": [
+            "growth",
+            "anti_growth",
+            "apprentice",
+            "iconic"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "shift_chapter": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     }

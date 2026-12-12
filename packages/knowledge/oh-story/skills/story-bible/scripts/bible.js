@@ -472,6 +472,7 @@ function headingKey(heading) {
     .replace(/^[一二三四五六七八九十百]+[、.．]\s*/u, '')
     .replace(/^\d+[、.．]\s*/u, '')
     .replace(/[（(].*$/u, '')
+    .replace(/[：:]\s*$/u, '')
     .trim()
     .toLowerCase();
 }
@@ -531,9 +532,39 @@ function parseArcLines(lines) {
 }
 
 /** Move a character document's body into its declared sections; unmapped text stays in notes. */
+function parseFourStates(text) {
+  const states = {};
+  const names = { 體面: 'composed', 体面: 'composed', 裂縫: 'crack', 裂缝: 'crack', 失守: 'collapse', 事後: 'after', 事后: 'after' };
+  for (const part of String(text).split(/[；;\n]/u)) {
+    const match = /(體面|体面|裂縫|裂缝|失守|事後|事后)\s*[＝=：:]\s*(.+)/u.exec(part);
+    if (match) states[names[match[1]]] = match[2].trim();
+  }
+  return states;
+}
+
+function assignField(sections, target, value) {
+  const dot = target.indexOf('.');
+  const section = dot < 0 ? target : target.slice(0, dot);
+  const field = dot < 0 ? null : target.slice(dot + 1);
+  if (field === null) {
+    sections[section] = sections[section] ? sections[section] + '\n' + value : value;
+    return;
+  }
+  if (field === 'four_states') {
+    sections[section] = { ...(sections[section] ?? {}), four_states: parseFourStates(value) };
+    return;
+  }
+  const current = sections[section];
+  sections[section] = {
+    ...(current !== null && typeof current === 'object' && !Array.isArray(current) ? current : {}),
+    [field]: value,
+  };
+}
+
 function structureCharacter(document) {
   if (typeof document.body !== 'string' || !document.body.trim()) return document;
   const sections = {};
+  const fieldMap = MIGRATION_MAP.settings?.character?.fields ?? {};
   if (typeof document.sections?.logline === 'string') sections.logline = { text: document.sections.logline };
   const notes = [];
   for (const section of splitMarkdownSections(document.body)) {
@@ -544,7 +575,28 @@ function structureCharacter(document) {
     } else if (key === 'appearance') {
       sections.appearance = { summary: text };
     } else if (key === 'psyche') {
-      sections.psyche = { summary: text };
+      const kept = [];
+      const blocks = [];
+      let current = null;
+      for (const line of section.lines) {
+        const labelled = /^\s*(?:[-*]\s*)?\*\*(.+?)\*\*\s*[：:]?\s*(.*)$/u.exec(line);
+        if (labelled) {
+          if (current) blocks.push(current);
+          current = { label: labelled[1], lines: labelled[2] ? [labelled[2]] : [] };
+        } else if (current) {
+          current.lines.push(line);
+        } else {
+          blocks.push({ label: null, lines: [line] });
+        }
+      }
+      if (current) blocks.push(current);
+      for (const block of blocks) {
+        const value = block.lines.join('\n').trim();
+        const target = block.label === null ? null : lookup(fieldMap, headingKey(block.label));
+        if (target !== null && value) assignField(sections, target, value);
+        else kept.push(...(block.label === null ? block.lines : ['**' + block.label + '**', ...block.lines]));
+      }
+      sections.psyche = { ...(sections.psyche ?? {}), summary: kept.join('\n').trim() };
     } else if (key === 'voice') {
       sections.voice = { register: text };
     } else if (key === 'relations') {
@@ -562,11 +614,10 @@ function structureCharacter(document) {
       notes.push('## 備註\n' + text);
     } else {
       const rest = [];
-      const fieldMap = MIGRATION_MAP.settings?.character?.fields ?? {};
       for (const line of section.lines) {
         const pair = /^\s*[-*]\s*([^：:]+)[：:]\s*(.+)$/u.exec(line);
         const field = pair === null ? null : lookup(fieldMap, headingKey(pair[1].replace(/\*\*/gu, '')));
-        if (field !== null) sections.dramaturgy = { ...(sections.dramaturgy ?? {}), [field]: pair[2].trim() };
+        if (field !== null) assignField(sections, field, pair[2].trim());
         else if (line.trim()) rest.push(line);
       }
       if (rest.length) notes.push((section.heading === null ? '' : '## ' + section.heading + '\n') + rest.join('\n'));
