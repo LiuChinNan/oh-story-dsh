@@ -56,6 +56,9 @@
           "items": {
             "$ref": "#/$defs/LineEntry"
           }
+        },
+        "title": {
+          "$ref": "oh-story/core/v1#/$defs/Text"
         }
       }
     }

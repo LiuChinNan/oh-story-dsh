@@ -433,6 +433,8 @@ function structureBookOutline(document) {
         premise: text,
         chapter_range: '',
       });
+    } else if (key === 'title' && section.heading !== null) {
+      sections.title = section.heading;
     } else if (key === 'summary' && text) {
       sections.summary = text;
     } else if (key === 'rhythm' && text) {

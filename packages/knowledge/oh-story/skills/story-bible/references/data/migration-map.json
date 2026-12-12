@@ -391,7 +391,9 @@
         "主线 × 支线结构": "lines",
         "主線×支線結構": "lines",
         "文風參考": "notes",
-        "文风参考": "notes"
+        "文风参考": "notes",
+        "大綱·全書卷級鳥瞰": "title",
+        "大纲·全书卷级鸟瞰": "title"
       },
       "required": [
         "summary"
