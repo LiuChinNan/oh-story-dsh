@@ -23,16 +23,16 @@
             "factions",
             "world"
           ],
-          "description": "分組 / group"
+          "description": "同一類事物的分組名，用來聚合而不是識別。 / A grouping name for things of one class, used to aggregate rather than identify."
         },
         "label": {
           "type": "string",
-          "description": "顯示標籤 / label"
+          "description": "給人或介面看的短名，不用來識別。 / A short name for people or interfaces, not used for identity."
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "名稱 / name"
+          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
         },
         "aliases": {
           "type": "array",
@@ -47,16 +47,16 @@
         },
         "status": {
           "type": "string",
-          "description": "狀態 / status"
+          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。 / The current disposition, such as pending, accepted or rejected."
         },
         "summary": {
           "type": "string",
-          "description": "摘要 / summary"
+          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
         },
         "path": {
           "type": "string",
           "minLength": 1,
-          "description": "路徑 / path"
+          "description": "檔案或資源的位置，相對於書或工作區的根。 / The location of a file or resource, relative to the book or workspace root."
         }
       }
     },
@@ -82,7 +82,7 @@
         "world": {
           "type": "integer",
           "minimum": 0,
-          "description": "世界觀 / world"
+          "description": "世界觀：規則、代價、揭示與戲劇作用。 / The world: rules, costs, reveals and dramatic role."
         }
       }
     },
@@ -110,12 +110,12 @@
         "world": {
           "type": "integer",
           "minimum": 0,
-          "description": "世界觀 / world"
+          "description": "世界觀：規則、代價、揭示與戲劇作用。 / The world: rules, costs, reveals and dramatic role."
         },
         "settings": {
           "type": "integer",
           "minimum": 0,
-          "description": "設定 / settings"
+          "description": "設定集合，可能是角色、世界觀或工作區設定。 / A collection of settings, of a character, the world or the workspace."
         },
         "drafts": {
           "type": "integer",
@@ -136,15 +136,15 @@
       "properties": {
         "key": {
           "type": "string",
-          "description": "鍵 / key"
+          "description": "資料的鍵名，也是查詢與合併的依據。 / The key of a record, the basis for lookup and merging."
         },
         "loose": {
           "type": "boolean",
-          "description": "近似重複 / loose match"
+          "description": "只在去掉地名層級詞之後才相同的近似匹配，必須人工確認。 / A near match that only agrees after dropping a place suffix, and must be confirmed by hand."
         },
         "suggest": {
           "type": "string",
-          "description": "建議合併的對象 / suggested canonical"
+          "description": "建議合併或採用的對象，最終仍由作者決定。 / The suggested merge or adoption target, which the author still decides."
         },
         "members": {
           "type": "array",
@@ -159,15 +159,15 @@
             "properties": {
               "name": {
                 "type": "string",
-                "description": "名稱 / name"
+                "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
               },
               "path": {
                 "type": "string",
-                "description": "路徑 / path"
+                "description": "檔案或資源的位置，相對於書或工作區的根。 / The location of a file or resource, relative to the book or workspace root."
               }
             }
           },
-          "description": "成員 / members"
+          "description": "一個群體的成員，可能是角色、勢力或職位。 / The members of a group, which may be characters, factions or offices."
         }
       }
     },
@@ -183,7 +183,7 @@
       "properties": {
         "schema": {
           "const": "story-bible/v1",
-          "description": "輸出封套名 / output schema name"
+          "description": "輸出封套的 schema 名，例如 story-proposal/v1。 / The schema name of the output envelope, such as story-proposal/v1."
         },
         "counts": {
           "$ref": "#/$defs/EntryCounts",
@@ -199,7 +199,7 @@
           "items": {
             "$ref": "#/$defs/Entry"
           },
-          "description": "一個集��裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
+          "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
         }
       }
     },
@@ -213,7 +213,7 @@
       "properties": {
         "schema": {
           "const": "story-bible/v1",
-          "description": "輸出封套名 / output schema name"
+          "description": "輸出封套的 schema 名，例如 story-proposal/v1。 / The schema name of the output envelope, such as story-proposal/v1."
         },
         "findings": {
           "type": "array",
@@ -234,7 +234,7 @@
       "properties": {
         "schema": {
           "const": "story-bible/v1",
-          "description": "輸出封套名 / output schema name"
+          "description": "輸出封套的 schema 名，例如 story-proposal/v1。 / The schema name of the output envelope, such as story-proposal/v1."
         },
         "document": {
           "type": "object",
@@ -249,15 +249,15 @@
           "properties": {
             "schema_version": {
               "const": 1,
-              "description": "schema 版本 / schema version"
+              "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
             },
             "kind": {
               "const": "setting-index",
-              "description": "類別 / kind"
+              "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
             },
             "generated_by": {
               "const": "story-bible",
-              "description": "產生者 / generated by"
+              "description": "這份產物由哪個程式或技能產生，讓讀者知道能不能重跑。 / Which program or skill produced this artifact, so the reader knows whether it can be regenerated."
             }
           },
           "additionalProperties": true,
@@ -282,12 +282,12 @@
             "faction",
             "world"
           ],
-          "description": "類別 / kind"
+          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
         },
         "id": {
           "type": "string",
           "minLength": 1,
-          "description": "識別碼 / identifier"
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "from": {
           "type": "string",
@@ -297,7 +297,7 @@
         "to": {
           "type": "string",
           "minLength": 1,
-          "description": "目標或終點 / to"
+          "description": "目標、終點或關係的另一端。 / The goal, endpoint, or the other end of a relation."
         },
         "action": {
           "enum": [
@@ -320,14 +320,14 @@
       "properties": {
         "schema": {
           "const": "story-bible/v1",
-          "description": "輸出封套名 / output schema name"
+          "description": "輸出封套的 schema 名，例如 story-proposal/v1。 / The schema name of the output envelope, such as story-proposal/v1."
         },
         "rows": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/MigrateRow"
           },
-          "description": "列 / rows"
+          "description": "表格的列，每列是同一欄位的值。 / The rows of a table, each holding values for the same columns."
         }
       }
     },
@@ -342,7 +342,7 @@
         "target": {
           "type": "string",
           "minLength": 1,
-          "description": "變更目標 / target"
+          "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。 / The object a change or check acts on, written as a logical identity rather than a path."
         },
         "action": {
           "enum": [
@@ -355,7 +355,7 @@
         },
         "path": {
           "type": "string",
-          "description": "路徑 / path"
+          "description": "檔案或資源的位置，相對於書或工作區的根。 / The location of a file or resource, relative to the book or workspace root."
         }
       }
     },
@@ -369,14 +369,14 @@
       "properties": {
         "schema": {
           "const": "story-bible/v1",
-          "description": "輸出封套名 / output schema name"
+          "description": "輸出封套的 schema 名，例如 story-proposal/v1。 / The schema name of the output envelope, such as story-proposal/v1."
         },
         "rows": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/StructureRow"
           },
-          "description": "列 / rows"
+          "description": "表格的列，每列是同一欄位的值。 / The rows of a table, each holding values for the same columns."
         }
       }
     }

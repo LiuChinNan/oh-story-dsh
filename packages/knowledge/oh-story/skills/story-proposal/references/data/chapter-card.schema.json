@@ -13,16 +13,16 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "chapter-card",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -34,11 +34,11 @@
       "properties": {
         "summary": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "摘要 / summary"
+          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
         },
         "goal": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "目標 / goal"
+          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。 / The result this unit tries to reach, distinct from motivation: motivation is why, goal is what."
         },
         "beats": {
           "type": "array",
@@ -67,15 +67,15 @@
         },
         "word_range": {
           "$ref": "#/$defs/WordRange",
-          "description": "字數範圍 / word range"
+          "description": "可接受的章節字數範圍，含下限與上限。 / The acceptable chapter length, with a minimum and a maximum."
         },
         "stop_point": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "停筆點 / stop point"
+          "description": "停筆點：這一章寫到哪裡收，避免拖進下一章。 / The stop point: where a chapter ends, keeping it from spilling into the next."
         },
         "hook": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "鉤子 / hook"
+          "description": "章首或章尾留下的問題，讓讀者想再翻一頁。 / The question left at the start or end of a chapter that makes the reader turn the page."
         },
         "core_events": {
           "type": "array",
@@ -86,18 +86,18 @@
         },
         "stage": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "階段或位置 / stage"
+          "description": "階段或位置，例如開篇、發展、高潮與收束。 / A stage or position, such as setup, development, climax and resolution."
         },
         "word_basis": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "字數口徑 / word count basis"
+          "description": "字數的口徑，例如可見字元或包含標點。 / The basis for counting words, such as visible characters or including punctuation."
         },
         "title": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "標題 / title"
+          "description": "顯示用的標題，人可以換，但 id 不跟著換。 / A display title, which people may change while the id stays fixed."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {
@@ -110,7 +110,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "識別碼 / identifier"
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "beat": {
           "type": "string",
@@ -119,11 +119,11 @@
         },
         "turn": {
           "type": "boolean",
-          "description": "轉折 / turn"
+          "description": "局面反轉的那一刻：預期被推翻，或權力換手。 / The moment the situation turns: an expectation overturned or power changing hands."
         },
         "reveal": {
           "type": "string",
-          "description": "揭示 / reveal"
+          "description": "揭示：誰在什麼時候知道，以及用什麼方式知道。 / Reveal: who learns what, when, and by what means."
         }
       }
     },
@@ -133,7 +133,7 @@
       "properties": {
         "start": {
           "type": "string",
-          "description": "開始或起始 / start"
+          "description": "開始或起始位置，含頭。 / The start or starting position, inclusive."
         },
         "end": {
           "type": "string",
@@ -150,7 +150,7 @@
       "properties": {
         "promise_id": {
           "type": "string",
-          "description": "承諾 id / promise id"
+          "description": "指向一個承諾的 id，讓伏筆、章綱與追蹤說同一件事。 / An id pointing at a promise, so foreshadowing, cards and tracking speak of the same thing."
         },
         "action": {
           "enum": [
@@ -164,7 +164,7 @@
         },
         "note": {
           "type": "string",
-          "description": "註記 / note"
+          "description": "補充說明，不影響結構但會影響解讀。 / A supplementary note that does not change structure but changes interpretation."
         }
       }
     },
@@ -175,12 +175,12 @@
         "min": {
           "type": "integer",
           "minimum": 0,
-          "description": "下限 / minimum"
+          "description": "允許的最小值，含邊界。 / The smallest allowed value, inclusive."
         },
         "max": {
           "type": "integer",
           "minimum": 0,
-          "description": "上限 / maximum"
+          "description": "允許的最大值，含邊界。 / The largest allowed value, inclusive."
         }
       }
     }

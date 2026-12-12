@@ -13,18 +13,18 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "book-outline",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": [
         "string",
         "null"
       ],
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -36,43 +36,43 @@
       "properties": {
         "summary": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "摘要 / summary"
+          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
         },
         "volumes": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/VolumeEntry"
           },
-          "description": "卷清單 / volumes"
+          "description": "卷清單，通常含每卷的範圍與定位。 / The list of volumes, usually with each range and purpose."
         },
         "threads": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Thread"
           },
-          "description": "線索或主線 / threads"
+          "description": "多條同時進行的線，通常是伏筆或主線。 / Several threads running at once, usually promises or main lines."
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "備註 / notes"
+          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
         },
         "rhythm": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "節奏 / rhythm"
+          "description": "節奏：句長、段落密度與呼吸點，決定讀者讀得多快。 / Rhythm: sentence length, paragraph density and breathing points, deciding how fast a reader moves."
         },
         "lines": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/LineEntry"
           },
-          "description": "行 / lines"
+          "description": "文字的行，通常是 Markdown 節點裡的原文。 / Lines of text, usually the raw content inside a Markdown node."
         },
         "title": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "標題 / title"
+          "description": "顯示用的標題，人可以換，但 id 不跟著換。 / A display title, which people may change while the id stays fixed."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {
@@ -87,20 +87,20 @@
         "number": {
           "type": "integer",
           "minimum": 1,
-          "description": "編號 / number"
+          "description": "編號，用於排序或識別一個有序的物件。 / A number used to order or identify an object in a sequence."
         },
         "title": {
           "type": "string",
           "minLength": 1,
-          "description": "標題 / title"
+          "description": "顯示用的標題，人可以換，但 id 不跟著換。 / A display title, which people may change while the id stays fixed."
         },
         "premise": {
           "type": "string",
-          "description": "前提或定位 / premise"
+          "description": "故事的起點處境：在什麼局面下，誰要什麼，被什麼擋住。 / The starting situation: in what circumstance, who wants what, and what blocks them."
         },
         "chapter_range": {
           "type": "string",
-          "description": "章節範圍 / chapter range"
+          "description": "章節範圍，通常是含頭含尾的區間或一份清單。 / A chapter range, usually an inclusive span or a list."
         }
       }
     },
@@ -113,16 +113,16 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "識別碼 / identifier"
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "promise": {
           "type": "string",
           "minLength": 1,
-          "description": "承諾 / promise"
+          "description": "對讀者立下的期待，要有埋下與兌現的位置。 / An expectation set for the reader, with a place to be planted and a place to pay off."
         },
         "payoff": {
           "type": "string",
-          "description": "兌現 / payoff"
+          "description": "對讀者的承諾兌現了什麼，與 setup 成對。 / What a promise to the reader delivered, paired with its setup."
         }
       }
     },
@@ -136,7 +136,7 @@
         "id": {
           "type": "string",
           "minLength": 1,
-          "description": "識別碼 / identifier"
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "function": {
           "type": "string",
@@ -144,7 +144,7 @@
         },
         "text": {
           "type": "string",
-          "description": "文字 / text"
+          "description": "文字內容本身，與它的位置或標籤分開。 / The text content itself, apart from its location or labels."
         }
       }
     }

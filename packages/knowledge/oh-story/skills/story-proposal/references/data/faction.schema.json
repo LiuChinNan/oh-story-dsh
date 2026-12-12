@@ -13,16 +13,16 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "faction",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -34,18 +34,18 @@
       "properties": {
         "logline": {
           "$ref": "#/$defs/Logline",
-          "description": "一句話賣點 / logline"
+          "description": "一句話賣點：主角是誰、想要什麼、被什麼擋住、失去什麼，四個元素缺一不可。 / The one-sentence pitch: who the protagonist is, what they want, what blocks them and what they lose, all four required."
         },
         "identity": {
           "$ref": "#/$defs/Identity",
-          "description": "身分 / identity"
+          "description": "身分：名字、角色、年齡、出身與地位，是角色的根。 / Identity: name, role, age, origin and rank, the root of a character."
         },
         "goals": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Goal"
           },
-          "description": "群體或角色想要達成的目標，通常互相拉扯而不是一致。 / What a group or character wants to achieve, usually pulling against each other rather than agreeing."
+          "description": "多方目標的清單，通常彼此拉扯，不會同時滿足。 / A list of goals, usually pulling against each other rather than all being satisfiable."
         },
         "norms": {
           "type": "array",
@@ -75,10 +75,10 @@
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "備註 / notes"
+          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {
@@ -92,7 +92,7 @@
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "名稱 / name"
+          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
         },
         "form": {
           "enum": [
@@ -116,7 +116,7 @@
         },
         "motto": {
           "type": "string",
-          "description": "格言 / motto"
+          "description": "群體的格言，通常洩露它最在意的東西。 / A group's motto, usually revealing what it cares about most."
         }
       }
     },
@@ -129,15 +129,15 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "識別碼 / identifier"
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "goal": {
           "type": "string",
           "minLength": 1,
-          "description": "目標 / goal"
+          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。 / The result this unit tries to reach, distinct from motivation: motivation is why, goal is what."
         },
         "priority": {
-          "description": "優先級 / priority"
+          "description": "優先級，決定先處理哪一項。 / Priority, deciding which item is handled first."
         }
       }
     },
@@ -150,16 +150,16 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "識別碼 / identifier"
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "rule": {
           "type": "string",
           "minLength": 1,
-          "description": "規則 / rule"
+          "description": "一條可檢查的規則，最好寫成能判對錯的形式。 / One checkable rule, preferably written so it can be judged true or false."
         },
         "sanction": {
           "type": "string",
-          "description": "制裁 / sanction"
+          "description": "違反規矩後的懲罰，決定規矩是不是真的。 / The punishment for breaking a norm, deciding whether the norm is real."
         }
       }
     },
@@ -169,7 +169,7 @@
       "properties": {
         "toward": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "對象 / toward"
+          "description": "態度或行動指向的對象。 / The object a stance or action points toward."
         },
         "position": {
           "enum": [
@@ -178,11 +178,11 @@
             "rival",
             "enemy"
           ],
-          "description": "位置或身分 / position"
+          "description": "位置或身分，例如學生會長、宣傳兵或某個座標。 / A position or status, such as student council president, publicist, or a coordinate."
         },
         "reason": {
           "type": "string",
-          "description": "理由 / reason"
+          "description": "理由：為什麼這樣決定、這樣標記或這樣排序。 / The reason: why a decision, a mark or an order was made."
         }
       }
     },
@@ -203,14 +203,14 @@
           "items": {
             "$ref": "oh-story/core/v1#/$defs/Ref"
           },
-          "description": "成員 id / member ids"
+          "description": "成員的 id 清單，用來指向角色而不複製內容。 / The ids of members, pointing at characters instead of copying them."
         },
         "office_ids": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "職位 id / office ids"
+          "description": "家內職位的 id，例如武裝長、祭司長。 / Ids of household offices, such as weapon master or high priestess."
         }
       }
     },
@@ -227,7 +227,7 @@
             "elective",
             "usurpation"
           ],
-          "description": "規則或繼承法 / law"
+          "description": "一條規則或繼承法，含生效、失效、階段與效果。 / A rule or succession law, with active window, phase and effects."
         },
         "claim_ids": {
           "type": "array",
@@ -241,7 +241,7 @@
           "items": {
             "$ref": "oh-story/core/v1#/$defs/Ref"
           },
-          "description": "競爭者 id / rival ids"
+          "description": "競爭同一目標的其他角色 id。 / Ids of other characters competing for the same thing."
         }
       }
     },
@@ -266,7 +266,7 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 100,
-          "description": "強度 / strength"
+          "description": "強度或力量值，語意由所在段落決定，例如主張強度或身體素質。 / A strength value, of a claim or a body, decided by the containing section."
         },
         "contested_by": {
           "type": "array",
@@ -287,7 +287,7 @@
         "text": {
           "type": "string",
           "minLength": 1,
-          "description": "文字 / text"
+          "description": "文字內容本身，與它的位置或標籤分開。 / The text content itself, apart from its location or labels."
         },
         "dramatic_question": {
           "type": "string",
@@ -295,7 +295,7 @@
         },
         "promise": {
           "type": "string",
-          "description": "承諾 / promise"
+          "description": "對讀者立下的期待，要有埋下與兌現的位置。 / An expectation set for the reader, with a place to be planted and a place to pay off."
         }
       }
     }

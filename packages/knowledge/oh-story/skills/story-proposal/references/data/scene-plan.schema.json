@@ -13,16 +13,16 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "scene-plan",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -37,18 +37,18 @@
           "items": {
             "$ref": "#/$defs/Scene"
           },
-          "description": "場景清單 / scenes"
+          "description": "場景清單，通常按順序且有視點。 / The list of scenes, usually ordered and each with a viewpoint."
         },
         "reveal_order": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "揭露順序 / reveal order"
+          "description": "資訊揭露的先後順序，是懸念的排法。 / The order in which information is revealed, the arrangement of suspense."
         },
         "sound": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "聲音設計 / sound"
+          "description": "聲音設計：環境音、音樂與靜默的用法。 / Sound design: ambience, music and the use of silence."
         },
         "cuts": {
           "type": "array",
@@ -58,7 +58,7 @@
           "description": "剪接點或轉場，決定讀者從哪一顆鏡頭跳到下一顆。 / Cuts or transitions, deciding which shot the reader jumps from and to."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {
@@ -71,7 +71,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "識別碼 / identifier"
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "chapter": {
           "type": "integer",
@@ -80,19 +80,19 @@
         },
         "viewpoint_id": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "視點角色 id / viewpoint id"
+          "description": "這一場從誰的眼睛看，決定讀者知道什麼。 / Whose eyes the scene is seen through, deciding what the reader knows."
         },
         "goal": {
           "type": "string",
-          "description": "目標 / goal"
+          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。 / The result this unit tries to reach, distinct from motivation: motivation is why, goal is what."
         },
         "obstacle": {
           "type": "string",
-          "description": "阻礙 / obstacle"
+          "description": "阻擋角色達到目標的具體力量，不是抽象的心情。 / The concrete force blocking a character from the goal, not an abstract mood."
         },
         "turn": {
           "type": "string",
-          "description": "轉折 / turn"
+          "description": "局面反轉的那一刻：預期被推翻，或權力換手。 / The moment the situation turns: an expectation overturned or power changing hands."
         },
         "exit": {
           "type": "string",

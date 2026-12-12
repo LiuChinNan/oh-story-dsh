@@ -13,18 +13,18 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "synopsis",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": [
         "string",
         "null"
       ],
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -50,14 +50,14 @@
           "items": {
             "$ref": "#/$defs/Thread"
           },
-          "description": "線索或主線 / threads"
+          "description": "多條同時進行的線，通常是伏筆或主線。 / Several threads running at once, usually promises or main lines."
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "備註 / notes"
+          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {
@@ -71,7 +71,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "識別碼 / identifier"
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "act": {
           "type": "string",
@@ -81,7 +81,7 @@
         "turn": {
           "type": "string",
           "minLength": 1,
-          "description": "轉折 / turn"
+          "description": "局面反轉的那一刻：預期被推翻，或權力換手。 / The moment the situation turns: an expectation overturned or power changing hands."
         },
         "chapters": {
           "type": "string",
@@ -95,11 +95,11 @@
       "properties": {
         "text": {
           "type": "string",
-          "description": "文字 / text"
+          "description": "文字內容本身，與它的位置或標籤分開。 / The text content itself, apart from its location or labels."
         },
         "payoff": {
           "type": "string",
-          "description": "兌現 / payoff"
+          "description": "對讀者的承諾兌現了什麼，與 setup 成對。 / What a promise to the reader delivered, paired with its setup."
         }
       }
     },
@@ -112,16 +112,16 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "識別碼 / identifier"
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "promise": {
           "type": "string",
           "minLength": 1,
-          "description": "承諾 / promise"
+          "description": "對讀者立下的期待，要有埋下與兌現的位置。 / An expectation set for the reader, with a place to be planted and a place to pay off."
         },
         "payoff": {
           "type": "string",
-          "description": "兌現 / payoff"
+          "description": "對讀者的承諾兌現了什麼，與 setup 成對。 / What a promise to the reader delivered, paired with its setup."
         }
       }
     }

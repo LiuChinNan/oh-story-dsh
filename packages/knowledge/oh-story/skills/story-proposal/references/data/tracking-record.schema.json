@@ -13,16 +13,16 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "tracking-record",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -34,18 +34,18 @@
       "properties": {
         "title": {
           "type": "string",
-          "description": "標題 / title"
+          "description": "顯示用的標題，人可以換，但 id 不跟著換。 / A display title, which people may change while the id stays fixed."
         },
         "result": {
           "type": "string",
-          "description": "結果 / result"
+          "description": "執行結果：成功、失敗或部分完成，附上原因。 / The result of a run: success, failure or partial, with the reason."
         },
         "next_chapter_commitments": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "下章承諾 / next chapter commitments"
+          "description": "下一章必須接住的承諾，是連續性檢查的第一項。 / Promises the next chapter must pick up, the first item in a continuity check."
         },
         "character_changes": {
           "type": "array",
@@ -66,7 +66,7 @@
           "items": {
             "type": "string"
           },
-          "description": "時間線事件 / timeline events"
+          "description": "時間線上的事件，每個有客觀事實與讀者認知。 / The events on the timeline, each with an objective fact and what the reader knows."
         },
         "constraints": {
           "type": "array",
@@ -80,10 +80,10 @@
           "items": {
             "type": "string"
           },
-          "description": "已退場 / retired"
+          "description": "已退場或停用的項目，保留紀錄但不再生效。 / Items that left the stage or were disabled, kept as record but no longer in force."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {}

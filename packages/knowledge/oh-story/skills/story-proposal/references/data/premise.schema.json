@@ -13,18 +13,18 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "premise",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": [
         "string",
         "null"
       ],
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -43,7 +43,7 @@
           "items": {
             "$ref": "#/$defs/SellingPoint"
           },
-          "description": "賣點 / selling points"
+          "description": "賣點：讀者為什麼要拿起這本書，一句一個。 / Selling points: why a reader picks this book up, one per line."
         },
         "benchmarks": {
           "type": "array",
@@ -54,14 +54,14 @@
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "備註 / notes"
+          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
         },
         "adult_profile": {
           "$ref": "#/$defs/AdultProfile",
           "description": "書籍層級的成人向設定，記下分級、讀者、警告、同意模型與語言。 / The book-level adult profile: rating, audience, warnings, consent model and language."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {
@@ -71,7 +71,7 @@
       "properties": {
         "genre": {
           "type": "string",
-          "description": "類型 / genre"
+          "description": "作品的類型標籤，決定讀者的期待與要兌現的爽點。 / The genre label, which sets reader expectations and the payoffs to deliver."
         },
         "audience": {
           "enum": [
@@ -85,7 +85,7 @@
         },
         "tone": {
           "type": "string",
-          "description": "調性 / tone"
+          "description": "整體調性：讀者讀完應該有什麼感覺。 / The overall tone: what the reader should feel after reading."
         },
         "content_rating": {
           "enum": [
@@ -105,12 +105,12 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "識別碼 / identifier"
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "point": {
           "type": "string",
           "minLength": 1,
-          "description": "要點 / point"
+          "description": "一個要點或論點，通常是短句而不是段落。 / A point or claim, usually a short sentence rather than a paragraph."
         }
       }
     },
@@ -124,11 +124,11 @@
         "work_id": {
           "type": "string",
           "minLength": 1,
-          "description": "作品 id / work id"
+          "description": "作品或對標作品的 id。 / The id of a work, possibly a benchmark work."
         },
         "why": {
           "type": "string",
-          "description": "理由 / why"
+          "description": "為什麼要改：理由比效果更容易被忘記。 / Why the change is made: the reason is easier to forget than the effect."
         }
       }
     },
@@ -145,7 +145,7 @@
             "r18",
             "explicit"
           ],
-          "description": "分級 / rating"
+          "description": "分級：一般向或成人向，決定誰能看到。 / The rating: general or adult, deciding who may see it."
         },
         "audience": {
           "enum": [
@@ -163,7 +163,7 @@
           "items": {
             "type": "string"
           },
-          "description": "警告 / warnings"
+          "description": "要提醒讀者的內容警告，例如尺度、暴力或敏感題材。 / Content warnings for the reader, such as rating, violence or sensitive themes."
         },
         "consent_model": {
           "enum": [
@@ -179,14 +179,14 @@
           "properties": {
             "metadata": {
               "type": "string",
-              "description": "中繼資料 / metadata"
+              "description": "描述資料本身的資料，例如來源、版本與產生時間。 / Data about the data, such as source, version and generation time."
             },
             "ids": {
               "type": "string",
-              "description": "識別碼清單 / identifiers"
+              "description": "一組識別碼，用來指向其他物件而不複製內容。 / A set of identifiers, used to point at other objects without copying them."
             }
           },
-          "description": "語言 / language"
+          "description": "使用的自然語言，影響顯示與用詞，不影響 id。 / The natural language in use, affecting display and wording but not ids."
         },
         "all_actors_adult": {
           "const": true,

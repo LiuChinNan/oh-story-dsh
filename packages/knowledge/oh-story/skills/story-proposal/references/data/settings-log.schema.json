@@ -14,11 +14,11 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "settings-log",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "category": {
       "enum": [
@@ -39,7 +39,7 @@
       "items": {
         "$ref": "#/$defs/Entry"
       },
-      "description": "一個集��裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
+      "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
     }
   },
   "$defs": {
@@ -57,7 +57,7 @@
         "id": {
           "type": "string",
           "pattern": "^sc-[0-9a-f]{16}$",
-          "description": "識別碼 / identifier"
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "date": {
           "type": "string",
@@ -67,7 +67,7 @@
         "why": {
           "type": "string",
           "minLength": 1,
-          "description": "理由 / why"
+          "description": "為什麼要改：理由比效果更容易被忘記。 / Why the change is made: the reason is easier to forget than the effect."
         },
         "effect": {
           "type": "string",
@@ -79,7 +79,7 @@
             "string",
             "null"
           ],
-          "description": "來源 / source"
+          "description": "資料或事件的來源，可以是檔案、章節或外部工具。 / The source of data or an event, which may be a file, a chapter or an external tool."
         }
       }
     }

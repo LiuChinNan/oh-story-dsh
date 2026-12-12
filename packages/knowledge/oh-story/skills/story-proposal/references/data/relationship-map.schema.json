@@ -13,18 +13,18 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "relationship-map",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": [
         "string",
         "null"
       ],
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -39,7 +39,7 @@
           "items": {
             "$ref": "oh-story/core/v1#/$defs/Ref"
           },
-          "description": "節點清單 / nodes"
+          "description": "節點清單，通常構成一份樹或一張圖。 / A list of nodes, usually forming a tree or a graph."
         },
         "edges": {
           "type": "array",
@@ -50,10 +50,10 @@
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "備註 / notes"
+          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {
@@ -69,7 +69,7 @@
         "id": {
           "type": "string",
           "pattern": "^rel-\\d{4}$",
-          "description": "識別碼 / identifier"
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "from": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
@@ -77,21 +77,21 @@
         },
         "to": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "目標或終點 / to"
+          "description": "目標、終點或關係的另一端。 / The goal, endpoint, or the other end of a relation."
         },
         "kind": {
           "type": "string",
-          "description": "類別 / kind"
+          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
         },
         "opinion": {
           "type": "integer",
           "minimum": -100,
           "maximum": 100,
-          "description": "立場數值 / opinion"
+          "description": "對某人的好感數值，負值代表敵意。 / A numeric opinion of someone, negative meaning hostility."
         },
         "note": {
           "type": "string",
-          "description": "註記 / note"
+          "description": "補充說明，不影響結構但會影響解讀。 / A supplementary note that does not change structure but changes interpretation."
         }
       }
     }

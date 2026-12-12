@@ -13,16 +13,16 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "tracking-character",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -34,19 +34,19 @@
       "properties": {
         "identity": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "身分 / identity"
+          "description": "身分：名字、角色、年齡、出身與地位，是角色的根。 / Identity: name, role, age, origin and rank, the root of a character."
         },
         "location": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "位置 / location"
+          "description": "事情發生的地點，也是角色目前的所在。 / Where something happens, and where a character currently is."
         },
         "goal": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "目標 / goal"
+          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。 / The result this unit tries to reach, distinct from motivation: motivation is why, goal is what."
         },
         "state": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "狀態 / state"
+          "description": "目前的狀態，隨事件更新而不是重寫。 / The current state, updated by events rather than rewritten."
         },
         "abilities_resources": {
           "type": "array",
@@ -60,28 +60,28 @@
           "items": {
             "type": "string"
           },
-          "description": "關係 / relationships"
+          "description": "角色之間的關係，應該只在關係圖存一次。 / Relations between characters, which should be stored once in the relationship map."
         },
         "knowledge": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "已知資訊 / knowledge"
+          "description": "角色已知的資訊，和讀者已知分開記。 / What a character knows, recorded apart from what the reader knows."
         },
         "open_threads": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "未結事項 / open threads"
+          "description": "還沒收的線，通常是伏筆、承諾或危機。 / Threads still open, usually promises, commitments or dangers."
         },
         "header": {
           "$ref": "#/$defs/Header",
-          "description": "文件標頭 / header"
+          "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。 / The fixed information at the top of a document, such as title, state revision and through-chapter."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {
@@ -91,21 +91,21 @@
       "properties": {
         "title": {
           "type": "string",
-          "description": "標題 / title"
+          "description": "顯示用的標題，人可以換，但 id 不跟著換。 / A display title, which people may change while the id stays fixed."
         },
         "state_revision": {
           "type": "integer",
           "minimum": 0,
-          "description": "狀態修訂版 / state revision"
+          "description": "狀態修訂版號，每次提交加一，用來偵測過期寫入。 / The state revision number, incremented on each commit to detect stale writes."
         },
         "through_chapter": {
           "type": "integer",
           "minimum": 1,
-          "description": "截至章 / through chapter"
+          "description": "資料截至第幾章，之後的章節不算在內。 / The chapter the data runs through; later chapters are not included."
         },
         "note": {
           "type": "string",
-          "description": "註記 / note"
+          "description": "補充說明，不影響結構但會影響解讀。 / A supplementary note that does not change structure but changes interpretation."
         }
       }
     }

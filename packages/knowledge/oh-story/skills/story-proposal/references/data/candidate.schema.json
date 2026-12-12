@@ -16,21 +16,21 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "candidate",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": "string",
       "pattern": "^c-[a-z0-9]+-[0-9a-f]+$",
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "target": {
       "type": "string",
       "minLength": 1,
-      "description": "變更目標 / target"
+      "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。 / The object a change or check acts on, written as a logical identity rather than a path."
     },
     "created_at": {
       "type": "string",
@@ -42,11 +42,11 @@
         "string",
         "null"
       ],
-      "description": "來源 / source"
+      "description": "資料或事件的來源，可以是檔案、章節或外部工具。 / The source of data or an event, which may be a file, a chapter or an external tool."
     },
     "text": {
       "type": "string",
-      "description": "文字 / text"
+      "description": "文字內容本身，與它的位置或標籤分開。 / The text content itself, apart from its location or labels."
     }
   }
 }

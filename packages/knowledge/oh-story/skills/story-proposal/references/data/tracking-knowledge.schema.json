@@ -13,16 +13,16 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "tracking-knowledge",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -43,7 +43,7 @@
         },
         "learned_at": {
           "$ref": "#/$defs/LearnedAt",
-          "description": "得知時間 / learned at"
+          "description": "角色得知某件事的時間點，通常包含章與故事時間。 / When a character learned something, usually a chapter plus story time."
         },
         "source": {
           "enum": [
@@ -52,7 +52,7 @@
             "document",
             "deduced"
           ],
-          "description": "來源 / source"
+          "description": "資料或事件的來源，可以是檔案、章節或外部工具。 / The source of data or an event, which may be a file, a chapter or an external tool."
         },
         "belief": {
           "type": "boolean",
@@ -60,10 +60,10 @@
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "備註 / notes"
+          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {
@@ -78,7 +78,7 @@
         },
         "story_time": {
           "type": "string",
-          "description": "故事時間 / story time"
+          "description": "故事內的時間，可能與章節順序不同，倒敘時就會分開。 / The in-world time, which can differ from chapter order whenever the story flashes back."
         }
       }
     }

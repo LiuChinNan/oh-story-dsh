@@ -11,21 +11,21 @@
   "properties": {
     "schema_version": {
       "const": 2,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "node": {
       "type": "string",
       "minLength": 1,
-      "description": "節點 / node"
+      "description": "圖或文件樹裡的一個節點，身分由所在結構決定。 / One node in a graph or document tree, identified by its surrounding structure."
     },
     "origin": {
       "type": "object",
-      "description": "來源或出身 / origin"
+      "description": "來源、出身或產生方式。 / The source, origin or way something was produced."
     },
     "supersedes": {
       "type": "string",
       "minLength": 1,
-      "description": "取代的提案 / supersedes"
+      "description": "這一版取代了哪個舊提案或舊版本。 / Which earlier proposal or version this one supersedes."
     },
     "items": {
       "type": "array",
@@ -43,17 +43,17 @@
           "item_id": {
             "type": "string",
             "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
-            "description": "條目 id / item id"
+            "description": "清單中某一筆的 id，用來部分接受或部分否決。 / The id of one item in a list, used to accept or reject it in part."
           },
           "target": {
             "type": "string",
             "minLength": 1,
-            "description": "變更目標 / target"
+            "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。 / The object a change or check acts on, written as a logical identity rather than a path."
           },
           "section": {
             "type": "string",
             "minLength": 1,
-            "description": "段落名 / section"
+            "description": "文件中的一個段落名，也是候選與接受的單位。 / One section name in a document, also the unit of candidacy and acceptance."
           },
           "op": {
             "enum": [
@@ -62,26 +62,26 @@
               "append",
               "delete"
             ],
-            "description": "操作 / operation"
+            "description": "對目標要做的操作：新增、取代、追加或刪除。 / The operation to perform on a target: create, replace, append or delete."
           },
           "role": {
             "enum": [
               "change",
               "finding"
             ],
-            "description": "功能位 / role"
+            "description": "功能位：這個人在故事或系統裡是做什麼的。 / Functional position: what this entity does in the story or system."
           },
           "parent_item_id": {
             "type": "string",
             "minLength": 1,
-            "description": "父條目 id / parent item id"
+            "description": "子項目所屬的父項目 id，用來保留部分接受的層級。 / The id of the parent item a sub-item belongs to, keeping the hierarchy of partial acceptance."
           },
           "after": {
             "description": "提案的候選值：字串是原文，物件是結構化段落。 / the proposed value: a string is text, an object is a structured section"
           }
         }
       },
-      "description": "條目 / items"
+      "description": "提案或清單中的多筆條目，每一筆都能被單獨決定。 / The entries of a proposal or list, each of which can be decided on its own."
     }
   }
 }

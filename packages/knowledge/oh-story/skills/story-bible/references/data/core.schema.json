@@ -21,14 +21,14 @@
         "kind": {
           "type": "string",
           "minLength": 1,
-          "description": "類別 / kind"
+          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
         },
         "id": {
           "type": [
             "string",
             "null"
           ],
-          "description": "識別碼 / identifier"
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         }
       }
     },
@@ -43,14 +43,14 @@
       "properties": {
         "text": {
           "type": "string",
-          "description": "文字 / text"
+          "description": "文字內容本身，與它的位置或標籤分開。 / The text content itself, apart from its location or labels."
         },
         "open_questions": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "待決問題 / open questions"
+          "description": "還沒解決、需要作者回答的問題。 / Unresolved questions the author must answer."
         }
       }
     },
@@ -65,7 +65,7 @@
         "reason": {
           "type": "string",
           "minLength": 1,
-          "description": "理由 / reason"
+          "description": "理由：為什麼這樣決定、這樣標記或這樣排序。 / The reason: why a decision, a mark or an order was made."
         },
         "at": {
           "type": "string",
@@ -87,23 +87,23 @@
         "rule": {
           "type": "string",
           "minLength": 1,
-          "description": "規則 / rule"
+          "description": "一條可檢查的規則，最好寫成能判對錯的形式。 / One checkable rule, preferably written so it can be judged true or false."
         },
         "severity": {
           "enum": [
             "error",
             "warning"
           ],
-          "description": "嚴重度 / severity"
+          "description": "問題的嚴重度：錯誤要修，警告可評估。 / How serious a problem is: errors must be fixed, warnings considered."
         },
         "path": {
           "type": "string",
-          "description": "路徑 / path"
+          "description": "檔案或資源的位置，相對於書或工作區的根。 / The location of a file or resource, relative to the book or workspace root."
         },
         "message": {
           "type": "string",
           "minLength": 1,
-          "description": "訊息 / message"
+          "description": "給作者或使用者看的說明，通常是人話而不是代碼。 / A message for the author or user, usually plain language rather than a code."
         }
       }
     }

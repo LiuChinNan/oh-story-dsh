@@ -14,16 +14,16 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "adult-scene",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "sections": {
       "type": "object",
@@ -38,11 +38,11 @@
       "properties": {
         "where": {
           "$ref": "#/$defs/Where",
-          "description": "地點 / where"
+          "description": "事情發生的地點。 / Where something happens."
         },
         "when": {
           "$ref": "#/$defs/When",
-          "description": "時間 / when"
+          "description": "事情發生的時間，可含章與故事時間。 / When something happens, possibly a chapter plus story time."
         },
         "who": {
           "type": "array",
@@ -50,7 +50,7 @@
           "items": {
             "$ref": "#/$defs/Participant"
           },
-          "description": "參與者 / who"
+          "description": "涉及的對象或參與者。 / The people or entities involved."
         },
         "consent": {
           "$ref": "#/$defs/Consent",
@@ -73,17 +73,17 @@
         },
         "narrative_function": {
           "type": "string",
-          "description": "敘事功能 / narrative function"
+          "description": "這個場景在故事裡的工作，例如立人設、翻轉期待或收束。 / The job a scene does in the story, such as establishing a character, reversing expectation or resolving."
         },
         "warnings": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "警告 / warnings"
+          "description": "要提醒讀者的內容警告，例如尺度、暴力或敏感題材。 / Content warnings for the reader, such as rating, violence or sensitive themes."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {
@@ -93,11 +93,11 @@
       "properties": {
         "world_id": {
           "type": "string",
-          "description": "世界 id / world id"
+          "description": "指向一個世界的 id，用於場景或事件定位。 / An id pointing at a world, used to locate a scene or event."
         },
         "place_id": {
           "type": "string",
-          "description": "地點 id / place id"
+          "description": "指向一個地點的 id，場景與關係都用它定位。 / An id pointing at a place, used by scenes and relations alike."
         },
         "privacy": {
           "enum": [
@@ -105,7 +105,7 @@
             "semi_private",
             "public"
           ],
-          "description": "私密程度 / privacy"
+          "description": "場所或資料的私密程度，影響能發生什麼。 / How private a place or record is, shaping what can happen there."
         }
       }
     },
@@ -120,7 +120,7 @@
         },
         "story_time": {
           "type": "string",
-          "description": "故事時間 / story time"
+          "description": "故事內的時間，可能與章節順序不同，倒敘時就會分開。 / The in-world time, which can differ from chapter order whenever the story flashes back."
         },
         "duration": {
           "enum": [
@@ -156,11 +156,11 @@
             "partial",
             "full"
           ],
-          "description": "衣著狀態 / undress"
+          "description": "衣著狀態：完整、部分或全裸，是場面的可見資訊。 / Dress state: none, partial or full, the visible condition of a scene."
         },
         "state": {
           "type": "string",
-          "description": "狀態 / state"
+          "description": "目前的狀態，隨事件更新而不是重寫。 / The current state, updated by events rather than rewritten."
         }
       }
     },
@@ -177,7 +177,7 @@
             "dubious",
             "nonconsent_fiction"
           ],
-          "description": "狀態 / status"
+          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。 / The current disposition, such as pending, accepted or rejected."
         },
         "evidence": {
           "type": "string",
@@ -195,7 +195,7 @@
         "term_id": {
           "type": "string",
           "minLength": 1,
-          "description": "術語 id / term id"
+          "description": "術語表中的 id，讓稱呼與設定指向同一個詞。 / An id in the term glossary, so names and settings point at the same word."
         },
         "beat": {
           "type": "string",
@@ -203,7 +203,7 @@
         },
         "sensation": {
           "type": "string",
-          "description": "感官描寫 / sensation"
+          "description": "感官描寫：觸覺、聲音、氣味、溫度，而不是抽象情緒。 / Sensory description: touch, sound, smell and temperature rather than abstract emotion."
         },
         "dialogue": {
           "type": "string",
@@ -220,7 +220,7 @@
           "items": {
             "type": "string"
           },
-          "description": "參與者 / who"
+          "description": "涉及的對象或參與者。 / The people or entities involved."
         },
         "count": {
           "type": "integer",

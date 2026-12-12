@@ -13,16 +13,16 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "volume-outline",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -34,7 +34,7 @@
       "properties": {
         "chapter_range": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "章節範圍 / chapter range"
+          "description": "章節範圍，通常是含頭含尾的區間或一份清單。 / A chapter range, usually an inclusive span or a list."
         },
         "intent": {
           "$ref": "oh-story/core/v1#/$defs/Text",
@@ -58,25 +58,25 @@
         },
         "word_target": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "字數目標 / word target"
+          "description": "目標字數，通常是單一數值而不是範圍。 / The target length, usually a single number rather than a range."
         },
         "progress": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "進度 / progress"
+          "description": "目前完成到哪裡，是一個位置而不是承諾。 / How far things have got, a position rather than a promise."
         },
         "key_points": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/KeyPoint"
           },
-          "description": "關鍵情節 / key points"
+          "description": "這一卷的關鍵情節落點，按章排好，是卷綱的骨。 / The key plot points of a volume, ordered by chapter, the bones of the outline."
         },
         "payoff_cycles": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/PayoffCycle"
           },
-          "description": "爽點週期 / payoff cycles"
+          "description": "一輪輪爽點的週期表，從壓力到兌現再到新壓力。 / The cycles of payoff, from pressure to delivery to fresh pressure."
         },
         "chapter_pressure": {
           "type": "array",
@@ -94,7 +94,7 @@
         },
         "next_volume_plan": {
           "$ref": "#/$defs/NextVolumePlan",
-          "description": "下一卷規劃 / next volume plan"
+          "description": "下一卷的章節規劃與提醒，候選而不是定稿。 / The chapter plan and reminders for the next volume, a candidate rather than a final."
         },
         "balance": {
           "$ref": "oh-story/core/v1#/$defs/Text",
@@ -115,7 +115,7 @@
           "description": "弧線的方向說明，指出角色最後變成誰、或拒絕變成誰。 / The direction of the arc, naming who the character becomes or refuses to become."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {
@@ -132,7 +132,7 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 12,
-          "description": "索引或序號 / index"
+          "description": "在清單中的位置或序號，從 0 或 1 開始要說清楚。 / A position or ordinal in a list; whether it starts at 0 or 1 must be stated."
         },
         "event_id": {
           "type": [
@@ -147,14 +147,14 @@
             "calendar",
             null
           ],
-          "description": "來源 / source"
+          "description": "資料或事件的來源，可以是檔案、章節或外部工具。 / The source of data or an event, which may be a file, a chapter or an external tool."
         },
         "name": {
           "type": [
             "string",
             "null"
           ],
-          "description": "名稱 / name"
+          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
         },
         "month": {
           "type": [
@@ -163,7 +163,7 @@
           ],
           "minimum": 1,
           "maximum": 12,
-          "description": "月 / month"
+          "description": "月份，用 1 到 12 表示。 / The month, from 1 to 12."
         },
         "chapter": {
           "type": "integer",
@@ -176,16 +176,16 @@
             "generated",
             "edited"
           ],
-          "description": "狀態 / status"
+          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。 / The current disposition, such as pending, accepted or rejected."
         },
         "score": {
           "type": "integer",
           "minimum": 0,
-          "description": "分數 / score"
+          "description": "候選的分數，只用來排序，不是判決。 / A candidate's score, used only for ordering, not as a verdict."
         },
         "reason": {
           "type": "string",
-          "description": "理由 / reason"
+          "description": "理由：為什麼這樣決定、這樣標記或這樣排序。 / The reason: why a decision, a mark or an order was made."
         }
       }
     },
@@ -198,7 +198,7 @@
       "properties": {
         "position": {
           "type": "string",
-          "description": "位置或身分 / position"
+          "description": "位置或身分，例如學生會長、宣傳兵或某個座標。 / A position or status, such as student council president, publicist, or a coordinate."
         },
         "chapter": {
           "type": "string",
@@ -207,11 +207,11 @@
         "plot": {
           "type": "string",
           "minLength": 1,
-          "description": "情節 / plot"
+          "description": "發生的事，按因果排而不是按時間流水。 / What happens, ordered by cause rather than as a time log."
         },
         "type": {
           "type": "string",
-          "description": "型別 / type"
+          "description": "型別名，決定資料怎麼解釋。 / A type name, deciding how the data is interpreted."
         }
       }
     },
@@ -233,7 +233,7 @@
         },
         "trigger": {
           "type": "string",
-          "description": "觸發 / trigger"
+          "description": "觸發條件：什麼情況會讓這個事件或效果啟動。 / The trigger: what situation starts this event or effect."
         },
         "chain": {
           "type": "string",
@@ -241,7 +241,7 @@
         },
         "kind": {
           "type": "string",
-          "description": "類別 / kind"
+          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
         }
       }
     },
@@ -259,21 +259,21 @@
         },
         "role": {
           "type": "string",
-          "description": "功能位 / role"
+          "description": "功能位：這個人在故事或系統裡是做什麼的。 / Functional position: what this entity does in the story or system."
         },
         "pressure": {
           "type": "integer",
           "minimum": 0,
-          "description": "壓力級 / pressure"
+          "description": "壓力級，描述這一章推得多緊，不是情緒強度。 / Pressure level, how hard a chapter pushes, distinct from emotional intensity."
         },
         "intensity": {
           "type": "integer",
           "minimum": 0,
-          "description": "強度 / intensity"
+          "description": "強度，可能是情緒、光線、癖好或刺激，語意由所在段落決定。 / Intensity, of emotion, light, fetish or stimulus; the containing section decides which."
         },
         "note": {
           "type": "string",
-          "description": "註記 / note"
+          "description": "補充說明，不影響結構但會影響解讀。 / A supplementary note that does not change structure but changes interpretation."
         }
       }
     },
@@ -287,19 +287,19 @@
         "promise_id": {
           "type": "string",
           "minLength": 1,
-          "description": "承諾 id / promise id"
+          "description": "指向一個承諾的 id，讓伏筆、章綱與追蹤說同一件事。 / An id pointing at a promise, so foreshadowing, cards and tracking speak of the same thing."
         },
         "summary": {
           "type": "string",
-          "description": "摘要 / summary"
+          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
         },
         "priority": {
           "type": "string",
-          "description": "優先級 / priority"
+          "description": "優先級，決定先處理哪一項。 / Priority, deciding which item is handled first."
         },
         "planned_at": {
           "type": "string",
-          "description": "預定章或時間 / planned at"
+          "description": "預定發生的章或時間，與實際發生分開記。 / The chapter or time something is planned for, recorded apart from when it happened."
         }
       }
     },
@@ -309,14 +309,14 @@
       "properties": {
         "note": {
           "type": "string",
-          "description": "註記 / note"
+          "description": "補充說明，不影響結構但會影響解讀。 / A supplementary note that does not change structure but changes interpretation."
         },
         "entries": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/NextVolumeEntry"
           },
-          "description": "一個集��裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
+          "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
         }
       }
     },
@@ -334,7 +334,7 @@
         "summary": {
           "type": "string",
           "minLength": 1,
-          "description": "摘要 / summary"
+          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
         }
       }
     },
@@ -357,7 +357,7 @@
           "items": {
             "$ref": "#/$defs/ArcStage"
           },
-          "description": "階段清單 / stages"
+          "description": "階段清單，通常每段有狀態與章節範圍。 / A list of stages, each usually with a state and a chapter range."
         },
         "direction": {
           "type": "string",
@@ -376,11 +376,11 @@
         "stage": {
           "type": "string",
           "minLength": 1,
-          "description": "階段或位置 / stage"
+          "description": "階段或位置，例如開篇、發展、高潮與收束。 / A stage or position, such as setup, development, climax and resolution."
         },
         "state": {
           "type": "string",
-          "description": "狀態 / state"
+          "description": "目前的狀態，隨事件更新而不是重寫。 / The current state, updated by events rather than rewritten."
         },
         "chapters": {
           "type": "string",

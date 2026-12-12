@@ -13,16 +13,16 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "tracking-promise",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -34,15 +34,15 @@
       "properties": {
         "summary": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "摘要 / summary"
+          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
         },
         "planted_at": {
           "$ref": "#/$defs/Chapter",
-          "description": "埋設章 / planted at"
+          "description": "伏筆被埋下的章或時間。 / The chapter or time a promise was planted."
         },
         "payoff_at": {
           "$ref": "#/$defs/OptionalChapter",
-          "description": "兌現章 / payoff at"
+          "description": "承諾預計或實際兌現的章節。 / The chapter where a promise is planned or actually paid off."
         },
         "status": {
           "enum": [
@@ -51,17 +51,17 @@
             "paid",
             "abandoned"
           ],
-          "description": "狀態 / status"
+          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。 / The current disposition, such as pending, accepted or rejected."
         },
         "importance": {
-          "description": "重要度 / importance"
+          "description": "重要度，決定資源要先花在哪裡。 / How much this matters, deciding where resources go first."
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "備註 / notes"
+          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {

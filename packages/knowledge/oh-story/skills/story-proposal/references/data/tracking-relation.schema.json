@@ -13,16 +13,16 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "tracking-relation",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -38,7 +38,7 @@
         },
         "to": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "目標或終點 / to"
+          "description": "目標、終點或關係的另一端。 / The goal, endpoint, or the other end of a relation."
         },
         "before": {
           "$ref": "oh-story/core/v1#/$defs/Text",
@@ -50,7 +50,7 @@
         },
         "reason": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "理由 / reason"
+          "description": "理由：為什麼這樣決定、這樣標記或這樣排序。 / The reason: why a decision, a mark or an order was made."
         },
         "chapter": {
           "type": "integer",
@@ -58,7 +58,7 @@
           "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {}

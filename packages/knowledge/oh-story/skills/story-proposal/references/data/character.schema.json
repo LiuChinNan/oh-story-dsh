@@ -13,16 +13,16 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "character",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -34,11 +34,11 @@
       "properties": {
         "logline": {
           "$ref": "#/$defs/Logline",
-          "description": "一句話賣點 / logline"
+          "description": "一句話賣點：主角是誰、想要什麼、被什麼擋住、失去什麼，四個元素缺一不可。 / The one-sentence pitch: who the protagonist is, what they want, what blocks them and what they lose, all four required."
         },
         "identity": {
           "$ref": "#/$defs/Identity",
-          "description": "身分 / identity"
+          "description": "身分：名字、角色、年齡、出身與地位，是角色的根。 / Identity: name, role, age, origin and rank, the root of a character."
         },
         "dramaturgy": {
           "$ref": "#/$defs/Dramaturgy",
@@ -46,22 +46,22 @@
         },
         "appearance": {
           "$ref": "#/$defs/Appearance",
-          "description": "外貌 / appearance"
+          "description": "外貌：五官、身形、衣著與辨識特徵，是第一眼能被記住的部分。 / Appearance: features, build, clothing and recognizable marks, what a reader remembers at first sight."
         },
         "psyche": {
           "$ref": "#/$defs/Psyche",
-          "description": "心理欄位 / psyche"
+          "description": "角色的內在：性格、恐懼、欲望與表層人格。 / A character's inside: personality, fears, desires and persona."
         },
         "voice": {
           "$ref": "#/$defs/Voice",
-          "description": "語態或聲音 / voice"
+          "description": "聲音：語域、口頭習慣、內在與外在的差別。 / Voice: register, verbal habits and the gap between inside and outside."
         },
         "relations": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "關係 / relations"
+          "description": "角色之間的關係清單，應指向關係圖的 edge id。 / The list of relations between characters, which should point at relationship edge ids."
         },
         "arc": {
           "type": "array",
@@ -72,7 +72,7 @@
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "備註 / notes"
+          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
         },
         "adult": {
           "$ref": "#/$defs/Adult",
@@ -83,7 +83,7 @@
           "description": "弧線的外框：型態、摘要與關鍵轉折章，讓每個 beat 有位置可掛。 / The frame around the arc: type, summary and the chapter where it turns, so beats have a place to hang."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {
@@ -97,7 +97,7 @@
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "名稱 / name"
+          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
         },
         "role": {
           "enum": [
@@ -106,7 +106,7 @@
             "supporting",
             "minor"
           ],
-          "description": "功能位 / role"
+          "description": "功能位：這個人在故事或系統裡是做什麼的。 / Functional position: what this entity does in the story or system."
         },
         "age": {
           "type": "integer",
@@ -115,19 +115,19 @@
         },
         "origin": {
           "type": "string",
-          "description": "來源或出身 / origin"
+          "description": "來源、出身或產生方式。 / The source, origin or way something was produced."
         },
         "position": {
           "type": "string",
-          "description": "位置或身分 / position"
+          "description": "位置或身分，例如學生會長、宣傳兵或某個座標。 / A position or status, such as student council president, publicist, or a coordinate."
         },
         "description": {
           "type": "string",
-          "description": "說明 / description"
+          "description": "給人或模型讀的說明，不是機器判定的欄位。 / A description for people or models to read, not a field a machine decides on."
         },
         "pcr": {
           "$ref": "#/$defs/Pcr",
-          "description": "主動性、能力、親近感 / proactivity, capability, relatability"
+          "description": "角色的主動性、能力與親近感，是讀者願不願意跟他的三個指標。 / A character's proactivity, capability and relatability, the three signals of whether readers follow them."
         }
       }
     },
@@ -137,31 +137,31 @@
       "properties": {
         "want": {
           "type": "string",
-          "description": "外顯目標 / want"
+          "description": "角色外顯想要的東西，是 drive 而不是結果。 / What a character visibly wants, a drive rather than an outcome."
         },
         "need": {
           "type": "string",
-          "description": "內在需求 / need"
+          "description": "角色真正需要的內在功課，和他嘴上想要的 want 不同。 / The inner lesson a character truly needs, different from the want they state."
         },
         "obstacle": {
           "type": "string",
-          "description": "阻礙 / obstacle"
+          "description": "阻擋角色達到目標的具體力量，不是抽象的心情。 / The concrete force blocking a character from the goal, not an abstract mood."
         },
         "stakes": {
           "type": "string",
-          "description": "賭注 / stakes"
+          "description": "失敗會失去什麼，愈具體愈有壓力。 / What is lost on failure; the more concrete, the more pressure."
         },
         "secret": {
           "type": "string",
-          "description": "秘密 / secret"
+          "description": "角色或作者藏著的事，知道的人名單就是權力。 / Something a character or the author hides; the list of who knows is itself power."
         },
         "wound": {
           "type": "string",
-          "description": "創傷 / wound"
+          "description": "角色過去的創傷，是他現在防衛的原因。 / A character's past wound, the reason for their present defenses."
         },
         "turn": {
           "type": "string",
-          "description": "轉折 / turn"
+          "description": "局面反轉的那一刻：預期被推翻，或權力換手。 / The moment the situation turns: an expectation overturned or power changing hands."
         },
         "means": {
           "type": "string",
@@ -169,7 +169,7 @@
         },
         "cost": {
           "type": "string",
-          "description": "代價 / cost"
+          "description": "使用某個手段要付的代價，常由不是得利者的人承擔。 / The cost of using a means, often paid by someone other than the one who benefits."
         },
         "breaking_condition": {
           "type": "string",
@@ -183,14 +183,14 @@
       "properties": {
         "summary": {
           "type": "string",
-          "description": "摘要 / summary"
+          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
         },
         "marks": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "特徵標記 / marks"
+          "description": "角色身上可辨識的標記，例如傷痕、刺青、痣或飾品。 / Recognizable marks on a character, such as scars, tattoos, moles or accessories."
         }
       }
     },
@@ -200,7 +200,7 @@
       "properties": {
         "summary": {
           "type": "string",
-          "description": "摘要 / summary"
+          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
         },
         "fears": {
           "type": "array",
@@ -214,11 +214,11 @@
           "items": {
             "type": "string"
           },
-          "description": "欲望 / desires"
+          "description": "角色的欲望清單，通常分表層想要與深層需要。 / A character's desires, usually split between surface wants and deeper needs."
         },
         "persona": {
           "type": "string",
-          "description": "表層人格 / persona"
+          "description": "角色對外維持的表層人格，常常與內在相反。 / The surface personality a character maintains in public, often the opposite of the inside."
         },
         "four_states": {
           "$ref": "#/$defs/FourStates",
@@ -229,7 +229,7 @@
           "items": {
             "type": "string"
           },
-          "description": "怪癖 / quirks"
+          "description": "辨識度高的怪癖，比形容詞更能讓角色活起來。 / Recognizable quirks that make a character live better than adjectives do."
         },
         "flaws": {
           "type": "array",
@@ -243,14 +243,14 @@
           "items": {
             "type": "string"
           },
-          "description": "道德界線 / restrictions"
+          "description": "角色自己不肯越過的道德界線，與外部 limitations 不同。 / Moral lines a character refuses to cross, unlike external limitations."
         },
         "limitations": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "外部限制 / limitations"
+          "description": "外部加在角色身上的限制，與自己選擇的 restrictions 不同。 / Limits imposed on a character from outside, unlike self-chosen restrictions."
         },
         "backstory": {
           "type": "array",
@@ -264,7 +264,7 @@
           "items": {
             "type": "string"
           },
-          "description": "特質 / traits"
+          "description": "特質清單，通常是封閉詞彙表中的 id。 / A trait list, usually ids from a closed vocabulary."
         },
         "excludes": {
           "type": "array",
@@ -281,22 +281,22 @@
       "properties": {
         "register": {
           "type": "string",
-          "description": "語域 / register"
+          "description": "語域：正式、口語、粗俗或網路腔，是聲音的第一層。 / Register: formal, colloquial, vulgar or internet slang, the first layer of voice."
         },
         "tics": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "語言習慣 / tics"
+          "description": "反覆出現的語言習慣，是聲音的辨識點。 / Repeated language habits, the recognizable marks of a voice."
         },
         "sample": {
           "type": "string",
-          "description": "範例 / sample"
+          "description": "範例值，用來說明格式，不參與驗證。 / An example value, showing the shape without taking part in validation."
         },
         "rating": {
           "type": "string",
-          "description": "分級 / rating"
+          "description": "分級：一般向或成人向，決定誰能看到。 / The rating: general or adult, deciding who may see it."
         }
       }
     },
@@ -333,7 +333,7 @@
         "text": {
           "type": "string",
           "minLength": 1,
-          "description": "文字 / text"
+          "description": "文字內容本身，與它的位置或標籤分開。 / The text content itself, apart from its location or labels."
         },
         "dramatic_question": {
           "type": "string",
@@ -341,7 +341,7 @@
         },
         "promise": {
           "type": "string",
-          "description": "承諾 / promise"
+          "description": "對讀者立下的期待，要有埋下與兌現的位置。 / An expectation set for the reader, with a place to be planted and a place to pay off."
         }
       }
     },
@@ -368,7 +368,7 @@
             "r18",
             "explicit"
           ],
-          "description": "分級 / rating"
+          "description": "分級：一般向或成人向，決定誰能看到。 / The rating: general or adult, deciding who may see it."
         },
         "body": {
           "$ref": "#/$defs/AdultBody",
@@ -392,7 +392,7 @@
             "minimum": 0,
             "maximum": 100
           },
-          "description": "敏感度 / sensitivity"
+          "description": "身體或心理對刺激的敏感度，0 到 100。 / Physical or psychological sensitivity to a stimulus, from 0 to 100."
         },
         "excitation_cues": {
           "type": "array",
@@ -406,22 +406,22 @@
           "items": {
             "type": "string"
           },
-          "description": "抑制線索 / inhibition cues"
+          "description": "讓角色退縮或抗拒的原因，和 excitation 一起讀才完整。 / What makes a character withdraw or resist, read together with excitation to be complete."
         },
         "limits": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "硬限制 / limits"
+          "description": "作者或角色畫下的硬界線，越過就不是同一個故事。 / Hard lines drawn by the author or the character, beyond which it is a different story."
         },
         "intimacy_profile_id": {
           "type": "string",
-          "description": "親密設定 id / intimacy profile id"
+          "description": "指向一份親密設定檔的 id，讓同一套偏好可被重用。 / An id pointing at an intimacy profile, so the same preferences can be reused."
         },
         "notes": {
           "type": "string",
-          "description": "備註 / notes"
+          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
         }
       }
     },
@@ -432,7 +432,7 @@
         "height_cm": {
           "type": "integer",
           "minimum": 1,
-          "description": "身高公分 / height in cm"
+          "description": "身高公分，是視覺設定裡最穩定的量測。 / Height in centimetres, the most stable measurement in a visual setting."
         },
         "bust_cm": {
           "type": "integer",
@@ -442,16 +442,16 @@
         "waist_cm": {
           "type": "integer",
           "minimum": 1,
-          "description": "腰圍公分 / waist in cm"
+          "description": "腰圍公分。 / Waist in centimetres."
         },
         "hip_cm": {
           "type": "integer",
           "minimum": 1,
-          "description": "臀圍公分 / hip in cm"
+          "description": "臀圍的公分數值，供需要量測的模板使用。 / The hip measurement in centimetres, for templates that need a number."
         },
         "hair": {
           "type": "string",
-          "description": "髮型或髮色 / hair"
+          "description": "髮型、髮長與髮色，是角色第一眼被認出的特徵。 / Hair style, length and colour, the first feature a character is recognized by."
         },
         "eyes": {
           "type": "string",
@@ -459,14 +459,14 @@
         },
         "skin": {
           "type": "string",
-          "description": "膚色或皮膚 / skin"
+          "description": "皮膚的顏色與質地。 / Skin colour and texture."
         },
         "marks": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "特徵標記 / marks"
+          "description": "角色身上可辨識的標記，例如傷痕、刺青、痣或飾品。 / Recognizable marks on a character, such as scars, tattoos, moles or accessories."
         }
       }
     },
@@ -477,7 +477,7 @@
         "partners": {
           "type": "integer",
           "minimum": 0,
-          "description": "伴侶數 / partners"
+          "description": "角色的伴侶數量，只用來保持一致，不用來評價。 / The number of a character's partners, kept for consistency rather than judgement."
         },
         "first_time": {
           "type": "boolean",
@@ -488,7 +488,7 @@
           "items": {
             "type": "string"
           },
-          "description": "歷史 / history"
+          "description": "按時間排列的過往事件，用來解釋現在的狀態而不是取代它。 / Past events in time order, used to explain the present rather than replace it."
         }
       }
     },
@@ -502,13 +502,13 @@
         "term_id": {
           "type": "string",
           "minLength": 1,
-          "description": "術語 id / term id"
+          "description": "術語表中的 id，讓稱呼與設定指向同一個詞。 / An id in the term glossary, so names and settings point at the same word."
         },
         "intensity": {
           "type": "integer",
           "minimum": 0,
           "maximum": 100,
-          "description": "強度 / intensity"
+          "description": "強度，可能是情緒、光線、癖好或刺激，語意由所在段落決定。 / Intensity, of emotion, light, fetish or stimulus; the containing section decides which."
         }
       }
     },
@@ -522,7 +522,7 @@
             "medium",
             "high"
           ],
-          "description": "主動性 / proactivity"
+          "description": "角色主動改變局面的程度，和被動反應相對。 / How much a character drives the situation, as opposed to reacting."
         },
         "capability": {
           "enum": [
@@ -538,7 +538,7 @@
             "medium",
             "high"
           ],
-          "description": "親近感 / relatability"
+          "description": "讀者願意站在角色這邊的程度，通常靠具體的弱點。 / How much the reader sides with a character, usually through concrete weakness."
         }
       }
     },
@@ -579,12 +579,12 @@
         },
         "summary": {
           "type": "string",
-          "description": "摘要 / summary"
+          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
         },
         "shift_chapter": {
           "type": "integer",
           "minimum": 1,
-          "description": "轉折章 / shift chapter"
+          "description": "弧線真正轉向的章，前後是不同的人。 / The chapter where the arc actually turns, after which the character is different."
         }
       }
     }

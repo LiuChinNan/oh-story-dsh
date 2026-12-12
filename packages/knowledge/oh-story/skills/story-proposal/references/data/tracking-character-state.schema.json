@@ -13,16 +13,16 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "tracking-character-state",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -34,34 +34,34 @@
       "properties": {
         "location": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "位置 / location"
+          "description": "事情發生的地點，也是角色目前的所在。 / Where something happens, and where a character currently is."
         },
         "goal": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "目標 / goal"
+          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。 / The result this unit tries to reach, distinct from motivation: motivation is why, goal is what."
         },
         "state": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "狀態 / state"
+          "description": "目前的狀態，隨事件更新而不是重寫。 / The current state, updated by events rather than rewritten."
         },
         "health": {
           "type": "integer",
           "minimum": 0,
           "maximum": 100,
-          "description": "健康 / health"
+          "description": "角色的身體狀態數值，與 stress 分開記。 / The character's physical condition as a number, recorded apart from stress."
         },
         "stress": {
           "type": "integer",
           "minimum": 0,
           "maximum": 100,
-          "description": "壓力值 / stress"
+          "description": "角色承受的壓力值，和 health 分開記。 / The stress a character carries, recorded apart from health."
         },
         "resources": {
           "type": "object",
           "additionalProperties": {
             "type": "integer"
           },
-          "description": "資源 / resources"
+          "description": "角色可動用的資源：錢、人脈、兵力或道具。 / Resources a character can spend: money, connections, troops or props."
         },
         "abilities": {
           "type": "array",
@@ -72,10 +72,10 @@
         },
         "last_seen": {
           "$ref": "#/$defs/LastSeen",
-          "description": "最後出場 / last seen"
+          "description": "角色最後一次出場的位置，用來判斷是否被遺忘。 / Where a character last appeared, used to spot forgotten threads."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {

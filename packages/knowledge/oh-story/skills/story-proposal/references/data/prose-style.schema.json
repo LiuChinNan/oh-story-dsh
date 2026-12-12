@@ -13,18 +13,18 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "prose-style",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": [
         "string",
         "null"
       ],
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -36,7 +36,7 @@
       "properties": {
         "voice": {
           "$ref": "#/$defs/Voice",
-          "description": "語態或聲音 / voice"
+          "description": "聲音：語域、口頭習慣、內在與外在的差別。 / Voice: register, verbal habits and the gap between inside and outside."
         },
         "diction": {
           "$ref": "#/$defs/Diction",
@@ -44,21 +44,21 @@
         },
         "rhythm": {
           "$ref": "#/$defs/Rhythm",
-          "description": "節奏 / rhythm"
+          "description": "節奏：句長、段落密度與呼吸點，決定讀者讀得多快。 / Rhythm: sentence length, paragraph density and breathing points, deciding how fast a reader moves."
         },
         "taboos": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "禁忌 / taboos"
+          "description": "這本書禁止的寫法，違反會讓文風走樣。 / What this book forbids in the writing, violations that would break its voice."
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "備註 / notes"
+          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {
@@ -68,14 +68,14 @@
       "properties": {
         "register": {
           "type": "string",
-          "description": "語域 / register"
+          "description": "語域：正式、口語、粗俗或網路腔，是聲音的第一層。 / Register: formal, colloquial, vulgar or internet slang, the first layer of voice."
         },
         "tense": {
           "enum": [
             "past",
             "present"
           ],
-          "description": "時態 / tense"
+          "description": "時態：過去或現在，影響敘述的距離。 / Tense: past or present, affecting narrative distance."
         },
         "person": {
           "enum": [
@@ -83,7 +83,7 @@
             "second",
             "third"
           ],
-          "description": "人稱 / person"
+          "description": "人稱：第一、第二或第三，決定敘述者與讀者的距離。 / Grammatical person: first, second or third, deciding the distance between narrator and reader."
         }
       }
     },
@@ -96,7 +96,7 @@
           "items": {
             "type": "string"
           },
-          "description": "偏好詞 / preferred words"
+          "description": "優先使用的詞，用來穩定角色的聲音。 / Words to prefer, used to keep a character's voice stable."
         },
         "banned_words": {
           "type": "array",
@@ -114,12 +114,12 @@
         "sentence_median": {
           "type": "integer",
           "minimum": 1,
-          "description": "句長中位數 / median sentence length"
+          "description": "句長中位數，用來判斷節奏是短促還是綿長。 / The median sentence length, used to judge whether the rhythm is clipped or flowing."
         },
         "paragraph_max": {
           "type": "integer",
           "minimum": 1,
-          "description": "段落字數上限 / maximum paragraph length"
+          "description": "單一段落的最大字數，超過就要切。 / The maximum characters in one paragraph; beyond it, split."
         },
         "dash_per_1k": {
           "type": "number",
@@ -129,7 +129,7 @@
         "scene_warn_at": {
           "type": "integer",
           "minimum": 1,
-          "description": "場景數提醒門檻 / scene warning threshold"
+          "description": "場景數超過幾個就提醒，避免一章太碎。 / The scene count that triggers a warning, keeping a chapter from fragmenting."
         }
       }
     }

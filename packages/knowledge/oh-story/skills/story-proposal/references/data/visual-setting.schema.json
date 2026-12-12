@@ -13,18 +13,18 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "visual-setting",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": [
         "string",
         "null"
       ],
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -53,35 +53,35 @@
           "items": {
             "$ref": "#/$defs/Entry"
           },
-          "description": "地點 / places"
+          "description": "地點清單，每個地點有自己的私密度與功能。 / The list of places, each with its own privacy and function."
         },
         "props": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Entry"
           },
-          "description": "道具 / props"
+          "description": "道具設定，往往是場面調度與象徵的來源。 / Prop settings, often the source of staging and symbolism."
         },
         "voices": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Entry"
           },
-          "description": "聲線 / voices"
+          "description": "多個角色的聲線設定，避免所有人說話一樣。 / Voice settings for several characters, so not everyone sounds the same."
         },
         "locks": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Entry"
           },
-          "description": "連戲鎖 / continuity locks"
+          "description": "跨章必須一致的視覺或設定鎖，例如髮色、傷痕、飾品。 / Visual or setting locks that must stay consistent across chapters, such as hair colour, scars or accessories."
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "備註 / notes"
+          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {
@@ -95,22 +95,22 @@
         "id": {
           "type": "string",
           "minLength": 1,
-          "description": "識別碼 / identifier"
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "name": {
           "type": "string",
-          "description": "名稱 / name"
+          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
         },
         "description": {
           "type": "string",
-          "description": "說明 / description"
+          "description": "給人或模型讀的說明，不是機器判定的欄位。 / A description for people or models to read, not a field a machine decides on."
         },
         "refs": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "參照 / refs"
+          "description": "指到其他文件或 id 的參照，不是內容本身。 / References to other documents or ids, not the content itself."
         }
       }
     }

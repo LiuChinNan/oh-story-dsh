@@ -13,16 +13,16 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "world",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -34,7 +34,7 @@
       "properties": {
         "logline": {
           "$ref": "#/$defs/Logline",
-          "description": "一句話賣點 / logline"
+          "description": "一句話賣點：主角是誰、想要什麼、被什麼擋住、失去什麼，四個元素缺一不可。 / The one-sentence pitch: who the protagonist is, what they want, what blocks them and what they lose, all four required."
         },
         "laws": {
           "type": "array",
@@ -45,11 +45,11 @@
         },
         "cost": {
           "$ref": "#/$defs/Cost",
-          "description": "代價 / cost"
+          "description": "使用某個手段要付的代價，常由不是得利者的人承擔。 / The cost of using a means, often paid by someone other than the one who benefits."
         },
         "reveal": {
           "$ref": "#/$defs/Reveal",
-          "description": "揭示 / reveal"
+          "description": "揭示：誰在什麼時候知道，以及用什麼方式知道。 / Reveal: who learns what, when, and by what means."
         },
         "dramatic_role": {
           "$ref": "#/$defs/DramaticRole",
@@ -57,7 +57,7 @@
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "備註 / notes"
+          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
         },
         "mechanics": {
           "type": "array",
@@ -67,7 +67,7 @@
           "description": "世界觀的機制段落，說明系統怎麼運作，通常一標題一筆。 / A mechanics block of the worldview, explaining how the system works, usually one entry per heading."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {
@@ -80,16 +80,16 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "識別碼 / identifier"
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "statement": {
           "type": "string",
           "minLength": 1,
-          "description": "陳述或規則文字 / statement"
+          "description": "一句可檢查的陳述，例如世界規則或主張內容。 / One checkable statement, such as a world rule or a claim."
         },
         "scope": {
           "type": "string",
-          "description": "適用範圍 / scope"
+          "description": "適用範圍：這條規則、這個目標或這份設定管到哪裡。 / Scope: how far a rule, goal or setting applies."
         },
         "active_from": {
           "type": "string",
@@ -101,7 +101,7 @@
         },
         "phase": {
           "type": "string",
-          "description": "階段 / phase"
+          "description": "一個機制或規則的階段，例如可變階段制中的第幾期。 / A phase of a mechanism or rule, such as a stage in a mutable-phase system."
         },
         "effects": {
           "type": "array",
@@ -118,15 +118,15 @@
       "properties": {
         "price": {
           "type": "string",
-          "description": "代價 / price"
+          "description": "代價是什麼，通常由 payer 承擔。 / What the cost is, usually borne by the payer."
         },
         "payer": {
           "type": "string",
-          "description": "代價承擔者 / who pays"
+          "description": "代價由誰承擔，常常不是得到好處的人。 / Who pays the cost, often not the one who gains the benefit."
         },
         "limit": {
           "type": "string",
-          "description": "限制 / limit"
+          "description": "不能超過的上限，是硬界線而不是建議。 / A ceiling that must not be exceeded, a hard line rather than advice."
         }
       }
     },
@@ -137,7 +137,7 @@
         "reader_at_chapter": {
           "type": "integer",
           "minimum": 1,
-          "description": "讀者得知的章號 / chapter reader learns it"
+          "description": "讀者得知某件事的章，用來控制揭露先後。 / The chapter where the reader learns something, used to control the order of reveal."
         },
         "characters_at_chapter": {
           "type": "integer",
@@ -146,7 +146,7 @@
         },
         "method": {
           "type": "string",
-          "description": "方法 / method"
+          "description": "達成某個效果所用的方法，與效果分開記。 / The method used to reach an effect, recorded apart from the effect."
         }
       }
     },
@@ -163,11 +163,11 @@
           "items": {
             "type": "string"
           },
-          "description": "動作清單 / moves"
+          "description": "戲劇動作清單：每個動作都改變關係或資訊。 / A list of dramatic moves, each changing a relationship or the information."
         },
         "payoff": {
           "type": "string",
-          "description": "兌現 / payoff"
+          "description": "對讀者的承諾兌現了什麼，與 setup 成對。 / What a promise to the reader delivered, paired with its setup."
         }
       }
     },
@@ -181,7 +181,7 @@
         "text": {
           "type": "string",
           "minLength": 1,
-          "description": "文字 / text"
+          "description": "文字內容本身，與它的位置或標籤分開。 / The text content itself, apart from its location or labels."
         },
         "dramatic_question": {
           "type": "string",
@@ -189,7 +189,7 @@
         },
         "promise": {
           "type": "string",
-          "description": "承諾 / promise"
+          "description": "對讀者立下的期待，要有埋下與兌現的位置。 / An expectation set for the reader, with a place to be planted and a place to pay off."
         }
       }
     },
@@ -202,16 +202,16 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "識別碼 / identifier"
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "heading": {
           "type": "string",
           "minLength": 1,
-          "description": "標題 / heading"
+          "description": "Markdown 標題本身，含原始文字、層級與正規化結果。 / The Markdown heading itself, with its raw text, level and normalized form."
         },
         "text": {
           "type": "string",
-          "description": "文字 / text"
+          "description": "文字內容本身，與它的位置或標籤分開。 / The text content itself, apart from its location or labels."
         }
       }
     }

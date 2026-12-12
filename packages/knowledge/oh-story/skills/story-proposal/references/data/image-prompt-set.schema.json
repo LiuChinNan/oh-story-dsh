@@ -13,18 +13,18 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "image-prompt-set",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": [
         "string",
         "null"
       ],
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -39,18 +39,18 @@
           "items": {
             "$ref": "#/$defs/Prompt"
           },
-          "description": "一個集��裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
+          "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
         },
         "style": {
           "$ref": "#/$defs/Style",
-          "description": "文風或風格設定 / style"
+          "description": "文風設定：句長、標點、人稱與禁忌。 / The prose style: sentence length, punctuation, person and taboos."
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "備註 / notes"
+          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {
@@ -65,27 +65,27 @@
         "id": {
           "type": "string",
           "pattern": "^IMG-[0-9]+(_v[0-9]+)?$",
-          "description": "識別碼 / identifier"
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "prompt": {
           "type": "string",
           "minLength": 1,
-          "description": "提示詞 / prompt"
+          "description": "交給模型或生圖工具的提示詞。 / The prompt sent to a model or image tool."
         },
         "negative": {
           "type": "string",
-          "description": "負面提示詞 / negative prompt"
+          "description": "負面提示詞：不要出現的東西。 / Negative prompt: what should not appear."
         },
         "refs": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "參照 / refs"
+          "description": "指到其他文件或 id 的參照，不是內容本身。 / References to other documents or ids, not the content itself."
         },
         "target": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "變更目標 / target"
+          "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。 / The object a change or check acts on, written as a logical identity rather than a path."
         }
       }
     },
@@ -95,14 +95,14 @@
       "properties": {
         "summary": {
           "type": "string",
-          "description": "摘要 / summary"
+          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
         },
         "palette": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "色盤 / palette"
+          "description": "色彩組合，決定畫面或封面的基調。 / A colour set, deciding the base tone of an image or cover."
         }
       }
     }

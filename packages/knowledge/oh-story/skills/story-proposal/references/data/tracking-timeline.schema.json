@@ -13,16 +13,16 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "tracking-timeline",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -37,14 +37,14 @@
           "additionalProperties": {
             "$ref": "#/$defs/TimelineEntry"
           },
-          "description": "一個集��裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
+          "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
         },
         "header": {
           "$ref": "#/$defs/Header",
-          "description": "文件標頭 / header"
+          "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。 / The fixed information at the top of a document, such as title, state revision and through-chapter."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {
@@ -60,19 +60,19 @@
         "id": {
           "type": "string",
           "minLength": 1,
-          "description": "識別碼 / identifier"
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "story_time": {
           "type": "string",
-          "description": "故事時間 / story time"
+          "description": "故事內的時間，可能與章節順序不同，倒敘時就會分開。 / The in-world time, which can differ from chapter order whenever the story flashes back."
         },
         "objective_fact": {
           "type": "string",
-          "description": "客觀事實 / objective fact"
+          "description": "不受角色認知影響的客觀事實，與 reader_knowledge 成對。 / The objective fact regardless of what characters know, paired with reader_knowledge."
         },
         "reader_knowledge": {
           "type": "string",
-          "description": "讀者已知 / reader knowledge"
+          "description": "讀者截至目前的認知，可以是不完整或錯誤的。 / What the reader knows so far, which may be incomplete or wrong."
         },
         "reveal_status": {
           "enum": [
@@ -80,7 +80,7 @@
             "部分揭示",
             "已揭示"
           ],
-          "description": "揭示狀態 / reveal status"
+          "description": "揭露到什麼程度：未揭示、部分揭示或已揭示。 / How far something is revealed: hidden, partial or revealed."
         },
         "reveal_chapter": {
           "type": [
@@ -88,7 +88,7 @@
             "null"
           ],
           "minimum": 1,
-          "description": "揭示章 / reveal chapter"
+          "description": "讀者或角色真正看到這件事的章號。 / The chapter where the reader or character actually sees this."
         },
         "characters": {
           "type": "array",
@@ -105,7 +105,7 @@
         "updated_chapter": {
           "type": "integer",
           "minimum": 1,
-          "description": "最近變更章 / updated chapter"
+          "description": "最近一次更新的章，用來判斷資料新舊。 / The chapter of the latest update, used to judge how fresh the data is."
         }
       }
     },
@@ -115,21 +115,21 @@
       "properties": {
         "title": {
           "type": "string",
-          "description": "標題 / title"
+          "description": "顯示用的標題，人可以換，但 id 不跟著換。 / A display title, which people may change while the id stays fixed."
         },
         "state_revision": {
           "type": "integer",
           "minimum": 0,
-          "description": "狀態修訂版 / state revision"
+          "description": "狀態修訂版號，每次提交加一，用來偵測過期寫入。 / The state revision number, incremented on each commit to detect stale writes."
         },
         "through_chapter": {
           "type": "integer",
           "minimum": 1,
-          "description": "截至章 / through chapter"
+          "description": "資料截至第幾章，之後的章節不算在內。 / The chapter the data runs through; later chapters are not included."
         },
         "note": {
           "type": "string",
-          "description": "註記 / note"
+          "description": "補充說明，不影響結構但會影響解讀。 / A supplementary note that does not change structure but changes interpretation."
         }
       }
     }

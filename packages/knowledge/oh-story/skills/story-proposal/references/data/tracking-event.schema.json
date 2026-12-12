@@ -13,16 +13,16 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "schema 版本 / schema version"
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
     "kind": {
       "const": "tracking-event",
-      "description": "類別 / kind"
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼 / identifier"
+      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
     },
     "body": {
       "type": "string",
@@ -41,7 +41,7 @@
           "items": {
             "$ref": "oh-story/core/v1#/$defs/Ref"
           },
-          "description": "參與者 / participants"
+          "description": "參與事件或場景的角色與勢力，包含在場但不出聲的人。 / The characters and factions in an event or scene, including those present but silent."
         },
         "fact": {
           "$ref": "oh-story/core/v1#/$defs/Text",
@@ -49,7 +49,7 @@
         },
         "reader": {
           "$ref": "#/$defs/Reader",
-          "description": "讀者認知 / reader"
+          "description": "讀者目前知道或相信的事，與角色的 knowledge 分開。 / What the reader currently knows or believes, kept apart from a character's knowledge."
         },
         "status": {
           "enum": [
@@ -57,14 +57,14 @@
             "resolved",
             "retired"
           ],
-          "description": "狀態 / status"
+          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。 / The current disposition, such as pending, accepted or rejected."
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "備註 / notes"
+          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
         }
       },
-      "description": "段落 / sections"
+      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
   "$defs": {
@@ -79,7 +79,7 @@
         },
         "story_time": {
           "type": "string",
-          "description": "故事時間 / story time"
+          "description": "故事內的時間，可能與章節順序不同，倒敘時就會分開。 / The in-world time, which can differ from chapter order whenever the story flashes back."
         }
       }
     },
@@ -93,7 +93,7 @@
             "partial",
             "revealed"
           ],
-          "description": "揭示狀態 / reveal status"
+          "description": "揭露到什麼程度：未揭示、部分揭示或已揭示。 / How far something is revealed: hidden, partial or revealed."
         },
         "reveal_chapter": {
           "type": [
@@ -101,7 +101,7 @@
             "null"
           ],
           "minimum": 1,
-          "description": "揭示章 / reveal chapter"
+          "description": "讀者或角色真正看到這件事的章號。 / The chapter where the reader or character actually sees this."
         }
       }
     }
