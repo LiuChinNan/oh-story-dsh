@@ -50,21 +50,25 @@
 - **Update rule**: 每個 nested todo 的 proof 通過就勾選；phase 只在 exit proof 通過後勾選。
 - **Reprioritization rule**: 每次 phase 完成後重看優先序；可先做的抽取項先做。
 - **Phase checklist**:
-  - [ ] Phase 1: 可抽取欄位
-    - [ ] `premise.benchmarks` 空陣列
-    - [ ] `prose-style.rhythm.dash_per_1k`
-    - [ ] `world.laws` 從概念檔
-  - [ ] Phase 2: 作者撰寫欄位
-    - [ ] `character.dramaturgy`
-    - [ ] `character.arc`
-    - [ ] `character.relations` 存 edge id
-  - [ ] Phase 3: R-18 模板
-    - [ ] `adult_profile`
-    - [ ] `character.adult` 的 body／experience／fetish／sensitivity
-    - [ ] `adult_scene` schema
-  - [ ] Phase 4: 文件與審計
-    - [ ] DATA-CONTRACT 參考
-    - [ ] migration_audit 全綠
+  - [x] Phase 1: 可抽取欄位
+    - [x] `premise.benchmarks` 空陣列
+    - [x] `prose-style.rhythm.dash_per_1k`
+    - [x] `world.laws` 從概念檔
+  - [x] Phase 2: 作者撰寫欄位
+    - [x] `character.dramaturgy`
+    - [x] `character.arc`
+    - [x] `character.relations` 存 edge id
+  - [x] Phase 3: R-18 模板
+    - [x] `adult_profile`
+    - [x] `character.adult` 的 body／experience／fetish／sensitivity
+    - [x] `adult_scene` schema
+  - [x] Phase 4: 文件與審計
+    - [x] DATA-CONTRACT 參考
+    - [x] migration_audit 全綠
+  - [x] Phase 5: Schema 欄位說明與 enum
+    - [x] glossary 覆蓋所有 property 名
+    - [x] annotator 套用到全部 `*.schema.json`
+    - [x] L008 lint 規則
 
 ## Phases
 
@@ -152,9 +156,9 @@
   - 詞彙表是單一來源：`shared/references/data/field-glossary.json`。
   - L008：property 缺 `description` 即失敗。
 - **Todos**:
-  - [ ] glossary 覆蓋所有 property 名
-  - [ ] annotator 套用到全部 `*.schema.json`
-  - [ ] L008 lint 規則
+  - [x] glossary 覆蓋所有 property 名
+  - [x] annotator 套用到全部 `*.schema.json`
+  - [x] L008 lint 規則
 - **Exit proof**: schema lint 沒有 L008；`pnpm verify` 通過。
 - **Stop condition**: 名稱有歧義、需要作者決定語意時。
 
