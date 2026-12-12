@@ -501,7 +501,7 @@ export const VALUE_CLASSES = ["literal", "description", "example", "enum", "temp
 
 const TEMPLATE_MARKERS = /\{[^}\n]+\}|<[^>\n]+>|\b(?:YYYY|MM|DD|NNN?|XXX+)\b|\.\.\.|…|\$\{?[A-Z_]+\}?/u;
 const EXAMPLE_MARKERS = /^(?:例(?:如)?|比如|示例|如|e\.g\.)[：:]?\s*|^(?:❌|✅)\s*/iu;
-const DESCRIPTION_MARKERS = /[。！？；]|的|一個|这个|這個|那个|那個|表示|意味|用于|用於|用来|用來|说明|說明|描述|代表|指的是|即|也就是|可以|需要|必须|必須|不要|不能|不会|不會|若|如果|当|當|每|各|按|先|再|然后|然後|以及|并|並|与|與|或者|左右|約|大约/u;
+const DESCRIPTION_MARKERS = /[。！？；]|的|一個|一个|这个|這個|那个|那個|表示|意味|用于|用於|用来|用來|说明|說明|描述|代表|指的是|即|也就是|可以|需要|必须|必須|不要|不能|不会|不會|若|如果|当|當|每|各|按|先|再|然后|然後|以及|并|並|与|與|或者|左右|約|大约|最多|至少|上限|下限|不超过|不少于|几个|数个/u;
 
 /**
  * Class of one value: literal (a concrete value), description (it explains what something
@@ -523,27 +523,15 @@ export function classifyValue(value, context = {}) {
  * Type of a literal or example value. A whole-value scalar wins; otherwise only
  * literals embedded in descriptive text count, and several types make it a string too.
  */
+/**
+ * Type of a literal or example value. Only an exact scalar literal is typed; explanatory
+ * text is never mined for a type (「一個發佈時間」 is a description, not a date).
+ */
 export function inferValueTypes(value) {
   const text = value.trim();
   if (text === "") return ["unknown"];
   const exact = exactScalarTypes(text);
-  if (exact.length > 0) {
-    const types = new Set(exact);
-    if (/^-?0\d+$/.test(text)) types.add("string"); // "007" is a number or an id
-    return [...types].sort();
-  }
-  const types = new Set();
-  let rest = text;
-  if (/\b\d{4}-\d{2}-\d{2}\b/.test(rest)) {
-    types.add("date");
-    rest = rest.replace(/\b\d{4}-\d{2}-\d{2}\b/g, " ");
-  }
-  for (const match of rest.matchAll(/(?<![A-Za-z0-9_])(-?\d+(?:\.\d+)?)(?![A-Za-z0-9_])/g)) {
-    types.add(match[1].includes(".") ? "float" : "integer");
-  }
-  if (types.size === 0) return ["string"];
-  if (types.size > 1) types.add("string");
-  return [...types].sort();
+  return exact.length > 0 ? exact : ["string"];
 }
 
 /** One classified value with its original text; `type` is null unless it is literal or example. */
@@ -660,12 +648,21 @@ function analyzeKeysForFile(text) {
   const lines = text.replace(/^\uFEFF/u, "").replace(/\r\n?/g, "\n").split("\n");
   const headings = [];
   const fields = [];
+  const headingStack = [];
   let inFence = false;
   let paragraph = [];
   const flushParagraph = () => {
     if (paragraph.length === 1) {
       const keyed = keyedParagraph(paragraph[0].text);
-      if (keyed !== null) fields.push({ index: paragraph[0].index, line: paragraph[0].index + 1, ...keyed, text: paragraph[0].text });
+      if (keyed !== null) {
+        fields.push({
+          index: paragraph[0].index,
+          line: paragraph[0].index + 1,
+          ...keyed,
+          text: paragraph[0].text,
+          ancestors: headingStack.map((heading) => normalizeHeading(heading.raw))
+        });
+      }
     }
     paragraph = [];
   };
@@ -679,7 +676,10 @@ function analyzeKeysForFile(text) {
     const match = /^(#{1,6})\s+(.*)$/u.exec(line);
     if (match !== null) {
       flushParagraph();
-      headings.push({ index, line: index + 1, level: match[1].length, raw: match[2].trim() });
+      const heading = { index, line: index + 1, level: match[1].length, raw: match[2].trim() };
+      headings.push(heading);
+      while (headingStack.length > 0 && headingStack[headingStack.length - 1].level >= heading.level) headingStack.pop();
+      headingStack.push(heading);
       return;
     }
     if (line.trim() === "") {
@@ -699,11 +699,23 @@ function analyzeKeysForFile(text) {
   });
   flushParagraph();
 
+  const headingPaths = [];
+  const pathStack = [];
+  for (const heading of headings) {
+    while (pathStack.length > 0 && pathStack[pathStack.length - 1].level >= heading.level) pathStack.pop();
+    headingPaths.push([...pathStack.map((item) => normalizeHeading(item.raw)), normalizeHeading(heading.raw)]);
+    pathStack.push(heading);
+  }
+
+  const summarize = (values) => ({
+    valueClasses: [...new Set(values.map((value) => value.class))].sort(),
+    types: [...new Set(values.flatMap((value) => value.type ?? []))].sort()
+  });
+
   const headingEntries = headings.map((heading, position) => {
     const end = position + 1 < headings.length ? headings[position + 1].index : lines.length;
     const { shapes, values, tables } = analyzeHeadingBody(lines.slice(heading.index + 1, end));
     if (position + 1 < headings.length && headings[position + 1].level > heading.level) shapes.push("child");
-    const types = [...new Set(values.flat())].sort();
     return {
       key: {
         kind: "heading",
@@ -712,16 +724,17 @@ function analyzeKeysForFile(text) {
         normalized: normalizeHeading(heading.raw),
         language: headingLanguage(heading.raw),
         colon: headingColon(heading.raw),
+        path: headingPaths[position],
         shapes: shapes.sort(),
-        types,
-        tables
+        ...summarize(values),
+        tables,
+        values
       },
       values
     };
   });
   const fieldEntries = fields.map((field) => {
     const values = valuesOfText(field.text).map((value) => classifyTypedValue(value));
-    const types = [...new Set(values.flat())].sort();
     return {
       key: {
         kind: "field",
@@ -730,8 +743,10 @@ function analyzeKeysForFile(text) {
         normalized: normalizeHeading(field.key),
         language: headingLanguage(field.key),
         colon: field.text.includes("：") ? "fullwidth" : "halfwidth",
+        path: [...field.ancestors, normalizeHeading(field.key)],
         shapes: ["single"],
-        types
+        ...summarize(values),
+        values
       },
       values
     };
@@ -739,7 +754,7 @@ function analyzeKeysForFile(text) {
   return [...headingEntries, ...fieldEntries].sort((left, right) => left.key.line - right.key.line);
 }
 
-const JOERN_CPGS = [
+export const JOERN_CPGS = [
   "/private/var/folders/1f/fjy747j97c763w8x421q14y00000gp/T/joern-ohstory/packages-cpg.bin",
   "/private/var/folders/1f/fjy747j97c763w8x421q14y00000gp/T/joern-ohstory/scripts-cpg.bin"
 ];
@@ -804,12 +819,13 @@ function occurrencesOf(corpus, cache, needle) {
 
 /**
  * Cross-file trace of every key: its definition sites and every other literal occurrence,
- * categorized by file kind. A key whose sites are only SKILL.md/scripts is an orphan.
+ * categorized by file kind. A key whose sites are only SKILL.md/scripts is an orphan
+ * definition. Code evidence from Joern is attached per key, separate from the prose sites.
  */
-export function buildKeyTrace(corpus, definitions) {
+export function buildKeyTrace(corpus, definitions, codeEvidence = {}) {
   const cache = new Map();
   const keys = {};
-  const totals = { keys: 0, definitions: 0, references: 0, orphans: 0, byCategory: { skill: 0, reference: 0, data: 0, script: 0, other: 0 } };
+  const totals = { keys: 0, definitions: 0, references: 0, orphans: 0, codeUsages: 0, byCategory: { skill: 0, reference: 0, data: 0, script: 0, other: 0 } };
   const count = (map, key) => {
     map[key] = (map[key] ?? 0) + 1;
   };
@@ -827,21 +843,42 @@ export function buildKeyTrace(corpus, definitions) {
     const categories = { skill: 0, reference: 0, data: 0, script: 0, other: 0 };
     for (const site of entry.sites) count(categories, traceCategory(site.file));
     for (const site of referenceList) count(categories, site.category);
-    const orphan = categories.reference === 0 && categories.data === 0;
+    const orphanDefinition = categories.reference === 0 && categories.data === 0;
+    const valueClasses = new Set();
+    const types = new Set();
+    const paths = new Set();
+    for (const site of entry.sites) {
+      for (const valueClass of site.valueClasses ?? []) valueClasses.add(valueClass);
+      for (const type of site.types ?? []) types.add(type);
+      if (site.path !== undefined) paths.add(site.path);
+    }
+    const codeUsages = codeEvidence[name] ?? [];
     keys[name] = {
       spellings: [...entry.spellings].sort(),
       definitions: entry.sites,
       references: referenceList,
       categories,
-      orphan
+      orphanDefinition,
+      paths: [...paths].sort(),
+      valueClasses: [...valueClasses].sort(),
+      types: [...types].sort(),
+      codeUsages
     };
     totals.keys += 1;
     totals.definitions += entry.sites.length;
     totals.references += referenceList.length;
-    if (orphan) totals.orphans += 1;
+    totals.codeUsages += codeUsages.length;
+    if (orphanDefinition) totals.orphans += 1;
     for (const [category, value] of Object.entries(categories)) totals.byCategory[category] += value;
   }
   return { keys, totals };
+}
+
+/** Joern code evidence, produced by scripts/joern-key-evidence.mjs when the CPGs are available. */
+function readJoernEvidence() {
+  const evidencePath = join(repoRoot, "scripts", "joern-key-evidence.json");
+  if (!existsSync(evidencePath)) return null;
+  return JSON.parse(readFileSync(evidencePath, "utf8"));
 }
 
 /** Build the key register, including the normalized-name mapping table and the totals. */
@@ -855,6 +892,7 @@ export function buildKeyInventory(root) {
     headings: 0,
     fields: 0,
     values: 0,
+    typedValues: 0,
     emptySections: 0,
     colon: { none: 0, fullwidth: 0, halfwidth: 0, both: 0 },
     language: { zh: 0, en: 0, mixed: 0, none: 0 },
@@ -862,6 +900,7 @@ export function buildKeyInventory(root) {
     shapeSets: {},
     tables: 0,
     tableRows: 0,
+    valueClasses: {},
     types: {},
     typeSets: {},
     ambiguousValues: 0,
@@ -895,8 +934,10 @@ export function buildKeyInventory(root) {
         totals.tableRows += table.rows;
       }
       for (const value of values) {
-        if (!Array.isArray(value.type)) continue; // description/enum/template carry no type
         totals.values += 1;
+        count(totals.valueClasses, value.class);
+        if (!Array.isArray(value.type)) continue; // description/enum/template carry no type
+        totals.typedValues += 1;
         for (const type of value.type) count(totals.types, type);
         count(totals.typeSets, value.type.join("+"));
         if (value.type.length > 1) totals.ambiguousValues += 1;
@@ -907,7 +948,15 @@ export function buildKeyInventory(root) {
       aliases.set(key.normalized, spellings);
       const definition = definitions.get(key.normalized) ?? { spellings: new Set(), sites: [] };
       definition.spellings.add(key.raw);
-      definition.sites.push({ file: rootPrefix === "" ? relPath : `${rootPrefix}/${relPath}`, line: key.line, kind: key.kind, raw: key.raw });
+      definition.sites.push({
+        file: rootPrefix === "" ? relPath : `${rootPrefix}/${relPath}`,
+        line: key.line,
+        kind: key.kind,
+        raw: key.raw,
+        path: key.path.join(" > "),
+        valueClasses: key.valueClasses,
+        types: key.types
+      });
       definitions.set(key.normalized, definition);
     }
   }
@@ -918,7 +967,8 @@ export function buildKeyInventory(root) {
     if (spellings.length > 1) totals.keysWithSeveralSpellings += 1;
   }
   totals.uniqueKeys = Object.keys(mapping).length;
-  const trace = buildKeyTrace(traceCorpus(root), definitions);
+  const joern = readJoernEvidence();
+  const trace = buildKeyTrace(traceCorpus(root), definitions, joern?.keys ?? {});
   return {
     schemaVersion: SCHEMA_VERSION,
     generatedBy: "scripts/md-data-to-json.mjs --keys",
@@ -937,10 +987,11 @@ export function buildKeyInventory(root) {
       method:
         "literal substring search of every raw key spelling over the bundle (.md/.json/.js/.mjs/.ts/.sh) and scripts/ (.js/.mjs/.ts); a site is one file:line, categorized skill (SKILL.md), reference (other .md), data (.json), or script",
       joern: {
-        available: false,
+        evidence: joern === null ? null : "scripts/joern-key-evidence.json",
         cpgFiles: JOERN_CPGS,
-        reason:
-          "the CPG files exist but no built Joern CLI or jar is installed on this machine (only the Joern source checkout at /Users/cnliu/project_cn/github.ai.wiki.joern/joern-cli), so the CPG cannot be queried; script sites are traced by grep, which cannot tell a read from a write"
+        totals: joern === null ? null : joern.totals,
+        note:
+          "Joern reads code only: string literals from the CPGs are matched to registered keys and listed as codeUsages per key. It cannot read Markdown prose, so prose sites (definitions/references) are traced separately by literal grep and read line by line; the two kinds of evidence are kept apart"
       },
       totals: trace.totals,
       keys: trace.keys
@@ -995,11 +1046,25 @@ function buildInventory(root, files) {
 }
 
 function writeInventory(root, inventoryPath) {
-  const files = inventoryEntries(root);
+  const byPath = new Map(inventoryEntries(root).map((entry) => [entry.path, entry]));
+  if (existsSync(inventoryPath)) {
+    // Converted sources are gone from disk; keep their record so the conversion stays proven.
+    const prior = JSON.parse(readFileSync(inventoryPath, "utf8"));
+    for (const entry of prior.files ?? []) {
+      if (entry.disposition === "converted" && !byPath.has(entry.path) && existsSync(join(root, entry.jsonPath))) {
+        byPath.set(entry.path, entry);
+      }
+    }
+  }
+  const files = [...byPath.values()].sort((left, right) => left.path.localeCompare(right.path));
   const converted = [];
   for (const entry of files.filter((item) => item.classification === "data")) {
     const source = join(root, entry.path);
     const target = join(root, entry.jsonPath);
+    if (!existsSync(source)) {
+      if (!existsSync(target)) throw new Error(`${entry.path}: neither the source nor ${entry.jsonPath} exists`);
+      continue;
+    }
     const parsed = parseMarkdown(readFileSync(source, "utf8"));
     if (!parsed.ok) throw new Error(`${entry.path} was classified data but does not parse: ${parsed.reason}`);
     writeFileSync(target, `${JSON.stringify(parsed.tree, null, 2)}\n`);
@@ -1138,14 +1203,16 @@ function main(argv) {
       + `  files                ${String(totals.files)}\n`
       + `  keys                 ${String(totals.keys)} (heading ${String(totals.headings)}, field ${String(totals.fields)})\n`
       + `  unique normalized    ${String(totals.uniqueKeys)} (${String(totals.keysWithSeveralSpellings)} with several spellings)\n`
-      + `  values               ${String(totals.values)}\n`
+      + `  values               ${String(totals.values)} (typed ${String(totals.typedValues)})\n`
+      + `  value classes        ${JSON.stringify(totals.valueClasses)}\n`
       + `  colon                ${JSON.stringify(totals.colon)}\n`
       + `  language             ${JSON.stringify(totals.language)}\n`
       + `  shapes               ${JSON.stringify(totals.shapes)}\n`
+      + `  tables               ${String(totals.tables)} tables, ${String(totals.tableRows)} rows\n`
       + `  types                ${JSON.stringify(totals.types)}\n`
       + `  ambiguous values     ${String(totals.ambiguousValues)}\n`
       + `  unknown values       ${String(totals.unknownValues)}\n`
-      + `  trace                ${String(trace.references)} references, ${String(trace.orphans)} orphan keys\n`
+      + `  trace                ${String(trace.references)} references, ${String(trace.orphans)} orphan definitions, ${String(trace.codeUsages)} code usages\n`
     );
     return 0;
   }

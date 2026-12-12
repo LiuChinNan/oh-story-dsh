@@ -10,6 +10,8 @@ import {
   KEY_SHAPES,
   VALUE_TYPES,
   buildKeyInventory,
+  classifyTypedValue,
+  classifyValue,
   headingColon,
   headingLanguage,
   inferValueTypes,
@@ -155,12 +157,13 @@ describe("Oh Story key inventory", () => {
     assert.deepEqual(aliases["黄金三章怎么写"], ["黄金三章怎么写", "（一）黄金三章怎么写"]);
   });
 
-  it("traces every key across files and flags the orphans", () => {
+  it("traces every key across files, separates code evidence, and flags orphan definitions", () => {
     const trace = inventory.trace;
-    assert.equal(trace.joern.available, false);
-    assert.ok(trace.joern.reason.length > 0, "joern unavailability needs an exact reason");
+    assert.equal(trace.joern.evidence, "scripts/joern-key-evidence.json");
     assert.equal(trace.joern.cpgFiles.length, 2);
     for (const cpg of trace.joern.cpgFiles) assert.ok(cpg.endsWith("-cpg.bin"), cpg);
+    assert.ok(trace.joern.totals !== null && trace.joern.totals.literals > 0, "joern evidence must record the literals it read");
+    assert.ok(trace.joern.note.length > 0);
 
     const names = Object.keys(trace.keys).sort();
     assert.deepEqual(names, Object.keys(inventory.normalization.aliases).sort());
@@ -168,41 +171,54 @@ describe("Oh Story key inventory", () => {
     for (const [name, entry] of Object.entries(trace.keys)) {
       assert.ok(entry.definitions.length > 0, `${name}: no definition`);
       assert.deepEqual(entry.spellings, inventory.normalization.aliases[name], name);
+      assert.ok(Array.isArray(entry.paths) && entry.paths.every((path) => typeof path === "string"), name);
+      assert.ok(Array.isArray(entry.valueClasses), name);
+      assert.ok(Array.isArray(entry.types), name);
       for (const site of entry.definitions) {
         assert.ok(typeof site.file === "string" && site.file.length > 0, name);
         assert.ok(Number.isInteger(site.line) && site.line > 0, name);
         assert.ok(["heading", "field"].includes(site.kind), `${name}: definition kind ${site.kind}`);
         assert.ok(typeof site.raw === "string" && site.raw.length > 0, name);
+        assert.ok(typeof site.path === "string" && site.path.length > 0, `${name}: hierarchy path`);
+        assert.ok(Array.isArray(site.valueClasses) && Array.isArray(site.types), `${name}: classes/types`);
       }
       for (const site of entry.references) {
         assert.ok(typeof site.file === "string" && site.file.length > 0, name);
         assert.ok(Number.isInteger(site.line) && site.line > 0, name);
         assert.ok(categoryNames.includes(site.category), `${name}: reference category ${site.category}`);
       }
+      // Code evidence is kept apart from the prose sites and names its match strength.
+      for (const usage of entry.codeUsages) {
+        assert.ok(typeof usage.file === "string" && usage.file.length > 0, name);
+        assert.ok(Number.isInteger(usage.line) && usage.line > 0, name);
+        assert.ok(["exact", "normalized"].includes(usage.match), `${name}: ${usage.match}`);
+      }
       for (const category of categoryNames) {
         assert.ok(Number.isInteger(entry.categories[category]) && entry.categories[category] >= 0, `${name}: ${category}`);
       }
-      const orphan = entry.categories.reference === 0 && entry.categories.data === 0;
-      assert.equal(entry.orphan, orphan, `${name}: orphan flag must match the categories`);
-      if (entry.orphan) {
+      const orphanDefinition = entry.categories.reference === 0 && entry.categories.data === 0;
+      assert.equal(entry.orphanDefinition, orphanDefinition, `${name}: orphan flag must match the categories`);
+      if (entry.orphanDefinition) {
         assert.equal(entry.categories.reference + entry.categories.data, 0, name);
       }
     }
     assert.equal(trace.totals.keys, names.length);
     assert.equal(trace.totals.definitions, occurrences.length);
-    assert.equal(trace.totals.orphans, Object.values(trace.keys).filter((entry) => entry.orphan).length);
+    assert.equal(trace.totals.orphans, Object.values(trace.keys).filter((entry) => entry.orphanDefinition).length);
     assert.equal(trace.totals.references, Object.values(trace.keys).reduce((sum, entry) => sum + entry.references.length, 0));
+    assert.equal(trace.totals.codeUsages, Object.values(trace.keys).reduce((sum, entry) => sum + entry.codeUsages.length, 0));
   });
 
   it("finds the definition and reference sites of a known key", () => {
     const entry = inventory.trace.keys["黄金三章怎么写"];
     assert.ok(entry.definitions.length >= 2);
     assert.ok(entry.definitions.every((site) => site.file.endsWith(".md") && site.kind === "heading"));
-    assert.equal(entry.orphan, false);
+    assert.equal(entry.orphanDefinition, false);
     assert.ok(entry.categories.reference > 0);
   });
 
-  it("infers value types from descriptive text without guessing", () => {
+  it("classifies values and types only literal or example values", () => {
+    // Only the whole value is a scalar; explanatory text is a description, never a date.
     assert.deepEqual(inferValueTypes("18"), ["integer"]);
     assert.deepEqual(inferValueTypes("-3"), ["integer"]);
     assert.deepEqual(inferValueTypes("1.5"), ["float"]);
@@ -210,20 +226,25 @@ describe("Oh Story key inventory", () => {
     assert.deepEqual(inferValueTypes("null"), ["null"]);
     assert.deepEqual(inferValueTypes("2026-10-25"), ["date"]);
     assert.deepEqual(inferValueTypes("007"), ["integer", "string"]);
-    assert.deepEqual(inferValueTypes("是"), ["string"]);
-    assert.deepEqual(inferValueTypes("一個發佈時間"), ["string"]);
-    // Descriptive text carries its embedded literals: 「最多选4个」 is an integer constraint.
-    assert.deepEqual(inferValueTypes("0..100"), ["integer"]);
-    assert.deepEqual(inferValueTypes("≥8.8"), ["float"]);
-    assert.deepEqual(inferValueTypes("最多选4个"), ["integer"]);
-    assert.deepEqual(inferValueTypes("每类取前 20 本，最多 3 页"), ["integer"]);
-    assert.deepEqual(inferValueTypes("1.5 倍"), ["float"]);
-    assert.deepEqual(inferValueTypes("2024-01-01 左右"), ["date"]);
-    // Not a number: the digits are part of a word.
-    assert.deepEqual(inferValueTypes("R18"), ["string"]);
-    // Several embedded types is ambiguous, so the value stays a string too.
-    assert.deepEqual(inferValueTypes("3 到 4.5"), ["float", "integer", "string"]);
     assert.deepEqual(inferValueTypes(""), ["unknown"]);
+    // No mining of descriptive text for types.
+    for (const text of ["0..100", "≥8.8", "最多选4个", "1.5 倍", "2024-01-01 左右", "R18", "3 到 4.5"]) {
+      assert.deepEqual(inferValueTypes(text), ["string"], text);
+    }
+    assert.equal(classifyValue("18"), "literal");
+    assert.equal(classifyValue("一个发布时间"), "description");
+    assert.equal(classifyValue("一個發佈時間"), "description");
+    assert.equal(classifyValue("2024-01-01 左右"), "description");
+    assert.equal(classifyValue("最多选4个"), "description");
+    assert.equal(classifyValue("例：18"), "example");
+    assert.equal(classifyValue("{书名}/chapters"), "template");
+    assert.equal(classifyValue("连载模式", { enumeration: true }), "enum");
+    // A description keeps its original text and carries no type.
+    const described = classifyTypedValue("日期：一個發佈時間");
+    assert.equal(described.class, "description");
+    assert.equal(described.type, null);
+    assert.equal(described.text, "日期：一個發佈時間");
+    assert.deepEqual(classifyTypedValue("18").type, ["integer"]);
   });
 
   it("derives its totals and mapping from the analyzed files", () => {
@@ -253,6 +274,6 @@ describe("Oh Story key inventory", () => {
     const shapesSum = Object.values(totals.shapeSets).reduce((sum, count) => sum + count, 0);
     assert.equal(shapesSum, totals.keys);
     const typeSetsSum = Object.values(totals.typeSets).reduce((sum, count) => sum + count, 0);
-    assert.equal(typeSetsSum, totals.values);
+    assert.equal(typeSetsSum, totals.typedValues);
   });
 });

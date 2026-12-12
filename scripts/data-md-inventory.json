@@ -8,12 +8,12 @@
     "prose": "instructional or narrative reference markdown without a keyed value catalog"
   },
   "totals": {
-    "md": 184,
-    "data": 0,
-    "contract": 63,
-    "prose": 121,
-    "converted": 0,
-    "kept": 184
+    "md": 194,
+    "data": 4,
+    "contract": 66,
+    "prose": 124,
+    "converted": 4,
+    "kept": 190
   },
   "files": [
     {
@@ -124,6 +124,22 @@
       "path": "skills/story-assets/SKILL.md",
       "headings": 6,
       "maxDepth": 2,
+      "classification": "contract",
+      "disposition": "keep",
+      "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
+    },
+    {
+      "path": "skills/story-bible/references/settings-groups.md",
+      "headings": 6,
+      "maxDepth": 2,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-bible/SKILL.md",
+      "headings": 7,
+      "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
@@ -721,6 +737,14 @@
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
+      "path": "skills/story-long-write/references/locale-zh-tw.md",
+      "headings": 9,
+      "maxDepth": 2,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
       "path": "skills/story-long-write/references/output-spec.md",
       "headings": 5,
       "maxDepth": 2,
@@ -759,6 +783,58 @@
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
+    },
+    {
+      "path": "skills/story-proposal/references/target-registry.md",
+      "headings": 13,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-proposal/SKILL.md",
+      "headings": 7,
+      "maxDepth": 3,
+      "classification": "contract",
+      "disposition": "keep",
+      "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
+    },
+    {
+      "path": "skills/story-publish/references/fanqie-content-tags.md",
+      "headings": 13,
+      "maxDepth": 3,
+      "classification": "data",
+      "disposition": "converted",
+      "reason": "data: 4 候选值 catalog(s); consumed as data by story-publish/scripts/check-publish-format.js#loadOptions",
+      "jsonPath": "skills/story-publish/references/fanqie-content-tags.json"
+    },
+    {
+      "path": "skills/story-publish/references/fanqie-reading-female.md",
+      "headings": 14,
+      "maxDepth": 3,
+      "classification": "data",
+      "disposition": "converted",
+      "reason": "data: 4 候选值 catalog(s); consumed as data by story-publish/scripts/check-publish-format.js#loadOptions",
+      "jsonPath": "skills/story-publish/references/fanqie-reading-female.json"
+    },
+    {
+      "path": "skills/story-publish/references/fanqie-reading-male.md",
+      "headings": 13,
+      "maxDepth": 3,
+      "classification": "data",
+      "disposition": "converted",
+      "reason": "data: 4 候选值 catalog(s); consumed as data by story-publish/scripts/check-publish-format.js#loadOptions",
+      "jsonPath": "skills/story-publish/references/fanqie-reading-male.json"
+    },
+    {
+      "path": "skills/story-publish/references/fanqie-short.md",
+      "headings": 20,
+      "maxDepth": 3,
+      "classification": "data",
+      "disposition": "converted",
+      "reason": "data: 5 候选值 catalog(s); consumed as data by story-publish/scripts/check-publish-format.js#loadOptions",
+      "jsonPath": "skills/story-publish/references/fanqie-short.json"
     },
     {
       "path": "skills/story-publish/references/fanqie.md",
@@ -1164,6 +1240,14 @@
       "path": "skills/story-setup/references/agent-references/genre-styles/豪门虐恋追妻.md",
       "headings": 16,
       "maxDepth": 4,
+      "classification": "contract",
+      "disposition": "keep",
+      "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
+    },
+    {
+      "path": "skills/story-setup/references/agent-references/locale-zh-tw.md",
+      "headings": 9,
+      "maxDepth": 2,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
