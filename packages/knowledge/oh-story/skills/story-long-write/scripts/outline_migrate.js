@@ -226,6 +226,8 @@ function structureVolume(document, context = {}) {
         })).filter((point) => point.plot);
         if (points.length) {
           sections.key_points = [...(sections.key_points ?? []), ...points];
+          const listed = points.map((point) => [point.chapter, point.plot].filter(Boolean).join('：')).join('\n');
+          sections.chapter_list = sections.chapter_list ? sections.chapter_list + '\n' + listed : listed;
           handled = true;
         }
       }

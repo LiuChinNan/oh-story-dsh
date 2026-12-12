@@ -57,6 +57,10 @@ describe("outline structure", () => {
       "| 字數目標 | 約 6 萬字 |",
       "## 事件排程",
       "- E001 戲台失火",
+      "## 情節落點",
+      "| 歸一化位置 | 本卷章 | 關鍵情節 | 類型 |",
+      "|---|---|---|---|",
+      "| 1/4 | 第 6 章 | 記者登門 | 激勵 |",
       "",
     ].join("\n"));
     outline.migrateOutline(book, { apply: true });
@@ -70,6 +74,7 @@ describe("outline structure", () => {
     assert.equal(document.sections.emotional_arc, "漸進");
     assert.equal(document.sections.event_plan, "- E001 戲台失火");
     assert.equal(document.sections.word_target, "約 6 萬字");
+    assert.equal(document.sections.chapter_list, "第 6 章：記者登門");
     assert.equal(document.body, undefined);
 
     const core = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "core.schema.json"), "utf8"));
