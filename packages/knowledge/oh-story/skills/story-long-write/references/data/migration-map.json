@@ -146,7 +146,9 @@
         "獎勵類型": "mechanics",
         "奖励类型": "mechanics",
         "國運值作用機制": "mechanics",
-        "国运值作用机制": "mechanics"
+        "国运值作用机制": "mechanics",
+        "核心規則": "laws",
+        "核心规则": "laws"
       },
       "renamed": {
         "one_line": "logline",
@@ -357,7 +359,6 @@
         "chapter_list": "卷綱沒有章節清單段落；章綱在各章檔案",
         "event_plan": "需要 story-sim 事件排程",
         "promises": "卷末承諾需要作者判斷",
-        "notes": "卷綱的題材說明是單行註記，沒有固定欄位",
         "character_arcs": "三段角色弧線表格沒有角色歸屬欄位，需作者確認誰是誰"
       },
       "body": "作者配比、風險註記與未標示的表格留在 body。"

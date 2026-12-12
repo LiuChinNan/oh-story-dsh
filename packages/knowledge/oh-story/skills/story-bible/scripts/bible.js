@@ -588,7 +588,8 @@ function structureWorld(document) {
     if (key === 'logline') {
       sections.logline = { text: firstLine(text) || text };
     } else if (key === 'laws') {
-      sections.laws = (list.length ? list : [text]).filter(Boolean).map((statement) => ({ statement }));
+      const laws = (list.length ? list : [text]).filter(Boolean).map((statement) => ({ statement }));
+      if (laws.length) sections.laws = laws;
     } else if (key === 'cost') {
       sections.cost = { price: text };
     } else if (key === 'reveal') {
