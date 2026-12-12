@@ -4,23 +4,66 @@
   "title": "tracking knowledge address document",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "kind", "id", "sections"],
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
   "properties": {
-    "schema_version": { "const": 1 },
-    "kind": { "const": "tracking-knowledge" },
-    "id": { "type": "string", "minLength": 1 },
-    "body": { "type": "string" },
+    "schema_version": {
+      "const": 1,
+      "description": "schema 版本 / schema version"
+    },
+    "kind": {
+      "const": "tracking-knowledge",
+      "description": "類別 / kind"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "識別碼 / identifier"
+    },
+    "body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "character_id": { "$ref": "oh-story/core/v1#/$defs/Ref" },
-        "fact_id": { "type": "string", "minLength": 1 },
-        "learned_at": { "$ref": "#/$defs/LearnedAt" },
-        "source": { "enum": ["witness", "told", "document", "deduced"] },
-        "belief": { "type": "boolean", "description": "false 表示角色相信的是錯誤版本" },
-        "notes": { "$ref": "oh-story/core/v1#/$defs/Notes" }
-      }
+        "character_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "角色在設定層的穩定 id，正文與關係都指向它。 / The stable id of a character in the setting layer, which prose and relations both point to."
+        },
+        "fact_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "事實的穩定 id，讓知識、秘密與事件互相指向。 / The stable id of a fact, letting knowledge, secrets and events point at it."
+        },
+        "learned_at": {
+          "$ref": "#/$defs/LearnedAt",
+          "description": "得知時間 / learned at"
+        },
+        "source": {
+          "enum": [
+            "witness",
+            "told",
+            "document",
+            "deduced"
+          ],
+          "description": "來源 / source"
+        },
+        "belief": {
+          "type": "boolean",
+          "description": "false 表示角色相信的是錯誤版本"
+        },
+        "notes": {
+          "$ref": "oh-story/core/v1#/$defs/Notes",
+          "description": "備註 / notes"
+        }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -28,8 +71,15 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "chapter": { "type": "integer", "minimum": 1 },
-        "story_time": { "type": "string" }
+        "chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
+        },
+        "story_time": {
+          "type": "string",
+          "description": "故事時間 / story time"
+        }
       }
     }
   }

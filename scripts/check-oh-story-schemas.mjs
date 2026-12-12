@@ -11,6 +11,7 @@
  *   L005 an object with properties declares additionalProperties
  *   L006 a schema with a `kind` property requires schema_version and kind
  *   L007 every local $ref resolves
+ *   L008 every property has a description
  *
  * Usage:
  *   node scripts/check-oh-story-schemas.mjs [--json] [root]
@@ -82,6 +83,7 @@ export function lintSchema(schema, file = "<schema>") {
       for (const key of Object.keys(node.properties)) {
         if (!namingExempt && !permits("L003") && !SNAKE.test(key)) add("L003", path + ".properties." + key, "property must be snake_case");
         if (!namingExempt && !permits("L004") && BANNED.has(key)) add("L004", path + ".properties." + key, "generic property name: " + key);
+        if (!namingExempt && node.properties[key]?.description === undefined) add("L008", path + ".properties." + key, "property needs a description");
         visit(node.properties[key], path + ".properties." + key);
       }
     }

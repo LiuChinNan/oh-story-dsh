@@ -623,6 +623,7 @@ function structureCharacter(document) {
       if (rest.length) notes.push((section.heading === null ? '' : '## ' + section.heading + '\n') + rest.join('\n'));
     }
   }
+  if (sections.identity !== undefined && sections.identity.name === undefined) sections.identity.name = document.id;
   if (notes.length) sections.notes = { text: notes.join('\n\n').trim() };
   const next = { ...document, sections };
   delete next.body;

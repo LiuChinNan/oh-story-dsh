@@ -4,23 +4,67 @@
   "title": "tracking event address document",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "kind", "id", "sections"],
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
   "properties": {
-    "schema_version": { "const": 1 },
-    "kind": { "const": "tracking-event" },
-    "id": { "type": "string", "minLength": 1 },
-    "body": { "type": "string" },
+    "schema_version": {
+      "const": 1,
+      "description": "schema 版本 / schema version"
+    },
+    "kind": {
+      "const": "tracking-event",
+      "description": "類別 / kind"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "識別碼 / identifier"
+    },
+    "body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "at": { "$ref": "#/$defs/At" },
-        "participants": { "type": "array", "items": { "$ref": "oh-story/core/v1#/$defs/Ref" } },
-        "fact": { "$ref": "oh-story/core/v1#/$defs/Text" },
-        "reader": { "$ref": "#/$defs/Reader" },
-        "status": { "enum": ["open", "resolved", "retired"] },
-        "notes": { "$ref": "oh-story/core/v1#/$defs/Notes" }
-      }
+        "at": {
+          "$ref": "#/$defs/At",
+          "description": "事件或知識發生的位置，通常是章節加上故事時間。 / Where an event or piece of knowledge happened, usually a chapter plus story time."
+        },
+        "participants": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Ref"
+          },
+          "description": "參與者 / participants"
+        },
+        "fact": {
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "發生過的客觀事實，一句話能被人轉述。 / An objective fact that happened, short enough for someone to retell."
+        },
+        "reader": {
+          "$ref": "#/$defs/Reader",
+          "description": "讀者認知 / reader"
+        },
+        "status": {
+          "enum": [
+            "open",
+            "resolved",
+            "retired"
+          ],
+          "description": "狀態 / status"
+        },
+        "notes": {
+          "$ref": "oh-story/core/v1#/$defs/Notes",
+          "description": "備註 / notes"
+        }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -28,16 +72,37 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "chapter": { "type": "integer", "minimum": 1 },
-        "story_time": { "type": "string" }
+        "chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
+        },
+        "story_time": {
+          "type": "string",
+          "description": "故事時間 / story time"
+        }
       }
     },
     "Reader": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "reveal_status": { "enum": ["hidden", "partial", "revealed"] },
-        "reveal_chapter": { "type": ["integer", "null"], "minimum": 1 }
+        "reveal_status": {
+          "enum": [
+            "hidden",
+            "partial",
+            "revealed"
+          ],
+          "description": "揭示狀態 / reveal status"
+        },
+        "reveal_chapter": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "揭示章 / reveal chapter"
+        }
       }
     }
   }

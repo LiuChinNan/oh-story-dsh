@@ -142,6 +142,22 @@
 - **Exit proof**: 三項命令全過。
 - **Stop condition**: 文件與 schema 衝突時停。
 
+### Phase 5: Schema 欄位說明與 enum
+
+- **Purpose**: 每個 property 都有中英文 `description`；已知封閉值給出代表性 `enum`。
+- **Entry condition**: Phase 1–4 的 schema 穩定。
+- **Phase rules**:
+  - 說明格式是「中文 / English」，寫在 property 的 `description`。
+  - 只對封閉值加 enum；自由文字不加，也不假造值集。
+  - 詞彙表是單一來源：`shared/references/data/field-glossary.json`。
+  - L008：property 缺 `description` 即失敗。
+- **Todos**:
+  - [ ] glossary 覆蓋所有 property 名
+  - [ ] annotator 套用到全部 `*.schema.json`
+  - [ ] L008 lint 規則
+- **Exit proof**: schema lint 沒有 L008；`pnpm verify` 通過。
+- **Stop condition**: 名稱有歧義、需要作者決定語意時。
+
 ## Dry-Run Findings
 
 - `rhythm.sentence_median` 與 `paragraph_max` 需要量測正文，不是這份 goal 的必要條件；先做 `dash_per_1k`。

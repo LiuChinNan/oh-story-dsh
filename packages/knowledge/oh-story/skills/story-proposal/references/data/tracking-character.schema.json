@@ -12,62 +12,76 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "const": 1,
+      "description": "schema 版本 / schema version"
     },
     "kind": {
-      "const": "tracking-character"
+      "const": "tracking-character",
+      "description": "類別 / kind"
     },
     "id": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "識別碼 / identifier"
     },
     "body": {
-      "type": "string"
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
     },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "identity": {
-          "$ref": "oh-story/core/v1#/$defs/Text"
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "身分 / identity"
         },
         "location": {
-          "$ref": "oh-story/core/v1#/$defs/Text"
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "位置 / location"
         },
         "goal": {
-          "$ref": "oh-story/core/v1#/$defs/Text"
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "目標 / goal"
         },
         "state": {
-          "$ref": "oh-story/core/v1#/$defs/Text"
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "狀態 / state"
         },
         "abilities_resources": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "能力與資源合起來看，決定角色在壓力下能撐多久、能拿什麼去換。 / Abilities and resources together decide how long a character holds under pressure and what they can trade for."
         },
         "relationships": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "關係 / relationships"
         },
         "knowledge": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "已知資訊 / knowledge"
         },
         "open_threads": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "未結事項 / open threads"
         },
         "header": {
-          "$ref": "#/$defs/Header"
+          "$ref": "#/$defs/Header",
+          "description": "文件標頭 / header"
         }
-      }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -76,18 +90,22 @@
       "additionalProperties": false,
       "properties": {
         "title": {
-          "type": "string"
+          "type": "string",
+          "description": "標題 / title"
         },
         "state_revision": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "狀態修訂版 / state revision"
         },
         "through_chapter": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "截至章 / through chapter"
         },
         "note": {
-          "type": "string"
+          "type": "string",
+          "description": "註記 / note"
         }
       }
     }

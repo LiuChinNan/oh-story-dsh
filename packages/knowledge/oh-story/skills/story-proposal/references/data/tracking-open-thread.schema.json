@@ -4,22 +4,60 @@
   "title": "tracking open thread address document",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "kind", "id", "sections"],
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
   "properties": {
-    "schema_version": { "const": 1 },
-    "kind": { "const": "tracking-open-thread" },
-    "id": { "type": "string", "minLength": 1 },
-    "body": { "type": "string" },
+    "schema_version": {
+      "const": 1,
+      "description": "schema 版本 / schema version"
+    },
+    "kind": {
+      "const": "tracking-open-thread",
+      "description": "類別 / kind"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "識別碼 / identifier"
+    },
+    "body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "summary": { "$ref": "oh-story/core/v1#/$defs/Text" },
-        "owner": { "$ref": "oh-story/core/v1#/$defs/Ref" },
-        "opened_at": { "$ref": "#/$defs/Chapter" },
-        "due": { "$ref": "#/$defs/OptionalChapter" },
-        "status": { "enum": ["open", "closed", "dropped"] }
-      }
+        "summary": {
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "摘要 / summary"
+        },
+        "owner": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "擁有者 / owner"
+        },
+        "opened_at": {
+          "$ref": "#/$defs/Chapter",
+          "description": "開啟於 / opened at"
+        },
+        "due": {
+          "$ref": "#/$defs/OptionalChapter",
+          "description": "期限或預定完成的章，用來排事件與提醒。 / The deadline or planned chapter, used to schedule events and reminders."
+        },
+        "status": {
+          "enum": [
+            "open",
+            "closed",
+            "dropped"
+          ],
+          "description": "狀態 / status"
+        }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -27,14 +65,25 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "chapter": { "type": "integer", "minimum": 1 }
+        "chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
+        }
       }
     },
     "OptionalChapter": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "chapter": { "type": ["integer", "null"], "minimum": 1 }
+        "chapter": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
+        }
       }
     }
   }

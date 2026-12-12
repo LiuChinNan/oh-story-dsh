@@ -4,23 +4,61 @@
   "title": "tracking relation address document",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "kind", "id", "sections"],
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
   "properties": {
-    "schema_version": { "const": 1 },
-    "kind": { "const": "tracking-relation" },
-    "id": { "type": "string", "minLength": 1 },
-    "body": { "type": "string" },
+    "schema_version": {
+      "const": 1,
+      "description": "schema 版本 / schema version"
+    },
+    "kind": {
+      "const": "tracking-relation",
+      "description": "類別 / kind"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "識別碼 / identifier"
+    },
+    "body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "from": { "$ref": "oh-story/core/v1#/$defs/Ref" },
-        "to": { "$ref": "oh-story/core/v1#/$defs/Ref" },
-        "before": { "$ref": "oh-story/core/v1#/$defs/Text" },
-        "after": { "$ref": "oh-story/core/v1#/$defs/Text" },
-        "reason": { "$ref": "oh-story/core/v1#/$defs/Text" },
-        "chapter": { "type": "integer", "minimum": 1 }
-      }
+        "from": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "來源、起點或關係的一端。 / The source, start, or one end of a relation."
+        },
+        "to": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "目標或終點 / to"
+        },
+        "before": {
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "變更前的內容，用來比對提案到底改了什麼。 / The content before the change, used to compare what a proposal actually alters."
+        },
+        "after": {
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "提案的候選值：字串是原文，物件是結構化段落。 / the proposed value: a string is text, an object is a structured section"
+        },
+        "reason": {
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "理由 / reason"
+        },
+        "chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
+        }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {}

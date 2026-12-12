@@ -22,33 +22,41 @@
             "characters",
             "factions",
             "world"
-          ]
+          ],
+          "description": "分組 / group"
         },
         "label": {
-          "type": "string"
+          "type": "string",
+          "description": "顯示標籤 / label"
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "名稱 / name"
         },
         "aliases": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "同一個角色或概念的其他稱呼，避免換個名字就變成新實體。 / Other names for the same character or concept, so a rename does not create a duplicate entity."
         },
         "category": {
-          "type": "string"
+          "type": "string",
+          "description": "同一層的粗略分類，用來分組而不是當成識別碼。 / A coarse grouping within a layer, used to organize entries rather than to identify one."
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "狀態 / status"
         },
         "summary": {
-          "type": "string"
+          "type": "string",
+          "description": "摘要 / summary"
         },
         "path": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "路徑 / path"
         }
       }
     },
@@ -63,15 +71,18 @@
       "properties": {
         "characters": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "一組角色或參與者，用在事件、場景或關係的兩端。 / A set of characters or participants, used in events, scenes or both ends of a relation."
         },
         "factions": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "勢力清單，每個勢力有身份、目標、規矩與立場。 / The list of factions, each with identity, goals, norms and a stance."
         },
         "world": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "世界觀 / world"
         }
       }
     },
@@ -88,23 +99,28 @@
       "properties": {
         "characters": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "一組角色或參與者，用在事件、場景或關係的兩端。 / A set of characters or participants, used in events, scenes or both ends of a relation."
         },
         "factions": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "勢力清單，每個勢力有身份、目標、規矩與立場。 / The list of factions, each with identity, goals, norms and a stance."
         },
         "world": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "世界觀 / world"
         },
         "settings": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "設定 / settings"
         },
         "drafts": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "尚未定稿的草稿，接受之前不算正式設定。 / Drafts not yet final; they are not formal settings until accepted."
         }
       }
     },
@@ -119,13 +135,16 @@
       ],
       "properties": {
         "key": {
-          "type": "string"
+          "type": "string",
+          "description": "鍵 / key"
         },
         "loose": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "近似重複 / loose match"
         },
         "suggest": {
-          "type": "string"
+          "type": "string",
+          "description": "建議合併的對象 / suggested canonical"
         },
         "members": {
           "type": "array",
@@ -139,13 +158,16 @@
             ],
             "properties": {
               "name": {
-                "type": "string"
+                "type": "string",
+                "description": "名稱 / name"
               },
               "path": {
-                "type": "string"
+                "type": "string",
+                "description": "路徑 / path"
               }
             }
-          }
+          },
+          "description": "成員 / members"
         }
       }
     },
@@ -160,20 +182,24 @@
       ],
       "properties": {
         "schema": {
-          "const": "story-bible/v1"
+          "const": "story-bible/v1",
+          "description": "輸出封套名 / output schema name"
         },
         "counts": {
-          "$ref": "#/$defs/EntryCounts"
+          "$ref": "#/$defs/EntryCounts",
+          "description": "多組數量的彙總，通常由程式算出而不手寫。 / Several counts together, usually computed rather than written by hand."
         },
         "drafts": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "尚未定稿的草稿，接受之前不算正式設定。 / Drafts not yet final; they are not formal settings until accepted."
         },
         "entries": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Entry"
-          }
+          },
+          "description": "一個集��裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
         }
       }
     },
@@ -186,13 +212,15 @@
       ],
       "properties": {
         "schema": {
-          "const": "story-bible/v1"
+          "const": "story-bible/v1",
+          "description": "輸出封套名 / output schema name"
         },
         "findings": {
           "type": "array",
           "items": {
             "$ref": "oh-story/core/v1#/$defs/Finding"
-          }
+          },
+          "description": "檢查或審查找到的問題，每筆有代碼、位置與說明。 / Problems found by a check or review, each with a code, location and message."
         }
       }
     },
@@ -205,7 +233,8 @@
       ],
       "properties": {
         "schema": {
-          "const": "story-bible/v1"
+          "const": "story-bible/v1",
+          "description": "輸出封套名 / output schema name"
         },
         "document": {
           "type": "object",
@@ -219,16 +248,20 @@
           ],
           "properties": {
             "schema_version": {
-              "const": 1
+              "const": 1,
+              "description": "schema 版本 / schema version"
             },
             "kind": {
-              "const": "setting-index"
+              "const": "setting-index",
+              "description": "類別 / kind"
             },
             "generated_by": {
-              "const": "story-bible"
+              "const": "story-bible",
+              "description": "產生者 / generated by"
             }
           },
-          "additionalProperties": true
+          "additionalProperties": true,
+          "description": "一份完整的 JSON 文件，通常由 envelope 與段落組成。 / One complete JSON document, usually an envelope plus sections."
         }
       }
     },
@@ -248,19 +281,23 @@
             "character",
             "faction",
             "world"
-          ]
+          ],
+          "description": "類別 / kind"
         },
         "id": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "識別碼 / identifier"
         },
         "from": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "來源、起點或關係的一端。 / The source, start, or one end of a relation."
         },
         "to": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "目標或終點 / to"
         },
         "action": {
           "enum": [
@@ -268,7 +305,8 @@
             "update",
             "unchanged",
             "conflict"
-          ]
+          ],
+          "description": "角色或系統實際做了什麼，用動詞描述而不是形容詞。 / What a character or the system actually did, written as a verb rather than an adjective."
         }
       }
     },
@@ -281,13 +319,15 @@
       ],
       "properties": {
         "schema": {
-          "const": "story-bible/v1"
+          "const": "story-bible/v1",
+          "description": "輸出封套名 / output schema name"
         },
         "rows": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/MigrateRow"
-          }
+          },
+          "description": "列 / rows"
         }
       }
     },
@@ -301,7 +341,8 @@
       "properties": {
         "target": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "變更目標 / target"
         },
         "action": {
           "enum": [
@@ -309,10 +350,12 @@
             "unchanged",
             "unsupported",
             "missing"
-          ]
+          ],
+          "description": "角色或系統實際做了什麼，用動詞描述而不是形容詞。 / What a character or the system actually did, written as a verb rather than an adjective."
         },
         "path": {
-          "type": "string"
+          "type": "string",
+          "description": "路徑 / path"
         }
       }
     },
@@ -325,13 +368,15 @@
       ],
       "properties": {
         "schema": {
-          "const": "story-bible/v1"
+          "const": "story-bible/v1",
+          "description": "輸出封套名 / output schema name"
         },
         "rows": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/StructureRow"
-          }
+          },
+          "description": "列 / rows"
         }
       }
     }

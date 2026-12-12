@@ -1,0 +1,1798 @@
+{
+  "schemaVersion": 1,
+  "fields": {
+    "abilities": {
+      "zh": "角色目前能做的事與會的技藝，是他在衝突中可動用的籌碼，不是願望清單。",
+      "en": "What a character can actually do in a conflict, the skills available as leverage rather than a wish list."
+    },
+    "abilities_resources": {
+      "zh": "能力與資源合起來看，決定角色在壓力下能撐多久、能拿什麼去換。",
+      "en": "Abilities and resources together decide how long a character holds under pressure and what they can trade for."
+    },
+    "accepted_at": {
+      "zh": "提案被接受的那一刻，作為現行版本與否決記憶之間的分界時間。",
+      "en": "The moment a proposal was accepted, marking the boundary between the current version and the rejected memory."
+    },
+    "act": {
+      "zh": "一幕是一個不可逆的局面轉變，通常以角色做出無法收回的選擇收尾。",
+      "en": "An act is an irreversible shift in the situation, usually closing on a choice the character cannot take back."
+    },
+    "action": {
+      "zh": "角色或系統實際做了什麼，用動詞描述而不是形容詞。",
+      "en": "What a character or the system actually did, written as a verb rather than an adjective."
+    },
+    "active_character_names": {
+      "zh": "這一章真正有戲、會改變局面的角色，而不是所有在場的人。",
+      "en": "The characters who actually drive this chapter and change the situation, not everyone present."
+    },
+    "active_from": {
+      "zh": "這條規則開始生效的故事時間，在它之前規則不存在。",
+      "en": "The story time when this rule starts to apply; before it, the rule does not exist."
+    },
+    "active_promises": {
+      "zh": "已經對讀者立下、尚未兌現的承諾，是張力尚未還清的帳。",
+      "en": "Promises already made to the reader and not yet paid, the unpaid balance of tension."
+    },
+    "active_until": {
+      "zh": "這條規則失效的故事時間，之後它不再約束角色。",
+      "en": "The story time when this rule stops applying; after it, the rule no longer constrains anyone."
+    },
+    "actor_age": {
+      "zh": "演出者年齡，必須滿十八歲才能出現在親密場景，這是硬門檻。",
+      "en": "Actor age; eighteen or older is required for any intimate scene, and this is a hard gate."
+    },
+    "acts": {
+      "zh": "一場戲的動作序列，每一拍都改變角色之間的權力或資訊差。",
+      "en": "The action sequence of a scene, each beat changing the power or information gap between characters."
+    },
+    "adult": {
+      "zh": "成人向設定，只描述成年虛構角色的內容，而且永遠是選填段落。",
+      "en": "Adult-oriented setting for fictional adult characters only, and always an optional section."
+    },
+    "adult_only": {
+      "zh": "標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。",
+      "en": "Marks the data as adult-only so tools and interfaces can hide it or gate it."
+    },
+    "adult_profile": {
+      "zh": "書籍層級的成人向設定，記下分級、讀者、警告、同意模型與語言。",
+      "en": "The book-level adult profile: rating, audience, warnings, consent model and language."
+    },
+    "after_sha256": {
+      "zh": "套用變更後內容的雜湊，用來證明提案真的寫入了什麼。",
+      "en": "The hash of the content after the change, proving what the proposal actually wrote."
+    },
+    "aftercare": {
+      "zh": "高潮之後的照護與收束，讓關係的變化落地而不是斷在頂點。",
+      "en": "The care and settling after a climax, so the relationship change lands instead of stopping at the peak."
+    },
+    "age": {
+      "zh": "角色在故事當下的年齡，成人向內容以它作為成年判斷。",
+      "en": "The character's age at this point in the story; adult content uses it as the age gate."
+    },
+    "age_min": {
+      "zh": "這個模板或場景允許的最低年齡，通常就是十八歲。",
+      "en": "The minimum age this template or scene allows, usually eighteen."
+    },
+    "aliases": {
+      "zh": "同一個角色或概念的其他稱呼，避免換個名字就變成新實體。",
+      "en": "Other names for the same character or concept, so a rename does not create a duplicate entity."
+    },
+    "all_actors_adult": {
+      "zh": "宣告場景中所有人都成年；這不是建議，而是必要條件。",
+      "en": "Declares that every actor in the scene is an adult; this is a requirement, not a suggestion."
+    },
+    "arc": {
+      "zh": "角色從起點到終點的內在轉變，每個 beat 都是欲望遇阻後的一次選擇。",
+      "en": "The character's inner change from start to end, where each beat is a choice made under obstacle."
+    },
+    "arc_directions": {
+      "zh": "弧線的方向說明，指出角色最後變成誰、或拒絕變成誰。",
+      "en": "The direction of the arc, naming who the character becomes or refuses to become."
+    },
+    "arc_frame": {
+      "zh": "弧線的外框：型態、摘要與關鍵轉折章，讓每個 beat 有位置可掛。",
+      "en": "The frame around the arc: type, summary and the chapter where it turns, so beats have a place to hang."
+    },
+    "arc_type": {
+      "zh": "弧線的型態，決定角色最後是成長、墮落、學徒式覺醒，還是堅持不變。",
+      "en": "The shape of the arc: growth, fall, apprentice awakening, or staying iconic.",
+      "enum": [
+        "growth",
+        "anti_growth",
+        "apprentice",
+        "iconic"
+      ]
+    },
+    "at": {
+      "zh": "事件或知識發生的位置，通常是章節加上故事時間。",
+      "en": "Where an event or piece of knowledge happened, usually a chapter plus story time."
+    },
+    "attempt": {
+      "zh": "同一個節點被嘗試的次數，用來保留修訂歷程而不是覆蓋它。",
+      "en": "How many times the same node was attempted, keeping the revision history instead of overwriting it."
+    },
+    "attitude": {
+      "zh": "一個群體對某人的長期立場，會影響它提供幫助還是製造阻礙。",
+      "en": "A group's lasting stance toward someone, shaping whether it helps or obstructs."
+    },
+    "audience": {
+      "zh": "這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。",
+      "en": "The intended reader, which decides tone, address and how emotion is paid off."
+    },
+    "backstory": {
+      "zh": "角色在第一章之前經歷的成形事件，解釋他現在的防衛。",
+      "en": "The formative events before chapter one that explain the character's present defenses."
+    },
+    "balance": {
+      "zh": "爽點、壓力與情緒的配比紀錄，用來說明這一卷為什麼這樣排。",
+      "en": "A record of how payoff, pressure and emotion are balanced, explaining why the volume is arranged this way."
+    },
+    "banned_words": {
+      "zh": "這本書禁止出現的詞，通常是文風或平台尺度留下的黑名單。",
+      "en": "Words this book forbids, usually a blacklist left by style or platform limits."
+    },
+    "basis": {
+      "zh": "某個主張、判斷或分數所依據的理由。",
+      "en": "The reason a claim, judgement or score rests on."
+    },
+    "beat": {
+      "zh": "故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。",
+      "en": "The smallest unit of change: an action, discovery or decision that shifts the situation."
+    },
+    "beats": {
+      "zh": "按順序排列的轉變單位，合起來構成場景或章節的骨架。",
+      "en": "Change units in order, together forming the skeleton of a scene or chapter."
+    },
+    "before": {
+      "zh": "變更前的內容，用來比對提案到底改了什麼。",
+      "en": "The content before the change, used to compare what a proposal actually alters."
+    },
+    "before_sha256": {
+      "zh": "變更前內容的雜湊，若與現況不同就代表有人先改過。",
+      "en": "The hash of the content before the change; a mismatch means someone edited it first."
+    },
+    "benchmarks": {
+      "zh": "可以對照的作品，說明這本書向誰借節奏、又刻意不學誰。",
+      "en": "Works to compare against, saying whose pacing this book borrows and whose it deliberately avoids."
+    },
+    "body": {
+      "zh": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。",
+      "en": "Source text with no declared section yet, kept rather than dropped until the next structure pass."
+    },
+    "book_title": {
+      "zh": "這本書的顯示名，路徑與 id 不用它。",
+      "en": "The display title of the book; paths and ids do not use it."
+    },
+    "bust": {
+      "zh": "胸圍的文字描述，是角色視覺辨識的一部分。",
+      "en": "A written description of the bust, part of the character's visual recognition."
+    },
+    "bust_cm": {
+      "zh": "胸圍的公分數值，供需要量測的模板使用。",
+      "en": "The bust measurement in centimetres, for templates that need a number."
+    },
+    "capability": {
+      "zh": "角色在特定領域的能耐，和 proactivity 不同：一個是會不會做，一個是會不會主動去做。",
+      "en": "A character's competence in a specific domain, distinct from proactivity: one asks whether they can, the other whether they initiate."
+    },
+    "cast": {
+      "zh": "這一章真正出場、且會影響場面的角色，名單之外的人只是路人。",
+      "en": "The characters who appear in this chapter and affect the scene; anyone outside the list is a walk-on."
+    },
+    "category": {
+      "zh": "同一層的粗略分類，用來分組而不是當成識別碼。",
+      "en": "A coarse grouping within a layer, used to organize entries rather than to identify one."
+    },
+    "chain": {
+      "zh": "一個動作引發下一個反應的因果鏈，是爽點或情緒的傳導路徑。",
+      "en": "The causal chain where one action triggers the next, the path along which payoff or emotion travels."
+    },
+    "change": {
+      "zh": "相對於前一個版本淨改變了什麼，用一句話說清楚而不是列 diff。",
+      "en": "What changed net from the previous version, said in one line rather than as a diff."
+    },
+    "chapter": {
+      "zh": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。",
+      "en": "The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
+    },
+    "chapter_end": {
+      "zh": "這段範圍的最後一章，含頭含尾。",
+      "en": "The last chapter of the range, inclusive."
+    },
+    "chapter_min": {
+      "zh": "事件或條件最早可能發生的章，用來避免提前引爆。",
+      "en": "The earliest chapter an event or condition may occur, used to stop premature reveals."
+    },
+    "chapter_pressure": {
+      "zh": "逐章的壓力級與情緒強度紀錄，用來檢查節奏是否一直高壓而疲勞。",
+      "en": "A per-chapter record of pressure and emotional intensity, used to check whether the pacing stays high for too long and exhausts the reader."
+    },
+    "chapter_start": {
+      "zh": "這段範圍的第一章，含頭含尾。",
+      "en": "The first chapter of the range, inclusive."
+    },
+    "chapters": {
+      "zh": "章節範圍或清單，可以是單章、區間或整卷。",
+      "en": "A chapter range or list: one chapter, a span, or a whole volume."
+    },
+    "character": {
+      "zh": "指向一個角色的邏輯參照，寫成角色 id 而不是名字或檔案路徑。",
+      "en": "A logical reference to a character, written as a character id rather than a name or file path."
+    },
+    "character_arcs": {
+      "zh": "一卷裡多位角色的弧線表，每段都要有階段、狀態與章節位置。",
+      "en": "The arc tables of several characters in one volume, each stage carrying a state and a chapter position."
+    },
+    "character_changes": {
+      "zh": "這一章對角色造成的淨變化，用來更新快照與判斷誰被推進。",
+      "en": "The net change a chapter makes to a character, used to update snapshots and decide who moved."
+    },
+    "character_id": {
+      "zh": "角色在設定層的穩定 id，正文與關係都指向它。",
+      "en": "The stable id of a character in the setting layer, which prose and relations both point to."
+    },
+    "character_states": {
+      "zh": "核心角色截至目前的狀態摘要，是給下一章用的連續性資料。",
+      "en": "Core characters' state as of now, continuity data for the next chapter."
+    },
+    "characters": {
+      "zh": "一組角色或參與者，用在事件、場景或關係的兩端。",
+      "en": "A set of characters or participants, used in events, scenes or both ends of a relation."
+    },
+    "characters_at_chapter": {
+      "zh": "角色得知某件事的章，與讀者的 reveal 分開記。",
+      "en": "The chapter a character learns something, recorded separately from the reader's reveal."
+    },
+    "characters_min": {
+      "zh": "一個場景或條件最少要有幾個角色才成立。",
+      "en": "How many characters a scene or condition needs at minimum to exist."
+    },
+    "claim_ids": {
+      "zh": "指向繼承主張的 id，讓主張本體只存一次。",
+      "en": "Ids pointing at succession claims, so each claim is stored once."
+    },
+    "claimant_id": {
+      "zh": "誰在爭這個位置，通常是女兒、配偶或旁系。",
+      "en": "Who contests the position, usually a daughter, spouse or cadet branch."
+    },
+    "climax": {
+      "zh": "衝突被推到最高、局面無法回到原點的那一刻。",
+      "en": "The moment conflict peaks and the situation cannot return to its starting point."
+    },
+    "club": {
+      "zh": "角色所屬的社團或陣營，是關係的來源之一。",
+      "en": "The club or camp a character belongs to, one source of relations."
+    },
+    "clubs": {
+      "zh": "社團清單，含它們的標籤與欲望。",
+      "en": "The list of clubs with their tags and desires."
+    },
+    "collapse": {
+      "zh": "四態裡的失守：身體先一步潰防，嘴裡還想維持體面。",
+      "en": "The collapse state: the body gives way first while the mouth still tries to keep composure."
+    },
+    "composed": {
+      "zh": "四態裡的體面：表面秩序完整，代價是內外不一致。",
+      "en": "The composed state: the surface order holds, at the price of a gap between inside and outside."
+    },
+    "conditions": {
+      "zh": "一個事件或效果成立所需的觸發條件，全部要滿足且不能寫成願望。",
+      "en": "The trigger conditions an event or effect needs, all of which must hold and none a wish."
+    },
+    "consent": {
+      "zh": "場景中的同意狀態，小說可以寫模糊或非自願，但必須標記而不是默認。",
+      "en": "The consent state of a scene: fiction may depict dubious or non-consent, but it must be marked rather than assumed."
+    },
+    "consent_model": {
+      "zh": "整本書預設的同意模型，用來讓讀者知道會遇到哪種敘事。",
+      "en": "The default consent model of the book, telling the reader what kind of narrative to expect.",
+      "enum": [
+        "negotiated",
+        "dubious",
+        "nonconsent_fiction"
+      ]
+    },
+    "constraints": {
+      "zh": "這一章新增或仍然有效的連貫性限制，下一章不能違反。",
+      "en": "Continuity constraints added or still in force this chapter, which the next chapter must not violate."
+    },
+    "content_rating": {
+      "zh": "內容分級，決定工具是否顯示、是否要求年齡確認。",
+      "en": "The content rating, deciding whether tools display it and whether an age check is required.",
+      "enum": [
+        "general",
+        "r18"
+      ]
+    },
+    "contested_by": {
+      "zh": "其他也主張同一位置的人，是衝突的對造。",
+      "en": "Others claiming the same position, the opposing side of the conflict."
+    },
+    "context": {
+      "zh": "目前的位置、約束、活躍角色與風險，是續寫前最短的狀態摘要。",
+      "en": "Current position, constraints, active characters and risks, the shortest state brief before writing."
+    },
+    "continuity_risks": {
+      "zh": "已知會讓前後矛盾的點，通常是名字、年齡、時間或誰在場。",
+      "en": "Known points that could contradict earlier text, usually names, ages, time or who was present."
+    },
+    "contrast": {
+      "zh": "刻意拉開的對照，例如角色外表與內在、或兩個角色的反應。",
+      "en": "A deliberate gap for contrast, such as a character's outside against inside, or two characters' reactions."
+    },
+    "converted": {
+      "zh": "這份 Markdown 已經轉成 JSON，原檔可能已不在。",
+      "en": "This Markdown was already converted to JSON, and the original may no longer exist."
+    },
+    "cooldown": {
+      "zh": "一個行動或效果再次可用前要等的時間，用來避免重複觸發。",
+      "en": "How long before an action or effect can fire again, preventing repeated triggers."
+    },
+    "core": {
+      "zh": "最中心、不可替代的那一層，通常是主線或核心角色。",
+      "en": "The central, irreplaceable layer, usually the main plot or core cast."
+    },
+    "core_events": {
+      "zh": "本章必須發生的關鍵事件，是章綱的骨，不是所有細節。",
+      "en": "The key events a chapter must contain, the bones of the card rather than every detail."
+    },
+    "costumes": {
+      "zh": "角色的服裝與造型設定，會隨場景與身份改變。",
+      "en": "A character's costumes and looks, changing with scene and status."
+    },
+    "count": {
+      "zh": "一組資料的數量，用來核對而不是當成內容。",
+      "en": "The number of items in a set, used to reconcile rather than as content."
+    },
+    "counts": {
+      "zh": "多組數量的彙總，通常由程式算出而不手寫。",
+      "en": "Several counts together, usually computed rather than written by hand."
+    },
+    "crack": {
+      "zh": "四態裡的裂縫：敬語還在，句子開始變長，規矩開始被例外。",
+      "en": "The crack state: politeness remains, sentences grow longer, and the rules start admitting exceptions."
+    },
+    "created_at": {
+      "zh": "資料第一次被建立的時間，之後不因修改而變。",
+      "en": "When the record was first created, unchanged by later edits."
+    },
+    "cuts": {
+      "zh": "剪接點或轉場，決定讀者從哪一顆鏡頭跳到下一顆。",
+      "en": "Cuts or transitions, deciding which shot the reader jumps from and to."
+    },
+    "cycle": {
+      "zh": "一輪爽點的完整循環：壓力、觸發、反應、兌現、再蓄勢。",
+      "en": "One complete payoff cycle: pressure, trigger, reaction, payoff, and buildup again."
+    },
+    "dash_per_1k": {
+      "zh": "每千字最多能用幾處破折號，超過就代表標點在代替節奏。",
+      "en": "The maximum number of dashes per thousand characters; beyond it, punctuation is doing the rhythm's job."
+    },
+    "date": {
+      "zh": "事件發生的曆日，是排時間線與判斷先後的最小單位。",
+      "en": "The calendar date of an event, the smallest unit for ordering the timeline."
+    },
+    "day": {
+      "zh": "月中的第幾日，與 month、year 一起定位。",
+      "en": "The day of the month, located together with month and year."
+    },
+    "decisions": {
+      "zh": "角色或系統做過的決定清單，用來解釋後來的局面。",
+      "en": "The decisions a character or system made, used to explain the later situation."
+    },
+    "default": {
+      "zh": "沒有指定時採用的值，必須是安全且可解釋的。",
+      "en": "The value used when nothing is specified, which must be safe and explainable."
+    },
+    "dialogue": {
+      "zh": "角色說出口的話，與敘述分開，才能檢查誰在說、對誰說。",
+      "en": "What a character says aloud, kept apart from narration so we can check who speaks and to whom."
+    },
+    "diction": {
+      "zh": "用詞偏好與禁用詞，是文風最容易被讀者認出的表面。",
+      "en": "Preferred and forbidden words, the most recognizable surface of a style."
+    },
+    "direction": {
+      "zh": "這一卷或這本書要走的方向，是排綱與選事件的判準。",
+      "en": "The direction a volume or book is taking, the test for arranging outlines and choosing events."
+    },
+    "document": {
+      "zh": "一份完整的 JSON 文件，通常由 envelope 與段落組成。",
+      "en": "One complete JSON document, usually an envelope plus sections."
+    },
+    "domain": {
+      "zh": "設定或資料的領域，例如 world、character、fiction、asset。",
+      "en": "The domain of a setting or record, such as world, character, fiction or asset."
+    },
+    "drafts": {
+      "zh": "尚未定稿的草稿，接受之前不算正式設定。",
+      "en": "Drafts not yet final; they are not formal settings until accepted."
+    },
+    "dramaturgy": {
+      "zh": "角色的戲劇結構欄位：想要什麼、需要什麼、被什麼擋住、代價是什麼。",
+      "en": "A character's dramatic structure: what they want, need, what blocks them and what it costs."
+    },
+    "due": {
+      "zh": "期限或預定完成的章，用來排事件與提醒。",
+      "en": "The deadline or planned chapter, used to schedule events and reminders."
+    },
+    "duplicates": {
+      "zh": "疑似同一個實體的多個條目，只列出不合併。",
+      "en": "Entries that look like the same entity, listed but never merged automatically."
+    },
+    "duration": {
+      "zh": "場景或事件的長度級別，影響節奏與篇幅預算。",
+      "en": "The length class of a scene or event, shaping pacing and the page budget.",
+      "enum": [
+        "short",
+        "medium",
+        "long"
+      ]
+    },
+    "edges": {
+      "zh": "關係圖的邊，每一條要有 id、兩端與關係類型。",
+      "en": "The edges of a relationship graph; each has an id, two ends and a type."
+    },
+    "effect": {
+      "zh": "規則或行動造成的結果，與原因分開寫。",
+      "en": "The result a rule or action produces, written apart from its cause."
+    },
+    "effects": {
+      "zh": "一組效果，可能同時改變狀態、資源與關係。",
+      "en": "A set of effects that may change state, resources and relations at once."
+    },
+    "emotion": {
+      "zh": "角色或讀者在這一拍的情緒，是節奏的溫度計。",
+      "en": "The emotion of a character or reader at this beat, the thermometer of pacing."
+    },
+    "end": {
+      "zh": "範圍或場景的結束位置，含頭含尾。",
+      "en": "The end position of a range or scene, inclusive."
+    },
+    "ending": {
+      "zh": "結局如何落地：最後留下什麼畫面、什麼問題被回答。",
+      "en": "How the ending lands: the last image left and the question answered."
+    },
+    "entries": {
+      "zh": "一個集��裡的條目，每筆通常有 id 與自己的段落。",
+      "en": "The entries of a collection, each usually carrying an id and its own sections."
+    },
+    "event": {
+      "zh": "帶時間、地點與參與者的一件事，與單純的狀態不同。",
+      "en": "Something that happened, with time, place and participants, distinct from a mere state."
+    },
+    "event_id": {
+      "zh": "事件的穩定 id，提供排程、伏筆與時間線共用。",
+      "en": "The stable id of an event, shared by scheduling, foreshadowing and the timeline."
+    },
+    "event_tags": {
+      "zh": "事件的標籤，用來找同類事件或避免重複。",
+      "en": "Tags on an event, used to find similar events or avoid repeats."
+    },
+    "events": {
+      "zh": "事件清單，通常是排程或歷史的投影。",
+      "en": "A list of events, usually a projection of a schedule or history."
+    },
+    "evidence": {
+      "zh": "支持一個判斷或主張的具體來源，不是感覺。",
+      "en": "Concrete support for a claim or judgement, not a feeling."
+    },
+    "excitation_cues": {
+      "zh": "讓角色被勾起欲望的感官或情境線索。",
+      "en": "The sensory or situational cues that arouse a character."
+    },
+    "excludes": {
+      "zh": "不能同時存在的特質或選項，是封閉詞彙表的互斥規則。",
+      "en": "Traits or options that cannot coexist, the exclusion rule of a closed vocabulary."
+    },
+    "exit": {
+      "zh": "角色離開場景的方式或位置，決定下一場怎麼接。",
+      "en": "How or where a character leaves a scene, deciding how the next one connects."
+    },
+    "experience": {
+      "zh": "角色過去的性經驗與伴侶紀錄，只用來保持一致，不用來評價。",
+      "en": "A character's past sexual experience and partners, kept for consistency rather than judgement."
+    },
+    "eyes": {
+      "zh": "眼睛的顏色或形狀，是視覺辨識的一部分。",
+      "en": "Eye colour or shape, part of visual recognition."
+    },
+    "face": {
+      "zh": "臉型與五官描述，通常與 eyes、hair 一起用。",
+      "en": "Face shape and features, usually used together with eyes and hair."
+    },
+    "fact": {
+      "zh": "發生過的客觀事實，一句話能被人轉述。",
+      "en": "An objective fact that happened, short enough for someone to retell."
+    },
+    "fact_id": {
+      "zh": "事實的穩定 id，讓知識、秘密與事件互相指向。",
+      "en": "The stable id of a fact, letting knowledge, secrets and events point at it."
+    },
+    "factions": {
+      "zh": "勢力清單，每個勢力有身份、目標、規矩與立場。",
+      "en": "The list of factions, each with identity, goals, norms and a stance."
+    },
+    "fears": {
+      "zh": "角色害怕的事，通常比「弱點」更能解釋他的選擇。",
+      "en": "What a character fears, often explaining their choices better than a generic weakness."
+    },
+    "fetish": {
+      "zh": "角色的性癖清單，每項指向術語表並有強度。",
+      "en": "A character's fetishes, each pointing at a glossary term with an intensity."
+    },
+    "findings": {
+      "zh": "檢查或審查找到的問題，每筆有代碼、位置與說明。",
+      "en": "Problems found by a check or review, each with a code, location and message."
+    },
+    "first_recorded_chapter": {
+      "zh": "這件事第一次被記下的章，不等於它發生的章。",
+      "en": "The chapter where this was first recorded, which is not necessarily where it happened."
+    },
+    "first_time": {
+      "zh": "是否為角色的第一次，會影響描寫與後果。",
+      "en": "Whether this is the character's first time, which changes the depiction and consequences."
+    },
+    "flaws": {
+      "zh": "角色的缺陷，是讓他做錯選擇的內在原因。",
+      "en": "A character's flaws, the inner reason they make the wrong choice."
+    },
+    "foreshadow": {
+      "zh": "對讀者立下的期待，埋下、推進、兌現或放棄都要有紀錄。",
+      "en": "An expectation set for the reader; planting, advancing, paying off or abandoning all get recorded."
+    },
+    "foreshadow_changes": {
+      "zh": "這一章對伏筆的淨變化，用來更新伏筆帳。",
+      "en": "This chapter's net change to promises, used to update the foreshadow ledger."
+    },
+    "foreshadow_payoffs": {
+      "zh": "伏筆預計在哪一卷或哪一章兌現的規劃。",
+      "en": "The plan for where a promise should pay off, by volume or chapter."
+    },
+    "form": {
+      "zh": "組織的形態，例如家族、公會、教團或議會。",
+      "en": "The form of an organization, such as a house, guild, cult or court.",
+      "enum": [
+        "order",
+        "house",
+        "guild",
+        "court",
+        "cult",
+        "clan",
+        "other"
+      ]
+    },
+    "format": {
+      "zh": "資料或檔案的格式，讓讀取端知道怎麼解析。",
+      "en": "The format of the data or file, telling the reader how to parse it."
+    },
+    "four_states": {
+      "zh": "角色在體面、裂縫、失守、事後四種狀態下的反應，是寫場面時最快可用的依據。",
+      "en": "A character's reactions in composed, crack, collapse and after states, the fastest guide when writing a scene."
+    },
+    "from": {
+      "zh": "來源、起點或關係的一端。",
+      "en": "The source, start, or one end of a relation."
+    },
+    "function": {
+      "zh": "一個東西在系統或故事裡實際負責什麼。",
+      "en": "What something actually does in the system or the story."
+    },
+    "generated_by": {
+      "zh": "產生者",
+      "en": "generated by"
+    },
+    "genre": {
+      "zh": "類型",
+      "en": "genre"
+    },
+    "goal": {
+      "zh": "目標",
+      "en": "goal"
+    },
+    "group": {
+      "zh": "分組",
+      "en": "group"
+    },
+    "hair": {
+      "zh": "髮型或髮色",
+      "en": "hair"
+    },
+    "header": {
+      "zh": "文件標頭",
+      "en": "header"
+    },
+    "heading": {
+      "zh": "標題",
+      "en": "heading"
+    },
+    "health": {
+      "zh": "健康",
+      "en": "health"
+    },
+    "height_cm": {
+      "zh": "身高公分",
+      "en": "height in cm"
+    },
+    "hidden": {
+      "zh": "隱藏",
+      "en": "hidden"
+    },
+    "hidden_from": {
+      "zh": "對誰隱藏",
+      "en": "hidden from"
+    },
+    "hip": {
+      "zh": "臀圍描述",
+      "en": "hip"
+    },
+    "hip_cm": {
+      "zh": "臀圍公分",
+      "en": "hip in cm"
+    },
+    "history": {
+      "zh": "歷史",
+      "en": "history"
+    },
+    "holders": {
+      "zh": "持有者",
+      "en": "holders"
+    },
+    "hook": {
+      "zh": "鉤子",
+      "en": "hook"
+    },
+    "hooks": {
+      "zh": "鉤子清單",
+      "en": "hooks"
+    },
+    "id": {
+      "zh": "識別碼",
+      "en": "identifier"
+    },
+    "ids": {
+      "zh": "識別碼清單",
+      "en": "identifiers"
+    },
+    "importance": {
+      "zh": "重要度",
+      "en": "importance"
+    },
+    "imported_through_chapter": {
+      "zh": "匯入至第幾章",
+      "en": "imported through chapter"
+    },
+    "index": {
+      "zh": "索引或序號",
+      "en": "index"
+    },
+    "inhibition_cues": {
+      "zh": "抑制線索",
+      "en": "inhibition cues"
+    },
+    "intensity": {
+      "zh": "強度",
+      "en": "intensity"
+    },
+    "intimacy": {
+      "zh": "親密度",
+      "en": "intimacy"
+    },
+    "intimacy_profile_id": {
+      "zh": "親密設定 id",
+      "en": "intimacy profile id"
+    },
+    "item_id": {
+      "zh": "條目 id",
+      "en": "item id"
+    },
+    "items": {
+      "zh": "條目",
+      "en": "items"
+    },
+    "key": {
+      "zh": "鍵",
+      "en": "key"
+    },
+    "key_points": {
+      "zh": "關鍵情節",
+      "en": "key points"
+    },
+    "kind": {
+      "zh": "類別",
+      "en": "kind"
+    },
+    "knowledge": {
+      "zh": "已知資訊",
+      "en": "knowledge"
+    },
+    "label": {
+      "zh": "顯示標籤",
+      "en": "label"
+    },
+    "lang": {
+      "zh": "語言標記",
+      "en": "language tag"
+    },
+    "language": {
+      "zh": "語言",
+      "en": "language"
+    },
+    "last_committed_chapter": {
+      "zh": "最後提交章",
+      "en": "last committed chapter"
+    },
+    "last_seen": {
+      "zh": "最後出場",
+      "en": "last seen"
+    },
+    "law": {
+      "zh": "規則或繼承法",
+      "en": "law"
+    },
+    "layers": {
+      "zh": "分層",
+      "en": "layers"
+    },
+    "learned_at": {
+      "zh": "得知時間",
+      "en": "learned at"
+    },
+    "level": {
+      "zh": "層級",
+      "en": "level"
+    },
+    "limit": {
+      "zh": "限制",
+      "en": "limit"
+    },
+    "limitations": {
+      "zh": "外部限制",
+      "en": "limitations"
+    },
+    "limits": {
+      "zh": "硬限制",
+      "en": "limits"
+    },
+    "lines": {
+      "zh": "行",
+      "en": "lines"
+    },
+    "location": {
+      "zh": "位置",
+      "en": "location"
+    },
+    "locks": {
+      "zh": "連戲鎖",
+      "en": "continuity locks"
+    },
+    "logline": {
+      "zh": "一句話賣點",
+      "en": "logline"
+    },
+    "long_term_constraints": {
+      "zh": "長期約束",
+      "en": "long-term constraints"
+    },
+    "loose": {
+      "zh": "近似重複",
+      "en": "loose match"
+    },
+    "marks": {
+      "zh": "特徵標記",
+      "en": "marks"
+    },
+    "max": {
+      "zh": "上限",
+      "en": "maximum"
+    },
+    "md_code": {
+      "zh": "程式碼節點",
+      "en": "code node"
+    },
+    "md_level": {
+      "zh": "原標題層級",
+      "en": "original heading level"
+    },
+    "md_lines": {
+      "zh": "多行節點",
+      "en": "lines node"
+    },
+    "md_list": {
+      "zh": "清單節點",
+      "en": "list node"
+    },
+    "md_meta": {
+      "zh": "Markdown 中繼資料",
+      "en": "Markdown metadata"
+    },
+    "md_table": {
+      "zh": "表格節點",
+      "en": "table node"
+    },
+    "md_text": {
+      "zh": "文字節點",
+      "en": "text node"
+    },
+    "measurements": {
+      "zh": "尺寸",
+      "en": "measurements"
+    },
+    "member_ids": {
+      "zh": "成員 id",
+      "en": "member ids"
+    },
+    "members": {
+      "zh": "成員",
+      "en": "members"
+    },
+    "message": {
+      "zh": "訊息",
+      "en": "message"
+    },
+    "metadata": {
+      "zh": "中繼資料",
+      "en": "metadata"
+    },
+    "method": {
+      "zh": "方法",
+      "en": "method"
+    },
+    "min": {
+      "zh": "下限",
+      "en": "minimum"
+    },
+    "min_age": {
+      "zh": "最低年齡",
+      "en": "minimum age"
+    },
+    "month": {
+      "zh": "月",
+      "en": "month"
+    },
+    "month_end": {
+      "zh": "結束月",
+      "en": "month end"
+    },
+    "month_start": {
+      "zh": "起始月",
+      "en": "month start"
+    },
+    "motto": {
+      "zh": "格言",
+      "en": "motto"
+    },
+    "moves": {
+      "zh": "動作清單",
+      "en": "moves"
+    },
+    "narrative_function": {
+      "zh": "敘事功能",
+      "en": "narrative function"
+    },
+    "need": {
+      "zh": "內在需求",
+      "en": "need"
+    },
+    "negative": {
+      "zh": "負面提示詞",
+      "en": "negative prompt"
+    },
+    "next_chapter_commitments": {
+      "zh": "下章承諾",
+      "en": "next chapter commitments"
+    },
+    "next_volume_plan": {
+      "zh": "下一卷規劃",
+      "en": "next volume plan"
+    },
+    "node": {
+      "zh": "節點",
+      "en": "node"
+    },
+    "nodes": {
+      "zh": "節點清單",
+      "en": "nodes"
+    },
+    "note": {
+      "zh": "註記",
+      "en": "note"
+    },
+    "notes": {
+      "zh": "備註",
+      "en": "notes"
+    },
+    "number": {
+      "zh": "編號",
+      "en": "number"
+    },
+    "objective_fact": {
+      "zh": "客觀事實",
+      "en": "objective fact"
+    },
+    "obstacle": {
+      "zh": "阻礙",
+      "en": "obstacle"
+    },
+    "office_ids": {
+      "zh": "職位 id",
+      "en": "office ids"
+    },
+    "op": {
+      "zh": "操作",
+      "en": "operation",
+      "enum": [
+        "create",
+        "replace",
+        "append",
+        "delete"
+      ]
+    },
+    "open_questions": {
+      "zh": "待決問題",
+      "en": "open questions"
+    },
+    "open_threads": {
+      "zh": "未結事項",
+      "en": "open threads"
+    },
+    "opened_at": {
+      "zh": "開啟於",
+      "en": "opened at"
+    },
+    "opinion": {
+      "zh": "立場數值",
+      "en": "opinion"
+    },
+    "opposite": {
+      "zh": "相反項",
+      "en": "opposite"
+    },
+    "option": {
+      "zh": "選項",
+      "en": "option"
+    },
+    "options": {
+      "zh": "選項清單",
+      "en": "options"
+    },
+    "origin": {
+      "zh": "來源或出身",
+      "en": "origin"
+    },
+    "outcome": {
+      "zh": "結果",
+      "en": "outcome"
+    },
+    "owner": {
+      "zh": "擁有者",
+      "en": "owner"
+    },
+    "palette": {
+      "zh": "色盤",
+      "en": "palette"
+    },
+    "paragraph_max": {
+      "zh": "段落字數上限",
+      "en": "maximum paragraph length"
+    },
+    "parent_item_id": {
+      "zh": "父條目 id",
+      "en": "parent item id"
+    },
+    "participants": {
+      "zh": "參與者",
+      "en": "participants"
+    },
+    "partners": {
+      "zh": "伴侶數",
+      "en": "partners"
+    },
+    "path": {
+      "zh": "路徑",
+      "en": "path"
+    },
+    "path_hint": {
+      "zh": "路徑提示",
+      "en": "path hint"
+    },
+    "payer": {
+      "zh": "代價承擔者",
+      "en": "who pays"
+    },
+    "payoff": {
+      "zh": "兌現",
+      "en": "payoff"
+    },
+    "payoff_at": {
+      "zh": "兌現章",
+      "en": "payoff at"
+    },
+    "payoff_cycles": {
+      "zh": "爽點週期",
+      "en": "payoff cycles"
+    },
+    "pcr": {
+      "zh": "主動性、能力、親近感",
+      "en": "proactivity, capability, relatability"
+    },
+    "person": {
+      "zh": "人稱",
+      "en": "person",
+      "enum": [
+        "first",
+        "second",
+        "third"
+      ]
+    },
+    "persona": {
+      "zh": "表層人格",
+      "en": "persona"
+    },
+    "phase": {
+      "zh": "階段",
+      "en": "phase"
+    },
+    "place_id": {
+      "zh": "地點 id",
+      "en": "place id"
+    },
+    "places": {
+      "zh": "地點",
+      "en": "places"
+    },
+    "planned_at": {
+      "zh": "預定章或時間",
+      "en": "planned at"
+    },
+    "planned_resolution_chapter": {
+      "zh": "預定回收章",
+      "en": "planned resolution chapter"
+    },
+    "planted_at": {
+      "zh": "埋設章",
+      "en": "planted at"
+    },
+    "planted_chapter": {
+      "zh": "埋設章",
+      "en": "planted chapter"
+    },
+    "plot": {
+      "zh": "情節",
+      "en": "plot"
+    },
+    "point": {
+      "zh": "要點",
+      "en": "point"
+    },
+    "preferred_words": {
+      "zh": "偏好詞",
+      "en": "preferred words"
+    },
+    "premise": {
+      "zh": "前提或定位",
+      "en": "premise"
+    },
+    "pressure": {
+      "zh": "壓力級",
+      "en": "pressure"
+    },
+    "price": {
+      "zh": "代價",
+      "en": "price"
+    },
+    "priority": {
+      "zh": "優先級",
+      "en": "priority"
+    },
+    "privacy": {
+      "zh": "私密程度",
+      "en": "privacy",
+      "enum": [
+        "private",
+        "semi_private",
+        "public"
+      ]
+    },
+    "proactivity": {
+      "zh": "主動性",
+      "en": "proactivity",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "profile": {
+      "zh": "設定檔",
+      "en": "profile"
+    },
+    "profiles": {
+      "zh": "設定檔清單",
+      "en": "profiles"
+    },
+    "progress": {
+      "zh": "進度",
+      "en": "progress"
+    },
+    "promise_id": {
+      "zh": "承諾 id",
+      "en": "promise id"
+    },
+    "prompt": {
+      "zh": "提示詞",
+      "en": "prompt"
+    },
+    "props": {
+      "zh": "道具",
+      "en": "props"
+    },
+    "psyche": {
+      "zh": "心理欄位",
+      "en": "psyche"
+    },
+    "quirks": {
+      "zh": "怪癖",
+      "en": "quirks"
+    },
+    "reader": {
+      "zh": "讀者認知",
+      "en": "reader"
+    },
+    "reader_at_chapter": {
+      "zh": "讀者得知的章號",
+      "en": "chapter reader learns it"
+    },
+    "reader_knowledge": {
+      "zh": "讀者已知",
+      "en": "reader knowledge"
+    },
+    "reason": {
+      "zh": "理由",
+      "en": "reason"
+    },
+    "recent_chapters": {
+      "zh": "近三章速記",
+      "en": "recent chapters"
+    },
+    "refs": {
+      "zh": "參照",
+      "en": "refs"
+    },
+    "register": {
+      "zh": "語域",
+      "en": "register"
+    },
+    "rejection": {
+      "zh": "否決理由",
+      "en": "rejection"
+    },
+    "relatability": {
+      "zh": "親近感",
+      "en": "relatability",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "related_traits": {
+      "zh": "相關特質",
+      "en": "related traits"
+    },
+    "relations_min": {
+      "zh": "最少關係數",
+      "en": "minimum relations"
+    },
+    "relationships": {
+      "zh": "關係",
+      "en": "relationships"
+    },
+    "resources": {
+      "zh": "資源",
+      "en": "resources"
+    },
+    "restrictions": {
+      "zh": "道德界線",
+      "en": "restrictions"
+    },
+    "result": {
+      "zh": "結果",
+      "en": "result"
+    },
+    "retired": {
+      "zh": "已退場",
+      "en": "retired"
+    },
+    "reveal_chapter": {
+      "zh": "揭示章",
+      "en": "reveal chapter"
+    },
+    "reveal_order": {
+      "zh": "揭露順序",
+      "en": "reveal order"
+    },
+    "reveal_status": {
+      "zh": "揭示狀態",
+      "en": "reveal status",
+      "enum": [
+        "未揭示",
+        "部分揭示",
+        "已揭示"
+      ]
+    },
+    "rival_ids": {
+      "zh": "競爭者 id",
+      "en": "rival ids"
+    },
+    "role": {
+      "zh": "功能位",
+      "en": "role"
+    },
+    "root": {
+      "zh": "根目錄或根物件",
+      "en": "root"
+    },
+    "rows": {
+      "zh": "列",
+      "en": "rows"
+    },
+    "rule": {
+      "zh": "規則",
+      "en": "rule"
+    },
+    "run": {
+      "zh": "執行編號",
+      "en": "run"
+    },
+    "sample": {
+      "zh": "範例",
+      "en": "sample"
+    },
+    "sanction": {
+      "zh": "制裁",
+      "en": "sanction"
+    },
+    "scene": {
+      "zh": "場景",
+      "en": "scene"
+    },
+    "scene_warn_at": {
+      "zh": "場景數提醒門檻",
+      "en": "scene warning threshold"
+    },
+    "scenes": {
+      "zh": "場景清單",
+      "en": "scenes"
+    },
+    "schema": {
+      "zh": "輸出封套名",
+      "en": "output schema name"
+    },
+    "schema_version": {
+      "zh": "schema 版本",
+      "en": "schema version"
+    },
+    "scope": {
+      "zh": "適用範圍",
+      "en": "scope"
+    },
+    "score": {
+      "zh": "分數",
+      "en": "score"
+    },
+    "secret": {
+      "zh": "秘密",
+      "en": "secret"
+    },
+    "secrets": {
+      "zh": "秘密清單",
+      "en": "secrets"
+    },
+    "section": {
+      "zh": "段落名",
+      "en": "section"
+    },
+    "sections": {
+      "zh": "段落",
+      "en": "sections"
+    },
+    "seed": {
+      "zh": "隨機種子",
+      "en": "seed"
+    },
+    "selling_points": {
+      "zh": "賣點",
+      "en": "selling points"
+    },
+    "sensation": {
+      "zh": "感官描寫",
+      "en": "sensation"
+    },
+    "sensitivity": {
+      "zh": "敏感度",
+      "en": "sensitivity"
+    },
+    "sentence_median": {
+      "zh": "句長中位數",
+      "en": "median sentence length"
+    },
+    "setting_value": {
+      "zh": "設定值",
+      "en": "setting value"
+    },
+    "settings": {
+      "zh": "設定",
+      "en": "settings"
+    },
+    "severity": {
+      "zh": "嚴重度",
+      "en": "severity",
+      "enum": [
+        "error",
+        "warning"
+      ]
+    },
+    "shift_chapter": {
+      "zh": "轉折章",
+      "en": "shift chapter"
+    },
+    "skills_min": {
+      "zh": "最少技能",
+      "en": "minimum skills"
+    },
+    "skin": {
+      "zh": "膚色或皮膚",
+      "en": "skin"
+    },
+    "skin_tone": {
+      "zh": "膚色",
+      "en": "skin tone"
+    },
+    "skipped_chapters": {
+      "zh": "跳過章節",
+      "en": "skipped chapters"
+    },
+    "slots": {
+      "zh": "格位",
+      "en": "slots"
+    },
+    "sound": {
+      "zh": "聲音設計",
+      "en": "sound"
+    },
+    "source": {
+      "zh": "來源",
+      "en": "source"
+    },
+    "stage": {
+      "zh": "階段或位置",
+      "en": "stage"
+    },
+    "stages": {
+      "zh": "階段清單",
+      "en": "stages"
+    },
+    "stakes": {
+      "zh": "賭注",
+      "en": "stakes"
+    },
+    "start": {
+      "zh": "開始或起始",
+      "en": "start"
+    },
+    "state": {
+      "zh": "狀態",
+      "en": "state"
+    },
+    "state_max": {
+      "zh": "狀態上限",
+      "en": "state maximum"
+    },
+    "state_min": {
+      "zh": "狀態下限",
+      "en": "state minimum"
+    },
+    "state_revision": {
+      "zh": "狀態修訂版",
+      "en": "state revision"
+    },
+    "statement": {
+      "zh": "陳述或規則文字",
+      "en": "statement"
+    },
+    "status": {
+      "zh": "狀態",
+      "en": "status"
+    },
+    "stop_point": {
+      "zh": "停筆點",
+      "en": "stop point"
+    },
+    "story_time": {
+      "zh": "故事時間",
+      "en": "story time"
+    },
+    "strength": {
+      "zh": "強度",
+      "en": "strength"
+    },
+    "stress": {
+      "zh": "壓力值",
+      "en": "stress"
+    },
+    "style": {
+      "zh": "文風或風格設定",
+      "en": "style"
+    },
+    "suggest": {
+      "zh": "建議合併的對象",
+      "en": "suggested canonical"
+    },
+    "summary": {
+      "zh": "摘要",
+      "en": "summary"
+    },
+    "supersedes": {
+      "zh": "取代的提案",
+      "en": "supersedes"
+    },
+    "taboos": {
+      "zh": "禁忌",
+      "en": "taboos"
+    },
+    "tags": {
+      "zh": "標籤",
+      "en": "tags"
+    },
+    "target": {
+      "zh": "變更目標",
+      "en": "target"
+    },
+    "tense": {
+      "zh": "時態",
+      "en": "tense",
+      "enum": [
+        "past",
+        "present"
+      ]
+    },
+    "term_id": {
+      "zh": "術語 id",
+      "en": "term id"
+    },
+    "threads": {
+      "zh": "線索或主線",
+      "en": "threads"
+    },
+    "through_chapter": {
+      "zh": "截至章",
+      "en": "through chapter"
+    },
+    "tics": {
+      "zh": "語言習慣",
+      "en": "tics"
+    },
+    "timeline": {
+      "zh": "時間線",
+      "en": "timeline"
+    },
+    "timeline_events": {
+      "zh": "時間線事件",
+      "en": "timeline events"
+    },
+    "title": {
+      "zh": "標題",
+      "en": "title"
+    },
+    "to": {
+      "zh": "目標或終點",
+      "en": "to"
+    },
+    "tone": {
+      "zh": "調性",
+      "en": "tone"
+    },
+    "toward": {
+      "zh": "對象",
+      "en": "toward"
+    },
+    "tracking": {
+      "zh": "追蹤",
+      "en": "tracking"
+    },
+    "traits_all": {
+      "zh": "必須全部具備的特質",
+      "en": "all traits required"
+    },
+    "traits_any": {
+      "zh": "至少一項的特質",
+      "en": "any trait"
+    },
+    "traits_none": {
+      "zh": "必須排除的特質",
+      "en": "no trait"
+    },
+    "trigger": {
+      "zh": "觸發",
+      "en": "trigger"
+    },
+    "type": {
+      "zh": "型別",
+      "en": "type"
+    },
+    "undress": {
+      "zh": "衣著狀態",
+      "en": "undress",
+      "enum": [
+        "none",
+        "partial",
+        "full"
+      ]
+    },
+    "updated_chapter": {
+      "zh": "最近變更章",
+      "en": "updated chapter"
+    },
+    "viewpoint_id": {
+      "zh": "視點角色 id",
+      "en": "viewpoint id"
+    },
+    "voice": {
+      "zh": "語態或聲音",
+      "en": "voice"
+    },
+    "voices": {
+      "zh": "聲線",
+      "en": "voices"
+    },
+    "volume": {
+      "zh": "卷號",
+      "en": "volume"
+    },
+    "volume_start_chapter": {
+      "zh": "本卷起始章",
+      "en": "volume start chapter"
+    },
+    "volumes": {
+      "zh": "卷清單",
+      "en": "volumes"
+    },
+    "waist": {
+      "zh": "腰圍描述",
+      "en": "waist"
+    },
+    "waist_cm": {
+      "zh": "腰圍公分",
+      "en": "waist in cm"
+    },
+    "want": {
+      "zh": "外顯目標",
+      "en": "want"
+    },
+    "warnings": {
+      "zh": "警告",
+      "en": "warnings"
+    },
+    "weight": {
+      "zh": "權重",
+      "en": "weight"
+    },
+    "weight_kg": {
+      "zh": "體重公斤",
+      "en": "weight in kg"
+    },
+    "when": {
+      "zh": "時間",
+      "en": "when"
+    },
+    "where": {
+      "zh": "地點",
+      "en": "where"
+    },
+    "who": {
+      "zh": "參與者",
+      "en": "who"
+    },
+    "why": {
+      "zh": "理由",
+      "en": "why"
+    },
+    "window": {
+      "zh": "時間窗",
+      "en": "window"
+    },
+    "word_basis": {
+      "zh": "字數口徑",
+      "en": "word count basis"
+    },
+    "word_range": {
+      "zh": "字數範圍",
+      "en": "word range"
+    },
+    "word_target": {
+      "zh": "字數目標",
+      "en": "word target"
+    },
+    "wordcount_records": {
+      "zh": "字數紀錄",
+      "en": "word count records"
+    },
+    "work_id": {
+      "zh": "作品 id",
+      "en": "work id"
+    },
+    "world": {
+      "zh": "世界觀",
+      "en": "world"
+    },
+    "world_id": {
+      "zh": "世界 id",
+      "en": "world id"
+    },
+    "wound": {
+      "zh": "創傷",
+      "en": "wound"
+    },
+    "year": {
+      "zh": "年",
+      "en": "year"
+    },
+    "after": {
+      "zh": "提案的候選值：字串是原文，物件是結構化段落。",
+      "en": "the proposed value: a string is text, an object is a structured section"
+    },
+    "appearance": {
+      "zh": "外貌",
+      "en": "appearance"
+    },
+    "axes": {
+      "zh": "軸線",
+      "en": "axes"
+    },
+    "chapter_range": {
+      "zh": "章節範圍",
+      "en": "chapter range"
+    },
+    "cost": {
+      "zh": "代價",
+      "en": "cost"
+    },
+    "description": {
+      "zh": "說明",
+      "en": "description"
+    },
+    "desires": {
+      "zh": "欲望",
+      "en": "desires"
+    },
+    "identity": {
+      "zh": "身分",
+      "en": "identity"
+    },
+    "name": {
+      "zh": "名稱",
+      "en": "name"
+    },
+    "position": {
+      "zh": "位置或身分",
+      "en": "position"
+    },
+    "promise": {
+      "zh": "承諾",
+      "en": "promise"
+    },
+    "rating": {
+      "zh": "分級",
+      "en": "rating"
+    },
+    "relations": {
+      "zh": "關係",
+      "en": "relations"
+    },
+    "requirements": {
+      "zh": "需求條件",
+      "en": "requirements"
+    },
+    "reveal": {
+      "zh": "揭示",
+      "en": "reveal"
+    },
+    "rhythm": {
+      "zh": "節奏",
+      "en": "rhythm"
+    },
+    "skills": {
+      "zh": "技能",
+      "en": "skills"
+    },
+    "text": {
+      "zh": "文字",
+      "en": "text"
+    },
+    "traits": {
+      "zh": "特質",
+      "en": "traits"
+    },
+    "turn": {
+      "zh": "轉折",
+      "en": "turn"
+    },
+    "breaking_condition": {
+      "zh": "角色原本守住的禁忌被什麼情況打破，通常是制度失效或身體先於理智的那一刻。",
+      "en": "What situation breaks the taboo a character has been holding, usually when the institution fails or the body moves before reason."
+    },
+    "chapter_list": {
+      "zh": "按章號排的章節清單或關鍵情節落點，讓人一眼看到這一卷推到哪裡。",
+      "en": "A chapter-ordered list or key plot points, showing at a glance how far the volume moves."
+    },
+    "claims": {
+      "zh": "對某個位置或名分提出的主張，每一筆都要有主張者與依據。",
+      "en": "Claims made on a position or title, each naming its claimant and its basis."
+    },
+    "dramatic_question": {
+      "zh": "這個角色或故事要回答的戲劇問題，是讀者往後讀的動力。",
+      "en": "The dramatic question this character or story must answer, the pull that keeps the reader going."
+    },
+    "dramatic_role": {
+      "zh": "這個設定在戲裡實際做什麼，而不是它設定上有多酷。",
+      "en": "What this setting actually does in the drama, not how cool it looks on paper."
+    },
+    "emotional_arc": {
+      "zh": "情緒從哪裡出發、在哪裡轉、在哪裡落地，是一條曲線而不是一個形容詞。",
+      "en": "Where the emotion starts, turns and lands, a curve rather than a single adjective."
+    },
+    "event_plan": {
+      "zh": "按章排的事件排程，讓每個事件有位置、有代價、也有回收。",
+      "en": "A chapter-ordered event plan, giving each event a place, a cost and a payoff."
+    },
+    "goals": {
+      "zh": "群體或角色想要達成的目標，通常互相拉扯而不是一致。",
+      "en": "What a group or character wants to achieve, usually pulling against each other rather than agreeing."
+    },
+    "heir_id": {
+      "zh": "被指定或被推定繼承的對象，是權力衝突的焦點。",
+      "en": "The designated or presumed heir, the focus of the power conflict."
+    },
+    "hierarchy": {
+      "zh": "誰對誰有權力、權力怎麼繼承，是家門與組織衝突的結構。",
+      "en": "Who holds power over whom and how it passes, the structure behind a house or organization's conflict."
+    },
+    "intent": {
+      "zh": "這一卷想完成什麼，是排章與選事件的判準。",
+      "en": "What this volume is trying to accomplish, the test for arranging chapters and choosing events."
+    },
+    "laws": {
+      "zh": "這個世界不能違反的規則，違反要付代價，而不是只被勸說。",
+      "en": "The rules this world cannot break, where breaking them costs something rather than merely being discouraged."
+    },
+    "means": {
+      "zh": "角色可以使用的手段，和代價一起讀才看得出他為什麼這樣選。",
+      "en": "The means a character can use, read together with the cost to show why they choose it."
+    },
+    "mechanics": {
+      "zh": "世界觀的機制段落，說明系統怎麼運作，通常一標題一筆。",
+      "en": "A mechanics block of the worldview, explaining how the system works, usually one entry per heading."
+    },
+    "norms": {
+      "zh": "群體內部的規矩，表面是秩序，實際是權力的分配。",
+      "en": "A group's internal rules, order on the surface and power allocation underneath."
+    },
+    "promises": {
+      "zh": "已經立下、等待兌現的期待，是卷末要還的債。",
+      "en": "Expectations already set up and waiting to be paid, the debt a volume owes at its end."
+    },
+    "seat_id": {
+      "zh": "根據地或權力中心的 id，位置的爭奪就是勢力的爭奪。",
+      "en": "The id of a seat or power centre, where fighting over place is fighting over faction."
+    },
+    "stance": {
+      "zh": "對某人的立場，會決定他出手幫忙、保持中立還是阻擋。",
+      "en": "A stance toward someone, deciding whether they help, stay neutral or block."
+    },
+    "succession": {
+      "zh": "地位怎麼交出去或搶過來，是家門戲的核心規則。",
+      "en": "How a position is handed down or seized, the core rule of house drama."
+    }
+  }
+}

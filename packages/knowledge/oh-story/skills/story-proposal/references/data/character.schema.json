@@ -12,63 +12,78 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "const": 1,
+      "description": "schema 版本 / schema version"
     },
     "kind": {
-      "const": "character"
+      "const": "character",
+      "description": "類別 / kind"
     },
     "id": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "識別碼 / identifier"
     },
     "body": {
-      "type": "string"
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
     },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "logline": {
-          "$ref": "#/$defs/Logline"
+          "$ref": "#/$defs/Logline",
+          "description": "一句話賣點 / logline"
         },
         "identity": {
-          "$ref": "#/$defs/Identity"
+          "$ref": "#/$defs/Identity",
+          "description": "身分 / identity"
         },
         "dramaturgy": {
-          "$ref": "#/$defs/Dramaturgy"
+          "$ref": "#/$defs/Dramaturgy",
+          "description": "角色的戲劇結構欄位：想要什麼、需要什麼、被什麼擋住、代價是什麼。 / A character's dramatic structure: what they want, need, what blocks them and what it costs."
         },
         "appearance": {
-          "$ref": "#/$defs/Appearance"
+          "$ref": "#/$defs/Appearance",
+          "description": "外貌 / appearance"
         },
         "psyche": {
-          "$ref": "#/$defs/Psyche"
+          "$ref": "#/$defs/Psyche",
+          "description": "心理欄位 / psyche"
         },
         "voice": {
-          "$ref": "#/$defs/Voice"
+          "$ref": "#/$defs/Voice",
+          "description": "語態或聲音 / voice"
         },
         "relations": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "relationship-map 的 edge id"
+          "description": "關係 / relations"
         },
         "arc": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/ArcBeat"
-          }
+          },
+          "description": "角色從起點到終點的內在轉變，每個 beat 都是欲望遇阻後的一次選擇。 / The character's inner change from start to end, where each beat is a choice made under obstacle."
         },
         "notes": {
-          "$ref": "oh-story/core/v1#/$defs/Notes"
+          "$ref": "oh-story/core/v1#/$defs/Notes",
+          "description": "備註 / notes"
         },
         "adult": {
-          "$ref": "#/$defs/Adult"
+          "$ref": "#/$defs/Adult",
+          "description": "成人向設定，只描述成年虛構角色的內容，而且永遠是選填段落。 / Adult-oriented setting for fictional adult characters only, and always an optional section."
         },
         "arc_frame": {
-          "$ref": "#/$defs/ArcFrame"
+          "$ref": "#/$defs/ArcFrame",
+          "description": "弧線的外框：型態、摘要與關鍵轉折章，讓每個 beat 有位置可掛。 / The frame around the arc: type, summary and the chapter where it turns, so beats have a place to hang."
         }
-      }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -82,7 +97,7 @@
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名，作者語言"
+          "description": "名稱 / name"
         },
         "role": {
           "enum": [
@@ -90,25 +105,29 @@
             "antagonist",
             "supporting",
             "minor"
-          ]
+          ],
+          "description": "功能位 / role"
         },
         "age": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "角色在故事當下的年齡，成人向內容以它作為成年判斷。 / The character's age at this point in the story; adult content uses it as the age gate."
         },
         "origin": {
-          "type": "string"
+          "type": "string",
+          "description": "來源或出身 / origin"
         },
         "position": {
           "type": "string",
-          "description": "身分／職位，作者語言"
+          "description": "位置或身分 / position"
         },
         "description": {
           "type": "string",
-          "description": "一句話人物"
+          "description": "說明 / description"
         },
         "pcr": {
-          "$ref": "#/$defs/Pcr"
+          "$ref": "#/$defs/Pcr",
+          "description": "主動性、能力、親近感 / proactivity, capability, relatability"
         }
       }
     },
@@ -117,38 +136,44 @@
       "additionalProperties": false,
       "properties": {
         "want": {
-          "type": "string"
+          "type": "string",
+          "description": "外顯目標 / want"
         },
         "need": {
-          "type": "string"
+          "type": "string",
+          "description": "內在需求 / need"
         },
         "obstacle": {
-          "type": "string"
+          "type": "string",
+          "description": "阻礙 / obstacle"
         },
         "stakes": {
-          "type": "string"
+          "type": "string",
+          "description": "賭注 / stakes"
         },
         "secret": {
-          "type": "string"
+          "type": "string",
+          "description": "秘密 / secret"
         },
         "wound": {
-          "type": "string"
+          "type": "string",
+          "description": "創傷 / wound"
         },
         "turn": {
           "type": "string",
-          "description": "局面反轉"
+          "description": "轉折 / turn"
         },
         "means": {
           "type": "string",
-          "description": "可用的手段"
+          "description": "角色可以使用的手段，和代價一起讀才看得出他為什麼這樣選。 / The means a character can use, read together with the cost to show why they choose it."
         },
         "cost": {
           "type": "string",
-          "description": "使用手段的代價"
+          "description": "代價 / cost"
         },
         "breaking_condition": {
           "type": "string",
-          "description": "禁忌被打破的條件"
+          "description": "角色原本守住的禁忌被什麼情況打破，通常是制度失效或身體先於理智的那一刻。 / What situation breaks the taboo a character has been holding, usually when the institution fails or the body moves before reason."
         }
       }
     },
@@ -157,13 +182,15 @@
       "additionalProperties": false,
       "properties": {
         "summary": {
-          "type": "string"
+          "type": "string",
+          "description": "摘要 / summary"
         },
         "marks": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "特徵標記 / marks"
         }
       }
     },
@@ -172,67 +199,79 @@
       "additionalProperties": false,
       "properties": {
         "summary": {
-          "type": "string"
+          "type": "string",
+          "description": "摘要 / summary"
         },
         "fears": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "角色害怕的事，通常比「弱點」更能解釋他的選擇。 / What a character fears, often explaining their choices better than a generic weakness."
         },
         "desires": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "欲望 / desires"
         },
         "persona": {
-          "type": "string"
+          "type": "string",
+          "description": "表層人格 / persona"
         },
         "four_states": {
-          "$ref": "#/$defs/FourStates"
+          "$ref": "#/$defs/FourStates",
+          "description": "角色在體面、裂縫、失守、事後四種狀態下的反應，是寫場面時最快可用的依據。 / A character's reactions in composed, crack, collapse and after states, the fastest guide when writing a scene."
         },
         "quirks": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "怪癖 / quirks"
         },
         "flaws": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "角色的缺陷，是讓他做錯選擇的內在原因。 / A character's flaws, the inner reason they make the wrong choice."
         },
         "restrictions": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "道德界線 / restrictions"
         },
         "limitations": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "外部限制 / limitations"
         },
         "backstory": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "角色在第一章之前經歷的成形事件，解釋他現在的防衛。 / The formative events before chapter one that explain the character's present defenses."
         },
         "traits": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "特質 / traits"
         },
         "excludes": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "不能同時存在的特質或選項，是封閉詞彙表的互斥規則。 / Traits or options that cannot coexist, the exclusion rule of a closed vocabulary."
         }
       }
     },
@@ -241,20 +280,23 @@
       "additionalProperties": false,
       "properties": {
         "register": {
-          "type": "string"
+          "type": "string",
+          "description": "語域 / register"
         },
         "tics": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "語言習慣 / tics"
         },
         "sample": {
-          "type": "string"
+          "type": "string",
+          "description": "範例 / sample"
         },
         "rating": {
           "type": "string",
-          "description": "演技／淫語等分級，作者語言"
+          "description": "分級 / rating"
         }
       }
     },
@@ -267,14 +309,17 @@
       "properties": {
         "beat": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。 / The smallest unit of change: an action, discovery or decision that shifts the situation."
         },
         "chapter": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
         },
         "change": {
-          "type": "string"
+          "type": "string",
+          "description": "相對於前一個版本淨改變了什麼，用一句話說清楚而不是列 diff。 / What changed net from the previous version, said in one line rather than as a diff."
         }
       }
     },
@@ -288,15 +333,15 @@
         "text": {
           "type": "string",
           "minLength": 1,
-          "description": "一句話賣點"
+          "description": "文字 / text"
         },
         "dramatic_question": {
           "type": "string",
-          "description": "這個角色／勢力／設定要回答的戲劇問題"
+          "description": "這個角色或故事要回答的戲劇問題，是讀者往後讀的動力。 / The dramatic question this character or story must answer, the pull that keeps the reader going."
         },
         "promise": {
           "type": "string",
-          "description": "對讀者立下的承諾"
+          "description": "承諾 / promise"
         }
       }
     },
@@ -310,29 +355,35 @@
       "description": "成人向設定。actor_age 必須 >= 18，且與 identity.age 一致（由 story-bible check 驗證）。",
       "properties": {
         "adult_only": {
-          "const": true
+          "const": true,
+          "description": "標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。 / Marks the data as adult-only so tools and interfaces can hide it or gate it."
         },
         "actor_age": {
           "type": "integer",
-          "minimum": 18
+          "minimum": 18,
+          "description": "演出者年齡，必須滿十八歲才能出現在親密場景，這是硬門檻。 / Actor age; eighteen or older is required for any intimate scene, and this is a hard gate."
         },
         "rating": {
           "enum": [
             "r18",
             "explicit"
-          ]
+          ],
+          "description": "分級 / rating"
         },
         "body": {
-          "$ref": "#/$defs/AdultBody"
+          "$ref": "#/$defs/AdultBody",
+          "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
         },
         "experience": {
-          "$ref": "#/$defs/AdultExperience"
+          "$ref": "#/$defs/AdultExperience",
+          "description": "角色過去的性經驗與伴侶紀錄，只用來保持一致，不用來評價。 / A character's past sexual experience and partners, kept for consistency rather than judgement."
         },
         "fetish": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Fetish"
-          }
+          },
+          "description": "角色的性癖清單，每項指向術語表並有強度。 / A character's fetishes, each pointing at a glossary term with an intensity."
         },
         "sensitivity": {
           "type": "object",
@@ -340,31 +391,37 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 100
-          }
+          },
+          "description": "敏感度 / sensitivity"
         },
         "excitation_cues": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "讓角色被勾起欲望的感官或情境線索。 / The sensory or situational cues that arouse a character."
         },
         "inhibition_cues": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "抑制線索 / inhibition cues"
         },
         "limits": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "硬限制 / limits"
         },
         "intimacy_profile_id": {
-          "type": "string"
+          "type": "string",
+          "description": "親密設定 id / intimacy profile id"
         },
         "notes": {
-          "type": "string"
+          "type": "string",
+          "description": "備註 / notes"
         }
       }
     },
@@ -374,34 +431,42 @@
       "properties": {
         "height_cm": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "身高公分 / height in cm"
         },
         "bust_cm": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "胸圍的公分數值，供需要量測的模板使用。 / The bust measurement in centimetres, for templates that need a number."
         },
         "waist_cm": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "腰圍公分 / waist in cm"
         },
         "hip_cm": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "臀圍公分 / hip in cm"
         },
         "hair": {
-          "type": "string"
+          "type": "string",
+          "description": "髮型或髮色 / hair"
         },
         "eyes": {
-          "type": "string"
+          "type": "string",
+          "description": "眼睛的顏色或形狀，是視覺辨識的一部分。 / Eye colour or shape, part of visual recognition."
         },
         "skin": {
-          "type": "string"
+          "type": "string",
+          "description": "膚色或皮膚 / skin"
         },
         "marks": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "特徵標記 / marks"
         }
       }
     },
@@ -411,16 +476,19 @@
       "properties": {
         "partners": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "伴侶數 / partners"
         },
         "first_time": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "是否為角色的第一次，會影響描寫與後果。 / Whether this is the character's first time, which changes the depiction and consequences."
         },
         "history": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "歷史 / history"
         }
       }
     },
@@ -433,12 +501,14 @@
       "properties": {
         "term_id": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "術語 id / term id"
         },
         "intensity": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 100
+          "maximum": 100,
+          "description": "強度 / intensity"
         }
       }
     },
@@ -451,21 +521,24 @@
             "low",
             "medium",
             "high"
-          ]
+          ],
+          "description": "主動性 / proactivity"
         },
         "capability": {
           "enum": [
             "low",
             "medium",
             "high"
-          ]
+          ],
+          "description": "角色在特定領域的能耐，和 proactivity 不同：一個是會不會做，一個是會不會主動去做。 / A character's competence in a specific domain, distinct from proactivity: one asks whether they can, the other whether they initiate."
         },
         "relatability": {
           "enum": [
             "low",
             "medium",
             "high"
-          ]
+          ],
+          "description": "親近感 / relatability"
         }
       }
     },
@@ -474,16 +547,20 @@
       "additionalProperties": false,
       "properties": {
         "composed": {
-          "type": "string"
+          "type": "string",
+          "description": "四態裡的體面：表面秩序完整，代價是內外不一致。 / The composed state: the surface order holds, at the price of a gap between inside and outside."
         },
         "crack": {
-          "type": "string"
+          "type": "string",
+          "description": "四態裡的裂縫：敬語還在，句子開始變長，規矩開始被例外。 / The crack state: politeness remains, sentences grow longer, and the rules start admitting exceptions."
         },
         "collapse": {
-          "type": "string"
+          "type": "string",
+          "description": "四態裡的失守：身體先一步潰防，嘴裡還想維持體面。 / The collapse state: the body gives way first while the mouth still tries to keep composure."
         },
         "after": {
-          "type": "string"
+          "type": "string",
+          "description": "提案的候選值：字串是原文，物件是結構化段落。 / the proposed value: a string is text, an object is a structured section"
         }
       }
     },
@@ -497,14 +574,17 @@
             "anti_growth",
             "apprentice",
             "iconic"
-          ]
+          ],
+          "description": "弧線的型態，決定角色最後是成長、墮落、學徒式覺醒，還是堅持不變。 / The shape of the arc: growth, fall, apprentice awakening, or staying iconic."
         },
         "summary": {
-          "type": "string"
+          "type": "string",
+          "description": "摘要 / summary"
         },
         "shift_chapter": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "轉折章 / shift chapter"
         }
       }
     }

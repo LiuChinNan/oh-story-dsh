@@ -50,7 +50,8 @@
       ],
       "properties": {
         "schema_version": {
-          "$ref": "#/$defs/SchemaVersion"
+          "$ref": "#/$defs/SchemaVersion",
+          "description": "schema 版本 / schema version"
         },
         "kind": {
           "enum": [
@@ -62,11 +63,13 @@
             "intimacy-profiles",
             "calendar",
             "clubs"
-          ]
+          ],
+          "description": "類別 / kind"
         },
         "note": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "註記 / note"
         }
       },
       "additionalProperties": true
@@ -94,10 +97,12 @@
       ],
       "properties": {
         "adult_only": {
-          "const": true
+          "const": true,
+          "description": "標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。 / Marks the data as adult-only so tools and interfaces can hide it or gate it."
         },
         "min_age": {
-          "const": 18
+          "const": 18,
+          "description": "最低年齡 / minimum age"
         }
       },
       "additionalProperties": true
@@ -113,15 +118,18 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/Id",
+          "description": "識別碼 / identifier"
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "名稱 / name"
         },
         "description": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "說明 / description"
         }
       }
     },
@@ -131,13 +139,16 @@
       "additionalProperties": false,
       "properties": {
         "core": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/Id",
+          "description": "最中心、不可替代的那一層，通常是主線或核心角色。 / The central, irreplaceable layer, usually the main plot or core cast."
         },
         "contrast": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/Id",
+          "description": "刻意拉開的對照，例如角色外表與內在、或兩個角色的反應。 / A deliberate gap for contrast, such as a character's outside against inside, or two characters' reactions."
         },
         "hidden": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/Id",
+          "description": "隱藏 / hidden"
         }
       }
     },
@@ -152,21 +163,25 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/Id",
+          "description": "識別碼 / identifier"
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "名稱 / name"
         },
         "description": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "說明 / description"
         },
         "desires": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Id"
-          }
+          },
+          "description": "欲望 / desires"
         }
       }
     },
@@ -184,16 +199,18 @@
           "additionalProperties": false,
           "properties": {
             "profile": {
-              "$ref": "#/$defs/Id"
+              "$ref": "#/$defs/Id",
+              "description": "設定檔 / profile"
             },
             "level": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 100,
+              "description": "層級 / level"
             },
             "axes": {
               "type": "object",
-              "description": "軸向 id 對 0..10 的數值；id 必須在 intimacy-profiles.json 的 axes。",
+              "description": "軸線 / axes",
               "additionalProperties": {
                 "type": "integer",
                 "minimum": 0,
@@ -201,7 +218,8 @@
               }
             },
             "layers": {
-              "$ref": "#/$defs/IntimacyLayers"
+              "$ref": "#/$defs/IntimacyLayers",
+              "description": "分層 / layers"
             }
           }
         }
@@ -217,28 +235,34 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/Id",
+          "description": "識別碼 / identifier"
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "名稱 / name"
         },
         "group": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "分組 / group"
         },
         "opposite": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/Id",
+          "description": "相反項 / opposite"
         },
         "tags": {
           "type": "array",
           "items": {
             "type": "string",
             "minLength": 1
-          }
+          },
+          "description": "標籤 / tags"
         },
         "effects": {
-          "$ref": "#/$defs/Effects"
+          "$ref": "#/$defs/Effects",
+          "description": "一組效果，可能同時改變狀態、資源與關係。 / A set of effects that may change state, resources and relations at once."
         }
       }
     },
@@ -254,27 +278,33 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/Id",
+          "description": "識別碼 / identifier"
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "名稱 / name"
         },
         "default": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "沒有指定時採用的值，必須是安全且可解釋的。 / The value used when nothing is specified, which must be safe and explainable."
         },
         "min": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "下限 / minimum"
         },
         "max": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "上限 / maximum"
         },
         "description": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "說明 / description"
         }
       }
     },
@@ -287,18 +317,22 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/Id",
+          "description": "識別碼 / identifier"
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "名稱 / name"
         },
         "effects": {
-          "$ref": "#/$defs/Effects"
+          "$ref": "#/$defs/Effects",
+          "description": "一組效果，可能同時改變狀態、資源與關係。 / A set of effects that may change state, resources and relations at once."
         },
         "outcome": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "結果 / outcome"
         }
       }
     },
@@ -313,35 +347,42 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/Id",
+          "description": "識別碼 / identifier"
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "名稱 / name"
         },
         "tags": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Id"
-          }
+          },
+          "description": "標籤 / tags"
         },
         "weight": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "權重 / weight"
         },
         "chapter_min": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "事件或條件最早可能發生的章，用來避免提前引爆。 / The earliest chapter an event or condition may occur, used to stop premature reveals."
         },
         "conditions": {
-          "$ref": "#/$defs/Conditions"
+          "$ref": "#/$defs/Conditions",
+          "description": "一個事件或效果成立所需的觸發條件，全部要滿足且不能寫成願望。 / The trigger conditions an event or effect needs, all of which must hold and none a wish."
         },
         "options": {
           "type": "array",
           "minItems": 1,
           "items": {
             "$ref": "#/$defs/EventOption"
-          }
+          },
+          "description": "選項清單 / options"
         }
       }
     },
@@ -354,28 +395,34 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/Id",
+          "description": "識別碼 / identifier"
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "名稱 / name"
         },
         "requirements": {
-          "$ref": "#/$defs/Conditions"
+          "$ref": "#/$defs/Conditions",
+          "description": "需求條件 / requirements"
         },
         "cost": {
           "type": "object",
           "additionalProperties": {
             "type": "integer",
             "minimum": 0
-          }
+          },
+          "description": "代價 / cost"
         },
         "effects": {
-          "$ref": "#/$defs/Effects"
+          "$ref": "#/$defs/Effects",
+          "description": "一組效果，可能同時改變狀態、資源與關係。 / A set of effects that may change state, resources and relations at once."
         },
         "cooldown": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "一個行動或效果再次可用前要等的時間，用來避免重複觸發。 / How long before an action or effect can fire again, preventing repeated triggers."
         }
       }
     },
@@ -390,27 +437,32 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/Id",
+          "description": "識別碼 / identifier"
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "名稱 / name"
         },
         "description": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "說明 / description"
         },
         "related_traits": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Id"
-          }
+          },
+          "description": "相關特質 / related traits"
         },
         "event_tags": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Id"
-          }
+          },
+          "description": "事件的標籤，用來找同類事件或避免重複。 / Tags on an event, used to find similar events or avoid repeats."
         }
       }
     },
@@ -424,42 +476,50 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/Id",
+          "description": "識別碼 / identifier"
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "名稱 / name"
         },
         "kind": {
           "enum": [
             "fixed",
             "flexible"
-          ]
+          ],
+          "description": "類別 / kind"
         },
         "month": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 12
+          "maximum": 12,
+          "description": "月 / month"
         },
         "day": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 31
+          "maximum": 31,
+          "description": "月中的第幾日，與 month、year 一起定位。 / The day of the month, located together with month and year."
         },
         "window": {
-          "$ref": "#/$defs/Window"
+          "$ref": "#/$defs/Window",
+          "description": "時間窗 / window"
         },
         "tags": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Id"
-          }
+          },
+          "description": "標籤 / tags"
         },
         "desires": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Id"
-          }
+          },
+          "description": "欲望 / desires"
         }
       }
     },
@@ -472,23 +532,27 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/Id",
+          "description": "識別碼 / identifier"
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "名稱 / name"
         },
         "tags": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Id"
-          }
+          },
+          "description": "標籤 / tags"
         },
         "desires": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Id"
-          }
+          },
+          "description": "欲望 / desires"
         }
       }
     },
@@ -505,12 +569,14 @@
         "stress": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 100
+          "maximum": 100,
+          "description": "壓力值 / stress"
         },
         "health": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 100
+          "maximum": 100,
+          "description": "健康 / health"
         }
       }
     },
@@ -522,55 +588,66 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/Id"
-          }
+          },
+          "description": "至少一項的特質 / any trait"
         },
         "traits_all": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Id"
-          }
+          },
+          "description": "必須全部具備的特質 / all traits required"
         },
         "traits_none": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Id"
-          }
+          },
+          "description": "必須排除的特質 / no trait"
         },
         "skills_min": {
           "type": "object",
           "additionalProperties": {
             "type": "integer",
             "minimum": 0
-          }
+          },
+          "description": "最少技能 / minimum skills"
         },
         "state_min": {
-          "$ref": "#/$defs/StateTargets"
+          "$ref": "#/$defs/StateTargets",
+          "description": "狀態下限 / state minimum"
         },
         "state_max": {
-          "$ref": "#/$defs/StateTargets"
+          "$ref": "#/$defs/StateTargets",
+          "description": "狀態上限 / state maximum"
         },
         "tracking": {
           "type": "object",
           "additionalProperties": {
             "type": "number"
-          }
+          },
+          "description": "追蹤 / tracking"
         },
         "chapter_min": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "事件或條件最早可能發生的章，用來避免提前引爆。 / The earliest chapter an event or condition may occur, used to stop premature reveals."
         },
         "age_min": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 200
+          "maximum": 200,
+          "description": "這個模板或場景允許的最低年齡，通常就是十八歲。 / The minimum age this template or scene allows, usually eighteen."
         },
         "characters_min": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "一個場景或條件最少要有幾個角色才成立。 / How many characters a scene or condition needs at minimum to exist."
         },
         "relations_min": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "最少關係數 / minimum relations"
         }
       }
     },
@@ -585,12 +662,14 @@
         "month_start": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 12
+          "maximum": 12,
+          "description": "起始月 / month start"
         },
         "month_end": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 12
+          "maximum": 12,
+          "description": "結束月 / month end"
         }
       }
     },
@@ -631,13 +710,15 @@
       ],
       "properties": {
         "kind": {
-          "const": "traits"
+          "const": "traits",
+          "description": "類別 / kind"
         },
         "traits": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Trait"
-          }
+          },
+          "description": "特質 / traits"
         }
       },
       "required": [
@@ -653,13 +734,15 @@
       ],
       "properties": {
         "kind": {
-          "const": "skills"
+          "const": "skills",
+          "description": "類別 / kind"
         },
         "skills": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Skill"
-          }
+          },
+          "description": "技能 / skills"
         }
       },
       "required": [
@@ -675,13 +758,15 @@
       ],
       "properties": {
         "kind": {
-          "const": "events"
+          "const": "events",
+          "description": "類別 / kind"
         },
         "events": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Event"
-          }
+          },
+          "description": "事件清單，通常是排程或歷史的投影。 / A list of events, usually a projection of a schedule or history."
         }
       },
       "required": [
@@ -697,13 +782,15 @@
       ],
       "properties": {
         "kind": {
-          "const": "decisions"
+          "const": "decisions",
+          "description": "類別 / kind"
         },
         "decisions": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Decision"
-          }
+          },
+          "description": "角色或系統做過的決定清單，用來解釋後來的局面。 / The decisions a character or system made, used to explain the later situation."
         }
       },
       "required": [
@@ -719,13 +806,15 @@
       ],
       "properties": {
         "kind": {
-          "const": "desires"
+          "const": "desires",
+          "description": "類別 / kind"
         },
         "desires": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Desire"
-          }
+          },
+          "description": "欲望 / desires"
         }
       },
       "required": [
@@ -744,19 +833,22 @@
       ],
       "properties": {
         "kind": {
-          "const": "intimacy-profiles"
+          "const": "intimacy-profiles",
+          "description": "類別 / kind"
         },
         "axes": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/IntimacyAxis"
-          }
+          },
+          "description": "軸線 / axes"
         },
         "profiles": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/IntimacyProfile"
-          }
+          },
+          "description": "設定檔清單 / profiles"
         }
       },
       "required": [
@@ -773,13 +865,15 @@
       ],
       "properties": {
         "kind": {
-          "const": "calendar"
+          "const": "calendar",
+          "description": "類別 / kind"
         },
         "events": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/CalendarEvent"
-          }
+          },
+          "description": "事件清單，通常是排程或歷史的投影。 / A list of events, usually a projection of a schedule or history."
         }
       },
       "required": [
@@ -795,13 +889,15 @@
       ],
       "properties": {
         "kind": {
-          "const": "clubs"
+          "const": "clubs",
+          "description": "類別 / kind"
         },
         "clubs": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Club"
-          }
+          },
+          "description": "社團清單，含它們的標籤與欲望。 / The list of clubs with their tags and desires."
         }
       },
       "required": [
@@ -828,26 +924,31 @@
       "additionalProperties": false,
       "properties": {
         "schema_version": {
-          "$ref": "#/$defs/SchemaVersion"
+          "$ref": "#/$defs/SchemaVersion",
+          "description": "schema 版本 / schema version"
         },
         "character": {
-          "$ref": "#/$defs/Slug"
+          "$ref": "#/$defs/Slug",
+          "description": "指向一個角色的邏輯參照，寫成角色 id 而不是名字或檔案路徑。 / A logical reference to a character, written as a character id rather than a name or file path."
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "名稱 / name"
         },
         "age": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 200
+          "maximum": 200,
+          "description": "角色在故事當下的年齡，成人向內容以它作為成年判斷。 / The character's age at this point in the story; adult content uses it as the age gate."
         },
         "club": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/Id",
+          "description": "角色所屬的社團或陣營，是關係的來源之一。 / The club or camp a character belongs to, one source of relations."
         },
         "skills": {
           "type": "object",
-          "description": "技能 id 對 0..100 的數值；id 必須在 skills.json。",
+          "description": "技能 / skills",
           "additionalProperties": {
             "type": "integer",
             "minimum": 0,
@@ -856,14 +957,14 @@
         },
         "traits": {
           "type": "array",
-          "description": "特質 id 清單；id 必須在 traits.json，且不能同時有互為相反的特質。",
+          "description": "特質 / traits",
           "items": {
             "$ref": "#/$defs/Id"
           }
         },
         "desires": {
           "type": "object",
-          "description": "欲望 id 對 0..100 的強度；id 必須在 desires.json。",
+          "description": "欲望 / desires",
           "additionalProperties": {
             "type": "integer",
             "minimum": 0,
@@ -871,53 +972,63 @@
           }
         },
         "intimacy": {
-          "$ref": "#/$defs/IntimacyState"
+          "$ref": "#/$defs/IntimacyState",
+          "description": "親密度 / intimacy"
         },
         "health": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 100
+          "maximum": 100,
+          "description": "健康 / health"
         },
         "stress": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 100
+          "maximum": 100,
+          "description": "壓力值 / stress"
         },
         "resources": {
           "type": "object",
           "additionalProperties": {
             "type": "integer"
-          }
+          },
+          "description": "資源 / resources"
         },
         "appearance": {
           "type": "object",
-          "description": "外貌。三圍（measurements）只適用於年滿 18 歲的角色，由程式硬擋。",
+          "description": "外貌 / appearance",
           "properties": {
             "height_cm": {
               "type": "integer",
               "minimum": 100,
-              "maximum": 250
+              "maximum": 250,
+              "description": "身高公分 / height in cm"
             },
             "weight_kg": {
               "type": "integer",
               "minimum": 20,
-              "maximum": 300
+              "maximum": 300,
+              "description": "體重公斤 / weight in kg"
             },
             "skin_tone": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "description": "膚色 / skin tone"
             },
             "hair": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "description": "髮型或髮色 / hair"
             },
             "eyes": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "description": "眼睛的顏色或形狀，是視覺辨識的一部分。 / Eye colour or shape, part of visual recognition."
             },
             "face": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "description": "臉型與五官描述，通常與 eyes、hair 一起用。 / Face shape and features, usually used together with eyes and hair."
             },
             "measurements": {
               "type": "object",
@@ -926,19 +1037,23 @@
                 "bust": {
                   "type": "integer",
                   "minimum": 30,
-                  "maximum": 200
+                  "maximum": 200,
+                  "description": "胸圍的文字描述，是角色視覺辨識的一部分。 / A written description of the bust, part of the character's visual recognition."
                 },
                 "waist": {
                   "type": "integer",
                   "minimum": 30,
-                  "maximum": 200
+                  "maximum": 200,
+                  "description": "腰圍描述 / waist"
                 },
                 "hip": {
                   "type": "integer",
                   "minimum": 30,
-                  "maximum": 200
+                  "maximum": 200,
+                  "description": "臀圍描述 / hip"
                 }
-              }
+              },
+              "description": "尺寸 / measurements"
             }
           },
           "additionalProperties": true
@@ -955,27 +1070,32 @@
             "properties": {
               "target": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "description": "變更目標 / target"
               },
               "attitude": {
                 "type": "integer",
                 "minimum": -100,
-                "maximum": 100
+                "maximum": 100,
+                "description": "一個群體對某人的長期立場，會影響它提供幫助還是製造阻礙。 / A group's lasting stance toward someone, shaping whether it helps or obstructs."
               },
               "hooks": {
                 "type": "array",
                 "items": {
                   "type": "string"
-                }
+                },
+                "description": "鉤子清單 / hooks"
               }
             }
-          }
+          },
+          "description": "關係 / relations"
         },
         "secrets": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "秘密清單 / secrets"
         },
         "history": {
           "type": "array",
@@ -989,22 +1109,28 @@
             "properties": {
               "chapter": {
                 "type": "integer",
-                "minimum": 1
+                "minimum": 1,
+                "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
               },
               "event": {
-                "$ref": "#/$defs/Id"
+                "$ref": "#/$defs/Id",
+                "description": "帶時間、地點與參與者的一件事，與單純的狀態不同。 / Something that happened, with time, place and participants, distinct from a mere state."
               },
               "option": {
-                "type": "string"
+                "type": "string",
+                "description": "選項 / option"
               },
               "effects": {
-                "type": "object"
+                "type": "object",
+                "description": "一組效果，可能同時改變狀態、資源與關係。 / A set of effects that may change state, resources and relations at once."
               },
               "note": {
-                "type": "string"
+                "type": "string",
+                "description": "註記 / note"
               }
             }
-          }
+          },
+          "description": "歷史 / history"
         }
       }
     },
@@ -1027,7 +1153,8 @@
         "index": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 12
+          "maximum": 12,
+          "description": "索引或序號 / index"
         },
         "event_id": {
           "oneOf": [
@@ -1037,7 +1164,8 @@
             {
               "$ref": "#/$defs/Id"
             }
-          ]
+          ],
+          "description": "事件的穩定 id，提供排程、伏筆與時間線共用。 / The stable id of an event, shared by scheduling, foreshadowing and the timeline."
         },
         "source": {
           "oneOf": [
@@ -1050,7 +1178,8 @@
                 "calendar"
               ]
             }
-          ]
+          ],
+          "description": "來源 / source"
         },
         "name": {
           "oneOf": [
@@ -1061,7 +1190,8 @@
               "type": "string",
               "minLength": 1
             }
-          ]
+          ],
+          "description": "名稱 / name"
         },
         "month": {
           "oneOf": [
@@ -1073,25 +1203,30 @@
               "minimum": 1,
               "maximum": 12
             }
-          ]
+          ],
+          "description": "月 / month"
         },
         "chapter": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
         },
         "status": {
           "enum": [
             "empty",
             "generated",
             "edited"
-          ]
+          ],
+          "description": "狀態 / status"
         },
         "score": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "分數 / score"
         },
         "reason": {
-          "type": "string"
+          "type": "string",
+          "description": "理由 / reason"
         }
       }
     },
@@ -1109,29 +1244,35 @@
       "additionalProperties": false,
       "properties": {
         "schema_version": {
-          "$ref": "#/$defs/SchemaVersion"
+          "$ref": "#/$defs/SchemaVersion",
+          "description": "schema 版本 / schema version"
         },
         "volume": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "卷號 / volume"
         },
         "chapter_start": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "這段範圍的第一章，含頭含尾。 / The first chapter of the range, inclusive."
         },
         "chapter_end": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "這段範圍的最後一章，含頭含尾。 / The last chapter of the range, inclusive."
         },
         "seed": {
-          "type": "integer"
+          "type": "integer",
+          "description": "隨機種子 / seed"
         },
         "slots": {
           "type": "array",
           "minItems": 1,
           "items": {
             "$ref": "#/$defs/VolumeSlot"
-          }
+          },
+          "description": "格位 / slots"
         }
       }
     },
@@ -1148,18 +1289,22 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/Id",
+          "description": "識別碼 / identifier"
         },
         "date": {
-          "$ref": "#/$defs/Date"
+          "$ref": "#/$defs/Date",
+          "description": "事件發生的曆日，是排時間線與判斷先後的最小單位。 / The calendar date of an event, the smallest unit for ordering the timeline."
         },
         "why": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "理由 / why"
         },
         "effect": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "規則或行動造成的結果，與原因分開寫。 / The result a rule or action produces, written apart from its cause."
         },
         "source": {
           "oneOf": [
@@ -1170,7 +1315,8 @@
               "type": "string",
               "minLength": 1
             }
-          ]
+          ],
+          "description": "來源 / source"
         }
       }
     },
@@ -1201,17 +1347,20 @@
       "properties": {
         "year": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "年 / year"
         },
         "month": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 12
+          "maximum": 12,
+          "description": "月 / month"
         },
         "day": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 31
+          "maximum": 31,
+          "description": "月中的第幾日，與 month、year 一起定位。 / The day of the month, located together with month and year."
         }
       }
     },
@@ -1228,18 +1377,22 @@
       "additionalProperties": false,
       "properties": {
         "date": {
-          "$ref": "#/$defs/Date"
+          "$ref": "#/$defs/Date",
+          "description": "事件發生的曆日，是排時間線與判斷先後的最小單位。 / The calendar date of an event, the smallest unit for ordering the timeline."
         },
         "domain": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/Id",
+          "description": "設定或資料的領域，例如 world、character、fiction、asset。 / The domain of a setting or record, such as world, character, fiction or asset."
         },
         "event": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "帶時間、地點與參與者的一件事，與單純的狀態不同。 / Something that happened, with time, place and participants, distinct from a mere state."
         },
         "effect": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "規則或行動造成的結果，與原因分開寫。 / The result a rule or action produces, written apart from its cause."
         },
         "refs": {
           "type": "array",
@@ -1247,7 +1400,8 @@
           "items": {
             "type": "string",
             "minLength": 1
-          }
+          },
+          "description": "參照 / refs"
         }
       }
     },
@@ -1270,15 +1424,18 @@
       ],
       "properties": {
         "id": {
-          "$ref": "#/$defs/Id"
+          "$ref": "#/$defs/Id",
+          "description": "識別碼 / identifier"
         },
         "target": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "變更目標 / target"
         },
         "created_at": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "資料第一次被建立的時間，之後不因修改而變。 / When the record was first created, unchanged by later edits."
         },
         "source": {
           "oneOf": [
@@ -1289,7 +1446,8 @@
               "type": "string",
               "minLength": 1
             }
-          ]
+          ],
+          "description": "來源 / source"
         }
       },
       "additionalProperties": true
@@ -1303,7 +1461,8 @@
       ],
       "properties": {
         "text": {
-          "type": "string"
+          "type": "string",
+          "description": "文字 / text"
         }
       },
       "required": [
@@ -1324,7 +1483,8 @@
       "properties": {
         "target": {
           "type": "string",
-          "pattern": "^(settings|tracking)/.+\\.json$"
+          "pattern": "^(settings|tracking)/.+\\.json$",
+          "description": "變更目標 / target"
         },
         "kind": {
           "enum": [
@@ -1333,17 +1493,20 @@
             "tracking",
             "world",
             "setting"
-          ]
+          ],
+          "description": "類別 / kind"
         },
         "evidence": {
           "type": "array",
           "items": {
             "type": "string",
             "minLength": 1
-          }
+          },
+          "description": "支持一個判斷或主張的具體來源，不是感覺。 / Concrete support for a claim or judgement, not a feeling."
         },
         "setting_value": {
-          "type": "object"
+          "type": "object",
+          "description": "設定值 / setting value"
         }
       }
     },
@@ -1360,11 +1523,13 @@
       "properties": {
         "run": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "執行編號 / run"
         },
         "created_at": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "資料第一次被建立的時間，之後不因修改而變。 / When the record was first created, unchanged by later edits."
         },
         "source": {
           "oneOf": [
@@ -1375,14 +1540,16 @@
               "type": "string",
               "minLength": 1
             }
-          ]
+          ],
+          "description": "來源 / source"
         },
         "entries": {
           "type": "array",
           "minItems": 1,
           "items": {
             "$ref": "#/$defs/ReverseSettingsDraftEntry"
-          }
+          },
+          "description": "一個集��裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
         }
       }
     },
@@ -1391,27 +1558,33 @@
       "description": "A heading section (child class). Reserved $-keys hold the non-heading blocks of the section; every other property is a nested section, a keyed text value, or an enumeration.",
       "properties": {
         "md_meta": {
-          "$ref": "#/$defs/MetaNode"
+          "$ref": "#/$defs/MetaNode",
+          "description": "Markdown 中繼資料 / Markdown metadata"
         },
         "md_level": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 6
+          "maximum": 6,
+          "description": "原標題層級 / original heading level"
         },
         "md_text": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/StringNode"
-          }
+          },
+          "description": "文字節點 / text node"
         },
         "md_list": {
-          "$ref": "#/$defs/ListNode"
+          "$ref": "#/$defs/ListNode",
+          "description": "清單節點 / list node"
         },
         "md_table": {
-          "$ref": "#/$defs/TableNode"
+          "$ref": "#/$defs/TableNode",
+          "description": "表格節點 / table node"
         },
         "md_code": {
-          "$ref": "#/$defs/CodeNode"
+          "$ref": "#/$defs/CodeNode",
+          "description": "程式碼節點 / code node"
         }
       },
       "additionalProperties": {
@@ -1535,10 +1708,12 @@
         ],
         "properties": {
           "lang": {
-            "type": "string"
+            "type": "string",
+            "description": "語言標記 / language tag"
           },
           "text": {
-            "type": "string"
+            "type": "string",
+            "description": "文字 / text"
           }
         },
         "additionalProperties": false
@@ -1552,7 +1727,8 @@
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "多行節點 / lines node"
         }
       },
       "additionalProperties": {
@@ -1569,14 +1745,17 @@
       "additionalProperties": false,
       "properties": {
         "format": {
-          "const": "md-json"
+          "const": "md-json",
+          "description": "資料或檔案的格式，讓讀取端知道怎麼解析。 / The format of the data or file, telling the reader how to parse it."
         },
         "source": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "來源 / source"
         },
         "root": {
-          "$ref": "#/$defs/ObjectNode"
+          "$ref": "#/$defs/ObjectNode",
+          "description": "根目錄或根物件 / root"
         }
       }
     },
@@ -1592,13 +1771,16 @@
       "properties": {
         "path": {
           "type": "string",
-          "pattern": "(^|/)(chapters/[^/]+\\.md|manuscript\\.md)$"
+          "pattern": "(^|/)(chapters/[^/]+\\.md|manuscript\\.md)$",
+          "description": "路徑 / path"
         },
         "format": {
-          "const": "markdown"
+          "const": "markdown",
+          "description": "資料或檔案的格式，讓讀取端知道怎麼解析。 / The format of the data or file, telling the reader how to parse it."
         },
         "converted": {
-          "const": false
+          "const": false,
+          "description": "這份 Markdown 已經轉成 JSON，原檔可能已不在。 / This Markdown was already converted to JSON, and the original may no longer exist."
         }
       }
     },

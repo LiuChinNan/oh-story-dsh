@@ -4,41 +4,109 @@
   "title": "story-proposal ledger record",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "kind", "id", "node", "attempt", "created_at", "status", "items", "rejection", "supersedes"],
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "node",
+    "attempt",
+    "created_at",
+    "status",
+    "items",
+    "rejection",
+    "supersedes"
+  ],
   "properties": {
-    "schema_version": { "const": 2 },
-    "kind": { "const": "proposal" },
-    "id": { "type": "string", "pattern": "^prop-[a-z0-9]+-[0-9a-f]+$" },
-    "node": { "type": "string", "minLength": 1 },
-    "attempt": { "type": "integer", "minimum": 1 },
+    "schema_version": {
+      "const": 2,
+      "description": "schema 版本 / schema version"
+    },
+    "kind": {
+      "const": "proposal",
+      "description": "類別 / kind"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^prop-[a-z0-9]+-[0-9a-f]+$",
+      "description": "識別碼 / identifier"
+    },
+    "node": {
+      "type": "string",
+      "minLength": 1,
+      "description": "節點 / node"
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "同一個節點被嘗試的次數，用來保留修訂歷程而不是覆蓋它。 / How many times the same node was attempted, keeping the revision history instead of overwriting it."
+    },
     "origin": {
       "oneOf": [
-        { "type": "null" },
-        { "type": "object" }
-      ]
+        {
+          "type": "null"
+        },
+        {
+          "type": "object"
+        }
+      ],
+      "description": "來源或出身 / origin"
     },
-    "created_at": { "type": "string", "minLength": 1 },
-    "status": { "enum": ["pending", "partial", "accepted", "rejected"] },
-    "items": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/ProposalItem" } },
+    "created_at": {
+      "type": "string",
+      "minLength": 1,
+      "description": "資料第一次被建立的時間，之後不因修改而變。 / When the record was first created, unchanged by later edits."
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "partial",
+        "accepted",
+        "rejected"
+      ],
+      "description": "狀態 / status"
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/ProposalItem"
+      },
+      "description": "條目 / items"
+    },
     "rejection": {
       "oneOf": [
-        { "type": "null" },
-        { "$ref": "oh-story/core/v1#/$defs/Rejection" }
-      ]
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "oh-story/core/v1#/$defs/Rejection"
+        }
+      ],
+      "description": "否決理由 / rejection"
     },
     "supersedes": {
       "oneOf": [
-        { "type": "null" },
-        { "type": "string" }
-      ]
+        {
+          "type": "null"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "取代的提案 / supersedes"
     }
   },
   "$defs": {
     "Envelope": {
       "type": "object",
-      "required": ["schema"],
+      "required": [
+        "schema"
+      ],
       "properties": {
-        "schema": { "const": "story-proposal/v1" }
+        "schema": {
+          "const": "story-proposal/v1",
+          "description": "輸出封套名 / output schema name"
+        }
       },
       "additionalProperties": true
     },
@@ -46,48 +114,122 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "item_id", "target", "section", "op", "role", "parent_item_id", "path_hint",
-        "before_sha256", "after", "after_sha256", "status", "rejection"
+        "item_id",
+        "target",
+        "section",
+        "op",
+        "role",
+        "parent_item_id",
+        "path_hint",
+        "before_sha256",
+        "after",
+        "after_sha256",
+        "status",
+        "rejection"
       ],
       "properties": {
-        "item_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
-        "target": { "$ref": "oh-story/core/v1#/$defs/Target" },
+        "item_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "description": "條目 id / item id"
+        },
+        "target": {
+          "$ref": "oh-story/core/v1#/$defs/Target",
+          "description": "變更目標 / target"
+        },
         "section": {
           "oneOf": [
-            { "type": "null" },
-            { "type": "string", "minLength": 1 }
-          ]
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "description": "段落名 / section"
         },
-        "op": { "enum": ["create", "replace", "append", "delete"] },
-        "role": { "enum": ["change", "finding"] },
+        "op": {
+          "enum": [
+            "create",
+            "replace",
+            "append",
+            "delete"
+          ],
+          "description": "操作 / operation"
+        },
+        "role": {
+          "enum": [
+            "change",
+            "finding"
+          ],
+          "description": "功能位 / role"
+        },
         "parent_item_id": {
           "oneOf": [
-            { "type": "null" },
-            { "type": "string" }
-          ]
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "父條目 id / parent item id"
         },
         "path_hint": {
           "oneOf": [
-            { "type": "null" },
-            { "type": "string" }
-          ]
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "路徑提示 / path hint"
         },
         "before_sha256": {
           "oneOf": [
-            { "type": "null" },
-            { "type": "string", "pattern": "^[0-9a-f]{64}$" }
-          ]
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ],
+          "description": "變更前內容的雜湊，若與現況不同就代表有人先改過。 / The hash of the content before the change; a mismatch means someone edited it first."
         },
-        "after": { "description": "候選值：字串是原文，物件是結構化段落" },
-        "after_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-        "status": { "enum": ["pending", "accepted", "rejected"] },
+        "after": {
+          "description": "提案的候選值：字串是原文，物件是結構化段落。 / the proposed value: a string is text, an object is a structured section"
+        },
+        "after_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "套用變更後內容的雜湊，用來證明提案真的寫入了什麼。 / The hash of the content after the change, proving what the proposal actually wrote."
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "accepted",
+            "rejected"
+          ],
+          "description": "狀態 / status"
+        },
         "rejection": {
           "oneOf": [
-            { "type": "null" },
-            { "$ref": "oh-story/core/v1#/$defs/Rejection" }
-          ]
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "oh-story/core/v1#/$defs/Rejection"
+            }
+          ],
+          "description": "否決理由 / rejection"
         },
-        "accepted_at": { "type": "string" }
+        "accepted_at": {
+          "type": "string",
+          "description": "提案被接受的那一刻，作為現行版本與否決記憶之間的分界時間。 / The moment a proposal was accepted, marking the boundary between the current version and the rejected memory."
+        }
       }
     }
   }

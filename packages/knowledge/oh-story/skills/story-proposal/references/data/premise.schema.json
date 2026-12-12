@@ -12,46 +12,56 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "const": 1,
+      "description": "schema 版本 / schema version"
     },
     "kind": {
-      "const": "premise"
+      "const": "premise",
+      "description": "類別 / kind"
     },
     "id": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "識別碼 / identifier"
     },
     "body": {
-      "type": "string"
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
     },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "direction": {
-          "$ref": "#/$defs/Direction"
+          "$ref": "#/$defs/Direction",
+          "description": "這一卷或這本書要走的方向，是排綱與選事件的判準。 / The direction a volume or book is taking, the test for arranging outlines and choosing events."
         },
         "selling_points": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/SellingPoint"
-          }
+          },
+          "description": "賣點 / selling points"
         },
         "benchmarks": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Benchmark"
-          }
+          },
+          "description": "可以對照的作品，說明這本書向誰借節奏、又刻意不學誰。 / Works to compare against, saying whose pacing this book borrows and whose it deliberately avoids."
         },
         "notes": {
-          "$ref": "oh-story/core/v1#/$defs/Notes"
+          "$ref": "oh-story/core/v1#/$defs/Notes",
+          "description": "備註 / notes"
         },
         "adult_profile": {
-          "$ref": "#/$defs/AdultProfile"
+          "$ref": "#/$defs/AdultProfile",
+          "description": "書籍層級的成人向設定，記下分級、讀者、警告、同意模型與語言。 / The book-level adult profile: rating, audience, warnings, consent model and language."
         }
-      }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -60,7 +70,8 @@
       "additionalProperties": false,
       "properties": {
         "genre": {
-          "type": "string"
+          "type": "string",
+          "description": "類型 / genre"
         },
         "audience": {
           "enum": [
@@ -69,16 +80,19 @@
             "general",
             "ya",
             "bl"
-          ]
+          ],
+          "description": "這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。 / The intended reader, which decides tone, address and how emotion is paid off."
         },
         "tone": {
-          "type": "string"
+          "type": "string",
+          "description": "調性 / tone"
         },
         "content_rating": {
           "enum": [
             "general",
             "r18"
-          ]
+          ],
+          "description": "內容分級，決定工具是否顯示、是否要求年齡確認。 / The content rating, deciding whether tools display it and whether an age check is required."
         }
       }
     },
@@ -90,11 +104,13 @@
       ],
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "識別碼 / identifier"
         },
         "point": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "要點 / point"
         }
       }
     },
@@ -107,10 +123,12 @@
       "properties": {
         "work_id": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "作品 id / work id"
         },
         "why": {
-          "type": "string"
+          "type": "string",
+          "description": "理由 / why"
         }
       }
     },
@@ -126,7 +144,8 @@
           "enum": [
             "r18",
             "explicit"
-          ]
+          ],
+          "description": "分級 / rating"
         },
         "audience": {
           "enum": [
@@ -136,35 +155,42 @@
             "bl",
             "gl",
             "mixed"
-          ]
+          ],
+          "description": "這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。 / The intended reader, which decides tone, address and how emotion is paid off."
         },
         "warnings": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "警告 / warnings"
         },
         "consent_model": {
           "enum": [
             "negotiated",
             "dubious",
             "nonconsent_fiction"
-          ]
+          ],
+          "description": "整本書預設的同意模型，用來讓讀者知道會遇到哪種敘事。 / The default consent model of the book, telling the reader what kind of narrative to expect."
         },
         "language": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
             "metadata": {
-              "type": "string"
+              "type": "string",
+              "description": "中繼資料 / metadata"
             },
             "ids": {
-              "type": "string"
+              "type": "string",
+              "description": "識別碼清單 / identifiers"
             }
-          }
+          },
+          "description": "語言 / language"
         },
         "all_actors_adult": {
-          "const": true
+          "const": true,
+          "description": "宣告場景中所有人都成年；這不是建議，而是必要條件。 / Declares that every actor in the scene is an adult; this is a requirement, not a suggestion."
         }
       }
     }

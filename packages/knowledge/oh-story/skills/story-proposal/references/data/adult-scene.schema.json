@@ -5,26 +5,85 @@
   "description": "成年角色的親密場景。每個 participants 的 actor_age >= 18，是 schema 層硬門檻。",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "kind", "id", "sections"],
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
   "properties": {
-    "schema_version": { "const": 1 },
-    "kind": { "const": "adult-scene" },
-    "id": { "type": "string", "minLength": 1 },
+    "schema_version": {
+      "const": 1,
+      "description": "schema 版本 / schema version"
+    },
+    "kind": {
+      "const": "adult-scene",
+      "description": "類別 / kind"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "識別碼 / identifier"
+    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["where", "when", "who", "consent", "acts"],
+      "required": [
+        "where",
+        "when",
+        "who",
+        "consent",
+        "acts"
+      ],
       "properties": {
-        "where": { "$ref": "#/$defs/Where" },
-        "when": { "$ref": "#/$defs/When" },
-        "who": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/Participant" } },
-        "consent": { "$ref": "#/$defs/Consent" },
-        "acts": { "type": "array", "items": { "$ref": "#/$defs/Act" } },
-        "climax": { "$ref": "#/$defs/Climax" },
-        "aftercare": { "type": "string" },
-        "narrative_function": { "type": "string" },
-        "warnings": { "type": "array", "items": { "type": "string" } }
-      }
+        "where": {
+          "$ref": "#/$defs/Where",
+          "description": "地點 / where"
+        },
+        "when": {
+          "$ref": "#/$defs/When",
+          "description": "時間 / when"
+        },
+        "who": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/Participant"
+          },
+          "description": "參與者 / who"
+        },
+        "consent": {
+          "$ref": "#/$defs/Consent",
+          "description": "場景中的同意狀態，小說可以寫模糊或非自願，但必須標記而不是默認。 / The consent state of a scene: fiction may depict dubious or non-consent, but it must be marked rather than assumed."
+        },
+        "acts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Act"
+          },
+          "description": "一場戲的動作序列，每一拍都改變角色之間的權力或資訊差。 / The action sequence of a scene, each beat changing the power or information gap between characters."
+        },
+        "climax": {
+          "$ref": "#/$defs/Climax",
+          "description": "衝突被推到最高、局面無法回到原點的那一刻。 / The moment conflict peaks and the situation cannot return to its starting point."
+        },
+        "aftercare": {
+          "type": "string",
+          "description": "高潮之後的照護與收束，讓關係的變化落地而不是斷在頂點。 / The care and settling after a climax, so the relationship change lands instead of stopping at the peak."
+        },
+        "narrative_function": {
+          "type": "string",
+          "description": "敘事功能 / narrative function"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "警告 / warnings"
+        }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -32,58 +91,146 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "world_id": { "type": "string" },
-        "place_id": { "type": "string" },
-        "privacy": { "enum": ["private", "semi_private", "public"] }
+        "world_id": {
+          "type": "string",
+          "description": "世界 id / world id"
+        },
+        "place_id": {
+          "type": "string",
+          "description": "地點 id / place id"
+        },
+        "privacy": {
+          "enum": [
+            "private",
+            "semi_private",
+            "public"
+          ],
+          "description": "私密程度 / privacy"
+        }
       }
     },
     "When": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "chapter": { "type": "integer", "minimum": 1 },
-        "story_time": { "type": "string" },
-        "duration": { "enum": ["short", "medium", "long"] }
+        "chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
+        },
+        "story_time": {
+          "type": "string",
+          "description": "故事時間 / story time"
+        },
+        "duration": {
+          "enum": [
+            "short",
+            "medium",
+            "long"
+          ],
+          "description": "場景或事件的長度級別，影響節奏與篇幅預算。 / The length class of a scene or event, shaping pacing and the page budget."
+        }
       }
     },
     "Participant": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["character_id", "actor_age"],
+      "required": [
+        "character_id",
+        "actor_age"
+      ],
       "properties": {
-        "character_id": { "type": "string", "minLength": 1 },
-        "actor_age": { "type": "integer", "minimum": 18 },
-        "undress": { "enum": ["none", "partial", "full"] },
-        "state": { "type": "string" }
+        "character_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "角色在設定層的穩定 id，正文與關係都指向它。 / The stable id of a character in the setting layer, which prose and relations both point to."
+        },
+        "actor_age": {
+          "type": "integer",
+          "minimum": 18,
+          "description": "演出者年齡，必須滿十八歲才能出現在親密場景，這是硬門檻。 / Actor age; eighteen or older is required for any intimate scene, and this is a hard gate."
+        },
+        "undress": {
+          "enum": [
+            "none",
+            "partial",
+            "full"
+          ],
+          "description": "衣著狀態 / undress"
+        },
+        "state": {
+          "type": "string",
+          "description": "狀態 / state"
+        }
       }
     },
     "Consent": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["status"],
+      "required": [
+        "status"
+      ],
       "properties": {
-        "status": { "enum": ["negotiated", "dubious", "nonconsent_fiction"] },
-        "evidence": { "type": "string" }
+        "status": {
+          "enum": [
+            "negotiated",
+            "dubious",
+            "nonconsent_fiction"
+          ],
+          "description": "狀態 / status"
+        },
+        "evidence": {
+          "type": "string",
+          "description": "支持一個判斷或主張的具體來源，不是感覺。 / Concrete support for a claim or judgement, not a feeling."
+        }
       }
     },
     "Act": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["term_id"],
+      "required": [
+        "term_id"
+      ],
       "properties": {
-        "term_id": { "type": "string", "minLength": 1 },
-        "beat": { "type": "string" },
-        "sensation": { "type": "string" },
-        "dialogue": { "type": "string" }
+        "term_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "術語 id / term id"
+        },
+        "beat": {
+          "type": "string",
+          "description": "故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。 / The smallest unit of change: an action, discovery or decision that shifts the situation."
+        },
+        "sensation": {
+          "type": "string",
+          "description": "感官描寫 / sensation"
+        },
+        "dialogue": {
+          "type": "string",
+          "description": "角色說出口的話，與敘述分開，才能檢查誰在說、對誰說。 / What a character says aloud, kept apart from narration so we can check who speaks and to whom."
+        }
       }
     },
     "Climax": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "who": { "type": "array", "items": { "type": "string" } },
-        "count": { "type": "integer", "minimum": 0 },
-        "after": { "type": "string" }
+        "who": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "參與者 / who"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "一組資料的數量，用來核對而不是當成內容。 / The number of items in a set, used to reconcile rather than as content."
+        },
+        "after": {
+          "type": "string",
+          "description": "提案的候選值：字串是原文，物件是結構化段落。 / the proposed value: a string is text, an object is a structured section"
+        }
       }
     }
   }

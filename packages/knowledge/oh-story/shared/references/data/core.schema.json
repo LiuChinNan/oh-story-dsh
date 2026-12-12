@@ -3,15 +3,33 @@
   "$id": "oh-story/core/v1",
   "title": "Oh Story core definitions",
   "$defs": {
-    "Text": { "type": "string" },
-    "Identifier": { "type": "string", "minLength": 1 },
+    "Text": {
+      "type": "string"
+    },
+    "Identifier": {
+      "type": "string",
+      "minLength": 1
+    },
     "Target": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind", "id"],
+      "required": [
+        "kind",
+        "id"
+      ],
       "properties": {
-        "kind": { "type": "string", "minLength": 1 },
-        "id": { "type": ["string", "null"] }
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "類別 / kind"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "識別碼 / identifier"
+        }
       }
     },
     "Ref": {
@@ -23,28 +41,70 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "text": { "type": "string" },
-        "open_questions": { "type": "array", "items": { "type": "string" } }
+        "text": {
+          "type": "string",
+          "description": "文字 / text"
+        },
+        "open_questions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "待決問題 / open questions"
+        }
       }
     },
     "Rejection": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["reason", "at"],
+      "required": [
+        "reason",
+        "at"
+      ],
       "properties": {
-        "reason": { "type": "string", "minLength": 1 },
-        "at": { "type": "string", "minLength": 1 }
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "理由 / reason"
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "description": "事件或知識發生的位置，通常是章節加上故事時間。 / Where an event or piece of knowledge happened, usually a chapter plus story time."
+        }
       }
     },
     "Finding": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["rule", "severity", "path", "message"],
+      "required": [
+        "rule",
+        "severity",
+        "path",
+        "message"
+      ],
       "properties": {
-        "rule": { "type": "string", "minLength": 1 },
-        "severity": { "enum": ["error", "warning"] },
-        "path": { "type": "string" },
-        "message": { "type": "string", "minLength": 1 }
+        "rule": {
+          "type": "string",
+          "minLength": 1,
+          "description": "規則 / rule"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "description": "嚴重度 / severity"
+        },
+        "path": {
+          "type": "string",
+          "description": "路徑 / path"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "description": "訊息 / message"
+        }
       }
     }
   }

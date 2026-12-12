@@ -4,25 +4,86 @@
   "title": "tracking chapter record",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "kind", "id", "sections"],
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
   "properties": {
-    "schema_version": { "const": 1 },
-    "kind": { "const": "tracking-record" },
-    "id": { "type": "string", "minLength": 1 },
-    "body": { "type": "string" },
+    "schema_version": {
+      "const": 1,
+      "description": "schema 版本 / schema version"
+    },
+    "kind": {
+      "const": "tracking-record",
+      "description": "類別 / kind"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "識別碼 / identifier"
+    },
+    "body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "title": { "type": "string" },
-        "result": { "type": "string" },
-        "next_chapter_commitments": { "type": "array", "items": { "type": "string" } },
-        "character_changes": { "type": "array", "items": { "type": "string" } },
-        "foreshadow_changes": { "type": "array", "items": { "type": "string" } },
-        "timeline_events": { "type": "array", "items": { "type": "string" } },
-        "constraints": { "type": "array", "items": { "type": "string" } },
-        "retired": { "type": "array", "items": { "type": "string" } }
-      }
+        "title": {
+          "type": "string",
+          "description": "標題 / title"
+        },
+        "result": {
+          "type": "string",
+          "description": "結果 / result"
+        },
+        "next_chapter_commitments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "下章承諾 / next chapter commitments"
+        },
+        "character_changes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "這一章對角色造成的淨變化，用來更新快照與判斷誰被推進。 / The net change a chapter makes to a character, used to update snapshots and decide who moved."
+        },
+        "foreshadow_changes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "這一章對伏筆的淨變化，用來更新伏筆帳。 / This chapter's net change to promises, used to update the foreshadow ledger."
+        },
+        "timeline_events": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "時間線事件 / timeline events"
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "這一章新增或仍然有效的連貫性限制，下一章不能違反。 / Continuity constraints added or still in force this chapter, which the next chapter must not violate."
+        },
+        "retired": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "已退場 / retired"
+        }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {}

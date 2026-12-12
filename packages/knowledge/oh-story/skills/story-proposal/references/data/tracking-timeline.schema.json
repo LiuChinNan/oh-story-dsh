@@ -12,17 +12,21 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "const": 1,
+      "description": "schema 版本 / schema version"
     },
     "kind": {
-      "const": "tracking-timeline"
+      "const": "tracking-timeline",
+      "description": "類別 / kind"
     },
     "id": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "識別碼 / identifier"
     },
     "body": {
-      "type": "string"
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
     },
     "sections": {
       "type": "object",
@@ -32,12 +36,15 @@
           "type": "object",
           "additionalProperties": {
             "$ref": "#/$defs/TimelineEntry"
-          }
+          },
+          "description": "一個集��裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
         },
         "header": {
-          "$ref": "#/$defs/Header"
+          "$ref": "#/$defs/Header",
+          "description": "文件標頭 / header"
         }
-      }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -52,44 +59,53 @@
       "properties": {
         "id": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "識別碼 / identifier"
         },
         "story_time": {
-          "type": "string"
+          "type": "string",
+          "description": "故事時間 / story time"
         },
         "objective_fact": {
-          "type": "string"
+          "type": "string",
+          "description": "客觀事實 / objective fact"
         },
         "reader_knowledge": {
-          "type": "string"
+          "type": "string",
+          "description": "讀者已知 / reader knowledge"
         },
         "reveal_status": {
           "enum": [
             "未揭示",
             "部分揭示",
             "已揭示"
-          ]
+          ],
+          "description": "揭示狀態 / reveal status"
         },
         "reveal_chapter": {
           "type": [
             "integer",
             "null"
           ],
-          "minimum": 1
+          "minimum": 1,
+          "description": "揭示章 / reveal chapter"
         },
         "characters": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "一組角色或參與者，用在事件、場景或關係的兩端。 / A set of characters or participants, used in events, scenes or both ends of a relation."
         },
         "first_recorded_chapter": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "這件事第一次被記下的章，不等於它發生的章。 / The chapter where this was first recorded, which is not necessarily where it happened."
         },
         "updated_chapter": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "最近變更章 / updated chapter"
         }
       }
     },
@@ -98,18 +114,22 @@
       "additionalProperties": false,
       "properties": {
         "title": {
-          "type": "string"
+          "type": "string",
+          "description": "標題 / title"
         },
         "state_revision": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "狀態修訂版 / state revision"
         },
         "through_chapter": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "截至章 / through chapter"
         },
         "note": {
-          "type": "string"
+          "type": "string",
+          "description": "註記 / note"
         }
       }
     }

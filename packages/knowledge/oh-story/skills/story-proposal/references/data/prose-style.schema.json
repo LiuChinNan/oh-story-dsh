@@ -12,43 +12,53 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "const": 1,
+      "description": "schema 版本 / schema version"
     },
     "kind": {
-      "const": "prose-style"
+      "const": "prose-style",
+      "description": "類別 / kind"
     },
     "id": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "識別碼 / identifier"
     },
     "body": {
-      "type": "string"
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
     },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "voice": {
-          "$ref": "#/$defs/Voice"
+          "$ref": "#/$defs/Voice",
+          "description": "語態或聲音 / voice"
         },
         "diction": {
-          "$ref": "#/$defs/Diction"
+          "$ref": "#/$defs/Diction",
+          "description": "用詞偏好與禁用詞，是文風最容易被讀者認出的表面。 / Preferred and forbidden words, the most recognizable surface of a style."
         },
         "rhythm": {
-          "$ref": "#/$defs/Rhythm"
+          "$ref": "#/$defs/Rhythm",
+          "description": "節奏 / rhythm"
         },
         "taboos": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "禁忌 / taboos"
         },
         "notes": {
-          "$ref": "oh-story/core/v1#/$defs/Notes"
+          "$ref": "oh-story/core/v1#/$defs/Notes",
+          "description": "備註 / notes"
         }
-      }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -57,20 +67,23 @@
       "additionalProperties": false,
       "properties": {
         "register": {
-          "type": "string"
+          "type": "string",
+          "description": "語域 / register"
         },
         "tense": {
           "enum": [
             "past",
             "present"
-          ]
+          ],
+          "description": "時態 / tense"
         },
         "person": {
           "enum": [
             "first",
             "second",
             "third"
-          ]
+          ],
+          "description": "人稱 / person"
         }
       }
     },
@@ -82,13 +95,15 @@
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "偏好詞 / preferred words"
         },
         "banned_words": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "這本書禁止出現的詞，通常是文風或平台尺度留下的黑名單。 / Words this book forbids, usually a blacklist left by style or platform limits."
         }
       }
     },
@@ -98,19 +113,23 @@
       "properties": {
         "sentence_median": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "句長中位數 / median sentence length"
         },
         "paragraph_max": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "段落字數上限 / maximum paragraph length"
         },
         "dash_per_1k": {
           "type": "number",
-          "minimum": 0
+          "minimum": 0,
+          "description": "每千字最多能用幾處破折號，超過就代表標點在代替節奏。 / The maximum number of dashes per thousand characters; beyond it, punctuation is doing the rhythm's job."
         },
         "scene_warn_at": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "場景數提醒門檻 / scene warning threshold"
         }
       }
     }

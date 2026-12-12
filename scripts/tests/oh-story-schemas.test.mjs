@@ -24,7 +24,7 @@ describe("Oh Story schema lint", () => {
       },
     };
     const rules = new Set(lintSchema(bad).map((finding) => finding.rule));
-    for (const rule of ["L001", "L002", "L003", "L004", "L005", "L006", "L007"]) {
+    for (const rule of ["L001", "L002", "L003", "L004", "L005", "L006", "L007", "L008"]) {
       assert.ok(rules.has(rule), rule);
     }
   });
@@ -34,7 +34,7 @@ describe("Oh Story schema lint", () => {
       $id: "story-sim/example.schema.json",
       "x-naming-exception": "camelCase tool payload",
       type: "object",
-      properties: { schemaVersion: { type: "integer" } },
+      properties: { schemaVersion: { type: "integer", description: "payload version" } },
     };
     assert.deepEqual(lintSchema(declared).map((finding) => finding.rule), ["L005"]);
   });

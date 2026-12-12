@@ -12,66 +12,73 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "const": 1,
+      "description": "schema 版本 / schema version"
     },
     "kind": {
-      "const": "faction"
+      "const": "faction",
+      "description": "類別 / kind"
     },
     "id": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "識別碼 / identifier"
     },
     "body": {
-      "type": "string"
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
     },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "logline": {
-          "$ref": "#/$defs/Logline"
+          "$ref": "#/$defs/Logline",
+          "description": "一句話賣點 / logline"
         },
         "identity": {
           "$ref": "#/$defs/Identity",
-          "description": "名稱、形態、地位、根據地"
+          "description": "身分 / identity"
         },
         "goals": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Goal"
           },
-          "description": "目標與利益"
+          "description": "群體或角色想要達成的目標，通常互相拉扯而不是一致。 / What a group or character wants to achieve, usually pulling against each other rather than agreeing."
         },
         "norms": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Norm"
           },
-          "description": "內部規矩"
+          "description": "群體內部的規矩，表面是秩序，實際是權力的分配。 / A group's internal rules, order on the surface and power allocation underneath."
         },
         "stance": {
           "$ref": "#/$defs/Stance",
-          "description": "對主角的立場"
+          "description": "對某人的立場，會決定他出手幫忙、保持中立還是阻擋。 / A stance toward someone, deciding whether they help, stay neutral or block."
         },
         "hierarchy": {
           "$ref": "#/$defs/Hierarchy",
-          "description": "家門／組織的權力結構"
+          "description": "誰對誰有權力、權力怎麼繼承，是家門與組織衝突的結構。 / Who holds power over whom and how it passes, the structure behind a house or organization's conflict."
         },
         "succession": {
           "$ref": "#/$defs/Succession",
-          "description": "繼承法與競爭者"
+          "description": "地位怎麼交出去或搶過來，是家門戲的核心規則。 / How a position is handed down or seized, the core rule of house drama."
         },
         "claims": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Claim"
           },
-          "description": "繼承主張"
+          "description": "對某個位置或名分提出的主張，每一筆都要有主張者與依據。 / Claims made on a position or title, each naming its claimant and its basis."
         },
         "notes": {
-          "$ref": "oh-story/core/v1#/$defs/Notes"
+          "$ref": "oh-story/core/v1#/$defs/Notes",
+          "description": "備註 / notes"
         }
-      }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -85,7 +92,7 @@
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名，作者語言"
+          "description": "名稱 / name"
         },
         "form": {
           "enum": [
@@ -96,7 +103,8 @@
             "cult",
             "clan",
             "other"
-          ]
+          ],
+          "description": "組織的形態，例如家族、公會、教團或議會。 / The form of an organization, such as a house, guild, cult or court."
         },
         "rank_id": {
           "type": "string",
@@ -104,10 +112,11 @@
         },
         "seat_id": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "根據地"
+          "description": "根據地或權力中心的 id，位置的爭奪就是勢力的爭奪。 / The id of a seat or power centre, where fighting over place is fighting over faction."
         },
         "motto": {
-          "type": "string"
+          "type": "string",
+          "description": "格言 / motto"
         }
       }
     },
@@ -119,18 +128,16 @@
       ],
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "識別碼 / identifier"
         },
         "goal": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "目標 / goal"
         },
         "priority": {
-          "enum": [
-            "high",
-            "medium",
-            "low"
-          ]
+          "description": "優先級 / priority"
         }
       }
     },
@@ -142,14 +149,17 @@
       ],
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "識別碼 / identifier"
         },
         "rule": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "規則 / rule"
         },
         "sanction": {
-          "type": "string"
+          "type": "string",
+          "description": "制裁 / sanction"
         }
       }
     },
@@ -158,7 +168,8 @@
       "additionalProperties": false,
       "properties": {
         "toward": {
-          "$ref": "oh-story/core/v1#/$defs/Ref"
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "對象 / toward"
         },
         "position": {
           "enum": [
@@ -166,10 +177,12 @@
             "neutral",
             "rival",
             "enemy"
-          ]
+          ],
+          "description": "位置或身分 / position"
         },
         "reason": {
-          "type": "string"
+          "type": "string",
+          "description": "理由 / reason"
         }
       }
     },
@@ -183,19 +196,21 @@
         },
         "heir_id": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "指定繼承人"
+          "description": "被指定或被推定繼承的對象，是權力衝突的焦點。 / The designated or presumed heir, the focus of the power conflict."
         },
         "member_ids": {
           "type": "array",
           "items": {
             "$ref": "oh-story/core/v1#/$defs/Ref"
-          }
+          },
+          "description": "成員 id / member ids"
         },
         "office_ids": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "職位 id / office ids"
         }
       }
     },
@@ -211,19 +226,22 @@
             "matrilineal_eldest",
             "elective",
             "usurpation"
-          ]
+          ],
+          "description": "規則或繼承法 / law"
         },
         "claim_ids": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "指向繼承主張的 id，讓主張本體只存一次。 / Ids pointing at succession claims, so each claim is stored once."
         },
         "rival_ids": {
           "type": "array",
           "items": {
             "$ref": "oh-story/core/v1#/$defs/Ref"
-          }
+          },
+          "description": "競爭者 id / rival ids"
         }
       }
     },
@@ -236,22 +254,26 @@
       ],
       "properties": {
         "claimant_id": {
-          "$ref": "oh-story/core/v1#/$defs/Ref"
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "誰在爭這個位置，通常是女兒、配偶或旁系。 / Who contests the position, usually a daughter, spouse or cadet branch."
         },
         "basis": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "某個主張、判斷或分數所依據的理由。 / The reason a claim, judgement or score rests on."
         },
         "strength": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 100
+          "maximum": 100,
+          "description": "強度 / strength"
         },
         "contested_by": {
           "type": "array",
           "items": {
             "$ref": "oh-story/core/v1#/$defs/Ref"
-          }
+          },
+          "description": "其他也主張同一位置的人，是衝突的對造。 / Others claiming the same position, the opposing side of the conflict."
         }
       }
     },
@@ -265,15 +287,15 @@
         "text": {
           "type": "string",
           "minLength": 1,
-          "description": "一句話賣點"
+          "description": "文字 / text"
         },
         "dramatic_question": {
           "type": "string",
-          "description": "這個角色／勢力／設定要回答的戲劇問題"
+          "description": "這個角色或故事要回答的戲劇問題，是讀者往後讀的動力。 / The dramatic question this character or story must answer, the pull that keeps the reader going."
         },
         "promise": {
           "type": "string",
-          "description": "對讀者立下的承諾"
+          "description": "承諾 / promise"
         }
       }
     }

@@ -12,17 +12,21 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "const": 1,
+      "description": "schema 版本 / schema version"
     },
     "kind": {
-      "const": "volume-outline"
+      "const": "volume-outline",
+      "description": "類別 / kind"
     },
     "id": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "識別碼 / identifier"
     },
     "body": {
-      "type": "string"
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
     },
     "sections": {
       "type": "object",
@@ -30,77 +34,88 @@
       "properties": {
         "chapter_range": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "章節範圍"
+          "description": "章節範圍 / chapter range"
         },
         "intent": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "本卷定位"
+          "description": "這一卷想完成什麼，是排章與選事件的判準。 / What this volume is trying to accomplish, the test for arranging chapters and choosing events."
         },
         "emotional_arc": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "情緒基調"
+          "description": "情緒從哪裡出發、在哪裡轉、在哪裡落地，是一條曲線而不是一個形容詞。 / Where the emotion starts, turns and lands, a curve rather than a single adjective."
         },
         "chapter_list": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "章節清單"
+          "description": "按章號排的章節清單或關鍵情節落點，讓人一眼看到這一卷推到哪裡。 / A chapter-ordered list or key plot points, showing at a glance how far the volume moves."
         },
         "event_plan": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "事件排程"
+          "description": "按章排的事件排程，讓每個事件有位置、有代價、也有回收。 / A chapter-ordered event plan, giving each event a place, a cost and a payoff."
         },
         "promises": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "卷末承諾"
+          "description": "已經立下、等待兌現的期待，是卷末要還的債。 / Expectations already set up and waiting to be paid, the debt a volume owes at its end."
         },
         "word_target": {
-          "$ref": "oh-story/core/v1#/$defs/Text"
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "字數目標 / word target"
         },
         "progress": {
-          "$ref": "oh-story/core/v1#/$defs/Text"
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "進度 / progress"
         },
         "key_points": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/KeyPoint"
-          }
+          },
+          "description": "關鍵情節 / key points"
         },
         "payoff_cycles": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/PayoffCycle"
-          }
+          },
+          "description": "爽點週期 / payoff cycles"
         },
         "chapter_pressure": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/ChapterPressure"
-          }
+          },
+          "description": "逐章的壓力級與情緒強度紀錄，用來檢查節奏是否一直高壓而疲勞。 / A per-chapter record of pressure and emotional intensity, used to check whether the pacing stays high for too long and exhausts the reader."
         },
         "foreshadow_payoffs": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/ForeshadowPayoff"
-          }
+          },
+          "description": "伏筆預計在哪一卷或哪一章兌現的規劃。 / The plan for where a promise should pay off, by volume or chapter."
         },
         "next_volume_plan": {
-          "$ref": "#/$defs/NextVolumePlan"
+          "$ref": "#/$defs/NextVolumePlan",
+          "description": "下一卷規劃 / next volume plan"
         },
         "balance": {
-          "$ref": "oh-story/core/v1#/$defs/Text"
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "爽點、壓力與情緒的配比紀錄，用來說明這一卷為什麼這樣排。 / A record of how payoff, pressure and emotion are balanced, explaining why the volume is arranged this way."
         },
         "character_arcs": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/CharacterArc"
-          }
+          },
+          "description": "一卷裡多位角色的弧線表，每段都要有階段、狀態與章節位置。 / The arc tables of several characters in one volume, each stage carrying a state and a chapter position."
         },
         "arc_directions": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "弧線的方向說明，指出角色最後變成誰、或拒絕變成誰。 / The direction of the arc, naming who the character becomes or refuses to become."
         }
-      }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -116,26 +131,30 @@
         "index": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 12
+          "maximum": 12,
+          "description": "索引或序號 / index"
         },
         "event_id": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "事件的穩定 id，提供排程、伏筆與時間線共用。 / The stable id of an event, shared by scheduling, foreshadowing and the timeline."
         },
         "source": {
           "enum": [
             "event",
             "calendar",
             null
-          ]
+          ],
+          "description": "來源 / source"
         },
         "name": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "名稱 / name"
         },
         "month": {
           "type": [
@@ -143,25 +162,30 @@
             "null"
           ],
           "minimum": 1,
-          "maximum": 12
+          "maximum": 12,
+          "description": "月 / month"
         },
         "chapter": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
         },
         "status": {
           "enum": [
             "empty",
             "generated",
             "edited"
-          ]
+          ],
+          "description": "狀態 / status"
         },
         "score": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "分數 / score"
         },
         "reason": {
-          "type": "string"
+          "type": "string",
+          "description": "理由 / reason"
         }
       }
     },
@@ -173,17 +197,21 @@
       ],
       "properties": {
         "position": {
-          "type": "string"
+          "type": "string",
+          "description": "位置或身分 / position"
         },
         "chapter": {
-          "type": "string"
+          "type": "string",
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
         },
         "plot": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "情節 / plot"
         },
         "type": {
-          "type": "string"
+          "type": "string",
+          "description": "型別 / type"
         }
       }
     },
@@ -196,19 +224,24 @@
       "properties": {
         "cycle": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "一輪爽點的完整循環：壓力、觸發、反應、兌現、再蓄勢。 / One complete payoff cycle: pressure, trigger, reaction, payoff, and buildup again."
         },
         "chapters": {
-          "type": "string"
+          "type": "string",
+          "description": "章節範圍或清單，可以是單章、區間或整卷。 / A chapter range or list: one chapter, a span, or a whole volume."
         },
         "trigger": {
-          "type": "string"
+          "type": "string",
+          "description": "觸發 / trigger"
         },
         "chain": {
-          "type": "string"
+          "type": "string",
+          "description": "一個動作引發下一個反應的因果鏈，是爽點或情緒的傳導路徑。 / The causal chain where one action triggers the next, the path along which payoff or emotion travels."
         },
         "kind": {
-          "type": "string"
+          "type": "string",
+          "description": "類別 / kind"
         }
       }
     },
@@ -221,21 +254,26 @@
       "properties": {
         "chapter": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
         },
         "role": {
-          "type": "string"
+          "type": "string",
+          "description": "功能位 / role"
         },
         "pressure": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "壓力級 / pressure"
         },
         "intensity": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "強度 / intensity"
         },
         "note": {
-          "type": "string"
+          "type": "string",
+          "description": "註記 / note"
         }
       }
     },
@@ -248,16 +286,20 @@
       "properties": {
         "promise_id": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "承諾 id / promise id"
         },
         "summary": {
-          "type": "string"
+          "type": "string",
+          "description": "摘要 / summary"
         },
         "priority": {
-          "type": "string"
+          "type": "string",
+          "description": "優先級 / priority"
         },
         "planned_at": {
-          "type": "string"
+          "type": "string",
+          "description": "預定章或時間 / planned at"
         }
       }
     },
@@ -266,13 +308,15 @@
       "additionalProperties": false,
       "properties": {
         "note": {
-          "type": "string"
+          "type": "string",
+          "description": "註記 / note"
         },
         "entries": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/NextVolumeEntry"
-          }
+          },
+          "description": "一個集��裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
         }
       }
     },
@@ -284,11 +328,13 @@
       ],
       "properties": {
         "chapters": {
-          "type": "string"
+          "type": "string",
+          "description": "章節範圍或清單，可以是單章、區間或整卷。 / A chapter range or list: one chapter, a span, or a whole volume."
         },
         "summary": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "摘要 / summary"
         }
       }
     },
@@ -303,16 +349,19 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "角色在設定層的穩定 id，正文與關係都指向它。 / The stable id of a character in the setting layer, which prose and relations both point to."
         },
         "stages": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/ArcStage"
-          }
+          },
+          "description": "階段清單 / stages"
         },
         "direction": {
-          "type": "string"
+          "type": "string",
+          "description": "這一卷或這本書要走的方向，是排綱與選事件的判準。 / The direction a volume or book is taking, the test for arranging outlines and choosing events."
         }
       }
     },
@@ -326,13 +375,16 @@
       "properties": {
         "stage": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "階段或位置 / stage"
         },
         "state": {
-          "type": "string"
+          "type": "string",
+          "description": "狀態 / state"
         },
         "chapters": {
-          "type": "string"
+          "type": "string",
+          "description": "章節範圍或清單，可以是單章、區間或整卷。 / A chapter range or list: one chapter, a span, or a whole volume."
         }
       }
     }

@@ -4,14 +4,49 @@
   "title": "candidate draft record",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "kind", "id", "target", "created_at", "source", "text"],
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "target",
+    "created_at",
+    "source",
+    "text"
+  ],
   "properties": {
-    "schema_version": { "const": 1 },
-    "kind": { "const": "candidate" },
-    "id": { "type": "string", "pattern": "^c-[a-z0-9]+-[0-9a-f]+$" },
-    "target": { "type": "string", "minLength": 1 },
-    "created_at": { "type": "string", "minLength": 1 },
-    "source": { "type": ["string", "null"] },
-    "text": { "type": "string" }
+    "schema_version": {
+      "const": 1,
+      "description": "schema 版本 / schema version"
+    },
+    "kind": {
+      "const": "candidate",
+      "description": "類別 / kind"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^c-[a-z0-9]+-[0-9a-f]+$",
+      "description": "識別碼 / identifier"
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1,
+      "description": "變更目標 / target"
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1,
+      "description": "資料第一次被建立的時間，之後不因修改而變。 / When the record was first created, unchanged by later edits."
+    },
+    "source": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "來源 / source"
+    },
+    "text": {
+      "type": "string",
+      "description": "文字 / text"
+    }
   }
 }

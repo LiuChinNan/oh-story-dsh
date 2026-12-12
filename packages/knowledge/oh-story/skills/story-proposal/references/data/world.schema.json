@@ -12,55 +12,62 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "const": 1,
+      "description": "schema 版本 / schema version"
     },
     "kind": {
-      "const": "world"
+      "const": "world",
+      "description": "類別 / kind"
     },
     "id": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "識別碼 / identifier"
     },
     "body": {
-      "type": "string"
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
     },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "logline": {
-          "$ref": "#/$defs/Logline"
+          "$ref": "#/$defs/Logline",
+          "description": "一句話賣點 / logline"
         },
         "laws": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Law"
           },
-          "description": "世界規則"
+          "description": "這個世界不能違反的規則，違反要付代價，而不是只被勸說。 / The rules this world cannot break, where breaking them costs something rather than merely being discouraged."
         },
         "cost": {
           "$ref": "#/$defs/Cost",
-          "description": "代價與限制"
+          "description": "代價 / cost"
         },
         "reveal": {
           "$ref": "#/$defs/Reveal",
-          "description": "讀者與角色何時知道"
+          "description": "揭示 / reveal"
         },
         "dramatic_role": {
           "$ref": "#/$defs/DramaticRole",
-          "description": "這個設定在戲裡做什麼"
+          "description": "這個設定在戲裡實際做什麼，而不是它設定上有多酷。 / What this setting actually does in the drama, not how cool it looks on paper."
         },
         "notes": {
-          "$ref": "oh-story/core/v1#/$defs/Notes"
+          "$ref": "oh-story/core/v1#/$defs/Notes",
+          "description": "備註 / notes"
         },
         "mechanics": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Mechanic"
           },
-          "description": "機制段落，一標題一筆"
+          "description": "世界觀的機制段落，說明系統怎麼運作，通常一標題一筆。 / A mechanics block of the worldview, explaining how the system works, usually one entry per heading."
         }
-      }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -72,29 +79,36 @@
       ],
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "識別碼 / identifier"
         },
         "statement": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "陳述或規則文字 / statement"
         },
         "scope": {
-          "type": "string"
+          "type": "string",
+          "description": "適用範圍 / scope"
         },
         "active_from": {
-          "type": "string"
+          "type": "string",
+          "description": "這條規則開始生效的故事時間，在它之前規則不存在。 / The story time when this rule starts to apply; before it, the rule does not exist."
         },
         "active_until": {
-          "type": "string"
+          "type": "string",
+          "description": "這條規則失效的故事時間，之後它不再約束角色。 / The story time when this rule stops applying; after it, the rule no longer constrains anyone."
         },
         "phase": {
-          "type": "string"
+          "type": "string",
+          "description": "階段 / phase"
         },
         "effects": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "一組效果，可能同時改變狀態、資源與關係。 / A set of effects that may change state, resources and relations at once."
         }
       }
     },
@@ -103,13 +117,16 @@
       "additionalProperties": false,
       "properties": {
         "price": {
-          "type": "string"
+          "type": "string",
+          "description": "代價 / price"
         },
         "payer": {
-          "type": "string"
+          "type": "string",
+          "description": "代價承擔者 / who pays"
         },
         "limit": {
-          "type": "string"
+          "type": "string",
+          "description": "限制 / limit"
         }
       }
     },
@@ -119,14 +136,17 @@
       "properties": {
         "reader_at_chapter": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "讀者得知的章號 / chapter reader learns it"
         },
         "characters_at_chapter": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "角色得知某件事的章，與讀者的 reveal 分開記。 / The chapter a character learns something, recorded separately from the reader's reveal."
         },
         "method": {
-          "type": "string"
+          "type": "string",
+          "description": "方法 / method"
         }
       }
     },
@@ -135,16 +155,19 @@
       "additionalProperties": false,
       "properties": {
         "function": {
-          "type": "string"
+          "type": "string",
+          "description": "一個東西在系統或故事裡實際負責什麼。 / What something actually does in the system or the story."
         },
         "moves": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "動作清單 / moves"
         },
         "payoff": {
-          "type": "string"
+          "type": "string",
+          "description": "兌現 / payoff"
         }
       }
     },
@@ -158,15 +181,15 @@
         "text": {
           "type": "string",
           "minLength": 1,
-          "description": "一句話賣點"
+          "description": "文字 / text"
         },
         "dramatic_question": {
           "type": "string",
-          "description": "這個角色／勢力／設定要回答的戲劇問題"
+          "description": "這個角色或故事要回答的戲劇問題，是讀者往後讀的動力。 / The dramatic question this character or story must answer, the pull that keeps the reader going."
         },
         "promise": {
           "type": "string",
-          "description": "對讀者立下的承諾"
+          "description": "承諾 / promise"
         }
       }
     },
@@ -178,14 +201,17 @@
       ],
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "識別碼 / identifier"
         },
         "heading": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "標題 / heading"
         },
         "text": {
-          "type": "string"
+          "type": "string",
+          "description": "文字 / text"
         }
       }
     }

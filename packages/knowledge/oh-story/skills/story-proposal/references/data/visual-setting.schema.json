@@ -4,36 +4,114 @@
   "title": "visual setting document",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "kind", "id", "sections"],
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
   "properties": {
-    "schema_version": { "const": 1 },
-    "kind": { "const": "visual-setting" },
-    "id": { "type": ["string", "null"] },
-    "body": { "type": "string" },
+    "schema_version": {
+      "const": 1,
+      "description": "schema 版本 / schema version"
+    },
+    "kind": {
+      "const": "visual-setting",
+      "description": "類別 / kind"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "識別碼 / identifier"
+    },
+    "body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "characters": { "type": "array", "items": { "$ref": "#/$defs/Entry" } },
-        "costumes": { "type": "array", "items": { "$ref": "#/$defs/Entry" } },
-        "places": { "type": "array", "items": { "$ref": "#/$defs/Entry" } },
-        "props": { "type": "array", "items": { "$ref": "#/$defs/Entry" } },
-        "voices": { "type": "array", "items": { "$ref": "#/$defs/Entry" } },
-        "locks": { "type": "array", "items": { "$ref": "#/$defs/Entry" } },
-        "notes": { "$ref": "oh-story/core/v1#/$defs/Notes" }
-      }
+        "characters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Entry"
+          },
+          "description": "一組角色或參與者，用在事件、場景或關係的兩端。 / A set of characters or participants, used in events, scenes or both ends of a relation."
+        },
+        "costumes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Entry"
+          },
+          "description": "角色的服裝與造型設定，會隨場景與身份改變。 / A character's costumes and looks, changing with scene and status."
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Entry"
+          },
+          "description": "地點 / places"
+        },
+        "props": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Entry"
+          },
+          "description": "道具 / props"
+        },
+        "voices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Entry"
+          },
+          "description": "聲線 / voices"
+        },
+        "locks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Entry"
+          },
+          "description": "連戲鎖 / continuity locks"
+        },
+        "notes": {
+          "$ref": "oh-story/core/v1#/$defs/Notes",
+          "description": "備註 / notes"
+        }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
     "Entry": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "name": { "type": "string" },
-        "description": { "type": "string" },
-        "refs": { "type": "array", "items": { "type": "string" } }
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "識別碼 / identifier"
+        },
+        "name": {
+          "type": "string",
+          "description": "名稱 / name"
+        },
+        "description": {
+          "type": "string",
+          "description": "說明 / description"
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "參照 / refs"
+        }
       }
     }
   }

@@ -12,71 +12,85 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "const": 1,
+      "description": "schema 版本 / schema version"
     },
     "kind": {
-      "const": "tracking-context"
+      "const": "tracking-context",
+      "description": "類別 / kind"
     },
     "id": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "識別碼 / identifier"
     },
     "body": {
-      "type": "string"
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
     },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "position": {
-          "$ref": "#/$defs/Position"
+          "$ref": "#/$defs/Position",
+          "description": "位置或身分 / position"
         },
         "long_term_constraints": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "長期約束 / long-term constraints"
         },
         "active_character_names": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "這一章真正有戲、會改變局面的角色，而不是所有在場的人。 / The characters who actually drive this chapter and change the situation, not everyone present."
         },
         "continuity_risks": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "已知會讓前後矛盾的點，通常是名字、年齡、時間或誰在場。 / Known points that could contradict earlier text, usually names, ages, time or who was present."
         },
         "recent_chapters": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/RecentChapter"
-          }
+          },
+          "description": "近三章速記 / recent chapters"
         },
         "next_chapter_commitments": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "下章承諾 / next chapter commitments"
         },
         "active_promises": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "已經對讀者立下、尚未兌現的承諾，是張力尚未還清的帳。 / Promises already made to the reader and not yet paid, the unpaid balance of tension."
         },
         "character_states": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "核心角色截至目前的狀態摘要，是給下一章用的連續性資料。 / Core characters' state as of now, continuity data for the next chapter."
         },
         "header": {
-          "$ref": "#/$defs/Header"
+          "$ref": "#/$defs/Header",
+          "description": "文件標頭 / header"
         }
-      }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -85,17 +99,21 @@
       "additionalProperties": false,
       "properties": {
         "volume": {
-          "type": "string"
+          "type": "string",
+          "description": "卷號 / volume"
         },
         "volume_start_chapter": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "本卷起始章 / volume start chapter"
         },
         "story_time": {
-          "type": "string"
+          "type": "string",
+          "description": "故事時間 / story time"
         },
         "scene": {
-          "type": "string"
+          "type": "string",
+          "description": "場景 / scene"
         }
       }
     },
@@ -109,10 +127,12 @@
       "properties": {
         "chapter": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
         },
         "summary": {
-          "type": "string"
+          "type": "string",
+          "description": "摘要 / summary"
         }
       }
     },
@@ -121,18 +141,22 @@
       "additionalProperties": false,
       "properties": {
         "title": {
-          "type": "string"
+          "type": "string",
+          "description": "標題 / title"
         },
         "state_revision": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "狀態修訂版 / state revision"
         },
         "through_chapter": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "截至章 / through chapter"
         },
         "note": {
-          "type": "string"
+          "type": "string",
+          "description": "註記 / note"
         }
       }
     }

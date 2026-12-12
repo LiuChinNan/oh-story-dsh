@@ -4,25 +4,78 @@
   "title": "tracking character state address document",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "kind", "id", "sections"],
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
   "properties": {
-    "schema_version": { "const": 1 },
-    "kind": { "const": "tracking-character-state" },
-    "id": { "type": "string", "minLength": 1 },
-    "body": { "type": "string" },
+    "schema_version": {
+      "const": 1,
+      "description": "schema 版本 / schema version"
+    },
+    "kind": {
+      "const": "tracking-character-state",
+      "description": "類別 / kind"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "識別碼 / identifier"
+    },
+    "body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "location": { "$ref": "oh-story/core/v1#/$defs/Text" },
-        "goal": { "$ref": "oh-story/core/v1#/$defs/Text" },
-        "state": { "$ref": "oh-story/core/v1#/$defs/Text" },
-        "health": { "type": "integer", "minimum": 0, "maximum": 100 },
-        "stress": { "type": "integer", "minimum": 0, "maximum": 100 },
-        "resources": { "type": "object", "additionalProperties": { "type": "integer" } },
-        "abilities": { "type": "array", "items": { "type": "string" } },
-        "last_seen": { "$ref": "#/$defs/LastSeen" }
-      }
+        "location": {
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "位置 / location"
+        },
+        "goal": {
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "目標 / goal"
+        },
+        "state": {
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "狀態 / state"
+        },
+        "health": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "健康 / health"
+        },
+        "stress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "壓力值 / stress"
+        },
+        "resources": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "資源 / resources"
+        },
+        "abilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "角色目前能做的事與會的技藝，是他在衝突中可動用的籌碼，不是願望清單。 / What a character can actually do in a conflict, the skills available as leverage rather than a wish list."
+        },
+        "last_seen": {
+          "$ref": "#/$defs/LastSeen",
+          "description": "最後出場 / last seen"
+        }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -30,7 +83,11 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "chapter": { "type": "integer", "minimum": 1 }
+        "chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
+        }
       }
     }
   }

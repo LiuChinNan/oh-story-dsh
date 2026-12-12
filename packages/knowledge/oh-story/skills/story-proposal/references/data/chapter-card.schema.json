@@ -12,74 +12,92 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "const": 1,
+      "description": "schema 版本 / schema version"
     },
     "kind": {
-      "const": "chapter-card"
+      "const": "chapter-card",
+      "description": "類別 / kind"
     },
     "id": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "識別碼 / identifier"
     },
     "body": {
-      "type": "string"
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
     },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "summary": {
-          "$ref": "oh-story/core/v1#/$defs/Text"
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "摘要 / summary"
         },
         "goal": {
-          "$ref": "oh-story/core/v1#/$defs/Text"
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "目標 / goal"
         },
         "beats": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Beat"
-          }
+          },
+          "description": "按順序排列的轉變單位，合起來構成場景或章節的骨架。 / Change units in order, together forming the skeleton of a scene or chapter."
         },
         "emotion": {
-          "$ref": "#/$defs/Emotion"
+          "$ref": "#/$defs/Emotion",
+          "description": "角色或讀者在這一拍的情緒，是節奏的溫度計。 / The emotion of a character or reader at this beat, the thermometer of pacing."
         },
         "foreshadow": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/ForeshadowMove"
-          }
+          },
+          "description": "對讀者立下的期待，埋下、推進、兌現或放棄都要有紀錄。 / An expectation set for the reader; planting, advancing, paying off or abandoning all get recorded."
         },
         "cast": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "這一章真正出場、且會影響場面的角色，名單之外的人只是路人。 / The characters who appear in this chapter and affect the scene; anyone outside the list is a walk-on."
         },
         "word_range": {
-          "$ref": "#/$defs/WordRange"
+          "$ref": "#/$defs/WordRange",
+          "description": "字數範圍 / word range"
         },
         "stop_point": {
-          "$ref": "oh-story/core/v1#/$defs/Text"
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "停筆點 / stop point"
         },
         "hook": {
-          "$ref": "oh-story/core/v1#/$defs/Text"
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "鉤子 / hook"
         },
         "core_events": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "本章必須發生的關鍵事件，是章綱的骨，不是所有細節。 / The key events a chapter must contain, the bones of the card rather than every detail."
         },
         "stage": {
-          "$ref": "oh-story/core/v1#/$defs/Text"
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "階段或位置 / stage"
         },
         "word_basis": {
-          "$ref": "oh-story/core/v1#/$defs/Text"
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "字數口徑 / word count basis"
         },
         "title": {
-          "$ref": "oh-story/core/v1#/$defs/Text"
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "標題 / title"
         }
-      }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -91,17 +109,21 @@
       ],
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "識別碼 / identifier"
         },
         "beat": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。 / The smallest unit of change: an action, discovery or decision that shifts the situation."
         },
         "turn": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "轉折 / turn"
         },
         "reveal": {
-          "type": "string"
+          "type": "string",
+          "description": "揭示 / reveal"
         }
       }
     },
@@ -110,10 +132,12 @@
       "additionalProperties": false,
       "properties": {
         "start": {
-          "type": "string"
+          "type": "string",
+          "description": "開始或起始 / start"
         },
         "end": {
-          "type": "string"
+          "type": "string",
+          "description": "範圍或場景的結束位置，含頭含尾。 / The end position of a range or scene, inclusive."
         }
       }
     },
@@ -125,7 +149,8 @@
       ],
       "properties": {
         "promise_id": {
-          "type": "string"
+          "type": "string",
+          "description": "承諾 id / promise id"
         },
         "action": {
           "enum": [
@@ -134,10 +159,12 @@
             "payoff",
             "abandon",
             "hold"
-          ]
+          ],
+          "description": "角色或系統實際做了什麼，用動詞描述而不是形容詞。 / What a character or the system actually did, written as a verb rather than an adjective."
         },
         "note": {
-          "type": "string"
+          "type": "string",
+          "description": "註記 / note"
         }
       }
     },
@@ -147,11 +174,13 @@
       "properties": {
         "min": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "下限 / minimum"
         },
         "max": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "上限 / maximum"
         }
       }
     }

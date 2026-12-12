@@ -12,19 +12,23 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "const": 1,
+      "description": "schema 版本 / schema version"
     },
     "kind": {
-      "const": "relationship-map"
+      "const": "relationship-map",
+      "description": "類別 / kind"
     },
     "id": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "識別碼 / identifier"
     },
     "body": {
-      "type": "string"
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
     },
     "sections": {
       "type": "object",
@@ -34,18 +38,22 @@
           "type": "array",
           "items": {
             "$ref": "oh-story/core/v1#/$defs/Ref"
-          }
+          },
+          "description": "節點清單 / nodes"
         },
         "edges": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Edge"
-          }
+          },
+          "description": "關係圖的邊，每一條要有 id、兩端與關係類型。 / The edges of a relationship graph; each has an id, two ends and a type."
         },
         "notes": {
-          "$ref": "oh-story/core/v1#/$defs/Notes"
+          "$ref": "oh-story/core/v1#/$defs/Notes",
+          "description": "備註 / notes"
         }
-      }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -60,24 +68,30 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^rel-\\d{4}$"
+          "pattern": "^rel-\\d{4}$",
+          "description": "識別碼 / identifier"
         },
         "from": {
-          "$ref": "oh-story/core/v1#/$defs/Ref"
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "來源、起點或關係的一端。 / The source, start, or one end of a relation."
         },
         "to": {
-          "$ref": "oh-story/core/v1#/$defs/Ref"
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "目標或終點 / to"
         },
         "kind": {
-          "type": "string"
+          "type": "string",
+          "description": "類別 / kind"
         },
         "opinion": {
           "type": "integer",
           "minimum": -100,
-          "maximum": 100
+          "maximum": 100,
+          "description": "立場數值 / opinion"
         },
         "note": {
-          "type": "string"
+          "type": "string",
+          "description": "註記 / note"
         }
       }
     }

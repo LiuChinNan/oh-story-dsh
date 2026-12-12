@@ -4,41 +4,106 @@
   "title": "image prompt set document",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "kind", "id", "sections"],
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
   "properties": {
-    "schema_version": { "const": 1 },
-    "kind": { "const": "image-prompt-set" },
-    "id": { "type": ["string", "null"] },
-    "body": { "type": "string" },
+    "schema_version": {
+      "const": 1,
+      "description": "schema 版本 / schema version"
+    },
+    "kind": {
+      "const": "image-prompt-set",
+      "description": "類別 / kind"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "識別碼 / identifier"
+    },
+    "body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "entries": { "type": "array", "items": { "$ref": "#/$defs/Prompt" } },
-        "style": { "$ref": "#/$defs/Style" },
-        "notes": { "$ref": "oh-story/core/v1#/$defs/Notes" }
-      }
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Prompt"
+          },
+          "description": "一個集��裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
+        },
+        "style": {
+          "$ref": "#/$defs/Style",
+          "description": "文風或風格設定 / style"
+        },
+        "notes": {
+          "$ref": "oh-story/core/v1#/$defs/Notes",
+          "description": "備註 / notes"
+        }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
     "Prompt": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "prompt"],
+      "required": [
+        "id",
+        "prompt"
+      ],
       "properties": {
-        "id": { "type": "string", "pattern": "^IMG-[0-9]+(_v[0-9]+)?$" },
-        "prompt": { "type": "string", "minLength": 1 },
-        "negative": { "type": "string" },
-        "refs": { "type": "array", "items": { "type": "string" } },
-        "target": { "$ref": "oh-story/core/v1#/$defs/Ref" }
+        "id": {
+          "type": "string",
+          "pattern": "^IMG-[0-9]+(_v[0-9]+)?$",
+          "description": "識別碼 / identifier"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "提示詞 / prompt"
+        },
+        "negative": {
+          "type": "string",
+          "description": "負面提示詞 / negative prompt"
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "參照 / refs"
+        },
+        "target": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "變更目標 / target"
+        }
       }
     },
     "Style": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "summary": { "type": "string" },
-        "palette": { "type": "array", "items": { "type": "string" } }
+        "summary": {
+          "type": "string",
+          "description": "摘要 / summary"
+        },
+        "palette": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "色盤 / palette"
+        }
       }
     }
   }

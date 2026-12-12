@@ -6,110 +6,334 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "schema_version", "book_title", "last_committed_chapter", "imported_through_chapter",
-    "state_revision", "context", "characters", "foreshadow", "timeline"
+    "schema_version",
+    "book_title",
+    "last_committed_chapter",
+    "imported_through_chapter",
+    "state_revision",
+    "context",
+    "characters",
+    "foreshadow",
+    "timeline"
   ],
   "properties": {
-    "schema_version": { "const": 4 },
-    "book_title": { "type": "string" },
-    "last_committed_chapter": { "type": "integer", "minimum": 0 },
-    "imported_through_chapter": { "type": "integer", "minimum": 0 },
-    "state_revision": { "type": "integer", "minimum": 0 },
-    "context": { "$ref": "#/$defs/Context" },
+    "schema_version": {
+      "const": 4,
+      "description": "schema 版本 / schema version"
+    },
+    "book_title": {
+      "type": "string",
+      "description": "這本書的顯示名，路徑與 id 不用它。 / The display title of the book; paths and ids do not use it."
+    },
+    "last_committed_chapter": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "最後提交章 / last committed chapter"
+    },
+    "imported_through_chapter": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "匯入至第幾章 / imported through chapter"
+    },
+    "state_revision": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "狀態修訂版 / state revision"
+    },
+    "context": {
+      "$ref": "#/$defs/Context",
+      "description": "目前的位置、約束、活躍角色與風險，是續寫前最短的狀態摘要。 / Current position, constraints, active characters and risks, the shortest state brief before writing."
+    },
     "characters": {
       "type": "object",
-      "additionalProperties": { "$ref": "#/$defs/CharacterSnapshot" }
+      "additionalProperties": {
+        "$ref": "#/$defs/CharacterSnapshot"
+      },
+      "description": "一組角色或參與者，用在事件、場景或關係的兩端。 / A set of characters or participants, used in events, scenes or both ends of a relation."
     },
     "foreshadow": {
       "type": "object",
-      "additionalProperties": { "$ref": "#/$defs/ForeshadowEntry" }
+      "additionalProperties": {
+        "$ref": "#/$defs/ForeshadowEntry"
+      },
+      "description": "對讀者立下的期待，埋下、推進、兌現或放棄都要有紀錄。 / An expectation set for the reader; planting, advancing, paying off or abandoning all get recorded."
     },
     "timeline": {
       "type": "object",
-      "additionalProperties": { "$ref": "#/$defs/TimelineEntry" }
+      "additionalProperties": {
+        "$ref": "#/$defs/TimelineEntry"
+      },
+      "description": "時間線 / timeline"
     },
     "wordcount_records": {
       "type": "object",
-      "additionalProperties": { "type": "object" }
+      "additionalProperties": {
+        "type": "object"
+      },
+      "description": "字數紀錄 / word count records"
     },
-    "skipped_chapters": { "type": "array", "items": { "type": "integer", "minimum": 1 } }
+    "skipped_chapters": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "跳過章節 / skipped chapters"
+    }
   },
   "$defs": {
     "Position": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["volume_start_chapter"],
+      "required": [
+        "volume_start_chapter"
+      ],
       "properties": {
-        "volume": { "type": "string" },
-        "volume_start_chapter": { "type": "integer", "minimum": 1 },
-        "story_time": { "type": "string" },
-        "scene": { "type": "string" }
+        "volume": {
+          "type": "string",
+          "description": "卷號 / volume"
+        },
+        "volume_start_chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "本卷起始章 / volume start chapter"
+        },
+        "story_time": {
+          "type": "string",
+          "description": "故事時間 / story time"
+        },
+        "scene": {
+          "type": "string",
+          "description": "場景 / scene"
+        }
       }
     },
     "RecentChapter": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["chapter", "summary"],
+      "required": [
+        "chapter",
+        "summary"
+      ],
       "properties": {
-        "chapter": { "type": "integer", "minimum": 1 },
-        "summary": { "type": "string" }
+        "chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
+        },
+        "summary": {
+          "type": "string",
+          "description": "摘要 / summary"
+        }
       }
     },
     "Context": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["position", "long_term_constraints", "active_character_names", "continuity_risks"],
+      "required": [
+        "position",
+        "long_term_constraints",
+        "active_character_names",
+        "continuity_risks"
+      ],
       "properties": {
-        "position": { "$ref": "#/$defs/Position" },
-        "long_term_constraints": { "type": "array", "items": { "type": "string" } },
-        "active_character_names": { "type": "array", "items": { "type": "string" } },
-        "continuity_risks": { "type": "array", "items": { "type": "string" } },
-        "recent_chapters": { "type": "array", "items": { "$ref": "#/$defs/RecentChapter" } },
-        "next_chapter_commitments": { "type": "array", "items": { "type": "string" } }
+        "position": {
+          "$ref": "#/$defs/Position",
+          "description": "位置或身分 / position"
+        },
+        "long_term_constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "長期約束 / long-term constraints"
+        },
+        "active_character_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "這一章真正有戲、會改變局面的角色，而不是所有在場的人。 / The characters who actually drive this chapter and change the situation, not everyone present."
+        },
+        "continuity_risks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "已知會讓前後矛盾的點，通常是名字、年齡、時間或誰在場。 / Known points that could contradict earlier text, usually names, ages, time or who was present."
+        },
+        "recent_chapters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecentChapter"
+          },
+          "description": "近三章速記 / recent chapters"
+        },
+        "next_chapter_commitments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "下章承諾 / next chapter commitments"
+        }
       }
     },
     "CharacterSnapshot": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "identity": { "type": "string" },
-        "location": { "type": "string" },
-        "goal": { "type": "string" },
-        "state": { "type": "string" },
-        "abilities_resources": { "type": "array", "items": { "type": "string" } },
-        "relationships": { "type": "array", "items": { "type": "string" } },
-        "knowledge": { "type": "array", "items": { "type": "string" } },
-        "open_threads": { "type": "array", "items": { "type": "string" } }
+        "identity": {
+          "type": "string",
+          "description": "身分 / identity"
+        },
+        "location": {
+          "type": "string",
+          "description": "位置 / location"
+        },
+        "goal": {
+          "type": "string",
+          "description": "目標 / goal"
+        },
+        "state": {
+          "type": "string",
+          "description": "狀態 / state"
+        },
+        "abilities_resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "能力與資源合起來看，決定角色在壓力下能撐多久、能拿什麼去換。 / Abilities and resources together decide how long a character holds under pressure and what they can trade for."
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "關係 / relationships"
+        },
+        "knowledge": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "已知資訊 / knowledge"
+        },
+        "open_threads": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "未結事項 / open threads"
+        }
       }
     },
     "ForeshadowEntry": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "summary", "updated_chapter"],
+      "required": [
+        "id",
+        "summary",
+        "updated_chapter"
+      ],
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "summary": { "type": "string", "minLength": 1 },
-        "planted_chapter": { "type": "integer", "minimum": 1 },
-        "planned_resolution_chapter": { "type": ["integer", "null"], "minimum": 1 },
-        "status": { "type": "string" },
-        "importance": { "type": "string" },
-        "updated_chapter": { "type": "integer", "minimum": 1 }
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "識別碼 / identifier"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "description": "摘要 / summary"
+        },
+        "planted_chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "埋設章 / planted chapter"
+        },
+        "planned_resolution_chapter": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "預定回收章 / planned resolution chapter"
+        },
+        "status": {
+          "type": "string",
+          "description": "狀態 / status"
+        },
+        "importance": {
+          "type": "string",
+          "description": "重要度 / importance"
+        },
+        "updated_chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "最近變更章 / updated chapter"
+        }
       }
     },
     "TimelineEntry": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "first_recorded_chapter", "updated_chapter"],
+      "required": [
+        "id",
+        "first_recorded_chapter",
+        "updated_chapter"
+      ],
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "story_time": { "type": "string" },
-        "objective_fact": { "type": "string" },
-        "reader_knowledge": { "type": "string" },
-        "reveal_status": { "enum": ["未揭示", "部分揭示", "已揭示"] },
-        "reveal_chapter": { "type": ["integer", "null"], "minimum": 1 },
-        "characters": { "type": "array", "items": { "type": "string" } },
-        "first_recorded_chapter": { "type": "integer", "minimum": 1 },
-        "updated_chapter": { "type": "integer", "minimum": 1 }
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "識別碼 / identifier"
+        },
+        "story_time": {
+          "type": "string",
+          "description": "故事時間 / story time"
+        },
+        "objective_fact": {
+          "type": "string",
+          "description": "客觀事實 / objective fact"
+        },
+        "reader_knowledge": {
+          "type": "string",
+          "description": "讀者已知 / reader knowledge"
+        },
+        "reveal_status": {
+          "enum": [
+            "未揭示",
+            "部分揭示",
+            "已揭示"
+          ],
+          "description": "揭示狀態 / reveal status"
+        },
+        "reveal_chapter": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "揭示章 / reveal chapter"
+        },
+        "characters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "一組角色或參與者，用在事件、場景或關係的兩端。 / A set of characters or participants, used in events, scenes or both ends of a relation."
+        },
+        "first_recorded_chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "這件事第一次被記下的章，不等於它發生的章。 / The chapter where this was first recorded, which is not necessarily where it happened."
+        },
+        "updated_chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "最近變更章 / updated chapter"
+        }
       }
     }
   }

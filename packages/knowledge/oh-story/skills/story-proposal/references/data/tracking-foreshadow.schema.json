@@ -12,17 +12,21 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "const": 1,
+      "description": "schema 版本 / schema version"
     },
     "kind": {
-      "const": "tracking-foreshadow"
+      "const": "tracking-foreshadow",
+      "description": "類別 / kind"
     },
     "id": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "識別碼 / identifier"
     },
     "body": {
-      "type": "string"
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
     },
     "sections": {
       "type": "object",
@@ -32,12 +36,15 @@
           "type": "object",
           "additionalProperties": {
             "$ref": "#/$defs/ForeshadowEntry"
-          }
+          },
+          "description": "一個集��裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
         },
         "header": {
-          "$ref": "#/$defs/Header"
+          "$ref": "#/$defs/Header",
+          "description": "文件標頭 / header"
         }
-      }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -52,32 +59,39 @@
       "properties": {
         "id": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "識別碼 / identifier"
         },
         "summary": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "摘要 / summary"
         },
         "planted_chapter": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "埋設章 / planted chapter"
         },
         "planned_resolution_chapter": {
           "type": [
             "integer",
             "null"
           ],
-          "minimum": 1
+          "minimum": 1,
+          "description": "預定回收章 / planned resolution chapter"
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "狀態 / status"
         },
         "importance": {
-          "type": "string"
+          "type": "string",
+          "description": "重要度 / importance"
         },
         "updated_chapter": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "最近變更章 / updated chapter"
         }
       }
     },
@@ -86,18 +100,22 @@
       "additionalProperties": false,
       "properties": {
         "title": {
-          "type": "string"
+          "type": "string",
+          "description": "標題 / title"
         },
         "state_revision": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "狀態修訂版 / state revision"
         },
         "through_chapter": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "截至章 / through chapter"
         },
         "note": {
-          "type": "string"
+          "type": "string",
+          "description": "註記 / note"
         }
       }
     }

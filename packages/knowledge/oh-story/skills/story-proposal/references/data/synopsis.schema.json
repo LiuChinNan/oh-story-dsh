@@ -12,19 +12,23 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "const": 1,
+      "description": "schema 版本 / schema version"
     },
     "kind": {
-      "const": "synopsis"
+      "const": "synopsis",
+      "description": "類別 / kind"
     },
     "id": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "識別碼 / identifier"
     },
     "body": {
-      "type": "string"
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
     },
     "sections": {
       "type": "object",
@@ -34,21 +38,26 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/ArcUnit"
-          }
+          },
+          "description": "角色從起點到終點的內在轉變，每個 beat 都是欲望遇阻後的一次選擇。 / The character's inner change from start to end, where each beat is a choice made under obstacle."
         },
         "ending": {
-          "$ref": "#/$defs/Ending"
+          "$ref": "#/$defs/Ending",
+          "description": "結局如何落地：最後留下什麼畫面、什麼問題被回答。 / How the ending lands: the last image left and the question answered."
         },
         "threads": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Thread"
-          }
+          },
+          "description": "線索或主線 / threads"
         },
         "notes": {
-          "$ref": "oh-story/core/v1#/$defs/Notes"
+          "$ref": "oh-story/core/v1#/$defs/Notes",
+          "description": "備註 / notes"
         }
-      }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -61,18 +70,22 @@
       ],
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "識別碼 / identifier"
         },
         "act": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "一幕是一個不可逆的局面轉變，通常以角色做出無法收回的選擇收尾。 / An act is an irreversible shift in the situation, usually closing on a choice the character cannot take back."
         },
         "turn": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "轉折 / turn"
         },
         "chapters": {
-          "type": "string"
+          "type": "string",
+          "description": "章節範圍或清單，可以是單章、區間或整卷。 / A chapter range or list: one chapter, a span, or a whole volume."
         }
       }
     },
@@ -81,10 +94,12 @@
       "additionalProperties": false,
       "properties": {
         "text": {
-          "type": "string"
+          "type": "string",
+          "description": "文字 / text"
         },
         "payoff": {
-          "type": "string"
+          "type": "string",
+          "description": "兌現 / payoff"
         }
       }
     },
@@ -96,14 +111,17 @@
       ],
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "識別碼 / identifier"
         },
         "promise": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "承諾 / promise"
         },
         "payoff": {
-          "type": "string"
+          "type": "string",
+          "description": "兌現 / payoff"
         }
       }
     }

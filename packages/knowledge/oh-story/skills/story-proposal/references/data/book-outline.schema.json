@@ -12,55 +12,67 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "const": 1,
+      "description": "schema 版本 / schema version"
     },
     "kind": {
-      "const": "book-outline"
+      "const": "book-outline",
+      "description": "類別 / kind"
     },
     "id": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "識別碼 / identifier"
     },
     "body": {
-      "type": "string"
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
     },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "summary": {
-          "$ref": "oh-story/core/v1#/$defs/Text"
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "摘要 / summary"
         },
         "volumes": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/VolumeEntry"
-          }
+          },
+          "description": "卷清單 / volumes"
         },
         "threads": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Thread"
-          }
+          },
+          "description": "線索或主線 / threads"
         },
         "notes": {
-          "$ref": "oh-story/core/v1#/$defs/Notes"
+          "$ref": "oh-story/core/v1#/$defs/Notes",
+          "description": "備註 / notes"
         },
         "rhythm": {
-          "$ref": "oh-story/core/v1#/$defs/Text"
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "節奏 / rhythm"
         },
         "lines": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/LineEntry"
-          }
+          },
+          "description": "行 / lines"
         },
         "title": {
-          "$ref": "oh-story/core/v1#/$defs/Text"
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "標題 / title"
         }
-      }
+      },
+      "description": "段落 / sections"
     }
   },
   "$defs": {
@@ -74,17 +86,21 @@
       "properties": {
         "number": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "編號 / number"
         },
         "title": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "標題 / title"
         },
         "premise": {
-          "type": "string"
+          "type": "string",
+          "description": "前提或定位 / premise"
         },
         "chapter_range": {
-          "type": "string"
+          "type": "string",
+          "description": "章節範圍 / chapter range"
         }
       }
     },
@@ -96,14 +112,17 @@
       ],
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "識別碼 / identifier"
         },
         "promise": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "承諾 / promise"
         },
         "payoff": {
-          "type": "string"
+          "type": "string",
+          "description": "兌現 / payoff"
         }
       }
     },
@@ -116,13 +135,16 @@
       "properties": {
         "id": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "識別碼 / identifier"
         },
         "function": {
-          "type": "string"
+          "type": "string",
+          "description": "一個東西在系統或故事裡實際負責什麼。 / What something actually does in the system or the story."
         },
         "text": {
-          "type": "string"
+          "type": "string",
+          "description": "文字 / text"
         }
       }
     }
