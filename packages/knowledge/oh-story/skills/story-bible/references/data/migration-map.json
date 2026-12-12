@@ -39,7 +39,27 @@
         "備註": "notes",
         "註記": "notes",
         "notes": "notes",
-        "note": "notes"
+        "note": "notes",
+        "追求": "dramaturgy_want",
+        "目標": "dramaturgy_want",
+        "目标": "dramaturgy_want",
+        "需求": "dramaturgy_need",
+        "內在需求": "dramaturgy_need",
+        "内在需求": "dramaturgy_need",
+        "阻礙": "dramaturgy_obstacle",
+        "阻碍": "dramaturgy_obstacle",
+        "弱點": "dramaturgy_obstacle",
+        "弱点": "dramaturgy_obstacle",
+        "賭注": "dramaturgy_stakes",
+        "赌注": "dramaturgy_stakes",
+        "秘密": "dramaturgy_secret",
+        "創傷": "dramaturgy_wound",
+        "创伤": "dramaturgy_wound",
+        "轉折": "dramaturgy_turn",
+        "转折": "dramaturgy_turn",
+        "手段": "dramaturgy_means",
+        "代價": "dramaturgy_cost",
+        "代价": "dramaturgy_cost"
       },
       "renamed": {
         "one_line": "logline",
@@ -64,6 +84,34 @@
         "logline": "文件中沒有穩定的「一句話」段落；需要作者補",
         "relations": "關係需要 target 解析與作者確認",
         "arc": "弧線 beat 需要作者定義"
+      },
+      "fields": {
+        "追求": "want",
+        "核心動機": "want",
+        "核心动机": "want",
+        "目標": "want",
+        "目标": "want",
+        "需求": "need",
+        "內在需求": "need",
+        "内在需求": "need",
+        "阻礙": "obstacle",
+        "阻碍": "obstacle",
+        "弱點/缺陷": "obstacle",
+        "弱点/缺陷": "obstacle",
+        "弱點": "obstacle",
+        "弱点": "obstacle",
+        "賭注": "stakes",
+        "赌注": "stakes",
+        "秘密": "secret",
+        "隱藏幻想": "secret",
+        "隐藏幻想": "secret",
+        "創傷": "wound",
+        "创伤": "wound",
+        "轉折": "turn",
+        "转折": "turn",
+        "手段": "means",
+        "代價": "cost",
+        "代价": "cost"
       }
     },
     "faction": {
@@ -148,7 +196,14 @@
         "國運值作用機制": "mechanics",
         "国运值作用机制": "mechanics",
         "核心規則": "laws",
-        "核心规则": "laws"
+        "核心规则": "laws",
+        "發想原文": "law_statement",
+        "发想原文": "law_statement",
+        "生效": "law_active",
+        "失效": "law_expire",
+        "效果": "law_effect",
+        "效果 Reviewed": "law_effect",
+        "效果 Suggested": "law_effect"
       },
       "renamed": {
         "one_line": "logline",
@@ -165,7 +220,16 @@
         "reveal": "讀者何時知道屬於章節層",
         "dramatic_role": "戲劇作用需要作者判斷",
         "mechanics": "只有部分世界觀條目有機制段落；沒有時不補"
-      }
+      },
+      "sections": [
+        "logline",
+        "laws",
+        "cost",
+        "reveal",
+        "dramatic_role",
+        "mechanics",
+        "notes"
+      ]
     },
     "premise": {
       "headings": {

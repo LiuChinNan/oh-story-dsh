@@ -80,6 +80,21 @@
         },
         "scope": {
           "type": "string"
+        },
+        "active_from": {
+          "type": "string"
+        },
+        "active_until": {
+          "type": "string"
+        },
+        "phase": {
+          "type": "string"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },

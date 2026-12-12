@@ -322,6 +322,54 @@ function checkBible(book) {
     if (entry.name !== stem) {
       findings.push({ rule: 'name-mismatch', severity: 'error', path: entry.path, message: 'frontmatter name「' + entry.name + '」與檔名「' + stem + '」不一致' });
     }
+    if (entry.path.endsWith('.json')) {
+      let document = null;
+      try {
+        document = JSON.parse(fs.readFileSync(path.join(root, entry.path), 'utf8'));
+      } catch {
+        document = null;
+      }
+      const adult = document?.sections?.adult;
+      if (adult !== undefined) {
+        const identityAge = document.sections?.identity?.age;
+        if (adult.adult_only !== true) {
+          findings.push({ rule: 'adult-minor', severity: 'error', path: entry.path, message: 'adult 設定必須 adult_only: true' });
+        } else if (!Number.isInteger(adult.actor_age) || adult.actor_age < 18) {
+          findings.push({ rule: 'adult-minor', severity: 'error', path: entry.path, message: 'adult 設定需要 >= 18 歲，實際 ' + String(adult.actor_age) });
+        } else if (Number.isInteger(identityAge) && identityAge !== adult.actor_age) {
+          findings.push({ rule: 'adult-age-mismatch', severity: 'error', path: entry.path, message: 'adult.actor_age 與 identity.age 不一致' });
+        }
+      }
+    }
+  }
+  const edgeIds = new Set();
+  const characterRelations = [];
+  const layout = layoutModule.resolveBookLayout(root);
+  const jsonPaths = entries.formal.filter((entry) => entry.path.endsWith('.json')).map((entry) => entry.path);
+  for (const name of ['premise.json', 'synopsis.json', 'style.json', 'relationships.json', 'visual-assets.json', 'visual-prompts.json']) {
+    const rel = layout.rel(path.join(layout.dir('settings'), name));
+    if (isFile(path.join(root, rel))) jsonPaths.push(rel);
+  }
+  for (const rel of jsonPaths) {
+    let document = null;
+    try {
+      document = JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
+    } catch {
+      document = null;
+    }
+    if (document?.kind === 'relationship-map') {
+      for (const edge of document.sections?.edges ?? []) {
+        if (typeof edge.id === 'string') edgeIds.add(edge.id);
+      }
+    }
+    if (document?.kind === 'character' && Array.isArray(document.sections?.relations)) {
+      for (const id of document.sections.relations) characterRelations.push({ path: rel, id });
+    }
+  }
+  for (const relation of characterRelations) {
+    if (!edgeIds.has(relation.id)) {
+      findings.push({ rule: 'relation-edge-missing', severity: 'error', path: relation.path, message: '關係 id 不存在於 relationship-map：' + relation.id });
+    }
   }
   for (const group of findDuplicates(entries.formal)) {
     findings.push({
@@ -457,34 +505,33 @@ function sectionText(section) {
   return section.lines.join('\n').trim();
 }
 
-function parseRelationLines(lines, characters) {
-  const relations = [];
-  const rest = [];
-  for (const line of lines) {
-    const match = /^\s*[-*]\s*(.+?)\s*[：:｜]\s*(.+)$/u.exec(line);
-    if (match && characters.has(match[1].trim())) {
-      relations.push({ target_id: 'character:' + match[1].trim(), note: match[2].trim() });
-    } else if (line.trim()) {
-      rest.push(line);
-    }
-  }
-  return { relations, rest };
-}
-
 function parseArcLines(lines) {
   const arc = [];
   for (const line of lines) {
     const bullet = /^\s*[-*]\s*(.+)$/u.exec(line);
     if (!bullet) continue;
-    const text = bullet[1].trim();
-    const match = /^第\s*(\d+)\s*章\s*[：:]\s*(.+)$/u.exec(text);
-    arc.push(match ? { beat: match[2].trim(), chapter: Number(match[1]) } : { beat: text });
+    let text = bullet[1].trim();
+    let chapter;
+    const withChapter = /^第\s*(\d+)\s*章\s*[：:｜|]\s*(.+)$/u.exec(text);
+    const afterChapter = /^(.+?)\s*[（(]第\s*(\d+)\s*章[）)]\s*$/u.exec(text);
+    if (withChapter !== null) {
+      chapter = Number(withChapter[1]);
+      text = withChapter[2].trim();
+    } else if (afterChapter !== null) {
+      text = afterChapter[1].trim();
+      chapter = Number(afterChapter[2]);
+    }
+    const parts = text.split(/\s*(?:→|->|⇒)\s*/u);
+    const beat = parts[0].trim();
+    const change = parts.length > 1 ? parts.slice(1).join(' → ').trim() : undefined;
+    if (!beat) continue;
+    arc.push({ beat, ...(chapter === undefined ? {} : { chapter }), ...(change === undefined ? {} : { change }) });
   }
   return arc;
 }
 
 /** Move a character document's body into its declared sections; unmapped text stays in notes. */
-function structureCharacter(document, context) {
+function structureCharacter(document) {
   if (typeof document.body !== 'string' || !document.body.trim()) return document;
   const sections = {};
   if (typeof document.sections?.logline === 'string') sections.logline = { text: document.sections.logline };
@@ -501,16 +548,28 @@ function structureCharacter(document, context) {
     } else if (key === 'voice') {
       sections.voice = { register: text };
     } else if (key === 'relations') {
-      const parsed = parseRelationLines(section.lines, context.characters);
-      if (parsed.relations.length) sections.relations = parsed.relations;
-      if (parsed.rest.length) notes.push('## 關係（未解析）\n' + parsed.rest.join('\n'));
+      const ids = [...new Set(section.lines.flatMap((line) => [...line.matchAll(/\brel-\d{4}\b/gu)].map((match) => match[0])))];
+      if (ids.length) sections.relations = ids;
+      const rest = section.lines.filter((line) => line.trim() && !/\brel-\d{4}\b/u.test(line));
+      if (rest.length) notes.push('## 關係（未解析）\n' + rest.join('\n'));
     } else if (key === 'arc') {
       const arc = parseArcLines(section.lines);
       if (arc.length) sections.arc = arc;
+    } else if (key !== null && key.startsWith('dramaturgy_')) {
+      const field = key.slice('dramaturgy_'.length);
+      sections.dramaturgy = { ...(sections.dramaturgy ?? {}), [field]: text };
     } else if (key === 'notes') {
       notes.push('## 備註\n' + text);
     } else {
-      notes.push('## ' + (section.heading ?? '前言') + '\n' + text);
+      const rest = [];
+      const fieldMap = MIGRATION_MAP.settings?.character?.fields ?? {};
+      for (const line of section.lines) {
+        const pair = /^\s*[-*]\s*([^：:]+)[：:]\s*(.+)$/u.exec(line);
+        const field = pair === null ? null : lookup(fieldMap, headingKey(pair[1].replace(/\*\*/gu, '')));
+        if (field !== null) sections.dramaturgy = { ...(sections.dramaturgy ?? {}), [field]: pair[2].trim() };
+        else if (line.trim()) rest.push(line);
+      }
+      if (rest.length) notes.push((section.heading === null ? '' : '## ' + section.heading + '\n') + rest.join('\n'));
     }
   }
   if (notes.length) sections.notes = { text: notes.join('\n\n').trim() };
@@ -581,6 +640,8 @@ function structureWorld(document) {
   const sections = {};
   if (typeof document.sections?.logline === 'string') sections.logline = { text: document.sections.logline };
   const notes = [];
+  let law = null;
+  const ensureLaw = () => (law ??= { id: document.id, statement: '', effects: [] });
   for (const section of splitMarkdownSections(document.body)) {
     const key = section.heading === null ? null : sectionKey('world', section.heading);
     const text = sectionText(section);
@@ -590,6 +651,14 @@ function structureWorld(document) {
     } else if (key === 'laws') {
       const laws = (list.length ? list : [text]).filter(Boolean).map((statement) => ({ statement }));
       if (laws.length) sections.laws = laws;
+    } else if (key === 'law_statement') {
+      if (text) ensureLaw().statement = text;
+    } else if (key === 'law_active') {
+      if (text) ensureLaw().active_from = text;
+    } else if (key === 'law_expire') {
+      if (text) ensureLaw().active_until = text;
+    } else if (key === 'law_effect') {
+      if (text) ensureLaw().effects.push(text);
     } else if (key === 'cost') {
       sections.cost = { price: text };
     } else if (key === 'reveal') {
@@ -604,6 +673,12 @@ function structureWorld(document) {
       notes.push('## ' + (section.heading ?? '前言') + '\n' + text);
     }
   }
+  if (law !== null) {
+    if (!law.statement) {
+      law.statement = firstLine([law.active_from, law.active_until, ...law.effects].filter(Boolean).join(' ')) || document.id;
+    }
+    sections.laws = [...(sections.laws ?? []), law];
+  }
   if (notes.length) sections.notes = { text: notes.join('\n\n').trim() };
   const next = { ...document, sections };
   delete next.body;
@@ -612,7 +687,13 @@ function structureWorld(document) {
 
 /** Move a premise document's body into its sections. */
 function structurePremise(document) {
-  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  if (typeof document.body !== 'string' || !document.body.trim()) {
+    const notesText = document.sections?.notes?.text ?? '';
+    if (/無外部對標|无外部对标/u.test(notesText) && document.sections?.benchmarks === undefined) {
+      return { ...document, sections: { ...document.sections, benchmarks: [] } };
+    }
+    return document;
+  }
   const sections = {};
   const notes = [];
   const fields = { '題材類型': 'genre', '题材类型': 'genre', '核心梗': 'tone', '基調': 'tone', '基调': 'tone' };
@@ -630,7 +711,16 @@ function structurePremise(document) {
       const points = bulletLines(section.lines).map((line) => ({ point: line }));
       if (points.length) sections.selling_points = points;
       else if (text) notes.push('## ' + section.heading + '\n' + text);
+    } else if (key === 'benchmarks') {
+      const items = bulletLines(section.lines).map((line) => {
+        const pair = /^(.+?)[：:]\s*(.+)$/u.exec(line);
+        return pair ? { work_id: pair[1].trim(), why: pair[2].trim() } : { work_id: line };
+      });
+      if (items.length) sections.benchmarks = items;
+      else if (/無外部對標|无外部对标/u.test(text)) sections.benchmarks = [];
+      if (text) notes.push('## ' + section.heading + '\n' + text);
     } else if (text) {
+      if (/無外部對標|无外部对标/u.test(text) && sections.benchmarks === undefined) sections.benchmarks = [];
       notes.push('## ' + (section.heading ?? '前言') + '\n' + text);
     }
   }
@@ -642,12 +732,27 @@ function structurePremise(document) {
 
 /** Move a prose-style document's body into its sections. */
 function structureProseStyle(document) {
-  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  if (typeof document.body !== 'string' || !document.body.trim()) {
+    const notesText = document.sections?.notes?.text ?? '';
+    const dash = /每千字[^。；\n]*?(\d+(?:\.\d+)?)\s*處/u.exec(notesText);
+    if (dash && document.sections?.rhythm?.dash_per_1k === undefined) {
+      return {
+        ...document,
+        sections: {
+          ...document.sections,
+          rhythm: { ...(document.sections?.rhythm ?? {}), dash_per_1k: Number(dash[1]) },
+        },
+      };
+    }
+    return document;
+  }
   const sections = {};
   const notes = [];
   for (const section of splitMarkdownSections(document.body)) {
     const key = section.heading === null ? null : sectionKey('prose-style', section.heading);
     const text = sectionText(section);
+    const dash = /每千字[^。；\n]*?(\d+(?:\.\d+)?)\s*處/u.exec(text);
+    if (dash) sections.rhythm = { ...(sections.rhythm ?? {}), dash_per_1k: Number(dash[1]) };
     if (key === 'voice' && text) {
       const voice = { register: text };
       if (text.includes('第三人稱') || text.includes('第三人称')) voice.person = 'third';
@@ -665,9 +770,17 @@ function structureProseStyle(document) {
 
 /** Move a relationship-map document's body into its sections. */
 function structureRelationshipMap(document) {
-  if (typeof document.body !== 'string' || !document.body.trim()) return document;
   const columns = MIGRATION_MAP.settings?.['relationship-map']?.columns ?? {};
-  const sections = {};
+  const sections = { ...(document.sections ?? {}) };
+  if (Array.isArray(sections.edges)) {
+    sections.edges = sections.edges.map((edge, index) => (typeof edge.id === 'string' && edge.id
+      ? edge
+      : { id: 'rel-' + String(index + 1).padStart(4, '0'), ...edge }));
+  }
+  const withoutBody = () => (JSON.stringify(sections) === JSON.stringify(document.sections)
+    ? document
+    : { ...document, sections });
+  if (typeof document.body !== 'string' || !document.body.trim()) return withoutBody();
   const notes = [];
   for (const section of splitMarkdownSections(document.body)) {
     const key = section.heading === null ? null : sectionKey('relationship-map', section.heading);
@@ -689,6 +802,7 @@ function structureRelationshipMap(document) {
             continue;
           }
           (sections.edges ??= []).push({
+            id: 'rel-' + String((sections.edges?.length ?? 0) + 1).padStart(4, '0'),
             from: 'character:' + from,
             to: 'character:' + to,
             kind: raw.kind ?? '',
@@ -794,8 +908,8 @@ function structureImagePromptSet(document) {
   return next;
 }
 
-function structureDocument(document, context) {
-  if (document.kind === 'character') return structureCharacter(document, context);
+function structureDocument(document) {
+  if (document.kind === 'character') return structureCharacter(document);
   if (document.kind === 'faction') return structureFaction(document);
   if (document.kind === 'world') return structureWorld(document);
   if (document.kind === 'premise') return structurePremise(document);
@@ -822,9 +936,6 @@ function structureSettings(book, options = {}) {
     'visual-setting': 'visual-assets.json',
     'image-prompt-set': 'visual-prompts.json',
   };
-  const characters = new Set(readEntries(root).formal
-    .filter((entry) => entry.group === 'characters')
-    .map((entry) => entry.name));
   const rows = [];
   for (const raw of targets) {
     const target = String(raw);
@@ -854,7 +965,7 @@ function structureSettings(book, options = {}) {
       rows.push({ target, action: 'unsupported', path: layout.rel(file) });
       continue;
     }
-    const text = JSON.stringify(structureDocument(document, { characters }), null, 2) + '\n';
+    const text = JSON.stringify(structureDocument(document), null, 2) + '\n';
     const changed = fs.readFileSync(file, 'utf8') !== text;
     if (options.apply === true && changed) fsSafe.writeAtomic(file, text);
     rows.push({ target, action: changed ? 'structured' : 'unchanged', path: layout.rel(file) });

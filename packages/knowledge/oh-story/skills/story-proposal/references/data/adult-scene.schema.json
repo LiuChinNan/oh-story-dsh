@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/adult-scene/v1",
+  "title": "adult scene document",
+  "description": "成年角色的親密場景。每個 participants 的 actor_age >= 18，是 schema 層硬門檻。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "id", "sections"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "adult-scene" },
+    "id": { "type": "string", "minLength": 1 },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["where", "when", "who", "consent", "acts"],
+      "properties": {
+        "where": { "$ref": "#/$defs/Where" },
+        "when": { "$ref": "#/$defs/When" },
+        "who": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/Participant" } },
+        "consent": { "$ref": "#/$defs/Consent" },
+        "acts": { "type": "array", "items": { "$ref": "#/$defs/Act" } },
+        "climax": { "$ref": "#/$defs/Climax" },
+        "aftercare": { "type": "string" },
+        "narrative_function": { "type": "string" },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "$defs": {
+    "Where": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "world_id": { "type": "string" },
+        "place_id": { "type": "string" },
+        "privacy": { "enum": ["private", "semi_private", "public"] }
+      }
+    },
+    "When": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "chapter": { "type": "integer", "minimum": 1 },
+        "story_time": { "type": "string" },
+        "duration": { "enum": ["short", "medium", "long"] }
+      }
+    },
+    "Participant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["character_id", "actor_age"],
+      "properties": {
+        "character_id": { "type": "string", "minLength": 1 },
+        "actor_age": { "type": "integer", "minimum": 18 },
+        "undress": { "enum": ["none", "partial", "full"] },
+        "state": { "type": "string" }
+      }
+    },
+    "Consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["negotiated", "dubious", "nonconsent_fiction"] },
+        "evidence": { "type": "string" }
+      }
+    },
+    "Act": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["term_id"],
+      "properties": {
+        "term_id": { "type": "string", "minLength": 1 },
+        "beat": { "type": "string" },
+        "sensation": { "type": "string" },
+        "dialogue": { "type": "string" }
+      }
+    },
+    "Climax": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "who": { "type": "array", "items": { "type": "string" } },
+        "count": { "type": "integer", "minimum": 0 },
+        "after": { "type": "string" }
+      }
+    }
+  }
+}

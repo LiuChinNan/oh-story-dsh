@@ -4,19 +4,47 @@
   "title": "relationship map document",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "kind", "id", "sections"],
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
   "properties": {
-    "schema_version": { "const": 1 },
-    "kind": { "const": "relationship-map" },
-    "id": { "type": ["string", "null"] },
-    "body": { "type": "string" },
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "relationship-map"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "body": {
+      "type": "string"
+    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "nodes": { "type": "array", "items": { "$ref": "oh-story/core/v1#/$defs/Ref" } },
-        "edges": { "type": "array", "items": { "$ref": "#/$defs/Edge" } },
-        "notes": { "$ref": "oh-story/core/v1#/$defs/Notes" }
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Ref"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Edge"
+          }
+        },
+        "notes": {
+          "$ref": "oh-story/core/v1#/$defs/Notes"
+        }
       }
     }
   },
@@ -24,13 +52,33 @@
     "Edge": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["from", "to"],
+      "required": [
+        "id",
+        "from",
+        "to"
+      ],
       "properties": {
-        "from": { "$ref": "oh-story/core/v1#/$defs/Ref" },
-        "to": { "$ref": "oh-story/core/v1#/$defs/Ref" },
-        "kind": { "type": "string" },
-        "opinion": { "type": "integer", "minimum": -100, "maximum": 100 },
-        "note": { "type": "string" }
+        "id": {
+          "type": "string",
+          "pattern": "^rel-\\d{4}$"
+        },
+        "from": {
+          "$ref": "oh-story/core/v1#/$defs/Ref"
+        },
+        "to": {
+          "$ref": "oh-story/core/v1#/$defs/Ref"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "opinion": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "note": {
+          "type": "string"
+        }
       }
     }
   }

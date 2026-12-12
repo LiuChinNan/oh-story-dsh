@@ -47,6 +47,9 @@
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes"
+        },
+        "adult_profile": {
+          "$ref": "#/$defs/AdultProfile"
         }
       }
     }
@@ -70,6 +73,12 @@
         },
         "tone": {
           "type": "string"
+        },
+        "content_rating": {
+          "enum": [
+            "general",
+            "r18"
+          ]
         }
       }
     },
@@ -102,6 +111,60 @@
         },
         "why": {
           "type": "string"
+        }
+      }
+    },
+    "AdultProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rating",
+        "all_actors_adult"
+      ],
+      "properties": {
+        "rating": {
+          "enum": [
+            "r18",
+            "explicit"
+          ]
+        },
+        "audience": {
+          "enum": [
+            "male",
+            "female",
+            "general",
+            "bl",
+            "gl",
+            "mixed"
+          ]
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "consent_model": {
+          "enum": [
+            "negotiated",
+            "dubious",
+            "nonconsent_fiction"
+          ]
+        },
+        "language": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "metadata": {
+              "type": "string"
+            },
+            "ids": {
+              "type": "string"
+            }
+          }
+        },
+        "all_actors_adult": {
+          "const": true
         }
       }
     }

@@ -125,6 +125,27 @@ describe("index", () => {
 });
 
 describe("check", () => {
+  it("blocks an adult section for a minor or a mismatched age", () => withBook((book) => {
+    const writeCharacter = (identityAge, adultAge) => write(book, "settings/characters/甲.json", JSON.stringify({
+      schema_version: 1,
+      kind: "character",
+      id: "甲",
+      sections: {
+        identity: { name: "甲", role: "supporting", age: identityAge },
+        adult: { adult_only: true, actor_age: adultAge },
+      },
+    }, null, 2) + "\n");
+
+    writeCharacter(17, 17);
+    assert.ok(bible.checkBible(book).some((finding) => finding.rule === "adult-minor"));
+
+    writeCharacter(20, 22);
+    assert.ok(bible.checkBible(book).some((finding) => finding.rule === "adult-age-mismatch"));
+
+    writeCharacter(20, 20);
+    assert.ok(!bible.checkBible(book).some((finding) => finding.rule.startsWith("adult-")));
+  }));
+
   it("reports name mismatch, duplicates and a missing or stale index", () => withBook((book) => {
     write(book, "settings/characters/甲.md", "---\nname: 乙\n---\n");
     write(book, "settings/characters/乙.md", "---\nname: 乙\n---\n");
@@ -231,7 +252,7 @@ describe("structure", () => {
     assert.deepEqual(document.sections.appearance, { summary: "短髮，左手舊傷。" });
     assert.deepEqual(document.sections.psyche, { summary: "護短，害怕被看穿。" });
     assert.deepEqual(document.sections.voice, { register: "短句，少形容詞。" });
-    assert.equal(document.sections.relations[0].target_id, "character:江晨");
+    assert.equal(document.sections.relations, undefined);
     assert.deepEqual(document.sections.arc[1], { beat: "承認害怕", chapter: 12 });
 
     const flat = JSON.stringify(document);
@@ -293,6 +314,113 @@ describe("structure", () => {
 });
 
 describe("structure singletons", () => {
+  it("links character relations to relationship edge ids", () => withBook((book) => {
+    write(book, "settings/relationships.md", [
+      "## 關係總覽",
+      "| 角色 A | 角色 B | 關係類型 |",
+      "|---|---|---|",
+      "| 林晚 | 江晨 | 盟友 |", "",
+    ].join("\n"));
+    write(book, "settings/characters/林晚.md", "## 關係\n- rel-0001\n- 江晨：互相利用\n");
+    bible.migrateSettings(book, { apply: true });
+    bible.structureSettings(book, { targets: ["relationship-map", "character:林晚"], apply: true });
+
+    const map = JSON.parse(readFileSync(join(book, "settings/relationships.json"), "utf8"));
+    assert.equal(map.sections.edges[0].id, "rel-0001");
+    const character = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
+    assert.deepEqual(character.sections.relations, ["rel-0001"]);
+    assert.ok(!bible.checkBible(book).some((finding) => finding.rule === "relation-edge-missing"));
+
+    character.sections.relations = ["rel-9999"];
+    write(book, "settings/characters/林晚.json", JSON.stringify(character, null, 2) + "\n");
+    assert.ok(bible.checkBible(book).some((finding) => finding.rule === "relation-edge-missing"));
+  }));
+
+  it("structures character arc beats", () => withBook((book) => {
+    write(book, "settings/characters/林晚.md", [
+      "## 角色弧線",
+      "- 第1章：守住戲台",
+      "- 第12章：承認害怕 → 放下防衛",
+      "- 轉為主動（第20章）", "",
+    ].join("\n"));
+    bible.migrateSettings(book, { apply: true });
+    bible.structureSettings(book, { targets: ["character:林晚"], apply: true });
+
+    const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
+    assert.deepEqual(document.sections.arc, [
+      { beat: "守住戲台", chapter: 1 },
+      { beat: "承認害怕", chapter: 12, change: "放下防衛" },
+      { beat: "轉為主動", chapter: 20 },
+    ]);
+    const schemaFile = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/character.schema.json");
+    const coreFile = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json");
+    const refs = { "oh-story/core/v1": JSON.parse(readFileSync(coreFile, "utf8")) };
+    assert.deepEqual(require(join(scripts, "json-schema.js")).validate(JSON.parse(readFileSync(schemaFile, "utf8")), document, undefined, "$", refs), []);
+  }));
+
+  it("structures character dramaturgy fields", () => withBook((book) => {
+    write(book, "settings/characters/林晚.md", [
+      "## 追求", "拿回劇團",
+      "## 手段", "學生會、名單",
+      "## 代價", "不能為任何人破例",
+      "## 轉折", "她交出表決權", "",
+    ].join("\n"));
+    bible.migrateSettings(book, { apply: true });
+    bible.structureSettings(book, { targets: ["character:林晚"], apply: true });
+
+    const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
+    assert.deepEqual(document.sections.dramaturgy, {
+      want: "拿回劇團",
+      means: "學生會、名單",
+      cost: "不能為任何人破例",
+      turn: "她交出表決權",
+    });
+    const schemaFile = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/character.schema.json");
+    const coreFile = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json");
+    const refs = { "oh-story/core/v1": JSON.parse(readFileSync(coreFile, "utf8")) };
+    assert.deepEqual(require(join(scripts, "json-schema.js")).validate(JSON.parse(readFileSync(schemaFile, "utf8")), document, undefined, "$", refs), []);
+  }));
+
+  it("builds one law from a concept file", () => withBook((book) => {
+    write(book, "settings/world/蜘蛛魔法.md", [
+      "## 發想原文", "以血驅動的魔法。",
+      "## 生效", "第3章起。",
+      "## 失效", "第20章。",
+      "## 效果 Reviewed（AI Read-Only）", "- 施法者失去記憶。", "",
+    ].join("\n"));
+    bible.migrateSettings(book, { apply: true });
+    bible.structureSettings(book, { targets: ["world:蜘蛛魔法"], apply: true });
+
+    const document = JSON.parse(readFileSync(join(book, "settings/world/蜘蛛魔法.json"), "utf8"));
+    assert.equal(document.sections.laws.length, 1);
+    assert.equal(document.sections.laws[0].statement, "以血驅動的魔法。");
+    assert.equal(document.sections.laws[0].active_from, "第3章起。");
+    assert.equal(document.sections.laws[0].active_until, "第20章。");
+    assert.deepEqual(document.sections.laws[0].effects, ["- 施法者失去記憶。"]);
+  }));
+
+  it("reads a numeric rhythm rule from prose", () => withBook((book) => {
+    write(book, "settings/style.md", "## 標點\n破折號每千字不超過 0.5 處，其餘改逗號。\n");
+    bible.migrateSettings(book, { apply: true });
+    bible.structureSettings(book, { targets: ["prose-style"], apply: true });
+    const document = JSON.parse(readFileSync(join(book, "settings/style.json"), "utf8"));
+    assert.equal(document.sections.rhythm.dash_per_1k, 0.5);
+  }));
+
+  it("records an explicit empty benchmark list and parses a benchmark table", () => withBook((book) => {
+    write(book, "settings/premise.md", "## 文風參考\n本書自續寫，無外部對標書。\n");
+    bible.migrateSettings(book, { apply: true });
+    bible.structureSettings(book, { targets: ["premise"], apply: true });
+    const empty = JSON.parse(readFileSync(join(book, "settings/premise.json"), "utf8"));
+    assert.deepEqual(empty.sections.benchmarks, []);
+
+    write(book, "settings/premise.md", "## 對標\n- 某作品：爽點節律\n");
+    bible.migrateSettings(book, { apply: true, force: true });
+    bible.structureSettings(book, { targets: ["premise"], apply: true });
+    const parsed = JSON.parse(readFileSync(join(book, "settings/premise.json"), "utf8"));
+    assert.deepEqual(parsed.sections.benchmarks, [{ work_id: "某作品", why: "爽點節律" }]);
+  }));
+
   it("structures synopsis, visual setting and image prompts", () => withBook((book) => {
     write(book, "settings/synopsis.md", [
       "## 故事線", "- 第一幕：主角入局", "- 第二幕：反轉",
@@ -335,6 +463,41 @@ describe("structure singletons", () => {
       assert.deepEqual(jsonSchema.validate(schema, JSON.parse(readFileSync(join(book, file), "utf8"))), [], schemaFile);
     }
   }));
+});
+
+describe("adult template", () => {
+  it("accepts an adult profile and blocks a minor scene participant", () => {
+    const jsonSchema = require(join(scripts, "json-schema.js"));
+    const dataDir = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data");
+    const premise = JSON.parse(readFileSync(join(dataDir, "premise.schema.json"), "utf8"));
+    const profile = {
+      schema_version: 1,
+      kind: "premise",
+      id: null,
+      sections: { adult_profile: { rating: "r18", all_actors_adult: true, warnings: ["explicit_sexual_content"] } },
+    };
+    assert.deepEqual(jsonSchema.validate(premise, profile), []);
+    assert.ok(jsonSchema.validate(premise, {
+      ...profile,
+      sections: { adult_profile: { rating: "r18", all_actors_adult: false } },
+    }).length > 0);
+
+    const sceneSchema = JSON.parse(readFileSync(join(dataDir, "adult-scene.schema.json"), "utf8"));
+    const scene = (age) => ({
+      schema_version: 1,
+      kind: "adult-scene",
+      id: "s1",
+      sections: {
+        where: { privacy: "private" },
+        when: { chapter: 1 },
+        who: [{ character_id: "a", actor_age: age }, { character_id: "b", actor_age: 20 }],
+        consent: { status: "negotiated" },
+        acts: [{ term_id: "kiss" }],
+      },
+    });
+    assert.deepEqual(jsonSchema.validate(sceneSchema, scene(20)), []);
+    assert.ok(jsonSchema.validate(sceneSchema, scene(17)).length > 0);
+  });
 });
 
 describe("cli", () => {

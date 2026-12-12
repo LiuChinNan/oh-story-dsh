@@ -265,6 +265,7 @@ const KIND_SCHEMA_FILES = {
   'tracking-record': 'tracking-record.schema.json',
   'tracking-character': 'tracking-character.schema.json',
   'tracking-timeline': 'tracking-timeline.schema.json',
+  'adult-scene': 'adult-scene.schema.json',
 };
 
 const KIND_SCHEMAS = Object.fromEntries(Object.entries(KIND_SCHEMA_FILES)

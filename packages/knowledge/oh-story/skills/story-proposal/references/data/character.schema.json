@@ -49,8 +49,9 @@
         "relations": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Relation"
-          }
+            "type": "string"
+          },
+          "description": "relationship-map 的 edge id"
         },
         "arc": {
           "type": "array",
@@ -60,6 +61,9 @@
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes"
+        },
+        "adult": {
+          "$ref": "#/$defs/Adult"
         }
       }
     }
@@ -116,6 +120,18 @@
         },
         "wound": {
           "type": "string"
+        },
+        "turn": {
+          "type": "string",
+          "description": "局面反轉"
+        },
+        "means": {
+          "type": "string",
+          "description": "可用的手段"
+        },
+        "cost": {
+          "type": "string",
+          "description": "使用手段的代價"
         }
       }
     },
@@ -173,29 +189,6 @@
         }
       }
     },
-    "Relation": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "target_id"
-      ],
-      "properties": {
-        "target_id": {
-          "$ref": "oh-story/core/v1#/$defs/Ref"
-        },
-        "role": {
-          "type": "string"
-        },
-        "opinion": {
-          "type": "integer",
-          "minimum": -100,
-          "maximum": 100
-        },
-        "note": {
-          "type": "string"
-        }
-      }
-    },
     "ArcBeat": {
       "type": "object",
       "additionalProperties": false,
@@ -235,6 +228,148 @@
         "promise": {
           "type": "string",
           "description": "對讀者立下的承諾"
+        }
+      }
+    },
+    "Adult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adult_only",
+        "actor_age"
+      ],
+      "description": "成人向設定。actor_age 必須 >= 18，且與 identity.age 一致（由 story-bible check 驗證）。",
+      "properties": {
+        "adult_only": {
+          "const": true
+        },
+        "actor_age": {
+          "type": "integer",
+          "minimum": 18
+        },
+        "rating": {
+          "enum": [
+            "r18",
+            "explicit"
+          ]
+        },
+        "body": {
+          "$ref": "#/$defs/AdultBody"
+        },
+        "experience": {
+          "$ref": "#/$defs/AdultExperience"
+        },
+        "fetish": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Fetish"
+          }
+        },
+        "sensitivity": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "excitation_cues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "inhibition_cues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "limits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "intimacy_profile_id": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "AdultBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "height_cm": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bust_cm": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "waist_cm": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hip_cm": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hair": {
+          "type": "string"
+        },
+        "eyes": {
+          "type": "string"
+        },
+        "skin": {
+          "type": "string"
+        },
+        "marks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "AdultExperience": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "partners": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "first_time": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Fetish": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "term_id"
+      ],
+      "properties": {
+        "term_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "intensity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
         }
       }
     }
