@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/tracking-promise/v1",
+  "title": "tracking promise address document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "id", "sections"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "tracking-promise" },
+    "id": { "type": "string", "minLength": 1 },
+    "body": { "type": "string" },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "summary": { "$ref": "oh-story/core/v1#/$defs/Text" },
+        "planted_at": { "$ref": "#/$defs/Chapter" },
+        "payoff_at": { "$ref": "#/$defs/OptionalChapter" },
+        "status": { "enum": ["planted", "advanced", "paid", "abandoned"] },
+        "importance": { "enum": ["high", "medium", "low"] },
+        "notes": { "$ref": "oh-story/core/v1#/$defs/Notes" }
+      }
+    }
+  },
+  "$defs": {
+    "Chapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "chapter": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "OptionalChapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "chapter": { "type": ["integer", "null"], "minimum": 1 }
+      }
+    }
+  }
+}

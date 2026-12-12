@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/chapter-card/v1",
+  "title": "chapter card document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "chapter-card"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "body": {
+      "type": "string"
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "$ref": "oh-story/core/v1#/$defs/Text"
+        },
+        "goal": {
+          "$ref": "oh-story/core/v1#/$defs/Text"
+        },
+        "beats": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Beat"
+          }
+        },
+        "emotion": {
+          "$ref": "#/$defs/Emotion"
+        },
+        "foreshadow": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ForeshadowMove"
+          }
+        },
+        "cast": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "word_range": {
+          "$ref": "#/$defs/WordRange"
+        },
+        "stop_point": {
+          "$ref": "oh-story/core/v1#/$defs/Text"
+        },
+        "hook": {
+          "$ref": "oh-story/core/v1#/$defs/Text"
+        },
+        "core_events": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stage": {
+          "$ref": "oh-story/core/v1#/$defs/Text"
+        },
+        "word_basis": {
+          "$ref": "oh-story/core/v1#/$defs/Text"
+        },
+        "title": {
+          "$ref": "oh-story/core/v1#/$defs/Text"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Beat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "beat"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "beat": {
+          "type": "string",
+          "minLength": 1
+        },
+        "turn": {
+          "type": "boolean"
+        },
+        "reveal": {
+          "type": "string"
+        }
+      }
+    },
+    "Emotion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "ForeshadowMove": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "promise_id": {
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "plant",
+            "advance",
+            "payoff",
+            "abandon",
+            "hold"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "WordRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

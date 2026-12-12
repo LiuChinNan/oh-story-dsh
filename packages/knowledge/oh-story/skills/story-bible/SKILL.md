@@ -23,6 +23,8 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 1. `list`：列出正式條目與草稿數。
 2. `check`：報 `name-mismatch`（frontmatter 名稱與檔名不一致，error）、`duplicate-name`（嚴格或近似重複，warning）、`index-missing`、`index-stale`。
 3. `index --apply`：重建 `settings/_index.json`。預設乾跑。
+4. `migrate --apply`：把 `settings/{characters,factions,world}/*.md` 包成對應 kind 的 JSON 文件，內文原樣放 `body`；`.md` 不改不刪。既有 JSON 不同時報 `conflict`，要 `--force` 才覆蓋。
+5. `structure --target <kind>:<id> --apply`（`character`／`faction`／`world`）：把 `body` 依標題拆進宣告的 sections；未對應的文字留在 `notes.text`，不丟棄。
 4. 要改設定時，建立 `/story-proposal` 提案，不要直接改檔。
 5. 要從正文反推設定時，走 `story-long-write` 的 `reverse-settings.js`。
 
@@ -32,6 +34,8 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 node bible.js list  --book <dir> [--json]
 node bible.js check --book <dir> [--json]
 node bible.js index --book <dir> [--apply] [--json]
+node bible.js migrate --book <dir> [--group characters|factions|world] [--apply] [--force] [--json]
+node bible.js structure --book <dir> --target <kind:id> [--apply] [--json]
 ```
 
 退出碼：0 成功；`check` 有 error 時 1；2 用法錯誤。

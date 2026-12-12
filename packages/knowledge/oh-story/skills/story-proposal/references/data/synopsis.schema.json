@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/synopsis/v1",
+  "title": "synopsis document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "synopsis"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "body": {
+      "type": "string"
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "arc": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArcUnit"
+          }
+        },
+        "ending": {
+          "$ref": "#/$defs/Ending"
+        },
+        "threads": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Thread"
+          }
+        },
+        "notes": {
+          "$ref": "oh-story/core/v1#/$defs/Notes"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ArcUnit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "act",
+        "turn"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "act": {
+          "type": "string",
+          "minLength": 1
+        },
+        "turn": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chapters": {
+          "type": "string"
+        }
+      }
+    },
+    "Ending": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "payoff": {
+          "type": "string"
+        }
+      }
+    },
+    "Thread": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "promise"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "promise": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payoff": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

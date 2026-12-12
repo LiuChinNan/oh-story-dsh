@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/visual-setting/v1",
+  "title": "visual setting document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "id", "sections"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "visual-setting" },
+    "id": { "type": ["string", "null"] },
+    "body": { "type": "string" },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "characters": { "type": "array", "items": { "$ref": "#/$defs/Entry" } },
+        "costumes": { "type": "array", "items": { "$ref": "#/$defs/Entry" } },
+        "places": { "type": "array", "items": { "$ref": "#/$defs/Entry" } },
+        "props": { "type": "array", "items": { "$ref": "#/$defs/Entry" } },
+        "voices": { "type": "array", "items": { "$ref": "#/$defs/Entry" } },
+        "locks": { "type": "array", "items": { "$ref": "#/$defs/Entry" } },
+        "notes": { "$ref": "oh-story/core/v1#/$defs/Notes" }
+      }
+    }
+  },
+  "$defs": {
+    "Entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "refs": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

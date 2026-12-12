@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/tracking-open-thread/v1",
+  "title": "tracking open thread address document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "id", "sections"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "tracking-open-thread" },
+    "id": { "type": "string", "minLength": 1 },
+    "body": { "type": "string" },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "summary": { "$ref": "oh-story/core/v1#/$defs/Text" },
+        "owner": { "$ref": "oh-story/core/v1#/$defs/Ref" },
+        "opened_at": { "$ref": "#/$defs/Chapter" },
+        "due": { "$ref": "#/$defs/OptionalChapter" },
+        "status": { "enum": ["open", "closed", "dropped"] }
+      }
+    }
+  },
+  "$defs": {
+    "Chapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "chapter": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "OptionalChapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "chapter": { "type": ["integer", "null"], "minimum": 1 }
+      }
+    }
+  }
+}

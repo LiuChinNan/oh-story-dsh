@@ -1,0 +1,643 @@
+{
+  "schemaVersion": 1,
+  "settings": {
+    "character": {
+      "headings": {
+        "一句話": "logline",
+        "定位": "logline",
+        "logline": "logline",
+        "summary": "logline",
+        "one_line": "logline",
+        "外在": "appearance",
+        "外在表現": "appearance",
+        "外在表现": "appearance",
+        "外貌": "appearance",
+        "外型": "appearance",
+        "appearance": "appearance",
+        "exterior": "appearance",
+        "內在": "psyche",
+        "內在分析": "psyche",
+        "内在分析": "psyche",
+        "心理": "psyche",
+        "性格": "psyche",
+        "psyche": "psyche",
+        "interior": "psyche",
+        "說話方式": "voice",
+        "語言風格": "voice",
+        "语言风格": "voice",
+        "聲音": "voice",
+        "口吻": "voice",
+        "voice": "voice",
+        "關係": "relations",
+        "人際": "relations",
+        "relations": "relations",
+        "relationships": "relations",
+        "角色弧線": "arc",
+        "弧線": "arc",
+        "成長": "arc",
+        "arc": "arc",
+        "備註": "notes",
+        "註記": "notes",
+        "notes": "notes",
+        "note": "notes"
+      },
+      "renamed": {
+        "one_line": "logline",
+        "exterior": "appearance",
+        "interior": "psyche"
+      },
+      "required": [],
+      "sections": [
+        "logline",
+        "identity",
+        "dramaturgy",
+        "appearance",
+        "psyche",
+        "voice",
+        "relations",
+        "arc",
+        "notes"
+      ],
+      "undecided": {
+        "identity": "需要 role 等結構化欄位；Markdown 沒有穩定來源",
+        "dramaturgy": "want／need 等需要逐項判斷，先不自動抽",
+        "logline": "文件中沒有穩定的「一句話」段落；需要作者補",
+        "relations": "關係需要 target 解析與作者確認",
+        "arc": "弧線 beat 需要作者定義"
+      }
+    },
+    "faction": {
+      "headings": {
+        "一句話": "logline",
+        "定位": "logline",
+        "logline": "logline",
+        "summary": "logline",
+        "基本資料": "identity",
+        "身分": "identity",
+        "身份": "identity",
+        "identity": "identity",
+        "profile": "identity",
+        "目標": "goals",
+        "目標與利益": "goals",
+        "goals": "goals",
+        "goal": "goals",
+        "內部規矩": "norms",
+        "規矩": "norms",
+        "norms": "norms",
+        "rules": "norms",
+        "對主角的態度": "stance",
+        "立場": "stance",
+        "stance": "stance",
+        "attitude": "stance",
+        "階級": "hierarchy",
+        "權力結構": "hierarchy",
+        "hierarchy": "hierarchy",
+        "繼承": "succession",
+        "succession": "succession",
+        "主張": "claims",
+        "claims": "claims",
+        "claim": "claims",
+        "備註": "notes",
+        "註記": "notes",
+        "notes": "notes",
+        "note": "notes"
+      },
+      "renamed": {
+        "one_line": "logline",
+        "profile": "identity",
+        "rules": "norms",
+        "attitude": "stance"
+      },
+      "required": [
+        "identity"
+      ]
+    },
+    "world": {
+      "headings": {
+        "一句話": "logline",
+        "定位": "logline",
+        "logline": "logline",
+        "summary": "logline",
+        "規則": "laws",
+        "laws": "laws",
+        "rules": "laws",
+        "代價": "cost",
+        "代價與限制": "cost",
+        "限制": "cost",
+        "cost": "cost",
+        "costs": "cost",
+        "讀者何時知道": "reveal",
+        "揭示": "reveal",
+        "reveal": "reveal",
+        "與劇情的關係": "dramatic_role",
+        "戲劇作用": "dramatic_role",
+        "dramatic_role": "dramatic_role",
+        "plot": "dramatic_role",
+        "備註": "notes",
+        "註記": "notes",
+        "notes": "notes",
+        "note": "notes",
+        "系統機制": "mechanics",
+        "系统机制": "mechanics",
+        "綁定方式": "mechanics",
+        "绑定方式": "mechanics",
+        "任務發佈機制": "mechanics",
+        "任务发布机制": "mechanics",
+        "獎勵類型": "mechanics",
+        "奖励类型": "mechanics",
+        "國運值作用機制": "mechanics",
+        "国运值作用机制": "mechanics"
+      },
+      "renamed": {
+        "one_line": "logline",
+        "rules": "laws",
+        "costs": "cost",
+        "reader_reveal": "reveal",
+        "plot_relation": "dramatic_role"
+      },
+      "required": [],
+      "undecided": {
+        "logline": "世界觀條目沒有固定的一句話段落",
+        "laws": "世界觀文件常是機制說明，沒有統一的「規則」段落",
+        "cost": "代價與限制不是每個條目都有",
+        "reveal": "讀者何時知道屬於章節層",
+        "dramatic_role": "戲劇作用需要作者判斷",
+        "mechanics": "只有部分世界觀條目有機制段落；沒有時不補"
+      }
+    },
+    "premise": {
+      "headings": {
+        "基本信息": "direction",
+        "核心梗三分法": "selling_points",
+        "對標": "benchmarks",
+        "对标": "benchmarks",
+        "文風參考": "notes",
+        "文风参考": "notes",
+        "題材框架": "notes",
+        "题材框架": "notes"
+      },
+      "required": [
+        "direction"
+      ],
+      "undecided": {
+        "benchmarks": "需要作者提供對標；本書自稱無外部對標"
+      }
+    },
+    "prose-style": {
+      "headings": {
+        "人稱與內心獨白": "voice",
+        "人称与内心独白": "voice",
+        "句長與分段": "notes",
+        "句长与分段": "notes",
+        "標點與符號習慣": "notes",
+        "标点与符号习惯": "notes",
+        "對話與潛台詞": "notes",
+        "对话与潜台词": "notes"
+      },
+      "undecided": {
+        "rhythm": "需要作者提供句長與段落上限的數值",
+        "taboos": "需要作者明確列出禁忌"
+      },
+      "required": [
+        "voice"
+      ]
+    },
+    "relationship-map": {
+      "headings": {
+        "關係總覽": "edges",
+        "关系总览": "edges",
+        "關係演變": "notes",
+        "关系演变": "notes"
+      },
+      "columns": {
+        "角色 A": "from",
+        "角色 B": "to",
+        "關係類型": "kind",
+        "关系类型": "kind",
+        "情感傾向": "tendency",
+        "情感倾向": "tendency",
+        "當前狀態": "state",
+        "当前状态": "state",
+        "起始章節": "since",
+        "起始章节": "since",
+        "變化節點": "change",
+        "变化节点": "change"
+      },
+      "required": [
+        "edges"
+      ]
+    },
+    "synopsis": {
+      "headings": {
+        "故事線": "arc",
+        "主线": "arc",
+        "主線": "arc",
+        "幕": "arc",
+        "arc": "arc",
+        "結局": "ending",
+        "结局": "ending",
+        "ending": "ending",
+        "伏筆": "threads",
+        "伏笔": "threads",
+        "線索": "threads",
+        "线索": "threads",
+        "threads": "threads",
+        "備註": "notes",
+        "备注": "notes",
+        "notes": "notes"
+      }
+    },
+    "visual-setting": {
+      "headings": {
+        "角色": "characters",
+        "人物": "characters",
+        "characters": "characters",
+        "造型": "costumes",
+        "服裝": "costumes",
+        "服装": "costumes",
+        "costumes": "costumes",
+        "地點": "places",
+        "地点": "places",
+        "場所": "places",
+        "场所": "places",
+        "places": "places",
+        "道具": "props",
+        "props": "props",
+        "聲線": "voices",
+        "声线": "voices",
+        "聲音": "voices",
+        "声音": "voices",
+        "voices": "voices",
+        "連戲鎖": "locks",
+        "连戏锁": "locks",
+        "locks": "locks",
+        "備註": "notes",
+        "备注": "notes",
+        "notes": "notes"
+      }
+    },
+    "image-prompt-set": {
+      "headings": {
+        "提示詞": "entries",
+        "提示词": "entries",
+        "圖片提示詞": "entries",
+        "图片提示词": "entries",
+        "entries": "entries",
+        "風格": "style",
+        "风格": "style",
+        "style": "style",
+        "備註": "notes",
+        "备注": "notes",
+        "notes": "notes"
+      }
+    }
+  },
+  "outline": {
+    "volume-outline": {
+      "headings": {
+        "章節範圍": "chapter_range",
+        "範圍": "chapter_range",
+        "章節區間": "chapter_range",
+        "chapter_range": "chapter_range",
+        "range": "chapter_range",
+        "本卷定位": "intent",
+        "定位": "intent",
+        "卷定位": "intent",
+        "intent": "intent",
+        "positioning": "intent",
+        "情緒基調": "emotional_arc",
+        "情緒曲線": "emotional_arc",
+        "情緒": "emotional_arc",
+        "emotional_arc": "emotional_arc",
+        "emotion": "emotional_arc",
+        "章節清單": "chapter_list",
+        "章節": "chapter_list",
+        "章列表": "chapter_list",
+        "chapter_list": "chapter_list",
+        "chapters": "chapter_list",
+        "事件排程": "event_plan",
+        "事件": "event_plan",
+        "event_plan": "event_plan",
+        "events": "event_plan",
+        "卷末承諾": "promises",
+        "承諾": "promises",
+        "promises": "promises",
+        "promise": "promises",
+        "章节范围": "chapter_range",
+        "范围": "chapter_range",
+        "情绪基调": "emotional_arc",
+        "主矛盾": "intent",
+        "副矛盾": "intent",
+        "主要矛盾": "intent",
+        "關鍵點": "chapter_list",
+        "关键点": "chapter_list",
+        "关键情节": "chapter_list",
+        "關鍵情節": "chapter_list",
+        "整體形態": "emotional_arc",
+        "整体形态": "emotional_arc",
+        "期待感管理原則": "promises",
+        "期待感管理原则": "promises",
+        "爽點週期": "event_plan",
+        "爽点周期": "event_plan",
+        "字數目標": "word_target",
+        "字数目标": "word_target",
+        "已完成": "progress"
+      },
+      "renamed": {
+        "range": "chapter_range",
+        "positioning": "intent",
+        "emotion": "emotional_arc",
+        "chapters": "chapter_list",
+        "events": "event_plan"
+      },
+      "required": [
+        "chapter_range"
+      ],
+      "undecided": {
+        "chapter_list": "卷綱沒有章節清單段落；章綱在各章檔案",
+        "event_plan": "需要 story-sim 事件排程",
+        "promises": "卷末承諾需要作者判斷",
+        "notes": "卷綱的題材說明是單行註記，沒有固定欄位",
+        "character_arcs": "三段角色弧線表格沒有角色歸屬欄位，需作者確認誰是誰"
+      },
+      "body": "作者配比、風險註記與未標示的表格留在 body。"
+    },
+    "book-outline": {
+      "headings": {
+        "摘要": "summary",
+        "總綱": "summary",
+        "大綱": "summary",
+        "summary": "summary",
+        "overview": "summary",
+        "分卷": "volumes",
+        "卷表": "volumes",
+        "卷清單": "volumes",
+        "volumes": "volumes",
+        "主線": "threads",
+        "伏筆": "threads",
+        "線索": "threads",
+        "threads": "threads",
+        "備註": "notes",
+        "註記": "notes",
+        "notes": "notes",
+        "候選卷劃分": "volumes",
+        "候选卷划分": "volumes",
+        "題材核心梗": "summary",
+        "题材核心梗": "summary",
+        "金手指骨架": "notes",
+        "全書爽點節律": "rhythm",
+        "全书爽点节律": "rhythm",
+        "主線 × 支線結構": "lines",
+        "主线 × 支线结构": "lines",
+        "主線×支線結構": "lines",
+        "文風參考": "notes",
+        "文风参考": "notes"
+      },
+      "required": [
+        "summary"
+      ],
+      "undecided": {
+        "threads": "沒有主線段落"
+      },
+      "body": "卷級細節與作者註記留在 body。"
+    },
+    "chapter-card": {
+      "headings": {
+        "內容概括": "summary",
+        "内容概括": "summary",
+        "本章目標": "goal",
+        "目標": "goal",
+        "goal": "goal",
+        "節拍": "beats",
+        "事件": "beats",
+        "場景": "beats",
+        "beats": "beats",
+        "events": "beats",
+        "情節安排": "beats",
+        "情节安排": "beats",
+        "情節細化": "beats",
+        "情节细化": "beats",
+        "情緒": "emotion",
+        "情緒曲線": "emotion",
+        "emotion": "emotion",
+        "伏筆": "foreshadow",
+        "foreshadow": "foreshadow",
+        "字數": "word_range",
+        "字數範圍": "word_range",
+        "word_range": "word_range",
+        "停筆點": "stop_point",
+        "收尾": "stop_point",
+        "stop_point": "stop_point",
+        "結尾設定和鉤子": "hook",
+        "结尾设定和钩子": "hook",
+        "人物關係和出場順序": "cast",
+        "人物关系和出场顺序": "cast",
+        "本章結構公式": "goal",
+        "本章结构公式": "goal",
+        "核心事件": "core_events",
+        "階段位置": "stage",
+        "阶段位置": "stage",
+        "章首鉤子": "emotion_start",
+        "章首钩子": "emotion_start",
+        "爽點": "emotion_end",
+        "爽点": "emotion_end",
+        "章尾鉤子": "stop_point",
+        "章尾钩子": "stop_point",
+        "本章禁止提前釋放": "foreshadow_hold",
+        "出場角色": "cast",
+        "出场角色": "cast",
+        "字數目標": "word_range",
+        "字数目标": "word_range",
+        "字數口徑": "word_basis",
+        "字数口径": "word_basis",
+        "本章禁止提前释放": "foreshadow_hold"
+      },
+      "required": [
+        "summary"
+      ],
+      "undecided": {
+        "goal": "章綱文件沒有「本章目標」段落",
+        "emotion": "情緒曲線需要作者提供",
+        "foreshadow": "伏筆動作需要作者標記",
+        "word_range": "字數範圍不在章綱",
+        "stop_point": "停筆點由作者定",
+        "notes": "章綱沒有備註段落；未對應內容留在 body"
+      },
+      "sections": [
+        "summary",
+        "goal",
+        "beats",
+        "emotion",
+        "foreshadow",
+        "word_range",
+        "stop_point",
+        "hook",
+        "cast",
+        "core_events",
+        "stage",
+        "word_basis",
+        "notes"
+      ],
+      "body": "章名標題與未對應的說明留在 body；章綱沒有固定欄位承接它們。"
+    },
+    "scene-plan": {
+      "headings": {
+        "場景": "scenes",
+        "分場": "scenes",
+        "scenes": "scenes",
+        "揭露順序": "reveal_order",
+        "揭露": "reveal_order",
+        "reveal_order": "reveal_order",
+        "聲音": "sound",
+        "音效": "sound",
+        "sound": "sound",
+        "剪接": "cuts",
+        "轉場": "cuts",
+        "cuts": "cuts"
+      },
+      "required": []
+    }
+  },
+  "tracking": {
+    "tracking-character": {
+      "fields": {
+        "身份": "identity",
+        "位置": "location",
+        "當前目標": "goal",
+        "当前目标": "goal",
+        "身心狀態": "state",
+        "身心状态": "state"
+      },
+      "lists": {
+        "能力與資源": "abilities_resources",
+        "能力与资源": "abilities_resources",
+        "關鍵關係": "relationships",
+        "关键关系": "relationships",
+        "已知信息": "knowledge",
+        "未結事項": "open_threads",
+        "未结事项": "open_threads"
+      },
+      "required": []
+    },
+    "tracking-context": {
+      "lists": {
+        "長期約束": "long_term_constraints",
+        "长期约束": "long_term_constraints",
+        "下一章承諾": "next_chapter_commitments",
+        "下一章承诺": "next_chapter_commitments",
+        "連貫性風險": "continuity_risks",
+        "连贯性风险": "continuity_risks"
+      },
+      "recent": {
+        "近三章速記": "recent_chapters",
+        "近三章速记": "recent_chapters"
+      },
+      "position": {
+        "當前位置": "position",
+        "当前位置": "position"
+      },
+      "position_fields": {
+        "卷": "volume",
+        "時間": "story_time",
+        "时间": "story_time",
+        "場景": "scene",
+        "场景": "scene",
+        "故事時間": "story_time",
+        "故事时间": "story_time"
+      },
+      "sections": [
+        "position",
+        "long_term_constraints",
+        "recent_chapters",
+        "next_chapter_commitments",
+        "continuity_risks",
+        "active_promises",
+        "character_states"
+      ],
+      "required": [
+        "position"
+      ]
+    },
+    "tracking-foreshadow": {
+      "columns": {
+        "ID": "id",
+        "內容": "summary",
+        "内容": "summary",
+        "埋設章": "planted_chapter",
+        "埋设章": "planted_chapter",
+        "計劃回收章": "planned_resolution_chapter",
+        "计划回收章": "planned_resolution_chapter",
+        "狀態": "status",
+        "状态": "status",
+        "重要度": "importance",
+        "最近變更章": "updated_chapter",
+        "最近变更章": "updated_chapter"
+      },
+      "sections": [
+        "entries"
+      ],
+      "required": [
+        "entries"
+      ],
+      "body": "標題、狀態修訂說明與表格表頭留在 body；條目已進 entries。"
+    },
+    "tracking-record": {
+      "fields": {
+        "結果": "result",
+        "结果": "result",
+        "下一章承諾": "next_chapter_commitments",
+        "下一章承诺": "next_chapter_commitments"
+      },
+      "lists": {
+        "角色變化": "character_changes",
+        "角色变化": "character_changes",
+        "伏筆變化": "foreshadow_changes",
+        "伏笔变化": "foreshadow_changes",
+        "時間與揭示": "timeline_events",
+        "时间与揭示": "timeline_events",
+        "連貫性約束": "constraints",
+        "连贯性约束": "constraints",
+        "本章退役登記": "retired",
+        "本章退役登记": "retired"
+      },
+      "sections": [
+        "title",
+        "result",
+        "next_chapter_commitments",
+        "character_changes",
+        "foreshadow_changes",
+        "timeline_events",
+        "constraints",
+        "retired"
+      ],
+      "required": [
+        "result"
+      ]
+    },
+    "tracking-timeline": {
+      "columns": {
+        "ID": "id",
+        "首次登記章": "first_recorded_chapter",
+        "首次登记章": "first_recorded_chapter",
+        "故事時間": "story_time",
+        "故事时间": "story_time",
+        "客觀事實": "objective_fact",
+        "客观事实": "objective_fact",
+        "讀者當前認知": "reader_knowledge",
+        "读者当前认知": "reader_knowledge",
+        "揭示狀態": "reveal_status",
+        "揭示状态": "reveal_status",
+        "實際揭示章": "reveal_chapter",
+        "实际揭示章": "reveal_chapter",
+        "認知截至章": "updated_chapter",
+        "认知截至章": "updated_chapter"
+      },
+      "sections": [
+        "entries"
+      ],
+      "required": [
+        "entries"
+      ]
+    }
+  }
+}

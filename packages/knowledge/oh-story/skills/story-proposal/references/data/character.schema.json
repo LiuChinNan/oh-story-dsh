@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/character/v1",
+  "title": "character setting document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "character"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "body": {
+      "type": "string"
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "logline": {
+          "$ref": "#/$defs/Logline"
+        },
+        "identity": {
+          "$ref": "#/$defs/Identity"
+        },
+        "dramaturgy": {
+          "$ref": "#/$defs/Dramaturgy"
+        },
+        "appearance": {
+          "$ref": "#/$defs/Appearance"
+        },
+        "psyche": {
+          "$ref": "#/$defs/Psyche"
+        },
+        "voice": {
+          "$ref": "#/$defs/Voice"
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Relation"
+          }
+        },
+        "arc": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArcBeat"
+          }
+        },
+        "notes": {
+          "$ref": "oh-story/core/v1#/$defs/Notes"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "role"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名，作者語言"
+        },
+        "role": {
+          "enum": [
+            "protagonist",
+            "antagonist",
+            "supporting",
+            "minor"
+          ]
+        },
+        "age": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "origin": {
+          "type": "string"
+        }
+      }
+    },
+    "Dramaturgy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "want": {
+          "type": "string"
+        },
+        "need": {
+          "type": "string"
+        },
+        "obstacle": {
+          "type": "string"
+        },
+        "stakes": {
+          "type": "string"
+        },
+        "secret": {
+          "type": "string"
+        },
+        "wound": {
+          "type": "string"
+        }
+      }
+    },
+    "Appearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "marks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Psyche": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "fears": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "desires": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "register": {
+          "type": "string"
+        },
+        "tics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sample": {
+          "type": "string"
+        }
+      }
+    },
+    "Relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_id"
+      ],
+      "properties": {
+        "target_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref"
+        },
+        "role": {
+          "type": "string"
+        },
+        "opinion": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "ArcBeat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "beat"
+      ],
+      "properties": {
+        "beat": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chapter": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "change": {
+          "type": "string"
+        }
+      }
+    },
+    "Logline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "一句話賣點"
+        },
+        "dramatic_question": {
+          "type": "string",
+          "description": "這個角色／勢力／設定要回答的戲劇問題"
+        },
+        "promise": {
+          "type": "string",
+          "description": "對讀者立下的承諾"
+        }
+      }
+    }
+  }
+}

@@ -1,114 +1,337 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "story-bible-output/v1",
+  "$id": "oh-story/bible-output/v1",
   "title": "story-bible CLI JSON output",
   "$defs": {
-    "entry": {
+    "Entry": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["group", "label", "name", "aliases", "category", "status", "summary", "path"],
+      "required": [
+        "group",
+        "label",
+        "name",
+        "aliases",
+        "category",
+        "status",
+        "summary",
+        "path"
+      ],
       "properties": {
-        "group": { "enum": ["characters", "factions", "world"] },
-        "label": { "type": "string" },
-        "name": { "type": "string", "minLength": 1 },
-        "aliases": { "type": "array", "items": { "type": "string" } },
-        "category": { "type": "string" },
-        "status": { "type": "string" },
-        "summary": { "type": "string" },
-        "path": { "type": "string", "minLength": 1 }
+        "group": {
+          "enum": [
+            "characters",
+            "factions",
+            "world"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "category": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
-    "entryCounts": {
+    "EntryCounts": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["characters", "factions", "world"],
+      "required": [
+        "characters",
+        "factions",
+        "world"
+      ],
       "properties": {
-        "characters": { "type": "integer", "minimum": 0 },
-        "factions": { "type": "integer", "minimum": 0 },
-        "world": { "type": "integer", "minimum": 0 }
+        "characters": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "factions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "world": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
-    "indexCounts": {
+    "IndexCounts": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["characters", "factions", "world", "settings", "drafts"],
+      "required": [
+        "characters",
+        "factions",
+        "world",
+        "settings",
+        "drafts"
+      ],
       "properties": {
-        "characters": { "type": "integer", "minimum": 0 },
-        "factions": { "type": "integer", "minimum": 0 },
-        "world": { "type": "integer", "minimum": 0 },
-        "settings": { "type": "integer", "minimum": 0 },
-        "drafts": { "type": "integer", "minimum": 0 }
+        "characters": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "factions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "world": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "settings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "drafts": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
-    "finding": {
+    "Duplicate": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["rule", "severity", "path", "message"],
+      "required": [
+        "key",
+        "loose",
+        "suggest",
+        "members"
+      ],
       "properties": {
-        "rule": { "enum": ["name-mismatch", "duplicate-name", "index-missing", "index-stale"] },
-        "severity": { "enum": ["error", "warning"] },
-        "path": { "type": "string" },
-        "message": { "type": "string", "minLength": 1 }
-      }
-    },
-    "duplicate": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["key", "loose", "suggest", "members"],
-      "properties": {
-        "key": { "type": "string" },
-        "loose": { "type": "boolean" },
-        "suggest": { "type": "string" },
+        "key": {
+          "type": "string"
+        },
+        "loose": {
+          "type": "boolean"
+        },
+        "suggest": {
+          "type": "string"
+        },
         "members": {
           "type": "array",
           "minItems": 2,
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["name", "path"],
+            "required": [
+              "name",
+              "path"
+            ],
             "properties": {
-              "name": { "type": "string" },
-              "path": { "type": "string" }
+              "name": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              }
             }
           }
         }
       }
     },
-    "list": {
+    "ListOutput": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["schema", "counts", "drafts", "entries"],
+      "required": [
+        "schema",
+        "counts",
+        "drafts",
+        "entries"
+      ],
       "properties": {
-        "schema": { "const": "story-bible/v1" },
-        "counts": { "$ref": "#/$defs/entryCounts" },
-        "drafts": { "type": "integer", "minimum": 0 },
-        "entries": { "type": "array", "items": { "$ref": "#/$defs/entry" } }
+        "schema": {
+          "const": "story-bible/v1"
+        },
+        "counts": {
+          "$ref": "#/$defs/EntryCounts"
+        },
+        "drafts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Entry"
+          }
+        }
       }
     },
-    "check": {
+    "CheckOutput": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["schema", "findings"],
+      "required": [
+        "schema",
+        "findings"
+      ],
       "properties": {
-        "schema": { "const": "story-bible/v1" },
-        "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } }
+        "schema": {
+          "const": "story-bible/v1"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Finding"
+          }
+        }
       }
     },
-    "index": {
+    "IndexOutput": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["schema", "document"],
+      "required": [
+        "schema",
+        "document"
+      ],
       "properties": {
-        "schema": { "const": "story-bible/v1" },
+        "schema": {
+          "const": "story-bible/v1"
+        },
         "document": {
           "type": "object",
-          "required": ["schemaVersion", "kind", "generatedBy", "counts", "entries", "duplicates"],
+          "required": [
+            "schema_version",
+            "kind",
+            "generated_by",
+            "counts",
+            "entries",
+            "duplicates"
+          ],
           "properties": {
-            "schemaVersion": { "const": 1 },
-            "kind": { "const": "bible-index" },
-            "generatedBy": { "const": "story-bible" }
+            "schema_version": {
+              "const": 1
+            },
+            "kind": {
+              "const": "setting-index"
+            },
+            "generated_by": {
+              "const": "story-bible"
+            }
           },
           "additionalProperties": true
+        }
+      }
+    },
+    "MigrateRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "from",
+        "to",
+        "action"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "character",
+            "faction",
+            "world"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "enum": [
+            "create",
+            "update",
+            "unchanged",
+            "conflict"
+          ]
+        }
+      }
+    },
+    "MigrateOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "rows"
+      ],
+      "properties": {
+        "schema": {
+          "const": "story-bible/v1"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MigrateRow"
+          }
+        }
+      }
+    },
+    "StructureRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "action"
+      ],
+      "properties": {
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "enum": [
+            "structured",
+            "unchanged",
+            "unsupported",
+            "missing"
+          ]
+        },
+        "path": {
+          "type": "string"
+        }
+      }
+    },
+    "StructureOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "rows"
+      ],
+      "properties": {
+        "schema": {
+          "const": "story-bible/v1"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StructureRow"
+          }
         }
       }
     }

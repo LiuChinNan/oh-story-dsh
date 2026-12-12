@@ -8,12 +8,15 @@ Status: Proposed
 
 ## Proposal
 
-- 只有章節正文（`chapters/` 的散文）是 Markdown；其餘書內產物一律 JSON：設定條目、設定索引、大綱、卷綱、章綱、追蹤、設定日誌、提案、候選、`config.json`。
-- 每份 JSON 文件有 `schemaVersion` 與獨立 `kind`，例如 `kind: "proposal"`、`kind: "bible-index"`；一個 kind 一份 schema，文件自己的段落用 `$defs` 拆開（`counts`、`entries`、`duplicates` 各有定義），不共用一個萬用 schema。
+- 只有章節正文（`chapters/` 的散文）是 Markdown；其餘書內產物一律 JSON：設定條目、設定索引、大綱、卷綱、章綱、追蹤、設定日誌、提案、候選、`config.json`。母任務清單見 `.agents/notes/proposed/architecture/2026-12-12-jsonize-all-artifacts.md`。
+- 每份 JSON 文件有 `schema_version` 與獨立 `kind`，例如 `kind: "proposal"`、`kind: "setting-index"`；一個 kind 一份 schema，文件自己的段落用 `$defs` 拆開（`counts`、`entries`、`duplicates` 各有定義），不共用一個萬用 schema。
+- `kind` 的值用 kebab-case；需要身分時加 `id`。
+- 重用 core 物件，不另造同義欄位：`target {kind, id}`、`item`、`rejection`、`finding`、`pool`、`document`。
 - Kind 登錄（目標狀態；`done` 已 JSON，`migrate` 還是 Markdown，`prose` 是唯一例外）：
-  `proposal` done、`bible-index` done、`candidate` migrate、`settings-log` migrate、`tracking-state` migrate、`tracking-context` migrate、`tracking-foreshadow` migrate、`tracking-record` migrate、`tracking-character` migrate、`tracking-timeline` migrate、`character` migrate、`faction` migrate、`world` migrate、`premise` migrate、`synopsis` migrate、`style` migrate、`relationships` migrate、`visual-assets` migrate、`visual-prompts` migrate、`outline-book` migrate、`outline-volume` migrate、`outline-chapter` migrate、`outline-storyboard` migrate、`story-sim-person` done、`story-sim-volume-plan` done、`chapter` prose。
+  `proposal` done、`setting-index` done、`candidate` done、`settings-log` done、`tracking-state` done（外部契約，`schema_version: 4`）、`tracking-context` migrate、`tracking-foreshadow` migrate、`tracking-record` migrate、`tracking-character` migrate、`tracking-timeline` migrate、`character` migrate、`faction` migrate、`world` migrate、`premise` migrate、`synopsis` migrate、`prose-style` migrate、`relationship-map` migrate、`visual-setting` migrate、`image-prompt-set` migrate、`book-outline` migrate、`volume-outline` migrate、`chapter-card` migrate、`scene-plan` migrate、`story-sim-person` done、`story-sim-volume-plan` done、`chapter` prose。
 - 每個有結構化輸入或輸出的 skill，在 `references/data/` 放 `*.schema.json`（JSON Schema 2020-12 的子集）。
 - 驗證器是 `shared/scripts/json-schema.js`：零依賴，支援 `$ref`、`type`、`const`、`enum`、`pattern`、`minLength`、`minimum`、`maximum`、`minItems`、`maxItems`、`not`、`oneOf`、`anyOf`、`allOf`、`required`、`properties`、`additionalProperties`、`items`。
+- 舊名到新名的對照集中在 `shared/references/data/migration-map.json`（Markdown 標題或舊 JSON 鍵 → 新 JSON 鍵），由 script 讀取，不另外手抄一份。
 - JSON 輸出加 `{ "schema": "<skill>/v1", ... }` 封套，印出前先驗證；不合格就非零退出，不印半成品。
 - 退出碼：0 成功、1 領域錯誤或驗證失敗、2 用法錯誤。
 - 錯誤輸出（`--json` 時）：`{ "schema": "<skill>/v1", "ok": false, "error": { "code", "message" } }`。

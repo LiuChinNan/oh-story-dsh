@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/candidate/v1",
+  "title": "candidate draft record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "id", "target", "created_at", "source", "text"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "candidate" },
+    "id": { "type": "string", "pattern": "^c-[a-z0-9]+-[0-9a-f]+$" },
+    "target": { "type": "string", "minLength": 1 },
+    "created_at": { "type": "string", "minLength": 1 },
+    "source": { "type": ["string", "null"] },
+    "text": { "type": "string" }
+  }
+}

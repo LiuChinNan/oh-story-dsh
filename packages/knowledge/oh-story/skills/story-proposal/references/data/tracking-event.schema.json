@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/tracking-event/v1",
+  "title": "tracking event address document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "id", "sections"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "tracking-event" },
+    "id": { "type": "string", "minLength": 1 },
+    "body": { "type": "string" },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "at": { "$ref": "#/$defs/At" },
+        "participants": { "type": "array", "items": { "$ref": "oh-story/core/v1#/$defs/Ref" } },
+        "fact": { "$ref": "oh-story/core/v1#/$defs/Text" },
+        "reader": { "$ref": "#/$defs/Reader" },
+        "status": { "enum": ["open", "resolved", "retired"] },
+        "notes": { "$ref": "oh-story/core/v1#/$defs/Notes" }
+      }
+    }
+  },
+  "$defs": {
+    "At": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "chapter": { "type": "integer", "minimum": 1 },
+        "story_time": { "type": "string" }
+      }
+    },
+    "Reader": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reveal_status": { "enum": ["hidden", "partial", "revealed"] },
+        "reveal_chapter": { "type": ["integer", "null"], "minimum": 1 }
+      }
+    }
+  }
+}

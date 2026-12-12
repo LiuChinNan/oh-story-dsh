@@ -1,38 +1,427 @@
 {
-  "schemaVersion": 1,
   "kind": "traits",
   "traits": [
-    { "id": "brave", "name": "勇敢", "group": "膽識", "opposite": "craven", "tags": ["正面"], "effects": { "skill:resolve": 1, "event:confrontation": 10 } },
-    { "id": "craven", "name": "怯懦", "group": "膽識", "opposite": "brave", "tags": ["負面"], "effects": { "skill:resolve": -1, "event:confrontation": -10, "event:escape": 10 } },
-    { "id": "calm", "name": "沉穩", "group": "性情", "opposite": "impulsive", "tags": ["正面"], "effects": { "skill:intrigue": 1, "event:negotiation": 5 } },
-    { "id": "impulsive", "name": "衝動", "group": "性情", "opposite": "calm", "tags": ["負面"], "effects": { "skill:martial": 1, "event:confrontation": 5, "stress": 3 } },
-    { "id": "compassionate", "name": "仁厚", "group": "待人", "opposite": "ruthless", "tags": ["正面"], "effects": { "skill:charm": 1, "relation:default": 5 } },
-    { "id": "ruthless", "name": "冷酷", "group": "待人", "opposite": "compassionate", "tags": ["負面"], "effects": { "skill:intrigue": 1, "relation:default": -5, "event:betrayal": 10 } },
-    { "id": "loyal", "name": "忠誠", "group": "立場", "opposite": "treacherous", "tags": ["正面"], "effects": { "relation:ally": 10, "event:betrayal": -15 } },
-    { "id": "treacherous", "name": "背叛", "group": "立場", "opposite": "loyal", "tags": ["負面"], "effects": { "relation:ally": -10, "event:betrayal": 15 } },
-    { "id": "idealist", "name": "理想", "group": "眼光", "opposite": "pragmatist", "tags": ["中性"], "effects": { "skill:learning": 1 } },
-    { "id": "pragmatist", "name": "務實", "group": "眼光", "opposite": "idealist", "tags": ["中性"], "effects": { "skill:intrigue": 1, "resource:wealth": 5 } },
-    { "id": "reserved", "name": "隱忍", "group": "表裡", "opposite": "flamboyant", "tags": ["中性"], "effects": { "stress": -2, "event:secret": 5 } },
-    { "id": "flamboyant", "name": "張揚", "group": "表裡", "opposite": "reserved", "tags": ["中性"], "effects": { "skill:charm": 1, "event:secret": -5 } },
-    { "id": "trusting", "name": "信任", "group": "信任", "opposite": "suspicious", "tags": ["中性"], "effects": { "relation:default": 3, "event:betrayal": 10 } },
-    { "id": "suspicious", "name": "多疑", "group": "信任", "opposite": "trusting", "tags": ["中性"], "effects": { "skill:intrigue": 1, "relation:default": -3, "event:betrayal": -10 } },
-    { "id": "temperate", "name": "節制", "group": "美德", "opposite": "gluttonous", "tags": ["正面"], "effects": { "stress": -2, "skill:resolve": 1 } },
-    { "id": "lustful", "name": "縱慾", "group": "惡行", "opposite": "chaste", "tags": ["負面"], "effects": { "stress": 2, "skill:charm": 1, "event:intimacy": 10 } },
-    { "id": "humorous", "name": "幽默", "group": "氣氛", "opposite": "severe", "tags": ["正面"], "effects": { "skill:charm": 1, "relation:default": 3 } },
-    { "id": "severe", "name": "嚴肅", "group": "氣氛", "opposite": "humorous", "tags": ["中性"], "effects": { "skill:learning": 1, "relation:default": -2 } },
-    { "id": "decisive", "name": "果決", "group": "行動", "opposite": "hesitant", "tags": ["正面"], "effects": { "skill:resolve": 1, "event:decision": 10 } },
-    { "id": "hesitant", "name": "猶豫", "group": "行動", "opposite": "decisive", "tags": ["負面"], "effects": { "stress": 2, "event:decision": -10 } },
-    { "id": "chaste", "name": "貞潔", "group": "美德", "opposite": "lustful", "tags": ["美德"], "effects": { "skill:resolve": 1, "event:intimacy": -10 } },
-    { "id": "gluttonous", "name": "暴食", "group": "惡行", "opposite": "temperate", "tags": ["惡行"], "effects": { "stress": 2, "resource:wealth": -3 } },
-    { "id": "charitable", "name": "慷慨", "group": "美德", "opposite": "greedy", "tags": ["美德"], "effects": { "relation:default": 5, "skill:charm": 1 } },
-    { "id": "greedy", "name": "貪婪", "group": "惡行", "opposite": "charitable", "tags": ["惡行"], "effects": { "resource:wealth": 5, "relation:default": -3 } },
-    { "id": "diligent", "name": "勤勉", "group": "美德", "opposite": "slothful", "tags": ["美德"], "effects": { "skill:learning": 1, "stress": 2 } },
-    { "id": "slothful", "name": "怠惰", "group": "惡行", "opposite": "diligent", "tags": ["惡行"], "effects": { "stress": -3, "skill:martial": -1 } },
-    { "id": "patient", "name": "耐心", "group": "美德", "opposite": "wrathful", "tags": ["美德"], "effects": { "skill:intrigue": 1, "event:confrontation": -5 } },
-    { "id": "wrathful", "name": "憤怒", "group": "惡行", "opposite": "patient", "tags": ["惡行"], "effects": { "skill:martial": 1, "relation:default": -5, "event:confrontation": 10 } },
-    { "id": "kind", "name": "寬容", "group": "美德", "opposite": "envious", "tags": ["美德"], "effects": { "relation:default": 5, "skill:charm": 1 } },
-    { "id": "envious", "name": "嫉妒", "group": "惡行", "opposite": "kind", "tags": ["惡行"], "effects": { "relation:default": -5, "event:betrayal": 5 } },
-    { "id": "humble", "name": "謙遜", "group": "美德", "opposite": "proud", "tags": ["美德"], "effects": { "relation:default": 3, "event:decision": -5 } },
-    { "id": "proud", "name": "傲慢", "group": "惡行", "opposite": "humble", "tags": ["惡行"], "effects": { "skill:resolve": 1, "event:decision": 5 } }
-  ]
+    {
+      "id": "brave",
+      "name": "勇敢",
+      "group": "膽識",
+      "opposite": "craven",
+      "tags": [
+        "正面"
+      ],
+      "effects": {
+        "skill:resolve": 1,
+        "event:confrontation": 10
+      }
+    },
+    {
+      "id": "craven",
+      "name": "怯懦",
+      "group": "膽識",
+      "opposite": "brave",
+      "tags": [
+        "負面"
+      ],
+      "effects": {
+        "skill:resolve": -1,
+        "event:confrontation": -10,
+        "event:escape": 10
+      }
+    },
+    {
+      "id": "calm",
+      "name": "沉穩",
+      "group": "性情",
+      "opposite": "impulsive",
+      "tags": [
+        "正面"
+      ],
+      "effects": {
+        "skill:intrigue": 1,
+        "event:negotiation": 5
+      }
+    },
+    {
+      "id": "impulsive",
+      "name": "衝動",
+      "group": "性情",
+      "opposite": "calm",
+      "tags": [
+        "負面"
+      ],
+      "effects": {
+        "skill:martial": 1,
+        "event:confrontation": 5,
+        "stress": 3
+      }
+    },
+    {
+      "id": "compassionate",
+      "name": "仁厚",
+      "group": "待人",
+      "opposite": "ruthless",
+      "tags": [
+        "正面"
+      ],
+      "effects": {
+        "skill:charm": 1,
+        "relation:default": 5
+      }
+    },
+    {
+      "id": "ruthless",
+      "name": "冷酷",
+      "group": "待人",
+      "opposite": "compassionate",
+      "tags": [
+        "負面"
+      ],
+      "effects": {
+        "skill:intrigue": 1,
+        "relation:default": -5,
+        "event:betrayal": 10
+      }
+    },
+    {
+      "id": "loyal",
+      "name": "忠誠",
+      "group": "立場",
+      "opposite": "treacherous",
+      "tags": [
+        "正面"
+      ],
+      "effects": {
+        "relation:ally": 10,
+        "event:betrayal": -15
+      }
+    },
+    {
+      "id": "treacherous",
+      "name": "背叛",
+      "group": "立場",
+      "opposite": "loyal",
+      "tags": [
+        "負面"
+      ],
+      "effects": {
+        "relation:ally": -10,
+        "event:betrayal": 15
+      }
+    },
+    {
+      "id": "idealist",
+      "name": "理想",
+      "group": "眼光",
+      "opposite": "pragmatist",
+      "tags": [
+        "中性"
+      ],
+      "effects": {
+        "skill:learning": 1
+      }
+    },
+    {
+      "id": "pragmatist",
+      "name": "務實",
+      "group": "眼光",
+      "opposite": "idealist",
+      "tags": [
+        "中性"
+      ],
+      "effects": {
+        "skill:intrigue": 1,
+        "resource:wealth": 5
+      }
+    },
+    {
+      "id": "reserved",
+      "name": "隱忍",
+      "group": "表裡",
+      "opposite": "flamboyant",
+      "tags": [
+        "中性"
+      ],
+      "effects": {
+        "stress": -2,
+        "event:secret": 5
+      }
+    },
+    {
+      "id": "flamboyant",
+      "name": "張揚",
+      "group": "表裡",
+      "opposite": "reserved",
+      "tags": [
+        "中性"
+      ],
+      "effects": {
+        "skill:charm": 1,
+        "event:secret": -5
+      }
+    },
+    {
+      "id": "trusting",
+      "name": "信任",
+      "group": "信任",
+      "opposite": "suspicious",
+      "tags": [
+        "中性"
+      ],
+      "effects": {
+        "relation:default": 3,
+        "event:betrayal": 10
+      }
+    },
+    {
+      "id": "suspicious",
+      "name": "多疑",
+      "group": "信任",
+      "opposite": "trusting",
+      "tags": [
+        "中性"
+      ],
+      "effects": {
+        "skill:intrigue": 1,
+        "relation:default": -3,
+        "event:betrayal": -10
+      }
+    },
+    {
+      "id": "temperate",
+      "name": "節制",
+      "group": "美德",
+      "opposite": "gluttonous",
+      "tags": [
+        "正面"
+      ],
+      "effects": {
+        "stress": -2,
+        "skill:resolve": 1
+      }
+    },
+    {
+      "id": "lustful",
+      "name": "縱慾",
+      "group": "惡行",
+      "opposite": "chaste",
+      "tags": [
+        "負面"
+      ],
+      "effects": {
+        "stress": 2,
+        "skill:charm": 1,
+        "event:intimacy": 10
+      }
+    },
+    {
+      "id": "humorous",
+      "name": "幽默",
+      "group": "氣氛",
+      "opposite": "severe",
+      "tags": [
+        "正面"
+      ],
+      "effects": {
+        "skill:charm": 1,
+        "relation:default": 3
+      }
+    },
+    {
+      "id": "severe",
+      "name": "嚴肅",
+      "group": "氣氛",
+      "opposite": "humorous",
+      "tags": [
+        "中性"
+      ],
+      "effects": {
+        "skill:learning": 1,
+        "relation:default": -2
+      }
+    },
+    {
+      "id": "decisive",
+      "name": "果決",
+      "group": "行動",
+      "opposite": "hesitant",
+      "tags": [
+        "正面"
+      ],
+      "effects": {
+        "skill:resolve": 1,
+        "event:decision": 10
+      }
+    },
+    {
+      "id": "hesitant",
+      "name": "猶豫",
+      "group": "行動",
+      "opposite": "decisive",
+      "tags": [
+        "負面"
+      ],
+      "effects": {
+        "stress": 2,
+        "event:decision": -10
+      }
+    },
+    {
+      "id": "chaste",
+      "name": "貞潔",
+      "group": "美德",
+      "opposite": "lustful",
+      "tags": [
+        "美德"
+      ],
+      "effects": {
+        "skill:resolve": 1,
+        "event:intimacy": -10
+      }
+    },
+    {
+      "id": "gluttonous",
+      "name": "暴食",
+      "group": "惡行",
+      "opposite": "temperate",
+      "tags": [
+        "惡行"
+      ],
+      "effects": {
+        "stress": 2,
+        "resource:wealth": -3
+      }
+    },
+    {
+      "id": "charitable",
+      "name": "慷慨",
+      "group": "美德",
+      "opposite": "greedy",
+      "tags": [
+        "美德"
+      ],
+      "effects": {
+        "relation:default": 5,
+        "skill:charm": 1
+      }
+    },
+    {
+      "id": "greedy",
+      "name": "貪婪",
+      "group": "惡行",
+      "opposite": "charitable",
+      "tags": [
+        "惡行"
+      ],
+      "effects": {
+        "resource:wealth": 5,
+        "relation:default": -3
+      }
+    },
+    {
+      "id": "diligent",
+      "name": "勤勉",
+      "group": "美德",
+      "opposite": "slothful",
+      "tags": [
+        "美德"
+      ],
+      "effects": {
+        "skill:learning": 1,
+        "stress": 2
+      }
+    },
+    {
+      "id": "slothful",
+      "name": "怠惰",
+      "group": "惡行",
+      "opposite": "diligent",
+      "tags": [
+        "惡行"
+      ],
+      "effects": {
+        "stress": -3,
+        "skill:martial": -1
+      }
+    },
+    {
+      "id": "patient",
+      "name": "耐心",
+      "group": "美德",
+      "opposite": "wrathful",
+      "tags": [
+        "美德"
+      ],
+      "effects": {
+        "skill:intrigue": 1,
+        "event:confrontation": -5
+      }
+    },
+    {
+      "id": "wrathful",
+      "name": "憤怒",
+      "group": "惡行",
+      "opposite": "patient",
+      "tags": [
+        "惡行"
+      ],
+      "effects": {
+        "skill:martial": 1,
+        "relation:default": -5,
+        "event:confrontation": 10
+      }
+    },
+    {
+      "id": "kind",
+      "name": "寬容",
+      "group": "美德",
+      "opposite": "envious",
+      "tags": [
+        "美德"
+      ],
+      "effects": {
+        "relation:default": 5,
+        "skill:charm": 1
+      }
+    },
+    {
+      "id": "envious",
+      "name": "嫉妒",
+      "group": "惡行",
+      "opposite": "kind",
+      "tags": [
+        "惡行"
+      ],
+      "effects": {
+        "relation:default": -5,
+        "event:betrayal": 5
+      }
+    },
+    {
+      "id": "humble",
+      "name": "謙遜",
+      "group": "美德",
+      "opposite": "proud",
+      "tags": [
+        "美德"
+      ],
+      "effects": {
+        "relation:default": 3,
+        "event:decision": -5
+      }
+    },
+    {
+      "id": "proud",
+      "name": "傲慢",
+      "group": "惡行",
+      "opposite": "humble",
+      "tags": [
+        "惡行"
+      ],
+      "effects": {
+        "skill:resolve": 1,
+        "event:decision": 5
+      }
+    }
+  ],
+  "schema_version": 1
 }

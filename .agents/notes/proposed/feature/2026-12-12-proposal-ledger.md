@@ -182,6 +182,7 @@ node proposal.js context --project <書> [--node ...] [--target ...] [--limit 20
 - `scripts/tests/proposal.test.mjs`：17 項；另有 layout.js 與 fs-safe.js 的副本哈希一致測試。
 - `manifest.json` 已重新索引為 18 個 skills；`story-long-write` 的流程銜接已指向 `/story-proposal`。
 - 未做：近似重複（Jaccard）、`retry`、`story-flow.ts` 接線、任何 UI、tracking target 自動套用。
+- TODO（第二階段）：讓 `tracking-*` 檔案取代主帳裡的 `foreshadow`、`timeline_events`、`character_snapshots`，主帳只留位置。第一階段先做視圖加位址層，`_tracking-state.json` 仍是唯一結構化權威。
 - 已定邊界：review findings 是 `chapter:N` 提案的子 item（`role: "finding"`）。
 
 ## Alternatives considered

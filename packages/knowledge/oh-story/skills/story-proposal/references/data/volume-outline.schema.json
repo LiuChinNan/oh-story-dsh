@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/volume-outline/v1",
+  "title": "volume outline document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "volume-outline"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "body": {
+      "type": "string"
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "chapter_range": {
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "章節範圍"
+        },
+        "intent": {
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "本卷定位"
+        },
+        "emotional_arc": {
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "情緒基調"
+        },
+        "chapter_list": {
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "章節清單"
+        },
+        "event_plan": {
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "事件排程"
+        },
+        "promises": {
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "卷末承諾"
+        },
+        "word_target": {
+          "$ref": "oh-story/core/v1#/$defs/Text"
+        },
+        "progress": {
+          "$ref": "oh-story/core/v1#/$defs/Text"
+        },
+        "key_points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/KeyPoint"
+          }
+        },
+        "payoff_cycles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PayoffCycle"
+          }
+        },
+        "chapter_pressure": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ChapterPressure"
+          }
+        },
+        "foreshadow_payoffs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ForeshadowPayoff"
+          }
+        },
+        "next_volume_plan": {
+          "$ref": "#/$defs/NextVolumePlan"
+        },
+        "balance": {
+          "$ref": "oh-story/core/v1#/$defs/Text"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "EventSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "chapter",
+        "status"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "event_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "enum": [
+            "event",
+            "calendar",
+            null
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "month": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 12
+        },
+        "chapter": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "empty",
+            "generated",
+            "edited"
+          ]
+        },
+        "score": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "KeyPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plot"
+      ],
+      "properties": {
+        "position": {
+          "type": "string"
+        },
+        "chapter": {
+          "type": "string"
+        },
+        "plot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string"
+        }
+      }
+    },
+    "PayoffCycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cycle"
+      ],
+      "properties": {
+        "cycle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chapters": {
+          "type": "string"
+        },
+        "trigger": {
+          "type": "string"
+        },
+        "chain": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        }
+      }
+    },
+    "ChapterPressure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chapter"
+      ],
+      "properties": {
+        "chapter": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "role": {
+          "type": "string"
+        },
+        "pressure": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "intensity": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "ForeshadowPayoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "promise_id"
+      ],
+      "properties": {
+        "promise_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "string"
+        },
+        "planned_at": {
+          "type": "string"
+        }
+      }
+    },
+    "NextVolumePlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "note": {
+          "type": "string"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NextVolumeEntry"
+          }
+        }
+      }
+    },
+    "NextVolumeEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summary"
+      ],
+      "properties": {
+        "chapters": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

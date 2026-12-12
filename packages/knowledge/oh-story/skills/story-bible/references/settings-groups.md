@@ -26,15 +26,32 @@
 
 只列出，不合併。
 
-## 四、索引格式
+## 四、遷移
 
-`settings/_index.json`，`kind: "bible-index"`，schema 在 `references/data/bible-index.schema.json`：
+`bible.js migrate --book <dir> [--group <group>] [--apply] [--force]`
+
+- 掃描 `settings/{characters,factions,world}/*.md`，包成 `{ schema_version: 1, kind, id, body, sections: {} }`。
+- `body` 是原 Markdown 全文，逐字保留；frontmatter 也在裡面，不遺失。
+- 寫入同目錄的 `<id>.json`；`.md` 不改、不刪，只讀遺產。
+- 預設乾跑。`--apply` 才寫。既有 JSON 內容不同時回 `conflict`；`--force` 才覆蓋。
+- 之後的結構化抽取（把 `body` 拆進 sections）是後續提案，不在遷移裡自動做。
+
+`bible.js structure --book <dir> --target <kind:id> [--apply]`
+
+- 把已遷移 JSON 的 `body` 依 Markdown 標題拆進宣告的 sections。
+- 目前支援 `character`、`faction`、`world`。`character` 的段落是 `logline`、`appearance`、`psyche`、`voice`、`relations`、`arc`、`notes`。
+- 關係只收「名字對得上既有角色檔」的條目；其餘與未對應的標題一律留在 `notes.text`，不丟棄。
+- 前置是 `migrate` 已產生 `<id>.json`；`.md` 仍不改。
+
+## 五、索引格式
+
+`settings/_index.json`，`kind: "setting-index"`，schema 在 `references/data/setting-index.schema.json`：
 
 ```json
 {
-  "schemaVersion": 1,
-  "kind": "bible-index",
-  "generatedBy": "story-bible",
+  "schema_version": 1,
+  "kind": "setting-index",
+  "generated_by": "story-bible",
   "counts": { "characters": 6, "factions": 0, "world": 2, "settings": 8, "drafts": 0 },
   "entries": [
     { "group": "characters", "label": "角色", "name": "林晚", "aliases": ["晚晚"], "category": "", "status": "", "summary": "主角", "path": "settings/characters/林晚.md" }

@@ -22,10 +22,10 @@ const personSchema = require(join(dataDir, "person-state.schema.json"));
 const universalSchema = require(join(dataDir, "story-sim.schema.json"));
 
 describe("story-sim person-state schema", () => {
-  const personDef = universalSchema.$defs.personState;
+  const personDef = universalSchema.$defs.PersonState;
 
   it("is a thin $ref into the universal schema", () => {
-    assert.equal(personSchema.$ref, "./story-sim.schema.json#/$defs/personState");
+    assert.equal(personSchema.$ref, "./story-sim.schema.json#/$defs/PersonState");
     assert.equal(personSchema.$defs, undefined);
   });
 
@@ -58,14 +58,14 @@ describe("story-sim catalog schema", () => {
   });
 
   it("declares one shared envelope for every kind", () => {
-    assert.equal(defs.schemaVersion.const, 1);
-    assert.equal(defs.envelope.properties.schemaVersion.$ref, "#/$defs/schemaVersion");
-    assert.equal(defs.envelope.properties.note.type, "string");
+    assert.equal(defs.SchemaVersion.const, 1);
+    assert.equal(defs.Envelope.properties.schema_version.$ref, "#/$defs/SchemaVersion");
+    assert.equal(defs.Envelope.properties.note.type, "string");
     assert.deepEqual(
-      [...defs.envelope.properties.kind.enum].sort(),
+      [...defs.Envelope.properties.kind.enum].sort(),
       ["calendar", "clubs", "decisions", "desires", "events", "intimacy-profiles", "skills", "traits"],
     );
-    assert.equal(defs.envelope.properties.kind.enum.length, Object.keys(sim.CATALOG_FILES).length);
+    assert.equal(defs.Envelope.properties.kind.enum.length, Object.keys(sim.CATALOG_FILES).length);
   });
 
   it("matches every catalog file", () => {
@@ -85,10 +85,10 @@ describe("story-sim catalog schema", () => {
     assert.ok(report.errors.some((item) => item.where === "traits.json" && item.code === "schema"));
   });
 
-  it("rejects a wrong schemaVersion", () => {
+  it("rejects a wrong schema_version", () => {
     const broken = {
       ...catalog,
-      docs: { ...catalog.docs, clubs: { ...catalog.docs.clubs, schemaVersion: 2 } },
+      docs: { ...catalog.docs, clubs: { ...catalog.docs.clubs, schema_version: 2 } },
     };
     const report = sim.validateCatalog(broken);
     assert.ok(report.errors.some(
@@ -121,13 +121,13 @@ describe("story-sim catalog schema", () => {
     ));
   });
 
-  it("rejects an intimacy catalog without adultOnly", () => {
+  it("rejects an intimacy catalog without adult_only", () => {
     const rest = { ...catalog.docs.intimacy };
-    delete rest.adultOnly;
+    delete rest.adult_only;
     const broken = { ...catalog, docs: { ...catalog.docs, intimacy: rest } };
     const report = sim.validateCatalog(broken);
     assert.ok(report.errors.some(
-      (item) => item.where === "intimacy-profiles.json" && /adultOnly/.test(item.message),
+      (item) => item.where === "intimacy-profiles.json" && /adult_only/.test(item.message),
     ));
   });
 });
@@ -139,7 +139,7 @@ describe("story-sim universal schema", () => {
     assert.deepEqual(viaThin, []);
 
     const viaId = [];
-    const byId = { $id: "story-sim/by-id.schema.json", $ref: "story-sim/story-sim.schema.json#/$defs/personState" };
+    const byId = { $id: "story-sim/by-id.schema.json", $ref: "oh-story/story-sim/v1#/$defs/PersonState" };
     sim.checkSchema(sim.generateNpc(catalog, { seed: 7, age: 18 }), byId, byId, "npc.json", viaId);
     assert.deepEqual(viaId, []);
   });
@@ -158,16 +158,16 @@ describe("story-sim universal schema", () => {
 
   it("defines intimacy exactly once", () => {
     const intimacyDefs = (schema) => Object.keys(schema.$defs || {})
-      .filter((key) => key.startsWith("intimacy"))
+      .filter((key) => /^intimacy/i.test(key))
       .sort();
     assert.deepEqual(intimacyDefs(catalog.schema), []);
     assert.deepEqual(intimacyDefs(personSchema), []);
     assert.deepEqual(intimacyDefs(universalSchema), [
-      "intimacyAxis",
-      "intimacyDoc",
-      "intimacyLayers",
-      "intimacyProfile",
-      "intimacyState",
+      "IntimacyAxis",
+      "IntimacyDoc",
+      "IntimacyLayers",
+      "IntimacyProfile",
+      "IntimacyState",
     ]);
   });
 
@@ -225,13 +225,13 @@ describe("story-sim volume plan", () => {
     const kept = JSON.parse(JSON.stringify(plan.slots[0]));
     sim.regenPlan(plan, catalog, [], new Set([1]), 12, 9);
     assert.deepEqual(plan.slots[0], kept);
-    assert.ok(plan.slots.slice(1).filter((slot) => slot.eventId).length > 0);
+    assert.ok(plan.slots.slice(1).filter((slot) => slot.event_id).length > 0);
     assert.deepEqual(sim.validatePlan(plan, catalog).errors, []);
   });
 
   it("rejects a fixed calendar event in the wrong month", () => {
     const plan = sim.newVolumePlan({ chapters: 12 });
-    plan.slots[0].eventId = "cal-school-festival";
+    plan.slots[0].event_id = "cal-school-festival";
     plan.slots[0].month = 3;
     const report = sim.validatePlan(plan, catalog);
     assert.ok(report.errors.some((item) => item.code === "time"));
@@ -240,7 +240,7 @@ describe("story-sim volume plan", () => {
   it("never assigns the same event twice", () => {
     const plan = sim.newVolumePlan({ chapters: 12 });
     sim.regenPlan(plan, catalog, [], new Set(), 21, 9);
-    const ids = plan.slots.map((slot) => slot.eventId).filter(Boolean);
+    const ids = plan.slots.map((slot) => slot.event_id).filter(Boolean);
     assert.equal(new Set(ids).size, ids.length);
   });
 });
@@ -248,9 +248,9 @@ describe("story-sim volume plan", () => {
 describe("story-sim plan edit", () => {
   it("fills the month of a fixed calendar event and clears stale scoring", () => {
     const plan = sim.newVolumePlan({ chapters: 12 });
-    Object.assign(plan.slots[0], { eventId: "evt-quiet-respite", month: 9, score: 99, reason: "舊事件的分數" });
+    Object.assign(plan.slots[0], { event_id: "evt-quiet-respite", month: 9, score: 99, reason: "舊事件的分數" });
     sim.editSlot(plan, catalog, { slot: 1, event: "cal-school-festival" });
-    assert.equal(plan.slots[0].eventId, "cal-school-festival");
+    assert.equal(plan.slots[0].event_id, "cal-school-festival");
     assert.equal(plan.slots[0].month, 10);
     assert.equal(plan.slots[0].score, 0);
     assert.equal(plan.slots[0].reason, "");
@@ -404,6 +404,53 @@ describe("story-sim write containment", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
       rmSync(outside, { force: true });
+    }
+  });
+});
+
+describe("story-sim key migration", () => {
+  it("renames legacy camelCase keys and is idempotent", () => {
+    const dir = mkdtempSync(join(tmpdir(), "story-sim-keys-"));
+    try {
+      const person = join(dir, "person.json");
+      writeFileSync(person, JSON.stringify({
+        schemaVersion: 1,
+        character: "lin_wan",
+        name: "林晚",
+        age: 20,
+        skills: {},
+        traits: [],
+        health: 100,
+        stress: 0,
+        relations: {},
+        secrets: [],
+        history: [],
+        appearance: { heightCm: 165, weightKg: 50, skinTone: "pale" },
+      }, null, 2) + "\n");
+      const plan = join(dir, "plan.json");
+      writeFileSync(plan, JSON.stringify({
+        schemaVersion: 1,
+        volume: 1,
+        chapterStart: 1,
+        chapterEnd: 10,
+        seed: 1,
+        slots: [{ index: 1, eventId: "evt-a", chapter: 1, status: "generated", score: 1, reason: "" }],
+      }, null, 2) + "\n");
+
+      const dry = sim.migrateKeys([person, plan]);
+      assert.equal(dry.changed, 2);
+      assert.equal(JSON.parse(readFileSync(person, "utf8")).schemaVersion, 1);
+
+      sim.migrateKeys([person, plan], { apply: true });
+      const migrated = JSON.parse(readFileSync(person, "utf8"));
+      assert.equal(migrated.schema_version, 1);
+      assert.equal(migrated.appearance.height_cm, 165);
+      assert.equal(migrated.appearance.weight_kg, 50);
+      assert.equal(JSON.parse(readFileSync(plan, "utf8")).chapter_start, 1);
+
+      assert.equal(sim.migrateKeys([person, plan]).changed, 0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 });

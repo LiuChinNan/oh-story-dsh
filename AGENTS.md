@@ -28,10 +28,12 @@ oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh
 
 ## 資料與介面契約
 
-- 書內產物只有章節正文是 Markdown；其餘一律 JSON。每份 JSON 文件有 `schemaVersion` 與獨立 `kind`，一個 kind 一份 schema，段落用 `$defs` 拆開。
+- 書內產物只有章節正文是 Markdown；其餘一律 JSON。新功能不得再新增 Markdown 書內格式。
+- 每份 JSON 文件重用 core envelope：`schema_version` 加獨立 `kind`（kebab-case），需要身分時加 `id`。一個 kind 一份 schema，段落用 `$defs` 拆開。
+- 重用既有 core 物件，不另造同義欄位：`target {kind, id}`、`item`、`rejection`、`finding`、`pool`、`document`。新 kind 先找可用物件，再擴充。
+- 命名：持久化 book artifact 用 snake_case；`kind` 值用 kebab-case；camelCase 只限既有 tool payload（`story-sim`、DSH API、`manifest.json`），例外必須以 `x-naming-exception` 寫進 schema。
 - 機器面輸入與輸出都要 schema 驗證；JSON 輸出帶 `{ "schema": "<skill>/v1", ... }` 封套。驗證失敗即非零退出，不寫檔、不印半成品。
 - 每個 kind 的每個段落都要支援 candidate → accept／reject → accepted_pool。被否決的候選保留原文與理由，下一次生成前注入；不得用覆寫清除否決記憶。
-- 持久化欄位用 snake_case（對齊 `tracking/_tracking-state.json`）；例外必須寫進 schema 與決策筆記。
 - 共用腳本只有一個來源：`packages/knowledge/oh-story/shared/`，由 `shared/manifest.json` 登記 consumer；`pnpm assets:check:shared` 驗證。不要「複製給所有 skill」，只給 manifest 列出的 skill。
 - 不引入 novel-studio 的目錄版面、流程身分或 UI；只把功能以 OH Story 的 skill 與檔案契約重現。工作台之外的流程狀態落在書內檔案帳本，不新增專屬 UI。
 - 新增或改動資料契約時，先更新決策筆記與 schema，再改程式；測試至少覆蓋合法值、每個拒絕規則與冪等重跑。

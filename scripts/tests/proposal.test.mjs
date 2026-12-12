@@ -34,12 +34,21 @@ describe("target identity", () => {
   it("parses kind:id and singleton targets", () => {
     assert.deepEqual(proposals.parseTarget("character:林晚"), { kind: "character", id: "林晚" });
     assert.deepEqual(proposals.parseTarget("synopsis"), { kind: "synopsis", id: null });
-    assert.equal(proposals.formatTarget({ kind: "outline.volume", id: "2" }), "outline.volume:2");
+    assert.equal(proposals.formatTarget({ kind: "volume-outline", id: "2" }), "volume-outline:2");
   });
 
   it("refuses unknown kinds, missing ids and unsafe ids", () => {
-    for (const bad of ["nope:x", "character:", "character:../x", "character:a/b", "outline.volume:two", "synopsis:x"]) {
+    for (const bad of ["nope:x", "character:", "character:../x", "character:a/b", "volume-outline:two", "synopsis:x"]) {
       assert.throws(() => proposals.parseTarget(bad), proposals.ProposalError, bad);
+    }
+  });
+
+  it("uses the canonical name for each setting kind", () => {
+    for (const kind of ["prose-style", "relationship-map", "visual-setting", "image-prompt-set"]) {
+      assert.deepEqual(proposals.parseTarget(kind), { kind, id: null });
+    }
+    for (const old of ["style", "relationships", "visual-assets", "visual-prompts"]) {
+      assert.throws(() => proposals.parseTarget(old), proposals.ProposalError, old);
     }
   });
 });
@@ -68,8 +77,8 @@ describe("target resolution", () => {
     write(book, "chapters/第003章_標題.md", "prose\n");
     write(book, "tracking/_tracking-state.json", "{}\n");
 
-    assert.equal(proposals.resolveTarget(book, proposals.parseTarget("outline.volume:2")).relative, "outline/volume-02.md");
-    assert.equal(proposals.resolveTarget(book, proposals.parseTarget("outline.chapter:7")).relative, "outline/chapter-007.md");
+    assert.equal(proposals.resolveTarget(book, proposals.parseTarget("volume-outline:2")).relative, "outline/volume-02.md");
+    assert.equal(proposals.resolveTarget(book, proposals.parseTarget("chapter-card:7")).relative, "outline/chapter-007.md");
     assert.equal(proposals.resolveTarget(book, proposals.parseTarget("chapter:3")).relative, "chapters/第003章_標題.md");
 
     const tracking = proposals.resolveTarget(book, proposals.parseTarget("tracking.state"));
@@ -79,7 +88,7 @@ describe("target resolution", () => {
   }));
 
   it("falls back to the canonical write path when a numbered file is absent", () => withBook((book) => {
-    assert.equal(proposals.resolveTarget(book, proposals.parseTarget("outline.volume:4")).relative, "outline/volume-04.md");
+    assert.equal(proposals.resolveTarget(book, proposals.parseTarget("volume-outline:4")).relative, "outline/volume-04.md");
     assert.equal(proposals.resolveTarget(book, proposals.parseTarget("chapter:5")).relative, "chapters/第005章.md");
   }));
 });
@@ -90,7 +99,7 @@ function sha256(text) {
 
 describe("proposal creation", () => {
   it("writes a pending proposal with computed target hashes", () => withBook((book) => {
-    write(book, "settings/characters/林晚.md", "舊內容\n");
+    write(book, "settings/characters/林晚.json", "舊內容\n");
     const record = proposals.createProposal(book, {
       node: "opening.settings",
       items: [
@@ -105,7 +114,7 @@ describe("proposal creation", () => {
     assert.deepEqual(record.items[0].target, { kind: "character", id: "林晚" });
     assert.equal(record.items[0].before_sha256, sha256("舊內容\n"));
     assert.equal(record.items[1].before_sha256, null);
-    assert.equal(record.items[1].path_hint, "settings/world/金手指.md");
+    assert.equal(record.items[1].path_hint, "settings/world/金手指.json");
     assert.ok(existsSync(join(book, ".story/proposals/pending", record.id + ".json")));
 
     assert.deepEqual(proposals.listProposals(book).map((item) => item.id), [record.id]);
@@ -136,8 +145,8 @@ describe("proposal creation", () => {
 
     const file = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/proposal.schema.json");
     const schema = JSON.parse(readFileSync(file, "utf8"));
-    assert.equal(schema.$id, "story-proposal/v1");
-    assert.equal(schema.$defs.item.properties.after.type, "string");
+    assert.equal(schema.$id, "oh-story/proposal/v1");
+    assert.match(schema.$defs.ProposalItem.properties.after.description, /候選值/);
   }));
 });
 
@@ -198,6 +207,7 @@ describe("reject and rejected memory", () => {
 describe("accept", () => {
   it("accepts every item, writes targets and backs up existing files", () => withBook((book) => {
     write(book, "settings/characters/林晚.md", "舊\n");
+    write(book, "settings/characters/林晚.json", "{\n  \"schema_version\": 1,\n  \"kind\": \"character\",\n  \"id\": \"林晚\",\n  \"sections\": {}\n}\n");
     const record = proposals.createProposal(book, {
       node: "opening.settings",
       items: [
@@ -208,8 +218,9 @@ describe("accept", () => {
 
     const result = proposals.acceptProposal(book, record.id, { all: true });
     assert.equal(result.status, "accepted");
-    assert.equal(readFileSync(join(book, "settings/characters/林晚.md"), "utf8"), "新\n");
-    assert.equal(readFileSync(join(book, "settings/world/金手指.md"), "utf8"), "世界\n");
+    assert.equal(JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8")).body, "新\n");
+    assert.equal(readFileSync(join(book, "settings/characters/林晚.md"), "utf8"), "舊\n");
+    assert.equal(JSON.parse(readFileSync(join(book, "settings/world/金手指.json"), "utf8")).body, "世界\n");
     assert.equal(proposals.showProposal(book, record.id).location, "accepted");
     assert.ok(existsSync(join(book, ".story/work/proposal-backup")));
   }));
@@ -228,21 +239,21 @@ describe("accept", () => {
     assert.equal(result.items[0].status, "accepted");
     assert.equal(result.items[1].status, "rejected");
     assert.equal(result.items[1].rejection.reason, "乙先不要");
-    assert.ok(existsSync(join(book, "settings/characters/甲.md")));
-    assert.ok(!existsSync(join(book, "settings/characters/乙.md")));
+    assert.ok(existsSync(join(book, "settings/characters/甲.json")));
+    assert.ok(!existsSync(join(book, "settings/characters/乙.json")));
     assert.equal(proposals.showProposal(book, record.id).location, "pending");
   }));
 
   it("refuses a stale target and writes nothing", () => withBook((book) => {
-    write(book, "settings/characters/甲.md", "原本\n");
+    write(book, "settings/characters/甲.json", "原本\n");
     const record = proposals.createProposal(book, {
       node: "opening.settings",
       items: [{ item_id: "i1", target: "character:甲", op: "replace", after: "提案\n" }],
     });
-    write(book, "settings/characters/甲.md", "別人改過\n");
+    write(book, "settings/characters/甲.json", "別人改過\n");
 
     assert.throws(() => proposals.acceptProposal(book, record.id, { all: true }), /衝突/);
-    assert.equal(readFileSync(join(book, "settings/characters/甲.md"), "utf8"), "別人改過\n");
+    assert.equal(readFileSync(join(book, "settings/characters/甲.json"), "utf8"), "別人改過\n");
     assert.equal(proposals.showProposal(book, record.id).location, "pending");
   }));
 
@@ -271,15 +282,15 @@ describe("section pool", () => {
     const first = proposals.createProposal(book, {
       node: "opening.settings",
       items: [
-        { item_id: "i1", target: "character:林晚", section: "interior", op: "replace", after: "內向\n" },
+        { item_id: "i1", target: "character:林晚", section: "psyche", op: "replace", after: { summary: "內向", fears: ["被看穿"] } },
         { item_id: "i2", target: "character:林晚", section: "voice", op: "replace", after: "冷淡\n" },
       ],
     });
     proposals.acceptProposal(book, first.id, { items: ["i1"], reason: "聲音之後再定" });
 
     const pool = proposals.poolFor(book, proposals.parseTarget("character:林晚"));
-    assert.equal(pool.sections.interior.current, "內向\n");
-    assert.equal(pool.sections.interior.accepted_pool.length, 1);
+    assert.deepEqual(pool.sections.psyche.current, { summary: "內向", fears: ["被看穿"] });
+    assert.equal(pool.sections.psyche.accepted_pool.length, 1);
     assert.equal(pool.sections.voice.accepted_pool.length, 0);
     assert.equal(pool.sections.voice.candidates[0].status, "rejected");
     assert.equal(pool.sections.voice.candidates[0].reason, "聲音之後再定");
@@ -290,6 +301,151 @@ describe("section pool", () => {
       node: "opening.settings",
       items: [{ item_id: "i1", target: "character:林晚", section: "nope", op: "replace", after: "x\n" }],
     }), /section/);
+  }));
+
+  it("derives sections from each kind's schema", () => withBook((book) => {
+    const record = proposals.createProposal(book, {
+      node: "opening.settings",
+      items: [
+        { item_id: "i1", target: "world:金手指", section: "laws", op: "create", after: "一次只能用一次\n" },
+        { item_id: "i2", target: "world:金手指", section: "cost", op: "create", after: "用過要休息\n" },
+      ],
+    });
+    proposals.acceptProposal(book, record.id, { items: ["i1"], reason: "代價再想" });
+    const pool = proposals.poolFor(book, proposals.parseTarget("world:金手指"));
+    assert.equal(pool.sections.laws.current, "一次只能用一次\n");
+    assert.equal(pool.sections.cost.accepted_pool.length, 0);
+    assert.equal(pool.sections.cost.candidates[0].status, "rejected");
+  }));
+});
+
+describe("faction documents", () => {
+  it("accepts structured faction sections and materializes them", () => withBook((book) => {
+    const record = proposals.createProposal(book, {
+      node: "opening.settings",
+      items: [
+        { item_id: "i1", target: "faction:house_baenre", section: "identity", op: "create", after: { name: "巴恩爾家", form: "house", rank_id: "matron_mother" } },
+        { item_id: "i2", target: "faction:house_baenre", section: "succession", op: "create", after: { law: "matrilineal_first_female", rival_ids: ["character:quarra"] } },
+      ],
+    });
+    proposals.acceptProposal(book, record.id, { items: ["i1"], reason: "繼承法再議" });
+
+    const pool = proposals.poolFor(book, proposals.parseTarget("faction:house_baenre"));
+    assert.deepEqual(pool.sections.identity.current, { name: "巴恩爾家", form: "house", rank_id: "matron_mother" });
+    assert.equal(pool.sections.succession.accepted_pool.length, 0);
+
+    proposals.materialize(book, proposals.parseTarget("faction:house_baenre"), { apply: true });
+    const document = JSON.parse(readFileSync(join(book, "settings/factions/house_baenre.json"), "utf8"));
+    assert.equal(document.kind, "faction");
+    assert.deepEqual(document.sections.identity, { name: "巴恩爾家", form: "house", rank_id: "matron_mother" });
+    assert.equal(document.sections.succession, undefined);
+
+    const factionSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/faction.schema.json"), "utf8"));
+    assert.deepEqual(require(join(scripts, "json-schema.js")).validate(factionSchema, document), []);
+  }));
+});
+
+describe("structured kinds", () => {
+  it("derives structured sections for world and synopsis", () => {
+    assert.ok(proposals.sectionsFor("world").includes("laws"));
+    assert.ok(proposals.sectionsFor("synopsis").includes("arc"));
+    assert.ok(proposals.sectionsFor("book-outline").includes("volumes"));
+    assert.ok(proposals.sectionsFor("chapter-card").includes("beats"));
+    assert.ok(proposals.sectionsFor("scene-plan").includes("scenes"));
+    assert.ok(proposals.sectionsFor("prose-style").includes("voice"));
+    assert.ok(proposals.sectionsFor("relationship-map").includes("edges"));
+    assert.ok(proposals.sectionsFor("visual-setting").includes("characters"));
+    assert.ok(proposals.sectionsFor("image-prompt-set").includes("entries"));
+    assert.ok(proposals.sectionsFor("tracking-knowledge").includes("source"));
+  });
+
+  it("materializes a chapter card with core refs", () => withBook((book) => {
+    const record = proposals.createProposal(book, {
+      node: "opening.chapter-outlines",
+      items: [{ item_id: "i1", target: "chapter-card:3", section: "beats", op: "create", after: [{ beat: "發現密信", turn: true }] }],
+    });
+    proposals.acceptProposal(book, record.id, { all: true });
+    proposals.materialize(book, proposals.parseTarget("chapter-card:3"), { apply: true });
+    const document = JSON.parse(readFileSync(join(book, "outline/chapter-003.json"), "utf8"));
+    assert.equal(document.kind, "chapter-card");
+    assert.deepEqual(document.sections.beats, [{ beat: "發現密信", turn: true }]);
+
+    const cardSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json"), "utf8"));
+    const coreSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json"), "utf8"));
+    const refs = { "oh-story/core/v1": coreSchema };
+    assert.deepEqual(require(join(scripts, "json-schema.js")).validate(cardSchema, document, cardSchema, "$", refs), []);
+  }));
+
+  it("materializes a premise with structured sections", () => withBook((book) => {
+    const record = proposals.createProposal(book, {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "premise", section: "direction", op: "replace", after: { genre: "黑暗奇幻", audience: "general" } }],
+    });
+    proposals.acceptProposal(book, record.id, { all: true });
+    proposals.materialize(book, proposals.parseTarget("premise"), { apply: true });
+    const document = JSON.parse(readFileSync(join(book, "settings/premise.json"), "utf8"));
+    assert.equal(document.kind, "premise");
+    assert.equal(document.id, null);
+    assert.deepEqual(document.sections.direction, { genre: "黑暗奇幻", audience: "general" });
+    const premiseSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/premise.schema.json"), "utf8"));
+    assert.deepEqual(require(join(scripts, "json-schema.js")).validate(premiseSchema, document), []);
+  }));
+});
+
+describe("tracking targets", () => {
+  it("addresses ledger entries without writing the ledger", () => withBook((book) => {
+    write(book, "tracking/_tracking-state.json", "{}\n");
+    for (const text of [
+      "tracking-event:E001",
+      "tracking-knowledge:lin_wan/K001",
+      "tracking-secret:S001",
+      "tracking-promise:F001",
+      "tracking-relation:lin_wan/jiang_chen",
+      "tracking-character-state:lin_wan",
+      "tracking-open-thread:T001",
+    ]) {
+      const resolved = proposals.resolveTarget(book, proposals.parseTarget(text));
+      assert.equal(resolved.relative, "tracking/_tracking-state.json", text);
+      assert.equal(resolved.apply, "tracking", text);
+    }
+
+    const record = proposals.createProposal(book, {
+      node: "volume.settings-backfill",
+      items: [{ item_id: "i1", target: "tracking-event:E001", op: "replace", after: "更新後的事件\n" }],
+    });
+    assert.throws(() => proposals.acceptProposal(book, record.id, { all: true }), /tracking_commit/);
+    assert.equal(readFileSync(join(book, "tracking/_tracking-state.json"), "utf8"), "{}\n");
+  }));
+});
+
+describe("tracking views", () => {
+  it("projects ledger entries to tracking targets without writing", () => withBook((book) => {
+    write(book, "tracking/_tracking-state.json", JSON.stringify({
+      last_chapter: 2,
+      timeline_events: [{ id: "E001", story_time: "第一天", objective_fact: "戲台失火", characters: ["林晚"] }],
+      foreshadow: [{ id: "F001", summary: "密信", status: "已埋" }],
+      character_snapshots: {
+        林晚: { knowledge: ["知道密信"], open_threads: ["找兇手"], relationships: ["與江晨互相利用"] },
+      },
+    }, null, 2) + "\n");
+    write(book, "tracking/personal/lin_wan.json", JSON.stringify({
+      character: "lin_wan",
+      secrets: ["她簽過放棄書"],
+      relations: [{ to: "jiang_chen", kind: "ally" }],
+    }, null, 2) + "\n");
+
+    const views = proposals.trackingViews(book);
+    const byTarget = Object.fromEntries(views.map((entry) => [proposals.formatTarget(entry.target), entry]));
+    assert.equal(byTarget["tracking-event:E001"].value.objective_fact, "戲台失火");
+    assert.equal(byTarget["tracking-promise:F001"].value.summary, "密信");
+    assert.equal(byTarget["tracking-character-state:林晚"].value.knowledge[0], "知道密信");
+    assert.equal(byTarget["tracking-knowledge:林晚/K001"].value.fact, "知道密信");
+    assert.equal(byTarget["tracking-open-thread:林晚/T001"].value.summary, "找兇手");
+    assert.equal(byTarget["tracking-secret:lin_wan/S001"].value, "她簽過放棄書");
+    assert.equal(byTarget["tracking-relation:lin_wan/personal-R001"].value.kind, "ally");
+
+    const onlyEvents = proposals.trackingViews(book, { type: "tracking-event" });
+    assert.deepEqual(onlyEvents.map((entry) => proposals.formatTarget(entry.target)), ["tracking-event:E001"]);
   }));
 });
 
@@ -307,7 +463,7 @@ describe("node decisions", () => {
     proposals.acceptProposal(book, second.id, { all: true });
     proposals.createProposal(book, {
       node: "opening.book-outline",
-      items: [{ item_id: "i1", target: "outline.book", op: "replace", after: "c\n" }],
+      items: [{ item_id: "i1", target: "book-outline", op: "replace", after: "c\n" }],
     });
 
     const decisions = proposals.nodeDecisions(book);
@@ -324,7 +480,7 @@ describe("materialize", () => {
     const record = proposals.createProposal(book, {
       node: "opening.settings",
       items: [
-        { item_id: "i1", target: "character:林晚", section: "interior", op: "replace", after: "內向\n" },
+        { item_id: "i1", target: "character:林晚", section: "psyche", op: "replace", after: { summary: "內向", fears: ["被看穿"] } },
         { item_id: "i2", target: "character:林晚", section: "voice", op: "replace", after: "冷淡\n" },
       ],
     });
@@ -332,13 +488,13 @@ describe("materialize", () => {
 
     const dry = proposals.materialize(book, proposals.parseTarget("character:林晚"));
     assert.equal(dry.path, "settings/characters/林晚.json");
-    assert.equal(existsSync(join(book, dry.path)), false);
+    assert.deepEqual(dry.document.sections, { psyche: { summary: "內向", fears: ["被看穿"] } });
 
     proposals.materialize(book, proposals.parseTarget("character:林晚"), { apply: true });
     const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
     assert.equal(document.kind, "character");
     assert.equal(document.id, "林晚");
-    assert.deepEqual(document.sections, { interior: "內向\n" });
+    assert.deepEqual(document.sections, { psyche: { summary: "內向", fears: ["被看穿"] } });
     assert.equal(document.sections.voice, undefined);
   }));
 
@@ -355,20 +511,22 @@ describe("materialize", () => {
 
     const volume = proposals.createProposal(book, {
       node: "opening.volume-outline",
-      items: [{ item_id: "i1", target: "outline.volume:2", op: "create", after: "第二卷\n" }],
+      items: [{ item_id: "i1", target: "volume-outline:2", op: "create", after: "第二卷\n" }],
     });
     proposals.acceptProposal(book, volume.id, { all: true });
-    proposals.materialize(book, proposals.parseTarget("outline.volume:2"), { apply: true });
+    proposals.materialize(book, proposals.parseTarget("volume-outline:2"), { apply: true });
     const outline = JSON.parse(readFileSync(join(book, "outline/volume-02.json"), "utf8"));
-    assert.equal(outline.kind, "outline.volume");
+    assert.equal(outline.kind, "volume-outline");
     assert.equal(outline.id, "2");
     assert.equal(outline.body, "第二卷\n");
+    const volumeSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/volume-outline.schema.json"), "utf8"));
+    assert.deepEqual(require(join(scripts, "json-schema.js")).validate(volumeSchema, outline), []);
   }));
 
   it("is idempotent and refuses kinds without a document path", () => withBook((book) => {
     const record = proposals.createProposal(book, {
       node: "opening.settings",
-      items: [{ item_id: "i1", target: "world:金手指", section: "rules", op: "create", after: "只能用一次\n" }],
+      items: [{ item_id: "i1", target: "world:金手指", section: "laws", op: "create", after: [{ statement: "只能用一次" }] }],
     });
     proposals.acceptProposal(book, record.id, { all: true });
     const target = proposals.parseTarget("world:金手指");
@@ -394,7 +552,7 @@ describe("cli", () => {
     const id = JSON.parse(pending).id;
 
     assert.equal(proposals.main(["accept", "--book", book, "--id", id, "--all"]), 0);
-    assert.equal(readFileSync(join(book, "settings/synopsis.md"), "utf8"), "梗概\n");
+    assert.equal(JSON.parse(readFileSync(join(book, "settings/synopsis.json"), "utf8")).body, "梗概\n");
     assert.equal(proposals.main(["nope"]), 2);
   }));
 });

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-character",
+  "id": "吴伟",
+  "sections": {
+    "identity": "账号被永久封禁的自媒体黑博主",
+    "location": "未明确",
+    "goal": "在法律追责下自保",
+    "state": "造谣江晨失败，被全网反噬并收到公诉通知",
+    "abilities_resources": [
+      "无"
+    ],
+    "relationships": [
+      "与江晨敌对，但舆论战已彻底落败"
+    ],
+    "knowledge": [
+      "自己的造谣视频和广告利益链已经成为追责证据"
+    ],
+    "open_threads": [
+      "寻衅滋事公诉的最终结果尚未交代"
+    ],
+    "header": {
+      "title": "吴伟",
+      "state_revision": 0,
+      "through_chapter": 20
+    }
+  }
+}

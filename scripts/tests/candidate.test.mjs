@@ -54,7 +54,7 @@ describe("candidate storage", () => {
     assert.match(record.id, /^c-[a-z0-9]+-[0-9a-f]+$/);
     assert.equal(record.target, TARGET);
     assert.equal(record.source, "ai");
-    assert.ok(record.createdAt);
+    assert.ok(record.created_at);
 
     const listed = candidates.listCandidates(book);
     assert.equal(listed.length, 1);
@@ -64,7 +64,7 @@ describe("candidate storage", () => {
       [record.id],
     );
     assert.deepEqual(candidates.listCandidates(book, { target: "chapters/ch-001.md" }), []);
-    assert.equal(candidates.showCandidate(book, record.id).content, "新內容\n");
+    assert.equal(candidates.showCandidate(book, record.id).text, "新內容\n");
   }));
 
   it("treats two saves of identical content as two candidates", () => withBook((book) => {
@@ -76,7 +76,7 @@ describe("candidate storage", () => {
     assert.equal(candidates.listCandidates(book).length, 2);
     assert.equal(candidateFiles(book).length, 2);
     for (const record of candidates.listCandidates(book)) {
-      assert.equal(record.content, "同樣的內容\n");
+      assert.equal(record.text, "同樣的內容\n");
     }
   }));
 

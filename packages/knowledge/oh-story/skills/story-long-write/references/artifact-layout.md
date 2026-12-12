@@ -158,6 +158,10 @@ node {skill 根}/scripts/migrate-layout.js --project {書目錄} --apply    # �
 
 - 只做改名，不改檔案內容；正文一字不動。
 - 目標已存在、或新舊並存時，該項跳過並列入 conflicts，退出碼 1。
+- 大綱 Markdown 轉 JSON：`node {skill 根}/scripts/outline_migrate.js migrate --book {書目錄} [--apply] [--force]`；`.md` 不改不刪。
+- 大綱 JSON 結構化：`node {skill 根}/scripts/outline_migrate.js structure --book {書目錄} --target <kind>[:<id>] [--apply]`；支援 `book-outline`、`volume-outline`、`chapter-card`、`scene-plan`，未對應的內容留在 `body`，不丟棄。
+- 追蹤視圖轉 JSON：`node {skill 根}/scripts/tracking_migrate.js migrate --book {書目錄} [--apply] [--force]`；`.md` 不改不刪，`_tracking-state.json` 主帳不動。
+- 遷移覆蓋審計：`node {skill 根}/scripts/migration_audit.js --book {書目錄} [--json]`；列出沒有 JSON 兄弟的 Markdown（設定、大綱、追蹤），有缺就退出 1。
 - **symlink 層跳過並警告**：`設定/`、`大綱/` 這類指到 `wiki-root/raw/` 的連結，改名等於把實體檔搬出 raw 樹；工具只回報，不動它。要搬就搬實體目標，再把連結指過去。
 - 遷移後要人工處理的引用：工作區 `AGENTS.md`、wiki 頁、書內互相引用的 Markdown 連結、以及任何寫死的絕對路徑。工具會把含舊名的檔案列成 warnings，不自動改。
 - 回滾：改名是逐項可逆的；先抄一份目錄清單（工具輸出的 plan 即清單）再 `--apply`。

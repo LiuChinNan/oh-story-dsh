@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/image-prompt-set/v1",
+  "title": "image prompt set document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "id", "sections"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "image-prompt-set" },
+    "id": { "type": ["string", "null"] },
+    "body": { "type": "string" },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entries": { "type": "array", "items": { "$ref": "#/$defs/Prompt" } },
+        "style": { "$ref": "#/$defs/Style" },
+        "notes": { "$ref": "oh-story/core/v1#/$defs/Notes" }
+      }
+    }
+  },
+  "$defs": {
+    "Prompt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "prompt"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^IMG-[0-9]+(_v[0-9]+)?$" },
+        "prompt": { "type": "string", "minLength": 1 },
+        "negative": { "type": "string" },
+        "refs": { "type": "array", "items": { "type": "string" } },
+        "target": { "$ref": "oh-story/core/v1#/$defs/Ref" }
+      }
+    },
+    "Style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "summary": { "type": "string" },
+        "palette": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

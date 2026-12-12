@@ -60,6 +60,19 @@ describe("json-schema validator", () => {
     assert.equal(validate(choice, { a: "x", c: 1 }).length, 1);
   });
 
+  it("resolves external refs from a registry", () => {
+    const core = { $id: "oh-story/core/v1", $defs: { Text: { type: "string", minLength: 2 } } };
+    const schema = {
+      type: "object",
+      additionalProperties: false,
+      properties: { name: { $ref: "oh-story/core/v1#/$defs/Text" } },
+    };
+    const refs = { "oh-story/core/v1": core };
+    assert.deepEqual(validate(schema, { name: "ab" }, schema, "$", refs), []);
+    assert.equal(validate(schema, { name: "a" }, schema, "$", refs).length, 1);
+    assert.throws(() => validate(schema, { name: "ab" }, schema, "$", {}), /未知的 \$ref/);
+  });
+
   it("throws SchemaError with every error attached", () => {
     assert.throws(() => assertValid(schema, { kind: "c" }, "提案"), (error) => {
       assert.ok(error instanceof SchemaError);

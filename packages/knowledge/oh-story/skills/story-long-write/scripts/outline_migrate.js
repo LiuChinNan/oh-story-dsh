@@ -1,0 +1,772 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * outline_migrate.js - wrap Markdown outline documents as JSON.
+ *
+ * Every outline Markdown file becomes one JSON document next to it:
+ *   outline/outline.md          -> outline/outline.json          (book-outline, id null)
+ *   outline/volume-01.md        -> outline/volume-01.json        (volume-outline, id "1")
+ *   outline/chapter-001.md      -> outline/chapter-001.json      (chapter-card, id "1")
+ *   outline/storyboard-001.md   -> outline/storyboard-001.json   (scene-plan, id "1")
+ *
+ * The Markdown body is preserved verbatim in `body`; sections stay empty
+ * until a structure pass runs. The .md file is never changed or deleted.
+ * An existing JSON file is never overwritten unless it is identical
+ * (unchanged) or --force is given (update).
+ *
+ * CLI:
+ *   node outline_migrate.js migrate --book <dir> [--apply] [--force] [--json]
+ *
+ * Exit codes: 0 ok, 1 invalid/conflict, 2 usage error.
+ */
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const fsSafe = require('./fs-safe.js');
+const layoutModule = require('./layout.js');
+
+const SCHEMA = 'story-outline-migrate/v1';
+
+class OutlineMigrateError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'OutlineMigrateError';
+  }
+}
+
+class UsageError extends OutlineMigrateError {
+  constructor(message) {
+    super(message);
+    this.name = 'UsageError';
+  }
+}
+
+function isDir(target) {
+  try {
+    return fs.statSync(target).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+function isFile(target) {
+  try {
+    return fs.statSync(target).isFile();
+  } catch {
+    return false;
+  }
+}
+
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function pad(value, width) {
+  return String(value).padStart(width, '0');
+}
+
+function requireBook(book) {
+  if (typeof book !== 'string' || !book.trim()) throw new UsageError('缺少 --book');
+  const root = path.resolve(book);
+  if (!isDir(root)) throw new OutlineMigrateError('書目錄不存在：' + root);
+  return root;
+}
+
+const KINDS = [
+  {
+    kind: 'book-outline',
+    singleton: true,
+    patterns: [/^outline\.md$/u, /^大綱\.md$/u, /^大纲\.md$/u],
+    file: () => 'outline',
+  },
+  {
+    kind: 'volume-outline',
+    patterns: [/^volume-(\d{1,3})\.md$/u, /^卷綱_第(\d{1,3})卷\.md$/u, /^卷纲_第(\d{1,3})卷\.md$/u],
+    file: (number) => 'volume-' + pad(number, 2),
+  },
+  {
+    kind: 'chapter-card',
+    patterns: [/^chapter-(\d{1,4})\.md$/u, /^細綱_第(\d{1,4})章\.md$/u, /^细纲_第(\d{1,4})章\.md$/u],
+    file: (number) => 'chapter-' + pad(number, 3),
+  },
+  {
+    kind: 'scene-plan',
+    patterns: [/^storyboard-(\d{1,4})\.md$/u, /^分鏡_第(\d{1,4})章\.md$/u, /^分镜_第(\d{1,4})章\.md$/u],
+    file: (number) => 'storyboard-' + pad(number, 3),
+  },
+];
+
+/** Match one outline Markdown name to its kind, id and canonical JSON stem. */
+function matchKind(name) {
+  for (const entry of KINDS) {
+    for (const pattern of entry.patterns) {
+      const match = pattern.exec(name);
+      if (!match) continue;
+      if (entry.singleton) return { kind: entry.kind, id: null, file: entry.file() };
+      const number = Number(match[1]);
+      if (!Number.isInteger(number) || number < 1) return undefined;
+      return { kind: entry.kind, id: String(number), file: entry.file(number) };
+    }
+  }
+  return undefined;
+}
+
+/** Plan or apply the Markdown -> JSON migration. Returns one row per document. */
+function migrateOutline(book, options = {}) {
+  const root = requireBook(book);
+  const layout = layoutModule.resolveBookLayout(root);
+  const dir = layout.dir('outline');
+  if (!isDir(dir)) return [];
+  const rows = [];
+  const names = fs.readdirSync(dir)
+    .filter((name) => name.endsWith('.md') && isFile(path.join(dir, name)))
+    .sort((left, right) => left.localeCompare(right));
+  for (const name of names) {
+    const match = matchKind(name);
+    if (!match) continue;
+    const source = path.join(dir, name);
+    const target = path.join(dir, match.file + '.json');
+    const text = fs.readFileSync(source, 'utf8');
+    const document = { schema_version: 1, kind: match.kind, id: match.id, body: text, sections: {} };
+    const targetText = JSON.stringify(document, null, 2) + '\n';
+    let action = 'create';
+    if (isFile(target)) action = fs.readFileSync(target, 'utf8') === targetText ? 'unchanged' : 'conflict';
+    if (action === 'conflict' && options.force === true) action = 'update';
+    if (options.apply === true && (action === 'create' || action === 'update')) {
+      fsSafe.writeAtomic(target, targetText);
+    }
+    rows.push({
+      kind: match.kind,
+      id: match.id,
+      from: layout.rel(source),
+      to: layout.rel(target),
+      action,
+    });
+  }
+  return rows;
+}
+
+// ---------------------------------------------------------------------------
+// Structure pass: Markdown body -> declared sections.
+// ---------------------------------------------------------------------------
+
+const MIGRATION_MAP = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'migration-map.json'), 'utf8'));
+
+function aliasesFor(entry) {
+  const aliases = {};
+  for (const [source, target] of Object.entries(entry?.headings ?? {})) (aliases[target] ??= []).push(source);
+  return aliases;
+}
+
+const VOLUME_ALIASES = aliasesFor(MIGRATION_MAP.outline?.['volume-outline']);
+
+function headingKey(heading) {
+  return String(heading).replace(/[（(].*$/u, '').trim().toLowerCase();
+}
+
+function volumeSectionKey(name) {
+  const key = headingKey(name);
+  for (const [id, names] of Object.entries(VOLUME_ALIASES)) {
+    if (names.some((candidate) => candidate.toLowerCase() === key)) return id;
+  }
+  return null;
+}
+
+function splitMarkdownSections(body) {
+  const sections = [];
+  let current = { heading: null, lines: [] };
+  for (const line of String(body).split(/\r?\n/u)) {
+    const match = /^#{1,6}\s+(.+?)\s*$/u.exec(line);
+    if (match) {
+      if (current.heading !== null || current.lines.some((item) => item.trim())) sections.push(current);
+      current = { heading: match[1].trim(), lines: [] };
+    } else {
+      current.lines.push(line);
+    }
+  }
+  if (current.heading !== null || current.lines.some((item) => item.trim())) sections.push(current);
+  return sections;
+}
+
+function sectionText(section) {
+  return section.lines.join('\n').trim();
+}
+
+/** Map volume headings and table rows into sections; unmapped lines stay in body. */
+function structureVolume(document) {
+  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  const sections = { ...(document.sections ?? {}) };
+  const remainder = [];
+  for (const section of splitMarkdownSections(document.body)) {
+    const text = sectionText(section);
+    const direct = section.heading === null ? null : volumeSectionKey(section.heading);
+    if (direct !== null && text) {
+      sections[direct] = sections[direct] ? sections[direct] + '\n\n' + text : text;
+      continue;
+    }
+    const leftover = [];
+    let block = [];
+    const flush = () => {
+      if (block.length === 0) return;
+      const rows = tableRows(block);
+      const header = rows[0] ?? [];
+      const column = (...names) => header.findIndex((cell) => names.some((name) => headingKey(cell) === headingKey(name)));
+      let handled = false;
+      const plotColumn = column('关键情节', '關鍵情節', '情节', '情節');
+      if (plotColumn >= 0) {
+        const position = column('归一化位置', '正規化位置', '位置');
+        const chapter = column('本卷章', '卷章', '章節');
+        const type = column('类型', '類型');
+        const points = rows.slice(1).map((row) => ({
+          position: position < 0 ? '' : row[position] ?? '',
+          chapter: chapter < 0 ? '' : row[chapter] ?? '',
+          plot: row[plotColumn] ?? '',
+          type: type < 0 ? '' : row[type] ?? '',
+        })).filter((point) => point.plot);
+        if (points.length) {
+          sections.key_points = [...(sections.key_points ?? []), ...points];
+          handled = true;
+        }
+      }
+      const pressureChapter = column('章');
+      const pressureLevel = column('压力级', '壓力級');
+      if (!handled && pressureChapter >= 0 && pressureLevel >= 0) {
+        const role = column('章节定位', '章節定位');
+        const intensity = column('情绪强度', '情緒強度');
+        const note = column('说明', '說明');
+        const pressureRows = rows.slice(1).map((row) => ({
+          chapter: Number(row[pressureChapter]),
+          role: role < 0 ? '' : row[role] ?? '',
+          pressure: Number(row[pressureLevel]) || 0,
+          intensity: intensity < 0 ? 0 : Number(row[intensity]) || 0,
+          note: note < 0 ? '' : row[note] ?? '',
+        })).filter((row) => Number.isInteger(row.chapter) && row.chapter > 0);
+        if (pressureRows.length) {
+          sections.chapter_pressure = [...(sections.chapter_pressure ?? []), ...pressureRows];
+          handled = true;
+        }
+      }
+      const promiseColumn = column('伏筆 ID', '伏笔 ID', '伏筆', '伏笔');
+      if (!handled && promiseColumn >= 0) {
+        const summaryColumn = column('內容摘要', '内容摘要', '摘要');
+        const priorityColumn = column('優先級', '优先级');
+        const plannedColumn = column('預計回收時機', '预计回收时机', '回收時機');
+        const payoffs = rows.slice(1).map((row) => ({
+          promise_id: row[promiseColumn] ?? '',
+          summary: summaryColumn < 0 ? '' : row[summaryColumn] ?? '',
+          priority: priorityColumn < 0 ? '' : row[priorityColumn] ?? '',
+          planned_at: plannedColumn < 0 ? '' : row[plannedColumn] ?? '',
+        })).filter((item) => item.promise_id);
+        if (payoffs.length) {
+          sections.foreshadow_payoffs = [...(sections.foreshadow_payoffs ?? []), ...payoffs];
+          handled = true;
+        }
+      }
+      if (!handled && rows.length > 1 && rows[0].length === 5 && /第\s*\d/u.test(rows[0][1] ?? '')) {
+        sections.payoff_cycles = [...(sections.payoff_cycles ?? []), ...rows.map((row) => ({
+          cycle: row[0] ?? '',
+          chapters: row[1] ?? '',
+          trigger: row[2] ?? '',
+          chain: row[3] ?? '',
+          kind: row[4] ?? '',
+        }))];
+        handled = true;
+      }
+      if (!handled) {
+        for (const line of block) {
+          const match = /^\s*\|(.+)\|\s*$/u.exec(line);
+          if (!match) {
+            leftover.push(line);
+            continue;
+          }
+          const cells = match[1].split('|').map((cell) => cell.trim());
+          if (cells.every((cell) => cell === '' || /^:?-{2,}:?$/u.test(cell))) continue;
+          const key = volumeSectionKey(cells[0]);
+          const value = cells.slice(1).join('｜').trim();
+          if (key !== null && value) sections[key] = value;
+          else leftover.push(line);
+        }
+      }
+      block = [];
+    };
+    for (const line of section.lines) {
+      if (/^\s*\|.*\|\s*$/u.test(line)) {
+        block.push(line);
+        continue;
+      }
+      flush();
+      if (line.trim()) leftover.push(line);
+    }
+    flush();
+    if (leftover.length) remainder.push(leftover.join('\n'));
+  }
+  const kept = [];
+  let collecting = null;
+  for (const line of remainder.flatMap((entry) => entry.split('\n'))) {
+    if (/^(占比|風險標記|风险标记|題材|题材)[：:]/u.test(line) || /^>\s*注[：:]/u.test(line)) {
+      sections.balance = sections.balance ? sections.balance + '\n' + line : line;
+      continue;
+    }
+    const planEntry = /^- \*\*(第[^*]+章)\*\*\s*[：:]\s*(.+)$/u.exec(line);
+    if (planEntry) {
+      const plan = { ...(sections.next_volume_plan ?? {}) };
+      plan.entries = [...(plan.entries ?? []), { chapters: planEntry[1].trim(), summary: planEntry[2].trim() }];
+      sections.next_volume_plan = plan;
+      continue;
+    }
+    const planNote = /^>\s*((?:候選|候选).+)$/u.exec(line);
+    if (planNote) {
+      sections.next_volume_plan = { ...(sections.next_volume_plan ?? {}), note: planNote[1].trim() };
+      continue;
+    }
+    const bold = /^\*\*(.+?)\*\*[：:]\s*(.*)$/u.exec(line)
+      ?? /^\*\*(.+?)[：:]\s*(.*?)\*\*\s*$/u.exec(line);
+    if (bold) {
+      collecting = volumeSectionKey(bold[1]);
+      const value = bold[2].trim();
+      if (collecting !== null && value) {
+        sections[collecting] = sections[collecting] ? sections[collecting] + '\n\n' + value : value;
+      }
+      if (collecting !== null) continue;
+    }
+    if (line.trim().startsWith('|') || line.trim() === '---') collecting = null;
+    if (collecting !== null && line.trim()) {
+      sections[collecting] = sections[collecting] ? sections[collecting] + '\n' + line : line;
+      continue;
+    }
+    kept.push(line);
+  }
+  const next = { ...document, sections };
+  const rest = kept.join('\n').trim();
+  if (rest) next.body = rest;
+  else delete next.body;
+  return next;
+}
+
+function tableRows(lines) {
+  const rows = [];
+  for (const line of lines) {
+    const match = /^\s*\|(.+)\|\s*$/u.exec(line);
+    if (!match) continue;
+    const cells = match[1].split('|').map((cell) => cell.trim());
+    if (cells.every((cell) => cell === '' || /^:?-{2,}:?$/u.test(cell))) continue;
+    rows.push(cells);
+  }
+  return rows;
+}
+
+function bulletLines(lines) {
+  return lines.map((line) => /^\s*[-*]\s*(.+)$/u.exec(line)?.[1].trim()).filter(Boolean);
+}
+
+function firstLine(text) {
+  return text.split(/\r?\n/u).find((line) => line.trim())?.trim() ?? '';
+}
+
+function characterNames(layout) {
+  const dir = layout.dir('settings.characters');
+  if (!isDir(dir)) return new Set();
+  return new Set(fs.readdirSync(dir)
+    .filter((name) => name.endsWith('.md') || name.endsWith('.json'))
+    .map((name) => name.replace(/\.(md|json)$/u, '')));
+}
+
+const BOOK_ALIASES = aliasesFor(MIGRATION_MAP.outline?.['book-outline']);
+
+const CARD_ALIASES = aliasesFor(MIGRATION_MAP.outline?.['chapter-card']);
+
+const SCENE_ALIASES = aliasesFor(MIGRATION_MAP.outline?.['scene-plan']);
+
+function aliasedKey(aliases, heading) {
+  const key = headingKey(heading);
+  for (const [id, names] of Object.entries(aliases)) {
+    if (names.some((candidate) => candidate.toLowerCase() === key)) return id;
+  }
+  return null;
+}
+
+function labelNumber(value) {
+  if (/^\d+$/u.test(value)) return Number(value);
+  const digits = { 零: 0, 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+  if (value === '十') return 10;
+  const ten = value.indexOf('十');
+  if (ten >= 0) {
+    const before = ten === 0 ? 1 : digits[value[ten - 1]];
+    const after = ten === value.length - 1 ? 0 : digits[value[ten + 1]];
+    return before * 10 + after;
+  }
+  return digits[value];
+}
+
+function structureBookOutline(document) {
+  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  const sections = { ...(document.sections ?? {}) };
+  const remainder = [];
+  for (const section of splitMarkdownSections(document.body)) {
+    const key = section.heading === null ? null : aliasedKey(BOOK_ALIASES, section.heading);
+    const text = sectionText(section);
+    const volumeHeading = section.heading === null ? null : /^第\s*([一二三四五六七八九十百\d]+)\s*卷\s*[：:]\s*(.+)$/u.exec(section.heading);
+    if (volumeHeading) {
+      (sections.volumes ??= []).push({
+        number: labelNumber(volumeHeading[1]),
+        title: volumeHeading[2].trim(),
+        premise: text,
+        chapter_range: '',
+      });
+    } else if (key === 'summary' && text) {
+      sections.summary = text;
+    } else if (key === 'rhythm' && text) {
+      sections.rhythm = text;
+    } else if (key === 'lines') {
+      const lines = tableRows(section.lines)
+        .filter((row) => row[0] && row[0] !== '線' && row[0] !== '线')
+        .map((row) => ({ id: row[0], text: row[1] ?? '', function: row[2] ?? '' }));
+      if (lines.length) sections.lines = lines;
+    } else if (key === 'notes' && text) {
+      sections.notes = { ...(sections.notes ?? {}), text };
+    } else if (key === 'threads') {
+      const threads = bulletLines(section.lines).map((line, index) => {
+        const idMatch = /^([A-Za-z]\d+)\s*[：:]\s*(.+)$/u.exec(line);
+        const rest = idMatch ? idMatch[2] : line;
+        const id = idMatch ? idMatch[1] : 'P' + String(index + 1).padStart(2, '0');
+        const [promise, payoff] = rest.split(/[｜|：:]/u).map((part) => part.trim());
+        return { id, promise, payoff };
+      }).filter((thread) => thread.promise);
+      if (threads.length) sections.threads = threads;
+    } else if (key === 'volumes') {
+      const volumes = [];
+      for (const row of tableRows(section.lines)) {
+        const number = Number(row[0]);
+        if (!Number.isInteger(number) || number < 1 || !row[1]) continue;
+        volumes.push({ number, title: row[1], premise: row[2] ?? '', chapter_range: row[3] ?? '' });
+      }
+      if (volumes.length) sections.volumes = volumes;
+    } else if (text) {
+      remainder.push(section.heading === null ? text : '## ' + section.heading + '\n' + text);
+    }
+  }
+  const next = { ...document, sections };
+  const rest = remainder.join('\n\n').trim();
+  if (rest) next.body = rest;
+  else delete next.body;
+  return next;
+}
+
+function absorbCardLine(line, sections) {
+  const top = /^- ([^：:]+)：\s*(.*)$/u.exec(line);
+  if (top === null) return false;
+  const key = aliasedKey(CARD_ALIASES, top[1]);
+  const value = top[2].trim();
+  if (key === 'goal') {
+    if (value) sections.goal = value;
+  } else if (key === 'emotion_start') {
+    if (value) sections.emotion = { ...(sections.emotion ?? {}), start: value };
+  } else if (key === 'emotion_end') {
+    if (value) sections.emotion = { ...(sections.emotion ?? {}), end: value };
+  } else if (key === 'foreshadow_hold') {
+    if (value) (sections.foreshadow ??= []).push({ action: 'hold', note: value });
+  } else if (key === 'stop_point') {
+    if (value) sections.stop_point = value;
+  } else if (key === 'stage') {
+    if (value) sections.stage = value;
+  } else if (key === 'word_basis') {
+    if (value) sections.word_basis = value;
+  } else if (key === 'cast') {
+    if (value) sections.cast = [...(sections.cast ?? []), ...value.split(/[、,，]/u).map((item) => item.trim()).filter(Boolean)];
+  } else if (key === 'word_range') {
+    const range = /(\d+)\s*[-–~到]\s*(\d+)/u.exec(value);
+    const single = /(\d+)/u.exec(value);
+    if (range) sections.word_range = { min: Number(range[1]), max: Number(range[2]) };
+    else if (single) sections.word_range = { min: Number(single[1]), max: Number(single[1]) };
+  } else {
+    return false;
+  }
+  return true;
+}
+
+function structureChapterCard(document) {
+  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  const sections = { ...(document.sections ?? {}) };
+  const remainder = [];
+  for (const section of splitMarkdownSections(document.body)) {
+    const chapterTitle = section.heading === null ? null : /^第\s*\d+\s*章\s*[：:]\s*(.+)$/u.exec(section.heading);
+    if (chapterTitle) {
+      sections.title = chapterTitle[1].trim();
+      continue;
+    }
+    const key = section.heading === null ? null : aliasedKey(CARD_ALIASES, section.heading);
+    const text = sectionText(section);
+    if (key === 'summary' && text) {
+      sections.summary = text;
+    } else if (key === 'goal' && text) {
+      sections.goal = text;
+    } else if (key === 'beats') {
+      const beats = bulletLines(section.lines).map((line) => {
+        const turn = /[\[（(]轉[\]）)]/u.test(line);
+        return { beat: line.replace(/[\[（(]轉[\]）)]/u, '').trim(), turn };
+      }).filter((beat) => beat.beat);
+      if (beats.length) (sections.beats ??= []).push(...beats);
+    } else if (key === 'emotion' && text) {
+      sections.emotion = { ...(sections.emotion ?? {}), start: firstLine(text) };
+    } else if (key === 'emotion_start' && text) {
+      sections.emotion = { ...(sections.emotion ?? {}), start: text };
+    } else if (key === 'emotion_end' && text) {
+      sections.emotion = { ...(sections.emotion ?? {}), end: text };
+    } else if (key === 'foreshadow_hold' && text) {
+      (sections.foreshadow ??= []).push({ action: 'hold', note: text });
+    } else if (key === 'foreshadow') {
+      const moves = [];
+      for (const line of bulletLines(section.lines)) {
+        const match = /^([A-Za-z]\d+)\s*[：: ]\s*(.+)$/u.exec(line);
+        const action = match === null ? null : { 埋: 'plant', 推進: 'advance', 回收: 'payoff', 放棄: 'abandon' }[match[2].trim()[0]];
+        if (match && action) moves.push({ promise_id: match[1], action, note: match[2].trim() });
+        else remainder.push(line);
+      }
+      if (moves.length) sections.foreshadow = moves;
+    } else if (key === 'word_range' && text) {
+      const range = /(\d+)\s*[-–~到]\s*(\d+)/u.exec(text);
+      const single = /(\d+)/u.exec(text);
+      if (range) sections.word_range = { min: Number(range[1]), max: Number(range[2]) };
+      else if (single) sections.word_range = { min: Number(single[1]), max: Number(single[1]) };
+      else remainder.push('## ' + section.heading + '\n' + text);
+    } else if (key === 'stop_point' && text) {
+      sections.stop_point = text;
+    } else if (key === 'hook' && text) {
+      sections.hook = text;
+    } else if (key === 'stage' && text) {
+      sections.stage = text;
+    } else if (key === 'word_basis' && text) {
+      sections.word_basis = text;
+    } else if (key === 'core_events') {
+      const events = bulletLines(section.lines);
+      sections.core_events = events.length ? events : (text ? [text] : []);
+    } else if (key === 'cast') {
+      const cast = bulletLines(section.lines);
+      if (cast.length) sections.cast = [...(sections.cast ?? []), ...cast];
+      else if (text) sections.cast = [...(sections.cast ?? []), ...text.split(/[、,，]/u).map((item) => item.trim()).filter(Boolean)];
+    } else if (text) {
+      remainder.push(section.heading === null ? text : '## ' + section.heading + '\n' + text);
+    }
+  }
+  const leftover = [];
+  let collecting = null;
+  for (const line of remainder.flatMap((entry) => entry.split('\n'))) {
+    const top = /^- ([^：:]+)：\s*(.*)$/u.exec(line);
+    if (top) {
+      collecting = null;
+      if (aliasedKey(CARD_ALIASES, top[1]) === 'core_events') {
+        if (top[2].trim()) (sections.core_events ??= []).push(top[2].trim());
+        collecting = 'core_events';
+        continue;
+      }
+      if (absorbCardLine(line, sections)) continue;
+    }
+    const indented = /^\s+-\s*(.+)$/u.exec(line);
+    if (collecting === 'core_events' && indented) {
+      (sections.core_events ??= []).push(indented[1].trim());
+      continue;
+    }
+    if (line.trim()) leftover.push(line);
+  }
+  const next = { ...document, sections };
+  const rest = leftover.join('\n\n').trim();
+  if (rest) next.body = rest;
+  else delete next.body;
+  return next;
+}
+
+function structureScenePlan(document, context) {
+  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  const sections = { ...(document.sections ?? {}) };
+  const remainder = [];
+  for (const section of splitMarkdownSections(document.body)) {
+    const key = section.heading === null ? null : aliasedKey(SCENE_ALIASES, section.heading);
+    const text = sectionText(section);
+    if (key === 'scenes') {
+      const scenes = [];
+      for (const line of bulletLines(section.lines)) {
+        const match = /^(.+?)\s*[：:]\s*(.+)$/u.exec(line);
+        if (match && context.characters.has(match[1].trim())) {
+          scenes.push({ viewpoint_id: 'character:' + match[1].trim(), goal: match[2].trim() });
+        } else {
+          remainder.push(line);
+        }
+      }
+      if (scenes.length) sections.scenes = scenes;
+    } else if (key === 'reveal_order') {
+      const order = bulletLines(section.lines);
+      if (order.length) sections.reveal_order = order;
+    } else if (key === 'sound' && text) {
+      sections.sound = text;
+    } else if (key === 'cuts') {
+      const cuts = bulletLines(section.lines);
+      if (cuts.length) sections.cuts = cuts;
+    } else if (text) {
+      remainder.push(section.heading === null ? text : '## ' + section.heading + '\n' + text);
+    }
+  }
+  const next = { ...document, sections };
+  const rest = remainder.join('\n\n').trim();
+  if (rest) next.body = rest;
+  else delete next.body;
+  return next;
+}
+
+const OUTLINE_FILES = {
+  'book-outline': { singleton: true, file: () => 'outline.json' },
+  'volume-outline': { file: (id) => 'volume-' + pad(Number(id), 2) + '.json' },
+  'chapter-card': { file: (id) => 'chapter-' + pad(Number(id), 3) + '.json' },
+  'scene-plan': { file: (id) => 'storyboard-' + pad(Number(id), 3) + '.json' },
+};
+
+const OUTLINE_STRUCTURERS = {
+  'book-outline': structureBookOutline,
+  'volume-outline': structureVolume,
+  'chapter-card': structureChapterCard,
+  'scene-plan': structureScenePlan,
+};
+
+/** Structure migrated outline JSON documents for the named targets. */
+function structureOutline(book, options = {}) {
+  const root = requireBook(book);
+  const layout = layoutModule.resolveBookLayout(root);
+  const targets = Array.isArray(options.targets) ? options.targets : options.target ? [options.target] : [];
+  if (targets.length === 0) throw new UsageError('缺少 --target');
+  const context = { characters: characterNames(layout) };
+  const rows = [];
+  for (const raw of targets) {
+    const target = String(raw);
+    const colon = target.indexOf(':');
+    const kind = colon < 0 ? target : target.slice(0, colon);
+    const id = colon < 0 ? null : target.slice(colon + 1);
+    const spec = OUTLINE_FILES[kind];
+    if (!spec || (!spec.singleton && (id === null || !/^\d+$/u.test(id)))) {
+      rows.push({ target, action: 'unsupported' });
+      continue;
+    }
+    const file = path.join(layout.dir('outline'), spec.file(id));
+    if (!isFile(file)) {
+      rows.push({ target, action: 'missing', path: layout.rel(file) });
+      continue;
+    }
+    let document;
+    try {
+      document = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch (error) {
+      throw new OutlineMigrateError('大綱文件不是合法 JSON：' + layout.rel(file) + '（' + error.message + '）');
+    }
+    if (!isObject(document) || document.kind !== kind) {
+      rows.push({ target, action: 'unsupported', path: layout.rel(file) });
+      continue;
+    }
+    const text = JSON.stringify(OUTLINE_STRUCTURERS[kind](document, context), null, 2) + '\n';
+    const changed = fs.readFileSync(file, 'utf8') !== text;
+    if (options.apply === true && changed) fsSafe.writeAtomic(file, text);
+    rows.push({ target, action: changed ? 'structured' : 'unchanged', path: layout.rel(file) });
+  }
+  return rows;
+}
+
+function parseArgs(argv) {
+  const options = { json: false, help: false, positional: [], values: {} };
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (!arg.startsWith('--')) {
+      options.positional.push(arg);
+      continue;
+    }
+    const name = arg.slice(2);
+    if (name === 'json') {
+      options.json = true;
+      continue;
+    }
+    if (name === 'help') {
+      options.help = true;
+      continue;
+    }
+    const next = argv[index + 1];
+    if (next !== undefined && !next.startsWith('--')) {
+      options.values[name] = next;
+      index += 1;
+    } else {
+      options.values[name] = true;
+    }
+  }
+  return options;
+}
+
+function requiredOption(options, name) {
+  const value = options.values[name];
+  if (typeof value !== 'string') throw new UsageError('缺少 --' + name);
+  return value;
+}
+
+const USAGE = [
+  '用法：',
+  '  node outline_migrate.js migrate   --book <dir> [--apply] [--force] [--json]',
+  '  node outline_migrate.js structure --book <dir> --target <kind:id> [--apply] [--json]',
+].join('\n');
+
+function main(argv) {
+  const options = parseArgs(argv);
+  if (options.help) {
+    process.stdout.write(USAGE + '\n');
+    return 0;
+  }
+  const command = options.positional[0];
+  if (!command) {
+    process.stderr.write(USAGE + '\n');
+    return 2;
+  }
+  try {
+    if (command === 'migrate') {
+      const rows = migrateOutline(requiredOption(options, 'book'), {
+        apply: options.values.apply === true,
+        force: options.values.force === true,
+      });
+      if (options.json) {
+        process.stdout.write(JSON.stringify({ schema: SCHEMA, rows }, null, 2) + '\n');
+      } else if (!rows.length) {
+        process.stdout.write('（沒有可遷移的大綱 Markdown）\n');
+      } else {
+        for (const row of rows) {
+          process.stdout.write(row.action + '  ' + row.kind + (row.id === null ? '' : ':' + row.id) + '  ' + row.to + '\n');
+        }
+      }
+      return 0;
+    }
+    if (command === 'structure') {
+      const rows = structureOutline(requiredOption(options, 'book'), {
+        target: requiredOption(options, 'target'),
+        apply: options.values.apply === true,
+      });
+      if (options.json) {
+        process.stdout.write(JSON.stringify({ schema: SCHEMA, rows }, null, 2) + '\n');
+      } else {
+        for (const row of rows) process.stdout.write(row.action + '  ' + row.target + (row.path ? '  ' + row.path : '') + '\n');
+      }
+      return 0;
+    }
+    process.stderr.write('未知指令：' + command + '\n' + USAGE + '\n');
+    return 2;
+  } catch (error) {
+    process.stderr.write((error && error.message ? error.message : String(error)) + '\n');
+    return error instanceof UsageError ? 2 : 1;
+  }
+}
+
+if (require.main === module) {
+  process.exitCode = main(process.argv.slice(2));
+}
+
+module.exports = {
+  KINDS,
+  OutlineMigrateError,
+  SCHEMA,
+  UsageError,
+  main,
+  matchKind,
+  migrateOutline,
+  structureOutline,
+};

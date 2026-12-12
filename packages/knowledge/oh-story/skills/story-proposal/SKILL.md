@@ -52,6 +52,7 @@ node proposal.js accept  --book <dir> --id <id> [--all | --items i1,i2 --reason 
 node proposal.js reject  --book <dir> --id <id> --reason <text>
 node proposal.js context --book <dir> [--node <node>] [--target <kind:id>] [--limit N]
 node proposal.js pool    --book <dir> --target <kind:id> [--json]
+node proposal.js views   --book <dir> [--type <tracking-kind>] [--json]
 node proposal.js materialize --book <dir> --target <kind:id> [--apply] [--json]
 node proposal.js nodes   --book <dir> [--json]
 ```

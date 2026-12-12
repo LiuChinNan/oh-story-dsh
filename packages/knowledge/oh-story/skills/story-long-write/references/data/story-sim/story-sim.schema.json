@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "story-sim/story-sim.schema.json",
+  "$id": "oh-story/story-sim/v1",
   "title": "Oh Story Story Sim universal document schema",
   "description": "Oh Story 技能輸入輸出的通用契約：除了正文（ManuscriptDocument，Markdown 原文）以外，一律是 JSON。catalog.schema.json 與 person-state.schema.json 只是指向本檔的薄文件；Markdown 節點類別（ObjectNode 等）是舊資料匯入的橋接，不改變正文例外。",
   "$ref": "#/$defs/StoryDocument",
@@ -8,27 +8,50 @@
     "StoryDocument": {
       "description": "文件類別。每個分支都以必填欄位互斥；正文邊界由 ManuscriptDocument 明示：正文是 Markdown，不轉成 JSON。",
       "oneOf": [
-        { "$ref": "#/$defs/CatalogDocument" },
-        { "$ref": "#/$defs/personState" },
-        { "$ref": "#/$defs/volumePlan" },
-        { "$ref": "#/$defs/settingsLog" },
-        { "$ref": "#/$defs/timeline" },
-        { "$ref": "#/$defs/candidateDocument" },
-        { "$ref": "#/$defs/reverseSettingsDraft" },
-        { "$ref": "#/$defs/MarkdownBridgeDocument" },
-        { "$ref": "#/$defs/ManuscriptDocument" }
+        {
+          "$ref": "#/$defs/CatalogDocument"
+        },
+        {
+          "$ref": "#/$defs/PersonState"
+        },
+        {
+          "$ref": "#/$defs/VolumePlan"
+        },
+        {
+          "$ref": "#/$defs/SettingsLog"
+        },
+        {
+          "$ref": "#/$defs/Timeline"
+        },
+        {
+          "$ref": "#/$defs/CandidateDocument"
+        },
+        {
+          "$ref": "#/$defs/ReverseSettingsDraft"
+        },
+        {
+          "$ref": "#/$defs/MarkdownBridgeDocument"
+        },
+        {
+          "$ref": "#/$defs/ManuscriptDocument"
+        }
       ]
     },
-    "schemaVersion": {
+    "SchemaVersion": {
       "const": 1,
       "description": "文件格式版本；目前所有 story-sim 文件都是 1。"
     },
-    "envelope": {
+    "Envelope": {
       "type": "object",
       "description": "catalog 檔的共同信封：schemaVersion、kind 與可選 note；kind 決定 CatalogDocument 的哪一個分支成立。",
-      "required": ["schemaVersion", "kind"],
+      "required": [
+        "schema_version",
+        "kind"
+      ],
       "properties": {
-        "schemaVersion": { "$ref": "#/$defs/schemaVersion" },
+        "schema_version": {
+          "$ref": "#/$defs/SchemaVersion"
+        },
         "kind": {
           "enum": [
             "traits",
@@ -41,581 +64,1325 @@
             "clubs"
           ]
         },
-        "note": { "type": "string", "minLength": 1 }
-      }
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": true
     },
-    "id": {
+    "Id": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-]*$",
       "description": "小寫英文、數字與連字號組成的穩定 id；顯示名另外放在 name。"
     },
-    "slug": {
+    "Slug": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-]*$",
       "description": "角色或檔名的 slug；個人狀態檔的檔名必須與 character 一致。"
     },
-    "date": {
+    "Date": {
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
       "description": "西元日期 YYYY-MM-DD；必須是實際存在的日期（由程式檢查，schema 只檢查形狀）。"
     },
-    "ageGate": {
+    "AgeGate": {
       "type": "object",
       "description": "成年門檻：涉及親密、性慾或三圍的資料必須 adultOnly，且角色 age 至少 18（minAge）。",
-      "required": ["adultOnly"],
+      "required": [
+        "adult_only"
+      ],
       "properties": {
-        "adultOnly": { "const": true },
-        "minAge": { "const": 18 }
-      }
+        "adult_only": {
+          "const": true
+        },
+        "min_age": {
+          "const": 18
+        }
+      },
+      "additionalProperties": true
     },
-    "intimacyAxis": {
+    "IntimacyAxis": {
       "type": "object",
       "description": "性慾類型的四軸之一（感官、交換、禁忌、展演）；只描述心理傾向，不描述行為。",
-      "required": ["id", "name", "description"],
+      "required": [
+        "id",
+        "name",
+        "description"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "name": { "type": "string", "minLength": 1 },
-        "description": { "type": "string", "minLength": 1 }
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
-    "intimacyLayers": {
+    "IntimacyLayers": {
       "type": "object",
       "description": "三層個性：核心、反差、隱藏開關，值是軸向 id。",
       "additionalProperties": false,
       "properties": {
-        "core": { "$ref": "#/$defs/id" },
-        "contrast": { "$ref": "#/$defs/id" },
-        "hidden": { "$ref": "#/$defs/id" }
+        "core": {
+          "$ref": "#/$defs/Id"
+        },
+        "contrast": {
+          "$ref": "#/$defs/Id"
+        },
+        "hidden": {
+          "$ref": "#/$defs/Id"
+        }
       }
     },
-    "intimacyProfile": {
+    "IntimacyProfile": {
       "type": "object",
       "description": "性慾類型檔案（intimacy-profiles.json 的 profiles 項目）。",
-      "required": ["id", "name", "desires"],
+      "required": [
+        "id",
+        "name",
+        "desires"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "name": { "type": "string", "minLength": 1 },
-        "description": { "type": "string", "minLength": 1 },
-        "desires": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "desires": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        }
       }
     },
-    "intimacyState": {
+    "IntimacyState": {
       "description": "角色的性慾類型狀態；profile 必須在 intimacy-profiles.json，且角色必須年滿 18 歲（由程式硬擋）。null 表示未設定。",
       "oneOf": [
-        { "type": "null" },
+        {
+          "type": "null"
+        },
         {
           "type": "object",
-          "required": ["profile"],
+          "required": [
+            "profile"
+          ],
           "additionalProperties": false,
           "properties": {
-            "profile": { "$ref": "#/$defs/id" },
-            "level": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "profile": {
+              "$ref": "#/$defs/Id"
+            },
+            "level": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
             "axes": {
               "type": "object",
               "description": "軸向 id 對 0..10 的數值；id 必須在 intimacy-profiles.json 的 axes。",
-              "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 10 }
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10
+              }
             },
-            "layers": { "$ref": "#/$defs/intimacyLayers" }
+            "layers": {
+              "$ref": "#/$defs/IntimacyLayers"
+            }
           }
         }
       ]
     },
-    "trait": {
+    "Trait": {
       "type": "object",
-      "required": ["id", "name", "group"],
+      "required": [
+        "id",
+        "name",
+        "group"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "name": { "type": "string", "minLength": 1 },
-        "group": { "type": "string", "minLength": 1 },
-        "opposite": { "$ref": "#/$defs/id" },
-        "tags": { "type": "array", "items": { "type": "string", "minLength": 1 } },
-        "effects": { "$ref": "#/$defs/effects" }
-      }
-    },
-    "skill": {
-      "type": "object",
-      "required": ["id", "name", "default", "min", "max"],
-      "additionalProperties": false,
-      "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "name": { "type": "string", "minLength": 1 },
-        "default": { "type": "integer", "minimum": 0 },
-        "min": { "type": "integer", "minimum": 0 },
-        "max": { "type": "integer", "minimum": 0 },
-        "description": { "type": "string", "minLength": 1 }
-      }
-    },
-    "eventOption": {
-      "type": "object",
-      "required": ["id", "name"],
-      "additionalProperties": false,
-      "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "name": { "type": "string", "minLength": 1 },
-        "effects": { "$ref": "#/$defs/effects" },
-        "outcome": { "type": "string", "minLength": 1 }
-      }
-    },
-    "event": {
-      "type": "object",
-      "required": ["id", "name", "weight", "options"],
-      "additionalProperties": false,
-      "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "name": { "type": "string", "minLength": 1 },
-        "tags": { "type": "array", "items": { "$ref": "#/$defs/id" } },
-        "weight": { "type": "integer", "minimum": 1 },
-        "chapterMin": { "type": "integer", "minimum": 1 },
-        "conditions": { "$ref": "#/$defs/conditions" },
-        "options": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "group": {
+          "type": "string",
+          "minLength": 1
+        },
+        "opposite": {
+          "$ref": "#/$defs/Id"
+        },
+        "tags": {
           "type": "array",
-          "minItems": 1,
-          "items": { "$ref": "#/$defs/eventOption" }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "effects": {
+          "$ref": "#/$defs/Effects"
         }
       }
     },
-    "decision": {
+    "Skill": {
       "type": "object",
-      "required": ["id", "name"],
+      "required": [
+        "id",
+        "name",
+        "default",
+        "min",
+        "max"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "name": { "type": "string", "minLength": 1 },
-        "requirements": { "$ref": "#/$defs/conditions" },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "default": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "EventOption": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effects": {
+          "$ref": "#/$defs/Effects"
+        },
+        "outcome": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "Event": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "weight",
+        "options"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "chapter_min": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "conditions": {
+          "$ref": "#/$defs/Conditions"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/EventOption"
+          }
+        }
+      }
+    },
+    "Decision": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requirements": {
+          "$ref": "#/$defs/Conditions"
+        },
         "cost": {
           "type": "object",
-          "additionalProperties": { "type": "integer", "minimum": 0 }
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
         },
-        "effects": { "$ref": "#/$defs/effects" },
-        "cooldown": { "type": "integer", "minimum": 0 }
+        "effects": {
+          "$ref": "#/$defs/Effects"
+        },
+        "cooldown": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
-    "desire": {
+    "Desire": {
       "type": "object",
-      "required": ["id", "name", "relatedTraits", "eventTags"],
+      "required": [
+        "id",
+        "name",
+        "related_traits",
+        "event_tags"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "name": { "type": "string", "minLength": 1 },
-        "description": { "type": "string", "minLength": 1 },
-        "relatedTraits": { "type": "array", "items": { "$ref": "#/$defs/id" } },
-        "eventTags": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "related_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "event_tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        }
       }
     },
-    "calendarEvent": {
+    "CalendarEvent": {
       "type": "object",
-      "required": ["id", "name", "kind"],
+      "required": [
+        "id",
+        "name",
+        "kind"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "name": { "type": "string", "minLength": 1 },
-        "kind": { "enum": ["fixed", "flexible"] },
-        "month": { "type": "integer", "minimum": 1, "maximum": 12 },
-        "day": { "type": "integer", "minimum": 1, "maximum": 31 },
-        "window": { "$ref": "#/$defs/window" },
-        "tags": { "type": "array", "items": { "$ref": "#/$defs/id" } },
-        "desires": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "fixed",
+            "flexible"
+          ]
+        },
+        "month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31
+        },
+        "window": {
+          "$ref": "#/$defs/Window"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "desires": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        }
       }
     },
-    "club": {
+    "Club": {
       "type": "object",
-      "required": ["id", "name"],
+      "required": [
+        "id",
+        "name"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "name": { "type": "string", "minLength": 1 },
-        "tags": { "type": "array", "items": { "$ref": "#/$defs/id" } },
-        "desires": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "desires": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        }
       }
     },
-    "effects": {
+    "Effects": {
       "type": "object",
-      "additionalProperties": { "type": "integer" }
-    },
-    "stateTargets": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "stress": { "type": "integer", "minimum": 0, "maximum": 100 },
-        "health": { "type": "integer", "minimum": 0, "maximum": 100 }
+      "additionalProperties": {
+        "type": "integer"
       }
     },
-    "conditions": {
+    "StateTargets": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "traitsAny": { "type": "array", "items": { "$ref": "#/$defs/id" } },
-        "traitsAll": { "type": "array", "items": { "$ref": "#/$defs/id" } },
-        "traitsNone": { "type": "array", "items": { "$ref": "#/$defs/id" } },
-        "skillsMin": {
+        "stress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "health": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "Conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "traits_any": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "traits_all": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "traits_none": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "skills_min": {
           "type": "object",
-          "additionalProperties": { "type": "integer", "minimum": 0 }
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
         },
-        "stateMin": { "$ref": "#/$defs/stateTargets" },
-        "stateMax": { "$ref": "#/$defs/stateTargets" },
+        "state_min": {
+          "$ref": "#/$defs/StateTargets"
+        },
+        "state_max": {
+          "$ref": "#/$defs/StateTargets"
+        },
         "tracking": {
           "type": "object",
-          "additionalProperties": { "type": "number" }
+          "additionalProperties": {
+            "type": "number"
+          }
         },
-        "chapterMin": { "type": "integer", "minimum": 1 },
-        "ageMin": { "type": "integer", "minimum": 0, "maximum": 200 },
-        "charactersMin": { "type": "integer", "minimum": 1 },
-        "relationsMin": { "type": "integer", "minimum": 1 }
+        "chapter_min": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "age_min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "characters_min": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "relations_min": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
-    "window": {
+    "Window": {
       "type": "object",
-      "required": ["monthStart", "monthEnd"],
+      "required": [
+        "month_start",
+        "month_end"
+      ],
       "additionalProperties": false,
       "properties": {
-        "monthStart": { "type": "integer", "minimum": 1, "maximum": 12 },
-        "monthEnd": { "type": "integer", "minimum": 1, "maximum": 12 }
+        "month_start": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "month_end": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        }
       }
     },
     "CatalogDocument": {
       "description": "catalog 檔（traits、skills、events、decisions、desires、intimacy-profiles、calendar、clubs）的 union；kind 決定分支。",
       "oneOf": [
-        { "$ref": "#/$defs/traitsDoc" },
-        { "$ref": "#/$defs/skillsDoc" },
-        { "$ref": "#/$defs/eventsDoc" },
-        { "$ref": "#/$defs/decisionsDoc" },
-        { "$ref": "#/$defs/desiresDoc" },
-        { "$ref": "#/$defs/intimacyDoc" },
-        { "$ref": "#/$defs/calendarDoc" },
-        { "$ref": "#/$defs/clubsDoc" }
+        {
+          "$ref": "#/$defs/TraitsDoc"
+        },
+        {
+          "$ref": "#/$defs/SkillsDoc"
+        },
+        {
+          "$ref": "#/$defs/EventsDoc"
+        },
+        {
+          "$ref": "#/$defs/DecisionsDoc"
+        },
+        {
+          "$ref": "#/$defs/DesiresDoc"
+        },
+        {
+          "$ref": "#/$defs/IntimacyDoc"
+        },
+        {
+          "$ref": "#/$defs/CalendarDoc"
+        },
+        {
+          "$ref": "#/$defs/ClubsDoc"
+        }
       ]
     },
-    "traitsDoc": {
-      "allOf": [{ "$ref": "#/$defs/envelope" }],
+    "TraitsDoc": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
       "properties": {
-        "kind": { "const": "traits" },
-        "traits": { "type": "array", "items": { "$ref": "#/$defs/trait" } }
+        "kind": {
+          "const": "traits"
+        },
+        "traits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Trait"
+          }
+        }
       },
-      "required": ["traits"]
+      "required": [
+        "traits"
+      ],
+      "additionalProperties": true
     },
-    "skillsDoc": {
-      "allOf": [{ "$ref": "#/$defs/envelope" }],
+    "SkillsDoc": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
       "properties": {
-        "kind": { "const": "skills" },
-        "skills": { "type": "array", "items": { "$ref": "#/$defs/skill" } }
+        "kind": {
+          "const": "skills"
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Skill"
+          }
+        }
       },
-      "required": ["skills"]
+      "required": [
+        "skills"
+      ],
+      "additionalProperties": true
     },
-    "eventsDoc": {
-      "allOf": [{ "$ref": "#/$defs/envelope" }],
+    "EventsDoc": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
       "properties": {
-        "kind": { "const": "events" },
-        "events": { "type": "array", "items": { "$ref": "#/$defs/event" } }
+        "kind": {
+          "const": "events"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Event"
+          }
+        }
       },
-      "required": ["events"]
+      "required": [
+        "events"
+      ],
+      "additionalProperties": true
     },
-    "decisionsDoc": {
-      "allOf": [{ "$ref": "#/$defs/envelope" }],
+    "DecisionsDoc": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
       "properties": {
-        "kind": { "const": "decisions" },
-        "decisions": { "type": "array", "items": { "$ref": "#/$defs/decision" } }
+        "kind": {
+          "const": "decisions"
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Decision"
+          }
+        }
       },
-      "required": ["decisions"]
+      "required": [
+        "decisions"
+      ],
+      "additionalProperties": true
     },
-    "desiresDoc": {
-      "allOf": [{ "$ref": "#/$defs/envelope" }],
+    "DesiresDoc": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
       "properties": {
-        "kind": { "const": "desires" },
-        "desires": { "type": "array", "items": { "$ref": "#/$defs/desire" } }
+        "kind": {
+          "const": "desires"
+        },
+        "desires": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Desire"
+          }
+        }
       },
-      "required": ["desires"]
+      "required": [
+        "desires"
+      ],
+      "additionalProperties": true
     },
-    "intimacyDoc": {
-      "allOf": [{ "$ref": "#/$defs/envelope" }, { "$ref": "#/$defs/ageGate" }],
+    "IntimacyDoc": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        },
+        {
+          "$ref": "#/$defs/AgeGate"
+        }
+      ],
       "properties": {
-        "kind": { "const": "intimacy-profiles" },
-        "axes": { "type": "array", "items": { "$ref": "#/$defs/intimacyAxis" } },
-        "profiles": { "type": "array", "items": { "$ref": "#/$defs/intimacyProfile" } }
+        "kind": {
+          "const": "intimacy-profiles"
+        },
+        "axes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IntimacyAxis"
+          }
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IntimacyProfile"
+          }
+        }
       },
-      "required": ["axes", "profiles"]
+      "required": [
+        "axes",
+        "profiles"
+      ],
+      "additionalProperties": true
     },
-    "calendarDoc": {
-      "allOf": [{ "$ref": "#/$defs/envelope" }],
+    "CalendarDoc": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
       "properties": {
-        "kind": { "const": "calendar" },
-        "events": { "type": "array", "items": { "$ref": "#/$defs/calendarEvent" } }
+        "kind": {
+          "const": "calendar"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CalendarEvent"
+          }
+        }
       },
-      "required": ["events"]
+      "required": [
+        "events"
+      ],
+      "additionalProperties": true
     },
-    "clubsDoc": {
-      "allOf": [{ "$ref": "#/$defs/envelope" }],
+    "ClubsDoc": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
       "properties": {
-        "kind": { "const": "clubs" },
-        "clubs": { "type": "array", "items": { "$ref": "#/$defs/club" } }
+        "kind": {
+          "const": "clubs"
+        },
+        "clubs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Club"
+          }
+        }
       },
-      "required": ["clubs"]
+      "required": [
+        "clubs"
+      ],
+      "additionalProperties": true
     },
-    "personState": {
+    "PersonState": {
       "type": "object",
       "description": "一位書中角色的 CK3 式個人追蹤狀態，檔案放在 tracking/personal/<slug>.json；不回寫 _tracking-state.json 主帳。",
-      "required": ["schemaVersion", "character", "name", "age", "skills", "traits", "health", "stress", "relations", "secrets", "history"],
+      "required": [
+        "schema_version",
+        "character",
+        "name",
+        "age",
+        "skills",
+        "traits",
+        "health",
+        "stress",
+        "relations",
+        "secrets",
+        "history"
+      ],
       "additionalProperties": false,
       "properties": {
-        "schemaVersion": { "$ref": "#/$defs/schemaVersion" },
-        "character": { "$ref": "#/$defs/slug" },
-        "name": { "type": "string", "minLength": 1 },
-        "age": { "type": "integer", "minimum": 0, "maximum": 200 },
-        "club": { "$ref": "#/$defs/id" },
+        "schema_version": {
+          "$ref": "#/$defs/SchemaVersion"
+        },
+        "character": {
+          "$ref": "#/$defs/Slug"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "age": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "club": {
+          "$ref": "#/$defs/Id"
+        },
         "skills": {
           "type": "object",
           "description": "技能 id 對 0..100 的數值；id 必須在 skills.json。",
-          "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 100 }
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
         },
         "traits": {
           "type": "array",
           "description": "特質 id 清單；id 必須在 traits.json，且不能同時有互為相反的特質。",
-          "items": { "$ref": "#/$defs/id" }
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
         },
         "desires": {
           "type": "object",
           "description": "欲望 id 對 0..100 的強度；id 必須在 desires.json。",
-          "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 100 }
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
         },
-        "intimacy": { "$ref": "#/$defs/intimacyState" },
-        "health": { "type": "integer", "minimum": 0, "maximum": 100 },
-        "stress": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "intimacy": {
+          "$ref": "#/$defs/IntimacyState"
+        },
+        "health": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "stress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
         "resources": {
           "type": "object",
-          "additionalProperties": { "type": "integer" }
+          "additionalProperties": {
+            "type": "integer"
+          }
         },
         "appearance": {
           "type": "object",
           "description": "外貌。三圍（measurements）只適用於年滿 18 歲的角色，由程式硬擋。",
           "properties": {
-            "heightCm": { "type": "integer", "minimum": 100, "maximum": 250 },
-            "weightKg": { "type": "integer", "minimum": 20, "maximum": 300 },
-            "skinTone": { "type": "string", "minLength": 1 },
-            "hair": { "type": "string", "minLength": 1 },
-            "eyes": { "type": "string", "minLength": 1 },
-            "face": { "type": "string", "minLength": 1 },
+            "height_cm": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 250
+            },
+            "weight_kg": {
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 300
+            },
+            "skin_tone": {
+              "type": "string",
+              "minLength": 1
+            },
+            "hair": {
+              "type": "string",
+              "minLength": 1
+            },
+            "eyes": {
+              "type": "string",
+              "minLength": 1
+            },
+            "face": {
+              "type": "string",
+              "minLength": 1
+            },
             "measurements": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
-                "bust": { "type": "integer", "minimum": 30, "maximum": 200 },
-                "waist": { "type": "integer", "minimum": 30, "maximum": 200 },
-                "hip": { "type": "integer", "minimum": 30, "maximum": 200 }
+                "bust": {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 200
+                },
+                "waist": {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 200
+                },
+                "hip": {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 200
+                }
               }
             }
-          }
+          },
+          "additionalProperties": true
         },
         "relations": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["target", "attitude"],
+            "required": [
+              "target",
+              "attitude"
+            ],
             "additionalProperties": false,
             "properties": {
-              "target": { "type": "string", "minLength": 1 },
-              "attitude": { "type": "integer", "minimum": -100, "maximum": 100 },
-              "hooks": { "type": "array", "items": { "type": "string" } }
+              "target": {
+                "type": "string",
+                "minLength": 1
+              },
+              "attitude": {
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 100
+              },
+              "hooks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
             }
           }
         },
-        "secrets": { "type": "array", "items": { "type": "string" } },
+        "secrets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "history": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["chapter", "event"],
+            "required": [
+              "chapter",
+              "event"
+            ],
             "additionalProperties": false,
             "properties": {
-              "chapter": { "type": "integer", "minimum": 1 },
-              "event": { "$ref": "#/$defs/id" },
-              "option": { "type": "string" },
-              "effects": { "type": "object" },
-              "note": { "type": "string" }
+              "chapter": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "event": {
+                "$ref": "#/$defs/Id"
+              },
+              "option": {
+                "type": "string"
+              },
+              "effects": {
+                "type": "object"
+              },
+              "note": {
+                "type": "string"
+              }
             }
           }
         }
       }
     },
-    "volumeSlot": {
+    "VolumeSlot": {
       "type": "object",
       "description": "卷綱的一格；eventId 為 null 表示空格。",
-      "required": ["index", "eventId", "source", "name", "month", "chapter", "status", "score", "reason"],
+      "required": [
+        "index",
+        "event_id",
+        "source",
+        "name",
+        "month",
+        "chapter",
+        "status",
+        "score",
+        "reason"
+      ],
       "additionalProperties": false,
       "properties": {
-        "index": { "type": "integer", "minimum": 1, "maximum": 12 },
-        "eventId": {
+        "index": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "event_id": {
           "oneOf": [
-            { "type": "null" },
-            { "$ref": "#/$defs/id" }
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Id"
+            }
           ]
         },
         "source": {
           "oneOf": [
-            { "type": "null" },
-            { "enum": ["event", "calendar"] }
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "event",
+                "calendar"
+              ]
+            }
           ]
         },
         "name": {
           "oneOf": [
-            { "type": "null" },
-            { "type": "string", "minLength": 1 }
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
           ]
         },
         "month": {
           "oneOf": [
-            { "type": "null" },
-            { "type": "integer", "minimum": 1, "maximum": 12 }
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            }
           ]
         },
-        "chapter": { "type": "integer", "minimum": 1 },
-        "status": { "enum": ["empty", "generated", "edited"] },
-        "score": { "type": "integer", "minimum": 0 },
-        "reason": { "type": "string" }
+        "chapter": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "empty",
+            "generated",
+            "edited"
+          ]
+        },
+        "score": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reason": {
+          "type": "string"
+        }
       }
     },
-    "volumePlan": {
+    "VolumePlan": {
       "type": "object",
       "description": "一卷的事件排程（plan init 的輸出）；slots 固定 12 格，由程式檢查。",
-      "required": ["schemaVersion", "volume", "chapterStart", "chapterEnd", "seed", "slots"],
+      "required": [
+        "schema_version",
+        "volume",
+        "chapter_start",
+        "chapter_end",
+        "seed",
+        "slots"
+      ],
       "additionalProperties": false,
       "properties": {
-        "schemaVersion": { "$ref": "#/$defs/schemaVersion" },
-        "volume": { "type": "integer", "minimum": 1 },
-        "chapterStart": { "type": "integer", "minimum": 1 },
-        "chapterEnd": { "type": "integer", "minimum": 1 },
-        "seed": { "type": "integer" },
+        "schema_version": {
+          "$ref": "#/$defs/SchemaVersion"
+        },
+        "volume": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "chapter_start": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "chapter_end": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seed": {
+          "type": "integer"
+        },
         "slots": {
           "type": "array",
           "minItems": 1,
-          "items": { "$ref": "#/$defs/volumeSlot" }
+          "items": {
+            "$ref": "#/$defs/VolumeSlot"
+          }
         }
       }
     },
-    "settingsLogEntry": {
+    "SettingsLogEntry": {
       "type": "object",
       "description": "settings log 的一筆：設定為什麼、變成什麼。id 是內容 id（sc- 加 16 位十六進位）。",
-      "required": ["id", "date", "why", "effect", "source"],
+      "required": [
+        "id",
+        "date",
+        "why",
+        "effect",
+        "source"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "date": { "$ref": "#/$defs/date" },
-        "why": { "type": "string", "minLength": 1 },
-        "effect": { "type": "string", "minLength": 1 },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "date": {
+          "$ref": "#/$defs/Date"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effect": {
+          "type": "string",
+          "minLength": 1
+        },
         "source": {
           "oneOf": [
-            { "type": "null" },
-            { "type": "string", "minLength": 1 }
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
           ]
         }
       }
     },
-    "settingsLog": {
+    "SettingsLog": {
       "type": "array",
       "description": ".story/settings-log/<domain>.json：單一設定領域的變更紀錄，依發生順序排列。",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/settingsLogEntry" }
-    },
-    "domainDocument": {
-      "type": "object",
-      "description": "settings/<group>/<domain>.json：既有設定鍵與 settings log 合併後的文件；鍵是設定名或條目 id，值是任意 JSON，因此不列入 StoryDocument 的 oneOf（無法與其他文件互斥）。",
-      "additionalProperties": { "$ref": "#/$defs/JsonDocument" }
-    },
-    "timelineDate": {
-      "type": "object",
-      "description": "年、月、日的日期分解；字串日期一律用 YYYY-MM-DD（見 date）。",
-      "required": ["year", "month", "day"],
-      "additionalProperties": false,
-      "properties": {
-        "year": { "type": "integer", "minimum": 1 },
-        "month": { "type": "integer", "minimum": 1, "maximum": 12 },
-        "day": { "type": "integer", "minimum": 1, "maximum": 31 }
+      "items": {
+        "$ref": "#/$defs/SettingsLogEntry"
       }
     },
-    "timelineItem": {
+    "DomainDocument": {
       "type": "object",
-      "description": "聚合時間線的一列；refs 指向來源設定條目（<domain>#<id>）。",
-      "required": ["date", "domain", "event", "effect", "refs"],
+      "description": "settings/<group>/<domain>.json：既有設定鍵與 settings log 合併後的文件；鍵是設定名或條目 id，值是任意 JSON，因此不列入 StoryDocument 的 oneOf（無法與其他文件互斥）。",
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonDocument"
+      }
+    },
+    "TimelineDate": {
+      "type": "object",
+      "description": "年、月、日的日期分解；字串日期一律用 YYYY-MM-DD（見 date）。",
+      "required": [
+        "year",
+        "month",
+        "day"
+      ],
       "additionalProperties": false,
       "properties": {
-        "date": { "$ref": "#/$defs/date" },
-        "domain": { "$ref": "#/$defs/id" },
-        "event": { "type": "string", "minLength": 1 },
-        "effect": { "type": "string", "minLength": 1 },
+        "year": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31
+        }
+      }
+    },
+    "TimelineItem": {
+      "type": "object",
+      "description": "聚合時間線的一列；refs 指向來源設定條目（<domain>#<id>）。",
+      "required": [
+        "date",
+        "domain",
+        "event",
+        "effect",
+        "refs"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/Date"
+        },
+        "domain": {
+          "$ref": "#/$defs/Id"
+        },
+        "event": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effect": {
+          "type": "string",
+          "minLength": 1
+        },
         "refs": {
           "type": "array",
           "minItems": 1,
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },
-    "timeline": {
+    "Timeline": {
       "type": "array",
       "description": ".story/settings-log/timeline.json：所有設定領域的聚合時間線，依日期、領域、id 排序。",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/timelineItem" }
-    },
-    "candidateMetadata": {
-      "type": "object",
-      "description": "候選稿的中繼資料（不含 content）。",
-      "required": ["id", "target", "createdAt", "source"],
-      "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "target": { "type": "string", "minLength": 1 },
-        "createdAt": { "type": "string", "minLength": 1 },
-        "source": {
-          "oneOf": [
-            { "type": "null" },
-            { "type": "string", "minLength": 1 }
-          ]
-        }
+      "items": {
+        "$ref": "#/$defs/TimelineItem"
       }
     },
-    "candidateDocument": {
-      "description": ".story/candidates/<target-slug>/<id>.json：候選稿；content 是候選文件全文，套用前不動目標。",
-      "allOf": [{ "$ref": "#/$defs/candidateMetadata" }],
+    "CandidateMetadata": {
+      "type": "object",
+      "description": "候選稿的中繼資料（不含 content）。",
+      "required": [
+        "id",
+        "target",
+        "created_at",
+        "source"
+      ],
       "properties": {
-        "content": { "type": "string" }
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        }
       },
-      "required": ["content"]
+      "additionalProperties": true
     },
-    "reverseSettingsDraftEntry": {
+    "CandidateDocument": {
+      "description": ".story/candidates/<target-slug>/<id>.json：候選稿；content 是候選文件全文，套用前不動目標。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/CandidateMetadata"
+        }
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": true
+    },
+    "ReverseSettingsDraftEntry": {
       "type": "object",
       "description": "反推設定草稿的一筆：value 會逐鍵合併進 target，evidence 是章節或行號等來源。",
-      "required": ["target", "kind", "value", "evidence"],
+      "required": [
+        "target",
+        "kind",
+        "setting_value",
+        "evidence"
+      ],
       "additionalProperties": false,
       "properties": {
         "target": {
           "type": "string",
           "pattern": "^(settings|tracking)/.+\\.json$"
         },
-        "kind": { "enum": ["character", "term", "tracking", "world", "setting"] },
-        "value": { "type": "object" },
+        "kind": {
+          "enum": [
+            "character",
+            "term",
+            "tracking",
+            "world",
+            "setting"
+          ]
+        },
         "evidence": {
           "type": "array",
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "setting_value": {
+          "type": "object"
         }
       }
     },
-    "reverseSettingsDraft": {
+    "ReverseSettingsDraft": {
       "type": "object",
       "description": ".story/work/reverse/<run>/drafts.json：反推設定的草稿 run，只讀不改正式設定。",
-      "required": ["run", "createdAt", "source", "entries"],
+      "required": [
+        "run",
+        "created_at",
+        "source",
+        "entries"
+      ],
       "additionalProperties": false,
       "properties": {
-        "run": { "type": "string", "minLength": 1 },
-        "createdAt": { "type": "string", "minLength": 1 },
+        "run": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_at": {
+          "type": "string",
+          "minLength": 1
+        },
         "source": {
           "oneOf": [
-            { "type": "null" },
-            { "type": "string", "minLength": 1 }
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
           ]
         },
         "entries": {
           "type": "array",
           "minItems": 1,
-          "items": { "$ref": "#/$defs/reverseSettingsDraftEntry" }
+          "items": {
+            "$ref": "#/$defs/ReverseSettingsDraftEntry"
+          }
         }
       }
     },
@@ -623,50 +1390,103 @@
       "type": "object",
       "description": "A heading section (child class). Reserved $-keys hold the non-heading blocks of the section; every other property is a nested section, a keyed text value, or an enumeration.",
       "properties": {
-        "$meta": { "$ref": "#/$defs/MetaNode" },
-        "$level": { "type": "integer", "minimum": 1, "maximum": 6 },
-        "$text": { "type": "array", "items": { "$ref": "#/$defs/StringNode" } },
-        "$list": { "$ref": "#/$defs/ListNode" },
-        "$table": { "$ref": "#/$defs/TableNode" },
-        "$code": { "$ref": "#/$defs/CodeNode" }
+        "$meta": {
+          "$ref": "#/$defs/MetaNode"
+        },
+        "$level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "$text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StringNode"
+          }
+        },
+        "$list": {
+          "$ref": "#/$defs/ListNode"
+        },
+        "$table": {
+          "$ref": "#/$defs/TableNode"
+        },
+        "$code": {
+          "$ref": "#/$defs/CodeNode"
+        }
       },
-      "additionalProperties": { "$ref": "#/$defs/ValueNode" }
+      "additionalProperties": {
+        "$ref": "#/$defs/ValueNode"
+      }
     },
     "ValueNode": {
       "description": "Any value a section property can hold: a string leaf, a list block, or a nested section.",
       "oneOf": [
-        { "$ref": "#/$defs/StringNode" },
-        { "$ref": "#/$defs/ListNode" },
-        { "$ref": "#/$defs/ObjectNode" }
+        {
+          "$ref": "#/$defs/StringNode"
+        },
+        {
+          "$ref": "#/$defs/ListNode"
+        },
+        {
+          "$ref": "#/$defs/ObjectNode"
+        }
       ]
     },
     "StringNode": {
       "description": "A string leaf: prose text or a scalar literal.",
       "oneOf": [
-        { "$ref": "#/$defs/TextNode" },
-        { "$ref": "#/$defs/ScalarNode" }
+        {
+          "$ref": "#/$defs/TextNode"
+        },
+        {
+          "$ref": "#/$defs/ScalarNode"
+        }
       ]
     },
     "TextNode": {
       "type": "string",
       "description": "Prose, single-line or multi-line (a paragraph runs until the next heading), kept verbatim.",
-      "not": { "$ref": "#/$defs/ScalarNode" }
+      "not": {
+        "$ref": "#/$defs/ScalarNode"
+      }
     },
     "ScalarNode": {
       "type": "string",
       "description": "A string whose content is a scalar literal; the converter does not coerce types, so the class records the inferred shape instead.",
       "oneOf": [
-        { "pattern": "^-?\\d+$", "description": "integer" },
-        { "pattern": "^-?\\d+\\.\\d+$", "description": "float" },
-        { "enum": ["true", "false"], "description": "boolean" },
-        { "enum": ["null"], "description": "null" },
-        { "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "ISO date" }
+        {
+          "pattern": "^-?\\d+$",
+          "description": "integer"
+        },
+        {
+          "pattern": "^-?\\d+\\.\\d+$",
+          "description": "float"
+        },
+        {
+          "enum": [
+            "true",
+            "false"
+          ],
+          "description": "boolean"
+        },
+        {
+          "enum": [
+            "null"
+          ],
+          "description": "null"
+        },
+        {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "ISO date"
+        }
       ]
     },
     "ListNode": {
       "type": "array",
       "description": "An ordered block of values: $list items or an enumeration such as 候选值.",
-      "items": { "$ref": "#/$defs/StringNode" }
+      "items": {
+        "$ref": "#/$defs/StringNode"
+      }
     },
     "TableNode": {
       "type": "array",
@@ -675,18 +1495,33 @@
         "type": "array",
         "items": {
           "type": "object",
-          "additionalProperties": { "$ref": "#/$defs/CellNode" }
+          "additionalProperties": {
+            "$ref": "#/$defs/CellNode"
+          }
         }
       }
     },
     "CellNode": {
       "description": "A table cell after exact-literal type inference.",
       "oneOf": [
-        { "type": "string" },
-        { "type": "integer" },
-        { "type": "number", "not": { "type": "integer" } },
-        { "type": "boolean" },
-        { "type": "null" }
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "number",
+          "not": {
+            "type": "integer"
+          }
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
       ]
     },
     "CodeNode": {
@@ -694,10 +1529,17 @@
       "description": "Fenced code blocks; the language is kept next to the verbatim body.",
       "items": {
         "type": "object",
-        "required": ["lang", "text"],
+        "required": [
+          "lang",
+          "text"
+        ],
         "properties": {
-          "lang": { "type": "string" },
-          "text": { "type": "string" }
+          "lang": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
         },
         "additionalProperties": false
       }
@@ -706,45 +1548,85 @@
       "type": "object",
       "description": "Raw frontmatter key/value strings; YAML is not re-parsed, and lines without 'key: value' are kept under $lines.",
       "properties": {
-        "$lines": { "type": "array", "items": { "type": "string" } }
+        "$lines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       },
-      "additionalProperties": { "type": "string" }
+      "additionalProperties": {
+        "type": "string"
+      }
     },
     "MarkdownBridgeDocument": {
       "type": "object",
       "description": "舊 Markdown 文件經 md-data-to-json 轉出的節點樹（legacy/import 橋接）；正文本身仍是 Markdown，不因這個橋接變成 JSON。",
-      "required": ["format", "root"],
+      "required": [
+        "format",
+        "root"
+      ],
       "additionalProperties": false,
       "properties": {
-        "format": { "const": "md-json" },
-        "source": { "type": "string", "minLength": 1 },
-        "root": { "$ref": "#/$defs/ObjectNode" }
+        "format": {
+          "const": "md-json"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "root": {
+          "$ref": "#/$defs/ObjectNode"
+        }
       }
     },
     "ManuscriptDocument": {
       "type": "object",
       "description": "正文邊界：章節正文（chapters/*.md）與短篇 manuscript.md 是 Markdown 原文，不是 JSON，也不經過 md-data-to-json 轉換。這個分支只描述檔案位置與格式，不描述正文內容。",
-      "required": ["path", "format", "converted"],
+      "required": [
+        "path",
+        "format",
+        "converted"
+      ],
       "additionalProperties": false,
       "properties": {
         "path": {
           "type": "string",
           "pattern": "(^|/)(chapters/[^/]+\\.md|manuscript\\.md)$"
         },
-        "format": { "const": "markdown" },
-        "converted": { "const": false }
+        "format": {
+          "const": "markdown"
+        },
+        "converted": {
+          "const": false
+        }
       }
     },
     "JsonDocument": {
       "description": "任何 JSON 文件：合約的預設側。StoryDocument 是已具名文件類別的聯集；其他 JSON（例如 domainDocument）仍是合法文件。不要把它放進 oneOf，因為它會和所有物件分支同時成立。",
       "oneOf": [
-        { "type": "object" },
-        { "type": "array" },
-        { "type": "string" },
-        { "type": "number" },
-        { "type": "boolean" },
-        { "type": "null" }
+        {
+          "type": "object"
+        },
+        {
+          "type": "array"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
       ]
     }
+  },
+  "x-naming-allow": {
+    "L003": "Markdown bridge keys ($meta, $level, $text, $list, $table, $code, $lines) are produced by md-data-to-json.mjs and are not book artifacts."
   }
 }

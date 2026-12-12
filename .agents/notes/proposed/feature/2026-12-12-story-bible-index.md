@@ -12,7 +12,7 @@ OH Story 的設定集散在 `settings/characters/`、`settings/factions/`、`set
 
 - `bible.js list --book`：列出角色、勢力、世界觀的正式條目與草稿數。草稿來源目前是 `.story/candidates/`。
 - `bible.js check --book`：報 `name-mismatch`（frontmatter 名稱與檔名不一致，error）、`duplicate-name`（嚴格或近似重複，warning）、`index-missing`、`index-stale`。
-- `bible.js index --book [--apply]`：產生 `settings/_index.json`（`kind: "bible-index"`，schema 在 `references/data/bible-index.schema.json`）；預設乾跑。索引確定性輸出，不含日期，重跑位元組相同。
+- `bible.js index --book [--apply]`：產生 `settings/_index.json`（`kind: "setting-index"`，schema 在 `references/data/setting-index.schema.json`）；預設乾跑。索引確定性輸出，不含日期，重跑位元組相同。
 - 重複判定：嚴格＝去空白與標點後相同；近似＝只差 `星系`、`星域`、`星區`、`市`、`家`。只列出，不合併。
 - 合併刻意不做：它會刪內容、改引用，必須是作者決定，走 `story-proposal` 的提案與接受流程。
 - 要改設定一律走 `/story-proposal`；要從正文反推設定走既有的 `reverse-settings.js`。

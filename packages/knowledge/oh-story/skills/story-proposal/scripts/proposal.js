@@ -39,10 +39,12 @@ function loadSchema(name) {
 const INPUT_SCHEMA = loadSchema('proposal-input.schema.json');
 const RECORD_SCHEMA = loadSchema('proposal.schema.json');
 const DOCUMENT_SCHEMA = loadSchema('document.schema.json');
+const CORE_SCHEMA = loadSchema('core.schema.json');
+const SCHEMA_REFS = { 'oh-story/core/v1': CORE_SCHEMA };
 
 function assertSchema(schema, value, label, root = schema) {
   try {
-    jsonSchema.assertValid(schema, value, label, root);
+    jsonSchema.assertValid(schema, value, label, root, SCHEMA_REFS);
   } catch (error) {
     throw new ProposalError(error.message);
   }
@@ -122,12 +124,12 @@ const TARGETS = {
     path: (layout) => layout.path('synopsis'),
     document: (layout) => path.join(layout.root, 'settings', 'synopsis.json'),
   },
-  style: {
+  'prose-style': {
     singleton: true,
     path: (layout) => layout.path('style'),
     document: (layout) => path.join(layout.root, 'settings', 'style.json'),
   },
-  relationships: {
+  'relationship-map': {
     singleton: true,
     path: (layout) => layout.path('relationships'),
     document: (layout) => path.join(layout.root, 'settings', 'relationships.json'),
@@ -144,38 +146,38 @@ const TARGETS = {
     path: (layout, id) => path.join(layout.dir('settings.world'), id + '.md'),
     document: (layout, id) => path.join(layout.root, 'settings', 'world', id + '.json'),
   },
-  'visual-assets': {
+  'visual-setting': {
     singleton: true,
     path: (layout) => layout.path('visualAssets'),
     document: (layout) => path.join(layout.root, 'settings', 'visual-assets.json'),
   },
-  'visual-prompts': {
+  'image-prompt-set': {
     singleton: true,
     path: (layout) => layout.path('visualPrompts'),
     document: (layout) => path.join(layout.root, 'settings', 'visual-prompts.json'),
   },
-  'outline.book': {
+  'book-outline': {
     singleton: true,
     path: (layout) => layout.path('outline'),
     document: (layout) => path.join(layout.root, 'outline', 'outline.json'),
   },
-  'outline.volume': {
+  'volume-outline': {
     numeric: true,
     path: (layout, id) => layout.path('volume', Number(id)),
     document: (layout, id) => path.join(layout.root, 'outline', 'volume-' + pad(Number(id), 2) + '.json'),
   },
-  'outline.event': {
+  'plot-event': {
     path(layout, id) {
       const [volume] = id.split('/');
       return layout.path('volume', Number(volume));
     },
   },
-  'outline.chapter': {
+  'chapter-card': {
     numeric: true,
     path: (layout, id) => layout.path('chapterOutline', Number(id)),
     document: (layout, id) => path.join(layout.root, 'outline', 'chapter-' + pad(Number(id), 3) + '.json'),
   },
-  'outline.storyboard': {
+  'scene-plan': {
     numeric: true,
     path: (layout, id) => layout.path('storyboard', Number(id)),
     document: (layout, id) => path.join(layout.root, 'outline', 'storyboard-' + pad(Number(id), 3) + '.json'),
@@ -188,6 +190,13 @@ const TARGETS = {
   'tracking.character': { tracking: true, path: (layout, id) => path.join(layout.dir('tracking.characters'), id + '.md') },
   'tracking.personal': { tracking: true, path: (layout, id) => path.join(layout.dir('tracking'), 'personal', id + '.json') },
   'tracking.record': { numeric: true, tracking: true, path: (layout, id) => layout.path('record', Number(id)) },
+  'tracking-event': { tracking: true, path: (layout) => layout.path('trackingState') },
+  'tracking-knowledge': { tracking: true, path: (layout) => layout.path('trackingState') },
+  'tracking-secret': { tracking: true, path: (layout) => layout.path('trackingState') },
+  'tracking-promise': { tracking: true, path: (layout) => layout.path('trackingState') },
+  'tracking-relation': { tracking: true, path: (layout) => layout.path('trackingState') },
+  'tracking-character-state': { tracking: true, path: (layout) => layout.path('trackingState') },
+  'tracking-open-thread': { tracking: true, path: (layout) => layout.path('trackingState') },
   illustration: { apply: 'external' },
   cover: { singleton: true, apply: 'external' },
   'export.epub': { singleton: true, apply: 'external' },
@@ -201,24 +210,24 @@ const ITEM_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 /** Flow nodes and the target kinds each node may propose. */
 const NODES = {
   'opening.book-create': ['book', 'rules.project'],
-  'opening.core': ['synopsis'],
-  'opening.book-outline': ['outline.book'],
-  'opening.volume-outline': ['outline.volume'],
-  'opening.chapter-outlines': ['outline.chapter'],
+  'opening.core': ['premise', 'synopsis'],
+  'opening.book-outline': ['book-outline'],
+  'opening.volume-outline': ['volume-outline'],
+  'opening.chapter-outlines': ['chapter-card'],
   'opening.settings': ['character', 'faction', 'world'],
   'opening.rules': ['rules.project'],
-  'volume.chapter-outlines': ['outline.chapter'],
+  'volume.chapter-outlines': ['chapter-card'],
   'volume.chapter.write': ['chapter'],
   'volume.chapter.deslop': ['chapter'],
   'volume.chapter.review': ['chapter'],
   'volume.chapter.revise': ['chapter'],
   'volume.chapter.adopt': ['chapter'],
   'volume.autopilot': ['chapter'],
-  'volume.checkup': ['outline.volume', 'tracking.state'],
-  'volume.settings-backfill': ['character', 'faction', 'world', 'tracking.character', 'tracking.state'],
-  'volume.next': ['outline.volume'],
-  'closing.checkup': ['outline.volume', 'tracking.state'],
-  'closing.settings-final': ['character', 'faction', 'world', 'tracking.character', 'tracking.state'],
+  'volume.checkup': ['volume-outline', 'tracking.state'],
+  'volume.settings-backfill': ['character', 'faction', 'world', 'tracking.character', 'tracking.state', 'tracking-event', 'tracking-knowledge', 'tracking-secret', 'tracking-promise', 'tracking-relation', 'tracking-character-state', 'tracking-open-thread'],
+  'volume.next': ['volume-outline'],
+  'closing.checkup': ['volume-outline', 'tracking.state'],
+  'closing.settings-final': ['character', 'faction', 'world', 'tracking.character', 'tracking.state', 'tracking-event', 'tracking-knowledge', 'tracking-secret', 'tracking-promise', 'tracking-relation', 'tracking-character-state', 'tracking-open-thread'],
   'closing.illustrate': ['illustration'],
   'closing.export': ['export.epub'],
   'closing.cover': ['cover'],
@@ -226,12 +235,60 @@ const NODES = {
 
 const STATUSES = ['pending', 'accepted', 'rejected'];
 
-/** Section ids per document kind, taken from the upstream document templates. */
-const KIND_SECTIONS = {
-  character: ['one_line', 'exterior', 'interior', 'voice', 'relations', 'arc', 'notes'],
-  faction: ['one_line', 'profile', 'goals', 'rules', 'attitude', 'notes'],
-  world: ['one_line', 'rules', 'costs', 'reader_reveal', 'plot_relation', 'notes'],
+/** Kinds with a typed document schema; the schema is the single source of sections. */
+const KIND_SCHEMA_FILES = {
+  character: 'character.schema.json',
+  faction: 'faction.schema.json',
+  world: 'world.schema.json',
+  premise: 'premise.schema.json',
+  synopsis: 'synopsis.schema.json',
+  'prose-style': 'prose-style.schema.json',
+  'relationship-map': 'relationship-map.schema.json',
+  'visual-setting': 'visual-setting.schema.json',
+  'image-prompt-set': 'image-prompt-set.schema.json',
+  'volume-outline': 'volume-outline.schema.json',
+  'book-outline': 'book-outline.schema.json',
+  'chapter-card': 'chapter-card.schema.json',
+  'scene-plan': 'scene-plan.schema.json',
+  'tracking-event': 'tracking-event.schema.json',
+  'tracking-knowledge': 'tracking-knowledge.schema.json',
+  'tracking-secret': 'tracking-secret.schema.json',
+  'tracking-promise': 'tracking-promise.schema.json',
+  'tracking-relation': 'tracking-relation.schema.json',
+  'tracking-character-state': 'tracking-character-state.schema.json',
+  'tracking-open-thread': 'tracking-open-thread.schema.json',
+  candidate: 'candidate.schema.json',
+  'settings-log': 'settings-log.schema.json',
+  'tracking-state': 'tracking-state.schema.json',
+  'tracking-context': 'tracking-context.schema.json',
+  'tracking-foreshadow': 'tracking-foreshadow.schema.json',
+  'tracking-record': 'tracking-record.schema.json',
+  'tracking-character': 'tracking-character.schema.json',
+  'tracking-timeline': 'tracking-timeline.schema.json',
 };
+
+const KIND_SCHEMAS = Object.fromEntries(Object.entries(KIND_SCHEMA_FILES)
+  .map(([kind, file]) => [kind, loadSchema(file)]));
+
+/** Document kinds that are not the mechanical projection of the target kind. */
+const DOCUMENT_KINDS = {};
+
+/** A target kind's document kind: volume-outline -> volume-outline, world -> world. */
+function documentKind(kind) {
+  return DOCUMENT_KINDS[kind] ?? kind.replaceAll('.', '-');
+}
+
+/** Section ids come from the kind's schema, never from a second literal list. */
+function sectionsFor(kind) {
+  const sections = KIND_SCHEMAS[documentKind(kind)]?.properties?.sections?.properties;
+  return sections === undefined ? undefined : Object.keys(sections);
+}
+
+const KIND_SECTIONS = Object.fromEntries(Object.keys(TARGETS)
+  .map((kind) => [kind, sectionsFor(kind)])
+  .filter(([, sections]) => sections !== undefined));
+
+const SLASH_KINDS = new Set(['plot-event', 'illustration', 'tracking-knowledge', 'tracking-relation']);
 
 /** Parse "kind:id" (or "kind" for a singleton) into a logical target. */
 function parseTarget(text) {
@@ -250,11 +307,11 @@ function parseTarget(text) {
   if (id.includes('\0') || id.includes('\\') || id.split('/').includes('..')) {
     throw new ProposalError('target id 含非法路徑：' + id);
   }
-  if (kind !== 'outline.event' && kind !== 'illustration' && id.includes('/')) {
+  if (!SLASH_KINDS.has(kind) && id.includes('/')) {
     throw new ProposalError('target id 不可含 /：' + kind + ':' + id);
   }
-  if (kind === 'outline.event' && !/^\d+\/[^/]+$/.test(id)) {
-    throw new ProposalError('outline.event 的 id 必須是 <卷號>/<slot 或 eventId>：' + id);
+  if (kind === 'plot-event' && !/^\d+\/[^/]+$/.test(id)) {
+    throw new ProposalError('plot-event 的 id 必須是 <卷號>/<slot 或 eventId>：' + id);
   }
   if (entry.numeric) {
     const number = Number(id);
@@ -280,12 +337,15 @@ function resolveTarget(book, target) {
   const targetPath = entry.path ? entry.path(layout, target.id) : null;
   const relative = targetPath === null ? null : layout.rel(targetPath);
   const documentPath = entry.document ? entry.document(layout, target.id) : null;
+  const writePath = documentPath ?? targetPath;
   return {
     target: { kind: target.kind, id: target.id },
     path: targetPath,
     relative,
     documentPath,
     documentRelative: documentPath === null ? null : layout.rel(documentPath),
+    writePath,
+    writeRelative: writePath === null ? null : layout.rel(writePath),
     tracking: Boolean(entry.tracking),
     apply: entry.tracking ? 'tracking' : entry.apply || 'file',
   };
@@ -297,6 +357,21 @@ function resolveTarget(book, target) {
 
 function sha256(text) {
   return crypto.createHash('sha256').update(text, 'utf8').digest('hex');
+}
+
+/** Key-sorted JSON so equal values always hash the same. */
+function canonical(value) {
+  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
+  if (value !== null && typeof value === 'object') {
+    return '{' + Object.keys(value).sort()
+      .map((key) => JSON.stringify(key) + ':' + canonical(value[key])).join(',') + '}';
+  }
+  return JSON.stringify(value);
+}
+
+/** A string hashes as its own text; any other JSON value hashes canonically. */
+function contentHash(value) {
+  return sha256(typeof value === 'string' ? value : canonical(value));
 }
 
 function requireBook(book) {
@@ -424,7 +499,7 @@ function createProposal(book, input = {}) {
     if (!NODES[node].includes(target.kind)) {
       throw new ProposalError('target ' + formatTarget(target) + ' 不屬於 node ' + node);
     }
-    const sections = KIND_SECTIONS[target.kind];
+    const sections = sectionsFor(target.kind);
     if (raw.section !== undefined && raw.section !== null) {
       if (!sections) throw new ProposalError('target ' + formatTarget(target) + ' 沒有宣告 section');
       if (!sections.includes(raw.section)) {
@@ -432,22 +507,23 @@ function createProposal(book, input = {}) {
       }
     }
     if (!OPS.includes(raw.op)) throw new ProposalError('未知的 op：' + raw.op);
-    if (typeof raw.after !== 'string') throw new ProposalError('item ' + itemId + ' 缺少 after 字串');
+    if (raw.after === undefined) throw new ProposalError('item ' + itemId + ' 缺少 after');
     if (raw.role !== undefined && !['change', 'finding'].includes(raw.role)) {
       throw new ProposalError('未知的 role：' + raw.role);
     }
     const resolved = resolveTarget(root, target);
-    if (raw.after && resolved.path !== null && resolved.path.toLowerCase().endsWith('.json') && raw.op !== 'delete') {
+    if (typeof raw.after === 'string' && raw.after && resolved.path !== null
+      && resolved.apply === 'file' && resolved.path.toLowerCase().endsWith('.json') && raw.op !== 'delete') {
       try {
         JSON.parse(raw.after);
       } catch (error) {
         throw new ProposalError('item ' + itemId + ' 的 after 不是合法 JSON：' + error.message);
       }
     }
-    const before = resolved.path !== null && fs.existsSync(resolved.path)
-      ? sha256(fs.readFileSync(resolved.path, 'utf8'))
+    const before = resolved.writePath !== null && fs.existsSync(resolved.writePath)
+      ? sha256(fs.readFileSync(resolved.writePath, 'utf8'))
       : null;
-    const afterSha = sha256(raw.after);
+    const afterSha = contentHash(raw.after);
     const duplicate = rejected.find(({ item }) => formatTarget(item.target) === formatTarget(target)
       && item.after_sha256 === afterSha);
     if (duplicate) {
@@ -462,7 +538,7 @@ function createProposal(book, input = {}) {
       op: raw.op,
       role: raw.role || 'change',
       parent_item_id: raw.parent_item_id === undefined ? null : raw.parent_item_id,
-      path_hint: resolved.relative,
+      path_hint: resolved.writeRelative,
       before_sha256: before,
       after: raw.after,
       after_sha256: afterSha,
@@ -538,7 +614,8 @@ function contextFor(book, options = {}) {
   const lines = ['## 已否決提案（不要重提）'];
   if (entries.length === 0) lines.push('（無）');
   for (const { record, item } of entries.slice(0, limit)) {
-    const excerpt = String(item.after).split('\n')[0].trim().slice(0, 80);
+    const text = typeof item.after === 'string' ? item.after : JSON.stringify(item.after);
+    const excerpt = text.split('\n')[0].trim().slice(0, 80);
     lines.push('- [' + formatTarget(item.target) + '｜' + record.id + '] '
       + (item.rejection?.reason || '') + '：' + excerpt);
   }
@@ -551,9 +628,33 @@ function contextFor(book, options = {}) {
 
 function normalizedContent(target, op, after, exists) {
   if (op === 'delete') return '';
+  if (typeof after !== 'string') return JSON.stringify(after, null, 2) + '\n';
   if (op === 'append' && exists) return fs.readFileSync(target, 'utf8') + after;
   if (target.toLowerCase().endsWith('.json')) return JSON.stringify(JSON.parse(after), null, 2) + '\n';
   return after;
+}
+
+/** Merge one accepted section into the kind's JSON document, creating the envelope when absent. */
+function mergeDocument(resolved, item) {
+  const file = resolved.documentPath;
+  let document;
+  if (isFile(file)) {
+    try {
+      document = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch (error) {
+      throw new ProposalError('文件不是合法 JSON：' + resolved.documentRelative + '（' + error.message + '）');
+    }
+  } else {
+    document = { schema_version: 1, kind: documentKind(item.target.kind), id: item.target.id };
+  }
+  if (!isObject(document)) throw new ProposalError('文件必須是 JSON 物件：' + resolved.documentRelative);
+  if (item.section === null) {
+    document.body = item.after;
+  } else {
+    if (!isObject(document.sections)) document.sections = {};
+    document.sections[item.section] = item.after;
+  }
+  return JSON.stringify(document, null, 2) + '\n';
 }
 
 function aggregateStatus(items) {
@@ -585,12 +686,12 @@ function acceptProposal(book, id, options = {}) {
       throw new ProposalError('tracking target 只能由 tracking_commit.js 寫入：' + formatTarget(item.target));
     }
     if (resolved.apply === 'external') return { item, external: true };
-    const target = resolved.path;
+    const target = resolved.writePath;
     const exists = fs.existsSync(target);
-    if (exists && !isFile(target)) throw new ProposalError('目標不是檔案：' + resolved.relative);
+    if (exists && !isFile(target)) throw new ProposalError('目標不是檔案：' + resolved.writeRelative);
     const current = exists ? sha256(fs.readFileSync(target, 'utf8')) : null;
     if (current !== item.before_sha256) {
-      throw new ProposalError('目標已被修改，提案衝突：' + resolved.relative + '（請重新建立提案）');
+      throw new ProposalError('目標已被修改，提案衝突：' + resolved.writeRelative + '（請重新建立提案）');
     }
     return { item, external: false, resolved, target, exists };
   });
@@ -604,9 +705,11 @@ function acceptProposal(book, id, options = {}) {
       continue;
     }
     const { item, resolved, target, exists } = plan;
-    if (exists) fsSafe.backupTarget(backup, resolved.relative, target);
+    if (exists) fsSafe.backupTarget(backup, resolved.writeRelative, target);
     if (item.op === 'delete') {
       if (exists) fs.unlinkSync(target);
+    } else if (resolved.documentPath !== null) {
+      fsSafe.writeAtomic(target, mergeDocument(resolved, item));
     } else {
       fsSafe.writeAtomic(target, normalizedContent(target, item.op, item.after, exists));
     }
@@ -696,18 +799,107 @@ function materialize(book, target, options = {}) {
   const resolved = resolveTarget(root, target);
   if (resolved.documentPath === null) throw new ProposalError('這個 kind 尚未支援物化：' + formatTarget(target));
   const pool = poolFor(root, target);
-  const document = { schemaVersion: 1, kind: target.kind, id: target.id };
+  const kind = documentKind(target.kind);
+  const document = { schema_version: 1, kind, id: target.id };
   const whole = pool.sections['']?.current;
   if (whole !== null && whole !== undefined) document.body = whole;
   document.sections = {};
   for (const [name, section] of Object.entries(pool.sections)) {
     if (name !== '' && section.current !== null) document.sections[name] = section.current;
   }
-  assertSchema(DOCUMENT_SCHEMA, document, '文件');
+  assertSchema(KIND_SCHEMAS[kind] ?? DOCUMENT_SCHEMA, document, '文件');
   const text = JSON.stringify(document, null, 2) + '\n';
   const before = isFile(resolved.documentPath) ? fs.readFileSync(resolved.documentPath, 'utf8') : null;
   if (options.apply === true) fsSafe.writeAtomic(resolved.documentPath, text);
   return { path: resolved.documentRelative, changed: before !== text, document };
+}
+
+// ---------------------------------------------------------------------------
+// Tracking views.
+// ---------------------------------------------------------------------------
+
+function readJsonObject(file, label) {
+  let value;
+  try {
+    value = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (error) {
+    throw new ProposalError(label + ' 不是合法 JSON：' + file + '（' + error.message + '）');
+  }
+  if (!isObject(value)) throw new ProposalError(label + ' 必須是 JSON 物件：' + file);
+  return value;
+}
+
+/**
+ * Project the tracking ledger into the tracking-* address layer. Read-only:
+ * the ledger stays the single structured authority.
+ */
+function trackingViews(book, options = {}) {
+  const root = requireBook(book);
+  const layout = layoutModule.resolveBookLayout(root);
+  const ledgerPath = layout.path('trackingState');
+  if (!isFile(ledgerPath)) return [];
+  const ledger = readJsonObject(ledgerPath, '追蹤主帳');
+  const entries = [];
+  const push = (kind, id, value, source) => entries.push({ target: { kind, id }, value, source });
+  const numbered = (prefix, index) => prefix + String(index + 1).padStart(3, '0');
+
+  const events = Array.isArray(ledger.timeline_events) ? ledger.timeline_events
+    : Array.isArray(ledger.timeline) ? ledger.timeline : [];
+  events.forEach((event, index) => {
+    if (!isObject(event)) return;
+    const id = typeof event.id === 'string' && event.id ? event.id : numbered('E', index);
+    push('tracking-event', id, event, 'timeline_events[' + index + ']');
+  });
+
+  const promises = Array.isArray(ledger.foreshadow) ? ledger.foreshadow : [];
+  promises.forEach((promise, index) => {
+    if (!isObject(promise)) return;
+    const id = typeof promise.id === 'string' && promise.id ? promise.id : numbered('F', index);
+    push('tracking-promise', id, promise, 'foreshadow[' + index + ']');
+  });
+
+  const snapshots = isObject(ledger.character_snapshots) ? ledger.character_snapshots
+    : isObject(ledger.characters) ? ledger.characters : {};
+  for (const [name, snapshot] of Object.entries(snapshots)) {
+    if (!isObject(snapshot)) continue;
+    push('tracking-character-state', name, snapshot, 'character_snapshots.' + name);
+    (Array.isArray(snapshot.knowledge) ? snapshot.knowledge : []).forEach((fact, index) => {
+      push('tracking-knowledge', name + '/' + numbered('K', index), { character_id: name, fact },
+        'character_snapshots.' + name + '.knowledge[' + index + ']');
+    });
+    (Array.isArray(snapshot.open_threads) ? snapshot.open_threads : []).forEach((thread, index) => {
+      push('tracking-open-thread', name + '/' + numbered('T', index), { owner: name, summary: thread },
+        'character_snapshots.' + name + '.open_threads[' + index + ']');
+    });
+    (Array.isArray(snapshot.relationships) ? snapshot.relationships : []).forEach((relation, index) => {
+      push('tracking-relation', name + '/' + numbered('R', index), { owner: name, summary: relation },
+        'character_snapshots.' + name + '.relationships[' + index + ']');
+    });
+  }
+
+  const personalDir = path.join(layout.dir('tracking'), 'personal');
+  if (isDir(personalDir)) {
+    for (const name of fs.readdirSync(personalDir).filter((file) => file.endsWith('.json')).sort()) {
+      let person;
+      try {
+        person = JSON.parse(fs.readFileSync(path.join(personalDir, name), 'utf8'));
+      } catch {
+        continue;
+      }
+      if (!isObject(person)) continue;
+      const slug = path.basename(name, '.json');
+      (Array.isArray(person.secrets) ? person.secrets : []).forEach((secret, index) => {
+        push('tracking-secret', slug + '/' + numbered('S', index), secret, 'personal/' + name + '.secrets[' + index + ']');
+      });
+      (Array.isArray(person.relations) ? person.relations : []).forEach((relation, index) => {
+        push('tracking-relation', slug + '/personal-' + numbered('R', index), relation,
+          'personal/' + name + '.relations[' + index + ']');
+      });
+    }
+  }
+
+  const filtered = options.type === undefined ? entries : entries.filter((entry) => entry.target.kind === options.type);
+  return filtered.sort((left, right) => formatTarget(left.target).localeCompare(formatTarget(right.target)));
 }
 
 // ---------------------------------------------------------------------------
@@ -749,7 +941,7 @@ function requiredOption(options, name) {
 }
 
 function jsonLine(payload) {
-  assertSchema({ $ref: '#/$defs/envelope' }, payload, 'proposal 輸出', RECORD_SCHEMA);
+  assertSchema({ $ref: '#/$defs/Envelope' }, payload, 'proposal 輸出', RECORD_SCHEMA);
   process.stdout.write(JSON.stringify(payload, null, 2) + '\n');
 }
 
@@ -762,6 +954,7 @@ const USAGE = [
   '  node proposal.js reject  --book <dir> --id <id> --reason <text>',
   '  node proposal.js context --book <dir> [--node <node>] [--target <kind:id>] [--limit N]',
   '  node proposal.js pool    --book <dir> --target <kind:id> [--json]',
+  '  node proposal.js views   --book <dir> [--type <tracking-kind>] [--json]',
   '  node proposal.js materialize --book <dir> --target <kind:id> [--apply] [--json]',
   '  node proposal.js nodes   --book <dir> [--json]',
 ].join('\n');
@@ -864,6 +1057,13 @@ function main(argv) {
       }
       return 0;
     }
+    if (command === 'views') {
+      const views = trackingViews(requiredOption(options, 'book'), { type: options.values.type });
+      if (options.json) jsonLine({ schema: PROPOSAL_SCHEMA, views });
+      else if (!views.length) process.stdout.write('（沒有追蹤視圖）\n');
+      else for (const entry of views) process.stdout.write(formatTarget(entry.target) + '  ' + entry.source + '\n');
+      return 0;
+    }
     if (command === 'nodes') {
       const decisions = nodeDecisions(requiredOption(options, 'book'));
       if (options.json) {
@@ -900,10 +1100,13 @@ module.exports = {
   TARGETS,
   TARGET_KINDS,
   KIND_SECTIONS,
+  KIND_SCHEMA_FILES,
+  KIND_SCHEMAS,
   UsageError,
   acceptProposal,
   contextFor,
   createProposal,
+  documentKind,
   findProposal,
   formatTarget,
   listProposals,
@@ -914,5 +1117,7 @@ module.exports = {
   poolFor,
   rejectProposal,
   resolveTarget,
+  sectionsFor,
   showProposal,
+  trackingViews,
 };

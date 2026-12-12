@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/tracking-state/v1",
+  "title": "tracking/_tracking-state.json",
+  "description": "External contract owned by tracking_commit.js (TRACKING_SCHEMA_VERSION = 4). The ledger is canonical; consumers must read last_committed_chapter, characters and timeline, not the init-input names last_chapter, character_snapshots and timeline_events.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "book_title", "last_committed_chapter", "imported_through_chapter",
+    "state_revision", "context", "characters", "foreshadow", "timeline"
+  ],
+  "properties": {
+    "schema_version": { "const": 4 },
+    "book_title": { "type": "string" },
+    "last_committed_chapter": { "type": "integer", "minimum": 0 },
+    "imported_through_chapter": { "type": "integer", "minimum": 0 },
+    "state_revision": { "type": "integer", "minimum": 0 },
+    "context": { "$ref": "#/$defs/Context" },
+    "characters": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/CharacterSnapshot" }
+    },
+    "foreshadow": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/ForeshadowEntry" }
+    },
+    "timeline": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/TimelineEntry" }
+    },
+    "wordcount_records": {
+      "type": "object",
+      "additionalProperties": { "type": "object" }
+    },
+    "skipped_chapters": { "type": "array", "items": { "type": "integer", "minimum": 1 } }
+  },
+  "$defs": {
+    "Position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["volume_start_chapter"],
+      "properties": {
+        "volume": { "type": "string" },
+        "volume_start_chapter": { "type": "integer", "minimum": 1 },
+        "story_time": { "type": "string" },
+        "scene": { "type": "string" }
+      }
+    },
+    "RecentChapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chapter", "summary"],
+      "properties": {
+        "chapter": { "type": "integer", "minimum": 1 },
+        "summary": { "type": "string" }
+      }
+    },
+    "Context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["position", "long_term_constraints", "active_character_names", "continuity_risks"],
+      "properties": {
+        "position": { "$ref": "#/$defs/Position" },
+        "long_term_constraints": { "type": "array", "items": { "type": "string" } },
+        "active_character_names": { "type": "array", "items": { "type": "string" } },
+        "continuity_risks": { "type": "array", "items": { "type": "string" } },
+        "recent_chapters": { "type": "array", "items": { "$ref": "#/$defs/RecentChapter" } },
+        "next_chapter_commitments": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "CharacterSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "identity": { "type": "string" },
+        "location": { "type": "string" },
+        "goal": { "type": "string" },
+        "state": { "type": "string" },
+        "abilities_resources": { "type": "array", "items": { "type": "string" } },
+        "relationships": { "type": "array", "items": { "type": "string" } },
+        "knowledge": { "type": "array", "items": { "type": "string" } },
+        "open_threads": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "ForeshadowEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "summary", "updated_chapter"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 },
+        "planted_chapter": { "type": "integer", "minimum": 1 },
+        "planned_resolution_chapter": { "type": ["integer", "null"], "minimum": 1 },
+        "status": { "type": "string" },
+        "importance": { "type": "string" },
+        "updated_chapter": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "TimelineEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "first_recorded_chapter", "updated_chapter"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "story_time": { "type": "string" },
+        "objective_fact": { "type": "string" },
+        "reader_knowledge": { "type": "string" },
+        "reveal_status": { "enum": ["未揭示", "部分揭示", "已揭示"] },
+        "reveal_chapter": { "type": ["integer", "null"], "minimum": 1 },
+        "characters": { "type": "array", "items": { "type": "string" } },
+        "first_recorded_chapter": { "type": "integer", "minimum": 1 },
+        "updated_chapter": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

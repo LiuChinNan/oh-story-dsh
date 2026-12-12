@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/premise/v1",
+  "title": "premise document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "premise"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "body": {
+      "type": "string"
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "$ref": "#/$defs/Direction"
+        },
+        "selling_points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SellingPoint"
+          }
+        },
+        "benchmarks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Benchmark"
+          }
+        },
+        "notes": {
+          "$ref": "oh-story/core/v1#/$defs/Notes"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Direction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "genre": {
+          "type": "string"
+        },
+        "audience": {
+          "enum": [
+            "male",
+            "female",
+            "general",
+            "ya",
+            "bl"
+          ]
+        },
+        "tone": {
+          "type": "string"
+        }
+      }
+    },
+    "SellingPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "point"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "point": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "Benchmark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "work_id"
+      ],
+      "properties": {
+        "work_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "why": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

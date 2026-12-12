@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "story-proposal/v1",
+  "$id": "oh-story/proposal/v1",
   "title": "story-proposal ledger record",
   "type": "object",
   "additionalProperties": false,
@@ -19,11 +19,11 @@
     },
     "created_at": { "type": "string", "minLength": 1 },
     "status": { "enum": ["pending", "partial", "accepted", "rejected"] },
-    "items": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/item" } },
+    "items": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/ProposalItem" } },
     "rejection": {
       "oneOf": [
         { "type": "null" },
-        { "$ref": "#/$defs/rejection" }
+        { "$ref": "oh-story/core/v1#/$defs/Rejection" }
       ]
     },
     "supersedes": {
@@ -34,7 +34,7 @@
     }
   },
   "$defs": {
-    "envelope": {
+    "Envelope": {
       "type": "object",
       "required": ["schema"],
       "properties": {
@@ -42,30 +42,7 @@
       },
       "additionalProperties": true
     },
-    "target": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["kind", "id"],
-      "properties": {
-        "kind": { "type": "string", "minLength": 1 },
-        "id": {
-          "oneOf": [
-            { "type": "null" },
-            { "type": "string", "minLength": 1 }
-          ]
-        }
-      }
-    },
-    "rejection": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["reason", "at"],
-      "properties": {
-        "reason": { "type": "string", "minLength": 1 },
-        "at": { "type": "string", "minLength": 1 }
-      }
-    },
-    "item": {
+    "ProposalItem": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -74,7 +51,7 @@
       ],
       "properties": {
         "item_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
-        "target": { "$ref": "#/$defs/target" },
+        "target": { "$ref": "oh-story/core/v1#/$defs/Target" },
         "section": {
           "oneOf": [
             { "type": "null" },
@@ -101,13 +78,13 @@
             { "type": "string", "pattern": "^[0-9a-f]{64}$" }
           ]
         },
-        "after": { "type": "string" },
+        "after": { "description": "候選值：字串是原文，物件是結構化段落" },
         "after_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "status": { "enum": ["pending", "accepted", "rejected"] },
         "rejection": {
           "oneOf": [
             { "type": "null" },
-            { "$ref": "#/$defs/rejection" }
+            { "$ref": "oh-story/core/v1#/$defs/Rejection" }
           ]
         },
         "accepted_at": { "type": "string" }

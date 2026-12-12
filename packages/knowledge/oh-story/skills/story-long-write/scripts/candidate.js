@@ -127,16 +127,25 @@ function newCandidateId() {
 }
 
 function readCandidateFile(file) {
-  const record = fsSafe.readJsonFile(file, '候選稿', { ErrorClass: CandidateError });
-  if (!isObject(record)) throw new CandidateError('候選稿必須是 JSON 物件：' + file);
-  for (const field of ['id', 'target', 'createdAt', 'content']) {
+  const raw = fsSafe.readJsonFile(file, '候選稿', { ErrorClass: CandidateError });
+  if (!isObject(raw)) throw new CandidateError('候選稿必須是 JSON 物件：' + file);
+  const record = {
+    schema_version: raw.schema_version ?? 1,
+    kind: raw.kind ?? 'candidate',
+    id: raw.id,
+    target: raw.target,
+    created_at: raw.created_at ?? raw.createdAt,
+    source: raw.source ?? null,
+    text: raw.text ?? raw.content,
+  };
+  for (const field of ['id', 'target', 'created_at', 'text']) {
     if (typeof record[field] !== 'string') throw new CandidateError('候選稿缺少字串欄位 ' + field + '：' + file);
   }
   if (!ID_RE.test(record.id)) throw new CandidateError('候選稿 id 不合法：' + record.id);
   if (path.basename(file) !== record.id + '.json') {
     throw new CandidateError('候選稿檔名與 id 不一致：' + file);
   }
-  if (record.source !== undefined && record.source !== null && typeof record.source !== 'string') {
+  if (record.source !== null && typeof record.source !== 'string') {
     throw new CandidateError('候選稿 source 必須是字串或 null：' + file);
   }
   return record;
@@ -171,11 +180,13 @@ function saveCandidate(book, options = {}) {
   for (let attempt = 0; attempt < 20; attempt += 1) {
     const id = newCandidateId();
     const record = {
+      schema_version: 1,
+      kind: 'candidate',
       id,
       target: relative,
-      createdAt: new Date().toISOString(),
+      created_at: new Date().toISOString(),
       source: options.source === undefined ? null : String(options.source),
-      content,
+      text: content,
     };
     const file = path.join(dir, id + '.json');
     try {
@@ -439,18 +450,18 @@ function acceptCandidate(book, id) {
   if (!exists && fs.existsSync(target)) throw new CandidateError('目標不是檔案：' + target);
 
   const isJsonTarget = path.extname(target).toLowerCase() === '.json';
-  let next = record.content;
+  let next = record.text;
   if (isJsonTarget) {
     let parsed;
     try {
-      parsed = JSON.parse(record.content);
+      parsed = JSON.parse(record.text);
     } catch (error) {
       throw new CandidateError('候選稿不是合法 JSON：' + error.message);
     }
     next = JSON.stringify(parsed, null, 2) + '\n';
   } else if (exists) {
     const current = fs.readFileSync(target, 'utf8');
-    const merged = mergeSuggested(current, record.content);
+    const merged = mergeSuggested(current, record.text);
     if (merged !== null) next = merged;
   }
 
@@ -557,9 +568,9 @@ function main(argv) {
       } else {
         process.stdout.write(
           'id: ' + record.id + '\ntarget: ' + record.target + '\ncreatedAt: ' + record.createdAt
-          + '\nsource: ' + (record.source || '') + '\n---\n' + record.content,
+          + '\nsource: ' + (record.source || '') + '\n---\n' + record.text,
         );
-        if (!record.content.endsWith('\n')) process.stdout.write('\n');
+        if (!record.text.endsWith('\n')) process.stdout.write('\n');
       }
       return 0;
     }

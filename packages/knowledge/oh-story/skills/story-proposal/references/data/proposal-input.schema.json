@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "story-proposal-input/v1",
+  "$id": "oh-story/proposal-input/v1",
   "title": "story-proposal create input",
   "type": "object",
   "additionalProperties": false,
@@ -24,7 +24,7 @@
           "op": { "enum": ["create", "replace", "append", "delete"] },
           "role": { "enum": ["change", "finding"] },
           "parent_item_id": { "type": "string", "minLength": 1 },
-          "after": { "type": "string" }
+          "after": { "description": "候選值：字串是原文，物件是結構化段落" }
         }
       }
     }

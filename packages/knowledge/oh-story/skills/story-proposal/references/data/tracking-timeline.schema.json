@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/tracking-timeline/v1",
+  "title": "tracking timeline view",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "tracking-timeline"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "body": {
+      "type": "string"
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entries": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/TimelineEntry"
+          }
+        },
+        "header": {
+          "$ref": "#/$defs/Header"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "TimelineEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "first_recorded_chapter",
+        "updated_chapter"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "story_time": {
+          "type": "string"
+        },
+        "objective_fact": {
+          "type": "string"
+        },
+        "reader_knowledge": {
+          "type": "string"
+        },
+        "reveal_status": {
+          "enum": [
+            "未揭示",
+            "部分揭示",
+            "已揭示"
+          ]
+        },
+        "reveal_chapter": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "characters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "first_recorded_chapter": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "updated_chapter": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "Header": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "state_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "through_chapter": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/tracking-record/v1",
+  "title": "tracking chapter record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "id", "sections"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "tracking-record" },
+    "id": { "type": "string", "minLength": 1 },
+    "body": { "type": "string" },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "result": { "type": "string" },
+        "next_chapter_commitments": { "type": "array", "items": { "type": "string" } },
+        "character_changes": { "type": "array", "items": { "type": "string" } },
+        "foreshadow_changes": { "type": "array", "items": { "type": "string" } },
+        "timeline_events": { "type": "array", "items": { "type": "string" } },
+        "constraints": { "type": "array", "items": { "type": "string" } },
+        "retired": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "$defs": {}
+}

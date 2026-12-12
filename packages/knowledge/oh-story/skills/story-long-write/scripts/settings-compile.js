@@ -166,8 +166,11 @@ function readLog(book, category, domain) {
   const file = logPath(book, category, domain);
   if (!fs.existsSync(file)) return { file, entries: [] };
   const data = fsSafe.readJsonFile(file, 'settings log', { ErrorClass: SettingsCompileError });
-  if (!Array.isArray(data)) throw new SettingsCompileError('settings log 必須是陣列：' + file);
-  const entries = data.map((entry, index) => normalizeEntry(entry, `settings log[${index}]`));
+  const list = Array.isArray(data)
+    ? data
+    : isObject(data) && data.kind === 'settings-log' && Array.isArray(data.entries) ? data.entries : null;
+  if (list === null) throw new SettingsCompileError('settings log 必須是陣列或 kind: settings-log 的文件：' + file);
+  const entries = list.map((entry, index) => normalizeEntry(entry, `settings log[${index}]`));
   const seen = new Set();
   for (const entry of entries) {
     if (seen.has(entry.id)) throw new SettingsCompileError('settings log 有重複 id ' + entry.id + '：' + file);
@@ -191,7 +194,7 @@ function record(book, options = {}) {
     throw new SettingsCompileError('條目已存在，不覆寫：' + entry.id);
   }
   entries.push(entry);
-  fsSafe.writeAtomic(file, JSON.stringify(entries, null, 2) + '\n');
+  fsSafe.writeAtomic(file, JSON.stringify({ schema_version: 1, kind: 'settings-log', category, domain, entries }, null, 2) + '\n');
   return { file, entry, count: entries.length };
 }
 

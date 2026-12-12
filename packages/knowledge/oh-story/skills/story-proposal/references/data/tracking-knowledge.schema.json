@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/tracking-knowledge/v1",
+  "title": "tracking knowledge address document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "id", "sections"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "tracking-knowledge" },
+    "id": { "type": "string", "minLength": 1 },
+    "body": { "type": "string" },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "character_id": { "$ref": "oh-story/core/v1#/$defs/Ref" },
+        "fact_id": { "type": "string", "minLength": 1 },
+        "learned_at": { "$ref": "#/$defs/LearnedAt" },
+        "source": { "enum": ["witness", "told", "document", "deduced"] },
+        "belief": { "type": "boolean", "description": "false 表示角色相信的是錯誤版本" },
+        "notes": { "$ref": "oh-story/core/v1#/$defs/Notes" }
+      }
+    }
+  },
+  "$defs": {
+    "LearnedAt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "chapter": { "type": "integer", "minimum": 1 },
+        "story_time": { "type": "string" }
+      }
+    }
+  }
+}

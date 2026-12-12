@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/world/v1",
+  "title": "world setting document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "world"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "body": {
+      "type": "string"
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "logline": {
+          "$ref": "#/$defs/Logline"
+        },
+        "laws": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Law"
+          },
+          "description": "世界規則"
+        },
+        "cost": {
+          "$ref": "#/$defs/Cost",
+          "description": "代價與限制"
+        },
+        "reveal": {
+          "$ref": "#/$defs/Reveal",
+          "description": "讀者與角色何時知道"
+        },
+        "dramatic_role": {
+          "$ref": "#/$defs/DramaticRole",
+          "description": "這個設定在戲裡做什麼"
+        },
+        "notes": {
+          "$ref": "oh-story/core/v1#/$defs/Notes"
+        },
+        "mechanics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Mechanic"
+          },
+          "description": "機制段落，一標題一筆"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Law": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string"
+        }
+      }
+    },
+    "Cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "price": {
+          "type": "string"
+        },
+        "payer": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "string"
+        }
+      }
+    },
+    "Reveal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reader_at_chapter": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "characters_at_chapter": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "method": {
+          "type": "string"
+        }
+      }
+    },
+    "DramaticRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "function": {
+          "type": "string"
+        },
+        "moves": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "payoff": {
+          "type": "string"
+        }
+      }
+    },
+    "Logline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "一句話賣點"
+        },
+        "dramatic_question": {
+          "type": "string",
+          "description": "這個角色／勢力／設定要回答的戲劇問題"
+        },
+        "promise": {
+          "type": "string",
+          "description": "對讀者立下的承諾"
+        }
+      }
+    },
+    "Mechanic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "heading"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "heading": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

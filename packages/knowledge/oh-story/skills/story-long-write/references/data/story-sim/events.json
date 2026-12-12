@@ -1,120 +1,388 @@
 {
-  "schemaVersion": 1,
   "kind": "events",
   "events": [
     {
       "id": "evt-rival-provocation",
       "name": "對手挑釁",
-      "tags": ["confrontation", "social"],
+      "tags": [
+        "confrontation",
+        "social"
+      ],
       "weight": 20,
-      "chapterMin": 1,
-      "conditions": { "traitsAny": ["brave", "impulsive"], "skillsMin": { "resolve": 10 } },
+      "conditions": {
+        "traits_any": [
+          "brave",
+          "impulsive"
+        ],
+        "skills_min": {
+          "resolve": 10
+        }
+      },
       "options": [
-        { "id": "confront", "name": "正面迎戰", "effects": { "trait:brave": 1, "skill:martial": 1, "relation:rival": -10, "stress": 5 }, "outcome": "兩人當場撕破臉，對手記住了你。" },
-        { "id": "endure", "name": "隱忍觀察", "effects": { "trait:reserved": 1, "skill:intrigue": 1, "stress": -2 }, "outcome": "你先退一步，把他的破綻記在心裡。" },
-        { "id": "retreat", "name": "暫避鋒芒", "effects": { "trait:craven": 1, "relation:rival": 5, "stress": -5 }, "outcome": "你避開了衝突，但氣勢輸了一截。" }
-      ]
+        {
+          "id": "confront",
+          "name": "正面迎戰",
+          "effects": {
+            "trait:brave": 1,
+            "skill:martial": 1,
+            "relation:rival": -10,
+            "stress": 5
+          },
+          "outcome": "兩人當場撕破臉，對手記住了你。"
+        },
+        {
+          "id": "endure",
+          "name": "隱忍觀察",
+          "effects": {
+            "trait:reserved": 1,
+            "skill:intrigue": 1,
+            "stress": -2
+          },
+          "outcome": "你先退一步，把他的破綻記在心裡。"
+        },
+        {
+          "id": "retreat",
+          "name": "暫避鋒芒",
+          "effects": {
+            "trait:craven": 1,
+            "relation:rival": 5,
+            "stress": -5
+          },
+          "outcome": "你避開了衝突，但氣勢輸了一截。"
+        }
+      ],
+      "chapter_min": 1
     },
     {
       "id": "evt-ally-test",
       "name": "盟友試探",
-      "tags": ["social", "betrayal", "negotiation"],
+      "tags": [
+        "social",
+        "betrayal",
+        "negotiation"
+      ],
       "weight": 18,
-      "chapterMin": 2,
       "conditions": {},
       "options": [
-        { "id": "trust", "name": "坦誠相待", "effects": { "trait:trusting": 1, "trait:humorous": 1, "relation:ally": 10 }, "outcome": "你把底牌交出去，換來一段更近的關係。" },
-        { "id": "probe", "name": "反過來試探", "effects": { "trait:suspicious": 1, "trait:severe": 1, "skill:intrigue": 1, "relation:ally": -5 }, "outcome": "你套出他一句真話，也讓他起了戒心。" },
-        { "id": "keep-distance", "name": "保持距離", "effects": { "trait:reserved": 1, "stress": 2 }, "outcome": "話題停在安全的地方，關係沒有前進。" }
-      ]
+        {
+          "id": "trust",
+          "name": "坦誠相待",
+          "effects": {
+            "trait:trusting": 1,
+            "trait:humorous": 1,
+            "relation:ally": 10
+          },
+          "outcome": "你把底牌交出去，換來一段更近的關係。"
+        },
+        {
+          "id": "probe",
+          "name": "反過來試探",
+          "effects": {
+            "trait:suspicious": 1,
+            "trait:severe": 1,
+            "skill:intrigue": 1,
+            "relation:ally": -5
+          },
+          "outcome": "你套出他一句真話，也讓他起了戒心。"
+        },
+        {
+          "id": "keep-distance",
+          "name": "保持距離",
+          "effects": {
+            "trait:reserved": 1,
+            "stress": 2
+          },
+          "outcome": "話題停在安全的地方，關係沒有前進。"
+        }
+      ],
+      "chapter_min": 2
     },
     {
       "id": "evt-secret-exposed",
       "name": "秘密外洩",
-      "tags": ["secret"],
+      "tags": [
+        "secret"
+      ],
       "weight": 12,
-      "chapterMin": 1,
-      "conditions": { "traitsAny": ["flamboyant", "lustful", "impulsive"] },
+      "conditions": {
+        "traits_any": [
+          "flamboyant",
+          "lustful",
+          "impulsive"
+        ]
+      },
       "options": [
-        { "id": "admit", "name": "承認並承擔", "effects": { "trait:compassionate": 1, "relation:default": -5, "stress": 5 }, "outcome": "你認了，代價是有些人從此換了眼神。" },
-        { "id": "deny", "name": "否認到底", "effects": { "trait:treacherous": 1, "skill:intrigue": 1, "stress": 3 }, "outcome": "你圓過去了，但謊言開始需要更多謊言。" },
-        { "id": "silence", "name": "沉默不語", "effects": { "trait:reserved": 1, "stress": -2 }, "outcome": "你不承認也不否認，讓猜測自己發酵。" }
-      ]
+        {
+          "id": "admit",
+          "name": "承認並承擔",
+          "effects": {
+            "trait:compassionate": 1,
+            "relation:default": -5,
+            "stress": 5
+          },
+          "outcome": "你認了，代價是有些人從此換了眼神。"
+        },
+        {
+          "id": "deny",
+          "name": "否認到底",
+          "effects": {
+            "trait:treacherous": 1,
+            "skill:intrigue": 1,
+            "stress": 3
+          },
+          "outcome": "你圓過去了，但謊言開始需要更多謊言。"
+        },
+        {
+          "id": "silence",
+          "name": "沉默不語",
+          "effects": {
+            "trait:reserved": 1,
+            "stress": -2
+          },
+          "outcome": "你不承認也不否認，讓猜測自己發酵。"
+        }
+      ],
+      "chapter_min": 1
     },
     {
       "id": "evt-injury",
       "name": "受傷",
-      "tags": ["danger", "escape"],
+      "tags": [
+        "danger",
+        "escape"
+      ],
       "weight": 15,
-      "chapterMin": 1,
-      "conditions": { "skillsMin": { "martial": 10 } },
+      "conditions": {
+        "skills_min": {
+          "martial": 10
+        }
+      },
       "options": [
-        { "id": "push-through", "name": "硬撐下去", "effects": { "health": -20, "trait:brave": 1, "skill:resolve": 1 }, "outcome": "你帶著傷把事做完，身體記住了這次代價。" },
-        { "id": "retreat", "name": "退下療傷", "effects": { "health": -5, "trait:craven": 1, "skill:agility": 1, "stress": -3 }, "outcome": "你保住性命，卻錯過了眼前的機會。" }
-      ]
+        {
+          "id": "push-through",
+          "name": "硬撐下去",
+          "effects": {
+            "health": -20,
+            "trait:brave": 1,
+            "skill:resolve": 1
+          },
+          "outcome": "你帶著傷把事做完，身體記住了這次代價。"
+        },
+        {
+          "id": "retreat",
+          "name": "退下療傷",
+          "effects": {
+            "health": -5,
+            "trait:craven": 1,
+            "skill:agility": 1,
+            "stress": -3
+          },
+          "outcome": "你保住性命，卻錯過了眼前的機會。"
+        }
+      ],
+      "chapter_min": 1
     },
     {
       "id": "evt-mentor-offer",
       "name": "師長傳功",
-      "tags": ["growth"],
+      "tags": [
+        "growth"
+      ],
       "weight": 10,
-      "chapterMin": 3,
       "conditions": {},
       "options": [
-        { "id": "accept", "name": "虛心受教", "effects": { "skill:learning": 2, "trait:calm": 1, "trait:idealist": 1 }, "outcome": "你照著做，基礎比之前扎實。" },
-        { "id": "challenge", "name": "質疑所學", "effects": { "skill:intrigue": 1, "trait:decisive": 1, "trait:pragmatist": 1, "relation:default": -5 }, "outcome": "你問倒了對方，也讓氣氛僵了一瞬。" },
-        { "id": "refuse", "name": "婉拒", "effects": { "trait:hesitant": 1, "stress": 2 }, "outcome": "你錯過了機會，心裡卻放不下。" }
-      ]
+        {
+          "id": "accept",
+          "name": "虛心受教",
+          "effects": {
+            "skill:learning": 2,
+            "trait:calm": 1,
+            "trait:idealist": 1
+          },
+          "outcome": "你照著做，基礎比之前扎實。"
+        },
+        {
+          "id": "challenge",
+          "name": "質疑所學",
+          "effects": {
+            "skill:intrigue": 1,
+            "trait:decisive": 1,
+            "trait:pragmatist": 1,
+            "relation:default": -5
+          },
+          "outcome": "你問倒了對方，也讓氣氛僵了一瞬。"
+        },
+        {
+          "id": "refuse",
+          "name": "婉拒",
+          "effects": {
+            "trait:hesitant": 1,
+            "stress": 2
+          },
+          "outcome": "你錯過了機會，心裡卻放不下。"
+        }
+      ],
+      "chapter_min": 3
     },
     {
       "id": "evt-foreshadow-due",
       "name": "伏筆到期",
-      "tags": ["plot", "decision"],
+      "tags": [
+        "plot",
+        "decision"
+      ],
       "weight": 25,
-      "chapterMin": 1,
-      "conditions": { "tracking": { "foreshadowActive": 1 } },
+      "conditions": {
+        "tracking": {
+          "foreshadowActive": 1
+        }
+      },
       "options": [
-        { "id": "payoff", "name": "當場回收", "effects": { "stress": -5, "trait:decisive": 1 }, "outcome": "前面埋下的東西終於兌現，讀者會記得這一刻。" },
-        { "id": "delay", "name": "再壓一章", "effects": { "stress": 3, "trait:hesitant": 1 }, "outcome": "你把它往後推，張力還在累積。" }
-      ]
+        {
+          "id": "payoff",
+          "name": "當場回收",
+          "effects": {
+            "stress": -5,
+            "trait:decisive": 1
+          },
+          "outcome": "前面埋下的東西終於兌現，讀者會記得這一刻。"
+        },
+        {
+          "id": "delay",
+          "name": "再壓一章",
+          "effects": {
+            "stress": 3,
+            "trait:hesitant": 1
+          },
+          "outcome": "你把它往後推，張力還在累積。"
+        }
+      ],
+      "chapter_min": 1
     },
     {
       "id": "evt-betrayal-chance",
       "name": "背叛誘惑",
-      "tags": ["betrayal"],
+      "tags": [
+        "betrayal"
+      ],
       "weight": 8,
-      "chapterMin": 2,
-      "conditions": { "traitsAny": ["ruthless", "treacherous"], "skillsMin": { "intrigue": 20 } },
+      "conditions": {
+        "traits_any": [
+          "ruthless",
+          "treacherous"
+        ],
+        "skills_min": {
+          "intrigue": 20
+        }
+      },
       "options": [
-        { "id": "betray", "name": "下手", "effects": { "trait:treacherous": 1, "relation:ally": -20, "resource:power": 10 }, "outcome": "你拿到了想要的東西，也失去了一個可以回頭的人。" },
-        { "id": "refuse", "name": "守住底線", "effects": { "trait:loyal": 1, "stress": 5 }, "outcome": "你沒有動手，代價是你得繼續忍。" }
-      ]
+        {
+          "id": "betray",
+          "name": "下手",
+          "effects": {
+            "trait:treacherous": 1,
+            "relation:ally": -20,
+            "resource:power": 10
+          },
+          "outcome": "你拿到了想要的東西，也失去了一個可以回頭的人。"
+        },
+        {
+          "id": "refuse",
+          "name": "守住底線",
+          "effects": {
+            "trait:loyal": 1,
+            "stress": 5
+          },
+          "outcome": "你沒有動手，代價是你得繼續忍。"
+        }
+      ],
+      "chapter_min": 2
     },
     {
       "id": "evt-quiet-respite",
       "name": "日常喘息",
-      "tags": ["rest"],
+      "tags": [
+        "rest"
+      ],
       "weight": 16,
-      "chapterMin": 1,
       "conditions": {},
       "options": [
-        { "id": "rest", "name": "好好休息", "effects": { "stress": -10, "health": 5, "trait:temperate": 1 }, "outcome": "什麼都沒發生，但你終於睡了一覺。" },
-        { "id": "train", "name": "把握時間練功", "effects": { "skill:martial": 1, "stress": 3 }, "outcome": "你把空檔換成了進步。" },
-        { "id": "bond", "name": "與人相處", "effects": { "relation:ally": 5, "stress": -5, "skill:charm": 1 }, "outcome": "一段普通的對話，讓關係往前走了一點。" }
-      ]
+        {
+          "id": "rest",
+          "name": "好好休息",
+          "effects": {
+            "stress": -10,
+            "health": 5,
+            "trait:temperate": 1
+          },
+          "outcome": "什麼都沒發生，但你終於睡了一覺。"
+        },
+        {
+          "id": "train",
+          "name": "把握時間練功",
+          "effects": {
+            "skill:martial": 1,
+            "stress": 3
+          },
+          "outcome": "你把空檔換成了進步。"
+        },
+        {
+          "id": "bond",
+          "name": "與人相處",
+          "effects": {
+            "relation:ally": 5,
+            "stress": -5,
+            "skill:charm": 1
+          },
+          "outcome": "一段普通的對話，讓關係往前走了一點。"
+        }
+      ],
+      "chapter_min": 1
     },
     {
       "id": "evt-intimacy-crossroads",
       "name": "親密界線",
-      "tags": ["intimacy", "social"],
+      "tags": [
+        "intimacy",
+        "social"
+      ],
       "weight": 10,
-      "chapterMin": 1,
-      "conditions": { "ageMin": 18 },
+      "conditions": {
+        "age_min": 18
+      },
       "options": [
-        { "id": "confess", "name": "坦白心意", "effects": { "relation:default": 10, "stress": 5, "trait:brave": 1 }, "outcome": "你把話說出口，關係再也回不去原本的樣子。" },
-        { "id": "hold-back", "name": "收回手", "effects": { "trait:reserved": 1, "stress": 2 }, "outcome": "你選擇不越線，心裡卻留下一點遺憾。" },
-        { "id": "test", "name": "試探對方", "effects": { "skill:charm": 1, "relation:default": 5, "stress": 3 }, "outcome": "你用玩笑試水溫，對方聽懂了幾分沒人知道。" }
-      ]
+        {
+          "id": "confess",
+          "name": "坦白心意",
+          "effects": {
+            "relation:default": 10,
+            "stress": 5,
+            "trait:brave": 1
+          },
+          "outcome": "你把話說出口，關係再也回不去原本的樣子。"
+        },
+        {
+          "id": "hold-back",
+          "name": "收回手",
+          "effects": {
+            "trait:reserved": 1,
+            "stress": 2
+          },
+          "outcome": "你選擇不越線，心裡卻留下一點遺憾。"
+        },
+        {
+          "id": "test",
+          "name": "試探對方",
+          "effects": {
+            "skill:charm": 1,
+            "relation:default": 5,
+            "stress": 3
+          },
+          "outcome": "你用玩笑試水溫，對方聽懂了幾分沒人知道。"
+        }
+      ],
+      "chapter_min": 1
     }
-  ]
+  ],
+  "schema_version": 1
 }

@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "kind": "setting-index",
+  "generated_by": "story-bible",
+  "counts": {
+    "characters": 6,
+    "factions": 0,
+    "world": 2,
+    "settings": 8,
+    "drafts": 0
+  },
+  "entries": [
+    {
+      "group": "characters",
+      "label": "角色",
+      "name": "江晨",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "**身份/外貌**",
+      "path": "settings/characters/江晨.json"
+    },
+    {
+      "group": "characters",
+      "label": "角色",
+      "name": "吴伟",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "躺在出租屋沙发上刷手机，发现机会时猛地坐直，眼睛一亮。对着镜头讲话时语气夸张、手势过大，声音越来越高，像在表演激愤而非真的愤怒。剪辑速度快，发布时故意选流量高峰",
+      "path": "settings/characters/吴伟.json"
+    },
+    {
+      "group": "characters",
+      "label": "角色",
+      "name": "张耀祖",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "**身份/职位**：火箭军文工团团长，章节里始终以上位者姿态出现——坐在办公桌后、双手负于身后踱步、语气平静而笃定。",
+      "path": "settings/characters/张耀祖.json"
+    },
+    {
+      "group": "characters",
+      "label": "角色",
+      "name": "李林",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "**身份**：有十年服役经历的退伍兵，青藏高原驻防；抖手账号名直接亮身份\"退伍老人李林\"。",
+      "path": "settings/characters/李林.json"
+    },
+    {
+      "group": "characters",
+      "label": "角色",
+      "name": "周薄森",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "**身份/职位**：火箭军文工团副团长，军装笔挺，举止老持，习惯端茶杯、揉太阳穴（第6章：揉着太阳穴步履沉重走回办公室，端起茶杯发现茶水凉透了）。",
+      "path": "settings/characters/周薄森.json"
+    },
+    {
+      "group": "characters",
+      "label": "角色",
+      "name": "钟嘉嘉",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "**身份/言行**",
+      "path": "settings/characters/钟嘉嘉.json"
+    },
+    {
+      "group": "world",
+      "label": "世界觀",
+      "name": "金手指",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "---",
+      "path": "settings/world/金手指.json"
+    },
+    {
+      "group": "world",
+      "label": "世界觀",
+      "name": "背景设定",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "---",
+      "path": "settings/world/背景设定.json"
+    }
+  ],
+  "duplicates": []
+}

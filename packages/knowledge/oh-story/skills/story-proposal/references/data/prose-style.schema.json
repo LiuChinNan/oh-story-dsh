@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/prose-style/v1",
+  "title": "prose style document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "id", "sections"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "prose-style" },
+    "id": { "type": ["string", "null"] },
+    "body": { "type": "string" },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "voice": { "$ref": "#/$defs/Voice" },
+        "diction": { "$ref": "#/$defs/Diction" },
+        "rhythm": { "$ref": "#/$defs/Rhythm" },
+        "taboos": { "type": "array", "items": { "type": "string" } },
+        "notes": { "$ref": "oh-story/core/v1#/$defs/Notes" }
+      }
+    }
+  },
+  "$defs": {
+    "Voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "register": { "type": "string" },
+        "tense": { "enum": ["past", "present"] },
+        "person": { "enum": ["first", "second", "third"] }
+      }
+    },
+    "Diction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "preferred_words": { "type": "array", "items": { "type": "string" } },
+        "banned_words": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "Rhythm": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sentence_median": { "type": "integer", "minimum": 1 },
+        "paragraph_max": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

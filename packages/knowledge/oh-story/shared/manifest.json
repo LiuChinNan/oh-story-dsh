@@ -30,6 +30,20 @@
         "story-bible",
         "story-proposal"
       ]
+    },
+    {
+      "file": "references/data/core.schema.json",
+      "consumers": [
+        "story-bible",
+        "story-proposal"
+      ]
+    },
+    {
+      "file": "references/data/migration-map.json",
+      "consumers": [
+        "story-bible",
+        "story-long-write"
+      ]
     }
   ]
 }

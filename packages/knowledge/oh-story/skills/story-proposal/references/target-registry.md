@@ -13,8 +13,8 @@
 
 - `kind` 必須在 registry。
 - 非單例必須有 id。
-- id 不含 `..`、反斜線、NUL。只有 `outline.event` 允許 `/`（`<卷號>/<slot 或 eventId>`）。
-- 數字型 id 正規化成整數：`volume-02` 的身分是 `outline.volume:2`。
+- id 不含 `..`、反斜線、NUL。只有 `plot-event` 允許 `/`（`<卷號>/<slot 或 eventId>`）。
+- 數字型 id 正規化成整數：`volume-02` 的身分是 `volume-outline:2`。
 
 路徑不是身分。同一個 target 在 `settings/` 或 `設定/`、在 `outline/chapter-007.md` 或 `outline/细纲_第7章.md` 都是同一個身分。
 
@@ -31,11 +31,11 @@
 
 大綱層：
 
-- `outline.book`（單例）。
-- `outline.volume:<卷號>`。
-- `outline.event:<卷號>/<slot 或 eventId>`：卷綱或 story-sim 的一格事件；寫入落在該卷卷綱。
-- `outline.chapter:<章號>`。
-- `outline.storyboard:<章號>`。
+- `book-outline`（單例）。
+- `volume-outline:<卷號>`。
+- `plot-event:<卷號>/<slot 或 eventId>`：卷綱或 story-sim 的一格事件；寫入落在該卷卷綱。
+- `chapter-card:<章號>`。
+- `scene-plan:<章號>`。
 
 正文與追蹤：
 
@@ -53,24 +53,24 @@
 
 - `opening.book-create`：`book`、`rules.project`。
 - `opening.core`：`synopsis`。
-- `opening.book-outline`：`outline.book`。
-- `opening.volume-outline`：`outline.volume`。
-- `opening.chapter-outlines`：`outline.chapter`。
+- `opening.book-outline`：`book-outline`。
+- `opening.volume-outline`：`volume-outline`。
+- `opening.chapter-outlines`：`chapter-card`。
 - `opening.settings`：`character`、`faction`、`world`。
 - `opening.rules`：`rules.project`。
 
 ② 卷層：
 
-- `volume.chapter-outlines`：`outline.chapter`。
+- `volume.chapter-outlines`：`chapter-card`。
 - `volume.chapter.write`、`volume.chapter.deslop`、`volume.chapter.review`、`volume.chapter.revise`、`volume.chapter.adopt`：`chapter`。
 - `volume.autopilot`：`chapter`。
-- `volume.checkup`：`outline.volume`、`tracking.state`。
+- `volume.checkup`：`volume-outline`、`tracking.state`。
 - `volume.settings-backfill`：`character`、`faction`、`world`、`tracking.character`、`tracking.state`。
-- `volume.next`：`outline.volume`。
+- `volume.next`：`volume-outline`。
 
 ③ 收尾層：
 
-- `closing.checkup`：`outline.volume`、`tracking.state`。
+- `closing.checkup`：`volume-outline`、`tracking.state`。
 - `closing.settings-final`：`character`、`faction`、`world`、`tracking.character`、`tracking.state`。
 - `closing.illustrate`：`illustration`。
 - `closing.export`：`export.epub`。
@@ -103,11 +103,12 @@ Item：`pending`、`accepted`、`rejected`。
 
 ## 六、段落與 accepted pool
 
-每個 item 可帶 `section`。有宣告 section 的 kind：
+每個 item 可帶 `section`。段落清單不是手抄的常數，而是來自該 kind 的 schema（`references/data/<kind>.schema.json` 的 `sections.properties`）。目前有 schema 的 kind：
 
-- `character`：`one_line`、`exterior`、`interior`、`voice`、`relations`、`arc`、`notes`。
-- `faction`：`one_line`、`profile`、`goals`、`rules`、`attitude`、`notes`。
-- `world`：`one_line`、`rules`、`costs`、`reader_reveal`、`plot_relation`、`notes`。
+- `character`：`logline`、`appearance`、`psyche`、`voice`、`relations`、`arc`、`notes`。
+- `faction`：`logline`、`identity`、`goals`、`norms`、`stance`、`hierarchy`、`succession`、`claims`、`notes`。
+- `world`：`logline`、`laws`、`cost`、`reveal`、`dramatic_role`、`notes`。
+- `volume-outline`：`chapter_range`、`intent`、`emotional_arc`、`chapter_list`、`event_plan`、`promises`。
 
 沒有宣告 section 的 kind 只能寫整份文件（`section: null`）。
 
@@ -126,12 +127,13 @@ Item：`pending`、`accepted`、`rejected`。
 - 設定條目：`settings/characters/{id}.json`、`settings/factions/{id}.json`、`settings/world/{id}.json`。
 - 設定單例：`settings/premise.json`、`settings/synopsis.json`、`settings/style.json`、`settings/relationships.json`、`settings/visual-assets.json`、`settings/visual-prompts.json`。
 - 大綱：`outline/outline.json`、`outline/volume-{NN}.json`、`outline/chapter-{NNN}.json`、`outline/storyboard-{NNN}.json`。
-- 文件形狀：`{ schemaVersion: 1, kind, id, body?, sections }`。
+- 文件形狀：`{ schema_version: 1, kind, id, body?, sections }`。`kind` 是 target kind 的 kebab-case 投影（`volume-outline` → `volume-outline`）。
+- 每個 kind 用自己的 schema 驗證（`character.schema.json`、`faction.schema.json`、`world.schema.json`、`volume-outline.schema.json`）；沒有專屬 schema 的 kind 才用 `document.schema.json`。
 - `sections`：每個段落 id 對應 `current`；沒有接受值的段落不出現。
 - `body`：沒有 section 的整份文件候選被接受時放這裡。
 - Schema：`references/data/document.schema.json`。
 - 舊的 `.md` 條目不會被刪除；它是只讀遺產，JSON 是新的寫入目標。
-- 不支援物化：`chapter`（正文是 prose）、`tracking.*`（主帳只由 `tracking_commit.js` 寫）、`outline.event`（事件是卷綱的段落，透過 `outline.volume` 物化）、外部產物（`cover`、`export.epub`、`illustration`、`book`、`rules.project`）。
+- 不支援物化：`chapter`（正文是 prose）、`tracking.*`（主帳只由 `tracking_commit.js` 寫）、`plot-event`（事件是卷綱的段落，透過 `volume-outline` 物化）、外部產物（`cover`、`export.epub`、`illustration`、`book`、`rules.project`）。
 
 ## 八、JSON 慣例
 - 持久化欄位用 snake_case：`schema_version`、`item_id`、`after_sha256`、`created_at`。這與 `tracking/_tracking-state.json` 一致；`story-sim` 的 camelCase 是既有例外。

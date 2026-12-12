@@ -61,14 +61,14 @@ const MANUSCRIPT_PATH_RE = /(^|\/)(chapters\/[^/]+\.md|manuscript\.md)$/;
 const EFFECT_PREFIXES = new Set(['trait', 'skill', 'relation', 'resource']);
 const SCALAR_EFFECTS = new Set(['stress', 'health']);
 const CONDITION_KEYS = new Set([
-  'traitsAny', 'traitsAll', 'traitsNone', 'skillsMin', 'stateMin', 'stateMax', 'tracking', 'chapterMin', 'ageMin',
+  'traits_any', 'traits_all', 'traits_none', 'skills_min', 'state_min', 'state_max', 'tracking', 'chapter_min', 'age_min',
 ]);
 const STATE_FIELDS = new Set(['stress', 'health']);
 const PERSON_REQUIRED_FIELDS = [
-  'schemaVersion', 'character', 'name', 'age', 'skills', 'traits',
+  'schema_version', 'character', 'name', 'age', 'skills', 'traits',
   'health', 'stress', 'relations', 'secrets', 'history',
 ];
-const REQUIREMENT_EXTRA_KEYS = new Set(['charactersMin', 'relationsMin']);
+const REQUIREMENT_EXTRA_KEYS = new Set(['characters_min', 'relations_min']);
 const COST_KEYS = new Set(['chapter']);
 
 class SimError extends Error {
@@ -357,7 +357,7 @@ function loadCatalog(dataDir = DEFAULT_DATA_DIR) {
   catalog.decisionIds = new Set(catalog.decisions.map((item) => item.id));
   catalog.traitById = new Map(catalog.traits.map((item) => [item.id, item]));
   catalog.eventById = new Map(catalog.events.map((item) => [item.id, item]));
-  catalog.eventTags = new Set(
+  catalog.event_tags = new Set(
     catalog.events.flatMap((item) => (Array.isArray(item.tags) ? item.tags : [])),
   );
   catalog.desires = Array.isArray(docs.desires.desires) ? docs.desires.desires : [];
@@ -459,11 +459,11 @@ function validateConditions(conditions, catalog, where, errors, allowedExtras = 
       collect(errors, 'unknown-condition', where, '未知條件：' + key);
       continue;
     }
-    if (key === 'chapterMin') {
-      if (!isInt(value) || value < 1) collect(errors, 'schema', where, 'chapterMin 必須是 >= 1 的整數');
-    } else if (key === 'ageMin') {
-      if (!isInt(value) || value < 0 || value > 200) collect(errors, 'schema', where, 'ageMin 必須是 0..200 的整數');
-    } else if (key === 'traitsAny' || key === 'traitsAll' || key === 'traitsNone') {
+    if (key === 'chapter_min') {
+      if (!isInt(value) || value < 1) collect(errors, 'schema', where, 'chapter_min 必須是 >= 1 的整數');
+    } else if (key === 'age_min') {
+      if (!isInt(value) || value < 0 || value > 200) collect(errors, 'schema', where, 'age_min 必須是 0..200 的整數');
+    } else if (key === 'traits_any' || key === 'traits_all' || key === 'traits_none') {
       if (!Array.isArray(value)) {
         collect(errors, 'schema', where, key + ' 必須是陣列');
         continue;
@@ -471,16 +471,16 @@ function validateConditions(conditions, catalog, where, errors, allowedExtras = 
       for (const id of value) {
         if (!catalog.traitIds.has(id)) collect(errors, 'unknown-ref', where, key + ' 指向不存在的特質：' + id);
       }
-    } else if (key === 'skillsMin') {
+    } else if (key === 'skills_min') {
       if (!isObject(value)) {
-        collect(errors, 'schema', where, 'skillsMin 必須是物件');
+        collect(errors, 'schema', where, 'skills_min 必須是物件');
         continue;
       }
       for (const [id, min] of Object.entries(value)) {
-        if (!catalog.skillIds.has(id)) collect(errors, 'unknown-ref', where, 'skillsMin 指向不存在的技能：' + id);
-        if (!isInt(min) || min < 0) collect(errors, 'schema', where, 'skillsMin.' + id + ' 必須是非負整數');
+        if (!catalog.skillIds.has(id)) collect(errors, 'unknown-ref', where, 'skills_min 指向不存在的技能：' + id);
+        if (!isInt(min) || min < 0) collect(errors, 'schema', where, 'skills_min.' + id + ' 必須是非負整數');
       }
-    } else if (key === 'stateMin' || key === 'stateMax') {
+    } else if (key === 'state_min' || key === 'state_max') {
       if (!isObject(value)) {
         collect(errors, 'schema', where, key + ' 必須是物件');
         continue;
@@ -498,7 +498,7 @@ function validateConditions(conditions, catalog, where, errors, allowedExtras = 
         if (!name.trim()) collect(errors, 'schema', where, 'tracking 的鍵不能是空字串');
         if (typeof amount !== 'number') collect(errors, 'schema', where, 'tracking.' + name + ' 必須是數字');
       }
-    } else if (key === 'charactersMin' || key === 'relationsMin') {
+    } else if (key === 'characters_min' || key === 'relations_min') {
       if (!isInt(value) || value < 1) collect(errors, 'schema', where, key + ' 必須是 >= 1 的整數');
     }
   }
@@ -533,7 +533,7 @@ function validateEffects(effects, catalog, where, errors) {
     } else if (kind === 'event') {
       if (!name || !ID_RE.test(name)) {
         collect(errors, 'schema', where, 'event 標籤必須是小寫 id：' + name);
-      } else if (!catalog.eventTags.has(name)) {
+      } else if (!catalog.event_tags.has(name)) {
         collect(errors, 'unknown-ref', where, 'event 標籤沒有任何事件使用：' + name);
       }
     } else if (SCALAR_EFFECTS.has(kind) && name === null) {
@@ -621,10 +621,10 @@ function referencedIds(catalog) {
   };
   const addConditions = (conditions) => {
     if (!isObject(conditions)) return;
-    for (const key of ['traitsAny', 'traitsAll', 'traitsNone']) {
+    for (const key of ['traits_any', 'traits_all', 'traits_none']) {
       for (const id of conditions[key] || []) traits.add(id);
     }
-    for (const id of Object.keys(conditions.skillsMin || {})) skills.add(id);
+    for (const id of Object.keys(conditions.skills_min || {})) skills.add(id);
   };
   for (const event of catalog.events) {
     addConditions(event.conditions);
@@ -641,26 +641,26 @@ function validateDesires(catalog, errors) {
   for (const desire of catalog.desires) {
     const where = 'desires/' + (desire.id || '?');
     if (typeof desire.name !== 'string' || !desire.name.trim()) collect(errors, 'schema', where, '缺少 name');
-    if (!Array.isArray(desire.relatedTraits)) {
-      collect(errors, 'schema', where, 'relatedTraits 必須是陣列');
+    if (!Array.isArray(desire.related_traits)) {
+      collect(errors, 'schema', where, 'related_traits 必須是陣列');
     } else {
-      for (const id of desire.relatedTraits) {
+      for (const id of desire.related_traits) {
         if (!catalog.traitIds.has(id)) collect(errors, 'unknown-ref', where, '未知特質：' + id);
       }
     }
-    if (!Array.isArray(desire.eventTags)) {
-      collect(errors, 'schema', where, 'eventTags 必須是陣列');
+    if (!Array.isArray(desire.event_tags)) {
+      collect(errors, 'schema', where, 'event_tags 必須是陣列');
     } else {
-      for (const tag of desire.eventTags) {
-        if (!catalog.eventTags.has(tag)) collect(errors, 'unknown-ref', where, '未知事件標籤：' + tag);
+      for (const tag of desire.event_tags) {
+        if (!catalog.event_tags.has(tag)) collect(errors, 'unknown-ref', where, '未知事件標籤：' + tag);
       }
     }
   }
 }
 
 function validateIntimacy(catalog, errors) {
-  if (catalog.docs.intimacy.adultOnly !== true) {
-    collect(errors, 'schema', 'intimacy-profiles.json', 'adultOnly 必須是 true');
+  if (catalog.docs.intimacy.adult_only !== true) {
+    collect(errors, 'schema', 'intimacy-profiles.json', 'adult_only 必須是 true');
   }
   for (const axis of catalog.intimacyAxes) {
     const where = 'intimacy/axes/' + (axis.id || '?');
@@ -696,20 +696,20 @@ function validateCalendar(catalog, errors, warnings) {
       if (!isObject(window)) {
         collect(errors, 'schema', where, 'flexible 事件需要 window');
       } else {
-        for (const field of ['monthStart', 'monthEnd']) {
+        for (const field of ['month_start', 'month_end']) {
           if (!isInt(window[field]) || window[field] < 1 || window[field] > 12) {
             collect(errors, 'schema', where, 'window.' + field + ' 必須是 1..12');
           }
         }
-        if (isInt(window.monthStart) && isInt(window.monthEnd) && window.monthStart > window.monthEnd) {
-          collect(errors, 'schema', where, 'window.monthStart 不能大於 monthEnd');
+        if (isInt(window.month_start) && isInt(window.month_end) && window.month_start > window.month_end) {
+          collect(errors, 'schema', where, 'window.month_start 不能大於 month_end');
         }
       }
     } else {
       collect(errors, 'schema', where, 'kind 必須是 fixed 或 flexible');
     }
     for (const tag of event.tags || []) {
-      if (!catalog.eventTags.has(tag)) collect(warnings, 'unknown-tag', where, '事件標籤沒有對應事件：' + tag);
+      if (!catalog.event_tags.has(tag)) collect(warnings, 'unknown-tag', where, '事件標籤沒有對應事件：' + tag);
     }
     for (const id of event.desires || []) {
       if (!catalog.desireIds.has(id)) collect(errors, 'unknown-ref', where, '未知欲望：' + id);
@@ -773,13 +773,13 @@ function validateAppearance(appearance, age, where, errors) {
     collect(errors, 'schema', where, '必須是物件');
     return;
   }
-  if (appearance.heightCm !== undefined && (!isInt(appearance.heightCm) || appearance.heightCm < 100 || appearance.heightCm > 250)) {
-    collect(errors, 'schema', where + '.heightCm', '必須是 100..250 的整數');
+  if (appearance.height_cm !== undefined && (!isInt(appearance.height_cm) || appearance.height_cm < 100 || appearance.height_cm > 250)) {
+    collect(errors, 'schema', where + '.height_cm', '必須是 100..250 的整數');
   }
-  if (appearance.weightKg !== undefined && (!isInt(appearance.weightKg) || appearance.weightKg < 20 || appearance.weightKg > 300)) {
-    collect(errors, 'schema', where + '.weightKg', '必須是 20..300 的整數');
+  if (appearance.weight_kg !== undefined && (!isInt(appearance.weight_kg) || appearance.weight_kg < 20 || appearance.weight_kg > 300)) {
+    collect(errors, 'schema', where + '.weight_kg', '必須是 20..300 的整數');
   }
-  for (const field of ['skinTone', 'hair', 'eyes', 'face']) {
+  for (const field of ['skin_tone', 'hair', 'eyes', 'face']) {
     if (appearance[field] !== undefined && (typeof appearance[field] !== 'string' || !appearance[field].trim())) {
       collect(errors, 'schema', where + '.' + field, '必須是非空字串');
     }
@@ -811,7 +811,7 @@ function validatePersonState(state, catalog) {
   for (const field of PERSON_REQUIRED_FIELDS) {
     if (state[field] === undefined) collect(errors, 'schema', where, '缺少必填欄位：' + field);
   }
-  if (state.schemaVersion !== 1) collect(errors, 'schema', where, 'schemaVersion 必須是 1');
+  if (state.schema_version !== 1) collect(errors, 'schema', where, 'schema_version 必須是 1');
   if (typeof state.character !== 'string' || !SLUG_RE.test(state.character)) {
     collect(errors, 'schema', where, 'character 必須是小寫 slug');
   }
@@ -939,9 +939,9 @@ function validatePersonState(state, catalog) {
         collect(errors, 'unknown-ref', where + '.history', '未知事件：' + entry.event);
         continue;
       }
-      const minAge = event.conditions && event.conditions.ageMin;
-      if (isInt(minAge) && isInt(state.age) && state.age < minAge) {
-        collect(errors, 'age-min', where + '.history', '事件 ' + entry.event + ' 需要年滿 ' + minAge + ' 歲');
+      const min_age = event.conditions && event.conditions.age_min;
+      if (isInt(min_age) && isInt(state.age) && state.age < min_age) {
+        collect(errors, 'age-min', where + '.history', '事件 ' + entry.event + ' 需要年滿 ' + min_age + ' 歲');
       }
       if (entry.option !== undefined) {
         const ids = new Set((event.options || []).map((option) => option.id));
@@ -1082,9 +1082,9 @@ function generateNpc(catalog, options = {}) {
   const club = options.club || (catalog.clubs.length ? pick(rng, catalog.clubs).id : undefined);
 
   const appearance = {
-    heightCm: randInt(rng, 150, 185),
-    weightKg: randInt(rng, 42, 80),
-    skinTone: pick(rng, SKIN_TONES),
+    height_cm: randInt(rng, 150, 185),
+    weight_kg: randInt(rng, 42, 80),
+    skin_tone: pick(rng, SKIN_TONES),
     hair: pick(rng, HAIR_STYLES),
     eyes: pick(rng, EYE_COLORS),
     face: pick(rng, FACE_SHAPES),
@@ -1102,7 +1102,7 @@ function generateNpc(catalog, options = {}) {
     : null;
 
   const state = {
-    schemaVersion: 1,
+    schema_version: 1,
     character: slug,
     name,
     age,
@@ -1130,21 +1130,21 @@ const SLOTS_PER_VOLUME = 12;
 
 function newVolumePlan(options = {}) {
   const volume = isInt(options.volume) ? options.volume : 1;
-  const chapterStart = isInt(options.chapterStart) ? options.chapterStart : 1;
+  const chapter_start = isInt(options.chapter_start) ? options.chapter_start : 1;
   const chapters = isInt(options.chapters) ? options.chapters : SLOTS_PER_VOLUME;
   return {
-    schemaVersion: 1,
+    schema_version: 1,
     volume,
-    chapterStart,
-    chapterEnd: chapterStart + chapters - 1,
+    chapter_start,
+    chapter_end: chapter_start + chapters - 1,
     seed: isInt(options.seed) ? options.seed : 1,
     slots: Array.from({ length: SLOTS_PER_VOLUME }, (_, index) => ({
       index: index + 1,
-      eventId: null,
+      event_id: null,
       source: null,
       name: null,
       month: null,
-      chapter: chapterStart + Math.min(index, chapters - 1),
+      chapter: chapter_start + Math.min(index, chapters - 1),
       status: 'empty',
       score: 0,
       reason: '',
@@ -1156,13 +1156,13 @@ function candidatePool(catalog) {
   const pool = [];
   for (const event of catalog.events) {
     pool.push({
-      eventId: event.id, source: 'event', name: event.name, tags: event.tags || [], desires: [],
+      event_id: event.id, source: 'event', name: event.name, tags: event.tags || [], desires: [],
       base: event.weight || 10, fixedMonth: null, window: null,
     });
   }
   for (const event of catalog.calendar) {
     pool.push({
-      eventId: event.id, source: 'calendar', name: event.name, tags: event.tags || [], desires: event.desires || [],
+      event_id: event.id, source: 'calendar', name: event.name, tags: event.tags || [], desires: event.desires || [],
       base: 10, fixedMonth: event.kind === 'fixed' ? event.month : null,
       window: event.kind === 'flexible' ? event.window : null,
     });
@@ -1178,7 +1178,7 @@ function scoreCandidate(candidate, people, catalog) {
     for (const [desireId, level] of Object.entries(person.desires || {})) {
       const desire = catalog.desireById.get(desireId);
       if (!desire) continue;
-      const tagHits = candidate.tags.filter((tag) => desire.eventTags.includes(tag)).length;
+      const tagHits = candidate.tags.filter((tag) => desire.event_tags.includes(tag)).length;
       const direct = candidate.desires.includes(desireId) ? 1 : 0;
       if (!tagHits && !direct) continue;
       const gain = Math.round(level / 20) + tagHits * 3 + direct * 5;
@@ -1204,9 +1204,9 @@ function monthForSlot(candidate, slot, startMonth) {
   if (candidate.fixedMonth !== null) return candidate.fixedMonth;
   const raw = ((startMonth - 1 + slot.index - 1) % 12) + 1;
   if (!candidate.window) return raw;
-  const { monthStart, monthEnd } = candidate.window;
-  if (raw < monthStart) return monthStart;
-  if (raw > monthEnd) return monthEnd;
+  const { month_start, month_end } = candidate.window;
+  if (raw < month_start) return month_start;
+  if (raw > month_end) return month_end;
   return raw;
 }
 
@@ -1231,7 +1231,7 @@ function regenPlan(plan, catalog, people, keepSet, seed, startMonth) {
   const rng = createRng(seed);
   const pool = shuffle(rng, candidatePool(catalog));
   const used = new Set(
-    plan.slots.filter((slot) => keepSet.has(slot.index) && slot.eventId).map((slot) => slot.eventId),
+    plan.slots.filter((slot) => keepSet.has(slot.index) && slot.event_id).map((slot) => slot.event_id),
   );
   for (const slot of plan.slots) {
     if (!keepSet.has(slot.index)) slot.month = null;
@@ -1241,7 +1241,7 @@ function regenPlan(plan, catalog, people, keepSet, seed, startMonth) {
     const { before, after } = neighbourOrders(plan, slot.index, startMonth);
     let best = null;
     for (const candidate of pool) {
-      if (used.has(candidate.eventId)) continue;
+      if (used.has(candidate.event_id)) continue;
       const month = monthForSlot(candidate, slot, startMonth);
       const order = monthOrder(month, startMonth);
       if (before !== null && order < before) continue;
@@ -1250,12 +1250,12 @@ function regenPlan(plan, catalog, people, keepSet, seed, startMonth) {
       if (!best || scored.score > best.score) best = { ...candidate, month, ...scored };
     }
     if (!best) {
-      Object.assign(slot, { eventId: null, source: null, name: null, status: 'empty', score: 0, reason: '沒有可用事件' });
+      Object.assign(slot, { event_id: null, source: null, name: null, status: 'empty', score: 0, reason: '沒有可用事件' });
       continue;
     }
-    used.add(best.eventId);
+    used.add(best.event_id);
     Object.assign(slot, {
-      eventId: best.eventId, source: best.source, name: best.name, month: best.month,
+      event_id: best.event_id, source: best.source, name: best.name, month: best.month,
       status: 'generated', score: best.score, reason: best.reason,
     });
   }
@@ -1270,7 +1270,7 @@ function validatePlan(plan, catalog) {
     collect(errors, 'schema', 'plan', '必須是物件');
     return { errors, warnings };
   }
-  if (plan.schemaVersion !== 1) collect(errors, 'schema', 'plan', 'schemaVersion 必須是 1');
+  if (plan.schema_version !== 1) collect(errors, 'schema', 'plan', 'schema_version 必須是 1');
   if (!Array.isArray(plan.slots) || plan.slots.length !== SLOTS_PER_VOLUME) {
     collect(errors, 'schema', 'plan', 'slots 必須剛好 12 個');
     return { errors, warnings };
@@ -1294,13 +1294,13 @@ function validatePlan(plan, catalog) {
     } else {
       lastChapter = slot.chapter;
     }
-    if (slot.eventId === null || slot.eventId === undefined) continue;
-    if (eventIds.has(slot.eventId)) collect(errors, 'duplicate', where, '事件重複：' + slot.eventId);
-    eventIds.add(slot.eventId);
-    const calendar = catalog.calendarById.get(slot.eventId);
-    const event = catalog.eventById.get(slot.eventId);
+    if (slot.event_id === null || slot.event_id === undefined) continue;
+    if (eventIds.has(slot.event_id)) collect(errors, 'duplicate', where, '事件重複：' + slot.event_id);
+    eventIds.add(slot.event_id);
+    const calendar = catalog.calendarById.get(slot.event_id);
+    const event = catalog.eventById.get(slot.event_id);
     if (!calendar && !event) {
-      collect(errors, 'unknown-ref', where, '未知事件：' + slot.eventId);
+      collect(errors, 'unknown-ref', where, '未知事件：' + slot.event_id);
       continue;
     }
     if (!isInt(slot.month) || slot.month < 1 || slot.month > 12) {
@@ -1308,8 +1308,8 @@ function validatePlan(plan, catalog) {
     } else if (calendar && calendar.kind === 'fixed' && slot.month !== calendar.month) {
       collect(errors, 'time', where, calendar.name + ' 必須排在 ' + calendar.month + ' 月');
     } else if (calendar && calendar.kind === 'flexible' && isObject(calendar.window)
-      && (slot.month < calendar.window.monthStart || slot.month > calendar.window.monthEnd)) {
-      collect(errors, 'time', where, calendar.name + ' 必須排在 ' + calendar.window.monthStart + '..' + calendar.window.monthEnd + ' 月');
+      && (slot.month < calendar.window.month_start || slot.month > calendar.window.month_end)) {
+      collect(errors, 'time', where, calendar.name + ' 必須排在 ' + calendar.window.month_start + '..' + calendar.window.month_end + ' 月');
     }
   }
   for (let index = 1; index <= SLOTS_PER_VOLUME; index += 1) {
@@ -1338,7 +1338,7 @@ function editSlot(plan, catalog, options = {}) {
     const calendar = catalog.calendarById.get(options.event);
     const event = catalog.eventById.get(options.event);
     if (!calendar && !event) throw new SimError('未知事件：' + options.event);
-    slot.eventId = options.event;
+    slot.event_id = options.event;
     slot.source = calendar ? 'calendar' : 'event';
     slot.name = (calendar || event).name;
     slot.score = 0;
@@ -1400,7 +1400,7 @@ function loadPeople(dir, catalog) {
 }
 
 function formatPlan(plan) {
-  const lines = ['卷 ' + plan.volume + '（第 ' + plan.chapterStart + '–' + plan.chapterEnd + ' 章）'];
+  const lines = ['卷 ' + plan.volume + '（第 ' + plan.chapter_start + '–' + plan.chapter_end + ' 章）'];
   for (const slot of plan.slots) {
     const time = isInt(slot.month) ? String(slot.month).padStart(2, '0') + '月' : '--月';
     lines.push(
@@ -1475,6 +1475,103 @@ function allowOutside(options) {
   return options.flags['allow-outside'] === true;
 }
 
+// ---------------------------------------------------------------------------
+// Legacy key migration (camelCase -> snake_case).
+// ---------------------------------------------------------------------------
+
+/** The pre-contract JSON names; canonical documents never use them. */
+const LEGACY_FIELD_NAMES = Object.freeze({
+  adultOnly: 'adult_only',
+  ageMin: 'age_min',
+  chapterEnd: 'chapter_end',
+  chapterMin: 'chapter_min',
+  chapterStart: 'chapter_start',
+  charactersMin: 'characters_min',
+  createdAt: 'created_at',
+  eventId: 'event_id',
+  eventTags: 'event_tags',
+  heightCm: 'height_cm',
+  minAge: 'min_age',
+  monthEnd: 'month_end',
+  monthStart: 'month_start',
+  relatedTraits: 'related_traits',
+  relationsMin: 'relations_min',
+  schemaVersion: 'schema_version',
+  skillsMin: 'skills_min',
+  skinTone: 'skin_tone',
+  stateMax: 'state_max',
+  stateMin: 'state_min',
+  traitsAll: 'traits_all',
+  traitsAny: 'traits_any',
+  traitsNone: 'traits_none',
+  weightKg: 'weight_kg',
+  content: 'text',
+  value: 'setting_value',
+});
+
+/** Rename legacy keys in place; returns one "where: old -> new" line per change. */
+function migrateLegacyKeys(value, changes = [], where = '$') {
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => migrateLegacyKeys(item, changes, where + '[' + index + ']'));
+    return changes;
+  }
+  if (value === null || typeof value !== 'object') return changes;
+  for (const key of Object.keys(value)) {
+    const next = LEGACY_FIELD_NAMES[key];
+    if (next === undefined) {
+      migrateLegacyKeys(value[key], changes, where + '.' + key);
+      continue;
+    }
+    if (Object.prototype.hasOwnProperty.call(value, next)
+      && JSON.stringify(value[next]) !== JSON.stringify(value[key])) {
+      throw new SimError('鍵名衝突：' + where + ' 同時有 ' + key + ' 與 ' + next);
+    }
+    value[next] = value[key];
+    delete value[key];
+    changes.push(where + '.' + key + ' -> ' + next);
+    migrateLegacyKeys(value[next], changes, where + '.' + next);
+  }
+  return changes;
+}
+
+function jsonFiles(target) {
+  const full = path.resolve(target);
+  if (!fs.existsSync(full)) return [];
+  if (!isDir(full)) return [full];
+  const out = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const child = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(child);
+      else if (entry.name.endsWith('.json')) out.push(child);
+    }
+  };
+  walk(full);
+  return out.sort();
+}
+
+/** Plan or apply the legacy-key migration over files and directories. */
+function migrateKeys(paths, options = {}) {
+  const rows = [];
+  for (const target of paths) {
+    for (const file of jsonFiles(target)) {
+      const before = fs.readFileSync(file, 'utf8');
+      let document;
+      try {
+        document = JSON.parse(before);
+      } catch (error) {
+        throw new SimError('不是合法 JSON：' + file + '（' + error.message + '）');
+      }
+      const changes = migrateLegacyKeys(document);
+      const after = changes.length ? JSON.stringify(document, null, 2) + '\n' : before;
+      const changed = after !== before;
+      if (options.apply === true && changed) fs.writeFileSync(file, after);
+      rows.push({ path: file, changes: changes.length, action: !changed ? 'unchanged' : options.apply === true ? 'updated' : 'pending' });
+    }
+  }
+  return { rows, changed: rows.filter((row) => row.action !== 'unchanged').length };
+}
+
 const USAGE = [
   '用法：',
   '  node story-sim.js validate [--data <dir>] [--json]',
@@ -1485,6 +1582,7 @@ const USAGE = [
   '  node story-sim.js plan regen --file <file> [--keep 1,3,5] [--seed N] [--states <dir>] [--start-month N] [--allow-outside]',
   '  node story-sim.js plan edit --file <file> --slot N [--event id] [--month N] [--chapter N] [--allow-outside]',
   '  node story-sim.js plan show --file <file> [--json]',
+  '  node story-sim.js migrate-keys [--book <dir>] [--path <file-or-dir>] [--apply] [--json]',
 ].join('\n');
 
 function main(argv) {
@@ -1502,6 +1600,26 @@ function main(argv) {
   const command = options.positional[0];
   try {
     const catalog = loadCatalog(options.data);
+    if (command === 'migrate-keys') {
+      const targets = [];
+      if (typeof options.values.book === 'string') {
+        targets.push(path.join(options.values.book, 'tracking', 'personal'));
+        targets.push(path.join(options.values.book, '.story', 'settings-log'));
+        targets.push(path.join(options.values.book, '.story', 'candidates'));
+      }
+      if (typeof options.values.path === 'string') targets.push(options.values.path);
+      if (targets.length === 0) {
+        process.stderr.write('migrate-keys 需要 --book 或 --path\n' + USAGE + '\n');
+        return 2;
+      }
+      const result = migrateKeys(targets, { apply: options.values.apply === true });
+      if (options.json) {
+        process.stdout.write(JSON.stringify({ schema: 'story-sim-key-migration/v1', ...result }, null, 2) + '\n');
+      } else {
+        for (const row of result.rows) process.stdout.write(row.action + '  ' + row.path + '  ' + row.changes + '\n');
+      }
+      return 0;
+    }
     if (command === 'validate') {
       const result = validateCatalog(catalog);
       if (options.json) {
@@ -1589,7 +1707,7 @@ function main(argv) {
         const plan = newVolumePlan({
           volume: intOption(options, 'volume', 1),
           chapters: intOption(options, 'chapters', SLOTS_PER_VOLUME),
-          chapterStart: intOption(options, 'chapter-start', 1),
+          chapter_start: intOption(options, 'chapter-start', 1),
           seed: intOption(options, 'seed', 1),
         });
         const file = writeTarget(requiredOption(options, 'out'), allowOutside(options), '--out');
@@ -1663,6 +1781,7 @@ if (require.main === module) {
 module.exports = {
   DEFAULT_DATA_DIR,
   CATALOG_FILES,
+  LEGACY_FIELD_NAMES,
   PERSON_REQUIRED_FIELDS,
   SimError,
   checkSchema,
@@ -1675,6 +1794,8 @@ module.exports = {
   validateConditions,
   validateEffects,
   generateNpc,
+  migrateKeys,
+  migrateLegacyKeys,
   newVolumePlan,
   regenPlan,
   editSlot,

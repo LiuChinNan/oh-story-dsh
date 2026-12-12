@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/core/v1",
+  "title": "Oh Story core definitions",
+  "$defs": {
+    "Text": { "type": "string" },
+    "Identifier": { "type": "string", "minLength": 1 },
+    "Target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "type": "string", "minLength": 1 },
+        "id": { "type": ["string", "null"] }
+      }
+    },
+    "Ref": {
+      "type": "string",
+      "description": "Logical target: <kind>:<id>.",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)*:[^\\s/\\\\]+$"
+    },
+    "Notes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string" },
+        "open_questions": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "Rejection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason", "at"],
+      "properties": {
+        "reason": { "type": "string", "minLength": 1 },
+        "at": { "type": "string", "minLength": 1 }
+      }
+    },
+    "Finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "severity", "path", "message"],
+      "properties": {
+        "rule": { "type": "string", "minLength": 1 },
+        "severity": { "enum": ["error", "warning"] },
+        "path": { "type": "string" },
+        "message": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

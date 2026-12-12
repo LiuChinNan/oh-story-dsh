@@ -1,16 +1,136 @@
 {
-  "schemaVersion": 1,
   "kind": "desires",
   "desires": [
-    { "id": "belonging", "name": "歸屬", "description": "想被某個群體或某個人接納。", "relatedTraits": ["compassionate", "trusting"], "eventTags": ["social", "rest"] },
-    { "id": "recognition", "name": "認同", "description": "想被看見、被肯定。", "relatedTraits": ["brave", "decisive"], "eventTags": ["confrontation", "growth"] },
-    { "id": "revenge", "name": "復仇", "description": "想讓傷害過自己的人付出代價。", "relatedTraits": ["ruthless", "treacherous"], "eventTags": ["betrayal", "confrontation"] },
-    { "id": "mastery", "name": "精進", "description": "想把某件事做到最好。", "relatedTraits": ["calm", "idealist"], "eventTags": ["growth", "decision"] },
-    { "id": "intimacy", "name": "親密", "description": "想靠近某個人，被理解也被渴望。", "relatedTraits": ["lustful", "compassionate"], "eventTags": ["intimacy", "social"] },
-    { "id": "safety", "name": "安全", "description": "想避免失去、避免受傷。", "relatedTraits": ["craven", "suspicious"], "eventTags": ["danger", "escape"] },
-    { "id": "freedom", "name": "自由", "description": "想擺脫控制與規矩。", "relatedTraits": ["impulsive", "flamboyant"], "eventTags": ["escape", "rest"] },
-    { "id": "dominance", "name": "支配", "description": "想掌握局面、讓別人照自己的意思走。", "relatedTraits": ["ruthless", "decisive"], "eventTags": ["decision", "betrayal"] },
-    { "id": "curiosity", "name": "好奇", "description": "想知道真相、想試沒試過的事。", "relatedTraits": ["pragmatist", "impulsive"], "eventTags": ["plot", "secret"] },
-    { "id": "duty", "name": "責任", "description": "想把該做的事做完，不負所托。", "relatedTraits": ["loyal", "severe"], "eventTags": ["plot", "growth"] }
-  ]
+    {
+      "id": "belonging",
+      "name": "歸屬",
+      "description": "想被某個群體或某個人接納。",
+      "related_traits": [
+        "compassionate",
+        "trusting"
+      ],
+      "event_tags": [
+        "social",
+        "rest"
+      ]
+    },
+    {
+      "id": "recognition",
+      "name": "認同",
+      "description": "想被看見、被肯定。",
+      "related_traits": [
+        "brave",
+        "decisive"
+      ],
+      "event_tags": [
+        "confrontation",
+        "growth"
+      ]
+    },
+    {
+      "id": "revenge",
+      "name": "復仇",
+      "description": "想讓傷害過自己的人付出代價。",
+      "related_traits": [
+        "ruthless",
+        "treacherous"
+      ],
+      "event_tags": [
+        "betrayal",
+        "confrontation"
+      ]
+    },
+    {
+      "id": "mastery",
+      "name": "精進",
+      "description": "想把某件事做到最好。",
+      "related_traits": [
+        "calm",
+        "idealist"
+      ],
+      "event_tags": [
+        "growth",
+        "decision"
+      ]
+    },
+    {
+      "id": "intimacy",
+      "name": "親密",
+      "description": "想靠近某個人，被理解也被渴望。",
+      "related_traits": [
+        "lustful",
+        "compassionate"
+      ],
+      "event_tags": [
+        "intimacy",
+        "social"
+      ]
+    },
+    {
+      "id": "safety",
+      "name": "安全",
+      "description": "想避免失去、避免受傷。",
+      "related_traits": [
+        "craven",
+        "suspicious"
+      ],
+      "event_tags": [
+        "danger",
+        "escape"
+      ]
+    },
+    {
+      "id": "freedom",
+      "name": "自由",
+      "description": "想擺脫控制與規矩。",
+      "related_traits": [
+        "impulsive",
+        "flamboyant"
+      ],
+      "event_tags": [
+        "escape",
+        "rest"
+      ]
+    },
+    {
+      "id": "dominance",
+      "name": "支配",
+      "description": "想掌握局面、讓別人照自己的意思走。",
+      "related_traits": [
+        "ruthless",
+        "decisive"
+      ],
+      "event_tags": [
+        "decision",
+        "betrayal"
+      ]
+    },
+    {
+      "id": "curiosity",
+      "name": "好奇",
+      "description": "想知道真相、想試沒試過的事。",
+      "related_traits": [
+        "pragmatist",
+        "impulsive"
+      ],
+      "event_tags": [
+        "plot",
+        "secret"
+      ]
+    },
+    {
+      "id": "duty",
+      "name": "責任",
+      "description": "想把該做的事做完，不負所托。",
+      "related_traits": [
+        "loyal",
+        "severe"
+      ],
+      "event_tags": [
+        "plot",
+        "growth"
+      ]
+    }
+  ],
+  "schema_version": 1
 }

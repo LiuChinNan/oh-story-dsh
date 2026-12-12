@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/faction/v1",
+  "title": "faction setting document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "faction"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "body": {
+      "type": "string"
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "logline": {
+          "$ref": "#/$defs/Logline"
+        },
+        "identity": {
+          "$ref": "#/$defs/Identity",
+          "description": "名稱、形態、地位、根據地"
+        },
+        "goals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Goal"
+          },
+          "description": "目標與利益"
+        },
+        "norms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Norm"
+          },
+          "description": "內部規矩"
+        },
+        "stance": {
+          "$ref": "#/$defs/Stance",
+          "description": "對主角的立場"
+        },
+        "hierarchy": {
+          "$ref": "#/$defs/Hierarchy",
+          "description": "家門／組織的權力結構"
+        },
+        "succession": {
+          "$ref": "#/$defs/Succession",
+          "description": "繼承法與競爭者"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Claim"
+          },
+          "description": "繼承主張"
+        },
+        "notes": {
+          "$ref": "oh-story/core/v1#/$defs/Notes"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名，作者語言"
+        },
+        "form": {
+          "enum": [
+            "order",
+            "house",
+            "guild",
+            "court",
+            "cult",
+            "clan",
+            "other"
+          ]
+        },
+        "rank_id": {
+          "type": "string",
+          "description": "爵位／地位 catalog id"
+        },
+        "seat_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "根據地"
+        },
+        "motto": {
+          "type": "string"
+        }
+      }
+    },
+    "Goal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "goal"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "priority": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        }
+      }
+    },
+    "Norm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sanction": {
+          "type": "string"
+        }
+      }
+    },
+    "Stance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "toward": {
+          "$ref": "oh-story/core/v1#/$defs/Ref"
+        },
+        "position": {
+          "enum": [
+            "ally",
+            "neutral",
+            "rival",
+            "enemy"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "Hierarchy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "leader_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "現任首領；家門的主母是其中一種 rank"
+        },
+        "heir_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "指定繼承人"
+        },
+        "member_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Ref"
+          }
+        },
+        "office_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Succession": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "law": {
+          "enum": [
+            "appointment",
+            "seniority",
+            "matrilineal_first_female",
+            "matrilineal_eldest",
+            "elective",
+            "usurpation"
+          ]
+        },
+        "claim_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rival_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Ref"
+          }
+        }
+      }
+    },
+    "Claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claimant_id",
+        "basis"
+      ],
+      "properties": {
+        "claimant_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref"
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "strength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "contested_by": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Ref"
+          }
+        }
+      }
+    },
+    "Logline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "一句話賣點"
+        },
+        "dramatic_question": {
+          "type": "string",
+          "description": "這個角色／勢力／設定要回答的戲劇問題"
+        },
+        "promise": {
+          "type": "string",
+          "description": "對讀者立下的承諾"
+        }
+      }
+    }
+  }
+}

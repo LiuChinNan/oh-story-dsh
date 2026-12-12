@@ -66,7 +66,7 @@ describe("settings-compile record", () => {
       assert.match(result.entry.id, ID);
       assert.equal(result.count, 1);
       const log = readJson(book, ".story/settings-log/world/world.json");
-      assert.deepEqual(log, [
+      assert.deepEqual(log.entries, [
         {
           id: result.entry.id,
           date: "2030-03-01",
@@ -94,7 +94,7 @@ describe("settings-compile record", () => {
       const second = record(book, { date: "2030-03-02", why: "另一條", effect: "另一個效果" });
       assert.notEqual(first.entry.id, second.entry.id);
       const log = readJson(book, ".story/settings-log/world/world.json");
-      assert.deepEqual(log.map((entry) => entry.id), [first.entry.id, second.entry.id]);
+      assert.deepEqual(log.entries.map((entry) => entry.id), [first.entry.id, second.entry.id]);
     });
   });
 
@@ -102,7 +102,7 @@ describe("settings-compile record", () => {
     withBook((book) => {
       record(book);
       assert.throws(() => record(book), /不覆寫|已存在/u);
-      assert.equal(readJson(book, ".story/settings-log/world/world.json").length, 1);
+      assert.equal(readJson(book, ".story/settings-log/world/world.json").entries.length, 1);
     });
   });
 
@@ -127,7 +127,7 @@ describe("settings-compile four categories", () => {
           effect: `${category} 的效果`
         });
         compile.merge(book, { category, domain: `d-${category}` });
-        assert.equal(readJson(book, `.story/settings-log/${category}/d-${category}.json`).length, 1);
+        assert.equal(readJson(book, `.story/settings-log/${category}/d-${category}.json`).entries.length, 1);
         const merged = readJson(book, `settings/${category}/d-${category}.json`);
         const [id] = Object.keys(merged);
         assert.equal(merged[id].date, dates[category]);
@@ -388,7 +388,7 @@ describe("settings-compile CLI", () => {
     withBook((book) => {
       const args = ["record", "--book", book, "--category", "character", "--domain", "江戸冴子", "--date", "2030-01-01", "--why", "原因", "--effect", "效果"];
       assert.equal(cli(args).status, 0);
-      assert.ok(readJson(book, ".story/settings-log/character/江戸冴子.json")[0]);
+      assert.ok(readJson(book, ".story/settings-log/character/江戸冴子.json").entries[0]);
       const duplicate = cli(args);
       assert.equal(duplicate.status, 1);
       assert.match(duplicate.stderr, /不覆寫/u);

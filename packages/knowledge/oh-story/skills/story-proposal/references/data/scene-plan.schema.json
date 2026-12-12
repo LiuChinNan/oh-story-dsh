@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/scene-plan/v1",
+  "title": "scene plan document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "id", "sections"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "scene-plan" },
+    "id": { "type": "string", "minLength": 1 },
+    "body": { "type": "string" },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scenes": { "type": "array", "items": { "$ref": "#/$defs/Scene" } },
+        "reveal_order": { "type": "array", "items": { "type": "string" } },
+        "sound": { "$ref": "oh-story/core/v1#/$defs/Text" },
+        "cuts": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "$defs": {
+    "Scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["viewpoint_id"],
+      "properties": {
+        "id": { "type": "string" },
+        "chapter": { "type": "integer", "minimum": 1 },
+        "viewpoint_id": { "$ref": "oh-story/core/v1#/$defs/Ref" },
+        "goal": { "type": "string" },
+        "obstacle": { "type": "string" },
+        "turn": { "type": "string" },
+        "exit": { "type": "string" }
+      }
+    }
+  }
+}

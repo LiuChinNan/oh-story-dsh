@@ -27,22 +27,34 @@ function typeOf(value) {
   return typeof value;
 }
 
-function resolveRef(ref, root) {
-  if (typeof ref !== 'string' || !ref.startsWith('#/')) throw new SchemaError('只支援本地 $ref：' + ref, []);
-  return ref.slice(2).split('/').reduce((node, part) => {
-    if (node === undefined || node === null) throw new SchemaError('$ref 解析失敗：' + ref, []);
-    return node[part.replace(/~1/gu, '/').replace(/~0/gu, '~')];
-  }, root);
+function resolveRef(ref, root, refs) {
+  if (typeof ref !== 'string') throw new SchemaError('$ref 必須是字串', []);
+  const hash = ref.indexOf('#');
+  const uri = hash < 0 ? ref : ref.slice(0, hash);
+  const pointer = hash < 0 ? '' : ref.slice(hash + 1);
+  let node = uri === '' ? root : refs[uri];
+  if (node === undefined) throw new SchemaError('未知的 $ref 文件：' + uri, []);
+  if (pointer !== '') {
+    if (!pointer.startsWith('/')) throw new SchemaError('只支援 JSON Pointer：' + ref, []);
+    for (const raw of pointer.slice(1).split('/')) {
+      const part = raw.replace(/~1/gu, '/').replace(/~0/gu, '~');
+      if (node === null || typeof node !== 'object' || !(part in node)) {
+        throw new SchemaError('$ref 解析失敗：' + ref, []);
+      }
+      node = node[part];
+    }
+  }
+  return node;
 }
 
 function same(left, right) {
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
-function validate(schema, value, root = schema, path = '$') {
+function validate(schema, value, root = schema, path = '$', refs = {}) {
   if (schema === true || schema === undefined) return [];
   if (schema === false) return [path + ': 不允許任何值'];
-  if (schema.$ref !== undefined) return validate(resolveRef(schema.$ref, root), value, root, path);
+  if (schema.$ref !== undefined) return validate(resolveRef(schema.$ref, root, refs), value, root, path, refs);
 
   const errors = [];
   if (schema.type !== undefined) {
@@ -76,41 +88,41 @@ function validate(schema, value, root = schema, path = '$') {
   if (schema.maxItems !== undefined && Array.isArray(value) && value.length > schema.maxItems) {
     errors.push(path + ': 項目多於 ' + schema.maxItems);
   }
-  if (schema.not !== undefined && validate(schema.not, value, root, path).length === 0) {
+  if (schema.not !== undefined && validate(schema.not, value, root, path, refs).length === 0) {
     errors.push(path + ': 命中禁止的 schema');
   }
   if (schema.oneOf !== undefined) {
-    const matches = schema.oneOf.filter((option) => validate(option, value, root, path).length === 0);
+    const matches = schema.oneOf.filter((option) => validate(option, value, root, path, refs).length === 0);
     if (matches.length !== 1) errors.push(path + ': oneOf 命中 ' + matches.length + ' 個，應為 1');
   }
-  if (schema.anyOf !== undefined && !schema.anyOf.some((option) => validate(option, value, root, path).length === 0)) {
+  if (schema.anyOf !== undefined && !schema.anyOf.some((option) => validate(option, value, root, path, refs).length === 0)) {
     errors.push(path + ': anyOf 沒有任何命中');
   }
   if (schema.allOf !== undefined) {
-    for (const option of schema.allOf) errors.push(...validate(option, value, root, path));
+    for (const option of schema.allOf) errors.push(...validate(option, value, root, path, refs));
   }
   if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
     for (const key of schema.required ?? []) {
       if (!(key in value)) errors.push(path + ': 缺少必填 ' + key);
     }
     for (const [key, child] of Object.entries(schema.properties ?? {})) {
-      if (key in value) errors.push(...validate(child, value[key], root, path + '.' + key));
+      if (key in value) errors.push(...validate(child, value[key], root, path + '.' + key, refs));
     }
     if (schema.additionalProperties !== undefined) {
       const known = new Set(Object.keys(schema.properties ?? {}));
       for (const [key, child] of Object.entries(value)) {
-        if (!known.has(key)) errors.push(...validate(schema.additionalProperties, child, root, path + '.' + key));
+        if (!known.has(key)) errors.push(...validate(schema.additionalProperties, child, root, path + '.' + key, refs));
       }
     }
   }
   if (Array.isArray(value) && schema.items !== undefined) {
-    value.forEach((item, index) => errors.push(...validate(schema.items, item, root, path + '[' + index + ']')));
+    value.forEach((item, index) => errors.push(...validate(schema.items, item, root, path + '[' + index + ']', refs)));
   }
   return errors;
 }
 
-function assertValid(schema, value, label = 'document', root = schema) {
-  const errors = validate(schema, value, root);
+function assertValid(schema, value, label = 'document', root = schema, refs = {}) {
+  const errors = validate(schema, value, root, '$', refs);
   if (errors.length > 0) throw new SchemaError(label + ' 不符合 schema：' + errors[0], errors);
   return value;
 }

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/tracking-relation/v1",
+  "title": "tracking relation address document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "id", "sections"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "tracking-relation" },
+    "id": { "type": "string", "minLength": 1 },
+    "body": { "type": "string" },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "oh-story/core/v1#/$defs/Ref" },
+        "to": { "$ref": "oh-story/core/v1#/$defs/Ref" },
+        "before": { "$ref": "oh-story/core/v1#/$defs/Text" },
+        "after": { "$ref": "oh-story/core/v1#/$defs/Text" },
+        "reason": { "$ref": "oh-story/core/v1#/$defs/Text" },
+        "chapter": { "type": "integer", "minimum": 1 }
+      }
+    }
+  },
+  "$defs": {}
+}

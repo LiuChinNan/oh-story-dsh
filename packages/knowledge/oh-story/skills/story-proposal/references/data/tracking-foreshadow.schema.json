@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/tracking-foreshadow/v1",
+  "title": "tracking foreshadow view",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "id", "sections"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "tracking-foreshadow" },
+    "id": { "type": "string", "minLength": 1 },
+    "body": { "type": "string" },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entries": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/ForeshadowEntry" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ForeshadowEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "summary", "updated_chapter"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 },
+        "planted_chapter": { "type": "integer", "minimum": 1 },
+        "planned_resolution_chapter": { "type": ["integer", "null"], "minimum": 1 },
+        "status": { "type": "string" },
+        "importance": { "type": "string" },
+        "updated_chapter": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

@@ -1,11 +1,81 @@
 {
-  "schemaVersion": 1,
   "kind": "decisions",
   "decisions": [
-    { "id": "dec-resolve-foreshadow", "name": "回收伏筆", "requirements": { "tracking": { "foreshadowActive": 1 } }, "cost": { "chapter": 1 }, "effects": { "stress": -5 }, "cooldown": 1 },
-    { "id": "dec-merge-character", "name": "合併重複角色", "requirements": { "charactersMin": 2 }, "cost": {}, "effects": { "stress": -2 }, "cooldown": 0 },
-    { "id": "dec-promote-rival", "name": "升級對手", "requirements": { "relationsMin": 1 }, "cost": { "resource:wealth": 5 }, "effects": { "relation:rival": -10 }, "cooldown": 3 },
-    { "id": "dec-train-skill", "name": "特訓", "requirements": { "skillsMin": { "resolve": 20 } }, "cost": { "chapter": 1 }, "effects": { "skill:martial": 2, "stress": 5 }, "cooldown": 2 },
-    { "id": "dec-recover-injury", "name": "療傷", "requirements": { "stateMax": { "health": 60 } }, "cost": { "resource:wealth": 3 }, "effects": { "health": 20 }, "cooldown": 1 }
-  ]
+    {
+      "id": "dec-resolve-foreshadow",
+      "name": "回收伏筆",
+      "requirements": {
+        "tracking": {
+          "foreshadowActive": 1
+        }
+      },
+      "cost": {
+        "chapter": 1
+      },
+      "effects": {
+        "stress": -5
+      },
+      "cooldown": 1
+    },
+    {
+      "id": "dec-merge-character",
+      "name": "合併重複角色",
+      "requirements": {
+        "characters_min": 2
+      },
+      "cost": {},
+      "effects": {
+        "stress": -2
+      },
+      "cooldown": 0
+    },
+    {
+      "id": "dec-promote-rival",
+      "name": "升級對手",
+      "requirements": {
+        "relations_min": 1
+      },
+      "cost": {
+        "resource:wealth": 5
+      },
+      "effects": {
+        "relation:rival": -10
+      },
+      "cooldown": 3
+    },
+    {
+      "id": "dec-train-skill",
+      "name": "特訓",
+      "requirements": {
+        "skills_min": {
+          "resolve": 20
+        }
+      },
+      "cost": {
+        "chapter": 1
+      },
+      "effects": {
+        "skill:martial": 2,
+        "stress": 5
+      },
+      "cooldown": 2
+    },
+    {
+      "id": "dec-recover-injury",
+      "name": "療傷",
+      "requirements": {
+        "state_max": {
+          "health": 60
+        }
+      },
+      "cost": {
+        "resource:wealth": 3
+      },
+      "effects": {
+        "health": 20
+      },
+      "cooldown": 1
+    }
+  ],
+  "schema_version": 1
 }

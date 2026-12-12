@@ -32,7 +32,9 @@ const layoutModule = require('./layout.js');
 const BIBLE_SCHEMA = 'story-bible/v1';
 const INDEX_FILE = '_index.json';
 const OUTPUT_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'bible-output.schema.json'), 'utf8'));
-const INDEX_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'bible-index.schema.json'), 'utf8'));
+const CORE_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'core.schema.json'), 'utf8'));
+const SCHEMA_REFS = { 'oh-story/core/v1': CORE_SCHEMA };
+const INDEX_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'setting-index.schema.json'), 'utf8'));
 
 const GROUPS = [
   { key: 'characters', dir: 'settings.characters', label: '角色' },
@@ -73,6 +75,10 @@ function isFile(target) {
   } catch {
     return false;
   }
+}
+
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 function requireBook(book) {
@@ -140,12 +146,70 @@ function looseNorm(name) {
   return strict;
 }
 
-function markdownFiles(dir) {
+function entryFiles(dir) {
   if (!isDir(dir)) return [];
-  return fs.readdirSync(dir)
-    .filter((name) => name.endsWith('.md') && !name.startsWith('_') && isFile(path.join(dir, name)))
-    .sort((left, right) => left.localeCompare(right))
-    .map((name) => path.join(dir, name));
+  const names = fs.readdirSync(dir)
+    .filter((name) => !name.startsWith('_') && isFile(path.join(dir, name)))
+    .filter((name) => name.endsWith('.md') || name.endsWith('.json'))
+    .sort((left, right) => left.localeCompare(right));
+  const json = names.filter((name) => name.endsWith('.json'));
+  const covered = new Set(json.map((name) => path.basename(name, '.json')));
+  const markdown = names.filter((name) => name.endsWith('.md') && !covered.has(path.basename(name, '.md')));
+  return [...json.map((name) => ({ name, json: true })), ...markdown.map((name) => ({ name, json: false }))];
+}
+
+/** One entry from a JSON document (canonical) or a Markdown legacy file. */
+function readEntry(file, group, dir, layout) {
+  if (file.json) {
+    const document = JSON.parse(fs.readFileSync(path.join(dir, file.name), 'utf8'));
+    const stem = path.basename(file.name, '.json');
+    const name = typeof document.id === 'string' && document.id.trim() ? document.id.trim() : stem;
+    const sections = document.sections !== null && typeof document.sections === 'object' ? document.sections : {};
+    const summary = firstLine(document.body ?? '')
+      || Object.values(sections)
+        .map((value) => firstLine(typeof value === 'string' ? value : String(value?.text ?? value?.summary ?? '')))
+        .find(Boolean)
+      || '';
+    return {
+      group: group.key,
+      label: group.label,
+      name,
+      aliases: [],
+      category: '',
+      status: '',
+      summary: summary.slice(0, 80),
+      path: layout.rel(path.join(dir, file.name)),
+    };
+  }
+  const full = path.join(dir, file.name);
+  const { data, body } = parseFrontmatter(fs.readFileSync(full, 'utf8'));
+  const stem = path.basename(file.name, '.md');
+  return {
+    group: group.key,
+    label: group.label,
+    name: typeof data.name === 'string' && data.name.trim() ? data.name.trim() : stem,
+    aliases: aliasList(data.aliases),
+    category: typeof data.category === 'string' ? data.category : '',
+    status: typeof data.status === 'string' ? data.status : '',
+    summary: firstLine(body).slice(0, 80),
+    path: layout.rel(full),
+  };
+}
+
+/** Every formal setting entry plus the draft count. JSON documents win over Markdown. */
+function readEntries(book) {
+  const root = requireBook(book);
+  const layout = layoutModule.resolveBookLayout(root);
+  const formal = [];
+  const counts = {};
+  for (const group of GROUPS) {
+    const dir = layout.dir(group.dir);
+    const files = entryFiles(dir);
+    counts[group.key] = files.length;
+    for (const file of files) formal.push(readEntry(file, group, dir, layout));
+  }
+  const drafts = countFiles(path.join(root, '.story', 'candidates'), ['.md']);
+  return { formal, counts, drafts };
 }
 
 function countFiles(dir, extensions) {
@@ -157,35 +221,6 @@ function countFiles(dir, extensions) {
     else if (extensions.some((extension) => entry.name.endsWith(extension))) total += 1;
   }
   return total;
-}
-
-/** Every formal setting entry plus the draft count. */
-function readEntries(book) {
-  const root = requireBook(book);
-  const layout = layoutModule.resolveBookLayout(root);
-  const formal = [];
-  const counts = {};
-  for (const group of GROUPS) {
-    const files = markdownFiles(layout.dir(group.dir));
-    counts[group.key] = files.length;
-    for (const file of files) {
-      const { data, body } = parseFrontmatter(fs.readFileSync(file, 'utf8'));
-      const stem = path.basename(file, '.md');
-      const name = typeof data.name === 'string' && data.name.trim() ? data.name.trim() : stem;
-      formal.push({
-        group: group.key,
-        label: group.label,
-        name,
-        aliases: aliasList(data.aliases),
-        category: typeof data.category === 'string' ? data.category : '',
-        status: typeof data.status === 'string' ? data.status : '',
-        summary: firstLine(body).slice(0, 80),
-        path: layout.rel(file),
-      });
-    }
-  }
-  const drafts = countFiles(path.join(root, '.story', 'candidates'), ['.md']);
-  return { formal, counts, drafts };
 }
 
 /** Strict (same name after punctuation) and loose (only a place suffix differs) duplicate groups. */
@@ -244,9 +279,9 @@ function buildIndex(book) {
   const entries = readEntries(book);
   const duplicates = findDuplicates(entries.formal);
   return {
-    schemaVersion: 1,
-    kind: 'bible-index',
-    generatedBy: 'story-bible',
+    schema_version: 1,
+    kind: 'setting-index',
+    generated_by: 'story-bible',
     counts: { ...entries.counts, settings: entries.formal.length, drafts: entries.drafts },
     entries: entries.formal,
     duplicates,
@@ -283,7 +318,7 @@ function checkBible(book) {
   const entries = readEntries(root);
   const findings = [];
   for (const entry of entries.formal) {
-    const stem = path.basename(entry.path, '.md');
+    const stem = path.basename(entry.path, path.extname(entry.path));
     if (entry.name !== stem) {
       findings.push({ rule: 'name-mismatch', severity: 'error', path: entry.path, message: 'frontmatter name「' + entry.name + '」與檔名「' + stem + '」不一致' });
     }
@@ -311,6 +346,519 @@ function checkBible(book) {
     }
   }
   return findings;
+}
+
+// ---------------------------------------------------------------------------
+// Markdown -> JSON migration.
+// ---------------------------------------------------------------------------
+
+const KIND_BY_GROUP = { characters: 'character', factions: 'faction', world: 'world' };
+
+/**
+ * Wrap each Markdown setting entry as its kind's JSON document. The body is
+ * preserved verbatim in `body`; the .md file is never changed or deleted.
+ * Existing JSON is never overwritten unless { force: true }.
+ */
+const SINGLETONS = [
+  ['premise', 'premise', 'premise.json'],
+  ['synopsis', 'synopsis', 'synopsis.json'],
+  ['style', 'prose-style', 'style.json'],
+  ['relationships', 'relationship-map', 'relationships.json'],
+  ['visualAssets', 'visual-setting', 'visual-assets.json'],
+  ['visualPrompts', 'image-prompt-set', 'visual-prompts.json'],
+];
+
+function migrateOne(layout, source, target, kind, id, options) {
+  const document = { schema_version: 1, kind, id, body: fs.readFileSync(source, 'utf8'), sections: {} };
+  const targetText = JSON.stringify(document, null, 2) + '\n';
+  let action = 'create';
+  if (isFile(target)) action = fs.readFileSync(target, 'utf8') === targetText ? 'unchanged' : 'conflict';
+  if (action === 'conflict' && options.force === true) action = 'update';
+  if (options.apply === true && (action === 'create' || action === 'update')) {
+    fsSafe.writeAtomic(target, targetText);
+  }
+  return { kind, id, from: layout.rel(source), to: layout.rel(target), action };
+}
+
+function migrateSettings(book, options = {}) {
+  const root = requireBook(book);
+  const layout = layoutModule.resolveBookLayout(root);
+  const groups = options.group === undefined ? GROUPS : GROUPS.filter((group) => group.key === options.group);
+  if (groups.length === 0) throw new BibleError('未知的設定群組：' + options.group);
+  const rows = [];
+  for (const group of groups) {
+    const dir = layout.dir(group.dir);
+    if (!isDir(dir)) continue;
+    const names = fs.readdirSync(dir)
+      .filter((name) => name.endsWith('.md') && !name.startsWith('_') && isFile(path.join(dir, name)))
+      .sort((left, right) => left.localeCompare(right));
+    for (const name of names) {
+      const id = path.basename(name, '.md');
+      rows.push(migrateOne(layout, path.join(dir, name), path.join(dir, id + '.json'), KIND_BY_GROUP[group.key], id, options));
+    }
+  }
+  if (options.group === undefined) {
+    for (const [logical, kind, targetName] of SINGLETONS) {
+      const source = layout.path(logical);
+      if (!isFile(source) || !source.endsWith('.md')) continue;
+      rows.push(migrateOne(layout, source, path.join(layout.dir('settings'), targetName), kind, null, options));
+    }
+  }
+  return rows;
+}
+
+// ---------------------------------------------------------------------------
+// Markdown body -> declared sections.
+// ---------------------------------------------------------------------------
+
+const MIGRATION_MAP = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'migration-map.json'), 'utf8'));
+
+const SECTION_ALIASES = Object.fromEntries(Object.entries(MIGRATION_MAP.settings ?? {}).map(([kind, spec]) => {
+  const aliases = {};
+  for (const [source, target] of Object.entries(spec.headings ?? {})) (aliases[target] ??= []).push(source);
+  return [kind, aliases];
+}));
+
+function headingKey(heading) {
+  return String(heading)
+    .replace(/^[一二三四五六七八九十百]+[、.．]\s*/u, '')
+    .replace(/^\d+[、.．]\s*/u, '')
+    .replace(/[（(].*$/u, '')
+    .trim()
+    .toLowerCase();
+}
+
+function sectionKey(kind, heading) {
+  const key = headingKey(heading);
+  for (const [id, names] of Object.entries(SECTION_ALIASES[kind] ?? {})) {
+    if (names.some((name) => name.toLowerCase() === key)) return id;
+  }
+  return null;
+}
+
+/** Split a Markdown body by ATX headings; the prelude has heading null. */
+function splitMarkdownSections(body) {
+  const sections = [];
+  let current = { heading: null, lines: [] };
+  for (const line of String(body).split(/\r?\n/u)) {
+    const match = /^#{1,6}\s+(.+?)\s*$/u.exec(line);
+    if (match) {
+      if (current.heading !== null || current.lines.some((item) => item.trim())) sections.push(current);
+      current = { heading: match[1].trim(), lines: [] };
+    } else {
+      current.lines.push(line);
+    }
+  }
+  if (current.heading !== null || current.lines.some((item) => item.trim())) sections.push(current);
+  return sections;
+}
+
+function sectionText(section) {
+  return section.lines.join('\n').trim();
+}
+
+function parseRelationLines(lines, characters) {
+  const relations = [];
+  const rest = [];
+  for (const line of lines) {
+    const match = /^\s*[-*]\s*(.+?)\s*[：:｜]\s*(.+)$/u.exec(line);
+    if (match && characters.has(match[1].trim())) {
+      relations.push({ target_id: 'character:' + match[1].trim(), note: match[2].trim() });
+    } else if (line.trim()) {
+      rest.push(line);
+    }
+  }
+  return { relations, rest };
+}
+
+function parseArcLines(lines) {
+  const arc = [];
+  for (const line of lines) {
+    const bullet = /^\s*[-*]\s*(.+)$/u.exec(line);
+    if (!bullet) continue;
+    const text = bullet[1].trim();
+    const match = /^第\s*(\d+)\s*章\s*[：:]\s*(.+)$/u.exec(text);
+    arc.push(match ? { beat: match[2].trim(), chapter: Number(match[1]) } : { beat: text });
+  }
+  return arc;
+}
+
+/** Move a character document's body into its declared sections; unmapped text stays in notes. */
+function structureCharacter(document, context) {
+  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  const sections = {};
+  if (typeof document.sections?.logline === 'string') sections.logline = { text: document.sections.logline };
+  const notes = [];
+  for (const section of splitMarkdownSections(document.body)) {
+    const key = section.heading === null ? null : sectionKey('character', section.heading);
+    const text = sectionText(section);
+    if (key === 'logline') {
+      sections.logline = { text: firstLine(text) || text };
+    } else if (key === 'appearance') {
+      sections.appearance = { summary: text };
+    } else if (key === 'psyche') {
+      sections.psyche = { summary: text };
+    } else if (key === 'voice') {
+      sections.voice = { register: text };
+    } else if (key === 'relations') {
+      const parsed = parseRelationLines(section.lines, context.characters);
+      if (parsed.relations.length) sections.relations = parsed.relations;
+      if (parsed.rest.length) notes.push('## 關係（未解析）\n' + parsed.rest.join('\n'));
+    } else if (key === 'arc') {
+      const arc = parseArcLines(section.lines);
+      if (arc.length) sections.arc = arc;
+    } else if (key === 'notes') {
+      notes.push('## 備註\n' + text);
+    } else {
+      notes.push('## ' + (section.heading ?? '前言') + '\n' + text);
+    }
+  }
+  if (notes.length) sections.notes = { text: notes.join('\n\n').trim() };
+  const next = { ...document, sections };
+  delete next.body;
+  return next;
+}
+
+function bulletLines(lines) {
+  return lines.map((line) => /^\s*[-*]\s*(.+)$/u.exec(line)?.[1].trim()).filter(Boolean);
+}
+
+function tableRows(lines) {
+  const rows = [];
+  for (const line of lines) {
+    const match = /^\s*\|(.+)\|\s*$/u.exec(line);
+    if (!match) continue;
+    const cells = match[1].split('|').map((cell) => cell.trim());
+    if (cells.every((cell) => cell === '' || /^:?-{2,}:?$/u.test(cell))) continue;
+    rows.push(cells);
+  }
+  return rows;
+}
+
+function lookup(map, key) {
+  for (const [source, target] of Object.entries(map ?? {})) {
+    if (headingKey(source) === key) return target;
+  }
+  return null;
+}
+
+/** Move a faction document's body into its sections. */
+function structureFaction(document) {
+  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  const sections = {};
+  if (typeof document.sections?.logline === 'string') sections.logline = { text: document.sections.logline };
+  const notes = [];
+  for (const section of splitMarkdownSections(document.body)) {
+    const key = section.heading === null ? null : sectionKey('faction', section.heading);
+    const text = sectionText(section);
+    const list = bulletLines(section.lines);
+    if (key === 'logline') {
+      sections.logline = { text: firstLine(text) || text };
+    } else if (key === 'identity') {
+      sections.identity = { name: document.id };
+      if (text) notes.push('## 身分（未解析）\n' + text);
+    } else if (key === 'goals') {
+      sections.goals = (list.length ? list : [text]).filter(Boolean).map((goal) => ({ goal }));
+    } else if (key === 'norms') {
+      sections.norms = (list.length ? list : [text]).filter(Boolean).map((rule) => ({ rule }));
+    } else if (key === 'stance') {
+      sections.stance = { reason: text };
+    } else if (key === 'notes') {
+      notes.push('## 備註\n' + text);
+    } else {
+      notes.push('## ' + (section.heading ?? '前言') + '\n' + text);
+    }
+  }
+  if (notes.length) sections.notes = { text: notes.join('\n\n').trim() };
+  const next = { ...document, sections };
+  delete next.body;
+  return next;
+}
+
+/** Move a world document's body into its sections. */
+function structureWorld(document) {
+  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  const sections = {};
+  if (typeof document.sections?.logline === 'string') sections.logline = { text: document.sections.logline };
+  const notes = [];
+  for (const section of splitMarkdownSections(document.body)) {
+    const key = section.heading === null ? null : sectionKey('world', section.heading);
+    const text = sectionText(section);
+    const list = bulletLines(section.lines);
+    if (key === 'logline') {
+      sections.logline = { text: firstLine(text) || text };
+    } else if (key === 'laws') {
+      sections.laws = (list.length ? list : [text]).filter(Boolean).map((statement) => ({ statement }));
+    } else if (key === 'cost') {
+      sections.cost = { price: text };
+    } else if (key === 'reveal') {
+      sections.reveal = { method: text };
+    } else if (key === 'dramatic_role') {
+      sections.dramatic_role = { function: text };
+    } else if (key === 'mechanics') {
+      if (text) (sections.mechanics ??= []).push({ heading: section.heading ?? '', text });
+    } else if (key === 'notes') {
+      notes.push('## 備註\n' + text);
+    } else {
+      notes.push('## ' + (section.heading ?? '前言') + '\n' + text);
+    }
+  }
+  if (notes.length) sections.notes = { text: notes.join('\n\n').trim() };
+  const next = { ...document, sections };
+  delete next.body;
+  return next;
+}
+
+/** Move a premise document's body into its sections. */
+function structurePremise(document) {
+  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  const sections = {};
+  const notes = [];
+  const fields = { '題材類型': 'genre', '题材类型': 'genre', '核心梗': 'tone', '基調': 'tone', '基调': 'tone' };
+  for (const section of splitMarkdownSections(document.body)) {
+    const key = section.heading === null ? null : sectionKey('premise', section.heading);
+    const text = sectionText(section);
+    if (key === 'direction') {
+      for (const line of section.lines) {
+        const pair = /^\s*[-*]\s*([^：:]+)[：:]\s*(.+)$/u.exec(line);
+        const field = pair === null ? null : fields[pair[1].trim()];
+        if (field) sections.direction = { ...(sections.direction ?? {}), [field]: pair[2].trim() };
+        else if (line.trim()) notes.push(line);
+      }
+    } else if (key === 'selling_points') {
+      const points = bulletLines(section.lines).map((line) => ({ point: line }));
+      if (points.length) sections.selling_points = points;
+      else if (text) notes.push('## ' + section.heading + '\n' + text);
+    } else if (text) {
+      notes.push('## ' + (section.heading ?? '前言') + '\n' + text);
+    }
+  }
+  if (notes.length) sections.notes = { text: notes.join('\n\n').trim() };
+  const next = { ...document, sections };
+  delete next.body;
+  return next;
+}
+
+/** Move a prose-style document's body into its sections. */
+function structureProseStyle(document) {
+  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  const sections = {};
+  const notes = [];
+  for (const section of splitMarkdownSections(document.body)) {
+    const key = section.heading === null ? null : sectionKey('prose-style', section.heading);
+    const text = sectionText(section);
+    if (key === 'voice' && text) {
+      const voice = { register: text };
+      if (text.includes('第三人稱') || text.includes('第三人称')) voice.person = 'third';
+      else if (text.includes('第一人稱') || text.includes('第一人称')) voice.person = 'first';
+      sections.voice = voice;
+    } else if (text) {
+      notes.push('## ' + (section.heading ?? '前言') + '\n' + text);
+    }
+  }
+  if (notes.length) sections.notes = { text: notes.join('\n\n').trim() };
+  const next = { ...document, sections };
+  delete next.body;
+  return next;
+}
+
+/** Move a relationship-map document's body into its sections. */
+function structureRelationshipMap(document) {
+  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  const columns = MIGRATION_MAP.settings?.['relationship-map']?.columns ?? {};
+  const sections = {};
+  const notes = [];
+  for (const section of splitMarkdownSections(document.body)) {
+    const key = section.heading === null ? null : sectionKey('relationship-map', section.heading);
+    const text = sectionText(section);
+    if (key === 'edges') {
+      const rows = tableRows(section.lines);
+      if (rows.length >= 2) {
+        const header = rows[0].map((cell) => lookup(columns, headingKey(cell)));
+        for (const row of rows.slice(1)) {
+          const raw = {};
+          row.forEach((cell, index) => {
+            const field = header[index];
+            if (field) raw[field] = cell;
+          });
+          const from = raw.from?.trim();
+          const to = raw.to?.trim();
+          if (!from || !to) {
+            notes.push(row.join('｜'));
+            continue;
+          }
+          (sections.edges ??= []).push({
+            from: 'character:' + from,
+            to: 'character:' + to,
+            kind: raw.kind ?? '',
+            note: [raw.tendency, raw.state, raw.since, raw.change].filter(Boolean).join('；'),
+          });
+        }
+      } else if (text) {
+        notes.push(text);
+      }
+    } else if (text) {
+      notes.push('## ' + (section.heading ?? '前言') + '\n' + text);
+    }
+  }
+  if (notes.length) sections.notes = { text: notes.join('\n\n').trim() };
+  const next = { ...document, sections };
+  delete next.body;
+  return next;
+}
+
+/** Move a synopsis document's body into its sections. */
+function structureSynopsis(document) {
+  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  const sections = {};
+  const notes = [];
+  for (const section of splitMarkdownSections(document.body)) {
+    const key = section.heading === null ? null : sectionKey('synopsis', section.heading);
+    const text = sectionText(section);
+    if (key === 'arc') {
+      const arc = bulletLines(section.lines).map((line, index) => {
+        const [act, turn] = line.split(/[：:]/u).map((part) => part.trim());
+        return { id: 'A' + String(index + 1).padStart(2, '0'), act: act || line, turn: turn ?? '' };
+      });
+      if (arc.length) sections.arc = arc;
+      else if (text) notes.push('## ' + section.heading + '\n' + text);
+    } else if (key === 'ending' && text) {
+      sections.ending = { text };
+    } else if (key === 'threads') {
+      const threads = bulletLines(section.lines).map((line, index) => {
+        const idMatch = /^([A-Za-z]\d+)\s*[：:]\s*(.+)$/u.exec(line);
+        const rest = idMatch ? idMatch[2] : line;
+        const [promise, payoff] = rest.split(/[｜|]/u).map((part) => part.trim());
+        return { id: idMatch ? idMatch[1] : 'P' + String(index + 1).padStart(2, '0'), promise, payoff };
+      }).filter((thread) => thread.promise);
+      if (threads.length) sections.threads = threads;
+      else if (text) notes.push('## ' + section.heading + '\n' + text);
+    } else if (text) {
+      notes.push('## ' + (section.heading ?? '前言') + '\n' + text);
+    }
+  }
+  if (notes.length) sections.notes = { text: notes.join('\n\n').trim() };
+  const next = { ...document, sections };
+  delete next.body;
+  return next;
+}
+
+/** Move a visual-setting document's body into its sections, one entry per bullet. */
+function structureVisualSetting(document) {
+  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  const sections = {};
+  const notes = [];
+  for (const section of splitMarkdownSections(document.body)) {
+    const key = section.heading === null ? null : sectionKey('visual-setting', section.heading);
+    const text = sectionText(section);
+    if (key !== null && key !== 'notes') {
+      for (const line of bulletLines(section.lines)) {
+        const pair = /^(.+?)[：:]\s*(.+)$/u.exec(line);
+        const name = pair ? pair[1].trim() : line;
+        (sections[key] ??= []).push({ id: name, name, description: pair ? pair[2].trim() : '' });
+      }
+    } else if (text) {
+      notes.push('## ' + (section.heading ?? '前言') + '\n' + text);
+    }
+  }
+  if (notes.length) sections.notes = { text: notes.join('\n\n').trim() };
+  const next = { ...document, sections };
+  delete next.body;
+  return next;
+}
+
+/** Move an image-prompt set's body into its sections. */
+function structureImagePromptSet(document) {
+  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  const sections = {};
+  const notes = [];
+  for (const section of splitMarkdownSections(document.body)) {
+    const key = section.heading === null ? null : sectionKey('image-prompt-set', section.heading);
+    const text = sectionText(section);
+    if (key === 'entries') {
+      for (const line of bulletLines(section.lines)) {
+        const match = /^(IMG-\d+(?:_v\d+)?)\s*[：:]\s*(.+)$/u.exec(line);
+        if (match) (sections.entries ??= []).push({ id: match[1], prompt: match[2].trim() });
+        else notes.push(line);
+      }
+    } else if (key === 'style' && text) {
+      sections.style = { summary: text };
+    } else if (text) {
+      notes.push('## ' + (section.heading ?? '前言') + '\n' + text);
+    }
+  }
+  if (notes.length) sections.notes = { text: notes.join('\n\n').trim() };
+  const next = { ...document, sections };
+  delete next.body;
+  return next;
+}
+
+function structureDocument(document, context) {
+  if (document.kind === 'character') return structureCharacter(document, context);
+  if (document.kind === 'faction') return structureFaction(document);
+  if (document.kind === 'world') return structureWorld(document);
+  if (document.kind === 'premise') return structurePremise(document);
+  if (document.kind === 'prose-style') return structureProseStyle(document);
+  if (document.kind === 'relationship-map') return structureRelationshipMap(document);
+  if (document.kind === 'synopsis') return structureSynopsis(document);
+  if (document.kind === 'visual-setting') return structureVisualSetting(document);
+  if (document.kind === 'image-prompt-set') return structureImagePromptSet(document);
+  return document;
+}
+
+/** Structure migrated JSON documents for the named targets. */
+function structureSettings(book, options = {}) {
+  const root = requireBook(book);
+  const layout = layoutModule.resolveBookLayout(root);
+  const targets = Array.isArray(options.targets) ? options.targets : options.target ? [options.target] : [];
+  if (targets.length === 0) throw new UsageError('缺少 --target');
+  const groups = { character: 'characters', faction: 'factions', world: 'world' };
+  const singletons = {
+    premise: 'premise.json',
+    synopsis: 'synopsis.json',
+    'prose-style': 'style.json',
+    'relationship-map': 'relationships.json',
+    'visual-setting': 'visual-assets.json',
+    'image-prompt-set': 'visual-prompts.json',
+  };
+  const characters = new Set(readEntries(root).formal
+    .filter((entry) => entry.group === 'characters')
+    .map((entry) => entry.name));
+  const rows = [];
+  for (const raw of targets) {
+    const target = String(raw);
+    const colon = target.indexOf(':');
+    const kind = colon < 0 ? target : target.slice(0, colon);
+    const id = colon < 0 ? null : target.slice(colon + 1);
+    const group = groups[kind];
+    const singleton = singletons[kind];
+    if ((group === undefined && singleton === undefined) || (group !== undefined && !id) || (singleton !== undefined && id !== null)) {
+      rows.push({ target, action: 'unsupported' });
+      continue;
+    }
+    const file = group !== undefined
+      ? path.join(layout.dir('settings.' + group), id + '.json')
+      : path.join(layout.dir('settings'), singleton);
+    if (!isFile(file)) {
+      rows.push({ target, action: 'missing', path: layout.rel(file) });
+      continue;
+    }
+    let document;
+    try {
+      document = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch (error) {
+      throw new BibleError('設定文件不是合法 JSON：' + layout.rel(file) + '（' + error.message + '）');
+    }
+    if (!isObject(document) || document.kind !== kind) {
+      rows.push({ target, action: 'unsupported', path: layout.rel(file) });
+      continue;
+    }
+    const text = JSON.stringify(structureDocument(document, { characters }), null, 2) + '\n';
+    const changed = fs.readFileSync(file, 'utf8') !== text;
+    if (options.apply === true && changed) fsSafe.writeAtomic(file, text);
+    rows.push({ target, action: changed ? 'structured' : 'unchanged', path: layout.rel(file) });
+  }
+  return rows;
 }
 
 // ---------------------------------------------------------------------------
@@ -351,9 +899,11 @@ function requiredOption(options, name) {
   return value;
 }
 
+const OUTPUT_DEFS = { list: 'ListOutput', check: 'CheckOutput', index: 'IndexOutput', migrate: 'MigrateOutput', structure: 'StructureOutput' };
+
 function jsonLine(command, payload) {
   try {
-    jsonSchema.assertValid({ $ref: '#/$defs/' + command }, payload, 'bible ' + command + ' 輸出', OUTPUT_SCHEMA);
+    jsonSchema.assertValid({ $ref: '#/$defs/' + OUTPUT_DEFS[command] }, payload, 'bible ' + command + ' 輸出', OUTPUT_SCHEMA, SCHEMA_REFS);
   } catch (error) {
     throw new BibleError(error.message);
   }
@@ -365,6 +915,8 @@ const USAGE = [
   '  node bible.js list  --book <dir> [--json]',
   '  node bible.js check --book <dir> [--json]',
   '  node bible.js index --book <dir> [--apply] [--json]',
+  '  node bible.js migrate --book <dir> [--group characters|factions|world] [--apply] [--force] [--json]',
+  '  node bible.js structure --book <dir> --target <kind:id> [--apply] [--json]',
 ].join('\n');
 
 function main(argv) {
@@ -414,6 +966,33 @@ function main(argv) {
       }
       return 0;
     }
+    if (command === 'migrate') {
+      const rows = migrateSettings(requiredOption(options, 'book'), {
+        group: options.values.group,
+        apply: options.values.apply === true,
+        force: options.values.force === true,
+      });
+      if (options.json) {
+        jsonLine('migrate', { schema: BIBLE_SCHEMA, rows });
+      } else if (!rows.length) {
+        process.stdout.write('（沒有可遷移的 Markdown 設定）\n');
+      } else {
+        for (const row of rows) process.stdout.write(row.action + '  ' + row.kind + ':' + row.id + '  ' + row.to + '\n');
+      }
+      return 0;
+    }
+    if (command === 'structure') {
+      const rows = structureSettings(requiredOption(options, 'book'), {
+        target: requiredOption(options, 'target'),
+        apply: options.values.apply === true,
+      });
+      if (options.json) {
+        jsonLine('structure', { schema: BIBLE_SCHEMA, rows });
+      } else {
+        for (const row of rows) process.stdout.write(row.action + '  ' + row.target + (row.path ? '  ' + row.path : '') + '\n');
+      }
+      return 0;
+    }
     process.stderr.write('未知指令：' + command + '\n' + USAGE + '\n');
     return 2;
   } catch (error) {
@@ -437,8 +1016,10 @@ module.exports = {
   findDuplicates,
   looseNorm,
   main,
+  migrateSettings,
   parseFrontmatter,
   readEntries,
   strictNorm,
+  structureSettings,
   writeIndex,
 };

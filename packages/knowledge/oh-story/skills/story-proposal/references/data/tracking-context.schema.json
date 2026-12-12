@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/tracking-context/v1",
+  "title": "tracking context view",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "tracking-context"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "body": {
+      "type": "string"
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/Position"
+        },
+        "long_term_constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "active_character_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "continuity_risks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "recent_chapters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecentChapter"
+          }
+        },
+        "next_chapter_commitments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "active_promises": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "character_states": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "header": {
+          "$ref": "#/$defs/Header"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Position": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "volume": {
+          "type": "string"
+        },
+        "volume_start_chapter": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "story_time": {
+          "type": "string"
+        },
+        "scene": {
+          "type": "string"
+        }
+      }
+    },
+    "RecentChapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chapter",
+        "summary"
+      ],
+      "properties": {
+        "chapter": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "summary": {
+          "type": "string"
+        }
+      }
+    },
+    "Header": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "state_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "through_chapter": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
