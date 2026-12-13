@@ -10,10 +10,10 @@
 
 ## 檔案位置
 
-- 資料模型：`{skill 根}/references/data/story-sim/`（traits、skills、events、decisions、desires、intimacy-profiles、calendar、clubs、person-state.schema.json）。
+- 資料模型：`{skill 根}/references/data/story-sim/`（traits、skills、events、decisions、desires、intimacy-profiles、calendar、factions、person-state.schema.json）。
 - 角色狀態：`tracking/personal/<slug>.json`，一個角色一份。
 - 卷綱：作者指定的 JSON 檔，建議 `outline/volume-{NNN}.events.json`。
-- `tracking/_tracking-state.json` 仍是主帳；個人狀態只單向讀主帳，不回寫。
+- `tracking/_tracking-state.json` 仍是主帳；個人狀態只單向讀主帳，不回寫。`check-state` 在目錄模式會讀上層主帳的名冊（`character_snapshots`、`active_character_names`）：名冊沒列到的角色只給 warning，不改任何檔案。
 
 ## 命令
 
@@ -21,21 +21,61 @@
 node {skill 根}/scripts/story-sim.js validate
 node {skill 根}/scripts/story-sim.js check-state tracking/personal/
 node {skill 根}/scripts/story-sim.js catalog
-node {skill 根}/scripts/story-sim.js npc --seed 7 --age 18 --out tracking/personal/npc-7.json
-node {skill 根}/scripts/story-sim.js plan init --out outline/volume-001.events.json --volume 1
+node {skill 根}/scripts/story-sim.js registry [--json]
+node {skill 根}/scripts/story-sim.js derive --settings settings/characters --states tracking/personal --dry-run
+node {skill 根}/scripts/story-sim.js npc --seed 7 --age 18 --faction kendo --out tracking/personal/npc-7.json
+node {skill 根}/scripts/story-sim.js plan init --out outline/volume-001.events.json --volume 1 --start-month 9 --events evt-quiet-respite,cal-study-trip
 node {skill 根}/scripts/story-sim.js plan regen --file outline/volume-001.events.json --keep 1,3,5 --states tracking/personal --start-month 9
 node {skill 根}/scripts/story-sim.js plan edit --file outline/volume-001.events.json --slot 6 --event cal-school-festival
 node {skill 根}/scripts/story-sim.js plan show --file outline/volume-001.events.json
 ```
 
+## 從設定投影角色狀態
+
+`settings/characters/<id>.json` 是作者設定，`tracking/personal/<slug>.json` 是目前狀態。`derive` 把設定投影成狀態：
+
+- 角色檔不存在時，用設定的 `identity`、`psyche.static_traits`、`psyche.dynamic_traits`、`psyche.wishes` 建一份新檔。
+- 已存在時只往上合併：補缺少的特質、技能與渴望；技能等級只升不降。
+- 冪等：第二次跑沒有變更；`--dry-run` 只印變更，不寫檔。
+- slug 取 `identity.slug`，沒有才用文件 `id`；不是小寫 slug 就報錯，不猜。
+- 投影後每份狀態都用 `validatePersonState` 驗證，錯誤時全部不寫。
+
+`plan brief` 會把 `cast` 角色目前引用到的派閥（種類、影響力、立場、訴求）與場景（地形、屬性、五感）一起併進來，作為排卷綱的輸入。
+
+## 註冊表
+
+`registry` 把每份 catalog 物件列成一列 `{type, id, name, md5}`：type 是 trait、skill、faction、place、event、calendar-event、decision、desire 或 intimacy-profile，md5 是 `MD5(type:id)` 的指紋。
+
+- 指紋是查詢與碰撞檢查用，不是主鍵；id 仍是可讀的 slug。
+- 同一個 id 在不同 type 會有不同 md5，因為 type 參與計算。
+- 顯示名改名不會改變 md5；要重新命名物件時先查註冊表。
+
 ## 資料模型
 
 - traits：人格特質，含七美德與七惡行；互為相反的特質不能並存。
+- wishes：渴望清單 `{target_kind: trait|skill, id, level?, why?, priority?, awareness?, visibility?}`。技能渴望要有 catalog 有的 level；特質渴望不得有 level。排大綱時先看角色現在有哪些，再看他渴望什麼。
+- abilities：六項天賦能力（diplomacy、martial、stewardship、intrigue、learning、prowess），鍵名參考 CK3；只作排序與提示，不做勝負判定。
+- static_traits：人格特質條目 `{id, awareness?, visibility?}`，很少變。`awareness` 是自己知不知道（known／subconscious／denied），`visibility` 是別人知不知道（public／secret）。
+- dynamic_traits：會獲得、升級或失去的角色修飾，每筆有 `kind`：
+  - `skill`：catalog 技能加等級；`since_chapter` 0 代表開場自帶，作者升級時改 `level` 與章號，程式只驗證，不自動模擬。
+  - `condition`：傷勢、詛咒、心結等，`severity` 1–5。
+  - `job`：職務、雇主 `employer` 與 `income`；收入只記錄，不自動累加。
+  - `faction-role`：派閥 id、`role`（leader／officer／member）與 `visibility`（public／secret）。同一個派閥只能有一個角色。
+  - `student`：`stage`（high-school／university）與 `year`；高中 1–3，大學 1–4。
+  - `place`：場景 id，必須存在於 places.json。
+  - `location`：地理位置的自由 id。
+  - `claim`：對某個位置或資源的主張，含 `basis`、`strength`（0–100）與 `contested_by`。
+  - `aversion`：不喜歡或拒絕接觸的東西，含 `target_kind`（character／trait／skill／faction／place／concept）、`severity`（1–5）、`reason`，以及和 wishes 一樣的 `awareness`／`visibility`。
+  `place` 與 `location` 同一時間最多一個生效中（沒有 `until_chapter` 的條目）。每筆都可帶 `awareness`（自己知不知道）與 `visibility`（別人知不知道）。
+- abilities 與 dynamic_traits 的 skill 同名時（martial、intrigue、learning），`abilities.<id>` 是天賦、`dynamic_traits` 的 `skill` 是後天訓練，兩者分開記。
+- appearance：身高、體重、膚色、髮、眼、臉、身形（build）、聲音（voice）與可辨識特徵（marks）；三圍仍受成年門檻限制。
 - skills：能力值 0..100。
 - desires：欲望強度 0..100；事件的標籤會與欲望的 eventTags 對分。
 - intimacy：性欲類型，含四軸（感官、交換、禁忌、展演）與三層（核心、反差、隱藏）；只描述心理傾向，不描述行為。
 - calendar：固定時間事件（校園祭 10 月、文化祭 11 月、修學旅行 5 月、卒業旅行 6 月、期末考 1 月）與可選時間事件（約會、社團活動、全國比賽，各有可排窗口）。
-- clubs：社團；events／decisions：事件與決策；relations：`target` 加 `attitude`（-100..100）的好感度。
+- factions：派閥（家族、門派、勢力、社團都算），可帶 kind、leader、members、power、stance、demands 與 pretext（行動名目，對應 CK3 的 casus belli）。
+- places：場景與地點的長期記憶，含地形（terrain，鍵名參考 CK3 並改 kebab-case）、屬性（travel_danger、fertility、supply_limit、atmosphere）與五感（sight、sound、smell）。
+- events／decisions：事件與決策；relations：`target` 加 `attitude`（-100..100）、可選 `kind`（family／romance／alliance／rivalry／mentor／debt／other）；`kind=alliance` 時可帶 `alliance`（婚姻／防禦／進攻、接受度、義務、是否破裂）。
 
 ## 成年門檻（硬規則）
 
@@ -44,11 +84,16 @@ node {skill 根}/scripts/story-sim.js plan show --file outline/volume-001.events
 
 ## 卷綱排程
 
-1. `plan init` 建立 12 格。
+1. `plan init` 建立 12 格；`--events a,b` 依序填入事件、章號與月份，寫檔前先驗證。
 2. `plan regen --keep 1,3,5` 只重排其他格，被保留的格子內容不變。
-3. `plan edit --slot 6 --event ...` 單格修改；固定時間事件會自動帶入月份，換事件會清掉舊評分。
-4. `plan show` 檢視。驗證會擋固定事件錯月、事件重複與章節倒退。
-5. 驗證失敗的計畫不會寫檔。
+3. `plan edit --slot 6 --event ...` 單格修改；固定時間事件會自動帶入月份，換事件會清掉舊評分。`--cast a,b` 指定這一格涉及的角色，`--option id` 指定事件選項。
+4. `plan accept --slot N` 接受一格；`plan reject --slot N --reason ...` 否決一格，事件會進 `rejected_events`，之後的 `plan regen` 永久避開。`plan regen` 會自動保留 accepted 的格子。
+5. 每格可以帶 `goal`（推進目標）、`emotion`（目標情緒）、`place`（場景 id）、`note`（作者指示）；`plan edit` 用 `--goal`、`--emotion`、`--place`、`--note` 設定。
+6. `plan brief --file ... --states tracking/personal` 把角色現況解析成人看得懂的名字、技能等級效果、渴望與已排節拍，直接當 AI 編劇的輸入。
+7. `plan apply --file ... --states tracking/personal` 把事件選項的 effects 套到 `cast` 的角色：技能升等級、特質進 `static_traits`、`stress`／`health` 加減；`--dry-run` 只印變更。已套用的格子標成 `applied`，重跑不會重複套用。
+8. 起始月存在計畫的 `start_month`；`plan regen` 換起始月時，保留的格子也會跟著重驗。
+9. `plan show` 檢視。驗證會擋固定事件錯月、月份倒退、事件重複與章節倒退。
+10. 驗證失敗的計畫不會寫檔。
 
 ## 驗證
 

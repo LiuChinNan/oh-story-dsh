@@ -382,6 +382,47 @@
         }
       ],
       "chapter_min": 1
+    },
+    {
+      "id": "evt-foreign-letter",
+      "name": "異國來信",
+      "tags": [
+        "secret",
+        "growth"
+      ],
+      "weight": 8,
+      "conditions": {},
+      "options": [
+        {
+          "id": "read",
+          "name": "自己讀",
+          "effects": {
+            "skill:japanese": 1,
+            "trait:calm": 1,
+            "stress": -2
+          },
+          "outcome": "你逐字讀完，發現自己比想像中懂得多。"
+        },
+        {
+          "id": "translate",
+          "name": "找人一起翻譯",
+          "effects": {
+            "skill:learning": 1,
+            "relation:ally": 5
+          },
+          "outcome": "兩個人湊在一起，把信讀通了。"
+        },
+        {
+          "id": "burn",
+          "name": "不看，燒掉",
+          "effects": {
+            "trait:suspicious": 1,
+            "stress": 2
+          },
+          "outcome": "紙灰散了，但你記得那個筆跡。"
+        }
+      ],
+      "chapter_min": 1
     }
   ],
   "schema_version": 1

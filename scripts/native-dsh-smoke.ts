@@ -564,7 +564,8 @@ async function main(): Promise<void> {
     const plainSession = await rpc<{ readonly sessionId: string }>(origin, "session/create", { request: { workspaceId: plainWorkspace.workspace.workspaceId } });
     const catalog = await rpc<{ readonly skills: readonly { readonly name: string; readonly path?: string }[] }>(origin, "skills/list", { request: { sessionId: storySession.sessionId } });
     const ohStorySkills = catalog.skills.filter((skill) => skill.name === "story" || skill.name.startsWith("story-") || skill.name === "browser-cdp");
-    if (ohStorySkills.length !== 17) throw new Error(`Expected 17 Oh Story Skills, found ${String(ohStorySkills.length)}.`);
+    const expectedOhStorySkills = (JSON.parse(await readFile(join(repositoryRoot, "packages", "knowledge", "oh-story", "manifest.json"), "utf8")) as { readonly skills: readonly unknown[] }).skills.length;
+    if (ohStorySkills.length !== expectedOhStorySkills) throw new Error(`Expected ${String(expectedOhStorySkills)} Oh Story Skills, found ${String(ohStorySkills.length)}.`);
     // Names alone cannot tell the plugin's bridged Skills from same-named copies found elsewhere.
     const foreignSkills = [...ohStorySkills]
       .filter((skill) => !(skill.path ?? "").replaceAll("\\", "/").includes("/@oh-story/dsh/lib/"));

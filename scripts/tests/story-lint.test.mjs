@@ -59,8 +59,9 @@ describe("story-lint catalog", () => {
     const result = runLint(["--json"]);
     assert.equal(result.status, 0, result.stderr);
     const report = parse(result);
-    assert.deepEqual(report.checks.map((item) => item.id), ["catalog"]);
+    assert.deepEqual(report.checks.map((item) => item.id), ["catalog", "presets"]);
     assert.equal(checkById(report, "catalog").status, "OK");
+    assert.equal(checkById(report, "presets").status, "OK");
     assert.equal(report.counts.error, 0);
   });
 

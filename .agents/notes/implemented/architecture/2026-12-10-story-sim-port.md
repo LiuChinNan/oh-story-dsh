@@ -41,15 +41,20 @@ Oh Story 目前有追蹤協議（狀態卡、伏筆、時間線、讀者認知�
 8. 把 `test:story-sim` 納入 `pnpm verify`。
 9. 把 story-sim 接進 `story-long-write/SKILL.md` 與 references（`references/story-sim.md`、artifact-layout 的 `tracking/personal/`）。
 
-待做（依序，一項一個 commit）：
+已完成並有測試（續）：
 
-10. 個人狀態與 `_tracking-state.json` 的單向邊界：目錄模式在名冊缺少角色時給 warning。
-11. 卷綱月序：`start-month` 存進 plan，`validatePlan` 才能檢查跨格月序；保留格在起始月改變時要重驗。
-12. 候選稿→定稿：移植 `candidate.js`（save/list/accept/discard、備份、追蹤回寫），測試涵蓋定稿後正文變更且候選消失。
-13. 反推設定：移植 `reverse-settings.js`（plan/ingest/apply/status、草稿與正式分離、合併策略、備份）。
-14. preset 結構與 key 對照：8 個結構範本轉 JSON，fmkeys/jsonkeys/datakeys 轉 JSON 並接上 linter。
-15. 資產與專案資料 linter 合併成單一入口，納入 `pnpm verify`。
-16. 每一項完成後跑對應測試，再進行下一個 commit。
+10. 個人狀態與 `_tracking-state.json` 的單向邊界：目錄模式讀上層名冊（`character_snapshots`、`active_character_names`），名冊沒列到的角色給 `roster-missing` warning，不改任何檔案。
+11. 卷綱月序：`start_month` 存進 plan 且是 `VolumePlan` schema 的必填欄位；`validatePlan` 檢查跨格月序（`month-order`）；保留格在起始月改變時重驗。
+12. 候選稿→定稿：`candidate.js` 與 `pnpm test:candidate`（16 項）。
+13. 反推設定：`reverse-settings.js` 與 `pnpm test:reverse-settings`（13 項）。
+14. preset 結構與 key 對照：8 個結構範本與 fmkeys／jsonkeys／datakeys 轉成 `references/data/presets/{structures,keys}.json`，由 `presets.schema.json` 驗證；`story-lint.js` 的 `presets` 檢查做語意檢查（節拍合計 100、id 唯一、原生鍵不得相撞、對照表不得一鍵多源），`pnpm test:presets`（10 項）。
+15. 資產與專案資料 linter 合併成單一入口：`story-lint.js` 聚合 catalog、presets、personal、plans、candidates、reverse，已納入 `pnpm verify`。
+16. CK3 式記憶欄位（2026-12-13 製作人要求）：角色 `abilities`（六項能力）與 appearance 的 build／voice／marks；關係的 `kind` 與 `alliance`；派閥的 kind／leader／members／power／stance／demands／pretext；新的 `scenes` catalog（地形、屬性、五感）。只借鍵名與概念，不做回合模擬或勝負判定。
+
+命名裁定（2026-12-13 製作人）：
+
+- 長篇小說是角色、派閥、事件的長期記憶，不是遊戲。資料鍵用 `factions`（派閥），不用遊戲式的 `clubs`；CK3 只借 `faction`、`dynasty`、`faith` 這類鍵名概念，不做回合或勝負。舊資料的 `club` 由 `migrateKeys` 轉成 `faction`。
+- 目前沒有待做項目；程式在工作區完成，待製作人同意 commit 後把本筆記移到 `implemented/`。
 
 ## Risks
 

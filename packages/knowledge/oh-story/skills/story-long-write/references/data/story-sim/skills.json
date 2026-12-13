@@ -1,54 +1,146 @@
 {
   "kind": "skills",
+  "schema_version": 1,
   "skills": [
+    {
+      "id": "japanese",
+      "name": "日文",
+      "group": "knowledge",
+      "description": "聽說讀寫日語的能力。",
+      "levels": [
+        {
+          "level": 1,
+          "effect": "簡單說日文"
+        },
+        {
+          "level": 2,
+          "effect": "流利說日文"
+        },
+        {
+          "level": 3,
+          "effect": "讀懂古文書與方言"
+        }
+      ]
+    },
     {
       "id": "martial",
       "name": "武藝",
-      "default": 20,
-      "min": 0,
-      "max": 100,
-      "description": "戰鬥、體魄與臨場反應。"
+      "group": "combat",
+      "description": "戰鬥、體魄與臨場反應。",
+      "levels": [
+        {
+          "level": 1,
+          "effect": "會基本招式"
+        },
+        {
+          "level": 2,
+          "effect": "實戰中能應對變化"
+        },
+        {
+          "level": 3,
+          "effect": "以一敵多仍能自保"
+        }
+      ]
     },
     {
       "id": "intrigue",
       "name": "謀略",
-      "default": 20,
-      "min": 0,
-      "max": 100,
-      "description": "布局、試探、看穿他人意圖。"
+      "group": "social",
+      "description": "布局、試探、看穿他人意圖。",
+      "levels": [
+        {
+          "level": 1,
+          "effect": "看穿表面的謊"
+        },
+        {
+          "level": 2,
+          "effect": "能布局試探對手"
+        },
+        {
+          "level": 3,
+          "effect": "連環設計，讓人自己走進來"
+        }
+      ]
     },
     {
       "id": "learning",
       "name": "學識",
-      "default": 20,
-      "min": 0,
-      "max": 100,
-      "description": "知識、調查與推理。"
+      "group": "knowledge",
+      "description": "知識、調查與推理。",
+      "levels": [
+        {
+          "level": 1,
+          "effect": "查得到資料"
+        },
+        {
+          "level": 2,
+          "effect": "能推理與考證"
+        },
+        {
+          "level": 3,
+          "effect": "跨領域洞見"
+        }
+      ]
     },
     {
       "id": "charm",
       "name": "魅力",
-      "default": 20,
-      "min": 0,
-      "max": 100,
-      "description": "說服、討喜與情感拉扯。"
+      "group": "social",
+      "description": "說服、討喜與情感拉扯。",
+      "levels": [
+        {
+          "level": 1,
+          "effect": "留下好印象"
+        },
+        {
+          "level": 2,
+          "effect": "說服對方"
+        },
+        {
+          "level": 3,
+          "effect": "扭轉全場情緒"
+        }
+      ]
     },
     {
       "id": "agility",
       "name": "機敏",
-      "default": 20,
-      "min": 0,
-      "max": 100,
-      "description": "速度、潛行與逃脫。"
+      "group": "survival",
+      "description": "身手、察覺與反應。",
+      "levels": [
+        {
+          "level": 1,
+          "effect": "動作俐落"
+        },
+        {
+          "level": 2,
+          "effect": "察覺危險"
+        },
+        {
+          "level": 3,
+          "effect": "極限反應"
+        }
+      ]
     },
     {
       "id": "resolve",
       "name": "膽識",
-      "default": 20,
-      "min": 0,
-      "max": 100,
-      "description": "承壓、決斷與不退縮。"
+      "group": "survival",
+      "description": "承受壓力、面對威脅的意志。",
+      "levels": [
+        {
+          "level": 1,
+          "effect": "撐住壓力"
+        },
+        {
+          "level": 2,
+          "effect": "直面威脅"
+        },
+        {
+          "level": 3,
+          "effect": "不退的決心"
+        }
+      ]
     }
-  ],
-  "schema_version": 1
+  ]
 }

@@ -28,6 +28,7 @@ maxTurns: 25
 文件不存在时返回缺失事实，由主会话提示重新运行 `/story-setup`；不要探测其他 CLI 的目录。
 
 禁止只读裸文件名、禁止跳级、禁止跨 skill 读其他 skill 的 references。
+例外：角色初值需要 story-sim 的共用资料模型，可唯读 `{项目根}/.claude/skills/story-long-write/references/story-sim.md` 与 `references/data/story-sim/{traits,skills}.json`；只读资料与 id，不读该 skill 的流程文件。
 
 ## 参考文件体系
 
@@ -38,6 +39,7 @@ maxTurns: 25
 | 主角卡、配角卡、反派与关系 | `story-setup/references/agent-references/flow-opening-plan.md`「核心设定方法」与白话设定模板（主角卡、配角卡、关系） |
 | 写对话、说话语气差异与交锋 | `story-setup/references/agent-references/flow-drafting.md`「正文笔法与竖屏网感」（对话驱动与爽点反应层） |
 | 审查角色与对话 | 对照下方「审查能力」及 `story-setup/references/agent-references/flow-drafting.md`；短篇加读 `story-setup/references/agent-references/short-deslop.md` |
+| 角色初值（static traits 与 skill traits） | story-sim 资料模型：`traits.json`、`skills.json` 与 `story-sim.md` |
 
 ---
 
@@ -80,6 +82,26 @@ maxTurns: 25
 - **角色禁忌卡**：主要角色的私有禁忌写进角色卡——底线（什么绝不主动）、心魔（什么会失控）、突破条件（谁、什么场合、什么代价能破）；表面禁忌（身份差/场合/承诺）与真禁忌（私有）分两层立，真禁忌才是突破最值钱的一层；破后的羞耻反应（红耳、回避、主动回头）补进反应谱系。
 - **温差与称呼（独占刻度）**：人前体面/人后失态的双轨人设写进角色卡（人前多冷、人后多失态，温差即奖章）；称呼演变（敬称→名字→只有他能叫的专属称呼）入角色卡，她自用、别人误用都要触发反应。
 - **身体档案与幻想卡**：女角卡再加三栏——淫语等级（当前走到五级哪一级：被问不答→小声承认→被引导→主动说→主动教他）、身体档案（敏感点在哪、什么节奏失守、她自己知不知道）、隐藏幻想（没实现过的私人脚本一条）；敏感点的出卖→验证→标记→自爆四步各有触发条件；幻想的透露渠道（说漏/梦话/日记/被问出）预埋一个。
+
+---
+
+## 角色初值（static traits 与 skill traits）
+
+建角色卡时除了性格、动机与关系，还要给两层初值，让角色一出场就能被演：
+
+- `static_traits`：2–4 个 `traits.json` 既有 id，写成 `{id, awareness?, visibility?}`。group 尽量分散，不得同时取 opposite 对；每个写一行「在哪一种戏会起作用」。
+- `dynamic_traits`：2–3 个 `skill` 条目，`level` 1–2，开场 `since_chapter: 0`；更高等级留给剧情升级。可视需要再加 `faction-role`（多个派阀、`visibility` 公开或秘密）、`student`（高中 1–3／大学 1–4）、`stage`、`location` 或 `claim`。
+- 未满 18 岁不得给 intimacy 或三围；年龄由成年门槛硬挡。
+- 同一个概念不要同时写成 trait 与 skill：倾向放 traits，受训能力放 skills。
+- wishes：1–3 个角色现在还没有的具体目标，`{target_kind: trait|skill, id, level?, why, priority}`。技能渴望要有目标等级，特质渴望不得有 level；最好的渴望会和某个 static trait 或另一个渴望互相拉扯。
+- catalog 没有的特质先用 `ck3-trait-designer` 提案，不要自创 id 或效果键。
+- 角色卡加「## 初值」段落，例如：
+
+```json
+{ "static_traits": [{ "id": "brave" }, { "id": "proud", "awareness": "denied", "visibility": "secret" }], "dynamic_traits": [{ "kind": "skill", "id": "martial", "level": 2, "since_chapter": 0 }, { "kind": "faction-role", "id": "literature", "role": "member", "visibility": "secret", "since_chapter": 0 }, { "kind": "student", "id": "academy", "stage": "high-school", "year": 2 }], "wishes": [{ "target_kind": "skill", "id": "japanese", "level": 2, "why": "想读懂那封信", "priority": 80 }] }
+```
+
+主会话再把初值写进 `tracking/personal/<slug>.json`，并用 `story-sim.js check-state` 验证。
 
 ---
 

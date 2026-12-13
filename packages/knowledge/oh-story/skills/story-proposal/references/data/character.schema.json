@@ -142,6 +142,11 @@
         "life_changed_at": {
           "$ref": "oh-story/core/v1#/$defs/ChapterTime",
           "description": "存續狀態改變的章與故事時間。 / The chapter and story time when the life state changed."
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "追蹤用的穩定 slug；檔名不是小寫 slug 時必填，對應 tracking/personal/<slug>.json。 / A stable slug for tracking; required when the file name is not a lowercase slug, matching tracking/personal/<slug>.json."
         }
       }
     },
@@ -273,19 +278,33 @@
           },
           "description": "角色在第一章之前經歷的成形事件，解釋他現在的防衛。 / The formative events before chapter one that explain the character's present defenses."
         },
-        "traits": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "特質清單，通常是封閉詞彙表中的 id。 / A trait list, usually ids from a closed vocabulary."
-        },
         "excludes": {
           "type": "array",
           "items": {
             "type": "string"
           },
           "description": "不能同時存在的特質或選項，是封閉詞彙表的互斥規則。 / Traits or options that cannot coexist, the exclusion rule of a closed vocabulary."
+        },
+        "static_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/StaticTrait"
+          },
+          "description": "固定特質清單，可標自己與別人的知情程度；與 dynamic_traits 分開。 / Slow-changing traits with optional awareness and visibility, kept apart from dynamic_traits."
+        },
+        "wishes": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Wish"
+          },
+          "description": "角色渴望得到的具體特質或技能，用來排劇情。 / Concrete traits or skills the character wants, used to steer the plot."
+        },
+        "dynamic_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/DynamicTrait"
+          },
+          "description": "角色目前具有、會變動的東西（技能、狀態、工作、派閥身分、學生身分、所在地）；與 static_traits 分開。 / What the character currently has that can change (skills, conditions, jobs, faction roles, student status, whereabouts), kept apart from static_traits."
         }
       }
     },

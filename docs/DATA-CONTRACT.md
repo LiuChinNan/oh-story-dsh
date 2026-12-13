@@ -38,7 +38,7 @@
 
 共用定義在 `oh-story/core/v1`（來源 `shared/references/data/core.schema.json`）：
 
-- `Text`、`Identifier`、`Target`、`Ref`、`Notes`、`Rejection`、`Finding`、`Logline`、`Thread`、`RecentChapter`、`ChapterRef`、`TrackingHeader`、`Question`、`ChapterTime`、`OptionalChapterRef`。
+- `Text`、`Identifier`、`Target`、`Ref`、`Notes`、`Rejection`、`Finding`、`Logline`、`Thread`、`RecentChapter`、`ChapterRef`、`TrackingHeader`、`Question`、`ChapterTime`、`OptionalChapterRef`、`Awareness`、`Visibility`、`StaticTrait`、`Wish`。
 
 另有兩個領域共用 schema：
 
@@ -58,6 +58,8 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 - Skill I/O：每個 `story*` skill 的 `<skill>-input` 與 `<skill>-output`。
 
 每份 schema 在擁有它的 skill 的 `references/data/`；共用 schema 由 `shared/` 分發。
+
+追蹤補充層：`tracking/personal/<slug>.json` 是 story-sim 的 `PersonState`（角色個人狀態），一個角色一份。它只單向讀 `_tracking-state.json` 的名冊（`character_snapshots`、`active_character_names`），不回寫主帳；目錄模式的名冊缺角色只報 warning，不改檔案。story-sim 的 catalog（特質、技能、事件、派閥、場景等）是 skill 資產資料，不是書內產物。
 
 ## 六、候選、接受與否決
 

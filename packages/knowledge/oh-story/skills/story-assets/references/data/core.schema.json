@@ -264,6 +264,615 @@
           "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
         }
       }
+    },
+    "Awareness": {
+      "enum": [
+        "known",
+        "subconscious",
+        "denied"
+      ],
+      "description": "角色自己知不知道：known 知道、subconscious 不知道（作者知道）、denied 知道但否認。 / What the character knows: known knows, subconscious does not (the author does), denied knows but refuses to admit."
+    },
+    "Visibility": {
+      "enum": [
+        "public",
+        "secret"
+      ],
+      "description": "別人知不知道；只有部分人知道時交給 secrets。 / Whether others know; partial knowledge belongs to secrets."
+    },
+    "StaticTrait": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "description": "一個固定特質，可附上自己與別人知不知道。 / A static trait, optionally with who knows about it.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier",
+          "description": "特質的穩定 id，通常來自 catalog。 / The stable trait id, usually from a catalog."
+        },
+        "awareness": {
+          "$ref": "#/$defs/Awareness",
+          "description": "自己知不知道這個特質。 / What the character knows about it."
+        },
+        "visibility": {
+          "$ref": "#/$defs/Visibility",
+          "description": "別人知不知道這個特質。 / Whether others know about it."
+        }
+      }
+    },
+    "Wish": {
+      "type": "object",
+      "required": [
+        "target_kind",
+        "id"
+      ],
+      "additionalProperties": false,
+      "description": "角色渴望得到的一項具體能力或特質；用來排劇情，不做自動模擬。 / A concrete ability or trait a character wants; it steers plotting, not simulation.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier",
+          "description": "對應 catalog 的 id。 / The catalog id."
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "技能渴望的目標等級；特質渴望不得有這個欄位。 / The target level for a skill wish; trait wishes must omit it."
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "為什麼想要，寫成一句戲劇動機。 / Why they want it, as one dramatic motive."
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "作者排序用的優先度，越高越先排進劇情。 / Author priority, higher means it enters the plot sooner."
+        },
+        "awareness": {
+          "$ref": "#/$defs/Awareness",
+          "description": "自己知不知道這個渴望。 / What the character knows about the wish."
+        },
+        "visibility": {
+          "$ref": "#/$defs/Visibility",
+          "description": "別人知不知道這個渴望。 / Whether others know about the wish."
+        },
+        "target_kind": {
+          "enum": [
+            "trait",
+            "skill"
+          ],
+          "description": "渴望的對象是特質還是技能。 / Whether the wish is for a trait or a skill."
+        }
+      }
+    },
+    "DynamicTrait": {
+      "description": "角色身上會變的東西：技能、狀態、工作、派閥身分或學生身分。每筆由 kind 決定 payload。 / Something that changes on a character: skill, condition, job, faction role or student status. kind decides the payload.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SkillEntry"
+        },
+        {
+          "$ref": "#/$defs/ConditionEntry"
+        },
+        {
+          "$ref": "#/$defs/JobEntry"
+        },
+        {
+          "$ref": "#/$defs/FactionRoleEntry"
+        },
+        {
+          "$ref": "#/$defs/StudentEntry"
+        },
+        {
+          "$ref": "#/$defs/LocationEntry"
+        },
+        {
+          "$ref": "#/$defs/PlaceEntry"
+        },
+        {
+          "$ref": "#/$defs/ClaimEntry"
+        },
+        {
+          "$ref": "#/$defs/AversionEntry"
+        }
+      ]
+    },
+    "SkillEntry": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "level"
+      ],
+      "additionalProperties": false,
+      "description": "一個已學技能：指向 catalog 的技能與等級。 / A learned skill: a catalog skill and its level.",
+      "properties": {
+        "kind": {
+          "const": "skill",
+          "description": "種類固定是 skill。 / The kind is always skill."
+        },
+        "id": {
+          "$ref": "#/$defs/Identifier",
+          "description": "對應 catalog 或自由定義的穩定 id。 / A stable id from a catalog or a free-standing concept."
+        },
+        "since_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
+        },
+        "until_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者留下的補充。 / An author note."
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "目前等級，必須存在於該技能的 levels。 / The current level, which must exist in the skill levels."
+        },
+        "awareness": {
+          "$ref": "oh-story/core/v1#/$defs/Awareness",
+          "description": "自己知不知道這項狀態。 / What the character knows about it."
+        },
+        "visibility": {
+          "$ref": "oh-story/core/v1#/$defs/Visibility",
+          "description": "別人知不知道這項狀態。 / Whether others know about it."
+        }
+      }
+    },
+    "ConditionEntry": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "severity"
+      ],
+      "additionalProperties": false,
+      "description": "一個角色狀態：傷勢、詛咒、心結或暫時處境。 / A character condition: wound, curse, obsession or temporary situation.",
+      "properties": {
+        "kind": {
+          "const": "condition",
+          "description": "種類固定是 condition。 / The kind is always condition."
+        },
+        "id": {
+          "$ref": "#/$defs/Identifier",
+          "description": "對應 catalog 或自由定義的穩定 id。 / A stable id from a catalog or a free-standing concept."
+        },
+        "since_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
+        },
+        "until_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者留下的補充。 / An author note."
+        },
+        "severity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "嚴重度 1–5，只影響提示與排序。 / Severity 1–5, only affecting hints and ordering."
+        },
+        "awareness": {
+          "$ref": "oh-story/core/v1#/$defs/Awareness",
+          "description": "自己知不知道這項狀態。 / What the character knows about it."
+        },
+        "visibility": {
+          "$ref": "oh-story/core/v1#/$defs/Visibility",
+          "description": "別人知不知道這項狀態。 / Whether others know about it."
+        }
+      }
+    },
+    "JobEntry": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "employer",
+        "income"
+      ],
+      "additionalProperties": false,
+      "description": "一份工作或職務，及其雇主與收入。 / A job or office, with its employer and income.",
+      "properties": {
+        "kind": {
+          "const": "job",
+          "description": "種類固定是 job。 / The kind is always job."
+        },
+        "id": {
+          "$ref": "#/$defs/Identifier",
+          "description": "對應 catalog 或自由定義的穩定 id。 / A stable id from a catalog or a free-standing concept."
+        },
+        "since_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
+        },
+        "until_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者留下的補充。 / An author note."
+        },
+        "employer": {
+          "$ref": "#/$defs/Identifier",
+          "description": "雇主的 id，通常是 faction。 / The employer id, usually a faction."
+        },
+        "income": {
+          "type": "integer",
+          "description": "每期收入；只是記錄，不自動累加到金錢。 / Income per period; recorded only, never auto-added to money."
+        },
+        "awareness": {
+          "$ref": "oh-story/core/v1#/$defs/Awareness",
+          "description": "自己知不知道這項狀態。 / What the character knows about it."
+        },
+        "visibility": {
+          "$ref": "oh-story/core/v1#/$defs/Visibility",
+          "description": "別人知不知道這項狀態。 / Whether others know about it."
+        }
+      }
+    },
+    "FactionRoleEntry": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "role"
+      ],
+      "additionalProperties": false,
+      "description": "角色在某個派閥裡的身分；同一個派閥只能有一個角色。 / A role in one faction; one role per faction.",
+      "properties": {
+        "kind": {
+          "const": "faction-role",
+          "description": "種類固定是 faction-role。 / The kind is always faction-role."
+        },
+        "id": {
+          "$ref": "#/$defs/Identifier",
+          "description": "對應 catalog 或自由定義的穩定 id。 / A stable id from a catalog or a free-standing concept."
+        },
+        "since_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
+        },
+        "until_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者留下的補充。 / An author note."
+        },
+        "role": {
+          "$ref": "#/$defs/FactionRole",
+          "description": "派閥內的角色。 / The role inside the faction."
+        },
+        "visibility": {
+          "$ref": "oh-story/core/v1#/$defs/Visibility",
+          "description": "別人知不知道這項狀態。 / Whether others know about it."
+        },
+        "awareness": {
+          "$ref": "oh-story/core/v1#/$defs/Awareness",
+          "description": "自己知不知道這項狀態。 / What the character knows about it."
+        }
+      }
+    },
+    "StudentEntry": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "stage",
+        "year"
+      ],
+      "additionalProperties": false,
+      "description": "學生身分：高中 1–3 年或大學 1–4 年。 / A student status: high-school years 1–3 or university years 1–4.",
+      "properties": {
+        "kind": {
+          "const": "student",
+          "description": "種類固定是 student。 / The kind is always student."
+        },
+        "id": {
+          "$ref": "#/$defs/Identifier",
+          "description": "對應 catalog 或自由定義的穩定 id。 / A stable id from a catalog or a free-standing concept."
+        },
+        "since_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
+        },
+        "until_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者留下的補充。 / An author note."
+        },
+        "stage": {
+          "enum": [
+            "high-school",
+            "university"
+          ],
+          "description": "學校階段。 / The school stage."
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
+          "description": "年級；高中只到 3，大學到 4，由驗證器檢查。 / The year; high school stops at 3 and university at 4, checked by the validator."
+        },
+        "awareness": {
+          "$ref": "oh-story/core/v1#/$defs/Awareness",
+          "description": "自己知不知道這項狀態。 / What the character knows about it."
+        },
+        "visibility": {
+          "$ref": "oh-story/core/v1#/$defs/Visibility",
+          "description": "別人知不知道這項狀態。 / Whether others know about it."
+        }
+      }
+    },
+    "LocationEntry": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id"
+      ],
+      "additionalProperties": false,
+      "description": "角色的地理位置（城市、區域、勢力範圍）；同一時間最多一個生效中。 / A character's geographic location (city, district, sphere); at most one active at a time.",
+      "properties": {
+        "kind": {
+          "const": "location",
+          "description": "種類固定是 location。 / The kind is always location."
+        },
+        "id": {
+          "$ref": "#/$defs/Identifier",
+          "description": "地點或場景的穩定 id。 / The stable place or scene id."
+        },
+        "since_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
+        },
+        "until_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者留下的補充。 / An author note."
+        },
+        "awareness": {
+          "$ref": "oh-story/core/v1#/$defs/Awareness",
+          "description": "自己知不知道這項狀態。 / What the character knows about it."
+        },
+        "visibility": {
+          "$ref": "oh-story/core/v1#/$defs/Visibility",
+          "description": "別人知不知道這項狀態。 / Whether others know about it."
+        }
+      }
+    },
+    "RelationKind": {
+      "enum": [
+        "family",
+        "romance",
+        "alliance",
+        "rivalry",
+        "mentor",
+        "debt",
+        "other"
+      ],
+      "description": "兩個人或群體之間的關係種類。 / The kind of relation between two people or groups."
+    },
+    "FactionStance": {
+      "enum": [
+        "ally",
+        "neutral",
+        "rival",
+        "hostile"
+      ],
+      "description": "派閥對某人的長期立場。 / A faction's lasting stance toward someone."
+    },
+    "FactionRole": {
+      "enum": [
+        "leader",
+        "officer",
+        "member"
+      ],
+      "description": "角色在派閥裡的位置。 / A character's place inside a faction."
+    },
+    "ClaimEntry": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "basis",
+        "strength"
+      ],
+      "additionalProperties": false,
+      "description": "角色對某個位置或資源的主張，是政治劇情的籌碼。 / A character's claim to a position or resource, leverage in a political plot.",
+      "properties": {
+        "kind": {
+          "const": "claim",
+          "description": "種類固定是 claim。 / The kind is always claim."
+        },
+        "id": {
+          "$ref": "#/$defs/Identifier",
+          "description": "被爭奪的位置或資源 id。 / The contested position or resource id."
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1,
+          "description": "主張的依據：血統、功績、承諾或武力。 / The basis of the claim: blood, merit, promise or force."
+        },
+        "strength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "主張的強度，只影響排序與提示。 / Claim strength, only affecting ordering and hints."
+        },
+        "contested_by": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "description": "其他也主張同一位置的角色 slug。 / Slugs of others claiming the same position."
+        },
+        "since_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
+        },
+        "until_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者留下的補充。 / An author note."
+        },
+        "awareness": {
+          "$ref": "#/$defs/Awareness",
+          "description": "自己知不知道這項主張。 / What the character knows about it."
+        },
+        "visibility": {
+          "$ref": "#/$defs/Visibility",
+          "description": "別人知不知道這項主張。 / Whether others know about it."
+        }
+      }
+    },
+    "AversionEntry": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "target_kind",
+        "severity"
+      ],
+      "additionalProperties": false,
+      "description": "角色不喜歡或拒絕接觸的東西，是會變的動態狀態。 / Something a character dislikes or refuses contact with, a changing dynamic state.",
+      "properties": {
+        "kind": {
+          "const": "aversion",
+          "description": "種類固定是 aversion（deny：不喜歡／拒絕接觸）。 / The kind is always aversion (deny: dislike or refuse contact)."
+        },
+        "id": {
+          "$ref": "#/$defs/Identifier",
+          "description": "被拒絕的對象 id，對應 target_kind 的命名空間。 / The refused object id, in the target_kind namespace."
+        },
+        "target_kind": {
+          "enum": [
+            "character",
+            "trait",
+            "skill",
+            "faction",
+            "place",
+            "concept"
+          ],
+          "description": "對象是哪一類：角色、特質、技能、派閥、場景或自由概念。 / What kind of object it is: character, trait, skill, faction, place or free concept."
+        },
+        "severity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "厭惡程度 1–5，只影響提示與排序。 / Aversion severity 1–5, only affecting hints and ordering."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "為什麼拒絕，寫成一句可演的動機。 / Why it is refused, as one playable motive."
+        },
+        "since_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
+        },
+        "until_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者留下的補充。 / An author note."
+        },
+        "awareness": {
+          "$ref": "#/$defs/Awareness",
+          "description": "自己知不知道這份厭惡。 / What the character knows about it."
+        },
+        "visibility": {
+          "$ref": "#/$defs/Visibility",
+          "description": "別人知不知道這份厭惡。 / Whether others know about it."
+        }
+      }
+    },
+    "PlaceEntry": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id"
+      ],
+      "additionalProperties": false,
+      "description": "角色所在的場景／地點 id，必須存在於 places.json；同一時間最多一個生效中。 / The place id the character is in, which must exist in places.json; at most one active at a time.",
+      "properties": {
+        "kind": {
+          "const": "place",
+          "description": "種類固定是 place。 / The kind is always place."
+        },
+        "id": {
+          "$ref": "#/$defs/Identifier",
+          "description": "地點或場景的穩定 id。 / The stable place or scene id."
+        },
+        "since_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
+        },
+        "until_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者留下的補充。 / An author note."
+        },
+        "awareness": {
+          "$ref": "oh-story/core/v1#/$defs/Awareness",
+          "description": "自己知不知道這項狀態。 / What the character knows about it."
+        },
+        "visibility": {
+          "$ref": "oh-story/core/v1#/$defs/Visibility",
+          "description": "別人知不知道這項狀態。 / Whether others know about it."
+        }
+      }
     }
   }
 }

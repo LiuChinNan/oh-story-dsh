@@ -188,13 +188,8 @@
           "description": "態度或行動指向的對象。 / The object a stance or action points toward."
         },
         "position": {
-          "enum": [
-            "ally",
-            "neutral",
-            "rival",
-            "enemy"
-          ],
-          "description": "位置或身分，例如學生會長、宣傳兵或某個座標。 / A position or status, such as student council president, publicist, or a coordinate."
+          "$ref": "oh-story/core/v1#/$defs/FactionStance",
+          "description": "對某人的立場：盟友、中立、對手或敵對。 / The stance toward someone: ally, neutral, rival or hostile."
         },
         "reason": {
           "type": "string",

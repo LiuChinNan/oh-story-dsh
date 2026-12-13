@@ -1,0 +1,70 @@
+{
+  "kind": "places",
+  "schema_version": 1,
+  "places": [
+    {
+      "id": "academy-courtyard",
+      "name": "學院中庭",
+      "terrain": "plains",
+      "attributes": {
+        "travel_danger": 10,
+        "fertility": 30,
+        "supply_limit": 60,
+        "atmosphere": "明亮而嘈雜"
+      },
+      "senses": {
+        "sight": "石磚廣場、鐘樓與來往的學生",
+        "sound": "鐘聲、談笑與腳步聲",
+        "smell": "青草與烘焙坊飄來的甜味"
+      }
+    },
+    {
+      "id": "old-library",
+      "name": "舊圖書館",
+      "terrain": "hills",
+      "attributes": {
+        "travel_danger": 5,
+        "fertility": 10,
+        "supply_limit": 20,
+        "atmosphere": "安靜、微塵、午後斜光"
+      },
+      "senses": {
+        "sight": "高書架、褪色的書脊與窗邊的長桌",
+        "sound": "翻頁聲與遠處的鐘擺",
+        "smell": "舊紙、皮革與木蠟"
+      }
+    },
+    {
+      "id": "misty-forest",
+      "name": "霧林",
+      "terrain": "forest",
+      "attributes": {
+        "travel_danger": 60,
+        "fertility": 70,
+        "supply_limit": 30,
+        "atmosphere": "濕冷、能見度低、似乎有人跟蹤"
+      },
+      "senses": {
+        "sight": "霧中層層疊疊的樹影",
+        "sound": "水滴、折枝與不明的鳥鳴",
+        "smell": "濕土、腐葉與冷霧"
+      }
+    },
+    {
+      "id": "border-pass",
+      "name": "邊境山道",
+      "terrain": "mountains",
+      "attributes": {
+        "travel_danger": 80,
+        "fertility": 5,
+        "supply_limit": 10,
+        "atmosphere": "風大、孤絕、退路很少"
+      },
+      "senses": {
+        "sight": "窄路、碎石坡與下方深谷",
+        "sound": "風切聲與落石",
+        "smell": "岩石、雪水與遠處炊煙"
+      }
+    }
+  ]
+}

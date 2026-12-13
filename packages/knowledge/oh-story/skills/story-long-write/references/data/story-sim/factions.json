@@ -1,6 +1,7 @@
 {
-  "kind": "clubs",
-  "clubs": [
+  "kind": "factions",
+  "schema_version": 1,
+  "factions": [
     {
       "id": "literature",
       "name": "文學社",
@@ -11,7 +12,8 @@
       "desires": [
         "mastery",
         "belonging"
-      ]
+      ],
+      "kind": "academy-society"
     },
     {
       "id": "kendo",
@@ -23,7 +25,8 @@
       "desires": [
         "mastery",
         "recognition"
-      ]
+      ],
+      "kind": "martial-order"
     },
     {
       "id": "drama",
@@ -35,7 +38,8 @@
       "desires": [
         "recognition",
         "intimacy"
-      ]
+      ],
+      "kind": "performance-troupe"
     },
     {
       "id": "student-council",
@@ -47,7 +51,8 @@
       "desires": [
         "dominance",
         "recognition"
-      ]
+      ],
+      "kind": "governing-body"
     },
     {
       "id": "gardening",
@@ -59,7 +64,8 @@
       "desires": [
         "safety",
         "belonging"
-      ]
+      ],
+      "kind": "academy-society"
     },
     {
       "id": "photography",
@@ -71,7 +77,8 @@
       "desires": [
         "curiosity",
         "intimacy"
-      ]
+      ],
+      "kind": "academy-society"
     },
     {
       "id": "music",
@@ -83,7 +90,8 @@
       "desires": [
         "freedom",
         "belonging"
-      ]
+      ],
+      "kind": "performance-troupe"
     },
     {
       "id": "athletics",
@@ -95,8 +103,8 @@
       "desires": [
         "mastery",
         "recognition"
-      ]
+      ],
+      "kind": "martial-order"
     }
-  ],
-  "schema_version": 1
+  ]
 }

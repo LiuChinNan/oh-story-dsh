@@ -62,7 +62,8 @@
             "desires",
             "intimacy-profiles",
             "calendar",
-            "clubs"
+            "factions",
+            "places"
           ],
           "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
         },
@@ -271,40 +272,43 @@
       "required": [
         "id",
         "name",
-        "default",
-        "min",
-        "max"
+        "group",
+        "levels"
       ],
       "additionalProperties": false,
+      "description": "一個可學習的技能：身分、顯示名與等級效果階梯。 / A learnable skill: identity, display name and a ladder of level effects.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Id",
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "技能的穩定 id。 / The stable skill id."
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
-        },
-        "default": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "沒有指定時採用的值，必須是安全且可解釋的。 / The value used when nothing is specified, which must be safe and explainable."
-        },
-        "min": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "允許的最小值，含邊界。 / The smallest allowed value, inclusive."
-        },
-        "max": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "允許的最大值，含邊界。 / The largest allowed value, inclusive."
+          "description": "顯示名，例如「日文」。 / The display name, such as 日文."
         },
         "description": {
           "type": "string",
           "minLength": 1,
-          "description": "給人或模型讀的說明，不是機器判定的欄位。 / A description for people or models to read, not a field a machine decides on."
+          "description": "給人或模型讀的說明。 / A description for people or models."
+        },
+        "levels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/SkillLevel"
+          },
+          "description": "等級效果階梯，level 必須是 1..n 且不重複。 / The level ladder; levels must be 1..n with no gaps or duplicates."
+        },
+        "group": {
+          "type": "string",
+          "enum": [
+            "social",
+            "combat",
+            "knowledge",
+            "survival"
+          ],
+          "description": "技能分組，用來篩選；不是識別碼。 / The skill group, used for filtering rather than identity."
         }
       }
     },
@@ -523,7 +527,7 @@
         }
       }
     },
-    "Club": {
+    "Faction": {
       "type": "object",
       "required": [
         "id",
@@ -553,6 +557,33 @@
             "$ref": "#/$defs/Id"
           },
           "description": "角色的欲望清單，通常分表層想要與深層需要。 / A character's desires, usually split between surface wants and deeper needs."
+        },
+        "kind": {
+          "$ref": "#/$defs/Id",
+          "description": "派閥種類，例如 dynasty、sect、guild、court。 / The faction kind, such as dynasty, sect, guild or court."
+        },
+        "power": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "派閥影響力，只影響排序與提示。 / Faction influence; only affects ordering and hints."
+        },
+        "stance": {
+          "$ref": "oh-story/core/v1#/$defs/FactionStance",
+          "description": "派閥對主角的立場。 / The faction stance toward the protagonist."
+        },
+        "demands": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "派閥的訴求。 / What the faction demands."
+        },
+        "pretext": {
+          "type": "string",
+          "minLength": 1,
+          "description": "派閥行動的藉口或名目，對應 CK3 的 casus belli。 / The pretext for faction action, like CK3 casus belli."
         }
       }
     },
@@ -674,7 +705,7 @@
       }
     },
     "CatalogDocument": {
-      "description": "catalog 檔（traits、skills、events、decisions、desires、intimacy-profiles、calendar、clubs）的 union；kind 決定分支。",
+      "description": "catalog 檔（traits、skills、events、decisions、desires、intimacy-profiles、calendar、factions）的 union；kind 決定分支。",
       "oneOf": [
         {
           "$ref": "#/$defs/TraitsDoc"
@@ -698,7 +729,10 @@
           "$ref": "#/$defs/CalendarDoc"
         },
         {
-          "$ref": "#/$defs/ClubsDoc"
+          "$ref": "#/$defs/FactionsDoc"
+        },
+        {
+          "$ref": "#/$defs/PlacesDoc"
         }
       ]
     },
@@ -881,7 +915,7 @@
       ],
       "additionalProperties": true
     },
-    "ClubsDoc": {
+    "FactionsDoc": {
       "allOf": [
         {
           "$ref": "#/$defs/Envelope"
@@ -889,19 +923,19 @@
       ],
       "properties": {
         "kind": {
-          "const": "clubs",
+          "const": "factions",
           "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
         },
-        "clubs": {
+        "factions": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Club"
+            "$ref": "#/$defs/Faction"
           },
-          "description": "社團清單，含它們的標籤與欲望。 / The list of clubs with their tags and desires."
+          "description": "派閥清單（家族、門派、勢力、社團皆可），含它們的標籤與欲望。 / The list of factions (families, schools, camps, clubs) with their tags and desires."
         }
       },
       "required": [
-        "clubs"
+        "factions"
       ],
       "additionalProperties": true
     },
@@ -913,8 +947,8 @@
         "character",
         "name",
         "age",
-        "skills",
-        "traits",
+        "dynamic_traits",
+        "static_traits",
         "health",
         "stress",
         "relations",
@@ -942,26 +976,6 @@
           "maximum": 200,
           "description": "角色在故事當下的年齡，成人向內容以它作為成年判斷。 / The character's age at this point in the story; adult content uses it as the age gate."
         },
-        "club": {
-          "$ref": "#/$defs/Id",
-          "description": "角色所屬的社團或陣營，是關係的來源之一。 / The club or camp a character belongs to, one source of relations."
-        },
-        "skills": {
-          "type": "object",
-          "description": "技能清單，每項通常是 catalog 裡的一個 id 加數值。 / A skill list, each usually a catalog id plus a value.",
-          "additionalProperties": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100
-          }
-        },
-        "traits": {
-          "type": "array",
-          "description": "特質清單，通常是封閉詞彙表中的 id。 / A trait list, usually ids from a closed vocabulary.",
-          "items": {
-            "$ref": "#/$defs/Id"
-          }
-        },
         "desires": {
           "type": "object",
           "description": "角色的欲望清單，通常分表層想要與深層需要。 / A character's desires, usually split between surface wants and deeper needs.",
@@ -986,13 +1000,6 @@
           "minimum": 0,
           "maximum": 100,
           "description": "角色承受的壓力值，和 health 分開記。 / The stress a character carries, recorded apart from health."
-        },
-        "resources": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "integer"
-          },
-          "description": "角色可動用的資源：錢、人脈、兵力或道具。 / Resources a character can spend: money, connections, troops or props."
         },
         "appearance": {
           "type": "object",
@@ -1054,6 +1061,24 @@
                 }
               },
               "description": "一組尺寸，例如身高、三圍或其他量測。 / A set of measurements, such as height, bust-waist-hip or other values."
+            },
+            "build": {
+              "type": "string",
+              "minLength": 1,
+              "description": "身形與體態，例如瘦削、結實、豐腴。 / Build and physique, such as slender, sturdy or full."
+            },
+            "voice": {
+              "type": "string",
+              "minLength": 1,
+              "description": "聲音特質，例如低沉、清亮、沙啞。 / Voice quality, such as low, bright or hoarse."
+            },
+            "marks": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "可辨識的特徵，例如疤痕、痣、刺青。 / Recognizable marks, such as scars, moles or tattoos."
             }
           },
           "additionalProperties": true
@@ -1085,6 +1110,43 @@
                   "type": "string"
                 },
                 "description": "多個鉤子，通常分章首、章尾與段落內。 / Several hooks, usually split between chapter opening, chapter ending and inside a paragraph."
+              },
+              "kind": {
+                "$ref": "oh-story/core/v1#/$defs/RelationKind",
+                "description": "關係種類，決定 attitude 的意義。 / The relation kind, which gives attitude its meaning."
+              },
+              "alliance": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "結盟內容；只有 kind=alliance 時才有意義。 / Alliance details; meaningful only when kind is alliance.",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "marriage",
+                      "defensive",
+                      "offensive"
+                    ],
+                    "description": "結盟來源或義務種類。 / What created the alliance or what it obliges."
+                  },
+                  "acceptance": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "對方接受結盟的意願。 / How willing the other side is to accept the alliance."
+                  },
+                  "obligations": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "description": "結盟帶來的義務。 / Obligations the alliance creates."
+                  },
+                  "broken": {
+                    "type": "boolean",
+                    "description": "結盟是否已破裂。 / Whether the alliance has been broken."
+                  }
+                }
               }
             }
           },
@@ -1131,6 +1193,70 @@
             }
           },
           "description": "按時間排列的過往事件，用來解釋現在的狀態而不是取代它。 / Past events in time order, used to explain the present rather than replace it."
+        },
+        "abilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "六項天賦能力，鍵名參考 CK3 的六個技能（diplomacy、martial、stewardship、intrigue、learning、prowess）；只作排序與提示，不做勝負判定。與 skills 同名時（例如 martial、intrigue、learning），abilities.<id> 是天賦，skills.<id> 是受訓技能，兩者分開記。 / Six innate abilities named after CK3 skills; they only order and hint, never decide a contest. When a name exists in both (martial, intrigue, learning), abilities.<id> is innate and skills.<id> is trained.",
+          "properties": {
+            "diplomacy": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "外交：說服、談判與維持關係。 / Diplomacy: persuasion, negotiation and keeping relationships."
+            },
+            "martial": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "軍事：帶兵、戰術與臨場決斷。 / Martial: command, tactics and decisive action."
+            },
+            "stewardship": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "管理：資源、組織與長期經營。 / Stewardship: resources, organization and long-term management."
+            },
+            "intrigue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "謀略：情報、布局與看穿人心。 / Intrigue: information, plotting and reading people."
+            },
+            "learning": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "學識：知識、研究與推理。 / Learning: knowledge, research and reasoning."
+            },
+            "prowess": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "武藝：個人身手與身體對抗。 / Prowess: personal fighting skill and physical contest."
+            }
+          }
+        },
+        "wishes": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Wish"
+          },
+          "description": "渴望清單：角色現在還沒有的特質或技能等級。排大綱時先看角色現在有什麼、再看他渴望什麼。 / A wish list of traits or skill levels the character does not have yet. When outlining, read what they have first, then what they want."
+        },
+        "static_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/StaticTrait"
+          },
+          "description": "不太會變的人格特質；與 dynamic_traits 分開。每筆可標自己與別人的知情程度。 / Slow-changing personality traits, kept apart from dynamic_traits; each may mark what the character and others know."
+        },
+        "dynamic_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/DynamicTrait"
+          },
+          "description": "會獲得、升級或失去的角色修飾；每筆由 kind 決定。 / Character modifiers that can be gained, upgraded or lost; kind decides each entry."
         }
       }
     },
@@ -1215,7 +1341,10 @@
           "enum": [
             "empty",
             "generated",
-            "edited"
+            "edited",
+            "accepted",
+            "rejected",
+            "applied"
           ],
           "description": "目前的處置狀態，例如 pending、accepted 或 rejected。 / The current disposition, such as pending, accepted or rejected."
         },
@@ -1227,6 +1356,71 @@
         "reason": {
           "type": "string",
           "description": "理由：為什麼這樣決定、這樣標記或這樣排序。 / The reason: why a decision, a mark or an order was made."
+        },
+        "cast": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Slug"
+          },
+          "description": "這一格事件涉及的角色 slug；套用事件效果時對這些人套用。 / Character slugs involved in this slot; event effects are applied to them."
+        },
+        "option": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "事件選了哪個選項；事件的選項多於一個時必填。 / Which event option was chosen; required when the event has more than one."
+        },
+        "goal": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "description": "這一格要推進什麼目標。 / What this slot should advance."
+        },
+        "emotion": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "description": "這一格的目標情緒。 / The target emotion of this slot."
+        },
+        "note": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "description": "作者對這一格的指示。 / The author instruction for this slot."
+        },
+        "place": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "場景 id，必須存在於 places.json。 / The place id, which must exist in places.json."
         }
       }
     },
@@ -1239,6 +1433,7 @@
         "chapter_start",
         "chapter_end",
         "seed",
+        "start_month",
         "slots"
       ],
       "additionalProperties": false,
@@ -1266,6 +1461,12 @@
           "type": "integer",
           "description": "隨機種子：同一個種子要得到同一個結果。 / The random seed: the same seed must produce the same result."
         },
+        "start_month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "第一卷第一格的起始月份，用來判斷十二格的月序是否遞增。 / The starting month of the first slot, used to check that the twelve slots run forward in time."
+        },
         "slots": {
           "type": "array",
           "minItems": 1,
@@ -1273,6 +1474,13 @@
             "$ref": "#/$defs/VolumeSlot"
           },
           "description": "排程的格位，例如一卷十二格的事件位置。 / Schedule slots, such as the twelve event positions of a volume."
+        },
+        "rejected_events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BeatRejection"
+          },
+          "description": "這個計畫永久避開的事件與理由。 / Events this plan permanently avoids, with reasons."
         }
       }
     },
@@ -1806,6 +2014,174 @@
           "type": "null"
         }
       ]
+    },
+    "Terrain": {
+      "type": "string",
+      "enum": [
+        "plains",
+        "sea",
+        "coastal-sea",
+        "farmlands",
+        "hills",
+        "mountains",
+        "desert",
+        "desert-mountains",
+        "oasis",
+        "jungle",
+        "forest",
+        "taiga",
+        "wetlands",
+        "steppe",
+        "floodplains",
+        "drylands",
+        "terraced-hills"
+      ],
+      "description": "場景的地形類別，鍵名參考 CK3 的 terrain 名稱並改成 kebab-case。 / The scene terrain, borrowing CK3 terrain names in kebab-case."
+    },
+    "Senses": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "五感細節，用來把場景寫成可感知的畫面。 / Sensory details that make a scene perceivable.",
+      "properties": {
+        "sight": {
+          "type": "string",
+          "minLength": 1,
+          "description": "看見什麼。 / What is seen."
+        },
+        "sound": {
+          "type": "string",
+          "minLength": 1,
+          "description": "聽見什麼。 / What is heard."
+        },
+        "smell": {
+          "type": "string",
+          "minLength": 1,
+          "description": "聞到什麼。 / What is smelled."
+        }
+      }
+    },
+    "SkillLevel": {
+      "type": "object",
+      "required": [
+        "level",
+        "effect"
+      ],
+      "additionalProperties": false,
+      "description": "技能的一個等級與它帶來的效果。 / One skill level and what it enables.",
+      "properties": {
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "等級，從 1 起連續遞增。 / The level, starting at 1 and increasing by one."
+        },
+        "effect": {
+          "type": "string",
+          "minLength": 1,
+          "description": "這個等級能做到什麼，用一句話寫。 / What this level enables, in one sentence."
+        }
+      }
+    },
+    "BeatRejection": {
+      "type": "object",
+      "required": [
+        "reason"
+      ],
+      "additionalProperties": false,
+      "description": "一個被否決的節拍與理由，下一次排程前會注入。 / A rejected beat and why; injected before the next plan.",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "為什麼不要這一格。 / Why this slot is rejected."
+        },
+        "event_id": {
+          "$ref": "#/$defs/Id",
+          "description": "被否決的事件 id。 / The rejected event id."
+        }
+      }
+    },
+    "PlacesDoc": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "places",
+          "description": "文件類別。 / The document kind."
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Place"
+          },
+          "description": "場景與地點清單。 / The list of places."
+        }
+      },
+      "required": [
+        "places"
+      ],
+      "additionalProperties": true
+    },
+    "Place": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "terrain"
+      ],
+      "additionalProperties": false,
+      "description": "一個場景或地點的長期記憶：地形、屬性與感官細節。 / Long-term memory of a scene or place: terrain, attributes and senses.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id",
+          "description": "場景的穩定 id。 / The stable scene id."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名。 / The display name."
+        },
+        "terrain": {
+          "$ref": "#/$defs/Terrain",
+          "description": "地形類別，決定場景的基本條件。 / The terrain, which sets the scene's basic conditions."
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "場景屬性；數值只影響提示與排序。 / Scene attributes; numbers only affect hints and ordering.",
+          "properties": {
+            "travel_danger": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "旅途危險度，對應 CK3 的 travel_danger。 / Travel danger, after CK3 travel_danger."
+            },
+            "fertility": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "土地肥沃度，對應 CK3 的 county_fertility。 / Land fertility, after CK3 county_fertility."
+            },
+            "supply_limit": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "補給上限，對應 CK3 的 supply_limit。 / Supply limit, after CK3 supply_limit."
+            },
+            "atmosphere": {
+              "type": "string",
+              "minLength": 1,
+              "description": "氣氛，例如壓抑、明亮、陰冷。 / Atmosphere, such as oppressive, bright or cold."
+            }
+          }
+        },
+        "senses": {
+          "$ref": "#/$defs/Senses",
+          "description": "五感細節。 / Sensory details."
+        }
+      }
     }
   }
 }

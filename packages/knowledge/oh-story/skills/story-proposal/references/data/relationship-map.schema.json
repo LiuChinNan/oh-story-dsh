@@ -80,18 +80,18 @@
           "description": "目標、終點或關係的另一端。 / The goal, endpoint, or the other end of a relation."
         },
         "kind": {
-          "type": "string",
-          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
-        },
-        "opinion": {
-          "type": "integer",
-          "minimum": -100,
-          "maximum": 100,
-          "description": "對某人的好感數值，負值代表敵意。 / A numeric opinion of someone, negative meaning hostility."
+          "$ref": "oh-story/core/v1#/$defs/RelationKind",
+          "description": "關係種類，和角色狀態裡的 kind 共用同一組值。 / The relation kind, sharing its values with the character state."
         },
         "note": {
           "type": "string",
           "description": "補充說明，不影響結構但會影響解讀。 / A supplementary note that does not change structure but changes interpretation."
+        },
+        "attitude": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100,
+          "description": "對某人的好感數值，負值代表敵意。 / A numeric opinion of someone, negative meaning hostility."
         }
       }
     }

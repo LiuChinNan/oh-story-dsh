@@ -17,7 +17,7 @@
 
 The Host entry registers five contributions in the current Cordis context:
 
-1. An `oh-story` Skill provider for 17 novel Skills and 8 specialist Roles maintained in this repository.
+1. An `oh-story` Skill provider for 19 novel Skills and 8 specialist Roles maintained in this repository.
 2. The `oh_story_role` tool, backed by DSH's `spawn` provider and bounded by the caller's visible tools.
 3. The read-only `oh_story_bundled_reference` tool for exact, pinned Role craft references.
 4. `tools/pre-execute` and `tools/post-execute` hooks for long-form outline and Tracking checks, plus a write fence limiting any `chapter-extractor` Role child to its `_analysis_cache/输入-{批次ID}.md` batch file (identified from the Role label DSH persists in `subagent/descriptor`).
@@ -58,7 +58,7 @@ Live file following reads streamed tool blocks from `chat.timeline` (including t
 
 ## Upstream assets
 
-- `packages/knowledge/oh-story/manifest.json`: a first-party registry (`schemaVersion` 3, `source: first-party`) listing the 17 Skills, 8 Roles, `bundleVersion` 0.13.0, and `agents_version` 48. This set has no upstream sync, no pinned commit, and no neighbouring checkout: skills are edited here, `pnpm assets:index:story` rewrites the registry, and `scripts/check-oh-story-index.ts` fails when the registry, `skills/story/VERSION`, `agents_version`, or the packaging exclusions drift. Author-memory scripts (`scripts/author_memory_commit.mjs`) stay owned by `story-long-write` and `story-short-write`; `story` routes memory requests there, while standalone `story-review` and `story-deslop` neither read nor write author memory.
+- `packages/knowledge/oh-story/manifest.json`: a first-party registry (`schemaVersion` 3, `source: first-party`) listing the 19 Skills, 8 Roles, `bundleVersion` 0.13.0, and `agents_version` 49. This set has no upstream sync, no pinned commit, and no neighbouring checkout: skills are edited here, `pnpm assets:index:story` rewrites the registry, and `scripts/check-oh-story-index.ts` fails when the registry, `skills/story/VERSION`, `agents_version`, or the packaging exclusions drift. Author-memory scripts (`scripts/author_memory_commit.mjs`) stay owned by `story-long-write` and `story-short-write`; `story` routes memory requests there, while standalone `story-review` and `story-deslop` neither read nor write author memory.
 
 Oh Story has no upstream synchronization. Its packaging exclusions (login/CDP rank scrapers and `story-setup` platform deployers, `deploy-*.md`) live in `scripts/knowledge-assets.ts` and are asserted by its index check.
 

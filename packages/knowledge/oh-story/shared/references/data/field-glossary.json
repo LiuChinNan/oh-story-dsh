@@ -940,10 +940,6 @@
       "zh": "這條線開始的時間或章節。",
       "en": "When or where this thread opened."
     },
-    "opinion": {
-      "zh": "對某人的好感數值，負值代表敵意。",
-      "en": "A numeric opinion of someone, negative meaning hostility."
-    },
     "opposite": {
       "zh": "相反的特質或選項，不能同時存在。",
       "en": "The opposing trait or option, which cannot coexist with this one."
@@ -1861,6 +1857,22 @@
     "changed_at": {
       "zh": "變更發生的章與故事時間。",
       "en": "The chapter and story time when the change happened."
+    },
+    "static_traits": {
+      "zh": "不太會變的人格特質清單；每項可標自己與別人的知情程度。",
+      "en": "Slow-changing personality traits, each with optional awareness and visibility."
+    },
+    "dynamic_traits": {
+      "zh": "會獲得、升級或失去的角色修飾，例如技能、狀態、工作、派閥身分、學生身分與所在地。",
+      "en": "Character modifiers that can be gained, upgraded or lost, such as skills, conditions, jobs, faction roles, student status and whereabouts."
+    },
+    "wishes": {
+      "zh": "角色渴望得到的具體特質或技能；技能渴望要有目標等級。",
+      "en": "Concrete traits or skills a character wants; a skill wish needs a target level."
+    },
+    "slug": {
+      "zh": "穩定的小寫識別字，用來對應檔名或追蹤身分。",
+      "en": "A stable lowercase identifier used for file names or tracking identity."
     }
   }
 }

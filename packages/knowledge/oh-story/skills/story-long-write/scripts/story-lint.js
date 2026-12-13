@@ -236,6 +236,88 @@ function checkReverse(book) {
   return finish(check);
 }
 
+const PRESETS_DIR = path.join(__dirname, '..', 'references', 'data', 'presets');
+
+/**
+ * Validate the shipped structure presets and key maps.
+ * Errors are { code, where, message } like the story-sim report.
+ */
+function validatePresets(structures, keys, schema) {
+  const errors = [];
+  const collect = (where, message) => errors.push({ where, message });
+  for (const [name, doc] of [['structures.json', structures], ['keys.json', keys]]) {
+    const found = [];
+    sim.checkSchema(doc, schema, schema, name, found);
+    for (const item of found) collect(item.where, item.message);
+  }
+  if (structures && Array.isArray(structures.structures)) {
+    const ids = new Set();
+    for (const structure of structures.structures) {
+      const where = 'structures.json:' + (structure && structure.id);
+      if (!structure || typeof structure.id !== 'string') continue;
+      if (ids.has(structure.id)) collect(where, '結構 id 重複');
+      ids.add(structure.id);
+      if (!Array.isArray(structure.beats) || !structure.beats.length) {
+        collect(where, '至少要有一個節拍');
+        continue;
+      }
+      const names = new Set();
+      let total = 0;
+      for (const beat of structure.beats) {
+        if (!beat || typeof beat.name !== 'string') continue;
+        if (names.has(beat.name)) collect(where, '節拍名稱重複：' + beat.name);
+        names.add(beat.name);
+        if (Number.isInteger(beat.share)) total += beat.share;
+      }
+      if (total !== 100) collect(where, '節拍篇幅合計必須是 100，現在是 ' + total);
+    }
+  }
+  if (keys && keys.json && keys.tables) {
+    const jsonKeys = keys.json.keys || {};
+    const native = new Set(Array.isArray(keys.json.native) ? keys.json.native : []);
+    for (const key of Object.keys(jsonKeys)) {
+      if (native.has(key)) collect('keys.json:json', '英文鍵與工作台原生鍵相撞：' + key);
+    }
+    const zhValues = new Set(Object.values(jsonKeys));
+    for (const [zh, kind] of Object.entries(keys.json.value_kinds || {})) {
+      if (!zhValues.has(zh)) collect('keys.json:value_kinds', '列舉值的中文鍵不在 json.keys：' + zh);
+      if (typeof kind !== 'string' || !kind) collect('keys.json:value_kinds', '列舉值缺少 kind：' + zh);
+    }
+    const pairs = new Set();
+    for (const pair of (keys.frontmatter && keys.frontmatter.pairs) || []) {
+      if (!pair || typeof pair.en !== 'string' || typeof pair.zh !== 'string') continue;
+      const id = pair.en + '\u0000' + pair.zh;
+      if (pairs.has(id)) collect('keys.json:frontmatter', '鍵名對照重複：' + pair.en + ' / ' + pair.zh);
+      pairs.add(id);
+    }
+    for (const [table, mapping] of Object.entries(keys.tables)) {
+      const seen = new Map();
+      for (const [from, to] of Object.entries(mapping || {})) {
+        if (seen.has(to)) {
+          collect('keys.json:data.' + table, '同一個英文鍵對到多個來源：' + to + '（' + seen.get(to) + '、' + from + '）');
+        } else {
+          seen.set(to, from);
+        }
+      }
+    }
+  }
+  return errors;
+}
+
+function checkPresets() {
+  const check = newCheck('presets');
+  try {
+    const schema = fsSafe.readJsonFile(path.join(PRESETS_DIR, 'presets.schema.json'), 'presets schema');
+    const structures = fsSafe.readJsonFile(path.join(PRESETS_DIR, 'structures.json'), 'structures');
+    const keys = fsSafe.readJsonFile(path.join(PRESETS_DIR, 'keys.json'), 'keys');
+    for (const item of validatePresets(structures, keys, schema)) fail(check, item.where + ': ' + item.message);
+    check.summary = structures.structures.length + ' 個結構、' + Object.keys(keys.json.keys).length + ' 組 JSON 鍵';
+  } catch (error) {
+    fail(check, error.message);
+  }
+  return finish(check);
+}
+
 function checkBook(bookPath, catalog) {
   const book = path.resolve(bookPath);
   if (!isDir(book)) {
@@ -293,7 +375,7 @@ function main(argv) {
     return 0;
   }
   const { check, catalog } = checkCatalog();
-  const checks = [check];
+  const checks = [check, checkPresets()];
   if (options.book !== null) checks.push(...checkBook(options.book, catalog));
   const counts = tally(checks);
   if (options.json) {
@@ -318,6 +400,8 @@ module.exports = {
   UsageError,
   checkBook,
   checkCatalog,
+  checkPresets,
+  validatePresets,
   main,
   parseArgs,
   tally,

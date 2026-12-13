@@ -13,6 +13,11 @@
 
 ### Added
 
+- **角色狀態容器**：角色檔改用 `static_traits`（每項可帶 `awareness` 自己知不知道與 `visibility` 別人知不知道）與 `dynamic_traits`（`skill`、`condition`、`job`、`faction-role`、`student`、`scene`、`location`）；`wishes` 可標知情程度；移除 `resources` 記帳。`ability` 仍是獨立的六項天賦分數。卷綱可 `plan accept`／`reject`／`brief`，並用 `plan apply` 把事件效果推進角色狀態。
+- **共用 core 型別**：`Awareness`、`Visibility`、`StaticTrait`、`Wish` 進 `core.schema.json`，所有 `story-*` 共用同一份定義。
+- **角色初值（static traits 與 skill traits）**：`character-designer` 助手定角色卡時會載入 story-sim 的特質與技能目錄，提出 2–4 個既有 static traits 與 2–3 個開場 skill traits（等級 1–2、`learned_chapter: 0`），寫成角色卡的「## 初值」段落，再由主會話寫進 `tracking/personal/<slug>.json` 並用 `check-state` 驗證；`agents_version` 48 → 49。
+- **story-sim 的 CK3 式角色／派閥／場景記憶**：角色狀態新增六項能力（diplomacy、martial、stewardship、intrigue、learning、prowess），外貌新增身形、聲音與可辨識特徵；關係新增種類與結盟內容（婚姻／防禦／進攻、接受度、義務、是否破裂）；派閥新增種類、首領、成員、影響力、立場、訴求與行動名目；新增 `scenes` 資料模型（地形、屬性、五感）。只借 CK3 的鍵名與概念，不做回合模擬或勝負判定。
+- **章節結構與鍵名對照的 presets 檢查**：`references/data/presets/` 收 8 個章節結構範本與 frontmatter／JSON／指紋／DNA／骨架鍵名對照，`story-lint.js` 的 `presets` 檢查會擋節拍未滿 100%、重複 id、與原生鍵相撞及一鍵多源。
 - **`story*` skill 的 JSON 輸入輸出契約**：18 個 `story*` skill 各自有 `<skill>-input`／`<skill>-output` schema 與 `SKILL.md` 受管區塊。流程固定：整理需求成 input JSON、逐項補問缺漏、用 `json-schema.js` 驗證、只輸出 output JSON；缺資訊時 `status: needs_input` 並列 `questions`。會改到書的結果先寫成 `story-proposal`，`output.proposal_id` 指向它，`status: pending_accept`，作者 accept 後才套用。
 - **確定性變更分類器**：`shared/scripts/classify-change.mjs` 分發到全部 18 個 `story*` skill。輸入一組 `{ target, op, before, after }`，輸出固定排序的 `{ schema, mutates, proposal_required, categories, reasons }`；是否改到書由程式判定，不靠模型逐字讀。
 - **Schema 雙語說明與欄位詞彙表**：`shared/references/data/field-glossary.json` 是欄位名的單一來源，`annotate-oh-story-schemas.mjs` 把「中文 / English」寫進每份 schema 的 `description`；L008 要求每個 property 都有說明。
@@ -28,6 +33,8 @@
 
 ### Changed
 
+- **story-sim 派閥鍵改名**：`clubs` 改成 `factions`、角色欄位 `club` 改成 `faction`。長篇小說的家族、門派、勢力與社團統一掛在派閥之下，不再用遊戲式的社團當上層概念；`story-sim.js migrate-keys` 會把舊資料的 `club` 轉成 `faction`。
+- **卷綱起始月**：`start_month` 寫進卷綱並成為 schema 必填欄位，驗證會擋月份倒退；`plan regen` 換起始月時，保留的格子也會一併重驗。
 - **共用 `$defs` 收斂**：`core` 新增 `Question`、`Logline`、`Thread`、`RecentChapter`、`ChapterRef`、`TrackingHeader`、`ChapterTime`、`OptionalChapterRef` 並分發到全部 18 個 `story*` skill；`story-bible` 抽出 `bible.schema.json`，`story-proposal` 抽出 `tracking.schema.json`。`$defs` 層已無非 core 的重複定義。
 - **story-sim 欄位改名**：camelCase 全部改成 snake_case（`schemaVersion` → `schema_version`、`eventId` → `event_id` 等），`$` 前綴的 Markdown bridge 鍵改成 `md_*`；`story-sim.js migrate-keys` 可轉換既有 person-state 與 volume plan JSON。
 - **书内产物改为 JSON 契约**：除章节正文外，书内产物一律 JSON，每份文件带 `schema_version` 与独立 `kind`，一个 kind 一份 schema、段落拆进 `$defs`。机器面输入输出都经 schema 验证，JSON 输出带 `{ "schema": "<skill>/v1", ... }` 封套。目前已落实在 `story-proposal`（提案、段落池、物化文件）与 `story-bible`（索引）；其余 kind 分批迁移，旧 Markdown 只读相容。

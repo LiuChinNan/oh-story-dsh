@@ -161,6 +161,11 @@ function typeOf(prop) {
   return type ?? "any";
 }
 
+/** Type text safe inside a Mermaid class member line. */
+function diagramType(prop) {
+  return typeOf(prop).replace(/[()|]/gu, "_").replace(/\s+/gu, "");
+}
+
 function refsOf(prop, out = []) {
   if (prop === null || typeof prop !== "object") return out;
   if (typeof prop.$ref === "string") out.push(className(prop.$ref.split("/").at(-1)));
@@ -173,24 +178,38 @@ function refsOf(prop, out = []) {
   return out;
 }
 
-function fieldLine(name, prop) {
+/** Chinese half of a bilingual schema description. */
+function zhOnly(text) {
+  if (typeof text !== "string" || !text.trim()) return "";
+  return text.split(" / ")[0].trim();
+}
+
+function fieldNote(name, prop) {
   const entry = glossary[name];
-  const hint = entry === undefined
-    ? ""
-    : "：" + String(entry.zh).split("。")[0].slice(0, 40).replace(/[{}|]/gu, "/");
-  return "+" + typeOf(prop) + " " + name + hint;
+  if (entry && typeof entry.zh === "string" && entry.zh.trim()) return entry.zh.trim();
+  return zhOnly(prop && prop.description);
 }
 
 function buildDiagram(relative) {
   const schema = JSON.parse(readFileSync(join(bundle, relative), "utf8"));
   const classes = new Map();
+  const details = new Map();
   const edges = new Set();
 
   const addClass = (name, node) => {
-    if (!classes.has(name)) classes.set(name, []);
+    if (!classes.has(name)) {
+      classes.set(name, []);
+      details.set(name, {
+        name,
+        description: zhOnly(node && node.description),
+        fields: [],
+      });
+    }
     const fields = classes.get(name);
+    const fieldsDetail = details.get(name).fields;
     for (const [field, prop] of Object.entries(node.properties ?? {})) {
-      fields.push(fieldLine(field, prop));
+      fields.push("+" + diagramType(prop) + " " + field);
+      fieldsDetail.push({ name: field, type: typeOf(prop), description: fieldNote(field, prop) });
     }
   };
 
@@ -219,11 +238,48 @@ function buildDiagram(relative) {
     lines.push("  }");
   }
   for (const edge of [...edges].sort()) lines.push("  " + edge);
-  return { mermaid: lines.join("\n"), classes: classes.size, edges: edges.size };
+  return {
+    mermaid: lines.join("\n"),
+    classes: classes.size,
+    edges: edges.size,
+    details: [...details.values()].sort((a, b) => a.name.localeCompare(b.name)),
+  };
 }
 
 function escapeHtml(text) {
   return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+function slugify(value) {
+  return String(value).toLowerCase().replace(/[^a-z0-9]+/gu, "-").replace(/^-|-$/gu, "");
+}
+
+function renderClassDetails(entry) {
+  const classes = entry.details.map((item) => {
+    const fields = item.fields.map((field) => [
+      "            <div class=\"field\">",
+      "              <dt><code>" + escapeHtml(field.name) + "</code><span class=\"type\">" + escapeHtml(field.type) + "</span></dt>",
+      field.description ? "              <dd>" + escapeHtml(field.description) + "</dd>" : "",
+      "            </div>",
+    ].filter(Boolean).join("\n")).join("\n");
+    return [
+      "          <article class=\"class\">",
+      "            <h4>" + escapeHtml(item.name) + "</h4>",
+      item.description ? "            <p class=\"class-desc\">" + escapeHtml(item.description) + "</p>" : "",
+      "            <dl>",
+      fields,
+      "            </dl>",
+      "          </article>",
+    ].join("\n");
+  }).join("\n");
+  return [
+    "      <details class=\"class-details\">",
+    "        <summary>類別與欄位說明 <span>" + entry.classes + " 個類別 · " + entry.edges + " 條組成</span></summary>",
+    "        <div class=\"class-grid\">",
+    classes,
+    "        </div>",
+    "      </details>",
+  ].join("\n");
 }
 
 function renderHtml(diagrams) {
@@ -234,11 +290,14 @@ function renderHtml(diagrams) {
     const cards = items.map((entry) => {
       const note = NOTES[entry.title] ?? { drama: "", use: "" };
       return [
-        "      <section class=\"card\">",
-        "        <h3>" + escapeHtml(entry.title) + " <span class=\"count\">" + entry.classes + " classes · " + entry.edges + " edges</span></h3>",
-        note.drama ? "        <p class=\"drama\">" + escapeHtml(note.drama) + "</p>" : "",
-        note.use ? "        <p class=\"use\">" + escapeHtml(note.use) + "</p>" : "",
-        "        <pre class=\"mermaid\">" + escapeHtml(entry.mermaid) + "</pre>",
+        "      <section class=\"card\" id=\"" + slugify(entry.title) + "\">",
+        "        <div class=\"card-head\">",
+        "          <h3>" + escapeHtml(entry.title) + " <span class=\"count\">" + entry.classes + " classes · " + entry.edges + " edges</span></h3>",
+        note.drama ? "          <p class=\"drama\"><span class=\"tag\">戲劇讀法</span>" + escapeHtml(note.drama) + "</p>" : "",
+        note.use ? "          <p class=\"use\"><span class=\"tag\">小說化用</span>" + escapeHtml(note.use) + "</p>" : "",
+        "        </div>",
+        "        <div class=\"diagram\"><pre class=\"mermaid\">" + escapeHtml(entry.mermaid) + "</pre></div>",
+        renderClassDetails(entry),
         "      </section>",
       ].filter(Boolean).join("\n");
     }).join("\n");
@@ -257,32 +316,86 @@ function renderHtml(diagrams) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oh Story API class diagrams</title>
 <style>
-  :root { color-scheme: light dark; --bg: #f7f7f5; --fg: #1d2320; --muted: #5c6660; --card: #ffffff; --line: #d9ded9; --accent: #2f6f5e; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #14181a; --fg: #e6ebe8; --muted: #9aa7a1; --card: #1b2124; --line: #2b3438; --accent: #7fc9b4; } }
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f5f1; --fg: #1c2320; --muted: #5b6660; --card: #ffffff;
+    --line: #d8ddd8; --accent: #2f6f5e; --accent-soft: #e7f2ee;
+    --drama: #8a4b2f; --drama-soft: #f6ece5; --use: #2f5b8a; --use-soft: #e8eef6;
+    --shadow: 0 1px 2px rgb(20 30 25 / 6%), 0 12px 32px rgb(20 30 25 / 6%);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121617; --fg: #e4e9e6; --muted: #98a5a0; --card: #1a2023;
+      --line: #2a3336; --accent: #7fc9b4; --accent-soft: #1e2e2a;
+      --drama: #e0a583; --drama-soft: #2c211b; --use: #9dc0e8; --use-soft: #1b2531;
+      --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 16px 40px rgb(0 0 0 / 25%);
+    }
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 "Noto Sans TC", "Helvetica Neue", Arial, sans-serif; }
-  header { padding: 48px 24px 24px; max-width: 1180px; margin: 0 auto; }
-  h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: .02em; }
-  header p { margin: 0; color: var(--muted); max-width: 70ch; }
-  nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-  nav a { color: var(--accent); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 14px; }
-  nav a:hover { border-color: var(--accent); }
-  main { max-width: 1180px; margin: 0 auto; padding: 0 24px 64px; }
-  .group { margin-top: 40px; }
-  .group > h2 { font-size: 20px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 8px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px 8px; margin: 20px 0; overflow-x: auto; }
-  .card h3 { margin: 0 0 12px; font-size: 17px; }
-  .card .drama { margin: 0 0 6px; }
-  .card .use { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
-  .count { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 8px; }
-  .mermaid { margin: 0; }
-  footer { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; color: var(--muted); font-size: 13px; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 "Noto Sans TC", "PingFang TC", "Helvetica Neue", Arial, sans-serif; }
+  code { font: 13px/1.4 "SFMono-Regular", Menlo, Consolas, monospace; background: color-mix(in srgb, var(--line) 45%, transparent); border-radius: 5px; padding: 1px 5px; }
+  header { padding: 56px 24px 20px; max-width: 1240px; margin: 0 auto; }
+  h1 { margin: 0 0 10px; font-size: clamp(26px, 4vw, 38px); letter-spacing: .01em; }
+  header .lede { margin: 0; color: var(--muted); max-width: 78ch; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 18px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 13px; }
+  .legend strong { color: var(--fg); font-weight: 600; }
+  nav { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px; margin: 18px -24px 0; padding: 10px 24px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  nav a { color: var(--accent); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: 13px; background: var(--card); }
+  nav a:hover, nav a:focus-visible { border-color: var(--accent); outline: none; }
+  main { max-width: 1240px; margin: 0 auto; padding: 0 24px 72px; }
+  .group { margin-top: 44px; }
+  .group > h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .16em; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 8px; margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin: 22px 0; box-shadow: var(--shadow); overflow: hidden; }
+  .card-head { padding: 18px 22px 4px; }
+  .card h3 { margin: 0 0 10px; font-size: 18px; }
+  .count { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 8px; letter-spacing: .02em; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .06em; border-radius: 999px; padding: 1px 9px; margin-right: 8px; vertical-align: 1px; }
+  .drama, .use { margin: 0 0 8px; font-size: 14px; }
+  .drama .tag { color: var(--drama); background: var(--drama-soft); }
+  .use { color: var(--muted); }
+  .use .tag { color: var(--use); background: var(--use-soft); }
+  .diagram { padding: 8px 18px 14px; overflow-x: auto; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+  .mermaid { margin: 0; min-width: 520px; }
+  .class-details { border-top: 1px solid var(--line); }
+  .class-details > summary { cursor: pointer; padding: 12px 22px; font-size: 14px; font-weight: 600; color: var(--accent); list-style: none; user-select: none; }
+  .class-details > summary::-webkit-details-marker { display: none; }
+  .class-details > summary::before { content: "▸ "; display: inline-block; transition: transform .15s ease; }
+  .class-details[open] > summary::before { transform: rotate(90deg); }
+  .class-details > summary span { color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; padding: 0 22px 22px; }
+  .class { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: color-mix(in srgb, var(--card) 70%, var(--bg)); }
+  .class h4 { margin: 0 0 4px; font-size: 15px; color: var(--accent); }
+  .class-desc { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+  .class dl { margin: 0; }
+  .field { display: grid; grid-template-columns: minmax(120px, 38%); gap: 10px; padding: 6px 0; border-top: 1px dashed color-mix(in srgb, var(--line) 70%, transparent); }
+  .field:first-child { border-top: 0; }
+  .field dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+  .field dt code { background: none; padding: 0; color: var(--fg); font-weight: 600; }
+  .field dd { margin: 0; color: var(--muted); font-size: 13px; }
+  .type { color: var(--accent); font-size: 11px; font-family: "SFMono-Regular", Menlo, Consolas, monospace; }
+  footer { max-width: 1240px; margin: 0 auto; padding: 0 24px 48px; color: var(--muted); font-size: 13px; }
+  @media print {
+    nav { position: static; }
+    .card { break-inside: avoid; box-shadow: none; }
+    .class-details { display: block; }
+    .class-details[open] > summary { display: none; }
+  }
 </style>
 </head>
 <body>
   <header>
     <h1>Oh Story API class diagrams</h1>
-    <p>Generated from the JSON Schemas in <code>packages/knowledge/oh-story</code>. Each box is a schema class, each field a property, each arrow a <code>$ref</code> composition. Regenerate with <code>node scripts/build-api-diagrams.mjs</code>. Rendering uses the Mermaid CDN; without network the diagram source stays readable inside each card.</p>
+    <p class="lede">從 <code>packages/knowledge/oh-story</code> 的 JSON Schema 產生。每個方框是一個 schema 類別，每個欄位是一個 property，每條箭頭是一條 <code>$ref</code> 組成。用 <code>node scripts/build-api-diagrams.mjs</code> 重新產生；頁面用 Mermaid CDN 渲染，沒有網路時卡片內的原始碼仍可讀。</p>
+    <ul class="legend">
+      <li><strong>+</strong> 公開欄位</li>
+      <li><strong>Type</strong> 欄位型別</li>
+      <li><strong>[]</strong> 陣列</li>
+      <li><strong>*--</strong> 組成（$ref）</li>
+      <li><strong>戲劇讀法</strong> 這個資料結構在戲裡代表什麼</li>
+      <li><strong>小說化用</strong> 寫作時怎麼用</li>
+    </ul>
     <nav>
 ${nav}
     </nav>
@@ -297,7 +410,7 @@ ${sections}
       startOnLoad: true,
       theme: "base",
       class: { useMaxWidth: true },
-      themeVariables: { fontFamily: "Noto Sans TC, Helvetica Neue, Arial, sans-serif", primaryColor: "#e7f2ee", primaryBorderColor: "#2f6f5e", lineColor: "#5c6660" }
+      themeVariables: { fontFamily: "Noto Sans TC, PingFang TC, Helvetica Neue, Arial, sans-serif", primaryColor: "#e7f2ee", primaryBorderColor: "#2f6f5e", lineColor: "#5c6660" }
     });
   </script>
 </body>
