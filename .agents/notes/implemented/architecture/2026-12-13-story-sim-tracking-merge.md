@@ -1,6 +1,6 @@
 # Agent Note: story-sim 與 tracking state 的分工
 
-Status: Proposed（plan apply 與 derive 已完成；reconcile 待做）
+Status: Implemented
 
 相關：`.agents/notes/proposed/architecture/2026-12-13-character-state-container.md`。
 
@@ -27,8 +27,8 @@ Oh Story 已經有一個定好的追蹤主帳 `_tracking-state.json`，story-sim
 - **推進來源是卷綱事件**：`plan apply --file <volume plan> --states tracking/personal` 把事件選項的 effects 套到該格 `cast` 的角色，格子標成 `applied`，重跑不重複套用。作者指定事件、選項與角色，程式只做確定性套用，不做回合模擬。
 - 因此不把 `dynamic_trait_changes` 接進 `tracking_commit.js`；章節交易仍記摘要與歷史，personal 由卷綱事件推進。
 - **快照加指標**：`character_snapshots.<name>` 記一個 `personal` slug，指向 `tracking/personal/<slug>.json`，需要細節時再去讀。
-- **設定到狀態的投影**：`settings/characters/<id>.json` 是作者設定，`tracking/personal/<slug>.json` 是目前狀態。`story-sim.js project --settings ... --states ...` 單向投影：缺檔時建立，已存在時只往上合併（補特質、技能、渴望，等級只升不降），冪等且先驗證後寫入。`plan brief` 再把角色引用到的派閥與場景屬性併進來，作為排卷綱的輸入。
-- **對帳**：`story-sim.js reconcile --book <dir>` 從逐章記錄重疊變更，與 personal 現況比對，只報漂移，不改檔。
+- **設定到狀態的投影**：`settings/characters/<id>.json` 是作者設定，`tracking/personal/<slug>.json` 是目前狀態。`story-sim.js derive --settings ... --states ...` 單向投影：缺檔時建立，已存在時只往上合併（補特質、技能、渴望，等級只升不降），冪等且先驗證後寫入。`plan brief` 再把角色引用到的派閥與場景屬性併進來，作為排卷綱的輸入。
+- **對帳**：`story-sim.js reconcile --book <dir>` 讀逐章記錄的 `changes` 區塊，依章節重播，與 personal 現況比對，只報漂移，不改檔；`--strict` 有漂移才退出 1。
 
 ## Alternatives considered
 
