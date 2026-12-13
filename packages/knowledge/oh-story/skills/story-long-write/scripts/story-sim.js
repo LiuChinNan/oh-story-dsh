@@ -55,6 +55,7 @@ const CATALOG_FILES = {
   calendar: 'calendar.json',
   factions: 'factions.json',
   places: 'places.json',
+  items: 'items.json',
 };
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -231,6 +232,7 @@ function resolveRefTarget(ref, context, doc, where, errors) {
 }
 
 function hasSchemaType(value, type) {
+  if (Array.isArray(type)) return type.some((item) => hasSchemaType(value, item));
   switch (type) {
     case 'object': return isObject(value);
     case 'array': return Array.isArray(value);
@@ -376,6 +378,7 @@ function loadCatalog(dataDir = DEFAULT_DATA_DIR) {
   catalog.calendar = Array.isArray(docs.calendar.events) ? docs.calendar.events : [];
   catalog.factions = Array.isArray(docs.factions.factions) ? docs.factions.factions : [];
   catalog.places = Array.isArray(docs.places.places) ? docs.places.places : [];
+  catalog.items = Array.isArray(docs.items.items) ? docs.items.items : [];
   catalog.desireIds = new Set(catalog.desires.map((item) => item.id));
   catalog.intimacyIds = new Set(catalog.intimacy.map((item) => item.id));
   catalog.intimacyAxes = Array.isArray(docs.intimacy.axes) ? docs.intimacy.axes : [];
@@ -383,6 +386,7 @@ function loadCatalog(dataDir = DEFAULT_DATA_DIR) {
   catalog.calendarIds = new Set(catalog.calendar.map((item) => item.id));
   catalog.factionIds = new Set(catalog.factions.map((item) => item.id));
   catalog.placeIds = new Set(catalog.places.map((item) => item.id));
+  catalog.itemIds = new Set(catalog.items.map((item) => item.id));
   catalog.desireById = new Map(catalog.desires.map((item) => [item.id, item]));
   catalog.calendarById = new Map(catalog.calendar.map((item) => [item.id, item]));
   catalog.factionById = new Map(catalog.factions.map((item) => [item.id, item]));
@@ -767,6 +771,7 @@ function validateCatalog(catalog) {
   checkUniqueIds(catalog.events, 'events', errors);
   checkUniqueIds(catalog.decisions, 'decisions', errors);
   checkUniqueIds(catalog.places, 'places', errors);
+  checkUniqueIds(catalog.items, 'items', errors);
 
   validateTraits(catalog, errors, warnings);
   validateSkills(catalog, errors);
@@ -776,6 +781,7 @@ function validateCatalog(catalog) {
   validateIntimacy(catalog, errors);
   validateCalendar(catalog, errors, warnings);
   validatePlaces(catalog, errors);
+  validateItems(catalog, errors);
 
   const used = referencedIds(catalog);
   for (const trait of catalog.traits) {
@@ -829,6 +835,55 @@ function validatePlaces(catalog, errors) {
       if (value !== undefined && (!isInt(value) || value < 0 || value > 100)) {
         collect(errors, 'schema', where + '.attributes.' + field, '必須是 0..100 的整數');
       }
+    }
+  }
+  for (const place of catalog.places) {
+    const where = 'places/' + place.id;
+    if (place.parent === undefined || place.parent === null) continue;
+    if (!catalog.placeIds.has(place.parent)) {
+      collect(errors, 'unknown-ref', where, '上層地點不存在：' + place.parent);
+      continue;
+    }
+    if (place.parent === place.id) {
+      collect(errors, 'cycle', where, '上層地點不能是自己');
+      continue;
+    }
+    const seen = new Set([place.id]);
+    let current = place.parent;
+    while (current) {
+      if (seen.has(current)) {
+        collect(errors, 'cycle', where, '地點階層有循環：' + current);
+        break;
+      }
+      seen.add(current);
+      const next = catalog.places.find((item) => item.id === current);
+      current = next && next.parent ? next.parent : null;
+    }
+  }
+}
+
+function validateItems(catalog, errors) {
+  for (const item of catalog.items) {
+    const where = 'items/' + item.id;
+    if (item.holder !== undefined) {
+      if (!isObject(item.holder)) {
+        collect(errors, 'schema', where + '.holder', '必須是 {kind, id}');
+      } else {
+        if (!['character', 'faction'].includes(item.holder.kind)) {
+          collect(errors, 'schema', where + '.holder', 'kind 必須是 character 或 faction');
+        }
+        if (item.holder.kind === 'character' && (typeof item.holder.id !== 'string' || !SLUG_RE.test(item.holder.id))) {
+          collect(errors, 'schema', where + '.holder', 'character 的 id 必須是小寫 slug');
+        } else if (item.holder.kind === 'faction' && (typeof item.holder.id !== 'string' || !ID_RE.test(item.holder.id))) {
+          collect(errors, 'schema', where + '.holder', 'faction 的 id 必須是小寫 id');
+        }
+      }
+    }
+    if (item.integrity !== undefined && (!isInt(item.integrity) || item.integrity < 0 || item.integrity > 100)) {
+      collect(errors, 'schema', where + '.integrity', '必須是 0..100 的整數');
+    }
+    if (item.since_chapter !== undefined && (!isInt(item.since_chapter) || item.since_chapter < 0)) {
+      collect(errors, 'schema', where + '.since_chapter', '必須是 >= 0 的整數');
     }
   }
 }
@@ -2176,6 +2231,18 @@ function buildBrief(plan, catalog, people) {
     }
     lines.push('場景：' + parts.join('／'));
   }
+  const castSlugs = new Set(people.map((person) => person.character));
+  for (const item of catalog.items) {
+    if (!isObject(item.holder)) continue;
+    const held = item.holder.kind === 'character'
+      ? castSlugs.has(item.holder.id)
+      : factionIds.has(item.holder.id);
+    if (!held) continue;
+    const parts = [item.name + '（' + item.id + '）', item.category, '持有 ' + item.holder.kind + ':' + item.holder.id];
+    if (isInt(item.integrity)) parts.push('完好 ' + item.integrity);
+    if (item.description) parts.push(item.description);
+    lines.push('道具：' + parts.join('／'));
+  }
   if ((plan.rejected_events || []).length) {
     lines.push('', '避開：');
     for (const item of plan.rejected_events) lines.push('  ' + item.event_id + '：' + item.reason);
@@ -2570,7 +2637,8 @@ function main(argv) {
         skills: catalog.skills.map((item) => ({ id: item.id, name: item.name, levels: (item.levels || []).length })),
         events: catalog.events.map((item) => ({ id: item.id, name: item.name, tags: item.tags || [] })),
         decisions: catalog.decisions.map((item) => ({ id: item.id, name: item.name })),
-        places: catalog.places.map((item) => ({ id: item.id, name: item.name, terrain: item.terrain })),
+        places: catalog.places.map((item) => ({ id: item.id, name: item.name, terrain: item.terrain, parent: item.parent ?? null })),
+        items: catalog.items.map((item) => ({ id: item.id, name: item.name, category: item.category })),
       };
       if (options.json) {
         process.stdout.write(JSON.stringify(payload, null, 2) + '\n');

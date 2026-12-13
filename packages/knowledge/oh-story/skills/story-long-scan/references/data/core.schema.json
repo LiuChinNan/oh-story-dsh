@@ -640,7 +640,7 @@
         "id"
       ],
       "additionalProperties": false,
-      "description": "角色的地理位置（城市、區域、勢力範圍）；同一時間最多一個生效中。 / A character's geographic location (city, district, sphere); at most one active at a time.",
+      "description": "角色的地理位置（城市、區域、勢力範圍）；故事內的具體地點請用 place。 / A geographic location (city, district, sphere); use place for a concrete in-story place.",
       "properties": {
         "kind": {
           "const": "location",
@@ -839,7 +839,7 @@
         "id"
       ],
       "additionalProperties": false,
-      "description": "角色所在的場景／地點 id，必須存在於 places.json；同一時間最多一個生效中。 / The place id the character is in, which must exist in places.json; at most one active at a time.",
+      "description": "角色所在的場景／地點 id，必須存在於 places.json；故事內的空間用 place，故事外的真實地理用 location。 / The place id the character is in, which must exist in places.json; use place for in-story space and location for real-world geography.",
       "properties": {
         "kind": {
           "const": "place",
@@ -871,6 +871,72 @@
         "visibility": {
           "$ref": "oh-story/core/v1#/$defs/Visibility",
           "description": "別人知不知道這項狀態。 / Whether others know about it."
+        }
+      }
+    },
+    "Item": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "category"
+      ],
+      "additionalProperties": false,
+      "description": "通用道具：角色或派閥可以持有，用於特殊事件。 / A generic item a character or faction can hold for special events.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier",
+          "description": "道具的穩定 id。 / The stable item id."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名。 / The display name."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "外觀與來歷。 / What it looks like and where it came from."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "description": "標籤，用來分類與觸發。 / Tags for classification and triggers."
+        },
+        "holder": {
+          "$ref": "#/$defs/Target",
+          "description": "目前持有者的邏輯身分；kind 用 character 或 faction。只記持有，不建模所有權。 / The current holder as a logical identity; kind is character or faction. This records possession, not ownership."
+        },
+        "since_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "從第幾章持有；0 代表開場就有。 / The chapter it was acquired; 0 means the opening."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者留下的補充。 / An author note."
+        },
+        "category": {
+          "enum": [
+            "keepsake",
+            "weapon",
+            "document",
+            "tool",
+            "key",
+            "consumable",
+            "treasure",
+            "other"
+          ],
+          "description": "道具類別，例如信物、武器、文件、鑰匙。 / The item category, such as keepsake, weapon, document or key."
+        },
+        "integrity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "完好度 0–100。 / Integrity 0–100."
         }
       }
     }

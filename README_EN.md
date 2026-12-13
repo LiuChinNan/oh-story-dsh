@@ -37,7 +37,7 @@
 
 | Workbench | Bundled skill suite (pinned per release) | Main entry points |
 | --- | --- | --- |
-| **Novel** | Oh Story 0.13.0 · 19 Skills (maintained in this repository) · 8 Roles | `/story`, `/story-long-write`, `/story-proposal`, `/story-bible`, `/story-review`, `/story-publish` |
+| **Novel** | Oh Story 0.13.0 · 20 Skills (maintained in this repository) · 8 Roles | `/story`, `/story-long-write`, `/story-proposal`, `/story-bible`, `/story-review`, `/story-publish` |
 
 > Latest release: **v0.1.29**, paired by default with DeepSeek Harness `0.2.2-rc.5` (Node.js 24.9+) and also compatible with `0.2.3-alpha.3`. See [CHANGELOG.md](CHANGELOG.md), [Releases](https://github.com/zenstory-ai/oh-story-dsh/releases), and [Upgrading](#what-do-i-do-after-upgrading) for release and migration notes.
 

@@ -65,15 +65,16 @@ describe("story-sim catalog schema", () => {
     assert.equal(defs.Envelope.properties.note.type, "string");
     assert.deepEqual(
       [...defs.Envelope.properties.kind.enum].sort(),
-      ["calendar", "decisions", "desires", "events", "factions", "intimacy-profiles", "places", "skills", "traits"],
+      ["calendar", "decisions", "desires", "events", "factions", "intimacy-profiles", "items", "places", "skills", "traits"],
     );
     assert.equal(defs.Envelope.properties.kind.enum.length, Object.keys(sim.CATALOG_FILES).length);
   });
 
   it("matches every catalog file", () => {
+    const context = sim.createDataSchemaContext(schema, join(dataDir, "catalog.schema.json"), dataDir);
     for (const [key, doc] of Object.entries(catalog.docs)) {
       const errors = [];
-      sim.checkSchema(doc, schema, schema, sim.CATALOG_FILES[key], errors);
+      sim.checkSchema(doc, schema, context, sim.CATALOG_FILES[key], errors);
       assert.deepEqual(errors, [], sim.CATALOG_FILES[key] + " 不符 catalog.schema.json");
     }
   });
@@ -1119,5 +1120,57 @@ describe("story-sim replay", () => {
     doc.changes = [{ chapter: 2, character: "hero", action: "remove", kind: "condition", id: "wounded" }];
     const result = sim.replayChanges([hero()], doc, catalog);
     assert.ok(result.warnings.some((line) => /不存在/.test(line)));
+  });
+});
+
+describe("story-sim world memory", () => {
+  it("rejects a place whose parent does not exist or forms a cycle", () => {
+    const orphan = { id: "orphan", name: "孤兒樓", terrain: "plains", parent: "missing" };
+    const broken = {
+      ...catalog,
+      places: [orphan],
+      docs: { ...catalog.docs, places: { ...catalog.docs.places, places: [orphan] } },
+    };
+    assert.ok(sim.validateCatalog(broken).errors.some((item) => /上層地點不存在/.test(item.message)));
+
+    const cycle = [
+      { id: "a", name: "A", terrain: "plains", parent: "b" },
+      { id: "b", name: "B", terrain: "plains", parent: "a" },
+    ];
+    const looped = {
+      ...catalog,
+      placeIds: new Set(cycle.map((item) => item.id)),
+      places: cycle,
+      docs: { ...catalog.docs, places: { ...catalog.docs.places, places: cycle } },
+    };
+    assert.ok(sim.validateCatalog(looped).errors.some((item) => /循環/.test(item.message)));
+  });
+
+  it("rejects an item held by something other than a character or faction", () => {
+    const item = { id: "probe", name: "試探物", category: "keepsake", holder: { kind: "place", id: "old-library" } };
+    const broken = {
+      ...catalog,
+      items: [item],
+      docs: { ...catalog.docs, items: { ...catalog.docs.items, items: [item] } },
+    };
+    assert.ok(sim.validateCatalog(broken).errors.some((item) => /character 或 faction/.test(item.message)));
+  });
+
+  it("checks the holder id shape by holder kind", () => {
+    const item = { id: "probe", name: "試探物", category: "keepsake", holder: { kind: "character", id: "Bad Slug" } };
+    const broken = {
+      ...catalog,
+      items: [item],
+      docs: { ...catalog.docs, items: { ...catalog.docs.items, items: [item] } },
+    };
+    assert.ok(sim.validateCatalog(broken).errors.some((entry) => /小寫 slug/.test(entry.message)));
+  });
+
+  it("shows items held by the cast or their factions in the brief", () => {
+    const person = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "lin-wan", name: "林晚" });
+    person.dynamic_traits = [{ kind: "faction-role", id: "literature", role: "member", visibility: "public" }];
+    const brief = sim.buildBrief(sim.newVolumePlan({ chapters: 12 }), catalog, [person]);
+    assert.match(brief, /道具：舊信（old-letter）／document／持有 character:lin-wan/);
+    assert.match(brief, /道具：銀鎖片（silver-locket）／keepsake／持有 faction:literature/);
   });
 });

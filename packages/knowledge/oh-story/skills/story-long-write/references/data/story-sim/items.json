@@ -1,0 +1,53 @@
+{
+  "kind": "items",
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "old-letter",
+      "name": "舊信",
+      "description": "沒有署名的信，紙邊泛黃，字跡卻很新。",
+      "tags": [
+        "secret",
+        "clue"
+      ],
+      "holder": {
+        "kind": "character",
+        "id": "lin-wan"
+      },
+      "since_chapter": 1,
+      "note": "信是誰寫的，先不揭曉。",
+      "category": "document",
+      "integrity": 80
+    },
+    {
+      "id": "silver-locket",
+      "name": "銀鎖片",
+      "description": "打開會看見一張極小的合照，背面刻著兩個字母。",
+      "tags": [
+        "memory"
+      ],
+      "holder": {
+        "kind": "faction",
+        "id": "literature"
+      },
+      "since_chapter": 0,
+      "category": "keepsake",
+      "integrity": 95
+    },
+    {
+      "id": "practice-sword",
+      "name": "練習木刀",
+      "description": "刀身有許多修補的痕跡，握把被磨得發亮。",
+      "tags": [
+        "training"
+      ],
+      "holder": {
+        "kind": "faction",
+        "id": "kendo"
+      },
+      "since_chapter": 0,
+      "category": "weapon",
+      "integrity": 40
+    }
+  ]
+}

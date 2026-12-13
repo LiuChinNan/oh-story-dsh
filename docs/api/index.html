@@ -100,7 +100,7 @@
       <h2>core</h2>
       <section class="card" id="core">
         <div class="card-head">
-          <h3>Core <span class="count">24 classes · 0 edges</span></h3>
+          <h3>Core <span class="count">25 classes · 1 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>共用的語彙層：事實、信念、段落與拒絕。戲劇上它區分「世界真的是什麼」與「誰以為是什麼」，這是所有衝突的根。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：當設定、追蹤與提案的共同語言，避免每個檔案各說一套。</p>
         </div>
@@ -164,6 +164,17 @@
     +enum_error_warning_ severity
     +string path
     +string message
+  }
+  class Item {
+    +Identifier id
+    +string name
+    +string description
+    +Identifier[] tags
+    +Target holder
+    +integer since_chapter
+    +string note
+    +enum_keepsake_weapon_document_…_ category
+    +integer integrity
   }
   class JobEntry {
     +literal kind
@@ -269,9 +280,10 @@
     +Awareness awareness
     +Visibility visibility
     +enum_trait_skill_ target_kind
-  }</pre></div>
+  }
+  Item *-- Target</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>24 個類別 · 0 條組成</span></summary>
+        <summary>類別與欄位說明 <span>25 個類別 · 1 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>AversionEntry</h4>
@@ -495,6 +507,48 @@
             </dl>
           </article>
           <article class="class">
+            <h4>Item</h4>
+            <p class="class-desc">通用道具：角色或派閥可以持有，用於特殊事件。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">Identifier</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>name</code><span class="type">string</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>description</code><span class="type">string</span></dt>
+              <dd>給人或模型讀的說明，不是機器判定的欄位。</dd>
+            </div>
+            <div class="field">
+              <dt><code>tags</code><span class="type">Identifier[]</span></dt>
+              <dd>標籤，用來分類、搜尋或觸發條件。</dd>
+            </div>
+            <div class="field">
+              <dt><code>holder</code><span class="type">Target</span></dt>
+              <dd>目前持有者的邏輯身分；kind 用 character 或 faction。只記持有，不建模所有權。</dd>
+            </div>
+            <div class="field">
+              <dt><code>since_chapter</code><span class="type">integer</span></dt>
+              <dd>從第幾章持有；0 代表開場就有。</dd>
+            </div>
+            <div class="field">
+              <dt><code>note</code><span class="type">string</span></dt>
+              <dd>補充說明，不影響結構但會影響解讀。</dd>
+            </div>
+            <div class="field">
+              <dt><code>category</code><span class="type">enum(keepsake|weapon|document|…)</span></dt>
+              <dd>同一層的粗略分類，用來分組而不是當成識別碼。</dd>
+            </div>
+            <div class="field">
+              <dt><code>integrity</code><span class="type">integer</span></dt>
+              <dd>完好度 0–100。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
             <h4>JobEntry</h4>
             <p class="class-desc">一份工作或職務，及其雇主與收入。</p>
             <dl>
@@ -538,7 +592,7 @@
           </article>
           <article class="class">
             <h4>LocationEntry</h4>
-            <p class="class-desc">角色的地理位置（城市、區域、勢力範圍）；同一時間最多一個生效中。</p>
+            <p class="class-desc">角色的地理位置（城市、區域、勢力範圍）；故事內的具體地點請用 place。</p>
             <dl>
             <div class="field">
               <dt><code>kind</code><span class="type">literal</span></dt>
@@ -614,7 +668,7 @@
           </article>
           <article class="class">
             <h4>PlaceEntry</h4>
-            <p class="class-desc">角色所在的場景／地點 id，必須存在於 places.json；同一時間最多一個生效中。</p>
+            <p class="class-desc">角色所在的場景／地點 id，必須存在於 places.json；故事內的空間用 place，故事外的真實地理用 location。</p>
             <dl>
             <div class="field">
               <dt><code>kind</code><span class="type">literal</span></dt>

@@ -66,7 +66,8 @@
             "intimacy-profiles",
             "calendar",
             "factions",
-            "places"
+            "places",
+            "items"
           ],
           "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
         },
@@ -736,6 +737,9 @@
         },
         {
           "$ref": "#/$defs/PlacesDoc"
+        },
+        {
+          "$ref": "#/$defs/ItemsDoc"
         }
       ]
     },
@@ -2183,6 +2187,17 @@
         "senses": {
           "$ref": "#/$defs/Senses",
           "description": "五感細節。 / Sensory details."
+        },
+        "parent": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "上層地點 id；校園、樓層、教室可以用它組成樹。 / The parent place id, letting a campus, floor and classroom form a tree."
         }
       }
     },
@@ -2259,6 +2274,30 @@
           "description": "依章節排序的變更。 / Changes ordered by chapter."
         }
       }
+    },
+    "ItemsDoc": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "items",
+          "description": "文件類別。 / The document kind."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Item"
+          },
+          "description": "道具清單。 / The list of items."
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": true
     }
   }
 }
