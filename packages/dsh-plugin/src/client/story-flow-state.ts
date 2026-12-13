@@ -295,11 +295,16 @@ export function bookFiles(files: readonly WorkspaceFile[], bookRoot: string): Bo
 // Tracking snapshot.
 // ---------------------------------------------------------------------------
 
-/** The subset of `tracking/_tracking-state.json` the flow needs. */
+/** The subset of a progress state file the flow needs. */
 export interface TrackingSnapshot {
   readonly lastChapter: number;
   readonly volumeLabel: string | undefined;
   readonly volumeStartChapter: number;
+  /**
+   * Chapters fully accepted. Oh Story implies 1..lastChapter from its Tracking
+   * ledger; novel-studio lists them in the pipeline's `done_chapters`.
+   */
+  readonly adoptedChapters?: readonly number[] | undefined;
 }
 
 /** Tolerant read: a malformed Tracking file degrades to "no progress", never throws. */
@@ -311,9 +316,10 @@ export function parseTrackingState(content: string): TrackingSnapshot | undefine
     return undefined;
   }
   if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
-  const record = value as { readonly last_chapter?: unknown; readonly context?: unknown };
-  const lastChapter = typeof record.last_chapter === "number" && Number.isInteger(record.last_chapter) && record.last_chapter >= 0
-    ? record.last_chapter
+  const record = value as { readonly last_committed_chapter?: unknown; readonly last_chapter?: unknown; readonly context?: unknown };
+  const rawLastChapter = record.last_committed_chapter ?? record.last_chapter;
+  const lastChapter = typeof rawLastChapter === "number" && Number.isInteger(rawLastChapter) && rawLastChapter >= 0
+    ? rawLastChapter
     : 0;
   const context = typeof record.context === "object" && record.context !== null
     ? record.context as { readonly position?: unknown }
@@ -328,6 +334,48 @@ export function parseTrackingState(content: string): TrackingSnapshot | undefine
     : 1;
   const volumeLabel = typeof position.volume === "string" && position.volume.trim() !== "" ? position.volume : undefined;
   return { lastChapter, volumeLabel, volumeStartChapter };
+}
+
+/**
+ * novel-studio's pipeline state (`.studio/pipeline/current.json`). Only
+ * `done_chapters` is authoritative progress: the pipeline appends a chapter
+ * after its steps settle, so the list is the accepted set rather than a
+ * high-water mark. Every other field is run bookkeeping.
+ */
+export function parsePipelineState(content: string): TrackingSnapshot | undefined {
+  let value: unknown;
+  try {
+    value = JSON.parse(content);
+  } catch {
+    return undefined;
+  }
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
+  const record = value as { readonly done_chapters?: unknown };
+  const adoptedChapters = Array.isArray(record.done_chapters)
+    ? [...new Set(record.done_chapters.filter((number): number is number => typeof number === "number" && Number.isInteger(number) && number >= 1))].sort((left, right) => left - right)
+    : [];
+  return {
+    lastChapter: adoptedChapters.at(-1) ?? 0,
+    volumeLabel: undefined,
+    volumeStartChapter: 1,
+    adoptedChapters
+  };
+}
+
+/** The one progress file for a book, with the parser that belongs to its layout. */
+export interface ProgressSource {
+  readonly path: string;
+  readonly parse: (content: string) => TrackingSnapshot | undefined;
+}
+
+export function progressSource(files: readonly WorkspaceFile[], root: string): ProgressSource | undefined {
+  const layout = flowLayoutForBook(files, root);
+  if (layout.id === "novel-studio") {
+    const path = files.find((file) => relativeToRoot(file.path, root) === ".studio/pipeline/current.json")?.path;
+    return path === undefined ? undefined : { path, parse: parsePipelineState };
+  }
+  const path = trackingStatePath(files, root, layout);
+  return path === undefined ? undefined : { path, parse: parseTrackingState };
 }
 
 // ---------------------------------------------------------------------------
@@ -424,13 +472,13 @@ export function isShortStoryBook(files: readonly WorkspaceFile[], bookRoot: stri
 function chapterActions(
   number: number,
   written: ReadonlySet<number>,
-  lastChapter: number,
+  adopted: ReadonlySet<number>,
   checks: FlowChecks
 ): ChapterActionId[] {
   const actions: ChapterActionId[] = [];
   for (const action of CHAPTER_ACTIONS) {
     const stepId = `volume.chapter.${action.id}`;
-    const done = number <= lastChapter
+    const done = adopted.has(number)
       || (action.id === "write" && written.has(number))
       || (action.id !== "adopt" && checks.chapters[stepId]?.includes(number) === true);
     if (!done) break;
@@ -464,14 +512,17 @@ export function deriveFlowProjectState(input: FlowStateInput): FlowProjectState 
   const written = chapterNumbers(book.chapters, layout);
 
   const lastChapter = tracking?.lastChapter ?? 0;
+  const adopted = new Set<number>(tracking?.adoptedChapters ?? []);
+  if (tracking?.adoptedChapters === undefined) {
+    for (let number = 1; number <= lastChapter; number += 1) adopted.add(number);
+  }
   const volumeStart = tracking?.volumeStartChapter ?? 1;
   const plannedInVolume = [...chapterOutlines].filter((number) => number >= volumeStart).length;
 
-  const recorded = new Set<number>([...written, ...Object.values(checks.chapters).flat()]);
-  for (let number = 1; number <= lastChapter; number += 1) recorded.add(number);
+  const recorded = new Set<number>([...written, ...adopted, ...Object.values(checks.chapters).flat()]);
   const chapters: ChapterState[] = [...recorded]
     .sort((left, right) => left - right)
-    .map((number) => ({ number, actions: chapterActions(number, written, lastChapter, checks) }));
+    .map((number) => ({ number, actions: chapterActions(number, written, adopted, checks) }));
 
   const checked = (stepId: string, fallback: boolean): boolean => checks.steps[stepId] ?? fallback;
 

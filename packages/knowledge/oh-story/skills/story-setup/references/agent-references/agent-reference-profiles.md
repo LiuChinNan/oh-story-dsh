@@ -17,6 +17,7 @@
 |---|---|
 | [agent-quality.md](agent-quality.md) | 审查、评分或交付前检查；只提供跨体裁质量核心，必须同时加载当前 profile 的质量覆盖 |
 | [genre-readers.md](genre-readers.md) | 判断目标读者、平台与期待 |
+| [locale-{en\|zh-cn\|zh-tw}.md](locale-zh-tw.md) 单份 | 按正文语言命中 1 份（未明示时取 spec_language；该语言份未建立时回报缺失，不套用他语言）；核对专用字、全形标点、引号与破折号形状、量词与繁简转换 |
 
 ## Long profile
 

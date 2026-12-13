@@ -25,7 +25,7 @@ Status: Implemented
 ## Consequences
 
 - 新增步驟只改 registry，總覽自動跟上。
-- 兩個 repo 的專案共用一個總覽：Oh Story 書與 novel-studio 書都由同一份 `FlowLayout` 讀取；novel-studio 目前沒有 `_tracking-state.json`，章節採用只能手動勾選，之後可改讀 `.studio/pipeline/current.json`。
+- 兩個 repo 的專案共用一個總覽：Oh Story 書與 novel-studio 書都由同一份 `FlowLayout` 讀取；進度來源也按版面分流，Oh Story 讀 `_tracking-state.json` 的 `last_chapter`，novel-studio 讀 `.studio/pipeline/current.json` 的 `done_chapters`（已定稿章節清單，不是高水位）。
 - 檔案啟發式有極限：卷綱一次只排一卷，章節大綱數以 Tracking 的 `volume_start_chapter` 起算並以引擎上限封頂；無法證明時寧可顯示未完成，不假裝完成。
 - 停用「採用」時章節保持開啟，這是 registry 既有決定，turbo preset 會遇到。
 - 之後若 skill 的輸出全面改為 JSON，只需替換 `story-flow-state.ts` 的讀取層，UI 與 registry 不動。

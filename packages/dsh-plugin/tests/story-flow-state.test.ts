@@ -12,7 +12,9 @@ import {
   flowLayoutForBook,
   isShortStoryBook,
   NOVEL_STUDIO_LAYOUT,
+  parsePipelineState,
   parseTrackingState,
+  progressSource,
   readFlowChecks,
   resolveFlowChecks,
   toggleChapterCheck,
@@ -28,7 +30,7 @@ function file(path: string): WorkspaceFile {
 }
 
 const TRACKING = JSON.stringify({
-  last_chapter: 2,
+  last_committed_chapter: 2,
   context: { position: { volume: "第一卷", volume_start_chapter: 1 } }
 });
 
@@ -101,6 +103,16 @@ describe("Tracking snapshot", () => {
 
   it("reads the writing position", () => {
     expect(parseTrackingState(TRACKING)).toEqual({ lastChapter: 2, volumeLabel: "第一卷", volumeStartChapter: 1 });
+  });
+
+  it("prefers the stored last_committed_chapter over the init-input last_chapter", () => {
+    expect(parseTrackingState(JSON.stringify({ last_committed_chapter: 3, last_chapter: 9 }))?.lastChapter).toBe(3);
+    expect(parseTrackingState(JSON.stringify({ last_chapter: 9 }))?.lastChapter).toBe(9);
+  });
+
+  it("selects the progress file that belongs to each layout", () => {
+    expect(progressSource(BOOK_FILES, "")?.path).toBe("tracking/_tracking-state.json");
+    expect(progressSource(BOOK_FILES, "")?.parse(TRACKING)).toEqual({ lastChapter: 2, volumeLabel: "第一卷", volumeStartChapter: 1 });
   });
 });
 
@@ -257,6 +269,7 @@ describe("novel-studio layout", () => {
 
   it("has no Tracking state file, so adoption stays an explicit check", () => {
     expect(trackingStatePath(NS_FILES, "")).toBeUndefined();
+    expect(progressSource(NS_FILES, "")).toBeUndefined();
     const checked = deriveFlowProjectState({
       files: NS_FILES,
       bookRoot: "",
@@ -264,6 +277,26 @@ describe("novel-studio layout", () => {
     });
     // Adoption is the Tracking marker, not a checkbox: the chapter stays open until it is committed.
     expect(checked.volume.chapters[0]?.actions).toEqual(["write", "deslop", "review", "revise"]);
+  });
+
+  it("reads adopted chapters from the pipeline state", () => {
+    const pipeline = JSON.stringify({ profile: "full", done_chapters: [2, 1, 2], steps: [] });
+    expect(parsePipelineState(pipeline)).toEqual({
+      lastChapter: 2,
+      volumeLabel: undefined,
+      volumeStartChapter: 1,
+      adoptedChapters: [1, 2]
+    });
+    expect(parsePipelineState("{broken")).toBeUndefined();
+    expect(parsePipelineState("[]")).toBeUndefined();
+    expect(parsePipelineState("{}")).toEqual({ lastChapter: 0, volumeLabel: undefined, volumeStartChapter: 1, adoptedChapters: [] });
+
+    const files = [...NS_FILES, file(".studio/pipeline/current.json")];
+    const source = progressSource(files, "");
+    expect(source?.path).toBe(".studio/pipeline/current.json");
+    const state = deriveFlowProjectState({ files, bookRoot: "", tracking: source?.parse(pipeline) });
+    expect(state.volume.chapters.map((chapter) => chapter.number)).toEqual([1, 2]);
+    expect(state.volume.chapters[0]?.actions).toEqual(["write", "deslop", "review", "revise", "adopt"]);
   });
 });
 

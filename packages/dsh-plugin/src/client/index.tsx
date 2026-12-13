@@ -77,11 +77,10 @@ import {
   deriveFlowProjectState,
   EMPTY_FLOW_CHECKS,
   isShortStoryBook,
-  parseTrackingState,
+  progressSource,
   readFlowChecks,
   toggleChapterCheck,
   toggleStepCheck,
-  trackingStatePath,
   writeFlowChecks,
   type FlowChecks
 } from "./story-flow-state.js";
@@ -1228,7 +1227,8 @@ function CreativeWorkbench({
     writeFlowChecks(workbenchPreferenceStorage(), workspace?.cwd, next);
   }, [workspace?.cwd]);
   const flowBookRoot = useMemo(() => activeBookRoot(workspace?.files ?? [], selected), [selected, workspace?.files]);
-  const trackingPath = useMemo(() => trackingStatePath(workspace?.files ?? [], flowBookRoot), [flowBookRoot, workspace?.files]);
+  const progress = useMemo(() => progressSource(workspace?.files ?? [], flowBookRoot), [flowBookRoot, workspace?.files]);
+  const trackingPath = progress?.path;
   const trackingVersion = workspace?.files.find((file) => file.path === trackingPath)?.version;
   useEffect(() => {
     setTrackingText(undefined);
@@ -1240,7 +1240,7 @@ function CreativeWorkbench({
       .catch(() => { /* The overview still shows file-derived progress without Tracking. */ });
     return () => { controller.abort(); };
   }, [sessionId, trackingPath, trackingVersion]);
-  const tracking = useMemo(() => trackingText === undefined ? undefined : parseTrackingState(trackingText), [trackingText]);
+  const tracking = useMemo(() => trackingText === undefined ? undefined : progress?.parse(trackingText), [progress, trackingText]);
   const flowState = useMemo(() => deriveFlowProjectState({
     files: workspace?.files ?? [],
     bookRoot: flowBookRoot,
