@@ -33,8 +33,22 @@ export const SHORT_STORY_FILES: readonly string[] = Object.values(SHORT_STORY_FI
 export const SHORT_STORY_FILE_SET: ReadonlySet<string> = new Set<string>(SHORT_STORY_FILES);
 export const ROOT_FILES: ReadonlySet<string> = SHORT_STORY_FILE_SET;
 
+/** One family per settings subdirectory concept, listing every accepted spelling. */
+export const SETTINGS_SUBDIRECTORY_FAMILIES = {
+  characters: ["characters", "角色"],
+  factions: ["factions", "势力", "勢力"],
+  world: ["world", "世界观", "世界觀"]
+} as const;
+
+/** One family per named book file outside the chapter tree, listing every accepted spelling. */
+export const BOOK_FILE_FAMILIES = {
+  premise: ["premise.md", "题材定位.md", "題材定位.md"],
+  synopsis: ["synopsis.md", "全书梗概.md", "全書梗概.md"],
+  outline: ["outline.md", "大纲.md", "大綱.md"]
+} as const;
+
 /** Files under a settings directory that mark that directory as a book. */
-export const SETTINGS_PREMISE_FILES = ["premise.md", "题材定位.md", "題材定位.md"] as const;
+export const SETTINGS_PREMISE_FILES: readonly string[] = BOOK_FILE_FAMILIES.premise;
 
 /** High-volume build/dependency/VCS directories never scanned or surfaced by creative routes. */
 export const SKIPPED_SCAN_DIRECTORIES: ReadonlySet<string> = new Set([

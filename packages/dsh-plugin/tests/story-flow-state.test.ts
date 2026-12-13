@@ -12,6 +12,7 @@ import {
   flowLayoutForBook,
   isShortStoryBook,
   NOVEL_STUDIO_LAYOUT,
+  OH_STORY_LAYOUT,
   parsePipelineState,
   parseTrackingState,
   progressSource,
@@ -23,6 +24,10 @@ import {
   volumeOutlineNumbers,
   writeFlowChecks
 } from "../src/client/story-flow-state.js";
+import {
+  BOOK_FILE_FAMILIES,
+  SETTINGS_SUBDIRECTORY_FAMILIES
+} from "../src/creative-paths.js";
 import { currentChapter, nextStep, validateFlowState, volumeOutlineReady, settingsGateMet } from "../src/story-flow.js";
 
 function file(path: string): WorkspaceFile {
@@ -324,5 +329,16 @@ describe("flow checks storage", () => {
     expect(step.steps).toEqual({});
     const chapter = toggleChapterCheck(toggleChapterCheck(EMPTY_FLOW_CHECKS, "volume.chapter.deslop", 3), "volume.chapter.deslop", 3);
     expect(chapter.chapters).toEqual({});
+  });
+});
+
+describe("shared layout families", () => {
+  it("keeps every accepted settings spelling in the workbench layout", () => {
+    for (const name of SETTINGS_SUBDIRECTORY_FAMILIES.characters) expect(OH_STORY_LAYOUT.characters).toContain(`settings/${name}`);
+    for (const name of SETTINGS_SUBDIRECTORY_FAMILIES.factions) expect(OH_STORY_LAYOUT.factions).toContain(`settings/${name}`);
+    for (const name of SETTINGS_SUBDIRECTORY_FAMILIES.world) expect(OH_STORY_LAYOUT.world).toContain(`settings/${name}`);
+    expect(OH_STORY_LAYOUT.premise).toEqual(BOOK_FILE_FAMILIES.premise);
+    expect(OH_STORY_LAYOUT.synopsis).toEqual(BOOK_FILE_FAMILIES.synopsis);
+    expect(OH_STORY_LAYOUT.bookOutline).toEqual(BOOK_FILE_FAMILIES.outline);
   });
 });

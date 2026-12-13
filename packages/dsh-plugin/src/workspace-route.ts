@@ -467,7 +467,7 @@ async function isNovelBookDirectory(realm: WorkspaceRealm, bookTarget: FsTarget,
     const settingTarget = entries.find((entry) => entry.type === "directory" && entry.name === settingsDir)?.target;
     if (settingTarget !== undefined) {
       const settingEntries = await realm.fs.listDir(settingTarget, signal).catch(() => []);
-      if (settingEntries.some((entry) => entry.type === "file" && (SETTINGS_PREMISE_FILES as readonly string[]).includes(entry.name))) return true;
+      if (settingEntries.some((entry) => entry.type === "file" && SETTINGS_PREMISE_FILES.includes(entry.name))) return true;
     }
   }
   return false;

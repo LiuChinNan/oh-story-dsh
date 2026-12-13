@@ -21,6 +21,9 @@
 
 import type { WorkspaceFile } from "../plugin-contract.js";
 import {
+  BOOK_FILE_FAMILIES,
+  SETTINGS_PREMISE_FILES,
+  SETTINGS_SUBDIRECTORY_FAMILIES,
   SHORT_STORY_FILE_SET,
   STORY_DIRECTORY_FAMILIES,
   storyDirectoryFamily,
@@ -115,13 +118,13 @@ export const OH_STORY_LAYOUT: FlowLayout = {
   outline: OH_OUTLINE,
   chapters: OH_CHAPTERS,
   tracking: OH_TRACKING,
-  characters: cross(OH_SETTINGS, ["characters", "角色"]),
-  factions: cross(OH_SETTINGS, ["factions", "势力", "勢力"]),
-  world: cross(OH_SETTINGS, ["world", "世界观", "世界觀"]),
+  characters: cross(OH_SETTINGS, SETTINGS_SUBDIRECTORY_FAMILIES.characters),
+  factions: cross(OH_SETTINGS, SETTINGS_SUBDIRECTORY_FAMILIES.factions),
+  world: cross(OH_SETTINGS, SETTINGS_SUBDIRECTORY_FAMILIES.world),
   drafts: [".story/candidates"],
-  premise: ["premise.md", "题材定位.md", "題材定位.md"],
-  synopsis: ["synopsis.md", "全书梗概.md", "全書梗概.md"],
-  bookOutline: ["outline.md", "大纲.md", "大綱.md"],
+  premise: SETTINGS_PREMISE_FILES,
+  synopsis: BOOK_FILE_FAMILIES.synopsis,
+  bookOutline: BOOK_FILE_FAMILIES.outline,
   trackingState: TRACKING_STATE_FILE,
   chapterOutline: (name) => parseRange(OH_CHAPTER_OUTLINE, name),
   volumeOutline: (name) => parseSingle(OH_VOLUME_OUTLINE[0]!, name)
