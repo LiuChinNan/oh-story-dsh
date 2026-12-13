@@ -65,3 +65,27 @@ export function buildFileTree(files: readonly FileTreeInput[], group: string): r
   }
   return freezeDirectory(root).children;
 }
+
+/**
+ * Narrow a file tree to paths containing `query` (case-insensitive).
+ * A matching directory keeps its whole subtree; a partially matching one keeps
+ * only matching descendants and recounts its files. An empty query returns the
+ * same tree instance.
+ */
+export function filterFileTree(nodes: readonly FileTreeNode[], query: string): readonly FileTreeNode[] {
+  const needle = query.trim().toLocaleLowerCase();
+  if (needle === "") return nodes;
+  const kept: FileTreeNode[] = [];
+  for (const node of nodes) {
+    if (node.path.toLocaleLowerCase().includes(needle)) {
+      kept.push(node);
+      continue;
+    }
+    if (node.kind === "file") continue;
+    const children = filterFileTree(node.children, needle);
+    if (children.length === 0) continue;
+    const fileCount = children.reduce((sum, child) => sum + (child.kind === "file" ? 1 : child.fileCount), 0);
+    kept.push({ ...node, fileCount, children });
+  }
+  return kept;
+}

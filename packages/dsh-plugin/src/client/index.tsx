@@ -35,7 +35,7 @@ import {
   type UndispatchedCall,
   type WorkbenchMode
 } from "./file-activity.js";
-import { buildFileTree, type FileTreeNode } from "./file-tree.js";
+import { buildFileTree, filterFileTree, type FileTreeNode } from "./file-tree.js";
 import { ConfirmButton } from "./confirm-button.js";
 import { JsonlPreview } from "./jsonl-preview.js";
 import { MarkdownPreview } from "./markdown-preview.js";
@@ -364,6 +364,7 @@ function CreativeWorkbench({
   const activity = primaryActivity?.activity;
   const activityPath = primaryActivity?.path;
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [fileQuery, setFileQuery] = useState("");
   const setWorkbench = actions.setWorkbench;
   const storyPane = useStore((memory) => memory.storyPane);
   const storyFilesOpen = useStore((memory) => memory.storyFilesOpen);
@@ -1097,12 +1098,23 @@ function CreativeWorkbench({
       {error !== undefined && <div className="oh-story-error" role="alert"><span>{error}</span><button type="button" onClick={refreshCreative}>重试</button></div>}
       {workspace?.metadataErrors.map((message) => <div className="oh-story-warning" key={message}>{message}</div>)}
       <nav ref={navRef} aria-label="小说项目文件">
+        <input
+          className="oh-story-file-search"
+          type="search"
+          value={fileQuery}
+          placeholder="筛选文件"
+          aria-label="筛选文件"
+          onChange={(event) => { setFileQuery(event.target.value); }}
+        />
         {groups.map(([directory, files]) => {
-          const groupOpen = selectedGroup === directory || expanded[directory] === true;
+          const filtering = fileQuery.trim() !== "";
+          const nodes = filterFileTree(buildFileTree(files, directory), fileQuery);
+          if (filtering && nodes.length === 0) return null;
+          const groupOpen = filtering || selectedGroup === directory || expanded[directory] === true;
           return <details className="oh-story-file-group" key={directory} open={groupOpen} onToggle={(event) => { toggleGroup(directory, event.currentTarget.open); }}>
             <summary>{directory}<span>{files.length}</span></summary>
             <FileTreeNodes
-              nodes={buildFileTree(files, directory)}
+              nodes={nodes}
               depth={1}
               expanded={expanded}
               selected={selected}
