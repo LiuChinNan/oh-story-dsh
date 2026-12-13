@@ -1,6 +1,5 @@
 import type { Context as ClientContext } from "@deepseek-ai/cordis";
 import type { ISessions } from "@deepseek-ai/dsh-api-session-controller/client";
-import { defineStore } from "@deepseek-ai/dsh-client-store";
 import type { PartialAssistant, RunningToolCall } from "@deepseek-ai/dsh-client-ui-conversation/client";
 import type {} from "@deepseek-ai/dsh-client-ui-chat/client";
 import type {} from "@deepseek-ai/dsh-client-ui-layout/client";
@@ -59,7 +58,7 @@ import { focusChatContext } from "./chat-context.js";
 import { WorkbenchModeTabs } from "./workbench-mode-tabs.js";
 import { createWorkbenchModesStore, resolveVisibleWorkbench } from "./workbench-settings.js";
 import { WorkbenchSettingsButton, WorkbenchSettingsPanel } from "./workbench-settings-panel.js";
-import { setLayoutAttribute, STORY_PANES, WORKBENCH_LAYOUT_ATTRIBUTES, type StoryPane, type StoryView } from "./workbench-layout.js";
+import { setLayoutAttribute, STORY_PANES, WORKBENCH_LAYOUT_ATTRIBUTES, type StoryPane } from "./workbench-layout.js";
 import { storyGroupRank } from "./workbench-catalog.js";
 import { StoryOverview } from "./story-overview.js";
 import {
@@ -87,6 +86,8 @@ import {
 import { endpoint, handleTabKey } from "./workbench-ui.js";
 import { OnceWorkbenchStylesheet, useWorkbenchStylesheet } from "./workbench-stylesheet.js";
 import { clearHeroWelcome, getHeroWelcomeSnapshot, setHeroWelcome, subscribeHeroWelcome } from "./hero-welcome.js";
+import { NO_UNDISPATCHED_CALLS, createWorkbenchStore } from "./workbench-store.js";
+import { EDITOR_MODES, rememberSessionMemory, workbenchMemoryBySession, type FileBuffer, type WorkbenchMemory } from "./workbench-memory.js";
 
 const workbenchModesStore = createWorkbenchModesStore(workbenchPreferenceStorage());
 
@@ -147,127 +148,10 @@ interface ConfigFormsService {
 
 let activeWelcomeGuideController = new WelcomeGuideController();
 
-interface FileBuffer {
-  readonly content: string;
-  readonly saved: string;
-  readonly source: "disk" | "human" | "agent";
-  readonly version: string;
-  readonly saving?: boolean | undefined;
-  readonly error?: string | undefined;
-  readonly missing?: boolean | undefined;
-  readonly conflict?: {
-    readonly message: string;
-    readonly theirs?: string | undefined;
-    readonly theirsVersion?: string | undefined;
-  } | undefined;
-}
-
-interface WorkbenchMemory {
-  buffers: Record<string, FileBuffer>;
-  workbenchPreference: WorkbenchPreference | undefined;
-  editorMode: EditorMode;
-  storyPane: StoryPane;
-  storyFilesOpen: boolean;
-  storySidebarCollapsed: boolean;
-  /** Main-area view: the flow overview or the file editor. */
-  storyView: StoryView;
-  expanded: Record<string, boolean>;
-  selected: string | undefined;
-  workbench: WorkbenchMode;
-  /** Latest settled Agent write the workbench has already followed or taken as history. */
-  settledMutation: string | undefined;
-  /** False only in a Store instance the plugin has not restored this Session's memory into yet. */
-  hydrated: boolean;
-}
-
-type Update<T> = T | ((current: T) => T);
-
-function applyUpdate<T>(current: T, update: Update<T>): T {
-  return typeof update === "function" ? (update as (value: T) => T)(current) : update;
-}
-
-/**
- * DSH 0.1.7 binds session-scoped Store instances to the Session binding's generation and drops
- * them when that generation is released or rebound, which a Session switch is enough to do, and
- * a mounted slot can be handed a fresh instance. The workbench keeps unsaved drafts, production
- * jobs and layout in its Store, and those lived for the page before, so the plugin holds its own
- * page-lifetime copy and restores it into every fresh instance.
- */
-const MAX_SESSION_MEMORY = 32;
-const workbenchMemoryBySession = new Map<string, WorkbenchMemory>();
-
-function rememberSessionMemory(sessionId: string, memory: WorkbenchMemory): void {
-  workbenchMemoryBySession.delete(sessionId);
-  workbenchMemoryBySession.set(sessionId, memory);
-  while (workbenchMemoryBySession.size > MAX_SESSION_MEMORY) {
-    const oldest = workbenchMemoryBySession.keys().next().value;
-    if (oldest === undefined) break;
-    workbenchMemoryBySession.delete(oldest);
-  }
-}
-
-const NO_UNDISPATCHED_CALLS: readonly UndispatchedCall[] = [];
-
-function createWorkbenchStore() {
-  return defineStore({
-    init: (): WorkbenchMemory => ({
-      buffers: {},
-      workbenchPreference: undefined,
-      editorMode: "preview",
-      storyPane: "studio",
-      storyFilesOpen: false,
-      storySidebarCollapsed: false,
-      storyView: "overview",
-      expanded: {},
-      selected: undefined,
-      workbench: DEFAULT_WORKBENCH_MODE,
-      settledMutation: undefined,
-      hydrated: false
-    }),
-    actions: {
-      restore: (draft, memory: WorkbenchMemory | undefined) => {
-        if (memory !== undefined) {
-          Object.assign(draft, memory);
-          // A save in flight belonged to the dropped instance; its completion never lands here.
-          draft.buffers = Object.fromEntries(Object.entries(memory.buffers).map(([path, buffer]) => [path, { ...buffer, saving: undefined }]));
-        }
-        draft.hydrated = true;
-      },
-      setSettledMutation: (draft, value: string | undefined) => {
-        draft.settledMutation = value;
-      },
-      setBuffers: (draft, update: Update<Record<string, FileBuffer>>) => {
-        draft.buffers = applyUpdate(draft.buffers, update);
-      },
-      setWorkbenchPreference: (draft, update: Update<WorkbenchPreference | undefined>) => {
-        draft.workbenchPreference = applyUpdate(draft.workbenchPreference, update);
-      },
-      setEditorMode: (draft, update: Update<WorkbenchMemory["editorMode"]>) => {
-        draft.editorMode = applyUpdate(draft.editorMode, update);
-      },
-      setStoryPane: (draft, pane: WorkbenchMemory["storyPane"]) => { draft.storyPane = pane; },
-      setStoryFilesOpen: (draft, open: boolean) => { draft.storyFilesOpen = open; },
-      setStorySidebarCollapsed: (draft, collapsed: boolean) => { draft.storySidebarCollapsed = collapsed; },
-      setStoryView: (draft, view: WorkbenchMemory["storyView"]) => { draft.storyView = view; },
-      setExpanded: (draft, update: Update<Record<string, boolean>>) => {
-        draft.expanded = applyUpdate(draft.expanded, update);
-      },
-      setSelected: (draft, update: Update<string | undefined>) => {
-        draft.selected = applyUpdate(draft.selected, update);
-      },
-      setWorkbench: (draft, update: Update<WorkbenchMode>) => {
-        draft.workbench = applyUpdate(draft.workbench, update);
-      },
-    }
-  });
-}
-
 class WorkspaceRequestError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
 
-const EDITOR_MODES = ["preview", "source"] as const;
-type EditorMode = (typeof EDITOR_MODES)[number];
 
 function groupForPath(path: string): string {
   if (SHORT_STORY_FILES.has(path)) return "短篇";
