@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/story-concept-input/v1",
+  "title": "story-concept input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "request"],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+    },
+    "kind": {
+      "const": "story-concept-input",
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+    },
+    "request": {
+      "type": "string",
+      "minLength": 1,
+      "description": "作者這次要完成的事，一句話或一段需求。 / What the author wants done this time, in a sentence or a short brief."
+    },
+    "book": {
+      "type": "string",
+      "description": "書的目錄，通常是工作區內的相對或絕對路徑。 / The book directory, usually a relative or absolute path in the workspace."
+    },
+    "args": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "這個 skill 專屬的參數。 / Arguments specific to this skill.",
+      "properties": {
+        "concept": {
+          "type": "string",
+          "minLength": 1,
+          "description": "要更新的概念檔路徑或 x-tag id；省略時由 request 比對。 / The concept file path or x-tag id to update; matched from the request when omitted."
+        },
+        "mode": {
+          "enum": ["upsert", "new", "compile", "project"],
+          "description": "要做的事：更新既有概念、建立新概念、只編譯，或投影日期範圍。 / What to do: update, create, compile only, or project a date range."
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "description": "投影起始日期。 / The projection start date."
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1,
+          "description": "投影結束日期。 / The projection end date."
+        },
+        "out": {
+          "type": "string",
+          "minLength": 1,
+          "description": "投影輸出檔。 / The projection output file."
+        }
+      }
+    }
+  }
+}

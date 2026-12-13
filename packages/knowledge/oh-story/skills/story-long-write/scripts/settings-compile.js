@@ -1,62 +1,58 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * settings-compile.js - settings change log, merge, timeline and integrity check.
+ * settings-compile.js - compile concept JSON into class chronicles.
  *
- * Four categories share the same shape: world, character, fiction, asset
- * (--category, default world).
+ * A concept file is the source of truth:
+ *   {book}/settings/{category}/concept/{CLASS}_{YEAR}_{SUBCONCEPT}.json
  *
- * record    Append one entry to
- *           {book}/.story/settings-log/<category>/<domain>.json.
- *           The id is a stable content id ("sc-" + 16 hex of category,
- *           domain, date, why, effect and source), so recording the same
- *           entry twice is refused instead of overwriting it.
- * merge     Merge the log entries into the subdomain JSON
- *           (default {book}/settings/<category>/<domain>.json) keyed by
- *           entry id. Existing keys are kept; a key with a different value
- *           is a conflict, refused unless --force.
- * timeline  Aggregate every subdomain entry of all four categories into one
- *           timeline (default {book}/settings/world/年月日.json), sorted by
- *           date, then domain, then id. Items are
- *           { date, category, domain, event, effect, refs }; duplicates by id
- *           are merged into one item, conflicting dates are reported and
- *           nothing is written.
- * check     Validate the logs, the subdomain JSON of all four categories
- *           and the timeline: dates parse, every timeline ref resolves to an
- *           existing domain entry, no orphan entries, no duplicate ids or
- *           refs.
+ * Each concept has accepted, candidate and rejected phases. Compile reads
+ * accepted + candidate only, flattens every effect, sorts by story date then
+ * input order, and writes one class chronicle per CLASS:
+ *   {book}/settings/world/{CLASS}.json
+ * It also writes the full chronicle:
+ *   {book}/settings/world/YEAR_MON_DATE.json
  *
- * Entry: { id, date, why, effect, source }
- *   id      stable content id, "sc-" + 16 lowercase hex
- *   date    ISO calendar date YYYY-MM-DD
- *   why     why the setting changed (event in the timeline)
- *   effect  what the setting now says
- *   source  optional reference (chapter, file, decision); null when absent
+ * project filters the full chronicle by a date range into a standalone JSON
+ * that an Outline-Volume file can reference.
+ *
+ * Concept document:
+ *   { schema_version, kind: "concept", id, class, name, type?, subtype?,
+ *     source_refs?: [string], accepted: [Phase], candidate: [Phase], rejected: [Phase] }
+ * Phase:
+ *   { from, to, effects: [Effect] }
+ * Effect:
+ *   { effect_id?, text, awareness?, visibility?, apply?: { target, id, trait } }
+ *
+ * Dates accept YYYY, YYYY-MM, YYYY-QN and YYYY-MM-DD. from may be 0000
+ * (year undecided), to may be 9999 (open ended), and from must not be later
+ * than to. Sorting uses an expanded key; the original string is preserved.
  *
  * CLI:
- *   node settings-compile.js record   --book <dir> [--category world|character|fiction|asset] --domain <id> --date YYYY-MM-DD --why <text> --effect <text> [--source <text>]
- *   node settings-compile.js merge    --book <dir> [--category world|character|fiction|asset] --domain <id> [--target <path>] [--force]
- *   node settings-compile.js timeline --book <dir> [--out <path>]
- *   node settings-compile.js check    --book <dir> [--json]
+ *   node settings-compile.js compile --book <dir> [--json]
+ *   node settings-compile.js project --book <dir> --from <date> --to <date> --out <path>
+ *   node settings-compile.js check   --book <dir> [--json]
  *
- * Paths are book-relative and must stay inside the book directory.
- * Exit codes: 0 ok, 1 invalid/conflict, 2 usage error.
+ * Exit codes: 0 ok, 1 invalid, 2 usage error.
  */
 
-const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const fsSafe = require('./fs-safe.js');
 
 const CATEGORIES = ['world', 'character', 'fiction', 'asset'];
-const LOG_DIR = '.story/settings-log';
-const SETTINGS_DIR = 'settings';
-const TIMELINE_BASENAME = '年月日.json';
-const TIMELINE_FILE = `${SETTINGS_DIR}/world/${TIMELINE_BASENAME}`;
-const ID_RE = /^sc-[0-9a-f]{16}$/u;
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/u;
-const REF_RE = /^([a-z]+)\/([^/]+)#(sc-[0-9a-f]{16})$/u;
+const CONCEPT_DIR = 'concept';
+const CLASS_FILE_KIND = 'class-chronicle';
+const CHRONICLE_KIND = 'chronicle';
+const PROJECTION_KIND = 'chronicle-projection';
+const CHRONICLE_BASENAME = 'YEAR_MON_DATE';
+const AWARENESS = ['known', 'subconscious', 'denied'];
+const VISIBILITY = ['public', 'secret'];
+const APPLY_TARGETS = ['character', 'faction', 'species'];
+const XTAG_RE = /^[0-9a-f]{16}$/u;
+const CLASS_RE = /^[^\s/\\\0]+$/u;
+const DATE_RE = /^(?:\d{4}|\d{4}-\d{2}|\d{4}-Q[1-4]|\d{4}-\d{2}-\d{2})$/u;
 
 class SettingsCompileError extends Error {
   constructor(message, details) {
@@ -85,46 +81,6 @@ function isDir(target) {
   }
 }
 
-/** A calendar date that exists: 2026-02-30 is refused, not silently rolled over. */
-function parseDate(text, label) {
-  if (typeof text !== 'string' || !DATE_RE.test(text)) {
-    throw new SettingsCompileError(label + ' 必須是 YYYY-MM-DD：' + String(text));
-  }
-  const [year, month, day] = text.split('-').map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
-    throw new SettingsCompileError(label + ' 不是有效日期：' + text);
-  }
-  return text;
-}
-
-function requireText(value, label) {
-  if (typeof value !== 'string' || value.trim() === '') {
-    throw new SettingsCompileError('缺少 ' + label);
-  }
-  return value.trim();
-}
-
-/** A domain id is one file stem: no separators, no dot segments, no .json suffix. */
-function requireDomain(domain) {
-  if (typeof domain !== 'string' || domain.trim() === '') throw new UsageError('缺少 --domain');
-  if (domain !== domain.trim()) throw new SettingsCompileError('domain 前後不可有空白：' + JSON.stringify(domain));
-  if (domain === '.' || domain === '..' || /[/\\\0]/u.test(domain)) {
-    throw new SettingsCompileError('domain 必須是單一安全檔名：' + domain);
-  }
-  if (domain.endsWith('.json')) throw new SettingsCompileError('domain 不要帶 .json：' + domain);
-  return domain;
-}
-
-/** One of the four settings categories; world when omitted. */
-function requireCategory(category) {
-  if (category === undefined || category === null || category === '') return 'world';
-  if (!CATEGORIES.includes(category)) {
-    throw new SettingsCompileError('category 必須是 ' + CATEGORIES.join('/') + '：' + String(category));
-  }
-  return category;
-}
-
 function requireBook(book) {
   if (typeof book !== 'string' || book.trim() === '') throw new UsageError('缺少 --book');
   const root = path.resolve(book);
@@ -136,443 +92,414 @@ function resolvePath(book, relative, label) {
   return fsSafe.resolveInside(book, relative, label, { ErrorClass: SettingsCompileError });
 }
 
-/** Stable content id: same category, domain and entry text always produce the same id. */
-function entryId(category, domain, entry) {
-  const payload = JSON.stringify([category, domain, entry.date, entry.why, entry.effect, entry.source ?? null]);
-  return 'sc-' + crypto.createHash('sha256').update(payload).digest('hex').slice(0, 16);
+function requireText(value, label) {
+  if (typeof value !== 'string' || value.trim() === '') throw new SettingsCompileError('缺少 ' + label);
+  return value.trim();
 }
 
-/** One stored entry with a fixed key order and validated fields. */
-function normalizeEntry(raw, label) {
-  if (!isObject(raw)) throw new SettingsCompileError(label + ' 不是物件');
-  if (typeof raw.id !== 'string' || !ID_RE.test(raw.id)) {
-    throw new SettingsCompileError(label + ' id 不合法：' + String(raw.id));
+function requireCategory(category) {
+  if (category === undefined || category === null || category === '') return 'world';
+  if (!CATEGORIES.includes(category)) {
+    throw new SettingsCompileError('category 必須是 ' + CATEGORIES.join('/') + '：' + String(category));
+  }
+  return category;
+}
+
+/** Validate one story date and keep its original spelling. */
+function parseStoryDate(text, label) {
+  if (typeof text !== 'string' || !DATE_RE.test(text)) {
+    throw new SettingsCompileError(label + ' 必須是 YYYY、YYYY-MM、YYYY-QN 或 YYYY-MM-DD：' + String(text));
+  }
+  if (/^\d{4}$/u.test(text)) return text;
+  if (/^\d{4}-\d{2}$/u.test(text)) {
+    const month = Number(text.slice(5));
+    if (month < 1 || month > 12) throw new SettingsCompileError(label + ' 月份不合法：' + text);
+    return text;
+  }
+  if (/^\d{4}-Q[1-4]$/u.test(text)) return text;
+  const [year, month, day] = text.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+    throw new SettingsCompileError(label + ' 不是有效日期：' + text);
+  }
+  return text;
+}
+
+/** Expanded key for ordering: 2029-Q2 becomes 2029-04-01. */
+function sortKey(text) {
+  if (text === '0000') return '0000-00-00';
+  if (/^\d{4}$/u.test(text)) return text + '-01-01';
+  if (/^\d{4}-\d{2}$/u.test(text)) return text + '-01';
+  if (/^\d{4}-Q[1-4]$/u.test(text)) {
+    const month = (Number(text.slice(6)) - 1) * 3 + 1;
+    return text.slice(0, 4) + '-' + String(month).padStart(2, '0') + '-01';
+  }
+  return text;
+}
+
+function checkRange(phase, label) {
+  const from = parseStoryDate(phase.from, label + '.from');
+  const to = parseStoryDate(phase.to, label + '.to');
+  if (from === '9999') throw new SettingsCompileError(label + '.from 不可為 9999');
+  if (to === '0000') throw new SettingsCompileError(label + '.to 不可為 0000');
+  if (sortKey(from) > sortKey(to)) throw new SettingsCompileError(label + ' 的 from 晚於 to：' + from + ' > ' + to);
+  return { from, to };
+}
+
+function parseApply(apply, label) {
+  if (!isObject(apply)) throw new SettingsCompileError(label + ' apply 必須是物件');
+  const target = apply.target;
+  if (!APPLY_TARGETS.includes(target)) {
+    throw new SettingsCompileError(label + ' apply.target 必須是 ' + APPLY_TARGETS.join('/') + '：' + String(target));
+  }
+  for (const field of ['id', 'trait']) {
+    if (typeof apply[field] !== 'string' || !XTAG_RE.test(apply[field])) {
+      throw new SettingsCompileError(label + ' apply.' + field + ' 必須是 16 位小寫 x-tag id：' + String(apply[field]));
+    }
+  }
+  return { target, id: apply.id, trait: apply.trait };
+}
+
+function parseEffect(raw, label) {
+  if (!isObject(raw)) throw new SettingsCompileError(label + ' 必須是物件');
+  const effect = { text: requireText(raw.text, label + ' text') };
+  if (raw.effect_id !== undefined) effect.effect_id = requireText(raw.effect_id, label + ' effect_id');
+  if (raw.awareness !== undefined) {
+    if (!AWARENESS.includes(raw.awareness)) throw new SettingsCompileError(label + ' awareness 必須是 ' + AWARENESS.join('/'));
+    effect.awareness = raw.awareness;
+  }
+  if (raw.visibility !== undefined) {
+    if (!VISIBILITY.includes(raw.visibility)) throw new SettingsCompileError(label + ' visibility 必須是 ' + VISIBILITY.join('/'));
+    effect.visibility = raw.visibility;
+  }
+  if (raw.apply !== undefined) effect.apply = parseApply(raw.apply, label);
+  return effect;
+}
+
+function parsePhase(raw, label) {
+  if (!isObject(raw)) throw new SettingsCompileError(label + ' 必須是物件');
+  const { from, to } = checkRange(raw, label);
+  if (!Array.isArray(raw.effects) || raw.effects.length === 0) {
+    throw new SettingsCompileError(label + ' effects 必須是非空陣列');
   }
   return {
-    id: raw.id,
-    date: parseDate(raw.date, label + ' date'),
-    why: requireText(raw.why, label + ' why'),
-    effect: requireText(raw.effect, label + ' effect'),
-    source: raw.source === null || raw.source === undefined ? null : requireText(raw.source, label + ' source'),
+    from,
+    to,
+    effects: raw.effects.map((effect, index) => parseEffect(effect, label + '.effects[' + index + ']')),
   };
 }
 
-function logPath(book, category, domain) {
-  return resolvePath(book, `${LOG_DIR}/${category}/${domain}.json`, 'settings-log 路徑').target;
+function parseConcept(raw, file) {
+  if (!isObject(raw)) throw new SettingsCompileError(file + ' 必須是 JSON 物件');
+  if (raw.schema_version !== 1) throw new SettingsCompileError(file + ' schema_version 必須是 1');
+  if (raw.kind !== 'concept') throw new SettingsCompileError(file + ' kind 必須是 concept');
+  if (typeof raw.id !== 'string' || !XTAG_RE.test(raw.id)) throw new SettingsCompileError(file + ' id 必須是 16 位小寫 x-tag id');
+  const conceptClass = requireText(raw.class, file + ' class');
+  if (!CLASS_RE.test(conceptClass)) throw new SettingsCompileError(file + ' class 不可含路徑分隔符');
+  const name = requireText(raw.name, file + ' name');
+  const phases = {};
+  for (const key of ['accepted', 'candidate', 'rejected']) {
+    if (!Array.isArray(raw[key])) throw new SettingsCompileError(file + ' 缺少 ' + key + ' 陣列');
+    phases[key] = raw[key].map((phase, index) => parsePhase(phase, file + ' ' + key + '[' + index + ']'));
+  }
+  let sourceRefs;
+  if (raw.source_refs !== undefined) {
+    if (!Array.isArray(raw.source_refs) || raw.source_refs.some((ref) => typeof ref !== 'string' || !ref.trim())) {
+      throw new SettingsCompileError(file + ' source_refs 必須是非空字串的陣列');
+    }
+    sourceRefs = [...raw.source_refs];
+  }
+  return {
+    file,
+    schema_version: 1,
+    kind: 'concept',
+    id: raw.id,
+    class: conceptClass,
+    name,
+    type: raw.type,
+    subtype: raw.subtype,
+    source_refs: sourceRefs,
+    accepted: phases.accepted,
+    candidate: phases.candidate,
+    rejected: phases.rejected,
+  };
 }
 
-/** Read one domain log; a missing log is empty, a malformed or duplicated one is an error. */
-function readLog(book, category, domain) {
-  const file = logPath(book, category, domain);
-  if (!fs.existsSync(file)) return { file, entries: [] };
-  const data = fsSafe.readJsonFile(file, 'settings log', { ErrorClass: SettingsCompileError });
-  const list = Array.isArray(data)
-    ? data
-    : isObject(data) && data.kind === 'settings-log' && Array.isArray(data.entries) ? data.entries : null;
-  if (list === null) throw new SettingsCompileError('settings log 必須是陣列或 kind: settings-log 的文件：' + file);
-  const entries = list.map((entry, index) => normalizeEntry(entry, `settings log[${index}]`));
-  const seen = new Set();
-  for (const entry of entries) {
-    if (seen.has(entry.id)) throw new SettingsCompileError('settings log 有重複 id ' + entry.id + '：' + file);
-    seen.add(entry.id);
-  }
-  return { file, entries };
+function conceptDir(book, category) {
+  return path.join(book, 'settings', category, CONCEPT_DIR);
 }
 
-/** Append one entry; an existing id is never overwritten. */
-function record(book, options = {}) {
-  const root = requireBook(book);
-  const category = requireCategory(options.category);
-  const domain = requireDomain(options.domain);
-  const date = parseDate(options.date, '--date');
-  const why = requireText(options.why, '--why');
-  const effect = requireText(options.effect, '--effect');
-  const source = options.source === undefined || options.source === null ? null : requireText(options.source, '--source');
-  const entry = { id: entryId(category, domain, { date, why, effect, source }), date, why, effect, source };
-  const { file, entries } = readLog(root, category, domain);
-  if (entries.some((existing) => existing.id === entry.id)) {
-    throw new SettingsCompileError('條目已存在，不覆寫：' + entry.id);
+/** Read every concept JSON under one category, sorted by file name. */
+function readConcepts(book, category) {
+  const dir = conceptDir(book, category);
+  if (!isDir(dir)) return { dir, concepts: [] };
+  const concepts = [];
+  for (const name of fs.readdirSync(dir).filter((entry) => entry.endsWith('.json')).sort()) {
+    const file = path.join(dir, name);
+    let raw;
+    try {
+      raw = fsSafe.readJsonFile(file, 'concept', { ErrorClass: SettingsCompileError });
+    } catch (error) {
+      throw new SettingsCompileError(error.message);
+    }
+    concepts.push(parseConcept(raw, name));
   }
-  entries.push(entry);
-  fsSafe.writeAtomic(file, JSON.stringify({ schema_version: 1, kind: 'settings-log', category, domain, entries }, null, 2) + '\n');
-  return { file, entry, count: entries.length };
+  return { dir, concepts };
 }
 
-function deepEqual(left, right) {
-  if (left === right) return true;
-  if (Array.isArray(left) || Array.isArray(right)) {
-    if (!Array.isArray(left) || !Array.isArray(right) || left.length !== right.length) return false;
-    return left.every((value, index) => deepEqual(value, right[index]));
-  }
-  if (isObject(left) && isObject(right)) {
-    const leftKeys = Object.keys(left);
-    const rightKeys = Object.keys(right);
-    if (leftKeys.length !== rightKeys.length) return false;
-    return leftKeys.every((key) => Object.prototype.hasOwnProperty.call(right, key) && deepEqual(left[key], right[key]));
-  }
-  return false;
-}
-
-/** Merge the log entries into the subdomain JSON; conflicts refuse the whole merge unless forced. */
-function merge(book, options = {}) {
-  const root = requireBook(book);
-  const category = requireCategory(options.category);
-  const domain = requireDomain(options.domain);
-  const { file: log, entries } = readLog(root, category, domain);
-  const targetRel = options.target === undefined ? `${SETTINGS_DIR}/${category}/${domain}.json` : options.target;
-  const target = resolvePath(root, targetRel, 'target');
-  if (!target.relative.endsWith('.json')) throw new SettingsCompileError('target 必須是 .json：' + targetRel);
-  let document = {};
-  if (fs.existsSync(target.target)) {
-    document = fsSafe.readJsonFile(target.target, 'target', { ErrorClass: SettingsCompileError });
-    if (!isObject(document)) throw new SettingsCompileError('target 必須是 JSON 物件：' + target.relative);
-  }
-  const added = [];
-  const kept = [];
-  const forced = [];
-  const conflicts = [];
-  for (const entry of entries) {
-    const value = { date: entry.date, why: entry.why, effect: entry.effect, source: entry.source };
-    if (!Object.prototype.hasOwnProperty.call(document, entry.id)) {
-      document[entry.id] = value;
-      added.push(entry.id);
-    } else if (deepEqual(document[entry.id], value)) {
-      kept.push(entry.id);
-    } else if (options.force === true) {
-      document[entry.id] = value;
-      forced.push(entry.id);
-    } else {
-      conflicts.push({ id: entry.id, existing: document[entry.id], incoming: value });
+/** Flatten accepted + candidate into dated entries, keeping input order. */
+function entriesOf(concept, sequenceStart) {
+  const entries = [];
+  let sequence = sequenceStart;
+  for (const group of ['accepted', 'candidate']) {
+    for (const phase of concept[group]) {
+      for (const effect of phase.effects) {
+        entries.push({
+          concept_id: concept.id,
+          class: concept.class,
+          name: concept.name,
+          proposal_status: group,
+          from: phase.from,
+          to: phase.to,
+          effect_id: effect.effect_id ?? null,
+          text: effect.text,
+          awareness: effect.awareness ?? null,
+          visibility: effect.visibility ?? null,
+          apply: effect.apply ?? null,
+          sequence,
+          sort_key: sortKey(phase.from),
+        });
+        sequence += 1;
+      }
     }
   }
-  if (conflicts.length > 0) {
-    throw new SettingsCompileError('merge 有 ' + String(conflicts.length) + ' 筆衝突，未寫入（--force 可覆寫）：' + target.relative, {
-      conflicts,
-    });
-  }
-  if (entries.length > 0 || fs.existsSync(target.target)) {
-    fsSafe.writeAtomic(target.target, JSON.stringify(document, null, 2) + '\n');
-  }
-  return { log, target: target.target, added, kept, forced };
+  return { entries, sequence };
 }
 
-/** Every subdomain entry of the four categories, skipping the timeline output itself. */
-function collectDomainEntries(book, outTarget) {
-  const collected = [];
+function byDateThenSequence(left, right) {
+  return left.sort_key.localeCompare(right.sort_key) || left.sequence - right.sequence;
+}
+
+function stripSort(entry) {
+  const { sort_key: _ignored, sequence: _sequence, ...rest } = entry;
+  return rest;
+}
+
+/** Compile all categories in memory: class chronicles plus the full chronicle. */
+function build(book) {
+  const classes = new Map();
+  const all = [];
+  let sequence = 0;
   for (const category of CATEGORIES) {
-    const dir = path.join(book, SETTINGS_DIR, category);
-    if (!isDir(dir)) continue;
-    for (const name of fs.readdirSync(dir).sort()) {
-      if (!name.endsWith('.json')) continue;
-      const file = path.join(dir, name);
-      if (path.resolve(file) === path.resolve(outTarget)) continue;
-      const domain = name.slice(0, -'.json'.length);
-      let document;
-      try {
-        document = fsSafe.readJsonFile(file, 'subdomain', { ErrorClass: SettingsCompileError });
-      } catch (error) {
-        throw new SettingsCompileError(error.message + '（timeline 跳過不了壞檔，先修好或移走）');
-      }
-      if (!isObject(document)) continue;
-      for (const [key, value] of Object.entries(document)) {
-        if (!ID_RE.test(key)) continue;
-        if (!isObject(value)) throw new SettingsCompileError(`${category}/${domain}#${key} 條目不是物件`);
-        collected.push({ category, domain, ...normalizeEntry({ id: key, ...value }, `${category}/${domain}#${key}`) });
+    const { concepts } = readConcepts(book, category);
+    for (const concept of concepts) {
+      const result = entriesOf(concept, sequence);
+      sequence = result.sequence;
+      for (const entry of result.entries) {
+        const withCategory = { ...entry, category };
+        all.push(withCategory);
+        const key = category + '/' + concept.class;
+        if (!classes.has(key)) classes.set(key, { class: concept.class, category, entries: [] });
+        classes.get(key).entries.push(withCategory);
       }
     }
   }
-  return collected;
+  for (const item of classes.values()) item.entries.sort(byDateThenSequence);
+  all.sort(byDateThenSequence);
+  return { classes, chronicle: all };
 }
 
-/** Aggregate every subdomain entry into one sorted, id-deduplicated timeline. */
-function timeline(book, options = {}) {
+function classDoc(item) {
+  return {
+    schema_version: 1,
+    kind: CLASS_FILE_KIND,
+    class: item.class,
+    category: item.category,
+    entries: item.entries.map(stripSort),
+  };
+}
+
+function chronicleDoc(entries) {
+  return { schema_version: 1, kind: CHRONICLE_KIND, entries: entries.map(stripSort) };
+}
+
+function outputPaths(book) {
+  return {
+    chronicle: path.join(book, 'settings', 'world', CHRONICLE_BASENAME + '.json'),
+  };
+}
+
+function classPath(book, item) {
+  return path.join(book, 'settings', item.category, item.class + '.json');
+}
+
+/** Write class chronicles and the full chronicle. */
+function compile(book) {
   const root = requireBook(book);
-  const outRel = options.out === undefined ? TIMELINE_FILE : options.out;
-  const out = resolvePath(root, outRel, 'out');
-  if (!out.relative.endsWith('.json')) throw new SettingsCompileError('out 必須是 .json：' + outRel);
-  const collected = collectDomainEntries(root, out.target);
-  const groups = new Map();
-  for (const entry of collected) {
-    const group = groups.get(entry.id) ?? [];
-    group.push(entry);
-    groups.set(entry.id, group);
+  const { classes, chronicle } = build(root);
+  const written = [];
+  for (const item of [...classes.values()].sort((a, b) => (a.category + a.class).localeCompare(b.category + b.class))) {
+    const file = classPath(root, item);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fsSafe.writeAtomic(file, JSON.stringify(classDoc(item), null, 2) + '\n');
+    written.push({ file, entries: item.entries.length });
   }
-  const conflicts = [];
-  const rows = [];
-  let duplicates = 0;
-  for (const [id, group] of groups) {
-    if (group.length > 1) duplicates += 1;
-    const dates = [...new Set(group.map((entry) => entry.date))].sort();
-    const locations = [...new Set(group.map((entry) => `${entry.category}/${entry.domain}`))].sort();
-    if (dates.length > 1) {
-      conflicts.push({ id, dates, locations });
-      continue;
-    }
-    const ordered = [...group].sort(
-      (left, right) => left.category.localeCompare(right.category) || left.domain.localeCompare(right.domain)
-    );
-    rows.push({
-      id,
-      date: dates[0],
-      category: ordered[0].category,
-      domain: ordered[0].domain,
-      event: ordered[0].why,
-      effect: ordered[0].effect,
-      refs: locations.map((location) => `${location}#${id}`),
-    });
-  }
-  if (conflicts.length > 0) {
-    throw new SettingsCompileError('timeline 有 ' + String(conflicts.length) + ' 筆 id 日期衝突，未寫入', { conflicts });
-  }
-  rows.sort((left, right) => left.date.localeCompare(right.date) || left.domain.localeCompare(right.domain) || left.id.localeCompare(right.id));
-  const items = rows.map(({ id, date, category, domain, event, effect, refs }) => ({ date, category, domain, event, effect, refs }));
-  fsSafe.writeAtomic(out.target, JSON.stringify(items, null, 2) + '\n');
-  return { out: out.target, items, duplicates, entries: collected.length };
+  const { chronicle: chronicleFile } = outputPaths(root);
+  fs.mkdirSync(path.dirname(chronicleFile), { recursive: true });
+  fsSafe.writeAtomic(chronicleFile, JSON.stringify(chronicleDoc(chronicle), null, 2) + '\n');
+  return { written, chronicle: chronicleFile, entries: chronicle.length };
 }
 
-/** Validate dates, references, orphans and duplicates across logs, domains and timeline. */
+/** Filter the full chronicle by a date range into a standalone projection. */
+function project(book, options = {}) {
+  const root = requireBook(book);
+  const from = parseStoryDate(options.from, '--from');
+  const to = parseStoryDate(options.to, '--to');
+  if (from === '9999' || to === '0000' || sortKey(from) > sortKey(to)) {
+    throw new SettingsCompileError('--from 必須早於或等於 --to，且不可 from:9999／to:0000');
+  }
+  if (options.out === undefined) throw new UsageError('缺少 --out');
+  const out = resolvePath(root, options.out, 'out');
+  if (!out.relative.endsWith('.json')) throw new SettingsCompileError('--out 必須是 .json');
+  const { chronicle: chronicleFile } = outputPaths(root);
+  if (!fs.existsSync(chronicleFile)) throw new SettingsCompileError('找不到編年史，先跑 compile：' + chronicleFile);
+  const document = fsSafe.readJsonFile(chronicleFile, 'chronicle', { ErrorClass: SettingsCompileError });
+  if (!isObject(document) || !Array.isArray(document.entries)) throw new SettingsCompileError('編年史格式不正確：' + chronicleFile);
+  const low = sortKey(from);
+  const high = sortKey(to);
+  const entries = document.entries.filter((entry) => {
+    const start = sortKey(String(entry.from));
+    const end = entry.to === undefined ? start : sortKey(String(entry.to));
+    return start <= high && end >= low;
+  });
+  const projection = {
+    schema_version: 1,
+    kind: PROJECTION_KIND,
+    range: { from, to },
+    entries,
+  };
+  fs.mkdirSync(path.dirname(out.target), { recursive: true });
+  fsSafe.writeAtomic(out.target, JSON.stringify(projection, null, 2) + '\n');
+  return { out: out.target, entries: entries.length };
+}
+
+/** Validate every concept and check that the compiled files are current. */
 function check(book) {
   const root = requireBook(book);
   const errors = [];
-  const counts = { logs: 0, logEntries: 0, domains: 0, domainEntries: 0, timelineItems: 0, refs: 0 };
+  const ids = new Map();
   for (const category of CATEGORIES) {
-    const logDir = path.join(root, LOG_DIR, category);
-    if (!isDir(logDir)) continue;
-    for (const name of fs.readdirSync(logDir).sort()) {
-      if (!name.endsWith('.json')) continue;
-      counts.logs += 1;
-      try {
-        const domain = requireDomain(name.slice(0, -'.json'.length));
-        counts.logEntries += readLog(root, category, domain).entries.length;
-      } catch (error) {
-        errors.push(`log ${category}/${name}：` + error.message);
-      }
-    }
-  }
-  const entries = new Map();
-  const timelineFile = path.join(root, TIMELINE_FILE);
-  for (const category of CATEGORIES) {
-    const dir = path.join(root, SETTINGS_DIR, category);
-    if (!isDir(dir)) continue;
-    for (const name of fs.readdirSync(dir).sort()) {
-      if (!name.endsWith('.json')) continue;
-      const file = path.join(dir, name);
-      if (path.resolve(file) === path.resolve(timelineFile)) continue;
-      const domain = name.slice(0, -'.json'.length);
-      let document;
-      try {
-        document = fsSafe.readJsonFile(file, 'subdomain', { ErrorClass: SettingsCompileError });
-      } catch (error) {
-        errors.push(`domain ${category}/${name}：` + error.message);
-        continue;
-      }
-      if (!isObject(document)) continue;
-      let found = 0;
-      for (const [key, value] of Object.entries(document)) {
-        if (!ID_RE.test(key)) continue;
-        found += 1;
-        if (!isObject(value)) {
-          errors.push(`${category}/${domain}#${key} 條目不是物件`);
-          continue;
-        }
-        let entry;
-        try {
-          entry = normalizeEntry({ id: key, ...value }, `${category}/${domain}#${key}`);
-        } catch (error) {
-          errors.push(error.message);
-          continue;
-        }
-        counts.domainEntries += 1;
-        const previous = entries.get(key);
-        if (previous !== undefined) errors.push(`重複 id ${key}：${previous.category}/${previous.domain} 與 ${category}/${domain}`);
-        else entries.set(key, { category, domain, entry });
-      }
-      if (found > 0) counts.domains += 1;
-    }
-  }
-  if (fs.existsSync(timelineFile)) {
-    let items;
-    try {
-      items = fsSafe.readJsonFile(timelineFile, 'timeline', { ErrorClass: SettingsCompileError });
-    } catch (error) {
-      errors.push('timeline：' + error.message);
-    }
-    if (items !== undefined) {
-      if (!Array.isArray(items)) {
-        errors.push('timeline 必須是陣列');
+    const { concepts } = readConcepts(root, category);
+    for (const concept of concepts) {
+      if (ids.has(concept.id)) {
+        errors.push('x-tag id 重複：' + concept.id + '（' + ids.get(concept.id) + ' 與 ' + category + '/' + concept.file + '）');
       } else {
-        const referenced = new Set();
-        items.forEach((item, index) => {
-          counts.timelineItems += 1;
-          const label = `timeline[${String(index)}]`;
-          if (!isObject(item)) {
-            errors.push(label + ' 不是物件');
-            return;
+        ids.set(concept.id, category + '/' + concept.file);
+      }
+    }
+  }
+  for (const category of CATEGORIES) {
+    const { concepts } = readConcepts(root, category);
+    for (const concept of concepts) {
+      for (const phase of [...concept.accepted, ...concept.candidate, ...concept.rejected]) {
+        for (const effect of phase.effects) {
+          if (effect.apply && !ids.has(effect.apply.id)) {
+            errors.push(category + '/' + concept.file + '：apply.id 找不到對應概念 ' + effect.apply.id);
           }
-          try {
-            parseDate(item.date, label + ' date');
-          } catch (error) {
-            errors.push(error.message);
-          }
-          if (!CATEGORIES.includes(item.category)) errors.push(label + ' category 不合法：' + String(item.category));
-          if (!Array.isArray(item.refs) || item.refs.length === 0) {
-            errors.push(label + ' 缺少 refs');
-            return;
-          }
-          for (const ref of item.refs) {
-            counts.refs += 1;
-            const match = REF_RE.exec(String(ref));
-            if (match === null) {
-              errors.push(label + ' ref 格式錯誤：' + String(ref));
-              continue;
-            }
-            const [, category, domain, id] = match;
-            if (!CATEGORIES.includes(category)) {
-              errors.push(label + ' ref 領域不合法：' + ref);
-              continue;
-            }
-            const source = entries.get(id);
-            if (source === undefined) errors.push(label + ' ref 指向不存在的條目：' + ref);
-            else if (source.category !== category) errors.push(label + ' ref 領域不符：' + ref + '（實際 ' + source.category + '）');
-            else if (source.domain !== domain) errors.push(label + ' ref 網域不符：' + ref + '（實際 ' + source.domain + '）');
-            else if (source.entry.date !== item.date) errors.push(label + ' ref 日期不符：' + ref + '（' + item.date + ' vs ' + source.entry.date + '）');
-            if (referenced.has(ref)) errors.push(label + ' 重複 ref：' + ref);
-            referenced.add(ref);
-          }
-        });
-        for (const [id, { category, domain }] of entries) {
-          const ref = `${category}/${domain}#${id}`;
-          if (!referenced.has(ref)) errors.push('孤兒條目（timeline 未引用）：' + ref);
         }
       }
     }
   }
-  return { ok: errors.length === 0, counts, errors };
-}
-
-
-function usage() {
-  process.stdout.write(
-    'Usage: node settings-compile.js <record|merge|timeline|check> --book <dir> [options]\n'
-    + '  record   [--category world|character|fiction|asset] --domain <id> --date YYYY-MM-DD --why <text> --effect <text> [--source <text>]\n'
-    + '  merge    [--category world|character|fiction|asset] --domain <id> [--target <path>] [--force]\n'
-    + '  timeline [--out <path>]\n'
-    + '  check    [--json]\n'
-  );
+  const { classes, chronicle } = build(root);
+  for (const item of classes.values()) {
+    const file = classPath(root, item);
+    if (!fs.existsSync(file)) {
+      errors.push('尚未編譯：' + file);
+      continue;
+    }
+    const disk = fsSafe.readJsonFile(file, 'class chronicle', { ErrorClass: SettingsCompileError });
+    if (JSON.stringify(disk) !== JSON.stringify(classDoc(item))) errors.push('與磁碟不一致：' + file);
+  }
+  const { chronicle: chronicleFile } = outputPaths(root);
+  if (!fs.existsSync(chronicleFile)) {
+    errors.push('尚未編譯：' + chronicleFile);
+  } else {
+    const disk = fsSafe.readJsonFile(chronicleFile, 'chronicle', { ErrorClass: SettingsCompileError });
+    if (JSON.stringify(disk) !== JSON.stringify(chronicleDoc(chronicle))) errors.push('與磁碟不一致：' + chronicleFile);
+  }
+  return { ok: errors.length === 0, errors, concepts: ids.size, entries: chronicle.length };
 }
 
 function parseArgs(argv) {
-  const [command, ...rest] = argv;
-  const options = {};
-  for (let index = 0; index < rest.length; index += 1) {
-    const argument = rest[index];
-    if (argument === '--force') {
-      options.force = true;
-      continue;
-    }
-    if (argument === '--json') {
+  const options = { command: undefined, book: undefined, category: undefined, from: undefined, to: undefined, out: undefined, json: false };
+  const rest = [...argv];
+  options.command = rest.shift();
+  while (rest.length > 0) {
+    const arg = rest.shift();
+    if (arg === '--json') {
       options.json = true;
       continue;
     }
-    if (argument === '--help' || argument === '-h') {
-      options.help = true;
-      continue;
-    }
-    if (!argument.startsWith('--')) throw new UsageError('未知參數：' + argument);
-    const value = rest[index + 1];
-    if (value === undefined || value.startsWith('--')) throw new UsageError(argument + ' 需要值');
-    index += 1;
-    options[argument.slice(2)] = value;
+    if (!arg.startsWith('--')) throw new UsageError('未知參數：' + arg);
+    const value = rest.shift();
+    if (value === undefined || value.startsWith('--')) throw new UsageError(arg + ' 需要值');
+    options[arg.slice(2)] = value;
   }
-  return { command, options };
+  return options;
 }
 
-function requireOptions(options, names) {
-  for (const name of names) {
-    if (options[name] === undefined) throw new UsageError('缺少 --' + name);
-  }
-}
-
-function run(argv) {
-  const { command, options } = parseArgs(argv);
-  if (command === undefined || command === '--help' || command === '-h' || options.help === true) {
-    usage();
-    return 0;
-  }
-  if (command === 'record') {
-    requireOptions(options, ['book', 'domain', 'date', 'why', 'effect']);
-    const result = record(options.book, options);
-    process.stdout.write('recorded ' + result.entry.id + ' -> ' + result.file + '（' + String(result.count) + ' 筆）\n');
-    return 0;
-  }
-  if (command === 'merge') {
-    requireOptions(options, ['book', 'domain']);
-    const result = merge(options.book, options);
-    process.stdout.write(
-      'merged into ' + result.target + '（added ' + String(result.added.length) + ', kept ' + String(result.kept.length) + ', forced ' + String(result.forced.length) + '）\n'
-    );
-    return 0;
-  }
-  if (command === 'timeline') {
-    requireOptions(options, ['book']);
-    const result = timeline(options.book, options);
-    process.stdout.write('timeline ' + result.out + '（' + String(result.items.length) + ' items, ' + String(result.duplicates) + ' duplicate ids merged）\n');
-    return 0;
-  }
-  if (command === 'check') {
-    requireOptions(options, ['book']);
-    const report = check(options.book);
-    if (options.json === true) {
-      process.stdout.write(JSON.stringify(report, null, 2) + '\n');
-    } else {
-      for (const error of report.errors) process.stderr.write('settings-compile: ' + error + '\n');
-      process.stdout.write(
-        'settings-compile check ' + (report.ok ? 'OK' : 'FAILED')
-        + '（logs ' + String(report.counts.logs) + ', log entries ' + String(report.counts.logEntries)
-        + ', domains ' + String(report.counts.domains) + ', domain entries ' + String(report.counts.domainEntries)
-        + ', timeline items ' + String(report.counts.timelineItems) + ', refs ' + String(report.counts.refs) + '）\n'
-      );
-    }
-    return report.ok ? 0 : 1;
-  }
-  throw new UsageError('未知指令：' + command);
-}
+const USAGE = 'Usage: node settings-compile.js <compile|project|check> --book <dir> [--category <id>] [--from <date> --to <date> --out <path>] [--json]\n';
 
 function main(argv) {
+  let options;
   try {
-    return run(argv);
+    options = parseArgs(argv);
+  } catch (error) {
+    process.stderr.write(error.message + '\n' + USAGE);
+    return 2;
+  }
+  try {
+    if (options.command === 'compile') {
+      const result = compile(options.book);
+      process.stdout.write('compiled ' + result.written.length + ' class file(s), ' + result.entries + ' entries -> ' + result.chronicle + '\n');
+      return 0;
+    }
+    if (options.command === 'project') {
+      const result = project(options.book, options);
+      process.stdout.write('projected ' + result.entries + ' entries -> ' + result.out + '\n');
+      return 0;
+    }
+    if (options.command === 'check') {
+      const report = check(options.book);
+      if (options.json) process.stdout.write(JSON.stringify(report, null, 2) + '\n');
+      else process.stdout.write('settings-compile check ' + (report.ok ? 'OK' : 'FAILED') + ' (' + report.concepts + ' concepts, ' + report.entries + ' entries)\n');
+      for (const error of report.errors) process.stderr.write('  ' + error + '\n');
+      return report.ok ? 0 : 1;
+    }
+    throw new UsageError('未知指令：' + String(options.command));
   } catch (error) {
     if (error instanceof UsageError) {
-      process.stderr.write(error.message + '\n');
-      usage();
+      process.stderr.write(error.message + '\n' + USAGE);
       return 2;
     }
-    if (error instanceof SettingsCompileError) {
-      process.stderr.write(error.message + '\n');
-      for (const conflict of error.details?.conflicts ?? []) {
-        if (conflict.dates !== undefined) {
-          process.stderr.write('  ' + conflict.id + '：' + conflict.dates.join(' / ') + '（' + conflict.locations.join(', ') + '）\n');
-        } else {
-          process.stderr.write('  ' + conflict.id + '：' + JSON.stringify(conflict.existing) + ' != ' + JSON.stringify(conflict.incoming) + '\n');
-        }
-      }
-      return 1;
-    }
-    throw error;
+    process.stderr.write(error.message + '\n');
+    return 1;
   }
 }
 
-if (require.main === module) process.exitCode = main(process.argv.slice(2));
+if (require.main === module) {
+  process.exitCode = main(process.argv.slice(2));
+}
 
 module.exports = {
-  CATEGORIES,
-  DATE_RE,
-  ID_RE,
   SettingsCompileError,
   UsageError,
+  parseStoryDate,
+  sortKey,
+  parseConcept,
+  build,
+  compile,
+  project,
   check,
-  entryId,
-  merge,
-  record,
-  timeline,
+  main,
 };
