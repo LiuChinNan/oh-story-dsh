@@ -54,7 +54,9 @@
     "verify:release": "pnpm verify && pnpm test:dsh && pnpm test:dsh:alpha",
     "pack:release": "pnpm --filter @oh-story/dsh pack --pack-destination release",
     "test:dsh:alpha": "tsx scripts/native-dsh-smoke.ts 0.2.3-alpha.3",
-    "test:classify": "node --test scripts/tests/classify-change.test.mjs"
+    "test:classify": "node --test scripts/tests/classify-change.test.mjs",
+    "docs:api": "node scripts/build-api-diagrams.mjs",
+    "docs:api:check": "node scripts/build-api-diagrams.mjs --check"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
