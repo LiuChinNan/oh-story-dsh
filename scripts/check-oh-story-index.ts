@@ -55,6 +55,17 @@ if (!Number.isSafeInteger(agentsVersion) || agentsVersion !== manifest.agentsVer
   throw new Error(`agents_version is ${String(agentsVersion)} but manifest says ${String(manifest.agentsVersion)}.`);
 }
 
+const staleAgentsVersion: string[] = [];
+for (const skill of skills) {
+  const text = await readFile(join(ohStoryRoot, "skills", skill, "SKILL.md"), "utf8").catch(() => "");
+  for (const match of text.matchAll(/agents_version[:：]\s*(\d+)/gu)) {
+    if (Number(match[1]) !== manifest.agentsVersion) staleAgentsVersion.push(`${skill}: ${match[1]}`);
+  }
+}
+if (staleAgentsVersion.length > 0) {
+  throw new Error(`agents_version mentions disagree with manifest ${String(manifest.agentsVersion)}: ${staleAgentsVersion.join(", ")}`);
+}
+
 const present = [];
 for (const entry of ohStoryPlatformGlue) {
   const found = await stat(join(ohStoryRoot, "skills", entry)).catch(() => undefined);

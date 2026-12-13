@@ -34,6 +34,9 @@
         },
         {
           "$ref": "#/$defs/ManuscriptDocument"
+        },
+        {
+          "$ref": "#/$defs/StateChangesDoc"
         }
       ]
     },
@@ -2180,6 +2183,80 @@
         "senses": {
           "$ref": "#/$defs/Senses",
           "description": "五感細節。 / Sensory details."
+        }
+      }
+    },
+    "StateChange": {
+      "type": "object",
+      "required": [
+        "chapter",
+        "character",
+        "action"
+      ],
+      "additionalProperties": false,
+      "description": "一章對一個角色狀態的一筆變更，重播時依章節順序套用。 / One state change for one character in one chapter, applied in chapter order on replay.",
+      "properties": {
+        "chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "第幾章發生。 / The chapter it happens in."
+        },
+        "character": {
+          "$ref": "#/$defs/Slug",
+          "description": "角色 slug。 / The character slug."
+        },
+        "action": {
+          "enum": [
+            "add",
+            "set",
+            "remove"
+          ],
+          "description": "新增、覆蓋或移除一筆 dynamic trait。 / Add, replace or remove one dynamic trait."
+        },
+        "entry": {
+          "$ref": "oh-story/core/v1#/$defs/DynamicTrait",
+          "description": "add／set 時的完整條目。 / The full entry for add or set."
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "remove 時的條目種類。 / The entry kind when removing."
+        },
+        "id": {
+          "$ref": "#/$defs/Id",
+          "description": "remove 時的條目 id。 / The entry id when removing."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "為什麼變更，來自章節證據。 / Why, from chapter evidence."
+        }
+      }
+    },
+    "StateChangesDoc": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "kind",
+        "changes"
+      ],
+      "additionalProperties": false,
+      "description": "分析或匯入產生的角色狀態變更清單，可重播成 personal state。 / A list of character state changes from analysis or import, replayable into personal state.",
+      "properties": {
+        "schema_version": {
+          "$ref": "#/$defs/SchemaVersion",
+          "description": "資料契約的版本。 / The data contract version."
+        },
+        "kind": {
+          "const": "state-changes",
+          "description": "文件類別。 / The document kind."
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StateChange"
+          },
+          "description": "依章節排序的變更。 / Changes ordered by chapter."
         }
       }
     }

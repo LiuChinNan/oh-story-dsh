@@ -18,7 +18,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 <!-- story-io-contract end -->
 # story-review：多视角对抗式审查
 
-> 版本：先读项目根 `.story-deployed` 的 `agents_version`。与本版 `agents_version: 48` 不一致时（缺失/非整数/小于或大于 48）**照常按当前宿主角色来源检查并 spawn**，只在「这次怎么审的」用一句白话提示更新（小于 48 提示跑 `/story-setup` 后新开会话，ZCode 先更新插件；大于 48 额外提示先更新 oh-story-claudecode，勿旧版降级覆盖）。版本提示不触发降级。
+> 版本：先读项目根 `.story-deployed` 的 `agents_version`。与本版 `agents_version: 50` 不一致时（缺失/非整数/小于或大于 48）**照常按当前宿主角色来源检查并 spawn**，只在「这次怎么审的」用一句白话提示更新（小于 48 提示跑 `/story-setup` 后新开会话，ZCode 先更新插件；大于 48 额外提示先更新 oh-story-claudecode，勿旧版降级覆盖）。版本提示不触发降级。
 
 **执行铁律：审查只管挑毛病，不为原稿背书；确定性预检通过不代替内容与文笔审查。**
 

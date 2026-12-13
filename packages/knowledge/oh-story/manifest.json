@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "source": "first-party",
   "bundleVersion": "0.13.0",
-  "agentsVersion": 49,
+  "agentsVersion": 50,
   "skills": [
     "browser-cdp",
     "story",

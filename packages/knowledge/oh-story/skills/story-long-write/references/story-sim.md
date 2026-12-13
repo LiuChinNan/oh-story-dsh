@@ -95,6 +95,15 @@ node {skill 根}/scripts/story-sim.js plan show --file outline/volume-001.events
 9. `plan show` 檢視。驗證會擋固定事件錯月、月份倒退、事件重複與章節倒退。
 10. 驗證失敗的計畫不會寫檔。
 
+## 角色設定 → 追蹤 → 分析回寫
+
+1. `character-designer` 从 prompt 产生 `settings/characters/<slug>.json`。
+2. `story-sim.js derive --settings settings/characters --states tracking/personal` 投影初值：只补缺、只升等级，不覆盖既有状态。
+3. 排卷纲时用 `plan brief` 读角色现况与渴望；`plan apply` 把事件效果推进状态。
+4. `story-long-analyze` 读完既有章节后，把证据写成 `state-changes` JSON：`{chapter, character, action: add|set|remove, entry|kind+id, reason}`。
+5. `story-sim.js replay --states tracking/personal --changes <file>` 依章节顺序重播并比对磁盘状态。出现 `DRIFT` 时先修章节或变更清单，不直接写回；确认后才加 `--write`。
+6. 回写会改到书时先走 `story-proposal` 提案，作者 accept 后才套用。
+
 ## 驗證
 
 `pnpm test:story-sim`（node:test）。

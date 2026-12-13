@@ -22,7 +22,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 > Agent 兼容性：只查当前宿主 agent（ZCode 查插件注册同名角色，用 `Agent` 按实际 schema 派发，不要求 `.zcode/agents`）。仅角色/工具缺失或调用失败时降级 solo/direct，用一句白话告知作者，不加技术尾注，不扫描其他 CLI 目录或按宿主名固定降级。
 >
-> Spawn 版本提示（不阻断 spawn）：读项目根 `.story-deployed` 的 `agents_version`。与 `agents_version: 48` 不一致时照常检查并 spawn，仅一句白话提示「分析助手是旧版，运行 /story-setup（ZCode 先更新插件）后新开会话」（>48 另提示先更新 oh-story-claudecode，勿用旧版降级覆盖）。
+> Spawn 版本提示（不阻断 spawn）：读项目根 `.story-deployed` 的 `agents_version`。与 `agents_version: 50` 不一致时照常检查并 spawn，仅一句白话提示「分析助手是旧版，运行 /story-setup（ZCode 先更新插件）后新开会话」（>48 另提示先更新 oh-story-claudecode，勿用旧版降级覆盖）。
 
 
 ## 工作區 wiki-root 集成（有 wiki-root 的工作區強制）
@@ -85,6 +85,16 @@ node "{story-long-analyze skill 根}/scripts/inspect_existing_assets.js" --root 
 ### 固定交付接口
 
 `report.md`、`summary.md`、`preview.md`、`文风.md`、`chapters/第1–3章_深度拆解.md`、`chapters/第N章_摘要.md`、`plot/README.md`、`plot/故事线.md`、剧情单元、`plot/节奏.md`、`plot/情绪模块.md`、`plot/散落情节.md`、`characters/`、`settings/`、`relations/`、`chapter_index.csv`、`_progress.md`、`_analysis_cache/`、`_style-sample.txt`。
+
+## 角色回写与追踪重播（选做）
+
+拆文产物 `characters/` 是分析资料，不是专案状态。要把分析结果回写到书时：
+
+1. 依 Stage 4 的角色事实，逐章整理 `state-changes` JSON（`kind: "state-changes"`）：每笔 `{chapter, character, action: add|set|remove, entry 或 kind+id, reason}`，`entry` 用 story-sim 的 dynamic trait 形状（skill、condition、faction-role、student、place、claim、aversion 等）。
+2. 在专案目录跑 `node {story-long-write skill 根}/scripts/story-sim.js replay --states tracking/personal --changes <file>`；它按章节顺序重播，比对手上状态并列出 `DRIFT`。
+3. 有漂移时先回报是哪些章节与字段不一致；修正章节或变更清单后重跑，不要直接 `--write`。
+4. 需要改正文或设定时走 `story-proposal` 提案，作者 accept 后才套用；纯分析报告不必提案。
+5. 成年门槛、schema 与重复条目由 replay 与 `story-lint.js` 硬挡。
 
 ## 各阶段要点与状态
 

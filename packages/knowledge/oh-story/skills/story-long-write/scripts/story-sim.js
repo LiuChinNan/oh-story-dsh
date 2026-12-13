@@ -2216,6 +2216,84 @@ function registryEntries(catalog) {
   return entries.sort((a, b) => a.type.localeCompare(b.type) || a.id.localeCompare(b.id));
 }
 
+const CHANGE_ACTIONS = new Set(['add', 'set', 'remove']);
+
+function traitMap(person) {
+  return new Map((person.dynamic_traits || []).map((entry) => [entry.kind + ':' + entry.id, entry]));
+}
+
+/** Field-level drift between the on-disk state and a replayed state. */
+function diffPerson(disk, replayed) {
+  const drift = [];
+  const before = traitMap(disk);
+  const after = traitMap(replayed);
+  for (const key of new Set([...before.keys(), ...after.keys()])) {
+    if (JSON.stringify(before.get(key)) !== JSON.stringify(after.get(key))) {
+      drift.push({ field: 'dynamic_traits.' + key, disk: before.get(key) ?? null, replayed: after.get(key) ?? null });
+    }
+  }
+  for (const field of ['static_traits', 'wishes', 'health', 'stress']) {
+    if (JSON.stringify(disk[field]) !== JSON.stringify(replayed[field])) {
+      drift.push({ field, disk: disk[field] ?? null, replayed: replayed[field] ?? null });
+    }
+  }
+  return drift;
+}
+
+/**
+ * Replay a chapter-ordered state-change document onto personal state drafts.
+ * Nothing is written here; the caller decides between check and write.
+ */
+function replayChanges(people, changeDoc, catalog) {
+  if (!isObject(changeDoc) || !Array.isArray(changeDoc.changes)) {
+    throw new SimError('變更文件必須是物件且有 changes 陣列');
+  }
+  const bySlug = new Map(people.map((person) => [person.character, person]));
+  const drafts = new Map();
+  const lines = [];
+  const warnings = [];
+  const ordered = changeDoc.changes
+    .map((change, index) => ({ change, index }))
+    .sort((left, right) => (left.change.chapter - right.change.chapter) || (left.index - right.index));
+  for (const { change } of ordered) {
+    if (!isObject(change)) throw new SimError('每一筆變更都必須是物件');
+    if (!isInt(change.chapter) || change.chapter < 1) throw new SimError('chapter 必須是 >= 1 的整數');
+    if (typeof change.character !== 'string' || !bySlug.has(change.character)) {
+      throw new SimError('未知角色：' + change.character);
+    }
+    if (!CHANGE_ACTIONS.has(change.action)) throw new SimError('action 必須是 add、set 或 remove');
+    if (!drafts.has(change.character)) drafts.set(change.character, structuredClone(bySlug.get(change.character)));
+    const person = drafts.get(change.character);
+    const where = change.character + ' 第' + change.chapter + '章';
+    if (change.action === 'remove') {
+      const before = person.dynamic_traits.length;
+      person.dynamic_traits = person.dynamic_traits.filter(
+        (entry) => !(entry.kind === change.kind && entry.id === change.id),
+      );
+      if (person.dynamic_traits.length === before) warnings.push(where + '：要移除的 ' + change.kind + ':' + change.id + ' 不存在');
+      else lines.push(where + '：- ' + change.kind + ':' + change.id);
+    } else {
+      const entry = change.entry;
+      if (!isObject(entry) || typeof entry.kind !== 'string' || typeof entry.id !== 'string') {
+        throw new SimError('add／set 需要 entry {kind, id, ...}');
+      }
+      const index = person.dynamic_traits.findIndex((item) => item.kind === entry.kind && item.id === entry.id);
+      if (index === -1) {
+        person.dynamic_traits.push(structuredClone(entry));
+        lines.push(where + '：+ ' + entry.kind + ':' + entry.id);
+      } else {
+        person.dynamic_traits[index] = structuredClone(entry);
+        lines.push(where + '：= ' + entry.kind + ':' + entry.id);
+      }
+    }
+    const report = validatePersonState(person, catalog);
+    if (report.errors.length) {
+      throw new SimError(where + ' 重播後不合法，未寫入：\n' + formatReport(change.character, report));
+    }
+  }
+  return { drafts, lines, warnings };
+}
+
 function formatPlan(plan) {
   const lines = ['卷 ' + plan.volume + '（第 ' + plan.chapter_start + '–' + plan.chapter_end + ' 章）'];
   for (const slot of plan.slots) {
@@ -2397,6 +2475,7 @@ const USAGE = [
   '  node story-sim.js catalog [--data <dir>] [--json]',
   '  node story-sim.js registry [--data <dir>] [--json]',
   '  node story-sim.js derive --settings <dir> --states <dir> [--dry-run] [--allow-outside]',
+  '  node story-sim.js replay --states <dir> --changes <file> [--write] [--json] [--allow-outside]',
   '  node story-sim.js npc [--seed N] [--name 名字] [--age N] [--faction id] [--out <file>] [--allow-outside]',
   '  node story-sim.js plan init --out <file> [--volume N] [--chapters N] [--chapter-start N] [--start-month N] [--events a,b] [--allow-outside]',
   '  node story-sim.js plan regen --file <file> [--keep 1,3,5] [--seed N] [--states <dir>] [--start-month N] [--allow-outside]',
@@ -2535,6 +2614,36 @@ function main(argv) {
           process.stdout.write(entry.type.padEnd(17) + entry.id.padEnd(20) + entry.name + '  ' + entry.md5 + '\n');
         }
       }
+      return 0;
+    }
+    if (command === 'replay') {
+      const statesDir = writeTarget(requiredOption(options, 'states'), allowOutside(options), '--states');
+      const changesFile = requiredOption(options, 'changes');
+      const changeDoc = readJson(changesFile);
+      const people = loadPeople(statesDir, catalog);
+      const result = replayChanges(people, changeDoc, catalog);
+      for (const line of result.lines) process.stdout.write('  ' + line + '\n');
+      for (const line of result.warnings) process.stdout.write('  WARN ' + line + '\n');
+      const drift = [];
+      for (const [slug, draft] of result.drafts) {
+        const disk = people.find((person) => person.character === slug);
+        for (const item of diffPerson(disk, draft)) drift.push({ character: slug, ...item });
+      }
+      if (options.json) {
+        process.stdout.write(JSON.stringify({ changes: result.lines, warnings: result.warnings, drift }, null, 2) + '\n');
+      } else if (drift.length) {
+        for (const item of drift) {
+          process.stdout.write('  DRIFT ' + item.character + ' ' + item.field + '\n');
+        }
+        process.stdout.write('  ' + drift.length + ' 處漂移：先修章節或改變更清單，再重播\n');
+      } else {
+        process.stdout.write('  沒有漂移\n');
+      }
+      if (!options.flags.write) return drift.length ? 1 : 0;
+      for (const [slug, draft] of result.drafts) {
+        fsSafe.writeAtomic(path.join(statesDir, slug + '.json'), JSON.stringify(draft, null, 2) + '\n');
+      }
+      process.stdout.write('  已寫回 ' + result.drafts.size + ' 個角色\n');
       return 0;
     }
     if (command === 'derive') {
@@ -2722,6 +2831,8 @@ module.exports = {
   buildBrief,
   registryEntries,
   deriveSettings,
+  replayChanges,
+  diffPerson,
   personFromSettings,
   mergeSettingsIntoPerson,
   applyPlan,

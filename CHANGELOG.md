@@ -13,6 +13,7 @@
 
 ### Added
 
+- **角色設定到追蹤的回寫管線**：`character-designer` 從 prompt 產生 `settings/characters/<slug>.json`，`story-sim.js derive` 投影成 `tracking/personal` 初值（單向、冪等、等級只升不降）；`story-long-analyze` 讀完既有章節後把證據寫成 `state-changes`，`story-sim.js replay` 依章節順序重播、比對磁碟狀態並列出漂移，確認後才 `--write`，要改書仍走 `story-proposal`。`agents_version` 49 → 50。
 - **角色狀態容器**：角色檔改用 `static_traits`（每項可帶 `awareness` 自己知不知道與 `visibility` 別人知不知道）與 `dynamic_traits`（`skill`、`condition`、`job`、`faction-role`、`student`、`scene`、`location`）；`wishes` 可標知情程度；移除 `resources` 記帳。`ability` 仍是獨立的六項天賦分數。卷綱可 `plan accept`／`reject`／`brief`，並用 `plan apply` 把事件效果推進角色狀態。
 - **共用 core 型別**：`Awareness`、`Visibility`、`StaticTrait`、`Wish` 進 `core.schema.json`，所有 `story-*` 共用同一份定義。
 - **角色初值（static traits 與 skill traits）**：`character-designer` 助手定角色卡時會載入 story-sim 的特質與技能目錄，提出 2–4 個既有 static traits 與 2–3 個開場 skill traits（等級 1–2、`learned_chapter: 0`），寫成角色卡的「## 初值」段落，再由主會話寫進 `tracking/personal/<slug>.json` 並用 `check-state` 驗證；`agents_version` 48 → 49。

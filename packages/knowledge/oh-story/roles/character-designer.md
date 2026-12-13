@@ -130,6 +130,20 @@ maxTurns: 25
 
 ---
 
+## 角色 JSON 與初值輸出
+
+从 prompt 建角色时，输出一份 `settings/characters/<slug>.json`（character schema），不要只给一段散文：
+
+- `identity`：`slug`（小写 slug）、`name`、`age`、`role`、`origin`、`position`。
+- `psyche.static_traits`：2–4 个 `{id, awareness?, visibility?}`，id 来自 `traits.json`。
+- `psyche.dynamic_traits`：2–3 个开场条目（`skill` 等级 1–2、`faction-role`、`student`、`place` 等）。
+- `psyche.wishes`：1–3 个 `{target_kind, id, level?, why, priority, awareness?, visibility?}`。
+- 没有的特质先用 `ck3-trait-designer` 提案，不自创 id 或效果键。
+
+写完设定后，用 `node {story 根}/scripts/story-sim.js derive --settings settings/characters --states tracking/personal` 投影初值；不要手写第二份角色状态。之后由 `story-long-write` 的事件与章节更新追踪，`story-long-analyze` 的变更清单可重播核对。
+
+---
+
 ## 被调用协议
 
 通过 `Agent(subagent_type: "character-designer")` 调用，按 prompt 中的任务描述、相关文件路径与上下文摘要执行。输出角色档案表、对话文本或审查报告（审稿有统一 Findings 格式时照格式写，否则给具体引用与改法）。

@@ -1072,3 +1072,52 @@ describe("story-sim aversions", () => {
     assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => /重複/.test(item.message)));
   });
 });
+
+describe("story-sim replay", () => {
+  const hero = () => sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero", name: "主角" });
+  const changes = () => ({
+    schema_version: 1,
+    kind: "state-changes",
+    changes: [
+      { chapter: 3, character: "hero", action: "add", entry: { kind: "skill", id: "japanese", level: 1, since_chapter: 3 } },
+      { chapter: 8, character: "hero", action: "set", entry: { kind: "skill", id: "japanese", level: 2, since_chapter: 8 } },
+      { chapter: 9, character: "hero", action: "add", entry: { kind: "condition", id: "wounded", severity: 2, since_chapter: 9 } },
+      { chapter: 10, character: "hero", action: "remove", kind: "condition", id: "wounded" },
+    ],
+  });
+
+  it("applies changes in chapter order", () => {
+    const doc = changes();
+    doc.changes.reverse();
+    const result = sim.replayChanges([hero()], doc, catalog);
+    const draft = result.drafts.get("hero");
+    assert.equal(draft.dynamic_traits.find((entry) => entry.id === "japanese").level, 2);
+    assert.equal(draft.dynamic_traits.some((entry) => entry.id === "wounded"), false);
+  });
+
+  it("reports drift against the on-disk state", () => {
+    const disk = hero();
+    const result = sim.replayChanges([disk], changes(), catalog);
+    const drift = sim.diffPerson(disk, result.drafts.get("hero"));
+    assert.ok(drift.some((item) => item.field.includes("japanese")));
+  });
+
+  it("rejects an unknown character", () => {
+    const doc = changes();
+    doc.changes[0].character = "nobody";
+    assert.throws(() => sim.replayChanges([hero()], doc, catalog), /未知角色/);
+  });
+
+  it("rejects a skill level the catalog does not define", () => {
+    const doc = changes();
+    doc.changes[0].entry.level = 99;
+    assert.throws(() => sim.replayChanges([hero()], doc, catalog), /不合法/);
+  });
+
+  it("warns when removing something that is not there", () => {
+    const doc = changes();
+    doc.changes = [{ chapter: 2, character: "hero", action: "remove", kind: "condition", id: "wounded" }];
+    const result = sim.replayChanges([hero()], doc, catalog);
+    assert.ok(result.warnings.some((line) => /不存在/.test(line)));
+  });
+});
