@@ -31,8 +31,8 @@ Status: Proposed
 - Phase 6 書級狀態 kind：schema 已齊。`book-config`、`candidate`、`settings-log`、`proposal` 都有 schema。
 - Phase 7 發布與分析：decided（defer）。`publish-profile`、`deconstruction-report`、`benchmark-report` 與短篇的 `short-settings`／`short-sections` 先不建 schema：它們是各 skill 的輸出或短篇根檔，格式仍隨流程變動；等對應 skill 先輸出穩定 JSON 再做，避免 schema 描述不存在的東西。
 - Phase 8 遷移工具：in progress。`outline_migrate.js`、`tracking_migrate.js`、`migrate-layout.js`、`settings-compile.js` 已存在；`artifact_migrate.js` 提供單一入口（預設乾跑、`--apply` 才寫、不傳 `--force`），目前只在 `story-long-write` 的部署內協調這四個步驟。
-- Phase 9 文件：in progress。`docs/DATA-CONTRACT.md` 與 `docs/reference/kinds.md` 已有（後者由 `scripts/build-kind-inventory.mjs` 產生，`docs:kinds:check` 防漂移）；每 skill 的 how-to 仍待做。
-- Phase 10 審計：in progress。本輪已跑 `check-oh-story-schemas`、`annotate-oh-story-schemas --check`、`docs:kinds:check`、`docs:api:check` 與 `pnpm verify`；`hai-audit-docs` 的完整文件審計仍待做。
+- Phase 9 文件：in progress。`docs/DATA-CONTRACT.md` 與 `docs/reference/kinds.md` 已有（後者由 `scripts/build-kind-inventory.mjs` 產生，`docs:kinds:check` 防漂移）；每個 `story*` skill 都有 input／output schema 與 I/O 契約（含 `story-world-builder`），其餘 how-to 內容仍待做。
+- Phase 10 審計：in progress。已跑 `check-oh-story-schemas`、`annotate-oh-story-schemas --check`、`docs:kinds:check`、`docs:api:check` 與 `pnpm verify`；並對 README、CONTRIBUTING、ARCHITECTURE、VALIDATION、RELEASING、DATA-CONTRACT 的指令與路徑宣稱做機械比對，修掉 `author_memory_commit` 的錯誤路徑與 `.mjs` 副檔名。`docs/VALIDATION.md` 的 `pnpm test:dsh:rc` 是 0.1.28 的歷史證據，該相容線已移除，待作者決定保留或改寫。
 
 下一個切片（Phase 3 的第一個）：
 

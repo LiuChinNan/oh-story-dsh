@@ -279,6 +279,10 @@
       "zh": "一個事件或效果成立所需的觸發條件，全部要滿足且不能寫成願望。",
       "en": "The trigger conditions an event or effect needs, all of which must hold and none a wish."
     },
+    "conflicts": {
+      "zh": "互相矛盾的設定或資料，保留原文待作者裁決。",
+      "en": "Conflicting settings or data, kept verbatim for the author to decide."
+    },
     "consent": {
       "zh": "場景中的同意狀態，小說可以寫模糊或非自願，但必須標記而不是默認。",
       "en": "The consent state of a scene: fiction may depict dubious or non-consent, but it must be marked rather than assumed."
@@ -383,6 +387,10 @@
     "default": {
       "zh": "沒有指定時採用的值，必須是安全且可解釋的。",
       "en": "The value used when nothing is specified, which must be safe and explainable."
+    },
+    "depth": {
+      "zh": "樹的層數，例如地點樹要有幾層。",
+      "en": "The number of levels in a tree, such as how deep a place tree goes."
     },
     "dialogue": {
       "zh": "角色說出口的話，與敘述分開，才能檢查誰在說、對誰說。",
@@ -1127,6 +1135,10 @@
       "zh": "道具設定，往往是場面調度與象徵的來源。",
       "en": "Prop settings, often the source of staging and symbolism."
     },
+    "protagonists": {
+      "zh": "主角群，一人一筆；陣列長度就是人數。",
+      "en": "The protagonist group, one entry per character; the length is the count."
+    },
     "psyche": {
       "zh": "角色的內在：性格、恐懼、欲望與表層人格。",
       "en": "A character's inside: personality, fears, desires and persona."
@@ -1232,6 +1244,10 @@
     "root": {
       "zh": "樹或目錄的根，所有相對路徑從它算起。",
       "en": "The root of a tree or directory, from which relative paths are measured."
+    },
+    "root_place": {
+      "zh": "世界的最上層地點，例如一所高中或一座城市。",
+      "en": "The top-level place of the world, such as a school or a city."
     },
     "rows": {
       "zh": "表格的列，每列是同一欄位的值。",
@@ -1372,6 +1388,10 @@
     "spec_language": {
       "zh": "設定、大綱與追蹤內容的敘述語言。",
       "en": "The narrative language of settings, outlines and tracking content."
+    },
+    "species": {
+      "zh": "種族，決定可繼承的特質與身體條件。",
+      "en": "A species, deciding inheritable traits and physical limits."
     },
     "stage": {
       "zh": "階段或位置，例如開篇、發展、高潮與收束。",

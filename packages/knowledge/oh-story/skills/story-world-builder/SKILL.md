@@ -4,6 +4,18 @@ version: 1.0.0
 description: "从一句需求搭出一个可写的故事世界：角色、派閥、地點樹與道具。觸發方式：/story-world-builder、「幫我建一所高中」「建立世界觀」「生成校園」「設定勢力」「做一組角色與道具」「world builder」或提供一段世界設定 prompt。"
 ---
 
+<!-- story-io-contract begin -->
+## JSON 輸入與輸出契約
+
+1. 先把作者的需求整理成 `story-world-builder-input` JSON（schema 在 `references/data/story-world-builder-input.schema.json`）。
+2. 缺欄位、型別不對，或值不在 enum 裡時，逐項問作者；不要猜，也不要先做再補。
+3. 用 `json-schema.js` 驗證輸入；不通過就停，回報缺什麼。
+4. 完成後只輸出 `story-world-builder-output` JSON（schema 在 `references/data/story-world-builder-output.schema.json`）；需要更多資訊時用 `status: needs_input` 並列 `questions`。
+5. 會改到書的結果先寫成 `story-proposal` 提案，`output.proposal_id` 指向它，`status: pending_accept`；只有作者 accept（全部或部分）後才套用，reject 的理由永久保留。
+6. 不要自己逐字判斷是否改到書：先跑 `node scripts/classify-change.mjs --input <change.json>`，`proposal_required: true` 就一定走提案。
+7. 純查詢或分析（不改書）可以直接輸出，不必提案。
+<!-- story-io-contract end -->
+
 # story-world-builder：從 prompt 搭世界
 
 你把一句世界設定拆成四層可驗證的資料：地點樹、派閥、角色、道具。輸出是 JSON 檔與一份白話摘要，不是散文大綱。

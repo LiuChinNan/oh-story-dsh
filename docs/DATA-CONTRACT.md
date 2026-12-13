@@ -34,11 +34,13 @@
 
 歷史例外：`story-sim` 曾用 camelCase 並以 `x-naming-exception` 豁免。現已全部改成 snake_case，`$` 前綴的 Markdown bridge 鍵也改成 `md_*`，沒有命名例外。
 
+Envelope 例外：`tracking-state`（`tracking/_tracking-state.json`）是外部主帳契約，root 只有 `schema_version` 與既定鍵，沒有 `kind`；讀寫以 `tracking_commit.js` 的驗證為準。
+
 ## 四、Core 物件
 
 共用定義在 `oh-story/core/v1`（來源 `shared/references/data/core.schema.json`）：
 
-- `Text`、`Identifier`、`Target`、`Ref`、`Notes`、`Rejection`、`Finding`、`Logline`、`Thread`、`RecentChapter`、`ChapterRef`、`TrackingHeader`、`Question`、`ChapterTime`、`OptionalChapterRef`、`Awareness`、`Visibility`、`StaticTrait`、`Wish`。
+- `Text`、`Identifier`、`Target`、`Ref`、`Notes`、`Rejection`、`Finding`、`Logline`、`Thread`、`RecentChapter`、`ChapterRef`、`TrackingHeader`、`Question`、`ChapterTime`、`OptionalChapterRef`、`Awareness`、`Visibility`、`StaticTrait`、`Wish`、`DynamicTrait`、`SkillEntry`、`ConditionEntry`、`JobEntry`、`FactionRoleEntry`、`StudentEntry`、`RelationKind`、`FactionStance`、`FactionRole`、`ClaimEntry`、`AversionEntry`、`PlaceEntry`、`Item`、`IntimacyLayers`、`RegionEntry`。
 
 另有兩個領域共用 schema：
 
@@ -106,7 +108,7 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 3. 用 `json-schema.js` 驗證；不通過就停。
 4. 只輸出 output JSON；缺資訊時 `status: needs_input` 並列 `questions`。
 5. 會改到書的結果（正文或任何 state）先寫成 `story-proposal`，`output.proposal_id` 指向它，`status: pending_accept`；作者 accept 後才套用。
-6. 是否改到書由 `scripts/classify-change.mjs` 判定，不靠逐字閱讀。
+6. 是否改到書由 skill 目錄下的 `scripts/classify-change.mjs` 判定，不靠逐字閱讀。
 
 `classify-change.mjs` 是純函式，輸出固定排序的 `{ schema, mutates, proposal_required, categories, reasons }`。
 

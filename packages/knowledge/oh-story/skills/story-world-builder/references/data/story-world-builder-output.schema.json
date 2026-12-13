@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/story-world-builder-output/v1",
+  "title": "story-world-builder output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "status",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+    },
+    "kind": {
+      "const": "story-world-builder-output",
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "needs_input",
+        "pending_accept",
+        "blocked"
+      ],
+      "description": "這次的處置狀態。 / The disposition of this run."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
+    },
+    "proposal_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "提案的 id；作者接受或否決的對象。 / The id of a proposal, the object the author accepts or rejects."
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "$ref": "oh-story/core/v1#/$defs/Question"
+      },
+      "description": "需要作者回答的問題清單，每一項都要能單獨回答。 / Questions for the author, each answerable on its own."
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "這次產生或更新的檔案路徑。 / Paths produced or updated by this run."
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "這次建立的物件數量，按層統計。 / How many objects this run created, per layer.",
+      "properties": {
+        "places": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "地點的數量。 / The number of places."
+        },
+        "factions": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "派閥的數量。 / The number of factions."
+        },
+        "characters": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "角色的數量。 / The number of characters."
+        },
+        "items": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "道具的數量。 / The number of items."
+        },
+        "species": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "種族的數量。 / The number of species."
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "互相矛盾的設定或資料，保留原文待作者裁決。 / Conflicting settings or data, kept verbatim for the author to decide."
+    }
+  }
+}
