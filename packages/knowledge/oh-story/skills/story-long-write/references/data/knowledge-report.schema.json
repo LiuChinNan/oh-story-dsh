@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/knowledge-report/v1",
+  "title": "Knowledge report",
+  "description": "A read-only projection of what is true, what each character knows and what the reader knows at one chapter.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "book_title", "chapter", "truth", "characters", "reader", "unresolved"],
+  "properties": {
+    "schema": {
+      "const": "knowledge-report/v1",
+      "description": "輸出封套的版本名。 / The version name of the output envelope."
+    },
+    "book_title": {
+      "type": "string",
+      "description": "書名，取自 tracking state。 / The book title, taken from the tracking state."
+    },
+    "chapter": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "報告截取的章號。 / The chapter the report is taken at."
+    },
+    "truth": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/TruthEvent" },
+      "description": "截至該章已建立的事實事件。 / Fact events established by that chapter."
+    },
+    "characters": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/CharacterKnowledge" },
+      "description": "每個角色的目前認知快照。 / The current knowledge snapshot of each character."
+    },
+    "reader": {
+      "$ref": "#/$defs/ReaderKnowledge",
+      "description": "讀者在該章已知與未知的事實。 / Facts the reader knows and does not know at that chapter."
+    },
+    "unresolved": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Unresolved" },
+      "description": "無法歸戶的來源條目，保留原文不猜。 / Source entries that could not be assigned, kept verbatim instead of guessed."
+    }
+  },
+  "$defs": {
+    "TruthEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "fact", "story_time", "revealed_at", "characters"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "事件 id。 / The event id."
+        },
+        "fact": {
+          "type": "string",
+          "description": "客觀事實原文。 / The objective fact as written."
+        },
+        "story_time": {
+          "type": ["string", "null"],
+          "description": "故事時間；未記載時為 null。 / The story time, or null when it is not recorded."
+        },
+        "revealed_at": {
+          "type": ["integer", "null"],
+          "description": "對讀者揭示的章號；未揭示時為 null。 / The chapter where the reader learns it, or null when unrevealed."
+        },
+        "characters": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "事件涉及的角色名。 / Names of the characters involved."
+        }
+      }
+    },
+    "CharacterKnowledge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "knowledge", "source", "as_of_chapter"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "角色名。 / The character name."
+        },
+        "knowledge": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "角色已知事項原文。 / What the character knows, as written."
+        },
+        "source": {
+          "type": "string",
+          "description": "資料來源路徑。 / The path of the source document."
+        },
+        "as_of_chapter": {
+          "type": ["integer", "null"],
+          "description": "快照的章號；快照是目前狀態時為 null。 / The snapshot chapter, or null when it is the current state."
+        }
+      }
+    },
+    "ReaderKnowledge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["known", "hidden"],
+      "properties": {
+        "known": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/RevealedFact" },
+          "description": "讀者已知的事實。 / Facts the reader knows."
+        },
+        "hidden": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/RevealedFact" },
+          "description": "讀者尚不知道的事實。 / Facts the reader does not know yet."
+        }
+      }
+    },
+    "RevealedFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "事件 id。 / The event id."
+        },
+        "text": {
+          "type": "string",
+          "description": "讀者視角的描述原文。 / The reader-facing description as written."
+        }
+      }
+    },
+    "Unresolved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "reason", "text"],
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "來源位置，例如 timeline.T002。 / The source location, such as timeline.T002."
+        },
+        "reason": {
+          "type": "string",
+          "description": "無法歸戶的原因。 / Why the entry could not be assigned."
+        },
+        "text": {
+          "type": "string",
+          "description": "原始值，保留不丟棄。 / The original value, kept rather than dropped."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,151 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { execPath } from "node:process";
+import { spawnSync } from "node:child_process";
+import { describe, it } from "node:test";
+
+const SCRIPT = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/knowledge_report.js");
+
+function run(args, cwd) {
+  return spawnSync(execPath, [SCRIPT, ...args], { cwd, encoding: "utf8" });
+}
+
+function write(book, rel, text) {
+  const file = join(book, rel);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, text, "utf8");
+  return file;
+}
+
+function state(overrides = {}) {
+  return {
+    schema_version: 4,
+    book_title: "測試書",
+    last_committed_chapter: 3,
+    imported_through_chapter: 0,
+    state_revision: 0,
+    context: {
+      position: { volume: "第一卷", volume_start_chapter: 1, story_time: "第三天", scene: "書房" },
+      long_term_constraints: [],
+      active_character_names: ["主角"],
+      continuity_risks: [],
+    },
+    characters: {
+      主角: {
+        identity: "劍客", location: "書房", goal: "找劍", state: "清醒",
+        abilities_resources: [], relationships: [], knowledge: ["知道 A", "誤信 B"], open_threads: ["未結 C"],
+      },
+      配角: {
+        identity: "書僮", location: "門口", goal: "送信", state: "疲累",
+        abilities_resources: [], relationships: [], knowledge: ["知道 C"], open_threads: [],
+      },
+    },
+    foreshadow: {},
+    timeline: {
+      T001: {
+        story_time: "第一天", objective_fact: "主角得到劍", reader_knowledge: "讀者看到劍",
+        reveal_status: "已揭示", reveal_chapter: 1, characters: ["主角"],
+        first_recorded_chapter: 1, updated_chapter: 1,
+      },
+      T002: {
+        story_time: "第三天", objective_fact: "配角藏起信", reader_knowledge: "讀者還不知道",
+        reveal_status: "未揭示", reveal_chapter: null, characters: ["配角"],
+        first_recorded_chapter: 3, updated_chapter: 3,
+      },
+    },
+    ...overrides,
+  };
+}
+
+function withBook(value, runFn) {
+  const book = mkdtempSync(join(tmpdir(), "knowledge-report-"));
+  try {
+    if (value !== null) write(book, "tracking/_tracking-state.json", JSON.stringify(value, null, 2) + "\n");
+    runFn(book);
+  } finally {
+    rmSync(book, { recursive: true, force: true });
+  }
+}
+
+function reportOf(book, args = []) {
+  const result = run(["--book", book, "--json", ...args], book);
+  return { ...result, report: result.stdout ? JSON.parse(result.stdout) : null };
+}
+
+describe("knowledge report", () => {
+  it("projects truth, characters and reader knowledge for one chapter", () => withBook(state(), (book) => {
+    const { status, report } = reportOf(book, ["--chapter", "3"]);
+    assert.equal(status, 0);
+    assert.equal(report.schema, "knowledge-report/v1");
+    assert.equal(report.chapter, 3);
+    assert.deepEqual(report.truth.map((item) => item.id), ["T001", "T002"]);
+    assert.deepEqual(report.characters.map((item) => item.id), ["主角", "配角"]);
+    assert.deepEqual(report.characters[0].knowledge, ["知道 A", "誤信 B"]);
+    assert.equal(report.characters[0].as_of_chapter, null);
+    assert.deepEqual(report.reader.known.map((item) => item.id), ["T001"]);
+    assert.deepEqual(report.reader.hidden.map((item) => item.id), ["T002"]);
+    assert.deepEqual(report.unresolved, []);
+  }));
+
+  it("filters truth by first recorded chapter", () => withBook(state(), (book) => {
+    const { report } = reportOf(book, ["--chapter", "1"]);
+    assert.deepEqual(report.truth.map((item) => item.id), ["T001"]);
+    assert.deepEqual(report.reader.hidden.map((item) => item.id), []);
+  }));
+
+  it("defaults to the last committed chapter", () => withBook(state(), (book) => {
+    const { report } = reportOf(book);
+    assert.equal(report.chapter, 3);
+  }));
+
+  it("is deterministic", () => withBook(state(), (book) => {
+    const first = run(["--book", book, "--json", "--chapter", "3"], book);
+    const second = run(["--book", book, "--json", "--chapter", "3"], book);
+    assert.equal(first.stdout, second.stdout);
+  }));
+
+  it("keeps malformed entries in unresolved instead of guessing", () => withBook(state({
+    timeline: {
+      T001: { objective_fact: "有劍", reveal_status: "已揭示", first_recorded_chapter: 1 },
+      T002: "不是物件",
+      T003: { story_time: "第二天", reveal_status: "未揭示", first_recorded_chapter: 2 },
+    },
+    characters: {
+      主角: { knowledge: ["知道 A", 42], open_threads: [] },
+      壞角色: "不是物件",
+    },
+  }), (book) => {
+    const { status, report } = reportOf(book, ["--chapter", "3"]);
+    assert.equal(status, 0);
+    const sources = report.unresolved.map((item) => item.source);
+    assert.ok(sources.includes("timeline.T002"));
+    assert.ok(sources.includes("timeline.T003.objective_fact"));
+    assert.ok(sources.includes("characters.主角.knowledge[1]"));
+    assert.ok(sources.includes("characters.壞角色"));
+    assert.deepEqual(report.characters[0].knowledge, ["知道 A"]);
+  }));
+
+  it("prints a human report without --json", () => withBook(state(), (book) => {
+    const result = run(["--book", book, "--chapter", "3"], book);
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /knowledge-report 測試書 第3章/);
+    assert.match(result.stdout, /T001/);
+  }));
+
+  it("exits 1 when the tracking state is missing or invalid", () => withBook(null, (book) => {
+    const missing = run(["--book", book, "--chapter", "1"], book);
+    assert.equal(missing.status, 1);
+    assert.equal(missing.stdout, "");
+    write(book, "tracking/_tracking-state.json", "{ not json\n");
+    const invalid = run(["--book", book, "--chapter", "1"], book);
+    assert.equal(invalid.status, 1);
+  }));
+
+  it("exits 2 on a usage error", () => withBook(state(), (book) => {
+    assert.equal(run(["--chapter", "1"], book).status, 2);
+    assert.equal(run(["--book", book, "--chapter", "x"], book).status, 2);
+    assert.equal(run(["--book", book, "--nope"], book).status, 2);
+  }));
+});

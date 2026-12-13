@@ -28,6 +28,7 @@
       "file": "scripts/json-schema.js",
       "consumers": [
         "story-bible",
+        "story-long-write",
         "story-proposal"
       ]
     },
