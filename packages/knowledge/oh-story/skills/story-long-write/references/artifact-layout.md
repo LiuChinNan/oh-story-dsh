@@ -2,7 +2,7 @@
 
 > 誰讀：任何會建立、讀取、改名書目錄的 skill 與腳本；story-setup 建專案、story-import 匯入、一次性遷移時必讀。
 > 權威性：目錄形狀以本檔為唯一權威。其他 skill 文件的路徑例子一律視為本檔的實例；與本檔衝突時以本檔為準，不得各自另立一套。
-> 可執行版本：`scripts/layout.js`（解析與建立）、`scripts/migrate-layout.js`（一次性改名）。
+> 可執行版本：`scripts/layout.js`（解析與建立）、`scripts/migrate-layout.js`（一次性改名）、`scripts/book_lint.js`（契約檢查，只讀）。
 
 ## 一、三種名字，三條規則
 

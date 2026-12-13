@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/frontmatter-character/v1",
+  "title": "Character card frontmatter",
+  "dir": "settings.characters",
+  "required": ["name"],
+  "allowed": ["name", "aliases", "role", "age", "gender", "status"],
+  "properties": {
+    "name": "string",
+    "aliases": "array",
+    "role": "enum:protagonist|antagonist|supporting|minor",
+    "age": "integer",
+    "gender": "enum:female|male|nonbinary|unknown",
+    "status": "string"
+  }
+}

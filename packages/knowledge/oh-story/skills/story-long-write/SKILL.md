@@ -49,6 +49,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 目录形状、设定档名与内容语言，一律以 [references/artifact-layout.md](references/artifact-layout.md) 为准：结构名（`settings/`、`outline/`、`chapters/`、`tracking/`、`benchmarks/`、`deconstructions/`）固定英文，只有书名目录保留任意语言；设定档名默认英文，可由 `spec_file_names` 切到 zh-CN／zh-TW；设定／大纲／追踪三层的叙述语言由书内 `.story/config.json` 的 `spec_language` 决定（`en`／`zh-CN`／`zh-TW`，缺省 `zh-CN`）。
 
 - 解析与建立走 `node {skill 根}/scripts/layout.js`；一次性改名走 `node {skill 根}/scripts/migrate-layout.js --project {书目录}`（默认乾跑，加 `--apply` 才动磁盘）。
+- 契约检查走 `node {skill 根}/scripts/book_lint.js --project {书目录}`：只读不改名，有 error 才非零退出；旧书先 `--baseline` 存档，再用 `--diff` 只挡新增问题，`--allow <规则>:<理由>` 放行已知项。
 - 读写规则：读取英文名优先，其次繁中旧名，再次简中旧名；写入只写英文名，不新建旧名。symlink 层（例如指到 `wiki-root/raw/` 的 `settings/`）只报告、不改名。
 - 本文件与 flow-* 手册里的路径例子正在分批换成英文树；例子与本契约不一致时，以契约与解析器为准。
 

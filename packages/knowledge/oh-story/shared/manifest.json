@@ -32,6 +32,51 @@
       ]
     },
     {
+      "file": "scripts/book_lint.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review",
+        "story-short-write"
+      ]
+    },
+    {
+      "file": "references/data/frontmatter/character.json",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review",
+        "story-short-write"
+      ]
+    },
+    {
+      "file": "references/data/frontmatter/faction.json",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review",
+        "story-short-write"
+      ]
+    },
+    {
+      "file": "references/data/frontmatter/premise.json",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review",
+        "story-short-write"
+      ]
+    },
+    {
+      "file": "references/data/frontmatter/world.json",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review",
+        "story-short-write"
+      ]
+    },
+    {
       "file": "references/data/core.schema.json",
       "consumers": [
         "story",

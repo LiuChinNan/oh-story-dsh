@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/frontmatter-faction/v1",
+  "title": "Faction card frontmatter",
+  "dir": "settings.factions",
+  "required": ["name"],
+  "allowed": ["name", "type", "status"],
+  "properties": {
+    "name": "string",
+    "type": "string",
+    "status": "string"
+  }
+}
