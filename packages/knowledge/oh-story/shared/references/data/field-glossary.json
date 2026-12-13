@@ -734,6 +734,10 @@
       "zh": "一個概念的分層，例如表面、對照與隱藏。",
       "en": "The layers of a concept, such as surface, contrast and hidden."
     },
+    "layout": {
+      "zh": "磁碟版面形狀，例如書目錄與工作區的固定結構名。",
+      "en": "The on-disk layout shape, such as the fixed structural names of a book and a workspace."
+    },
     "learned_at": {
       "zh": "角色得知某件事的時間點，通常包含章與故事時間。",
       "en": "When a character learned something, usually a chapter plus story time."
@@ -1360,6 +1364,14 @@
     "source": {
       "zh": "資料或事件的來源，可以是檔案、章節或外部工具。",
       "en": "The source of data or an event, which may be a file, a chapter or an external tool."
+    },
+    "spec_file_names": {
+      "zh": "設定檔名的語言：en、zh-CN 或 zh-TW。",
+      "en": "The language of spec file names: en, zh-CN or zh-TW."
+    },
+    "spec_language": {
+      "zh": "設定、大綱與追蹤內容的敘述語言。",
+      "en": "The narrative language of settings, outlines and tracking content."
     },
     "stage": {
       "zh": "階段或位置，例如開篇、發展、高潮與收束。",

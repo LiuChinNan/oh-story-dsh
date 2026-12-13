@@ -1,0 +1,89 @@
+# Kind 清單
+
+> 本檔由 `node scripts/build-kind-inventory.mjs` 從所有 `*.schema.json` 的 `$id` 產生；不要手改，`--check` 會抓漂移。
+> 家族與用途見 `docs/DATA-CONTRACT.md`。
+
+共 82 個 kind。
+
+- `adult-scene`：`skills/story-proposal/references/data/adult-scene.schema.json`
+- `bible`：`skills/story-bible/references/data/bible.schema.json`
+- `bible-output`：`skills/story-bible/references/data/bible-output.schema.json`
+- `book-config`：`skills/story-proposal/references/data/book-config.schema.json`
+- `book-outline`：`skills/story-proposal/references/data/book-outline.schema.json`
+- `candidate`：`skills/story-proposal/references/data/candidate.schema.json`
+- `catalog`：`skills/story-long-write/references/data/story-sim/catalog.schema.json`
+- `chapter-card`：`skills/story-proposal/references/data/chapter-card.schema.json`
+- `character`：`skills/story-proposal/references/data/character.schema.json`
+- `concept`：`skills/story-concept/references/data/concept.schema.json`
+- `core`（19 份副本）：`shared/references/data/core.schema.json` 等 19 份
+- `document`：`skills/story-proposal/references/data/document.schema.json`
+- `faction`：`skills/story-proposal/references/data/faction.schema.json`
+- `image-prompt-set`：`skills/story-proposal/references/data/image-prompt-set.schema.json`
+- `knowledge-report`：`skills/story-long-write/references/data/knowledge-report.schema.json`
+- `person-state`：`skills/story-long-write/references/data/story-sim/person-state.schema.json`
+- `premise`：`skills/story-proposal/references/data/premise.schema.json`
+- `presets`：`skills/story-long-write/references/data/presets/presets.schema.json`
+- `proposal`：`skills/story-proposal/references/data/proposal.schema.json`
+- `proposal-input`：`skills/story-proposal/references/data/proposal-input.schema.json`
+- `prose-style`：`skills/story-proposal/references/data/prose-style.schema.json`
+- `relationship-map`：`skills/story-proposal/references/data/relationship-map.schema.json`
+- `scene-plan`：`skills/story-proposal/references/data/scene-plan.schema.json`
+- `setting-index`：`skills/story-bible/references/data/setting-index.schema.json`
+- `settings-log`：`skills/story-proposal/references/data/settings-log.schema.json`
+- `story-assets-input`：`skills/story-assets/references/data/story-assets-input.schema.json`
+- `story-assets-output`：`skills/story-assets/references/data/story-assets-output.schema.json`
+- `story-bible-input`：`skills/story-bible/references/data/story-bible-input.schema.json`
+- `story-bible-output`：`skills/story-bible/references/data/story-bible-output.schema.json`
+- `story-concept-input`：`skills/story-concept/references/data/story-concept-input.schema.json`
+- `story-concept-output`：`skills/story-concept/references/data/story-concept-output.schema.json`
+- `story-cover-input`：`skills/story-cover/references/data/story-cover-input.schema.json`
+- `story-cover-output`：`skills/story-cover/references/data/story-cover-output.schema.json`
+- `story-deslop-input`：`skills/story-deslop/references/data/story-deslop-input.schema.json`
+- `story-deslop-output`：`skills/story-deslop/references/data/story-deslop-output.schema.json`
+- `story-illustrate-input`：`skills/story-illustrate/references/data/story-illustrate-input.schema.json`
+- `story-illustrate-output`：`skills/story-illustrate/references/data/story-illustrate-output.schema.json`
+- `story-image-prompts-input`：`skills/story-image-prompts/references/data/story-image-prompts-input.schema.json`
+- `story-image-prompts-output`：`skills/story-image-prompts/references/data/story-image-prompts-output.schema.json`
+- `story-import-input`：`skills/story-import/references/data/story-import-input.schema.json`
+- `story-import-output`：`skills/story-import/references/data/story-import-output.schema.json`
+- `story-input`：`skills/story/references/data/story-input.schema.json`
+- `story-long-analyze-input`：`skills/story-long-analyze/references/data/story-long-analyze-input.schema.json`
+- `story-long-analyze-output`：`skills/story-long-analyze/references/data/story-long-analyze-output.schema.json`
+- `story-long-scan-input`：`skills/story-long-scan/references/data/story-long-scan-input.schema.json`
+- `story-long-scan-output`：`skills/story-long-scan/references/data/story-long-scan-output.schema.json`
+- `story-long-write-input`：`skills/story-long-write/references/data/story-long-write-input.schema.json`
+- `story-long-write-output`：`skills/story-long-write/references/data/story-long-write-output.schema.json`
+- `story-output`：`skills/story/references/data/story-output.schema.json`
+- `story-proposal-input`：`skills/story-proposal/references/data/story-proposal-input.schema.json`
+- `story-proposal-output`：`skills/story-proposal/references/data/story-proposal-output.schema.json`
+- `story-publish-input`：`skills/story-publish/references/data/story-publish-input.schema.json`
+- `story-publish-output`：`skills/story-publish/references/data/story-publish-output.schema.json`
+- `story-review-input`：`skills/story-review/references/data/story-review-input.schema.json`
+- `story-review-output`：`skills/story-review/references/data/story-review-output.schema.json`
+- `story-setup-input`：`skills/story-setup/references/data/story-setup-input.schema.json`
+- `story-setup-output`：`skills/story-setup/references/data/story-setup-output.schema.json`
+- `story-short-analyze-input`：`skills/story-short-analyze/references/data/story-short-analyze-input.schema.json`
+- `story-short-analyze-output`：`skills/story-short-analyze/references/data/story-short-analyze-output.schema.json`
+- `story-short-scan-input`：`skills/story-short-scan/references/data/story-short-scan-input.schema.json`
+- `story-short-scan-output`：`skills/story-short-scan/references/data/story-short-scan-output.schema.json`
+- `story-short-write-input`：`skills/story-short-write/references/data/story-short-write-input.schema.json`
+- `story-short-write-output`：`skills/story-short-write/references/data/story-short-write-output.schema.json`
+- `story-sim`：`skills/story-long-write/references/data/story-sim/story-sim.schema.json`
+- `synopsis`：`skills/story-proposal/references/data/synopsis.schema.json`
+- `tracking`：`skills/story-proposal/references/data/tracking.schema.json`
+- `tracking-character`：`skills/story-proposal/references/data/tracking-character.schema.json`
+- `tracking-character-state`：`skills/story-proposal/references/data/tracking-character-state.schema.json`
+- `tracking-context`：`skills/story-proposal/references/data/tracking-context.schema.json`
+- `tracking-event`：`skills/story-proposal/references/data/tracking-event.schema.json`
+- `tracking-foreshadow`：`skills/story-proposal/references/data/tracking-foreshadow.schema.json`
+- `tracking-knowledge`：`skills/story-proposal/references/data/tracking-knowledge.schema.json`
+- `tracking-open-thread`：`skills/story-proposal/references/data/tracking-open-thread.schema.json`
+- `tracking-promise`：`skills/story-proposal/references/data/tracking-promise.schema.json`
+- `tracking-record`：`skills/story-proposal/references/data/tracking-record.schema.json`
+- `tracking-relation`：`skills/story-proposal/references/data/tracking-relation.schema.json`
+- `tracking-secret`：`skills/story-proposal/references/data/tracking-secret.schema.json`
+- `tracking-state`：`skills/story-proposal/references/data/tracking-state.schema.json`
+- `tracking-timeline`：`skills/story-proposal/references/data/tracking-timeline.schema.json`
+- `visual-setting`：`skills/story-proposal/references/data/visual-setting.schema.json`
+- `volume-outline`：`skills/story-proposal/references/data/volume-outline.schema.json`
+- `world`：`skills/story-proposal/references/data/world.schema.json`

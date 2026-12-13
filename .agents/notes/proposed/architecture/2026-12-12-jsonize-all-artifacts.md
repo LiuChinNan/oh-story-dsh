@@ -25,14 +25,14 @@ Status: Proposed
 - Phase 0 契約與規則：done。`AGENTS.md` 的資料與介面契約；JSON I/O 契約筆記。
 - Phase 1 核心工具：done。`shared/scripts/json-schema.js`、共用 manifest、`assets:check:shared`。
 - Phase 2 新 skill：done。`story-proposal`（提案、pool、materialize）；`story-bible`（索引、檢查）。
-- Phase 3 設定層 kind：in progress。已有 `character`、`faction`、`world` schema；`premise`、`synopsis`、`style`、`relationships`、`visual-assets`、`visual-prompts` 待做。`volume-outline` schema 已先行建立。
-- Phase 4 大綱層 kind：next。`outline-book`、`volume-outline`（含 `$defs.event`）、`outline-chapter`、`outline-storyboard`。
-- Phase 5 追蹤層 kind：migrate。`tracking-state`、`tracking-context`、`tracking-foreshadow`、`tracking-record`、`tracking-character`、`tracking-timeline`、`tracking-personal`。
-- Phase 6 書級狀態 kind：migrate。`book-config`、`candidate`、`settings-log`、`proposal`。
-- Phase 7 發布與分析：decide。`publish-profile`、`deconstruction-report`、`benchmark-report`、短篇的 `short-settings`／`short-sections`。
-- Phase 8 遷移工具：pending。一次乾跑、一次套用、衝突不覆蓋。
-- Phase 9 文件：pending。`docs/DATA-CONTRACT.md`、`docs/reference/kinds.md`、每 skill 的 how-to。
-- Phase 10 審計：pending。`hai-audit-docs` 查文件與 schema 的矛盾；`pnpm verify`。
+- Phase 3 設定層 kind：in progress。九個 kind 的 schema 都已存在於 `story-proposal/references/data/`（`character`、`faction`、`world`、`premise`、`synopsis`、`prose-style`、`relationship-map`、`visual-setting`、`image-prompt-set`）；剩下的是讀寫相容、pool 測試與遷移。`volume-outline` schema 也已建立。
+- Phase 4 大綱層 kind：done。`book-outline`、`volume-outline`、`chapter-card`（章綱）、`scene-plan`（分鏡）schema 已齊；`outline_migrate.js` 會把章綱與分鏡 Markdown 轉成這兩種 JSON。
+- Phase 5 追蹤層 kind：schema 已齊（`tracking-state`、`tracking-context`、`tracking-foreshadow`、`tracking-record`、`tracking-character`、`tracking-timeline`，個人狀態對應 `person-state`）。`tracking_migrate.js` 已能轉換 Markdown，`artifact_migrate.js` 是入口；實際書稿的套用由作者決定。
+- Phase 6 書級狀態 kind：schema 已齊。`book-config`、`candidate`、`settings-log`、`proposal` 都有 schema。
+- Phase 7 發布與分析：decided（defer）。`publish-profile`、`deconstruction-report`、`benchmark-report` 與短篇的 `short-settings`／`short-sections` 先不建 schema：它們是各 skill 的輸出或短篇根檔，格式仍隨流程變動；等對應 skill 先輸出穩定 JSON 再做，避免 schema 描述不存在的東西。
+- Phase 8 遷移工具：in progress。`outline_migrate.js`、`tracking_migrate.js`、`migrate-layout.js`、`settings-compile.js` 已存在；`artifact_migrate.js` 提供單一入口（預設乾跑、`--apply` 才寫、不傳 `--force`），目前只在 `story-long-write` 的部署內協調這四個步驟。
+- Phase 9 文件：in progress。`docs/DATA-CONTRACT.md` 與 `docs/reference/kinds.md` 已有（後者由 `scripts/build-kind-inventory.mjs` 產生，`docs:kinds:check` 防漂移）；每 skill 的 how-to 仍待做。
+- Phase 10 審計：in progress。本輪已跑 `check-oh-story-schemas`、`annotate-oh-story-schemas --check`、`docs:kinds:check`、`docs:api:check` 與 `pnpm verify`；`hai-audit-docs` 的完整文件審計仍待做。
 
 下一個切片（Phase 3 的第一個）：
 

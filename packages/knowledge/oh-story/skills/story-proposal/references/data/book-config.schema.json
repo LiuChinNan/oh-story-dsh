@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/book-config/v1",
+  "title": "book configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+    },
+    "kind": {
+      "const": "book-config",
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+    },
+    "layout": {
+      "const": "en",
+      "description": "磁碟版面形狀，例如書目錄與工作區的固定結構名。 / The on-disk layout shape, such as the fixed structural names of a book and a workspace."
+    },
+    "spec_language": {
+      "enum": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ],
+      "description": "設定、大綱與追蹤內容的敘述語言。 / The narrative language of settings, outlines and tracking content."
+    },
+    "spec_file_names": {
+      "enum": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ],
+      "description": "設定檔名的語言：en、zh-CN 或 zh-TW。 / The language of spec file names: en, zh-CN or zh-TW."
+    }
+  }
+}
