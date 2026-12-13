@@ -56,6 +56,7 @@ const CATALOG_FILES = {
   factions: 'factions.json',
   places: 'places.json',
   items: 'items.json',
+  species: 'species.json',
 };
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -379,6 +380,7 @@ function loadCatalog(dataDir = DEFAULT_DATA_DIR) {
   catalog.factions = Array.isArray(docs.factions.factions) ? docs.factions.factions : [];
   catalog.places = Array.isArray(docs.places.places) ? docs.places.places : [];
   catalog.items = Array.isArray(docs.items.items) ? docs.items.items : [];
+  catalog.species = Array.isArray(docs.species.species) ? docs.species.species : [];
   catalog.desireIds = new Set(catalog.desires.map((item) => item.id));
   catalog.intimacyIds = new Set(catalog.intimacy.map((item) => item.id));
   catalog.intimacyAxes = Array.isArray(docs.intimacy.axes) ? docs.intimacy.axes : [];
@@ -387,6 +389,7 @@ function loadCatalog(dataDir = DEFAULT_DATA_DIR) {
   catalog.factionIds = new Set(catalog.factions.map((item) => item.id));
   catalog.placeIds = new Set(catalog.places.map((item) => item.id));
   catalog.itemIds = new Set(catalog.items.map((item) => item.id));
+  catalog.speciesById = new Map(catalog.species.map((item) => [item.id, item]));
   catalog.desireById = new Map(catalog.desires.map((item) => [item.id, item]));
   catalog.calendarById = new Map(catalog.calendar.map((item) => [item.id, item]));
   catalog.factionById = new Map(catalog.factions.map((item) => [item.id, item]));
@@ -772,6 +775,7 @@ function validateCatalog(catalog) {
   checkUniqueIds(catalog.decisions, 'decisions', errors);
   checkUniqueIds(catalog.places, 'places', errors);
   checkUniqueIds(catalog.items, 'items', errors);
+  checkUniqueIds(catalog.species, 'species', errors);
 
   validateTraits(catalog, errors, warnings);
   validateSkills(catalog, errors);
@@ -782,6 +786,8 @@ function validateCatalog(catalog) {
   validateCalendar(catalog, errors, warnings);
   validatePlaces(catalog, errors);
   validateItems(catalog, errors);
+  validateSpecies(catalog, errors);
+  validateFactions(catalog, errors);
 
   const used = referencedIds(catalog);
   for (const trait of catalog.traits) {
@@ -806,7 +812,7 @@ function validateCatalog(catalog) {
 
 const ABILITY_NAMES = ['diplomacy', 'martial', 'stewardship', 'intrigue', 'learning', 'prowess'];
 const SKILL_GROUPS = new Set(['social', 'combat', 'knowledge', 'survival']);
-const DYNAMIC_TRAIT_KINDS = new Set(['skill', 'condition', 'job', 'faction-role', 'student', 'location', 'place', 'claim', 'aversion']);
+const DYNAMIC_TRAIT_KINDS = new Set(['skill', 'condition', 'job', 'faction-role', 'student', 'region', 'place', 'claim', 'aversion']);
 const FACTION_ROLES = new Set(['leader', 'officer', 'member']);
 const VISIBILITIES = new Set(['public', 'secret']);
 const AWARENESSES = new Set(['known', 'subconscious', 'denied']);
@@ -862,28 +868,57 @@ function validatePlaces(catalog, errors) {
   }
 }
 
+function validateItemParty(item, field, errors, where) {
+  const party = item[field];
+  if (party === undefined) return;
+  if (!isObject(party)) {
+    collect(errors, 'schema', where + '.' + field, '必須是 {kind, id}');
+    return;
+  }
+  if (!['character', 'faction'].includes(party.kind)) {
+    collect(errors, 'schema', where + '.' + field, 'kind 必須是 character 或 faction');
+  }
+  if (party.kind === 'character' && (typeof party.id !== 'string' || !SLUG_RE.test(party.id))) {
+    collect(errors, 'schema', where + '.' + field, 'character 的 id 必須是小寫 slug');
+  } else if (party.kind === 'faction' && (typeof party.id !== 'string' || !ID_RE.test(party.id))) {
+    collect(errors, 'schema', where + '.' + field, 'faction 的 id 必須是小寫 id');
+  }
+}
+
 function validateItems(catalog, errors) {
   for (const item of catalog.items) {
     const where = 'items/' + item.id;
-    if (item.holder !== undefined) {
-      if (!isObject(item.holder)) {
-        collect(errors, 'schema', where + '.holder', '必須是 {kind, id}');
-      } else {
-        if (!['character', 'faction'].includes(item.holder.kind)) {
-          collect(errors, 'schema', where + '.holder', 'kind 必須是 character 或 faction');
-        }
-        if (item.holder.kind === 'character' && (typeof item.holder.id !== 'string' || !SLUG_RE.test(item.holder.id))) {
-          collect(errors, 'schema', where + '.holder', 'character 的 id 必須是小寫 slug');
-        } else if (item.holder.kind === 'faction' && (typeof item.holder.id !== 'string' || !ID_RE.test(item.holder.id))) {
-          collect(errors, 'schema', where + '.holder', 'faction 的 id 必須是小寫 id');
-        }
-      }
-    }
+    validateItemParty(item, 'holder', errors, where);
+    validateItemParty(item, 'owner', errors, where);
     if (item.integrity !== undefined && (!isInt(item.integrity) || item.integrity < 0 || item.integrity > 100)) {
       collect(errors, 'schema', where + '.integrity', '必須是 0..100 的整數');
     }
     if (item.since_chapter !== undefined && (!isInt(item.since_chapter) || item.since_chapter < 0)) {
       collect(errors, 'schema', where + '.since_chapter', '必須是 >= 0 的整數');
+    }
+  }
+}
+function validateSpecies(catalog, errors) {
+  for (const species of catalog.species) {
+    const where = 'species/' + species.id;
+    if (typeof species.name !== 'string' || !species.name.trim()) collect(errors, 'schema', where, '缺少 name');
+    const seen = new Set();
+    for (const id of species.grants_traits || []) {
+      if (!catalog.traitIds.has(id)) collect(errors, 'unknown-ref', where, '未知特質：' + id);
+      if (seen.has(id)) collect(errors, 'duplicate', where, '特質重複：' + id);
+      seen.add(id);
+    }
+  }
+}
+
+function validateFactions(catalog, errors) {
+  for (const faction of catalog.factions) {
+    const where = 'factions/' + faction.id;
+    const seen = new Set();
+    for (const id of faction.grants_traits || []) {
+      if (!catalog.traitIds.has(id)) collect(errors, 'unknown-ref', where, '未知特質：' + id);
+      if (seen.has(id)) collect(errors, 'duplicate', where, '特質重複：' + id);
+      seen.add(id);
     }
   }
 }
@@ -961,41 +996,10 @@ function validatePersonState(state, catalog) {
       }
     }
   }
-  if (state.intimacy !== undefined && state.intimacy !== null) {
-    if (!isObject(state.intimacy)) {
-      collect(errors, 'schema', where + '.intimacy', '必須是物件或 null');
-    } else {
-      if (!catalog.intimacyIds.has(state.intimacy.profile)) {
-        collect(errors, 'unknown-ref', where + '.intimacy', '未知性欲類型：' + state.intimacy.profile);
-      }
-      if (state.intimacy.level !== undefined && (!isInt(state.intimacy.level) || state.intimacy.level < 0 || state.intimacy.level > 100)) {
-        collect(errors, 'schema', where + '.intimacy.level', '必須是 0..100 的整數');
-      }
-      if (state.intimacy.axes !== undefined) {
-        if (!isObject(state.intimacy.axes)) {
-          collect(errors, 'schema', where + '.intimacy.axes', '必須是物件');
-        } else {
-          for (const [id, value] of Object.entries(state.intimacy.axes)) {
-            if (!catalog.intimacyAxisIds.has(id)) collect(errors, 'unknown-ref', where + '.intimacy.axes', '未知軸向：' + id);
-            if (!isInt(value) || value < 0 || value > 10) collect(errors, 'schema', where + '.intimacy.axes.' + id, '必須是 0..10 的整數');
-          }
-        }
-      }
-      if (state.intimacy.layers !== undefined) {
-        if (!isObject(state.intimacy.layers)) {
-          collect(errors, 'schema', where + '.intimacy.layers', '必須是物件');
-        } else {
-          for (const [layer, axis] of Object.entries(state.intimacy.layers)) {
-            if (!['core', 'contrast', 'hidden'].includes(layer)) collect(errors, 'schema', where + '.intimacy.layers', '未知層級：' + layer);
-            if (!catalog.intimacyAxisIds.has(axis)) collect(errors, 'unknown-ref', where + '.intimacy.layers', '未知軸向：' + axis);
-          }
-        }
-      }
-      if (!isInt(state.age) || state.age < 18) {
-        collect(errors, 'adult-only', where + '.intimacy', '性欲類型只適用於年滿 18 歲的角色');
-      }
-    }
+  if (state.species !== undefined && !catalog.speciesById.has(state.species)) {
+    collect(errors, 'unknown-ref', where + '.species', '未知種族：' + state.species);
   }
+
   if (state.wishes !== undefined) {
     if (!Array.isArray(state.wishes)) {
       collect(errors, 'schema', where + '.wishes', '必須是陣列');
@@ -1095,7 +1099,7 @@ function validatePersonState(state, catalog) {
       if (entry.visibility !== undefined && !VISIBILITIES.has(entry.visibility)) {
         collect(errors, 'schema', entryWhere, 'visibility 必須是 public 或 secret');
       }
-      if (entry.until_chapter === undefined && (entry.kind === 'location' || entry.kind === 'place')) {
+      if (entry.until_chapter === undefined && (entry.kind === 'region' || entry.kind === 'place')) {
         activeKinds.set(entry.kind, (activeKinds.get(entry.kind) || 0) + 1);
         if (activeKinds.get(entry.kind) > 1) {
           collect(errors, 'duplicate', entryWhere, entry.kind + ' 同一時間只能有一個生效中的條目');
@@ -1241,6 +1245,42 @@ function validatePersonState(state, catalog) {
       }
       if (!isInt(relation.attitude) || relation.attitude < -100 || relation.attitude > 100) {
         collect(errors, 'schema', where + '.relations', 'attitude 必須是 -100..100 的整數');
+      }
+      if (relation.intimacy !== undefined) {
+        const intimacy = relation.intimacy;
+        if (!isObject(intimacy)) {
+          collect(errors, 'schema', where + '.relations.intimacy', '必須是物件');
+        } else {
+          if (intimacy.intimacy_profile !== undefined && !catalog.intimacyIds.has(intimacy.intimacy_profile)) {
+            collect(errors, 'unknown-ref', where + '.relations.intimacy', '未知性欲類型：' + intimacy.intimacy_profile);
+          }
+          if (intimacy.level !== undefined && (!isInt(intimacy.level) || intimacy.level < 0 || intimacy.level > 100)) {
+            collect(errors, 'schema', where + '.relations.intimacy', 'level 必須是 0..100 的整數');
+          }
+          if (intimacy.axes !== undefined) {
+            if (!isObject(intimacy.axes)) {
+              collect(errors, 'schema', where + '.relations.intimacy', 'axes 必須是物件');
+            } else {
+              for (const [axis, value] of Object.entries(intimacy.axes)) {
+                if (!catalog.intimacyAxisIds.has(axis)) collect(errors, 'unknown-ref', where + '.relations.intimacy', '未知軸向：' + axis);
+                if (!isInt(value) || value < 0 || value > 10) collect(errors, 'schema', where + '.relations.intimacy', '軸向必須是 0..10 的整數');
+              }
+            }
+          }
+          if (intimacy.layers !== undefined) {
+            if (!isObject(intimacy.layers)) {
+              collect(errors, 'schema', where + '.relations.intimacy', 'layers 必須是物件');
+            } else {
+              for (const [layer, axis] of Object.entries(intimacy.layers)) {
+                if (!['core', 'contrast', 'hidden'].includes(layer)) collect(errors, 'schema', where + '.relations.intimacy', '未知層級：' + layer);
+                if (!catalog.intimacyAxisIds.has(axis)) collect(errors, 'unknown-ref', where + '.relations.intimacy', '未知軸向：' + axis);
+              }
+            }
+          }
+          if (!isInt(state.age) || state.age < 18) {
+            collect(errors, 'adult-only', where + '.relations.intimacy', '親密關係只適用於年滿 18 歲的角色');
+          }
+        }
       }
       if (relation.kind !== undefined && !RELATION_KINDS.includes(relation.kind)) {
         collect(errors, 'schema', where + '.relations', '未知關係種類：' + relation.kind);
@@ -1500,10 +1540,6 @@ function generateNpc(catalog, options = {}) {
     };
   }
 
-  const intimacy = age >= 18 && catalog.intimacy.length
-    ? { profile: pick(rng, catalog.intimacy).id, level: randInt(rng, 20, 80) }
-    : null;
-
   const wishes = [];
   const ownedSkills = new Set(dynamicTraits.filter((entry) => entry.kind === 'skill').map((entry) => entry.id));
   const wishSkill = shuffle(rng, catalog.skills).find((item) => !ownedSkills.has(item.id));
@@ -1522,12 +1558,12 @@ function generateNpc(catalog, options = {}) {
     character: slug,
     name,
     age,
+    ...(catalog.species.length ? { species: pick(rng, catalog.species).id } : {}),
     abilities,
     dynamic_traits: dynamicTraits,
     static_traits: traits,
     wishes,
     desires,
-    intimacy,
     health: randInt(rng, 70, 100),
     stress: randInt(rng, 0, 40),
     appearance,
@@ -2158,6 +2194,33 @@ function resolveSkill(catalog, id, level) {
   return skill.name + ' L' + level + (step ? '：' + step.effect : '');
 }
 
+/**
+ * Traits a character effectively has: their own static traits plus what they
+ * inherit from species and current faction roles. Inheritance is derived, so
+ * leaving a faction loses its traits without deleting anything.
+ */
+function effectiveTraits(person, catalog) {
+  const sources = new Map();
+  const add = (id, source) => {
+    if (typeof id !== 'string') return;
+    if (!sources.has(id)) sources.set(id, []);
+    if (!sources.get(id).includes(source)) sources.get(id).push(source);
+  };
+  for (const entry of person.static_traits || []) add(isObject(entry) ? entry.id : entry, 'static');
+  if (typeof person.species === 'string') {
+    const species = catalog.speciesById.get(person.species);
+    for (const id of (species && species.grants_traits) || []) add(id, 'species:' + person.species);
+  }
+  for (const entry of person.dynamic_traits || []) {
+    if (entry.kind !== 'faction-role') continue;
+    const faction = catalog.factionById.get(entry.id);
+    for (const id of (faction && faction.grants_traits) || []) add(id, 'faction:' + entry.id);
+  }
+  return [...sources.entries()].map(([id, from]) => ({
+    id, from, name: catalog.traitById.get(id)?.name || id,
+  }));
+}
+
 /** A compact, resolved brief of current cast state and the planned beats. */
 function buildBrief(plan, catalog, people) {
   const lines = [
@@ -2171,6 +2234,11 @@ function buildBrief(plan, catalog, people) {
       return resolveTrait(catalog, id) + marks;
     });
     lines.push('  特質：' + (statics.join('、') || '無'));
+    const inherited = effectiveTraits(person, catalog)
+      .filter((item) => item.from.some((source) => source !== 'static'));
+    if (inherited.length) {
+      lines.push('  繼承：' + inherited.map((item) => item.name + '（' + item.from.join('、') + '）').join('、'));
+    }
     const current = (person.dynamic_traits || []).map((entry) => {
       if (entry.kind === 'skill') {
         return resolveSkill(catalog, entry.id, entry.level) + (entry.visibility === 'secret' ? '（秘密）' : '');
@@ -2180,7 +2248,7 @@ function buildBrief(plan, catalog, people) {
         return '派閥：' + (faction ? faction.name : entry.id) + '/' + entry.role + '（' + (entry.visibility || 'public') + '）';
       }
       if (entry.kind === 'place') return '場景：' + entry.id;
-      if (entry.kind === 'location') return '地點：' + entry.id;
+      if (entry.kind === 'region') return '地點：' + entry.id;
       if (entry.kind === 'student') return '學生：' + entry.stage + ' ' + entry.year + ' 年';
       if (entry.kind === 'job') return '工作：' + entry.id;
       if (entry.kind === 'condition') return '狀態：' + entry.id + ' ' + entry.severity;
@@ -2239,6 +2307,7 @@ function buildBrief(plan, catalog, people) {
       : factionIds.has(item.holder.id);
     if (!held) continue;
     const parts = [item.name + '（' + item.id + '）', item.category, '持有 ' + item.holder.kind + ':' + item.holder.id];
+    if (isObject(item.owner)) parts.push('所有 ' + item.owner.kind + ':' + item.owner.id);
     if (isInt(item.integrity)) parts.push('完好 ' + item.integrity);
     if (item.description) parts.push(item.description);
     lines.push('道具：' + parts.join('／'));
@@ -2541,6 +2610,7 @@ const USAGE = [
   '  node story-sim.js check-state <file-or-dir> [--data <dir>] [--json]',
   '  node story-sim.js catalog [--data <dir>] [--json]',
   '  node story-sim.js registry [--data <dir>] [--json]',
+  '  node story-sim.js effective --states <dir> [--json]',
   '  node story-sim.js derive --settings <dir> --states <dir> [--dry-run] [--allow-outside]',
   '  node story-sim.js replay --states <dir> --changes <file> [--write] [--json] [--allow-outside]',
   '  node story-sim.js npc [--seed N] [--name 名字] [--age N] [--faction id] [--out <file>] [--allow-outside]',
@@ -2680,6 +2750,26 @@ function main(argv) {
       } else {
         for (const entry of entries) {
           process.stdout.write(entry.type.padEnd(17) + entry.id.padEnd(20) + entry.name + '  ' + entry.md5 + '\n');
+        }
+      }
+      return 0;
+    }
+    if (command === 'effective') {
+      const statesDir = requiredOption(options, 'states');
+      const payload = loadPeople(statesDir, catalog).map((person) => ({
+        character: person.character,
+        name: person.name,
+        species: person.species ?? null,
+        traits: effectiveTraits(person, catalog),
+      }));
+      if (options.json) {
+        process.stdout.write(JSON.stringify(payload, null, 2) + '\n');
+      } else {
+        for (const person of payload) {
+          process.stdout.write(person.name + '（' + person.character + '）' + (person.species ? ' 種族 ' + person.species : '') + '\n');
+          for (const item of person.traits) {
+            process.stdout.write('  ' + item.name + '（' + item.id + '）← ' + item.from.join('、') + '\n');
+          }
         }
       }
       return 0;
@@ -2901,6 +2991,7 @@ module.exports = {
   deriveSettings,
   replayChanges,
   diffPerson,
+  effectiveTraits,
   personFromSettings,
   mergeSettingsIntoPerson,
   applyPlan,

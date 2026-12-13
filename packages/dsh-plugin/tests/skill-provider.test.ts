@@ -19,7 +19,7 @@ describe("Oh Story bundled skill provider", () => {
     expect(candidates.map((candidate) => candidate.name)).toContain("story-proposal");
     expect(candidates.map((candidate) => candidate.name)).toContain("story-bible");
     expect(candidates.map((candidate) => candidate.name)).toContain("story-assets");
-    expect(candidates.map((candidate) => candidate.name)).toContain("world-builder");
+    expect(candidates.map((candidate) => candidate.name)).toContain("story-world-builder");
     expect(candidates.map((candidate) => candidate.name)).toContain("story-image-prompts");
     expect(candidates.map((candidate) => candidate.name)).toContain("story-illustrate");
     expect(candidates.every((candidate) => candidate.source === "bundled" && candidate.invocation.modelInvocable)).toBe(true);

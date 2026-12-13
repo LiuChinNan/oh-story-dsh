@@ -17,7 +17,11 @@
       "since_chapter": 1,
       "note": "信是誰寫的，先不揭曉。",
       "category": "document",
-      "integrity": 80
+      "integrity": 80,
+      "owner": {
+        "kind": "character",
+        "id": "lin-wan"
+      }
     },
     {
       "id": "silver-locket",
@@ -32,7 +36,11 @@
       },
       "since_chapter": 0,
       "category": "keepsake",
-      "integrity": 95
+      "integrity": 95,
+      "owner": {
+        "kind": "faction",
+        "id": "literature"
+      }
     },
     {
       "id": "practice-sword",
@@ -47,7 +55,11 @@
       },
       "since_chapter": 0,
       "category": "weapon",
-      "integrity": 40
+      "integrity": 40,
+      "owner": {
+        "kind": "faction",
+        "id": "kendo"
+      }
     }
   ]
 }

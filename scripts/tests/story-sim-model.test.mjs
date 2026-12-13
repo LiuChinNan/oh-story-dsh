@@ -65,7 +65,7 @@ describe("story-sim catalog schema", () => {
     assert.equal(defs.Envelope.properties.note.type, "string");
     assert.deepEqual(
       [...defs.Envelope.properties.kind.enum].sort(),
-      ["calendar", "decisions", "desires", "events", "factions", "intimacy-profiles", "items", "places", "skills", "traits"],
+      ["calendar", "decisions", "desires", "events", "factions", "intimacy-profiles", "items", "places", "skills", "species", "traits"],
     );
     assert.equal(defs.Envelope.properties.kind.enum.length, Object.keys(sim.CATALOG_FILES).length);
   });
@@ -169,7 +169,6 @@ describe("story-sim universal schema", () => {
     assert.deepEqual(intimacyDefs(universalSchema), [
       "IntimacyAxis",
       "IntimacyDoc",
-      "IntimacyLayers",
       "IntimacyProfile",
       "IntimacyState",
     ]);
@@ -209,7 +208,7 @@ describe("story-sim data model", () => {
 
   it("blocks an intimacy profile for a minor", () => {
     const npc = sim.generateNpc(catalog, { seed: 3, age: 17 });
-    npc.intimacy = { profile: catalog.intimacy[0].id };
+    npc.relations = [{ target: "other-person", attitude: 10, intimacy: { intimacy_profile: catalog.intimacy[0].id } }];
     const report = sim.validatePersonState(npc, catalog);
     assert.ok(report.errors.some((item) => item.code === "adult-only"));
   });
@@ -388,7 +387,7 @@ describe("story-sim person state files", () => {
   it("never gives a minor measurements or an intimacy profile", () => {
     for (let seed = 1; seed <= 30; seed += 1) {
       const npc = sim.generateNpc(catalog, { seed, age: 17 });
-      assert.equal(npc.intimacy, null);
+      assert.equal(npc.relations.every((relation) => relation.intimacy === undefined), true);
       assert.equal(npc.appearance.measurements, undefined);
       assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
     }
@@ -686,7 +685,7 @@ describe("story-sim dynamic traits", () => {
       { kind: "faction-role", id: "student-council", role: "member", visibility: "secret", since_chapter: 3 },
       { kind: "student", id: "academy", stage: "high-school", year: 3 },
       { kind: "place", id: "academy-courtyard", since_chapter: 5 },
-      { kind: "location", id: "east-district", since_chapter: 5 },
+      { kind: "region", id: "east-district", since_chapter: 5 },
     ];
     assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
   });
@@ -1172,5 +1171,81 @@ describe("story-sim world memory", () => {
     const brief = sim.buildBrief(sim.newVolumePlan({ chapters: 12 }), catalog, [person]);
     assert.match(brief, /道具：舊信（old-letter）／document／持有 character:lin-wan/);
     assert.match(brief, /道具：銀鎖片（silver-locket）／keepsake／持有 faction:literature/);
+  });
+});
+
+describe("story-sim species and faction inheritance", () => {
+  it("derives species and faction traits without copying them", () => {
+    const person = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero" });
+    person.species = "elf";
+    person.dynamic_traits = [{ kind: "faction-role", id: "literature", role: "member", visibility: "public" }];
+    const traits = sim.effectiveTraits(person, catalog);
+    assert.ok(traits.find((item) => item.id === "patient").from.includes("species:elf"));
+    assert.ok(traits.find((item) => item.id === "calm").from.includes("faction:literature"));
+    assert.equal(person.static_traits.some((entry) => entry.id === "patient"), false);
+  });
+
+  it("loses faction traits when the role is removed", () => {
+    const person = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero" });
+    person.dynamic_traits = [{ kind: "faction-role", id: "literature", role: "member" }];
+    assert.ok(sim.effectiveTraits(person, catalog).some((item) => item.from.includes("faction:literature")));
+    person.dynamic_traits = [];
+    assert.equal(sim.effectiveTraits(person, catalog).some((item) => item.from.includes("faction:literature")), false);
+  });
+
+  it("merges sources when the same trait is static and inherited", () => {
+    const person = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero" });
+    person.species = "elf";
+    person.static_traits = [{ id: "patient" }];
+    const patient = sim.effectiveTraits(person, catalog).find((item) => item.id === "patient");
+    assert.deepEqual(patient.from.sort(), ["species:elf", "static"]);
+  });
+
+  it("rejects an unknown species and an unknown species trait", () => {
+    const person = sim.generateNpc(catalog, { seed: 7, age: 18 });
+    person.species = "martian";
+    assert.ok(sim.validatePersonState(person, catalog).errors.some((item) => /未知種族/.test(item.message)));
+
+    const species = { id: "probe", name: "試探族", grants_traits: ["nope"] };
+    const broken = {
+      ...catalog,
+      species: [species],
+      docs: { ...catalog.docs, species: { ...catalog.docs.species, species: [species] } },
+    };
+    assert.ok(sim.validateCatalog(broken).errors.some((item) => /未知特質/.test(item.message)));
+  });
+
+  it("rejects an unknown faction trait", () => {
+    const faction = { id: "probe", name: "試探派", grants_traits: ["nope"] };
+    const broken = {
+      ...catalog,
+      factions: [...catalog.factions, faction],
+      docs: { ...catalog.docs, factions: { ...catalog.docs.factions, factions: [...catalog.docs.factions.factions, faction] } },
+    };
+    assert.ok(sim.validateCatalog(broken).errors.some((item) => /未知特質/.test(item.message)));
+  });
+});
+
+describe("story-sim relation intimacy", () => {
+  it("accepts an adult relation intimacy with axes and layers", () => {
+    const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
+    const axis = catalog.intimacyAxisIds.values().next().value;
+    npc.relations = [{
+      target: "other-person",
+      attitude: 40,
+      kind: "romance",
+      intimacy: { intimacy_profile: catalog.intimacy[0].id, level: 40, axes: { [axis]: 5 }, layers: { core: axis }, since_chapter: 0 },
+    }];
+    assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
+  });
+
+  it("rejects an unknown axis or a minor", () => {
+    const adult = sim.generateNpc(catalog, { seed: 7, age: 18 });
+    adult.relations = [{ target: "other-person", attitude: 10, intimacy: { intimacy_profile: catalog.intimacy[0].id, axes: { nope: 5 } } }];
+    assert.ok(sim.validatePersonState(adult, catalog).errors.some((item) => /未知軸向/.test(item.message)));
+
+    const minor = sim.generateNpc(catalog, { seed: 7, age: 17 });
+    minor.relations = [{ target: "other-person", attitude: 10, intimacy: { intimacy_profile: catalog.intimacy[0].id } }];
+    assert.ok(sim.validatePersonState(minor, catalog).errors.some((item) => item.code === "adult-only"));
   });
 });

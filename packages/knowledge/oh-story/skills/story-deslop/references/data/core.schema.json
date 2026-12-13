@@ -367,7 +367,7 @@
           "$ref": "#/$defs/StudentEntry"
         },
         {
-          "$ref": "#/$defs/LocationEntry"
+          "$ref": "#/$defs/RegionEntry"
         },
         {
           "$ref": "#/$defs/PlaceEntry"
@@ -622,48 +622,6 @@
           "minimum": 1,
           "maximum": 4,
           "description": "年級；高中只到 3，大學到 4，由驗證器檢查。 / The year; high school stops at 3 and university at 4, checked by the validator."
-        },
-        "awareness": {
-          "$ref": "oh-story/core/v1#/$defs/Awareness",
-          "description": "自己知不知道這項狀態。 / What the character knows about it."
-        },
-        "visibility": {
-          "$ref": "oh-story/core/v1#/$defs/Visibility",
-          "description": "別人知不知道這項狀態。 / Whether others know about it."
-        }
-      }
-    },
-    "LocationEntry": {
-      "type": "object",
-      "required": [
-        "kind",
-        "id"
-      ],
-      "additionalProperties": false,
-      "description": "角色的地理位置（城市、區域、勢力範圍）；故事內的具體地點請用 place。 / A geographic location (city, district, sphere); use place for a concrete in-story place.",
-      "properties": {
-        "kind": {
-          "const": "location",
-          "description": "種類固定是 location。 / The kind is always location."
-        },
-        "id": {
-          "$ref": "#/$defs/Identifier",
-          "description": "地點或場景的穩定 id。 / The stable place or scene id."
-        },
-        "since_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
-        },
-        "until_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
-        },
-        "note": {
-          "type": "string",
-          "minLength": 1,
-          "description": "作者留下的補充。 / An author note."
         },
         "awareness": {
           "$ref": "oh-story/core/v1#/$defs/Awareness",
@@ -937,6 +895,71 @@
           "minimum": 0,
           "maximum": 100,
           "description": "完好度 0–100。 / Integrity 0–100."
+        },
+        "owner": {
+          "$ref": "#/$defs/Target",
+          "description": "所有者的邏輯身分；kind 用 character 或 faction。與 holder 分開：owner 是所有權，holder 是現在在誰手上。 / The owner as a logical identity; kind is character or faction. Separate from holder: owner is ownership, holder is who has it now."
+        }
+      }
+    },
+    "IntimacyLayers": {
+      "type": "object",
+      "description": "三層個性：核心、反差、隱藏開關，值是軸向 id。 / Three layers of personality: core, contrast and hidden, valued as axis ids.",
+      "additionalProperties": false,
+      "properties": {
+        "core": {
+          "$ref": "#/$defs/Identifier",
+          "description": "最中心、不可替代的那一層。 / The central, irreplaceable layer."
+        },
+        "contrast": {
+          "$ref": "#/$defs/Identifier",
+          "description": "刻意拉開的對照。 / A deliberate gap for contrast."
+        },
+        "hidden": {
+          "$ref": "#/$defs/Identifier",
+          "description": "刻意藏住的那一層。 / The deliberately hidden layer."
+        }
+      }
+    },
+    "RegionEntry": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id"
+      ],
+      "additionalProperties": false,
+      "description": "角色的地理區域（城市、區域、勢力範圍）；故事內的具體地點請用 place。 / A geographic region (city, district, sphere); use place for a concrete in-story place.",
+      "properties": {
+        "kind": {
+          "const": "region",
+          "description": "種類固定是 region。 / The kind is always region."
+        },
+        "id": {
+          "$ref": "#/$defs/Identifier",
+          "description": "地點或場景的穩定 id。 / The stable place or scene id."
+        },
+        "since_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
+        },
+        "until_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者留下的補充。 / An author note."
+        },
+        "awareness": {
+          "$ref": "oh-story/core/v1#/$defs/Awareness",
+          "description": "自己知不知道這項狀態。 / What the character knows about it."
+        },
+        "visibility": {
+          "$ref": "oh-story/core/v1#/$defs/Visibility",
+          "description": "別人知不知道這項狀態。 / Whether others know about it."
         }
       }
     }

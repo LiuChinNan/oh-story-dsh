@@ -67,7 +67,8 @@
             "calendar",
             "factions",
             "places",
-            "items"
+            "items",
+            "species"
           ],
           "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
         },
@@ -138,25 +139,6 @@
         }
       }
     },
-    "IntimacyLayers": {
-      "type": "object",
-      "description": "三層個性：核心、反差、隱藏開關，值是軸向 id。",
-      "additionalProperties": false,
-      "properties": {
-        "core": {
-          "$ref": "#/$defs/Id",
-          "description": "最中心、不可替代的那一層，通常是主線或核心角色。 / The central, irreplaceable layer, usually the main plot or core cast."
-        },
-        "contrast": {
-          "$ref": "#/$defs/Id",
-          "description": "刻意拉開的對照，例如角色外表與內在、或兩個角色的反應。 / A deliberate gap for contrast, such as a character's outside against inside, or two characters' reactions."
-        },
-        "hidden": {
-          "$ref": "#/$defs/Id",
-          "description": "這項資訊是否被刻意藏住，與「尚未揭露」不同。 / Whether this information is deliberately hidden, which differs from not yet revealed."
-        }
-      }
-    },
     "IntimacyProfile": {
       "type": "object",
       "description": "性慾類型檔案（intimacy-profiles.json 的 profiles 項目）。",
@@ -223,7 +205,7 @@
               }
             },
             "layers": {
-              "$ref": "#/$defs/IntimacyLayers",
+              "$ref": "oh-story/core/v1#/$defs/IntimacyLayers",
               "description": "一個概念的分層，例如表面、對照與隱藏。 / The layers of a concept, such as surface, contrast and hidden."
             }
           }
@@ -588,6 +570,13 @@
           "type": "string",
           "minLength": 1,
           "description": "派閥行動的藉口或名目，對應 CK3 的 casus belli。 / The pretext for faction action, like CK3 casus belli."
+        },
+        "grants_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "description": "加入這個派閥就會繼承的特質 id；離開就失去。 / Trait ids inherited while in this faction, lost on leaving."
         }
       }
     },
@@ -740,6 +729,9 @@
         },
         {
           "$ref": "#/$defs/ItemsDoc"
+        },
+        {
+          "$ref": "#/$defs/SpeciesDoc"
         }
       ]
     },
@@ -992,10 +984,6 @@
             "maximum": 100
           }
         },
-        "intimacy": {
-          "$ref": "#/$defs/IntimacyState",
-          "description": "親密程度與其分層，不是單一分數。 / The degree of intimacy and its layers, not a single score."
-        },
         "health": {
           "type": "integer",
           "minimum": 0,
@@ -1154,6 +1142,10 @@
                     "description": "結盟是否已破裂。 / Whether the alliance has been broken."
                   }
                 }
+              },
+              "intimacy": {
+                "$ref": "#/$defs/RelationIntimacy",
+                "description": "這段關係裡的親密程度；成年人限定。 / The intimacy in this relation; adults only."
               }
             }
           },
@@ -1264,6 +1256,10 @@
             "$ref": "oh-story/core/v1#/$defs/DynamicTrait"
           },
           "description": "會獲得、升級或失去的角色修飾；每筆由 kind 決定。 / Character modifiers that can be gained, upgraded or lost; kind decides each entry."
+        },
+        "species": {
+          "$ref": "#/$defs/Id",
+          "description": "種族 id，對應 species.json。 / The species id, from species.json."
         }
       }
     },
@@ -2298,6 +2294,102 @@
         "items"
       ],
       "additionalProperties": true
+    },
+    "Species": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false,
+      "description": "一個種族：名稱與它天生帶給成員的特質。 / A species: its name and the traits it gives its members.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id",
+          "description": "種族的穩定 id。 / The stable species id."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名。 / The display name."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "外觀與來歷。 / What it looks like and where it comes from."
+        },
+        "grants_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "description": "成員天生擁有的特質 id。 / Trait ids every member has."
+        }
+      }
+    },
+    "SpeciesDoc": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "species",
+          "description": "文件類別。 / The document kind."
+        },
+        "species": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Species"
+          },
+          "description": "種族清單。 / The list of species."
+        }
+      },
+      "required": [
+        "species"
+      ],
+      "additionalProperties": true
+    },
+    "RelationIntimacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "兩人之間的親密程度與分層；只描述成年虛構角色。 / Intimacy between two characters with its layers; adults only.",
+      "properties": {
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "親密程度 0–100。 / The intimacy level 0–100."
+        },
+        "axes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "description": "四軸數值，鍵是軸向 id。 / Axis values keyed by axis id."
+        },
+        "layers": {
+          "$ref": "oh-story/core/v1#/$defs/IntimacyLayers",
+          "description": "核心、反差與隱藏三層。 / The core, contrast and hidden layers."
+        },
+        "since_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "從第幾章開始；0 代表開場。 / The chapter it started; 0 means the opening."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者補充。 / An author note."
+        },
+        "intimacy_profile": {
+          "$ref": "#/$defs/Id",
+          "description": "親密 profile id，對應 intimacy-profiles.json。 / The intimacy profile id from intimacy-profiles.json."
+        }
+      }
     }
   }
 }

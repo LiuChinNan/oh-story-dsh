@@ -23,7 +23,7 @@
     "story-short-analyze",
     "story-short-scan",
     "story-short-write",
-    "world-builder"
+    "story-world-builder"
   ],
   "roles": [
     "chapter-extractor",

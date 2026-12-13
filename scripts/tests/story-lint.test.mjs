@@ -89,7 +89,7 @@ describe("story-lint book", () => {
 
   it("flags an under-18 intimacy state as an error", () => withBook((book) => {
     const npc = sim.generateNpc(catalog, { seed: 3, age: 17 });
-    npc.intimacy = { profile: catalog.intimacy[0].id };
+    npc.relations = [{ target: "other-person", attitude: 10, intimacy: { intimacy_profile: catalog.intimacy[0].id } }];
     writeJson(book, "tracking/personal/" + npc.character + ".json", npc);
 
     const result = runLint(["--book", book, "--json"]);

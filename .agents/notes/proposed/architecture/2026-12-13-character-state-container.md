@@ -1,6 +1,6 @@
 # Agent Note: 角色狀態容器（static_traits 與 dynamic_traits）
 
-Status: Proposed（第一批已完成；第二批 intimacy 待做）
+Status: Proposed（第一批已完成；2026-12-13 製作人更正：intimacy 是角色之間的關係，改記在 relations，不進容器）
 
 相關：`.agents/notes/proposed/architecture/2026-12-13-learned-skills.md`（技能等級制）。
 

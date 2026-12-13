@@ -10,7 +10,7 @@
 
 ## 檔案位置
 
-- 資料模型：`{skill 根}/references/data/story-sim/`（traits、skills、events、decisions、desires、intimacy-profiles、calendar、factions、person-state.schema.json）。
+- 資料模型：`{skill 根}/references/data/story-sim/`（traits、skills、events、decisions、desires、intimacy-profiles、calendar、factions、places、species、items、person-state.schema.json）。
 - 角色狀態：`tracking/personal/<slug>.json`，一個角色一份。
 - 卷綱：作者指定的 JSON 檔，建議 `outline/volume-{NNN}.events.json`。
 - `tracking/_tracking-state.json` 仍是主帳；個人狀態只單向讀主帳，不回寫。`check-state` 在目錄模式會讀上層主帳的名冊（`character_snapshots`、`active_character_names`）：名冊沒列到的角色只給 warning，不改任何檔案。
@@ -22,6 +22,7 @@ node {skill 根}/scripts/story-sim.js validate
 node {skill 根}/scripts/story-sim.js check-state tracking/personal/
 node {skill 根}/scripts/story-sim.js catalog
 node {skill 根}/scripts/story-sim.js registry [--json]
+node {skill 根}/scripts/story-sim.js effective --states tracking/personal
 node {skill 根}/scripts/story-sim.js derive --settings settings/characters --states tracking/personal --dry-run
 node {skill 根}/scripts/story-sim.js npc --seed 7 --age 18 --faction kendo --out tracking/personal/npc-7.json
 node {skill 根}/scripts/story-sim.js plan init --out outline/volume-001.events.json --volume 1 --start-month 9 --events evt-quiet-respite,cal-study-trip
@@ -63,10 +64,10 @@ node {skill 根}/scripts/story-sim.js plan show --file outline/volume-001.events
   - `faction-role`：派閥 id、`role`（leader／officer／member）與 `visibility`（public／secret）。同一個派閥只能有一個角色。
   - `student`：`stage`（high-school／university）與 `year`；高中 1–3，大學 1–4。
   - `place`：場景 id，必須存在於 places.json。
-  - `location`：地理位置的自由 id。
+  - `region`：地理區域的自由 id；故事內的具體地點用 `place`。
   - `claim`：對某個位置或資源的主張，含 `basis`、`strength`（0–100）與 `contested_by`。
   - `aversion`：不喜歡或拒絕接觸的東西，含 `target_kind`（character／trait／skill／faction／place／concept）、`severity`（1–5）、`reason`，以及和 wishes 一樣的 `awareness`／`visibility`。
-  `place` 與 `location` 同一時間最多一個生效中（沒有 `until_chapter` 的條目）。每筆都可帶 `awareness`（自己知不知道）與 `visibility`（別人知不知道）。
+  `place` 與 `region` 同一時間最多一個生效中（沒有 `until_chapter` 的條目）。每筆都可帶 `awareness`（自己知不知道）與 `visibility`（別人知不知道）。
 - abilities 與 dynamic_traits 的 skill 同名時（martial、intrigue、learning），`abilities.<id>` 是天賦、`dynamic_traits` 的 `skill` 是後天訓練，兩者分開記。
 - appearance：身高、體重、膚色、髮、眼、臉、身形（build）、聲音（voice）與可辨識特徵（marks）；三圍仍受成年門檻限制。
 - skills：能力值 0..100。
@@ -74,8 +75,12 @@ node {skill 根}/scripts/story-sim.js plan show --file outline/volume-001.events
 - intimacy：性欲類型，含四軸（感官、交換、禁忌、展演）與三層（核心、反差、隱藏）；只描述心理傾向，不描述行為。
 - calendar：固定時間事件（校園祭 10 月、文化祭 11 月、修學旅行 5 月、卒業旅行 6 月、期末考 1 月）與可選時間事件（約會、社團活動、全國比賽，各有可排窗口）。
 - factions：派閥（家族、門派、勢力、社團都算），可帶 kind、leader、members、power、stance、demands 與 pretext（行動名目，對應 CK3 的 casus belli）。
-- places：場景與地點的長期記憶，含地形（terrain，鍵名參考 CK3 並改 kebab-case）、屬性（travel_danger、fertility、supply_limit、atmosphere）與五感（sight、sound、smell）。
-- events／decisions：事件與決策；relations：`target` 加 `attitude`（-100..100）、可選 `kind`（family／romance／alliance／rivalry／mentor／debt／other）；`kind=alliance` 時可帶 `alliance`（婚姻／防禦／進攻、接受度、義務、是否破裂）。
+- places：場景與地點的長期記憶，含地形（terrain，鍵名參考 CK3 並改 kebab-case）、屬性（travel_danger、fertility、supply_limit、atmosphere）、五感（sight、sound、smell）與上層地點 `parent`。
+- species：種族，例如人類、精靈、獸人、靈體；`grants_traits` 是成員天生繼承的特質 id。角色的 `species` 指向它。
+- items：通用道具 `{id, name, category, description?, tags?, integrity?, holder?: {kind: character|faction, id}, owner?: {kind: character|faction, id}, since_chapter?, note?}`；`holder` 是現在持有、`owner` 是所有權；兩者都只指向一個角色或派閥。
+
+繼承：物種與派閥的特質是推導出來的，不複製進 `static_traits`。角色加入派閥（`faction-role`）就繼承該派閥的 `traits`，離開就自然失去；`effective --states` 會列出每項特質的來源（static、species:<id>、faction:<id>）。
+- events／decisions：事件與決策；relations：`target` 加 `attitude`（-100..100）、可選 `kind`（family／romance／alliance／rivalry／mentor／debt／other）；`kind=alliance` 時可帶 `alliance`（婚姻／防禦／進攻、接受度、義務、是否破裂）；成年角色可帶 `intimacy`（intimacy_profile、level、axes、layers），未滿 18 歲由 `adult-only` 硬擋。
 
 ## 成年門檻（硬規則）
 

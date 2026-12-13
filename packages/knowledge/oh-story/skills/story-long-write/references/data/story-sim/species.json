@@ -1,0 +1,42 @@
+{
+  "kind": "species",
+  "schema_version": 1,
+  "species": [
+    {
+      "id": "human",
+      "name": "人類",
+      "description": "壽命短、適應快，什麼都能學一點。",
+      "grants_traits": [
+        "diligent",
+        "patient"
+      ]
+    },
+    {
+      "id": "elf",
+      "name": "精靈",
+      "description": "長壽、感官敏銳，對時間的尺度與人不同。",
+      "grants_traits": [
+        "patient",
+        "humble"
+      ]
+    },
+    {
+      "id": "beastkin",
+      "name": "獸人",
+      "description": "身體強健、直覺快，情緒也來得猛。",
+      "grants_traits": [
+        "impulsive",
+        "brave"
+      ]
+    },
+    {
+      "id": "spirit",
+      "name": "靈體",
+      "description": "沒有固定形體，靠別人的記憶維持存在。",
+      "grants_traits": [
+        "reserved",
+        "calm"
+      ]
+    }
+  ]
+}

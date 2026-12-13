@@ -13,7 +13,11 @@
         "mastery",
         "belonging"
       ],
-      "kind": "academy-society"
+      "kind": "academy-society",
+      "grants_traits": [
+        "calm",
+        "idealist"
+      ]
     },
     {
       "id": "kendo",
@@ -26,7 +30,11 @@
         "mastery",
         "recognition"
       ],
-      "kind": "martial-order"
+      "kind": "martial-order",
+      "grants_traits": [
+        "brave",
+        "diligent"
+      ]
     },
     {
       "id": "drama",
@@ -39,7 +47,11 @@
         "recognition",
         "intimacy"
       ],
-      "kind": "performance-troupe"
+      "kind": "performance-troupe",
+      "grants_traits": [
+        "flamboyant",
+        "compassionate"
+      ]
     },
     {
       "id": "student-council",
@@ -52,7 +64,11 @@
         "dominance",
         "recognition"
       ],
-      "kind": "governing-body"
+      "kind": "governing-body",
+      "grants_traits": [
+        "decisive",
+        "proud"
+      ]
     },
     {
       "id": "gardening",
@@ -65,7 +81,11 @@
         "safety",
         "belonging"
       ],
-      "kind": "academy-society"
+      "kind": "academy-society",
+      "grants_traits": [
+        "patient",
+        "temperate"
+      ]
     },
     {
       "id": "photography",
@@ -78,7 +98,11 @@
         "curiosity",
         "intimacy"
       ],
-      "kind": "academy-society"
+      "kind": "academy-society",
+      "grants_traits": [
+        "calm",
+        "patient"
+      ]
     },
     {
       "id": "music",
@@ -91,7 +115,11 @@
         "freedom",
         "belonging"
       ],
-      "kind": "performance-troupe"
+      "kind": "performance-troupe",
+      "grants_traits": [
+        "humorous",
+        "flamboyant"
+      ]
     },
     {
       "id": "athletics",
@@ -104,7 +132,11 @@
         "mastery",
         "recognition"
       ],
-      "kind": "martial-order"
+      "kind": "martial-order",
+      "grants_traits": [
+        "brave",
+        "impulsive"
+      ]
     }
   ]
 }
