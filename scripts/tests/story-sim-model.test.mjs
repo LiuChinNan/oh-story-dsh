@@ -1249,3 +1249,115 @@ describe("story-sim relation intimacy", () => {
     assert.ok(sim.validatePersonState(minor, catalog).errors.some((item) => item.code === "adult-only"));
   });
 });
+
+describe("story-sim reconcile", () => {
+  const trait = { kind: "place", id: "academy-courtyard" };
+  const block = (value) => "```changes\n" + JSON.stringify(value) + "\n```\n";
+
+  function makeBook({ person, records }) {
+    const root = mkdtempSync(join(tmpdir(), "story-sim-reconcile-"));
+    const personal = join(root, "tracking", "personal");
+    const recordDir = join(root, "tracking", "records");
+    mkdirSync(personal, { recursive: true });
+    mkdirSync(recordDir, { recursive: true });
+    if (person) writeFileSync(join(personal, person.character + ".json"), JSON.stringify(person, null, 2));
+    for (const [name, text] of Object.entries(records || {})) writeFileSync(join(recordDir, name), text);
+    return root;
+  }
+
+  function hero(traits) {
+    const npc = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero", name: "主角" });
+    npc.dynamic_traits = traits;
+    return npc;
+  }
+
+  const change = { character: "hero", action: "add", entry: trait };
+
+  it("reports no drift when a record replays onto the stored state", () => {
+    const book = makeBook({ person: hero([trait]), records: { "ch-001.md": block({ changes: [change] }) } });
+    try {
+      const result = sim.reconcileBook(book, catalog);
+      assert.deepEqual(result.people, []);
+      assert.equal(result.changes, 1);
+      assert.equal(result.ok, true);
+    } finally {
+      rmSync(book, { recursive: true, force: true });
+    }
+  });
+
+  it("reports drift when the stored state disagrees with the record", () => {
+    const book = makeBook({ person: hero([]), records: { "ch-001.md": block({ changes: [change] }) } });
+    try {
+      const result = sim.reconcileBook(book, catalog);
+      assert.equal(result.ok, false);
+      assert.equal(result.people.length, 1);
+      assert.equal(result.people[0].character, "hero");
+      assert.equal(result.people[0].drift[0].field, "dynamic_traits.place:academy-courtyard");
+    } finally {
+      rmSync(book, { recursive: true, force: true });
+    }
+  });
+
+  it("takes the chapter from the record name when a change omits it", () => {
+    const book = makeBook({
+      person: hero([]),
+      records: {
+        "ch-003.md": block({ changes: [change] }),
+        "ch-001.md": block({ chapter: 1, changes: [{ ...change, action: "remove" }] }),
+      },
+    });
+    try {
+      const result = sim.reconcileBook(book, catalog);
+      // Chapter 1 removes nothing (warning), chapter 3 adds the trait.
+      assert.equal(result.changes, 2);
+      assert.equal(result.people.length, 1);
+      assert.ok(result.warnings.some((line) => line.includes("第1章")));
+    } finally {
+      rmSync(book, { recursive: true, force: true });
+    }
+  });
+
+  it("skips records without a changes block or with invalid JSON", () => {
+    const book = makeBook({
+      person: hero([]),
+      records: {
+        "ch-001.md": "# 第1章 · 開場\n\n沒有區塊。\n",
+        "ch-002.md": "```changes\n{ not json\n```\n",
+      },
+    });
+    try {
+      const result = sim.reconcileBook(book, catalog);
+      assert.equal(result.changes, 0);
+      assert.deepEqual(result.skipped.map((item) => item.record), ["ch-001.md", "ch-002.md"]);
+      assert.equal(result.ok, true);
+    } finally {
+      rmSync(book, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects a change for an unknown character", () => {
+    const book = makeBook({
+      person: hero([]),
+      records: { "ch-001.md": block({ changes: [{ ...change, character: "nobody" }] }) },
+    });
+    try {
+      assert.throws(() => sim.reconcileBook(book, catalog), /未知角色：nobody/);
+    } finally {
+      rmSync(book, { recursive: true, force: true });
+    }
+  });
+
+  it("exits 0 on drift by default and 1 with --strict", () => {
+    const book = makeBook({ person: hero([]), records: { "ch-001.md": block({ changes: [change] }) } });
+    try {
+      const normal = runSim(["reconcile", "--book", book, "--json"], book);
+      assert.equal(normal.status, 0, normal.stderr);
+      assert.equal(JSON.parse(normal.stdout).ok, false);
+      const strict = runSim(["reconcile", "--book", book, "--strict"], book);
+      assert.equal(strict.status, 1);
+      assert.ok(strict.stdout.includes("DRIFT"));
+    } finally {
+      rmSync(book, { recursive: true, force: true });
+    }
+  });
+});

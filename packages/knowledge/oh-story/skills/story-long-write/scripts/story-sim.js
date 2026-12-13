@@ -42,6 +42,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const fsSafe = require('./fs-safe.js');
+const layoutLib = require('./layout.js');
 
 const DEFAULT_DATA_DIR = path.join(__dirname, '..', 'references', 'data', 'story-sim');
 const CATALOG_SCHEMA_FILE = 'catalog.schema.json';
@@ -2430,6 +2431,102 @@ function replayChanges(people, changeDoc, catalog) {
   return { drafts, lines, warnings };
 }
 
+/** Chapter number from a record file name (`ch-003.md`, `第3章.md`) or its heading. */
+function recordChapter(name, text) {
+  const fromName = /^(?:ch-|第)(\d+)/.exec(name);
+  if (fromName) return Number(fromName[1]);
+  const heading = /^#\s*第(\d+)章/m.exec(text);
+  return heading ? Number(heading[1]) : null;
+}
+
+/** Contents of every ```changes fenced block, in file order. */
+function changeBlocks(text) {
+  const blocks = [];
+  let open = null;
+  for (const line of text.replace(/\r\n/g, '\n').split('\n')) {
+    const fence = /^```(.*)$/.exec(line);
+    if (!fence) {
+      if (open !== null) open.push(line);
+      continue;
+    }
+    if (open === null) {
+      if (fence[1].trim() === 'changes') open = [];
+    } else {
+      blocks.push(open.join('\n'));
+      open = null;
+    }
+  }
+  if (open !== null) blocks.push(open.join('\n'));
+  return blocks;
+}
+
+/**
+ * Read chapter records, replay their machine-readable changes onto personal
+ * states, and report drift. Read-only: it never writes a file.
+ */
+function reconcileBook(book, catalog) {
+  const layout = layoutLib.resolveBookLayout(book);
+  const tracking = layout.dirs.tracking;
+  const personalDir = path.join(tracking, 'personal');
+  if (!isDir(personalDir)) throw new SimError('角色狀態目錄不存在：' + personalDir);
+  const people = loadPeople(personalDir, catalog);
+  const recordsDir = layout.dir('tracking.records');
+  const skipped = [];
+  const changes = [];
+  let records = 0;
+  if (isDir(recordsDir)) {
+    for (const name of fs.readdirSync(recordsDir).filter((entry) => entry.endsWith('.md')).sort()) {
+      records += 1;
+      const text = fs.readFileSync(path.join(recordsDir, name), 'utf8');
+      const chapter = recordChapter(name, text);
+      const blocks = changeBlocks(text);
+      if (!blocks.length) {
+        skipped.push({ record: name, reason: '沒有 changes 區塊' });
+        continue;
+      }
+      for (const raw of blocks) {
+        let document;
+        try {
+          document = JSON.parse(raw);
+        } catch {
+          skipped.push({ record: name, reason: 'changes 區塊不是合法 JSON' });
+          continue;
+        }
+        if (!isObject(document) || !Array.isArray(document.changes)) {
+          skipped.push({ record: name, reason: 'changes 區塊缺少 changes 陣列' });
+          continue;
+        }
+        const blockChapter = isInt(document.chapter) ? document.chapter : chapter;
+        for (const change of document.changes) {
+          if (!isObject(change)) throw new SimError(name + '：changes 內每一筆都必須是物件');
+          const withChapter = isInt(change.chapter) ? change : { ...change, chapter: blockChapter };
+          if (!isInt(withChapter.chapter)) {
+            skipped.push({ record: name, reason: '無法判斷章節' });
+            continue;
+          }
+          changes.push(withChapter);
+        }
+      }
+    }
+  }
+  const replayed = replayChanges(people, { changes }, catalog);
+  const drift = [];
+  for (const [slug, draft] of replayed.drafts) {
+    const disk = people.find((person) => person.character === slug);
+    const items = diffPerson(disk, draft);
+    if (items.length) drift.push({ character: slug, drift: items });
+  }
+  return {
+    schema: 'story-sim/v1',
+    ok: drift.length === 0,
+    records,
+    changes: changes.length,
+    people: drift,
+    warnings: replayed.warnings,
+    skipped,
+  };
+}
+
 function formatPlan(plan) {
   const lines = ['卷 ' + plan.volume + '（第 ' + plan.chapter_start + '–' + plan.chapter_end + ' 章）'];
   for (const slot of plan.slots) {
@@ -2613,6 +2710,7 @@ const USAGE = [
   '  node story-sim.js effective --states <dir> [--json]',
   '  node story-sim.js derive --settings <dir> --states <dir> [--dry-run] [--allow-outside]',
   '  node story-sim.js replay --states <dir> --changes <file> [--write] [--json] [--allow-outside]',
+  '  node story-sim.js reconcile --book <dir> [--strict] [--json]',
   '  node story-sim.js npc [--seed N] [--name 名字] [--age N] [--faction id] [--out <file>] [--allow-outside]',
   '  node story-sim.js plan init --out <file> [--volume N] [--chapters N] [--chapter-start N] [--start-month N] [--events a,b] [--allow-outside]',
   '  node story-sim.js plan regen --file <file> [--keep 1,3,5] [--seed N] [--states <dir>] [--start-month N] [--allow-outside]',
@@ -2804,6 +2902,24 @@ function main(argv) {
       process.stdout.write('  已寫回 ' + result.drafts.size + ' 個角色\n');
       return 0;
     }
+    if (command === 'reconcile') {
+      const book = path.resolve(requiredOption(options, 'book'));
+      const result = reconcileBook(book, catalog);
+      if (options.json) {
+        process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+      } else {
+        process.stdout.write('story-sim reconcile ' + book + '\n');
+        process.stdout.write('  records ' + result.records + ', changes ' + result.changes + '\n');
+        for (const item of result.people) {
+          for (const drift of item.drift) process.stdout.write('  DRIFT ' + item.character + ' ' + drift.field + '\n');
+        }
+        for (const line of result.warnings) process.stdout.write('  WARN ' + line + '\n');
+        for (const item of result.skipped) process.stdout.write('  SKIP ' + item.record + ' ' + item.reason + '\n');
+        const total = result.people.reduce((sum, item) => sum + item.drift.length, 0);
+        process.stdout.write('  ' + (total ? total + ' 處漂移：只報告，未改檔' : '沒有漂移') + '\n');
+      }
+      return options.flags.strict && !result.ok ? 1 : 0;
+    }
     if (command === 'derive') {
       const settingsDir = writeTarget(requiredOption(options, 'settings'), allowOutside(options), '--settings');
       const statesDir = writeTarget(requiredOption(options, 'states'), allowOutside(options), '--states');
@@ -2990,6 +3106,7 @@ module.exports = {
   registryEntries,
   deriveSettings,
   replayChanges,
+  reconcileBook,
   diffPerson,
   effectiveTraits,
   personFromSettings,

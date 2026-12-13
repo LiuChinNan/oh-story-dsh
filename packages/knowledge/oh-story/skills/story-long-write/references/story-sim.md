@@ -29,6 +29,8 @@ node {skill 根}/scripts/story-sim.js plan init --out outline/volume-001.events.
 node {skill 根}/scripts/story-sim.js plan regen --file outline/volume-001.events.json --keep 1,3,5 --states tracking/personal --start-month 9
 node {skill 根}/scripts/story-sim.js plan edit --file outline/volume-001.events.json --slot 6 --event cal-school-festival
 node {skill 根}/scripts/story-sim.js plan show --file outline/volume-001.events.json
+node {skill 根}/scripts/story-sim.js replay --states tracking/personal --changes changes.json
+node {skill 根}/scripts/story-sim.js reconcile --book {書目錄} --strict
 ```
 
 ## 從設定投影角色狀態
@@ -108,6 +110,20 @@ node {skill 根}/scripts/story-sim.js plan show --file outline/volume-001.events
 4. `story-long-analyze` 读完既有章节后，把证据写成 `state-changes` JSON：`{chapter, character, action: add|set|remove, entry|kind+id, reason}`。
 5. `story-sim.js replay --states tracking/personal --changes <file>` 依章节顺序重播并比对磁盘状态。出现 `DRIFT` 时先修章节或变更清单，不直接写回；确认后才加 `--write`。
 6. 回写会改到书时先走 `story-proposal` 提案，作者 accept 后才套用。
+
+## 對帳（reconcile）
+
+`reconcile` 從逐章記錄的機器可讀變更重建角色狀態，再與 `tracking/personal/<slug>.json` 比對；只報漂移，不改檔。
+
+- 在 `tracking/records/ch-{NNN}.md` 放一個 `changes` 圍欄區塊：
+
+  ```changes
+  { "chapter": 12, "changes": [ { "character": "lin-wan", "action": "add", "entry": { "kind": "skill", "id": "japanese", "level": 2 } } ] }
+  ```
+
+- 章節依序取：每筆變更的 `chapter`、區塊的 `chapter`、記錄檔名（`ch-012.md`）或標題（`# 第12章`）。
+- 沒有 `changes` 區塊、區塊不是合法 JSON 或無法判斷章節的記錄列在 `skipped`，不猜語意。
+- `node {skill 根}/scripts/story-sim.js reconcile --book <書目錄> [--strict] [--json]`：預設有漂移仍退出 0；`--strict` 有漂移退出 1；未知角色是錯誤，退出 2。
 
 ## 驗證
 
