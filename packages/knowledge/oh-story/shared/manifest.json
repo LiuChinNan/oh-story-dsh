@@ -34,8 +34,24 @@
     {
       "file": "references/data/core.schema.json",
       "consumers": [
+        "story",
+        "story-assets",
         "story-bible",
-        "story-proposal"
+        "story-cover",
+        "story-deslop",
+        "story-illustrate",
+        "story-image-prompts",
+        "story-import",
+        "story-long-analyze",
+        "story-long-scan",
+        "story-long-write",
+        "story-proposal",
+        "story-publish",
+        "story-review",
+        "story-setup",
+        "story-short-analyze",
+        "story-short-scan",
+        "story-short-write"
       ]
     },
     {

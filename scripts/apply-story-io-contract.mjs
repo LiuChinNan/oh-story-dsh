@@ -21,6 +21,7 @@ const root = resolve(import.meta.dirname, "..");
 const skillsRoot = join(root, "packages", "knowledge", "oh-story", "skills");
 const args = new Set(process.argv.slice(2));
 const apply = args.has("--apply");
+const force = args.has("--force");
 const check = args.has("--check");
 
 const BEGIN = "<!-- story-io-contract begin -->";
@@ -57,21 +58,8 @@ function outputSchema(skill) {
       kind: { const: skill + "-output" },
       status: { enum: ["ok", "needs_input", "blocked"] },
       summary: { type: "string", minLength: 1 },
-      questions: { type: "array", items: { $ref: "#/$defs/Question" } },
+      questions: { type: "array", items: { $ref: "oh-story/core/v1#/$defs/Question" } },
       artifacts: { type: "array", items: { type: "string" } },
-    },
-    $defs: {
-      Question: {
-        type: "object",
-        additionalProperties: false,
-        required: ["id", "question"],
-        properties: {
-          id: { type: "string", minLength: 1 },
-          question: { type: "string", minLength: 1 },
-          options: { type: "array", items: { type: "string" } },
-          suggested: { type: "string" },
-        },
-      },
     },
   };
 }
@@ -115,7 +103,7 @@ for (const skill of skills) {
     [join(dataDir, skill + "-output.schema.json"), outputSchema(skill)],
   ];
   for (const [file, schema] of files) {
-    if (existsSync(file)) continue;
+    if (existsSync(file) && !force) continue;
     if (apply) {
       mkdirSync(dataDir, { recursive: true });
       writeFileSync(file, JSON.stringify(schema, null, 2) + "\n");

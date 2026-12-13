@@ -71,24 +71,12 @@
           "description": "角色目前能做的事與會的技藝，是他在衝突中可動用的籌碼，不是願望清單。 / What a character can actually do in a conflict, the skills available as leverage rather than a wish list."
         },
         "last_seen": {
-          "$ref": "#/$defs/LastSeen",
+          "$ref": "oh-story/core/v1#/$defs/ChapterRef",
           "description": "角色最後一次出場的位置，用來判斷是否被遺忘。 / Where a character last appeared, used to spot forgotten threads."
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
-  "$defs": {
-    "LastSeen": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
-        }
-      }
-    }
-  }
+  "$defs": {}
 }

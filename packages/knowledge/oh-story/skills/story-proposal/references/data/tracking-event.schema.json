@@ -33,7 +33,7 @@
       "additionalProperties": false,
       "properties": {
         "at": {
-          "$ref": "#/$defs/At",
+          "$ref": "oh-story/core/v1#/$defs/ChapterTime",
           "description": "事件或知識發生的位置，通常是章節加上故事時間。 / Where an event or piece of knowledge happened, usually a chapter plus story time."
         },
         "participants": {
@@ -68,21 +68,6 @@
     }
   },
   "$defs": {
-    "At": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
-        },
-        "story_time": {
-          "type": "string",
-          "description": "故事內的時間，可能與章節順序不同，倒敘時就會分開。 / The in-world time, which can differ from chapter order whenever the story flashes back."
-        }
-      }
-    },
     "Reader": {
       "type": "object",
       "additionalProperties": false,

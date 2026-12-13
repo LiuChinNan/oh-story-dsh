@@ -33,7 +33,7 @@
       "additionalProperties": false,
       "properties": {
         "logline": {
-          "$ref": "#/$defs/Logline",
+          "$ref": "oh-story/core/v1#/$defs/Logline",
           "description": "一句話賣點：主角是誰、想要什麼、被什麼擋住、失去什麼，四個元素缺一不可。 / The one-sentence pitch: who the protagonist is, what they want, what blocks them and what they lose, all four required."
         },
         "identity": {
@@ -320,28 +320,6 @@
         "change": {
           "type": "string",
           "description": "相對於前一個版本淨改變了什麼，用一句話說清楚而不是列 diff。 / What changed net from the previous version, said in one line rather than as a diff."
-        }
-      }
-    },
-    "Logline": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "text"
-      ],
-      "properties": {
-        "text": {
-          "type": "string",
-          "minLength": 1,
-          "description": "文字內容本身，與它的位置或標籤分開。 / The text content itself, apart from its location or labels."
-        },
-        "dramatic_question": {
-          "type": "string",
-          "description": "這個角色或故事要回答的戲劇問題，是讀者往後讀的動力。 / The dramatic question this character or story must answer, the pull that keeps the reader going."
-        },
-        "promise": {
-          "type": "string",
-          "description": "對讀者立下的期待，要有埋下與兌現的位置。 / An expectation set for the reader, with a place to be planted and a place to pay off."
         }
       }
     },

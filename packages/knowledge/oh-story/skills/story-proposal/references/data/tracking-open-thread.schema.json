@@ -41,11 +41,11 @@
           "description": "負責或擁有這項資料的實體。 / The entity that owns or is responsible for this data."
         },
         "opened_at": {
-          "$ref": "#/$defs/Chapter",
+          "$ref": "oh-story/core/v1#/$defs/ChapterRef",
           "description": "這條線開始的時間或章節。 / When or where this thread opened."
         },
         "due": {
-          "$ref": "#/$defs/OptionalChapter",
+          "$ref": "oh-story/core/v1#/$defs/OptionalChapterRef",
           "description": "期限或預定完成的章，用來排事件與提醒。 / The deadline or planned chapter, used to schedule events and reminders."
         },
         "status": {
@@ -60,31 +60,5 @@
       "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
-  "$defs": {
-    "Chapter": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
-        }
-      }
-    },
-    "OptionalChapter": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "chapter": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "minimum": 1,
-          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
-        }
-      }
-    }
-  }
+  "$defs": {}
 }

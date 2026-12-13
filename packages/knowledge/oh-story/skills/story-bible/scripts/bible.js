@@ -33,7 +33,8 @@ const BIBLE_SCHEMA = 'story-bible/v1';
 const INDEX_FILE = '_index.json';
 const OUTPUT_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'bible-output.schema.json'), 'utf8'));
 const CORE_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'core.schema.json'), 'utf8'));
-const SCHEMA_REFS = { 'oh-story/core/v1': CORE_SCHEMA };
+const BIBLE_DEFS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'bible.schema.json'), 'utf8'));
+const SCHEMA_REFS = { 'oh-story/core/v1': CORE_SCHEMA, 'oh-story/bible/v1': BIBLE_DEFS };
 const INDEX_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'setting-index.schema.json'), 'utf8'));
 
 const GROUPS = [
@@ -295,7 +296,7 @@ function indexPath(book) {
 
 function assertIndex(document) {
   try {
-    jsonSchema.assertValid(INDEX_SCHEMA, document, '設定索引');
+    jsonSchema.assertValid(INDEX_SCHEMA, document, '設定索引', INDEX_SCHEMA, SCHEMA_REFS);
   } catch (error) {
     throw new BibleError(error.message);
   }

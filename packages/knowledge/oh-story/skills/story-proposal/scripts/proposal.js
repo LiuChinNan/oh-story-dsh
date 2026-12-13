@@ -40,7 +40,8 @@ const INPUT_SCHEMA = loadSchema('proposal-input.schema.json');
 const RECORD_SCHEMA = loadSchema('proposal.schema.json');
 const DOCUMENT_SCHEMA = loadSchema('document.schema.json');
 const CORE_SCHEMA = loadSchema('core.schema.json');
-const SCHEMA_REFS = { 'oh-story/core/v1': CORE_SCHEMA };
+const TRACKING_SCHEMA = loadSchema('tracking.schema.json');
+const SCHEMA_REFS = { 'oh-story/core/v1': CORE_SCHEMA, 'oh-story/tracking/v1': TRACKING_SCHEMA };
 
 function assertSchema(schema, value, label, root = schema) {
   try {

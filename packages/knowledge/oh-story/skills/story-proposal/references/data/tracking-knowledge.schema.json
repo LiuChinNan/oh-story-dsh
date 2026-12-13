@@ -42,7 +42,7 @@
           "description": "事實的穩定 id，讓知識、秘密與事件互相指向。 / The stable id of a fact, letting knowledge, secrets and events point at it."
         },
         "learned_at": {
-          "$ref": "#/$defs/LearnedAt",
+          "$ref": "oh-story/core/v1#/$defs/ChapterTime",
           "description": "角色得知某件事的時間點，通常包含章與故事時間。 / When a character learned something, usually a chapter plus story time."
         },
         "source": {
@@ -66,21 +66,5 @@
       "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
-  "$defs": {
-    "LearnedAt": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
-        },
-        "story_time": {
-          "type": "string",
-          "description": "故事內的時間，可能與章節順序不同，倒敘時就會分開。 / The in-world time, which can differ from chapter order whenever the story flashes back."
-        }
-      }
-    }
-  }
+  "$defs": {}
 }

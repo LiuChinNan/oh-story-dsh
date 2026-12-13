@@ -117,7 +117,8 @@ describe("index", () => {
 
     const jsonSchema = require(join(scripts, "json-schema.js"));
     const schemaFile = resolve("packages/knowledge/oh-story/skills/story-bible/references/data/setting-index.schema.json");
-    assert.deepEqual(jsonSchema.validate(JSON.parse(readFileSync(schemaFile, "utf8")), document), []);
+    const bibleDefs = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-bible/references/data/bible.schema.json"), "utf8"));
+    assert.deepEqual(jsonSchema.validate(JSON.parse(readFileSync(schemaFile, "utf8")), document, undefined, "$", { "oh-story/bible/v1": bibleDefs }), []);
 
     bible.writeIndex(book);
     assert.equal(readFileSync(join(book, "settings/_index.json"), "utf8"), first);
@@ -469,13 +470,15 @@ describe("structure singletons", () => {
     assert.deepEqual(prompts.sections.style, { summary: "寫實電影感" });
 
     const jsonSchema = require(join(scripts, "json-schema.js"));
+    const core = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data", "core.schema.json"), "utf8"));
+    const refs = { "oh-story/core/v1": core };
     for (const [file, schemaFile] of [
       ["settings/synopsis.json", "synopsis.schema.json"],
       ["settings/visual-assets.json", "visual-setting.schema.json"],
       ["settings/visual-prompts.json", "image-prompt-set.schema.json"],
     ]) {
       const schema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data", schemaFile), "utf8"));
-      assert.deepEqual(jsonSchema.validate(schema, JSON.parse(readFileSync(join(book, file), "utf8"))), [], schemaFile);
+      assert.deepEqual(jsonSchema.validate(schema, JSON.parse(readFileSync(join(book, file), "utf8")), undefined, "$", refs), [], schemaFile);
     }
   }));
 });

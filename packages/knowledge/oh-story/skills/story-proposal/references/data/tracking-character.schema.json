@@ -77,37 +77,12 @@
           "description": "還沒收的線，通常是伏筆、承諾或危機。 / Threads still open, usually promises, commitments or dangers."
         },
         "header": {
-          "$ref": "#/$defs/Header",
+          "$ref": "oh-story/core/v1#/$defs/TrackingHeader",
           "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。 / The fixed information at the top of a document, such as title, state revision and through-chapter."
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
-  "$defs": {
-    "Header": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "title": {
-          "type": "string",
-          "description": "顯示用的標題，人可以換，但 id 不跟著換。 / A display title, which people may change while the id stays fixed."
-        },
-        "state_revision": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "狀態修訂版號，每次提交加一，用來偵測過期寫入。 / The state revision number, incremented on each commit to detect stale writes."
-        },
-        "through_chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "資料截至第幾章，之後的章節不算在內。 / The chapter the data runs through; later chapters are not included."
-        },
-        "note": {
-          "type": "string",
-          "description": "補充說明，不影響結構但會影響解讀。 / A supplementary note that does not change structure but changes interpretation."
-        }
-      }
-    }
-  }
+  "$defs": {}
 }

@@ -37,11 +37,11 @@
           "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
         },
         "planted_at": {
-          "$ref": "#/$defs/Chapter",
+          "$ref": "oh-story/core/v1#/$defs/ChapterRef",
           "description": "伏筆被埋下的章或時間。 / The chapter or time a promise was planted."
         },
         "payoff_at": {
-          "$ref": "#/$defs/OptionalChapter",
+          "$ref": "oh-story/core/v1#/$defs/OptionalChapterRef",
           "description": "承諾預計或實際兌現的章節。 / The chapter where a promise is planned or actually paid off."
         },
         "status": {
@@ -64,31 +64,5 @@
       "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
     }
   },
-  "$defs": {
-    "Chapter": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
-        }
-      }
-    },
-    "OptionalChapter": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "chapter": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "minimum": 1,
-          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
-        }
-      }
-    }
-  }
+  "$defs": {}
 }

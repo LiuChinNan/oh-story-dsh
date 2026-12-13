@@ -60,7 +60,7 @@
         "recent_chapters": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/RecentChapter"
+            "$ref": "oh-story/core/v1#/$defs/RecentChapter"
           },
           "description": "最近幾章的摘要，讓續寫不用重讀全文。 / Summaries of the last few chapters, so continuation does not need the whole text."
         },
@@ -86,7 +86,7 @@
           "description": "核心角色截至目前的狀態摘要，是給下一章用的連續性資料。 / Core characters' state as of now, continuity data for the next chapter."
         },
         "header": {
-          "$ref": "#/$defs/Header",
+          "$ref": "oh-story/core/v1#/$defs/TrackingHeader",
           "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。 / The fixed information at the top of a document, such as title, state revision and through-chapter."
         }
       },
@@ -114,49 +114,6 @@
         "scene": {
           "type": "string",
           "description": "一個有地點、人物與轉變的場面，是章節下的單位。 / A scene with place, people and a turn, the unit inside a chapter."
-        }
-      }
-    },
-    "RecentChapter": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "chapter",
-        "summary"
-      ],
-      "properties": {
-        "chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
-        },
-        "summary": {
-          "type": "string",
-          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
-        }
-      }
-    },
-    "Header": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "title": {
-          "type": "string",
-          "description": "顯示用的標題，人可以換，但 id 不跟著換。 / A display title, which people may change while the id stays fixed."
-        },
-        "state_revision": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "狀態修訂版號，每次提交加一，用來偵測過期寫入。 / The state revision number, incremented on each commit to detect stale writes."
-        },
-        "through_chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "資料截至第幾章，之後的章節不算在內。 / The chapter the data runs through; later chapters are not included."
-        },
-        "note": {
-          "type": "string",
-          "description": "補充說明，不影響結構但會影響解讀。 / A supplementary note that does not change structure but changes interpretation."
         }
       }
     }

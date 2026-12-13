@@ -48,7 +48,7 @@
         "threads": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Thread"
+            "$ref": "oh-story/core/v1#/$defs/Thread"
           },
           "description": "多條同時進行的線，通常是伏筆或主線。 / Several threads running at once, usually promises or main lines."
         },
@@ -96,28 +96,6 @@
         "text": {
           "type": "string",
           "description": "文字內容本身，與它的位置或標籤分開。 / The text content itself, apart from its location or labels."
-        },
-        "payoff": {
-          "type": "string",
-          "description": "對讀者的承諾兌現了什麼，與 setup 成對。 / What a promise to the reader delivered, paired with its setup."
-        }
-      }
-    },
-    "Thread": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "promise"
-      ],
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
-        },
-        "promise": {
-          "type": "string",
-          "minLength": 1,
-          "description": "對讀者立下的期待，要有埋下與兌現的位置。 / An expectation set for the reader, with a place to be planted and a place to pay off."
         },
         "payoff": {
           "type": "string",
