@@ -79,7 +79,9 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 ## 七、成人向模板
 
 - 書級：`premise.adult_profile`，含 `rating`、`audience`、`warnings`、`consent_model`、`language`、`all_actors_adult`。
-- 角色：`character.adult`，含 `actor_age`、`body`、`experience`、`fetish`、`sensitivity`、`limits` 等。
+- 角色：`character.adult`，`gate` 只有成年布林；年齡由 `identity.age` 與個人狀態 `age` 交叉驗證（時間跳躍後 state 可大於起點）。`profile` 含 `body`、`sensitivity`、`cues`、`limits` 等，`history` 記經驗；`fetish` 走 `dynamic_traits` 的 `fetish` kind。
+- 世界：`world.adult`，含 `legality`（同意年齡不得低於 18）、`norms`、`places`、`institutions`。
+- 術語：`adult-terms`，每筆有穩定的英文 `id`、日文顯示名 `ja` 與分類 `body`／`act`／`position`／`prop`／`place`／`practice`。
 - 場景：`adult-scene`，參與者的 `actor_age` 必須 >= 18。
 
 硬門檻有兩層：schema 的 `minimum: 18`，以及 `story-bible check` 的 `adult-minor`／`adult-age-mismatch`。所有涉及親密的角色都是成年虛構角色。

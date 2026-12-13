@@ -377,6 +377,9 @@
         },
         {
           "$ref": "#/$defs/AversionEntry"
+        },
+        {
+          "$ref": "#/$defs/FetishEntry"
         }
       ]
     },
@@ -960,6 +963,47 @@
         "visibility": {
           "$ref": "oh-story/core/v1#/$defs/Visibility",
           "description": "別人知不知道這項狀態。 / Whether others know about it."
+        }
+      }
+    },
+    "FetishEntry": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "intensity"
+      ],
+      "additionalProperties": false,
+      "description": "性癖修飾：指向術語表的一個詞，強度可隨章節改變。 / A fetish modifier pointing at one glossary term, with a chapter-changing intensity.",
+      "properties": {
+        "kind": {
+          "const": "fetish",
+          "description": "種類固定是 fetish。 / The kind is always fetish."
+        },
+        "id": {
+          "$ref": "#/$defs/Identifier",
+          "description": "術語表中的詞 id，英文 snake_case。 / The term id in the glossary, English snake_case."
+        },
+        "intensity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "性癖強度，0 到 100，只影響提示與排序。 / Fetish intensity from 0 to 100, only affecting hints and ordering."
+        },
+        "since_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
+        },
+        "until_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者留下的補充。 / An author note."
         }
       }
     }

@@ -314,6 +314,19 @@ function writeIndex(book) {
   return { path: layoutModule.resolveBookLayout(root).rel(file), changed: before !== text };
 }
 
+/** Current age from tracking/personal/<slug>.json, when that file exists. */
+function personalStateAge(root, slug) {
+  try {
+    const tracking = layoutModule.resolveBookLayout(root).dir('tracking');
+    const file = path.join(tracking, 'personal', slug + '.json');
+    if (!fs.existsSync(file)) return undefined;
+    const state = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return Number.isInteger(state.age) ? state.age : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function checkBible(book) {
   const root = requireBook(book);
   const entries = readEntries(root);
@@ -332,13 +345,24 @@ function checkBible(book) {
       }
       const adult = document?.sections?.adult;
       if (adult !== undefined) {
-        const identityAge = document.sections?.identity?.age;
-        if (adult.adult_only !== true) {
+        // 舊文件把門檻放在 adult 頂層；新文件收在 adult.gate。
+        const gate = adult.gate ?? adult;
+        if (gate.adult_only !== true) {
           findings.push({ rule: 'adult-minor', severity: 'error', path: entry.path, message: 'adult 設定必須 adult_only: true' });
-        } else if (!Number.isInteger(adult.actor_age) || adult.actor_age < 18) {
-          findings.push({ rule: 'adult-minor', severity: 'error', path: entry.path, message: 'adult 設定需要 >= 18 歲，實際 ' + String(adult.actor_age) });
-        } else if (Number.isInteger(identityAge) && identityAge !== adult.actor_age) {
-          findings.push({ rule: 'adult-age-mismatch', severity: 'error', path: entry.path, message: 'adult.actor_age 與 identity.age 不一致' });
+        } else {
+          const identityAge = document.sections?.identity?.age;
+          const slug = document.sections?.identity?.slug ?? document.id ?? stem;
+          // 個人狀態記的是當前章節的年齡；時間跳躍後可以大於 identity.age 的起點。
+          const personalAge = personalStateAge(root, slug);
+          const currentAge = Number.isInteger(personalAge) ? personalAge : identityAge;
+          if (Number.isInteger(identityAge) && Number.isInteger(personalAge) && personalAge < identityAge) {
+            findings.push({ rule: 'adult-age-mismatch', severity: 'error', path: entry.path, message: '個人狀態 age 小於 identity.age（' + String(personalAge) + ' < ' + String(identityAge) + '）' });
+          }
+          if (!Number.isInteger(currentAge)) {
+            findings.push({ rule: 'adult-minor', severity: 'error', path: entry.path, message: 'adult 設定需要可驗證的年齡（identity.age 或個人狀態 age）' });
+          } else if (currentAge < 18) {
+            findings.push({ rule: 'adult-minor', severity: 'error', path: entry.path, message: '親密場景的角色必須 >= 18 歲，當前 ' + String(currentAge) });
+          }
         }
       }
     }

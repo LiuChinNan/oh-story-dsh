@@ -1361,3 +1361,41 @@ describe("story-sim reconcile", () => {
     }
   });
 });
+
+describe("story-sim fetish trait", () => {
+  it("accepts an intensity and rejects a bad one or a duplicate", () => {
+    const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
+    npc.dynamic_traits = [{ kind: "fetish", id: "bondage", intensity: 40, since_chapter: 3 }];
+    assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
+
+    npc.dynamic_traits = [{ kind: "fetish", id: "bondage", intensity: 140 }];
+    assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => /intensity/.test(item.message)));
+
+    npc.dynamic_traits = [
+      { kind: "fetish", id: "bondage", intensity: 40 },
+      { kind: "fetish", id: "bondage", intensity: 50 },
+    ];
+    assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => item.code === "duplicate"));
+  });
+
+  it("reports a fetish drift during reconcile", () => {
+    const book = mkdtempSync(join(tmpdir(), "story-sim-fetish-"));
+    try {
+      const personal = join(book, "tracking", "personal");
+      const records = join(book, "tracking", "records");
+      mkdirSync(personal, { recursive: true });
+      mkdirSync(records, { recursive: true });
+      const npc = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero", name: "主角" });
+      npc.dynamic_traits = [];
+      writeFileSync(join(personal, "hero.json"), JSON.stringify(npc));
+      writeFileSync(join(records, "ch-001.md"), "```changes\n" + JSON.stringify({
+        changes: [{ character: "hero", action: "add", entry: { kind: "fetish", id: "bondage", intensity: 40 } }],
+      }) + "\n```\n");
+      const result = sim.reconcileBook(book, catalog);
+      assert.equal(result.ok, false);
+      assert.equal(result.people[0].drift[0].field, "dynamic_traits.fetish:bondage");
+    } finally {
+      rmSync(book, { recursive: true, force: true });
+    }
+  });
+});

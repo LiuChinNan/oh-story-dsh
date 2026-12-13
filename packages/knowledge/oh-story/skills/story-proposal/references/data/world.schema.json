@@ -65,6 +65,10 @@
             "$ref": "#/$defs/Mechanic"
           },
           "description": "世界觀的機制段落，說明系統怎麼運作，通常一標題一筆。 / A mechanics block of the worldview, explaining how the system works, usually one entry per heading."
+        },
+        "adult": {
+          "$ref": "#/$defs/AdultWorld",
+          "description": "成人向的世界層設定：合法性、規範、場所與制度。 / Adult-facing world settings: legality, norms, places and institutions."
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
@@ -190,6 +194,173 @@
         "text": {
           "type": "string",
           "description": "文字內容本身，與它的位置或標籤分開。 / The text content itself, apart from its location or labels."
+        }
+      }
+    },
+    "AdultWorld": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "成人向的世界層設定，描述制度而不是鼓勵行為。 / Adult-facing world settings that describe institutions, not encourage conduct.",
+      "properties": {
+        "legality": {
+          "$ref": "#/$defs/AdultLegality",
+          "description": "法律界線：裸露、公開性行為、性交易與同意年齡。 / Legal lines: nudity, public sex, prostitution and age of consent."
+        },
+        "norms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AdultNorm"
+          },
+          "description": "社會規範與違反它們的代價。 / Social norms and what breaking them costs."
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AdultPlace"
+          },
+          "description": "可用於親密場景的場所。 / Places available for intimate scenes."
+        },
+        "institutions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AdultInstitution"
+          },
+          "description": "有制度與權力的組織，例如教團、學園或氏族。 / Organizations with rules and power, such as a cult, academy or clan."
+        }
+      }
+    },
+    "AdultLegality": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "法律上的界線；這些是虛構世界的設定，不是行為指引。 / Legal lines in a fictional world; settings, not conduct guidance.",
+      "properties": {
+        "nudity": {
+          "enum": [
+            "banned",
+            "restricted",
+            "allowed"
+          ],
+          "description": "裸露的合法程度。 / How legal nudity is."
+        },
+        "public_sex": {
+          "enum": [
+            "banned",
+            "restricted",
+            "allowed"
+          ],
+          "description": "公開性行為的合法程度。 / How legal public sex is."
+        },
+        "prostitution": {
+          "enum": [
+            "banned",
+            "regulated",
+            "allowed"
+          ],
+          "description": "性交易的合法程度。 / How legal prostitution is."
+        },
+        "age_of_consent": {
+          "type": "integer",
+          "minimum": 18,
+          "maximum": 99,
+          "description": "虛構世界的同意年齡；本工具一律以 18 歲為硬門檻，此值不得低於 18。 / The fictional age of consent; this tool always keeps 18 as a hard gate, so the value cannot be lower."
+        }
+      }
+    },
+    "AdultNorm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "statement"
+      ],
+      "description": "一條社會規範及其代價。 / One social norm and its cost.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "規範的穩定 id。 / A stable norm id."
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "description": "規範的內容，一句話。 / The norm, in one sentence."
+        },
+        "cost": {
+          "type": "string",
+          "minLength": 1,
+          "description": "違反時要付的代價。 / The cost of breaking it."
+        }
+      }
+    },
+    "AdultPlace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name"
+      ],
+      "description": "一個可用於親密場景的場所。 / A place usable for an intimate scene.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "場所的穩定 id。 / A stable place id."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名稱。 / The display name."
+        },
+        "privacy": {
+          "enum": [
+            "public",
+            "semi_private",
+            "private"
+          ],
+          "description": "隱私程度，決定誰可能打斷。 / Privacy, deciding who might interrupt."
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "合理容納人數。 / The reasonable capacity."
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "場所的可利用特徵，例如鎖、鏡子、床。 / Features the place offers, such as a lock, mirror or bed."
+        }
+      }
+    },
+    "AdultInstitution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name"
+      ],
+      "description": "帶有規則與權力的組織。 / An organization with rules and power.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "制度的穩定 id。 / A stable institution id."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名稱。 / The display name."
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "組織類型，例如教團、學園、氏族。 / The kind of organization, such as cult, academy or clan."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者補充。 / An author note."
         }
       }
     }

@@ -360,79 +360,21 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "adult_only",
-        "actor_age"
+        "gate"
       ],
-      "description": "成人向設定。actor_age 必須 >= 18，且與 identity.age 一致（由 story-bible check 驗證）。",
+      "description": "成人向設定的入口：門檻、慢變檔案與歷史。 / The adult settings entry: gate, slow-changing profile and history.",
       "properties": {
-        "adult_only": {
-          "const": true,
-          "description": "標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。 / Marks the data as adult-only so tools and interfaces can hide it or gate it."
+        "gate": {
+          "$ref": "#/$defs/AdultGate",
+          "description": "成年門檻，任何成人內容都先過這一關。 / The adult gate every adult entry passes first."
         },
-        "actor_age": {
-          "type": "integer",
-          "minimum": 18,
-          "description": "演出者年齡，必須滿十八歲才能出現在親密場景，這是硬門檻。 / Actor age; eighteen or older is required for any intimate scene, and this is a hard gate."
+        "profile": {
+          "$ref": "#/$defs/AdultProfile",
+          "description": "成人向的慢變設定。 / Slow-changing adult settings."
         },
-        "rating": {
-          "enum": [
-            "r18",
-            "explicit"
-          ],
-          "description": "分級：一般向或成人向，決定誰能看到。 / The rating: general or adult, deciding who may see it."
-        },
-        "body": {
-          "$ref": "#/$defs/AdultBody",
-          "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
-        },
-        "experience": {
+        "history": {
           "$ref": "#/$defs/AdultExperience",
-          "description": "角色過去的性經驗與伴侶紀錄，只用來保持一致，不用來評價。 / A character's past sexual experience and partners, kept for consistency rather than judgement."
-        },
-        "fetish": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Fetish"
-          },
-          "description": "角色的性癖清單，每項指向術語表並有強度。 / A character's fetishes, each pointing at a glossary term with an intensity."
-        },
-        "sensitivity": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100
-          },
-          "description": "身體或心理對刺激的敏感度，0 到 100。 / Physical or psychological sensitivity to a stimulus, from 0 to 100."
-        },
-        "excitation_cues": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "讓角色被勾起欲望的感官或情境線索。 / The sensory or situational cues that arouse a character."
-        },
-        "inhibition_cues": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "讓角色退縮或抗拒的原因，和 excitation 一起讀才完整。 / What makes a character withdraw or resist, read together with excitation to be complete."
-        },
-        "limits": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "作者或角色畫下的硬界線，越過就不是同一個故事。 / Hard lines drawn by the author or the character, beyond which it is a different story."
-        },
-        "intimacy_profile_id": {
-          "type": "string",
-          "description": "指向一份親密設定檔的 id，讓同一套偏好可被重用。 / An id pointing at an intimacy profile, so the same preferences can be reused."
-        },
-        "notes": {
-          "type": "string",
-          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
+          "description": "過去的經驗與伴侶紀錄。 / Past experience and partners."
         }
       }
     },
@@ -500,26 +442,6 @@
             "type": "string"
           },
           "description": "按時間排列的過往事件，用來解釋現在的狀態而不是取代它。 / Past events in time order, used to explain the present rather than replace it."
-        }
-      }
-    },
-    "Fetish": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "term_id"
-      ],
-      "properties": {
-        "term_id": {
-          "type": "string",
-          "minLength": 1,
-          "description": "術語表中的 id，讓稱呼與設定指向同一個詞。 / An id in the term glossary, so names and settings point at the same word."
-        },
-        "intensity": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
-          "description": "強度，可能是情緒、光線、癖好或刺激，語意由所在段落決定。 / Intensity, of emotion, light, fetish or stimulus; the containing section decides which."
         }
       }
     },
@@ -596,6 +518,87 @@
           "type": "integer",
           "minimum": 1,
           "description": "弧線真正轉向的章，前後是不同的人。 / The chapter where the arc actually turns, after which the character is different."
+        }
+      }
+    },
+    "AdultGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adult_only"
+      ],
+      "description": "成年門檻。這是硬規則，不是可獲得或失去的特質；年齡由 identity.age 與個人狀態的 age 交叉驗證。 / The adult gate. A hard rule, not a trait that can be gained or lost; age is cross-checked from identity.age and the personal state age.",
+      "properties": {
+        "adult_only": {
+          "const": true,
+          "description": "標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。 / Marks the data as adult-only so tools and interfaces can hide it or gate it."
+        }
+      }
+    },
+    "AdultProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "成人向的慢變設定：身體、界線、線索與註記。會隨章節改變的項目放 dynamic_traits。 / Slow-changing adult settings: body, limits, cues and notes. Things that change per chapter belong in dynamic_traits.",
+      "properties": {
+        "rating": {
+          "enum": [
+            "r18",
+            "explicit"
+          ],
+          "description": "分級：一般向或成人向，決定誰能看到。 / The rating: general or adult, deciding who may see it."
+        },
+        "body": {
+          "$ref": "#/$defs/AdultBody",
+          "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+        },
+        "sensitivity": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "description": "身體或心理對刺激的敏感度，0 到 100。 / Physical or psychological sensitivity to a stimulus, from 0 to 100."
+        },
+        "cues": {
+          "$ref": "#/$defs/AdultCues",
+          "description": "勾起或抑制欲望的線索。 / Cues that arouse or inhibit desire."
+        },
+        "limits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "作者或角色畫下的硬界線，越過就不是同一個故事。 / Hard lines drawn by the author or the character, beyond which it is a different story."
+        },
+        "intimacy_profile_id": {
+          "type": "string",
+          "description": "指向一份親密設定檔的 id，讓同一套偏好可被重用。 / An id pointing at an intimacy profile, so the same preferences can be reused."
+        },
+        "notes": {
+          "type": "string",
+          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
+        }
+      }
+    },
+    "AdultCues": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "勾起或抑制欲望的線索，成對讀才有意義。 / Cues that arouse or inhibit desire, meaningful as a pair.",
+      "properties": {
+        "excitation": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "讓角色被勾起欲望的感官或情境線索。 / The sensory or situational cues that arouse a character."
+        },
+        "inhibition": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "讓角色退縮或抗拒的原因，和 excitation 一起讀才完整。 / What makes a character withdraw or resist, read together with excitation to be complete."
         }
       }
     }

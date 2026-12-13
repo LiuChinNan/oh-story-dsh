@@ -813,7 +813,7 @@ function validateCatalog(catalog) {
 
 const ABILITY_NAMES = ['diplomacy', 'martial', 'stewardship', 'intrigue', 'learning', 'prowess'];
 const SKILL_GROUPS = new Set(['social', 'combat', 'knowledge', 'survival']);
-const DYNAMIC_TRAIT_KINDS = new Set(['skill', 'condition', 'job', 'faction-role', 'student', 'region', 'place', 'claim', 'aversion']);
+const DYNAMIC_TRAIT_KINDS = new Set(['skill', 'condition', 'job', 'faction-role', 'student', 'region', 'place', 'claim', 'aversion', 'fetish']);
 const FACTION_ROLES = new Set(['leader', 'officer', 'member']);
 const VISIBILITIES = new Set(['public', 'secret']);
 const AWARENESSES = new Set(['known', 'subconscious', 'denied']);
@@ -1180,6 +1180,10 @@ function validatePersonState(state, catalog) {
       } else if (entry.kind === 'place') {
         if (!catalog.placeIds.has(entry.id)) {
           collect(errors, 'unknown-ref', entryWhere, '未知場景：' + entry.id);
+        }
+      } else if (entry.kind === 'fetish') {
+        if (!isInt(entry.intensity) || entry.intensity < 0 || entry.intensity > 100) {
+          collect(errors, 'schema', entryWhere, 'fetish 的 intensity 必須是 0..100 的整數');
         }
       } else if (entry.kind === 'student') {
         if (!STUDENT_STAGES.has(entry.stage)) {

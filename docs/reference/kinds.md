@@ -3,9 +3,10 @@
 > 本檔由 `node scripts/build-kind-inventory.mjs` 從所有 `*.schema.json` 的 `$id` 產生；不要手改，`--check` 會抓漂移。
 > 家族與用途見 `docs/DATA-CONTRACT.md`。
 
-共 84 個 kind。
+共 85 個 kind。
 
 - `adult-scene`：`skills/story-proposal/references/data/adult-scene.schema.json`
+- `adult-terms`：`skills/story-proposal/references/data/adult-terms.schema.json`
 - `bible`：`skills/story-bible/references/data/bible.schema.json`
 - `bible-output`：`skills/story-bible/references/data/bible-output.schema.json`
 - `book-config`：`skills/story-proposal/references/data/book-config.schema.json`

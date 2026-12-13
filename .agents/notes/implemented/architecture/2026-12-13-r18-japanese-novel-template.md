@@ -1,6 +1,6 @@
 # Agent Note: R-18 日式小說的設定模板
 
-Status: Proposed
+Status: Implemented
 
 ## Problem
 
@@ -8,7 +8,7 @@ Status: Proposed
 
 ## Proposal
 
-先定五層模板。所有涉及親密的角色一律成年，`actor_age >= 18`，且與 `identity.age` 一致；這是硬門檻，不是提示。
+先定五層模板。所有涉及親密的角色一律成年：`adult.gate.adult_only` 是硬布林，年齡取個人狀態的 `age`，其次是 `identity.age`，必須 `>= 18`；時間跳躍允許 state 大於 identity 的起點。這是硬門檻，不是提示。
 
 ### 1. 書籍層（`adult_profile`）
 
@@ -21,15 +21,10 @@ Status: Proposed
 
 ### 2. 人物層（`character.adult`）
 
-- `actor_age`：整數，`>= 18`。
-- `body`：`{ height_cm, bust_cm, waist_cm, hip_cm, hair, eyes, skin, marks[] }`。
-- `experience`：`{ partners: 0..N, first_time: boolean, history[] }`。
-- `fetish[]`：`{ term_id, intensity: 0..100 }`。
-- `sensitivity`：`{ neck, breasts, ears, ... }` 各 `0..100`。
-- `limits[]`：硬限制。
-- `voice`：`{ public, inner, moan_style }`。接 `pragmatics` 的 `register`、`modality`。
-- `cues`：`{ excitation[] , inhibition[] }`。
-- `aftercare`：事後行為。
+- `gate`：`{ adult_only: true }`。年齡不另存：取 `PersonState.age`，其次 `identity.age`，需 `>= 18`。
+- `profile`：`{ rating, body, sensitivity, cues: { excitation, inhibition }, limits, intimacy_profile_id, notes }`。
+- `history`：`{ partners, first_time, history[] }`，是有序紀錄，不是特質集合。
+- 性癖：走 `dynamic_traits` 的 `fetish` kind：`{ kind: "fetish", id, intensity: 0..100, since_chapter? }`。
 
 ### 3. 世界層（`world.adult`）
 
@@ -92,7 +87,7 @@ Status: Proposed
 ## Landing
 
 1. 先把 `adult_profile` 併進 `premise.direction` 或獨立的 `adult-profile` kind。
-2. 補 `character.adult` 的 body／experience／fetish／sensitivity 欄位。
+2. 補 `character.adult` 的 `gate`／`profile`／`history` 與 `fetish` dynamic kind。
 3. 建 `adult-terms` 與 `adult-scene` schema。
 4. 用一本暫存書做 round-trip，最後才碰真實書稿。
 

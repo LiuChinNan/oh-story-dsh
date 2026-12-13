@@ -493,9 +493,17 @@
       "zh": "不能同時存在的特質或選項，是封閉詞彙表的互斥規則。",
       "en": "Traits or options that cannot coexist, the exclusion rule of a closed vocabulary."
     },
+    "cues": {
+      "zh": "勾起或抑制反應的線索，成對讀才有意義。",
+      "en": "Cues that arouse or inhibit a reaction, meaningful as a pair."
+    },
     "exit": {
       "zh": "角色離開場景的方式或位置，決定下一場怎麼接。",
       "en": "How or where a character leaves a scene, deciding how the next one connects."
+    },
+    "excitation": {
+      "zh": "讓角色被勾起欲望的感官或情境線索。",
+      "en": "The sensory or situational cues that arouse a character."
     },
     "experience": {
       "zh": "角色過去的性經驗與伴侶紀錄，只用來保持一致，不用來評價。",
@@ -586,6 +594,10 @@
       "zh": "一個東西在系統或故事裡實際負責什麼。",
       "en": "What something actually does in the system or the story."
     },
+    "gate": {
+      "zh": "硬性門檻，例如成年檢查；不是可以失去的特質。",
+      "en": "A hard gate, such as an adult check; not a trait that can be lost."
+    },
     "generated_by": {
       "zh": "這份產物由哪個程式或技能產生，讓讀者知道能不能重跑。",
       "en": "Which program or skill produced this artifact, so the reader knows whether it can be regenerated."
@@ -665,6 +677,10 @@
     "importance": {
       "zh": "重要度，決定資源要先花在哪裡。",
       "en": "How much this matters, deciding where resources go first."
+    },
+    "inhibition": {
+      "zh": "讓角色退縮或抗拒的原因，和 excitation 一起讀才完整。",
+      "en": "What makes a character withdraw or resist, read together with excitation to be complete."
     },
     "imported_through_chapter": {
       "zh": "外部稿件匯入到第幾章，之後的章節才是新寫的。",
