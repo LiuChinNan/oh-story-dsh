@@ -13,6 +13,10 @@
 
 ### Added
 
+- **`story*` skill 的 JSON 輸入輸出契約**：18 個 `story*` skill 各自有 `<skill>-input`／`<skill>-output` schema 與 `SKILL.md` 受管區塊。流程固定：整理需求成 input JSON、逐項補問缺漏、用 `json-schema.js` 驗證、只輸出 output JSON；缺資訊時 `status: needs_input` 並列 `questions`。會改到書的結果先寫成 `story-proposal`，`output.proposal_id` 指向它，`status: pending_accept`，作者 accept 後才套用。
+- **確定性變更分類器**：`shared/scripts/classify-change.mjs` 分發到全部 18 個 `story*` skill。輸入一組 `{ target, op, before, after }`，輸出固定排序的 `{ schema, mutates, proposal_required, categories, reasons }`；是否改到書由程式判定，不靠模型逐字讀。
+- **Schema 雙語說明與欄位詞彙表**：`shared/references/data/field-glossary.json` 是欄位名的單一來源，`annotate-oh-story-schemas.mjs` 把「中文 / English」寫進每份 schema 的 `description`；L008 要求每個 property 都有說明。
+- **API 類別圖**：`scripts/build-api-diagrams.mjs` 從 schema 產生 `docs/api/index.html`，21 張 Mermaid classDiagram，含欄位說明、戲劇意義與小說化用；`pnpm docs:api:check` 防漂移。
 - **新增 `story-proposal` 技能**：候选提案帐本。AI 只写提案，作者可全部接受、部分接受或否决；被否决的提案永久保留，下次生成前注入「不要重提」清单，并以 target 加内容指纹硬挡完全相同的重提。target 是逻辑身分（`character:林晚`、`outline.volume:2`、`chapter:12`），不是路径。附 `pool`（每个段落的 candidates、accepted_pool、current）与 `materialize`（把 accepted_pool 物化成各 kind 的 JSON 文件）。
 - **新增 `story-bible` 技能**：设定集索引与一致性检查。扫描角色、势力、世界观条目，产生 `settings/_index.json`（`kind: "setting-index"`），并报告档名与 frontmatter 名称不一致、严格或近似重复、索引缺少或过时。只读不改设定，不自动合并。
 - **英文项目目录契约**：新增 `packages/knowledge/oh-story/skills/story-long-write/references/artifact-layout.md`——目录名固定英文（书名目录例外），设定档名与内容语言由书内 `.story/config.json` 的 `spec_file_names`／`spec_language` 决定；附 `scripts/layout.js` 解析器与 `scripts/migrate-layout.js` 迁移器（默认乾跑、symlink 层只告警），旧中文树仍可读。
@@ -24,13 +28,15 @@
 
 ### Changed
 
-- **书内产物改为 JSON 契约**：除章节正文外，书内产物一律 JSON，每份文件带 `schemaVersion` 与独立 `kind`，一个 kind 一份 schema、段落拆进 `$defs`。机器面输入输出都经 schema 验证，JSON 输出带 `{ "schema": "<skill>/v1", ... }` 封套。目前已落实在 `story-proposal`（提案、段落池、物化文件）与 `story-bible`（索引）；其余 kind 分批迁移，旧 Markdown 只读相容。
+- **共用 `$defs` 收斂**：`core` 新增 `Question`、`Logline`、`Thread`、`RecentChapter`、`ChapterRef`、`TrackingHeader`、`ChapterTime`、`OptionalChapterRef` 並分發到全部 18 個 `story*` skill；`story-bible` 抽出 `bible.schema.json`，`story-proposal` 抽出 `tracking.schema.json`。`$defs` 層已無非 core 的重複定義。
+- **story-sim 欄位改名**：camelCase 全部改成 snake_case（`schemaVersion` → `schema_version`、`eventId` → `event_id` 等），`$` 前綴的 Markdown bridge 鍵改成 `md_*`；`story-sim.js migrate-keys` 可轉換既有 person-state 與 volume plan JSON。
+- **书内产物改为 JSON 契约**：除章节正文外，书内产物一律 JSON，每份文件带 `schema_version` 与独立 `kind`，一个 kind 一份 schema、段落拆进 `$defs`。机器面输入输出都经 schema 验证，JSON 输出带 `{ "schema": "<skill>/v1", ... }` 封套。目前已落实在 `story-proposal`（提案、段落池、物化文件）与 `story-bible`（索引）；其余 kind 分批迁移，旧 Markdown 只读相容。
 - **共用脚本单一来源**：`packages/knowledge/oh-story/shared/` 成为 `layout.js`、`fs-safe.js`、`json-schema.js` 的唯一来源，consumer 登记在 `shared/manifest.json`；`pnpm assets:check:shared` 验证每份副本一致、并抓出未登记的孤儿副本，已纳入 `pnpm verify`。
 - **内置技能数 17 → 19**：新增 `story-proposal` 与 `story-bible`，`manifest.json`、`story-setup` 与 DSH 能力目录同步。
 - 拆文产物树英文化：`deconstructions/{书}/` 与 `benchmarks/{书}/` 改用 `source/`、`chapters/`、`plot/`、`characters/`、`settings/`、`relations/` 与 `report.md`、`plot-points.md`、`craft.md`；`inspect_existing_assets`、`manage_analysis_run`、`render_relation_chart` 与相关文档改走同一解析器，旧中文名可读。
 - 56 份 skill 文档的目录与设定档名改写为英文树；`story-review`／`story-import` 的 `tracking_commit`、`wordcount_core` 副本与 `story-long-write` 对齐（同时带上繁简字段别名）。
 - 各 skill `scripts/` 加 `package.json`（`type: commonjs`），repo 内可直接执行；新增 `pnpm test:layout` 与 `scripts/tests/creative-layout.test.mjs`。
-- **开书与导入时建立视觉设定**：`settings/visual-assets.md` 进入设定档契约（`premise`／`synopsis`／`relationships`／`style` 同列），开书定方向时写入顶部 `- 制作形态：` 与 `- 时代背景：` 两行，导入时建同样两行；条目仍由 `/story-assets` 按需拆。`story-setup` 的部署计数与 DSH 说明同步为 15 个技能。
+- **开书与导入时建立视觉设定**：`settings/visual-assets.md` 进入设定档契约（`premise`／`synopsis`／`relationships`／`style` 同列），开书定方向时写入顶部 `- 制作形态：` 与 `- 时代背景：` 两行，导入时建同样两行；条目仍由 `/story-assets` 按需拆。`story-setup` 的部署计数与 DSH 说明同步为 19 个技能。
 - **Oh Story 改本仓第一方维护**：取消上游同步（删除 `assets:sync:story` 与上游一致性检查），`manifest.json` 改为 `schemaVersion` 3 的登记表（skills、roles、版本、`agents_version`，不含逐文件哈希），改由 `pnpm assets:index:story` 重写、`check-oh-story-index` 核对；插件只打包 Oh Story 一套知识资产。
 - **知识资产守卫**：`scripts/knowledge-assets.ts` 新增 `ohStoryLocalSkills`，`pnpm assets:sync:story` 在会删除本地维护技能时拒绝执行；`check-upstream-parity` 由写死的 14 个改为对照 manifest，并在不一致时逐条列出差异路径。
 

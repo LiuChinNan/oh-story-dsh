@@ -36,9 +36,14 @@
 
 ## 四、Core 物件
 
-共用定義在 `story-proposal/references/data/core.schema.json`（`$id: oh-story/core/v1`）：
+共用定義在 `oh-story/core/v1`（來源 `shared/references/data/core.schema.json`）：
 
-- `Text`、`Identifier`、`Target`、`Ref`、`Notes`、`Rejection`、`Finding`。
+- `Text`、`Identifier`、`Target`、`Ref`、`Notes`、`Rejection`、`Finding`、`Logline`、`Thread`、`RecentChapter`、`ChapterRef`、`TrackingHeader`、`Question`、`ChapterTime`、`OptionalChapterRef`。
+
+另有兩個領域共用 schema：
+
+- `oh-story/tracking/v1`（`tracking.schema.json`）：`ForeshadowEntry`、`TimelineEntry`。
+- `oh-story/bible/v1`（`bible.schema.json`）：`Entry`、`Counts`。
 
 Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-schema.js` 支援以 `$id` 註冊的跨檔 `$ref`。
 
@@ -50,8 +55,9 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 - 追蹤：`tracking-state`（外部主帳）、`tracking-context`、`tracking-foreshadow`、`tracking-record`、`tracking-character`、`tracking-timeline`、`tracking-event`、`tracking-knowledge`、`tracking-secret`、`tracking-promise`、`tracking-relation`、`tracking-character-state`、`tracking-open-thread`。
 - 書級狀態：`book-config`、`candidate`、`settings-log`、`proposal`。
 - 成人向：`adult-scene`。
+- Skill I/O：每個 `story*` skill 的 `<skill>-input` 與 `<skill>-output`。
 
-每份 schema 在 `story-proposal/references/data/`（或擁有它的 skill 的 `references/data/`）。
+每份 schema 在擁有它的 skill 的 `references/data/`；共用 schema 由 `shared/` 分發。
 
 ## 六、候選、接受與否決
 
@@ -87,12 +93,35 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 - `pnpm assets:check:shared` 驗證每份副本一致，並抓出未登記的孤兒副本。
 - 不把共用腳本複製給沒有使用的 skill。
 
-## 十、驗證
+## 十、Skill 輸入與輸出契約
+
+每個 `story*` skill 都有 `references/data/<skill>-input.schema.json` 與 `<skill>-output.schema.json`，並在 `SKILL.md` 的受管區塊宣告同一套流程：
+
+1. 把作者需求整理成 input JSON。
+2. 缺欄位、型別錯或值不在 enum 時逐項詢問，不猜。
+3. 用 `json-schema.js` 驗證；不通過就停。
+4. 只輸出 output JSON；缺資訊時 `status: needs_input` 並列 `questions`。
+5. 會改到書的結果（正文或任何 state）先寫成 `story-proposal`，`output.proposal_id` 指向它，`status: pending_accept`；作者 accept 後才套用。
+6. 是否改到書由 `scripts/classify-change.mjs` 判定，不靠逐字閱讀。
+
+`classify-change.mjs` 是純函式，輸出固定排序的 `{ schema, mutates, proposal_required, categories, reasons }`。
+
+## 十一、Schema 工具與圖
+
+- `node scripts/check-oh-story-schemas.mjs packages/knowledge/oh-story`：L001–L008。L008 要求每個 property 都有 `description`。
+- `field-glossary.json`：欄位名的單一說明來源；`annotate-oh-story-schemas.mjs` 把它寫進 schema 的 `description`（「中文 / English」），並在封閉值加代表性 enum。
+- `node scripts/annotate-oh-story-schemas.mjs --check`：缺說明或不是雙語就退出 1。
+- `node scripts/build-api-diagrams.mjs`：從 schema 產生 `docs/api/index.html` 的 UML 類別圖；`pnpm docs:api:check` 防漂移。
+
+## 十二、驗證
 
 ```bash
 node scripts/check-oh-story-schemas.mjs packages/knowledge/oh-story   # schema 命名與形狀
+node scripts/annotate-oh-story-schemas.mjs --check                    # 每個欄位都有雙語說明
 pnpm test:json-schema                                                 # 零依賴驗證器
 pnpm test:schemas                                                    # schema lint 測試
+pnpm test:classify                                                   # 變更分類器
+pnpm docs:api:check                                                  # API 圖是否過時
 node packages/knowledge/oh-story/skills/story-long-write/scripts/migration_audit.js --book <書目錄>
 pnpm verify                                                          # 全部門檻
 ```
