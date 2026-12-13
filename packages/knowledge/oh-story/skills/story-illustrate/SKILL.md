@@ -5,6 +5,15 @@ description: "把 settings/visual-prompts.md 已定稿的 IMG- 提示词逐条�
 license: MIT
 ---
 
+<!-- story-io-contract begin -->
+## JSON 輸入與輸出契約
+
+1. 先把作者的需求整理成 `story-illustrate-input` JSON（schema 在 `references/data/story-illustrate-input.schema.json`）。
+2. 缺欄位、型別不對，或值不在 enum 裡時，逐項問作者；不要猜，也不要先做再補。
+3. 用 `json-schema.js` 驗證輸入；不通過就停，回報缺什麼。
+4. 完成後只輸出 `story-illustrate-output` JSON（schema 在 `references/data/story-illustrate-output.schema.json`）；需要更多資訊時用 `status: needs_input` 並列 `questions`。
+<!-- story-io-contract end -->
+
 # 插图生成（薄壳）
 
 把 `settings/visual-prompts.md` 里已经写好的 `IMG-...` 条目跑成图，存进 `{书名}/illustrations/`（旧名 `插画/`、`插圖/`）。

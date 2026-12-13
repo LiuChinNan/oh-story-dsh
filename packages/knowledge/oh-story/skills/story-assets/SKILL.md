@@ -5,6 +5,15 @@ description: "从长篇书稿拆解并维护人物、造型、地点、道具、
 license: MIT
 ---
 
+<!-- story-io-contract begin -->
+## JSON 輸入與輸出契約
+
+1. 先把作者的需求整理成 `story-assets-input` JSON（schema 在 `references/data/story-assets-input.schema.json`）。
+2. 缺欄位、型別不對，或值不在 enum 裡時，逐項問作者；不要猜，也不要先做再補。
+3. 用 `json-schema.js` 驗證輸入；不通過就停，回報缺什麼。
+4. 完成後只輸出 `story-assets-output` JSON（schema 在 `references/data/story-assets-output.schema.json`）；需要更多資訊時用 `status: needs_input` 並列 `questions`。
+<!-- story-io-contract end -->
+
 # 长篇视觉设定拆解
 
 顺着长篇书稿提炼跨章沿用的外观设定，统一写入 `{书名}/settings/visual-assets.md`（每个条目使用二级标题 `## <人物|造型|地点|道具> · <名称>`）；分清固定本体与阶段状态，单章临时动作、左右手拿握、机位走位与生图/视频提示词交由下游对应环节负责。

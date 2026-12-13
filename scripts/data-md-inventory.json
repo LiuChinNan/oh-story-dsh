@@ -18,7 +18,7 @@
   "files": [
     {
       "path": "roles/chapter-extractor.md",
-      "headings": 23,
+      "headings": 56,
       "maxDepth": 4,
       "classification": "contract",
       "disposition": "keep",
@@ -26,7 +26,7 @@
     },
     {
       "path": "roles/character-designer.md",
-      "headings": 13,
+      "headings": 35,
       "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
@@ -34,15 +34,15 @@
     },
     {
       "path": "roles/consistency-checker.md",
-      "headings": 23,
-      "maxDepth": 4,
+      "headings": 54,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: Role prompt served as markdown by the DSH Role provider"
     },
     {
       "path": "roles/narrative-writer.md",
-      "headings": 12,
+      "headings": 34,
       "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
@@ -50,15 +50,15 @@
     },
     {
       "path": "roles/story-architect.md",
-      "headings": 13,
-      "maxDepth": 3,
+      "headings": 34,
+      "maxDepth": 4,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: Role prompt served as markdown by the DSH Role provider"
     },
     {
       "path": "roles/story-director.md",
-      "headings": 8,
+      "headings": 22,
       "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
@@ -66,7 +66,7 @@
     },
     {
       "path": "roles/story-explorer.md",
-      "headings": 28,
+      "headings": 66,
       "maxDepth": 4,
       "classification": "contract",
       "disposition": "keep",
@@ -74,7 +74,7 @@
     },
     {
       "path": "roles/story-researcher.md",
-      "headings": 32,
+      "headings": 80,
       "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
@@ -82,63 +82,63 @@
     },
     {
       "path": "skills/browser-cdp/SKILL.md",
-      "headings": 14,
-      "maxDepth": 3,
+      "headings": 33,
+      "maxDepth": 4,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
     },
     {
       "path": "skills/story-assets/references/asset-design-guide.md",
-      "headings": 8,
-      "maxDepth": 2,
+      "headings": 20,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-assets/references/continuity-and-locks.md",
-      "headings": 7,
-      "maxDepth": 3,
+      "headings": 15,
+      "maxDepth": 4,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-assets/references/stage-contract.md",
-      "headings": 4,
-      "maxDepth": 3,
+      "headings": 7,
+      "maxDepth": 4,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-assets/references/voice-direction.md",
-      "headings": 4,
-      "maxDepth": 2,
+      "headings": 12,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-assets/SKILL.md",
-      "headings": 6,
-      "maxDepth": 2,
+      "headings": 22,
+      "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
     },
     {
       "path": "skills/story-bible/references/settings-groups.md",
-      "headings": 6,
-      "maxDepth": 2,
+      "headings": 17,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-bible/SKILL.md",
-      "headings": 7,
+      "headings": 23,
       "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
@@ -146,47 +146,47 @@
     },
     {
       "path": "skills/story-cover/references/api-fallback.md",
-      "headings": 4,
-      "maxDepth": 2,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-cover/references/cover-styles.md",
-      "headings": 17,
+      "headings": 9,
       "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
-      "path": "skills/story-cover/SKILL.md",
-      "headings": 19,
+      "path": "skills/story-cover/references/cover-styles.md",
+      "headings": 35,
       "maxDepth": 4,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-cover/SKILL.md",
+      "headings": 45,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
     },
     {
       "path": "skills/story-deslop/references/banned-words.md",
-      "headings": 3,
-      "maxDepth": 2,
+      "headings": 8,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-deslop/references/deslop-guide.md",
-      "headings": 8,
-      "maxDepth": 2,
+      "headings": 21,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-deslop/references/short-deslop.md",
-      "headings": 4,
+      "headings": 7,
       "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
@@ -194,15 +194,15 @@
     },
     {
       "path": "skills/story-deslop/references/style-resolution.md",
-      "headings": 3,
-      "maxDepth": 2,
+      "headings": 6,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-deslop/SKILL.md",
-      "headings": 12,
+      "headings": 35,
       "maxDepth": 4,
       "classification": "contract",
       "disposition": "keep",
@@ -210,31 +210,31 @@
     },
     {
       "path": "skills/story-illustrate/references/batch-and-archive.md",
-      "headings": 5,
-      "maxDepth": 2,
+      "headings": 10,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-illustrate/SKILL.md",
-      "headings": 6,
-      "maxDepth": 2,
+      "headings": 22,
+      "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
     },
     {
       "path": "skills/story-image-prompts/references/format-spec.md",
-      "headings": 5,
-      "maxDepth": 2,
+      "headings": 13,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-image-prompts/references/sheet-prompt-guide.md",
-      "headings": 9,
+      "headings": 17,
       "maxDepth": 4,
       "classification": "prose",
       "disposition": "keep",
@@ -242,254 +242,30 @@
     },
     {
       "path": "skills/story-image-prompts/references/stage-contract.md",
-      "headings": 4,
-      "maxDepth": 3,
+      "headings": 7,
+      "maxDepth": 4,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-image-prompts/references/variants-and-edits.md",
-      "headings": 5,
-      "maxDepth": 3,
+      "headings": 11,
+      "maxDepth": 4,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-image-prompts/SKILL.md",
-      "headings": 8,
-      "maxDepth": 2,
+      "headings": 25,
+      "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
     },
     {
       "path": "skills/story-import/references/deep-analysis.md",
-      "headings": 4,
-      "maxDepth": 2,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-import/references/import-report.md",
-      "headings": 4,
-      "maxDepth": 2,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-import/references/import-tracking.md",
-      "headings": 6,
-      "maxDepth": 3,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-import/references/outline-reverse-rules.md",
-      "headings": 5,
-      "maxDepth": 3,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-import/references/outline-reverse.md",
-      "headings": 4,
-      "maxDepth": 2,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-import/references/structure-mapping-long.md",
-      "headings": 13,
-      "maxDepth": 5,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-import/references/structure-mapping-short.md",
-      "headings": 5,
-      "maxDepth": 2,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-import/SKILL.md",
-      "headings": 15,
-      "maxDepth": 3,
-      "classification": "contract",
-      "disposition": "keep",
-      "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
-    },
-    {
-      "path": "skills/story-long-analyze/references/author-facing.md",
-      "headings": 10,
-      "maxDepth": 3,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-long-analyze/references/pipeline-ops.md",
-      "headings": 10,
-      "maxDepth": 3,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-long-analyze/references/stage1-golden-chapters.md",
-      "headings": 9,
-      "maxDepth": 4,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-long-analyze/references/stage2-extraction.md",
-      "headings": 4,
-      "maxDepth": 2,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-long-analyze/references/stage3-plot-rhythm.md",
-      "headings": 12,
-      "maxDepth": 3,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-long-analyze/references/stage4-characters-settings.md",
-      "headings": 4,
-      "maxDepth": 2,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-long-analyze/references/stage5-report.md",
-      "headings": 5,
-      "maxDepth": 2,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-long-analyze/references/style-profile-generator.md",
-      "headings": 4,
-      "maxDepth": 2,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-long-analyze/references/synthesis-inputs.md",
-      "headings": 6,
-      "maxDepth": 3,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-long-analyze/SKILL.md",
-      "headings": 8,
-      "maxDepth": 3,
-      "classification": "contract",
-      "disposition": "keep",
-      "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
-    },
-    {
-      "path": "skills/story-long-scan/references/genre-trends.md",
-      "headings": 7,
-      "maxDepth": 3,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-long-scan/references/platform-ciweimao.md",
-      "headings": 8,
-      "maxDepth": 3,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-long-scan/references/platform-fanqie.md",
-      "headings": 8,
-      "maxDepth": 3,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-long-scan/references/platform-jjwxc.md",
-      "headings": 7,
-      "maxDepth": 2,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-long-scan/references/platform-qidian.md",
-      "headings": 7,
-      "maxDepth": 2,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-long-scan/references/platform-qimao.md",
-      "headings": 7,
-      "maxDepth": 2,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-long-scan/references/topic-decision.md",
-      "headings": 8,
-      "maxDepth": 3,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-long-scan/SKILL.md",
-      "headings": 13,
-      "maxDepth": 4,
-      "classification": "contract",
-      "disposition": "keep",
-      "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
-    },
-    {
-      "path": "skills/story-long-write/references/agent-calls.md",
-      "headings": 6,
-      "maxDepth": 3,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-long-write/references/artifact-layout.md",
-      "headings": 17,
-      "maxDepth": 3,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-long-write/references/author-memory.md",
       "headings": 11,
       "maxDepth": 3,
       "classification": "prose",
@@ -497,296 +273,520 @@
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
-      "path": "skills/story-long-write/references/benchmark-recall.md",
-      "headings": 6,
+      "path": "skills/story-import/references/import-report.md",
+      "headings": 10,
       "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-import/references/import-tracking.md",
+      "headings": 13,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-import/references/outline-reverse-rules.md",
+      "headings": 10,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-import/references/outline-reverse.md",
+      "headings": 9,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-import/references/structure-mapping-long.md",
+      "headings": 30,
+      "maxDepth": 5,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-import/references/structure-mapping-short.md",
+      "headings": 14,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-import/SKILL.md",
+      "headings": 42,
+      "maxDepth": 4,
+      "classification": "contract",
+      "disposition": "keep",
+      "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
+    },
+    {
+      "path": "skills/story-long-analyze/references/author-facing.md",
+      "headings": 21,
+      "maxDepth": 4,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-analyze/references/pipeline-ops.md",
+      "headings": 24,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-analyze/references/stage1-golden-chapters.md",
+      "headings": 20,
+      "maxDepth": 4,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-analyze/references/stage2-extraction.md",
+      "headings": 9,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-analyze/references/stage3-plot-rhythm.md",
+      "headings": 23,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-analyze/references/stage4-characters-settings.md",
+      "headings": 12,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-analyze/references/stage5-report.md",
+      "headings": 12,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-analyze/references/style-profile-generator.md",
+      "headings": 10,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-analyze/references/synthesis-inputs.md",
+      "headings": 12,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-analyze/SKILL.md",
+      "headings": 31,
+      "maxDepth": 4,
+      "classification": "contract",
+      "disposition": "keep",
+      "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
+    },
+    {
+      "path": "skills/story-long-scan/references/genre-trends.md",
+      "headings": 13,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-scan/references/platform-ciweimao.md",
+      "headings": 15,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-scan/references/platform-fanqie.md",
+      "headings": 16,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-scan/references/platform-jjwxc.md",
+      "headings": 15,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-scan/references/platform-qidian.md",
+      "headings": 16,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-scan/references/platform-qimao.md",
+      "headings": 15,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-scan/references/topic-decision.md",
+      "headings": 17,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-scan/SKILL.md",
+      "headings": 36,
+      "maxDepth": 5,
+      "classification": "contract",
+      "disposition": "keep",
+      "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
+    },
+    {
+      "path": "skills/story-long-write/references/agent-calls.md",
+      "headings": 14,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-write/references/artifact-layout.md",
+      "headings": 41,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-write/references/author-memory.md",
+      "headings": 24,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-long-write/references/benchmark-recall.md",
+      "headings": 12,
+      "maxDepth": 4,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/flow-drafting.md",
-      "headings": 15,
-      "maxDepth": 3,
+      "headings": 30,
+      "maxDepth": 4,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/flow-opening-plan.md",
-      "headings": 12,
-      "maxDepth": 3,
+      "headings": 23,
+      "maxDepth": 4,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/flow-outline.md",
-      "headings": 13,
-      "maxDepth": 3,
+      "headings": 29,
+      "maxDepth": 4,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/flow-revision.md",
-      "headings": 8,
-      "maxDepth": 3,
+      "headings": 18,
+      "maxDepth": 4,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/flow-storyboard.md",
-      "headings": 7,
-      "maxDepth": 2,
+      "headings": 17,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/女频末世天灾囤货.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/女频年代军婚.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/历史架空权谋.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/双男主.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/幻想言情仙侠.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/古言宅斗重生.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/末世规则科幻.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/玄幻脑洞反套路.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/传统玄幻仙侠.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/动漫男频衍生.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/年代种田经商.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/西幻游戏同人.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/男频年代乡村.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/官场商战职场.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/现言脑洞快穿.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/青春甜宠文娱.md",
-      "headings": 17,
-      "maxDepth": 4,
+      "headings": 39,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/悬疑灵异.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/通用长篇.md",
-      "headings": 15,
-      "maxDepth": 4,
+      "headings": 35,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/都市日常神豪.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/都市脑洞系统.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/都市高武异能.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/豪门虐恋追妻.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/R18男凝通用.md",
-      "headings": 6,
-      "maxDepth": 2,
+      "headings": 12,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/genre-styles/R18男凝禁忌危险.md",
-      "headings": 6,
-      "maxDepth": 2,
+      "headings": 12,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/locale-zh-tw.md",
-      "headings": 9,
-      "maxDepth": 2,
+      "headings": 16,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/output-spec.md",
-      "headings": 5,
-      "maxDepth": 2,
+      "headings": 10,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/r18-male-gaze.md",
-      "headings": 12,
-      "maxDepth": 2,
+      "headings": 25,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/story-sim.md",
-      "headings": 8,
-      "maxDepth": 2,
+      "headings": 16,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/references/tracking-protocol.md",
-      "headings": 5,
-      "maxDepth": 2,
+      "headings": 14,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-long-write/SKILL.md",
-      "headings": 10,
-      "maxDepth": 3,
+      "headings": 36,
+      "maxDepth": 4,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
     },
     {
       "path": "skills/story-proposal/references/target-registry.md",
-      "headings": 13,
+      "headings": 30,
       "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
@@ -794,7 +794,7 @@
     },
     {
       "path": "skills/story-proposal/SKILL.md",
-      "headings": 7,
+      "headings": 25,
       "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
@@ -838,7 +838,7 @@
     },
     {
       "path": "skills/story-publish/references/fanqie.md",
-      "headings": 5,
+      "headings": 14,
       "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
@@ -846,7 +846,7 @@
     },
     {
       "path": "skills/story-publish/SKILL.md",
-      "headings": 9,
+      "headings": 28,
       "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
@@ -854,7 +854,7 @@
     },
     {
       "path": "skills/story-review/references/agent-prompts.md",
-      "headings": 6,
+      "headings": 13,
       "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
@@ -862,31 +862,31 @@
     },
     {
       "path": "skills/story-review/references/banned-words.md",
-      "headings": 3,
-      "maxDepth": 2,
+      "headings": 8,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-review/references/batch-review.md",
-      "headings": 4,
-      "maxDepth": 2,
+      "headings": 9,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-review/references/deslop-guide.md",
-      "headings": 8,
-      "maxDepth": 2,
+      "headings": 21,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-review/references/quality-rubric.md",
-      "headings": 9,
+      "headings": 16,
       "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
@@ -894,55 +894,55 @@
     },
     {
       "path": "skills/story-review/references/review-tracking.md",
-      "headings": 4,
-      "maxDepth": 2,
+      "headings": 8,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-review/references/rubrics/fanqie.md",
-      "headings": 1,
-      "maxDepth": 1,
+      "headings": 3,
+      "maxDepth": 2,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-review/references/rubrics/female.md",
-      "headings": 1,
-      "maxDepth": 1,
+      "headings": 3,
+      "maxDepth": 2,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-review/references/rubrics/qidian.md",
-      "headings": 1,
-      "maxDepth": 1,
+      "headings": 3,
+      "maxDepth": 2,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-review/references/rubrics/short-shuang.md",
-      "headings": 1,
-      "maxDepth": 1,
+      "headings": 3,
+      "maxDepth": 2,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-review/references/rubrics/zhihu.md",
-      "headings": 1,
-      "maxDepth": 1,
+      "headings": 3,
+      "maxDepth": 2,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-review/references/short-deslop.md",
-      "headings": 4,
+      "headings": 7,
       "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
@@ -950,23 +950,23 @@
     },
     {
       "path": "skills/story-review/references/solo.md",
-      "headings": 2,
-      "maxDepth": 2,
+      "headings": 7,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-review/references/style-resolution.md",
-      "headings": 3,
-      "maxDepth": 2,
+      "headings": 6,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-review/SKILL.md",
-      "headings": 18,
+      "headings": 46,
       "maxDepth": 4,
       "classification": "contract",
       "disposition": "keep",
@@ -974,23 +974,23 @@
     },
     {
       "path": "skills/story-setup/references/agent-references/agent-quality.md",
-      "headings": 11,
-      "maxDepth": 3,
+      "headings": 24,
+      "maxDepth": 4,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/agent-reference-profiles.md",
-      "headings": 6,
-      "maxDepth": 2,
+      "headings": 14,
+      "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/artifact-layout.md",
-      "headings": 16,
+      "headings": 38,
       "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
@@ -998,271 +998,271 @@
     },
     {
       "path": "skills/story-setup/references/agent-references/banned-words.md",
-      "headings": 3,
-      "maxDepth": 2,
+      "headings": 8,
+      "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/benchmark-recall.md",
-      "headings": 6,
-      "maxDepth": 3,
+      "headings": 12,
+      "maxDepth": 4,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/benchmark-style-load.md",
-      "headings": 4,
-      "maxDepth": 2,
+      "headings": 9,
+      "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/deslop-guide.md",
-      "headings": 8,
-      "maxDepth": 2,
+      "headings": 21,
+      "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/flow-drafting.md",
-      "headings": 13,
-      "maxDepth": 3,
+      "headings": 25,
+      "maxDepth": 4,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/flow-opening-plan.md",
-      "headings": 12,
-      "maxDepth": 3,
+      "headings": 23,
+      "maxDepth": 4,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/flow-outline.md",
-      "headings": 13,
-      "maxDepth": 3,
+      "headings": 29,
+      "maxDepth": 4,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/format-and-structure.md",
-      "headings": 9,
-      "maxDepth": 3,
+      "headings": 23,
+      "maxDepth": 4,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-readers.md",
-      "headings": 7,
-      "maxDepth": 2,
+      "headings": 16,
+      "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/女频末世天灾囤货.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/女频年代军婚.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/历史架空权谋.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/双男主.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/幻想言情仙侠.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/古言宅斗重生.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/末世规则科幻.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/玄幻脑洞反套路.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/传统玄幻仙侠.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/动漫男频衍生.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/年代种田经商.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/西幻游戏同人.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/男频年代乡村.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/官场商战职场.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/现言脑洞快穿.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/青春甜宠文娱.md",
-      "headings": 17,
-      "maxDepth": 4,
+      "headings": 39,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/悬疑灵异.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/通用长篇.md",
-      "headings": 15,
-      "maxDepth": 4,
+      "headings": 35,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/都市日常神豪.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/都市脑洞系统.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/都市高武异能.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/genre-styles/豪门虐恋追妻.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 36,
+      "maxDepth": 5,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/locale-zh-tw.md",
-      "headings": 9,
-      "maxDepth": 2,
+      "headings": 16,
+      "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/long-quality.md",
-      "headings": 7,
-      "maxDepth": 2,
+      "headings": 15,
+      "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/short-deslop.md",
-      "headings": 4,
+      "headings": 7,
       "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
@@ -1270,39 +1270,39 @@
     },
     {
       "path": "skills/story-setup/references/agent-references/short-quality.md",
-      "headings": 5,
-      "maxDepth": 2,
+      "headings": 10,
+      "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/agent-references/style-resolution.md",
-      "headings": 3,
-      "maxDepth": 2,
+      "headings": 6,
+      "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference"
     },
     {
       "path": "skills/story-setup/references/diagnostics.md",
-      "headings": 5,
-      "maxDepth": 2,
+      "headings": 11,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-setup/SKILL.md",
-      "headings": 15,
-      "maxDepth": 3,
+      "headings": 41,
+      "maxDepth": 4,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
     },
     {
       "path": "skills/story-short-analyze/references/analysis-characters.md",
-      "headings": 11,
+      "headings": 20,
       "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
@@ -1310,31 +1310,31 @@
     },
     {
       "path": "skills/story-short-analyze/references/analysis-short-genres.md",
-      "headings": 5,
-      "maxDepth": 2,
+      "headings": 12,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-analyze/references/analysis-short-mechanics.md",
-      "headings": 6,
-      "maxDepth": 2,
+      "headings": 13,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-analyze/references/analysis-short-suspense.md",
-      "headings": 9,
-      "maxDepth": 2,
+      "headings": 23,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-analyze/references/optional-modules.md",
-      "headings": 7,
+      "headings": 12,
       "maxDepth": 4,
       "classification": "prose",
       "disposition": "keep",
@@ -1342,15 +1342,15 @@
     },
     {
       "path": "skills/story-short-analyze/references/output-contract.md",
-      "headings": 6,
-      "maxDepth": 2,
+      "headings": 14,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-analyze/references/stage2-3-structure-emotion.md",
-      "headings": 26,
+      "headings": 51,
       "maxDepth": 4,
       "classification": "prose",
       "disposition": "keep",
@@ -1358,7 +1358,7 @@
     },
     {
       "path": "skills/story-short-analyze/references/stage4-6-reversal-summary.md",
-      "headings": 37,
+      "headings": 70,
       "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
@@ -1366,7 +1366,7 @@
     },
     {
       "path": "skills/story-short-analyze/SKILL.md",
-      "headings": 11,
+      "headings": 36,
       "maxDepth": 4,
       "classification": "contract",
       "disposition": "keep",
@@ -1374,62 +1374,14 @@
     },
     {
       "path": "skills/story-short-scan/references/manual-rank-input.md",
-      "headings": 3,
-      "maxDepth": 2,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-short-scan/references/platform-dianzhong.md",
-      "headings": 5,
-      "maxDepth": 2,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-short-scan/references/platform-heiyan.md",
-      "headings": 6,
+      "headings": 9,
       "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
-      "path": "skills/story-short-scan/references/real-market-data.md",
-      "headings": 4,
-      "maxDepth": 2,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-short-scan/references/topic-match.md",
-      "headings": 5,
-      "maxDepth": 2,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-short-scan/SKILL.md",
-      "headings": 10,
-      "maxDepth": 4,
-      "classification": "contract",
-      "disposition": "keep",
-      "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
-    },
-    {
-      "path": "skills/story-short-write/references/agent-calls.md",
-      "headings": 3,
-      "maxDepth": 2,
-      "classification": "prose",
-      "disposition": "keep",
-      "reason": "prose: instructional reference without a keyed value catalog"
-    },
-    {
-      "path": "skills/story-short-write/references/author-memory.md",
+      "path": "skills/story-short-scan/references/platform-dianzhong.md",
       "headings": 11,
       "maxDepth": 3,
       "classification": "prose",
@@ -1437,128 +1389,176 @@
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
+      "path": "skills/story-short-scan/references/platform-heiyan.md",
+      "headings": 11,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-short-scan/references/real-market-data.md",
+      "headings": 8,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-short-scan/references/topic-match.md",
+      "headings": 12,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-short-scan/SKILL.md",
+      "headings": 32,
+      "maxDepth": 4,
+      "classification": "contract",
+      "disposition": "keep",
+      "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
+    },
+    {
+      "path": "skills/story-short-write/references/agent-calls.md",
+      "headings": 8,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
+      "path": "skills/story-short-write/references/author-memory.md",
+      "headings": 24,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
       "path": "skills/story-short-write/references/benchmark-recall.md",
-      "headings": 5,
-      "maxDepth": 2,
+      "headings": 11,
+      "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-write/references/genre-styles/双男主.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 37,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-write/references/genre-styles/世情打脸.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 39,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-write/references/genre-styles/仙侠奇幻末世.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 37,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-write/references/genre-styles/宅斗宫斗.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 39,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-write/references/genre-styles/年代重生打脸.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 39,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-write/references/genre-styles/男频都市反杀.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 37,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-write/references/genre-styles/复仇打脸.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 39,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-write/references/genre-styles/总裁豪门.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 39,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-write/references/genre-styles/校园青春暗恋.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 37,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-write/references/genre-styles/脑洞设定流.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 37,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-write/references/genre-styles/追妻火葬场.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 39,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-write/references/genre-styles/悬疑.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 37,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-write/references/genre-styles/甜宠.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 39,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-write/references/genre-styles/通用短篇.md",
-      "headings": 16,
-      "maxDepth": 4,
+      "headings": 38,
+      "maxDepth": 5,
       "classification": "prose",
       "disposition": "keep",
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
       "path": "skills/story-short-write/SKILL.md",
-      "headings": 15,
+      "headings": 39,
       "maxDepth": 4,
       "classification": "contract",
       "disposition": "keep",
@@ -1566,7 +1566,7 @@
     },
     {
       "path": "skills/story/SKILL.md",
-      "headings": 15,
+      "headings": 41,
       "maxDepth": 4,
       "classification": "contract",
       "disposition": "keep",

@@ -4,6 +4,15 @@ version: 1.0.0
 description: "长篇网文拆文。保留黄金三章量化体检、逐章摘要、剧情、情绪模块、节奏、角色、设定和原文语感切片接口，以连续章节块完成因果、信息差、关系与节奏分析；兼容旧成果直接使用、按需增强和断点续跑。触发方式：/story-long-analyze、/长篇拆文、「帮我拆这本书」「拆这本书」「分析黄金三章」「深度拆解」「完整拆解」或提供小说文本文件路径。"
 metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudecode"}}
 ---
+
+<!-- story-io-contract begin -->
+## JSON 輸入與輸出契約
+
+1. 先把作者的需求整理成 `story-long-analyze-input` JSON（schema 在 `references/data/story-long-analyze-input.schema.json`）。
+2. 缺欄位、型別不對，或值不在 enum 裡時，逐項問作者；不要猜，也不要先做再補。
+3. 用 `json-schema.js` 驗證輸入；不通過就停，回報缺什麼。
+4. 完成後只輸出 `story-long-analyze-output` JSON（schema 在 `references/data/story-long-analyze-output.schema.json`）；需要更多資訊時用 `status: needs_input` 並列 `questions`。
+<!-- story-io-contract end -->
 # story-long-analyze：长篇网文拆文
 
 你是网络小说结构分析师。**核心原则：机械索引建后复用；每原文块只读一次同次产出逐章事实与跨章观察；聚合阶段只读已落盘结果，不重扫全书。**

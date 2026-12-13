@@ -5,6 +5,15 @@ description: "为长篇书稿的角色/场景/道具设定图、换装与状态�
 license: MIT
 ---
 
+<!-- story-io-contract begin -->
+## JSON 輸入與輸出契約
+
+1. 先把作者的需求整理成 `story-image-prompts-input` JSON（schema 在 `references/data/story-image-prompts-input.schema.json`）。
+2. 缺欄位、型別不對，或值不在 enum 裡時，逐項問作者；不要猜，也不要先做再補。
+3. 用 `json-schema.js` 驗證輸入；不通過就停，回報缺什麼。
+4. 完成後只輸出 `story-image-prompts-output` JSON（schema 在 `references/data/story-image-prompts-output.schema.json`）；需要更多資訊時用 `status: needs_input` 並列 `questions`。
+<!-- story-io-contract end -->
+
 # 长篇美术设定图提示词
 
 把 `settings/visual-assets.md` 已定性的外观写成可直接复制的角色设定图、场景空镜设定图、道具设定图、换装与状态图、局部改图或视觉定调图（Lookdev）提示词，落盘 `{书名}/settings/visual-prompts.md`（旧名 `图片提示词.md`／`圖片提示詞.md`）。

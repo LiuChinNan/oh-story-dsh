@@ -4,6 +4,15 @@ description: "小说发布准备：调用即生成并保存发布资料，缺失
 metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudecode"}}
 ---
 
+<!-- story-io-contract begin -->
+## JSON 輸入與輸出契約
+
+1. 先把作者的需求整理成 `story-publish-input` JSON（schema 在 `references/data/story-publish-input.schema.json`）。
+2. 缺欄位、型別不對，或值不在 enum 裡時，逐項問作者；不要猜，也不要先做再補。
+3. 用 `json-schema.js` 驗證輸入；不通過就停，回報缺什麼。
+4. 完成後只輸出 `story-publish-output` JSON（schema 在 `references/data/story-publish-output.schema.json`）；需要更多資訊時用 `status: needs_input` 並列 `questions`。
+<!-- story-io-contract end -->
+
 # story-publish：发布资料准备
 
 把作品已有的设定、大纲和作者的决定，整理成发布平台建书表单要填的资料，按平台规则核对后存成 `发布资料-<平台>.md`。剧情规划和正文写作归 `story-long-write` 等写作 skill，作者只说“开书”时也走那边；本 skill 也不替作者登录后台、填表或发布。

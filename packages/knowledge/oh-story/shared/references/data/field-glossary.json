@@ -1793,6 +1793,34 @@
     "succession": {
       "zh": "地位怎麼交出去或搶過來，是家門戲的核心規則。",
       "en": "How a position is handed down or seized, the core rule of house drama."
+    },
+    "request": {
+      "zh": "作者這次要完成的事，一句話或一段需求。",
+      "en": "What the author wants done this time, in a sentence or a short brief."
+    },
+    "args": {
+      "zh": "這個 skill 專屬的參數，放在通用欄位之外。",
+      "en": "Arguments specific to this skill, kept outside the common fields."
+    },
+    "book": {
+      "zh": "書的目錄，通常是工作區內的相對或絕對路徑。",
+      "en": "The book directory, usually a relative or absolute path in the workspace."
+    },
+    "questions": {
+      "zh": "需要作者回答的問題清單，每一項都要能單獨回答。",
+      "en": "Questions the author must answer, each answerable on its own."
+    },
+    "artifacts": {
+      "zh": "這次產生的檔案或產物路徑。",
+      "en": "Paths of the files or artifacts produced this run."
+    },
+    "question": {
+      "zh": "一個要問作者的具體問題，附選項與建議。",
+      "en": "One concrete question for the author, with options and a suggestion."
+    },
+    "suggested": {
+      "zh": "建議的答案，作者可以接受或改寫。",
+      "en": "A suggested answer the author may accept or rewrite."
     }
   }
 }

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/story-cover-output/v1",
+  "title": "story-cover output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "status",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+    },
+    "kind": {
+      "const": "story-cover-output",
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "needs_input",
+        "blocked"
+      ],
+      "description": "目前的處置狀態，例如 pending、accepted 或 rejected。 / The current disposition, such as pending, accepted or rejected."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Question"
+      },
+      "description": "需要作者回答的問題清單，每一項都要能單獨回答。 / Questions the author must answer, each answerable on its own."
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "這次產生的檔案或產物路徑。 / Paths of the files or artifacts produced this run."
+    }
+  },
+  "$defs": {
+    "Question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "question"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "description": "一個要問作者的具體問題，附選項與建議。 / One concrete question for the author, with options and a suggestion."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "多個可選項，讓同一事件有不同走法。 / Several options, letting one event go different ways."
+        },
+        "suggested": {
+          "type": "string",
+          "description": "建議的答案，作者可以接受或改寫。 / A suggested answer the author may accept or rewrite."
+        }
+      }
+    }
+  }
+}

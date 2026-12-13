@@ -4,6 +4,15 @@ version: 1.1.0
 description: "短篇网文扫榜。分析番茄短故事、知乎盐言、七猫、黑岩、点众等平台热门短篇数据，捕捉风口题材。触发方式：/story-short-scan、/短篇扫榜、「短篇什么火」「知乎故事排行」「番茄短故事排行」。"
 metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudecode"}}
 ---
+
+<!-- story-io-contract begin -->
+## JSON 輸入與輸出契約
+
+1. 先把作者的需求整理成 `story-short-scan-input` JSON（schema 在 `references/data/story-short-scan-input.schema.json`）。
+2. 缺欄位、型別不對，或值不在 enum 裡時，逐項問作者；不要猜，也不要先做再補。
+3. 用 `json-schema.js` 驗證輸入；不通過就停，回報缺什麼。
+4. 完成後只輸出 `story-short-scan-output` JSON（schema 在 `references/data/story-short-scan-output.schema.json`）；需要更多資訊時用 `status: needs_input` 並列 `questions`。
+<!-- story-io-contract end -->
 # story-short-scan：短篇网文扫榜
 
 基于真实榜单样本分析短篇市场，从题材与简介提炼读者情绪体验、流派方向和验证办法。热度只在同一平台口径内比较（排名与互动量反映关注度而非故事质量）；短篇风口变化快，报告须注明样本日期、覆盖范围、可信度与复扫日期。

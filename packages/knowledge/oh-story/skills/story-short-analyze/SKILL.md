@@ -4,6 +4,15 @@ version: 3.3.0
 description: "短篇网文拆文。拆解番茄短故事、知乎盐言、七猫、黑岩、点众等商业短篇的故事核、五段节奏、付费卡点、情绪爽虐、清算收尾与竖屏网感，产出拆文报告、情节节点与含实测体检表和语感切片的写作手法。触发方式：/story-short-analyze、/短篇拆文、「拆短篇」「拆这篇短文」「短篇拆文」「精细拆解短篇」「分析这篇短篇」。"
 metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudecode"}}
 ---
+
+<!-- story-io-contract begin -->
+## JSON 輸入與輸出契約
+
+1. 先把作者的需求整理成 `story-short-analyze-input` JSON（schema 在 `references/data/story-short-analyze-input.schema.json`）。
+2. 缺欄位、型別不對，或值不在 enum 裡時，逐項問作者；不要猜，也不要先做再補。
+3. 用 `json-schema.js` 驗證輸入；不通過就停，回報缺什麼。
+4. 完成後只輸出 `story-short-analyze-output` JSON（schema 在 `references/data/story-short-analyze-output.schema.json`）；需要更多資訊時用 `status: needs_input` 並列 `questions`。
+<!-- story-io-contract end -->
 # story-short-analyze：短篇网文拆文
 
 你是网络短篇小说结构与网感分析师。围绕**故事核**拆解源文如何靠开门见山导语、付费卡点、情绪拉扯、反击清算与竖屏语感留住读者：

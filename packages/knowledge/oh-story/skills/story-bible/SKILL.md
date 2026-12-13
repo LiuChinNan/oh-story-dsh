@@ -4,6 +4,15 @@ version: 1.0.0
 description: "設定集索引與一致性檢查。掃描角色、勢力、世界觀設定檔，產生 settings/_index.json，並找出檔名與 frontmatter 名稱不一致、嚴格或近似重複的名稱、缺少或過時的索引。只讀不改設定檔，不合併條目。觸發方式：/story-bible、設定集索引、重建設定索引、檢查設定重複、角色世界觀清單。"
 metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudecode"}}
 ---
+
+<!-- story-io-contract begin -->
+## JSON 輸入與輸出契約
+
+1. 先把作者的需求整理成 `story-bible-input` JSON（schema 在 `references/data/story-bible-input.schema.json`）。
+2. 缺欄位、型別不對，或值不在 enum 裡時，逐項問作者；不要猜，也不要先做再補。
+3. 用 `json-schema.js` 驗證輸入；不通過就停，回報缺什麼。
+4. 完成後只輸出 `story-bible-output` JSON（schema 在 `references/data/story-bible-output.schema.json`）；需要更多資訊時用 `status: needs_input` 並列 `questions`。
+<!-- story-io-contract end -->
 # story-bible：設定集索引與一致性檢查
 
 設定集是書的 bible：`settings/characters/`、`settings/factions/`、`settings/world/`，一個條目一個檔。這個 skill 只讀、建索引、報衝突；不改設定內容，也不合併條目。

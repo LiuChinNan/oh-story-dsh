@@ -4,6 +4,15 @@ version: 1.0.0
 description: "候選提案帳本。AI 只寫提案，作者可全部接受、部分接受或否決；被否決的提案永久保留，下次生成前注入避免重提。目標是邏輯身分（character:林晚、outline.volume:2、chapter:12），不是檔案路徑。觸發方式：/story-proposal、建立提案、接受提案、部分接受、否決提案、看否決紀錄。"
 metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudecode"}}
 ---
+
+<!-- story-io-contract begin -->
+## JSON 輸入與輸出契約
+
+1. 先把作者的需求整理成 `story-proposal-input` JSON（schema 在 `references/data/story-proposal-input.schema.json`）。
+2. 缺欄位、型別不對，或值不在 enum 裡時，逐項問作者；不要猜，也不要先做再補。
+3. 用 `json-schema.js` 驗證輸入；不通過就停，回報缺什麼。
+4. 完成後只輸出 `story-proposal-output` JSON（schema 在 `references/data/story-proposal-output.schema.json`）；需要更多資訊時用 `status: needs_input` 並列 `questions`。
+<!-- story-io-contract end -->
 # story-proposal：候選提案帳本
 
 AI 的草稿一律先進提案，不直接覆寫書稿。作者決定接受或否決；否決的理由與原文留下來，下一次生成前先讀。
