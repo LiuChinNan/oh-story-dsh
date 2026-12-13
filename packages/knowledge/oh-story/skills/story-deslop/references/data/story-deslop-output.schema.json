@@ -23,6 +23,7 @@
       "enum": [
         "ok",
         "needs_input",
+        "pending_accept",
         "blocked"
       ],
       "description": "目前的處置狀態，例如 pending、accepted 或 rejected。 / The current disposition, such as pending, accepted or rejected."
@@ -31,6 +32,11 @@
       "type": "string",
       "minLength": 1,
       "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
+    },
+    "proposal_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "提案的 id；作者接受或否決的對象。 / The id of a proposal, the object the author accepts or rejects."
     },
     "questions": {
       "type": "array",

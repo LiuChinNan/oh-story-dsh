@@ -128,6 +128,20 @@
         "pcr": {
           "$ref": "#/$defs/Pcr",
           "description": "角色的主動性、能力與親近感，是讀者願不願意跟他的三個指標。 / A character's proactivity, capability and relatability, the three signals of whether readers follow them."
+        },
+        "life_state": {
+          "enum": [
+            "active",
+            "transferred",
+            "departed",
+            "dead",
+            "retired"
+          ],
+          "description": "角色的存續狀態：在場、轉學、遠行、死亡或退場。 / The character's life state: active, transferred, departed, dead or retired."
+        },
+        "life_changed_at": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterTime",
+          "description": "存續狀態改變的章與故事時間。 / The chapter and story time when the life state changed."
         }
       }
     },

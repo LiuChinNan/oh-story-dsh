@@ -111,6 +111,22 @@
             "type": "string"
           },
           "description": "指到其他文件或 id 的參照，不是內容本身。 / References to other documents or ids, not the content itself."
+        },
+        "owner_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "目前持有者，可能是角色、勢力或地點。 / The current owner, which may be a character, faction or place."
+        },
+        "condition": {
+          "enum": [
+            "intact",
+            "damaged",
+            "destroyed"
+          ],
+          "description": "物件或場景的完好程度：完好、受損或已毀。 / The condition of an object or place: intact, damaged or destroyed."
+        },
+        "changed_at": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterTime",
+          "description": "變更發生的章與故事時間。 / The chapter and story time when the change happened."
         }
       }
     }

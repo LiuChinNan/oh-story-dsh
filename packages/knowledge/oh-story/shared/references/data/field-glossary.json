@@ -1821,6 +1821,46 @@
     "suggested": {
       "zh": "建議的答案，作者可以接受或改寫。",
       "en": "A suggested answer the author may accept or rewrite."
+    },
+    "proposal_id": {
+      "zh": "提案的 id；作者接受或否決的對象。",
+      "en": "The id of a proposal, the object the author accepts or rejects."
+    },
+    "life_state": {
+      "zh": "角色的存續狀態：在場、轉學、遠行、死亡或退場。",
+      "en": "The character's life state: active, transferred, departed, dead or retired."
+    },
+    "life_changed_at": {
+      "zh": "存續狀態改變的章與故事時間。",
+      "en": "The chapter and story time when the life state changed."
+    },
+    "standing": {
+      "zh": "派閥的存續狀態：存在、被合併或解體。",
+      "en": "The faction's standing: active, merged or dissolved."
+    },
+    "merged_into": {
+      "zh": "被合併進哪個派閥，解體時為空。",
+      "en": "Which faction it merged into, empty when dissolved."
+    },
+    "standing_changed_at": {
+      "zh": "派閥狀態改變的章與故事時間。",
+      "en": "The chapter and story time when the faction's standing changed."
+    },
+    "owner_id": {
+      "zh": "目前持有者，可能是角色、勢力或地點。",
+      "en": "The current owner, which may be a character, faction or place."
+    },
+    "condition": {
+      "zh": "物件或場景的完好程度：完好、受損或已毀。",
+      "en": "The condition of an object or place: intact, damaged or destroyed."
+    },
+    "revealed_at_chapter": {
+      "zh": "秘密被公開或第一次外流的章。",
+      "en": "The chapter where the secret became public or first leaked."
+    },
+    "changed_at": {
+      "zh": "變更發生的章與故事時間。",
+      "en": "The chapter and story time when the change happened."
     }
   }
 }

@@ -117,6 +117,22 @@
         "motto": {
           "type": "string",
           "description": "群體的格言，通常洩露它最在意的東西。 / A group's motto, usually revealing what it cares about most."
+        },
+        "standing": {
+          "enum": [
+            "active",
+            "merged",
+            "dissolved"
+          ],
+          "description": "派閥的存續狀態：存在、被合併或解體。 / The faction's standing: active, merged or dissolved."
+        },
+        "merged_into": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "被合併進哪個派閥，解體時為空。 / Which faction it merged into, empty when dissolved."
+        },
+        "standing_changed_at": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterTime",
+          "description": "派閥狀態改變的章與故事時間。 / The chapter and story time when the faction's standing changed."
         }
       }
     },
