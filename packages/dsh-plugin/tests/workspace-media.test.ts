@@ -1,5 +1,7 @@
+import type { FileSystem, FsInfo, FsTarget, FsVersion } from "@deepseek-ai/dsh-fs";
 import { describe, expect, it } from "vitest";
-import { assertCreativePath, mediaMimeTypeForPath, parseByteRange } from "../src/workspace-route.js";
+import { assertCreativePath } from "../src/workspace-route.js";
+import { mediaMimeTypeForPath, parseByteRange, workspaceMediaResponse, type MediaRealm } from "../src/workspace-media.js";
 
 describe("DSH workspace media boundary", () => {
   it("lets the novel workbench edit a short story's three root files, publish docs, v0.11 dirs, and multi-book layouts", () => {
@@ -90,5 +92,60 @@ describe("DSH workspace media boundary", () => {
     expect(parseByteRange("bytes=0-1,3-4", 1_000)).toBeUndefined();
     expect(parseByteRange("items=0-1", 1_000)).toBeUndefined();
     expect(parseByteRange("bytes=9-4", 1_000)).toBeUndefined();
+  });
+});
+
+describe("workspaceMediaResponse", () => {
+  const bytes = new TextEncoder().encode("hello world");
+
+  function realm(): MediaRealm {
+    return {
+      root: "/root" as unknown as FsTarget,
+      fs: {
+        processPath: (target: FsTarget) => String(target),
+        readBytes: async () => bytes
+      } as unknown as FileSystem
+    };
+  }
+
+  function info(size: number | undefined): FsInfo {
+    return { version: "v1" as FsVersion, type: "file", ...(size === undefined ? {} : { size }) };
+  }
+
+  const target = "/root/a.txt" as unknown as FsTarget;
+  const signal = new AbortController().signal;
+
+  it("serves a full response and a HEAD without a body", async () => {
+    const full = await workspaceMediaResponse("GET", undefined, realm(), target, info(bytes.byteLength), "text/plain", signal);
+    expect(full.status).toBe(200);
+    expect(full.headers.get("content-length")).toBe("11");
+    expect(full.headers.get("accept-ranges")).toBe("bytes");
+    expect(await full.text()).toBe("hello world");
+
+    const head = await workspaceMediaResponse("HEAD", undefined, realm(), target, info(bytes.byteLength), "text/plain", signal);
+    expect(head.status).toBe(200);
+    expect(await head.text()).toBe("");
+  });
+
+  it("answers a range with 206 and an unsatisfiable range with 416", async () => {
+    const partial = await workspaceMediaResponse("GET", "bytes=0-4", realm(), target, info(bytes.byteLength), "text/plain", signal);
+    expect(partial.status).toBe(206);
+    expect(partial.headers.get("content-range")).toBe("bytes 0-4/11");
+    expect(await partial.text()).toBe("hello");
+
+    const unsatisfiable = await workspaceMediaResponse("GET", "bytes=20-", realm(), target, info(bytes.byteLength), "text/plain", signal);
+    expect(unsatisfiable.status).toBe(416);
+    expect(unsatisfiable.headers.get("content-range")).toBe("bytes */11");
+  });
+
+  it("rejects an oversized fallback read with 413", async () => {
+    await expect(workspaceMediaResponse("GET", undefined, realm(), target, info(bytes.byteLength), "text/plain", signal, {}, 5))
+      .rejects.toMatchObject({ status: 413 });
+  });
+
+  it("falls back to readBytes when the backend reports no size", async () => {
+    const response = await workspaceMediaResponse("GET", undefined, realm(), target, info(undefined), "text/plain", signal);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("hello world");
   });
 });
