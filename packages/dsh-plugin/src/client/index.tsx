@@ -76,6 +76,8 @@ import {
   EMPTY_FLOW_CHECKS,
   isShortStoryBook,
   progressSource,
+  proposalFiles,
+  proposalGatesForBook,
   readFlowChecks,
   toggleChapterCheck,
   toggleStepCheck,
@@ -908,6 +910,31 @@ function CreativeWorkbench({
     return () => { controller.abort(); };
   }, [sessionId, trackingPath, trackingVersion]);
   const tracking = useMemo(() => trackingText === undefined ? undefined : progress?.parse(trackingText), [progress, trackingText]);
+  const proposalPaths = useMemo(
+    () => proposalFiles(workspace?.files ?? [], flowBookRoot).map((file) => file.path),
+    [flowBookRoot, workspace?.files]
+  );
+  const [proposalTexts, setProposalTexts] = useState<Readonly<Record<string, string>>>({});
+  useEffect(() => {
+    setProposalTexts({});
+    if (proposalPaths.length === 0) return;
+    const controller = new AbortController();
+    void Promise.all(proposalPaths.map((proposalPath) =>
+      fetch(endpoint(WORKBENCH_ROUTES.file, sessionId, proposalPath), { signal: controller.signal })
+        .then((response) => json<WorkspaceFilePayload>(response))
+        .then((file): readonly [string, string] => [proposalPath, file.content])
+        .catch(() => undefined)
+    )).then((entries) => {
+      const texts: Record<string, string> = {};
+      for (const entry of entries) if (entry !== undefined) texts[entry[0]] = entry[1];
+      setProposalTexts(texts);
+    });
+    return () => { controller.abort(); };
+  }, [proposalPaths, sessionId]);
+  const flowProposals = useMemo(
+    () => proposalGatesForBook(workspace?.files ?? [], flowBookRoot, proposalTexts),
+    [flowBookRoot, proposalTexts, workspace?.files]
+  );
   const flowState = useMemo(() => deriveFlowProjectState({
     files: workspace?.files ?? [],
     bookRoot: flowBookRoot,
@@ -1110,6 +1137,7 @@ function CreativeWorkbench({
             state={flowState}
             settings={flowSettings}
             checks={flowChecks}
+            proposals={flowProposals}
             trackingError={flowTrackingError}
             shortStory={shortStoryFlow}
             onPresetChange={changeFlowPreset}

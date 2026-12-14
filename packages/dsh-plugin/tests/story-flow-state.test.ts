@@ -14,7 +14,10 @@ import {
   NOVEL_STUDIO_LAYOUT,
   OH_STORY_LAYOUT,
   parsePipelineState,
+  parseProposalRecord,
   parseTrackingState,
+  proposalGates,
+  proposalGatesForBook,
   progressSource,
   readFlowChecks,
   resolveFlowChecks,
@@ -340,5 +343,93 @@ describe("shared layout families", () => {
     expect(OH_STORY_LAYOUT.premise).toEqual(BOOK_FILE_FAMILIES.premise);
     expect(OH_STORY_LAYOUT.synopsis).toEqual(BOOK_FILE_FAMILIES.synopsis);
     expect(OH_STORY_LAYOUT.bookOutline).toEqual(BOOK_FILE_FAMILIES.outline);
+  });
+});
+
+describe("proposal decisions", () => {
+  function item(target: string, status: string, reason?: string) {
+    const colon = target.indexOf(":");
+    return {
+      item_id: "i1",
+      target: colon < 0 ? { kind: target, id: null } : { kind: target.slice(0, colon), id: target.slice(colon + 1) },
+      section: null,
+      op: "replace",
+      role: "change",
+      parent_item_id: null,
+      path_hint: null,
+      before_sha256: null,
+      after: "x",
+      after_sha256: "a".repeat(64),
+      item_status: status,
+      rejection: reason === undefined ? null : { reason, at: "2026-12-12T00:00:00Z" }
+    };
+  }
+
+  function record(id: string, node: string, attempt: number, status: string, items: ReturnType<typeof item>[] = []): string {
+    return JSON.stringify({
+      schema_version: 2,
+      kind: "proposal",
+      id,
+      node,
+      attempt,
+      created_at: "2026-12-12T00:00:00Z",
+      proposal_status: status,
+      items,
+      rejection: null,
+      supersedes: null
+    });
+  }
+
+  it("parses a proposal record tolerantly", () => {
+    const parsed = parseProposalRecord(record("prop-1", "opening.core", 2, "rejected", [item("synopsis", "rejected", "太老套")]));
+    expect(parsed?.node).toBe("opening.core");
+    expect(parsed?.attempt).toBe(2);
+    expect(parsed?.items[0]).toEqual({ target: "synopsis", status: "rejected", reason: "太老套" });
+    expect(parseProposalRecord("{broken")).toBeUndefined();
+    expect(parseProposalRecord(JSON.stringify({ id: "x" }))).toBeUndefined();
+  });
+
+  it("keeps the latest attempt per node and maps it to an engine step", () => {
+    const gates = proposalGates([
+      parseProposalRecord(record("prop-1", "opening.core", 1, "rejected", [item("synopsis", "rejected", "舊理由")]))!,
+      parseProposalRecord(record("prop-2", "opening.core", 2, "pending", [item("synopsis", "pending")]))!
+    ]);
+    expect(gates).toHaveLength(1);
+    expect(gates[0]?.stepId).toBe("book.core");
+    expect(gates[0]?.status).toBe("pending");
+    expect(gates[0]?.proposalId).toBe("prop-2");
+  });
+
+  it("keeps one gate per chapter and carries rejection reasons", () => {
+    const gates = proposalGates([
+      parseProposalRecord(record("prop-1", "volume.chapter.write", 1, "rejected", [item("chapter:1", "rejected", "動機斷裂")]))!,
+      parseProposalRecord(record("prop-2", "volume.chapter.write", 2, "rejected", [item("chapter:2", "rejected", "沒有鋪墊")]))!
+    ]);
+    expect(gates.find((gate) => gate.chapters.includes(1))?.reasons).toEqual(["chapter:1：動機斷裂"]);
+    expect(gates.find((gate) => gate.chapters.includes(2))?.reasons).toEqual(["chapter:2：沒有鋪墊"]);
+  });
+
+  it("ignores unknown nodes and drops stale duplicates per chapter", () => {
+    const gates = proposalGates([
+      parseProposalRecord(record("prop-1", "closing.checkup", 1, "rejected"))!,
+      parseProposalRecord(record("prop-2", "volume.chapter.write", 1, "rejected", [item("chapter:1", "rejected", "舊")]))!,
+      parseProposalRecord(record("prop-3", "volume.chapter.write", 2, "accepted", [item("chapter:1", "accepted")]))!
+    ]);
+    expect(gates.map((gate) => gate.proposalId)).toEqual(["prop-3"]);
+  });
+
+  it("reads only this book's proposal files", () => {
+    const files = [
+      file("book-a/.story/proposals/pending/prop-1.json"),
+      file("book-a/.story/proposals/rejected/prop-2.json"),
+      file("book-a/.story/proposals/notes.txt"),
+      file("book-b/.story/proposals/pending/prop-3.json")
+    ];
+    const gates = proposalGatesForBook(files, "book-a", {
+      "book-a/.story/proposals/pending/prop-1.json": record("prop-1", "opening.core", 1, "pending"),
+      "book-a/.story/proposals/rejected/prop-2.json": record("prop-2", "book.outline", 1, "rejected"),
+      "book-b/.story/proposals/pending/prop-3.json": record("prop-3", "opening.core", 1, "pending")
+    });
+    expect(gates.map((gate) => gate.proposalId).sort()).toEqual(["prop-1", "prop-2"]);
   });
 });

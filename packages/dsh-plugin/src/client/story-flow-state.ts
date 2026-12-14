@@ -32,9 +32,12 @@ import {
 import {
   CHAPTER_ACTIONS,
   MAX_VOLUME_CHAPTER_OUTLINES,
+  stepIdForProposalNode,
   type ChapterActionId,
   type ChapterState,
-  type FlowProjectState
+  type FlowProjectState,
+  type ProposalGate,
+  type ProposalStatus
 } from "../story-flow.js";
 import type { WorkbenchPreferenceStorage } from "./workbench-presence.js";
 
@@ -379,6 +382,134 @@ export function progressSource(files: readonly WorkspaceFile[], root: string): P
   }
   const path = trackingStatePath(files, root, layout);
   return path === undefined ? undefined : { path, parse: parseTrackingState };
+}
+
+// ---------------------------------------------------------------------------
+// Proposal decisions.
+// ---------------------------------------------------------------------------
+
+/** One proposal item, as far as the flow cares. */
+export interface ProposalItemSnapshot {
+  readonly target: string;
+  readonly status: string;
+  readonly reason: string | undefined;
+}
+
+/** The subset of a proposal record the flow needs. */
+export interface ProposalRecordSnapshot {
+  readonly id: string;
+  readonly node: string;
+  readonly attempt: number;
+  readonly status: string;
+  readonly items: readonly ProposalItemSnapshot[];
+}
+
+const PROPOSAL_STATUSES: ReadonlySet<string> = new Set<ProposalStatus>(["pending", "partial", "accepted", "rejected"]);
+const PROPOSAL_FILE = /^\.story\/proposals\/(?:pending|accepted|rejected)\/[^/]+\.json$/u;
+
+/** Tolerant read: a malformed proposal file is ignored, never thrown. */
+export function parseProposalRecord(content: string): ProposalRecordSnapshot | undefined {
+  let value: unknown;
+  try {
+    value = JSON.parse(content);
+  } catch {
+    return undefined;
+  }
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
+  const record = value as {
+    readonly id?: unknown;
+    readonly node?: unknown;
+    readonly attempt?: unknown;
+    readonly proposal_status?: unknown;
+    readonly items?: unknown;
+  };
+  if (typeof record.id !== "string" || typeof record.node !== "string" || typeof record.proposal_status !== "string") {
+    return undefined;
+  }
+  const attempt = typeof record.attempt === "number" && Number.isInteger(record.attempt) && record.attempt >= 1
+    ? record.attempt
+    : 1;
+  const items: ProposalItemSnapshot[] = [];
+  for (const entry of Array.isArray(record.items) ? record.items : []) {
+    if (typeof entry !== "object" || entry === null) continue;
+    const raw = entry as { readonly target?: unknown; readonly item_status?: unknown; readonly rejection?: unknown };
+    if (typeof raw.target !== "object" || raw.target === null) continue;
+    const target = raw.target as { readonly kind?: unknown; readonly id?: unknown };
+    if (typeof target.kind !== "string") continue;
+    const rejection = typeof raw.rejection === "object" && raw.rejection !== null
+      ? raw.rejection as { readonly reason?: unknown }
+      : undefined;
+    items.push({
+      target: typeof target.id === "string" ? `${target.kind}:${target.id}` : target.kind,
+      status: typeof raw.item_status === "string" ? raw.item_status : "pending",
+      reason: typeof rejection?.reason === "string" ? rejection.reason : undefined
+    });
+  }
+  return { id: record.id, node: record.node, attempt, status: record.proposal_status, items };
+}
+
+/** This book's proposal files, in the ledger's own directories. */
+export function proposalFiles(files: readonly WorkspaceFile[], bookRoot: string): readonly WorkspaceFile[] {
+  return files.filter((file) => {
+    const relative = relativeToRoot(file.path, bookRoot);
+    return relative !== undefined && PROPOSAL_FILE.test(relative);
+  });
+}
+
+function chapterOfTarget(target: string): number | undefined {
+  const match = /^chapter:(\d+)$/u.exec(target);
+  const number = match === null ? Number.NaN : Number(match[1]);
+  return Number.isInteger(number) && number >= 1 ? number : undefined;
+}
+
+/**
+ * The latest decision per gate. A chapter step keeps one gate per chapter so a
+ * rejection of chapter 1 does not block chapter 2; every other step keeps one.
+ */
+export function proposalGates(records: readonly ProposalRecordSnapshot[]): readonly ProposalGate[] {
+  const ordered = [...records].sort((left, right) => left.attempt - right.attempt || left.id.localeCompare(right.id));
+  const latest = new Map<string, ProposalGate>();
+  for (const record of ordered) {
+    if (!PROPOSAL_STATUSES.has(record.status)) continue;
+    const stepId = stepIdForProposalNode(record.node);
+    if (stepId === undefined) continue;
+    const chapters = [...new Set(record.items.flatMap((entry) => chapterOfTarget(entry.target) ?? []))]
+      .sort((left, right) => left - right);
+    const gate: ProposalGate = {
+      stepId,
+      node: record.node,
+      status: record.status as ProposalStatus,
+      proposalId: record.id,
+      attempt: record.attempt,
+      targets: record.items.map((entry) => entry.target),
+      chapters: [],
+      reasons: record.items
+        .filter((entry) => entry.status === "rejected")
+        .map((entry) => `${entry.target}：${entry.reason ?? ""}`)
+    };
+    if (!stepId.startsWith("volume.chapter.") || chapters.length === 0) {
+      latest.set(stepId, gate);
+      continue;
+    }
+    for (const chapter of chapters) latest.set(`${stepId}#${chapter}`, { ...gate, chapters: [chapter] });
+  }
+  return [...latest.values()];
+}
+
+/** Gates for one book, from the already-fetched contents of its proposal files. */
+export function proposalGatesForBook(
+  files: readonly WorkspaceFile[],
+  bookRoot: string,
+  contents: Readonly<Record<string, string>>
+): readonly ProposalGate[] {
+  const records: ProposalRecordSnapshot[] = [];
+  for (const file of proposalFiles(files, bookRoot)) {
+    const content = contents[file.path];
+    if (content === undefined) continue;
+    const record = parseProposalRecord(content);
+    if (record !== undefined) records.push(record);
+  }
+  return proposalGates(records);
 }
 
 // ---------------------------------------------------------------------------

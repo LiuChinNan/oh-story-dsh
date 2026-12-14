@@ -7,11 +7,13 @@ import {
   MIN_VOLUME_CHAPTER_OUTLINES,
   MIN_WORLD_ENTRIES,
   STORY_FLOW_STEPS,
+  blockedStep,
   currentChapter,
   findUnknownDependencies,
   nextStep,
   settingsGateMet,
   stepDependencies,
+  stepIdForProposalNode,
   tierProgress,
   unknownStepDependencies,
   validateFlowState,
@@ -19,6 +21,7 @@ import {
   type ChapterActionId,
   type ChapterState,
   type FlowProjectState,
+  type ProposalGate,
   type SettingsState,
   type VolumeState
 } from "../src/story-flow.js";
@@ -637,5 +640,71 @@ describe("validateFlowState invalid inputs", () => {
     expect(fresh.nextStep(state())?.id).toBe("book.interview");
     expect(fresh.stepDependencies()).toEqual(expect.arrayContaining(["book.settings-gate", "volume.outline"]));
     expect(fresh.unknownStepDependencies([...fresh.stepDependencies(), "book.typo"])).toEqual(["book.typo"]);
+  });
+});
+
+describe("proposal gates", () => {
+  function gate(overrides: Partial<ProposalGate> & { stepId: string }): ProposalGate {
+    const { stepId, ...rest } = overrides;
+    return {
+      stepId,
+      node: stepId,
+      status: "rejected",
+      proposalId: "prop-x",
+      attempt: 1,
+      targets: [],
+      chapters: [],
+      reasons: [],
+      ...rest
+    };
+  }
+
+  it("maps proposal nodes to engine steps", () => {
+    expect(stepIdForProposalNode("opening.core")).toBe("book.core");
+    expect(stepIdForProposalNode("opening.settings")).toBe("book.settings-gate");
+    expect(stepIdForProposalNode("volume.chapter-outlines")).toBe("volume.outline");
+    expect(stepIdForProposalNode("volume.chapter.write")).toBe("volume.chapter.write");
+    expect(stepIdForProposalNode("volume.next")).toBe("volume.next-volume");
+    expect(stepIdForProposalNode("closing.checkup")).toBeUndefined();
+    expect(stepIdForProposalNode("opening.rules")).toBeUndefined();
+  });
+
+  it("blocks the frontier on a rejected or partial proposal", () => {
+    expect(nextStep(ready())?.id).toBe("volume.chapter.write");
+    const blocked = { proposals: [gate({ stepId: "volume.chapter.write" })] };
+    expect(nextStep(ready(), blocked)).toBeNull();
+    expect(blockedStep(ready(), blocked)?.id).toBe("volume.chapter.write");
+    expect(nextStep(ready(), { proposals: [gate({ stepId: "volume.chapter.write", status: "partial" })] })).toBeNull();
+    expect(tierProgress(ready(), blocked).find((entry) => entry.tier === "volume")?.next).toBeNull();
+  });
+
+  it("does not block on pending or accepted proposals", () => {
+    expect(nextStep(ready(), { proposals: [gate({ stepId: "volume.chapter.write", status: "pending" })] })?.id)
+      .toBe("volume.chapter.write");
+    expect(nextStep(ready(), { proposals: [gate({ stepId: "volume.chapter.write", status: "accepted" })] })?.id)
+      .toBe("volume.chapter.write");
+    expect(blockedStep(ready(), { proposals: [gate({ stepId: "volume.chapter.write", status: "pending" })] })).toBeNull();
+  });
+
+  it("does not block a disabled step", () => {
+    expect(nextStep(ready(), {
+      disabled: ["volume.chapter.write"],
+      proposals: [gate({ stepId: "volume.chapter.write" })]
+    })?.id).toBe("volume.chapter.deslop");
+  });
+
+  it("matches chapter gates to the current chapter only", () => {
+    expect(currentChapter(ready())?.number).toBe(1);
+    expect(nextStep(ready(), { proposals: [gate({ stepId: "volume.chapter.write", chapters: [2] })] })?.id)
+      .toBe("volume.chapter.write");
+    expect(nextStep(ready(), { proposals: [gate({ stepId: "volume.chapter.write", chapters: [1] })] })).toBeNull();
+    // A gate without chapter targets still blocks every chapter of that step.
+    expect(nextStep(ready(), { proposals: [gate({ stepId: "volume.chapter.write", chapters: [] })] })).toBeNull();
+  });
+
+  it("does not block a completed step", () => {
+    const adopted = ready({ volume: volume({ chapters: [chapter(1, ADOPTED), chapter(2, [])], chapterOutlines: 10 }) });
+    expect(nextStep(adopted, { proposals: [gate({ stepId: "volume.chapter.write", chapters: [1] })] })?.id)
+      .toBe("volume.chapter.write");
   });
 });

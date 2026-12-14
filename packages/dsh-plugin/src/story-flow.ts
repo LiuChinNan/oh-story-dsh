@@ -23,6 +23,27 @@ export type FlowTier = (typeof FLOW_TIERS)[number];
 export interface FlowOptions {
   /** Step ids the author switched off. Disabled steps are skipped everywhere. */
   disabled?: readonly string[];
+  /** Latest proposal decisions; a rejected or partial one blocks its step. */
+  proposals?: readonly ProposalGate[];
+}
+
+/** One proposal decision, as the flow sees it. */
+export type ProposalStatus = "pending" | "partial" | "accepted" | "rejected";
+
+export interface ProposalGate {
+  /** Engine step this decision belongs to. */
+  readonly stepId: string;
+  /** Proposal flow node, kept for display. */
+  readonly node: string;
+  readonly status: ProposalStatus;
+  readonly proposalId: string;
+  readonly attempt: number;
+  /** Logical target identities, for example character:林晚 or chapter:3. */
+  readonly targets: readonly string[];
+  /** Chapters named by chapter targets; empty means not chapter-specific. */
+  readonly chapters: readonly number[];
+  /** Rejection reasons, one per rejected item. */
+  readonly reasons: readonly string[];
 }
 
 export interface FlowProgress {
@@ -334,6 +355,71 @@ const CLOSING_STEPS: FlowStep[] = [
 /** The single registry. Order is the flow order. */
 export const STORY_FLOW_STEPS: FlowStep[] = [...BOOK_STEPS, ...VOLUME_STEPS, ...CLOSING_STEPS];
 
+/**
+ * Proposal nodes whose name differs from the engine step. Same-name nodes
+ * (the per-chapter actions, checkup, backfill) map implicitly.
+ */
+export const PROPOSAL_NODE_STEPS: Readonly<Record<string, string>> = {
+  "opening.book-create": "book.interview",
+  "opening.core": "book.core",
+  "opening.book-outline": "book.outline",
+  "opening.volume-outline": "book.first-volume-outline",
+  "opening.chapter-outlines": "book.first-ten-chapter-outlines",
+  "opening.settings": "book.settings-gate",
+  "volume.chapter-outlines": "volume.outline",
+  "volume.next": "volume.next-volume"
+};
+
+/** The engine step a proposal node belongs to, or undefined when the flow has no such step. */
+export function stepIdForProposalNode(node: string): string | undefined {
+  const explicit = PROPOSAL_NODE_STEPS[node];
+  if (explicit !== undefined) return explicit;
+  return STORY_FLOW_STEPS.some((step) => step.id === node) ? node : undefined;
+}
+
+/**
+ * The gate that applies to this step right now. A chapter step only matches
+ * the current chapter (a gate without chapter targets matches every chapter);
+ * a blocking gate wins over a pending one.
+ */
+export function proposalGateForStep(
+  step: FlowStep,
+  state: FlowProjectState,
+  options: FlowOptions = {}
+): ProposalGate | undefined {
+  const matching: ProposalGate[] = [];
+  for (const gate of options.proposals ?? []) {
+    if (gate.stepId !== step.id) continue;
+    if (!step.id.startsWith("volume.chapter.")) {
+      matching.push(gate);
+      continue;
+    }
+    const chapter = currentChapter(state);
+    if (chapter === undefined) continue;
+    if (gate.chapters.length === 0 || gate.chapters.includes(chapter.number)) matching.push(gate);
+  }
+  return matching.find((gate) => gate.status === "rejected" || gate.status === "partial") ?? matching[0];
+}
+
+/**
+ * A rejected or partial proposal stops its step: the node is a decision, not
+ * completion. Pending and accepted proposals never block.
+ */
+function proposalBlocks(step: FlowStep, state: FlowProjectState, options?: FlowOptions): boolean {
+  const gate = proposalGateForStep(step, state, options ?? {});
+  return gate?.status === "rejected" || gate?.status === "partial";
+}
+
+/** The frontier step stopped by a rejected proposal, or null when nothing is blocked. */
+export function blockedStep(state: FlowProjectState, options: FlowOptions = {}): FlowStep | null {
+  for (const step of STORY_FLOW_STEPS) {
+    if (isDisabled(options, step.id)) continue;
+    if (step.done(state)) continue;
+    return proposalBlocks(step, state, options) ? step : null;
+  }
+  return null;
+}
+
 /** Referenced ids that name no known step; shared by the registry self-check and its tests. */
 export function findUnknownDependencies(knownIds: Iterable<string>, referencedIds: Iterable<string>): string[] {
   const known = new Set(knownIds);
@@ -358,6 +444,7 @@ function findNext(state: FlowProjectState, options: FlowOptions | undefined, tie
     if (tier !== undefined && step.tier !== tier) continue;
     if (isDisabled(options, step.id)) continue;
     if (step.done(state)) continue;
+    if (proposalBlocks(step, state, options)) return null;
     // The first outstanding step decides: if it is gated, the flow waits for
     // its prerequisites instead of jumping ahead.
     return step.requires(state, options) ? step : null;

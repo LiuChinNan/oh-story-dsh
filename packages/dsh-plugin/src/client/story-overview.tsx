@@ -9,16 +9,19 @@
 
 import { useId } from "react";
 import {
+  blockedStep,
   currentChapter,
   FLOW_TIERS,
   nextStep,
+  proposalGateForStep,
   STORY_FLOW_STEPS,
   tierProgress,
   validateFlowState,
   type FlowOptions,
   type FlowStep,
   type FlowTier,
-  type FlowProjectState
+  type FlowProjectState,
+  type ProposalGate
 } from "../story-flow.js";
 import {
   FLOW_PRESETS,
@@ -40,6 +43,7 @@ export interface StoryOverviewProps {
   readonly state: FlowProjectState;
   readonly settings: FlowSettings;
   readonly checks: FlowChecks;
+  readonly proposals?: readonly ProposalGate[] | undefined;
   readonly trackingError?: string | undefined;
   readonly shortStory?: boolean | undefined;
   readonly onPresetChange: (id: FlowPresetId) => void;
@@ -48,11 +52,13 @@ export interface StoryOverviewProps {
   readonly onRunStep: (step: FlowStep) => void;
 }
 
-type StepStatus = "disabled" | "done" | "next" | "ready" | "waiting";
+type StepStatus = "disabled" | "done" | "blocked" | "review" | "next" | "ready" | "waiting";
 
 const STEP_STATUS_LABELS: Readonly<Record<StepStatus, string>> = {
   disabled: "已停用",
   done: "完成",
+  blocked: "提案被否決",
+  review: "提案待決",
   next: "下一步",
   ready: "可執行",
   waiting: "等待前置"
@@ -61,6 +67,9 @@ const STEP_STATUS_LABELS: Readonly<Record<StepStatus, string>> = {
 function stepStatus(step: FlowStep, state: FlowProjectState, options: FlowOptions, nextId: string | undefined): StepStatus {
   if (options.disabled?.includes(step.id) === true) return "disabled";
   if (step.done(state)) return "done";
+  const gate = proposalGateForStep(step, state, options);
+  if (gate?.status === "rejected" || gate?.status === "partial") return "blocked";
+  if (gate?.status === "pending") return "review";
   if (step.id === nextId) return "next";
   return step.requires(state, options) ? "ready" : "waiting";
 }
@@ -84,6 +93,7 @@ export function StoryOverview({
   state,
   settings,
   checks,
+  proposals,
   trackingError,
   shortStory,
   onPresetChange,
@@ -100,9 +110,10 @@ export function StoryOverview({
   }
 
   const disabled = presetDisabled(settings);
-  const options: FlowOptions = { disabled };
+  const options: FlowOptions = proposals === undefined ? { disabled } : { disabled, proposals };
   const progress = tierProgress(state, options);
   const next = nextStep(state, options);
+  const blocked = blockedStep(state, options);
   const problems = validateFlowState(state, options);
 
   return <section className="oh-story-overview" aria-label="工作台總覽">
@@ -130,7 +141,12 @@ export function StoryOverview({
       {next === null
         ? <>
             <h3>目前沒有可執行的步驟</h3>
-            <p>{problems.length > 0 ? "先處理下方的狀態問題。" : "流程已完成，或等待前置步驟。"}</p>
+            {blocked === null
+              ? <p>{problems.length > 0 ? "先處理下方的狀態問題。" : "流程已完成，或等待前置步驟。"}</p>
+              : <>
+                  <p>卡在：{blocked.label}（提案被否決）</p>
+                  <button type="button" onClick={() => { onRunStep(blocked); }}>處理提案</button>
+                </>}
           </>
         : <>
             <h3>下一步：{next.label}</h3>
@@ -150,6 +166,7 @@ export function StoryOverview({
       <ol>
         {[...STEPS_BY_TIER[tier]].map((step) => {
           const status = stepStatus(step, state, options, next?.id);
+          const gate = proposalGateForStep(step, state, options);
           const chapter = manualTarget(step, state);
           const checked = isManuallyChecked(step, chapter, checks);
           const done = step.done(state);
@@ -160,6 +177,9 @@ export function StoryOverview({
               <span>{step.label}</span>
             </label>
             <span className="oh-story-overview-step-status">{STEP_STATUS_LABELS[status]}</span>
+            {gate !== undefined && (status === "blocked" || status === "review") && <span className="oh-story-overview-step-proposal">
+              {gate.proposalId} · 第 {gate.attempt} 次{gate.reasons.length === 0 ? "" : ` · ${gate.reasons.join("；")}`}
+            </span>}
             {showManual && <button type="button" onClick={() => { onManualToggle(step.id, chapter); }}>
               {checked ? "取消標記" : chapter === undefined ? "標記完成" : `標記第 ${String(chapter)} 章完成`}
             </button>}

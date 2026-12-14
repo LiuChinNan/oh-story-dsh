@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { STORY_FLOW_STEPS, type FlowProjectState } from "../src/story-flow.js";
+import { STORY_FLOW_STEPS, type FlowProjectState, type ProposalGate } from "../src/story-flow.js";
 import { StoryOverview } from "../src/client/story-overview.js";
 import { presetDisabled, type FlowSettings } from "../src/client/story-flow-preset.js";
 import { EMPTY_FLOW_CHECKS } from "../src/client/story-flow-state.js";
@@ -25,12 +25,13 @@ const STATE: FlowProjectState = {
   closing: { finished: false }
 };
 
-function render(settings: FlowSettings = { preset: "full", disabled: [] }, state = STATE): string {
+function render(settings: FlowSettings = { preset: "full", disabled: [] }, state = STATE, proposals: readonly ProposalGate[] = []): string {
   return renderToStaticMarkup(<StoryOverview
     bookTitle="测试书"
     volumeLabel="第一卷"
     state={state}
     settings={settings}
+    proposals={proposals}
     checks={EMPTY_FLOW_CHECKS}
     onPresetChange={vi.fn()}
     onStepToggle={vi.fn()}
@@ -108,5 +109,37 @@ describe("StoryOverview", () => {
     expect(markup).toContain("狀態追蹤檔案無法解析");
     expect(markup).toContain("狀態需要核對");
     expect(markup).toContain("第 2 章尚未採用");
+  });
+});
+
+describe("proposal decisions", () => {
+  const rejected: ProposalGate = {
+    stepId: "book.outline",
+    node: "opening.book-outline",
+    status: "rejected",
+    proposalId: "prop-1",
+    attempt: 2,
+    targets: ["book-outline"],
+    chapters: [],
+    reasons: ["book-outline：太籠統"]
+  };
+  const pending: ProposalGate = { ...rejected, status: "pending", proposalId: "prop-2" };
+
+  it("marks a rejected proposal as blocked and offers to handle it", () => {
+    const markup = render(undefined, STATE, [rejected]);
+    expect(markup).toContain('data-status="blocked"');
+    expect(markup).toContain("提案被否決");
+    expect(markup).toContain("卡在：全書大綱");
+    expect(markup).toContain("處理提案");
+    expect(markup).toContain("prop-1");
+    expect(markup).toContain("太籠統");
+  });
+
+  it("shows a pending proposal without blocking the step", () => {
+    const markup = render(undefined, STATE, [pending]);
+    expect(markup).toContain('data-status="review"');
+    expect(markup).toContain("提案待決");
+    expect(markup).toContain("下一步：全書大綱");
+    expect(markup).not.toContain("卡在：");
   });
 });
