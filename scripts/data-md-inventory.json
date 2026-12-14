@@ -8,12 +8,12 @@
     "prose": "instructional or narrative reference markdown without a keyed value catalog"
   },
   "totals": {
-    "md": 194,
+    "md": 196,
     "data": 4,
-    "contract": 66,
+    "contract": 68,
     "prose": 124,
     "converted": 4,
-    "kept": 190
+    "kept": 192
   },
   "files": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "path": "roles/character-designer.md",
-      "headings": 35,
+      "headings": 42,
       "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
@@ -139,6 +139,14 @@
     {
       "path": "skills/story-bible/SKILL.md",
       "headings": 23,
+      "maxDepth": 3,
+      "classification": "contract",
+      "disposition": "keep",
+      "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
+    },
+    {
+      "path": "skills/story-concept/SKILL.md",
+      "headings": 19,
       "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
@@ -402,7 +410,7 @@
     },
     {
       "path": "skills/story-long-analyze/SKILL.md",
-      "headings": 31,
+      "headings": 34,
       "maxDepth": 4,
       "classification": "contract",
       "disposition": "keep",
@@ -762,7 +770,7 @@
     },
     {
       "path": "skills/story-long-write/references/story-sim.md",
-      "headings": 16,
+      "headings": 29,
       "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
@@ -1560,6 +1568,14 @@
       "path": "skills/story-short-write/SKILL.md",
       "headings": 39,
       "maxDepth": 4,
+      "classification": "contract",
+      "disposition": "keep",
+      "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
+    },
+    {
+      "path": "skills/story-world-builder/SKILL.md",
+      "headings": 15,
+      "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
       "reason": "contract: SKILL.md is parsed and served as markdown by the DSH skill provider"
