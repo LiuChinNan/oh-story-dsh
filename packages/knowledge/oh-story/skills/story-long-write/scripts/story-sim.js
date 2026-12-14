@@ -43,6 +43,7 @@ const path = require('node:path');
 
 const fsSafe = require('./fs-safe.js');
 const layoutLib = require('./layout.js');
+const { evaluateGrantCondition, grantConditionFields } = require('./grant-condition.js');
 
 const DEFAULT_DATA_DIR = path.join(__dirname, '..', 'references', 'data', 'story-sim');
 const CATALOG_SCHEMA_FILE = 'catalog.schema.json';
@@ -71,11 +72,11 @@ const MANUSCRIPT_PATH_RE = /(^|\/)(chapters\/[^/]+\.md|manuscript\.md)$/;
 const EFFECT_PREFIXES = new Set(['trait', 'skill', 'relation', 'resource']);
 const SCALAR_EFFECTS = new Set(['stress', 'health']);
 const CONDITION_KEYS = new Set([
-  'traits_any', 'traits_all', 'traits_none', 'skills_min', 'state_min', 'state_max', 'tracking', 'chapter_min', 'age_min',
+  'traits_any', 'traits_all', 'traits_none', 'skills_min', 'state_min', 'state_max', 'tracking', 'chapter_min', 'age_min', 'expr',
 ]);
 const STATE_FIELDS = new Set(['stress', 'health']);
 const PERSON_REQUIRED_FIELDS = [
-  'schema_version', 'character', 'name', 'age', 'dynamic_traits', 'static_traits',
+  'schema_version', 'character_slug', 'name', 'age', 'dynamic_traits', 'static_traits',
   'health', 'stress', 'relations', 'secrets', 'history',
 ];
 const REQUIREMENT_EXTRA_KEYS = new Set(['characters_min', 'relations_min']);
@@ -617,6 +618,8 @@ function validateConditions(conditions, catalog, where, errors, allowedExtras = 
       }
     } else if (key === 'characters_min' || key === 'relations_min') {
       if (!isInt(value) || value < 1) collect(errors, 'schema', where, key + ' 必須是 >= 1 的整數');
+    } else if (key === 'expr') {
+      validateConditionFacts(value, catalog, where, errors);
     }
   }
 }
@@ -983,6 +986,37 @@ function validateItems(catalog, errors) {
     }
   }
 }
+const GRANT_FACT_HEADS = new Set(['age', 'health', 'stress', 'species', 'skill', 'resource', 'trait', 'faction-role']);
+
+/** Check every fact a condition reads against the catalog-backed vocabulary. */
+function validateConditionFacts(condition, catalog, where, errors) {
+  for (const field of grantConditionFields(condition)) {
+    const index = field.indexOf(':');
+    const head = index === -1 ? field : field.slice(0, index);
+    const name = index === -1 ? null : field.slice(index + 1);
+    if (!GRANT_FACT_HEADS.has(head)) {
+      collect(errors, 'unknown-ref', where, '未知 fact：' + field);
+    } else if (head === 'trait' && !catalog.traitIds.has(name)) {
+      collect(errors, 'unknown-ref', where, '條件指向不存在的特質：' + name);
+    } else if (head === 'skill' && !catalog.skillIds.has(name)) {
+      collect(errors, 'unknown-ref', where, '條件指向不存在的技能：' + name);
+    } else if (head === 'resource' && !RESOURCE_IDS.has(name)) {
+      collect(errors, 'unknown-ref', where, '條件指向不存在的資源：' + name);
+    } else if (head === 'faction-role' && !catalog.factionIds.has(name)) {
+      collect(errors, 'unknown-ref', where, '條件指向不存在的派閥：' + name);
+    }
+  }
+}
+
+/** Validate grant conditions on a species or faction: keys must be granted, facts must resolve. */
+function validateGrantConditions(holder, catalog, where, errors) {
+  const grants = new Set(holder.grants_traits || []);
+  for (const [id, condition] of Object.entries(holder.grant_conditions || {})) {
+    if (!grants.has(id)) collect(errors, 'schema', where, 'grant_conditions 的鍵必須在 grants_traits：' + id);
+    validateConditionFacts(condition, catalog, where, errors);
+  }
+}
+
 function validateSpecies(catalog, errors) {
   for (const species of catalog.species) {
     const where = 'species/' + species.id;
@@ -993,6 +1027,7 @@ function validateSpecies(catalog, errors) {
       if (seen.has(id)) collect(errors, 'duplicate', where, '特質重複：' + id);
       seen.add(id);
     }
+    validateGrantConditions(species, catalog, where, errors);
   }
 }
 
@@ -1005,6 +1040,7 @@ function validateFactions(catalog, errors) {
       if (seen.has(id)) collect(errors, 'duplicate', where, '特質重複：' + id);
       seen.add(id);
     }
+    validateGrantConditions(faction, catalog, where, errors);
   }
 }
 
@@ -1052,7 +1088,7 @@ function validateAppearance(appearance, age, where, errors) {
 function validatePersonState(state, catalog) {
   const errors = [];
   const warnings = [];
-  const where = state && typeof state.character === 'string' ? 'person/' + state.character : 'person/?';
+  const where = state && typeof state.character_slug === 'string' ? 'person/' + state.character_slug : 'person/?';
 
   if (!isObject(state)) {
     collect(errors, 'schema', where, '狀態必須是 JSON 物件');
@@ -1062,7 +1098,7 @@ function validatePersonState(state, catalog) {
     if (state[field] === undefined) collect(errors, 'schema', where, '缺少必填欄位：' + field);
   }
   if (state.schema_version !== 1) collect(errors, 'schema', where, 'schema_version 必須是 1');
-  if (typeof state.character !== 'string' || !SLUG_RE.test(state.character)) {
+  if (typeof state.character_slug !== 'string' || !SLUG_RE.test(state.character_slug)) {
     collect(errors, 'schema', where, 'character 必須是小寫 slug');
   }
   if (typeof state.name !== 'string' || !state.name.trim()) {
@@ -1263,7 +1299,7 @@ function validatePersonState(state, catalog) {
             for (const slug of entry.contested_by) {
               if (typeof slug !== 'string' || !SLUG_RE.test(slug)) {
                 collect(errors, 'schema', entryWhere, 'contested_by 必須是小寫 slug：' + slug);
-              } else if (slug === entry.character) {
+              } else if (slug === state.character_slug) {
                 collect(errors, 'schema', entryWhere, 'contested_by 不能是自己');
               } else if (contested.has(slug)) {
                 collect(errors, 'duplicate', entryWhere, 'contested_by 重複：' + slug);
@@ -1341,7 +1377,7 @@ function validatePersonState(state, catalog) {
         collect(errors, 'schema', where + '.relations', '每一筆關係都必須是物件');
         continue;
       }
-      const target = relation.target;
+      const target = relation.target_character;
       if (typeof target !== 'string' || !SLUG_RE.test(target)) {
         collect(errors, 'schema', where + '.relations', 'target 必須是小寫 slug：' + target);
       } else if (targets.has(target)) {
@@ -1357,8 +1393,8 @@ function validatePersonState(state, catalog) {
         if (!isObject(intimacy)) {
           collect(errors, 'schema', where + '.relations.intimacy', '必須是物件');
         } else {
-          if (intimacy.intimacy_profile !== undefined && !catalog.intimacyIds.has(intimacy.intimacy_profile)) {
-            collect(errors, 'unknown-ref', where + '.relations.intimacy', '未知性欲類型：' + intimacy.intimacy_profile);
+          if (intimacy.intimacy_profile_id !== undefined && !catalog.intimacyIds.has(intimacy.intimacy_profile_id)) {
+            collect(errors, 'unknown-ref', where + '.relations.intimacy', '未知性欲類型：' + intimacy.intimacy_profile_id);
           }
           if (intimacy.level !== undefined && (!isInt(intimacy.level) || intimacy.level < 0 || intimacy.level > 100)) {
             collect(errors, 'schema', where + '.relations.intimacy', 'level 必須是 0..100 的整數');
@@ -1422,22 +1458,32 @@ function validatePersonState(state, catalog) {
         continue;
       }
       if (!isInt(entry.chapter) || entry.chapter < 1) collect(errors, 'schema', where + '.history', 'chapter 必須是 >= 1 的整數');
-      const event = catalog.eventById.get(entry.event);
+      const event = catalog.eventById.get(entry.event_id);
       if (!event) {
-        collect(errors, 'unknown-ref', where + '.history', '未知事件：' + entry.event);
+        collect(errors, 'unknown-ref', where + '.history', '未知事件：' + entry.event_id);
         continue;
       }
       const min_age = event.conditions && event.conditions.age_min;
       if (isInt(min_age) && isInt(state.age) && state.age < min_age) {
-        collect(errors, 'age-min', where + '.history', '事件 ' + entry.event + ' 需要年滿 ' + min_age + ' 歲');
+        collect(errors, 'age-min', where + '.history', '事件 ' + entry.event_id + ' 需要年滿 ' + min_age + ' 歲');
       }
-      if (entry.option !== undefined) {
+      const expr = event.conditions && event.conditions.expr;
+      if (expr !== undefined) {
+        try {
+          if (!evaluateGrantCondition(expr, personGrantFacts(state))) {
+            collect(errors, 'condition', where + '.history', '事件 ' + entry.event_id + ' 的條件不成立');
+          }
+        } catch (error) {
+          collect(errors, 'schema', where + '.history', error.message);
+        }
+      }
+      if (entry.option_id !== undefined) {
         const ids = new Set((event.options || []).map((option) => option.id));
-        if (!ids.has(entry.option)) {
-          collect(errors, 'unknown-ref', where + '.history', '事件 ' + entry.event + ' 沒有選項：' + entry.option);
+        if (!ids.has(entry.option_id)) {
+          collect(errors, 'unknown-ref', where + '.history', '事件 ' + entry.event_id + ' 沒有選項：' + entry.option_id);
         }
       } else if ((event.options || []).length > 0) {
-        collect(warnings, 'missing', where + '.history', '事件 ' + entry.event + ' 沒有記錄選項');
+        collect(warnings, 'missing', where + '.history', '事件 ' + entry.event_id + ' 沒有記錄選項');
       }
     }
   } else {
@@ -1511,8 +1557,8 @@ function validatePersonDir(dir, catalog) {
     const result = validatePersonState(state, catalog);
     errors.push(...result.errors.map((item) => ({ ...item, where: name + ':' + item.where })));
     warnings.push(...result.warnings.map((item) => ({ ...item, where: name + ':' + item.where })));
-    if (isObject(state) && state.character !== slug) {
-      collect(errors, 'schema', name, 'character（' + state.character + '）與檔名不一致');
+    if (isObject(state) && state.character_slug !== slug) {
+      collect(errors, 'schema', name, 'character（' + state.character_slug + '）與檔名不一致');
     }
     if (roster && isObject(state)) {
       const known = roster.has(state.name) || roster.has(slug);
@@ -1521,8 +1567,8 @@ function validatePersonDir(dir, catalog) {
       }
     }
     for (const relation of Array.isArray(state.relations) ? state.relations : []) {
-      if (relation && typeof relation.target === 'string' && !slugs.has(relation.target)) {
-        collect(warnings, 'dangling-relation', name, '關係目標沒有對應的狀態檔：' + relation.target);
+      if (relation && typeof relation.target_character === 'string' && !slugs.has(relation.target_character)) {
+        collect(warnings, 'dangling-relation', name, '關係目標沒有對應的狀態檔：' + relation.target_character);
       }
     }
   }
@@ -1673,7 +1719,7 @@ function generateNpc(catalog, options = {}) {
 
   const state = {
     schema_version: 1,
-    character: slug,
+    character_slug: slug,
     name,
     age,
     ...(catalog.species.length ? { species: pick(rng, catalog.species).id } : {}),
@@ -1955,15 +2001,15 @@ function validatePlan(plan, catalog) {
     }
     if (event) {
       const optionIds = new Set((event.options || []).map((option) => option.id));
-      if (optionIds.size === 1 && slot.option === undefined) {
+      if (optionIds.size === 1 && slot.option_id === undefined) {
         // a single option needs no explicit choice
-      } else if (slot.option !== undefined && slot.option !== null && !optionIds.has(slot.option)) {
-        collect(errors, 'unknown-ref', where, event.name + ' 沒有選項：' + slot.option);
-      } else if (optionIds.size > 1 && (slot.option === undefined || slot.option === null)
+      } else if (slot.option_id !== undefined && slot.option_id !== null && !optionIds.has(slot.option_id)) {
+        collect(errors, 'unknown-ref', where, event.name + ' 沒有選項：' + slot.option_id);
+      } else if (optionIds.size > 1 && (slot.option_id === undefined || slot.option_id === null)
         && Array.isArray(slot.cast) && slot.cast.length) {
         collect(warnings, 'missing', where, event.name + ' 有多個選項，--option 未指定，套用時會擋下');
       }
-    } else if (slot.option !== undefined && slot.option !== null) {
+    } else if (slot.option_id !== undefined && slot.option_id !== null) {
       collect(errors, 'schema', where, '行事曆事件沒有選項');
     }
     if (!isInt(slot.month) || slot.month < 1 || slot.month > 12) {
@@ -2048,8 +2094,8 @@ function editSlot(plan, catalog, options = {}) {
   if (options.cast !== undefined) {
     slot.cast = String(options.cast).split(',').map((part) => part.trim()).filter(Boolean);
   }
-  if (options.option !== undefined) slot.option = options.option;
-  if (options.event) slot.option = options.option === undefined ? null : options.option;
+  if (options.option !== undefined) slot.option_id = options.option;
+  if (options.event) slot.option_id = options.option === undefined ? null : options.option;
   for (const field of ['goal', 'emotion', 'place', 'note']) {
     if (options[field] !== undefined) slot[field] = options[field];
   }
@@ -2121,7 +2167,7 @@ function personFromSettings(settings, slug) {
   const appearance = sections.appearance || {};
   const state = {
     schema_version: 1,
-    character: slug,
+    character_slug: slug,
     name: identity.name,
     age: isInt(identity.age) ? identity.age : 0,
     dynamic_traits: Array.isArray(psyche.dynamic_traits) ? structuredClone(psyche.dynamic_traits) : [],
@@ -2203,7 +2249,7 @@ function deriveSettings(settingsDir, statesDir, catalog) {
  * stress and health. Relations stay author-edited. Nothing is written here.
  */
 function applyPlan(plan, catalog, people) {
-  const bySlug = new Map(people.map((person) => [person.character, person]));
+  const bySlug = new Map(people.map((person) => [person.character_slug, person]));
   const drafts = new Map();
   const changes = [];
   const warnings = [];
@@ -2215,7 +2261,7 @@ function applyPlan(plan, catalog, people) {
     const cast = Array.isArray(slot.cast) ? slot.cast : [];
     if (!cast.length) continue;
     const optionList = event.options || [];
-    const optionId = slot.option ?? (optionList.length === 1 ? optionList[0].id : null);
+    const optionId = slot.option_id ?? (optionList.length === 1 ? optionList[0].id : null);
     const option = optionList.find((item) => item.id === optionId);
     if (optionList.length && !option) {
       throw new SimError('slot ' + slot.index + ' 的 ' + event.name + ' 需要 --option');
@@ -2329,7 +2375,28 @@ function resolveSkill(catalog, id, level) {
  * inherit from species and current faction roles. Inheritance is derived, so
  * leaving a faction loses its traits without deleting anything.
  */
+function personGrantFacts(person) {
+  const facts = { age: person.age, health: person.health, stress: person.stress };
+  if (typeof person.species === 'string') facts.species = person.species;
+  for (const entry of person.static_traits || []) {
+    if (isObject(entry)) facts['trait:' + entry.id] = true;
+    else facts['trait:' + entry] = true;
+  }
+  for (const entry of person.dynamic_traits || []) {
+    if (!isObject(entry) || typeof entry.id !== 'string') continue;
+    if (entry.kind === 'skill') facts['skill:' + entry.id] = entry.level;
+    else if (entry.kind === 'resource') facts['resource:' + entry.id] = entry.amount;
+    else if (entry.kind === 'faction-role') facts['faction-role:' + entry.id] = entry.role;
+  }
+  return facts;
+}
+
 function effectiveTraits(person, catalog) {
+  const facts = personGrantFacts(person);
+  const granted = (holder, id) => {
+    const condition = holder && holder.grant_conditions && holder.grant_conditions[id];
+    return condition === undefined || evaluateGrantCondition(condition, facts);
+  };
   const sources = new Map();
   const add = (id, source) => {
     if (typeof id !== 'string') return;
@@ -2339,12 +2406,16 @@ function effectiveTraits(person, catalog) {
   for (const entry of person.static_traits || []) add(isObject(entry) ? entry.id : entry, 'static');
   if (typeof person.species === 'string') {
     const species = catalog.speciesById.get(person.species);
-    for (const id of (species && species.grants_traits) || []) add(id, 'species:' + person.species);
+    for (const id of (species && species.grants_traits) || []) {
+      if (granted(species, id)) add(id, 'species:' + person.species);
+    }
   }
   for (const entry of person.dynamic_traits || []) {
     if (entry.kind !== 'faction-role') continue;
     const faction = catalog.factionById.get(entry.id);
-    for (const id of (faction && faction.grants_traits) || []) add(id, 'faction:' + entry.id);
+    for (const id of (faction && faction.grants_traits) || []) {
+      if (granted(faction, id)) add(id, 'faction:' + entry.id);
+    }
   }
   return [...sources.entries()].map(([id, from]) => ({
     id, from, name: catalog.traitById.get(id)?.name || id,
@@ -2357,7 +2428,7 @@ function buildBrief(plan, catalog, people) {
     '卷 ' + plan.volume + '：第 ' + plan.chapter_start + '–' + plan.chapter_end + ' 章，起始月 ' + (plan.start_month || 9),
   ];
   for (const person of people) {
-    lines.push('', person.name + '（' + person.character + '，' + person.age + ' 歲）');
+    lines.push('', person.name + '（' + person.character_slug + '，' + person.age + ' 歲）');
     const statics = (person.static_traits || []).map((entry) => {
       const id = isObject(entry) ? entry.id : entry;
       const marks = isObject(entry) ? '[' + (entry.awareness || 'known') + '/' + (entry.visibility || 'public') + ']' : '';
@@ -2429,7 +2500,7 @@ function buildBrief(plan, catalog, people) {
     }
     lines.push('場景：' + parts.join('／'));
   }
-  const castSlugs = new Set(people.map((person) => person.character));
+  const castSlugs = new Set(people.map((person) => person.character_slug));
   for (const item of catalog.items) {
     if (!isObject(item.holder)) continue;
     const held = item.holder.kind === 'character'
@@ -2514,7 +2585,7 @@ function replayChanges(people, changeDoc, catalog) {
   if (!isObject(changeDoc) || !Array.isArray(changeDoc.changes)) {
     throw new SimError('變更文件必須是物件且有 changes 陣列');
   }
-  const bySlug = new Map(people.map((person) => [person.character, person]));
+  const bySlug = new Map(people.map((person) => [person.character_slug, person]));
   const drafts = new Map();
   const lines = [];
   const warnings = [];
@@ -2641,7 +2712,7 @@ function reconcileBook(book, catalog) {
   const replayed = replayChanges(people, { changes }, catalog);
   const drift = [];
   for (const [slug, draft] of replayed.drafts) {
-    const disk = people.find((person) => person.character === slug);
+    const disk = people.find((person) => person.character_slug === slug);
     const items = diffPerson(disk, draft);
     if (items.length) drift.push({ character: slug, drift: items });
   }
@@ -2775,7 +2846,9 @@ const LEGACY_FIELD_NAMES = Object.freeze({
  * mapped back to a catalog level.
  */
 function migratePersonStateShapes(document, changes = [], where = '$') {
-  if (!isObject(document) || typeof document.character !== 'string' || !isInt(document.age)) return changes;
+  if (!isObject(document) || !isInt(document.age)) return changes;
+  if (typeof document.character !== 'string' && typeof document.character_slug !== 'string') return changes;
+  renameShapeField(document, 'character', 'character_slug', changes, where);
   if (Object.prototype.hasOwnProperty.call(document, 'traits')) {
     const legacy = document.traits;
     if (!Array.isArray(legacy)) throw new SimError(where + '.traits 不是陣列，無法自動遷移成 static_traits');
@@ -2827,6 +2900,35 @@ function migratePersonStateShapes(document, changes = [], where = '$') {
     delete document.skills;
     changes.push(where + '.skills -> dynamic_traits');
   }
+  for (const [index, entry] of (Array.isArray(document.history) ? document.history : []).entries()) {
+    renameShapeField(entry, 'event', 'event_id', changes, where + '.history[' + index + ']');
+    renameShapeField(entry, 'option', 'option_id', changes, where + '.history[' + index + ']');
+  }
+  for (const [index, relation] of (Array.isArray(document.relations) ? document.relations : []).entries()) {
+    renameShapeField(relation, 'target', 'target_character', changes, where + '.relations[' + index + ']');
+    renameShapeField(relation && relation.intimacy, 'intimacy_profile', 'intimacy_profile_id', changes,
+      where + '.relations[' + index + '].intimacy');
+  }
+  return changes;
+}
+
+/** Rename one persisted key, refusing to guess when both names hold different values. */
+function renameShapeField(object, oldKey, newKey, changes, where) {
+  if (!isObject(object) || !Object.prototype.hasOwnProperty.call(object, oldKey)) return;
+  if (object[newKey] !== undefined && JSON.stringify(object[newKey]) !== JSON.stringify(object[oldKey])) {
+    throw new SimError('鍵名衝突：' + where + ' 同時有 ' + oldKey + ' 與 ' + newKey);
+  }
+  object[newKey] = object[oldKey];
+  delete object[oldKey];
+  changes.push(where + '.' + oldKey + ' -> ' + newKey);
+}
+
+/** Rename the volume-plan option key; the CLI flag stays --option. */
+function migrateVolumePlanShapes(document, changes = [], where = '$') {
+  if (!isObject(document) || !Array.isArray(document.slots)) return changes;
+  document.slots.forEach((slot, index) => {
+    renameShapeField(slot, 'option', 'option_id', changes, where + '.slots[' + index + ']');
+  });
   return changes;
 }
 
@@ -2884,6 +2986,7 @@ function migrateKeys(paths, options = {}) {
         throw new SimError('不是合法 JSON：' + file + '（' + error.message + '）');
       }
       const changes = migratePersonStateShapes(document);
+      migrateVolumePlanShapes(document, changes);
       migrateLegacyKeys(document, changes);
       const after = changes.length ? JSON.stringify(document, null, 2) + '\n' : before;
       const changed = after !== before;
@@ -3066,7 +3169,7 @@ function main(argv) {
     if (command === 'effective') {
       const statesDir = requiredOption(options, 'states');
       const payload = loadPeople(statesDir, catalog).map((person) => ({
-        character: person.character,
+        character: person.character_slug,
         name: person.name,
         species: person.species ?? null,
         traits: effectiveTraits(person, catalog),
@@ -3075,7 +3178,7 @@ function main(argv) {
         process.stdout.write(JSON.stringify(payload, null, 2) + '\n');
       } else {
         for (const person of payload) {
-          process.stdout.write(person.name + '（' + person.character + '）' + (person.species ? ' 種族 ' + person.species : '') + '\n');
+          process.stdout.write(person.name + '（' + person.character_slug + '）' + (person.species ? ' 種族 ' + person.species : '') + '\n');
           for (const item of person.traits) {
             process.stdout.write('  ' + item.name + '（' + item.id + '）← ' + item.from.join('、') + '\n');
           }
@@ -3093,7 +3196,7 @@ function main(argv) {
       for (const line of result.warnings) process.stdout.write('  WARN ' + line + '\n');
       const drift = [];
       for (const [slug, draft] of result.drafts) {
-        const disk = people.find((person) => person.character === slug);
+        const disk = people.find((person) => person.character_slug === slug);
         for (const item of diffPerson(disk, draft)) drift.push({ character: slug, ...item });
       }
       if (options.json) {
@@ -3314,6 +3417,7 @@ module.exports = {
   migrateKeys,
   migrateLegacyKeys,
   migratePersonStateShapes,
+  migrateVolumePlanShapes,
   newVolumePlan,
   seedPlanEvents,
   regenPlan,

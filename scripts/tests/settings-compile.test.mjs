@@ -25,6 +25,12 @@ function writeJson(book, relative, value) {
   return file;
 }
 
+function writeText(book, relative, text) {
+  const file = join(book, relative);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, text, "utf8");
+}
+
 function concept(over = {}) {
   return {
     schema_version: 1,
@@ -108,6 +114,75 @@ describe("settings-compile compile", () => {
     assert.equal(result.entries, 1);
     const social = JSON.parse(readFileSync(join(book, "settings/world/母權社會.json"), "utf8"));
     assert.equal(social.entries[0].text, "舊名效果");
+  }));
+
+  it("applies an effect only when its condition holds", () => withBook((book) => {
+    const source = "0123456789abcdef";
+    const target = "fedcba9876543210";
+    const trait = "0011223344556677";
+    writeJson(book, "settings/world/concept/事件_0000_條件效果.json", concept({
+      id: source,
+      class: "事件",
+      name: "條件效果",
+      accepted_items: [{
+        from: "2029-04-01",
+        to: "9999",
+        effects: [{
+          text: "得到特質",
+          apply: {
+            target: "character",
+            id: target,
+            trait,
+            when: { all: [{ field: "gender", op: "eq", expected: "female" }, { field: "age", op: "gt", expected: 20 }] },
+          },
+        }],
+      }],
+      current_proposal: [],
+      rejected_items: [],
+    }));
+    writeJson(book, "settings/world/concept/角色_0000_林晚.json", concept({
+      id: target,
+      class: "角色",
+      name: "林晚",
+      accepted_items: [],
+      current_proposal: [],
+      rejected_items: [],
+    }));
+    writeText(book, "settings/characters/林晚.md", "---\nname: 林晚\ngender: female\nage: 21\n---\n");
+    compile.compile(book);
+    const read = () => JSON.parse(readFileSync(join(book, "settings/world/YEAR_MON_DATE.json"), "utf8"))
+      .entries.find((entry) => entry.text === "得到特質");
+    assert.deepEqual(read().apply, { target: "character", id: target, trait });
+
+    writeText(book, "settings/characters/林晚.md", "---\nname: 林晚\ngender: male\nage: 21\n---\n");
+    compile.compile(book);
+    assert.equal(read().apply, null);
+
+    writeText(book, "settings/characters/林晚.md", "---\nname: 林晚\ngender: female\nage: 18\n---\n");
+    compile.compile(book);
+    assert.equal(read().apply, null);
+  }));
+
+  it("rejects an unknown fact in an apply condition", () => withBook((book) => {
+    writeJson(book, "settings/world/concept/事件_0000_條件效果.json", concept({
+      accepted_items: [{
+        from: "2029-04-01",
+        to: "9999",
+        effects: [{ text: "得到特質", apply: { target: "character", id: "fedcba9876543210", trait: "0011223344556677", when: { field: "height", op: "gt", expected: 160 } } }],
+      }],
+      current_proposal: [],
+      rejected_items: [],
+    }));
+    writeJson(book, "settings/world/concept/角色_0000_林晚.json", concept({
+      id: "fedcba9876543210",
+      class: "角色",
+      name: "林晚",
+      accepted_items: [],
+      current_proposal: [],
+      rejected_items: [],
+    }));
+    const report = compile.check(book);
+    assert.ok(report.errors.some((line) => /未知 fact height/.test(line)));
   }));
 
   it("projects the chronicle by an overlapping date range", () => withBook((book) => {

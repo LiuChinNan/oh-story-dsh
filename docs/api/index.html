@@ -100,13 +100,13 @@
       <h2>core</h2>
       <section class="card" id="core">
         <div class="card-head">
-          <h3>Core <span class="count">93 classes · 51 edges</span></h3>
+          <h3>Core <span class="count">97 classes · 51 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>共用的語彙層：事實、信念、段落與拒絕。戲劇上它區分「世界真的是什麼」與「誰以為是什麼」，這是所有衝突的根。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：當設定、追蹤與提案的共同語言，避免每個檔案各說一套。</p>
         </div>
         <div class="diagram"><pre class="mermaid">classDiagram
   direction LR
-  class AgeGate {
+  class AdultGate {
     +literal adult_only
     +literal min_age
   }
@@ -250,7 +250,7 @@
     +string[] fears
     +string[] desires
     +string persona
-    +CharacterComposureStates four_states
+    +CharacterComposureStates composure_states
     +string[] quirks
     +string[] flaws
     +string[] restrictions
@@ -306,6 +306,7 @@
     +integer age_min
     +integer characters_min
     +integer relations_min
+    +GrantCondition expr
   }
   class Core {
   }
@@ -347,6 +348,7 @@
     +string[] demands
     +string pretext
     +Slug[] grants_traits
+    +object grant_conditions
   }
   class FactionRoleEntry {
     +literal kind
@@ -376,6 +378,20 @@
     +enum_error_warning_ severity
     +string path
     +string message
+  }
+  class GrantConditionAll {
+    +GrantCondition[] all
+  }
+  class GrantConditionAny {
+    +GrantCondition[] any
+  }
+  class GrantConditionNot {
+    +GrantCondition not
+  }
+  class GrantPredicate {
+    +string field
+    +enum_eq_ne_gt_…_ op
+    +variant expected
   }
   class IntimacyAxis {
     +Slug id
@@ -464,7 +480,7 @@
   }
   class PersonState {
     +CatalogSchemaVersion schema_version
-    +Slug character
+    +Slug character_slug
     +string name
     +integer age
     +object desires
@@ -550,7 +566,7 @@
     +IntimacyLayers layers
     +integer since_chapter
     +string note
-    +Slug intimacy_profile
+    +Slug intimacy_profile_id
   }
   class ResourceEntry {
     +literal kind
@@ -631,6 +647,7 @@
     +string name
     +string description
     +Slug[] grants_traits
+    +object grant_conditions
   }
   class SpeciesDocument {
     +literal kind
@@ -725,7 +742,7 @@
     +integer score
     +string reason
     +Slug[] cast
-    +variant option
+    +variant option_id
     +variant goal
     +variant emotion
     +variant note
@@ -792,10 +809,10 @@
   VolumePlan *-- BeatRejection
   VolumePlan *-- VolumeSlot</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>93 個類別 · 51 條組成</span></summary>
+        <summary>類別與欄位說明 <span>97 個類別 · 51 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
-            <h4>AgeGate</h4>
+            <h4>AdultGate</h4>
             <p class="class-desc">成年門檻：涉及親密、性慾或三圍的資料必須 adultOnly，且角色 age 至少 18（minAge）。</p>
             <dl>
             <div class="field">
@@ -1327,7 +1344,7 @@
               <dd>角色對外維持的表層人格，常常與內在相反。</dd>
             </div>
             <div class="field">
-              <dt><code>four_states</code><span class="type">CharacterComposureStates</span></dt>
+              <dt><code>composure_states</code><span class="type">CharacterComposureStates</span></dt>
               <dd>角色在體面、裂縫、失守、事後四種狀態下的反應，是寫場面時最快可用的依據。</dd>
             </div>
             <div class="field">
@@ -1540,6 +1557,10 @@
               <dt><code>relations_min</code><span class="type">integer</span></dt>
               <dd>關係的最少數量門檻。</dd>
             </div>
+            <div class="field">
+              <dt><code>expr</code><span class="type">GrantCondition</span></dt>
+              <dd>通用條件式：以 field／op／expected 描述事實比較，可用 all／any／not 組合；與具名條件同時存在時全部都要成立。</dd>
+            </div>
             </dl>
           </article>
           <article class="class">
@@ -1691,6 +1712,10 @@
               <dt><code>grants_traits</code><span class="type">Slug[]</span></dt>
               <dd>加入這個派閥就會繼承的特質 id；離開就失去。</dd>
             </div>
+            <div class="field">
+              <dt><code>grant_conditions</code><span class="type">object</span></dt>
+              <dd>以特質 id 為鍵的授予條件；沒有條件的特質照常授予，條件不成立時不授予。</dd>
+            </div>
             </dl>
           </article>
           <article class="class">
@@ -1798,6 +1823,54 @@
             <div class="field">
               <dt><code>message</code><span class="type">string</span></dt>
               <dd>給作者或使用者看的說明，通常是人話而不是代碼。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>GrantConditionAll</h4>
+            <p class="class-desc">全部子條件都成立。</p>
+            <dl>
+            <div class="field">
+              <dt><code>all</code><span class="type">GrantCondition[]</span></dt>
+              <dd>子條件清單，全部都要成立。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>GrantConditionAny</h4>
+            <p class="class-desc">任一子條件成立。</p>
+            <dl>
+            <div class="field">
+              <dt><code>any</code><span class="type">GrantCondition[]</span></dt>
+              <dd>子條件清單，任一成立即可。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>GrantConditionNot</h4>
+            <p class="class-desc">子條件不成立。</p>
+            <dl>
+            <div class="field">
+              <dt><code>not</code><span class="type">GrantCondition</span></dt>
+              <dd>要被否定的條件。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>GrantPredicate</h4>
+            <p class="class-desc">一個 fact 比較：field 是事實名稱，op 是比較方式，expected 是比較值。</p>
+            <dl>
+            <div class="field">
+              <dt><code>field</code><span class="type">string</span></dt>
+              <dd>事實名稱，可帶冒號限定，例如 age、gender、skill:japanese。</dd>
+            </div>
+            <div class="field">
+              <dt><code>op</code><span class="type">enum(eq|ne|gt|…)</span></dt>
+              <dd>對目標要做的操作：新增、取代、追加或刪除。</dd>
+            </div>
+            <div class="field">
+              <dt><code>expected</code><span class="type">variant</span></dt>
+              <dd>比較值；op 為 exists 時是布林，op 為 in 時是陣列。</dd>
             </div>
             </dl>
           </article>
@@ -2120,8 +2193,8 @@
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
             </div>
             <div class="field">
-              <dt><code>character</code><span class="type">Slug</span></dt>
-              <dd>指向一個角色的邏輯參照，寫成角色 id 而不是名字或檔案路徑。</dd>
+              <dt><code>character_slug</code><span class="type">Slug</span></dt>
+              <dd>個人狀態所屬角色的 slug；檔名必須與它一致。</dd>
             </div>
             <div class="field">
               <dt><code>name</code><span class="type">string</span></dt>
@@ -2442,8 +2515,8 @@
               <dd>補充說明，不影響結構但會影響解讀。</dd>
             </div>
             <div class="field">
-              <dt><code>intimacy_profile</code><span class="type">Slug</span></dt>
-              <dd>親密 profile id，對應 intimacy-profiles.json。</dd>
+              <dt><code>intimacy_profile_id</code><span class="type">Slug</span></dt>
+              <dd>指向一份親密設定檔的 id，讓同一套偏好可被重用。</dd>
             </div>
             </dl>
           </article>
@@ -2740,6 +2813,10 @@
             <div class="field">
               <dt><code>grants_traits</code><span class="type">Slug[]</span></dt>
               <dd>成員天生擁有的特質 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>grant_conditions</code><span class="type">object</span></dt>
+              <dd>以特質 id 為鍵的授予條件；沒有條件的特質照常授予，條件不成立時不授予。</dd>
             </div>
             </dl>
           </article>
@@ -3090,8 +3167,8 @@
               <dd>這一章真正出場、且會影響場面的角色，名單之外的人只是路人。</dd>
             </div>
             <div class="field">
-              <dt><code>option</code><span class="type">variant</span></dt>
-              <dd>一個可選項，通常有 id、權重與結果。</dd>
+              <dt><code>option_id</code><span class="type">variant</span></dt>
+              <dd>事件選項的 id，指向該事件的一個選項。</dd>
             </div>
             <div class="field">
               <dt><code>goal</code><span class="type">variant</span></dt>

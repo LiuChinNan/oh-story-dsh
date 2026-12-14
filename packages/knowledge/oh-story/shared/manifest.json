@@ -46,6 +46,12 @@
       ]
     },
     {
+      "file": "scripts/grant-condition.js",
+      "consumers": [
+        "story-long-write"
+      ]
+    },
+    {
       "file": "scripts/book_lint.js",
       "consumers": [
         "story-import",

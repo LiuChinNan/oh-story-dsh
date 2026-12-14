@@ -58,8 +58,11 @@ describe("schema consistency", () => {
 
   it("keeps one x-tag identity across schemas and scripts", () => {
     assert.equal(XTAG_PATTERN, "^[0-9a-f]{16}$");
-    assert.equal(schemas.get("oh-story/core/v1").$defs.XTagId.pattern, XTAG_PATTERN);
-    assert.equal(schemas.get("oh-story/concept/v1").$defs.XTagId.pattern, XTAG_PATTERN);
+    for (const [id, schema] of schemas) {
+      for (const [name, def] of Object.entries(schema.$defs ?? {})) {
+        if (name.startsWith("XTag")) assert.equal(def.pattern, XTAG_PATTERN, id + ' ' + name);
+      }
+    }
     assert.equal(
       schemas.get("oh-story/chronicle/v1").$defs.Entry.properties.concept_id.$ref,
       "oh-story/core/v1#/$defs/XTagId",
@@ -67,6 +70,33 @@ describe("schema consistency", () => {
     assert.equal(isXTagId("0123456789abcdef"), true);
     assert.equal(isXTagId("0123456789ABCDEF"), false);
     assert.equal(isXTagId("fedcba98"), false);
+  });
+
+  it("types every x-tag reference as XTagId", () => {
+    const allowed = new Set(["oh-story/story-concept-input/v1 $.properties.args.properties.concept"]); // 路徑或 x-tag id 的聯合
+    const findings = [];
+    const visit = (node, id, path) => {
+      if (Array.isArray(node)) {
+        node.forEach((item, index) => visit(item, id, path + "[" + index + "]"));
+        return;
+      }
+      if (!node || typeof node !== "object") return;
+      for (const [key, child] of Object.entries(node)) {
+        if (key === "properties" && child && typeof child === "object") {
+          for (const [name, prop] of Object.entries(child)) {
+            if (prop && typeof prop.description === "string" && /x-tag/.test(prop.description)) {
+              const ref = typeof prop.$ref === "string" ? prop.$ref.split("/").pop() : "";
+              if (ref !== "XTagId" && !allowed.has(id + " " + path + ".properties." + name)) {
+                findings.push(id + " " + path + ".properties." + name + " ref=" + (prop.$ref || prop.type));
+              }
+            }
+          }
+        }
+        visit(child, id, path + "." + key);
+      }
+    };
+    for (const [id, schema] of schemas) visit(schema, id, "$");
+    assert.deepEqual(findings, []);
   });
 
   it("shares one SettingsLogEntry definition", () => {

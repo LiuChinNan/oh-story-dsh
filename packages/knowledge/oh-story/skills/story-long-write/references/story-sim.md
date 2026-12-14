@@ -77,13 +77,30 @@ node {skill 根}/scripts/story-sim.js reconcile --book {書目錄} --strict
 - desires：欲望強度 0..100；事件的標籤會與欲望的 eventTags 對分。
 - intimacy：性欲類型，含四軸（感官、交換、禁忌、展演）與三層（核心、反差、隱藏）；只描述心理傾向，不描述行為。
 - calendar：固定時間事件（校園祭 10 月、文化祭 11 月、修學旅行 5 月、卒業旅行 6 月、期末考 1 月）與可選時間事件（約會、社團活動、全國比賽，各有可排窗口）。
-- factions：派閥（家族、門派、勢力、社團都算），可帶 kind、leader、members、power、stance、demands 與 pretext（行動名目，對應 CK3 的 casus belli）。
+- factions：派閥（家族、門派、勢力、社團都算），可帶 kind、leader、members、power、stance、demands 與 pretext（行動名目，對應 CK3 的 casus belli）。`grants_traits` 是成員繼承的特質；`grant_conditions` 以特質 id 為鍵，條件不成立時該特質不授予。
 - places：場景與地點的長期記憶，含地形（terrain，鍵名參考 CK3 並改 kebab-case）、屬性（travel_danger、fertility、supply_limit、atmosphere）、五感（sight、sound、smell）與上層地點 `parent`。
-- species：種族，例如人類、精靈、獸人、靈體；`grants_traits` 是成員天生繼承的特質 id。角色的 `species` 指向它。
+- species：種族，例如人類、精靈、獸人、靈體；`grants_traits` 是成員天生繼承的特質 id，`grant_conditions` 可逐項加條件。角色的 `species` 指向它。
 - items：通用道具 `{id, name, category, description?, tags?, integrity?, holder?: {kind: character|faction, id}, owner?: {kind: character|faction, id}, since_chapter?, note?}`；`holder` 是現在持有、`owner` 是所有權；兩者都只指向一個角色或派閥。
 
 繼承：物種與派閥的特質是推導出來的，不複製進 `static_traits`。角色加入派閥（`faction-role`）就繼承該派閥的 `traits`，離開就自然失去；`effective --states` 會列出每項特質的來源（static、species:<id>、faction:<id>）。
-- events／decisions：事件與決策；relations：`target` 加 `attitude`（-100..100）、可選 `kind`（family／romance／alliance／rivalry／mentor／debt／other）；`kind=alliance` 時可帶 `alliance`（婚姻／防禦／進攻、接受度、義務、是否破裂）；成年角色可帶 `intimacy`（intimacy_profile、level、axes、layers），未滿 18 歲由 `adult-only` 硬擋。
+- events／decisions：事件與決策；`conditions` 除了具名鍵（traits_any、skills_min、age_min 等）可加通用的 `expr`，見下節。relations：`target_character` 加 `attitude`（-100..100）、可選 `kind`（family／romance／alliance／rivalry／mentor／debt／other）；`kind=alliance` 時可帶 `alliance`（婚姻／防禦／進攻、接受度、義務、是否破裂）；成年角色可帶 `intimacy`（intimacy_profile_id、level、axes、layers），未滿 18 歲由 `adult-only` 硬擋。
+
+## 通用條件式（GrantCondition）
+
+形狀是遞迴的 `all`／`any`／`not`，葉節點是 `{ field, op, expected }`：
+
+```json
+{ "all": [
+  { "field": "age", "op": "gt", "expected": 20 },
+  { "field": "skill:japanese", "op": "gte", "expected": 2 }
+] }
+```
+
+`op` 是 `eq`、`ne`、`gt`、`gte`、`lt`、`lte`、`in`、`exists`。不存在的 fact 一律視為不成立，只有 `exists` 能分辨有無，所以打錯字不會誤授予。
+
+- species／faction 的 `grant_conditions`：可用 `age`、`health`、`stress`、`species`、`skill:<id>`、`resource:<id>`、`trait:<id>`、`faction-role:<id>`。
+- 事件／決策的 `conditions.expr`：同一組 fact，並會與具名條件一起檢查；事件寫進角色 `history` 時會實際評估。
+- 概念 `apply.when`：在設定編譯時評估，可用 `class`、`name`、`status`、`type`、`subtype`，以及角色 frontmatter 的 `age`、`gender`、`role`。`gender` 只從角色設定檔讀，不進個人狀態。
 
 ## 每書 catalog
 

@@ -45,7 +45,7 @@ describe("story-sim person-state schema", () => {
     const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
     const errors = [];
     const context = sim.createDataSchemaContext(personSchema, join(dataDir, "person-state.schema.json"), dataDir);
-    sim.checkSchema(npc, personSchema, context, npc.character + ".json", errors);
+    sim.checkSchema(npc, personSchema, context, npc.character_slug + ".json", errors);
     assert.deepEqual(errors, []);
   });
 });
@@ -210,7 +210,7 @@ describe("story-sim data model", () => {
 
   it("blocks an intimacy profile for a minor", () => {
     const npc = sim.generateNpc(catalog, { seed: 3, age: 17 });
-    npc.relations = [{ target: "other-person", attitude: 10, intimacy: { intimacy_profile: catalog.intimacy[0].id } }];
+    npc.relations = [{ target_character: "other-person", attitude: 10, intimacy: { intimacy_profile_id: catalog.intimacy[0].id } }];
     const report = sim.validatePersonState(npc, catalog);
     assert.ok(report.errors.some((item) => item.code === "adult-only"));
   });
@@ -351,8 +351,8 @@ describe("story-sim person state files", () => {
     const dir = mkdtempSync(join(tmpdir(), "story-sim-"));
     try {
       const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
-      npc.relations = [{ target: "nobody-here", attitude: 10 }];
-      writeFileSync(join(dir, npc.character + ".json"), JSON.stringify(npc));
+      npc.relations = [{ target_character: "nobody-here", attitude: 10 }];
+      writeFileSync(join(dir, npc.character_slug + ".json"), JSON.stringify(npc));
       const report = sim.validatePersonDir(dir, catalog);
       assert.deepEqual(report.errors, []);
       assert.ok(report.warnings.some((item) => item.code === "dangling-relation"));
@@ -375,14 +375,14 @@ describe("story-sim person state files", () => {
 
   it("blocks a minor whose history includes an adult-only event", () => {
     const npc = sim.generateNpc(catalog, { seed: 3, age: 17 });
-    npc.history = [{ chapter: 1, event: "evt-intimacy-crossroads" }];
+    npc.history = [{ chapter: 1, event_id: "evt-intimacy-crossroads" }];
     const report = sim.validatePersonState(npc, catalog);
     assert.ok(report.errors.some((item) => item.code === "age-min"));
   });
 
   it("accepts an adult with the same event history", () => {
     const npc = sim.generateNpc(catalog, { seed: 3, age: 18 });
-    npc.history = [{ chapter: 1, event: "evt-intimacy-crossroads" }];
+    npc.history = [{ chapter: 1, event_id: "evt-intimacy-crossroads" }];
     assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
   });
 
@@ -454,7 +454,7 @@ describe("story-sim personal roster boundary", () => {
     const dir = mkdtempSync(join(tmpdir(), "story-sim-roster-"));
     try {
       const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
-      writeFileSync(join(dir, npc.character + ".json"), JSON.stringify(npc));
+      writeFileSync(join(dir, npc.character_slug + ".json"), JSON.stringify(npc));
       const report = sim.validatePersonDir(dir, catalog);
       assert.deepEqual(report.warnings.filter((item) => item.code === "roster-missing"), []);
     } finally {
@@ -550,6 +550,8 @@ describe("story-sim key migration", () => {
       sim.migrateKeys([person, plan], { apply: true });
       const migrated = JSON.parse(readFileSync(person, "utf8"));
       assert.equal(migrated.schema_version, 1);
+      assert.equal(migrated.character_slug, "lin_wan");
+      assert.equal("character" in migrated, false);
       assert.equal(migrated.appearance.height_cm, 165);
       assert.equal(migrated.appearance.weight_kg, 50);
       assert.deepEqual(migrated.static_traits, []);
@@ -589,6 +591,28 @@ describe("story-sim key migration", () => {
   it("refuses to guess a legacy numeric skill map", () => {
     const doc = { character: "lin_wan", name: "林晚", age: 20, skills: { japanese: 40 } };
     assert.throws(() => sim.migratePersonStateShapes(doc), /無法自動決定等級/);
+  });
+
+  it("renames the intimacy, history and plan option keys", () => {
+    const doc = {
+      character: "lin_wan",
+      name: "林晚",
+      age: 20,
+      history: [{ chapter: 1, event: "evt-a", option: "go" }],
+      relations: [{ target: "other-person", intimacy: { intimacy_profile: "soft" } }],
+    };
+    sim.migratePersonStateShapes(doc);
+    assert.equal(doc.character_slug, "lin_wan");
+    assert.deepEqual(doc.history, [{ chapter: 1, event_id: "evt-a", option_id: "go" }]);
+    assert.equal(doc.relations[0].target_character, "other-person");
+    assert.deepEqual(doc.relations[0].intimacy, { intimacy_profile_id: "soft" });
+    assert.equal(sim.migratePersonStateShapes(doc).length, 0);
+
+    const plan = { volume: 1, slots: [{ index: 1, option: "go" }] };
+    sim.migrateVolumePlanShapes(plan);
+    assert.equal(plan.slots[0].option_id, "go");
+    assert.equal("option" in plan.slots[0], false);
+    assert.equal(sim.migrateVolumePlanShapes(plan).length, 0);
   });
 });
 
@@ -692,7 +716,7 @@ describe("story-sim CK3-style memory fields", () => {
   it("accepts an alliance relation and rejects a mismatched one", () => {
     const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
     npc.relations = [{
-      target: "other-person",
+      target_character: "other-person",
       attitude: 40,
       kind: "alliance",
       alliance: { kind: "marriage", acceptance: 80, obligations: ["mutual defense"], broken: false },
@@ -784,7 +808,7 @@ describe("story-sim dynamic traits", () => {
     assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
     const errors = [];
     const context = sim.createDataSchemaContext(personSchema, join(dataDir, "person-state.schema.json"), dataDir);
-    sim.checkSchema(npc, personSchema, context, npc.character + ".json", errors);
+    sim.checkSchema(npc, personSchema, context, npc.character_slug + ".json", errors);
     assert.deepEqual(errors, []);
   });
 
@@ -810,6 +834,11 @@ describe("story-sim dynamic traits", () => {
     assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => /employer/.test(item.message)));
     npc.dynamic_traits = [{ kind: "job", id: "clerk", employer: "bookstore", income: 10 }];
     assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
+  });
+
+  it("keeps the resource id set equal to the schema enum", () => {
+    const schemaIds = universalSchema.$defs.ResourceEntry.properties.id.enum;
+    assert.deepEqual(new Set(schemaIds), new Set(sim.RESOURCE_IDS));
   });
 
   it("keeps the dynamic trait union closed to the kinds the validator knows", () => {
@@ -934,7 +963,7 @@ describe("story-sim plan apply", () => {
       name: "受傷",
       slot_status: "edited",
       cast: ["hero"],
-      option: "push-through",
+      option_id: "push-through",
     });
     const person = hero();
     const before = person.health;
@@ -955,7 +984,7 @@ describe("story-sim plan apply", () => {
       slot_status: "edited",
       chapter: 4,
       cast: ["hero"],
-      option: "betray",
+      option_id: "betray",
     });
     const result = sim.applyPlan(plan, catalog, [hero()]);
     const draft = result.drafts.get("hero");
@@ -969,7 +998,7 @@ describe("story-sim plan apply", () => {
   it("requires an option when the event has several", () => {
     const plan = sim.newVolumePlan({ chapters: 12 });
     Object.assign(plan.slots[0], {
-      event_id: "evt-injury", source: "event", name: "受傷", slot_status: "edited", cast: ["hero"], option: null,
+      event_id: "evt-injury", source: "event", name: "受傷", slot_status: "edited", cast: ["hero"], option_id: null,
     });
     assert.throws(() => sim.applyPlan(plan, catalog, [hero()]), /需要 --option/);
   });
@@ -977,7 +1006,7 @@ describe("story-sim plan apply", () => {
   it("rejects an unknown cast member before writing", () => {
     const plan = sim.newVolumePlan({ chapters: 12 });
     Object.assign(plan.slots[0], {
-      event_id: "evt-injury", source: "event", name: "受傷", slot_status: "edited", cast: ["nobody"], option: "push-through",
+      event_id: "evt-injury", source: "event", name: "受傷", slot_status: "edited", cast: ["nobody"], option_id: "push-through",
     });
     assert.throws(() => sim.applyPlan(plan, catalog, [hero()]), /角色不存在/);
   });
@@ -985,7 +1014,7 @@ describe("story-sim plan apply", () => {
   it("skips a slot that is already applied", () => {
     const plan = sim.newVolumePlan({ chapters: 12 });
     Object.assign(plan.slots[0], {
-      event_id: "evt-injury", source: "event", name: "受傷", slot_status: "applied", cast: ["hero"], option: "push-through",
+      event_id: "evt-injury", source: "event", name: "受傷", slot_status: "applied", cast: ["hero"], option_id: "push-through",
     });
     const result = sim.applyPlan(plan, catalog, [hero()]);
     assert.equal(result.drafts.size, 0);
@@ -995,7 +1024,7 @@ describe("story-sim plan apply", () => {
   it("rejects an option the event does not have", () => {
     const plan = sim.newVolumePlan({ chapters: 12 });
     Object.assign(plan.slots[0], {
-      event_id: "evt-injury", source: "event", name: "受傷", slot_status: "edited", cast: ["hero"], option: "nope",
+      event_id: "evt-injury", source: "event", name: "受傷", slot_status: "edited", cast: ["hero"], option_id: "nope",
     });
     assert.ok(sim.validatePlan(plan, catalog).errors.some((item) => /沒有選項/.test(item.message)));
   });
@@ -1249,6 +1278,12 @@ describe("story-sim claims", () => {
     assert.ok(report.errors.some((item) => /strength/.test(item.message)));
     assert.ok(report.errors.some((item) => /contested_by/.test(item.message)));
   });
+
+  it("rejects the claiming character itself in contested_by", () => {
+    const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
+    npc.dynamic_traits = [{ kind: "claim", id: "seat", basis: "功績", strength: 40, contested_by: [npc.character_slug] }];
+    assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => /不能是自己/.test(item.message)));
+  });
 });
 
 describe("story-sim aversions", () => {
@@ -1440,6 +1475,66 @@ describe("story-sim species and faction inheritance", () => {
     };
     assert.ok(sim.validateCatalog(broken).errors.some((item) => /未知特質/.test(item.message)));
   });
+
+  it("gates inherited traits with grant conditions", () => {
+    const person = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero" });
+    person.static_traits = [];
+    person.dynamic_traits = [];
+    const species = {
+      id: "probe",
+      name: "試探族",
+      grants_traits: ["brave", "loyal"],
+      grant_conditions: {
+        brave: { field: "age", op: "gte", expected: 20 },
+        loyal: { field: "gender", op: "eq", expected: "female" },
+      },
+    };
+    person.species = species.id;
+    const local = { ...catalog, speciesById: new Map([[species.id, species]]) };
+    let traits = sim.effectiveTraits(person, local);
+    assert.equal(traits.some((item) => item.id === "brave"), false);
+    assert.equal(traits.some((item) => item.id === "loyal"), false, "gender 不是 story-sim 的 fact");
+    person.age = 20;
+    traits = sim.effectiveTraits(person, local);
+    assert.ok(traits.find((item) => item.id === "brave").from.includes("species:probe"));
+  });
+
+  it("rejects malformed grant conditions", () => {
+    const base = { id: "probe", name: "試探族", grants_traits: ["brave"] };
+    const cases = [
+      [{ ...base, grant_conditions: { loyal: { field: "age", op: "gte", expected: 20 } } }, /必須在 grants_traits/],
+      [{ ...base, grant_conditions: { brave: { field: "skill:nope", op: "gte", expected: 1 } } }, /不存在的技能/],
+      [{ ...base, grant_conditions: { brave: { field: "bogus", op: "eq", expected: 1 } } }, /未知 fact/],
+    ];
+    for (const [species, re] of cases) {
+      const broken = {
+        ...catalog,
+        species: [species],
+        docs: { ...catalog.docs, species: { ...catalog.docs.species, species: [species] } },
+      };
+      assert.ok(sim.validateCatalog(broken).errors.some((item) => re.test(item.message)), String(re));
+    }
+  });
+
+  it("checks a generic event condition against a personal state", () => {
+    const event = {
+      id: "evt-probe",
+      name: "試探",
+      weight: 1,
+      options: [{ id: "go", name: "去" }],
+      conditions: { expr: { field: "age", op: "gt", expected: 20 } },
+    };
+    const local = { ...catalog, eventById: new Map([...catalog.eventById, [event.id, event]]) };
+    const person = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero" });
+    person.history = [{ chapter: 1, event_id: event.id, option_id: "go" }];
+    assert.ok(sim.validatePersonState(person, local).errors.some((item) => /條件不成立/.test(item.message)));
+    person.age = 21;
+    assert.deepEqual(sim.validatePersonState(person, local).errors, []);
+
+    const errors = [];
+    sim.validateConditions({ expr: { field: "skill:nope", op: "gte", expected: 1 } }, catalog, "probe", errors);
+    assert.ok(errors.some((item) => /不存在的技能/.test(item.message)));
+  });
 });
 
 describe("story-sim relation intimacy", () => {
@@ -1447,21 +1542,21 @@ describe("story-sim relation intimacy", () => {
     const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
     const axis = catalog.intimacyAxisIds.values().next().value;
     npc.relations = [{
-      target: "other-person",
+      target_character: "other-person",
       attitude: 40,
       kind: "romance",
-      intimacy: { intimacy_profile: catalog.intimacy[0].id, level: 40, axes: { [axis]: 5 }, layers: { core: axis }, since_chapter: 0 },
+      intimacy: { intimacy_profile_id: catalog.intimacy[0].id, level: 40, axes: { [axis]: 5 }, layers: { core: axis }, since_chapter: 0 },
     }];
     assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
   });
 
   it("rejects an unknown axis or a minor", () => {
     const adult = sim.generateNpc(catalog, { seed: 7, age: 18 });
-    adult.relations = [{ target: "other-person", attitude: 10, intimacy: { intimacy_profile: catalog.intimacy[0].id, axes: { nope: 5 } } }];
+    adult.relations = [{ target_character: "other-person", attitude: 10, intimacy: { intimacy_profile_id: catalog.intimacy[0].id, axes: { nope: 5 } } }];
     assert.ok(sim.validatePersonState(adult, catalog).errors.some((item) => /未知軸向/.test(item.message)));
 
     const minor = sim.generateNpc(catalog, { seed: 7, age: 17 });
-    minor.relations = [{ target: "other-person", attitude: 10, intimacy: { intimacy_profile: catalog.intimacy[0].id } }];
+    minor.relations = [{ target_character: "other-person", attitude: 10, intimacy: { intimacy_profile_id: catalog.intimacy[0].id } }];
     assert.ok(sim.validatePersonState(minor, catalog).errors.some((item) => item.code === "adult-only"));
   });
 });
@@ -1476,7 +1571,7 @@ describe("story-sim reconcile", () => {
     const recordDir = join(root, "tracking", "records");
     mkdirSync(personal, { recursive: true });
     mkdirSync(recordDir, { recursive: true });
-    if (person) writeFileSync(join(personal, person.character + ".json"), JSON.stringify(person, null, 2));
+    if (person) writeFileSync(join(personal, person.character_slug + ".json"), JSON.stringify(person, null, 2));
     for (const [name, text] of Object.entries(records || {})) writeFileSync(join(recordDir, name), text);
     return root;
   }

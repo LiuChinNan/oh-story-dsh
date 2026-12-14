@@ -39,6 +39,7 @@
 
 ### Changed
 
+- **角色狀態與卷綱欄位改名**：`PersonState.character` → `character_slug`、`Relation.target` → `target_character`、`History.event`／`option` → `event_id`／`option_id`、`RelationIntimacy.intimacy_profile` → `intimacy_profile_id`、`VolumeSlot.option` → `option_id`、`psyche.four_states` → `composure_states`；`story-sim.js migrate-keys` 會轉換舊名，同一個鍵新舊值不同時拒絕猜測。
 - **x-tag 身分只有一種定義**：`core.schema.json` 新增 `XTagId`（16 位小寫十六進位），`chronicle.concept_id` 改用它；`concept.schema.json` 的本地定義統一叫 `XTagId`；新增共用 `x-tag.js`，`adult.js` 與 `settings-compile.js` 不再各自持有正則。一般欄位名不變，多型引用維持 `{kind, id}`。
 - **舊角色檔的 traits／skills 形狀遷移**：`migrate-keys` 會把舊 `traits` 轉 `static_traits`、舊 `skills` 陣列轉 `dynamic_traits`；舊數值技能表（0..100）拒絕自動轉換，因為無法回推 catalog 等級。
 - **Schema `$defs` 命名統一**：文件容器一律 `*Document`；`CharacterPcr` 改 `CharacterPresenceProfile`、`CharacterFourStates` 改 `CharacterComposureStates`（`after` 改 `aftermath`）；`Thread`／`Event`／`Date`／`Window` 收窄為 `PromiseThread`／`SimEvent`／`IsoDate`／`MonthWindow`；`SimId` 併入 `Slug`。`$id` 未變，文件資料相容。

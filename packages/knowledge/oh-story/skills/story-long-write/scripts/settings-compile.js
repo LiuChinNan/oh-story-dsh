@@ -43,6 +43,9 @@ const path = require('node:path');
 
 const fsSafe = require('./fs-safe.js');
 const jsonSchema = require('./json-schema.js');
+const layoutLib = require('./layout.js');
+const { parseFrontmatter } = require('./book_lint.js');
+const { evaluateGrantCondition, grantConditionFields } = require('./grant-condition.js');
 const { isXTagId } = require('./x-tag.js');
 
 const CATEGORIES = ['world', 'character', 'fiction', 'asset'];
@@ -176,7 +179,12 @@ function parseApply(apply, label) {
       throw new SettingsCompileError(label + ' apply.' + field + ' 必須是 16 位小寫 x-tag id：' + String(apply[field]));
     }
   }
-  return { target, id: apply.id, trait: apply.trait };
+  const parsed = { target, id: apply.id, trait: apply.trait };
+  if (apply.when !== undefined) {
+    if (!isObject(apply.when)) throw new SettingsCompileError(label + ' apply.when 必須是物件');
+    parsed.when = apply.when;
+  }
+  return parsed;
 }
 
 function parseEffect(raw, label) {
@@ -241,6 +249,7 @@ function parseConcept(raw, file) {
     name,
     type: raw.type,
     subtype: raw.subtype,
+    status: raw.status,
     source_refs: sourceRefs,
     accepted: phases.accepted,
     candidate: phases.candidate,
@@ -307,17 +316,81 @@ function stripSort(entry) {
   return rest;
 }
 
+const APPLY_FACT_NAMES = new Set(['class', 'name', 'status', 'type', 'subtype', 'age', 'gender', 'role']);
+
+function markdownFiles(dir) {
+  const out = [];
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...markdownFiles(full));
+    else if (entry.name.endsWith('.md')) out.push(full);
+  }
+  return out.sort();
+}
+
+function listValue(raw) {
+  const text = String(raw).trim();
+  if (!text.startsWith('[') || !text.endsWith(']')) return text ? [text] : [];
+  return text.slice(1, -1).split(',').map((item) => item.trim()).filter(Boolean);
+}
+
+/** Facts from one character file's flat frontmatter; age stays an integer. */
+function frontmatterFacts(file) {
+  const parsed = parseFrontmatter(fs.readFileSync(file, 'utf8'));
+  const facts = {};
+  for (const { key, value } of parsed.pairs) {
+    if (value === '') continue;
+    if (key === 'age' && /^-?\d+$/.test(value)) facts.age = Number(value);
+    else facts[key] = value;
+  }
+  return facts;
+}
+
+/** Character facts indexed by display name and alias, for a conditional apply. */
+function characterFacts(book) {
+  const byName = new Map();
+  const dir = layoutLib.resolveBookLayout(book).dir('settings.characters');
+  for (const file of markdownFiles(dir)) {
+    const facts = frontmatterFacts(file);
+    const aliases = facts.aliases ? listValue(facts.aliases) : [];
+    delete facts.aliases;
+    for (const name of [facts.name, ...aliases].filter(Boolean)) byName.set(name, facts);
+  }
+  return byName;
+}
+
+/** Facts one apply condition can read: the target concept plus its character file. */
+function applyFacts(apply, conceptById, people) {
+  const concept = conceptById.get(apply.id);
+  if (!concept) throw new SettingsCompileError('apply.id 找不到對應概念 ' + apply.id);
+  const facts = {};
+  for (const key of ['class', 'name', 'status', 'type', 'subtype']) {
+    if (concept[key] !== undefined) facts[key] = concept[key];
+  }
+  const person = people.get(concept.name);
+  if (person) Object.assign(facts, person);
+  return facts;
+}
+
 /** Compile all categories in memory: class chronicles plus the full chronicle. */
 function build(book) {
   const classes = new Map();
   const all = [];
   let sequence = 0;
-  for (const category of CATEGORIES) {
-    const { concepts } = readConcepts(book, category);
+  const byCategory = CATEGORIES.map((category) => ({ category, concepts: readConcepts(book, category).concepts }));
+  const conceptById = new Map();
+  for (const { concepts } of byCategory) for (const concept of concepts) conceptById.set(concept.id, concept);
+  const people = characterFacts(book);
+  for (const { category, concepts } of byCategory) {
     for (const concept of concepts) {
       const result = entriesOf(concept, sequence);
       sequence = result.sequence;
       for (const entry of result.entries) {
+        if (entry.apply && entry.apply.when !== undefined) {
+          const { when, ...rest } = entry.apply;
+          entry.apply = evaluateGrantCondition(when, applyFacts(entry.apply, conceptById, people)) ? rest : null;
+        }
         const withCategory = { ...entry, category };
         all.push(withCategory);
         const key = category + '/' + concept.class;
@@ -432,6 +505,13 @@ function check(book) {
         for (const effect of phase.effects) {
           if (effect.apply && !ids.has(effect.apply.id)) {
             errors.push(category + '/' + concept.file + '：apply.id 找不到對應概念 ' + effect.apply.id);
+          }
+          if (effect.apply && effect.apply.when !== undefined) {
+            for (const field of grantConditionFields(effect.apply.when)) {
+              if (!APPLY_FACT_NAMES.has(field.split(':')[0])) {
+                errors.push(category + '/' + concept.file + '：apply.when 未知 fact ' + field);
+              }
+            }
           }
         }
       }

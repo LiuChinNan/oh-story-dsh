@@ -53,6 +53,7 @@ Status: Implemented（第一批已完成；2026-12-13 製作人更正：intimacy
 - `job` 的 `employer` 與 `income` 都由驗證器檢查，不再只靠 schema。
 - 舊角色檔的 `traits`（字串或物件陣列）與 `skills`（陣列）由 `migrate-keys` 轉成 `static_traits` 與 `dynamic_traits`；舊的數值技能表（0..100 物件）拒絕自動轉換，因為無法回推 catalog 等級。
 - `PersonState` 沒有頂層 `resources` 或 `faction`；資源只存在 `dynamic_traits.resource`，派閥身分只存在 `dynamic_traits.faction-role`。
+- 2026-12-14 製作人裁定：不把同一 `kind:id` 拆成不重疊的時間段；一個 `kind:id` 仍只有一個條目，重複即拒絕。
 
 ## Alternatives considered
 

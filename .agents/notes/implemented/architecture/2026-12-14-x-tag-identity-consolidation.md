@@ -30,6 +30,6 @@ x-tag id 是跨檔引用的共同鍵，但它的定義散在各處：`concept.sc
 
 ## Verification
 
-- `scripts/tests/schema-consistency.test.mjs`：core、concept 的 `XTagId` 圖案與 `x-tag.js` 相同；chronicle 的 `concept_id` 指向 core 的 `XTagId`；`isXTagId` 接受合法值並拒絕大寫與過短值。
+- `scripts/tests/schema-consistency.test.mjs`：所有名為 `XTag*` 的 `$defs` 圖案都與 `x-tag.js` 相同；chronicle 的 `concept_id` 指向 core 的 `XTagId`；每個描述含 x-tag 的 property 都 `$ref` 到 `XTagId`（唯一例外是「路徑或 x-tag id」的聯合欄位，明列在測試裡）；`isXTagId` 接受合法值並拒絕大寫與過短值。
 - `pnpm test:schema-consistency`、`pnpm test:settings-compile`、`pnpm test:adult-contract`、`pnpm test:bible`、`pnpm test:story-sim` 全過。
 - `pnpm verify`：退出 0。

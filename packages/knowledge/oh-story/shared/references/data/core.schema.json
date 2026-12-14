@@ -15,6 +15,131 @@
       "pattern": "^[0-9a-f]{16}$",
       "description": "16 位小寫十六進位的 x-tag 身分；跨檔引用用它，不用檔名或顯示名。 / A 16-character lowercase hex x-tag identity; cross-file references use it instead of a file or display name."
     },
+    "GrantCondition": {
+      "description": "授予條件：all／any／not 的遞迴組合，或一個 fact 比較。 / A grant condition: a recursive all/any/not combination or one fact comparison.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/GrantConditionAll"
+        },
+        {
+          "$ref": "#/$defs/GrantConditionAny"
+        },
+        {
+          "$ref": "#/$defs/GrantConditionNot"
+        },
+        {
+          "$ref": "#/$defs/GrantPredicate"
+        }
+      ]
+    },
+    "GrantConditionAll": {
+      "type": "object",
+      "required": [
+        "all"
+      ],
+      "additionalProperties": false,
+      "description": "全部子條件都成立。 / Every subcondition holds.",
+      "properties": {
+        "all": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/GrantCondition"
+          },
+          "description": "子條件清單，全部都要成立。 / The subconditions, all of which must hold."
+        }
+      }
+    },
+    "GrantConditionAny": {
+      "type": "object",
+      "required": [
+        "any"
+      ],
+      "additionalProperties": false,
+      "description": "任一子條件成立。 / Any subcondition holds.",
+      "properties": {
+        "any": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/GrantCondition"
+          },
+          "description": "子條件清單，任一成立即可。 / The subconditions, any of which may hold."
+        }
+      }
+    },
+    "GrantConditionNot": {
+      "type": "object",
+      "required": [
+        "not"
+      ],
+      "additionalProperties": false,
+      "description": "子條件不成立。 / The subcondition does not hold.",
+      "properties": {
+        "not": {
+          "$ref": "#/$defs/GrantCondition",
+          "description": "要被否定的條件。 / The condition to negate."
+        }
+      }
+    },
+    "GrantPredicate": {
+      "type": "object",
+      "required": [
+        "field",
+        "op"
+      ],
+      "additionalProperties": false,
+      "description": "一個 fact 比較：field 是事實名稱，op 是比較方式，expected 是比較值。 / One fact comparison: field names the fact, op the comparison, expected the operand.",
+      "properties": {
+        "field": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(?::[a-z0-9-]+)?$",
+          "description": "事實名稱，可帶冒號限定，例如 age、gender、skill:japanese。 / The fact name, optionally qualified with a colon, such as age, gender or skill:japanese."
+        },
+        "op": {
+          "enum": [
+            "eq",
+            "ne",
+            "gt",
+            "gte",
+            "lt",
+            "lte",
+            "in",
+            "exists"
+          ],
+          "description": "比較方式：相等、不等、大於、大於等於、小於、小於等於、屬於、存在。 / The comparison: eq, ne, gt, gte, lt, lte, in or exists."
+        },
+        "expected": {
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            }
+          ],
+          "description": "比較值；op 為 exists 時是布林，op 為 in 時是陣列。 / The operand; a boolean for exists and an array for in."
+        }
+      }
+    },
     "Target": {
       "type": "object",
       "additionalProperties": false,
@@ -1207,7 +1332,7 @@
       "pattern": "^[a-z0-9][a-z0-9-]*$",
       "description": "小寫英文、數字與連字號組成的穩定 id；角色或檔名的 slug，個人狀態檔的檔名必須與 character 一致，顯示名另外放在 name。"
     },
-    "AgeGate": {
+    "AdultGate": {
       "type": "object",
       "description": "成年門檻：涉及親密、性慾或三圍的資料必須 adultOnly，且角色 age 至少 18（minAge）。",
       "required": [
@@ -1689,6 +1814,13 @@
             "$ref": "#/$defs/Slug"
           },
           "description": "加入這個派閥就會繼承的特質 id；離開就失去。 / Trait ids inherited while in this faction, lost on leaving."
+        },
+        "grant_conditions": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/GrantCondition"
+          },
+          "description": "以特質 id 為鍵的授予條件；沒有條件的特質照常授予，條件不成立時不授予。 / Grant conditions keyed by trait id; an unlisted trait is always granted and a false condition withholds it."
         }
       }
     },
@@ -1784,6 +1916,10 @@
           "type": "integer",
           "minimum": 1,
           "description": "關係的最少數量門檻。 / The minimum number of relations required."
+        },
+        "expr": {
+          "$ref": "#/$defs/GrantCondition",
+          "description": "通用條件式：以 field／op／expected 描述事實比較，可用 all／any／not 組合；與具名條件同時存在時全部都要成立。 / A generic condition of fact comparisons combinable with all/any/not; when present with named conditions, all must hold."
         }
       }
     },
@@ -1973,7 +2109,7 @@
           "$ref": "#/$defs/CatalogEnvelope"
         },
         {
-          "$ref": "#/$defs/AgeGate"
+          "$ref": "#/$defs/AdultGate"
         }
       ],
       "properties": {
@@ -2055,7 +2191,7 @@
       "description": "一位書中角色的 CK3 式個人追蹤狀態，檔案放在 tracking/personal/<slug>.json；不回寫 _tracking-state.json 主帳。",
       "required": [
         "schema_version",
-        "character",
+        "character_slug",
         "name",
         "age",
         "dynamic_traits",
@@ -2072,9 +2208,9 @@
           "$ref": "#/$defs/CatalogSchemaVersion",
           "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
         },
-        "character": {
+        "character_slug": {
           "$ref": "#/$defs/Slug",
-          "description": "指向一個角色的邏輯參照，寫成角色 id 而不是名字或檔案路徑。 / A logical reference to a character, written as a character id rather than a name or file path."
+          "description": "指向一個角色的邏輯參照，寫成角色 id 而不是名字或檔案路徑；個人狀態檔名必須與它一致。 / A logical reference to a character, written as a character id rather than a name or file path; the personal state file name must match it."
         },
         "name": {
           "type": "string",
@@ -2195,15 +2331,15 @@
           "items": {
             "type": "object",
             "required": [
-              "target",
+              "target_character",
               "attitude"
             ],
             "additionalProperties": false,
             "properties": {
-              "target": {
+              "target_character": {
                 "type": "string",
                 "minLength": 1,
-                "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。 / The object a change or check acts on, written as a logical identity rather than a path."
+                "description": "關係指向的角色 slug，寫成邏輯身分而不是名字或路徑。 / The character slug a relation points at, a logical identity rather than a name or path."
               },
               "attitude": {
                 "type": "integer",
@@ -2285,13 +2421,13 @@
                 "minimum": 1,
                 "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
               },
-              "event": {
+              "event_id": {
                 "$ref": "#/$defs/Slug",
-                "description": "帶時間、地點與參與者的一件事，與單純的狀態不同。 / Something that happened, with time, place and participants, distinct from a mere state."
+                "description": "帶時間、地點與參與者的一件事的 id，與單純的狀態不同。 / The id of something that happened, with time, place and participants, distinct from a mere state."
               },
-              "option": {
+              "option_id": {
                 "type": "string",
-                "description": "一個可選項，通常有 id、權重與結果。 / One option, usually with an id, a weight and an outcome."
+                "description": "事件選項的 id。 / The id of the chosen event option."
               },
               "effects": {
                 "type": "object",
@@ -2479,7 +2615,7 @@
           },
           "description": "這一格事件涉及的角色 slug；套用事件效果時對這些人套用。 / Character slugs involved in this slot; event effects are applied to them."
         },
-        "option": {
+        "option_id": {
           "oneOf": [
             {
               "type": "null"
@@ -2488,7 +2624,7 @@
               "$ref": "#/$defs/Slug"
             }
           ],
-          "description": "事件選了哪個選項；事件的選項多於一個時必填。 / Which event option was chosen; required when the event has more than one."
+          "description": "事件選了哪個選項的 id；事件的選項多於一個時必填。 / The id of the chosen event option; required when the event has more than one."
         },
         "goal": {
           "oneOf": [
@@ -3392,6 +3528,13 @@
             "$ref": "#/$defs/Slug"
           },
           "description": "成員天生擁有的特質 id。 / Trait ids every member has."
+        },
+        "grant_conditions": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/GrantCondition"
+          },
+          "description": "以特質 id 為鍵的授予條件；沒有條件的特質照常授予，條件不成立時不授予。 / Grant conditions keyed by trait id; an unlisted trait is always granted and a false condition withholds it."
         }
       }
     },
@@ -3453,7 +3596,7 @@
           "minLength": 1,
           "description": "作者補充。 / An author note."
         },
-        "intimacy_profile": {
+        "intimacy_profile_id": {
           "$ref": "#/$defs/Slug",
           "description": "親密 profile id，對應 intimacy-profiles.json。 / The intimacy profile id from intimacy-profiles.json."
         }
@@ -3707,7 +3850,7 @@
           "type": "string",
           "description": "角色對外維持的表層人格，常常與內在相反。 / The surface personality a character maintains in public, often the opposite of the inside."
         },
-        "four_states": {
+        "composure_states": {
           "$ref": "#/$defs/CharacterComposureStates",
           "description": "角色在體面、裂縫、失守、事後四種狀態下的反應，是寫場面時最快可用的依據。 / A character's reactions in composed, crack, collapse and after states, the fastest guide when writing a scene."
         },

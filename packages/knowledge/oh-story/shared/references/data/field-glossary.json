@@ -211,6 +211,10 @@
       "zh": "指向一個角色的邏輯參照，寫成角色 id 而不是名字或檔案路徑。",
       "en": "A logical reference to a character, written as a character id rather than a name or file path."
     },
+    "character_slug": {
+      "zh": "個人狀態所屬角色的 slug；檔名必須與它一致。",
+      "en": "The slug of the character a personal state belongs to; the file name must match it."
+    },
     "character_arcs": {
       "zh": "一卷裡多位角色的弧線表，每段都要有階段、狀態與章節位置。",
       "en": "The arc tables of several characters in one volume, each stage carrying a state and a chapter position."
@@ -529,7 +533,7 @@
       "zh": "資料或檔案的格式，讓讀取端知道怎麼解析。",
       "en": "The format of the data or file, telling the reader how to parse it."
     },
-    "four_states": {
+    "composure_states": {
       "zh": "角色在體面、裂縫、失守、事後四種狀態下的反應，是寫場面時最快可用的依據。",
       "en": "A character's reactions in composed, crack, collapse and after states, the fastest guide when writing a scene."
     },
@@ -899,9 +903,9 @@
       "zh": "相反的特質或選項，不能同時存在。",
       "en": "The opposing trait or option, which cannot coexist with this one."
     },
-    "option": {
-      "zh": "一個可選項，通常有 id、權重與結果。",
-      "en": "One option, usually with an id, a weight and an outcome."
+    "option_id": {
+      "zh": "事件選項的 id，指向該事件的一個選項。",
+      "en": "The id of an event option, pointing at one option of that event."
     },
     "options": {
       "zh": "多個可選項，讓同一事件有不同走法。",
@@ -1411,6 +1415,10 @@
     "target": {
       "zh": "變更或檢查的對象，寫成邏輯身分而不是路徑。",
       "en": "The object a change or check acts on, written as a logical identity rather than a path."
+    },
+    "target_character": {
+      "zh": "關係指向的角色 slug，寫成邏輯身分而不是名字或路徑。",
+      "en": "The character slug a relation points at, a logical identity rather than a name or path."
     },
     "tense": {
       "zh": "時態：過去或現在，影響敘述的距離。",

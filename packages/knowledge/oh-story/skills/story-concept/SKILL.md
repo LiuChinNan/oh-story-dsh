@@ -41,7 +41,7 @@ description: "維護概念檔並編譯成編年史：從 prompt 找出現有 $CL
   - `text` 是自由文字。
   - `awareness`：`known`／`subconscious`／`denied`（角色自己知不知道）。
   - `visibility`：`public`／`secret`（別人知不知道）。
-  - `apply`：`{target: character|faction|species, id, trait}`，三個都是真實 x-tag id；純文字效果省略。
+  - `apply`：`{target: character|faction|species, id, trait, when?}`，三個身分都是真實 x-tag id；純文字效果省略。`when` 是通用條件式（`all`／`any`／`not` 加 `{field, op, expected}`），在設定編譯時用目標概念與角色 frontmatter 評估，不成立就只保留效果文字。
 - [ ] 4. 分派到 accepted／candidate／rejected
   - accepted 與 candidate 會進編年史；rejected 只留在概念檔。
   - 作者接受後才把 candidate 升為 accepted。
