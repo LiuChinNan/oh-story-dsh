@@ -166,22 +166,12 @@
     +CharacterAdultAttributes attributes
   }
   class CharacterAdultAttributes {
-    +CharacterAdultBody body
+    +CharacterBodyProfile body
     +CharacterSenseEntry[] sensitivity
     +CharacterCueEntry[] cues
     +string[] limits
     +string intimacy_profile_id
     +string notes
-  }
-  class CharacterAdultBody {
-    +integer height_cm
-    +integer bust_cm
-    +integer waist_cm
-    +integer hip_cm
-    +string hair
-    +string eyes
-    +string skin
-    +string[] marks
   }
   class CharacterAppearance {
     +string summary
@@ -196,6 +186,16 @@
     +enum_growth_anti_growth_apprentice_…_ arc_type
     +string summary
     +integer shift_chapter
+  }
+  class CharacterBodyProfile {
+    +integer height_cm
+    +integer bust_cm
+    +integer waist_cm
+    +integer hip_cm
+    +string hair
+    +string eyes
+    +string skin
+    +string[] marks
   }
   class CharacterCueEntry {
     +string id
@@ -732,7 +732,7 @@
   CalendarDoc *-- CalendarEvent
   CalendarEvent *-- Window
   CharacterAdult *-- CharacterAdultAttributes
-  CharacterAdultAttributes *-- CharacterAdultBody
+  CharacterAdultAttributes *-- CharacterBodyProfile
   CharacterAdultAttributes *-- CharacterCueEntry
   CharacterAdultAttributes *-- CharacterSenseEntry
   CharacterDocument *-- CharacterAdult
@@ -1002,7 +1002,7 @@
             <p class="class-desc">成人向的慢變設定：身體、界線、線索與註記。會隨章節改變的項目放 dynamic_traits。</p>
             <dl>
             <div class="field">
-              <dt><code>body</code><span class="type">CharacterAdultBody</span></dt>
+              <dt><code>body</code><span class="type">CharacterBodyProfile</span></dt>
               <dd>還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。</dd>
             </div>
             <div class="field">
@@ -1024,44 +1024,6 @@
             <div class="field">
               <dt><code>notes</code><span class="type">string</span></dt>
               <dd>作者留下的備註，也是未對應內容的落腳處。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>CharacterAdultBody</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>height_cm</code><span class="type">integer</span></dt>
-              <dd>身高公分，是視覺設定裡最穩定的量測。</dd>
-            </div>
-            <div class="field">
-              <dt><code>bust_cm</code><span class="type">integer</span></dt>
-              <dd>胸圍的公分數值，供需要量測的模板使用。</dd>
-            </div>
-            <div class="field">
-              <dt><code>waist_cm</code><span class="type">integer</span></dt>
-              <dd>腰圍公分。</dd>
-            </div>
-            <div class="field">
-              <dt><code>hip_cm</code><span class="type">integer</span></dt>
-              <dd>臀圍的公分數值，供需要量測的模板使用。</dd>
-            </div>
-            <div class="field">
-              <dt><code>hair</code><span class="type">string</span></dt>
-              <dd>髮型、髮長與髮色，是角色第一眼被認出的特徵。</dd>
-            </div>
-            <div class="field">
-              <dt><code>eyes</code><span class="type">string</span></dt>
-              <dd>眼睛的顏色或形狀，是視覺辨識的一部分。</dd>
-            </div>
-            <div class="field">
-              <dt><code>skin</code><span class="type">string</span></dt>
-              <dd>皮膚的顏色與質地。</dd>
-            </div>
-            <div class="field">
-              <dt><code>marks</code><span class="type">string[]</span></dt>
-              <dd>角色身上可辨識的標記，例如傷痕、刺青、痣或飾品。</dd>
             </div>
             </dl>
           </article>
@@ -1112,6 +1074,44 @@
             <div class="field">
               <dt><code>shift_chapter</code><span class="type">integer</span></dt>
               <dd>弧線真正轉向的章，前後是不同的人。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CharacterBodyProfile</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>height_cm</code><span class="type">integer</span></dt>
+              <dd>身高公分，是視覺設定裡最穩定的量測。</dd>
+            </div>
+            <div class="field">
+              <dt><code>bust_cm</code><span class="type">integer</span></dt>
+              <dd>胸圍的公分數值，供需要量測的模板使用。</dd>
+            </div>
+            <div class="field">
+              <dt><code>waist_cm</code><span class="type">integer</span></dt>
+              <dd>腰圍公分。</dd>
+            </div>
+            <div class="field">
+              <dt><code>hip_cm</code><span class="type">integer</span></dt>
+              <dd>臀圍的公分數值，供需要量測的模板使用。</dd>
+            </div>
+            <div class="field">
+              <dt><code>hair</code><span class="type">string</span></dt>
+              <dd>髮型、髮長與髮色，是角色第一眼被認出的特徵。</dd>
+            </div>
+            <div class="field">
+              <dt><code>eyes</code><span class="type">string</span></dt>
+              <dd>眼睛的顏色或形狀，是視覺辨識的一部分。</dd>
+            </div>
+            <div class="field">
+              <dt><code>skin</code><span class="type">string</span></dt>
+              <dd>皮膚的顏色與質地。</dd>
+            </div>
+            <div class="field">
+              <dt><code>marks</code><span class="type">string[]</span></dt>
+              <dd>角色身上可辨識的標記，例如傷痕、刺青、痣或飾品。</dd>
             </div>
             </dl>
           </article>
@@ -5235,6 +5235,7 @@
     +enum_pending_accepted_rejected_ item_status
     +variant rejection
     +string accepted_at
+    +variant override
   }
   Proposal *-- ProposalItem</pre></div>
       <details class="class-details">
@@ -5355,6 +5356,10 @@
             <div class="field">
               <dt><code>accepted_at</code><span class="type">string</span></dt>
               <dd>提案被接受的那一刻，作為現行版本與否決記憶之間的分界時間。</dd>
+            </div>
+            <div class="field">
+              <dt><code>override</code><span class="type">variant</span></dt>
+              <dd>作者決定越過近似否決防線時的理由與時間；沒有越過就是 null。</dd>
             </div>
             </dl>
           </article>

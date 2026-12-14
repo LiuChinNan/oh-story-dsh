@@ -76,6 +76,11 @@
             "minLength": 1,
             "description": "子項目所屬的父項目 id，用來保留部分接受的層級。 / The id of the parent item a sub-item belongs to, keeping the hierarchy of partial acceptance."
           },
+          "override_reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "作者明知近似已否決內容仍要提案時的理由，會記進提案紀錄。 / Why the author wants a proposal that resembles a rejected one; recorded in the ledger."
+          },
           "after": {
             "description": "提案的候選值：字串是原文，物件是結構化段落。 / the proposed value: a string is text, an object is a structured section"
           }

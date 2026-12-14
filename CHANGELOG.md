@@ -13,6 +13,7 @@
 
 ### Added
 
+- **提案帳本的近似重複防線與重試簡報**：`story-proposal` 除了完全相同內容指紋，還會用 token shingle 的 Jaccard 相似度擋下改寫後的近似重提（門檻 0.8）；作者可在 item 附 `override_reason` 明示要看改寫版，理由與時間記進提案紀錄。新增 `retry --node --reason`，列出上次被否決的項目與理由加新方向，不改帳本。
 - **角色設定到追蹤的回寫管線**：`character-designer` 從 prompt 產生 `settings/characters/<slug>.json`，`story-sim.js derive` 投影成 `tracking/personal` 初值（單向、冪等、等級只升不降）；`story-long-analyze` 讀完既有章節後把證據寫成 `state-changes`，`story-sim.js replay` 依章節順序重播、比對磁碟狀態並列出漂移，確認後才 `--write`，要改書仍走 `story-proposal`。`agents_version` 49 → 50。
 - **角色狀態容器**：角色檔改用 `static_traits`（每項可帶 `awareness` 自己知不知道與 `visibility` 別人知不知道）與 `dynamic_traits`（`skill`、`condition`、`job`、`faction-role`、`student`、`scene`、`location`）；`wishes` 可標知情程度；移除 `resources` 記帳。`ability` 仍是獨立的六項天賦分數。卷綱可 `plan accept`／`reject`／`brief`，並用 `plan apply` 把事件效果推進角色狀態。
 - **共用 core 型別**：`Awareness`、`Visibility`、`StaticTrait`、`Wish` 進 `core.schema.json`，所有 `story-*` 共用同一份定義。

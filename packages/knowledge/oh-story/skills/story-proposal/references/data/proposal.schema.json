@@ -229,6 +229,34 @@
         "accepted_at": {
           "type": "string",
           "description": "提案被接受的那一刻，作為現行版本與否決記憶之間的分界時間。 / The moment a proposal was accepted, marking the boundary between the current version and the rejected memory."
+        },
+        "override": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "reason",
+                "at"
+              ],
+              "properties": {
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "作者越過近似否決防線的理由。 / Why the author overrode the approximate-rejection guard."
+                },
+                "at": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "越過的時刻，供日後追查。 / When the override happened, for later audit."
+                }
+              }
+            }
+          ],
+          "description": "作者決定越過近似否決防線時的理由與時間；沒有越過就是 null。 / The reason and time when the author overrode the approximate-rejection guard; null otherwise."
         }
       }
     }

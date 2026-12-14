@@ -204,6 +204,132 @@ describe("reject and rejected memory", () => {
   }));
 });
 
+const NEAR_A = "林晚站在戲台廢墟前，聽著雨聲，想起師父臨終那句話：有些債，不是還了就算，有些人，原諒了也不會回來。她把傘收起來，讓雨打在身上，像是要洗掉什麼。遠處的燈一盞一盞熄滅，最後只剩她手裡那封信還亮著。";
+const NEAR_B = "林晚站在戲台廢墟前，聽著雨聲，想起師父臨終那句話：有些債，不是還了就算，有些人，放下了也不會回來。她把傘收起來，讓雨打在身上，像是要洗掉什麼。遠處的燈一盞一盞熄滅，最後只剩她手裡那封信還亮著。";
+const FAR = "她決定離開這座城，帶著帳本與一枚舊印章，去南方的港口重新開始。";
+
+describe("approximate duplicate", () => {
+  it("refuses a reworded version of a rejected item for the same target", () => withBook((book) => {
+    const first = proposals.createProposal(book, {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: NEAR_A }],
+    });
+    proposals.rejectProposal(book, first.id, { reason: "太矯情" });
+
+    assert.throws(() => proposals.createProposal(book, {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: NEAR_B }],
+    }), /近似/);
+  }));
+
+  it("allows a different idea for the same target and the same text on another target", () => withBook((book) => {
+    const first = proposals.createProposal(book, {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: NEAR_A }],
+    });
+    proposals.rejectProposal(book, first.id, { reason: "太矯情" });
+
+    assert.ok(proposals.createProposal(book, {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: FAR }],
+    }));
+    assert.ok(proposals.createProposal(book, {
+      node: "opening.settings",
+      items: [{ item_id: "i1", target: "character:林晚", op: "create", after: NEAR_A }],
+    }));
+  }));
+
+  it("lets an item override the approximate guard with a reason", () => withBook((book) => {
+    const first = proposals.createProposal(book, {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: NEAR_A }],
+    });
+    proposals.rejectProposal(book, first.id, { reason: "太矯情" });
+
+    const record = proposals.createProposal(book, {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: NEAR_B, override_reason: "作者要看改寫版" }],
+    });
+    assert.equal(record.items[0].override.reason, "作者要看改寫版");
+    assert.match(record.items[0].override.at, /^\d{4}-/);
+  }));
+
+  it("refuses a blank override reason", () => withBook((book) => {
+    const first = proposals.createProposal(book, {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: NEAR_A }],
+    });
+    proposals.rejectProposal(book, first.id, { reason: "太矯情" });
+
+    assert.throws(() => proposals.createProposal(book, {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: NEAR_B, override_reason: "   " }],
+    }), /override/);
+  }));
+});
+
+describe("retry", () => {
+  it("renders the rejected reasons and the new direction for one node", () => withBook((book) => {
+    const first = proposals.createProposal(book, {
+      node: "opening.core",
+      items: [
+        { item_id: "i1", target: "synopsis", op: "replace", after: "舊梗概\n" },
+        { item_id: "i2", target: "premise", section: "direction", op: "replace", after: "舊方向\n" },
+      ],
+    });
+    proposals.acceptProposal(book, first.id, { items: ["i1"], reason: "前提先退回" });
+
+    const brief = proposals.retryBrief(book, { node: "opening.core", reason: "改成喜劇" });
+    assert.equal(brief.node, "opening.core");
+    assert.equal(brief.attempt, 1);
+    assert.equal(brief.direction, "改成喜劇");
+    assert.deepEqual(brief.rejected.map((entry) => entry.target), ["premise"]);
+    assert.equal(brief.rejected[0].reason, "前提先退回");
+
+    const text = proposals.formatRetryBrief(brief);
+    assert.match(text, /改成喜劇/);
+    assert.match(text, /前提先退回/);
+  }));
+
+  it("writes nothing to the ledger", () => withBook((book) => {
+    const first = proposals.createProposal(book, {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: "梗概\n" }],
+    });
+    proposals.rejectProposal(book, first.id, { reason: "不行" });
+    const before = proposals.listProposals(book).map((record) => record.id + record.proposal_status);
+
+    proposals.retryBrief(book, { node: "opening.core", reason: "再想一次" });
+    const after = proposals.listProposals(book).map((record) => record.id + record.proposal_status);
+    assert.deepEqual(after, before);
+  }));
+
+  it("refuses a node that is absent, pending or accepted", () => withBook((book) => {
+    assert.throws(() => proposals.retryBrief(book, { node: "opening.core", reason: "x" }), /還沒有提案/);
+
+    const pending = proposals.createProposal(book, {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: "a\n" }],
+    });
+    assert.throws(() => proposals.retryBrief(book, { node: "opening.core", reason: "x" }), /待決/);
+
+    proposals.acceptProposal(book, pending.id, { all: true });
+    assert.throws(() => proposals.retryBrief(book, { node: "opening.core", reason: "x" }), /已接受/);
+
+    assert.throws(() => proposals.retryBrief(book, { node: "opening.core" }), /新方向/);
+  }));
+
+  it("runs from the CLI and reports usage errors", () => withBook((book) => {
+    const first = proposals.createProposal(book, {
+      node: "opening.core",
+      items: [{ item_id: "i1", target: "synopsis", op: "replace", after: "梗概\n" }],
+    });
+    proposals.rejectProposal(book, first.id, { reason: "不行" });
+    assert.equal(proposals.main(["retry", "--book", book, "--node", "opening.core", "--reason", "再想一次"]), 0);
+    assert.equal(proposals.main(["retry", "--book", book, "--node", "opening.core"]), 2);
+  }));
+});
+
 describe("accept", () => {
   it("accepts every item, writes targets and backs up existing files", () => withBook((book) => {
     write(book, "settings/characters/林晚.md", "舊\n");

@@ -28,7 +28,7 @@ AI 的草稿一律先進提案，不直接覆寫書稿。作者決定接受或�
 - 接受是唯一把提案寫進正式檔的入口。
 - `tracking/_tracking-state.json` 是追蹤主帳，只有 `tracking_commit.js` 能寫；`tracking.*` target 一律拒絕由本 skill 套用。
 - 目標在提案建立後被改過（雜湊不符）就衝突，不覆寫，要求重新提案。
-- 被否決的提案不刪除。相同 target 加相同內容指紋不得重提。
+- 被否決的提案不刪除。相同 target 加相同內容指紋不得重提；改寫到相似度超過 0.8 的近似重提預設也拒絕，作者可在 item 附 `override_reason` 明示要看改寫版，理由會記進提案。
 - 外部產物（封面、EPUB、插圖、整書骨架）只記決策，不代做。
 
 ## 五個章節動作就是節點
@@ -53,6 +53,7 @@ AI 的草稿一律先進提案，不直接覆寫書稿。作者決定接受或�
 6. 下一次 draft 前：`context --book {書} --node {node}` 或 `--target {kind:id}`，把輸出貼進提示詞的「已否決提案（不要重提）」區塊。
 7. 看某個 target 的段落狀態：`pool --book {書} --target {kind:id}`，每個 section 有 candidates、accepted_pool 與 current。
 8. 物化：`materialize --book {書} --target {kind:id} --apply`，把 accepted_pool 寫成該 kind 的 JSON 文件。
+9. 節點被否決後要重試：`retry --book {書} --node {node} --reason "新方向"`，取得上次被否決的項目與理由，連同新方向貼進下一次生成。`retry` 不改帳本，下一次 `create` 會自動記成下一個 attempt。
 
 ## CLI
 
@@ -67,11 +68,12 @@ node proposal.js pool    --book <dir> --target <kind:id> [--json]
 node proposal.js views   --book <dir> [--type <tracking-kind>] [--json]
 node proposal.js materialize --book <dir> --target <kind:id> [--apply] [--json]
 node proposal.js nodes   --book <dir> [--json]
+node proposal.js retry   --book <dir> --node <node> --reason <text> [--json]
 ```
 
 退出碼：0 成功；1 無效、衝突或找不到；2 用法錯誤。
 
-`--json` 的輸出是 `{ "schema": "story-proposal/v1", ... }` 封套：`create`／`accept`／`reject` 帶 `proposal`，`list` 帶 `proposals`，`show` 帶 `proposal`，`context` 帶 `context`，`nodes` 帶 `nodes`。輸入與輸出都經 `scripts/json-schema.js` 對 `references/data/*.schema.json` 驗證；失敗即非零退出，不寫檔。持久化欄位用 snake_case（`schema_version`、`item_id`、`before_sha256`），與 `tracking/_tracking-state.json` 一致；`story-sim` 的 camelCase 是既有例外。
+`--json` 的輸出是 `{ "schema": "story-proposal/v1", ... }` 封套：`create`／`accept`／`reject` 帶 `proposal`，`list` 帶 `proposals`，`show` 帶 `proposal`，`context` 帶 `context`，`nodes` 帶 `nodes`，`retry` 帶 `retry`。輸入與輸出都經 `scripts/json-schema.js` 對 `references/data/*.schema.json` 驗證；失敗即非零退出，不寫檔。持久化欄位用 snake_case（`schema_version`、`item_id`、`before_sha256`），與 `tracking/_tracking-state.json` 一致；`story-sim` 的 camelCase 是既有例外。
 
 ## 檔案
 

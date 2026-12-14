@@ -86,7 +86,7 @@ Item：`pending`、`accepted`、`rejected`。
 - 全部 item rejected → 提案 `rejected`，搬到 `rejected/`。
 - 混合 → 提案 `partial`，留在 `pending/`，未決 item 可再接受或否決。
 
-節點決策由最新一次的提案投影：`nodeDecisions` 取每個 node 最大的 `attempt`。
+節點決策由最新一次的提案投影：`nodeDecisions` 取每個 node 最大的 `attempt`。節點停在 `rejected` 或 `partial` 時，`retry --node {node} --reason "新方向"` 會列出該次被否決的項目與理由，加上新方向，供下一次生成使用；它不改帳本，下一次 `create` 才記成 attempt + 1。
 
 ## 五、否決記憶
 
@@ -98,6 +98,7 @@ Item：`pending`、`accepted`、`rejected`。
 ```
 
 - 同 target、同正規化內容指紋 → 建立提案時直接拒絕。
+- 同 target、內容改寫後仍近似 → 以 token shingle 的 Jaccard 相似度判斷，超過 0.8 預設拒絕；item 附 `override_reason` 可越過，理由與時間記在提案紀錄的 `override`。
 - 檢索排序：最近否決優先；預設最多 20 筆。
 - 這是提示詞層的防線，不是保證；模型仍可能換句話重提。
 

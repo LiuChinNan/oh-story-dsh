@@ -179,9 +179,10 @@ node proposal.js context --project <書> [--node ...] [--target ...] [--limit 20
 - `packages/knowledge/oh-story/skills/story-proposal/SKILL.md`：五個章節動作就是節點，adopt 等於最終接受。
 - `.../references/target-registry.md`：target kinds、node 對照、狀態與否決記憶。
 - `.../scripts/proposal.js`：typed target registry、node 白名單、create／list／show／accept all／accept partial／reject／context／pool／materialize／nodes、精確指紋防重、衝突偵測、備份與原子寫入、tracking target 拒絕、external target 只記決策。`materialize` 把 accepted_pool 物化成各 file-backed kind 的 JSON 文件（設定條目、設定單例、大綱；canonical 英文目錄，`kind` 與 `sections` 由 `document.schema.json` 驗證）。
-- `scripts/tests/proposal.test.mjs`：17 項；另有 layout.js 與 fs-safe.js 的副本哈希一致測試。
+- `scripts/tests/proposal.test.mjs`：38 項；另有 layout.js 與 fs-safe.js 的副本哈希一致測試。
 - `manifest.json` 已重新索引為 18 個 skills；`story-long-write` 的流程銜接已指向 `/story-proposal`。
-- 未做：近似重複（Jaccard）、`retry`、`story-flow.ts` 接線、任何 UI、tracking target 自動套用。
+- 近似重複防線與 `retry` 已完成：token shingle 的 Jaccard 超過 0.8 預設拒絕，item 可附 `override_reason` 越過並留下理由；`retry` 只輸出上次否決理由加新方向，不改帳本。
+- 未做：`story-flow.ts` 接線、任何 UI、tracking target 自動套用。
 - TODO（第二階段）：讓 `tracking-*` 檔案取代主帳裡的 `foreshadow`、`timeline_events`、`character_snapshots`，主帳只留位置。第一階段先做視圖加位址層，`_tracking-state.json` 仍是唯一結構化權威。
 - 已定邊界：review findings 是 `chapter:N` 提案的子 item（`role: "finding"`）。
 

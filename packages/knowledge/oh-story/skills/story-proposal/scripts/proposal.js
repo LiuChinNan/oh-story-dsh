@@ -492,18 +492,62 @@ function listProposals(book, filter = {}) {
   });
 }
 
-/** Every rejected item, from fully rejected proposals and partial ones. */
-function rejectedMemory(book) {
-  const entries = [];
+/** Every rejected item, from pending partial proposals and fully rejected ones. */
+function* rejectedEntries(book) {
   for (const status of ['pending', 'rejected']) {
     for (const file of listProposalFiles(book, status)) {
       const record = readProposalFile(file);
       for (const item of record.items) {
-        if (item.item_status === 'rejected') entries.push({ record, item });
+        if (item.item_status === 'rejected') yield { record, item };
       }
     }
   }
-  return entries;
+}
+
+function rejectedMemory(book) {
+  return [...rejectedEntries(book)];
+}
+
+/** One line of a candidate value, for prompt blocks and briefs. */
+function excerptOf(value, limit = 80) {
+  const text = typeof value === 'string' ? value : JSON.stringify(value);
+  return text.split('\n')[0].trim().slice(0, limit);
+}
+
+// ---------------------------------------------------------------------------
+// Similarity.
+// ---------------------------------------------------------------------------
+
+/**
+ * Approximate-duplicate guard. The exact fingerprint catches byte-identical
+ * re-proposals; a reworded version of a rejected idea needs a fuzzy check or
+ * it slips back in. Tokens keep CJK characters separate and Latin words whole,
+ * and overlapping token shingles make the comparison order-sensitive.
+ */
+const SIMILARITY_THRESHOLD = 0.8;
+const SHINGLE_SIZE = 3;
+
+function tokensOf(value) {
+  const text = typeof value === 'string' ? value : canonical(value);
+  return text.toLowerCase().match(/\p{Script=Han}|[\p{L}\p{N}]+/gu) ?? [];
+}
+
+function shinglesOf(value) {
+  const tokens = tokensOf(value);
+  if (tokens.length === 0) return new Set();
+  if (tokens.length <= SHINGLE_SIZE) return new Set([tokens.join(' ')]);
+  const shingles = new Set();
+  for (let index = 0; index + SHINGLE_SIZE <= tokens.length; index += 1) {
+    shingles.add(tokens.slice(index, index + SHINGLE_SIZE).join(' '));
+  }
+  return shingles;
+}
+
+function jaccard(left, right) {
+  if (left.size === 0 || right.size === 0) return 0;
+  let shared = 0;
+  for (const shingle of left) if (right.has(shingle)) shared += 1;
+  return shared / (left.size + right.size - shared);
 }
 
 // ---------------------------------------------------------------------------
@@ -523,6 +567,7 @@ function createProposal(book, input = {}) {
 
   const seen = new Set();
   const rejected = rejectedMemory(root);
+  const rejectedShingles = new Map(rejected.map(({ item }) => [item, shinglesOf(item.after)]));
   const items = input.items.map((raw, index) => {
     if (!isObject(raw)) throw new ProposalError('item 必須是 JSON 物件：#' + index);
     const itemId = raw.item_id;
@@ -547,6 +592,12 @@ function createProposal(book, input = {}) {
     if (raw.role !== undefined && !['change', 'finding'].includes(raw.role)) {
       throw new ProposalError('未知的 role：' + raw.role);
     }
+    let override = null;
+    if (raw.override_reason !== undefined) {
+      const reason = typeof raw.override_reason === 'string' ? raw.override_reason.trim() : '';
+      if (!reason) throw new ProposalError('override 需要理由：' + itemId);
+      override = { reason, at: new Date().toISOString() };
+    }
     const resolved = resolveTarget(root, target);
     if (typeof raw.after === 'string' && raw.after && resolved.path !== null
       && resolved.apply === 'file' && resolved.path.toLowerCase().endsWith('.json') && raw.op !== 'delete') {
@@ -566,6 +617,20 @@ function createProposal(book, input = {}) {
       throw new ProposalError('已否決的提案不要重提：' + formatTarget(target)
         + '（' + duplicate.record.id + '：' + (duplicate.item.rejection?.reason || '') + '）');
     }
+    const afterShingles = shinglesOf(raw.after);
+    let similar = null;
+    for (const { record, item } of rejected) {
+      if (formatTarget(item.target) !== formatTarget(target)) continue;
+      const score = jaccard(afterShingles, rejectedShingles.get(item));
+      if (score > SIMILARITY_THRESHOLD && (similar === null || score > similar.score)) {
+        similar = { record, item, score };
+      }
+    }
+    if (similar !== null && override === null) {
+      throw new ProposalError('近似已否決的提案：' + formatTarget(target)
+        + '（' + similar.record.id + '：' + (similar.item.rejection?.reason || '')
+        + '；相似度 ' + similar.score.toFixed(2) + '。如仍要提案，附 override_reason）');
+    }
     seen.add(itemId);
     return {
       item_id: itemId,
@@ -580,6 +645,7 @@ function createProposal(book, input = {}) {
       after_sha256: afterSha,
       item_status: 'pending',
       rejection: null,
+      override,
     };
   });
 
@@ -635,25 +701,17 @@ function contextFor(book, options = {}) {
   const node = options.node;
   const limit = Number.isInteger(options.limit) && options.limit > 0 ? options.limit : 20;
   const entries = [];
-  for (const status of ['pending', 'rejected']) {
-    for (const file of listProposalFiles(root, status)) {
-      const record = readProposalFile(file);
-      for (const item of record.items) {
-        if (item.item_status !== 'rejected') continue;
-        if (target !== null && formatTarget(item.target) !== target) continue;
-        if (node !== undefined && record.node !== node) continue;
-        entries.push({ record, item, at: item.rejection?.at || record.created_at });
-      }
-    }
+  for (const { record, item } of rejectedEntries(root)) {
+    if (target !== null && formatTarget(item.target) !== target) continue;
+    if (node !== undefined && record.node !== node) continue;
+    entries.push({ record, item, at: item.rejection?.at || record.created_at });
   }
   entries.sort((left, right) => right.at.localeCompare(left.at) || left.record.id.localeCompare(right.record.id));
   const lines = ['## 已否決提案（不要重提）'];
   if (entries.length === 0) lines.push('（無）');
   for (const { record, item } of entries.slice(0, limit)) {
-    const text = typeof item.after === 'string' ? item.after : JSON.stringify(item.after);
-    const excerpt = text.split('\n')[0].trim().slice(0, 80);
     lines.push('- [' + formatTarget(item.target) + '｜' + record.id + '] '
-      + (item.rejection?.reason || '') + '：' + excerpt);
+      + (item.rejection?.reason || '') + '：' + excerptOf(item.after));
   }
   return lines.join('\n') + '\n';
 }
@@ -788,19 +846,65 @@ function nodeDecisions(book) {
     }));
 }
 
+/**
+ * A retry brief: the rejected items of the node's latest attempt plus the
+ * author's new direction. It writes nothing; the next create records the new
+ * attempt, so the rejection memory stays intact.
+ */
+function retryBrief(book, options = {}) {
+  const root = requireBook(book);
+  const node = options.node;
+  if (typeof node !== 'string' || !NODES[node]) throw new ProposalError('未知的 node：' + node);
+  const reason = typeof options.reason === 'string' ? options.reason.trim() : '';
+  if (!reason) throw new ProposalError('重試需要新方向：--reason');
+  const latest = nodeDecisions(root).find((entry) => entry.node === node);
+  if (!latest) throw new ProposalError('這個節點還沒有提案：' + node);
+  if (latest.proposal_status === 'accepted') throw new ProposalError('這個節點已接受，不需要重試：' + node);
+  if (latest.proposal_status === 'pending') throw new ProposalError('這個節點仍有待決提案，先接受或否決：' + node);
+  const { record } = findProposal(root, latest.proposal_id);
+  const rejected = record.items
+    .filter((item) => item.item_status === 'rejected')
+    .map((item) => {
+      return {
+        target: formatTarget(item.target),
+        section: item.section,
+        reason: item.rejection?.reason || '',
+        excerpt: excerptOf(item.after),
+      };
+    });
+  return {
+    node,
+    attempt: latest.attempt,
+    proposal_id: latest.proposal_id,
+    proposal_status: latest.proposal_status,
+    direction: reason,
+    rejected,
+  };
+}
+
+function formatRetryBrief(brief) {
+  const lines = [
+    '## 重試：' + brief.node + '（第 ' + (brief.attempt + 1) + ' 次）',
+    '新方向：' + brief.direction,
+    '',
+    '## 上次被否決（不要重提）',
+  ];
+  if (brief.rejected.length === 0) lines.push('（無）');
+  for (const entry of brief.rejected) {
+    lines.push('- [' + entry.target + (entry.section === null ? '' : '#' + entry.section) + '] '
+      + entry.reason + '：' + entry.excerpt);
+  }
+  return lines.join('\n') + '\n';
+}
+
 // ---------------------------------------------------------------------------
 // Section pool.
 // ---------------------------------------------------------------------------
-
 /** Per-section candidates and the accepted pool for one target. */
 function poolFor(book, target) {
   const root = requireBook(book);
   const wanted = formatTarget(target);
-  const records = [];
-  for (const status of STATUSES) {
-    for (const file of listProposalFiles(root, status)) records.push(readProposalFile(file));
-  }
-  records.sort((left, right) => left.created_at.localeCompare(right.created_at) || left.id.localeCompare(right.id));
+  const records = listProposals(root);
   const sections = {};
   for (const record of records) {
     for (const item of record.items) {
@@ -993,6 +1097,7 @@ const USAGE = [
   '  node proposal.js views   --book <dir> [--type <tracking-kind>] [--json]',
   '  node proposal.js materialize --book <dir> --target <kind:id> [--apply] [--json]',
   '  node proposal.js nodes   --book <dir> [--json]',
+  '  node proposal.js retry   --book <dir> --node <node> --reason <text> [--json]',
 ].join('\n');
 
 function main(argv) {
@@ -1113,6 +1218,15 @@ function main(argv) {
       }
       return 0;
     }
+    if (command === 'retry') {
+      const brief = retryBrief(requiredOption(options, 'book'), {
+        node: requiredOption(options, 'node'),
+        reason: requiredOption(options, 'reason'),
+      });
+      if (options.json) jsonLine({ schema: PROPOSAL_SCHEMA, retry: brief });
+      else process.stdout.write(formatRetryBrief(brief));
+      return 0;
+    }
     process.stderr.write('未知指令：' + command + '\n' + USAGE + '\n');
     return 2;
   } catch (error) {
@@ -1144,6 +1258,7 @@ module.exports = {
   createProposal,
   documentKind,
   findProposal,
+  formatRetryBrief,
   formatTarget,
   listProposals,
   main,
@@ -1153,6 +1268,7 @@ module.exports = {
   poolFor,
   rejectProposal,
   resolveTarget,
+  retryBrief,
   sectionsFor,
   showProposal,
   trackingViews,
