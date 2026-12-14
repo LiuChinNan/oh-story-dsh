@@ -1,6 +1,6 @@
 # Agent Note: 追蹤條目檔化：主帳只留位置
 
-Status: Proposed
+Status: Implemented
 
 ## Problem
 
@@ -24,16 +24,11 @@ Status: Proposed
 - tracking target 只涵蓋角色、派閥、世界觀的生活狀態，不含書級設定，也不存靜態狀態的變更日誌。生活狀態是現在有效的值、可被下一次變更取代；變更日誌是只追加的歷史紀錄。
 - 保留的 target：`tracking-character-state`、`tracking-knowledge`、`tracking-relation`、`tracking-open-thread`、`tracking-secret`。`tracking-faction` 與 `tracking-world` 暫緩：主帳目前只有角色快照，沒有可投影的派閥或世界觀生活狀態，等來源確定再建 schema（2026-12-14 製作人裁定）。`tracking.state`、`tracking.context`、`tracking.foreshadow`、`tracking.timeline`、`tracking.record`、`tracking-event`、`tracking-promise` 不算生活狀態，退回歷史或 records。
 - 這件事有自己的筆記，不塞回提案帳本。
-
 - 第一個切片（已落地）：從現有主帳投影出單一角色的 `tracking/characters/<名>.json`，用 schema 驗證、讀回比對、重跑產生相同位元組，主帳完全不動；`--all` 可投影全部角色，`--strict` 遇衝突退出 1。
-- 讀取端：`story-proposal` 的 `views` 優先讀角色條目檔，沒有才從主帳投影；其他讀取端尚未切換。
+- 讀取端（已切換）：`story-proposal` 的 `views` 優先讀角色條目檔；`tracking_commit` 的 `loadState`、`story-sim` 的名冊、`knowledge_report` 與 `book_lint` 的 J007 也都走條目檔或同一套檢查。
 - 寫入端同步（已落地）：`tracking_commit.js` 每次提交時同時寫出角色的 `tracking-character` JSON，與 Markdown 視圖同源；遷移投影與它有一致性測試，逐位元組相同。
 - 伏筆與時間線（已落地）：每個伏筆寫 `tracking/foreshadow/<id>.json`（`tracking-promise`），每個事件寫 `tracking/timeline/<id>.json`（`tracking-event`）；`loadState` 只覆蓋 `origin: "tracking-commit"` 的檔案，圓滿還原 demo 書的 14 筆伏筆與 13 筆事件。
 - 主帳縮減（已落地）：寫入端不再把 `characters`、`foreshadow`、`timeline` 寫進 `_tracking-state.json`，只留位置與帳務；`book_lint` 的 J001 同時接受新舊形狀，舊書未遷移前仍可讀。
-
-## Open decisions
-
-（無；Q1–Q10 已定。）
 
 ## Findings
 
@@ -45,8 +40,8 @@ Status: Proposed
 - 留在主帳，只加位址層：目前已做到，但無法逐條目決定，也無法避免整份主帳互相覆寫。
 - 一次搬到新目錄體系：需要同時改 layout、schema、遷移工具與所有消費者，風險最高。
 
-## Risks
+## Consequences
 
-- 舊書的主帳與新檔案可能同時存在，讀取端必須有明確優先序。
+- 舊書的主帳與新檔案可能同時存在；優先序是可信條目檔（`origin: tracking-commit`）優先，其餘回主帳。
 - 主帳只剩位置後，任何仍直接讀主帳內容的舊腳本都會讀到空值。
 - 跨檔案的套用沒有交易，部分寫入要靠備份與冪等重跑補救。

@@ -184,7 +184,7 @@ node proposal.js context --project <書> [--node ...] [--target ...] [--limit 20
 - 近似重複防線與 `retry` 已完成：token shingle 的 Jaccard 超過 0.8 預設拒絕，item 可附 `override_reason` 越過並留下理由；`retry` 只輸出上次否決理由加新方向，不改帳本。
 - `story-flow.ts` 接線已完成：提案決策投影成步驟 gate，被否決或部分接受的提案會擋住該步驟，總覽顯示狀態與卡住面板；章節提案按章號分開比對，待決提案只標示不擋路。
 - 決定不做：tracking target 自動套用。提案接受只是決策，主帳仍只由 `tracking_commit.js` 寫；要自動化得先把該腳本移到 `shared/`，避免第二套寫入邏輯。
-- 第二階段的 tracking 條目檔遷移已另開筆記：`.agents/notes/proposed/architecture/2026-12-14-tracking-entry-files.md`。
+- 第二階段的 tracking 條目檔遷移已另開筆記：`.agents/notes/implemented/architecture/2026-12-14-tracking-entry-files.md`。
 - TODO（第二階段）：讓 `tracking-*` 檔案取代主帳裡的 `foreshadow`、`timeline_events`、`character_snapshots`，主帳只留位置。第一階段先做視圖加位址層，`_tracking-state.json` 仍是唯一結構化權威。
 - 已定邊界：review findings 是 `chapter:N` 提案的子 item（`role: "finding"`）。
 
