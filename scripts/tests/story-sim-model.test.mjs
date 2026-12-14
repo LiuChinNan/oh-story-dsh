@@ -841,6 +841,30 @@ describe("story-sim dynamic traits", () => {
     assert.deepEqual(new Set(schemaIds), new Set(sim.RESOURCE_IDS));
   });
 
+  it("keeps every validator vocabulary equal to its schema enum", () => {
+    const defs = universalSchema.$defs;
+    assert.deepEqual(new Set(sim.FACTION_ROLES), new Set(defs.FactionRole.enum));
+    assert.deepEqual(new Set(sim.AWARENESSES), new Set(defs.Awareness.enum));
+    assert.deepEqual(new Set(sim.VISIBILITIES), new Set(defs.Visibility.enum));
+    assert.deepEqual(new Set(sim.STUDENT_STAGES), new Set(defs.StudentEntry.properties.stage.enum));
+    assert.deepEqual(new Set(sim.ABILITY_NAMES), new Set(Object.keys(defs.PersonState.properties.abilities.properties)));
+  });
+
+  it("provides a fact for every name the condition validator allows", () => {
+    const person = sim.generateNpc(catalog, { seed: 7, age: 18 });
+    person.species = catalog.species[0].id;
+    person.static_traits = [{ id: catalog.traits[0].id }];
+    person.dynamic_traits = [
+      { kind: "skill", id: catalog.skills[0].id, level: 1 },
+      { kind: "resource", id: "money", amount: 5 },
+      { kind: "faction-role", id: catalog.factions[0].id, role: "member" },
+    ];
+    const facts = sim.personGrantFacts(person);
+    for (const head of sim.GRANT_FACT_HEADS) {
+      assert.ok(Object.keys(facts).some((key) => key.split(":")[0] === head), head);
+    }
+  });
+
   it("keeps the dynamic trait union closed to the kinds the validator knows", () => {
     const schemaKinds = universalSchema.$defs.DynamicTrait.oneOf.map((branch) => {
       const name = branch.$ref.split("/").pop();
