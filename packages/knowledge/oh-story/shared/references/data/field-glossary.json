@@ -37,14 +37,6 @@
       "zh": "這條規則失效的故事時間，之後它不再約束角色。",
       "en": "The story time when this rule stops applying; after it, the rule no longer constrains anyone."
     },
-    "actor_age": {
-      "zh": "演出者年齡，必須滿十八歲才能出現在親密場景，這是硬門檻。",
-      "en": "Actor age; eighteen or older is required for any intimate scene, and this is a hard gate."
-    },
-    "acts": {
-      "zh": "一場戲的動作序列，每一拍都改變角色之間的權力或資訊差。",
-      "en": "The action sequence of a scene, each beat changing the power or information gap between characters."
-    },
     "adult": {
       "zh": "成人向設定，只描述成年虛構角色的內容，而且永遠是選填段落。",
       "en": "Adult-oriented setting for fictional adult characters only, and always an optional section."
@@ -76,10 +68,6 @@
     "aliases": {
       "zh": "同一個角色或概念的其他稱呼，避免換個名字就變成新實體。",
       "en": "Other names for the same character or concept, so a rename does not create a duplicate entity."
-    },
-    "all_actors_adult": {
-      "zh": "宣告場景中所有人都成年；這不是建議，而是必要條件。",
-      "en": "Declares that every actor in the scene is an adult; this is a requirement, not a suggestion."
     },
     "arc": {
       "zh": "角色從起點到終點的內在轉變，每個 beat 都是欲望遇阻後的一次選擇。",
@@ -259,14 +247,6 @@
       "zh": "衝突被推到最高、局面無法回到原點的那一刻。",
       "en": "The moment conflict peaks and the situation cannot return to its starting point."
     },
-    "club": {
-      "zh": "角色所屬的社團或陣營，是關係的來源之一。",
-      "en": "The club or camp a character belongs to, one source of relations."
-    },
-    "clubs": {
-      "zh": "社團清單，含它們的標籤與欲望。",
-      "en": "The list of clubs with their tags and desires."
-    },
     "collapse": {
       "zh": "四態裡的失守：身體先一步潰防，嘴裡還想維持體面。",
       "en": "The collapse state: the body gives way first while the mouth still tries to keep composure."
@@ -384,17 +364,9 @@
       "zh": "角色或系統做過的決定清單，用來解釋後來的局面。",
       "en": "The decisions a character or system made, used to explain the later situation."
     },
-    "default": {
-      "zh": "沒有指定時採用的值，必須是安全且可解釋的。",
-      "en": "The value used when nothing is specified, which must be safe and explainable."
-    },
     "depth": {
       "zh": "樹的層數，例如地點樹要有幾層。",
       "en": "The number of levels in a tree, such as how deep a place tree goes."
-    },
-    "dialogue": {
-      "zh": "角色說出口的話，與敘述分開，才能檢查誰在說、對誰說。",
-      "en": "What a character says aloud, kept apart from narration so we can check who speaks and to whom."
     },
     "diction": {
       "zh": "用詞偏好與禁用詞，是文風最容易被讀者認出的表面。",
@@ -427,15 +399,6 @@
     "duplicates": {
       "zh": "疑似同一個實體的多個條目，只列出不合併。",
       "en": "Entries that look like the same entity, listed but never merged automatically."
-    },
-    "duration": {
-      "zh": "場景或事件的長度級別，影響節奏與篇幅預算。",
-      "en": "The length class of a scene or event, shaping pacing and the page budget.",
-      "enum": [
-        "short",
-        "medium",
-        "long"
-      ]
     },
     "edges": {
       "zh": "關係圖的邊，每一條要有 id、兩端與關係類型。",
@@ -485,10 +448,6 @@
       "zh": "支持一個判斷或主張的具體來源，不是感覺。",
       "en": "Concrete support for a claim or judgement, not a feeling."
     },
-    "excitation_cues": {
-      "zh": "讓角色被勾起欲望的感官或情境線索。",
-      "en": "The sensory or situational cues that arouse a character."
-    },
     "excludes": {
       "zh": "不能同時存在的特質或選項，是封閉詞彙表的互斥規則。",
       "en": "Traits or options that cannot coexist, the exclusion rule of a closed vocabulary."
@@ -500,14 +459,6 @@
     "exit": {
       "zh": "角色離開場景的方式或位置，決定下一場怎麼接。",
       "en": "How or where a character leaves a scene, deciding how the next one connects."
-    },
-    "excitation": {
-      "zh": "讓角色被勾起欲望的感官或情境線索。",
-      "en": "The sensory or situational cues that arouse a character."
-    },
-    "experience": {
-      "zh": "角色過去的性經驗與伴侶紀錄，只用來保持一致，不用來評價。",
-      "en": "A character's past sexual experience and partners, kept for consistency rather than judgement."
     },
     "eyes": {
       "zh": "眼睛的顏色或形狀，是視覺辨識的一部分。",
@@ -533,10 +484,6 @@
       "zh": "角色害怕的事，通常比「弱點」更能解釋他的選擇。",
       "en": "What a character fears, often explaining their choices better than a generic weakness."
     },
-    "fetish": {
-      "zh": "角色的性癖清單，每項指向術語表並有強度。",
-      "en": "A character's fetishes, each pointing at a glossary term with an intensity."
-    },
     "findings": {
       "zh": "檢查或審查找到的問題，每筆有代碼、位置與說明。",
       "en": "Problems found by a check or review, each with a code, location and message."
@@ -544,10 +491,6 @@
     "first_recorded_chapter": {
       "zh": "這件事第一次被記下的章，不等於它發生的章。",
       "en": "The chapter where this was first recorded, which is not necessarily where it happened."
-    },
-    "first_time": {
-      "zh": "是否為角色的第一次，會影響描寫與後果。",
-      "en": "Whether this is the character's first time, which changes the depiction and consequences."
     },
     "flaws": {
       "zh": "角色的缺陷，是讓他做錯選擇的內在原因。",
@@ -593,10 +536,6 @@
     "function": {
       "zh": "一個東西在系統或故事裡實際負責什麼。",
       "en": "What something actually does in the system or the story."
-    },
-    "gate": {
-      "zh": "硬性門檻，例如成年檢查；不是可以失去的特質。",
-      "en": "A hard gate, such as an adult check; not a trait that can be lost."
     },
     "generated_by": {
       "zh": "這份產物由哪個程式或技能產生，讓讀者知道能不能重跑。",
@@ -670,17 +609,9 @@
       "zh": "識別碼，在同一類物件中唯一且穩定。",
       "en": "An identifier, unique and stable among objects of the same kind."
     },
-    "ids": {
-      "zh": "一組識別碼，用來指向其他物件而不複製內容。",
-      "en": "A set of identifiers, used to point at other objects without copying them."
-    },
     "importance": {
       "zh": "重要度，決定資源要先花在哪裡。",
       "en": "How much this matters, deciding where resources go first."
-    },
-    "inhibition": {
-      "zh": "讓角色退縮或抗拒的原因，和 excitation 一起讀才完整。",
-      "en": "What makes a character withdraw or resist, read together with excitation to be complete."
     },
     "imported_through_chapter": {
       "zh": "外部稿件匯入到第幾章，之後的章節才是新寫的。",
@@ -689,10 +620,6 @@
     "index": {
       "zh": "在清單中的位置或序號，從 0 或 1 開始要說清楚。",
       "en": "A position or ordinal in a list; whether it starts at 0 or 1 must be stated."
-    },
-    "inhibition_cues": {
-      "zh": "讓角色退縮或抗拒的原因，和 excitation 一起讀才完整。",
-      "en": "What makes a character withdraw or resist, read together with excitation to be complete."
     },
     "intensity": {
       "zh": "強度，可能是情緒、光線、癖好或刺激，語意由所在段落決定。",
@@ -737,10 +664,6 @@
     "lang": {
       "zh": "語言標記，例如 zh-TW 或 ja。",
       "en": "A language tag, such as zh-TW or ja."
-    },
-    "language": {
-      "zh": "使用的自然語言，影響顯示與用詞，不影響 id。",
-      "en": "The natural language in use, affecting display and wording but not ids."
     },
     "last_committed_chapter": {
       "zh": "主帳最後一次提交的章，是耐久進度而不是本次流程進度。",
@@ -857,10 +780,6 @@
     "message": {
       "zh": "給作者或使用者看的說明，通常是人話而不是代碼。",
       "en": "A message for the author or user, usually plain language rather than a code."
-    },
-    "metadata": {
-      "zh": "描述資料本身的資料，例如來源、版本與產生時間。",
-      "en": "Data about the data, such as source, version and generation time."
     },
     "method": {
       "zh": "達成某個效果所用的方法，與效果分開記。",
@@ -1008,10 +927,6 @@
       "zh": "參與事件或場景的角色與勢力，包含在場但不出聲的人。",
       "en": "The characters and factions in an event or scene, including those present but silent."
     },
-    "partners": {
-      "zh": "角色的伴侶數量，只用來保持一致，不用來評價。",
-      "en": "The number of a character's partners, kept for consistency rather than judgement."
-    },
     "path": {
       "zh": "檔案或資源的位置，相對於書或工作區的根。",
       "en": "The location of a file or resource, relative to the book or workspace root."
@@ -1056,10 +971,6 @@
     "phase": {
       "zh": "一個機制或規則的階段，例如可變階段制中的第幾期。",
       "en": "A phase of a mechanism or rule, such as a stage in a mutable-phase system."
-    },
-    "place_id": {
-      "zh": "指向一個地點的 id，場景與關係都用它定位。",
-      "en": "An id pointing at a place, used by scenes and relations alike."
     },
     "places": {
       "zh": "地點清單，每個地點有自己的私密度與功能。",
@@ -1565,15 +1476,6 @@
       "zh": "型別名，決定資料怎麼解釋。",
       "en": "A type name, deciding how the data is interpreted."
     },
-    "undress": {
-      "zh": "衣著狀態：完整、部分或全裸，是場面的可見資訊。",
-      "en": "Dress state: none, partial or full, the visible condition of a scene.",
-      "enum": [
-        "none",
-        "partial",
-        "full"
-      ]
-    },
     "updated_chapter": {
       "zh": "最近一次更新的章，用來判斷資料新舊。",
       "en": "The chapter of the latest update, used to judge how fresh the data is."
@@ -1626,18 +1528,6 @@
       "zh": "體重公斤。",
       "en": "Weight in kilograms."
     },
-    "when": {
-      "zh": "事情發生的時間，可含章與故事時間。",
-      "en": "When something happens, possibly a chapter plus story time."
-    },
-    "where": {
-      "zh": "事情發生的地點。",
-      "en": "Where something happens."
-    },
-    "who": {
-      "zh": "涉及的對象或參與者。",
-      "en": "The people or entities involved."
-    },
     "why": {
       "zh": "為什麼要改：理由比效果更容易被忘記。",
       "en": "Why the change is made: the reason is easier to forget than the effect."
@@ -1669,10 +1559,6 @@
     "world": {
       "zh": "世界觀：規則、代價、揭示與戲劇作用。",
       "en": "The world: rules, costs, reveals and dramatic role."
-    },
-    "world_id": {
-      "zh": "指向一個世界的 id，用於場景或事件定位。",
-      "en": "An id pointing at a world, used to locate a scene or event."
     },
     "wound": {
       "zh": "角色過去的創傷，是他現在防衛的原因。",

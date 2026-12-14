@@ -98,3 +98,20 @@ describe("shared skill envelope", () => {
     assert.deepEqual(Object.keys(foreshadow.properties).sort(), Object.keys(timeline.properties).sort());
   });
 });
+
+describe("field glossary", () => {
+  it("keeps every field name that a schema actually uses, and no others", () => {
+    const schemas = uniqueSchemas();
+    const used = new Set();
+    const visit = (node) => {
+      if (Array.isArray(node)) { node.forEach(visit); return; }
+      if (node === null || typeof node !== "object") return;
+      for (const [key, child] of Object.entries(node.properties ?? {})) { used.add(key); visit(child); }
+      for (const [key, child] of Object.entries(node)) { if (key !== "properties") visit(child); }
+    };
+    for (const schema of schemas.values()) visit(schema);
+    const glossary = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/field-glossary.json"), "utf8")).fields;
+    const stale = Object.keys(glossary).filter((name) => !used.has(name)).sort();
+    assert.deepEqual(stale, [], "glossary 有 schema 不再使用的欄位名");
+  });
+});
