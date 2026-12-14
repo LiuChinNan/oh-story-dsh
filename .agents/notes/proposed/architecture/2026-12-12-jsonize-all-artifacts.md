@@ -25,19 +25,18 @@ Status: Proposed
 - Phase 0 契約與規則：done。`AGENTS.md` 的資料與介面契約；JSON I/O 契約筆記。
 - Phase 1 核心工具：done。`shared/scripts/json-schema.js`、共用 manifest、`assets:check:shared`。
 - Phase 2 新 skill：done。`story-proposal`（提案、pool、materialize）；`story-bible`（索引、檢查）。
-- Phase 3 設定層 kind：in progress。九個 kind 的 schema 都已存在於 `story-proposal/references/data/`（`character`、`faction`、`world`、`premise`、`synopsis`、`prose-style`、`relationship-map`、`visual-setting`、`image-prompt-set`）；剩下的是讀寫相容、pool 測試與遷移。`volume-outline` schema 也已建立。
+- Phase 3 設定層 kind：done。九個 kind 的 schema 都在 `story-proposal/references/data/`（`character`、`faction`、`world`、`premise`、`synopsis`、`prose-style`、`relationship-map`、`visual-setting`、`image-prompt-set`），`volume-outline` 也已建立；`bible.js` 是 JSON 優先、Markdown 相容，逐節 pool 與 materialize 有測試，`settings-compile.js` 負責遷移。示範書的 settings 檢查已通過。
 - Phase 4 大綱層 kind：done。`book-outline`、`volume-outline`、`chapter-card`（章綱）、`scene-plan`（分鏡）schema 已齊；`outline_migrate.js` 會把章綱與分鏡 Markdown 轉成這兩種 JSON。
 - Phase 5 追蹤層 kind：schema 已齊（`tracking-state`、`tracking-context`、`tracking-foreshadow`、`tracking-record`、`tracking-character`、`tracking-timeline`，個人狀態對應 `person-state`）。`tracking_migrate.js` 已能轉換 Markdown，`artifact_migrate.js` 是入口；實際書稿的套用由作者決定。
 - Phase 6 書級狀態 kind：schema 已齊。`book-config`、`candidate`、`settings-log`、`proposal` 都有 schema。
 - Phase 7 發布與分析：decided（defer）。`publish-profile`、`deconstruction-report`、`benchmark-report` 與短篇的 `short-settings`／`short-sections` 先不建 schema：它們是各 skill 的輸出或短篇根檔，格式仍隨流程變動；等對應 skill 先輸出穩定 JSON 再做，避免 schema 描述不存在的東西。
-- Phase 8 遷移工具：in progress。`outline_migrate.js`、`tracking_migrate.js`、`migrate-layout.js`、`settings-compile.js` 已存在；`artifact_migrate.js` 提供單一入口（預設乾跑、`--apply` 才寫、不傳 `--force`），目前只在 `story-long-write` 的部署內協調這四個步驟。
-- Phase 9 文件：in progress。`docs/DATA-CONTRACT.md` 與 `docs/reference/kinds.md` 已有（後者由 `scripts/build-kind-inventory.mjs` 產生，`docs:kinds:check` 防漂移）；每個 `story*` skill 都有 input／output schema 與 I/O 契約（含 `story-world-builder`），其餘 how-to 內容仍待做。
-- Phase 10 審計：in progress。已跑 `check-oh-story-schemas`、`annotate-oh-story-schemas --check`、`docs:kinds:check`、`docs:api:check` 與 `pnpm verify`；並對 README、CONTRIBUTING、ARCHITECTURE、VALIDATION、RELEASING、DATA-CONTRACT 的指令與路徑宣稱做機械比對，修掉 `author_memory_commit` 的錯誤路徑與 `.mjs` 副檔名。`docs/VALIDATION.md` 的 `pnpm test:dsh:rc` 是 0.1.28 的歷史證據，該相容線已移除，待作者決定保留或改寫。
+- Phase 8 遷移工具：done。`outline_migrate.js`、`tracking_migrate.js`、`migrate-layout.js`、`settings-compile.js` 都在；`artifact_migrate.js` 是單一入口（預設乾跑、`--apply` 才寫、不傳 `--force`），乾跑有衝突仍算成功，只有 apply 留下衝突才失敗。有合法主帳的書，追蹤視圖由 `tracking_commit.js` 擁有（含 `sync-views` 修復），遷移工具不再重複包裝它們；沒有主帳的舊書照舊遷移。它仍然只在 `story-long-write` 的部署內協調這四個步驟，這是 skill 獨立的邊界，不是缺陷。
+- Phase 9 文件：done。`docs/DATA-CONTRACT.md` 與 `docs/reference/kinds.md` 已有（後者由 `scripts/build-kind-inventory.mjs` 產生，`docs:kinds:check` 防漂移）；每個 `story*` skill 都有 input／output schema 與 I/O 契約（含 `story-world-builder`），作者面的遷移 how-to 在 `skills/story-setup/references/upgrading.md`。
+- Phase 10 審計：done。已跑 `check-oh-story-schemas`、`annotate-oh-story-schemas --check`、`docs:kinds:check`、`docs:api:check` 與 `pnpm verify`；並對 README、CONTRIBUTING、ARCHITECTURE、VALIDATION、RELEASING、DATA-CONTRACT 的指令與路徑宣稱做機械比對，修掉 `author_memory_commit` 的錯誤路徑與 `.mjs` 副檔名。示範書現在 `migration_audit` 全綠、`book_lint` 零錯誤、`artifact_migrate` 乾跑成功。`docs/VALIDATION.md` 的 `pnpm test:dsh:rc` 依作者指示改寫成現行相容線（`0.2.2-rc.5` 預設、`0.2.3-alpha.3` alpha）的說明。
 
-下一個切片（Phase 3 的第一個）：
+剩下的開放項：
 
-- 選 `character`、`world`、`volume-outline` 三種作範本，先寫 schema 與 pool 測試。
-- 再把 `bible.js` 的讀取改成 JSON 優先、Markdown 相容。
+- 真實書稿的遷移套用仍由作者決定；工具只乾跑與報告，不自動改書。
 
 
 ## 單一 TOP 模型（修訂）

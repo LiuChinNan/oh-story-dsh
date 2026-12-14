@@ -2,6 +2,7 @@
   "schema_version": 1,
   "kind": "tracking-character",
   "id": "张耀祖",
+  "origin": "tracking-commit",
   "sections": {
     "identity": "火箭军文工团团长",
     "location": "火箭军文工团",
@@ -25,7 +26,7 @@
       "军事开放日和后续战略宣传仍待推进"
     ],
     "header": {
-      "title": "张耀祖",
+      "title": "张耀祖｜当前状态",
       "state_revision": 0,
       "through_chapter": 20
     }

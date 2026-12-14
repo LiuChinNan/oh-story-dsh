@@ -2,6 +2,7 @@
   "schema_version": 1,
   "kind": "tracking-character",
   "id": "江晨",
+  "origin": "tracking-commit",
   "sections": {
     "identity": "火箭军文工团宣传兵；军宣顶流创作者",
     "location": "火箭军文工团",
@@ -32,7 +33,7 @@
       "吴伟公诉结果未落地"
     ],
     "header": {
-      "title": "江晨",
+      "title": "江晨｜当前状态",
       "state_revision": 0,
       "through_chapter": 20
     }

@@ -2,6 +2,7 @@
   "schema_version": 1,
   "kind": "tracking-character",
   "id": "周薄森",
+  "origin": "tracking-commit",
   "sections": {
     "identity": "火箭军文工团副团长；分管新媒体",
     "location": "火箭军文工团",
@@ -24,7 +25,7 @@
       "第一卷军宣整顿的卷界尚未确认"
     ],
     "header": {
-      "title": "周薄森",
+      "title": "周薄森｜当前状态",
       "state_revision": 0,
       "through_chapter": 20
     }

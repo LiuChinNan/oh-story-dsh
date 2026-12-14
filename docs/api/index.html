@@ -4116,7 +4116,7 @@
   }
   class KeyPoint {
     +string position
-    +string chapter
+    +string chapter_ref
     +string plot
     +string type
   }
@@ -4288,8 +4288,8 @@
               <dd>位置或身分，例如學生會長、宣傳兵或某個座標。</dd>
             </div>
             <div class="field">
-              <dt><code>chapter</code><span class="type">string</span></dt>
-              <dd>章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。</dd>
+              <dt><code>chapter_ref</code><span class="type">string</span></dt>
+              <dd>章號引用，可以是單章、區間或清單。</dd>
             </div>
             <div class="field">
               <dt><code>plot</code><span class="type">string</span></dt>
@@ -5241,7 +5241,7 @@
     +Target target
     +variant section
     +enum_create_replace_append_…_ op
-    +enum_change_finding_ role
+    +enum_change_finding_ item_type
     +variant parent_item_id
     +variant path_hint
     +variant before_sha256
@@ -5337,8 +5337,8 @@
               <dd>對目標要做的操作：新增、取代、追加或刪除。</dd>
             </div>
             <div class="field">
-              <dt><code>role</code><span class="type">enum(change|finding)</span></dt>
-              <dd>功能位：這個人在故事或系統裡是做什麼的。</dd>
+              <dt><code>item_type</code><span class="type">enum(change|finding)</span></dt>
+              <dd>提案項目的種類：內容變更或審查發現。</dd>
             </div>
             <div class="field">
               <dt><code>parent_item_id</code><span class="type">variant</span></dt>

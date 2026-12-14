@@ -154,4 +154,4 @@ node "{story-setup skill目录}/scripts/merge-project-instructions.js" --host {�
 |------|------|
 | references/deploy-*.md | 8 份宿主部署文件：各自的部署清单、算法、验证与安装报告提示，按 Phase 2 Step 1 只读目标宿主那份 |
 | [references/diagnostics.md](references/diagnostics.md) | 仅检查模式 |
-| UPGRADING.md | 写给作者：各版本要不要重跑、哪些旧数据要迁移 |
+| [references/upgrading.md](references/upgrading.md) | 写给作者：各版本要不要重跑、哪些旧数据要迁移 |

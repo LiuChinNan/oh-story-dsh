@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -8,6 +8,7 @@ import { describe, it } from "node:test";
 const require = createRequire(import.meta.url);
 const scripts = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts");
 const auditScript = require(join(scripts, "migration_audit.js"));
+const BOOK = resolve("scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网");
 
 function makeBook() {
   return mkdtempSync(join(tmpdir(), "migration-audit-"));
@@ -60,5 +61,17 @@ describe("migration audit", () => {
     assert.equal(rows[0].sections.filled, 0);
     assert.deepEqual(rows[0].sections.unfilled, ["chapter_range"]);
     assert.equal(auditScript.summary(rows).unstructured, 1);
+  }));
+
+  it("ignores derived tracking views when the ledger owns them", () => withBook((book) => {
+    mkdirSync(join(book, "tracking"), { recursive: true });
+    copyFileSync(join(BOOK, "tracking/_tracking-state.json"), join(book, "tracking/_tracking-state.json"));
+    write(book, "tracking/foreshadow.md", "視圖\n");
+    write(book, "tracking/records/ch-001.md", "記錄\n");
+
+    const paths = auditScript.audit(book).map((row) => row.markdown);
+
+    assert.equal(paths.includes("tracking/foreshadow.md"), false);
+    assert.equal(paths.includes("tracking/records/ch-001.md"), true);
   }));
 });

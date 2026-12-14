@@ -354,7 +354,7 @@ describe("proposal decisions", () => {
       target: colon < 0 ? { kind: target, id: null } : { kind: target.slice(0, colon), id: target.slice(colon + 1) },
       section: null,
       op: "replace",
-      role: "change",
+      item_type: "change",
       parent_item_id: null,
       path_hint: null,
       before_sha256: null,

@@ -75,6 +75,8 @@ describe("outline structure", () => {
     assert.equal(document.sections.event_plan, "- E001 戲台失火");
     assert.equal(document.sections.word_target, "約 6 萬字");
     assert.equal(document.sections.chapter_list, "第 6 章：記者登門");
+    assert.equal(document.sections.key_points[0].chapter_ref, "第 6 章");
+    assert.equal(document.sections.key_points[0].chapter, undefined);
     assert.equal(document.body, undefined);
 
     const core = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "core.schema.json"), "utf8"));
@@ -82,6 +84,21 @@ describe("outline structure", () => {
     assert.deepEqual(jsonSchema.validate(schema, document, undefined, "$", { "oh-story/core/v1": core }), []);
 
     assert.equal(outline.structureOutline(book, { targets: ["volume-outline:1"] })[0].action, "unchanged");
+  }));
+
+  it("moves a legacy key point chapter to chapter_ref", () => withBook((book) => {
+    write(book, "outline/volume-01.md", "## 章節範圍\n第 1–10 章\n");
+    outline.migrateOutline(book, { apply: true });
+    const file = join(book, "outline/volume-01.json");
+    const document = JSON.parse(readFileSync(file, "utf8"));
+    document.sections.key_points = [{ position: "1/4", chapter: "第 6 章", plot: "記者登門", type: "激勵" }];
+    writeFileSync(file, JSON.stringify(document, null, 2) + "\n");
+
+    outline.structureOutline(book, { targets: ["volume-outline:1"], apply: true });
+
+    const next = JSON.parse(readFileSync(file, "utf8"));
+    assert.equal(next.sections.key_points[0].chapter_ref, "第 6 章");
+    assert.equal(next.sections.key_points[0].chapter, undefined);
   }));
 
   it("structures book outline, chapter card and scene plan", () => withBook((book) => {

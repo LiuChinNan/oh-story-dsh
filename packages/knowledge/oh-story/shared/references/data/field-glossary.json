@@ -191,6 +191,10 @@
       "zh": "事件或條件最早可能發生的章，用來避免提前引爆。",
       "en": "The earliest chapter an event or condition may occur, used to stop premature reveals."
     },
+    "chapter_ref": {
+      "zh": "章號引用，可以是單章、區間或清單。",
+      "en": "A chapter reference: one chapter, a span, or a list."
+    },
     "chapter_pressure": {
       "zh": "逐章的壓力級與情緒強度紀錄，用來檢查節奏是否一直高壓而疲勞。",
       "en": "A per-chapter record of pressure and emotional intensity, used to check whether the pacing stays high for too long and exhausts the reader."
@@ -636,6 +640,10 @@
     "item_id": {
       "zh": "清單中某一筆的 id，用來部分接受或部分否決。",
       "en": "The id of one item in a list, used to accept or reject it in part."
+    },
+    "item_type": {
+      "zh": "提案項目的種類：內容變更或審查發現。",
+      "en": "The kind of proposal item: a content change or a review finding."
     },
     "items": {
       "zh": "提案或清單中的多筆條目，每一筆都能被單獨決定。",

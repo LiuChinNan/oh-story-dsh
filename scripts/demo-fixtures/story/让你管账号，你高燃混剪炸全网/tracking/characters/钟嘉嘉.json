@@ -2,6 +2,7 @@
   "schema_version": 1,
   "kind": "tracking-character",
   "id": "钟嘉嘉",
+  "origin": "tracking-commit",
   "sections": {
     "identity": "军报记者；具有尚未完全公开的军方家庭背景",
     "location": "火箭军文工团",
@@ -26,7 +27,7 @@
       "爷爷承诺的更大推力仍未完全兑现"
     ],
     "header": {
-      "title": "钟嘉嘉",
+      "title": "钟嘉嘉｜当前状态",
       "state_revision": 0,
       "through_chapter": 20
     }

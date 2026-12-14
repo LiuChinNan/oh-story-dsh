@@ -37,7 +37,7 @@ AI 的草稿一律先進提案，不直接覆寫書稿。作者決定接受或�
 
 - `volume.chapter.write`：寫候選稿。
 - `volume.chapter.deslop`：去 AI 味後的版本。
-- `volume.chapter.review`：審查意見；每個 finding 是同一提案的子 item（`role: "finding"`）。
+- `volume.chapter.review`：審查意見；每個 finding 是同一提案的子 item（`item_type: "finding"`）。
 - `volume.chapter.revise`：依意見修訂。
 - `volume.chapter.adopt`：定稿。接受這個提案等於採用。
 

@@ -101,7 +101,29 @@ describe("artifact migrate orchestration", () => {
     });
     assert.equal(result.steps[0].planned, 1);
     assert.equal(result.steps[0].conflicts, 1);
+    // A dry-run reports conflicts but changes nothing, so it is still a successful run.
+    assert.equal(result.ok, true);
+    assert.equal(result.exitCode, 0);
+  }));
+
+  it("fails an apply that leaves conflicts", () => withBook((book) => {
+    const migrate = require(SCRIPT);
+    const result = migrate.run({
+      book,
+      apply: true,
+      only: ["tracking"],
+      runner: () => ({
+        status: 0,
+        stdout: JSON.stringify({
+          schema: "story-tracking-migrate/v1",
+          rows: [{ kind: "tracking-character", id: "c", action: "conflict" }],
+        }),
+        stderr: "",
+      }),
+      audit: false,
+    });
     assert.equal(result.ok, false);
+    assert.equal(result.exitCode, 1);
   }));
 
   it("runs the real outline migration once and then reports no planned rows", () => withBook((book) => {

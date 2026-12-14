@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -30,6 +30,8 @@ function withBook(run) {
     rmSync(book, { recursive: true, force: true });
   }
 }
+
+const BOOK = resolve("scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网");
 
 const SOURCES = {
   "tracking/context.md": "## 當前位置\n- 第2章\n",
@@ -220,5 +222,19 @@ describe("tracking migrate", () => {
 
     assert.equal(tracking.migrateTracking(book, { apply: true, force: true })[0].action, "update");
     assert.equal(JSON.parse(readFileSync(join(book, "tracking/context.json"), "utf8")).body, "第二版\n");
+  }));
+
+  it("leaves views owned by the tracking commit writer to that writer", () => withBook((book) => {
+    mkdirSync(join(book, "tracking"), { recursive: true });
+    copyFileSync(join(BOOK, "tracking/_tracking-state.json"), join(book, "tracking/_tracking-state.json"));
+    write(book, "tracking/foreshadow.md", "過期的視圖\n");
+    write(book, "tracking/timeline/作者真相.md", "舊名的視圖\n");
+    write(book, "tracking/records/ch-001.md", "# 第1章記錄\n事件。\n");
+
+    const rows = tracking.migrateTracking(book, { apply: true });
+
+    assert.deepEqual(rows.map((row) => row.kind), ["tracking-record"]);
+    assert.equal(existsSync(join(book, "tracking/foreshadow.json")), false);
+    assert.equal(readFileSync(join(book, "tracking/foreshadow.md"), "utf8"), "過期的視圖\n");
   }));
 });

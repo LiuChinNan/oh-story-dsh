@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "F055",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "《离别开出花》伴奏已经到手，下一首作品尚未启动",
+    "planted_at": {
+      "chapter": 20
+    },
+    "payoff_at": {
+      "chapter": null
+    },
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "高",
+    "updated_at": {
+      "chapter": 20
+    }
+  }
+}

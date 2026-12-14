@@ -214,6 +214,13 @@ function readProposalFile(file) {
     if (typeof record[field] !== 'string') throw new ProposalError('提案缺少字串欄位 ' + field + '：' + file);
   }
   if (!Array.isArray(record.items)) throw new ProposalError('提案缺少 items：' + file);
+  // Legacy records called the item kind `role`; normalize on read, write only `item_type`.
+  for (const item of record.items) {
+    if (isObject(item) && item.item_type === undefined && item.role !== undefined) {
+      item.item_type = item.role;
+      delete item.role;
+    }
+  }
   if (path.basename(file) !== record.id + '.json') throw new ProposalError('提案檔名與 id 不一致：' + file);
   assertSchema(RECORD_SCHEMA, record, '提案');
   return record;
@@ -330,8 +337,8 @@ function createProposal(book, input = {}) {
     }
     if (!OPS.includes(raw.op)) throw new ProposalError('未知的 op：' + raw.op);
     if (raw.after === undefined) throw new ProposalError('item ' + itemId + ' 缺少 after');
-    if (raw.role !== undefined && !['change', 'finding'].includes(raw.role)) {
-      throw new ProposalError('未知的 role：' + raw.role);
+    if (raw.item_type !== undefined && !['change', 'finding'].includes(raw.item_type)) {
+      throw new ProposalError('未知的 item_type：' + raw.item_type);
     }
     let override = null;
     if (raw.override_reason !== undefined) {
@@ -378,7 +385,7 @@ function createProposal(book, input = {}) {
       target,
       section: raw.section === undefined ? null : raw.section,
       op: raw.op,
-      role: raw.role || 'change',
+      item_type: raw.item_type || 'change',
       parent_item_id: raw.parent_item_id === undefined ? null : raw.parent_item_id,
       path_hint: resolved.writeRelative,
       before_sha256: before,

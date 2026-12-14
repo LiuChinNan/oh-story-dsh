@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-event",
+  "id": "E010",
+  "origin": "tracking-commit",
+  "sections": {
+    "at": {
+      "chapter": 20,
+      "story_time": "《如愿》发布当日"
+    },
+    "participants": [
+      "character:江晨",
+      "character:钟嘉嘉"
+    ],
+    "fact": "《如愿》完成舆论反转并登上热搜，官方媒体陆续转发",
+    "reader": {
+      "reveal_status": "revealed",
+      "reveal_chapter": 17,
+      "knowledge": "读者看到弹幕从质疑转为致敬，视频破百万并获官方媒体背书"
+    },
+    "updated_at": {
+      "chapter": 20
+    }
+  }
+}

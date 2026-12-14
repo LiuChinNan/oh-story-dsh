@@ -128,7 +128,8 @@ function run({ book, apply = false, only = null, runner = defaultRunner, audit =
   }
   const failed = steps.some((step) => step.status === 'failed');
   const conflicts = steps.reduce((sum, step) => sum + step.conflicts, 0);
-  const ok = !failed && conflicts === 0;
+  // A dry-run only reports conflicts; an apply that leaves them is not ok.
+  const ok = !failed && !(apply && conflicts > 0);
   return {
     schema: SCHEMA,
     book: path.resolve(book),

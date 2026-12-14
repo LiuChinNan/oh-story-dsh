@@ -151,13 +151,16 @@ function audit(book) {
 
   const trackingDir = layout.dir('tracking');
   if (isDir(trackingDir)) {
+    const owned = tracking.hasTrackingLedger(root);
     const walk = (dir) => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) walk(full);
         else if (entry.name.endsWith('.md')) {
           const match = tracking.matchView(layout.rel(full));
-          if (match) add('tracking', match.kind, match.id, full);
+          if (!match) continue;
+          if (owned && match.kind !== 'tracking-record') continue;
+          add('tracking', match.kind, match.id, full);
         }
       }
     };

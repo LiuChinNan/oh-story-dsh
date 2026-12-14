@@ -136,6 +136,25 @@ describe("proposal creation", () => {
     }), /parent_item_id/);
   }));
 
+  it("names an item's kind item_type and reads a legacy role", () => withBook((book) => {
+    const record = proposals.createProposal(book, {
+      node: "opening.settings",
+      items: [{ item_id: "i1", target: "world:金手指", op: "create", after: "世界觀\n", item_type: "finding" }],
+    });
+    assert.equal(record.items[0].item_type, "finding");
+    assert.equal(record.items[0].role, undefined);
+
+    const file = join(book, ".story/proposals/pending", record.id + ".json");
+    const stored = JSON.parse(readFileSync(file, "utf8"));
+    stored.items[0].role = stored.items[0].item_type;
+    delete stored.items[0].item_type;
+    writeFileSync(file, JSON.stringify(stored, null, 2) + "\n");
+
+    const shown = proposals.showProposal(book, record.id);
+    assert.equal(shown.items[0].item_type, "finding");
+    assert.equal(shown.items[0].role, undefined);
+  }));
+
   it("validates the input schema version and ships a JSON schema", () => withBook((book) => {
     assert.throws(() => proposals.createProposal(book, {
       schema_version: 1,

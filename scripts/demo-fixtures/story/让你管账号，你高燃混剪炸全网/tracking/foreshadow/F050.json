@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "F050",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "网友开始自发探访退伍老兵，社会影响仍会向线下扩散",
+    "planted_at": {
+      "chapter": 18
+    },
+    "payoff_at": {
+      "chapter": null
+    },
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "中",
+    "updated_at": {
+      "chapter": 20
+    }
+  }
+}

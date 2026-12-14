@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "F024",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "建军纪念日军事开放日已经宣布，火箭军首次公众开放尚未展开",
+    "planted_at": {
+      "chapter": 9
+    },
+    "payoff_at": {
+      "chapter": null
+    },
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "中",
+    "updated_at": {
+      "chapter": 20
+    }
+  }
+}

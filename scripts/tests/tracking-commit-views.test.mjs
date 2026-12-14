@@ -187,4 +187,45 @@ describe("tracking commit views", () => {
       rmSync(book, { recursive: true, force: true });
     }
   });
+
+  it("plans stale views without writing in dry-run", () => {
+    const book = mkdtempSync(join(tmpdir(), "tracking-commit-"));
+    try {
+      mkdirSync(join(book, "tracking"), { recursive: true });
+      copyFileSync(join(BOOK, "tracking/_tracking-state.json"), join(book, "tracking/_tracking-state.json"));
+      writeFileSync(join(book, "tracking/foreshadow.md"), "stale\n");
+
+      const result = trackingCommit.syncViews(book);
+
+      assert.equal(result.apply, false);
+      assert.deepEqual(
+        result.rows.find((row) => row.path === "foreshadow.md"),
+        { path: "foreshadow.md", action: "update" }
+      );
+      assert.equal(readFileSync(join(book, "tracking/foreshadow.md"), "utf8"), "stale\n");
+    } finally {
+      rmSync(book, { recursive: true, force: true });
+    }
+  });
+
+  it("rewrites every planned view on apply and is idempotent", () => {
+    const book = mkdtempSync(join(tmpdir(), "tracking-commit-"));
+    try {
+      mkdirSync(join(book, "tracking"), { recursive: true });
+      copyFileSync(join(BOOK, "tracking/_tracking-state.json"), join(book, "tracking/_tracking-state.json"));
+      writeFileSync(join(book, "tracking/foreshadow.md"), "stale\n");
+
+      const first = trackingCommit.syncViews(book, { apply: true });
+      assert.ok(first.changed > 0);
+      const expected = trackingCommit.renderViews(trackingCommit.loadState(book));
+      for (const [relative, text] of Object.entries(expected)) {
+        assert.equal(readFileSync(join(book, "tracking", relative), "utf8"), text, relative);
+      }
+
+      const second = trackingCommit.syncViews(book, { apply: true });
+      assert.equal(second.changed, 0);
+    } finally {
+      rmSync(book, { recursive: true, force: true });
+    }
+  });
 });

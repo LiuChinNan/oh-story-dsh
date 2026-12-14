@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "F027",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "专业团队仍拍不出江晨原版的灵魂，继续验证其创作能力不可复制",
+    "planted_at": {
+      "chapter": 10
+    },
+    "payoff_at": {
+      "chapter": null
+    },
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "中",
+    "updated_at": {
+      "chapter": 20
+    }
+  }
+}

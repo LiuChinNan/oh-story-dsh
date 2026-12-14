@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "F049",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "吴伟收到寻衅滋事公诉通知，最终法律结果尚未落地",
+    "planted_at": {
+      "chapter": 18
+    },
+    "payoff_at": {
+      "chapter": null
+    },
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "高",
+    "updated_at": {
+      "chapter": 20
+    }
+  }
+}

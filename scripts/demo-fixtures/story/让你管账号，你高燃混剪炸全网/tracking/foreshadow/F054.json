@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "F054",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "一位老兵邀请江晨上门听当年的故事，为后续创作提供入口",
+    "planted_at": {
+      "chapter": 20
+    },
+    "payoff_at": {
+      "chapter": null
+    },
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "高",
+    "updated_at": {
+      "chapter": 20
+    }
+  }
+}

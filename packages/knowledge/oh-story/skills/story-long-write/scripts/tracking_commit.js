@@ -1941,6 +1941,40 @@ function writeViews(tracking, views) {
   }
 }
 
+/** Rows for views that are missing or differ on disk; never writes. */
+function planViews(tracking, views) {
+  const rows = [];
+  for (const relative of Object.keys(views).sort()) {
+    const file = path.join(tracking, relative);
+    let action = 'create';
+    try {
+      action = fs.readFileSync(file, 'utf8') === views[relative] ? 'unchanged' : 'update';
+    } catch (err) {
+      if (!err || err.code !== 'ENOENT') throw err;
+    }
+    if (action !== 'unchanged') rows.push({ path: relative, action });
+  }
+  return rows;
+}
+
+/** Rebuild derived views from the ledger; dry-run unless apply is true. */
+function syncViews(project, { apply = false } = {}) {
+  const tracking = trackingRoot(project);
+  const state = loadState(project);
+  const views = renderViews(state);
+  const rows = planViews(tracking, views);
+  if (apply) {
+    for (const row of rows) writeIfChanged(path.join(tracking, row.path), views[row.path]);
+  }
+  return {
+    apply,
+    last_committed_chapter: state.last_committed_chapter,
+    state_revision: state.state_revision,
+    changed: rows.length,
+    rows,
+  };
+}
+
 function emitWarning(message, warningsOut = null) {
   if (warningsOut && !warningsOut.includes(message)) {
     warningsOut.push(message);
@@ -2676,7 +2710,7 @@ function parseCliArgs(argv) {
     return { command: 'init-draft', project: null, input: null, chapter: null, out: null, force: false, strict: false, allowGap: false, initExample: true };
   }
   const command = argv[0];
-  if (!['init', 'init-draft', 'commit', 'check', 'draft'].includes(command)) {
+  if (!['init', 'init-draft', 'commit', 'check', 'draft', 'sync-views'].includes(command)) {
     return { error: `invalid command: ${command}` };
   }
   const args = {
@@ -2688,6 +2722,7 @@ function parseCliArgs(argv) {
     force: false,
     strict: false,
     allowGap: false,
+    apply: false,
     initExample: false,
   };
   for (let i = 1; i < argv.length; i += 1) {
@@ -2718,6 +2753,8 @@ function parseCliArgs(argv) {
         return { error: '--force is only supported by draft; init never overwrites existing tracking state' };
       } else if (command === 'check' && token === '--strict') {
         args.strict = true;
+      } else if (command === 'sync-views' && token === '--apply') {
+        args.apply = true;
       } else if ((command === 'commit' || command === 'draft') && token === '--allow-gap') {
         args.allowGap = true;
       } else {
@@ -2749,7 +2786,8 @@ function main(argv = process.argv.slice(2)) {
         '  init-draft [--project DIR] [--out FILE]\n' +
         '  commit --project DIR --input FILE [--allow-gap]\n' +
         '  draft  --project DIR --chapter N [--out FILE] [--force] [--allow-gap]\n' +
-        '  check  --project DIR [--strict]\n'
+        '  check  --project DIR [--strict]\n' +
+        '  sync-views --project DIR [--apply]\n'
     );
     return 0;
   }
@@ -2884,6 +2922,9 @@ function main(argv = process.argv.slice(2)) {
     }
     if (args.command === 'init') {
       result = initialize(project, readJson(args.input), { warningsOut: warnings });
+    } else if (args.command === 'sync-views') {
+      emit(JSON.stringify(syncViews(project, { apply: args.apply })));
+      return 0;
     } else if (args.command === 'commit') {
       result = applyTransaction(project, readJson(args.input), {
         allowGap: args.allowGap,
@@ -2933,6 +2974,8 @@ module.exports = {
   draftTransaction,
   ledgerPayload,
   main,
+  planViews,
   renderSnapshotDocument,
   renderViews,
+  syncViews,
 };

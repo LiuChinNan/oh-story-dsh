@@ -197,6 +197,14 @@ function sectionText(section) {
 function structureVolume(document, context = {}) {
   if (typeof document.body !== 'string' || !document.body.trim()) return document;
   const sections = { ...(document.sections ?? {}) };
+  // Legacy JSON key: key points stored `chapter`; the schema now calls it `chapter_ref`.
+  if (Array.isArray(sections.key_points)) {
+    sections.key_points = sections.key_points.map((point) => {
+      if (!isObject(point) || point.chapter_ref !== undefined || point.chapter === undefined) return point;
+      const { chapter, ...rest } = point;
+      return { ...rest, chapter_ref: chapter };
+    });
+  }
   const remainder = [];
   for (const section of splitMarkdownSections(document.body)) {
     const text = sectionText(section);
@@ -220,13 +228,13 @@ function structureVolume(document, context = {}) {
         const type = column('类型', '類型');
         const points = rows.slice(1).map((row) => ({
           position: position < 0 ? '' : row[position] ?? '',
-          chapter: chapter < 0 ? '' : row[chapter] ?? '',
+          chapter_ref: chapter < 0 ? '' : row[chapter] ?? '',
           plot: row[plotColumn] ?? '',
           type: type < 0 ? '' : row[type] ?? '',
         })).filter((point) => point.plot);
         if (points.length) {
           sections.key_points = [...(sections.key_points ?? []), ...points];
-          const listed = points.map((point) => [point.chapter, point.plot].filter(Boolean).join('：')).join('\n');
+          const listed = points.map((point) => [point.chapter_ref, point.plot].filter(Boolean).join('：')).join('\n');
           sections.chapter_list = sections.chapter_list ? sections.chapter_list + '\n' + listed : listed;
           handled = true;
         }

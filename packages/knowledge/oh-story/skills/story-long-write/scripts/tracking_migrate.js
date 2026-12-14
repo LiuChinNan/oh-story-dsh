@@ -86,12 +86,26 @@ function matchView(relative) {
   return undefined;
 }
 
+/**
+ * True when tracking_commit owns the views because the book has a valid ledger.
+ * A legacy book without one keeps the Markdown migration.
+ */
+function hasTrackingLedger(book) {
+  try {
+    require('./tracking_commit.js').loadState(book);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Plan or apply the Markdown -> JSON migration for tracking views. */
 function migrateTracking(book, options = {}) {
   const root = requireBook(book);
   const layout = layoutModule.resolveBookLayout(root);
   const trackingDir = layout.dir('tracking');
   if (!isDir(trackingDir)) return [];
+  const owned = hasTrackingLedger(root);
   const rows = [];
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((left, right) => left.name.localeCompare(right.name))) {
@@ -104,6 +118,7 @@ function migrateTracking(book, options = {}) {
       const relative = layout.rel(full);
       const match = matchView(relative);
       if (!match) continue;
+      if (owned && match.kind !== 'tracking-record') continue;
       const target = full.slice(0, -3) + '.json';
       const document = { schema_version: 1, kind: match.kind, id: match.id, body: fs.readFileSync(full, 'utf8'), sections: {} };
       const targetText = JSON.stringify(document, null, 2) + '\n';
@@ -646,6 +661,7 @@ module.exports = {
   SCHEMA,
   TrackingMigrateError,
   UsageError,
+  hasTrackingLedger,
   main,
   matchView,
   migrateTracking,

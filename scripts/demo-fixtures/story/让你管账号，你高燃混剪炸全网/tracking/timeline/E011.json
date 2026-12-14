@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-event",
+  "id": "E011",
+  "origin": "tracking-commit",
+  "sections": {
+    "at": {
+      "chapter": 20,
+      "story_time": "《如愿》爆红当日"
+    },
+    "participants": [
+      "character:吴伟"
+    ],
+    "fact": "平台永久封禁吴伟账号，司法机关以寻衅滋事启动公诉",
+    "reader": {
+      "reveal_status": "revealed",
+      "reveal_chapter": 18,
+      "knowledge": "读者知道吴伟封号并收到公诉通知，但最终判决尚未发生"
+    },
+    "updated_at": {
+      "chapter": 20
+    }
+  }
+}

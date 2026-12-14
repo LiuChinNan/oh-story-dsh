@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "F003",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "江晨前世在公司上市前因胃癌早逝，这份遗憾仍驱动他抓住重来机会",
+    "planted_at": {
+      "chapter": 1
+    },
+    "payoff_at": {
+      "chapter": null
+    },
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "中",
+    "updated_at": {
+      "chapter": 20
+    }
+  }
+}

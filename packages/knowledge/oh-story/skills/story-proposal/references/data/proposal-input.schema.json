@@ -64,12 +64,12 @@
             ],
             "description": "對目標要做的操作：新增、取代、追加或刪除。 / The operation to perform on a target: create, replace, append or delete."
           },
-          "role": {
+          "item_type": {
             "enum": [
               "change",
               "finding"
             ],
-            "description": "功能位：這個人在故事或系統裡是做什麼的。 / Functional position: what this entity does in the story or system."
+            "description": "提案項目的種類：內容變更或審查發現。 / The kind of proposal item: a content change or a review finding."
           },
           "parent_item_id": {
             "type": "string",
