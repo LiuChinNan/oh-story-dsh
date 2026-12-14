@@ -10,6 +10,11 @@
       "type": "string",
       "minLength": 1
     },
+    "XTagId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "16 位小寫十六進位的 x-tag 身分；跨檔引用用它，不用檔名或顯示名。 / A 16-character lowercase hex x-tag identity; cross-file references use it instead of a file or display name."
+    },
     "Target": {
       "type": "object",
       "additionalProperties": false,
@@ -349,7 +354,7 @@
       }
     },
     "DynamicTrait": {
-      "description": "角色身上會變的東西：技能、狀態、工作、派閥身分或學生身分。每筆由 kind 決定 payload。 / Something that changes on a character: skill, condition, job, faction role or student status. kind decides the payload.",
+      "description": "角色身上會變的東西：技能、狀態、工作、派閥身分、資源或學生身分。每筆由 kind 決定 payload。 / Something that changes on a character: skill, condition, job, faction role, resource or student status. kind decides the payload.",
       "oneOf": [
         {
           "$ref": "#/$defs/SkillEntry"
@@ -362,6 +367,9 @@
         },
         {
           "$ref": "#/$defs/FactionRoleEntry"
+        },
+        {
+          "$ref": "#/$defs/ResourceEntry"
         },
         {
           "$ref": "#/$defs/StudentEntry"
@@ -576,6 +584,57 @@
         "awareness": {
           "$ref": "#/$defs/Awareness",
           "description": "自己知不知道這項狀態。 / What the character knows about it."
+        }
+      }
+    },
+    "ResourceEntry": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "amount"
+      ],
+      "additionalProperties": false,
+      "description": "一項可累積或消耗的資源；金錢可為負，代表負債。 / An accumulable or spendable resource; money may be negative, meaning debt.",
+      "properties": {
+        "kind": {
+          "const": "resource",
+          "description": "種類固定是 resource。 / The kind is always resource."
+        },
+        "id": {
+          "enum": [
+            "money",
+            "power",
+            "influence"
+          ],
+          "description": "資源名稱：money、power 或 influence。 / The resource: money, power or influence."
+        },
+        "since_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
+        },
+        "until_chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者留下的補充。 / An author note."
+        },
+        "amount": {
+          "type": "integer",
+          "description": "目前數量；只有 money 可為負。 / The current amount; only money may be negative."
+        },
+        "awareness": {
+          "$ref": "#/$defs/Awareness",
+          "description": "自己知不知道這項資源。 / What the character knows about it."
+        },
+        "visibility": {
+          "$ref": "#/$defs/Visibility",
+          "description": "別人知不知道這項資源。 / Whether others know about it."
         }
       }
     },
@@ -1131,6 +1190,14 @@
           "type": "string",
           "minLength": 1,
           "description": "補充說明，不影響結構但會影響解讀。 / A supplementary note that does not change structure but changes interpretation."
+        },
+        "remove_id_list": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "uniqueItems": true,
+          "description": "書內覆蓋層要移除的 id 清單，對 catalog 內所有帶 id 的項目生效；只在合併時使用，不會寫回文件。 / Ids a book layer removes from any id-bearing catalog item; used only while merging, never kept in the document."
         }
       },
       "additionalProperties": true

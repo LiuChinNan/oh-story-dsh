@@ -25,7 +25,7 @@
       "description": "文件類別。 / The document kind."
     },
     "id": {
-      "$ref": "#/$defs/XTag",
+      "$ref": "#/$defs/XTagId",
       "description": "概念名稱的 x-tag id，也是跨檔引用的共同鍵。 / The x-tag id of the concept name, the shared key across files."
     },
     "class": {
@@ -87,7 +87,7 @@
     }
   },
   "$defs": {
-    "XTag": {
+    "XTagId": {
       "type": "string",
       "pattern": "^[0-9a-f]{16}$",
       "description": "16 位小寫十六進位 x-tag id。 / A 16-character lowercase hex x-tag id."
@@ -188,11 +188,11 @@
           "description": "目標類別：角色、派閥或種族。 / The target kind: character, faction or species."
         },
         "id": {
-          "$ref": "#/$defs/XTag",
+          "$ref": "#/$defs/XTagId",
           "description": "目標的 x-tag id。 / The x-tag id of the target."
         },
         "trait": {
-          "$ref": "#/$defs/XTag",
+          "$ref": "#/$defs/XTagId",
           "description": "要套用的特質 x-tag id。 / The x-tag id of the trait to apply."
         }
       }

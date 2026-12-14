@@ -36,7 +36,7 @@
         "relations_min": 1
       },
       "cost": {
-        "resource:wealth": 5
+        "resource:money": 5
       },
       "effects": {
         "relation:rival": -10
@@ -69,7 +69,7 @@
         }
       },
       "cost": {
-        "resource:wealth": 3
+        "resource:money": 3
       },
       "effects": {
         "health": 20

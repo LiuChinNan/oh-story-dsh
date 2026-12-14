@@ -52,6 +52,7 @@ const SUB_DIRS = Object.freeze({
   'tracking.timeline': ['timeline', '時間線', '时间线'],
   'story.outlineNotes': ['outline-notes', '排綱筆記', '排纲笔记'],
   'story.authorMemory': ['author-memory', '作者記憶', '作者记忆'],
+  'story.storySim': ['story-sim', '模擬資料', '模拟数据'],
   'story.work': ['work'],
 });
 
@@ -174,6 +175,25 @@ function findWorkspace(startDir) {
     current = parent;
   }
   return path.dirname(path.resolve(startDir));
+}
+
+/**
+ * Walk up from any path inside a book to the book root, recognized by the
+ * structural folders a book owns. Returns null when no book is found, so a
+ * caller can fall back to bundled defaults instead of guessing.
+ */
+function findBookRoot(startDir) {
+  let current = path.resolve(startDir);
+  if (isFile(current)) current = path.dirname(current);
+  for (let depth = 0; depth < 12; depth += 1) {
+    const isBook = ['tracking', 'settings', 'chapters', 'outline']
+      .some((name) => isDir(path.join(current, name)));
+    if (isBook) return current;
+    const parent = path.dirname(current);
+    if (parent === current) break;
+    current = parent;
+  }
+  return null;
 }
 
 function readConfig(root, workspace) {
@@ -434,6 +454,7 @@ module.exports = {
   resolveDeconstructionLayout,
   resolveBenchmarkLayout,
   findWorkspace,
+  findBookRoot,
   readConfig,
   resolveBookLayout,
   resolveWorkspaceLayout,

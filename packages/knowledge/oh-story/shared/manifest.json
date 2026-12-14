@@ -39,6 +39,13 @@
       ]
     },
     {
+      "file": "scripts/x-tag.js",
+      "consumers": [
+        "story-bible",
+        "story-long-write"
+      ]
+    },
+    {
       "file": "scripts/book_lint.js",
       "consumers": [
         "story-import",

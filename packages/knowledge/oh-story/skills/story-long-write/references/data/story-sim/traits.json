@@ -130,7 +130,7 @@
       ],
       "effects": {
         "skill:intrigue": 1,
-        "resource:wealth": 5
+        "resource:money": 5
       }
     },
     {
@@ -288,7 +288,7 @@
       ],
       "effects": {
         "stress": 2,
-        "resource:wealth": -3
+        "resource:money": -3
       }
     },
     {
@@ -313,7 +313,7 @@
         "惡行"
       ],
       "effects": {
-        "resource:wealth": 5,
+        "resource:money": 5,
         "relation:default": -3
       }
     },

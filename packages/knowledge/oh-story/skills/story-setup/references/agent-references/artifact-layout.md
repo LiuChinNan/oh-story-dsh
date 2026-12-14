@@ -59,6 +59,7 @@
     ├── config.json              # 本書設定（覆蓋工作區預設）
     ├── outline-notes/{段}.md    # 排綱筆記
     ├── author-memory/           # 書級記憶（BP 編號）
+    ├── story-sim/               # 本書的 story-sim catalog 覆蓋層（traits、skills、adult terms 等）
     └── work/                    # 臨時：ch-{NNN}/、revision-backup/、deslop-backup/、outline/、import-log.md、import-source.md
 ```
 
@@ -92,6 +93,7 @@
 | 插圖產物 | illustrations/ | 插画/、插圖/ |
 | 排綱筆記 | .story/outline-notes/ | .story/排綱筆記/、.story/排纲笔记/ |
 | 作者記憶 | .story/author-memory/ | .story/作者記憶/、.story/作者记忆/ |
+| 模擬資料 | .story/story-sim/ | .story/模擬資料/、.story/模拟数据/ |
 | 章節工作目錄 | .story/work/ch-{NNN}/ | .story/work/第{NNN}章/ |
 | 修訂原稿備份 | .story/work/revision-backup/ | .story/work/修訂原稿/、.story/work/修订原稿/ |
 | 去味原稿備份 | .story/work/deslop-backup/ | .story/work/去味原稿/ |

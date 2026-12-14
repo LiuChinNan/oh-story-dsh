@@ -353,16 +353,92 @@ function checkSchemaDoc(value, schema, context, doc, where, errors) {
   }
 }
 
-function loadCatalog(dataDir = DEFAULT_DATA_DIR) {
+/** Deep-merge one catalog item: the book wins per field, nested objects merge, arrays replace. */
+function mergeCatalogItem(base, extra) {
+  if (!isObject(base) || !isObject(extra)) return extra;
+  const merged = { ...base };
+  for (const [key, value] of Object.entries(extra)) {
+    merged[key] = isObject(value) && isObject(base[key]) && !Array.isArray(value)
+      ? mergeCatalogItem(base[key], value)
+      : value;
+  }
+  return merged;
+}
+
+/**
+ * Merge one book catalog document over a bundled one. Arrays of objects with a
+ * string id merge by id (a book item deep-merges over the default with the same
+ * id, new items append); every other value from the book document wins.
+ */
+function mergeCatalogDocs(base, extra) {
+  const removeIds = extra.remove_id_list;
+  if (removeIds !== undefined && !Array.isArray(removeIds)) {
+    throw new SimError('remove_id_list 必須是 id 陣列');
+  }
+  const merged = { ...base };
+  for (const [key, value] of Object.entries(extra)) {
+    if (key === 'remove_id_list') continue;
+    merged[key] = value;
+    if (!Array.isArray(value) || !Array.isArray(base[key])) continue;
+    const keyed = (list) => list.every((item) => isObject(item) && typeof item.id === 'string');
+    if (!keyed(value) || !keyed(base[key])) continue;
+    const list = base[key].slice();
+    const index = new Map(list.map((item, position) => [item.id, position]));
+    for (const item of value) {
+      if (index.has(item.id)) list[index.get(item.id)] = mergeCatalogItem(list[index.get(item.id)], item);
+      else {
+        index.set(item.id, list.length);
+        list.push(item);
+      }
+    }
+    merged[key] = list;
+  }
+  const seen = new Set();
+  for (const id of removeIds || []) {
+    if (typeof id !== 'string' || !id.trim()) throw new SimError('remove_id_list 只能放 id 字串');
+    if (seen.has(id)) throw new SimError('remove_id_list 重複：' + id);
+    seen.add(id);
+    const matches = Object.entries(merged)
+      .filter(([, list]) => Array.isArray(list)
+        && list.every((item) => isObject(item) && typeof item.id === 'string')
+        && list.some((item) => item.id === id))
+      .map(([field]) => field);
+    if (!matches.length) throw new SimError('remove_id_list 指向不存在的 id：' + id);
+    if (matches.length > 1) throw new SimError('remove_id_list 的 id 同時出現在多個清單：' + id + '（' + matches.join('、') + '）');
+    const [field] = matches;
+    if (Array.isArray(extra[field]) && extra[field].some((item) => isObject(item) && item.id === id)) {
+      throw new SimError('remove_id_list 與同檔覆蓋衝突：' + field + '/' + id);
+    }
+    merged[field] = merged[field].filter((item) => item.id !== id);
+  }
+  return merged;
+}
+
+/** The per-book catalog folder; files there use the same names as the bundled ones. */
+function bookCatalogDir(bookDir) {
+  return path.join(bookDir, '.story', 'story-sim');
+}
+
+/**
+ * Load the catalog, layering per-book documents over the bundled defaults.
+ * `layers` are catalog directories; a missing file in a layer is skipped.
+ */
+function loadCatalog(dataDir = DEFAULT_DATA_DIR, layers = []) {
   if (!isDir(dataDir)) {
     throw new SimError('資料目錄不存在：' + dataDir);
   }
   const docs = {};
   for (const [key, name] of Object.entries(CATALOG_FILES)) {
-    docs[key] = readJson(path.join(dataDir, name));
+    let doc = readJson(path.join(dataDir, name));
+    for (const layer of layers) {
+      const file = path.join(layer, name);
+      if (fs.existsSync(file)) doc = mergeCatalogDocs(doc, readJson(file));
+    }
+    docs[key] = doc;
   }
   const catalog = {
     dataDir,
+    layers,
     docs,
     schema: readJson(path.join(dataDir, CATALOG_SCHEMA_FILE)),
     traits: Array.isArray(docs.traits.traits) ? docs.traits.traits : [],
@@ -570,7 +646,7 @@ function validateEffects(effects, catalog, where, errors) {
     } else if (kind === 'relation') {
       if (!name || !SLUG_RE.test(name)) collect(errors, 'schema', where, 'relation 目標必須是小寫 slug：' + name);
     } else if (kind === 'resource') {
-      if (!name || !ID_RE.test(name)) collect(errors, 'schema', where, 'resource 名稱必須是小寫 id：' + name);
+      if (!RESOURCE_IDS.has(name)) collect(errors, 'schema', where, 'resource 必須是 money、power 或 influence：' + name);
     } else if (kind === 'event') {
       if (!name || !ID_RE.test(name)) {
         collect(errors, 'schema', where, 'event 標籤必須是小寫 id：' + name);
@@ -636,8 +712,8 @@ function validateDecisions(catalog, errors) {
           const { kind, name } = splitEffectKey(key);
           if (!COST_KEYS.has(kind) && kind !== 'resource') {
             collect(errors, 'unknown-cost', where, '未知成本：' + key);
-          } else if (kind === 'resource' && (!name || !ID_RE.test(name))) {
-            collect(errors, 'schema', where, 'resource 成本名稱必須是小寫 id：' + name);
+          } else if (kind === 'resource' && !RESOURCE_IDS.has(name)) {
+            collect(errors, 'schema', where, 'resource 成本必須是 money、power 或 influence：' + name);
           }
           if (!isInt(value) || value < 0) collect(errors, 'schema', where, 'cost.' + key + ' 必須是非負整數');
         }
@@ -820,7 +896,8 @@ function validateCatalog(catalog) {
 
 const ABILITY_NAMES = ['diplomacy', 'martial', 'stewardship', 'intrigue', 'learning', 'prowess'];
 const SKILL_GROUPS = new Set(['social', 'combat', 'knowledge', 'survival']);
-const DYNAMIC_TRAIT_KINDS = new Set(['skill', 'condition', 'job', 'faction-role', 'student', 'region', 'place', 'claim', 'aversion', 'fetish']);
+const DYNAMIC_TRAIT_KINDS = new Set(['skill', 'condition', 'job', 'faction-role', 'resource', 'student', 'region', 'place', 'claim', 'aversion', 'fetish']);
+const RESOURCE_IDS = new Set(['money', 'power', 'influence']);
 const FACTION_ROLES = new Set(['leader', 'officer', 'member']);
 const VISIBILITIES = new Set(['public', 'secret']);
 const AWARENESSES = new Set(['known', 'subconscious', 'denied']);
@@ -1128,6 +1205,9 @@ function validatePersonState(state, catalog) {
           collect(errors, 'schema', entryWhere, 'severity 必須是 1..5 的整數');
         }
       } else if (entry.kind === 'job') {
+        if (typeof entry.employer !== 'string' || !ID_RE.test(entry.employer)) {
+          collect(errors, 'schema', entryWhere, 'job 需要 employer（小寫 id）');
+        }
         if (!isInt(entry.income)) collect(errors, 'schema', entryWhere, 'income 必須是整數');
       } else if (entry.kind === 'faction-role') {
         if (!catalog.factionIds.has(entry.id)) {
@@ -1140,6 +1220,15 @@ function validatePersonState(state, catalog) {
           collect(errors, 'duplicate', entryWhere, '同一個派閥只能有一個角色：' + entry.id);
         }
         factionRoles.add(entry.id);
+      } else if (entry.kind === 'resource') {
+        if (!RESOURCE_IDS.has(entry.id)) {
+          collect(errors, 'schema', entryWhere, 'resource 必須是 money、power 或 influence');
+        }
+        if (!isInt(entry.amount)) {
+          collect(errors, 'schema', entryWhere, 'amount 必須是整數');
+        } else if (entry.id !== 'money' && entry.amount < 0) {
+          collect(errors, 'schema', entryWhere, '只有 money 可以為負');
+        }
       } else if (entry.kind === 'aversion') {
         const targetKind = entry.target_kind;
         if (!['character', 'trait', 'skill', 'faction', 'place', 'concept'].includes(targetKind)) {
@@ -2110,8 +2199,8 @@ function deriveSettings(settingsDir, statesDir, catalog) {
 
 /**
  * Apply the effects of locked volume events to personal state drafts.
- * Only explicit, author-chosen effects are applied: skills, traits, stress and
- * health. Relations and resources stay author-edited. Nothing is written here.
+ * Only explicit, author-chosen effects are applied: skills, traits, resources,
+ * stress and health. Relations stay author-edited. Nothing is written here.
  */
 function applyPlan(plan, catalog, people) {
   const bySlug = new Map(people.map((person) => [person.character, person]));
@@ -2165,6 +2254,18 @@ function applyPlan(plan, catalog, people) {
             person.static_traits = person.static_traits.filter((entry) => entry.id !== name);
             changes.push(where + '：- trait ' + name);
           }
+        } else if (kind === 'resource') {
+          if (!RESOURCE_IDS.has(name)) { warnings.push(where + '：忽略未知資源 ' + name); continue; }
+          let entry = person.dynamic_traits.find((item) => item.kind === 'resource' && item.id === name);
+          if (!entry) {
+            entry = { kind: 'resource', id: name, amount: 0, since_chapter: slot.chapter };
+            person.dynamic_traits.push(entry);
+          }
+          const before = isInt(entry.amount) ? entry.amount : 0;
+          const next = before + value;
+          if (name !== 'money' && next < 0) throw new SimError(where + '：' + name + ' 不能為負');
+          entry.amount = next;
+          changes.push(where + '：' + name + ' ' + before + ' → ' + next);
         } else if (kind === 'stress' || kind === 'health') {
           const before = person[kind];
           person[kind] = clampValue(before + value, 0, 100);
@@ -2666,6 +2767,69 @@ const LEGACY_FIELD_NAMES = Object.freeze({
   value: 'setting_value',
 });
 
+/**
+ * Convert the two legacy person-state containers whose shape changed, not just
+ * their names: traits (string ids) and skills (old numeric map or array).
+ * Only documents that look like a person state are touched. A legacy numeric
+ * skill map is refused instead of guessed, because a 0..100 value cannot be
+ * mapped back to a catalog level.
+ */
+function migratePersonStateShapes(document, changes = [], where = '$') {
+  if (!isObject(document) || typeof document.character !== 'string' || !isInt(document.age)) return changes;
+  if (Object.prototype.hasOwnProperty.call(document, 'traits')) {
+    const legacy = document.traits;
+    if (!Array.isArray(legacy)) throw new SimError(where + '.traits 不是陣列，無法自動遷移成 static_traits');
+    const converted = legacy.map((entry) => {
+      if (typeof entry === 'string') return { id: entry };
+      if (isObject(entry) && typeof entry.id === 'string') return entry;
+      throw new SimError(where + '.traits 有無法辨識的項目，請先手動整理成 {id}');
+    });
+    if (document.static_traits === undefined) {
+      document.static_traits = converted;
+    } else {
+      const seen = new Set(document.static_traits.map((entry) => entry && entry.id));
+      for (const entry of converted) {
+        if (seen.has(entry.id)) continue;
+        document.static_traits.push(entry);
+        seen.add(entry.id);
+      }
+    }
+    delete document.traits;
+    changes.push(where + '.traits -> static_traits');
+  }
+  if (Object.prototype.hasOwnProperty.call(document, 'skills')) {
+    const legacy = document.skills;
+    const entries = [];
+    if (Array.isArray(legacy)) {
+      for (const entry of legacy) {
+        if (!isObject(entry) || typeof entry.id !== 'string') {
+          throw new SimError(where + '.skills 有無法辨識的項目，請先手動整理成 {id, level}');
+        }
+        entries.push(typeof entry.kind === 'string' ? entry : { kind: 'skill', ...entry });
+      }
+    } else if (isObject(legacy)) {
+      const filled = Object.entries(legacy).filter(([, value]) => value !== 0 && value !== null && value !== undefined);
+      if (filled.length) {
+        throw new SimError(where + '.skills 是舊的數值表，無法自動決定等級；請手動改成 dynamic_traits 的 skill 條目');
+      }
+    } else {
+      throw new SimError(where + '.skills 既不是陣列也不是物件，無法自動遷移');
+    }
+    const list = Array.isArray(document.dynamic_traits) ? document.dynamic_traits : [];
+    const seen = new Set(list.map((entry) => entry && entry.kind + ':' + entry.id));
+    for (const entry of entries) {
+      const key = entry.kind + ':' + entry.id;
+      if (seen.has(key)) continue;
+      list.push(entry);
+      seen.add(key);
+    }
+    document.dynamic_traits = list;
+    delete document.skills;
+    changes.push(where + '.skills -> dynamic_traits');
+  }
+  return changes;
+}
+
 /** Rename legacy keys in place; returns one "where: old -> new" line per change. */
 function migrateLegacyKeys(value, changes = [], where = '$') {
   if (Array.isArray(value)) {
@@ -2719,7 +2883,8 @@ function migrateKeys(paths, options = {}) {
       } catch (error) {
         throw new SimError('不是合法 JSON：' + file + '（' + error.message + '）');
       }
-      const changes = migrateLegacyKeys(document);
+      const changes = migratePersonStateShapes(document);
+      migrateLegacyKeys(document, changes);
       const after = changes.length ? JSON.stringify(document, null, 2) + '\n' : before;
       const changed = after !== before;
       if (options.apply === true && changed) fs.writeFileSync(file, after);
@@ -2749,7 +2914,25 @@ const USAGE = [
   '  node story-sim.js plan brief --file <file> --states <dir>',
   '  node story-sim.js plan show --file <file> [--json]',
   '  node story-sim.js migrate-keys [--book <dir>] [--path <file-or-dir>] [--apply] [--json]',
+  '',
+  '每一道命令都會從 --book、--states、--file、--out、--settings、--changes 或 --path 找到最近的書，',
+  '把該書 .story/story-sim/ 的同名 catalog 檔疊在內建預設上；--data 則整份取代，不做疊加。',
 ].join('\n');
+
+/**
+ * Per-book catalog layers. An explicit --data replaces the defaults entirely;
+ * otherwise the nearest book's .story/story-sim is layered over them.
+ */
+function resolveCatalogLayers(options) {
+  if (options.values.data) return [];
+  const start = options.values.book || options.values.states || options.values.file
+    || options.values.out || options.values.settings || options.values.changes || options.values.path;
+  if (!start) return [];
+  const book = layoutLib.findBookRoot(start);
+  if (!book) return [];
+  const dir = bookCatalogDir(book);
+  return isDir(dir) ? [dir] : [];
+}
 
 function main(argv) {
   let options;
@@ -2765,7 +2948,7 @@ function main(argv) {
   }
   const command = options.positional[0];
   try {
-    const catalog = loadCatalog(options.data);
+    const catalog = loadCatalog(options.data, resolveCatalogLayers(options));
     if (command === 'migrate-keys') {
       const targets = [];
       if (typeof options.values.book === 'string') {
@@ -3110,12 +3293,18 @@ module.exports = {
   CATALOG_FILES,
   LEGACY_FIELD_NAMES,
   PERSON_REQUIRED_FIELDS,
+  DYNAMIC_TRAIT_KINDS,
+  RESOURCE_IDS,
   SimError,
   checkSchema,
   createSchemaContext,
   createDataSchemaContext,
   classifyDocumentPath,
   loadCatalog,
+  mergeCatalogItem,
+  mergeCatalogDocs,
+  bookCatalogDir,
+  resolveCatalogLayers,
   validateCatalog,
   validatePersonState,
   validatePersonDir,
@@ -3124,6 +3313,7 @@ module.exports = {
   generateNpc,
   migrateKeys,
   migrateLegacyKeys,
+  migratePersonStateShapes,
   newVolumePlan,
   seedPlanEvents,
   regenPlan,

@@ -1,6 +1,6 @@
 # Agent Note: 角色狀態容器（static_traits 與 dynamic_traits）
 
-Status: Proposed（第一批已完成；2026-12-13 製作人更正：intimacy 是角色之間的關係，改記在 relations，不進容器）
+Status: Implemented（第一批已完成；2026-12-13 製作人更正：intimacy 是角色之間的關係，改記在 relations，不進容器；2026-12-14 補上 resource kind、封閉聯集測試與舊 traits／skills 的形狀遷移）
 
 相關：`.agents/notes/proposed/architecture/2026-12-13-learned-skills.md`（技能等級制）。
 
@@ -45,6 +45,14 @@ Status: Proposed（第一批已完成；2026-12-13 製作人更正：intimacy �
 - 卷綱事件是 dynamic_traits 的推進來源：`plan apply` 套用事件 effects，見 `2026-12-13-story-sim-tracking-merge.md`。
 - 第二批（中風險）：刪掉頂層 `resources` 與 `faction`（已由 `dynamic_traits` 接管）；評估 `intimacy` 是否搬進容器，成年門檻與 `adult-only` 檢查必須原樣保留。
 - 不搬：`wishes` 是目標不是狀態；`abilities` 是天賦不是特質；`relations`、`history`、`secrets` 各有生命週期與參照規則。
+
+## 落地狀態
+
+- `DynamicTrait` 是封閉 `oneOf`；每個 branch 的 `kind` 是 `const`。測試比對 schema 的 kind 集合與驗證器 `DYNAMIC_TRAIT_KINDS` 完全相等，新增 kind 必須兩邊同時改。
+- `resource`：`id` 限 `money`／`power`／`influence`，`amount` 是整數；只有 `money` 可為負。`plan apply` 會把事件效果寫進 `dynamic_traits`，catalog 的 `resource:` 效果鍵用同一組 id（舊 demo 的 `wealth` 已改為 `money`）。
+- `job` 的 `employer` 與 `income` 都由驗證器檢查，不再只靠 schema。
+- 舊角色檔的 `traits`（字串或物件陣列）與 `skills`（陣列）由 `migrate-keys` 轉成 `static_traits` 與 `dynamic_traits`；舊的數值技能表（0..100 物件）拒絕自動轉換，因為無法回推 catalog 等級。
+- `PersonState` 沒有頂層 `resources` 或 `faction`；資源只存在 `dynamic_traits.resource`，派閥身分只存在 `dynamic_traits.faction-role`。
 
 ## Alternatives considered
 

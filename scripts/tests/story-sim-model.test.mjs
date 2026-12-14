@@ -552,12 +552,43 @@ describe("story-sim key migration", () => {
       assert.equal(migrated.schema_version, 1);
       assert.equal(migrated.appearance.height_cm, 165);
       assert.equal(migrated.appearance.weight_kg, 50);
+      assert.deepEqual(migrated.static_traits, []);
+      assert.deepEqual(migrated.dynamic_traits, []);
+      assert.equal("traits" in migrated, false);
+      assert.equal("skills" in migrated, false);
       assert.equal(JSON.parse(readFileSync(plan, "utf8")).chapter_start, 1);
 
       assert.equal(sim.migrateKeys([person, plan]).changed, 0);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("converts legacy traits and skills into the state containers", () => {
+    const doc = {
+      schema_version: 1,
+      character: "lin_wan",
+      name: "林晚",
+      age: 20,
+      traits: ["brave", { id: "loyal", awareness: "known" }],
+      skills: [{ id: "japanese", level: 1 }],
+      health: 100,
+      stress: 0,
+      relations: [],
+      secrets: [],
+      history: [],
+    };
+    sim.migratePersonStateShapes(doc);
+    assert.deepEqual(doc.static_traits, [{ id: "brave" }, { id: "loyal", awareness: "known" }]);
+    assert.deepEqual(doc.dynamic_traits, [{ kind: "skill", id: "japanese", level: 1 }]);
+    assert.equal("traits" in doc, false);
+    assert.equal("skills" in doc, false);
+    assert.equal(sim.migratePersonStateShapes(doc).length, 0);
+  });
+
+  it("refuses to guess a legacy numeric skill map", () => {
+    const doc = { character: "lin_wan", name: "林晚", age: 20, skills: { japanese: 40 } };
+    assert.throws(() => sim.migratePersonStateShapes(doc), /無法自動決定等級/);
   });
 });
 
@@ -742,6 +773,154 @@ describe("story-sim dynamic traits", () => {
     ];
     assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
   });
+
+  it("accepts resource entries through the schema and the validator", () => {
+    const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
+    npc.dynamic_traits = [
+      { kind: "resource", id: "money", amount: -50, since_chapter: 1 },
+      { kind: "resource", id: "power", amount: 10 },
+      { kind: "resource", id: "influence", amount: 0, awareness: "known", visibility: "public" },
+    ];
+    assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
+    const errors = [];
+    const context = sim.createDataSchemaContext(personSchema, join(dataDir, "person-state.schema.json"), dataDir);
+    sim.checkSchema(npc, personSchema, context, npc.character + ".json", errors);
+    assert.deepEqual(errors, []);
+  });
+
+  it("rejects malformed resource entries", () => {
+    const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
+    npc.dynamic_traits = [
+      { kind: "resource", id: "gold", amount: 1 },
+      { kind: "resource", id: "money", amount: 1.5 },
+      { kind: "resource", id: "power", amount: -1 },
+      { kind: "resource", id: "money", amount: 1 },
+      { kind: "resource", id: "money", amount: 2 },
+    ];
+    const messages = sim.validatePersonState(npc, catalog).errors.map((item) => item.message).join("\n");
+    assert.match(messages, /money、power 或 influence/);
+    assert.match(messages, /amount 必須是整數/);
+    assert.match(messages, /只有 money 可以為負/);
+    assert.match(messages, /重複/);
+  });
+
+  it("requires a job employer", () => {
+    const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
+    npc.dynamic_traits = [{ kind: "job", id: "clerk", income: 10 }];
+    assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => /employer/.test(item.message)));
+    npc.dynamic_traits = [{ kind: "job", id: "clerk", employer: "bookstore", income: 10 }];
+    assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
+  });
+
+  it("keeps the dynamic trait union closed to the kinds the validator knows", () => {
+    const schemaKinds = universalSchema.$defs.DynamicTrait.oneOf.map((branch) => {
+      const name = branch.$ref.split("/").pop();
+      return universalSchema.$defs[name].properties.kind.const;
+    });
+    assert.deepEqual(new Set(schemaKinds), new Set(sim.DYNAMIC_TRAIT_KINDS));
+  });
+});
+
+describe("story-sim per-book catalog", () => {
+  it("merges a book document over the defaults by id", () => {
+    const merged = sim.mergeCatalogDocs(
+      { kind: "traits", traits: [{ id: "a", name: "A" }, { id: "b", name: "B" }] },
+      { traits: [{ id: "b", name: "B2" }, { id: "c", name: "C" }] },
+    );
+    assert.deepEqual(merged.traits, [{ id: "a", name: "A" }, { id: "b", name: "B2" }, { id: "c", name: "C" }]);
+  });
+
+  it("removes a default item through remove_id_list and rejects a bad directive", () => {
+    const merged = sim.mergeCatalogDocs(
+      { kind: "traits", traits: [{ id: "a" }, { id: "b" }] },
+      { remove_id_list: ["a"], traits: [] },
+    );
+    assert.deepEqual(merged.traits, [{ id: "b" }]);
+    assert.equal("remove_id_list" in merged, false);
+
+    assert.throws(() => sim.mergeCatalogDocs(
+      { traits: [{ id: "a" }] },
+      { remove_id_list: ["nope"] },
+    ), /不存在/);
+    assert.throws(() => sim.mergeCatalogDocs(
+      { traits: [{ id: "a" }] },
+      { remove_id_list: ["a", "a"] },
+    ), /重複/);
+    assert.throws(() => sim.mergeCatalogDocs(
+      { traits: [{ id: "a" }], skills: [{ id: "a" }] },
+      { remove_id_list: ["a"] },
+    ), /多個清單/);
+    assert.throws(() => sim.mergeCatalogDocs(
+      { traits: [{ id: "a" }] },
+      { remove_id_list: ["a"], traits: [{ id: "a", name: "A2" }] },
+    ), /衝突/);
+  });
+
+  it("accepts remove_id_list in a book catalog document", () => {
+    const doc = { kind: "traits", schema_version: 1, traits: [], remove_id_list: ["brave"] };
+    const errors = [];
+    const context = sim.createDataSchemaContext(catalog.schema, join(dataDir, "catalog.schema.json"), dataDir);
+    sim.checkSchema(doc, catalog.schema, context, "traits.json", errors);
+    assert.deepEqual(errors, []);
+  });
+
+  it("resolves the book layer from a nested path and skips it for explicit --data", () => {
+    const dir = mkdtempSync(join(tmpdir(), "story-sim-book-"));
+    try {
+      const book = join(dir, "book");
+      const catalogDir = join(book, ".story", "story-sim");
+      const statesDir = join(book, "tracking", "personal");
+      mkdirSync(catalogDir, { recursive: true });
+      mkdirSync(statesDir, { recursive: true });
+      assert.deepEqual(sim.resolveCatalogLayers({ values: { states: statesDir } }), [catalogDir]);
+      assert.deepEqual(sim.resolveCatalogLayers({ values: { data: catalogDir, states: join(book, "tracking", "personal") } }), []);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("gives each book its own traits, skills and adult terms", () => {
+    const dir = mkdtempSync(join(tmpdir(), "story-sim-book-"));
+    try {
+      const book = join(dir, "book");
+      const catalogDir = join(book, ".story", "story-sim");
+      mkdirSync(catalogDir, { recursive: true });
+      mkdirSync(join(book, "tracking", "personal"), { recursive: true });
+      writeFileSync(join(catalogDir, "traits.json"), JSON.stringify({
+        kind: "traits",
+        schema_version: 1,
+        traits: [
+          { id: "brave", name: "勇敢（本書版）", group: "virtue" },
+          { id: "moon-blessed", name: "月庇", group: "supernatural" },
+          { id: "holding-hands", name: "手を繋ぐ", group: "adult:act", tags: ["adult"] },
+        ],
+      }, null, 2) + "\n");
+      writeFileSync(join(catalogDir, "skills.json"), JSON.stringify({
+        kind: "skills",
+        schema_version: 1,
+        skills: [{ id: "tea-ceremony", name: "茶道", group: "knowledge", levels: [{ level: 1, effect: "點茶" }] }],
+      }, null, 2) + "\n");
+
+      const layered = sim.loadCatalog(sim.DEFAULT_DATA_DIR, [catalogDir]);
+      assert.equal(layered.traitById.get("brave").name, "勇敢（本書版）");
+      assert.equal(layered.traitById.get("brave").opposite, "craven");
+      assert.ok(layered.traitIds.has("moon-blessed"));
+      assert.ok(layered.skillIds.has("tea-ceremony"));
+      assert.deepEqual(sim.validateCatalog(layered).errors, []);
+
+      const npc = sim.generateNpc(layered, { seed: 7, age: 18 });
+      npc.static_traits = [{ id: "holding-hands" }];
+      assert.ok(sim.validatePersonState(npc, layered).errors.some((item) => /成人術語不能當人格特質/.test(item.message)));
+      npc.static_traits = [];
+      npc.dynamic_traits = [
+        { kind: "fetish", id: "holding-hands", intensity: 20 },
+        { kind: "skill", id: "tea-ceremony", level: 1 },
+      ];
+      assert.deepEqual(sim.validatePersonState(npc, layered).errors, []);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("story-sim plan apply", () => {
@@ -765,6 +944,26 @@ describe("story-sim plan apply", () => {
     assert.ok(draft.static_traits.some((entry) => entry.id === "brave"));
     assert.ok(draft.dynamic_traits.some((entry) => entry.kind === "skill" && entry.id === "resolve"));
     assert.ok(result.applied.has(1));
+  });
+
+  it("applies a resource effect to a dynamic trait", () => {
+    const plan = sim.newVolumePlan({ chapters: 12 });
+    Object.assign(plan.slots[0], {
+      event_id: "evt-betrayal-chance",
+      source: "event",
+      name: "背叛誘惑",
+      slot_status: "edited",
+      chapter: 4,
+      cast: ["hero"],
+      option: "betray",
+    });
+    const result = sim.applyPlan(plan, catalog, [hero()]);
+    const draft = result.drafts.get("hero");
+    const power = draft.dynamic_traits.find((entry) => entry.kind === "resource" && entry.id === "power");
+    assert.equal(power.amount, 10);
+    assert.equal(power.since_chapter, 4);
+    assert.ok(result.changes.some((line) => /power 0 → 10/.test(line)));
+    assert.deepEqual(sim.validatePersonState(draft, catalog).errors, []);
   });
 
   it("requires an option when the event has several", () => {

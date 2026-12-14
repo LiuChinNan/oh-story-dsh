@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { describe, it } from "node:test";
 
+const require = createRequire(import.meta.url);
+const { XTAG_PATTERN, isXTagId } = require(resolve("packages/knowledge/oh-story/shared/scripts/x-tag.js"));
 const bundle = resolve("packages/knowledge/oh-story");
 
 function walk(dir) {
@@ -51,6 +54,19 @@ describe("schema consistency", () => {
         assert.deepEqual(item.fields, first.fields, `${name}: ${item.id} 與 ${first.id} 的欄位名不同；請改名或統一`);
       }
     }
+  });
+
+  it("keeps one x-tag identity across schemas and scripts", () => {
+    assert.equal(XTAG_PATTERN, "^[0-9a-f]{16}$");
+    assert.equal(schemas.get("oh-story/core/v1").$defs.XTagId.pattern, XTAG_PATTERN);
+    assert.equal(schemas.get("oh-story/concept/v1").$defs.XTagId.pattern, XTAG_PATTERN);
+    assert.equal(
+      schemas.get("oh-story/chronicle/v1").$defs.Entry.properties.concept_id.$ref,
+      "oh-story/core/v1#/$defs/XTagId",
+    );
+    assert.equal(isXTagId("0123456789abcdef"), true);
+    assert.equal(isXTagId("0123456789ABCDEF"), false);
+    assert.equal(isXTagId("fedcba98"), false);
   });
 
   it("shares one SettingsLogEntry definition", () => {

@@ -31,6 +31,7 @@
 - `kind` 值：`kebab-case`。
 - JSON Schema 的 `$defs`：`PascalCase`。
 - 一個概念一個詞；同義詞不算命名。
+- x-tag 身分：`XTagId` 是 16 位小寫十六進位；跨檔引用用 x-tag id，不用檔名或顯示名。多型引用用 `{kind, id}`，`id` 是目標自己的 id（需要時就是 x-tag id）。
 
 歷史例外：`story-sim` 曾用 camelCase 並以 `x-naming-exception` 豁免。現已全部改成 snake_case，`$` 前綴的 Markdown bridge 鍵也改成 `md_*`，沒有命名例外。
 

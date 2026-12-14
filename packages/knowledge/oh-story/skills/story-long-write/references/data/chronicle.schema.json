@@ -42,8 +42,7 @@
       "description": "一條生效紀錄：哪個概念、哪段時間、什麼效果。 / One effective record: which concept, which window, which effect.",
       "properties": {
         "concept_id": {
-          "type": "string",
-          "minLength": 1,
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
           "description": "來源概念檔的 x-tag id。 / The x-tag id of the source concept file."
         },
         "class": {

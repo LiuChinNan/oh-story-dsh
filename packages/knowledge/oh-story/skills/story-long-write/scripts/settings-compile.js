@@ -43,6 +43,7 @@ const path = require('node:path');
 
 const fsSafe = require('./fs-safe.js');
 const jsonSchema = require('./json-schema.js');
+const { isXTagId } = require('./x-tag.js');
 
 const CATEGORIES = ['world', 'character', 'fiction', 'asset'];
 const CONCEPT_DIR = 'concept';
@@ -53,13 +54,13 @@ const CHRONICLE_BASENAME = 'YEAR_MON_DATE';
 const AWARENESS = ['known', 'subconscious', 'denied'];
 const VISIBILITY = ['public', 'secret'];
 const APPLY_TARGETS = ['character', 'faction', 'species'];
-const XTAG_RE = /^[0-9a-f]{16}$/u;
 
 const DATA_DIR = path.join(__dirname, '..', 'references', 'data');
 const CHRONICLE_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'chronicle.schema.json'), 'utf8'));
 const CLASS_CHRONICLE_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'class-chronicle.schema.json'), 'utf8'));
 const PROJECTION_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'chronicle-projection.schema.json'), 'utf8'));
-const SCHEMA_REFS = { 'oh-story/chronicle/v1': CHRONICLE_SCHEMA };
+const CORE_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'core.schema.json'), 'utf8'));
+const SCHEMA_REFS = { 'oh-story/chronicle/v1': CHRONICLE_SCHEMA, 'oh-story/core/v1': CORE_SCHEMA };
 
 /** Validate before writing: an invalid chronicle never reaches the disk. */
 function assertDocumentSchema(schema, value, label) {
@@ -171,7 +172,7 @@ function parseApply(apply, label) {
     throw new SettingsCompileError(label + ' apply.target 必須是 ' + APPLY_TARGETS.join('/') + '：' + String(target));
   }
   for (const field of ['id', 'trait']) {
-    if (typeof apply[field] !== 'string' || !XTAG_RE.test(apply[field])) {
+    if (!isXTagId(apply[field])) {
       throw new SettingsCompileError(label + ' apply.' + field + ' 必須是 16 位小寫 x-tag id：' + String(apply[field]));
     }
   }
@@ -211,7 +212,7 @@ function parseConcept(raw, file) {
   if (!isObject(raw)) throw new SettingsCompileError(file + ' 必須是 JSON 物件');
   if (raw.schema_version !== 1) throw new SettingsCompileError(file + ' schema_version 必須是 1');
   if (raw.kind !== 'concept') throw new SettingsCompileError(file + ' kind 必須是 concept');
-  if (typeof raw.id !== 'string' || !XTAG_RE.test(raw.id)) throw new SettingsCompileError(file + ' id 必須是 16 位小寫 x-tag id');
+  if (!isXTagId(raw.id)) throw new SettingsCompileError(file + ' id 必須是 16 位小寫 x-tag id');
   const conceptClass = requireText(raw.class, file + ' class');
   if (!CLASS_RE.test(conceptClass)) throw new SettingsCompileError(file + ' class 不可含路徑分隔符');
   const name = requireText(raw.name, file + ' name');

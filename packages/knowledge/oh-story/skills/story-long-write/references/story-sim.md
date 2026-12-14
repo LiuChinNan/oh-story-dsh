@@ -64,6 +64,7 @@ node {skill 根}/scripts/story-sim.js reconcile --book {書目錄} --strict
   - `condition`：傷勢、詛咒、心結等，`severity` 1–5。
   - `job`：職務、雇主 `employer` 與 `income`；收入只記錄，不自動累加。
   - `faction-role`：派閥 id、`role`（leader／officer／member）與 `visibility`（public／secret）。同一個派閥只能有一個角色。
+  - `resource`：資源名稱 `money`／`power`／`influence` 與整數 `amount`；只有 `money` 可以為負，代表負債。
   - `student`：`stage`（high-school／university）與 `year`；高中 1–3，大學 1–4。
   - `place`：場景 id，必須存在於 places.json。
   - `region`：地理區域的自由 id；故事內的具體地點用 `place`。
@@ -72,7 +73,7 @@ node {skill 根}/scripts/story-sim.js reconcile --book {書目錄} --strict
   `place` 與 `region` 同一時間最多一個生效中（沒有 `until_chapter` 的條目）。每筆都可帶 `awareness`（自己知不知道）與 `visibility`（別人知不知道）。
 - abilities 與 dynamic_traits 的 skill 同名時（martial、intrigue、learning），`abilities.<id>` 是天賦、`dynamic_traits` 的 `skill` 是後天訓練，兩者分開記。
 - appearance：身高、體重、膚色、髮、眼、臉、身形（build）、聲音（voice）與可辨識特徵（marks）；三圍仍受成年門檻限制。
-- skills：能力值 0..100。
+- skills：技能目錄，每項有 group 與連續遞增的 levels（等級與效果）。
 - desires：欲望強度 0..100；事件的標籤會與欲望的 eventTags 對分。
 - intimacy：性欲類型，含四軸（感官、交換、禁忌、展演）與三層（核心、反差、隱藏）；只描述心理傾向，不描述行為。
 - calendar：固定時間事件（校園祭 10 月、文化祭 11 月、修學旅行 5 月、卒業旅行 6 月、期末考 1 月）與可選時間事件（約會、社團活動、全國比賽，各有可排窗口）。
@@ -83,6 +84,16 @@ node {skill 根}/scripts/story-sim.js reconcile --book {書目錄} --strict
 
 繼承：物種與派閥的特質是推導出來的，不複製進 `static_traits`。角色加入派閥（`faction-role`）就繼承該派閥的 `traits`，離開就自然失去；`effective --states` 會列出每項特質的來源（static、species:<id>、faction:<id>）。
 - events／decisions：事件與決策；relations：`target` 加 `attitude`（-100..100）、可選 `kind`（family／romance／alliance／rivalry／mentor／debt／other）；`kind=alliance` 時可帶 `alliance`（婚姻／防禦／進攻、接受度、義務、是否破裂）；成年角色可帶 `intimacy`（intimacy_profile、level、axes、layers），未滿 18 歲由 `adult-only` 硬擋。
+
+## 每書 catalog
+
+每本書可以在 `.story/story-sim/` 放自己的 catalog 檔，檔名與內建相同（traits.json、skills.json、events.json、decisions.json、desires.json、intimacy-profiles.json、calendar.json、factions.json、places.json、items.json、species.json）。只建要改的檔，不必整份複製。
+
+- 疊加規則：以 id 為鍵合併；同 id 的項目逐欄位深合併（陣列整個取代），新 id 追加。文件層級的其他欄位由書內版本覆蓋。
+- 每本書的 trait、skill 與 adult terms 因此各自獨立；adult terms 仍是在 traits.json 裡 group 為 `adult:<category>` 的條目。
+- 要移除內建項目時，在書內檔案加 `remove_id_list`：`{ "remove_id_list": ["craven"] }`。清單裡的 id 對 catalog 內所有帶 id 的項目生效；同一個 id 不能同時被覆蓋與移除，指向不存在的 id、重複 id，或同時出現在多個清單的 id 都會直接失敗，不會默默忽略。
+- `--data <dir>` 是整份取代，不做疊加，供測試或另一套 catalog 使用。
+- 書的位置由 `--book`、`--states`、`--file`、`--out`、`--settings`、`--changes` 或 `--path` 往上找到含 tracking／settings／chapters／outline 的資料夾。
 
 ## 成年門檻（硬規則）
 
@@ -97,7 +108,7 @@ node {skill 根}/scripts/story-sim.js reconcile --book {書目錄} --strict
 4. `plan accept --slot N` 接受一格；`plan reject --slot N --reason ...` 否決一格，事件會進 `rejected_events`，之後的 `plan regen` 永久避開。`plan regen` 會自動保留 accepted 的格子。
 5. 每格可以帶 `goal`（推進目標）、`emotion`（目標情緒）、`place`（場景 id）、`note`（作者指示）；`plan edit` 用 `--goal`、`--emotion`、`--place`、`--note` 設定。
 6. `plan brief --file ... --states tracking/personal` 把角色現況解析成人看得懂的名字、技能等級效果、渴望與已排節拍，直接當 AI 編劇的輸入。
-7. `plan apply --file ... --states tracking/personal` 把事件選項的 effects 套到 `cast` 的角色：技能升等級、特質進 `static_traits`、`stress`／`health` 加減；`--dry-run` 只印變更。已套用的格子標成 `applied`，重跑不會重複套用。
+7. `plan apply --file ... --states tracking/personal` 把事件選項的 effects 套到 `cast` 的角色：技能升等級、特質進 `static_traits`、資源加減進 `dynamic_traits` 的 `resource`、`stress`／`health` 加減；`--dry-run` 只印變更。已套用的格子標成 `applied`，重跑不會重複套用。
 8. 起始月存在計畫的 `start_month`；`plan regen` 換起始月時，保留的格子也會跟著重驗。
 9. `plan show` 檢視。驗證會擋固定事件錯月、月份倒退、事件重複與章節倒退。
 10. 驗證失敗的計畫不會寫檔。

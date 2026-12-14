@@ -9,6 +9,8 @@
  * Contract: docs/DATA-CONTRACT.md section 七 and the R-18 template note.
  */
 
+const { isXTagId } = require('./x-tag.js');
+
 /** Hard adult floor. Never a hint, never configurable per book. */
 const ADULT_MINIMUM_AGE = 18;
 
@@ -55,7 +57,7 @@ function adultAgeFindings(identityAge, personalAge) {
  */
 function factAddress(kind, xTag, id) {
   if (typeof kind !== 'string' || typeof xTag !== 'string' || typeof id !== 'string') return undefined;
-  if (!/^[a-z][a-z0-9-]*$/.test(kind) || !/^[0-9a-f]{16}$/.test(xTag) || id.trim() === '') return undefined;
+  if (!/^[a-z][a-z0-9-]*$/.test(kind) || !isXTagId(xTag) || id.trim() === '') return undefined;
   return kind + ':' + xTag + '/' + id.trim();
 }
 
