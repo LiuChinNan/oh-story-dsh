@@ -360,21 +360,17 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "gate"
+        "adult_only"
       ],
       "description": "成人向設定的入口：門檻、慢變檔案與歷史。 / The adult settings entry: gate, slow-changing profile and history.",
       "properties": {
-        "gate": {
-          "$ref": "#/$defs/AdultGate",
-          "description": "成年門檻，任何成人內容都先過這一關。 / The adult gate every adult entry passes first."
+        "adult_only": {
+          "const": true,
+          "description": "標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。 / Marks the data as adult-only so tools and interfaces can hide it or gate it."
         },
-        "profile": {
-          "$ref": "#/$defs/AdultProfile",
+        "attributes": {
+          "$ref": "#/$defs/AdultAttributes",
           "description": "成人向的慢變設定。 / Slow-changing adult settings."
-        },
-        "history": {
-          "$ref": "#/$defs/AdultExperience",
-          "description": "過去的經驗與伴侶紀錄。 / Past experience and partners."
         }
       }
     },
@@ -420,28 +416,6 @@
             "type": "string"
           },
           "description": "角色身上可辨識的標記，例如傷痕、刺青、痣或飾品。 / Recognizable marks on a character, such as scars, tattoos, moles or accessories."
-        }
-      }
-    },
-    "AdultExperience": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "partners": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "角色的伴侶數量，只用來保持一致，不用來評價。 / The number of a character's partners, kept for consistency rather than judgement."
-        },
-        "first_time": {
-          "type": "boolean",
-          "description": "是否為角色的第一次，會影響描寫與後果。 / Whether this is the character's first time, which changes the depiction and consequences."
-        },
-        "history": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "按時間排列的過往事件，用來解釋現在的狀態而不是取代它。 / Past events in time order, used to explain the present rather than replace it."
         }
       }
     },
@@ -521,48 +495,28 @@
         }
       }
     },
-    "AdultGate": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "adult_only"
-      ],
-      "description": "成年門檻。這是硬規則，不是可獲得或失去的特質；年齡由 identity.age 與個人狀態的 age 交叉驗證。 / The adult gate. A hard rule, not a trait that can be gained or lost; age is cross-checked from identity.age and the personal state age.",
-      "properties": {
-        "adult_only": {
-          "const": true,
-          "description": "標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。 / Marks the data as adult-only so tools and interfaces can hide it or gate it."
-        }
-      }
-    },
-    "AdultProfile": {
+    "AdultAttributes": {
       "type": "object",
       "additionalProperties": false,
       "description": "成人向的慢變設定：身體、界線、線索與註記。會隨章節改變的項目放 dynamic_traits。 / Slow-changing adult settings: body, limits, cues and notes. Things that change per chapter belong in dynamic_traits.",
       "properties": {
-        "rating": {
-          "enum": [
-            "r18",
-            "explicit"
-          ],
-          "description": "分級：一般向或成人向，決定誰能看到。 / The rating: general or adult, deciding who may see it."
-        },
         "body": {
           "$ref": "#/$defs/AdultBody",
           "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
         },
         "sensitivity": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SenseEntry"
           },
-          "description": "身體或心理對刺激的敏感度，0 到 100。 / Physical or psychological sensitivity to a stimulus, from 0 to 100."
+          "description": "身體或心理對刺激的敏感度，每項記值、本人是否知道，以及誰能察覺。 / Sensitivity to a stimulus, each entry recording the value, whether the character knows it, and who can perceive it."
         },
         "cues": {
-          "$ref": "#/$defs/AdultCues",
-          "description": "勾起或抑制欲望的線索。 / Cues that arouse or inhibit desire."
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CueEntry"
+          },
+          "description": "勾起或抑制慾望的線索，每項記本人是否知道，以及誰能察覺。 / Cues that arouse or inhibit desire, each recording whether the character knows it and who can perceive it."
         },
         "limits": {
           "type": "array",
@@ -581,24 +535,62 @@
         }
       }
     },
-    "AdultCues": {
+    "SenseEntry": {
       "type": "object",
       "additionalProperties": false,
-      "description": "勾起或抑制欲望的線索，成對讀才有意義。 / Cues that arouse or inhibit desire, meaningful as a pair.",
+      "required": [
+        "id",
+        "level"
+      ],
+      "description": "一項敏感度：部位或刺激來源、0 到 100 的值、知情範圍。 / One sensitivity: a body part or stimulus, a value from 0 to 100, and who knows.",
       "properties": {
-        "excitation": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "讓角色被勾起欲望的感官或情境線索。 / The sensory or situational cues that arouse a character."
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "部位或刺激來源的 id，例如 neck。 / The body part or stimulus id, such as neck."
         },
-        "inhibition": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "讓角色退縮或抗拒的原因，和 excitation 一起讀才完整。 / What makes a character withdraw or resist, read together with excitation to be complete."
+        "awareness": {
+          "$ref": "oh-story/core/v1#/$defs/Awareness",
+          "description": "本人知不知道這項敏感度；「誰知道」記在 knowledge 或 secret，不放在這裡。 / Whether the character knows about this sensitivity; who else knows lives in knowledge or secret, not here."
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "敏感度，0 到 100。 / The sensitivity, from 0 to 100."
+        }
+      }
+    },
+    "CueEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "text"
+      ],
+      "description": "一條線索：會勾起或抑制慾望，並記知情範圍。 / One cue that arouses or inhibits desire, with who knows.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "線索的穩定 id，讓 knowledge 或 secret 可以指向它。 / A stable cue id that knowledge or secret can point at."
+        },
+        "kind": {
+          "enum": [
+            "excitation",
+            "inhibition"
+          ],
+          "description": "勾起慾望或讓人退縮。 / Whether it arouses or makes the character withdraw."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "線索原文。 / The cue as written."
+        },
+        "awareness": {
+          "$ref": "oh-story/core/v1#/$defs/Awareness",
+          "description": "本人知不知道這條線索；「誰知道」記在 knowledge 或 secret，不放在這裡。 / Whether the character knows this cue; who else knows lives in knowledge or secret, not here."
         }
       }
     }

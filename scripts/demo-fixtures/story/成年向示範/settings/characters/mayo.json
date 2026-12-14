@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "kind": "character",
+  "id": "mayo",
+  "sections": {
+    "identity": {
+      "name": "真昼",
+      "slug": "mayo",
+      "role": "supporting",
+      "age": 29,
+      "gender": "female"
+    },
+    "adult": {
+      "adult_only": true,
+      "attributes": {
+        "sensitivity": [
+          {
+            "id": "neck",
+            "level": 70,
+            "awareness": "known"
+          }
+        ],
+        "cues": [
+          {
+            "id": "c1",
+            "kind": "excitation",
+            "text": "雨聲與低語",
+            "awareness": "known"
+          },
+          {
+            "id": "c2",
+            "kind": "inhibition",
+            "text": "有人在場",
+            "awareness": "known"
+          }
+        ],
+        "limits": [
+          "暴力"
+        ]
+      }
+    }
+  }
+}

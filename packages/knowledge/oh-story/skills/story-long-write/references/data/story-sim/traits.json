@@ -421,6 +421,40 @@
         "skill:resolve": 1,
         "event:decision": 5
       }
+    },
+    {
+      "id": "kiss",
+      "name": "キス",
+      "group": "adult:act",
+      "tags": [
+        "adult",
+        "口交"
+      ]
+    },
+    {
+      "id": "caress",
+      "name": "愛撫",
+      "group": "adult:act",
+      "tags": [
+        "adult"
+      ]
+    },
+    {
+      "id": "manual",
+      "name": "手淫",
+      "group": "adult:act",
+      "tags": [
+        "adult"
+      ]
+    },
+    {
+      "id": "bondage",
+      "name": "拘束",
+      "group": "adult:practice",
+      "tags": [
+        "adult",
+        "繩縛"
+      ]
     }
   ],
   "schema_version": 1

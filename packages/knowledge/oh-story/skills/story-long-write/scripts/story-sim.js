@@ -62,6 +62,11 @@ const CATALOG_FILES = {
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
+
+/** Adult terms live in the trait catalog under an `adult:` group. */
+function isAdultTerm(trait) {
+  return typeof trait?.group === 'string' && trait.group.startsWith('adult:');
+}
 const MANUSCRIPT_PATH_RE = /(^|\/)(chapters\/[^/]+\.md|manuscript\.md)$/;
 const EFFECT_PREFIXES = new Set(['trait', 'skill', 'relation', 'resource']);
 const SCALAR_EFFECTS = new Set(['stress', 'health']);
@@ -793,6 +798,8 @@ function validateCatalog(catalog) {
   const used = referencedIds(catalog);
   for (const trait of catalog.traits) {
     if (trait.group === '美德' || trait.group === '惡行') continue;
+    // Adult terms are vocabulary for chapter-card term_id, not event-driven traits.
+    if (isAdultTerm(trait)) continue;
     if (!used.traits.has(trait.id)) collect(warnings, 'unused', 'traits/' + trait.id, '沒有任何事件或決策引用');
   }
   for (const skill of catalog.skills) {
@@ -1182,6 +1189,10 @@ function validatePersonState(state, catalog) {
           collect(errors, 'unknown-ref', entryWhere, '未知場景：' + entry.id);
         }
       } else if (entry.kind === 'fetish') {
+        const term = catalog.traitById.get(entry.id);
+        if (term === undefined || !isAdultTerm(term)) {
+          collect(errors, 'unknown-ref', entryWhere, '未知成人術語：' + entry.id);
+        }
         if (!isInt(entry.intensity) || entry.intensity < 0 || entry.intensity > 100) {
           collect(errors, 'schema', entryWhere, 'fetish 的 intensity 必須是 0..100 的整數');
         }
@@ -1209,6 +1220,7 @@ function validatePersonState(state, catalog) {
       }
       const id = entry.id;
       if (!catalog.traitIds.has(id)) collect(errors, 'unknown-ref', where + '.static_traits', '未知特質：' + id);
+      else if (isAdultTerm(catalog.traitById.get(id))) collect(errors, 'schema', where + '.static_traits', '成人術語不能當人格特質：' + id);
       if (seen.has(id)) collect(errors, 'duplicate', where + '.static_traits', '特質重複：' + id);
       seen.add(id);
       if (entry.awareness !== undefined && !AWARENESSES.has(entry.awareness)) {
@@ -1484,7 +1496,7 @@ function generateNpc(catalog, options = {}) {
   const slug = options.slug || ('npc-' + seed.toString(36) + '-' + randInt(rng, 100, 999));
 
   const traits = [];
-  for (const trait of shuffle(rng, catalog.traits)) {
+  for (const trait of shuffle(rng, catalog.traits.filter((item) => !isAdultTerm(item)))) {
     if (traits.length >= 3) break;
     if (trait.opposite && traits.some((entry) => entry.id === trait.opposite)) continue;
     traits.push({ id: trait.id, awareness: 'known', visibility: 'public' });
@@ -1698,7 +1710,7 @@ function regenPlan(plan, catalog, people, keepSet, seed, startMonth) {
   const pool = shuffle(rng, candidatePool(catalog));
   const fixed = new Set(keepSet);
   for (const slot of plan.slots) {
-    if (slot.status === 'accepted') fixed.add(slot.index);
+    if (slot.slot_status === 'accepted') fixed.add(slot.index);
   }
   const used = new Set(
     plan.slots.filter((slot) => fixed.has(slot.index) && slot.event_id).map((slot) => slot.event_id),
@@ -1762,7 +1774,7 @@ function seedPlanEvents(plan, catalog, eventIds, startMonth) {
     slot.source = entry.calendar ? 'calendar' : 'event';
     slot.name = (entry.calendar || entry.event).name;
     slot.month = monthForSlot(candidate, slot, startMonth);
-    slot.status = 'edited';
+    slot.slot_status = 'edited';
   });
   return plan;
 }
@@ -1837,8 +1849,8 @@ function validatePlan(plan, catalog) {
     if (slot.place !== undefined && slot.place !== null && !catalog.placeIds.has(slot.place)) {
       collect(errors, 'unknown-ref', where, '未知場景：' + slot.place);
     }
-    if (slot.status === 'accepted' && !slot.event_id) {
-      collect(errors, 'schema', where, slot.status + ' 的格子必須有事件');
+    if (slot.slot_status === 'accepted' && !slot.event_id) {
+      collect(errors, 'schema', where, slot.slot_status + ' 的格子必須有事件');
     }
     if (event) {
       const optionIds = new Set((event.options || []).map((option) => option.id));
@@ -1940,7 +1952,7 @@ function editSlot(plan, catalog, options = {}) {
   for (const field of ['goal', 'emotion', 'place', 'note']) {
     if (options[field] !== undefined) slot[field] = options[field];
   }
-  slot.status = 'edited';
+  slot.slot_status = 'edited';
   return slot;
 }
 
@@ -2096,7 +2108,7 @@ function applyPlan(plan, catalog, people) {
   const warnings = [];
   const applied = new Set();
   for (const slot of plan.slots) {
-    if (!slot.event_id || slot.status === 'empty' || slot.status === 'applied') continue;
+    if (!slot.event_id || slot.slot_status === 'empty' || slot.slot_status === 'applied') continue;
     const event = catalog.eventById.get(slot.event_id);
     if (!event) continue;
     const cast = Array.isArray(slot.cast) ? slot.cast : [];
@@ -2171,7 +2183,7 @@ function findSlot(plan, index) {
 function acceptSlot(plan, index) {
   const slot = findSlot(plan, index);
   if (!slot.event_id) throw new SimError('slot ' + index + ' 還沒有事件');
-  slot.status = 'accepted';
+  slot.slot_status = 'accepted';
   return slot;
 }
 
@@ -2179,7 +2191,7 @@ function acceptSlot(plan, index) {
 function rejectSlot(plan, index, reason) {
   if (typeof reason !== 'string' || !reason.trim()) throw new SimError('plan reject 需要 --reason');
   const slot = findSlot(plan, index);
-  slot.status = 'rejected';
+  slot.slot_status = 'rejected';
   if (slot.event_id && !(plan.rejected_events || []).some((item) => item.event_id === slot.event_id)) {
     if (!Array.isArray(plan.rejected_events)) plan.rejected_events = [];
     plan.rejected_events.push({ event_id: slot.event_id, reason: reason.trim() });
@@ -2272,7 +2284,7 @@ function buildBrief(plan, catalog, people) {
   for (const slot of plan.slots) {
     if (!slot.event_id && !slot.goal) continue;
     lines.push('  ' + slot.index + '  第' + slot.chapter + '章  ' + (isInt(slot.month) ? slot.month + '月' : '--月')
-      + '  [' + slot.status + ']  ' + (slot.name || '')
+      + '  [' + slot.slot_status + ']  ' + (slot.name || '')
       + (slot.goal ? ' → ' + slot.goal : '') + (slot.emotion ? '／' + slot.emotion : '')
       + (slot.place ? ' @' + slot.place : ''));
   }
@@ -2538,7 +2550,7 @@ function formatPlan(plan) {
     lines.push(
       ' ' + String(slot.index).padStart(2, '0')
       + '  第' + String(slot.chapter).padStart(3, '0') + '章  ' + time
-      + '  ' + String(slot.status).padEnd(9)
+      + '  ' + String(slot.slot_status).padEnd(9)
       + '  ' + (slot.name || '（空）')
       + (slot.score ? '  score ' + slot.score : '')
       + (slot.reason ? '  ' + slot.reason : ''),
@@ -3033,7 +3045,7 @@ function main(argv) {
           fsSafe.writeAtomic(path.join(statesDir, slug + '.json'), JSON.stringify(draft, null, 2) + '\n');
         }
         for (const slot of plan.slots) {
-          if (result.applied.has(slot.index)) slot.status = 'applied';
+          if (result.applied.has(slot.index)) slot.slot_status = 'applied';
         }
         const after = savePlanChecked(file, plan, catalog);
         process.stdout.write('  已更新 ' + result.drafts.size + ' 個角色、' + result.applied.size

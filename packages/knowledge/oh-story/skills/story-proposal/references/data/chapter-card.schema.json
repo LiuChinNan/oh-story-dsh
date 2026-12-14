@@ -95,6 +95,10 @@
         "title": {
           "$ref": "oh-story/core/v1#/$defs/Text",
           "description": "顯示用的標題，人可以換，但 id 不跟著換。 / A display title, which people may change while the id stays fixed."
+        },
+        "adult": {
+          "$ref": "#/$defs/AdultCard",
+          "description": "這一章的成人向註記：同意、高潮、事後與警告；參與者與場景沿用本章的 cast 與 beat。 / The adult annotations for this chapter: consent, climax, aftercare and warnings; cast and beats come from the chapter itself."
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
@@ -124,6 +128,10 @@
         "reveal": {
           "type": "string",
           "description": "揭示：誰在什麼時候知道，以及用什麼方式知道。 / Reveal: who learns what, when, and by what means."
+        },
+        "adult": {
+          "$ref": "#/$defs/AdultBeat",
+          "description": "這一拍的成人向註記，只記術語與感官，不寫整段文字。 / Adult annotations for this beat: term and sensation only, never the whole passage."
         }
       }
     },
@@ -181,6 +189,107 @@
           "type": "integer",
           "minimum": 0,
           "description": "允許的最大值，含邊界。 / The largest allowed value, inclusive."
+        }
+      }
+    },
+    "AdultCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "成人向章節註記，與章卡的 cast、beats 共用，不另存一份場景。 / Adult chapter annotations sharing the card cast and beats instead of storing a second scene.",
+      "properties": {
+        "consent": {
+          "$ref": "#/$defs/AdultConsent",
+          "description": "同意狀態與證據。 / The consent status and its evidence."
+        },
+        "climax": {
+          "$ref": "#/$defs/AdultClimax",
+          "description": "高潮的記錄。 / The climax record."
+        },
+        "aftercare": {
+          "type": "string",
+          "minLength": 1,
+          "description": "事後照護：角色在場景後做了什麼，讓情緒落地。 / Aftercare: what the characters do afterwards so the emotion lands."
+        },
+        "narrative_function": {
+          "type": "string",
+          "minLength": 1,
+          "description": "這場親密在故事裡的功能，例如權力翻轉或信任建立。 / What the intimacy does in the story, such as a power shift or building trust."
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "要提醒讀者的內容警告。 / Content warnings for the reader."
+        }
+      }
+    },
+    "AdultConsent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model"
+      ],
+      "description": "同意狀態；小說可以寫模糊或非自願，但必須標記而不是默認。 / The consent status; fiction may depict dubious or non-consent, but it must be marked rather than assumed.",
+      "properties": {
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "description": "文本中的同意證據或作者註記。 / The in-text evidence of consent or an author note."
+        },
+        "model": {
+          "enum": [
+            "negotiated",
+            "dubious",
+            "nonconsent_fiction"
+          ],
+          "description": "同意模型：協商、模糊，或虛構非自願；不是進行中的狀態。 / The consent model: negotiated, dubious or fictional non-consent; not a live status."
+        }
+      }
+    },
+    "AdultBeat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "term_id"
+      ],
+      "description": "一拍成人向內容的術語與感官標記。 / The term and sensation markers of one adult beat.",
+      "properties": {
+        "term_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "指向 adult-terms 的術語 id。 / A term id from adult-terms."
+        },
+        "sensation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "感官描寫的關鍵詞，不是完整句子。 / Keywords of the sensation, not a full sentence."
+        }
+      }
+    },
+    "AdultClimax": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "高潮的記錄：誰、幾次、之後發生什麼。 / The climax record: who, how many times, and what follows.",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "次數，用來核對而不是當成內容。 / The count, used to reconcile rather than as content."
+        },
+        "character_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "涉及的角色 id。 / The character ids involved."
+        },
+        "aftermath": {
+          "type": "string",
+          "minLength": 1,
+          "description": "高潮之後的第一個動作或畫面。 / The first action or image after the climax."
         }
       }
     }

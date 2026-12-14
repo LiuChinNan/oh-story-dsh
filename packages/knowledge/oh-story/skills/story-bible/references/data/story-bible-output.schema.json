@@ -7,7 +7,7 @@
   "required": [
     "schema_version",
     "kind",
-    "status",
+    "run_status",
     "summary"
   ],
   "properties": {
@@ -19,7 +19,7 @@
       "const": "story-bible-output",
       "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
-    "status": {
+    "run_status": {
       "enum": [
         "ok",
         "needs_input",

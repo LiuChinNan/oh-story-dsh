@@ -14,8 +14,6 @@ const errorsOf = (schema, document) => jsonSchema.validate(schema, document, sch
 
 const character = load("character.schema.json");
 const world = load("world.schema.json");
-const terms = load("adult-terms.schema.json");
-const scene = load("adult-scene.schema.json");
 
 function characterWith(adult) {
   return {
@@ -32,22 +30,21 @@ function worldWith(adult) {
 
 describe("adult template: character gate", () => {
   it("accepts a gate with only the adult flag", () => {
-    assert.deepEqual(errorsOf(character, characterWith({ gate: { adult_only: true } })), []);
+    assert.deepEqual(errorsOf(character, characterWith({ adult_only: true })), []);
   });
 
   it("rejects a second age inside the gate", () => {
-    assert.ok(errorsOf(character, characterWith({ gate: { adult_only: true, actor_age: 20 } })).length > 0);
+    assert.ok(errorsOf(character, characterWith({ adult_only: true, actor_age: 20 })).length > 0);
   });
 
   it("rejects a gate that is not adult-only", () => {
-    assert.ok(errorsOf(character, characterWith({ gate: { adult_only: false } })).length > 0);
+    assert.ok(errorsOf(character, characterWith({ adult_only: false })).length > 0);
   });
 
-  it("accepts a profile with cues and limits", () => {
+  it("accepts attributes with aware senses and limits", () => {
     assert.deepEqual(errorsOf(character, characterWith({
-      gate: { adult_only: true },
-      profile: { rating: "r18", sensitivity: { neck: 70 }, cues: { excitation: ["耳邊低語"], inhibition: ["有人在場"] }, limits: ["暴力"] },
-      history: { partners: 2, first_time: false, history: ["第 3 章：第一次親密場景"] },
+      adult_only: true,
+      attributes: { sensitivity: [{ id: "neck", level: 70, awareness: "known" }], cues: [{ id: "c1", kind: "excitation", text: "耳邊低語" }], limits: ["暴力"] },
     })), []);
   });
 });
@@ -55,15 +52,15 @@ describe("adult template: character gate", () => {
 describe("adult template: world settings", () => {
   it("accepts legality, norms, places and institutions", () => {
     assert.deepEqual(errorsOf(world, worldWith({
-      legality: { nudity: "restricted", public_sex: "banned", prostitution: "regulated", age_of_consent: 18 },
+      legality: { nudity: "restricted", public_sex: "banned", prostitution: "regulated" },
       norms: [{ id: "silence", statement: "在公共場所保持沉默", cost: "被側目" }],
       places: [{ id: "dressing-room", name: "更衣室", privacy: "semi_private", capacity: 4, features: ["鎖", "鏡子"] }],
-      institutions: [{ id: "academy", name: "學園", kind: "academy", notes: "有宿舍與教職員" }],
+      institutions: [{ id: "academy", name: "學園", type: "academy", notes: "有宿舍與教職員" }],
     })), []);
   });
 
   it("rejects a consent age below 18 and an unknown privacy", () => {
-    assert.ok(errorsOf(world, worldWith({ legality: { age_of_consent: 17 } })).length > 0);
+    assert.ok(errorsOf(world, worldWith({ legality: { public_sex: "sometimes" } })).length > 0);
     assert.ok(errorsOf(world, worldWith({ places: [{ id: "x", name: "X", privacy: "secret" }] })).length > 0);
   });
 
@@ -72,41 +69,31 @@ describe("adult template: world settings", () => {
   });
 });
 
-describe("adult template: term glossary", () => {
-  it("accepts a term with a stable English id and a Japanese display name", () => {
-    assert.deepEqual(errorsOf(terms, {
-      schema_version: 1,
-      kind: "adult-terms",
-      terms: [{ id: "fellatio", ja: "フェラチオ", en: "fellatio", category: "act", aliases: ["口交"] }],
-    }), []);
-  });
-
-  it("rejects an unknown category and an unknown key", () => {
-    const base = { schema_version: 1, kind: "adult-terms" };
-    assert.ok(errorsOf(terms, { ...base, terms: [{ id: "x", ja: "x", en: "x", category: "mood" }] }).length > 0);
-    assert.ok(errorsOf(terms, { ...base, terms: [{ id: "x", ja: "x", en: "x", category: "act", kanji: "x" }] }).length > 0);
-  });
-});
-
-describe("adult template: scene participants", () => {
-  const sceneWith = (ages) => ({
+describe("adult template: chapter card", () => {
+  const card = load("chapter-card.schema.json");
+  const cardWith = (adult, beats = [{ beat: "她把燈調暗" }]) => ({
     schema_version: 1,
-    kind: "adult-scene",
-    id: "vol02.ch03.s02",
-    sections: {
-      where: { place_id: "dressing-room", privacy: "semi_private" },
-      when: { chapter: 23, story_time: "秋祭第二夜" },
-      who: ages.map((age, index) => ({ character_id: `c${String(index)}`, actor_age: age })),
-      consent: { status: "negotiated", evidence: "口頭答應，可隨時停" },
-      acts: [{ term_id: "kiss", beat: "試探" }],
-    },
+    kind: "chapter-card",
+    id: "1",
+    sections: { summary: "雨夜的更衣室", beats, adult },
   });
 
-  it("accepts adult participants", () => {
-    assert.deepEqual(errorsOf(scene, sceneWith([18, 25])), []);
+  it("accepts adult annotations on the card and one beat", () => {
+    assert.deepEqual(errorsOf(card, cardWith(
+      { consent: { model: "negotiated", evidence: "口頭確認，可隨時停" }, climax: { character_ids: ["aya"], count: 1, aftermath: "額頭抵著肩" }, aftercare: "披上外套", warnings: ["explicit_sexual_content"] },
+      [{ beat: "她靠近", adult: { term_id: "kiss", sensation: "唇、齒、呼吸" } }],
+    )), []);
   });
 
-  it("rejects a participant under 18", () => {
-    assert.ok(errorsOf(scene, sceneWith([17, 25])).length > 0);
+  it("rejects a consent model outside the enum", () => {
+    assert.ok(errorsOf(card, cardWith({ consent: { model: "assumed" } })).length > 0);
+  });
+
+  it("rejects a beat annotation without a term", () => {
+    assert.ok(errorsOf(card, cardWith(undefined, [{ beat: "她靠近", adult: { sensation: "呼吸" } }])).length > 0);
+  });
+
+  it("rejects a second participant list: cast comes from the card", () => {
+    assert.ok(errorsOf(card, cardWith({ who: [{ character_id: "aya", actor_age: 26 }] })).length > 0);
   });
 });

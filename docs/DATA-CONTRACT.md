@@ -56,10 +56,11 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 - 大綱：`book-outline`、`volume-outline`、`chapter-card`、`scene-plan`。
 - 追蹤：`tracking-state`（外部主帳）、`tracking-context`、`tracking-foreshadow`、`tracking-record`、`tracking-character`、`tracking-timeline`、`tracking-event`、`tracking-knowledge`、`tracking-secret`、`tracking-promise`、`tracking-relation`、`tracking-character-state`、`tracking-open-thread`。
 - 書級狀態：`book-config`、`candidate`、`settings-log`、`proposal`。
-- 成人向：`adult-scene`。
 - Skill I/O：每個 `story*` skill 的 `<skill>-input` 與 `<skill>-output`。
 
 每份 schema 在擁有它的 skill 的 `references/data/`；共用 schema 由 `shared/` 分發。
+
+追蹤 address 文件的 `sections.status` 是刻意多型：欄位名相同，enum 由 `kind` 決定（事件、未結事項、承諾、秘密各有生命週期）。通用程式可以統一讀取，讀者只需看該 kind 的 schema。
 
 完整 kind 清單與 schema 位置見 `docs/reference/kinds.md`（由 `scripts/build-kind-inventory.mjs` 產生，`pnpm docs:kinds:check` 防漂移）。
 
@@ -78,13 +79,17 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 
 ## 七、成人向模板
 
-- 書級：`premise.adult_profile`，含 `rating`、`audience`、`warnings`、`consent_model`、`language`、`all_actors_adult`。
-- 角色：`character.adult`，`gate` 只有成年布林；年齡由 `identity.age` 與個人狀態 `age` 交叉驗證（時間跳躍後 state 可大於起點）。`profile` 含 `body`、`sensitivity`、`cues`、`limits` 等，`history` 記經驗；`fetish` 走 `dynamic_traits` 的 `fetish` kind。
-- 世界：`world.adult`，含 `legality`（同意年齡不得低於 18）、`norms`、`places`、`institutions`。
-- 術語：`adult-terms`，每筆有穩定的英文 `id`、日文顯示名 `ja` 與分類 `body`／`act`／`position`／`prop`／`place`／`practice`。
-- 場景：`adult-scene`，參與者的 `actor_age` 必須 >= 18。
+- 書級：`premise.adult_profile`，含 `rating`、`audience`、`warnings`、`consent_model`，以及唯一的門檻 `adult_only`。語言沿用書的 `spec_language`，不另存一份。
+- 角色：`character.adult`，唯一的門檻是 `adult_only`；年齡由 `identity.age` 與個人狀態 `age` 交叉驗證（時間跳躍後 state 可大於起點）。`attributes` 含 `body`、`sensitivity`、`cues`、`limits` 等；敏感度與線索每項都記 `awareness`；誰知道是 n-m，記在 `tracking-knowledge`／`tracking-secret`，`fact_id` 用 `sensitivity:<x-tag>/<part>` 或 `cue:<x-tag>/<id>` 定址；跨檔引用一律用 x-tag id，不用檔名或顯示名，逐章經驗記在 `tracking/personal` 的 `history`；`fetish` 走 `dynamic_traits` 的 `fetish` kind。
+- 世界：`world.adult`，含 `legality`、`norms`、`places`、`institutions`；同意年齡不由世界設定調低，工具固定以 18 歲為硬門檻。
+- 術語：不另建 kind；成人術語是 story-sim trait catalog 的一員，`group` 以 `adult:` 開頭，`name` 是日文顯示名，`id` 是穩定英文鍵。
+- 章節：`chapter-card` 的 `beats[].adult` 記術語與感官，`sections.adult` 記同意、高潮、事後與警告；`cast` 就是參與者，不另存第二份名單。
 
-硬門檻有兩層：schema 的 `minimum: 18`，以及 `story-bible check` 的 `adult-minor`／`adult-age-mismatch`。所有涉及親密的角色都是成年虛構角色。
+可見性分兩級：每個 trait 都有一個粗粒度的 `visibility`（public／secret）；只有重要事實才進 `tracking-knowledge`／`tracking-secret` 的 n-m 名單（`holders`／`hidden_from`）。不要再加行內的 `visible_to` 或 `secret_traits` 陣列，那會是第三份表示。
+
+硬門檻有兩層：`adult_only: true` 與 `story-bible check` 的 `adult-minor`／`adult-age-mismatch`（年齡取個人狀態，其次 identity，必須 >= 18）。所有涉及親密的角色都是成年虛構角色。
+
+逐欄位說明與所有 enum 見 `docs/reference/adult-template.md`（由 `scripts/build-adult-template-doc.mjs` 從 schema 產生，`pnpm docs:adult:check` 防漂移）。
 
 設計理由與完整模板見 `.agents/notes/proposed/architecture/2026-12-13-r18-japanese-novel-template.md`。
 
@@ -108,8 +113,8 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 1. 把作者需求整理成 input JSON。
 2. 缺欄位、型別錯或值不在 enum 時逐項詢問，不猜。
 3. 用 `json-schema.js` 驗證；不通過就停。
-4. 只輸出 output JSON；缺資訊時 `status: needs_input` 並列 `questions`。
-5. 會改到書的結果（正文或任何 state）先寫成 `story-proposal`，`output.proposal_id` 指向它，`status: pending_accept`；作者 accept 後才套用。
+4. 只輸出 output JSON；缺資訊時 `run_status: needs_input` 並列 `questions`。
+5. 會改到書的結果（正文或任何 state）先寫成 `story-proposal`，`output.proposal_id` 指向它，`run_status: pending_accept`；作者 accept 後才套用。
 6. 是否改到書由 skill 目錄下的 `scripts/classify-change.mjs` 判定，不靠逐字閱讀。
 
 `classify-change.mjs` 是純函式，輸出固定排序的 `{ schema, mutates, proposal_required, categories, reasons }`。

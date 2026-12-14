@@ -81,9 +81,9 @@ describe("knowledge report", () => {
     assert.equal(report.schema, "knowledge-report/v1");
     assert.equal(report.chapter, 3);
     assert.deepEqual(report.truth.map((item) => item.id), ["T001", "T002"]);
-    assert.deepEqual(report.characters.map((item) => item.id), ["主角", "配角"]);
-    assert.deepEqual(report.characters[0].knowledge, ["知道 A", "誤信 B"]);
-    assert.equal(report.characters[0].as_of_chapter, null);
+    assert.deepEqual(report.character_knowledge.map((item) => item.id), ["主角", "配角"]);
+    assert.deepEqual(report.character_knowledge[0].knowledge, ["知道 A", "誤信 B"]);
+    assert.equal(report.character_knowledge[0].as_of_chapter, null);
     assert.deepEqual(report.reader.known.map((item) => item.id), ["T001"]);
     assert.deepEqual(report.reader.hidden.map((item) => item.id), ["T002"]);
     assert.deepEqual(report.unresolved, []);
@@ -124,7 +124,7 @@ describe("knowledge report", () => {
     assert.ok(sources.includes("timeline.T003.objective_fact"));
     assert.ok(sources.includes("characters.主角.knowledge[1]"));
     assert.ok(sources.includes("characters.壞角色"));
-    assert.deepEqual(report.characters[0].knowledge, ["知道 A"]);
+    assert.deepEqual(report.character_knowledge[0].knowledge, ["知道 A"]);
   }));
 
   it("prints a human report without --json", () => withBook(state(), (book) => {

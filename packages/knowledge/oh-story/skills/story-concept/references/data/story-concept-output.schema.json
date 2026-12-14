@@ -4,7 +4,12 @@
   "title": "story-concept output",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "kind", "status", "summary"],
+  "required": [
+    "schema_version",
+    "kind",
+    "run_status",
+    "summary"
+  ],
   "properties": {
     "schema_version": {
       "const": 1,
@@ -14,8 +19,13 @@
       "const": "story-concept-output",
       "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
-    "status": {
-      "enum": ["ok", "needs_input", "pending_accept", "blocked"],
+    "run_status": {
+      "enum": [
+        "ok",
+        "needs_input",
+        "pending_accept",
+        "blocked"
+      ],
       "description": "這次的處置狀態。 / The disposition of this run."
     },
     "summary": {
@@ -30,12 +40,17 @@
     },
     "questions": {
       "type": "array",
-      "items": { "$ref": "oh-story/core/v1#/$defs/Question" },
+      "items": {
+        "$ref": "oh-story/core/v1#/$defs/Question"
+      },
       "description": "需要作者回答的問題清單，每一項都要能單獨回答。 / Questions for the author, each answerable on its own."
     },
     "artifacts": {
       "type": "array",
-      "items": { "type": "string", "minLength": 1 },
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
       "description": "這次產生或更新的檔案路徑。 / Paths produced or updated by this run."
     }
   }

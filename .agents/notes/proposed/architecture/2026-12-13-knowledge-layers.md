@@ -84,7 +84,7 @@ Status: Proposed
 
 ## Landing
 
-先落地唯讀投影（已完成）：`knowledge_report.js` 只讀 `_tracking-state.json` 的 `timeline` 與角色快照，輸出 `knowledge-report/v1`（`truth`、`characters`、`reader`、`unresolved`），不寫檔、不改 schema；它先證明現有資料能否歸戶，再決定要不要動 schema。
+先落地唯讀投影（已完成）：`knowledge_report.js` 只讀 `_tracking-state.json` 的 `timeline` 與角色快照，輸出 `knowledge-report/v1`（`truth`、`character_knowledge`、`reader`、`unresolved`），不寫檔、不改 schema；它先證明現有資料能否歸戶，再決定要不要動 schema。
 
 1. 建 `knowledge.schema.json`（core），分發到需要它的 skill。
 2. 先改 `tracking-knowledge` 與 `tracking-event`，因為它們已有 belief 欄位。

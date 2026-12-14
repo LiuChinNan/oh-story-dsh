@@ -17,6 +17,12 @@
       ]
     },
     {
+      "file": "scripts/adult.js",
+      "consumers": [
+        "story-bible"
+      ]
+    },
+    {
       "file": "scripts/fs-safe.js",
       "consumers": [
         "story-long-write",

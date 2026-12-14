@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "character": "aya",
+  "name": "綾",
+  "age": 26,
+  "species": "spirit",
+  "abilities": {
+    "diplomacy": 48,
+    "martial": 77,
+    "stewardship": 62,
+    "intrigue": 61,
+    "learning": 40,
+    "prowess": 41
+  },
+  "dynamic_traits": [
+    {
+      "kind": "fetish",
+      "id": "bondage",
+      "intensity": 40,
+      "since_chapter": 1,
+      "visibility": "secret"
+    },
+    {
+      "kind": "fetish",
+      "id": "kiss",
+      "intensity": 20,
+      "since_chapter": 1,
+      "visibility": "public"
+    }
+  ],
+  "static_traits": [
+    {
+      "id": "charitable",
+      "awareness": "known",
+      "visibility": "public"
+    },
+    {
+      "id": "treacherous",
+      "awareness": "known",
+      "visibility": "public"
+    },
+    {
+      "id": "kind",
+      "awareness": "known",
+      "visibility": "public"
+    }
+  ],
+  "wishes": [
+    {
+      "target_kind": "skill",
+      "id": "resolve",
+      "level": 2,
+      "why": "想變得更強",
+      "priority": 76
+    }
+  ],
+  "desires": {
+    "freedom": 86,
+    "intimacy": 63,
+    "belonging": 80
+  },
+  "health": 87,
+  "stress": 33,
+  "appearance": {
+    "height_cm": 173,
+    "weight_kg": 77,
+    "skin_tone": "白皙",
+    "hair": "亞麻色中長髮",
+    "eyes": "墨黑",
+    "face": "長臉",
+    "build": "高挑",
+    "voice": "冷冽",
+    "marks": [],
+    "measurements": {
+      "bust": 99,
+      "waist": 80,
+      "hip": 93
+    }
+  },
+  "relations": [],
+  "secrets": [],
+  "history": []
+}

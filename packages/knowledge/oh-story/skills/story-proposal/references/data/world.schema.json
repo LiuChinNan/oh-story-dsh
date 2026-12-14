@@ -257,12 +257,6 @@
             "allowed"
           ],
           "description": "性交易的合法程度。 / How legal prostitution is."
-        },
-        "age_of_consent": {
-          "type": "integer",
-          "minimum": 18,
-          "maximum": 99,
-          "description": "虛構世界的同意年齡；本工具一律以 18 歲為硬門檻，此值不得低於 18。 / The fictional age of consent; this tool always keeps 18 as a hard gate, so the value cannot be lower."
         }
       }
     },
@@ -352,15 +346,15 @@
           "minLength": 1,
           "description": "顯示名稱。 / The display name."
         },
-        "kind": {
-          "type": "string",
-          "minLength": 1,
-          "description": "組織類型，例如教團、學園、氏族。 / The kind of organization, such as cult, academy or clan."
-        },
         "notes": {
           "type": "string",
           "minLength": 1,
           "description": "作者補充。 / An author note."
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "組織類型，例如教團、學園、氏族。 / The kind of organization, such as cult, academy or clan."
         }
       }
     }

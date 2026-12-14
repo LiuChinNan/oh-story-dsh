@@ -137,7 +137,7 @@
       "additionalProperties": false,
       "required": [
         "rating",
-        "all_actors_adult"
+        "adult_only"
       ],
       "properties": {
         "rating": {
@@ -173,22 +173,7 @@
           ],
           "description": "整本書預設的同意模型，用來讓讀者知道會遇到哪種敘事。 / The default consent model of the book, telling the reader what kind of narrative to expect."
         },
-        "language": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "metadata": {
-              "type": "string",
-              "description": "描述資料本身的資料，例如來源、版本與產生時間。 / Data about the data, such as source, version and generation time."
-            },
-            "ids": {
-              "type": "string",
-              "description": "一組識別碼，用來指向其他物件而不複製內容。 / A set of identifiers, used to point at other objects without copying them."
-            }
-          },
-          "description": "使用的自然語言，影響顯示與用詞，不影響 id。 / The natural language in use, affecting display and wording but not ids."
-        },
-        "all_actors_adult": {
+        "adult_only": {
           "const": true,
           "description": "宣告場景中所有人都成年；這不是建議，而是必要條件。 / Declares that every actor in the scene is an adult; this is a requirement, not a suggestion."
         }

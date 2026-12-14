@@ -8,7 +8,7 @@ Status: Implemented
 
 ## Proposal
 
-先定五層模板。所有涉及親密的角色一律成年：`adult.gate.adult_only` 是硬布林，年齡取個人狀態的 `age`，其次是 `identity.age`，必須 `>= 18`；時間跳躍允許 state 大於 identity 的起點。這是硬門檻，不是提示。
+先定五層模板。所有涉及親密的角色一律成年：`adult.adult_only` 是唯一的門檻布林，年齡取個人狀態的 `age`，其次是 `identity.age`，必須 `>= 18`；時間跳躍允許 state 大於 identity 的起點。這是硬門檻，不是提示。
 
 ### 1. 書籍層（`adult_profile`）
 
@@ -16,58 +16,36 @@ Status: Implemented
 - `audience`：`male`、`female`、`general`、`bl`、`gl`、`mixed`。
 - `warnings[]`：例如 `explicit_sexual_content`、`nonconsent_fiction`、`violence`。
 - `consent_model`：`negotiated`、`dubious`、`nonconsent_fiction`（後兩者只在小說脈絡，且要有作者註記）。
-- `language`：`{ metadata: "ja", ids: "en" }`。顯示文字可用日文，id 一律英文 snake_case。
-- `age_gate`：`all_actors_adult: true`。
+- `adult_only`：`true`。
 
 ### 2. 人物層（`character.adult`）
 
-- `gate`：`{ adult_only: true }`。年齡不另存：取 `PersonState.age`，其次 `identity.age`，需 `>= 18`。
-- `profile`：`{ rating, body, sensitivity, cues: { excitation, inhibition }, limits, intimacy_profile_id, notes }`。
-- `history`：`{ partners, first_time, history[] }`，是有序紀錄，不是特質集合。
+- `adult_only`：`true`，唯一的門檻欄位。年齡不另存：取 `PersonState.age`，其次 `identity.age`，需 `>= 18`。
+- `attributes`：`{ body, sensitivity[], cues[], limits, intimacy_profile_id, notes }`；每項敏感度與線索都有 `awareness`；誰知道記在 `tracking-knowledge`／`tracking-secret`，不放在 profile。rating 只在書級。
+- 經驗：不放角色檔；逐章紀錄在 `tracking/personal` 的 `history[]`。
 - 性癖：走 `dynamic_traits` 的 `fetish` kind：`{ kind: "fetish", id, intensity: 0..100, since_chapter? }`。
 
 ### 3. 世界層（`world.adult`）
 
-- `legality`：`{ nudity, public_sex, prostitution, age_of_consent }`。
+- `legality`：`{ nudity, public_sex, prostitution }`；同意年齡固定以 18 歲為硬門檻，不由世界設定調低。
 - `norms[]`：社會規範與它們的代價。
 - `places[]`：`{ id, name, privacy, capacity, features[] }`。
 - `institutions[]`：例如教團、學園、氏族。
 
-### 4. 用語層（`adult_terms`）
+### 4. 用語層（story-sim trait catalog）
 
-- 每筆：`{ id, ja, en, category, aliases[] }`。
-- `category`：`body`、`act`、`position`、`prop`、`place`、`practice`。
-- 日文是顯示名，英文 id 是穩定鍵。例：`{ "id": "fellatio", "ja": "フェラチオ", "en": "fellatio", "category": "act" }`。
+- 不另建 kind：每筆是 catalog 的一個 trait，`id` 是英文鍵、`name` 是日文顯示名、`group` 是 `adult:<category>`、`tags` 放 `adult` 與別名。
+- `category`：`body`、`act`、`position`、`prop`、`place`、`practice`，寫在 `group` 的後綴。
+- 例：`{ "id": "fellatio", "name": "フェラチオ", "group": "adult:act", "tags": ["adult"] }`。
 
-### 5. 場景層（`adult_scene`）
+### 5. 章節層（`chapter-card` 的 adult 註記）
 
-一場戲是被組裝的，不是一段散文：
+不另建場景 kind。一場親密戲沿用章卡的 `cast` 與 `beats`：
 
-```json
-{
-  "schema_version": 1,
-  "kind": "adult-scene",
-  "id": "vol02.ch03.s02",
-  "sections": {
-    "where": { "world_id": "old_theatre", "place_id": "dressing_room", "privacy": "semi_private" },
-    "when": { "chapter": 23, "story_time": "秋祭第二夜", "duration": "short" },
-    "who": [
-      { "character_id": "lin_wan", "undress": "partial", "state": "flustered" },
-      { "character_id": "jiang_chen", "undress": "none" }
-    ],
-    "consent": { "status": "negotiated", "evidence": "口頭答應，但可隨時停" },
-    "acts": [
-      { "term_id": "kiss", "beat": "試探", "sensation": "唇、齒、呼吸", "dialogue": "……" }
-    ],
-    "climax": { "who": ["lin_wan"], "count": 1, "after": "手指停在髮間" },
-    "aftercare": "她把外套披回去，沒有立刻離開。",
-    "narrative_function": "她第一次讓別人決定節奏。",
-    "warnings": ["explicit_sexual_content"]
-  }
-}
-```
-
-`acts[]` 只記拍點與功能，不記整段文字；散文仍寫在正文。
+- `sections.adult`：`{ consent: { model, evidence? }, climax: { character_ids, count, aftermath }, aftercare, narrative_function, warnings[] }`。
+- `beats[].adult`：`{ term_id, sensation? }`，只記術語與感官，不寫整段文字。
+- 參與者不是第二份清單：章卡的 `cast` 就是名單，年齡來自 `identity.age` 與個人狀態 `age`。
+- `adult-terms` 是 `term_id` 的唯一詞彙表。
 
 ## Naming
 

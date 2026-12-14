@@ -100,7 +100,7 @@
       <h2>core</h2>
       <section class="card" id="core">
         <div class="card-head">
-          <h3>Core <span class="count">26 classes · 1 edges</span></h3>
+          <h3>Core <span class="count">27 classes · 1 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>共用的語彙層：事實、信念、段落與拒絕。戲劇上它區分「世界真的是什麼」與「誰以為是什麼」，這是所有衝突的根。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：當設定、追蹤與提案的共同語言，避免每個檔案各說一套。</p>
         </div>
@@ -158,6 +158,15 @@
     +FactionRole role
     +Visibility visibility
     +Awareness awareness
+  }
+  class FetishEntry {
+    +literal kind
+    +Identifier id
+    +integer intensity
+    +integer since_chapter
+    +integer until_chapter
+    +string note
+    +Visibility visibility
   }
   class Finding {
     +string rule
@@ -289,7 +298,7 @@
   }
   Item *-- Target</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>26 個類別 · 1 條組成</span></summary>
+        <summary>類別與欄位說明 <span>27 個類別 · 1 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>AversionEntry</h4>
@@ -487,6 +496,40 @@
             <div class="field">
               <dt><code>awareness</code><span class="type">Awareness</span></dt>
               <dd>自己知不知道這項狀態。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>FetishEntry</h4>
+            <p class="class-desc">性癖修飾：指向術語表的一個詞，強度可隨章節改變。</p>
+            <dl>
+            <div class="field">
+              <dt><code>kind</code><span class="type">literal</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>id</code><span class="type">Identifier</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>intensity</code><span class="type">integer</span></dt>
+              <dd>強度，可能是情緒、光線、癖好或刺激，語意由所在段落決定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>since_chapter</code><span class="type">integer</span></dt>
+              <dd>從第幾章開始成立；0 代表開場就有。</dd>
+            </div>
+            <div class="field">
+              <dt><code>until_chapter</code><span class="type">integer</span></dt>
+              <dd>到第幾章結束；沒有填代表仍在生效。</dd>
+            </div>
+            <div class="field">
+              <dt><code>note</code><span class="type">string</span></dt>
+              <dd>補充說明，不影響結構但會影響解讀。</dd>
+            </div>
+            <div class="field">
+              <dt><code>visibility</code><span class="type">Visibility</span></dt>
+              <dd>別人知不知道這項性癖：公開或秘密；更細的誰知道記在 knowledge／secret。</dd>
             </div>
             </dl>
           </article>
@@ -972,7 +1015,7 @@
       <h2>settings</h2>
       <section class="card" id="character">
         <div class="card-head">
-          <h3>Character <span class="count">14 classes · 13 edges</span></h3>
+          <h3>Character <span class="count">15 classes · 14 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>角色是欲望遇上阻礙的交叉點。圖把 want／need／obstacle／turn 拆開，讓弧線可以被檢查而不是只被形容。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：寫角色卡、判斷台詞、排弧線與關係。</p>
         </div>
@@ -980,14 +1023,12 @@
   direction LR
   class Adult {
     +literal adult_only
-    +integer actor_age
-    +enum_r18_explicit_ rating
+    +AdultAttributes attributes
+  }
+  class AdultAttributes {
     +AdultBody body
-    +AdultExperience experience
-    +Fetish[] fetish
-    +object sensitivity
-    +string[] excitation_cues
-    +string[] inhibition_cues
+    +SenseEntry[] sensitivity
+    +CueEntry[] cues
     +string[] limits
     +string intimacy_profile_id
     +string notes
@@ -1001,11 +1042,6 @@
     +string eyes
     +string skin
     +string[] marks
-  }
-  class AdultExperience {
-    +integer partners
-    +boolean first_time
-    +string[] history
   }
   class Appearance {
     +string summary
@@ -1028,6 +1064,12 @@
     +string body
     +object sections
   }
+  class CueEntry {
+    +string id
+    +enum_excitation_inhibition_ kind
+    +string text
+    +Awareness awareness
+  }
   class Dramaturgy {
     +string want
     +string need
@@ -1039,10 +1081,6 @@
     +string means
     +string cost
     +string breaking_condition
-  }
-  class Fetish {
-    +string term_id
-    +integer intensity
   }
   class FourStates {
     +string composed
@@ -1083,15 +1121,21 @@
     +Wish[] wishes
     +DynamicTrait[] dynamic_traits
   }
+  class SenseEntry {
+    +string id
+    +Awareness awareness
+    +integer level
+  }
   class Voice {
     +string register
     +string[] tics
     +string sample
     +string rating
   }
-  Adult *-- AdultBody
-  Adult *-- AdultExperience
-  Adult *-- Fetish
+  Adult *-- AdultAttributes
+  AdultAttributes *-- AdultBody
+  AdultAttributes *-- CueEntry
+  AdultAttributes *-- SenseEntry
   Character *-- Adult
   Character *-- Appearance
   Character *-- ArcBeat
@@ -1103,47 +1147,37 @@
   Identity *-- Pcr
   Psyche *-- FourStates</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>14 個類別 · 13 條組成</span></summary>
+        <summary>類別與欄位說明 <span>15 個類別 · 14 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>Adult</h4>
-            <p class="class-desc">成人向設定。actor_age 必須 &gt;= 18，且與 identity.age 一致（由 story-bible check 驗證）。</p>
+            <p class="class-desc">成人向設定的入口：門檻、慢變檔案與歷史。</p>
             <dl>
             <div class="field">
               <dt><code>adult_only</code><span class="type">literal</span></dt>
               <dd>標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。</dd>
             </div>
             <div class="field">
-              <dt><code>actor_age</code><span class="type">integer</span></dt>
-              <dd>演出者年齡，必須滿十八歲才能出現在親密場景，這是硬門檻。</dd>
+              <dt><code>attributes</code><span class="type">AdultAttributes</span></dt>
+              <dd>成人向的慢變設定。</dd>
             </div>
-            <div class="field">
-              <dt><code>rating</code><span class="type">enum(r18|explicit)</span></dt>
-              <dd>分級：一般向或成人向，決定誰能看到。</dd>
-            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>AdultAttributes</h4>
+            <p class="class-desc">成人向的慢變設定：身體、界線、線索與註記。會隨章節改變的項目放 dynamic_traits。</p>
+            <dl>
             <div class="field">
               <dt><code>body</code><span class="type">AdultBody</span></dt>
               <dd>還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。</dd>
             </div>
             <div class="field">
-              <dt><code>experience</code><span class="type">AdultExperience</span></dt>
-              <dd>角色過去的性經驗與伴侶紀錄，只用來保持一致，不用來評價。</dd>
-            </div>
-            <div class="field">
-              <dt><code>fetish</code><span class="type">Fetish[]</span></dt>
-              <dd>角色的性癖清單，每項指向術語表並有強度。</dd>
-            </div>
-            <div class="field">
-              <dt><code>sensitivity</code><span class="type">object</span></dt>
+              <dt><code>sensitivity</code><span class="type">SenseEntry[]</span></dt>
               <dd>身體或心理對刺激的敏感度，0 到 100。</dd>
             </div>
             <div class="field">
-              <dt><code>excitation_cues</code><span class="type">string[]</span></dt>
-              <dd>讓角色被勾起欲望的感官或情境線索。</dd>
-            </div>
-            <div class="field">
-              <dt><code>inhibition_cues</code><span class="type">string[]</span></dt>
-              <dd>讓角色退縮或抗拒的原因，和 excitation 一起讀才完整。</dd>
+              <dt><code>cues</code><span class="type">CueEntry[]</span></dt>
+              <dd>勾起或抑制反應的線索，成對讀才有意義。</dd>
             </div>
             <div class="field">
               <dt><code>limits</code><span class="type">string[]</span></dt>
@@ -1194,24 +1228,6 @@
             <div class="field">
               <dt><code>marks</code><span class="type">string[]</span></dt>
               <dd>角色身上可辨識的標記，例如傷痕、刺青、痣或飾品。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>AdultExperience</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>partners</code><span class="type">integer</span></dt>
-              <dd>角色的伴侶數量，只用來保持一致，不用來評價。</dd>
-            </div>
-            <div class="field">
-              <dt><code>first_time</code><span class="type">boolean</span></dt>
-              <dd>是否為角色的第一次，會影響描寫與後果。</dd>
-            </div>
-            <div class="field">
-              <dt><code>history</code><span class="type">string[]</span></dt>
-              <dd>按時間排列的過往事件，用來解釋現在的狀態而不是取代它。</dd>
             </div>
             </dl>
           </article>
@@ -1292,6 +1308,28 @@
             </dl>
           </article>
           <article class="class">
+            <h4>CueEntry</h4>
+            <p class="class-desc">一條線索：會勾起或抑制慾望，並記知情範圍。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">string</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>kind</code><span class="type">enum(excitation|inhibition)</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>text</code><span class="type">string</span></dt>
+              <dd>文字內容本身，與它的位置或標籤分開。</dd>
+            </div>
+            <div class="field">
+              <dt><code>awareness</code><span class="type">Awareness</span></dt>
+              <dd>本人知不知道這條線索；「誰知道」記在 knowledge 或 secret，不放在這裡。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
             <h4>Dramaturgy</h4>
 
             <dl>
@@ -1334,20 +1372,6 @@
             <div class="field">
               <dt><code>breaking_condition</code><span class="type">string</span></dt>
               <dd>角色原本守住的禁忌被什麼情況打破，通常是制度失效或身體先於理智的那一刻。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>Fetish</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>term_id</code><span class="type">string</span></dt>
-              <dd>術語表中的 id，讓稱呼與設定指向同一個詞。</dd>
-            </div>
-            <div class="field">
-              <dt><code>intensity</code><span class="type">integer</span></dt>
-              <dd>強度，可能是情緒、光線、癖好或刺激，語意由所在段落決定。</dd>
             </div>
             </dl>
           </article>
@@ -1496,6 +1520,24 @@
             <div class="field">
               <dt><code>dynamic_traits</code><span class="type">DynamicTrait[]</span></dt>
               <dd>會獲得、升級或失去的角色修飾，例如技能、狀態、工作、派閥身分、學生身分與所在地。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>SenseEntry</h4>
+            <p class="class-desc">一項敏感度：部位或刺激來源、0 到 100 的值、知情範圍。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">string</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>awareness</code><span class="type">Awareness</span></dt>
+              <dd>本人知不知道這項敏感度；「誰知道」記在 knowledge 或 secret，不放在這裡。</dd>
+            </div>
+            <div class="field">
+              <dt><code>level</code><span class="type">integer</span></dt>
+              <dd>層級或等級，語意由所在 schema 決定。</dd>
             </div>
             </dl>
           </article>
@@ -1776,12 +1818,41 @@
       </section>
       <section class="card" id="world">
         <div class="card-head">
-          <h3>World <span class="count">6 classes · 5 edges</span></h3>
+          <h3>World <span class="count">11 classes · 10 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>世界觀不是背景，是壓在角色身上的規則。規則、代價、揭示時機與戲劇作用要分開。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：設世界機制、決定讀者何時知道、安排代價。</p>
         </div>
         <div class="diagram"><pre class="mermaid">classDiagram
   direction LR
+  class AdultInstitution {
+    +string id
+    +string name
+    +string notes
+    +string type
+  }
+  class AdultLegality {
+    +enum_banned_restricted_allowed_ nudity
+    +enum_banned_restricted_allowed_ public_sex
+    +enum_banned_regulated_allowed_ prostitution
+  }
+  class AdultNorm {
+    +string id
+    +string statement
+    +string cost
+  }
+  class AdultPlace {
+    +string id
+    +string name
+    +enum_public_semi_private_private_ privacy
+    +integer capacity
+    +string[] features
+  }
+  class AdultWorld {
+    +AdultLegality legality
+    +AdultNorm[] norms
+    +AdultPlace[] places
+    +AdultInstitution[] institutions
+  }
   class Cost {
     +string price
     +string payer
@@ -1818,14 +1889,125 @@
     +string body
     +object sections
   }
+  AdultWorld *-- AdultInstitution
+  AdultWorld *-- AdultLegality
+  AdultWorld *-- AdultNorm
+  AdultWorld *-- AdultPlace
+  World *-- AdultWorld
   World *-- Cost
   World *-- DramaticRole
   World *-- Law
   World *-- Mechanic
   World *-- Reveal</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>6 個類別 · 5 條組成</span></summary>
+        <summary>類別與欄位說明 <span>11 個類別 · 10 條組成</span></summary>
         <div class="class-grid">
+          <article class="class">
+            <h4>AdultInstitution</h4>
+            <p class="class-desc">帶有規則與權力的組織。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">string</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>name</code><span class="type">string</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>notes</code><span class="type">string</span></dt>
+              <dd>作者留下的備註，也是未對應內容的落腳處。</dd>
+            </div>
+            <div class="field">
+              <dt><code>type</code><span class="type">string</span></dt>
+              <dd>型別名，決定資料怎麼解釋。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>AdultLegality</h4>
+            <p class="class-desc">法律上的界線；這些是虛構世界的設定，不是行為指引。</p>
+            <dl>
+            <div class="field">
+              <dt><code>nudity</code><span class="type">enum(banned|restricted|allowed)</span></dt>
+              <dd>裸露的合法程度。</dd>
+            </div>
+            <div class="field">
+              <dt><code>public_sex</code><span class="type">enum(banned|restricted|allowed)</span></dt>
+              <dd>公開性行為的合法程度。</dd>
+            </div>
+            <div class="field">
+              <dt><code>prostitution</code><span class="type">enum(banned|regulated|allowed)</span></dt>
+              <dd>性交易的合法程度。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>AdultNorm</h4>
+            <p class="class-desc">一條社會規範及其代價。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">string</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>statement</code><span class="type">string</span></dt>
+              <dd>一句可檢查的陳述，例如世界規則或主張內容。</dd>
+            </div>
+            <div class="field">
+              <dt><code>cost</code><span class="type">string</span></dt>
+              <dd>使用某個手段要付的代價，常由不是得利者的人承擔。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>AdultPlace</h4>
+            <p class="class-desc">一個可用於親密場景的場所。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">string</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>name</code><span class="type">string</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>privacy</code><span class="type">enum(public|semi_private|private)</span></dt>
+              <dd>場所或資料的私密程度，影響能發生什麼。</dd>
+            </div>
+            <div class="field">
+              <dt><code>capacity</code><span class="type">integer</span></dt>
+              <dd>合理容納人數。</dd>
+            </div>
+            <div class="field">
+              <dt><code>features</code><span class="type">string[]</span></dt>
+              <dd>場所的可利用特徵，例如鎖、鏡子、床。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>AdultWorld</h4>
+            <p class="class-desc">成人向的世界層設定，描述制度而不是鼓勵行為。</p>
+            <dl>
+            <div class="field">
+              <dt><code>legality</code><span class="type">AdultLegality</span></dt>
+              <dd>法律界線：裸露、公開性行為、性交易與同意年齡。</dd>
+            </div>
+            <div class="field">
+              <dt><code>norms</code><span class="type">AdultNorm[]</span></dt>
+              <dd>群體內部的規矩，表面是秩序，實際是權力的分配。</dd>
+            </div>
+            <div class="field">
+              <dt><code>places</code><span class="type">AdultPlace[]</span></dt>
+              <dd>地點清單，每個地點有自己的私密度與功能。</dd>
+            </div>
+            <div class="field">
+              <dt><code>institutions</code><span class="type">AdultInstitution[]</span></dt>
+              <dd>有制度與權力的組織，例如教團、學園或氏族。</dd>
+            </div>
+            </dl>
+          </article>
           <article class="class">
             <h4>Cost</h4>
 
@@ -2060,8 +2242,7 @@
     +enum_male_female_general_…_ audience
     +string[] warnings
     +enum_negotiated_dubious_nonconsent_fiction_ consent_model
-    +object language
-    +literal all_actors_adult
+    +literal adult_only
   }
   class Benchmark {
     +string work_id
@@ -2112,12 +2293,8 @@
               <dd>整本書預設的同意模型，用來讓讀者知道會遇到哪種敘事。</dd>
             </div>
             <div class="field">
-              <dt><code>language</code><span class="type">object</span></dt>
-              <dd>使用的自然語言，影響顯示與用詞，不影響 id。</dd>
-            </div>
-            <div class="field">
-              <dt><code>all_actors_adult</code><span class="type">literal</span></dt>
-              <dd>宣告場景中所有人都成年；這不是建議，而是必要條件。</dd>
+              <dt><code>adult_only</code><span class="type">literal</span></dt>
+              <dd>標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。</dd>
             </div>
             </dl>
           </article>
@@ -2717,17 +2894,38 @@
       </section>
       <section class="card" id="chapter-card">
         <div class="card-head">
-          <h3>Chapter card <span class="count">5 classes · 4 edges</span></h3>
+          <h3>Chapter card <span class="count">9 classes · 8 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>章綱是單章的戲。目標、beat、情緒、伏筆與停筆點決定這一章推進什麼。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：寫章前先確認這一章的轉變與鉤子。</p>
         </div>
         <div class="diagram"><pre class="mermaid">classDiagram
   direction LR
+  class AdultBeat {
+    +string term_id
+    +string sensation
+  }
+  class AdultCard {
+    +AdultConsent consent
+    +AdultClimax climax
+    +string aftercare
+    +string narrative_function
+    +string[] warnings
+  }
+  class AdultClimax {
+    +integer count
+    +string[] character_ids
+    +string aftermath
+  }
+  class AdultConsent {
+    +enum_negotiated_dubious_nonconsent_fiction_ status
+    +string evidence
+  }
   class Beat {
     +string id
     +string beat
     +boolean turn
     +string reveal
+    +AdultBeat adult
   }
   class ChapterCard {
     +literal schema_version
@@ -2749,13 +2947,89 @@
     +integer min
     +integer max
   }
+  AdultCard *-- AdultClimax
+  AdultCard *-- AdultConsent
+  Beat *-- AdultBeat
+  ChapterCard *-- AdultCard
   ChapterCard *-- Beat
   ChapterCard *-- Emotion
   ChapterCard *-- ForeshadowMove
   ChapterCard *-- WordRange</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>5 個類別 · 4 條組成</span></summary>
+        <summary>類別與欄位說明 <span>9 個類別 · 8 條組成</span></summary>
         <div class="class-grid">
+          <article class="class">
+            <h4>AdultBeat</h4>
+            <p class="class-desc">一拍成人向內容的術語與感官標記。</p>
+            <dl>
+            <div class="field">
+              <dt><code>term_id</code><span class="type">string</span></dt>
+              <dd>術語表中的 id，讓稱呼與設定指向同一個詞。</dd>
+            </div>
+            <div class="field">
+              <dt><code>sensation</code><span class="type">string</span></dt>
+              <dd>感官描寫：觸覺、聲音、氣味、溫度，而不是抽象情緒。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>AdultCard</h4>
+            <p class="class-desc">成人向章節註記，與章卡的 cast、beats 共用，不另存一份場景。</p>
+            <dl>
+            <div class="field">
+              <dt><code>consent</code><span class="type">AdultConsent</span></dt>
+              <dd>場景中的同意狀態，小說可以寫模糊或非自願，但必須標記而不是默認。</dd>
+            </div>
+            <div class="field">
+              <dt><code>climax</code><span class="type">AdultClimax</span></dt>
+              <dd>衝突被推到最高、局面無法回到原點的那一刻。</dd>
+            </div>
+            <div class="field">
+              <dt><code>aftercare</code><span class="type">string</span></dt>
+              <dd>高潮之後的照護與收束，讓關係的變化落地而不是斷在頂點。</dd>
+            </div>
+            <div class="field">
+              <dt><code>narrative_function</code><span class="type">string</span></dt>
+              <dd>這個場景在故事裡的工作，例如立人設、翻轉期待或收束。</dd>
+            </div>
+            <div class="field">
+              <dt><code>warnings</code><span class="type">string[]</span></dt>
+              <dd>要提醒讀者的內容警告，例如尺度、暴力或敏感題材。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>AdultClimax</h4>
+            <p class="class-desc">高潮的記錄：誰、幾次、之後發生什麼。</p>
+            <dl>
+            <div class="field">
+              <dt><code>count</code><span class="type">integer</span></dt>
+              <dd>一組資料的數量，用來核對而不是當成內容。</dd>
+            </div>
+            <div class="field">
+              <dt><code>character_ids</code><span class="type">string[]</span></dt>
+              <dd>涉及的角色 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>aftermath</code><span class="type">string</span></dt>
+              <dd>高潮之後的第一個動作或畫面。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>AdultConsent</h4>
+            <p class="class-desc">同意狀態；小說可以寫模糊或非自願，但必須標記而不是默認。</p>
+            <dl>
+            <div class="field">
+              <dt><code>status</code><span class="type">enum(negotiated|dubious|nonconsent_fiction)</span></dt>
+              <dd>目前的處置狀態，例如 pending、accepted 或 rejected。</dd>
+            </div>
+            <div class="field">
+              <dt><code>evidence</code><span class="type">string</span></dt>
+              <dd>支持一個判斷或主張的具體來源，不是感覺。</dd>
+            </div>
+            </dl>
+          </article>
           <article class="class">
             <h4>Beat</h4>
 
@@ -2775,6 +3049,10 @@
             <div class="field">
               <dt><code>reveal</code><span class="type">string</span></dt>
               <dd>揭示：誰在什麼時候知道，以及用什麼方式知道。</dd>
+            </div>
+            <div class="field">
+              <dt><code>adult</code><span class="type">AdultBeat</span></dt>
+              <dd>成人向設定，只描述成年虛構角色的內容，而且永遠是選填段落。</dd>
             </div>
             </dl>
           </article>
@@ -3594,85 +3872,25 @@
     </section>
     <section id="adult" class="group">
       <h2>adult</h2>
-      <section class="card" id="adult-scene">
+      <section class="card" id="book-config">
         <div class="card-head">
-          <h3>Adult scene <span class="count">7 classes · 6 edges</span></h3>
-          <p class="drama"><span class="tag">戲劇讀法</span>成年場景把人物、地點、同意、動作與高潮分開；結構穩定，尺度才可控。</p>
-          <p class="use"><span class="tag">小說化用</span>小說化用：寫 R-18 場面前確認參與者成年、同意狀態與敘事功能。</p>
+          <h3>Book config <span class="count">1 classes · 0 edges</span></h3>
         </div>
         <div class="diagram"><pre class="mermaid">classDiagram
   direction LR
-  class Act {
-    +string term_id
-    +string beat
-    +string sensation
-    +string dialogue
-  }
-  class AdultScene {
+  class BookConfig {
     +literal schema_version
     +literal kind
-    +string id
-    +object sections
-  }
-  class Climax {
-    +string[] who
-    +integer count
-    +string after
-  }
-  class Consent {
-    +enum_negotiated_dubious_nonconsent_fiction_ status
-    +string evidence
-  }
-  class Participant {
-    +string character_id
-    +integer actor_age
-    +enum_none_partial_full_ undress
-    +string state
-  }
-  class When {
-    +integer chapter
-    +string story_time
-    +enum_short_medium_long_ duration
-  }
-  class Where {
-    +string world_id
-    +string place_id
-    +enum_private_semi_private_public_ privacy
-  }
-  AdultScene *-- Act
-  AdultScene *-- Climax
-  AdultScene *-- Consent
-  AdultScene *-- Participant
-  AdultScene *-- When
-  AdultScene *-- Where</pre></div>
+    +literal layout
+    +enum_en_zh-CN_zh-TW_ spec_language
+    +enum_en_zh-CN_zh-TW_ spec_file_names
+  }</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>7 個類別 · 6 條組成</span></summary>
+        <summary>類別與欄位說明 <span>1 個類別 · 0 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
-            <h4>Act</h4>
+            <h4>BookConfig</h4>
 
-            <dl>
-            <div class="field">
-              <dt><code>term_id</code><span class="type">string</span></dt>
-              <dd>術語表中的 id，讓稱呼與設定指向同一個詞。</dd>
-            </div>
-            <div class="field">
-              <dt><code>beat</code><span class="type">string</span></dt>
-              <dd>故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。</dd>
-            </div>
-            <div class="field">
-              <dt><code>sensation</code><span class="type">string</span></dt>
-              <dd>感官描寫：觸覺、聲音、氣味、溫度，而不是抽象情緒。</dd>
-            </div>
-            <div class="field">
-              <dt><code>dialogue</code><span class="type">string</span></dt>
-              <dd>角色說出口的話，與敘述分開，才能檢查誰在說、對誰說。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>AdultScene</h4>
-            <p class="class-desc">成年角色的親密場景。每個 participants 的 actor_age &gt;= 18，是 schema 層硬門檻。</p>
             <dl>
             <div class="field">
               <dt><code>schema_version</code><span class="type">literal</span></dt>
@@ -3683,102 +3901,16 @@
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
             </div>
             <div class="field">
-              <dt><code>id</code><span class="type">string</span></dt>
-              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dt><code>layout</code><span class="type">literal</span></dt>
+              <dd>磁碟版面形狀，例如書目錄與工作區的固定結構名。</dd>
             </div>
             <div class="field">
-              <dt><code>sections</code><span class="type">object</span></dt>
-              <dd>一份文件的所有段落，每個可分別接受或否決。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>Climax</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>who</code><span class="type">string[]</span></dt>
-              <dd>涉及的對象或參與者。</dd>
+              <dt><code>spec_language</code><span class="type">enum(en|zh-CN|zh-TW)</span></dt>
+              <dd>設定、大綱與追蹤內容的敘述語言。</dd>
             </div>
             <div class="field">
-              <dt><code>count</code><span class="type">integer</span></dt>
-              <dd>一組資料的數量，用來核對而不是當成內容。</dd>
-            </div>
-            <div class="field">
-              <dt><code>after</code><span class="type">string</span></dt>
-              <dd>提案的候選值：字串是原文，物件是結構化段落。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>Consent</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>status</code><span class="type">enum(negotiated|dubious|nonconsent_fiction)</span></dt>
-              <dd>目前的處置狀態，例如 pending、accepted 或 rejected。</dd>
-            </div>
-            <div class="field">
-              <dt><code>evidence</code><span class="type">string</span></dt>
-              <dd>支持一個判斷或主張的具體來源，不是感覺。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>Participant</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>character_id</code><span class="type">string</span></dt>
-              <dd>角色在設定層的穩定 id，正文與關係都指向它。</dd>
-            </div>
-            <div class="field">
-              <dt><code>actor_age</code><span class="type">integer</span></dt>
-              <dd>演出者年齡，必須滿十八歲才能出現在親密場景，這是硬門檻。</dd>
-            </div>
-            <div class="field">
-              <dt><code>undress</code><span class="type">enum(none|partial|full)</span></dt>
-              <dd>衣著狀態：完整、部分或全裸，是場面的可見資訊。</dd>
-            </div>
-            <div class="field">
-              <dt><code>state</code><span class="type">string</span></dt>
-              <dd>目前的狀態，隨事件更新而不是重寫。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>When</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>chapter</code><span class="type">integer</span></dt>
-              <dd>章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。</dd>
-            </div>
-            <div class="field">
-              <dt><code>story_time</code><span class="type">string</span></dt>
-              <dd>故事內的時間，可能與章節順序不同，倒敘時就會分開。</dd>
-            </div>
-            <div class="field">
-              <dt><code>duration</code><span class="type">enum(short|medium|long)</span></dt>
-              <dd>場景或事件的長度級別，影響節奏與篇幅預算。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>Where</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>world_id</code><span class="type">string</span></dt>
-              <dd>指向一個世界的 id，用於場景或事件定位。</dd>
-            </div>
-            <div class="field">
-              <dt><code>place_id</code><span class="type">string</span></dt>
-              <dd>指向一個地點的 id，場景與關係都用它定位。</dd>
-            </div>
-            <div class="field">
-              <dt><code>privacy</code><span class="type">enum(private|semi_private|public)</span></dt>
-              <dd>場所或資料的私密程度，影響能發生什麼。</dd>
+              <dt><code>spec_file_names</code><span class="type">enum(en|zh-CN|zh-TW)</span></dt>
+              <dd>設定檔名的語言：en、zh-CN 或 zh-TW。</dd>
             </div>
             </dl>
           </article>
@@ -3846,7 +3978,7 @@
   class StoryOutput {
     +literal schema_version
     +literal kind
-    +enum_ok_needs_input_pending_accept_…_ status
+    +enum_ok_needs_input_pending_accept_…_ run_status
     +string summary
     +string proposal_id
     +Question[] questions
@@ -3868,7 +4000,7 @@
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
             </div>
             <div class="field">
-              <dt><code>status</code><span class="type">enum(ok|needs_input|pending_accept|…)</span></dt>
+              <dt><code>run_status</code><span class="type">enum(ok|needs_input|pending_accept|…)</span></dt>
               <dd>目前的處置狀態，例如 pending、accepted 或 rejected。</dd>
             </div>
             <div class="field">

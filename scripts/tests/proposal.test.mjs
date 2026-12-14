@@ -109,7 +109,7 @@ describe("proposal creation", () => {
     });
 
     assert.match(record.id, /^prop-/);
-    assert.equal(record.status, "pending");
+    assert.equal(record.proposal_status, "pending");
     assert.equal(record.items.length, 2);
     assert.deepEqual(record.items[0].target, { kind: "character", id: "林晚" });
     assert.equal(record.items[0].before_sha256, sha256("舊內容\n"));
@@ -159,11 +159,11 @@ describe("reject and rejected memory", () => {
     proposals.rejectProposal(book, record.id, { reason: "方向不對" });
 
     const shown = proposals.showProposal(book, record.id);
-    assert.equal(shown.status, "rejected");
+    assert.equal(shown.proposal_status, "rejected");
     assert.equal(shown.location, "rejected");
-    assert.equal(shown.items[0].status, "rejected");
+    assert.equal(shown.items[0].item_status, "rejected");
     assert.equal(shown.items[0].rejection.reason, "方向不對");
-    assert.deepEqual(proposals.listProposals(book, { status: "pending" }), []);
+    assert.deepEqual(proposals.listProposals(book, { proposal_status: "pending" }), []);
   }));
 
   it("renders rejected memory for one target or node", () => withBook((book) => {
@@ -217,7 +217,7 @@ describe("accept", () => {
     });
 
     const result = proposals.acceptProposal(book, record.id, { all: true });
-    assert.equal(result.status, "accepted");
+    assert.equal(result.proposal_status, "accepted");
     assert.equal(JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8")).body, "新\n");
     assert.equal(readFileSync(join(book, "settings/characters/林晚.md"), "utf8"), "舊\n");
     assert.equal(JSON.parse(readFileSync(join(book, "settings/world/金手指.json"), "utf8")).body, "世界\n");
@@ -235,9 +235,9 @@ describe("accept", () => {
     });
 
     const result = proposals.acceptProposal(book, record.id, { items: ["i1"], reason: "乙先不要" });
-    assert.equal(result.status, "partial");
-    assert.equal(result.items[0].status, "accepted");
-    assert.equal(result.items[1].status, "rejected");
+    assert.equal(result.proposal_status, "partial");
+    assert.equal(result.items[0].item_status, "accepted");
+    assert.equal(result.items[1].item_status, "rejected");
     assert.equal(result.items[1].rejection.reason, "乙先不要");
     assert.ok(existsSync(join(book, "settings/characters/甲.json")));
     assert.ok(!existsSync(join(book, "settings/characters/乙.json")));
@@ -271,8 +271,8 @@ describe("accept", () => {
       items: [{ item_id: "i1", target: "cover", op: "create", after: "封面提示詞\n" }],
     });
     const result = proposals.acceptProposal(book, external.id, { all: true });
-    assert.equal(result.status, "accepted");
-    assert.equal(result.items[0].status, "accepted");
+    assert.equal(result.proposal_status, "accepted");
+    assert.equal(result.items[0].item_status, "accepted");
     assert.equal(existsSync(join(book, "covers")), false);
   }));
 });
@@ -390,6 +390,7 @@ describe("structured kinds", () => {
     const premiseSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/premise.schema.json"), "utf8"));
     assert.deepEqual(require(join(scripts, "json-schema.js")).validate(premiseSchema, document), []);
   }));
+
 });
 
 describe("tracking targets", () => {
@@ -468,9 +469,9 @@ describe("node decisions", () => {
 
     const decisions = proposals.nodeDecisions(book);
     const core = decisions.find((entry) => entry.node === "opening.core");
-    assert.equal(core.status, "accepted");
+    assert.equal(core.proposal_status, "accepted");
     assert.equal(core.attempt, 2);
-    assert.equal(decisions.find((entry) => entry.node === "opening.book-outline").status, "pending");
+    assert.equal(decisions.find((entry) => entry.node === "opening.book-outline").proposal_status, "pending");
     assert.equal(decisions.find((entry) => entry.node === "opening.settings"), undefined);
   }));
 });

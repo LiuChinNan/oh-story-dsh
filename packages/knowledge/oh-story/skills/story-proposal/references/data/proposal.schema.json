@@ -11,7 +11,7 @@
     "node",
     "attempt",
     "created_at",
-    "status",
+    "proposal_status",
     "items",
     "rejection",
     "supersedes"
@@ -56,7 +56,7 @@
       "minLength": 1,
       "description": "資料第一次被建立的時間，之後不因修改而變。 / When the record was first created, unchanged by later edits."
     },
-    "status": {
+    "proposal_status": {
       "enum": [
         "pending",
         "partial",
@@ -124,7 +124,7 @@
         "before_sha256",
         "after",
         "after_sha256",
-        "status",
+        "item_status",
         "rejection"
       ],
       "properties": {
@@ -207,7 +207,7 @@
           "pattern": "^[0-9a-f]{64}$",
           "description": "套用變更後內容的雜湊，用來證明提案真的寫入了什麼。 / The hash of the content after the change, proving what the proposal actually wrote."
         },
-        "status": {
+        "item_status": {
           "enum": [
             "pending",
             "accepted",

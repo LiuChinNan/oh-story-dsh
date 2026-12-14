@@ -128,7 +128,7 @@ const DIAGRAMS = [
   ["Timeline", "tracking", "skills/story-proposal/references/data/tracking-timeline.schema.json"],
   ["Tracking state", "tracking", "skills/story-proposal/references/data/tracking-state.schema.json"],
   ["Proposal", "proposal", "skills/story-proposal/references/data/proposal.schema.json"],
-  ["Adult scene", "adult", "skills/story-proposal/references/data/adult-scene.schema.json"],
+  ["Book config", "adult", "skills/story-proposal/references/data/book-config.schema.json"],
   ["Skill input", "skills", "skills/story/references/data/story-input.schema.json"],
   ["Skill output", "skills", "skills/story/references/data/story-output.schema.json"],
 ];

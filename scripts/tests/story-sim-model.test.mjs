@@ -263,16 +263,16 @@ describe("story-sim volume plan", () => {
 
   it("rejects months that run backwards from the start month", () => {
     const plan = sim.newVolumePlan({ chapters: 12, start_month: 9 });
-    Object.assign(plan.slots[0], { event_id: "evt-rival-provocation", month: 3, status: "edited" });
-    Object.assign(plan.slots[1], { event_id: "evt-ally-test", month: 11, status: "edited" });
+    Object.assign(plan.slots[0], { event_id: "evt-rival-provocation", month: 3, slot_status: "edited" });
+    Object.assign(plan.slots[1], { event_id: "evt-ally-test", month: 11, slot_status: "edited" });
     const report = sim.validatePlan(plan, catalog);
     assert.ok(report.errors.some((item) => item.code === "month-order"));
   });
 
   it("revalidates kept slots when the start month changes", () => {
     const plan = sim.newVolumePlan({ chapters: 12, start_month: 9 });
-    Object.assign(plan.slots[0], { event_id: "evt-rival-provocation", month: 10, status: "edited" });
-    Object.assign(plan.slots[1], { event_id: "evt-ally-test", month: 2, status: "edited" });
+    Object.assign(plan.slots[0], { event_id: "evt-rival-provocation", month: 10, slot_status: "edited" });
+    Object.assign(plan.slots[1], { event_id: "evt-ally-test", month: 2, slot_status: "edited" });
     assert.deepEqual(
       sim.validatePlan(plan, catalog).errors.filter((item) => item.code === "month-order"),
       [],
@@ -523,7 +523,7 @@ describe("story-sim key migration", () => {
         chapterStart: 1,
         chapterEnd: 10,
         seed: 1,
-        slots: [{ index: 1, eventId: "evt-a", chapter: 1, status: "generated", score: 1, reason: "" }],
+        slots: [{ index: 1, eventId: "evt-a", chapter: 1, slot_status: "generated", score: 1, reason: "" }],
       }, null, 2) + "\n");
 
       const dry = sim.migrateKeys([person, plan]);
@@ -736,7 +736,7 @@ describe("story-sim plan apply", () => {
       event_id: "evt-injury",
       source: "event",
       name: "受傷",
-      status: "edited",
+      slot_status: "edited",
       cast: ["hero"],
       option: "push-through",
     });
@@ -753,7 +753,7 @@ describe("story-sim plan apply", () => {
   it("requires an option when the event has several", () => {
     const plan = sim.newVolumePlan({ chapters: 12 });
     Object.assign(plan.slots[0], {
-      event_id: "evt-injury", source: "event", name: "受傷", status: "edited", cast: ["hero"], option: null,
+      event_id: "evt-injury", source: "event", name: "受傷", slot_status: "edited", cast: ["hero"], option: null,
     });
     assert.throws(() => sim.applyPlan(plan, catalog, [hero()]), /需要 --option/);
   });
@@ -761,7 +761,7 @@ describe("story-sim plan apply", () => {
   it("rejects an unknown cast member before writing", () => {
     const plan = sim.newVolumePlan({ chapters: 12 });
     Object.assign(plan.slots[0], {
-      event_id: "evt-injury", source: "event", name: "受傷", status: "edited", cast: ["nobody"], option: "push-through",
+      event_id: "evt-injury", source: "event", name: "受傷", slot_status: "edited", cast: ["nobody"], option: "push-through",
     });
     assert.throws(() => sim.applyPlan(plan, catalog, [hero()]), /角色不存在/);
   });
@@ -769,7 +769,7 @@ describe("story-sim plan apply", () => {
   it("skips a slot that is already applied", () => {
     const plan = sim.newVolumePlan({ chapters: 12 });
     Object.assign(plan.slots[0], {
-      event_id: "evt-injury", source: "event", name: "受傷", status: "applied", cast: ["hero"], option: "push-through",
+      event_id: "evt-injury", source: "event", name: "受傷", slot_status: "applied", cast: ["hero"], option: "push-through",
     });
     const result = sim.applyPlan(plan, catalog, [hero()]);
     assert.equal(result.drafts.size, 0);
@@ -779,7 +779,7 @@ describe("story-sim plan apply", () => {
   it("rejects an option the event does not have", () => {
     const plan = sim.newVolumePlan({ chapters: 12 });
     Object.assign(plan.slots[0], {
-      event_id: "evt-injury", source: "event", name: "受傷", status: "edited", cast: ["hero"], option: "nope",
+      event_id: "evt-injury", source: "event", name: "受傷", slot_status: "edited", cast: ["hero"], option: "nope",
     });
     assert.ok(sim.validatePlan(plan, catalog).errors.some((item) => /沒有選項/.test(item.message)));
   });
@@ -816,7 +816,7 @@ describe("story-sim beat workflow", () => {
     sim.acceptSlot(plan, 1);
     sim.regenPlan(plan, catalog, [], new Set(), 12, 9);
     assert.equal(plan.slots[0].event_id, eventId);
-    assert.equal(plan.slots[0].status, "accepted");
+    assert.equal(plan.slots[0].slot_status, "accepted");
   });
 
   it("remembers rejected events and avoids them next time", () => {
@@ -1370,6 +1370,9 @@ describe("story-sim fetish trait", () => {
 
     npc.dynamic_traits = [{ kind: "fetish", id: "bondage", intensity: 140 }];
     assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => /intensity/.test(item.message)));
+
+    npc.dynamic_traits = [{ kind: "fetish", id: "not-a-term", intensity: 20 }];
+    assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => /未知成人術語/.test(item.message)));
 
     npc.dynamic_traits = [
       { kind: "fetish", id: "bondage", intensity: 40 },

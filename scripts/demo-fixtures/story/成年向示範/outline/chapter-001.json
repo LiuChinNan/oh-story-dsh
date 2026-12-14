@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "kind": "chapter-card",
+  "id": "1",
+  "sections": {
+    "summary": "雨夜的更衣室，綾與真昼的第一次親密。",
+    "cast": [
+      "aya",
+      "mayo"
+    ],
+    "beats": [
+      {
+        "beat": "真昼關上門，問她可不可以",
+        "adult": {
+          "term_id": "kiss",
+          "sensation": "唇、齒、呼吸"
+        }
+      },
+      {
+        "beat": "釦子一顆一顆解開",
+        "adult": {
+          "term_id": "caress",
+          "sensation": "指腹沿著頸側、胸口"
+        }
+      },
+      {
+        "beat": "她說不要停",
+        "adult": {
+          "term_id": "manual",
+          "sensation": "手指進入，拇指繞著最敏感的一點"
+        }
+      }
+    ],
+    "adult": {
+      "consent": {
+        "evidence": "口頭確認，任何時候都可以停",
+        "model": "negotiated"
+      },
+      "climax": {
+        "who": [
+          "aya"
+        ],
+        "count": 1,
+        "after": "額頭抵著肩"
+      },
+      "aftercare": "真昼替她把外套披上，兩人聽雨。",
+      "narrative_function": "綾第一次讓人決定節奏。",
+      "warnings": [
+        "explicit_sexual_content"
+      ]
+    }
+  }
+}

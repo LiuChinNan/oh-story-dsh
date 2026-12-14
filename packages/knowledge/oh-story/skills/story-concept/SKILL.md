@@ -10,8 +10,8 @@ description: "維護概念檔並編譯成編年史：從 prompt 找出現有 $CL
 1. 先把作者的需求整理成 `story-concept-input` JSON（schema 在 `references/data/story-concept-input.schema.json`）。
 2. 缺欄位、型別不對，或值不在 enum 裡時，逐項問作者；不要猜，也不要先做再補。
 3. 用 `json-schema.js` 驗證輸入；不通過就停，回報缺什麼。
-4. 完成後只輸出 `story-concept-output` JSON（schema 在 `references/data/story-concept-output.schema.json`）；需要更多資訊時用 `status: needs_input` 並列 `questions`。
-5. 會改到書的結果先寫成 `story-proposal` 提案，`output.proposal_id` 指向它，`status: pending_accept`；只有作者 accept（全部或部分）後才套用，reject 的理由永久保留。
+4. 完成後只輸出 `story-concept-output` JSON（schema 在 `references/data/story-concept-output.schema.json`）；需要更多資訊時用 `run_status: needs_input` 並列 `questions`。
+5. 會改到書的結果先寫成 `story-proposal` 提案，`output.proposal_id` 指向它，`run_status: pending_accept`；只有作者 accept（全部或部分）後才套用，reject 的理由永久保留。
 6. 不要自己逐字判斷是否改到書：先跑 `node scripts/classify-change.mjs --input <change.json>`，`proposal_required: true` 就一定走提案。
 7. 純查詢或分析（不改書）可以直接輸出，不必提案。
 <!-- story-io-contract end -->

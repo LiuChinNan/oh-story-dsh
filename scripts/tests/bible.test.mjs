@@ -134,7 +134,7 @@ describe("check", () => {
         id: "甲",
         sections: {
           identity: { name: "甲", role: "supporting", age: identityAge },
-          adult: gateShape ? { gate: { adult_only: true } } : { adult_only: true },
+          adult: gateShape ? { adult_only: true } : { gate: { adult_only: true } },
         },
       }, null, 2) + "\n");
       const personal = join(book, "tracking/personal/甲.json");
@@ -504,7 +504,7 @@ describe("structure singletons", () => {
 });
 
 describe("adult template", () => {
-  it("accepts an adult profile and blocks a minor scene participant", () => {
+  it("accepts one gating field on the book profile", () => {
     const jsonSchema = require(join(scripts, "json-schema.js"));
     const dataDir = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data");
     const premise = JSON.parse(readFileSync(join(dataDir, "premise.schema.json"), "utf8"));
@@ -512,29 +512,17 @@ describe("adult template", () => {
       schema_version: 1,
       kind: "premise",
       id: null,
-      sections: { adult_profile: { rating: "r18", all_actors_adult: true, warnings: ["explicit_sexual_content"] } },
+      sections: { adult_profile: { rating: "r18", adult_only: true, warnings: ["explicit_sexual_content"] } },
     };
     assert.deepEqual(jsonSchema.validate(premise, profile), []);
     assert.ok(jsonSchema.validate(premise, {
       ...profile,
-      sections: { adult_profile: { rating: "r18", all_actors_adult: false } },
+      sections: { adult_profile: { rating: "r18", adult_only: false } },
     }).length > 0);
-
-    const sceneSchema = JSON.parse(readFileSync(join(dataDir, "adult-scene.schema.json"), "utf8"));
-    const scene = (age) => ({
-      schema_version: 1,
-      kind: "adult-scene",
-      id: "s1",
-      sections: {
-        where: { privacy: "private" },
-        when: { chapter: 1 },
-        who: [{ character_id: "a", actor_age: age }, { character_id: "b", actor_age: 20 }],
-        consent: { status: "negotiated" },
-        acts: [{ term_id: "kiss" }],
-      },
-    });
-    assert.deepEqual(jsonSchema.validate(sceneSchema, scene(20)), []);
-    assert.ok(jsonSchema.validate(sceneSchema, scene(17)).length > 0);
+    assert.ok(jsonSchema.validate(premise, {
+      ...profile,
+      sections: { adult_profile: { rating: "r18", all_actors_adult: true } },
+    }).length > 0);
   });
 });
 
@@ -544,5 +532,28 @@ describe("cli", () => {
     assert.equal(bible.main(["list", "--book", book]), 0);
     assert.equal(bible.main(["check", "--book", book]), 0);
     assert.equal(bible.main(["nope"]), 2);
+  }));
+});
+
+describe("adult body projection", () => {
+  it("reports a measurement that disagrees with the personal appearance", () => withBook((book) => {
+    write(book, "settings/characters/甲.json", JSON.stringify({
+      schema_version: 1,
+      kind: "character",
+      id: "甲",
+      sections: {
+        identity: { name: "甲", role: "supporting", age: 20 },
+        adult: { adult_only: true, attributes: { body: { height_cm: 170 } } },
+      },
+    }, null, 2) + "\n");
+    const personal = (height) => JSON.stringify({
+      schema_version: 1, character: "甲", name: "甲", age: 20, appearance: { height_cm: height },
+    }) + "\n";
+
+    write(book, "tracking/personal/甲.json", personal(165));
+    assert.ok(bible.checkBible(book).some((finding) => finding.rule === "adult-body-mismatch"));
+
+    write(book, "tracking/personal/甲.json", personal(170));
+    assert.ok(!bible.checkBible(book).some((finding) => finding.rule === "adult-body-mismatch"));
   }));
 });

@@ -125,7 +125,7 @@
       "required": [
         "index",
         "chapter",
-        "status"
+        "slot_status"
       ],
       "properties": {
         "index": {
@@ -170,7 +170,7 @@
           "minimum": 1,
           "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
         },
-        "status": {
+        "slot_status": {
           "enum": [
             "empty",
             "generated",

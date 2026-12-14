@@ -99,7 +99,7 @@ function buildReport(state, chapter) {
     (revealed ? known : hidden).push(item);
   }
 
-  const characters = [];
+  const characterKnowledge = [];
   if (state.characters !== undefined && !isObject(state.characters)) {
     unresolved.push({ source: 'characters', reason: '不是物件', text: textOf(state.characters) });
   }
@@ -116,14 +116,14 @@ function buildReport(state, chapter) {
       if (typeof item === 'string') knowledge.push(item);
       else unresolved.push({ source: `characters.${name}.knowledge[${index}]`, reason: '不是文字', text: textOf(item) });
     });
-    characters.push({
+    characterKnowledge.push({
       id: name,
       knowledge,
       source: `_tracking-state.json#characters.${name}`,
       as_of_chapter: null,
     });
   }
-  characters.sort((left, right) => compare(left.id, right.id));
+  characterKnowledge.sort((left, right) => compare(left.id, right.id));
   unresolved.sort((left, right) => compare(left.source, right.source) || compare(left.reason, right.reason));
 
   return {
@@ -131,7 +131,7 @@ function buildReport(state, chapter) {
     book_title: typeof state.book_title === 'string' && state.book_title ? state.book_title : '（未命名）',
     chapter,
     truth,
-    characters,
+    character_knowledge: characterKnowledge,
     reader: { known, hidden },
     unresolved,
   };
@@ -145,7 +145,7 @@ function formatText(report) {
     lines.push(`  ${item.id} ${item.story_time ?? '—'} ${item.fact}（${reveal}）`);
   }
   lines.push(`  讀者已知 ${report.reader.known.length} 筆，未知 ${report.reader.hidden.length} 筆`);
-  for (const character of report.characters) {
+  for (const character of report.character_knowledge) {
     lines.push(`  ${character.id} 知道 ${character.knowledge.length} 項`);
   }
   for (const item of report.unresolved) lines.push(`  未歸戶 ${item.source} ${item.reason}：${item.text}`);

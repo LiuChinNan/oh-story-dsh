@@ -25,6 +25,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+const adultContract = require('./adult.js');
 const fsSafe = require('./fs-safe.js');
 const jsonSchema = require('./json-schema.js');
 const layoutModule = require('./layout.js');
@@ -314,14 +315,13 @@ function writeIndex(book) {
   return { path: layoutModule.resolveBookLayout(root).rel(file), changed: before !== text };
 }
 
-/** Current age from tracking/personal/<slug>.json, when that file exists. */
-function personalStateAge(root, slug) {
+/** Parsed tracking/personal/<slug>.json, when that file exists. */
+function personalState(root, slug) {
   try {
     const tracking = layoutModule.resolveBookLayout(root).dir('tracking');
     const file = path.join(tracking, 'personal', slug + '.json');
     if (!fs.existsSync(file)) return undefined;
-    const state = JSON.parse(fs.readFileSync(file, 'utf8'));
-    return Number.isInteger(state.age) ? state.age : undefined;
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch {
     return undefined;
   }
@@ -345,23 +345,28 @@ function checkBible(book) {
       }
       const adult = document?.sections?.adult;
       if (adult !== undefined) {
-        // 舊文件把門檻放在 adult 頂層；新文件收在 adult.gate。
-        const gate = adult.gate ?? adult;
-        if (gate.adult_only !== true) {
+        const gate = adultContract.adultGate(adult);
+        if (gate?.adult_only !== true) {
           findings.push({ rule: 'adult-minor', severity: 'error', path: entry.path, message: 'adult 設定必須 adult_only: true' });
         } else {
           const identityAge = document.sections?.identity?.age;
           const slug = document.sections?.identity?.slug ?? document.id ?? stem;
           // 個人狀態記的是當前章節的年齡；時間跳躍後可以大於 identity.age 的起點。
-          const personalAge = personalStateAge(root, slug);
-          const currentAge = Number.isInteger(personalAge) ? personalAge : identityAge;
-          if (Number.isInteger(identityAge) && Number.isInteger(personalAge) && personalAge < identityAge) {
-            findings.push({ rule: 'adult-age-mismatch', severity: 'error', path: entry.path, message: '個人狀態 age 小於 identity.age（' + String(personalAge) + ' < ' + String(identityAge) + '）' });
+          const state = personalState(root, slug);
+          const check = adultContract.adultAgeFindings(identityAge, state?.age);
+          for (const item of check.findings) {
+            findings.push({ rule: item.rule, severity: 'error', path: entry.path, message: item.message });
           }
-          if (!Number.isInteger(currentAge)) {
-            findings.push({ rule: 'adult-minor', severity: 'error', path: entry.path, message: 'adult 設定需要可驗證的年齡（identity.age 或個人狀態 age）' });
-          } else if (currentAge < 18) {
-            findings.push({ rule: 'adult-minor', severity: 'error', path: entry.path, message: '親密場景的角色必須 >= 18 歲，當前 ' + String(currentAge) });
+          // 設定是作者宣告的基線，個人狀態是當前值；兩邊都有同一個量測時必須一致。
+          const body = adult.attributes?.body ?? adult.profile?.body;
+          const appearance = state?.appearance;
+          if (body !== undefined && appearance !== undefined) {
+            for (const [key, value] of Object.entries(body)) {
+              if (!Number.isInteger(value) || !Number.isInteger(appearance[key])) continue;
+              if (appearance[key] !== value) {
+                findings.push({ rule: 'adult-body-mismatch', severity: 'error', path: entry.path, message: `adult.body.${key} 與個人狀態 appearance.${key} 不一致（${value} != ${appearance[key]}）` });
+              }
+            }
           }
         }
       }

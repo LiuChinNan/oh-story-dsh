@@ -1004,6 +1004,10 @@
           "type": "string",
           "minLength": 1,
           "description": "作者留下的補充。 / An author note."
+        },
+        "visibility": {
+          "$ref": "#/$defs/Visibility",
+          "description": "別人知不知道這項性癖：公開或秘密；更細的誰知道記在 knowledge／secret。 / Whether others know this fetish: public or secret; the detailed who-knows lives in knowledge or secret."
         }
       }
     }

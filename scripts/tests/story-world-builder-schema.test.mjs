@@ -56,7 +56,7 @@ describe("story-world-builder output schema", () => {
     assert.deepEqual(errorsOf(output, {
       schema_version: 1,
       kind: "story-world-builder-output",
-      status: "ok",
+      run_status: "ok",
       summary: "4 個地點、2 個派閥、3 個角色、1 件道具。",
       counts: { places: 4, factions: 2, characters: 3, items: 1, species: 0 },
       conflicts: ["劍道社與文學社都宣稱擁有舊校徽。"],
@@ -68,7 +68,7 @@ describe("story-world-builder output schema", () => {
     assert.deepEqual(errorsOf(output, {
       schema_version: 1,
       kind: "story-world-builder-output",
-      status: "needs_input",
+      run_status: "needs_input",
       summary: "缺地點層數。",
       questions: [{ id: "depth", question: "校園要幾層？", options: ["2", "3"], suggested: "3" }],
     }), []);
@@ -76,9 +76,9 @@ describe("story-world-builder output schema", () => {
 
   it("rejects an unknown status, a bad question and undefined counts", () => {
     const base = { schema_version: 1, kind: "story-world-builder-output", summary: "x" };
-    assert.ok(errorsOf(output, { ...base, status: "done" }).length > 0);
-    assert.ok(errorsOf(output, { ...base, status: "needs_input", questions: [{ id: "q" }] }).length > 0);
-    assert.ok(errorsOf(output, { ...base, status: "ok", counts: { places: -1 } }).length > 0);
-    assert.ok(errorsOf(output, { ...base, status: "ok", counts: { castles: 1 } }).length > 0);
+    assert.ok(errorsOf(output, { ...base, run_status: "done" }).length > 0);
+    assert.ok(errorsOf(output, { ...base, run_status: "needs_input", questions: [{ id: "q" }] }).length > 0);
+    assert.ok(errorsOf(output, { ...base, run_status: "ok", counts: { places: -1 } }).length > 0);
+    assert.ok(errorsOf(output, { ...base, run_status: "ok", counts: { castles: 1 } }).length > 0);
   });
 });

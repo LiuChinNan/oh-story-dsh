@@ -266,8 +266,6 @@ const KIND_SCHEMA_FILES = {
   'tracking-record': 'tracking-record.schema.json',
   'tracking-character': 'tracking-character.schema.json',
   'tracking-timeline': 'tracking-timeline.schema.json',
-  'adult-scene': 'adult-scene.schema.json',
-  'adult-terms': 'adult-terms.schema.json',
 };
 
 const KIND_SCHEMAS = Object.fromEntries(Object.entries(KIND_SCHEMA_FILES)
@@ -400,7 +398,7 @@ function newProposalId() {
 function readProposalFile(file) {
   const record = fsSafe.readJsonFile(file, '提案', { ErrorClass: ProposalError });
   if (!isObject(record)) throw new ProposalError('提案必須是 JSON 物件：' + file);
-  for (const field of ['id', 'node', 'status']) {
+  for (const field of ['id', 'node', 'proposal_status']) {
     if (typeof record[field] !== 'string') throw new ProposalError('提案缺少字串欄位 ' + field + '：' + file);
   }
   if (!Array.isArray(record.items)) throw new ProposalError('提案缺少 items：' + file);
@@ -449,7 +447,7 @@ function listProposals(book, filter = {}) {
   }
   records.sort((left, right) => left.created_at.localeCompare(right.created_at) || left.id.localeCompare(right.id));
   return records.filter((record) => {
-    if (filter.status !== undefined && record.status !== filter.status) return false;
+    if (filter.proposal_status !== undefined && record.proposal_status !== filter.proposal_status) return false;
     if (filter.node !== undefined && record.node !== filter.node) return false;
     if (filter.target !== undefined) {
       const wanted = formatTarget(parseTarget(filter.target));
@@ -466,7 +464,7 @@ function rejectedMemory(book) {
     for (const file of listProposalFiles(book, status)) {
       const record = readProposalFile(file);
       for (const item of record.items) {
-        if (item.status === 'rejected') entries.push({ record, item });
+        if (item.item_status === 'rejected') entries.push({ record, item });
       }
     }
   }
@@ -545,7 +543,7 @@ function createProposal(book, input = {}) {
       before_sha256: before,
       after: raw.after,
       after_sha256: afterSha,
-      status: 'pending',
+      item_status: 'pending',
       rejection: null,
     };
   });
@@ -559,7 +557,7 @@ function createProposal(book, input = {}) {
       .reduce((max, entry) => Math.max(max, entry.attempt || 0), 0) + 1,
     origin: isObject(input.origin) ? input.origin : null,
     created_at: new Date().toISOString(),
-    status: 'pending',
+    proposal_status: 'pending',
     items,
     rejection: null,
     supersedes: typeof input.supersedes === 'string' ? input.supersedes : null,
@@ -581,17 +579,17 @@ function rejectProposal(book, id, options = {}) {
   if (location === 'accepted') throw new ProposalError('已接受的提案不能再否決：' + id);
   const at = new Date().toISOString();
   for (const item of record.items) {
-    if (item.status !== 'pending') continue;
-    item.status = 'rejected';
+    if (item.item_status !== 'pending') continue;
+    item.item_status = 'rejected';
     item.rejection = { reason, at };
   }
-  const anyPending = record.items.some((item) => item.status === 'pending');
-  const anyAccepted = record.items.some((item) => item.status === 'accepted');
-  record.status = anyPending || anyAccepted ? 'partial' : 'rejected';
-  if (record.status === 'rejected') record.rejection = { reason, at };
+  const anyPending = record.items.some((item) => item.item_status === 'pending');
+  const anyAccepted = record.items.some((item) => item.item_status === 'accepted');
+  record.proposal_status = anyPending || anyAccepted ? 'partial' : 'rejected';
+  if (record.proposal_status === 'rejected') record.rejection = { reason, at };
   fs.unlinkSync(file);
   assertSchema(RECORD_SCHEMA, record, '提案');
-  writeProposal(root, record, record.status === 'rejected' ? 'rejected' : 'pending');
+  writeProposal(root, record, record.proposal_status === 'rejected' ? 'rejected' : 'pending');
   return record;
 }
 
@@ -606,7 +604,7 @@ function contextFor(book, options = {}) {
     for (const file of listProposalFiles(root, status)) {
       const record = readProposalFile(file);
       for (const item of record.items) {
-        if (item.status !== 'rejected') continue;
+        if (item.item_status !== 'rejected') continue;
         if (target !== null && formatTarget(item.target) !== target) continue;
         if (node !== undefined && record.node !== node) continue;
         entries.push({ record, item, at: item.rejection?.at || record.created_at });
@@ -661,7 +659,7 @@ function mergeDocument(resolved, item) {
 }
 
 function aggregateStatus(items) {
-  const statuses = new Set(items.map((item) => item.status));
+  const statuses = new Set(items.map((item) => item.item_status));
   if (statuses.has('pending')) return statuses.has('accepted') ? 'partial' : 'pending';
   if (statuses.size === 1) return statuses.has('accepted') ? 'accepted' : 'rejected';
   return 'partial';
@@ -670,11 +668,11 @@ function aggregateStatus(items) {
 function acceptProposal(book, id, options = {}) {
   const root = requireBook(book);
   const { record, file } = findProposal(root, id);
-  if (record.status === 'accepted') throw new ProposalError('提案已接受：' + id);
+  if (record.proposal_status === 'accepted') throw new ProposalError('提案已接受：' + id);
   const all = options.all === true;
   const selected = Array.isArray(options.items) ? options.items : null;
   if (all ? selected !== null : selected === null) throw new UsageError('accept 需要 --all 或 --items 其中一個');
-  const pending = record.items.filter((item) => item.status === 'pending');
+  const pending = record.items.filter((item) => item.item_status === 'pending');
   const chosen = all ? pending : pending.filter((item) => selected.includes(item.item_id));
   if (!all && chosen.length !== selected.length) throw new ProposalError('--items 含不存在或已決定的 item');
   if (chosen.length === 0) throw new ProposalError('沒有可接受的 item：' + id);
@@ -703,7 +701,7 @@ function acceptProposal(book, id, options = {}) {
   const backup = plans.some((plan) => !plan.external && plan.exists) ? fsSafe.backupDir(root, BACKUP_DIR) : null;
   for (const plan of plans) {
     if (plan.external) {
-      plan.item.status = 'accepted';
+      plan.item.item_status = 'accepted';
       plan.item.accepted_at = at;
       continue;
     }
@@ -716,16 +714,16 @@ function acceptProposal(book, id, options = {}) {
     } else {
       fsSafe.writeAtomic(target, normalizedContent(target, item.op, item.after, exists));
     }
-    item.status = 'accepted';
+    item.item_status = 'accepted';
     item.accepted_at = at;
   }
   for (const item of rest) {
-    item.status = 'rejected';
+    item.item_status = 'rejected';
     item.rejection = { reason, at };
   }
 
-  record.status = aggregateStatus(record.items);
-  const location = record.status === 'accepted' ? 'accepted' : record.status === 'rejected' ? 'rejected' : 'pending';
+  record.proposal_status = aggregateStatus(record.items);
+  const location = record.proposal_status === 'accepted' ? 'accepted' : record.proposal_status === 'rejected' ? 'rejected' : 'pending';
   fs.unlinkSync(file);
   assertSchema(RECORD_SCHEMA, record, '提案');
   writeProposal(root, record, location);
@@ -749,7 +747,7 @@ function nodeDecisions(book) {
     .map((record) => ({
       node: record.node,
       attempt: record.attempt || 1,
-      status: record.status,
+      proposal_status: record.proposal_status,
       proposal_id: record.id,
       targets: [...new Set(record.items.map((item) => formatTarget(item.target)))],
     }));
@@ -778,12 +776,12 @@ function poolFor(book, target) {
         proposal_id: record.id,
         item_id: item.item_id,
         value: item.after,
-        status: item.status,
+        status: item.item_status,
         reason: item.rejection?.reason ?? null,
         at: item.accepted_at || item.rejection?.at || record.created_at,
       };
       sections[key].candidates.push(candidate);
-      if (item.status === 'accepted') sections[key].accepted_pool.push(candidate);
+      if (item.item_status === 'accepted') sections[key].accepted_pool.push(candidate);
     }
   }
   for (const section of Object.values(sections)) {
@@ -985,7 +983,7 @@ function main(argv) {
       const records = listProposals(requiredOption(options, 'book'), {
         node: options.values.node,
         target: options.values.target,
-        status: options.values.status,
+        proposal_status: options.values.status,
       });
       if (options.json) {
         jsonLine({ schema: PROPOSAL_SCHEMA, proposals: records });
@@ -993,7 +991,7 @@ function main(argv) {
         process.stdout.write('（沒有提案）\n');
       } else {
         for (const record of records) {
-          process.stdout.write(record.id + '  ' + record.node + '  ' + record.status + '  '
+          process.stdout.write(record.id + '  ' + record.node + '  ' + record.proposal_status + '  '
             + record.items.map((item) => formatTarget(item.target)).join(',') + '\n');
         }
       }
@@ -1014,7 +1012,7 @@ function main(argv) {
         reason: options.values.reason,
       });
       if (options.json) jsonLine({ schema: PROPOSAL_SCHEMA, proposal: record });
-      else process.stdout.write('已決定：' + record.id + '（' + record.status + '）\n');
+      else process.stdout.write('已決定：' + record.id + '（' + record.proposal_status + '）\n');
       return 0;
     }
     if (command === 'reject') {
@@ -1075,7 +1073,7 @@ function main(argv) {
         process.stdout.write('（沒有節點決策）\n');
       } else {
         for (const entry of decisions) {
-          process.stdout.write(entry.node + '  #' + entry.attempt + '  ' + entry.status + '  ' + entry.proposal_id + '\n');
+          process.stdout.write(entry.node + '  #' + entry.attempt + '  ' + entry.proposal_status + '  ' + entry.proposal_id + '\n');
         }
       }
       return 0;

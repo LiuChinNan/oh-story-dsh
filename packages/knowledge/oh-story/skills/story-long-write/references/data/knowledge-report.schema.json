@@ -5,7 +5,15 @@
   "description": "A read-only projection of what is true, what each character knows and what the reader knows at one chapter.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "book_title", "chapter", "truth", "characters", "reader", "unresolved"],
+  "required": [
+    "schema",
+    "book_title",
+    "chapter",
+    "truth",
+    "character_knowledge",
+    "reader",
+    "unresolved"
+  ],
   "properties": {
     "schema": {
       "const": "knowledge-report/v1",
@@ -22,13 +30,10 @@
     },
     "truth": {
       "type": "array",
-      "items": { "$ref": "#/$defs/TruthEvent" },
+      "items": {
+        "$ref": "#/$defs/TruthEvent"
+      },
       "description": "截至該章已建立的事實事件。 / Fact events established by that chapter."
-    },
-    "characters": {
-      "type": "array",
-      "items": { "$ref": "#/$defs/CharacterKnowledge" },
-      "description": "每個角色的目前認知快照。 / The current knowledge snapshot of each character."
     },
     "reader": {
       "$ref": "#/$defs/ReaderKnowledge",
@@ -36,15 +41,30 @@
     },
     "unresolved": {
       "type": "array",
-      "items": { "$ref": "#/$defs/Unresolved" },
+      "items": {
+        "$ref": "#/$defs/Unresolved"
+      },
       "description": "無法歸戶的來源條目，保留原文不猜。 / Source entries that could not be assigned, kept verbatim instead of guessed."
+    },
+    "character_knowledge": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CharacterKnowledge"
+      },
+      "description": "每個角色的目前認知快照。 / The current knowledge snapshot of each character."
     }
   },
   "$defs": {
     "TruthEvent": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "fact", "story_time", "revealed_at", "characters"],
+      "required": [
+        "id",
+        "fact",
+        "story_time",
+        "revealed_at",
+        "characters"
+      ],
       "properties": {
         "id": {
           "type": "string",
@@ -55,16 +75,24 @@
           "description": "客觀事實原文。 / The objective fact as written."
         },
         "story_time": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "故事時間；未記載時為 null。 / The story time, or null when it is not recorded."
         },
         "revealed_at": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "description": "對讀者揭示的章號；未揭示時為 null。 / The chapter where the reader learns it, or null when unrevealed."
         },
         "characters": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "description": "事件涉及的角色名。 / Names of the characters involved."
         }
       }
@@ -72,7 +100,12 @@
     "CharacterKnowledge": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "knowledge", "source", "as_of_chapter"],
+      "required": [
+        "id",
+        "knowledge",
+        "source",
+        "as_of_chapter"
+      ],
       "properties": {
         "id": {
           "type": "string",
@@ -80,7 +113,9 @@
         },
         "knowledge": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "description": "角色已知事項原文。 / What the character knows, as written."
         },
         "source": {
@@ -88,7 +123,10 @@
           "description": "資料來源路徑。 / The path of the source document."
         },
         "as_of_chapter": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "description": "快照的章號；快照是目前狀態時為 null。 / The snapshot chapter, or null when it is the current state."
         }
       }
@@ -96,16 +134,23 @@
     "ReaderKnowledge": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["known", "hidden"],
+      "required": [
+        "known",
+        "hidden"
+      ],
       "properties": {
         "known": {
           "type": "array",
-          "items": { "$ref": "#/$defs/RevealedFact" },
+          "items": {
+            "$ref": "#/$defs/RevealedFact"
+          },
           "description": "讀者已知的事實。 / Facts the reader knows."
         },
         "hidden": {
           "type": "array",
-          "items": { "$ref": "#/$defs/RevealedFact" },
+          "items": {
+            "$ref": "#/$defs/RevealedFact"
+          },
           "description": "讀者尚不知道的事實。 / Facts the reader does not know yet."
         }
       }
@@ -113,7 +158,10 @@
     "RevealedFact": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "text"],
+      "required": [
+        "id",
+        "text"
+      ],
       "properties": {
         "id": {
           "type": "string",
@@ -128,7 +176,11 @@
     "Unresolved": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["source", "reason", "text"],
+      "required": [
+        "source",
+        "reason",
+        "text"
+      ],
       "properties": {
         "source": {
           "type": "string",
