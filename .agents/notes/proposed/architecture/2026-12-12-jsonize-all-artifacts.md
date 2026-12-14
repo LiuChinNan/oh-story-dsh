@@ -70,4 +70,4 @@ Status: Proposed
 - 每增加一個 kind 就多一份副本與同步面；共用 manifest 要持續維護。
 - 文件若落後於 schema，會變成下一個漂移源；Phase 9 必須在 Phase 3–5 之後重跑。
 
-來源：`.agents/notes/proposed/process/2026-12-12-json-io-contract.md`、`.agents/notes/proposed/feature/2026-12-12-proposal-ledger.md`、`.agents/notes/implemented/feature/2026-12-12-story-bible-index.md`、`.agents/notes/proposed/process/2026-12-12-shared-skill-assets.md`。
+來源：`.agents/notes/proposed/process/2026-12-12-json-io-contract.md`、`.agents/notes/implemented/feature/2026-12-12-proposal-ledger.md`、`.agents/notes/implemented/feature/2026-12-12-story-bible-index.md`、`.agents/notes/proposed/process/2026-12-12-shared-skill-assets.md`。
