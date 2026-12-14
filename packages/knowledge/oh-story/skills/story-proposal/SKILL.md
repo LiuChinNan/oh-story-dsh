@@ -51,9 +51,10 @@ AI 的草稿一律先進提案，不直接覆寫書稿。作者決定接受或�
 4. 部分接受：`accept --book {書} --id {id} --items i1,i3 --reason "其餘退回的理由"`。未選的 item 轉為 rejected。
 5. 全部否決：`reject --book {書} --id {id} --reason "理由"`。
 6. 下一次 draft 前：`context --book {書} --node {node}` 或 `--target {kind:id}`，把輸出貼進提示詞的「已否決提案（不要重提）」區塊。
-7. 看某個 target 的段落狀態：`pool --book {書} --target {kind:id}`，每個 section 有 candidates、accepted_pool 與 current。
+7. 看某個 target 的段落狀態：`pool --book {書} --target {kind:id}`，每個 section 有 candidates、accepted_pool 與 current。`views` 列追蹤位址時，角色若有 `tracking/characters/{角色}.json` 會優先讀它，沒有才從主帳投影。
 8. 物化：`materialize --book {書} --target {kind:id} --apply`，把 accepted_pool 寫成該 kind 的 JSON 文件。
 9. 節點被否決後要重試：`retry --book {書} --node {node} --reason "新方向"`，取得上次被否決的項目與理由，連同新方向貼進下一次生成。`retry` 不改帳本，下一次 `create` 會自動記成下一個 attempt。
+10. 追蹤生活狀態的遷移輔助：`node {skill 根}/scripts/tracking_project.js project --book {書} --target tracking-character-state:{角色}` 或 `--all`（可加 `--apply`、`--force`、`--strict`），從追蹤主帳投影單一角色到 `tracking/characters/{角色}.json`，用 `tracking-character` schema 驗證；預設乾跑，主帳不動，重跑冪等。
 
 ## CLI
 
@@ -69,6 +70,7 @@ node proposal.js views   --book <dir> [--type <tracking-kind>] [--json]
 node proposal.js materialize --book <dir> --target <kind:id> [--apply] [--json]
 node proposal.js nodes   --book <dir> [--json]
 node proposal.js retry   --book <dir> --node <node> --reason <text> [--json]
+node tracking_project.js project --book <dir> --target tracking-character-state:<name> [--apply] [--force] [--json]
 ```
 
 退出碼：0 成功；1 無效、衝突或找不到；2 用法錯誤。

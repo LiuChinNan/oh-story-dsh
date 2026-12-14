@@ -574,6 +574,28 @@ describe("tracking views", () => {
     const onlyEvents = proposals.trackingViews(book, { type: "tracking-event" });
     assert.deepEqual(onlyEvents.map((entry) => proposals.formatTarget(entry.target)), ["tracking-event:E001"]);
   }));
+
+  it("prefers a character entry file over the ledger snapshot", () => withBook((book) => {
+    write(book, "tracking/_tracking-state.json", JSON.stringify({
+      character_snapshots: {
+        林晚: { knowledge: ["舊知識"], open_threads: ["舊線"], relationships: [] }
+      }
+    }, null, 2) + "\n");
+    write(book, "tracking/characters/林晚.json", JSON.stringify({
+      schema_version: 1,
+      kind: "tracking-character",
+      id: "林晚",
+      sections: { knowledge: ["新知識", "第二條"], open_threads: ["新線"], relationships: [] }
+    }, null, 2) + "\n");
+
+    const views = proposals.trackingViews(book);
+    const byTarget = Object.fromEntries(views.map((entry) => [proposals.formatTarget(entry.target), entry]));
+    assert.equal(byTarget["tracking-knowledge:林晚/K001"].value.fact, "新知識");
+    assert.equal(byTarget["tracking-knowledge:林晚/K002"].value.fact, "第二條");
+    assert.equal(byTarget["tracking-open-thread:林晚/T001"].value.summary, "新線");
+    assert.equal(byTarget["tracking-knowledge:林晚/K001"].source, "tracking/characters/林晚.json.knowledge[0]");
+    assert.equal(byTarget["tracking-knowledge:林晚/K003"], undefined);
+  }));
 });
 
 describe("node decisions", () => {

@@ -27,7 +27,7 @@ const fsSafe = require('./fs-safe.js');
 const jsonSchema = require('./json-schema.js');
 const layoutModule = require('./layout.js');
 const {
-  ProposalError, UsageError, canonical, isDir, isFile, isObject
+  ProposalError, UsageError, canonical, isDir, isFile, isObject, parseArgs, requiredOption
 } = require('./support.js');
 const { SIMILARITY_THRESHOLD, jaccard, shinglesOf } = require('./similarity.js');
 const { OPS, TARGETS, TARGET_KINDS, formatTarget, parseTarget, resolveTarget } = require('./targets.js');
@@ -711,6 +711,21 @@ function readJsonObject(file, label) {
 }
 
 /**
+ * Character entry files: the layout's directory first, the canonical English
+ * one last so a canonical file wins over a legacy duplicate.
+ */
+function characterEntryFiles(layout) {
+  const files = new Map();
+  for (const dir of [layout.dir('tracking.characters'), path.join(layout.root, 'tracking', 'characters')]) {
+    if (!isDir(dir)) continue;
+    for (const name of fs.readdirSync(dir).filter((file) => file.endsWith('.json')).sort()) {
+      files.set(path.basename(name, '.json'), path.join(dir, name));
+    }
+  }
+  return files;
+}
+
+/**
  * Project the tracking ledger into the tracking-* address layer. Read-only:
  * the ledger stays the single structured authority.
  */
@@ -741,7 +756,31 @@ function trackingViews(book, options = {}) {
 
   const snapshots = isObject(ledger.character_snapshots) ? ledger.character_snapshots
     : isObject(ledger.characters) ? ledger.characters : {};
-  for (const [name, snapshot] of Object.entries(snapshots)) {
+  const entryFiles = characterEntryFiles(layout);
+  const names = [...new Set([...Object.keys(snapshots), ...entryFiles.keys()])]
+    .sort((left, right) => left.localeCompare(right));
+  for (const name of names) {
+    const entryFile = entryFiles.get(name);
+    if (entryFile !== undefined) {
+      const entry = readJsonObject(entryFile, '角色條目');
+      const sections = isObject(entry.sections) ? entry.sections : {};
+      const source = layout.rel(entryFile);
+      push('tracking-character-state', name, sections, source);
+      (Array.isArray(sections.knowledge) ? sections.knowledge : []).forEach((fact, index) => {
+        push('tracking-knowledge', name + '/' + numbered('K', index), { character_id: name, fact },
+          source + '.knowledge[' + index + ']');
+      });
+      (Array.isArray(sections.open_threads) ? sections.open_threads : []).forEach((thread, index) => {
+        push('tracking-open-thread', name + '/' + numbered('T', index), { owner: name, summary: thread },
+          source + '.open_threads[' + index + ']');
+      });
+      (Array.isArray(sections.relationships) ? sections.relationships : []).forEach((relation, index) => {
+        push('tracking-relation', name + '/' + numbered('R', index), { owner: name, summary: relation },
+          source + '.relationships[' + index + ']');
+      });
+      continue;
+    }
+    const snapshot = snapshots[name];
     if (!isObject(snapshot)) continue;
     push('tracking-character-state', name, snapshot, 'character_snapshots.' + name);
     (Array.isArray(snapshot.knowledge) ? snapshot.knowledge : []).forEach((fact, index) => {
@@ -786,40 +825,6 @@ function trackingViews(book, options = {}) {
 // ---------------------------------------------------------------------------
 // CLI.
 // ---------------------------------------------------------------------------
-
-function parseArgs(argv) {
-  const options = { json: false, help: false, positional: [], values: {} };
-  for (let index = 0; index < argv.length; index += 1) {
-    const arg = argv[index];
-    if (!arg.startsWith('--')) {
-      options.positional.push(arg);
-      continue;
-    }
-    const name = arg.slice(2);
-    if (name === 'json') {
-      options.json = true;
-      continue;
-    }
-    if (name === 'help') {
-      options.help = true;
-      continue;
-    }
-    const next = argv[index + 1];
-    if (next !== undefined && !next.startsWith('--')) {
-      options.values[name] = next;
-      index += 1;
-    } else {
-      options.values[name] = true;
-    }
-  }
-  return options;
-}
-
-function requiredOption(options, name) {
-  const value = options.values[name];
-  if (typeof value !== 'string') throw new UsageError('缺少 --' + name);
-  return value;
-}
 
 function jsonLine(payload) {
   assertSchema({ $ref: '#/$defs/Envelope' }, payload, 'proposal 輸出', RECORD_SCHEMA);

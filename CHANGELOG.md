@@ -13,6 +13,7 @@
 
 ### Added
 
+- **追蹤生活狀態的條目檔投影**：`story-proposal` 新增 `tracking_project.js`，從追蹤主帳投影單一角色到 `tracking/characters/<名>.json`，用 `tracking-character` schema 驗證、重跑冪等、主帳不動；預設乾跑，`--apply` 才寫，既有檔案不同則衝突、需 `--force`；`--all` 投影全部角色，`--strict` 遇到衝突退出 1。`views` 也優先讀角色條目檔，沒有才回頭投影主帳。
 - **工作台總覽的提案狀態**：`story-flow` 讀取書內 `.story/proposals/` 的提案並投影成步驟狀態。被否決或部分接受的提案會擋住該步驟，總覽提供「處理提案」入口；待決提案標為「提案待決」但不擋路；章節提案只影響它指名的章。
 - **提案帳本的近似重複防線與重試簡報**：`story-proposal` 除了完全相同內容指紋，還會用 token shingle 的 Jaccard 相似度擋下改寫後的近似重提（門檻 0.8）；作者可在 item 附 `override_reason` 明示要看改寫版，理由與時間記進提案紀錄。新增 `retry --node --reason`，列出上次被否決的項目與理由加新方向，不改帳本。
 - **角色設定到追蹤的回寫管線**：`character-designer` 從 prompt 產生 `settings/characters/<slug>.json`，`story-sim.js derive` 投影成 `tracking/personal` 初值（單向、冪等、等級只升不降）；`story-long-analyze` 讀完既有章節後把證據寫成 `state-changes`，`story-sim.js replay` 依章節順序重播、比對磁碟狀態並列出漂移，確認後才 `--write`，要改書仍走 `story-proposal`。`agents_version` 49 → 50。

@@ -56,6 +56,41 @@ function canonical(value) {
   return JSON.stringify(value);
 }
 
+/** Shared `--name value` / `--flag` parser for the CLI scripts in this skill. */
+function parseArgs(argv) {
+  const options = { json: false, help: false, positional: [], values: {} };
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (!arg.startsWith('--')) {
+      options.positional.push(arg);
+      continue;
+    }
+    const name = arg.slice(2);
+    if (name === 'json') {
+      options.json = true;
+      continue;
+    }
+    if (name === 'help') {
+      options.help = true;
+      continue;
+    }
+    const next = argv[index + 1];
+    if (next !== undefined && !next.startsWith('--')) {
+      options.values[name] = next;
+      index += 1;
+    } else {
+      options.values[name] = true;
+    }
+  }
+  return options;
+}
+
+function requiredOption(options, name) {
+  const value = options.values[name];
+  if (typeof value !== 'string') throw new UsageError('缺少 --' + name);
+  return value;
+}
+
 module.exports = {
   ProposalError,
   UsageError,
@@ -64,4 +99,6 @@ module.exports = {
   isFile,
   isObject,
   pad,
+  parseArgs,
+  requiredOption,
 };
