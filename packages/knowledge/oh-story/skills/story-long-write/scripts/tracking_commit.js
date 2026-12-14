@@ -2288,7 +2288,7 @@ function checkProject(project, { strict = false, warningsOut = null, driftWarnin
   }
   const expectedCharFiles = new Set(
     Object.keys(expectedViews)
-      .filter((rel) => rel.startsWith('characters/'))
+      .filter((rel) => rel.startsWith('characters/') && rel.endsWith('.md'))
       .map((rel) => path.basename(rel))
   );
   const charDir = charactersDir(tracking);

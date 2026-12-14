@@ -125,6 +125,47 @@ describe("tracking commit views", () => {
     }
   });
 
+  it("passes a strict check after the ledger is shrunk", () => {
+    const book = mkdtempSync(join(tmpdir(), "tracking-commit-"));
+    try {
+      mkdirSync(join(book, "tracking"), { recursive: true });
+      const ledger = {
+        schema_version: 4,
+        book_title: "測試書",
+        last_committed_chapter: 0,
+        imported_through_chapter: 0,
+        state_revision: 0,
+        context: {
+          position: { volume: "第一卷", volume_start_chapter: 1, story_time: "第一天", scene: "書房" },
+          long_term_constraints: [],
+          active_character_names: ["林晚"],
+          continuity_risks: []
+        },
+        characters: {
+          林晚: {
+            identity: "劍客", location: "書房", goal: "找劍", state: "清醒",
+            abilities_resources: [], relationships: [], knowledge: ["知道 A"], open_threads: []
+          }
+        },
+        foreshadow: {},
+        timeline: {},
+        wordcount_records: {}
+      };
+      writeFileSync(join(book, "tracking/_tracking-state.json"), JSON.stringify(ledger, null, 2) + "\n");
+      const state = trackingCommit.loadState(book);
+      for (const [relative, text] of Object.entries(trackingCommit.renderViews(state))) {
+        const file = join(book, "tracking", relative);
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, text);
+      }
+      writeFileSync(join(book, "tracking/_tracking-state.json"), trackingCommit.ledgerPayload(state));
+
+      trackingCommit.checkProject(book, { strict: true });
+    } finally {
+      rmSync(book, { recursive: true, force: true });
+    }
+  });
+
   it("agrees with the migration projection byte for byte", () => {
     // A book with only the ledger: no entry files may override the snapshot.
     const book = mkdtempSync(join(tmpdir(), "tracking-commit-"));
