@@ -6,8 +6,8 @@
  * A concept file is the source of truth:
  *   {book}/settings/{category}/concept/{CLASS}_{YEAR}_{SUBCONCEPT}.json
  *
- * Each concept has accepted, candidate and rejected phases. Compile reads
- * accepted + candidate only, flattens every effect, sorts by story date then
+ * Each concept has accepted_items, current_proposal and rejected_items phases. Compile
+ * reads accepted_items + current_proposal only, flattens every effect, sorts by story date then
  * input order, and writes one class chronicle per CLASS:
  *   {book}/settings/world/{CLASS}.json
  * It also writes the full chronicle:
@@ -17,8 +17,10 @@
  * that an Outline-Volume file can reference.
  *
  * Concept document:
- *   { schema_version, kind: "concept", id, class, name, type?, subtype?,
- *     source_refs?: [string], accepted: [Phase], candidate: [Phase], rejected: [Phase] }
+ *   { schema_version, kind: "concept", id, class, name, type?, subtype?, status?,
+ *     user_prompts?: [string], accepted_items: [Phase], current_proposal: [Phase],
+ *     rejected_items: [Phase] }
+ * Legacy names (source_refs, accepted, candidate, rejected) are read, never written.
  * Phase:
  *   { from, to, effects: [Effect] }
  * Effect:
@@ -40,6 +42,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const fsSafe = require('./fs-safe.js');
+const jsonSchema = require('./json-schema.js');
 
 const CATEGORIES = ['world', 'character', 'fiction', 'asset'];
 const CONCEPT_DIR = 'concept';
@@ -51,6 +54,21 @@ const AWARENESS = ['known', 'subconscious', 'denied'];
 const VISIBILITY = ['public', 'secret'];
 const APPLY_TARGETS = ['character', 'faction', 'species'];
 const XTAG_RE = /^[0-9a-f]{16}$/u;
+
+const DATA_DIR = path.join(__dirname, '..', 'references', 'data');
+const CHRONICLE_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'chronicle.schema.json'), 'utf8'));
+const CLASS_CHRONICLE_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'class-chronicle.schema.json'), 'utf8'));
+const PROJECTION_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'chronicle-projection.schema.json'), 'utf8'));
+const SCHEMA_REFS = { 'oh-story/chronicle/v1': CHRONICLE_SCHEMA };
+
+/** Validate before writing: an invalid chronicle never reaches the disk. */
+function assertDocumentSchema(schema, value, label) {
+  try {
+    jsonSchema.assertValid(schema, value, label, schema, SCHEMA_REFS);
+  } catch (error) {
+    throw new SettingsCompileError(error.message);
+  }
+}
 const CLASS_RE = /^[^\s/\\\0]+$/u;
 const DATE_RE = /^(?:\d{4}|\d{4}-\d{2}|\d{4}-Q[1-4]|\d{4}-\d{2}-\d{2})$/u;
 
@@ -198,16 +216,20 @@ function parseConcept(raw, file) {
   if (!CLASS_RE.test(conceptClass)) throw new SettingsCompileError(file + ' class 不可含路徑分隔符');
   const name = requireText(raw.name, file + ' name');
   const phases = {};
-  for (const key of ['accepted', 'candidate', 'rejected']) {
-    if (!Array.isArray(raw[key])) throw new SettingsCompileError(file + ' 缺少 ' + key + ' 陣列');
-    phases[key] = raw[key].map((phase, index) => parsePhase(phase, file + ' ' + key + '[' + index + ']'));
+  // 新名優先；舊書的 accepted／candidate／rejected／source_refs 只讀相容。
+  const groups = { accepted: 'accepted_items', candidate: 'current_proposal', rejected: 'rejected_items' };
+  for (const [key, name] of Object.entries(groups)) {
+    const value = raw[name] ?? raw[key];
+    if (!Array.isArray(value)) throw new SettingsCompileError(file + ' 缺少 ' + name + ' 陣列');
+    phases[key] = value.map((phase, index) => parsePhase(phase, file + ' ' + name + '[' + index + ']'));
   }
   let sourceRefs;
-  if (raw.source_refs !== undefined) {
-    if (!Array.isArray(raw.source_refs) || raw.source_refs.some((ref) => typeof ref !== 'string' || !ref.trim())) {
-      throw new SettingsCompileError(file + ' source_refs 必須是非空字串的陣列');
+  const prompts = raw.user_prompts ?? raw.source_refs;
+  if (prompts !== undefined) {
+    if (!Array.isArray(prompts) || prompts.some((ref) => typeof ref !== 'string' || !ref.trim())) {
+      throw new SettingsCompileError(file + ' user_prompts 必須是非空字串的陣列');
     }
-    sourceRefs = [...raw.source_refs];
+    sourceRefs = [...prompts];
   }
   return {
     file,
@@ -258,7 +280,6 @@ function entriesOf(concept, sequenceStart) {
           concept_id: concept.id,
           class: concept.class,
           name: concept.name,
-          proposal_status: group,
           from: phase.from,
           to: phase.to,
           effect_id: effect.effect_id ?? null,
@@ -340,13 +361,17 @@ function compile(book) {
   const written = [];
   for (const item of [...classes.values()].sort((a, b) => (a.category + a.class).localeCompare(b.category + b.class))) {
     const file = classPath(root, item);
+    const document = classDoc(item);
+    assertDocumentSchema(CLASS_CHRONICLE_SCHEMA, document, '分類編年史');
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fsSafe.writeAtomic(file, JSON.stringify(classDoc(item), null, 2) + '\n');
+    fsSafe.writeAtomic(file, JSON.stringify(document, null, 2) + '\n');
     written.push({ file, entries: item.entries.length });
   }
   const { chronicle: chronicleFile } = outputPaths(root);
+  const chronicleDocument = chronicleDoc(chronicle);
+  assertDocumentSchema(CHRONICLE_SCHEMA, chronicleDocument, '編年史');
   fs.mkdirSync(path.dirname(chronicleFile), { recursive: true });
-  fsSafe.writeAtomic(chronicleFile, JSON.stringify(chronicleDoc(chronicle), null, 2) + '\n');
+  fsSafe.writeAtomic(chronicleFile, JSON.stringify(chronicleDocument, null, 2) + '\n');
   return { written, chronicle: chronicleFile, entries: chronicle.length };
 }
 
@@ -379,6 +404,7 @@ function project(book, options = {}) {
     entries,
   };
   fs.mkdirSync(path.dirname(out.target), { recursive: true });
+  assertDocumentSchema(PROJECTION_SCHEMA, projection, '編年史投影');
   fsSafe.writeAtomic(out.target, JSON.stringify(projection, null, 2) + '\n');
   return { out: out.target, entries: entries.length };
 }

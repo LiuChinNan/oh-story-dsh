@@ -82,3 +82,65 @@ describe("json-schema validator", () => {
     });
   });
 });
+
+describe("unevaluatedProperties", () => {
+  const composed = {
+    $id: "test/composed/v1",
+    allOf: [
+      { type: "object", required: ["schema_version"], properties: { schema_version: { const: 1 } } },
+      { type: "object", properties: { kind: { const: "x" }, sections: { type: "object" } } }
+    ],
+    unevaluatedProperties: false
+  };
+
+  it("closes only after every allOf branch has evaluated its properties", () => {
+    assert.deepEqual(validate(composed, { schema_version: 1, kind: "x", sections: {} }), []);
+    const errors = validate(composed, { schema_version: 1, kind: "x", extra: 1 });
+    assert.equal(errors.length, 1);
+    assert.match(errors[0], /extra/);
+  });
+
+  it("applies a schema to the leftovers instead of only rejecting them", () => {
+    const schema = {
+      allOf: [{ type: "object", properties: { known: { type: "string" } } }],
+      unevaluatedProperties: { type: "integer" }
+    };
+    assert.deepEqual(validate(schema, { known: "a", other: 1 }), []);
+    assert.equal(validate(schema, { known: "a", other: "b" }).length, 1);
+  });
+
+  it("sees through a $ref branch", () => {
+    const base = { $id: "test/base/v1", type: "object", properties: { name: { type: "string" } } };
+    const schema = { allOf: [{ $ref: "test/base/v1" }], unevaluatedProperties: false };
+    const refs = { "test/base/v1": base };
+    assert.deepEqual(validate(schema, { name: "a" }, schema, "$", refs), []);
+    assert.equal(validate(schema, { name: "a", extra: true }, schema, "$", refs).length, 1);
+  });
+
+  it("counts the matching anyOf branch as evaluated", () => {
+    const schema = {
+      anyOf: [
+        { type: "object", properties: { a: { type: "string" } }, required: ["a"] },
+        { type: "object", properties: { b: { type: "integer" } }, required: ["b"] }
+      ],
+      unevaluatedProperties: false
+    };
+    assert.deepEqual(validate(schema, { b: 1 }), []);
+    assert.equal(validate(schema, { b: 1, c: 2 }).length, 1);
+  });
+});
+
+describe("nested documents", () => {
+  it("resolves local refs inside the document an external $ref points into", () => {
+    const base = {
+      $id: "test/base-nested/v1",
+      type: "object",
+      properties: { inner: { $ref: "#/$defs/Inner" } },
+      $defs: { Inner: { type: "object", required: ["a"], properties: { a: { type: "string" } } } }
+    };
+    const doc = { allOf: [{ $ref: "test/base-nested/v1" }], unevaluatedProperties: false };
+    const refs = { "test/base-nested/v1": base };
+    assert.deepEqual(validate(doc, { inner: { a: "x" } }, doc, "$", refs), []);
+    assert.equal(validate(doc, { inner: {} }, doc, "$", refs).length, 1);
+  });
+});

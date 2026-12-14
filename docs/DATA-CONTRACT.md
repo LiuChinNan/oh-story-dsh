@@ -55,6 +55,7 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 - 索引：`setting-index`。
 - 大綱：`book-outline`、`volume-outline`、`chapter-card`、`scene-plan`。
 - 追蹤：`tracking-state`（外部主帳）、`tracking-context`、`tracking-foreshadow`、`tracking-record`、`tracking-character`、`tracking-timeline`、`tracking-event`、`tracking-knowledge`、`tracking-secret`、`tracking-promise`、`tracking-relation`、`tracking-character-state`、`tracking-open-thread`。
+- 編年史：`class-chronicle`（每個分類詞一份 ��、`chronicle`（年月日生效簿）、`chronicle-projection`（日期範圍投影）。
 - 書級狀態：`book-config`、`candidate`、`settings-log`、`proposal`。
 - Skill I/O：每個 `story*` skill 的 `<skill>-input` 與 `<skill>-output`。
 

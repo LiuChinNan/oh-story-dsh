@@ -32,7 +32,7 @@ function concept(over = {}) {
     id: "0123456789abcdef",
     class: "母權社會",
     name: "氏族制度",
-    accepted: [{
+    accepted_items: [{
       from: "2029-04-17",
       to: "9999",
       effects: [{
@@ -43,8 +43,8 @@ function concept(over = {}) {
         apply: { target: "character", id: "fedcba9876543210", trait: "0011223344556677" },
       }],
     }],
-    candidate: [{ from: "2029-05", to: "2029-06", effects: [{ text: "候選效果" }] }],
-    rejected: [{ from: "2029-01", to: "2029-02", effects: [{ text: "不要這個" }] }],
+    current_proposal: [{ from: "2029-05", to: "2029-06", effects: [{ text: "候選效果" }] }],
+    rejected_items: [{ from: "2029-01", to: "2029-02", effects: [{ text: "不要這個" }] }],
     ...over,
   };
 }
@@ -55,9 +55,9 @@ function seed(book) {
     id: "fedcba9876543210",
     class: "蟻后教",
     name: "赤備眾",
-    accepted: [{ from: "2029-04-01", to: "2029-12-31", effects: [{ text: "赤備眾成立。" }] }],
-    candidate: [],
-    rejected: [],
+    accepted_items: [{ from: "2029-04-01", to: "2029-12-31", effects: [{ text: "赤備眾成立。" }] }],
+    current_proposal: [],
+    rejected_items: [],
   }));
 }
 
@@ -97,6 +97,19 @@ describe("settings-compile compile", () => {
     assert.equal(existsSync(join(book, ".story/settings-log")), false);
   }));
 
+  it("reads a legacy concept that still uses the old field names", () => withBook((book) => {
+    writeJson(book, "settings/world/concept/母權社會_0000_氏族制度.json", {
+      schema_version: 1, kind: "concept", id: "0123456789abcdef", class: "母權社會", name: "氏族制度",
+      source_refs: ["舊稿"],
+      accepted: [{ from: "2029-04-17", to: "9999", effects: [{ text: "舊名效果" }] }],
+      candidate: [], rejected: [],
+    });
+    const result = compile.compile(book);
+    assert.equal(result.entries, 1);
+    const social = JSON.parse(readFileSync(join(book, "settings/world/母權社會.json"), "utf8"));
+    assert.equal(social.entries[0].text, "舊名效果");
+  }));
+
   it("projects the chronicle by an overlapping date range", () => withBook((book) => {
     seed(book);
     compile.compile(book);
@@ -128,7 +141,7 @@ describe("settings-compile check", () => {
     seed(book);
     compile.compile(book);
     writeJson(book, "settings/world/concept/母權社會_0000_氏族制度.json", concept({
-      accepted: [{ from: "2029-07", to: "9999", effects: [{ text: "改過的效果" }] }],
+      accepted_items: [{ from: "2029-07", to: "9999", effects: [{ text: "改過的效果" }] }],
     }));
     const report = compile.check(book);
     assert.equal(report.ok, false);
@@ -150,7 +163,7 @@ describe("settings-compile check", () => {
 
   it("rejects a phase whose from is later than to", () => withBook((book) => {
     writeJson(book, "settings/world/concept/壞_0000_範圍.json", concept({
-      accepted: [{ from: "2029-12", to: "2029-01", effects: [{ text: "反向" }] }],
+      accepted_items: [{ from: "2029-12", to: "2029-01", effects: [{ text: "反向" }] }],
     }));
     assert.throws(() => compile.check(book), /from 晚於 to/);
   }));

@@ -20,13 +20,13 @@ function runSim(args, cwd) {
 const catalog = sim.loadCatalog();
 const dataDir = join(scripts, "..", "references", "data", "story-sim");
 const personSchema = require(join(dataDir, "person-state.schema.json"));
-const universalSchema = require(join(dataDir, "story-sim.schema.json"));
+const universalSchema = require(join(dataDir, "..", "core.schema.json"));
 
 describe("story-sim person-state schema", () => {
   const personDef = universalSchema.$defs.PersonState;
 
   it("is a thin $ref into the universal schema", () => {
-    assert.equal(personSchema.$ref, "./story-sim.schema.json#/$defs/PersonState");
+    assert.equal(personSchema.$ref, "oh-story/core/v1#/$defs/PersonState");
     assert.equal(personSchema.$defs, undefined);
   });
 
@@ -55,7 +55,7 @@ describe("story-sim catalog schema", () => {
   const defs = universalSchema.$defs;
 
   it("is a thin $ref into the universal schema", () => {
-    assert.equal(schema.$ref, "./story-sim.schema.json#/$defs/CatalogDocument");
+    assert.equal(schema.$ref, "oh-story/core/v1#/$defs/CatalogDocument");
     assert.equal(schema.$defs, undefined);
   });
 
@@ -138,11 +138,12 @@ describe("story-sim catalog schema", () => {
 describe("story-sim universal schema", () => {
   it("resolves a cross-file $ref by $id and relative path", () => {
     const viaThin = [];
-    sim.checkSchema(catalog.docs.traits, catalog.schema, catalog.schema, "traits.json", viaThin);
+    const catalogContext = sim.createDataSchemaContext(catalog.schema, join(dataDir, "catalog.schema.json"), dataDir);
+    sim.checkSchema(catalog.docs.traits, catalog.schema, catalogContext, "traits.json", viaThin);
     assert.deepEqual(viaThin, []);
 
     const viaId = [];
-    const byId = { $id: "story-sim/by-id.schema.json", $ref: "oh-story/story-sim/v1#/$defs/PersonState" };
+    const byId = { $id: "story-sim/by-id.schema.json", $ref: "oh-story/core/v1#/$defs/PersonState" };
     const context = sim.createDataSchemaContext(byId, join(dataDir, "by-id.schema.json"), dataDir);
     sim.checkSchema(sim.generateNpc(catalog, { seed: 7, age: 18 }), byId, context, "npc.json", viaId);
     assert.deepEqual(viaId, []);
@@ -169,6 +170,7 @@ describe("story-sim universal schema", () => {
     assert.deepEqual(intimacyDefs(universalSchema), [
       "IntimacyAxis",
       "IntimacyDoc",
+      "IntimacyLayers",
       "IntimacyProfile",
       "IntimacyState",
     ]);

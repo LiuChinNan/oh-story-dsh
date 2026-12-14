@@ -82,32 +82,6 @@
     }
   },
   "$defs": {
-    "Position": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "volume_start_chapter"
-      ],
-      "properties": {
-        "volume": {
-          "type": "string",
-          "description": "卷號，長篇的第二層。 / The volume number, the second layer of a long work."
-        },
-        "volume_start_chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "這一卷從第幾章開始，換卷時一起更新。 / The chapter this volume starts at, updated together with the volume change."
-        },
-        "story_time": {
-          "type": "string",
-          "description": "故事內的時間，可能與章節順序不同，倒敘時就會分開。 / The in-world time, which can differ from chapter order whenever the story flashes back."
-        },
-        "scene": {
-          "type": "string",
-          "description": "一個有地點、人物與轉變的場面，是章節下的單位。 / A scene with place, people and a turn, the unit inside a chapter."
-        }
-      }
-    },
     "Context": {
       "type": "object",
       "additionalProperties": false,
@@ -208,6 +182,33 @@
           "description": "還沒收的線，通常是伏筆、承諾或危機。 / Threads still open, usually promises, commitments or dangers."
         }
       }
+    },
+    "Position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "volume_start_chapter"
+      ],
+      "properties": {
+        "volume": {
+          "type": "string",
+          "description": "卷號，長篇的第二層。 / The volume number, the second layer of a long work."
+        },
+        "volume_start_chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "這一卷從第幾章開始，換卷時一起更新。 / The chapter this volume starts at, updated together with the volume change."
+        },
+        "story_time": {
+          "type": "string",
+          "description": "故事內的時間，可能與章節順序不同，倒敘時就會分開。 / The in-world time, which can differ from chapter order whenever the story flashes back."
+        },
+        "scene": {
+          "type": "string",
+          "description": "一個有地點、人物與轉變的場面，是章節下的單位。 / A scene with place, people and a turn, the unit inside a chapter."
+        }
+      },
+      "description": "當前寫作位置：卷、卷起始章、故事時間與場景。兩份文件共用同一份定義。 / The current writing position: volume, volume start chapter, story time and scene, shared by both documents."
     }
   }
 }

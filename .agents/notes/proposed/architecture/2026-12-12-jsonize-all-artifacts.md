@@ -39,6 +39,24 @@ Status: Proposed
 - 選 `character`、`world`、`volume-outline` 三種作範本，先寫 schema 與 pool 測試。
 - 再把 `bible.js` 的讀取改成 JSON 優先、Markdown 相容。
 
+
+## 單一 TOP 模型（修訂）
+
+目標：所有書內文件都 thin-ref 同一份模型；`story-sim.js` 是腳本，不是第二套 JSON。
+
+- 模型根是 `core.schema.json`。原 `story-sim.schema.json` 的 67 個 `$defs` 已併入，合計 104 個；`story-sim.schema.json` 已刪除。
+- TOP 物件（定稿）：CHARACTER（character、personal state、adult）、SETTING（premise、synopsis、prose-style）、WORLD（world、faction、lexicon、places、items、visual assets、species）、RELATION、OUTLINE（book-outline、volume-outline、chapter-card、scene-plan）、TRACKING（tracking-state 與 views、tracking-character）、CONFIG（book-config）。
+- LEDGER 不是 TOP 物件：它是提案迴圈（actor／container），由 `story-sim.js` 實作。流程狀態的 kind 是 `propose-topic`，工作檔在 `.story/propose-topics/<id>.json`，接受後刪除且不進 git。只有 `propose-topic` 知道 candidate；其他 skill 只讀編譯後的 items（accepted 與 candidate 混合）。
+- setting-index 是索引投影，屬 SETTING／WORLD，不屬 LEDGER。
+- concept 是 settings/.../concept/*.json 的持久檔，接受後保留：存一組可修改重播的 prompt 與被否決項目的歷史；下一個提案讀它並跳過已否決者。law 存接受後的文字，另記 concept id 作備註，不作 $ref。
+- world.laws 覆寫存現行版本，歷史留在 git 與 LEDGER 工作檔。
+- `$defs` 用攤平前綴（`CharacterDocument`、`RelationEdge`），因為現有工具只走訪頂層 `$defs`。
+- 每種 kind 保留一份 thin 檔案：`allOf` 一份基底加自己的 `kind` const，根層用 `unevaluatedProperties: false` 關閉。
+- 共用基底靠 `unevaluatedProperties`；`json-schema.js` 已支援並有測試。
+- 內容生產由 `build-*` skill 負責（`build-character`、`build-fiction`、`build-world`、`build-relation`），取代原本的內容生產；`story-bible` 只留索引與檢查。
+- `story-long-write` 管線：`story-sim.js plan compile` 產生卷計畫（章節範圍為主鍵、月份為投影），Outline 生成器產出大綱、CUT-list、正文，tracking 由 `story-sim.js` 更新。
+- 試點：`relationship-map` 已成 thin 文件，`RelationDocument`、`RelationEdge` 進模型。
+
 ## Alternatives considered
 
 - 一份巨型 schema 管全部 kind：段落與必填差異太大，`additionalProperties` 會失效。

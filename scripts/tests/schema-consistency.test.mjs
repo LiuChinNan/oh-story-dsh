@@ -53,16 +53,48 @@ describe("schema consistency", () => {
     }
   });
 
-  it("keeps the two SettingsLogEntry definitions aligned", () => {
-    const [bookId, book] = [...schemas].find(([id]) => id === "oh-story/settings-log/v1");
-    assert.ok(bookId);
-    const sim = schemas.get("oh-story/story-sim/v1");
-    assert.deepEqual(Object.keys(book.$defs.SettingsLogEntry.properties).sort(), Object.keys(sim.$defs.SettingsLogEntry.properties).sort());
+  it("shares one SettingsLogEntry definition", () => {
+    for (const id of ["oh-story/settings-log/v1"]) {
+      const schema = schemas.get(id);
+      assert.match(JSON.stringify(schema), /oh-story\/core\/v1#\/\$defs\/SettingsLogEntry/);
+      assert.equal(schema.$defs?.SettingsLogEntry, undefined);
+    }
   });
 
-  it("keeps the two Position definitions aligned", () => {
-    const context = schemas.get("oh-story/tracking-context/v1");
-    const state = schemas.get("oh-story/tracking-state/v1");
-    assert.deepEqual(Object.keys(context.$defs.Position.properties).sort(), Object.keys(state.$defs.Position.properties).sort());
+  it("keeps the ledger and its projection on the same Position field names", () => {
+    const context = schemas.get("oh-story/tracking-context/v1").$defs.Position;
+    const state = schemas.get("oh-story/tracking-state/v1").$defs.Position;
+    assert.deepEqual(Object.keys(context.properties).sort(), Object.keys(state.properties).sort());
+    // The ledger requires the chapter anchor; the projection may omit it, so they stay separate defs.
+    assert.deepEqual(state.required, ["volume_start_chapter"]);
+    assert.equal(context.required, undefined);
+  });
+});
+
+describe("shared skill envelope", () => {
+  const schemas = uniqueSchemas();
+
+  it("never declares a kind without a schema_version", () => {
+    for (const [id, schema] of schemas) {
+      const props = schema.properties ?? {};
+      if (!("kind" in props)) continue;
+      assert.ok("schema_version" in props, `${id} 有 kind 卻缺 schema_version`);
+    }
+  });
+
+  it("uses run_status, never status, in every skill output", () => {
+    for (const [id, schema] of schemas) {
+      if (!id.includes("-output/v1")) continue;
+      const props = schema.properties ?? {};
+      if (Object.keys(props).length === 0) continue;
+      assert.ok(!("status" in props), `${id} 仍在用 status`);
+      assert.ok("run_status" in props, `${id} 缺 run_status`);
+    }
+  });
+
+  it("keeps the tracking address envelope aligned", () => {
+    const foreshadow = schemas.get("oh-story/tracking-foreshadow/v1");
+    const timeline = schemas.get("oh-story/tracking-timeline/v1");
+    assert.deepEqual(Object.keys(foreshadow.properties).sort(), Object.keys(timeline.properties).sort());
   });
 });

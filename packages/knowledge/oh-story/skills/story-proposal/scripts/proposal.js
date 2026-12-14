@@ -280,8 +280,43 @@ function documentKind(kind) {
 }
 
 /** Section ids come from the kind's schema, never from a second literal list. */
+/** Resolve a local or core `$ref` to its schema node. */
+function resolveSchemaRef(ref, root) {
+  if (typeof ref !== 'string') return undefined;
+  let node;
+  let pointer;
+  if (ref.startsWith('#/')) {
+    node = root;
+    pointer = ref.slice(2);
+  } else if (ref.startsWith('oh-story/core/v1#/')) {
+    node = CORE_SCHEMA;
+    pointer = ref.slice('oh-story/core/v1#/'.length);
+  } else {
+    return undefined;
+  }
+  for (const raw of pointer.split('/')) {
+    const part = raw.replace(/~1/gu, '/').replace(/~0/gu, '~');
+    node = node?.[part];
+  }
+  return node;
+}
+
+/** The declared sections of a kind, following $ref and allOf through a composed document. */
+function sectionsOf(schema, root = schema, seen = new Set()) {
+  if (schema === null || typeof schema !== 'object' || seen.has(schema)) return undefined;
+  seen.add(schema);
+  if (schema.properties?.sections?.properties !== undefined) return schema.properties.sections.properties;
+  const referenced = schema.$ref === undefined ? undefined : sectionsOf(resolveSchemaRef(schema.$ref, root), root, seen);
+  if (referenced !== undefined) return referenced;
+  for (const sub of schema.allOf ?? []) {
+    const found = sectionsOf(sub, root, seen);
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}
+
 function sectionsFor(kind) {
-  const sections = KIND_SCHEMAS[documentKind(kind)]?.properties?.sections?.properties;
+  const sections = sectionsOf(KIND_SCHEMAS[documentKind(kind)]);
   return sections === undefined ? undefined : Object.keys(sections);
 }
 

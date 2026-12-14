@@ -11,9 +11,9 @@
     "id",
     "class",
     "name",
-    "accepted",
-    "candidate",
-    "rejected"
+    "accepted_items",
+    "current_proposal",
+    "rejected_items"
   ],
   "properties": {
     "schema_version": {
@@ -48,7 +48,7 @@
       "minLength": 1,
       "description": "概念子類型，例如 institution、ritual。 / The concept subtype, such as institution or ritual."
     },
-    "source_refs": {
+    "user_prompts": {
       "type": "array",
       "items": {
         "type": "string",
@@ -56,26 +56,34 @@
       },
       "description": "來源發想檔與定位，例如檔名加行號。 / Source idea files and locators, such as a file name and line."
     },
-    "accepted": {
+    "accepted_items": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/Phase"
       },
       "description": "已接受、會進編年史的 phase。 / Accepted phases that enter the chronicle."
     },
-    "rejected": {
+    "rejected_items": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/Phase"
       },
       "description": "已否決的 phase；只留在概念檔，不進編年史。 / Rejected phases, kept here and never compiled."
     },
-    "candidate": {
+    "current_proposal": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/Phase"
       },
       "description": "候選、也會進編年史但標為候選的 phase。 / Candidate phases, also compiled but marked as candidates."
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "finalized",
+        "deprecated"
+      ],
+      "description": "概念的生命週期：草稿、定稿或已廢止；與逐條 item 的狀態分開。 / The concept lifecycle: draft, finalized or deprecated, separate from per-item state."
     }
   },
   "$defs": {
@@ -114,6 +122,11 @@
             "$ref": "#/$defs/Effect"
           },
           "description": "這段時間內的效果清單。 / The effects inside this window."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "被否決的理由，只在 rejected_items 使用。 / Why it was rejected, used only in rejected_items."
         }
       }
     },

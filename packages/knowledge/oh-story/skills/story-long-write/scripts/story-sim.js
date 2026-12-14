@@ -5,10 +5,10 @@
  *
  * The data model lives in references/data/story-sim/:
  *   traits.json, skills.json, events.json, decisions.json, desires.json,
- *   intimacy-profiles.json, calendar.json, factions.json, story-sim.schema.json,
- *   catalog.schema.json, person-state.schema.json
+ *   intimacy-profiles.json, calendar.json, factions.json, catalog.schema.json,
+ *   person-state.schema.json
  *
- * story-sim.schema.json is the single source of truth for the shared document
+ * core.schema.json is the single source of truth for the shared document
  * shapes (catalog envelope and items, person state, intimacy, volume plan,
  * settings log, timeline, candidate, reverse-settings draft, Markdown bridge,
  * and the manuscript boundary); catalog.schema.json and person-state.schema.json

@@ -51,10 +51,39 @@ function same(left, right) {
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
+/**
+ * Property names a schema evaluates for one value, across its composition
+ * branches. Used by `unevaluatedProperties`, which closes a document only
+ * after every allOf branch and every matching anyOf/oneOf branch has run.
+ */
+function evaluatedProperties(schema, value, root, refs, out = new Set()) {
+  if (schema === true || schema === undefined || schema === false) return out;
+  if (schema.$ref !== undefined) return evaluatedProperties(resolveRef(schema.$ref, root, refs), value, root, refs, out);
+  for (const key of Object.keys(schema.properties ?? {})) out.add(key);
+  if (schema.additionalProperties !== undefined && value !== null && typeof value === 'object') {
+    for (const key of Object.keys(value)) out.add(key);
+  }
+  for (const sub of schema.allOf ?? []) evaluatedProperties(sub, value, root, refs, out);
+  for (const sub of schema.anyOf ?? []) {
+    if (validate(sub, value, root, '$', refs).length === 0) evaluatedProperties(sub, value, root, refs, out);
+  }
+  for (const sub of schema.oneOf ?? []) {
+    if (validate(sub, value, root, '$', refs).length === 0) evaluatedProperties(sub, value, root, refs, out);
+  }
+  return out;
+}
+
 function validate(schema, value, root = schema, path = '$', refs = {}) {
   if (schema === true || schema === undefined) return [];
   if (schema === false) return [path + ': 不允許任何值'];
-  if (schema.$ref !== undefined) return validate(resolveRef(schema.$ref, root, refs), value, root, path, refs);
+  if (schema.$ref !== undefined) {
+    const ref = schema.$ref;
+    const hash = ref.indexOf('#');
+    const uri = hash < 0 ? ref : ref.slice(0, hash);
+    // A local pointer inside an external document belongs to that document, not to the caller.
+    const document = uri === '' ? root : refs[uri] ?? root;
+    return validate(resolveRef(ref, root, refs), value, document, path, refs);
+  }
 
   const errors = [];
   if (schema.type !== undefined) {
@@ -112,6 +141,12 @@ function validate(schema, value, root = schema, path = '$', refs = {}) {
       const known = new Set(Object.keys(schema.properties ?? {}));
       for (const [key, child] of Object.entries(value)) {
         if (!known.has(key)) errors.push(...validate(schema.additionalProperties, child, root, path + '.' + key, refs));
+      }
+    }
+    if (schema.unevaluatedProperties !== undefined) {
+      const evaluated = evaluatedProperties(schema, value, root, refs);
+      for (const [key, child] of Object.entries(value)) {
+        if (!evaluated.has(key)) errors.push(...validate(schema.unevaluatedProperties, child, root, path + '.' + key, refs));
       }
     }
   }

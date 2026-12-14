@@ -3,7 +3,7 @@
 > 本檔由 `node scripts/build-kind-inventory.mjs` 從所有 `*.schema.json` 的 `$id` 產生；不要手改，`--check` 會抓漂移。
 > 家族與用途見 `docs/DATA-CONTRACT.md`。
 
-共 83 個 kind。
+共 85 個 kind。
 
 - `bible`：`skills/story-bible/references/data/bible.schema.json`
 - `bible-output`：`skills/story-bible/references/data/bible-output.schema.json`
@@ -13,6 +13,9 @@
 - `catalog`：`skills/story-long-write/references/data/story-sim/catalog.schema.json`
 - `chapter-card`：`skills/story-proposal/references/data/chapter-card.schema.json`
 - `character`：`skills/story-proposal/references/data/character.schema.json`
+- `chronicle`：`skills/story-long-write/references/data/chronicle.schema.json`
+- `chronicle-projection`：`skills/story-long-write/references/data/chronicle-projection.schema.json`
+- `class-chronicle`：`skills/story-long-write/references/data/class-chronicle.schema.json`
 - `concept`：`skills/story-concept/references/data/concept.schema.json`
 - `core`（19 份副本）：`shared/references/data/core.schema.json` 等 19 份
 - `document`：`skills/story-proposal/references/data/document.schema.json`
@@ -67,7 +70,6 @@
 - `story-short-scan-output`：`skills/story-short-scan/references/data/story-short-scan-output.schema.json`
 - `story-short-write-input`：`skills/story-short-write/references/data/story-short-write-input.schema.json`
 - `story-short-write-output`：`skills/story-short-write/references/data/story-short-write-output.schema.json`
-- `story-sim`：`skills/story-long-write/references/data/story-sim/story-sim.schema.json`
 - `story-world-builder-input`：`skills/story-world-builder/references/data/story-world-builder-input.schema.json`
 - `story-world-builder-output`：`skills/story-world-builder/references/data/story-world-builder-output.schema.json`
 - `synopsis`：`skills/story-proposal/references/data/synopsis.schema.json`

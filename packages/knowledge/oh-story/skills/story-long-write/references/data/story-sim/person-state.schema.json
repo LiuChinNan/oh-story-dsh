@@ -2,6 +2,6 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "oh-story/person-state/v1",
   "title": "Story Sim Person State",
-  "description": "薄文件：角色個人狀態的形狀（含性慾類型）只在 story-sim.schema.json 定義一次（personState），這裡只指向它。",
-  "$ref": "./story-sim.schema.json#/$defs/PersonState"
+  "description": "薄文件：形狀只在 core.schema.json 定義一次（PersonState），這裡只指向它。 / Thin document: the shape is defined once in core.schema.json; this only points at it.",
+  "$ref": "oh-story/core/v1#/$defs/PersonState"
 }

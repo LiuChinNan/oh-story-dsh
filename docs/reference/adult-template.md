@@ -25,43 +25,7 @@
 
 - Schema：`oh-story/character/v1`（`packages/knowledge/oh-story/skills/story-proposal/references/data/character.schema.json`）
 - 路徑：`properties.sections.properties.adult`
-- 說明：成人向設定，只描述成年虛構角色的內容，而且永遠是選填段落。 / Adult-oriented setting for fictional adult characters only, and always an optional section.
 
-- 型別：#/$defs/Adult：成人向設定，只描述成年虛構角色的內容，而且永遠是選填段落。 / Adult-oriented setting for fictional adult characters only, and always an optional section.
-  - 說明：成人向設定的入口：門檻、慢變檔案與歷史。 / The adult settings entry: gate, slow-changing profile and history.
-  - `adult_only`（必填）：const true
-    - 說明：標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。 / Marks the data as adult-only so tools and interfaces can hide it or gate it.
-  - `attributes`（選填）：$ref #/$defs/AdultAttributes
-    - 型別：#/$defs/AdultAttributes：成人向的慢變設定。 / Slow-changing adult settings.
-      - 說明：成人向的慢變設定：身體、界線、線索與註記。會隨章節改變的項目放 dynamic_traits。 / Slow-changing adult settings: body, limits, cues and notes. Things that change per chapter belong in dynamic_traits.
-      - `body`（選填）：$ref #/$defs/AdultBody
-        - 型別：#/$defs/AdultBody：還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass.
-          - `height_cm`（選填）：integer, minimum 1
-            - 說明：身高公分，是視覺設定裡最穩定的量測。 / Height in centimetres, the most stable measurement in a visual setting.
-          - `bust_cm`（選填）：integer, minimum 1
-            - 說明：胸圍的公分數值，供需要量測的模板使用。 / The bust measurement in centimetres, for templates that need a number.
-          - `waist_cm`（選填）：integer, minimum 1
-            - 說明：腰圍公分。 / Waist in centimetres.
-          - `hip_cm`（選填）：integer, minimum 1
-            - 說明：臀圍的公分數值，供需要量測的模板使用。 / The hip measurement in centimetres, for templates that need a number.
-          - `hair`（選填）：string
-            - 說明：髮型、髮長與髮色，是角色第一眼被認出的特徵。 / Hair style, length and colour, the first feature a character is recognized by.
-          - `eyes`（選填）：string
-            - 說明：眼睛的顏色或形狀，是視覺辨識的一部分。 / Eye colour or shape, part of visual recognition.
-          - `skin`（選填）：string
-            - 說明：皮膚的顏色與質地。 / Skin colour and texture.
-          - `marks`（選填）：array, items string
-            - 說明：角色身上可辨識的標記，例如傷痕、刺青、痣或飾品。 / Recognizable marks on a character, such as scars, tattoos, moles or accessories.
-      - `sensitivity`（選填）：array, items $ref #/$defs/SenseEntry
-        - 說明：身體或心理對刺激的敏感度，每項記值、本人是否知道，以及誰能察覺。 / Sensitivity to a stimulus, each entry recording the value, whether the character knows it, and who can perceive it.
-      - `cues`（選填）：array, items $ref #/$defs/CueEntry
-        - 說明：勾起或抑制慾望的線索，每項記本人是否知道，以及誰能察覺。 / Cues that arouse or inhibit desire, each recording whether the character knows it and who can perceive it.
-      - `limits`（選填）：array, items string
-        - 說明：作者或角色畫下的硬界線，越過就不是同一個故事。 / Hard lines drawn by the author or the character, beyond which it is a different story.
-      - `intimacy_profile_id`（選填）：string
-        - 說明：指向一份親密設定檔的 id，讓同一套偏好可被重用。 / An id pointing at an intimacy profile, so the same preferences can be reused.
-      - `notes`（選填）：string
-        - 說明：作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands.
 
 ## 世界層：world.sections.adult
 

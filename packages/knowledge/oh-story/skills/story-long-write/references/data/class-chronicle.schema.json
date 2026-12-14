@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/class-chronicle/v1",
+  "title": "class chronicle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "class",
+    "category",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+    },
+    "kind": {
+      "const": "class-chronicle",
+      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+    },
+    "class": {
+      "type": "string",
+      "minLength": 1,
+      "description": "分類詞，也是這個檔案的名字。 / The class word, also the name of this file."
+    },
+    "category": {
+      "enum": [
+        "world",
+        "character",
+        "fiction",
+        "asset"
+      ],
+      "description": "概念所屬的設定類別。 / The settings category the concept belongs to."
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "oh-story/chronicle/v1#/$defs/Entry"
+      },
+      "description": "這個分類詞下、依故事日期排序的條目，混合已接受與候選。 / Entries under this class word, sorted by story date, mixing accepted and candidate."
+    }
+  }
+}

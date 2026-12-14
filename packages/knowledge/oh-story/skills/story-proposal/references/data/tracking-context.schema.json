@@ -115,7 +115,8 @@
           "type": "string",
           "description": "一個有地點、人物與轉變的場面，是章節下的單位。 / A scene with place, people and a turn, the unit inside a chapter."
         }
-      }
+      },
+      "description": "當前寫作位置：卷、卷起始章、故事時間與場景。兩份文件共用同一份定義。 / The current writing position: volume, volume start chapter, story time and scene, shared by both documents."
     }
   }
 }

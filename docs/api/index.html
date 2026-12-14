@@ -100,12 +100,16 @@
       <h2>core</h2>
       <section class="card" id="core">
         <div class="card-head">
-          <h3>Core <span class="count">27 classes · 1 edges</span></h3>
+          <h3>Core <span class="count">92 classes · 51 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>共用的語彙層：事實、信念、段落與拒絕。戲劇上它區分「世界真的是什麼」與「誰以為是什麼」，這是所有衝突的根。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：當設定、追蹤與提案的共同語言，避免每個檔案各說一套。</p>
         </div>
         <div class="diagram"><pre class="mermaid">classDiagram
   direction LR
+  class AgeGate {
+    +literal adult_only
+    +literal min_age
+  }
   class AversionEntry {
     +literal kind
     +Identifier id
@@ -118,12 +122,154 @@
     +Awareness awareness
     +Visibility visibility
   }
+  class BeatRejection {
+    +string reason
+    +SimId event_id
+  }
+  class CalendarDoc {
+    +literal kind
+    +CalendarEvent[] events
+  }
+  class CalendarEvent {
+    +SimId id
+    +string name
+    +enum_fixed_flexible_ kind
+    +integer month
+    +integer day
+    +Window window
+    +SimId[] tags
+    +SimId[] desires
+  }
+  class CandidateDocument {
+    +string text
+  }
+  class CandidateMetadata {
+    +SimId id
+    +string target
+    +string created_at
+    +variant source
+  }
+  class CatalogEnvelope {
+    +CatalogSchemaVersion schema_version
+    +enum_traits_skills_events_…_ kind
+    +string note
+  }
   class ChapterRef {
     +integer chapter
   }
   class ChapterTime {
     +integer chapter
     +string story_time
+  }
+  class CharacterAdult {
+    +literal adult_only
+    +CharacterAdultAttributes attributes
+  }
+  class CharacterAdultAttributes {
+    +CharacterAdultBody body
+    +CharacterSenseEntry[] sensitivity
+    +CharacterCueEntry[] cues
+    +string[] limits
+    +string intimacy_profile_id
+    +string notes
+  }
+  class CharacterAdultBody {
+    +integer height_cm
+    +integer bust_cm
+    +integer waist_cm
+    +integer hip_cm
+    +string hair
+    +string eyes
+    +string skin
+    +string[] marks
+  }
+  class CharacterAppearance {
+    +string summary
+    +string[] marks
+  }
+  class CharacterArcBeat {
+    +string beat
+    +integer chapter
+    +string change
+  }
+  class CharacterArcFrame {
+    +enum_growth_anti_growth_apprentice_…_ arc_type
+    +string summary
+    +integer shift_chapter
+  }
+  class CharacterCueEntry {
+    +string id
+    +enum_excitation_inhibition_ kind
+    +string text
+    +Awareness awareness
+  }
+  class CharacterDocument {
+    +literal schema_version
+    +string kind
+    +string id
+    +object sections
+  }
+  class CharacterDramaturgy {
+    +string want
+    +string need
+    +string obstacle
+    +string stakes
+    +string secret
+    +string wound
+    +string turn
+    +string means
+    +string cost
+    +string breaking_condition
+  }
+  class CharacterFourStates {
+    +string composed
+    +string crack
+    +string collapse
+    +string after
+  }
+  class CharacterIdentity {
+    +string name
+    +enum_protagonist_antagonist_supporting_…_ role
+    +integer age
+    +string origin
+    +string position
+    +string description
+    +CharacterPcr pcr
+    +enum_active_transferred_departed_…_ life_state
+    +ChapterTime life_changed_at
+    +string slug
+  }
+  class CharacterPcr {
+    +enum_low_medium_high_ proactivity
+    +enum_low_medium_high_ capability
+    +enum_low_medium_high_ relatability
+  }
+  class CharacterPsyche {
+    +string summary
+    +string[] fears
+    +string[] desires
+    +string persona
+    +CharacterFourStates four_states
+    +string[] quirks
+    +string[] flaws
+    +string[] restrictions
+    +string[] limitations
+    +string[] backstory
+    +string[] excludes
+    +StaticTrait[] static_traits
+    +Wish[] wishes
+    +DynamicTrait[] dynamic_traits
+  }
+  class CharacterSenseEntry {
+    +string id
+    +Awareness awareness
+    +integer level
+  }
+  class CharacterVoice {
+    +string register
+    +string[] tics
+    +string sample
+    +string rating
   }
   class ClaimEntry {
     +literal kind
@@ -147,7 +293,74 @@
     +Awareness awareness
     +Visibility visibility
   }
+  class Conditions {
+    +SimId[] traits_any
+    +SimId[] traits_all
+    +SimId[] traits_none
+    +object skills_min
+    +StateTargets state_min
+    +StateTargets state_max
+    +object tracking
+    +integer chapter_min
+    +integer age_min
+    +integer characters_min
+    +integer relations_min
+  }
   class Core {
+  }
+  class Decision {
+    +SimId id
+    +string name
+    +Conditions requirements
+    +object cost
+    +Effects effects
+    +integer cooldown
+  }
+  class DecisionsDoc {
+    +literal kind
+    +Decision[] decisions
+  }
+  class Desire {
+    +SimId id
+    +string name
+    +string description
+    +SimId[] related_traits
+    +SimId[] event_tags
+  }
+  class DesiresDoc {
+    +literal kind
+    +Desire[] desires
+  }
+  class Event {
+    +SimId id
+    +string name
+    +SimId[] tags
+    +integer weight
+    +integer chapter_min
+    +Conditions conditions
+    +EventOption[] options
+  }
+  class EventOption {
+    +SimId id
+    +string name
+    +Effects effects
+    +string outcome
+  }
+  class EventsDoc {
+    +literal kind
+    +Event[] events
+  }
+  class Faction {
+    +SimId id
+    +string name
+    +SimId[] tags
+    +SimId[] desires
+    +SimId kind
+    +integer power
+    +FactionStance stance
+    +string[] demands
+    +string pretext
+    +SimId[] grants_traits
   }
   class FactionRoleEntry {
     +literal kind
@@ -158,6 +371,10 @@
     +FactionRole role
     +Visibility visibility
     +Awareness awareness
+  }
+  class FactionsDoc {
+    +literal kind
+    +Faction[] factions
   }
   class FetishEntry {
     +literal kind
@@ -174,10 +391,26 @@
     +string path
     +string message
   }
+  class IntimacyAxis {
+    +SimId id
+    +string name
+    +string description
+  }
+  class IntimacyDoc {
+    +literal kind
+    +IntimacyAxis[] axes
+    +IntimacyProfile[] profiles
+  }
   class IntimacyLayers {
     +Identifier core
     +Identifier contrast
     +Identifier hidden
+  }
+  class IntimacyProfile {
+    +SimId id
+    +string name
+    +string description
+    +SimId[] desires
   }
   class Item {
     +Identifier id
@@ -190,6 +423,10 @@
     +enum_keepsake_weapon_document_…_ category
     +integer integrity
     +Target owner
+  }
+  class ItemsDoc {
+    +literal kind
+    +Item[] items
   }
   class JobEntry {
     +literal kind
@@ -207,12 +444,59 @@
     +string dramatic_question
     +string promise
   }
+  class ManuscriptDocument {
+    +string path
+    +literal format
+    +literal converted
+  }
+  class MarkdownBridgeDocument {
+    +literal format
+    +string source
+    +ObjectNode root
+  }
+  class MetaNode {
+    +string[] md_lines
+  }
   class Notes {
     +string text
     +string[] open_questions
   }
+  class ObjectNode {
+    +MetaNode md_meta
+    +integer md_level
+    +StringNode[] md_text
+    +ListNode md_list
+    +TableNode md_table
+    +CodeNode md_code
+  }
   class OptionalChapterRef {
     +integer_or_null chapter
+  }
+  class PersonState {
+    +CatalogSchemaVersion schema_version
+    +Slug character
+    +string name
+    +integer age
+    +object desires
+    +integer health
+    +integer stress
+    +object appearance
+    +object[] relations
+    +string[] secrets
+    +object[] history
+    +object abilities
+    +Wish[] wishes
+    +StaticTrait[] static_traits
+    +DynamicTrait[] dynamic_traits
+    +SimId species
+  }
+  class Place {
+    +SimId id
+    +string name
+    +Terrain terrain
+    +object attributes
+    +Senses senses
+    +variant parent
   }
   class PlaceEntry {
     +literal kind
@@ -222,6 +506,10 @@
     +string note
     +Awareness awareness
     +Visibility visibility
+  }
+  class PlacesDoc {
+    +literal kind
+    +Place[] places
   }
   class Question {
     +string id
@@ -246,6 +534,60 @@
     +string reason
     +string at
   }
+  class RelationDocument {
+    +literal schema_version
+    +string kind
+    +string_or_null id
+    +string body
+    +object sections
+  }
+  class RelationEdge {
+    +string id
+    +Ref from
+    +Ref to
+    +RelationKind kind
+    +string note
+    +integer attitude
+  }
+  class RelationIntimacy {
+    +integer level
+    +object axes
+    +IntimacyLayers layers
+    +integer since_chapter
+    +string note
+    +SimId intimacy_profile
+  }
+  class ReverseSettingsDraft {
+    +string run
+    +string created_at
+    +variant source
+    +ReverseSettingsDraftEntry[] entries
+  }
+  class ReverseSettingsDraftEntry {
+    +string target
+    +enum_character_term_tracking_…_ kind
+    +string[] evidence
+    +object setting_value
+  }
+  class Senses {
+    +string sight
+    +string sound
+    +string smell
+  }
+  class SettingsLogEntry {
+    +Identifier id
+    +Date date
+    +string why
+    +string effect
+    +variant source
+  }
+  class Skill {
+    +SimId id
+    +string name
+    +string description
+    +SkillLevel[] levels
+    +enum_social_combat_knowledge_…_ group
+  }
   class SkillEntry {
     +literal kind
     +Identifier id
@@ -255,6 +597,42 @@
     +integer level
     +Awareness awareness
     +Visibility visibility
+  }
+  class SkillLevel {
+    +integer level
+    +string effect
+  }
+  class SkillsDoc {
+    +literal kind
+    +Skill[] skills
+  }
+  class Species {
+    +SimId id
+    +string name
+    +string description
+    +SimId[] grants_traits
+  }
+  class SpeciesDoc {
+    +literal kind
+    +Species[] species
+  }
+  class StateChange {
+    +integer chapter
+    +Slug character
+    +enum_add_set_remove_ action
+    +DynamicTrait entry
+    +string kind
+    +SimId id
+    +string reason
+  }
+  class StateChangesDoc {
+    +CatalogSchemaVersion schema_version
+    +literal kind
+    +StateChange[] changes
+  }
+  class StateTargets {
+    +integer stress
+    +integer health
   }
   class StaticTrait {
     +Identifier id
@@ -281,11 +659,66 @@
     +string promise
     +string payoff
   }
+  class TimelineDate {
+    +integer year
+    +integer month
+    +integer day
+  }
+  class TimelineItem {
+    +Date date
+    +SimId domain
+    +string event
+    +string effect
+    +string[] refs
+  }
   class TrackingHeader {
     +string title
     +integer state_revision
     +integer through_chapter
     +string note
+  }
+  class Trait {
+    +SimId id
+    +string name
+    +string group
+    +SimId opposite
+    +string[] tags
+    +Effects effects
+  }
+  class TraitsDoc {
+    +literal kind
+    +Trait[] traits
+  }
+  class VolumePlan {
+    +CatalogSchemaVersion schema_version
+    +integer volume
+    +integer chapter_start
+    +integer chapter_end
+    +integer seed
+    +integer start_month
+    +VolumeSlot[] slots
+    +BeatRejection[] rejected_events
+  }
+  class VolumeSlot {
+    +integer index
+    +variant event_id
+    +variant source
+    +variant name
+    +variant month
+    +integer chapter
+    +enum_empty_generated_edited_…_ slot_status
+    +integer score
+    +string reason
+    +Slug[] cast
+    +variant option
+    +variant goal
+    +variant emotion
+    +variant note
+    +variant place
+  }
+  class Window {
+    +integer month_start
+    +integer month_end
   }
   class Wish {
     +Identifier id
@@ -296,10 +729,74 @@
     +Visibility visibility
     +enum_trait_skill_ target_kind
   }
-  Item *-- Target</pre></div>
+  CalendarDoc *-- CalendarEvent
+  CalendarEvent *-- Window
+  CharacterAdult *-- CharacterAdultAttributes
+  CharacterAdultAttributes *-- CharacterAdultBody
+  CharacterAdultAttributes *-- CharacterCueEntry
+  CharacterAdultAttributes *-- CharacterSenseEntry
+  CharacterDocument *-- CharacterAdult
+  CharacterDocument *-- CharacterAppearance
+  CharacterDocument *-- CharacterArcBeat
+  CharacterDocument *-- CharacterArcFrame
+  CharacterDocument *-- CharacterDramaturgy
+  CharacterDocument *-- CharacterIdentity
+  CharacterDocument *-- CharacterPsyche
+  CharacterDocument *-- CharacterVoice
+  CharacterDocument *-- Logline
+  CharacterDocument *-- Notes
+  CharacterIdentity *-- ChapterTime
+  CharacterIdentity *-- CharacterPcr
+  CharacterPsyche *-- CharacterFourStates
+  CharacterPsyche *-- StaticTrait
+  CharacterPsyche *-- Wish
+  Conditions *-- StateTargets
+  Decision *-- Conditions
+  DecisionsDoc *-- Decision
+  DesiresDoc *-- Desire
+  Event *-- Conditions
+  Event *-- EventOption
+  EventsDoc *-- Event
+  FactionsDoc *-- Faction
+  IntimacyDoc *-- IntimacyAxis
+  IntimacyDoc *-- IntimacyProfile
+  Item *-- Target
+  ItemsDoc *-- Item
+  MarkdownBridgeDocument *-- ObjectNode
+  ObjectNode *-- MetaNode
+  PersonState *-- RelationIntimacy
+  PersonState *-- StaticTrait
+  PersonState *-- Wish
+  Place *-- Senses
+  PlacesDoc *-- Place
+  RelationDocument *-- Notes
+  RelationDocument *-- RelationEdge
+  RelationIntimacy *-- IntimacyLayers
+  ReverseSettingsDraft *-- ReverseSettingsDraftEntry
+  Skill *-- SkillLevel
+  SkillsDoc *-- Skill
+  SpeciesDoc *-- Species
+  StateChangesDoc *-- StateChange
+  TraitsDoc *-- Trait
+  VolumePlan *-- BeatRejection
+  VolumePlan *-- VolumeSlot</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>27 個類別 · 1 條組成</span></summary>
+        <summary>類別與欄位說明 <span>92 個類別 · 51 條組成</span></summary>
         <div class="class-grid">
+          <article class="class">
+            <h4>AgeGate</h4>
+            <p class="class-desc">成年門檻：涉及親密、性慾或三圍的資料必須 adultOnly，且角色 age 至少 18（minAge）。</p>
+            <dl>
+            <div class="field">
+              <dt><code>adult_only</code><span class="type">literal</span></dt>
+              <dd>標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。</dd>
+            </div>
+            <div class="field">
+              <dt><code>min_age</code><span class="type">literal</span></dt>
+              <dd>可接受的最低年齡，成人向資料一律 18。</dd>
+            </div>
+            </dl>
+          </article>
           <article class="class">
             <h4>AversionEntry</h4>
             <p class="class-desc">角色不喜歡或拒絕接觸的東西，是會變的動態狀態。</p>
@@ -347,6 +844,122 @@
             </dl>
           </article>
           <article class="class">
+            <h4>BeatRejection</h4>
+            <p class="class-desc">一個被否決的節拍與理由，下一次排程前會注入。</p>
+            <dl>
+            <div class="field">
+              <dt><code>reason</code><span class="type">string</span></dt>
+              <dd>理由：為什麼這樣決定、這樣標記或這樣排序。</dd>
+            </div>
+            <div class="field">
+              <dt><code>event_id</code><span class="type">SimId</span></dt>
+              <dd>事件的穩定 id，提供排程、伏筆與時間線共用。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CalendarDoc</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>kind</code><span class="type">literal</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>events</code><span class="type">CalendarEvent[]</span></dt>
+              <dd>事件清單，通常是排程或歷史的投影。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CalendarEvent</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">SimId</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>name</code><span class="type">string</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>kind</code><span class="type">enum(fixed|flexible)</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>month</code><span class="type">integer</span></dt>
+              <dd>月份，用 1 到 12 表示。</dd>
+            </div>
+            <div class="field">
+              <dt><code>day</code><span class="type">integer</span></dt>
+              <dd>月中的第幾日，與 month、year 一起定位。</dd>
+            </div>
+            <div class="field">
+              <dt><code>window</code><span class="type">Window</span></dt>
+              <dd>可發生的時間窗，含起訖月。</dd>
+            </div>
+            <div class="field">
+              <dt><code>tags</code><span class="type">SimId[]</span></dt>
+              <dd>標籤，用來分類、搜尋或觸發條件。</dd>
+            </div>
+            <div class="field">
+              <dt><code>desires</code><span class="type">SimId[]</span></dt>
+              <dd>角色的欲望清單，通常分表層想要與深層需要。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CandidateDocument</h4>
+            <p class="class-desc">.story/candidates/&lt;target-slug&gt;/&lt;id&gt;.json：候選稿；content 是候選文件全文，套用前不動目標。</p>
+            <dl>
+            <div class="field">
+              <dt><code>text</code><span class="type">string</span></dt>
+              <dd>文字內容本身，與它的位置或標籤分開。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CandidateMetadata</h4>
+            <p class="class-desc">候選稿的中繼資料（不含 content）。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">SimId</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>target</code><span class="type">string</span></dt>
+              <dd>變更或檢查的對象，寫成邏輯身分而不是路徑。</dd>
+            </div>
+            <div class="field">
+              <dt><code>created_at</code><span class="type">string</span></dt>
+              <dd>資料第一次被建立的時間，之後不因修改而變。</dd>
+            </div>
+            <div class="field">
+              <dt><code>source</code><span class="type">variant</span></dt>
+              <dd>資料或事件的來源，可以是檔案、章節或外部工具。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CatalogEnvelope</h4>
+            <p class="class-desc">catalog 檔的共同信封：schemaVersion、kind 與可選 note；kind 決定 CatalogDocument 的哪一個分支成立。</p>
+            <dl>
+            <div class="field">
+              <dt><code>schema_version</code><span class="type">CatalogSchemaVersion</span></dt>
+              <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+            </div>
+            <div class="field">
+              <dt><code>kind</code><span class="type">enum(traits|skills|events|…)</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>note</code><span class="type">string</span></dt>
+              <dd>補充說明，不影響結構但會影響解讀。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
             <h4>ChapterRef</h4>
 
             <dl>
@@ -367,6 +980,416 @@
             <div class="field">
               <dt><code>story_time</code><span class="type">string</span></dt>
               <dd>故事內的時間，可能與章節順序不同，倒敘時就會分開。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CharacterAdult</h4>
+            <p class="class-desc">成人向設定的入口：門檻、慢變檔案與歷史。</p>
+            <dl>
+            <div class="field">
+              <dt><code>adult_only</code><span class="type">literal</span></dt>
+              <dd>標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。</dd>
+            </div>
+            <div class="field">
+              <dt><code>attributes</code><span class="type">CharacterAdultAttributes</span></dt>
+              <dd>成人向的慢變設定。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CharacterAdultAttributes</h4>
+            <p class="class-desc">成人向的慢變設定：身體、界線、線索與註記。會隨章節改變的項目放 dynamic_traits。</p>
+            <dl>
+            <div class="field">
+              <dt><code>body</code><span class="type">CharacterAdultBody</span></dt>
+              <dd>還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。</dd>
+            </div>
+            <div class="field">
+              <dt><code>sensitivity</code><span class="type">CharacterSenseEntry[]</span></dt>
+              <dd>身體或心理對刺激的敏感度，0 到 100。</dd>
+            </div>
+            <div class="field">
+              <dt><code>cues</code><span class="type">CharacterCueEntry[]</span></dt>
+              <dd>勾起或抑制反應的線索，成對讀才有意義。</dd>
+            </div>
+            <div class="field">
+              <dt><code>limits</code><span class="type">string[]</span></dt>
+              <dd>作者或角色畫下的硬界線，越過就不是同一個故事。</dd>
+            </div>
+            <div class="field">
+              <dt><code>intimacy_profile_id</code><span class="type">string</span></dt>
+              <dd>指向一份親密設定檔的 id，讓同一套偏好可被重用。</dd>
+            </div>
+            <div class="field">
+              <dt><code>notes</code><span class="type">string</span></dt>
+              <dd>作者留下的備註，也是未對應內容的落腳處。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CharacterAdultBody</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>height_cm</code><span class="type">integer</span></dt>
+              <dd>身高公分，是視覺設定裡最穩定的量測。</dd>
+            </div>
+            <div class="field">
+              <dt><code>bust_cm</code><span class="type">integer</span></dt>
+              <dd>胸圍的公分數值，供需要量測的模板使用。</dd>
+            </div>
+            <div class="field">
+              <dt><code>waist_cm</code><span class="type">integer</span></dt>
+              <dd>腰圍公分。</dd>
+            </div>
+            <div class="field">
+              <dt><code>hip_cm</code><span class="type">integer</span></dt>
+              <dd>臀圍的公分數值，供需要量測的模板使用。</dd>
+            </div>
+            <div class="field">
+              <dt><code>hair</code><span class="type">string</span></dt>
+              <dd>髮型、髮長與髮色，是角色第一眼被認出的特徵。</dd>
+            </div>
+            <div class="field">
+              <dt><code>eyes</code><span class="type">string</span></dt>
+              <dd>眼睛的顏色或形狀，是視覺辨識的一部分。</dd>
+            </div>
+            <div class="field">
+              <dt><code>skin</code><span class="type">string</span></dt>
+              <dd>皮膚的顏色與質地。</dd>
+            </div>
+            <div class="field">
+              <dt><code>marks</code><span class="type">string[]</span></dt>
+              <dd>角色身上可辨識的標記，例如傷痕、刺青、痣或飾品。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CharacterAppearance</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>summary</code><span class="type">string</span></dt>
+              <dd>短摘述，是可重讀的壓縮，不是原文。</dd>
+            </div>
+            <div class="field">
+              <dt><code>marks</code><span class="type">string[]</span></dt>
+              <dd>角色身上可辨識的標記，例如傷痕、刺青、痣或飾品。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CharacterArcBeat</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>beat</code><span class="type">string</span></dt>
+              <dd>故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。</dd>
+            </div>
+            <div class="field">
+              <dt><code>chapter</code><span class="type">integer</span></dt>
+              <dd>章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。</dd>
+            </div>
+            <div class="field">
+              <dt><code>change</code><span class="type">string</span></dt>
+              <dd>相對於前一個版本淨改變了什麼，用一句話說清楚而不是列 diff。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CharacterArcFrame</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>arc_type</code><span class="type">enum(growth|anti_growth|apprentice|…)</span></dt>
+              <dd>弧線的型態，決定角色最後是成長、墮落、學徒式覺醒，還是堅持不變。</dd>
+            </div>
+            <div class="field">
+              <dt><code>summary</code><span class="type">string</span></dt>
+              <dd>短摘述，是可重讀的壓縮，不是原文。</dd>
+            </div>
+            <div class="field">
+              <dt><code>shift_chapter</code><span class="type">integer</span></dt>
+              <dd>弧線真正轉向的章，前後是不同的人。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CharacterCueEntry</h4>
+            <p class="class-desc">一條線索：會勾起或抑制慾望，並記知情範圍。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">string</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>kind</code><span class="type">enum(excitation|inhibition)</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>text</code><span class="type">string</span></dt>
+              <dd>文字內容本身，與它的位置或標籤分開。</dd>
+            </div>
+            <div class="field">
+              <dt><code>awareness</code><span class="type">Awareness</span></dt>
+              <dd>本人知不知道這條線索；「誰知道」記在 knowledge 或 secret，不放在這裡。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CharacterDocument</h4>
+            <p class="class-desc">角色的基底文件：封套與所有角色段落。具體 kind 由 thin 文件收窄。</p>
+            <dl>
+            <div class="field">
+              <dt><code>schema_version</code><span class="type">literal</span></dt>
+              <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+            </div>
+            <div class="field">
+              <dt><code>kind</code><span class="type">string</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>id</code><span class="type">string</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>sections</code><span class="type">object</span></dt>
+              <dd>一份文件的所有段落，每個可分別接受或否決。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CharacterDramaturgy</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>want</code><span class="type">string</span></dt>
+              <dd>角色外顯想要的東西，是 drive 而不是結果。</dd>
+            </div>
+            <div class="field">
+              <dt><code>need</code><span class="type">string</span></dt>
+              <dd>角色真正需要的內在功課，和他嘴上想要的 want 不同。</dd>
+            </div>
+            <div class="field">
+              <dt><code>obstacle</code><span class="type">string</span></dt>
+              <dd>阻擋角色達到目標的具體力量，不是抽象的心情。</dd>
+            </div>
+            <div class="field">
+              <dt><code>stakes</code><span class="type">string</span></dt>
+              <dd>失敗會失去什麼，愈具體愈有壓力。</dd>
+            </div>
+            <div class="field">
+              <dt><code>secret</code><span class="type">string</span></dt>
+              <dd>角色或作者藏著的事，知道的人名單就是權力。</dd>
+            </div>
+            <div class="field">
+              <dt><code>wound</code><span class="type">string</span></dt>
+              <dd>角色過去的創傷，是他現在防衛的原因。</dd>
+            </div>
+            <div class="field">
+              <dt><code>turn</code><span class="type">string</span></dt>
+              <dd>局面反轉的那一刻：預期被推翻，或權力換手。</dd>
+            </div>
+            <div class="field">
+              <dt><code>means</code><span class="type">string</span></dt>
+              <dd>角色可以使用的手段，和代價一起讀才看得出他為什麼這樣選。</dd>
+            </div>
+            <div class="field">
+              <dt><code>cost</code><span class="type">string</span></dt>
+              <dd>使用某個手段要付的代價，常由不是得利者的人承擔。</dd>
+            </div>
+            <div class="field">
+              <dt><code>breaking_condition</code><span class="type">string</span></dt>
+              <dd>角色原本守住的禁忌被什麼情況打破，通常是制度失效或身體先於理智的那一刻。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CharacterFourStates</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>composed</code><span class="type">string</span></dt>
+              <dd>四態裡的體面：表面秩序完整，代價是內外不一致。</dd>
+            </div>
+            <div class="field">
+              <dt><code>crack</code><span class="type">string</span></dt>
+              <dd>四態裡的裂縫：敬語還在，句子開始變長，規矩開始被例外。</dd>
+            </div>
+            <div class="field">
+              <dt><code>collapse</code><span class="type">string</span></dt>
+              <dd>四態裡的失守：身體先一步潰防，嘴裡還想維持體面。</dd>
+            </div>
+            <div class="field">
+              <dt><code>after</code><span class="type">string</span></dt>
+              <dd>提案的候選值：字串是原文，物件是結構化段落。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CharacterIdentity</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>name</code><span class="type">string</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>role</code><span class="type">enum(protagonist|antagonist|supporting|…)</span></dt>
+              <dd>功能位：這個人在故事或系統裡是做什麼的。</dd>
+            </div>
+            <div class="field">
+              <dt><code>age</code><span class="type">integer</span></dt>
+              <dd>角色在故事當下的年齡，成人向內容以它作為成年判斷。</dd>
+            </div>
+            <div class="field">
+              <dt><code>origin</code><span class="type">string</span></dt>
+              <dd>來源、出身或產生方式。</dd>
+            </div>
+            <div class="field">
+              <dt><code>position</code><span class="type">string</span></dt>
+              <dd>位置或身分，例如學生會長、宣傳兵或某個座標。</dd>
+            </div>
+            <div class="field">
+              <dt><code>description</code><span class="type">string</span></dt>
+              <dd>給人或模型讀的說明，不是機器判定的欄位。</dd>
+            </div>
+            <div class="field">
+              <dt><code>pcr</code><span class="type">CharacterPcr</span></dt>
+              <dd>角色的主動性、能力與親近感，是讀者願不願意跟他的三個指標。</dd>
+            </div>
+            <div class="field">
+              <dt><code>life_state</code><span class="type">enum(active|transferred|departed|…)</span></dt>
+              <dd>角色的存續狀態：在場、轉學、遠行、死亡或退場。</dd>
+            </div>
+            <div class="field">
+              <dt><code>life_changed_at</code><span class="type">ChapterTime</span></dt>
+              <dd>存續狀態改變的章與故事時間。</dd>
+            </div>
+            <div class="field">
+              <dt><code>slug</code><span class="type">string</span></dt>
+              <dd>穩定的小寫識別字，用來對應檔名或追蹤身分。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CharacterPcr</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>proactivity</code><span class="type">enum(low|medium|high)</span></dt>
+              <dd>角色主動改變局面的程度，和被動反應相對。</dd>
+            </div>
+            <div class="field">
+              <dt><code>capability</code><span class="type">enum(low|medium|high)</span></dt>
+              <dd>角色在特定領域的能耐，和 proactivity 不同：一個是會不會做，一個是會不會主動去做。</dd>
+            </div>
+            <div class="field">
+              <dt><code>relatability</code><span class="type">enum(low|medium|high)</span></dt>
+              <dd>讀者願意站在角色這邊的程度，通常靠具體的弱點。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CharacterPsyche</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>summary</code><span class="type">string</span></dt>
+              <dd>短摘述，是可重讀的壓縮，不是原文。</dd>
+            </div>
+            <div class="field">
+              <dt><code>fears</code><span class="type">string[]</span></dt>
+              <dd>角色害怕的事，通常比「弱點」更能解釋他的選擇。</dd>
+            </div>
+            <div class="field">
+              <dt><code>desires</code><span class="type">string[]</span></dt>
+              <dd>角色的欲望清單，通常分表層想要與深層需要。</dd>
+            </div>
+            <div class="field">
+              <dt><code>persona</code><span class="type">string</span></dt>
+              <dd>角色對外維持的表層人格，常常與內在相反。</dd>
+            </div>
+            <div class="field">
+              <dt><code>four_states</code><span class="type">CharacterFourStates</span></dt>
+              <dd>角色在體面、裂縫、失守、事後四種狀態下的反應，是寫場面時最快可用的依據。</dd>
+            </div>
+            <div class="field">
+              <dt><code>quirks</code><span class="type">string[]</span></dt>
+              <dd>辨識度高的怪癖，比形容詞更能讓角色活起來。</dd>
+            </div>
+            <div class="field">
+              <dt><code>flaws</code><span class="type">string[]</span></dt>
+              <dd>角色的缺陷，是讓他做錯選擇的內在原因。</dd>
+            </div>
+            <div class="field">
+              <dt><code>restrictions</code><span class="type">string[]</span></dt>
+              <dd>角色自己不肯越過的道德界線，與外部 limitations 不同。</dd>
+            </div>
+            <div class="field">
+              <dt><code>limitations</code><span class="type">string[]</span></dt>
+              <dd>外部加在角色身上的限制，與自己選擇的 restrictions 不同。</dd>
+            </div>
+            <div class="field">
+              <dt><code>backstory</code><span class="type">string[]</span></dt>
+              <dd>角色在第一章之前經歷的成形事件，解釋他現在的防衛。</dd>
+            </div>
+            <div class="field">
+              <dt><code>excludes</code><span class="type">string[]</span></dt>
+              <dd>不能同時存在的特質或選項，是封閉詞彙表的互斥規則。</dd>
+            </div>
+            <div class="field">
+              <dt><code>static_traits</code><span class="type">StaticTrait[]</span></dt>
+              <dd>不太會變的人格特質清單；每項可標自己與別人的知情程度。</dd>
+            </div>
+            <div class="field">
+              <dt><code>wishes</code><span class="type">Wish[]</span></dt>
+              <dd>角色渴望得到的具體特質或技能；技能渴望要有目標等級。</dd>
+            </div>
+            <div class="field">
+              <dt><code>dynamic_traits</code><span class="type">DynamicTrait[]</span></dt>
+              <dd>會獲得、升級或失去的角色修飾，例如技能、狀態、工作、派閥身分、學生身分與所在地。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CharacterSenseEntry</h4>
+            <p class="class-desc">一項敏感度：部位或刺激來源、0 到 100 的值、知情範圍。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">string</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>awareness</code><span class="type">Awareness</span></dt>
+              <dd>本人知不知道這項敏感度；「誰知道」記在 knowledge 或 secret，不放在這裡。</dd>
+            </div>
+            <div class="field">
+              <dt><code>level</code><span class="type">integer</span></dt>
+              <dd>層級或等級，語意由所在 schema 決定。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CharacterVoice</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>register</code><span class="type">string</span></dt>
+              <dd>語域：正式、口語、粗俗或網路腔，是聲音的第一層。</dd>
+            </div>
+            <div class="field">
+              <dt><code>tics</code><span class="type">string[]</span></dt>
+              <dd>反覆出現的語言習慣，是聲音的辨識點。</dd>
+            </div>
+            <div class="field">
+              <dt><code>sample</code><span class="type">string</span></dt>
+              <dd>範例值，用來說明格式，不參與驗證。</dd>
+            </div>
+            <div class="field">
+              <dt><code>rating</code><span class="type">string</span></dt>
+              <dd>分級：一般向或成人向，決定誰能看到。</dd>
             </div>
             </dl>
           </article>
@@ -455,10 +1478,260 @@
             </dl>
           </article>
           <article class="class">
+            <h4>Conditions</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>traits_any</code><span class="type">SimId[]</span></dt>
+              <dd>至少具備一項的特質條件。</dd>
+            </div>
+            <div class="field">
+              <dt><code>traits_all</code><span class="type">SimId[]</span></dt>
+              <dd>必須全部具備的特質條件。</dd>
+            </div>
+            <div class="field">
+              <dt><code>traits_none</code><span class="type">SimId[]</span></dt>
+              <dd>必須全部排除的特質條件。</dd>
+            </div>
+            <div class="field">
+              <dt><code>skills_min</code><span class="type">object</span></dt>
+              <dd>技能門檻：至少要有幾項。</dd>
+            </div>
+            <div class="field">
+              <dt><code>state_min</code><span class="type">StateTargets</span></dt>
+              <dd>狀態的下限。</dd>
+            </div>
+            <div class="field">
+              <dt><code>state_max</code><span class="type">StateTargets</span></dt>
+              <dd>狀態的上限。</dd>
+            </div>
+            <div class="field">
+              <dt><code>tracking</code><span class="type">object</span></dt>
+              <dd>追蹤層的資料，記發生過且角色該記得的事。</dd>
+            </div>
+            <div class="field">
+              <dt><code>chapter_min</code><span class="type">integer</span></dt>
+              <dd>事件或條件最早可能發生的章，用來避免提前引爆。</dd>
+            </div>
+            <div class="field">
+              <dt><code>age_min</code><span class="type">integer</span></dt>
+              <dd>這個模板或場景允許的最低年齡，通常就是十八歲。</dd>
+            </div>
+            <div class="field">
+              <dt><code>characters_min</code><span class="type">integer</span></dt>
+              <dd>一個場景或條件最少要有幾個角色才成立。</dd>
+            </div>
+            <div class="field">
+              <dt><code>relations_min</code><span class="type">integer</span></dt>
+              <dd>關係的最少數量門檻。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
             <h4>Core</h4>
 
             <dl>
 
+            </dl>
+          </article>
+          <article class="class">
+            <h4>Decision</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">SimId</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>name</code><span class="type">string</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>requirements</code><span class="type">Conditions</span></dt>
+              <dd>要成立必須滿足的條件，缺一項就不成立。</dd>
+            </div>
+            <div class="field">
+              <dt><code>cost</code><span class="type">object</span></dt>
+              <dd>使用某個手段要付的代價，常由不是得利者的人承擔。</dd>
+            </div>
+            <div class="field">
+              <dt><code>effects</code><span class="type">Effects</span></dt>
+              <dd>一組效果，可能同時改變狀態、資源與關係。</dd>
+            </div>
+            <div class="field">
+              <dt><code>cooldown</code><span class="type">integer</span></dt>
+              <dd>一個行動或效果再次可用前要等的時間，用來避免重複觸發。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>DecisionsDoc</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>kind</code><span class="type">literal</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>decisions</code><span class="type">Decision[]</span></dt>
+              <dd>角色或系統做過的決定清單，用來解釋後來的局面。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>Desire</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">SimId</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>name</code><span class="type">string</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>description</code><span class="type">string</span></dt>
+              <dd>給人或模型讀的說明，不是機器判定的欄位。</dd>
+            </div>
+            <div class="field">
+              <dt><code>related_traits</code><span class="type">SimId[]</span></dt>
+              <dd>相關的特質 id，用來檢查組合是否互斥。</dd>
+            </div>
+            <div class="field">
+              <dt><code>event_tags</code><span class="type">SimId[]</span></dt>
+              <dd>事件的標籤，用來找同類事件或避免重複。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>DesiresDoc</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>kind</code><span class="type">literal</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>desires</code><span class="type">Desire[]</span></dt>
+              <dd>角色的欲望清單，通常分表層想要與深層需要。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>Event</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">SimId</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>name</code><span class="type">string</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>tags</code><span class="type">SimId[]</span></dt>
+              <dd>標籤，用來分類、搜尋或觸發條件。</dd>
+            </div>
+            <div class="field">
+              <dt><code>weight</code><span class="type">integer</span></dt>
+              <dd>權重，決定排序或取樣時的分量。</dd>
+            </div>
+            <div class="field">
+              <dt><code>chapter_min</code><span class="type">integer</span></dt>
+              <dd>事件或條件最早可能發生的章，用來避免提前引爆。</dd>
+            </div>
+            <div class="field">
+              <dt><code>conditions</code><span class="type">Conditions</span></dt>
+              <dd>一個事件或效果成立所需的觸發條件，全部要滿足且不能寫成願望。</dd>
+            </div>
+            <div class="field">
+              <dt><code>options</code><span class="type">EventOption[]</span></dt>
+              <dd>多個可選項，讓同一事件有不同走法。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>EventOption</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">SimId</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>name</code><span class="type">string</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>effects</code><span class="type">Effects</span></dt>
+              <dd>一組效果，可能同時改變狀態、資源與關係。</dd>
+            </div>
+            <div class="field">
+              <dt><code>outcome</code><span class="type">string</span></dt>
+              <dd>選項或事件的結果，通常是新的局面而不是分數。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>EventsDoc</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>kind</code><span class="type">literal</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>events</code><span class="type">Event[]</span></dt>
+              <dd>事件清單，通常是排程或歷史的投影。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>Faction</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">SimId</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>name</code><span class="type">string</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>tags</code><span class="type">SimId[]</span></dt>
+              <dd>標籤，用來分類、搜尋或觸發條件。</dd>
+            </div>
+            <div class="field">
+              <dt><code>desires</code><span class="type">SimId[]</span></dt>
+              <dd>角色的欲望清單，通常分表層想要與深層需要。</dd>
+            </div>
+            <div class="field">
+              <dt><code>kind</code><span class="type">SimId</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>power</code><span class="type">integer</span></dt>
+              <dd>派閥影響力，只影響排序與提示。</dd>
+            </div>
+            <div class="field">
+              <dt><code>stance</code><span class="type">FactionStance</span></dt>
+              <dd>對某人的立場，會決定他出手幫忙、保持中立還是阻擋。</dd>
+            </div>
+            <div class="field">
+              <dt><code>demands</code><span class="type">string[]</span></dt>
+              <dd>派閥的訴求。</dd>
+            </div>
+            <div class="field">
+              <dt><code>pretext</code><span class="type">string</span></dt>
+              <dd>派閥行動的藉口或名目，對應 CK3 的 casus belli。</dd>
+            </div>
+            <div class="field">
+              <dt><code>grants_traits</code><span class="type">SimId[]</span></dt>
+              <dd>加入這個派閥就會繼承的特質 id；離開就失去。</dd>
+            </div>
             </dl>
           </article>
           <article class="class">
@@ -496,6 +1769,20 @@
             <div class="field">
               <dt><code>awareness</code><span class="type">Awareness</span></dt>
               <dd>自己知不知道這項狀態。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>FactionsDoc</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>kind</code><span class="type">literal</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>factions</code><span class="type">Faction[]</span></dt>
+              <dd>勢力清單，每個勢力有身份、目標、規矩與立場。</dd>
             </div>
             </dl>
           </article>
@@ -556,6 +1843,42 @@
             </dl>
           </article>
           <article class="class">
+            <h4>IntimacyAxis</h4>
+            <p class="class-desc">性慾類型的四軸之一（感官、交換、禁忌、展演）；只描述心理傾向，不描述行為。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">SimId</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>name</code><span class="type">string</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>description</code><span class="type">string</span></dt>
+              <dd>給人或模型讀的說明，不是機器判定的欄位。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>IntimacyDoc</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>kind</code><span class="type">literal</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>axes</code><span class="type">IntimacyAxis[]</span></dt>
+              <dd>多個軸線，例如親密度的感官、交換、禁忌與展演四軸。</dd>
+            </div>
+            <div class="field">
+              <dt><code>profiles</code><span class="type">IntimacyProfile[]</span></dt>
+              <dd>多份設定檔，通常依 id 查詢。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
             <h4>IntimacyLayers</h4>
             <p class="class-desc">三層個性：核心、反差、隱藏開關，值是軸向 id。</p>
             <dl>
@@ -570,6 +1893,28 @@
             <div class="field">
               <dt><code>hidden</code><span class="type">Identifier</span></dt>
               <dd>這項資訊是否被刻意藏住，與「尚未揭露」不同。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>IntimacyProfile</h4>
+            <p class="class-desc">性慾類型檔案（intimacy-profiles.json 的 profiles 項目）。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">SimId</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>name</code><span class="type">string</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>description</code><span class="type">string</span></dt>
+              <dd>給人或模型讀的說明，不是機器判定的欄位。</dd>
+            </div>
+            <div class="field">
+              <dt><code>desires</code><span class="type">SimId[]</span></dt>
+              <dd>角色的欲望清單，通常分表層想要與深層需要。</dd>
             </div>
             </dl>
           </article>
@@ -616,6 +1961,20 @@
             <div class="field">
               <dt><code>owner</code><span class="type">Target</span></dt>
               <dd>負責或擁有這項資料的實體。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>ItemsDoc</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>kind</code><span class="type">literal</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>items</code><span class="type">Item[]</span></dt>
+              <dd>提案或清單中的多筆條目，每一筆都能被單獨決定。</dd>
             </div>
             </dl>
           </article>
@@ -680,6 +2039,52 @@
             </dl>
           </article>
           <article class="class">
+            <h4>ManuscriptDocument</h4>
+            <p class="class-desc">正文邊界：章節正文（chapters/*.md）與短篇 manuscript.md 是 Markdown 原文，不是 JSON，也不經過 md-data-to-json 轉換。這個分支只描述檔案位置與格式，不描述正文內容。</p>
+            <dl>
+            <div class="field">
+              <dt><code>path</code><span class="type">string</span></dt>
+              <dd>檔案或資源的位置，相對於書或工作區的根。</dd>
+            </div>
+            <div class="field">
+              <dt><code>format</code><span class="type">literal</span></dt>
+              <dd>資料或檔案的格式，讓讀取端知道怎麼解析。</dd>
+            </div>
+            <div class="field">
+              <dt><code>converted</code><span class="type">literal</span></dt>
+              <dd>這份 Markdown 已經轉成 JSON，原檔可能已不在。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>MarkdownBridgeDocument</h4>
+            <p class="class-desc">舊 Markdown 文件經 md-data-to-json 轉出的節點樹（legacy/import 橋接）；正文本身仍是 Markdown，不因這個橋接變成 JSON。</p>
+            <dl>
+            <div class="field">
+              <dt><code>format</code><span class="type">literal</span></dt>
+              <dd>資料或檔案的格式，讓讀取端知道怎麼解析。</dd>
+            </div>
+            <div class="field">
+              <dt><code>source</code><span class="type">string</span></dt>
+              <dd>資料或事件的來源，可以是檔案、章節或外部工具。</dd>
+            </div>
+            <div class="field">
+              <dt><code>root</code><span class="type">ObjectNode</span></dt>
+              <dd>樹或目錄的根，所有相對路徑從它算起。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>MetaNode</h4>
+            <p class="class-desc">Raw frontmatter key/value strings; YAML is not re-parsed, and lines without 'key: value' are kept under md_lines.</p>
+            <dl>
+            <div class="field">
+              <dt><code>md_lines</code><span class="type">string[]</span></dt>
+              <dd>多行內容節點，一行一個字串。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
             <h4>Notes</h4>
 
             <dl>
@@ -694,12 +2099,142 @@
             </dl>
           </article>
           <article class="class">
+            <h4>ObjectNode</h4>
+            <p class="class-desc">A heading section (child class). Reserved $-keys hold the non-heading blocks of the section; every other property is a nested section, a keyed text value, or an enumeration.</p>
+            <dl>
+            <div class="field">
+              <dt><code>md_meta</code><span class="type">MetaNode</span></dt>
+              <dd>Markdown 的中繼資料，例如檔名、層級與來源。</dd>
+            </div>
+            <div class="field">
+              <dt><code>md_level</code><span class="type">integer</span></dt>
+              <dd>原標題的層級，用來在跳階時還原結構。</dd>
+            </div>
+            <div class="field">
+              <dt><code>md_text</code><span class="type">StringNode[]</span></dt>
+              <dd>純文字節點，段落裡的原文。</dd>
+            </div>
+            <div class="field">
+              <dt><code>md_list</code><span class="type">ListNode</span></dt>
+              <dd>Markdown 清單節點，項目依原順序保存。</dd>
+            </div>
+            <div class="field">
+              <dt><code>md_table</code><span class="type">TableNode</span></dt>
+              <dd>Markdown 表格節點，列與欄維持原樣。</dd>
+            </div>
+            <div class="field">
+              <dt><code>md_code</code><span class="type">CodeNode</span></dt>
+              <dd>Markdown 的程式碼節點，內文原樣保留。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
             <h4>OptionalChapterRef</h4>
 
             <dl>
             <div class="field">
               <dt><code>chapter</code><span class="type">integer_or_null</span></dt>
               <dd>章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>PersonState</h4>
+            <p class="class-desc">一位書中角色的 CK3 式個人追蹤狀態，檔案放在 tracking/personal/&lt;slug&gt;.json；不回寫 _tracking-state.json 主帳。</p>
+            <dl>
+            <div class="field">
+              <dt><code>schema_version</code><span class="type">CatalogSchemaVersion</span></dt>
+              <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+            </div>
+            <div class="field">
+              <dt><code>character</code><span class="type">Slug</span></dt>
+              <dd>指向一個角色的邏輯參照，寫成角色 id 而不是名字或檔案路徑。</dd>
+            </div>
+            <div class="field">
+              <dt><code>name</code><span class="type">string</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>age</code><span class="type">integer</span></dt>
+              <dd>角色在故事當下的年齡，成人向內容以它作為成年判斷。</dd>
+            </div>
+            <div class="field">
+              <dt><code>desires</code><span class="type">object</span></dt>
+              <dd>角色的欲望清單，通常分表層想要與深層需要。</dd>
+            </div>
+            <div class="field">
+              <dt><code>health</code><span class="type">integer</span></dt>
+              <dd>角色的身體狀態數值，與 stress 分開記。</dd>
+            </div>
+            <div class="field">
+              <dt><code>stress</code><span class="type">integer</span></dt>
+              <dd>角色承受的壓力值，和 health 分開記。</dd>
+            </div>
+            <div class="field">
+              <dt><code>appearance</code><span class="type">object</span></dt>
+              <dd>外貌：五官、身形、衣著與辨識特徵，是第一眼能被記住的部分。</dd>
+            </div>
+            <div class="field">
+              <dt><code>relations</code><span class="type">object[]</span></dt>
+              <dd>角色之間的關係清單，應指向關係圖的 edge id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>secrets</code><span class="type">string[]</span></dt>
+              <dd>多個秘密，通常每個有持有者與被隱瞞者。</dd>
+            </div>
+            <div class="field">
+              <dt><code>history</code><span class="type">object[]</span></dt>
+              <dd>按時間排列的過往事件，用來解釋現在的狀態而不是取代它。</dd>
+            </div>
+            <div class="field">
+              <dt><code>abilities</code><span class="type">object</span></dt>
+              <dd>角色目前能做的事與會的技藝，是他在衝突中可動用的籌碼，不是願望清單。</dd>
+            </div>
+            <div class="field">
+              <dt><code>wishes</code><span class="type">Wish[]</span></dt>
+              <dd>角色渴望得到的具體特質或技能；技能渴望要有目標等級。</dd>
+            </div>
+            <div class="field">
+              <dt><code>static_traits</code><span class="type">StaticTrait[]</span></dt>
+              <dd>不太會變的人格特質清單；每項可標自己與別人的知情程度。</dd>
+            </div>
+            <div class="field">
+              <dt><code>dynamic_traits</code><span class="type">DynamicTrait[]</span></dt>
+              <dd>會獲得、升級或失去的角色修飾，例如技能、狀態、工作、派閥身分、學生身分與所在地。</dd>
+            </div>
+            <div class="field">
+              <dt><code>species</code><span class="type">SimId</span></dt>
+              <dd>種族，決定可繼承的特質與身體條件。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>Place</h4>
+            <p class="class-desc">一個場景或地點的長期記憶：地形、屬性與感官細節。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">SimId</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>name</code><span class="type">string</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>terrain</code><span class="type">Terrain</span></dt>
+              <dd>地形類別，決定場景的基本條件。</dd>
+            </div>
+            <div class="field">
+              <dt><code>attributes</code><span class="type">object</span></dt>
+              <dd>場景屬性；數值只影響提示與排序。</dd>
+            </div>
+            <div class="field">
+              <dt><code>senses</code><span class="type">Senses</span></dt>
+              <dd>五感細節。</dd>
+            </div>
+            <div class="field">
+              <dt><code>parent</code><span class="type">variant</span></dt>
+              <dd>上層地點 id；校園、樓層、教室可以用它組成樹。</dd>
             </div>
             </dl>
           </article>
@@ -734,6 +2269,20 @@
             <div class="field">
               <dt><code>visibility</code><span class="type">Visibility</span></dt>
               <dd>別人知不知道這項狀態。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>PlacesDoc</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>kind</code><span class="type">literal</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>places</code><span class="type">Place[]</span></dt>
+              <dd>地點清單，每個地點有自己的私密度與功能。</dd>
             </div>
             </dl>
           </article>
@@ -822,6 +2371,206 @@
             </dl>
           </article>
           <article class="class">
+            <h4>RelationDocument</h4>
+            <p class="class-desc">關係圖的基底文件：封套與段落。具體 kind 由 thin 文件收窄。</p>
+            <dl>
+            <div class="field">
+              <dt><code>schema_version</code><span class="type">literal</span></dt>
+              <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+            </div>
+            <div class="field">
+              <dt><code>kind</code><span class="type">string</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>id</code><span class="type">string_or_null</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>body</code><span class="type">string</span></dt>
+              <dd>還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。</dd>
+            </div>
+            <div class="field">
+              <dt><code>sections</code><span class="type">object</span></dt>
+              <dd>一份文件的所有段落，每個可分別接受或否決。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>RelationEdge</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">string</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>from</code><span class="type">Ref</span></dt>
+              <dd>來源、起點或關係的一端。</dd>
+            </div>
+            <div class="field">
+              <dt><code>to</code><span class="type">Ref</span></dt>
+              <dd>目標、終點或關係的另一端。</dd>
+            </div>
+            <div class="field">
+              <dt><code>kind</code><span class="type">RelationKind</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>note</code><span class="type">string</span></dt>
+              <dd>補充說明，不影響結構但會影響解讀。</dd>
+            </div>
+            <div class="field">
+              <dt><code>attitude</code><span class="type">integer</span></dt>
+              <dd>一個群體對某人的長期立場，會影響它提供幫助還是製造阻礙。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>RelationIntimacy</h4>
+            <p class="class-desc">兩人之間的親密程度與分層；只描述成年虛構角色。</p>
+            <dl>
+            <div class="field">
+              <dt><code>level</code><span class="type">integer</span></dt>
+              <dd>層級或等級，語意由所在 schema 決定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>axes</code><span class="type">object</span></dt>
+              <dd>多個軸線，例如親密度的感官、交換、禁忌與展演四軸。</dd>
+            </div>
+            <div class="field">
+              <dt><code>layers</code><span class="type">IntimacyLayers</span></dt>
+              <dd>一個概念的分層，例如表面、對照與隱藏。</dd>
+            </div>
+            <div class="field">
+              <dt><code>since_chapter</code><span class="type">integer</span></dt>
+              <dd>從第幾章開始；0 代表開場。</dd>
+            </div>
+            <div class="field">
+              <dt><code>note</code><span class="type">string</span></dt>
+              <dd>補充說明，不影響結構但會影響解讀。</dd>
+            </div>
+            <div class="field">
+              <dt><code>intimacy_profile</code><span class="type">SimId</span></dt>
+              <dd>親密 profile id，對應 intimacy-profiles.json。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>ReverseSettingsDraft</h4>
+            <p class="class-desc">.story/work/reverse/&lt;run&gt;/drafts.json：反推設定的草稿 run，只讀不改正式設定。</p>
+            <dl>
+            <div class="field">
+              <dt><code>run</code><span class="type">string</span></dt>
+              <dd>一次執行或一批的編號，用來區分同一流程的不同次。</dd>
+            </div>
+            <div class="field">
+              <dt><code>created_at</code><span class="type">string</span></dt>
+              <dd>資料第一次被建立的時間，之後不因修改而變。</dd>
+            </div>
+            <div class="field">
+              <dt><code>source</code><span class="type">variant</span></dt>
+              <dd>資料或事件的來源，可以是檔案、章節或外部工具。</dd>
+            </div>
+            <div class="field">
+              <dt><code>entries</code><span class="type">ReverseSettingsDraftEntry[]</span></dt>
+              <dd>一個集合裡的條目，每筆通常有 id 與自己的段落。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>ReverseSettingsDraftEntry</h4>
+            <p class="class-desc">反推設定草稿的一筆：value 會逐鍵合併進 target，evidence 是章節或行號等來源。</p>
+            <dl>
+            <div class="field">
+              <dt><code>target</code><span class="type">string</span></dt>
+              <dd>變更或檢查的對象，寫成邏輯身分而不是路徑。</dd>
+            </div>
+            <div class="field">
+              <dt><code>kind</code><span class="type">enum(character|term|tracking|…)</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>evidence</code><span class="type">string[]</span></dt>
+              <dd>支持一個判斷或主張的具體來源，不是感覺。</dd>
+            </div>
+            <div class="field">
+              <dt><code>setting_value</code><span class="type">object</span></dt>
+              <dd>一個設定項目的值，與鍵分開存。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>Senses</h4>
+            <p class="class-desc">五感細節，用來把場景寫成可感知的畫面。</p>
+            <dl>
+            <div class="field">
+              <dt><code>sight</code><span class="type">string</span></dt>
+              <dd>看見什麼。</dd>
+            </div>
+            <div class="field">
+              <dt><code>sound</code><span class="type">string</span></dt>
+              <dd>聲音設計：環境音、音樂與靜默的用法。</dd>
+            </div>
+            <div class="field">
+              <dt><code>smell</code><span class="type">string</span></dt>
+              <dd>聞到什麼。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>SettingsLogEntry</h4>
+            <p class="class-desc">settings log 的一筆：設定為什麼、變成什麼；id 是內容 id（sc- 加 16 位十六進位）。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">Identifier</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>date</code><span class="type">Date</span></dt>
+              <dd>事件發生的曆日，是排時間線與判斷先後的最小單位。</dd>
+            </div>
+            <div class="field">
+              <dt><code>why</code><span class="type">string</span></dt>
+              <dd>為什麼要改：理由比效果更容易被忘記。</dd>
+            </div>
+            <div class="field">
+              <dt><code>effect</code><span class="type">string</span></dt>
+              <dd>規則或行動造成的結果，與原因分開寫。</dd>
+            </div>
+            <div class="field">
+              <dt><code>source</code><span class="type">variant</span></dt>
+              <dd>資料或事件的來源，可以是檔案、章節或外部工具。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>Skill</h4>
+            <p class="class-desc">一個可學習的技能：身分、顯示名與等級效果階梯。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">SimId</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>name</code><span class="type">string</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>description</code><span class="type">string</span></dt>
+              <dd>給人或模型讀的說明，不是機器判定的欄位。</dd>
+            </div>
+            <div class="field">
+              <dt><code>levels</code><span class="type">SkillLevel[]</span></dt>
+              <dd>等級效果階梯，level 必須是 1..n 且不重複。</dd>
+            </div>
+            <div class="field">
+              <dt><code>group</code><span class="type">enum(social|combat|knowledge|…)</span></dt>
+              <dd>同一類事物的分組名，用來聚合而不是識別。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
             <h4>SkillEntry</h4>
             <p class="class-desc">一個已學技能：指向 catalog 的技能與等級。</p>
             <dl>
@@ -856,6 +2605,136 @@
             <div class="field">
               <dt><code>visibility</code><span class="type">Visibility</span></dt>
               <dd>別人知不知道這項狀態。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>SkillLevel</h4>
+            <p class="class-desc">技能的一個等級與它帶來的效果。</p>
+            <dl>
+            <div class="field">
+              <dt><code>level</code><span class="type">integer</span></dt>
+              <dd>層級或等級，語意由所在 schema 決定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>effect</code><span class="type">string</span></dt>
+              <dd>規則或行動造成的結果，與原因分開寫。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>SkillsDoc</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>kind</code><span class="type">literal</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>skills</code><span class="type">Skill[]</span></dt>
+              <dd>技能清單，每項通常是 catalog 裡的一個 id 加數值。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>Species</h4>
+            <p class="class-desc">一個種族：名稱與它天生帶給成員的特質。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">SimId</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>name</code><span class="type">string</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>description</code><span class="type">string</span></dt>
+              <dd>給人或模型讀的說明，不是機器判定的欄位。</dd>
+            </div>
+            <div class="field">
+              <dt><code>grants_traits</code><span class="type">SimId[]</span></dt>
+              <dd>成員天生擁有的特質 id。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>SpeciesDoc</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>kind</code><span class="type">literal</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>species</code><span class="type">Species[]</span></dt>
+              <dd>種族，決定可繼承的特質與身體條件。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>StateChange</h4>
+            <p class="class-desc">一章對一個角色狀態的一筆變更，重播時依章節順序套用。</p>
+            <dl>
+            <div class="field">
+              <dt><code>chapter</code><span class="type">integer</span></dt>
+              <dd>章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。</dd>
+            </div>
+            <div class="field">
+              <dt><code>character</code><span class="type">Slug</span></dt>
+              <dd>指向一個角色的邏輯參照，寫成角色 id 而不是名字或檔案路徑。</dd>
+            </div>
+            <div class="field">
+              <dt><code>action</code><span class="type">enum(add|set|remove)</span></dt>
+              <dd>角色或系統實際做了什麼，用動詞描述而不是形容詞。</dd>
+            </div>
+            <div class="field">
+              <dt><code>entry</code><span class="type">DynamicTrait</span></dt>
+              <dd>add／set 時的完整條目。</dd>
+            </div>
+            <div class="field">
+              <dt><code>kind</code><span class="type">string</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>id</code><span class="type">SimId</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>reason</code><span class="type">string</span></dt>
+              <dd>理由：為什麼這樣決定、這樣標記或這樣排序。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>StateChangesDoc</h4>
+            <p class="class-desc">分析或匯入產生的角色狀態變更清單，可重播成 personal state。</p>
+            <dl>
+            <div class="field">
+              <dt><code>schema_version</code><span class="type">CatalogSchemaVersion</span></dt>
+              <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+            </div>
+            <div class="field">
+              <dt><code>kind</code><span class="type">literal</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>changes</code><span class="type">StateChange[]</span></dt>
+              <dd>依章節排序的變更。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>StateTargets</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>stress</code><span class="type">integer</span></dt>
+              <dd>角色承受的壓力值，和 health 分開記。</dd>
+            </div>
+            <div class="field">
+              <dt><code>health</code><span class="type">integer</span></dt>
+              <dd>角色的身體狀態數值，與 stress 分開記。</dd>
             </div>
             </dl>
           </article>
@@ -952,6 +2831,50 @@
             </dl>
           </article>
           <article class="class">
+            <h4>TimelineDate</h4>
+            <p class="class-desc">年、月、日的日期分解；字串日期一律用 YYYY-MM-DD（見 date）。</p>
+            <dl>
+            <div class="field">
+              <dt><code>year</code><span class="type">integer</span></dt>
+              <dd>年份，與 month、day 一起定位時間。</dd>
+            </div>
+            <div class="field">
+              <dt><code>month</code><span class="type">integer</span></dt>
+              <dd>月份，用 1 到 12 表示。</dd>
+            </div>
+            <div class="field">
+              <dt><code>day</code><span class="type">integer</span></dt>
+              <dd>月中的第幾日，與 month、year 一起定位。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>TimelineItem</h4>
+            <p class="class-desc">聚合時間線的一列；refs 指向來源設定條目（&lt;domain&gt;#&lt;id&gt;）。</p>
+            <dl>
+            <div class="field">
+              <dt><code>date</code><span class="type">Date</span></dt>
+              <dd>事件發生的曆日，是排時間線與判斷先後的最小單位。</dd>
+            </div>
+            <div class="field">
+              <dt><code>domain</code><span class="type">SimId</span></dt>
+              <dd>設定或資料的領域，例如 world、character、fiction、asset。</dd>
+            </div>
+            <div class="field">
+              <dt><code>event</code><span class="type">string</span></dt>
+              <dd>帶時間、地點與參與者的一件事，與單純的狀態不同。</dd>
+            </div>
+            <div class="field">
+              <dt><code>effect</code><span class="type">string</span></dt>
+              <dd>規則或行動造成的結果，與原因分開寫。</dd>
+            </div>
+            <div class="field">
+              <dt><code>refs</code><span class="type">string[]</span></dt>
+              <dd>指到其他文件或 id 的參照，不是內容本身。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
             <h4>TrackingHeader</h4>
 
             <dl>
@@ -970,6 +2893,168 @@
             <div class="field">
               <dt><code>note</code><span class="type">string</span></dt>
               <dd>補充說明，不影響結構但會影響解讀。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>Trait</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">SimId</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>name</code><span class="type">string</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>group</code><span class="type">string</span></dt>
+              <dd>同一類事物的分組名，用來聚合而不是識別。</dd>
+            </div>
+            <div class="field">
+              <dt><code>opposite</code><span class="type">SimId</span></dt>
+              <dd>相反的特質或選項，不能同時存在。</dd>
+            </div>
+            <div class="field">
+              <dt><code>tags</code><span class="type">string[]</span></dt>
+              <dd>標籤，用來分類、搜尋或觸發條件。</dd>
+            </div>
+            <div class="field">
+              <dt><code>effects</code><span class="type">Effects</span></dt>
+              <dd>一組效果，可能同時改變狀態、資源與關係。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>TraitsDoc</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>kind</code><span class="type">literal</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>traits</code><span class="type">Trait[]</span></dt>
+              <dd>特質清單，通常是封閉詞彙表中的 id。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>VolumePlan</h4>
+            <p class="class-desc">一卷的事件排程（plan init 的輸出）；slots 固定 12 格，由程式檢查。</p>
+            <dl>
+            <div class="field">
+              <dt><code>schema_version</code><span class="type">CatalogSchemaVersion</span></dt>
+              <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+            </div>
+            <div class="field">
+              <dt><code>volume</code><span class="type">integer</span></dt>
+              <dd>卷號，長篇的第二層。</dd>
+            </div>
+            <div class="field">
+              <dt><code>chapter_start</code><span class="type">integer</span></dt>
+              <dd>這段範圍的第一章，含頭含尾。</dd>
+            </div>
+            <div class="field">
+              <dt><code>chapter_end</code><span class="type">integer</span></dt>
+              <dd>這段範圍的最後一章，含頭含尾。</dd>
+            </div>
+            <div class="field">
+              <dt><code>seed</code><span class="type">integer</span></dt>
+              <dd>隨機種子：同一個種子要得到同一個結果。</dd>
+            </div>
+            <div class="field">
+              <dt><code>start_month</code><span class="type">integer</span></dt>
+              <dd>第一卷第一格的起始月份，用來判斷十二格的月序是否遞增。</dd>
+            </div>
+            <div class="field">
+              <dt><code>slots</code><span class="type">VolumeSlot[]</span></dt>
+              <dd>排程的格位，例如一卷十二格的事件位置。</dd>
+            </div>
+            <div class="field">
+              <dt><code>rejected_events</code><span class="type">BeatRejection[]</span></dt>
+              <dd>這個計畫永久避開的事件與理由。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>VolumeSlot</h4>
+            <p class="class-desc">卷綱的一格；eventId 為 null 表示空格。</p>
+            <dl>
+            <div class="field">
+              <dt><code>index</code><span class="type">integer</span></dt>
+              <dd>在清單中的位置或序號，從 0 或 1 開始要說清楚。</dd>
+            </div>
+            <div class="field">
+              <dt><code>event_id</code><span class="type">variant</span></dt>
+              <dd>事件的穩定 id，提供排程、伏筆與時間線共用。</dd>
+            </div>
+            <div class="field">
+              <dt><code>source</code><span class="type">variant</span></dt>
+              <dd>資料或事件的來源，可以是檔案、章節或外部工具。</dd>
+            </div>
+            <div class="field">
+              <dt><code>name</code><span class="type">variant</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>month</code><span class="type">variant</span></dt>
+              <dd>月份，用 1 到 12 表示。</dd>
+            </div>
+            <div class="field">
+              <dt><code>chapter</code><span class="type">integer</span></dt>
+              <dd>章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。</dd>
+            </div>
+            <div class="field">
+              <dt><code>slot_status</code><span class="type">enum(empty|generated|edited|…)</span></dt>
+              <dd>目前的處置狀態，例如 pending、accepted 或 rejected。</dd>
+            </div>
+            <div class="field">
+              <dt><code>score</code><span class="type">integer</span></dt>
+              <dd>候選的分數，只用來排序，不是判決。</dd>
+            </div>
+            <div class="field">
+              <dt><code>reason</code><span class="type">string</span></dt>
+              <dd>理由：為什麼這樣決定、這樣標記或這樣排序。</dd>
+            </div>
+            <div class="field">
+              <dt><code>cast</code><span class="type">Slug[]</span></dt>
+              <dd>這一章真正出場、且會影響場面的角色，名單之外的人只是路人。</dd>
+            </div>
+            <div class="field">
+              <dt><code>option</code><span class="type">variant</span></dt>
+              <dd>一個可選項，通常有 id、權重與結果。</dd>
+            </div>
+            <div class="field">
+              <dt><code>goal</code><span class="type">variant</span></dt>
+              <dd>這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。</dd>
+            </div>
+            <div class="field">
+              <dt><code>emotion</code><span class="type">variant</span></dt>
+              <dd>角色或讀者在這一拍的情緒，是節奏的溫度計。</dd>
+            </div>
+            <div class="field">
+              <dt><code>note</code><span class="type">variant</span></dt>
+              <dd>補充說明，不影響結構但會影響解讀。</dd>
+            </div>
+            <div class="field">
+              <dt><code>place</code><span class="type">variant</span></dt>
+              <dd>場景 id，必須存在於 places.json。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>Window</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>month_start</code><span class="type">integer</span></dt>
+              <dd>時間窗的起始月，含當月。</dd>
+            </div>
+            <div class="field">
+              <dt><code>month_end</code><span class="type">integer</span></dt>
+              <dd>時間窗的結束月，含當月。</dd>
             </div>
             </dl>
           </article>
@@ -1015,552 +3100,22 @@
       <h2>settings</h2>
       <section class="card" id="character">
         <div class="card-head">
-          <h3>Character <span class="count">15 classes · 14 edges</span></h3>
+          <h3>Character <span class="count">1 classes · 0 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>角色是欲望遇上阻礙的交叉點。圖把 want／need／obstacle／turn 拆開，讓弧線可以被檢查而不是只被形容。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：寫角色卡、判斷台詞、排弧線與關係。</p>
         </div>
         <div class="diagram"><pre class="mermaid">classDiagram
   direction LR
-  class Adult {
-    +literal adult_only
-    +AdultAttributes attributes
-  }
-  class AdultAttributes {
-    +AdultBody body
-    +SenseEntry[] sensitivity
-    +CueEntry[] cues
-    +string[] limits
-    +string intimacy_profile_id
-    +string notes
-  }
-  class AdultBody {
-    +integer height_cm
-    +integer bust_cm
-    +integer waist_cm
-    +integer hip_cm
-    +string hair
-    +string eyes
-    +string skin
-    +string[] marks
-  }
-  class Appearance {
-    +string summary
-    +string[] marks
-  }
-  class ArcBeat {
-    +string beat
-    +integer chapter
-    +string change
-  }
-  class ArcFrame {
-    +enum_growth_anti_growth_apprentice_…_ arc_type
-    +string summary
-    +integer shift_chapter
-  }
   class Character {
-    +literal schema_version
-    +literal kind
-    +string id
-    +string body
-    +object sections
-  }
-  class CueEntry {
-    +string id
-    +enum_excitation_inhibition_ kind
-    +string text
-    +Awareness awareness
-  }
-  class Dramaturgy {
-    +string want
-    +string need
-    +string obstacle
-    +string stakes
-    +string secret
-    +string wound
-    +string turn
-    +string means
-    +string cost
-    +string breaking_condition
-  }
-  class FourStates {
-    +string composed
-    +string crack
-    +string collapse
-    +string after
-  }
-  class Identity {
-    +string name
-    +enum_protagonist_antagonist_supporting_…_ role
-    +integer age
-    +string origin
-    +string position
-    +string description
-    +Pcr pcr
-    +enum_active_transferred_departed_…_ life_state
-    +ChapterTime life_changed_at
-    +string slug
-  }
-  class Pcr {
-    +enum_low_medium_high_ proactivity
-    +enum_low_medium_high_ capability
-    +enum_low_medium_high_ relatability
-  }
-  class Psyche {
-    +string summary
-    +string[] fears
-    +string[] desires
-    +string persona
-    +FourStates four_states
-    +string[] quirks
-    +string[] flaws
-    +string[] restrictions
-    +string[] limitations
-    +string[] backstory
-    +string[] excludes
-    +StaticTrait[] static_traits
-    +Wish[] wishes
-    +DynamicTrait[] dynamic_traits
-  }
-  class SenseEntry {
-    +string id
-    +Awareness awareness
-    +integer level
-  }
-  class Voice {
-    +string register
-    +string[] tics
-    +string sample
-    +string rating
-  }
-  Adult *-- AdultAttributes
-  AdultAttributes *-- AdultBody
-  AdultAttributes *-- CueEntry
-  AdultAttributes *-- SenseEntry
-  Character *-- Adult
-  Character *-- Appearance
-  Character *-- ArcBeat
-  Character *-- ArcFrame
-  Character *-- Dramaturgy
-  Character *-- Identity
-  Character *-- Psyche
-  Character *-- Voice
-  Identity *-- Pcr
-  Psyche *-- FourStates</pre></div>
+  }</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>15 個類別 · 14 條組成</span></summary>
+        <summary>類別與欄位說明 <span>1 個類別 · 0 條組成</span></summary>
         <div class="class-grid">
-          <article class="class">
-            <h4>Adult</h4>
-            <p class="class-desc">成人向設定的入口：門檻、慢變檔案與歷史。</p>
-            <dl>
-            <div class="field">
-              <dt><code>adult_only</code><span class="type">literal</span></dt>
-              <dd>標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。</dd>
-            </div>
-            <div class="field">
-              <dt><code>attributes</code><span class="type">AdultAttributes</span></dt>
-              <dd>成人向的慢變設定。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>AdultAttributes</h4>
-            <p class="class-desc">成人向的慢變設定：身體、界線、線索與註記。會隨章節改變的項目放 dynamic_traits。</p>
-            <dl>
-            <div class="field">
-              <dt><code>body</code><span class="type">AdultBody</span></dt>
-              <dd>還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。</dd>
-            </div>
-            <div class="field">
-              <dt><code>sensitivity</code><span class="type">SenseEntry[]</span></dt>
-              <dd>身體或心理對刺激的敏感度，0 到 100。</dd>
-            </div>
-            <div class="field">
-              <dt><code>cues</code><span class="type">CueEntry[]</span></dt>
-              <dd>勾起或抑制反應的線索，成對讀才有意義。</dd>
-            </div>
-            <div class="field">
-              <dt><code>limits</code><span class="type">string[]</span></dt>
-              <dd>作者或角色畫下的硬界線，越過就不是同一個故事。</dd>
-            </div>
-            <div class="field">
-              <dt><code>intimacy_profile_id</code><span class="type">string</span></dt>
-              <dd>指向一份親密設定檔的 id，讓同一套偏好可被重用。</dd>
-            </div>
-            <div class="field">
-              <dt><code>notes</code><span class="type">string</span></dt>
-              <dd>作者留下的備註，也是未對應內容的落腳處。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>AdultBody</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>height_cm</code><span class="type">integer</span></dt>
-              <dd>身高公分，是視覺設定裡最穩定的量測。</dd>
-            </div>
-            <div class="field">
-              <dt><code>bust_cm</code><span class="type">integer</span></dt>
-              <dd>胸圍的公分數值，供需要量測的模板使用。</dd>
-            </div>
-            <div class="field">
-              <dt><code>waist_cm</code><span class="type">integer</span></dt>
-              <dd>腰圍公分。</dd>
-            </div>
-            <div class="field">
-              <dt><code>hip_cm</code><span class="type">integer</span></dt>
-              <dd>臀圍的公分數值，供需要量測的模板使用。</dd>
-            </div>
-            <div class="field">
-              <dt><code>hair</code><span class="type">string</span></dt>
-              <dd>髮型、髮長與髮色，是角色第一眼被認出的特徵。</dd>
-            </div>
-            <div class="field">
-              <dt><code>eyes</code><span class="type">string</span></dt>
-              <dd>眼睛的顏色或形狀，是視覺辨識的一部分。</dd>
-            </div>
-            <div class="field">
-              <dt><code>skin</code><span class="type">string</span></dt>
-              <dd>皮膚的顏色與質地。</dd>
-            </div>
-            <div class="field">
-              <dt><code>marks</code><span class="type">string[]</span></dt>
-              <dd>角色身上可辨識的標記，例如傷痕、刺青、痣或飾品。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>Appearance</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>summary</code><span class="type">string</span></dt>
-              <dd>短摘述，是可重讀的壓縮，不是原文。</dd>
-            </div>
-            <div class="field">
-              <dt><code>marks</code><span class="type">string[]</span></dt>
-              <dd>角色身上可辨識的標記，例如傷痕、刺青、痣或飾品。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>ArcBeat</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>beat</code><span class="type">string</span></dt>
-              <dd>故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。</dd>
-            </div>
-            <div class="field">
-              <dt><code>chapter</code><span class="type">integer</span></dt>
-              <dd>章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。</dd>
-            </div>
-            <div class="field">
-              <dt><code>change</code><span class="type">string</span></dt>
-              <dd>相對於前一個版本淨改變了什麼，用一句話說清楚而不是列 diff。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>ArcFrame</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>arc_type</code><span class="type">enum(growth|anti_growth|apprentice|…)</span></dt>
-              <dd>弧線的型態，決定角色最後是成長、墮落、學徒式覺醒，還是堅持不變。</dd>
-            </div>
-            <div class="field">
-              <dt><code>summary</code><span class="type">string</span></dt>
-              <dd>短摘述，是可重讀的壓縮，不是原文。</dd>
-            </div>
-            <div class="field">
-              <dt><code>shift_chapter</code><span class="type">integer</span></dt>
-              <dd>弧線真正轉向的章，前後是不同的人。</dd>
-            </div>
-            </dl>
-          </article>
           <article class="class">
             <h4>Character</h4>
 
             <dl>
-            <div class="field">
-              <dt><code>schema_version</code><span class="type">literal</span></dt>
-              <dd>資料契約的版本，讀取端據此判斷相容。</dd>
-            </div>
-            <div class="field">
-              <dt><code>kind</code><span class="type">literal</span></dt>
-              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
-            </div>
-            <div class="field">
-              <dt><code>id</code><span class="type">string</span></dt>
-              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
-            </div>
-            <div class="field">
-              <dt><code>body</code><span class="type">string</span></dt>
-              <dd>還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。</dd>
-            </div>
-            <div class="field">
-              <dt><code>sections</code><span class="type">object</span></dt>
-              <dd>一份文件的所有段落，每個可分別接受或否決。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>CueEntry</h4>
-            <p class="class-desc">一條線索：會勾起或抑制慾望，並記知情範圍。</p>
-            <dl>
-            <div class="field">
-              <dt><code>id</code><span class="type">string</span></dt>
-              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
-            </div>
-            <div class="field">
-              <dt><code>kind</code><span class="type">enum(excitation|inhibition)</span></dt>
-              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
-            </div>
-            <div class="field">
-              <dt><code>text</code><span class="type">string</span></dt>
-              <dd>文字內容本身，與它的位置或標籤分開。</dd>
-            </div>
-            <div class="field">
-              <dt><code>awareness</code><span class="type">Awareness</span></dt>
-              <dd>本人知不知道這條線索；「誰知道」記在 knowledge 或 secret，不放在這裡。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>Dramaturgy</h4>
 
-            <dl>
-            <div class="field">
-              <dt><code>want</code><span class="type">string</span></dt>
-              <dd>角色外顯想要的東西，是 drive 而不是結果。</dd>
-            </div>
-            <div class="field">
-              <dt><code>need</code><span class="type">string</span></dt>
-              <dd>角色真正需要的內在功課，和他嘴上想要的 want 不同。</dd>
-            </div>
-            <div class="field">
-              <dt><code>obstacle</code><span class="type">string</span></dt>
-              <dd>阻擋角色達到目標的具體力量，不是抽象的心情。</dd>
-            </div>
-            <div class="field">
-              <dt><code>stakes</code><span class="type">string</span></dt>
-              <dd>失敗會失去什麼，愈具體愈有壓力。</dd>
-            </div>
-            <div class="field">
-              <dt><code>secret</code><span class="type">string</span></dt>
-              <dd>角色或作者藏著的事，知道的人名單就是權力。</dd>
-            </div>
-            <div class="field">
-              <dt><code>wound</code><span class="type">string</span></dt>
-              <dd>角色過去的創傷，是他現在防衛的原因。</dd>
-            </div>
-            <div class="field">
-              <dt><code>turn</code><span class="type">string</span></dt>
-              <dd>局面反轉的那一刻：預期被推翻，或權力換手。</dd>
-            </div>
-            <div class="field">
-              <dt><code>means</code><span class="type">string</span></dt>
-              <dd>角色可以使用的手段，和代價一起讀才看得出他為什麼這樣選。</dd>
-            </div>
-            <div class="field">
-              <dt><code>cost</code><span class="type">string</span></dt>
-              <dd>使用某個手段要付的代價，常由不是得利者的人承擔。</dd>
-            </div>
-            <div class="field">
-              <dt><code>breaking_condition</code><span class="type">string</span></dt>
-              <dd>角色原本守住的禁忌被什麼情況打破，通常是制度失效或身體先於理智的那一刻。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>FourStates</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>composed</code><span class="type">string</span></dt>
-              <dd>四態裡的體面：表面秩序完整，代價是內外不一致。</dd>
-            </div>
-            <div class="field">
-              <dt><code>crack</code><span class="type">string</span></dt>
-              <dd>四態裡的裂縫：敬語還在，句子開始變長，規矩開始被例外。</dd>
-            </div>
-            <div class="field">
-              <dt><code>collapse</code><span class="type">string</span></dt>
-              <dd>四態裡的失守：身體先一步潰防，嘴裡還想維持體面。</dd>
-            </div>
-            <div class="field">
-              <dt><code>after</code><span class="type">string</span></dt>
-              <dd>提案的候選值：字串是原文，物件是結構化段落。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>Identity</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>name</code><span class="type">string</span></dt>
-              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
-            </div>
-            <div class="field">
-              <dt><code>role</code><span class="type">enum(protagonist|antagonist|supporting|…)</span></dt>
-              <dd>功能位：這個人在故事或系統裡是做什麼的。</dd>
-            </div>
-            <div class="field">
-              <dt><code>age</code><span class="type">integer</span></dt>
-              <dd>角色在故事當下的年齡，成人向內容以它作為成年判斷。</dd>
-            </div>
-            <div class="field">
-              <dt><code>origin</code><span class="type">string</span></dt>
-              <dd>來源、出身或產生方式。</dd>
-            </div>
-            <div class="field">
-              <dt><code>position</code><span class="type">string</span></dt>
-              <dd>位置或身分，例如學生會長、宣傳兵或某個座標。</dd>
-            </div>
-            <div class="field">
-              <dt><code>description</code><span class="type">string</span></dt>
-              <dd>給人或模型讀的說明，不是機器判定的欄位。</dd>
-            </div>
-            <div class="field">
-              <dt><code>pcr</code><span class="type">Pcr</span></dt>
-              <dd>角色的主動性、能力與親近感，是讀者願不願意跟他的三個指標。</dd>
-            </div>
-            <div class="field">
-              <dt><code>life_state</code><span class="type">enum(active|transferred|departed|…)</span></dt>
-              <dd>角色的存續狀態：在場、轉學、遠行、死亡或退場。</dd>
-            </div>
-            <div class="field">
-              <dt><code>life_changed_at</code><span class="type">ChapterTime</span></dt>
-              <dd>存續狀態改變的章與故事時間。</dd>
-            </div>
-            <div class="field">
-              <dt><code>slug</code><span class="type">string</span></dt>
-              <dd>穩定的小寫識別字，用來對應檔名或追蹤身分。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>Pcr</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>proactivity</code><span class="type">enum(low|medium|high)</span></dt>
-              <dd>角色主動改變局面的程度，和被動反應相對。</dd>
-            </div>
-            <div class="field">
-              <dt><code>capability</code><span class="type">enum(low|medium|high)</span></dt>
-              <dd>角色在特定領域的能耐，和 proactivity 不同：一個是會不會做，一個是會不會主動去做。</dd>
-            </div>
-            <div class="field">
-              <dt><code>relatability</code><span class="type">enum(low|medium|high)</span></dt>
-              <dd>讀者願意站在角色這邊的程度，通常靠具體的弱點。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>Psyche</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>summary</code><span class="type">string</span></dt>
-              <dd>短摘述，是可重讀的壓縮，不是原文。</dd>
-            </div>
-            <div class="field">
-              <dt><code>fears</code><span class="type">string[]</span></dt>
-              <dd>角色害怕的事，通常比「弱點」更能解釋他的選擇。</dd>
-            </div>
-            <div class="field">
-              <dt><code>desires</code><span class="type">string[]</span></dt>
-              <dd>角色的欲望清單，通常分表層想要與深層需要。</dd>
-            </div>
-            <div class="field">
-              <dt><code>persona</code><span class="type">string</span></dt>
-              <dd>角色對外維持的表層人格，常常與內在相反。</dd>
-            </div>
-            <div class="field">
-              <dt><code>four_states</code><span class="type">FourStates</span></dt>
-              <dd>角色在體面、裂縫、失守、事後四種狀態下的反應，是寫場面時最快可用的依據。</dd>
-            </div>
-            <div class="field">
-              <dt><code>quirks</code><span class="type">string[]</span></dt>
-              <dd>辨識度高的怪癖，比形容詞更能讓角色活起來。</dd>
-            </div>
-            <div class="field">
-              <dt><code>flaws</code><span class="type">string[]</span></dt>
-              <dd>角色的缺陷，是讓他做錯選擇的內在原因。</dd>
-            </div>
-            <div class="field">
-              <dt><code>restrictions</code><span class="type">string[]</span></dt>
-              <dd>角色自己不肯越過的道德界線，與外部 limitations 不同。</dd>
-            </div>
-            <div class="field">
-              <dt><code>limitations</code><span class="type">string[]</span></dt>
-              <dd>外部加在角色身上的限制，與自己選擇的 restrictions 不同。</dd>
-            </div>
-            <div class="field">
-              <dt><code>backstory</code><span class="type">string[]</span></dt>
-              <dd>角色在第一章之前經歷的成形事件，解釋他現在的防衛。</dd>
-            </div>
-            <div class="field">
-              <dt><code>excludes</code><span class="type">string[]</span></dt>
-              <dd>不能同時存在的特質或選項，是封閉詞彙表的互斥規則。</dd>
-            </div>
-            <div class="field">
-              <dt><code>static_traits</code><span class="type">StaticTrait[]</span></dt>
-              <dd>不太會變的人格特質清單；每項可標自己與別人的知情程度。</dd>
-            </div>
-            <div class="field">
-              <dt><code>wishes</code><span class="type">Wish[]</span></dt>
-              <dd>角色渴望得到的具體特質或技能；技能渴望要有目標等級。</dd>
-            </div>
-            <div class="field">
-              <dt><code>dynamic_traits</code><span class="type">DynamicTrait[]</span></dt>
-              <dd>會獲得、升級或失去的角色修飾，例如技能、狀態、工作、派閥身分、學生身分與所在地。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>SenseEntry</h4>
-            <p class="class-desc">一項敏感度：部位或刺激來源、0 到 100 的值、知情範圍。</p>
-            <dl>
-            <div class="field">
-              <dt><code>id</code><span class="type">string</span></dt>
-              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
-            </div>
-            <div class="field">
-              <dt><code>awareness</code><span class="type">Awareness</span></dt>
-              <dd>本人知不知道這項敏感度；「誰知道」記在 knowledge 或 secret，不放在這裡。</dd>
-            </div>
-            <div class="field">
-              <dt><code>level</code><span class="type">integer</span></dt>
-              <dd>層級或等級，語意由所在 schema 決定。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>Voice</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>register</code><span class="type">string</span></dt>
-              <dd>語域：正式、口語、粗俗或網路腔，是聲音的第一層。</dd>
-            </div>
-            <div class="field">
-              <dt><code>tics</code><span class="type">string[]</span></dt>
-              <dd>反覆出現的語言習慣，是聲音的辨識點。</dd>
-            </div>
-            <div class="field">
-              <dt><code>sample</code><span class="type">string</span></dt>
-              <dd>範例值，用來說明格式，不參與驗證。</dd>
-            </div>
-            <div class="field">
-              <dt><code>rating</code><span class="type">string</span></dt>
-              <dd>分級：一般向或成人向，決定誰能看到。</dd>
-            </div>
             </dl>
           </article>
         </div>
@@ -1587,6 +3142,16 @@
     +string body
     +object sections
   }
+  class FactionIdentity {
+    +string name
+    +enum_order_house_guild_…_ form
+    +string rank_id
+    +Ref seat_id
+    +string motto
+    +enum_active_merged_dissolved_ standing
+    +Ref merged_into
+    +ChapterTime standing_changed_at
+  }
   class Goal {
     +string id
     +string goal
@@ -1597,16 +3162,6 @@
     +Ref heir_id
     +Ref[] member_ids
     +string[] office_ids
-  }
-  class Identity {
-    +string name
-    +enum_order_house_guild_…_ form
-    +string rank_id
-    +Ref seat_id
-    +string motto
-    +enum_active_merged_dissolved_ standing
-    +Ref merged_into
-    +ChapterTime standing_changed_at
   }
   class Norm {
     +string id
@@ -1624,9 +3179,9 @@
     +Ref[] rival_ids
   }
   Faction *-- Claim
+  Faction *-- FactionIdentity
   Faction *-- Goal
   Faction *-- Hierarchy
-  Faction *-- Identity
   Faction *-- Norm
   Faction *-- Stance
   Faction *-- Succession</pre></div>
@@ -1682,6 +3237,44 @@
             </dl>
           </article>
           <article class="class">
+            <h4>FactionIdentity</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>name</code><span class="type">string</span></dt>
+              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>form</code><span class="type">enum(order|house|guild|…)</span></dt>
+              <dd>組織的形態，例如家族、公會、教團或議會。</dd>
+            </div>
+            <div class="field">
+              <dt><code>rank_id</code><span class="type">string</span></dt>
+              <dd>爵位／地位 catalog id</dd>
+            </div>
+            <div class="field">
+              <dt><code>seat_id</code><span class="type">Ref</span></dt>
+              <dd>根據地或權力中心的 id，位置的爭奪就是勢力的爭奪。</dd>
+            </div>
+            <div class="field">
+              <dt><code>motto</code><span class="type">string</span></dt>
+              <dd>群體的格言，通常洩露它最在意的東西。</dd>
+            </div>
+            <div class="field">
+              <dt><code>standing</code><span class="type">enum(active|merged|dissolved)</span></dt>
+              <dd>派閥的存續狀態：存在、被合併或解體。</dd>
+            </div>
+            <div class="field">
+              <dt><code>merged_into</code><span class="type">Ref</span></dt>
+              <dd>被合併進哪個派閥，解體時為空。</dd>
+            </div>
+            <div class="field">
+              <dt><code>standing_changed_at</code><span class="type">ChapterTime</span></dt>
+              <dd>派閥狀態改變的章與故事時間。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
             <h4>Goal</h4>
 
             <dl>
@@ -1718,44 +3311,6 @@
             <div class="field">
               <dt><code>office_ids</code><span class="type">string[]</span></dt>
               <dd>家內職位的 id，例如武裝長、祭司長。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>Identity</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>name</code><span class="type">string</span></dt>
-              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
-            </div>
-            <div class="field">
-              <dt><code>form</code><span class="type">enum(order|house|guild|…)</span></dt>
-              <dd>組織的形態，例如家族、公會、教團或議會。</dd>
-            </div>
-            <div class="field">
-              <dt><code>rank_id</code><span class="type">string</span></dt>
-              <dd>爵位／地位 catalog id</dd>
-            </div>
-            <div class="field">
-              <dt><code>seat_id</code><span class="type">Ref</span></dt>
-              <dd>根據地或權力中心的 id，位置的爭奪就是勢力的爭奪。</dd>
-            </div>
-            <div class="field">
-              <dt><code>motto</code><span class="type">string</span></dt>
-              <dd>群體的格言，通常洩露它最在意的東西。</dd>
-            </div>
-            <div class="field">
-              <dt><code>standing</code><span class="type">enum(active|merged|dissolved)</span></dt>
-              <dd>派閥的存續狀態：存在、被合併或解體。</dd>
-            </div>
-            <div class="field">
-              <dt><code>merged_into</code><span class="type">Ref</span></dt>
-              <dd>被合併進哪個派閥，解體時為空。</dd>
-            </div>
-            <div class="field">
-              <dt><code>standing_changed_at</code><span class="type">ChapterTime</span></dt>
-              <dd>派閥狀態改變的章與故事時間。</dd>
             </div>
             </dl>
           </article>
@@ -2145,85 +3700,22 @@
       </section>
       <section class="card" id="relationship-map">
         <div class="card-head">
-          <h3>Relationship map <span class="count">2 classes · 1 edges</span></h3>
+          <h3>Relationship map <span class="count">1 classes · 0 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>關係是互相的期待與籌碼。以 edge 為單位，才能說誰欠誰、誰誤解誰。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：排人物網、找衝突對、追蹤關係變化。</p>
         </div>
         <div class="diagram"><pre class="mermaid">classDiagram
   direction LR
-  class Edge {
-    +string id
-    +Ref from
-    +Ref to
-    +RelationKind kind
-    +string note
-    +integer attitude
-  }
   class RelationshipMap {
-    +literal schema_version
-    +literal kind
-    +string_or_null id
-    +string body
-    +object sections
-  }
-  RelationshipMap *-- Edge</pre></div>
+  }</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>2 個類別 · 1 條組成</span></summary>
+        <summary>類別與欄位說明 <span>1 個類別 · 0 條組成</span></summary>
         <div class="class-grid">
-          <article class="class">
-            <h4>Edge</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>id</code><span class="type">string</span></dt>
-              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
-            </div>
-            <div class="field">
-              <dt><code>from</code><span class="type">Ref</span></dt>
-              <dd>來源、起點或關係的一端。</dd>
-            </div>
-            <div class="field">
-              <dt><code>to</code><span class="type">Ref</span></dt>
-              <dd>目標、終點或關係的另一端。</dd>
-            </div>
-            <div class="field">
-              <dt><code>kind</code><span class="type">RelationKind</span></dt>
-              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
-            </div>
-            <div class="field">
-              <dt><code>note</code><span class="type">string</span></dt>
-              <dd>補充說明，不影響結構但會影響解讀。</dd>
-            </div>
-            <div class="field">
-              <dt><code>attitude</code><span class="type">integer</span></dt>
-              <dd>一個群體對某人的長期立場，會影響它提供幫助還是製造阻礙。</dd>
-            </div>
-            </dl>
-          </article>
           <article class="class">
             <h4>RelationshipMap</h4>
 
             <dl>
-            <div class="field">
-              <dt><code>schema_version</code><span class="type">literal</span></dt>
-              <dd>資料契約的版本，讀取端據此判斷相容。</dd>
-            </div>
-            <div class="field">
-              <dt><code>kind</code><span class="type">literal</span></dt>
-              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
-            </div>
-            <div class="field">
-              <dt><code>id</code><span class="type">string_or_null</span></dt>
-              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
-            </div>
-            <div class="field">
-              <dt><code>body</code><span class="type">string</span></dt>
-              <dd>還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。</dd>
-            </div>
-            <div class="field">
-              <dt><code>sections</code><span class="type">object</span></dt>
-              <dd>一份文件的所有段落，每個可分別接受或否決。</dd>
-            </div>
+
             </dl>
           </article>
         </div>
@@ -2400,7 +3892,7 @@
     +literal kind
     +literal generated_by
     +Counts counts
-    +Entry[] entries
+    +BibleEntry[] entries
     +Duplicate[] duplicates
   }
   Duplicate *-- DuplicateMember
@@ -2465,7 +3957,7 @@
               <dd>多組數量的彙總，通常由程式算出而不手寫。</dd>
             </div>
             <div class="field">
-              <dt><code>entries</code><span class="type">Entry[]</span></dt>
+              <dt><code>entries</code><span class="type">BibleEntry[]</span></dt>
               <dd>一個集合裡的條目，每筆通常有 id 與自己的段落。</dd>
             </div>
             <div class="field">
@@ -2612,7 +4104,7 @@
     +string_or_null name
     +integer_or_null month
     +integer chapter
-    +enum_empty_generated_edited_ status
+    +enum_empty_generated_edited_ slot_status
     +integer score
     +string reason
   }
@@ -2752,7 +4244,7 @@
               <dd>章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。</dd>
             </div>
             <div class="field">
-              <dt><code>status</code><span class="type">enum(empty|generated|edited)</span></dt>
+              <dt><code>slot_status</code><span class="type">enum(empty|generated|edited)</span></dt>
               <dd>目前的處置狀態，例如 pending、accepted 或 rejected。</dd>
             </div>
             <div class="field">
@@ -2917,8 +4409,8 @@
     +string aftermath
   }
   class AdultConsent {
-    +enum_negotiated_dubious_nonconsent_fiction_ status
     +string evidence
+    +enum_negotiated_dubious_nonconsent_fiction_ model
   }
   class Beat {
     +string id
@@ -3021,12 +4513,12 @@
             <p class="class-desc">同意狀態；小說可以寫模糊或非自願，但必須標記而不是默認。</p>
             <dl>
             <div class="field">
-              <dt><code>status</code><span class="type">enum(negotiated|dubious|nonconsent_fiction)</span></dt>
-              <dd>目前的處置狀態，例如 pending、accepted 或 rejected。</dd>
-            </div>
-            <div class="field">
               <dt><code>evidence</code><span class="type">string</span></dt>
               <dd>支持一個判斷或主張的具體來源，不是感覺。</dd>
+            </div>
+            <div class="field">
+              <dt><code>model</code><span class="type">enum(negotiated|dubious|nonconsent_fiction)</span></dt>
+              <dd>同意模型：協商、模糊，或虛構非自願；不是進行中的狀態。</dd>
             </div>
             </dl>
           </article>
@@ -3412,7 +4904,7 @@
         <div class="class-grid">
           <article class="class">
             <h4>Position</h4>
-
+            <p class="class-desc">當前寫作位置：卷、卷起始章、故事時間與場景。兩份文件共用同一份定義。</p>
             <dl>
             <div class="field">
               <dt><code>volume</code><span class="type">string</span></dt>
@@ -3629,7 +5121,7 @@
           </article>
           <article class="class">
             <h4>Position</h4>
-
+            <p class="class-desc">當前寫作位置：卷、卷起始章、故事時間與場景。兩份文件共用同一份定義。</p>
             <dl>
             <div class="field">
               <dt><code>volume</code><span class="type">string</span></dt>
@@ -3713,9 +5205,6 @@
         </div>
         <div class="diagram"><pre class="mermaid">classDiagram
   direction LR
-  class Envelope {
-    +literal schema
-  }
   class Proposal {
     +literal schema_version
     +literal kind
@@ -3724,10 +5213,13 @@
     +integer attempt
     +variant origin
     +string created_at
-    +enum_pending_partial_accepted_…_ status
+    +enum_pending_partial_accepted_…_ proposal_status
     +ProposalItem[] items
     +variant rejection
     +variant supersedes
+  }
+  class ProposalEnvelope {
+    +literal schema
   }
   class ProposalItem {
     +string item_id
@@ -3740,7 +5232,7 @@
     +variant before_sha256
     +any after
     +string after_sha256
-    +enum_pending_accepted_rejected_ status
+    +enum_pending_accepted_rejected_ item_status
     +variant rejection
     +string accepted_at
   }
@@ -3748,16 +5240,6 @@
       <details class="class-details">
         <summary>類別與欄位說明 <span>3 個類別 · 1 條組成</span></summary>
         <div class="class-grid">
-          <article class="class">
-            <h4>Envelope</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>schema</code><span class="type">literal</span></dt>
-              <dd>輸出封套的 schema 名，例如 story-proposal/v1。</dd>
-            </div>
-            </dl>
-          </article>
           <article class="class">
             <h4>Proposal</h4>
 
@@ -3791,7 +5273,7 @@
               <dd>資料第一次被建立的時間，之後不因修改而變。</dd>
             </div>
             <div class="field">
-              <dt><code>status</code><span class="type">enum(pending|partial|accepted|…)</span></dt>
+              <dt><code>proposal_status</code><span class="type">enum(pending|partial|accepted|…)</span></dt>
               <dd>目前的處置狀態，例如 pending、accepted 或 rejected。</dd>
             </div>
             <div class="field">
@@ -3805,6 +5287,16 @@
             <div class="field">
               <dt><code>supersedes</code><span class="type">variant</span></dt>
               <dd>這一版取代了哪個舊提案或舊版本。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>ProposalEnvelope</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>schema</code><span class="type">literal</span></dt>
+              <dd>輸出封套的 schema 名，例如 story-proposal/v1。</dd>
             </div>
             </dl>
           </article>
@@ -3853,7 +5345,7 @@
               <dd>套用變更後內容的雜湊，用來證明提案真的寫入了什麼。</dd>
             </div>
             <div class="field">
-              <dt><code>status</code><span class="type">enum(pending|accepted|rejected)</span></dt>
+              <dt><code>item_status</code><span class="type">enum(pending|accepted|rejected)</span></dt>
               <dd>目前的處置狀態，例如 pending、accepted 或 rejected。</dd>
             </div>
             <div class="field">

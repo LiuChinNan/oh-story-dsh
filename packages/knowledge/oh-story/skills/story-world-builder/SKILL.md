@@ -37,7 +37,7 @@ description: "从一句需求搭出一个可写的故事世界：角色、派閥
   - 缺哪一項就問一項，不要一次問全部。
 - [ ] 2. 讀現行詞彙（REQUIRED）
   - `packages/knowledge/oh-story/skills/story-long-write/references/data/story-sim/{places,factions,items,traits,skills}.json`
-  - `.../story-sim.schema.json` 與 `.../story-proposal/references/data/character.schema.json`
+  - `packages/knowledge/oh-story/shared/references/data/core.schema.json` 與 `.../story-proposal/references/data/character.schema.json`
 - [ ] 3. 建種族（需要時）
   - `species.json`：`{id, name, description?, grants_traits}`；特質只從 `traits.json` 選。
   - 角色的 `species` 指向種族；物種特質是繼承而來的，不要抄進角色的 `static_traits`。

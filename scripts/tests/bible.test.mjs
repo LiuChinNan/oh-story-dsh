@@ -215,7 +215,8 @@ describe("migrate", () => {
 
     const schemaFile = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/character.schema.json");
     const jsonSchema = require(join(scripts, "json-schema.js"));
-    assert.deepEqual(jsonSchema.validate(JSON.parse(readFileSync(schemaFile, "utf8")), document), []);
+    const coreSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8"));
+    assert.deepEqual(jsonSchema.validate(JSON.parse(readFileSync(schemaFile, "utf8")), document, undefined, "$", { "oh-story/core/v1": coreSchema }), []);
 
     assert.deepEqual(bible.migrateSettings(book).map((row) => row.action), ["unchanged"]);
     assert.equal(bible.readEntries(book).formal.length, 1);
