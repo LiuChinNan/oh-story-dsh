@@ -169,7 +169,7 @@ describe("story-sim universal schema", () => {
     assert.deepEqual(intimacyDefs(personSchema), []);
     assert.deepEqual(intimacyDefs(universalSchema), [
       "IntimacyAxis",
-      "IntimacyDoc",
+      "IntimacyDocument",
       "IntimacyLayers",
       "IntimacyProfile",
       "IntimacyState",
@@ -428,6 +428,21 @@ describe("story-sim personal roster boundary", () => {
       const second = sim.generateNpc(catalog, { seed: 8, age: 18, slug: "side", name: "配角" });
       writeFileSync(join(personal, "hero.json"), JSON.stringify(first));
       writeFileSync(join(personal, "side.json"), JSON.stringify(second));
+      const report = sim.validatePersonDir(personal, catalog);
+      assert.deepEqual(report.warnings.filter((item) => item.code === "roster-missing"), []);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("reads the roster from character entry files", () => {
+    const { root, personal } = makeBook({ character_snapshots: { 別的角色: {} } });
+    try {
+      mkdirSync(join(root, "tracking", "characters"), { recursive: true });
+      writeFileSync(join(root, "tracking", "characters", "主角.json"),
+        JSON.stringify({ kind: "tracking-character", id: "主角", sections: {} }));
+      const npc = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero", name: "主角" });
+      writeFileSync(join(personal, "hero.json"), JSON.stringify(npc));
       const report = sim.validatePersonDir(personal, catalog);
       assert.deepEqual(report.warnings.filter((item) => item.code === "roster-missing"), []);
     } finally {

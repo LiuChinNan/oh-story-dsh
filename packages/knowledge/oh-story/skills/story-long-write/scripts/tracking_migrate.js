@@ -160,7 +160,8 @@ function structureTrackingCharacter(document) {
     const bullet = /^\s*[-*]\s*(.+)$/u.exec(line);
     if (list !== null) {
       const text = bullet ? bullet[1].trim() : line.trim();
-      if (text) (sections[list] ??= []).push(text);
+      // The Markdown renderer writes "无" for an empty list; it is not an entry.
+      if (text && text !== '无' && text !== '無') (sections[list] ??= []).push(text);
       continue;
     }
     if (absorbMeta(line)) continue;

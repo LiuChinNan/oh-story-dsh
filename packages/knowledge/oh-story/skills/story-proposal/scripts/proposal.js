@@ -710,6 +710,14 @@ function readJsonObject(file, label) {
   return value;
 }
 
+/** List sections of a tracking-character entry file. */
+const LIST_SECTIONS = ['abilities_resources', 'relationships', 'knowledge', 'open_threads'];
+
+/** The Markdown renderer writes 无 for an empty list; it is not an entry. */
+function livingList(value) {
+  return value.filter((item) => item !== '无' && item !== '無');
+}
+
 /**
  * Character entry files: the layout's directory first, the canonical English
  * one last so a canonical file wins over a legacy duplicate.
@@ -764,6 +772,9 @@ function trackingViews(book, options = {}) {
     if (entryFile !== undefined) {
       const entry = readJsonObject(entryFile, '角色條目');
       const sections = isObject(entry.sections) ? entry.sections : {};
+      for (const key of LIST_SECTIONS) {
+        if (Array.isArray(sections[key])) sections[key] = livingList(sections[key]);
+      }
       const source = layout.rel(entryFile);
       push('tracking-character-state', name, sections, source);
       (Array.isArray(sections.knowledge) ? sections.knowledge : []).forEach((fact, index) => {

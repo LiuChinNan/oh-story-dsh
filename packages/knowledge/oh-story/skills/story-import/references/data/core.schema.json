@@ -129,7 +129,7 @@
         }
       }
     },
-    "Thread": {
+    "PromiseThread": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -1028,7 +1028,7 @@
           "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "date": {
-          "$ref": "#/$defs/Date",
+          "$ref": "#/$defs/IsoDate",
           "description": "事件發生的曆日，是排時間線與判斷先後的最小單位。 / The calendar date of an event, the smallest unit for ordering the timeline."
         },
         "why": {
@@ -1055,7 +1055,7 @@
         }
       }
     },
-    "Date": {
+    "IsoDate": {
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
       "description": "西元日期 YYYY-MM-DD；schema 只檢查形狀，日期是否實際存在由程式檢查。 / A calendar date YYYY-MM-DD; the schema checks the shape only and the program checks that the date exists."
@@ -1135,15 +1135,10 @@
       },
       "additionalProperties": true
     },
-    "SimId": {
-      "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9-]*$",
-      "description": "小寫英文、數字與連字號組成的穩定 id；顯示名另外放在 name。"
-    },
     "Slug": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-]*$",
-      "description": "角色或檔名的 slug；個人狀態檔的檔名必須與 character 一致。"
+      "description": "小寫英文、數字與連字號組成的穩定 id；角色或檔名的 slug，個人狀態檔的檔名必須與 character 一致，顯示名另外放在 name。"
     },
     "AgeGate": {
       "type": "object",
@@ -1174,7 +1169,7 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "name": {
@@ -1200,7 +1195,7 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "name": {
@@ -1216,7 +1211,7 @@
         "desires": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/SimId"
+            "$ref": "#/$defs/Slug"
           },
           "description": "角色的欲望清單，通常分表層想要與深層需要。 / A character's desires, usually split between surface wants and deeper needs."
         }
@@ -1236,7 +1231,7 @@
           "additionalProperties": false,
           "properties": {
             "profile": {
-              "$ref": "#/$defs/SimId",
+              "$ref": "#/$defs/Slug",
               "description": "一組設定檔，可能是角色、親密或平台資料。 / A profile record, of a character, intimacy settings or a platform."
             },
             "level": {
@@ -1272,7 +1267,7 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "name": {
@@ -1286,7 +1281,7 @@
           "description": "同一類事物的分組名，用來聚合而不是識別。 / A grouping name for things of one class, used to aggregate rather than identify."
         },
         "opposite": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "相反的特質或選項，不能同時存在。 / The opposing trait or option, which cannot coexist with this one."
         },
         "tags": {
@@ -1315,7 +1310,7 @@
       "description": "一個可學習的技能：身分、顯示名與等級效果階梯。 / A learnable skill: identity, display name and a ladder of level effects.",
       "properties": {
         "id": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "技能的穩定 id。 / The stable skill id."
         },
         "name": {
@@ -1348,7 +1343,7 @@
         }
       }
     },
-    "EventOption": {
+    "SimEventOption": {
       "type": "object",
       "required": [
         "id",
@@ -1357,7 +1352,7 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "name": {
@@ -1376,7 +1371,7 @@
         }
       }
     },
-    "Event": {
+    "SimEvent": {
       "type": "object",
       "required": [
         "id",
@@ -1387,7 +1382,7 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "name": {
@@ -1398,7 +1393,7 @@
         "tags": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/SimId"
+            "$ref": "#/$defs/Slug"
           },
           "description": "標籤，用來分類、搜尋或觸發條件。 / Tags, used to classify, search or trigger conditions."
         },
@@ -1420,7 +1415,7 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "#/$defs/EventOption"
+            "$ref": "#/$defs/SimEventOption"
           },
           "description": "多個可選項，讓同一事件有不同走法。 / Several options, letting one event go different ways."
         }
@@ -1435,7 +1430,7 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "name": {
@@ -1477,7 +1472,7 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "name": {
@@ -1493,14 +1488,14 @@
         "related_traits": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/SimId"
+            "$ref": "#/$defs/Slug"
           },
           "description": "相關的特質 id，用來檢查組合是否互斥。 / Related trait ids, used to check whether a combination is exclusive."
         },
         "event_tags": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/SimId"
+            "$ref": "#/$defs/Slug"
           },
           "description": "事件的標籤，用來找同類事件或避免重複。 / Tags on an event, used to find similar events or avoid repeats."
         }
@@ -1516,7 +1511,7 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "name": {
@@ -1544,20 +1539,20 @@
           "description": "月中的第幾日，與 month、year 一起定位。 / The day of the month, located together with month and year."
         },
         "window": {
-          "$ref": "#/$defs/Window",
+          "$ref": "#/$defs/MonthWindow",
           "description": "可發生的時間窗，含起訖月。 / The window in which it may happen, with start and end months."
         },
         "tags": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/SimId"
+            "$ref": "#/$defs/Slug"
           },
           "description": "標籤，用來分類、搜尋或觸發條件。 / Tags, used to classify, search or trigger conditions."
         },
         "desires": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/SimId"
+            "$ref": "#/$defs/Slug"
           },
           "description": "角色的欲望清單，通常分表層想要與深層需要。 / A character's desires, usually split between surface wants and deeper needs."
         }
@@ -1572,7 +1567,7 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "name": {
@@ -1583,19 +1578,19 @@
         "tags": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/SimId"
+            "$ref": "#/$defs/Slug"
           },
           "description": "標籤，用來分類、搜尋或觸發條件。 / Tags, used to classify, search or trigger conditions."
         },
         "desires": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/SimId"
+            "$ref": "#/$defs/Slug"
           },
           "description": "角色的欲望清單，通常分表層想要與深層需要。 / A character's desires, usually split between surface wants and deeper needs."
         },
         "kind": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "派閥種類，例如 dynasty、sect、guild、court。 / The faction kind, such as dynasty, sect, guild or court."
         },
         "power": {
@@ -1624,7 +1619,7 @@
         "grants_traits": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/SimId"
+            "$ref": "#/$defs/Slug"
           },
           "description": "加入這個派閥就會繼承的特質 id；離開就失去。 / Trait ids inherited while in this faction, lost on leaving."
         }
@@ -1661,21 +1656,21 @@
         "traits_any": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/SimId"
+            "$ref": "#/$defs/Slug"
           },
           "description": "至少具備一項的特質條件。 / Trait conditions of which at least one must hold."
         },
         "traits_all": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/SimId"
+            "$ref": "#/$defs/Slug"
           },
           "description": "必須全部具備的特質條件。 / Trait conditions that must all hold."
         },
         "traits_none": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/SimId"
+            "$ref": "#/$defs/Slug"
           },
           "description": "必須全部排除的特質條件。 / Trait conditions that must all be absent."
         },
@@ -1725,7 +1720,7 @@
         }
       }
     },
-    "Window": {
+    "MonthWindow": {
       "type": "object",
       "required": [
         "month_start",
@@ -1751,41 +1746,41 @@
       "description": "catalog 檔（traits、skills、events、decisions、desires、intimacy-profiles、calendar、factions）的 union；kind 決定分支。",
       "oneOf": [
         {
-          "$ref": "#/$defs/TraitsDoc"
+          "$ref": "#/$defs/TraitsDocument"
         },
         {
-          "$ref": "#/$defs/SkillsDoc"
+          "$ref": "#/$defs/SkillsDocument"
         },
         {
-          "$ref": "#/$defs/EventsDoc"
+          "$ref": "#/$defs/EventsDocument"
         },
         {
-          "$ref": "#/$defs/DecisionsDoc"
+          "$ref": "#/$defs/DecisionsDocument"
         },
         {
-          "$ref": "#/$defs/DesiresDoc"
+          "$ref": "#/$defs/DesiresDocument"
         },
         {
-          "$ref": "#/$defs/IntimacyDoc"
+          "$ref": "#/$defs/IntimacyDocument"
         },
         {
-          "$ref": "#/$defs/CalendarDoc"
+          "$ref": "#/$defs/CalendarDocument"
         },
         {
-          "$ref": "#/$defs/FactionsDoc"
+          "$ref": "#/$defs/FactionsDocument"
         },
         {
-          "$ref": "#/$defs/PlacesDoc"
+          "$ref": "#/$defs/PlacesDocument"
         },
         {
-          "$ref": "#/$defs/ItemsDoc"
+          "$ref": "#/$defs/ItemsDocument"
         },
         {
-          "$ref": "#/$defs/SpeciesDoc"
+          "$ref": "#/$defs/SpeciesDocument"
         }
       ]
     },
-    "TraitsDoc": {
+    "TraitsDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/CatalogEnvelope"
@@ -1809,7 +1804,7 @@
       ],
       "additionalProperties": true
     },
-    "SkillsDoc": {
+    "SkillsDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/CatalogEnvelope"
@@ -1833,7 +1828,7 @@
       ],
       "additionalProperties": true
     },
-    "EventsDoc": {
+    "EventsDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/CatalogEnvelope"
@@ -1847,7 +1842,7 @@
         "events": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Event"
+            "$ref": "#/$defs/SimEvent"
           },
           "description": "事件清單，通常是排程或歷史的投影。 / A list of events, usually a projection of a schedule or history."
         }
@@ -1857,7 +1852,7 @@
       ],
       "additionalProperties": true
     },
-    "DecisionsDoc": {
+    "DecisionsDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/CatalogEnvelope"
@@ -1881,7 +1876,7 @@
       ],
       "additionalProperties": true
     },
-    "DesiresDoc": {
+    "DesiresDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/CatalogEnvelope"
@@ -1905,7 +1900,7 @@
       ],
       "additionalProperties": true
     },
-    "IntimacyDoc": {
+    "IntimacyDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/CatalogEnvelope"
@@ -1940,7 +1935,7 @@
       ],
       "additionalProperties": true
     },
-    "CalendarDoc": {
+    "CalendarDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/CatalogEnvelope"
@@ -1964,7 +1959,7 @@
       ],
       "additionalProperties": true
     },
-    "FactionsDoc": {
+    "FactionsDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/CatalogEnvelope"
@@ -2224,7 +2219,7 @@
                 "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
               },
               "event": {
-                "$ref": "#/$defs/SimId",
+                "$ref": "#/$defs/Slug",
                 "description": "帶時間、地點與參與者的一件事，與單純的狀態不同。 / Something that happened, with time, place and participants, distinct from a mere state."
               },
               "option": {
@@ -2308,7 +2303,7 @@
           "description": "會獲得、升級或失去的角色修飾；每筆由 kind 決定。 / Character modifiers that can be gained, upgraded or lost; kind decides each entry."
         },
         "species": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "種族 id，對應 species.json。 / The species id, from species.json."
         }
       }
@@ -2341,7 +2336,7 @@
               "type": "null"
             },
             {
-              "$ref": "#/$defs/SimId"
+              "$ref": "#/$defs/Slug"
             }
           ],
           "description": "事件的穩定 id，提供排程、伏筆與時間線共用。 / The stable id of an event, shared by scheduling, foreshadowing and the timeline."
@@ -2423,7 +2418,7 @@
               "type": "null"
             },
             {
-              "$ref": "#/$defs/SimId"
+              "$ref": "#/$defs/Slug"
             }
           ],
           "description": "事件選了哪個選項；事件的選項多於一個時必填。 / Which event option was chosen; required when the event has more than one."
@@ -2470,7 +2465,7 @@
               "type": "null"
             },
             {
-              "$ref": "#/$defs/SimId"
+              "$ref": "#/$defs/Slug"
             }
           ],
           "description": "場景 id，必須存在於 places.json。 / The place id, which must exist in places.json."
@@ -2594,11 +2589,11 @@
       "additionalProperties": false,
       "properties": {
         "date": {
-          "$ref": "#/$defs/Date",
+          "$ref": "#/$defs/IsoDate",
           "description": "事件發生的曆日，是排時間線與判斷先後的最小單位。 / The calendar date of an event, the smallest unit for ordering the timeline."
         },
         "domain": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "設定或資料的領域，例如 world、character、fiction、asset。 / The domain of a setting or record, such as world, character, fiction or asset."
         },
         "event": {
@@ -2641,7 +2636,7 @@
       ],
       "properties": {
         "id": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
         },
         "target": {
@@ -3104,12 +3099,12 @@
           "description": "為什麼不要這一格。 / Why this slot is rejected."
         },
         "event_id": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "被否決的事件 id。 / The rejected event id."
         }
       }
     },
-    "PlacesDoc": {
+    "PlacesDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/CatalogEnvelope"
@@ -3144,7 +3139,7 @@
       "description": "一個場景或地點的長期記憶：地形、屬性與感官細節。 / Long-term memory of a scene or place: terrain, attributes and senses.",
       "properties": {
         "id": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "場景的穩定 id。 / The stable scene id."
         },
         "name": {
@@ -3196,7 +3191,7 @@
               "type": "null"
             },
             {
-              "$ref": "#/$defs/SimId"
+              "$ref": "#/$defs/Slug"
             }
           ],
           "description": "上層地點 id；校園、樓層、教室可以用它組成樹。 / The parent place id, letting a campus, floor and classroom form a tree."
@@ -3240,7 +3235,7 @@
           "description": "remove 時的條目種類。 / The entry kind when removing."
         },
         "id": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "remove 時的條目 id。 / The entry id when removing."
         },
         "reason": {
@@ -3277,7 +3272,7 @@
         }
       }
     },
-    "ItemsDoc": {
+    "ItemsDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/CatalogEnvelope"
@@ -3311,7 +3306,7 @@
       "description": "一個種族：名稱與它天生帶給成員的特質。 / A species: its name and the traits it gives its members.",
       "properties": {
         "id": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "種族的穩定 id。 / The stable species id."
         },
         "name": {
@@ -3327,13 +3322,13 @@
         "grants_traits": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/SimId"
+            "$ref": "#/$defs/Slug"
           },
           "description": "成員天生擁有的特質 id。 / Trait ids every member has."
         }
       }
     },
-    "SpeciesDoc": {
+    "SpeciesDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/CatalogEnvelope"
@@ -3392,7 +3387,7 @@
           "description": "作者補充。 / An author note."
         },
         "intimacy_profile": {
-          "$ref": "#/$defs/SimId",
+          "$ref": "#/$defs/Slug",
           "description": "親密 profile id，對應 intimacy-profiles.json。 / The intimacy profile id from intimacy-profiles.json."
         }
       }
@@ -3532,7 +3527,7 @@
           "description": "給人或模型讀的說明，不是機器判定的欄位。 / A description for people or models to read, not a field a machine decides on."
         },
         "pcr": {
-          "$ref": "#/$defs/CharacterPcr",
+          "$ref": "#/$defs/CharacterPresenceProfile",
           "description": "角色的主動性、能力與親近感，是讀者願不願意跟他的三個指標。 / A character's proactivity, capability and relatability, the three signals of whether readers follow them."
         },
         "life_state": {
@@ -3646,7 +3641,7 @@
           "description": "角色對外維持的表層人格，常常與內在相反。 / The surface personality a character maintains in public, often the opposite of the inside."
         },
         "four_states": {
-          "$ref": "#/$defs/CharacterFourStates",
+          "$ref": "#/$defs/CharacterComposureStates",
           "description": "角色在體面、裂縫、失守、事後四種狀態下的反應，是寫場面時最快可用的依據。 / A character's reactions in composed, crack, collapse and after states, the fastest guide when writing a scene."
         },
         "quirks": {
@@ -3780,7 +3775,7 @@
         }
       }
     },
-    "CharacterPcr": {
+    "CharacterPresenceProfile": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -3810,7 +3805,7 @@
         }
       }
     },
-    "CharacterFourStates": {
+    "CharacterComposureStates": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -3826,9 +3821,9 @@
           "type": "string",
           "description": "四態裡的失守：身體先一步潰防，嘴裡還想維持體面。 / The collapse state: the body gives way first while the mouth still tries to keep composure."
         },
-        "after": {
+        "aftermath": {
           "type": "string",
-          "description": "提案的候選值：字串是原文，物件是結構化段落。 / the proposed value: a string is text, an object is a structured section"
+          "description": "四態裡的餘波：失守之後留下的樣子，可能是收拾，也可能是新的秩序。 / The state after the break: what remains once the surface has given way, whether repair or a new order."
         }
       }
     },

@@ -59,9 +59,27 @@
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
           "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
+        },
+        "updated_at": {
+          "allOf": [
+            {
+              "$ref": "oh-story/core/v1#/$defs/ChapterRef"
+            }
+          ],
+          "description": "最後一次更新這個條目的章。 / The chapter where this entry was last updated."
+        },
+        "ledger_status": {
+          "type": "string",
+          "minLength": 1,
+          "description": "遷移期間保留的主帳原始狀態字串，讀取端優先採信。 / The ledger's original status string kept during migration; readers prefer it."
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
+    },
+    "origin": {
+      "type": "string",
+      "minLength": 1,
+      "description": "產生這份文件的工具；讀取端只信任 tracking-commit 寫出的檔案。 / The tool that produced this file; readers trust only files written by tracking-commit."
     }
   },
   "$defs": {}

@@ -48,7 +48,7 @@
         "threads": {
           "type": "array",
           "items": {
-            "$ref": "oh-story/core/v1#/$defs/Thread"
+            "$ref": "oh-story/core/v1#/$defs/PromiseThread"
           },
           "description": "多條同時進行的線，通常是伏筆或主線。 / Several threads running at once, usually promises or main lines."
         },

@@ -444,9 +444,12 @@ function checkWrongParent(root, findings, strict) {
 
 const TRACKING_ROOT_REQUIRED = [
   'schema_version', 'book_title', 'last_committed_chapter', 'imported_through_chapter',
-  'state_revision', 'context', 'characters', 'foreshadow', 'timeline',
+  'state_revision', 'context',
 ];
-const TRACKING_ROOT_ALLOWED = new Set([...TRACKING_ROOT_REQUIRED, 'wordcount_records', 'skipped_chapters']);
+// Living state may stay in the ledger (legacy) or live in per-entry files.
+const TRACKING_ROOT_ALLOWED = new Set([
+  ...TRACKING_ROOT_REQUIRED, 'characters', 'foreshadow', 'timeline', 'wordcount_records', 'skipped_chapters',
+]);
 const CONTEXT_REQUIRED = ['position', 'long_term_constraints', 'active_character_names', 'continuity_risks'];
 const CONTEXT_ALLOWED = new Set([...CONTEXT_REQUIRED, 'recent_chapters', 'next_chapter_commitments']);
 const POSITION_KEYS = ['volume', 'volume_start_chapter', 'story_time', 'scene'];

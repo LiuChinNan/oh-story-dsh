@@ -1807,6 +1807,10 @@
     "slug": {
       "zh": "穩定的小寫識別字，用來對應檔名或追蹤身分。",
       "en": "A stable lowercase identifier used for file names or tracking identity."
+    },
+    "aftermath": {
+      "zh": "四態裡的餘波：失守之後留下的樣子，可能是收拾，也可能是新的秩序。",
+      "en": "the state after the break: what remains once the surface has given way, whether repair or a new order"
     }
   }
 }

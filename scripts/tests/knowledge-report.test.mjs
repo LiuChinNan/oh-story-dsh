@@ -89,6 +89,22 @@ describe("knowledge report", () => {
     assert.deepEqual(report.unresolved, []);
   }));
 
+  it("prefers trusted character entry files over the ledger", () => withBook(state(), (book) => {
+    write(book, "tracking/characters/主角.json", JSON.stringify({
+      kind: "tracking-character", id: "主角", origin: "tracking-commit",
+      sections: { knowledge: ["條目檔優先"] }
+    }) + "\n");
+    write(book, "tracking/characters/配角.json", JSON.stringify({
+      kind: "tracking-character", id: "配角", sections: { knowledge: ["舊遷移"] }
+    }) + "\n");
+    const { status, report } = reportOf(book, ["--chapter", "3"]);
+    assert.equal(status, 0);
+    const byId = Object.fromEntries(report.character_knowledge.map((entry) => [entry.id, entry]));
+    assert.deepEqual(byId["主角"].knowledge, ["條目檔優先"]);
+    assert.match(byId["主角"].source, /characters\/主角\.json/);
+    assert.deepEqual(byId["配角"].knowledge, ["知道 C"]);
+  }));
+
   it("filters truth by first recorded chapter", () => withBook(state(), (book) => {
     const { report } = reportOf(book, ["--chapter", "1"]);
     assert.deepEqual(report.truth.map((item) => item.id), ["T001"]);

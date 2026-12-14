@@ -300,6 +300,16 @@ function jsonPayload(document) {
   return `${JSON.stringify(sortKeysDeep(document), null, 2)}\n`;
 }
 
+/**
+ * The ledger keeps position and bookkeeping; living state lives in the
+ * per-entry files written by writeViews. Omitting the content keys here is
+ * what makes those files authoritative.
+ */
+function ledgerPayload(state) {
+  const { characters, foreshadow, timeline, ...rest } = state;
+  return jsonPayload(rest);
+}
+
 function exists(filePath) {
   try {
     fs.statSync(filePath);
@@ -1289,10 +1299,92 @@ function normalizeState(document) {
   return normalized;
 }
 
+function entryNames(dir) {
+  if (!exists(dir)) return [];
+  return fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
+}
+
+/** Trusted entry file, or null for legacy output that has no origin marker. */
+function readTrustedEntry(dir, name) {
+  let entry;
+  try {
+    entry = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+  } catch (error) {
+    throw new TrackingError(`entry ${name} is not valid JSON: ${error.message}`);
+  }
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry) || entry.origin !== 'tracking-commit') return null;
+  if (typeof entry.sections !== 'object' || entry.sections === null) {
+    throw new TrackingError(`entry ${name} must carry a sections object`);
+  }
+  return entry;
+}
+
+/**
+ * Trusted entry files win over the ledger. Only the commit writer sets
+ * origin "tracking-commit"; legacy migration output may hold renderer
+ * placeholders such as "无" and is ignored.
+ */
+function overlayEntryFiles(project, document) {
+  const tracking = trackingRoot(project);
+
+  const characterDir = charactersDir(tracking);
+  const characters = asMapping(document.characters ?? {}, 'tracking state.characters');
+  for (const name of entryNames(characterDir)) {
+    const entry = readTrustedEntry(characterDir, name);
+    if (entry === null) continue;
+    const sections = { ...entry.sections };
+    delete sections.header;
+    characters[path.basename(name, '.json')] = sections;
+  }
+  document.characters = characters;
+
+  const promiseDir = path.join(tracking, 'foreshadow');
+  const foreshadow = asMapping(document.foreshadow ?? {}, 'tracking state.foreshadow');
+  for (const name of entryNames(promiseDir)) {
+    const entry = readTrustedEntry(promiseDir, name);
+    if (entry === null) continue;
+    const sections = entry.sections;
+    const identifier = path.basename(name, '.json');
+    foreshadow[identifier] = {
+      id: identifier,
+      summary: sections.summary,
+      planted_chapter: sections.planted_at?.chapter,
+      planned_resolution_chapter: sections.payoff_at?.chapter ?? null,
+      status: sections.ledger_status ?? PROMISE_STATUS_BACK[sections.status] ?? '已埋',
+      importance: sections.importance ?? '中',
+      updated_chapter: sections.updated_at?.chapter ?? sections.planted_at?.chapter,
+    };
+  }
+  document.foreshadow = foreshadow;
+
+  const timelineDir = path.join(tracking, 'timeline');
+  const timeline = asMapping(document.timeline ?? {}, 'tracking state.timeline');
+  for (const name of entryNames(timelineDir)) {
+    const entry = readTrustedEntry(timelineDir, name);
+    if (entry === null) continue;
+    const sections = entry.sections;
+    const identifier = path.basename(name, '.json');
+    timeline[identifier] = {
+      id: identifier,
+      story_time: sections.at?.story_time ?? '',
+      objective_fact: sections.fact ?? '',
+      reader_knowledge: sections.reader?.knowledge ?? '',
+      reveal_status: REVEAL_STATUS_BACK[sections.reader?.reveal_status] ?? '未揭示',
+      reveal_chapter: sections.reader?.reveal_chapter ?? null,
+      characters: (sections.participants ?? []).map((ref) => String(ref).slice(String(ref).indexOf(':') + 1)),
+      first_recorded_chapter: sections.at?.chapter,
+      updated_chapter: sections.updated_at?.chapter ?? sections.at?.chapter,
+    };
+  }
+  document.timeline = timeline;
+}
+
 function loadState(project) {
   const filePath = statePath(project);
   requireCondition(exists(filePath), 'tracking state is missing; run init first');
-  return normalizeState(readJson(filePath));
+  const document = readJson(filePath);
+  overlayEntryFiles(project, document);
+  return normalizeState(document);
 }
 
 function normalizeInitialDocument(document, warningsOut = null) {
@@ -1723,6 +1815,81 @@ function mergeTransaction(state, transaction) {
   return normalizeState(nextState);
 }
 
+/**
+ * The machine-readable twin of the character Markdown view: one
+ * tracking-character document per character, the shape the entry-file
+ * migration consumes. Sections mirror the rendered view exactly.
+ */
+function renderSnapshotDocument(name, snapshot, state) {
+  const header = { title: `${name}｜当前状态` };
+  if (Number.isInteger(state.state_revision) && state.state_revision >= 0) header.state_revision = state.state_revision;
+  if (Number.isInteger(state.last_committed_chapter) && state.last_committed_chapter >= 1) {
+    header.through_chapter = state.last_committed_chapter;
+  }
+  return `${JSON.stringify({
+    schema_version: 1,
+    kind: 'tracking-character',
+    id: name,
+    origin: 'tracking-commit',
+    sections: {
+      identity: snapshot.identity,
+      location: snapshot.location,
+      goal: snapshot.goal,
+      state: snapshot.state,
+      abilities_resources: snapshot.abilities_resources,
+      relationships: snapshot.relationships,
+      knowledge: snapshot.knowledge,
+      open_threads: snapshot.open_threads,
+      header,
+    },
+  }, null, 2)}\n`;
+}
+
+const PROMISE_STATUS = { 已埋: 'planted', 已回收: 'paid', 已过期: 'abandoned', 放弃: 'abandoned' };
+const PROMISE_STATUS_BACK = { planted: '已埋', advanced: '已埋', paid: '已回收', abandoned: '放弃' };
+const REVEAL_STATUS = { 未揭示: 'hidden', 部分揭示: 'partial', 已揭示: 'revealed' };
+const REVEAL_STATUS_BACK = { hidden: '未揭示', partial: '部分揭示', revealed: '已揭示' };
+
+/** The JSON twin of one foreshadow row: its exact ledger values plus an address. */
+function renderPromiseDocument(identifier, row) {
+  return `${JSON.stringify({
+    schema_version: 1,
+    kind: 'tracking-promise',
+    id: identifier,
+    origin: 'tracking-commit',
+    sections: {
+      summary: row.summary,
+      planted_at: { chapter: row.planted_chapter },
+      payoff_at: { chapter: row.planned_resolution_chapter },
+      status: PROMISE_STATUS[row.status] ?? 'planted',
+      ledger_status: row.status,
+      importance: row.importance,
+      updated_at: { chapter: row.updated_chapter },
+    },
+  }, null, 2)}\n`;
+}
+
+/** The JSON twin of one timeline event: its exact ledger values plus an address. */
+function renderEventDocument(identifier, event) {
+  return `${JSON.stringify({
+    schema_version: 1,
+    kind: 'tracking-event',
+    id: identifier,
+    origin: 'tracking-commit',
+    sections: {
+      at: { chapter: event.first_recorded_chapter, story_time: event.story_time },
+      participants: (event.characters || []).map((name) => `character:${name}`),
+      fact: event.objective_fact,
+      reader: {
+        reveal_status: REVEAL_STATUS[event.reveal_status] ?? 'hidden',
+        reveal_chapter: event.reveal_chapter,
+        knowledge: event.reader_knowledge,
+      },
+      updated_at: { chapter: event.updated_chapter },
+    },
+  }, null, 2)}\n`;
+}
+
 function renderViews(state) {
   const revision = state.state_revision;
   const views = {
@@ -1732,8 +1899,15 @@ function renderViews(state) {
   const { author, reader } = renderTimelineViews(state.timeline, revision);
   views['timeline/author-truth.md'] = author;
   views['timeline/reader-known.md'] = reader;
+  for (const [identifier, row] of Object.entries(state.foreshadow)) {
+    views[`foreshadow/${identifier}.json`] = renderPromiseDocument(identifier, row);
+  }
+  for (const [identifier, event] of Object.entries(state.timeline)) {
+    views[`timeline/${identifier}.json`] = renderEventDocument(identifier, event);
+  }
   for (const [name, snapshot] of Object.entries(state.characters)) {
     views[`characters/${name}.md`] = renderSnapshot(name, snapshot, state.last_committed_chapter, revision);
+    views[`characters/${name}.json`] = renderSnapshotDocument(name, snapshot, state);
   }
   return views;
 }
@@ -1751,8 +1925,18 @@ function writeViews(tracking, views) {
   const charDir = charactersDir(tracking);
   fs.mkdirSync(charDir, { recursive: true });
   for (const name of fs.readdirSync(charDir)) {
-    if (name.endsWith('.md') && !expectedCharFiles.has(name)) {
+    if ((name.endsWith('.md') || name.endsWith('.json')) && !expectedCharFiles.has(name)) {
       fs.unlinkSync(path.join(charDir, name));
+    }
+  }
+  for (const sub of ['foreshadow', 'timeline']) {
+    const dirPath = path.join(tracking, sub);
+    fs.mkdirSync(dirPath, { recursive: true });
+    const expected = new Set(Object.keys(views)
+      .filter((relative) => relative.startsWith(`${sub}/`))
+      .map((relative) => path.basename(relative)));
+    for (const name of fs.readdirSync(dirPath)) {
+      if (name.endsWith('.json') && !expected.has(name)) fs.unlinkSync(path.join(dirPath, name));
     }
   }
 }
@@ -1860,7 +2044,7 @@ function initializeLocked(project, document, { warningsOut = null } = {}) {
   const softWarnings = [];
   const state = normalizeInitialDocument(document, softWarnings);
   const views = renderViews(state);
-  const statePayload = jsonPayload(state);
+  const statePayload = ledgerPayload(state);
   const archived = archiveRetiredTrackingPaths(tracking);
   for (const sub of ['records', 'characters', 'timeline']) {
     fs.mkdirSync(path.join(tracking, sub), { recursive: true });
@@ -1958,7 +2142,7 @@ function applyTransactionLocked(project, document, { allowGap = false, warningsO
   ]);
   const deltaPayload = renderDelta(transaction.chapter, transaction.title, transaction.delta, coreNames);
   const views = renderViews(nextState);
-  const nextStatePayload = jsonPayload(nextState);
+  const nextStatePayload = ledgerPayload(nextState);
   if (transaction.mode === 'append' && exists(filePath)) {
     requireCondition(
       fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n') === deltaPayload,
@@ -2747,5 +2931,8 @@ module.exports = {
   applyTransaction,
   checkProject,
   draftTransaction,
+  ledgerPayload,
   main,
+  renderSnapshotDocument,
+  renderViews,
 };

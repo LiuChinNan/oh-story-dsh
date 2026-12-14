@@ -1364,31 +1364,43 @@ function validatePersonState(state, catalog) {
  * Returns null when there is no ledger to compare against.
  */
 function readRoster(dir) {
-  const file = path.join(path.dirname(dir), '_tracking-state.json');
-  if (!isFile(file)) return null;
-  let state;
-  try {
-    state = readJson(file);
-  } catch {
-    return null;
-  }
-  if (!isObject(state)) return null;
-  const names = new Set();
-  if (isObject(state.character_snapshots)) {
-    for (const key of Object.keys(state.character_snapshots)) names.add(key);
-  }
-  if (isObject(state.context) && Array.isArray(state.context.active_character_names)) {
-    for (const name of state.context.active_character_names) {
-      if (typeof name === 'string') names.add(name);
+  const base = path.dirname(dir);
+  const file = path.join(base, '_tracking-state.json');
+  let ledgerNames = null;
+  if (isFile(file)) {
+    let state;
+    try {
+      state = readJson(file);
+    } catch {
+      state = null;
+    }
+    if (isObject(state)) {
+      ledgerNames = new Set();
+      if (isObject(state.character_snapshots)) {
+        for (const key of Object.keys(state.character_snapshots)) ledgerNames.add(key);
+      }
+      if (isObject(state.context) && Array.isArray(state.context.active_character_names)) {
+        for (const name of state.context.active_character_names) {
+          if (typeof name === 'string') ledgerNames.add(name);
+        }
+      }
+      if (Array.isArray(state.characters)) {
+        for (const item of state.characters) {
+          if (typeof item === 'string') ledgerNames.add(item);
+          else if (isObject(item) && typeof item.name === 'string') ledgerNames.add(item.name);
+        }
+      }
     }
   }
-  if (Array.isArray(state.characters)) {
-    for (const item of state.characters) {
-      if (typeof item === 'string') names.add(item);
-      else if (isObject(item) && typeof item.name === 'string') names.add(item.name);
-    }
+  let entryNames = null;
+  const characters = path.join(base, 'characters');
+  if (isDir(characters)) {
+    entryNames = new Set(fs.readdirSync(characters)
+      .filter((name) => name.endsWith('.json'))
+      .map((name) => path.basename(name, '.json')));
   }
-  return names;
+  if (ledgerNames === null && entryNames === null) return null;
+  return new Set([...(ledgerNames ?? []), ...(entryNames ?? [])]);
 }
 
 function validatePersonDir(dir, catalog) {

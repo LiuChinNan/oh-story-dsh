@@ -26,11 +26,19 @@ Status: Proposed
 - 這件事有自己的筆記，不塞回提案帳本。
 
 - 第一個切片（已落地）：從現有主帳投影出單一角色的 `tracking/characters/<名>.json`，用 schema 驗證、讀回比對、重跑產生相同位元組，主帳完全不動；`--all` 可投影全部角色，`--strict` 遇衝突退出 1。
-- 讀取端第一步：`story-proposal` 的 `views` 優先讀角色條目檔，沒有才從主帳投影；其他讀取端尚未切換。
+- 讀取端：`story-proposal` 的 `views` 優先讀角色條目檔，沒有才從主帳投影；其他讀取端尚未切換。
+- 寫入端同步（已落地）：`tracking_commit.js` 每次提交時同時寫出角色的 `tracking-character` JSON，與 Markdown 視圖同源；遷移投影與它有一致性測試，逐位元組相同。
+- 伏筆與時間線（已落地）：每個伏筆寫 `tracking/foreshadow/<id>.json`（`tracking-promise`），每個事件寫 `tracking/timeline/<id>.json`（`tracking-event`）；`loadState` 只覆蓋 `origin: "tracking-commit"` 的檔案，圓滿還原 demo 書的 14 筆伏筆與 13 筆事件。
+- 主帳縮減（已落地）：寫入端不再把 `characters`、`foreshadow`、`timeline` 寫進 `_tracking-state.json`，只留位置與帳務；`book_lint` 的 J001 同時接受新舊形狀，舊書未遷移前仍可讀。
 
 ## Open decisions
 
 （無；Q1–Q10 已定。）
+
+## Findings
+
+- 舊條目檔可能含 Markdown 渲染器的「无」占位（空清單的寫法）。直接讓讀取端偏好條目檔，會把占位當真條目餵回生成或主帳。`tracking_migrate.js` 的結構化已改為丟掉完全等於「无」或「無」的清單項並加測試；`story-proposal` 的 `views` 讀條目檔時也做同樣的正規化。
+- 解法的可信標記：`tracking_commit.js` 寫出的條目檔帶 `origin: "tracking-commit"`，`loadState` 只覆蓋這個來源的檔案；舊遷移產物沒有標記，一律忽略。`tracking-character` schema 已允許 `origin`。
 
 ## Alternatives considered
 

@@ -90,7 +90,8 @@ function listOf(value) {
 }
 
 function headerOf(ledger, name) {
-  const header = { title: name + '｜當前狀態' };
+  // Same title as tracking_commit.js renders, so both producers agree byte for byte.
+  const header = { title: name + '｜当前状态' };
   if (Number.isInteger(ledger.state_revision) && ledger.state_revision >= 0) {
     header.state_revision = ledger.state_revision;
   }
@@ -106,6 +107,7 @@ function characterDocument(name, snapshot, ledger) {
     schema_version: 1,
     kind: 'tracking-character',
     id: name,
+    origin: 'tracking-migrate',
     sections: {
       identity: textOf(snapshot.identity),
       location: textOf(snapshot.location),

@@ -49,7 +49,7 @@ function textOf(value) {
  * Build the report from one tracking state document. Malformed entries go to
  * `unresolved` with their raw value; nothing is inferred.
  */
-function buildReport(state, chapter) {
+function buildReport(state, chapter, sources = {}) {
   const unresolved = [];
   const timeline = isObject(state.timeline) ? state.timeline : {};
   if (state.timeline !== undefined && !isObject(state.timeline)) {
@@ -119,7 +119,7 @@ function buildReport(state, chapter) {
     characterKnowledge.push({
       id: name,
       knowledge,
-      source: `_tracking-state.json#characters.${name}`,
+      source: sources[name] ?? `_tracking-state.json#characters.${name}`,
       as_of_chapter: null,
     });
   }
@@ -135,6 +135,38 @@ function buildReport(state, chapter) {
     reader: { known, hidden },
     unresolved,
   };
+}
+
+/**
+ * Trusted entry files win over the ledger for character knowledge. Only files
+ * the commit writer produced carry origin "tracking-commit"; legacy migration
+ * output may hold renderer placeholders and is ignored.
+ */
+function overlayCharacterEntries(layout, state) {
+  const sources = {};
+  const tracking = layout.dirs.tracking;
+  if (!tracking) return sources;
+  const dir = path.join(tracking, 'characters');
+  let names;
+  try {
+    names = fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
+  } catch {
+    return sources;
+  }
+  for (const name of names) {
+    const id = path.basename(name, '.json');
+    let entry;
+    try {
+      entry = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+    } catch {
+      continue;
+    }
+    if (!isObject(entry) || entry.origin !== 'tracking-commit' || !isObject(entry.sections)) continue;
+    if (!isObject(state.characters)) state.characters = {};
+    state.characters[id] = entry.sections;
+    sources[id] = `characters/${name}`;
+  }
+  return sources;
 }
 
 function formatText(report) {
@@ -214,7 +246,8 @@ function main(argv = process.argv.slice(2)) {
     process.stderr.write('knowledge-report: 無法判斷章號；請給 --chapter 或先建立 tracking state\n');
     return 1;
   }
-  const report = buildReport(state, chapter);
+  const sources = overlayCharacterEntries(layout, state);
+  const report = buildReport(state, chapter, sources);
   try {
     const schema = JSON.parse(fs.readFileSync(SCHEMA_PATH, 'utf8'));
     jsonSchema.compile(schema, SCHEMA_NAME)(report);

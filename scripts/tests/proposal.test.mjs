@@ -585,7 +585,7 @@ describe("tracking views", () => {
       schema_version: 1,
       kind: "tracking-character",
       id: "林晚",
-      sections: { knowledge: ["新知識", "第二條"], open_threads: ["新線"], relationships: [] }
+      sections: { knowledge: ["无", "新知識", "第二條"], open_threads: ["新線"], relationships: ["無"] }
     }, null, 2) + "\n");
 
     const views = proposals.trackingViews(book);
@@ -595,6 +595,8 @@ describe("tracking views", () => {
     assert.equal(byTarget["tracking-open-thread:林晚/T001"].value.summary, "新線");
     assert.equal(byTarget["tracking-knowledge:林晚/K001"].source, "tracking/characters/林晚.json.knowledge[0]");
     assert.equal(byTarget["tracking-knowledge:林晚/K003"], undefined);
+    assert.equal(byTarget["tracking-relation:林晚/R001"], undefined);
+    assert.deepEqual(byTarget["tracking-character-state:林晚"].value.knowledge, ["新知識", "第二條"]);
   }));
 });
 
