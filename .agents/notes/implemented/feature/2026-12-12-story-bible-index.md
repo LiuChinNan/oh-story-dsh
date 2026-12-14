@@ -1,6 +1,6 @@
 # Agent Note: 設定集索引與一致性檢查（story-bible）
 
-Status: Proposed
+Status: Implemented
 
 ## Problem
 
@@ -24,7 +24,7 @@ OH Story 的設定集散在 `settings/characters/`、`settings/factions/`、`set
 - 每次即時掃描、不寫索引：可以，但查詢與衝突檢查每次都要重掃全部檔案；索引是給人與 AI 先讀的投影。
 - 用日期戳記索引：重跑就不相同，不能當冪等產物。
 
-## Risks
+## Consequences
 
 - frontmatter 只是 YAML 子集；複雜的 YAML（多行字串、巢狀物件）只會取到空值或字串，不會爆錯。
 - 近似後綴清單可能漏掉其他層級詞；誤判成近似只是 warning，不會自動合併。
