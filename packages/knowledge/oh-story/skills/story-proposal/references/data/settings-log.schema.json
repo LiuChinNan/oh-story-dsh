@@ -37,13 +37,13 @@
     "entries": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/Entry"
+        "$ref": "#/$defs/SettingsLogEntry"
       },
       "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
     }
   },
   "$defs": {
-    "Entry": {
+    "SettingsLogEntry": {
       "type": "object",
       "additionalProperties": false,
       "required": [

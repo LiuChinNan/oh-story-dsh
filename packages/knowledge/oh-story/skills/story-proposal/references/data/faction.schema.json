@@ -37,7 +37,7 @@
           "description": "一句話賣點：主角是誰、想要什麼、被什麼擋住、失去什麼，四個元素缺一不可。 / The one-sentence pitch: who the protagonist is, what they want, what blocks them and what they lose, all four required."
         },
         "identity": {
-          "$ref": "#/$defs/Identity",
+          "$ref": "#/$defs/FactionIdentity",
           "description": "身分：名字、角色、年齡、出身與地位，是角色的根。 / Identity: name, role, age, origin and rank, the root of a character."
         },
         "goals": {
@@ -82,7 +82,7 @@
     }
   },
   "$defs": {
-    "Identity": {
+    "FactionIdentity": {
       "type": "object",
       "additionalProperties": false,
       "required": [

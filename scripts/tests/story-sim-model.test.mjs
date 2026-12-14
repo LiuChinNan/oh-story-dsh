@@ -60,14 +60,14 @@ describe("story-sim catalog schema", () => {
   });
 
   it("declares one shared envelope for every kind", () => {
-    assert.equal(defs.SchemaVersion.const, 1);
-    assert.equal(defs.Envelope.properties.schema_version.$ref, "#/$defs/SchemaVersion");
-    assert.equal(defs.Envelope.properties.note.type, "string");
+    assert.equal(defs.CatalogSchemaVersion.const, 1);
+    assert.equal(defs.CatalogEnvelope.properties.schema_version.$ref, "#/$defs/CatalogSchemaVersion");
+    assert.equal(defs.CatalogEnvelope.properties.note.type, "string");
     assert.deepEqual(
-      [...defs.Envelope.properties.kind.enum].sort(),
+      [...defs.CatalogEnvelope.properties.kind.enum].sort(),
       ["calendar", "decisions", "desires", "events", "factions", "intimacy-profiles", "items", "places", "skills", "species", "traits"],
     );
-    assert.equal(defs.Envelope.properties.kind.enum.length, Object.keys(sim.CATALOG_FILES).length);
+    assert.equal(defs.CatalogEnvelope.properties.kind.enum.length, Object.keys(sim.CATALOG_FILES).length);
   });
 
   it("matches every catalog file", () => {

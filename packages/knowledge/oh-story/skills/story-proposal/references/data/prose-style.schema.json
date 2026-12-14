@@ -35,7 +35,7 @@
       "additionalProperties": false,
       "properties": {
         "voice": {
-          "$ref": "#/$defs/Voice",
+          "$ref": "#/$defs/ProseVoice",
           "description": "聲音：語域、口頭習慣、內在與外在的差別。 / Voice: register, verbal habits and the gap between inside and outside."
         },
         "diction": {
@@ -62,7 +62,7 @@
     }
   },
   "$defs": {
-    "Voice": {
+    "ProseVoice": {
       "type": "object",
       "additionalProperties": false,
       "properties": {

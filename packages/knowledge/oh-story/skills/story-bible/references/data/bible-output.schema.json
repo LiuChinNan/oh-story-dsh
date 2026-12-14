@@ -29,53 +29,6 @@
         }
       }
     },
-    "Duplicate": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "key",
-        "loose",
-        "suggest",
-        "members"
-      ],
-      "properties": {
-        "key": {
-          "type": "string",
-          "description": "資料的鍵名，也是查詢與合併的依據。 / The key of a record, the basis for lookup and merging."
-        },
-        "loose": {
-          "type": "boolean",
-          "description": "只在去掉地名層級詞之後才相同的近似匹配，必須人工確認。 / A near match that only agrees after dropping a place suffix, and must be confirmed by hand."
-        },
-        "suggest": {
-          "type": "string",
-          "description": "建議合併或採用的對象，最終仍由作者決定。 / The suggested merge or adoption target, which the author still decides."
-        },
-        "members": {
-          "type": "array",
-          "minItems": 2,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "name",
-              "path"
-            ],
-            "properties": {
-              "name": {
-                "type": "string",
-                "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
-              },
-              "path": {
-                "type": "string",
-                "description": "檔案或資源的位置，相對於書或工作區的根。 / The location of a file or resource, relative to the book or workspace root."
-              }
-            }
-          },
-          "description": "一個群體的成員，可能是角色、勢力或職位。 / The members of a group, which may be characters, factions or offices."
-        }
-      }
-    },
     "ListOutput": {
       "type": "object",
       "additionalProperties": false,
@@ -102,7 +55,7 @@
         "entries": {
           "type": "array",
           "items": {
-            "$ref": "oh-story/bible/v1#/$defs/Entry"
+            "$ref": "oh-story/bible/v1#/$defs/BibleEntry"
           },
           "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
         }

@@ -12,11 +12,11 @@
     }
   ],
   "$defs": {
-    "SchemaVersion": {
+    "PresetSchemaVersion": {
       "const": 1,
       "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
     },
-    "Id": {
+    "PresetId": {
       "type": "string",
       "minLength": 1,
       "maxLength": 64,
@@ -64,7 +64,7 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/Id",
+          "$ref": "#/$defs/PresetId",
           "description": "結構的穩定 id，取自來源檔名。 / The stable structure id, taken from the source file name."
         },
         "name": {
@@ -123,7 +123,7 @@
       "additionalProperties": false,
       "properties": {
         "schema_version": {
-          "$ref": "#/$defs/SchemaVersion",
+          "$ref": "#/$defs/PresetSchemaVersion",
           "description": "資料契約的版本。 / The data contract version."
         },
         "kind": {
@@ -180,7 +180,7 @@
       "additionalProperties": false,
       "properties": {
         "schema_version": {
-          "$ref": "#/$defs/SchemaVersion",
+          "$ref": "#/$defs/PresetSchemaVersion",
           "description": "資料契約的版本。 / The data contract version."
         },
         "kind": {

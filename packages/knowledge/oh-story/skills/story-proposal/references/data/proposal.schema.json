@@ -97,7 +97,7 @@
     }
   },
   "$defs": {
-    "Envelope": {
+    "ProposalEnvelope": {
       "type": "object",
       "required": [
         "schema"
