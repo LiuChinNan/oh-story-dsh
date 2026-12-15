@@ -3,7 +3,7 @@
   "$id": "oh-story/bible/v1",
   "title": "Story bible shared definitions",
   "$defs": {
-    "BibleEntry": {
+    "Bible.BibleEntry": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -60,7 +60,7 @@
         }
       }
     },
-    "Counts": {
+    "Bible.Counts": {
       "type": "object",
       "additionalProperties": false,
       "required": [

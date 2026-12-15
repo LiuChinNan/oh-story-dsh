@@ -50,6 +50,8 @@ Envelope 例外：`tracking-state`（`tracking/_tracking-state.json`）是外部
 - `oh-story/tracking/v1`（`tracking.schema.json`）：`ForeshadowEntry`、`TimelineEntry`。
 - `oh-story/bible/v1`（`bible.schema.json`）：`Entry`、`Counts`。
 
+- 數值界線只有一份：core 的具名純量（`Age`、`ChapterNumber`、`ChapterMark`、`Percent`、`Severity`、`Attitude`、`HeightCm`、`BodyCm`、`Month`、`MonthDay`、`AttributeScore`）。schema 用 `$ref` 指向它，不重寫 `minimum`／`maximum`。
+
 Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-schema.js` 支援以 `$id` 註冊的跨檔 `$ref`。
 
 ## 五、Kind 家族

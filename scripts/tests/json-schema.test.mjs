@@ -73,6 +73,12 @@ describe("json-schema validator", () => {
     assert.throws(() => validate(schema, { name: "ab" }, schema, "$", {}), /未知的 \$ref/);
   });
 
+  it("supports dependentRequired", () => {
+    const dependent = { type: "object", properties: { a: { type: "string" }, b: { type: "string" } }, dependentRequired: { b: ["a"] } };
+    assert.deepEqual(validate(dependent, { a: "x", b: "y" }), []);
+    assert.equal(validate(dependent, { b: "y" }).length, 1);
+  });
+
   it("throws SchemaError with every error attached", () => {
     assert.throws(() => assertValid(schema, { kind: "c" }, "提案"), (error) => {
       assert.ok(error instanceof SchemaError);

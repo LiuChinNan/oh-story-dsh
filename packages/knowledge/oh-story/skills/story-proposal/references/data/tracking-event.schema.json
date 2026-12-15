@@ -24,10 +24,6 @@
       "minLength": 1,
       "description": "識別碼，在同一類物件中唯一且穩定。"
     },
-    "body": {
-      "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
-    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
@@ -48,7 +44,7 @@
           "description": "發生過的客觀事實，一句話能被人轉述。"
         },
         "reader": {
-          "$ref": "#/$defs/Reader",
+          "$ref": "#/$defs/TrackingEvent.Reader",
           "description": "讀者目前知道或相信的事，與角色的 knowledge 分開。"
         },
         "status": {
@@ -78,10 +74,14 @@
       "type": "string",
       "minLength": 1,
       "description": "產生這份文件的工具；讀取端只信任 tracking-commit 寫出的檔案。"
+    },
+    "md_body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     }
   },
   "$defs": {
-    "Reader": {
+    "TrackingEvent.Reader": {
       "type": "object",
       "additionalProperties": false,
       "properties": {

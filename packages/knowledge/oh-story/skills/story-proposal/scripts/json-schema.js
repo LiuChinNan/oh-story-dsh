@@ -6,7 +6,7 @@
  *
  * Supported keywords: $ref (local #/...), type, const, enum, pattern,
  * minLength, minimum, maximum, minItems, maxItems, not, oneOf, anyOf, allOf,
- * required, properties, additionalProperties and items.
+ * required, properties, additionalProperties, dependentRequired, unevaluatedProperties and items.
  *
  * validate(schema, value) returns a list of "path: message" strings; an empty
  * list means valid. assertValid throws SchemaError with every error attached.
@@ -141,6 +141,14 @@ function validate(schema, value, root = schema, path = '$', refs = {}) {
       const known = new Set(Object.keys(schema.properties ?? {}));
       for (const [key, child] of Object.entries(value)) {
         if (!known.has(key)) errors.push(...validate(schema.additionalProperties, child, root, path + '.' + key, refs));
+      }
+    }
+    if (schema.dependentRequired !== undefined && value !== null && typeof value === "object" && !Array.isArray(value)) {
+      for (const [key, dependencies] of Object.entries(schema.dependentRequired)) {
+        if (!(key in value)) continue;
+        for (const dependency of dependencies) {
+          if (!(dependency in value)) errors.push(path + ": " + key + " 需要同時有 " + dependency);
+        }
       }
     }
     if (schema.unevaluatedProperties !== undefined) {

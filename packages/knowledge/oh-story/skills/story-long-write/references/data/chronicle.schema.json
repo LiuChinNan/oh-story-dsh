@@ -21,13 +21,13 @@
     "entries": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/Entry"
+        "$ref": "#/$defs/Chronicle.Entry"
       },
       "description": "依故事日期排序的生效簿條目，混合已接受與候選。"
     }
   },
   "$defs": {
-    "Entry": {
+    "Chronicle.Entry": {
       "type": "object",
       "additionalProperties": false,
       "required": [

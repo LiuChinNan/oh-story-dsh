@@ -24,10 +24,6 @@
       "minLength": 1,
       "description": "識別碼，在同一類物件中唯一且穩定。"
     },
-    "body": {
-      "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
-    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
@@ -39,20 +35,20 @@
         "laws": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Law"
+            "$ref": "#/$defs/World.Law"
           },
           "description": "這個世界不能違反的規則，違反要付代價，而不是只被勸說。"
         },
         "cost": {
-          "$ref": "#/$defs/Cost",
+          "$ref": "#/$defs/World.Cost",
           "description": "使用某個手段要付的代價，常由不是得利者的人承擔。"
         },
         "reveal": {
-          "$ref": "#/$defs/RevealTiming",
+          "$ref": "#/$defs/World.RevealTiming",
           "description": "揭示：誰在什麼時候知道，以及用什麼方式知道。"
         },
         "dramatic_role": {
-          "$ref": "#/$defs/DramaticRole",
+          "$ref": "#/$defs/World.DramaticRole",
           "description": "這個設定在戲裡實際做什麼，而不是它設定上有多酷。"
         },
         "notes": {
@@ -62,20 +58,45 @@
         "mechanics": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Mechanic"
+            "$ref": "#/$defs/World.Mechanic"
           },
           "description": "世界觀的機制段落，說明系統怎麼運作，通常一標題一筆。"
         },
-        "adult": {
-          "$ref": "#/$defs/AdultWorld",
-          "description": "成人向的世界層設定：合法性、規範、場所與制度。"
+        "norms": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Norm"
+          },
+          "description": "社會規範，派閥與世界共用同一個型別。"
+        },
+        "legality": {
+          "$ref": "#/$defs/World.AdultLegality",
+          "description": "法律界線：裸露、公開性行為、性交易與同意年齡。"
+        },
+        "institutions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/World.AdultInstitution"
+          },
+          "description": "有制度與權力的組織，例如教團、學園或氏族。"
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/World.AdultPlace"
+          },
+          "description": "可用於親密場景的場所。"
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"
+    },
+    "md_body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     }
   },
   "$defs": {
-    "Law": {
+    "World.Law": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -116,7 +137,7 @@
         }
       }
     },
-    "Cost": {
+    "World.Cost": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -134,7 +155,7 @@
         }
       }
     },
-    "RevealTiming": {
+    "World.RevealTiming": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -154,7 +175,7 @@
         }
       }
     },
-    "DramaticRole": {
+    "World.DramaticRole": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -175,7 +196,7 @@
         }
       }
     },
-    "Mechanic": {
+    "World.Mechanic": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -197,39 +218,7 @@
         }
       }
     },
-    "AdultWorld": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "成人向的世界層設定，描述制度而不是鼓勵行為。",
-      "properties": {
-        "legality": {
-          "$ref": "#/$defs/AdultLegality",
-          "description": "法律界線：裸露、公開性行為、性交易與同意年齡。"
-        },
-        "norms": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/AdultNorm"
-          },
-          "description": "社會規範與違反它們的代價。"
-        },
-        "places": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/AdultPlace"
-          },
-          "description": "可用於親密場景的場所。"
-        },
-        "institutions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/AdultInstitution"
-          },
-          "description": "有制度與權力的組織，例如教團、學園或氏族。"
-        }
-      }
-    },
-    "AdultLegality": {
+    "World.AdultLegality": {
       "type": "object",
       "additionalProperties": false,
       "description": "法律上的界線；這些是虛構世界的設定，不是行為指引。",
@@ -260,33 +249,7 @@
         }
       }
     },
-    "AdultNorm": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "statement"
-      ],
-      "description": "一條社會規範及其代價。",
-      "properties": {
-        "id": {
-          "type": "string",
-          "minLength": 1,
-          "description": "規範的穩定 id。"
-        },
-        "statement": {
-          "type": "string",
-          "minLength": 1,
-          "description": "規範的內容，一句話。"
-        },
-        "cost": {
-          "type": "string",
-          "minLength": 1,
-          "description": "違反時要付的代價。"
-        }
-      }
-    },
-    "AdultPlace": {
+    "World.AdultPlace": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -327,7 +290,7 @@
         }
       }
     },
-    "AdultInstitution": {
+    "World.AdultInstitution": {
       "type": "object",
       "additionalProperties": false,
       "required": [

@@ -928,7 +928,7 @@ function validateCatalog(catalog) {
   };
 }
 
-const ABILITY_NAMES = ['social', 'combat', 'craft', 'insight', 'lore', 'body'];
+const ABILITY_NAMES = ['social', 'combat', 'craft', 'insight', 'lore', 'vigor'];
 const SKILL_GROUPS = new Set(['social', 'combat', 'knowledge', 'survival']);
 const DYNAMIC_TRAIT_KINDS = new Set(['skill', 'condition', 'job', 'faction-role', 'student', 'region', 'place', 'claim', 'aversion', 'fetish']);
 const FACTION_ROLES = new Set(['leader', 'officer', 'member']);
@@ -1106,43 +1106,37 @@ function validateFactions(catalog, errors) {
   }
 }
 
-function validateAppearance(appearance, age, where, errors) {
-  if (appearance === undefined) return;
-  if (!isObject(appearance)) {
+function validateBody(body, age, where, errors) {
+  if (body === undefined) return;
+  if (!isObject(body)) {
     collect(errors, 'schema', where, '必須是物件');
     return;
   }
-  if (appearance.height_cm !== undefined && (!isInt(appearance.height_cm) || appearance.height_cm < 100 || appearance.height_cm > 250)) {
+  if (body.height_cm !== undefined && (!isInt(body.height_cm) || body.height_cm < 100 || body.height_cm > 250)) {
     collect(errors, 'schema', where + '.height_cm', '必須是 100..250 的整數');
   }
-  if (appearance.weight_kg !== undefined && (!isInt(appearance.weight_kg) || appearance.weight_kg < 20 || appearance.weight_kg > 300)) {
+  if (body.weight_kg !== undefined && (!isInt(body.weight_kg) || body.weight_kg < 20 || body.weight_kg > 300)) {
     collect(errors, 'schema', where + '.weight_kg', '必須是 20..300 的整數');
   }
   for (const field of ['skin_tone', 'hair', 'eyes', 'face', 'build', 'voice']) {
-    if (appearance[field] !== undefined && (typeof appearance[field] !== 'string' || !appearance[field].trim())) {
+    if (body[field] !== undefined && (typeof body[field] !== 'string' || !body[field].trim())) {
       collect(errors, 'schema', where + '.' + field, '必須是非空字串');
     }
   }
-  if (appearance.marks !== undefined) {
-    if (!Array.isArray(appearance.marks)) {
+  if (body.marks !== undefined) {
+    if (!Array.isArray(body.marks)) {
       collect(errors, 'schema', where + '.marks', '必須是陣列');
     } else {
-      for (const mark of appearance.marks) {
+      for (const mark of body.marks) {
         if (typeof mark !== 'string' || !mark.trim()) collect(errors, 'schema', where + '.marks', '每一項都必須是非空字串');
       }
     }
   }
-  if (appearance.measurements !== undefined) {
-    if (!isInt(age) || age < 18) {
-      collect(errors, 'adult-only', where + '.measurements', '三圍只適用於年滿 18 歲的角色');
-    }
-    if (!isObject(appearance.measurements)) {
-      collect(errors, 'schema', where + '.measurements', '必須是物件');
-    } else {
-      for (const [field, value] of Object.entries(appearance.measurements)) {
-        if (!['bust', 'waist', 'hip'].includes(field)) collect(errors, 'schema', where + '.measurements', '未知欄位：' + field);
-        if (!isInt(value) || value < 30 || value > 200) collect(errors, 'schema', where + '.measurements.' + field, '必須是 30..200 的整數');
-      }
+  for (const field of ['bust_cm', 'waist_cm', 'hip_cm', 'bust_cup']) {
+    if (body[field] === undefined) continue;
+    if (!isInt(age) || age < 18) collect(errors, 'adult-only', where + '.' + field, '三圍與罩杯只適用於年滿 18 歲的角色');
+    if (field !== 'bust_cup' && (!isInt(body[field]) || body[field] < 30 || body[field] > 200)) {
+      collect(errors, 'schema', where + '.' + field, '必須是 30..200 的整數');
     }
   }
 }
@@ -1244,7 +1238,7 @@ function validatePersonState(state, catalog) {
     }
   }
 
-  validateAppearance(state.appearance, state.age, where + '.appearance', errors);
+  validateBody(state.body, state.age, where + '.body', errors);
 
   if (state.abilities !== undefined) {
     if (!isObject(state.abilities)) {
@@ -1758,10 +1752,10 @@ function generateNpc(catalog, options = {}) {
     desires[desire.id] = randInt(rng, 30, 90);
   }
 
-  const appearance = {
+  const body = {
     height_cm: randInt(rng, 150, 185),
     weight_kg: randInt(rng, 42, 80),
-    skin_tone: pick(rng, SKIN_TONES),
+    skin: pick(rng, SKIN_TONES),
     hair: pick(rng, HAIR_STYLES),
     eyes: pick(rng, EYE_COLORS),
     face: pick(rng, FACE_SHAPES),
@@ -1770,11 +1764,9 @@ function generateNpc(catalog, options = {}) {
     marks: rng() < 0.5 ? [pick(rng, ['左眉疤', '眼角痣', '手腕刺青', '耳後小痣'])] : [],
   };
   if (age >= 18) {
-    appearance.measurements = {
-      bust: randInt(rng, 72, 100),
-      waist: randInt(rng, 55, 80),
-      hip: randInt(rng, 78, 105),
-    };
+    body.bust_cm = randInt(rng, 72, 100);
+    body.waist_cm = randInt(rng, 55, 80);
+    body.hip_cm = randInt(rng, 78, 105);
   }
 
   const wishes = [];
@@ -1803,7 +1795,7 @@ function generateNpc(catalog, options = {}) {
     desires,
     health: randInt(rng, 70, 100),
     stress: randInt(rng, 0, 40),
-    appearance,
+    body,
     relations: [],
     secrets: [],
     history: [],
@@ -2237,7 +2229,7 @@ function personFromSettings(settings, slug) {
   const sections = settings.sections || {};
   const identity = sections.identity || {};
   const psyche = sections.psyche || {};
-  const appearance = sections.appearance || {};
+  const body = sections.body || {};
   const state = {
     schema_version: 1,
     character_slug: slug,
@@ -2252,8 +2244,8 @@ function personFromSettings(settings, slug) {
     secrets: [],
     history: [],
   };
-  if (Array.isArray(appearance.marks) && appearance.marks.length) {
-    state.appearance = { marks: [...appearance.marks] };
+  if (Array.isArray(body.marks) && body.marks.length) {
+    state.body = { marks: [...body.marks] };
   }
   return state;
 }
@@ -3004,7 +2996,7 @@ const LEGACY_FIELD_NAMES = Object.freeze({
   relationsMin: 'relations_min',
   schemaVersion: 'schema_version',
   skillsMin: 'skills_min',
-  skinTone: 'skin_tone',
+  skinTone: 'skin',
   stateMax: 'state_max',
   stateMin: 'state_min',
   traitsAll: 'traits_all',
@@ -3026,6 +3018,7 @@ function migratePersonStateShapes(document, changes = [], where = '$') {
   if (!isObject(document) || !isInt(document.age)) return changes;
   if (typeof document.character !== 'string' && typeof document.character_slug !== 'string') return changes;
   renameShapeField(document, 'character', 'character_slug', changes, where);
+  renameShapeField(document, 'appearance', 'body', changes, where);
   if (Object.prototype.hasOwnProperty.call(document, 'traits')) {
     const legacy = document.traits;
     if (!Array.isArray(legacy)) throw new SimError(where + '.traits 不是陣列，無法自動遷移成 static_traits');

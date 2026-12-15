@@ -61,23 +61,21 @@
   },
   "health": 87,
   "stress": 33,
-  "appearance": {
+  "relations": [],
+  "secrets": [],
+  "history": [],
+  "body": {
     "height_cm": 173,
     "weight_kg": 77,
-    "skin_tone": "白皙",
     "hair": "亞麻色中長髮",
     "eyes": "墨黑",
     "face": "長臉",
     "build": "高挑",
     "voice": "冷冽",
     "marks": [],
-    "measurements": {
-      "bust": 99,
-      "waist": 80,
-      "hip": 93
-    }
-  },
-  "relations": [],
-  "secrets": [],
-  "history": []
+    "bust_cm": 99,
+    "waist_cm": 80,
+    "hip_cm": 93,
+    "skin": "白皙"
+  }
 }

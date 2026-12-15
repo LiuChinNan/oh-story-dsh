@@ -24,10 +24,6 @@
       "minLength": 1,
       "description": "識別碼，在同一類物件中唯一且穩定。"
     },
-    "body": {
-      "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
-    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
@@ -46,14 +42,8 @@
           "minLength": 1,
           "description": "認知的命題原文；有穩定 id 時改用 fact_id 指向共用事實。"
         },
-        "state": {
-          "$ref": "oh-story/knowledge/v1#/$defs/BeliefState",
-          "description": "認知程度；比 belief 布林更能表達懷疑與相信錯的版本。"
-        },
         "confidence": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
+          "$ref": "oh-story/core/v1#/$defs/Percent",
           "description": "持有者對此認知有多確定，0 到 100。"
         },
         "evidence_refs": {
@@ -68,15 +58,23 @@
           "description": "角色得知某件事的時間點，通常包含章與故事時間。"
         },
         "learned_from": {
-          "$ref": "oh-story/knowledge/v1#/$defs/BeliefSource",
+          "$ref": "oh-story/knowledge/v1#/$defs/Knowledge.BeliefSource",
           "description": "認知從哪裡來：目睹、被告知、文件、推理、被騙或自行假設。"
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
           "description": "作者留下的備註，也是未對應內容的落腳處。"
+        },
+        "belief_state": {
+          "$ref": "oh-story/knowledge/v1#/$defs/Knowledge.BeliefState",
+          "description": "認知程度；比 belief 布林更能表達懷疑與相信錯的版本。"
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"
+    },
+    "md_body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     }
   },
   "$defs": {}

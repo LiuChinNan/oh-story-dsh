@@ -26,10 +26,6 @@
       ],
       "description": "識別碼，在同一類物件中唯一且穩定。"
     },
-    "body": {
-      "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
-    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
@@ -37,12 +33,12 @@
         "arc": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/ArcUnit"
+            "$ref": "#/$defs/Synopsis.ArcUnit"
           },
           "description": "角色從起點到終點的內在轉變，每個 beat 都是欲望遇阻後的一次選擇。"
         },
         "ending": {
-          "$ref": "#/$defs/Ending",
+          "$ref": "#/$defs/Synopsis.Ending",
           "description": "結局如何落地：最後留下什麼畫面、什麼問題被回答。"
         },
         "threads": {
@@ -58,10 +54,14 @@
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"
+    },
+    "md_body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     }
   },
   "$defs": {
-    "ArcUnit": {
+    "Synopsis.ArcUnit": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -89,7 +89,7 @@
         }
       }
     },
-    "Ending": {
+    "Synopsis.Ending": {
       "type": "object",
       "additionalProperties": false,
       "properties": {

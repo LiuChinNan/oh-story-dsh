@@ -3,7 +3,7 @@
   "$id": "oh-story/bible-output/v1",
   "title": "story-bible CLI JSON output",
   "$defs": {
-    "EntryCounts": {
+    "BibleOutput.EntryCounts": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -29,7 +29,7 @@
         }
       }
     },
-    "ListOutput": {
+    "BibleOutput.ListOutput": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -44,7 +44,7 @@
           "description": "輸出封套的 schema 名，例如 story-proposal/v1。"
         },
         "counts": {
-          "$ref": "#/$defs/EntryCounts",
+          "$ref": "#/$defs/BibleOutput.EntryCounts",
           "description": "多組數量的彙總，通常由程式算出而不手寫。"
         },
         "drafts": {
@@ -55,13 +55,13 @@
         "entries": {
           "type": "array",
           "items": {
-            "$ref": "oh-story/bible/v1#/$defs/BibleEntry"
+            "$ref": "oh-story/bible/v1#/$defs/Bible.BibleEntry"
           },
           "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。"
         }
       }
     },
-    "CheckOutput": {
+    "BibleOutput.CheckOutput": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -82,7 +82,7 @@
         }
       }
     },
-    "IndexOutput": {
+    "BibleOutput.IndexOutput": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -123,7 +123,7 @@
         }
       }
     },
-    "MigrateRow": {
+    "BibleOutput.MigrateRow": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -168,7 +168,7 @@
         }
       }
     },
-    "MigrateOutput": {
+    "BibleOutput.MigrateOutput": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -183,13 +183,13 @@
         "rows": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/MigrateRow"
+            "$ref": "#/$defs/BibleOutput.MigrateRow"
           },
           "description": "表格的列，每列是同一欄位的值。"
         }
       }
     },
-    "StructureRow": {
+    "BibleOutput.StructureRow": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -217,7 +217,7 @@
         }
       }
     },
-    "StructureOutput": {
+    "BibleOutput.StructureOutput": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -232,7 +232,7 @@
         "rows": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/StructureRow"
+            "$ref": "#/$defs/BibleOutput.StructureRow"
           },
           "description": "表格的列，每列是同一欄位的值。"
         }

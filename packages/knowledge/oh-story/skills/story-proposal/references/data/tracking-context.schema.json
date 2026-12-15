@@ -24,16 +24,12 @@
       "minLength": 1,
       "description": "識別碼，在同一類物件中唯一且穩定。"
     },
-    "body": {
-      "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
-    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "position": {
-          "$ref": "#/$defs/Position",
+          "$ref": "#/$defs/TrackingContext.Position",
           "description": "位置或身分，例如學生會長、宣傳兵或某個座標。"
         },
         "long_term_constraints": {
@@ -91,10 +87,14 @@
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"
+    },
+    "md_body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     }
   },
   "$defs": {
-    "Position": {
+    "TrackingContext.Position": {
       "type": "object",
       "additionalProperties": false,
       "properties": {

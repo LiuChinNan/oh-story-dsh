@@ -6,7 +6,6 @@
     "identity": {
       "name": "綾",
       "slug": "aya",
-      "role": "protagonist",
       "age": 26,
       "gender": "female"
     },
@@ -33,6 +32,9 @@
           "awareness": "known"
         }
       ]
+    },
+    "notes": {
+      "text": "## identity.role\n\"protagonist\""
     }
   }
 }

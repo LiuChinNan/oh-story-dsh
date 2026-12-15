@@ -68,7 +68,7 @@ describe("knowledge/v1 Fact", () => {
 });
 
 describe("knowledge/v1 Belief", () => {
-  const base = { holder_id: "character:lin-wan", fact_id: "F1", state: "suspects" };
+  const base = { holder_id: "character:lin-wan", fact_id: "F1", belief_state: "suspects" };
 
   it("accepts a minimal belief", () => {
     assert.deepEqual(check("Belief", base), []);
@@ -77,7 +77,7 @@ describe("knowledge/v1 Belief", () => {
   it("accepts a complete belief", () => {
     assert.deepEqual(check("Belief", {
       ...base,
-      state: "believes_false",
+      belief_state: "believes_false",
       learned_at: { chapter: 4 },
       learned_from: "deceived",
       confidence: 70,
@@ -86,7 +86,7 @@ describe("knowledge/v1 Belief", () => {
   });
 
   it("rejects a state outside the six closed values", () => {
-    const errors = check("Belief", { ...base, state: "believes" });
+    const errors = check("Belief", { ...base, belief_state: "believes" });
     assert.equal(errors.length, 1);
     assert.match(errors[0], /state/);
   });
@@ -143,7 +143,7 @@ describe("tracking-knowledge uses the shared vocabulary", () => {
     assert.deepEqual(tracking(knowledgeDocument({
       holder_id: "character:lin-wan",
       statement: "知道密信",
-      state: "partial",
+      belief_state: "partial",
       confidence: 40,
       evidence_refs: ["chapter:2"]
     })), []);
@@ -154,7 +154,7 @@ describe("tracking-knowledge uses the shared vocabulary", () => {
   });
 
   it("rejects a state outside the shared enum", () => {
-    const errors = tracking(knowledgeDocument({ state: "believes" }));
+    const errors = tracking(knowledgeDocument({ belief_state: "believes" }));
     assert.equal(errors.length, 1);
   });
 
@@ -163,7 +163,7 @@ describe("tracking-knowledge uses the shared vocabulary", () => {
   });
 
   it("is deterministic across repeated runs", () => {
-    const value = knowledgeDocument({ state: "knows", confidence: 90 });
+    const value = knowledgeDocument({ belief_state: "knows", confidence: 90 });
     assert.deepEqual(tracking(value), tracking(value));
   });
 });

@@ -5,25 +5,25 @@
   "description": "章節結構範本（structures）與中英鍵名對照（keys）的資料契約。",
   "oneOf": [
     {
-      "$ref": "#/$defs/StructuresDoc"
+      "$ref": "#/$defs/Presets.StructuresDoc"
     },
     {
-      "$ref": "#/$defs/KeysDoc"
+      "$ref": "#/$defs/Presets.KeysDoc"
     }
   ],
   "$defs": {
-    "PresetSchemaVersion": {
+    "Presets.PresetSchemaVersion": {
       "const": 1,
       "description": "資料契約的版本，讀取端據此判斷相容。"
     },
-    "PresetId": {
+    "Presets.PresetId": {
       "type": "string",
       "minLength": 1,
       "maxLength": 64,
       "pattern": "^[a-z0-9][a-z0-9-]*$",
       "description": "識別碼，在同一類物件中唯一且穩定，用小寫 kebab-case。"
     },
-    "StructureBeat": {
+    "Presets.StructureBeat": {
       "type": "object",
       "required": [
         "name",
@@ -50,7 +50,7 @@
         }
       }
     },
-    "Structure": {
+    "Presets.Structure": {
       "type": "object",
       "required": [
         "id",
@@ -64,7 +64,7 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/PresetId",
+          "$ref": "#/$defs/Presets.PresetId",
           "description": "結構的穩定 id，取自來源檔名。"
         },
         "name": {
@@ -91,7 +91,7 @@
           "type": "array",
           "minItems": 3,
           "items": {
-            "$ref": "#/$defs/StructureBeat"
+            "$ref": "#/$defs/Presets.StructureBeat"
           },
           "description": "有序節拍，順序就是寫作順序。"
         },
@@ -113,7 +113,7 @@
         }
       }
     },
-    "StructuresDoc": {
+    "Presets.StructuresDoc": {
       "type": "object",
       "required": [
         "schema_version",
@@ -123,7 +123,7 @@
       "additionalProperties": false,
       "properties": {
         "schema_version": {
-          "$ref": "#/$defs/PresetSchemaVersion",
+          "$ref": "#/$defs/Presets.PresetSchemaVersion",
           "description": "資料契約的版本。"
         },
         "kind": {
@@ -134,13 +134,13 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "#/$defs/Structure"
+            "$ref": "#/$defs/Presets.Structure"
           },
           "description": "所有章節結構範本。"
         }
       }
     },
-    "KeyPair": {
+    "Presets.KeyPair": {
       "type": "object",
       "required": [
         "en",
@@ -160,7 +160,7 @@
         }
       }
     },
-    "StringTable": {
+    "Presets.StringTable": {
       "type": "object",
       "additionalProperties": {
         "type": "string",
@@ -168,7 +168,7 @@
       },
       "description": "鍵名對照表：中文或舊鍵 → 英文鍵。"
     },
-    "KeysDoc": {
+    "Presets.KeysDoc": {
       "type": "object",
       "required": [
         "schema_version",
@@ -180,7 +180,7 @@
       "additionalProperties": false,
       "properties": {
         "schema_version": {
-          "$ref": "#/$defs/PresetSchemaVersion",
+          "$ref": "#/$defs/Presets.PresetSchemaVersion",
           "description": "資料契約的版本。"
         },
         "kind": {
@@ -206,12 +206,12 @@
             "pairs": {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/KeyPair"
+                "$ref": "#/$defs/Presets.KeyPair"
               },
               "description": "英文鍵與中文鍵的對照清單；同一個英文鍵可以有多個中文寫法。"
             },
             "title_by_type": {
-              "$ref": "#/$defs/StringTable",
+              "$ref": "#/$defs/Presets.StringTable",
               "description": "文件類型 → title 的中文寫法。"
             }
           },
@@ -227,7 +227,7 @@
           "additionalProperties": false,
           "properties": {
             "keys": {
-              "$ref": "#/$defs/StringTable",
+              "$ref": "#/$defs/Presets.StringTable",
               "description": "英文鍵 → 中文鍵的完整對照。"
             },
             "native": {
@@ -239,7 +239,7 @@
               "description": "工作台原本就是英文的鍵，不得再當新的英文鍵。"
             },
             "value_kinds": {
-              "$ref": "#/$defs/StringTable",
+              "$ref": "#/$defs/Presets.StringTable",
               "description": "值是列舉值的中文鍵 → 列舉種類。"
             }
           },
@@ -259,23 +259,23 @@
           "properties": {
             "metrics": {
               "description": "文字指標的中文名稱 → 英文 ID。",
-              "$ref": "#/$defs/StringTable"
+              "$ref": "#/$defs/Presets.StringTable"
             },
             "fingerprint": {
               "description": "風格指紋檔的鍵名對照。",
-              "$ref": "#/$defs/StringTable"
+              "$ref": "#/$defs/Presets.StringTable"
             },
             "dna": {
               "description": "結構 DNA 檔的鍵名對照。",
-              "$ref": "#/$defs/StringTable"
+              "$ref": "#/$defs/Presets.StringTable"
             },
             "skeleton": {
               "description": "衍生新書骨架檔的鍵名對照。",
-              "$ref": "#/$defs/StringTable"
+              "$ref": "#/$defs/Presets.StringTable"
             },
             "excluded": {
               "description": "結構 DNA 排除清單的值對照。",
-              "$ref": "#/$defs/StringTable"
+              "$ref": "#/$defs/Presets.StringTable"
             }
           }
         }

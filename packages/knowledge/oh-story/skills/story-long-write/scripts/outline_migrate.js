@@ -128,7 +128,7 @@ function migrateOutline(book, options = {}) {
     const source = path.join(dir, name);
     const target = path.join(dir, match.file + '.json');
     const text = fs.readFileSync(source, 'utf8');
-    const document = { schema_version: 1, kind: match.kind, id: match.id, body: text, sections: {} };
+    const document = { schema_version: 1, kind: match.kind, id: match.id, md_body: text, sections: {} };
     const targetText = JSON.stringify(document, null, 2) + '\n';
     let action = 'create';
     if (isFile(target)) action = fs.readFileSync(target, 'utf8') === targetText ? 'unchanged' : 'conflict';
@@ -195,7 +195,7 @@ function sectionText(section) {
 
 /** Map volume headings and table rows into sections; unmapped lines stay in body. */
 function structureVolume(document, context = {}) {
-  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  if (typeof document.md_body !== 'string' || !document.md_body.trim()) return document;
   const sections = { ...(document.sections ?? {}) };
   // Legacy JSON key: key points stored `chapter`; the schema now calls it `chapter_ref`.
   if (Array.isArray(sections.key_points)) {
@@ -206,7 +206,7 @@ function structureVolume(document, context = {}) {
     });
   }
   const remainder = [];
-  for (const section of splitMarkdownSections(document.body)) {
+  for (const section of splitMarkdownSections(document.md_body)) {
     const text = sectionText(section);
     const direct = section.heading === null ? null : volumeSectionKey(section.heading);
     if (direct !== null && text) {
@@ -370,8 +370,8 @@ function structureVolume(document, context = {}) {
   }
   const next = { ...document, sections };
   const rest = kept.join('\n').trim();
-  if (rest) next.body = rest;
-  else delete next.body;
+  if (rest) next.md_body = rest;
+  else delete next.md_body;
   return next;
 }
 
@@ -431,10 +431,10 @@ function labelNumber(value) {
 }
 
 function structureBookOutline(document) {
-  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  if (typeof document.md_body !== 'string' || !document.md_body.trim()) return document;
   const sections = { ...(document.sections ?? {}) };
   const remainder = [];
-  for (const section of splitMarkdownSections(document.body)) {
+  for (const section of splitMarkdownSections(document.md_body)) {
     const key = section.heading === null ? null : aliasedKey(BOOK_ALIASES, section.heading);
     const text = sectionText(section);
     const volumeHeading = section.heading === null ? null : /^第\s*([一二三四五六七八九十百\d]+)\s*卷\s*[：:]\s*(.+)$/u.exec(section.heading);
@@ -481,8 +481,8 @@ function structureBookOutline(document) {
   }
   const next = { ...document, sections };
   const rest = remainder.join('\n\n').trim();
-  if (rest) next.body = rest;
-  else delete next.body;
+  if (rest) next.md_body = rest;
+  else delete next.md_body;
   return next;
 }
 
@@ -519,10 +519,10 @@ function absorbCardLine(line, sections) {
 }
 
 function structureChapterCard(document) {
-  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  if (typeof document.md_body !== 'string' || !document.md_body.trim()) return document;
   const sections = { ...(document.sections ?? {}) };
   const remainder = [];
-  for (const section of splitMarkdownSections(document.body)) {
+  for (const section of splitMarkdownSections(document.md_body)) {
     const chapterTitle = section.heading === null ? null : /^第\s*\d+\s*章\s*[：:]\s*(.+)$/u.exec(section.heading);
     if (chapterTitle) {
       sections.title = chapterTitle[1].trim();
@@ -536,8 +536,8 @@ function structureChapterCard(document) {
       sections.goal = text;
     } else if (key === 'beats') {
       const beats = bulletLines(section.lines).map((line) => {
-        const turn = /[\[（(]轉[\]）)]/u.test(line);
-        return { beat: line.replace(/[\[（(]轉[\]）)]/u, '').trim(), turn };
+        const is_turn = /[\[（(]轉[\]）)]/u.test(line);
+        return { beat: line.replace(/[\[（(]轉[\]）)]/u, '').trim(), is_turn };
       }).filter((beat) => beat.beat);
       if (beats.length) (sections.beats ??= []).push(...beats);
     } else if (key === 'emotion' && text) {
@@ -604,16 +604,16 @@ function structureChapterCard(document) {
   }
   const next = { ...document, sections };
   const rest = leftover.join('\n\n').trim();
-  if (rest) next.body = rest;
-  else delete next.body;
+  if (rest) next.md_body = rest;
+  else delete next.md_body;
   return next;
 }
 
 function structureScenePlan(document, context) {
-  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  if (typeof document.md_body !== 'string' || !document.md_body.trim()) return document;
   const sections = { ...(document.sections ?? {}) };
   const remainder = [];
-  for (const section of splitMarkdownSections(document.body)) {
+  for (const section of splitMarkdownSections(document.md_body)) {
     const key = section.heading === null ? null : aliasedKey(SCENE_ALIASES, section.heading);
     const text = sectionText(section);
     if (key === 'scenes') {
@@ -621,7 +621,7 @@ function structureScenePlan(document, context) {
       for (const line of bulletLines(section.lines)) {
         const match = /^(.+?)\s*[：:]\s*(.+)$/u.exec(line);
         if (match && context.characters.has(match[1].trim())) {
-          scenes.push({ viewpoint_id: 'character:' + match[1].trim(), goal: match[2].trim() });
+          scenes.push({ viewpoint_id: 'character:' + match[1].trim(), want: match[2].trim() });
         } else {
           remainder.push(line);
         }
@@ -641,8 +641,8 @@ function structureScenePlan(document, context) {
   }
   const next = { ...document, sections };
   const rest = remainder.join('\n\n').trim();
-  if (rest) next.body = rest;
-  else delete next.body;
+  if (rest) next.md_body = rest;
+  else delete next.md_body;
   return next;
 }
 

@@ -120,7 +120,7 @@ function migrateTracking(book, options = {}) {
       if (!match) continue;
       if (owned && match.kind !== 'tracking-record') continue;
       const target = full.slice(0, -3) + '.json';
-      const document = { schema_version: 1, kind: match.kind, id: match.id, body: fs.readFileSync(full, 'utf8'), sections: {} };
+      const document = { schema_version: 1, kind: match.kind, id: match.id, md_body: fs.readFileSync(full, 'utf8'), sections: {} };
       const targetText = JSON.stringify(document, null, 2) + '\n';
       let action = 'create';
       if (isFile(target)) action = fs.readFileSync(target, 'utf8') === targetText ? 'unchanged' : 'conflict';
@@ -147,7 +147,7 @@ const CHARACTER_LISTS = MIGRATION_MAP.tracking?.['tracking-character']?.lists ??
 
 /** Move a rendered character snapshot into its sections; metadata stays in body. */
 function structureTrackingCharacter(document) {
-  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  if (typeof document.md_body !== 'string' || !document.md_body.trim()) return document;
   const sections = { ...(document.sections ?? {}) };
   if (sections.meta !== undefined && sections.header === undefined) sections.header = sections.meta;
   delete sections.meta;
@@ -159,7 +159,7 @@ function structureTrackingCharacter(document) {
     return true;
   };
   let list = null;
-  for (const line of document.body.split(/\r?\n/u)) {
+  for (const line of document.md_body.split(/\r?\n/u)) {
     const heading = /^#{1,6}\s+(.+?)\s*$/u.exec(line);
     if (heading) {
       const title = /^(.+?)｜(?:當前狀態|当前状态)$/u.exec(heading[1].trim());
@@ -187,8 +187,8 @@ function structureTrackingCharacter(document) {
   }
   const next = { ...document, sections };
   const rest = remainder.join('\n').trim();
-  if (rest) next.body = rest;
-  else delete next.body;
+  if (rest) next.md_body = rest;
+  else delete next.md_body;
   return next;
 }
 
@@ -242,8 +242,8 @@ function chapterNumber(text) {
 function finish(document, sections, remainder) {
   const next = { ...document, sections };
   const rest = remainder.join('\n').trim();
-  if (rest) next.body = rest;
-  else delete next.body;
+  if (rest) next.md_body = rest;
+  else delete next.md_body;
   return next;
 }
 
@@ -273,7 +273,7 @@ function metaLine(line, meta) {
 }
 
 function structureTrackingContext(document) {
-  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  if (typeof document.md_body !== 'string' || !document.md_body.trim()) return document;
   const map = MIGRATION_MAP.tracking?.['tracking-context'] ?? {};
   const sections = { ...(document.sections ?? {}) };
   if (sections.meta !== undefined && sections.header === undefined) sections.header = sections.meta;
@@ -303,7 +303,7 @@ function structureTrackingContext(document) {
       remainder.push(line);
     }
   };
-  for (const section of splitSections(document.body)) {
+  for (const section of splitSections(document.md_body)) {
     if (section.heading === null) {
       for (const line of section.lines) {
         if (!absorbMeta(line)) absorb(line);
@@ -344,11 +344,11 @@ function structureTrackingContext(document) {
 }
 
 function structureTrackingForeshadow(document) {
-  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  if (typeof document.md_body !== 'string' || !document.md_body.trim()) return document;
   const columns = MIGRATION_MAP.tracking?.['tracking-foreshadow']?.columns ?? {};
   const entries = { ...(document.sections?.entries ?? {}) };
   const meta = { ...(document.sections?.meta ?? {}) };
-  const lines = document.body.split(/\r?\n/u);
+  const lines = document.md_body.split(/\r?\n/u);
   const rows = tableRows(lines);
   const remainder = [];
   for (const line of lines) {
@@ -393,14 +393,14 @@ function structureTrackingForeshadow(document) {
 }
 
 function structureTrackingRecord(document) {
-  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  if (typeof document.md_body !== 'string' || !document.md_body.trim()) return document;
   const map = MIGRATION_MAP.tracking?.['tracking-record'] ?? {};
   const sections = { ...(document.sections ?? {}) };
   if (sections.meta !== undefined && sections.header === undefined) sections.header = sections.meta;
   delete sections.meta;
   const remainder = [];
   let list = null;
-  for (const line of document.body.split(/\r?\n/u)) {
+  for (const line of document.md_body.split(/\r?\n/u)) {
     const heading = /^#{1,6}\s+(.+?)\s*$/u.exec(line);
     if (heading) {
       const title = /^第\d+章\s*[·・]\s*(.+)$/u.exec(heading[1].trim());
@@ -436,10 +436,10 @@ function structureTrackingRecord(document) {
 }
 
 function structureTrackingTimeline(document) {
-  if (typeof document.body !== 'string' || !document.body.trim()) return document;
+  if (typeof document.md_body !== 'string' || !document.md_body.trim()) return document;
   const columns = MIGRATION_MAP.tracking?.['tracking-timeline']?.columns ?? {};
   const entries = { ...(document.sections?.entries ?? {}) };
-  const lines = document.body.split(/\r?\n/u);
+  const lines = document.md_body.split(/\r?\n/u);
   const rows = tableRows(lines);
   const remainder = [];
   const absorb = (line) => {

@@ -3,7 +3,7 @@
   "$id": "oh-story/knowledge/v1",
   "title": "Oh Story knowledge definitions",
   "$defs": {
-    "BeliefState": {
+    "Knowledge.BeliefState": {
       "enum": [
         "unaware",
         "suspects",
@@ -14,7 +14,7 @@
       ],
       "description": "角色對一個事實的認知程度，從完全不知道到確實知道。"
     },
-    "BeliefSource": {
+    "Knowledge.BeliefSource": {
       "enum": [
         "witness",
         "told",
@@ -25,7 +25,7 @@
       ],
       "description": "角色為何相信這件事，決定他知道的可靠程度。"
     },
-    "RevealAudience": {
+    "Knowledge.RevealAudience": {
       "enum": [
         "reader",
         "characters",
@@ -33,7 +33,7 @@
       ],
       "description": "這次揭露是給誰的：讀者、場內角色，或故事世界裡的眾人。"
     },
-    "Fact": {
+    "Knowledge.Fact": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -71,13 +71,13 @@
         }
       }
     },
-    "Belief": {
+    "Knowledge.Belief": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "holder_id",
         "fact_id",
-        "state"
+        "belief_state"
       ],
       "description": "一個角色或勢力對一個事實的認知；它指向 Fact，不複製 Fact。",
       "properties": {
@@ -90,22 +90,16 @@
           "minLength": 1,
           "description": "指向的事實 id。"
         },
-        "state": {
-          "$ref": "#/$defs/BeliefState",
-          "description": "認知程度；布林無法表達懷疑或相信錯的版本。"
-        },
         "learned_at": {
           "$ref": "oh-story/core/v1#/$defs/ChapterTime",
           "description": "持有者得知或改變認知的時間點。"
         },
         "learned_from": {
-          "$ref": "#/$defs/BeliefSource",
+          "$ref": "#/$defs/Knowledge.BeliefSource",
           "description": "認知從哪裡來：目睹、被告知、文件、推理、被騙或自行假設。"
         },
         "confidence": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
+          "$ref": "oh-story/core/v1#/$defs/Percent",
           "description": "持有者對此認知有多確定，0 到 100；沒有把握就不要預設 100。"
         },
         "evidence_refs": {
@@ -114,10 +108,14 @@
             "$ref": "oh-story/core/v1#/$defs/Ref"
           },
           "description": "支持這個認知的章節或文件。"
+        },
+        "belief_state": {
+          "$ref": "#/$defs/Knowledge.BeliefState",
+          "description": "認知程度；布林無法表達懷疑或相信錯的版本。"
         }
       }
     },
-    "Reveal": {
+    "Knowledge.Reveal": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -133,12 +131,11 @@
           "description": "被揭露的事實 id。"
         },
         "audience": {
-          "$ref": "#/$defs/RevealAudience",
+          "$ref": "#/$defs/Knowledge.RevealAudience",
           "description": "這次揭露是給誰的。"
         },
         "at_chapter": {
-          "type": "integer",
-          "minimum": 1,
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
           "description": "揭露發生的章號。"
         },
         "method": {

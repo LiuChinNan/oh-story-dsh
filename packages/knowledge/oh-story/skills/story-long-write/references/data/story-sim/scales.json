@@ -4,8 +4,20 @@
   "scales": [
     {
       "id": "bust-cup",
-      "target": "adult.body.bust_cup",
-      "values": ["AA", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]
+      "target": "adult.sexual_body.bust_cup",
+      "values": [
+        "AA",
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I",
+        "J"
+      ]
     }
   ]
 }

@@ -69,7 +69,7 @@
       "type": "array",
       "minItems": 1,
       "items": {
-        "$ref": "#/$defs/ProposalItem"
+        "$ref": "#/$defs/Proposal.ProposalItem"
       },
       "description": "提案或清單中的多筆條目，每一筆都能被單獨決定。"
     },
@@ -97,7 +97,7 @@
     }
   },
   "$defs": {
-    "ProposalEnvelope": {
+    "Proposal.ProposalEnvelope": {
       "type": "object",
       "required": [
         "schema"
@@ -110,7 +110,7 @@
       },
       "additionalProperties": true
     },
-    "ProposalItem": {
+    "Proposal.ProposalItem": {
       "type": "object",
       "additionalProperties": false,
       "required": [

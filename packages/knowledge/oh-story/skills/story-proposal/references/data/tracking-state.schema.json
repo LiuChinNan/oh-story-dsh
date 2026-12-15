@@ -41,27 +41,27 @@
       "description": "狀態修訂版號，每次提交加一，用來偵測過期寫入。"
     },
     "context": {
-      "$ref": "#/$defs/Context",
+      "$ref": "#/$defs/TrackingState.Context",
       "description": "目前的位置、約束、活躍角色與風險，是續寫前最短的狀態摘要。"
     },
     "characters": {
       "type": "object",
       "additionalProperties": {
-        "$ref": "#/$defs/CharacterSnapshot"
+        "$ref": "#/$defs/TrackingState.CharacterSnapshot"
       },
       "description": "一組角色或參與者，用在事件、場景或關係的兩端。"
     },
     "foreshadow": {
       "type": "object",
       "additionalProperties": {
-        "$ref": "oh-story/tracking/v1#/$defs/ForeshadowEntry"
+        "$ref": "oh-story/tracking/v1#/$defs/Tracking.ForeshadowEntry"
       },
       "description": "對讀者立下的期待，埋下、推進、兌現或放棄都要有紀錄。"
     },
     "timeline": {
       "type": "object",
       "additionalProperties": {
-        "$ref": "oh-story/tracking/v1#/$defs/TimelineEntry"
+        "$ref": "oh-story/tracking/v1#/$defs/Tracking.TimelineEntry"
       },
       "description": "按故事時間排列的事件表，與章節順序分開。"
     },
@@ -82,7 +82,7 @@
     }
   },
   "$defs": {
-    "Context": {
+    "TrackingState.Context": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -93,7 +93,7 @@
       ],
       "properties": {
         "position": {
-          "$ref": "#/$defs/Position",
+          "$ref": "#/$defs/TrackingState.Position",
           "description": "位置或身分，例如學生會長、宣傳兵或某個座標。"
         },
         "long_term_constraints": {
@@ -133,7 +133,7 @@
         }
       }
     },
-    "CharacterSnapshot": {
+    "TrackingState.CharacterSnapshot": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -183,7 +183,7 @@
         }
       }
     },
-    "Position": {
+    "TrackingState.Position": {
       "type": "object",
       "additionalProperties": false,
       "required": [

@@ -5,7 +5,7 @@
  *
  * Rules:
  *   L001 $id is oh-story/<kind>/v1
- *   L002 $defs keys are PascalCase
+ *   L002 $defs keys are PascalCase, optionally <Scope>.<Local> where Scope names the owning domain
  *   L003 property keys are snake_case
  *   L004 no bare generic words (data, info, content, value, meta, payload, manager, helper)
  *   L005 an object with properties declares additionalProperties
@@ -21,7 +21,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
 const BANNED = new Set(["data", "info", "content", "value", "meta", "payload", "manager", "helper"]);
-const PASCAL = /^[A-Z][A-Za-z0-9]*$/;
+const PASCAL = /^[A-Z][A-Za-z0-9]*(\.[A-Z][A-Za-z0-9]*)?$/;
 const SNAKE = /^[a-z][a-z0-9_]*$/;
 const ID = /^oh-story\/[a-z0-9-]+\/v1$/;
 

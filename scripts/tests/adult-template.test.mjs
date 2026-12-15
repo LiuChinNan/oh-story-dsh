@@ -25,7 +25,7 @@ function characterWith(adult) {
 }
 
 function worldWith(adult) {
-  return { schema_version: 1, kind: "world", id: "w", sections: { adult } };
+  return { schema_version: 1, kind: "world", id: "w", sections: { ...adult } };
 }
 
 describe("adult template: character gate", () => {
@@ -76,13 +76,13 @@ describe("adult template: chapter card", () => {
     schema_version: 1,
     kind: "chapter-card",
     id: "1",
-    sections: { summary: "雨夜的更衣室", beats, adult },
+    sections: { summary: "雨夜的更衣室", beats, scene: adult },
   });
 
   it("accepts adult annotations on the card and one beat", () => {
     assert.deepEqual(errorsOf(card, cardWith(
       { consent: { model: "negotiated", evidence: "口頭確認，可隨時停" }, climax: { character_ids: ["aya"], count: 1, aftermath: "額頭抵著肩" }, aftercare: "披上外套", warnings: ["explicit_sexual_content"] },
-      [{ beat: "她靠近", adult: { term_id: "kiss", sensation: "唇、齒、呼吸" } }],
+      [{ beat: "她靠近", term_id: "kiss", sensation: "唇、齒、呼吸" }],
     )), []);
   });
 
@@ -91,7 +91,7 @@ describe("adult template: chapter card", () => {
   });
 
   it("rejects a beat annotation without a term", () => {
-    assert.ok(errorsOf(card, cardWith(undefined, [{ beat: "她靠近", adult: { sensation: "呼吸" } }])).length > 0);
+    assert.ok(errorsOf(card, cardWith(undefined, [{ beat: "她靠近", sensation: "呼吸" }])).length > 0);
   });
 
   it("rejects a second participant list: cast comes from the card", () => {

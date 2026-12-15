@@ -203,7 +203,7 @@ describe("tracking migrate", () => {
       const document = JSON.parse(readFileSync(join(book, spec.file), "utf8"));
       assert.equal(document.kind, kind);
       assert.equal(document.id, spec.id);
-      assert.equal(document.body, SOURCES[spec.file.replace(/\.json$/u, ".md")]);
+      assert.equal(document.md_body, SOURCES[spec.file.replace(/\.json$/u, ".md")]);
       const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", spec.schema), "utf8"));
       assert.deepEqual(jsonSchema.validate(schema, document, undefined, "$", refs), [], kind);
       assert.equal(readFileSync(join(book, spec.file.replace(/\.json$/u, ".md")), "utf8"), SOURCES[spec.file.replace(/\.json$/u, ".md")]);
@@ -218,10 +218,10 @@ describe("tracking migrate", () => {
     write(book, "tracking/context.md", "第二版\n");
 
     assert.equal(tracking.migrateTracking(book)[0].action, "conflict");
-    assert.equal(JSON.parse(readFileSync(join(book, "tracking/context.json"), "utf8")).body, "第一版\n");
+    assert.equal(JSON.parse(readFileSync(join(book, "tracking/context.json"), "utf8")).md_body, "第一版\n");
 
     assert.equal(tracking.migrateTracking(book, { apply: true, force: true })[0].action, "update");
-    assert.equal(JSON.parse(readFileSync(join(book, "tracking/context.json"), "utf8")).body, "第二版\n");
+    assert.equal(JSON.parse(readFileSync(join(book, "tracking/context.json"), "utf8")).md_body, "第二版\n");
   }));
 
   it("leaves views owned by the tracking commit writer to that writer", () => withBook((book) => {

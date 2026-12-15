@@ -26,26 +26,26 @@
       "description": "這份產物由哪個程式或技能產生，讓讀者知道能不能重跑。"
     },
     "counts": {
-      "$ref": "oh-story/bible/v1#/$defs/Counts",
+      "$ref": "oh-story/bible/v1#/$defs/Bible.Counts",
       "description": "多組數量的彙總，通常由程式算出而不手寫。"
     },
     "entries": {
       "type": "array",
       "items": {
-        "$ref": "oh-story/bible/v1#/$defs/BibleEntry"
+        "$ref": "oh-story/bible/v1#/$defs/Bible.BibleEntry"
       },
       "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。"
     },
     "duplicates": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/Duplicate"
+        "$ref": "#/$defs/SettingIndex.Duplicate"
       },
       "description": "疑似同一個實體的多個條目，只列出不合併。"
     }
   },
   "$defs": {
-    "DuplicateMember": {
+    "SettingIndex.DuplicateMember": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -63,7 +63,7 @@
         }
       }
     },
-    "Duplicate": {
+    "SettingIndex.Duplicate": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -89,7 +89,7 @@
           "type": "array",
           "minItems": 2,
           "items": {
-            "$ref": "#/$defs/DuplicateMember"
+            "$ref": "#/$defs/SettingIndex.DuplicateMember"
           },
           "description": "一個群體的成員，可能是角色、勢力或職位。"
         }

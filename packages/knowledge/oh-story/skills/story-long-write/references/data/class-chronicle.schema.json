@@ -37,7 +37,7 @@
     "entries": {
       "type": "array",
       "items": {
-        "$ref": "oh-story/chronicle/v1#/$defs/Entry"
+        "$ref": "oh-story/chronicle/v1#/$defs/Chronicle.Entry"
       },
       "description": "這個分類詞下、依故事日期排序的條目，混合已接受與候選。"
     }

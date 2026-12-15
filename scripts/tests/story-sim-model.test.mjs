@@ -412,7 +412,7 @@ describe("story-sim person state files", () => {
     for (let seed = 1; seed <= 30; seed += 1) {
       const npc = sim.generateNpc(catalog, { seed, age: 17 });
       assert.equal(npc.relations.every((relation) => relation.intimacy === undefined), true);
-      assert.equal(npc.appearance.measurements, undefined);
+      assert.equal(npc.body.bust_cm, undefined);
       assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
     }
   });
@@ -574,8 +574,8 @@ describe("story-sim key migration", () => {
       assert.equal(migrated.schema_version, 1);
       assert.equal(migrated.character_slug, "lin_wan");
       assert.equal("character" in migrated, false);
-      assert.equal(migrated.appearance.height_cm, 165);
-      assert.equal(migrated.appearance.weight_kg, 50);
+      assert.equal(migrated.body.height_cm, 165);
+      assert.equal(migrated.body.weight_kg, 50);
       assert.deepEqual(migrated.static_traits, []);
       assert.deepEqual(migrated.dynamic_traits, []);
       assert.equal("traits" in migrated, false);
@@ -641,7 +641,7 @@ describe("story-sim key migration", () => {
 describe("story-sim CK3-style memory fields", () => {
   it("gives every generated NPC the six abilities", () => {
     const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
-    assert.deepEqual(Object.keys(npc.abilities).sort(), ["body", "combat", "craft", "insight", "lore", "social"]);
+    assert.deepEqual(Object.keys(npc.abilities).sort(), ["combat", "craft", "insight", "lore", "social", "vigor"]);
     assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
   });
 
@@ -733,7 +733,7 @@ describe("story-sim CK3-style memory fields", () => {
 
   it("rejects an empty appearance mark", () => {
     const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
-    npc.appearance.marks = ["左眉疤", ""];
+    npc.body.marks = ["左眉疤", ""];
     assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => /marks/.test(item.where)));
   });
 
@@ -1051,10 +1051,10 @@ describe("story-sim formula effects", () => {
 
   it("steps a scale value and clamps at both ends", () => {
     const person = hero();
-    person.adult = { adult_only: true, body: { bust_cup: "B" } };
-    assert.equal(run({ "step:bust-cup": 2 }, person).drafts.get("hero").adult.body.bust_cup, "D");
-    assert.equal(run({ "step:bust-cup": 99 }, person).drafts.get("hero").adult.body.bust_cup, "J");
-    assert.equal(run({ "step:bust-cup": -99 }, person).drafts.get("hero").adult.body.bust_cup, "AA");
+    person.adult = { adult_only: true, sexual_body: { bust_cup: "B" } };
+    assert.equal(run({ "step:bust-cup": 2 }, person).drafts.get("hero").adult.sexual_body.bust_cup, "D");
+    assert.equal(run({ "step:bust-cup": 99 }, person).drafts.get("hero").adult.sexual_body.bust_cup, "J");
+    assert.equal(run({ "step:bust-cup": -99 }, person).drafts.get("hero").adult.sexual_body.bust_cup, "AA");
   });
 
   it("adds or sets a named ability with no upper bound", () => {

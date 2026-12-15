@@ -29,10 +29,6 @@
       "minLength": 1,
       "description": "產生這份文件的工具；讀取端只信任 tracking-commit 寫出的檔案。"
     },
-    "body": {
-      "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
-    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
@@ -87,6 +83,10 @@
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"
+    },
+    "md_body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     }
   },
   "$defs": {}

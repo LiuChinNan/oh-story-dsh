@@ -26,10 +26,6 @@
       ],
       "description": "識別碼，在同一類物件中唯一且穩定。"
     },
-    "body": {
-      "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
-    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
@@ -41,7 +37,7 @@
         "volumes": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/VolumeEntry"
+            "$ref": "#/$defs/BookOutline.VolumeEntry"
           },
           "description": "卷清單，通常含每卷的範圍與定位。"
         },
@@ -63,7 +59,7 @@
         "lines": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/LineEntry"
+            "$ref": "#/$defs/BookOutline.LineEntry"
           },
           "description": "文字的行，通常是 Markdown 節點裡的原文。"
         },
@@ -73,10 +69,14 @@
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"
+    },
+    "md_body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     }
   },
   "$defs": {
-    "VolumeEntry": {
+    "BookOutline.VolumeEntry": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -104,7 +104,7 @@
         }
       }
     },
-    "LineEntry": {
+    "BookOutline.LineEntry": {
       "type": "object",
       "additionalProperties": false,
       "required": [

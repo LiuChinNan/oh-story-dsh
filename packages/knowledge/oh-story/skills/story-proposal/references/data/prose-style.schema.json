@@ -26,24 +26,20 @@
       ],
       "description": "識別碼，在同一類物件中唯一且穩定。"
     },
-    "body": {
-      "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
-    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "voice": {
-          "$ref": "#/$defs/ProseVoice",
+          "$ref": "#/$defs/ProseStyle.ProseVoice",
           "description": "聲音：語域、口頭習慣、內在與外在的差別。"
         },
         "diction": {
-          "$ref": "#/$defs/Diction",
+          "$ref": "#/$defs/ProseStyle.Diction",
           "description": "用詞偏好與禁用詞，是文風最容易被讀者認出的表面。"
         },
         "rhythm": {
-          "$ref": "#/$defs/Rhythm",
+          "$ref": "#/$defs/ProseStyle.Rhythm",
           "description": "節奏：句長、段落密度與呼吸點，決定讀者讀得多快。"
         },
         "taboos": {
@@ -59,10 +55,14 @@
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"
+    },
+    "md_body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     }
   },
   "$defs": {
-    "ProseVoice": {
+    "ProseStyle.ProseVoice": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -87,7 +87,7 @@
         }
       }
     },
-    "Diction": {
+    "ProseStyle.Diction": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -107,7 +107,7 @@
         }
       }
     },
-    "Rhythm": {
+    "ProseStyle.Rhythm": {
       "type": "object",
       "additionalProperties": false,
       "properties": {

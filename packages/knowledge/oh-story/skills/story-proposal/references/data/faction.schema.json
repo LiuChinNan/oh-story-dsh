@@ -24,10 +24,6 @@
       "minLength": 1,
       "description": "識別碼，在同一類物件中唯一且穩定。"
     },
-    "body": {
-      "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
-    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
@@ -37,39 +33,39 @@
           "description": "一句話賣點：主角是誰、想要什麼、被什麼擋住、失去什麼，四個元素缺一不可。"
         },
         "identity": {
-          "$ref": "#/$defs/FactionIdentity",
+          "$ref": "#/$defs/Faction.FactionIdentity",
           "description": "身分：名字、角色、年齡、出身與地位，是角色的根。"
         },
         "goals": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Goal"
+            "$ref": "#/$defs/Faction.Goal"
           },
           "description": "多方目標的清單，通常彼此拉扯，不會同時滿足。"
         },
         "norms": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Norm"
+            "$ref": "oh-story/core/v1#/$defs/Norm"
           },
           "description": "群體內部的規矩，表面是秩序，實際是權力的分配。"
         },
         "stance": {
-          "$ref": "#/$defs/Stance",
+          "$ref": "#/$defs/Faction.Stance",
           "description": "對某人的立場，會決定他出手幫忙、保持中立還是阻擋。"
         },
         "hierarchy": {
-          "$ref": "#/$defs/Hierarchy",
+          "$ref": "#/$defs/Faction.Hierarchy",
           "description": "誰對誰有權力、權力怎麼繼承，是家門與組織衝突的結構。"
         },
         "succession": {
-          "$ref": "#/$defs/Succession",
+          "$ref": "#/$defs/Faction.Succession",
           "description": "地位怎麼交出去或搶過來，是家門戲的核心規則。"
         },
         "claims": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Claim"
+            "$ref": "#/$defs/Faction.Claim"
           },
           "description": "對某個位置或名分提出的主張，每一筆都要有主張者與依據。"
         },
@@ -79,10 +75,14 @@
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"
+    },
+    "md_body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     }
   },
   "$defs": {
-    "FactionIdentity": {
+    "Faction.FactionIdentity": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -136,7 +136,7 @@
         }
       }
     },
-    "Goal": {
+    "Faction.Goal": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -157,29 +157,7 @@
         }
       }
     },
-    "Norm": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "rule"
-      ],
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "識別碼，在同一類物件中唯一且穩定。"
-        },
-        "rule": {
-          "type": "string",
-          "minLength": 1,
-          "description": "一條可檢查的規則，最好寫成能判對錯的形式。"
-        },
-        "sanction": {
-          "type": "string",
-          "description": "違反規矩後的懲罰，決定規矩是不是真的。"
-        }
-      }
-    },
-    "Stance": {
+    "Faction.Stance": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -197,7 +175,7 @@
         }
       }
     },
-    "Hierarchy": {
+    "Faction.Hierarchy": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -225,7 +203,7 @@
         }
       }
     },
-    "Succession": {
+    "Faction.Succession": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -256,7 +234,7 @@
         }
       }
     },
-    "Claim": {
+    "Faction.Claim": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -274,9 +252,7 @@
           "description": "某個主張、判斷或分數所依據的理由。"
         },
         "strength": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
+          "$ref": "oh-story/core/v1#/$defs/Percent",
           "description": "強度或力量值，語意由所在段落決定，例如主張強度或身體素質。"
         },
         "contested_by": {

@@ -7,23 +7,23 @@
 
 - Schema：`oh-story/premise/v1`（`packages/knowledge/oh-story/skills/story-proposal/references/data/premise.schema.json`）
 - 路徑：`properties.sections.properties.adult_profile`
-- 說明：書籍層級的成人向設定，記下分級、讀者、警告、同意模型與語言。 / The book-level adult profile: rating, audience, warnings, consent model and language.
+- 說明：書籍層級的成人向設定，記下分級、讀者、警告、同意模型與語言。
 
-- 型別：#/$defs/AdultProfile：書籍層級的成人向設定，記下分級、讀者、警告、同意模型與語言。 / The book-level adult profile: rating, audience, warnings, consent model and language.
+- 型別：#/$defs/AdultProfile：書籍層級的成人向設定，記下分級、讀者、警告、同意模型與語言。
   - `content_rating`（必填）：$ref #/$defs/ContentRating
-    - 型別：#/$defs/ContentRating：分級：這本書的成人尺度；與 direction 共用同一個值集，不再各留一份。 / The rating: this book's adult level; it shares one value set with direction instead of keeping a second copy.
-      - 說明：內容分級，決定工具是否顯示、是否要求年齡確認。值是有序的：general < r18 < explicit；explicit 隱含 18 禁。 / The content rating, deciding whether tools display it and whether an age check is required. The values are ordered: general < r18 < explicit; explicit implies adult-only.
+    - 型別：#/$defs/ContentRating：分級：這本書的成人尺度；與 direction 共用同一個值集，不再各留一份。
+      - 說明：內容分級，決定工具是否顯示、是否要求年齡確認。值是有序的：general < r18 < explicit；explicit 隱含 18 禁。
   - `audience`（選填）：$ref #/$defs/Audience
-    - 型別：#/$defs/Audience：這本書預設的讀者；與 direction 共用同一份值集，不再各留一份。 / The intended reader; it shares one value set with direction instead of keeping a second copy.
-      - 說明：這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。 / The intended reader, which decides tone, address and how emotion is paid off.
+    - 型別：#/$defs/Audience：這本書預設的讀者；與 direction 共用同一份值集，不再各留一份。
+      - 說明：這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。
   - `warnings`（選填）：array, items string
-    - 說明：要提醒讀者的內容警告，例如尺度、暴力或敏感題材。 / Content warnings for the reader, such as rating, violence or sensitive themes.
+    - 說明：要提醒讀者的內容警告，例如尺度、暴力或敏感題材。
   - `limits`（選填）：array, items string
-    - 說明：全書共用的硬界線，越過就不是同一個故事；不再每個角色各存一份。 / Hard lines shared by the whole book, beyond which it is a different story; they are no longer stored per character.
+    - 說明：全書共用的硬界線，越過就不是同一個故事；不再每個角色各存一份。
   - `consent_model`（選填）：enum: negotiated | dubious | nonconsent_fiction
-    - 說明：整本書預設的同意模型，用來讓讀者知道會遇到哪種敘事。 / The default consent model of the book, telling the reader what kind of narrative to expect.
+    - 說明：整本書預設的同意模型，用來讓讀者知道會遇到哪種敘事。
   - `adult_only`（必填）：const true
-    - 說明：宣告場景中所有人都成年；這不是建議，而是必要條件。 / Declares that every actor in the scene is an adult; this is a requirement, not a suggestion.
+    - 說明：宣告場景中所有人都成年；這不是建議，而是必要條件。
 
 ## 角色層：character.sections.adult
 
@@ -31,92 +31,73 @@
 - 路徑：`properties.sections.properties.adult`
 
 
-## 世界層：world.sections.adult
+## 世界層：world.sections.norms
 
 - Schema：`oh-story/world/v1`（`packages/knowledge/oh-story/skills/story-proposal/references/data/world.schema.json`）
-- 路徑：`properties.sections.properties.adult`
-- 說明：成人向的世界層設定：合法性、規範、場所與制度。 / Adult-facing world settings: legality, norms, places and institutions.
+- 路徑：`properties.sections.properties.norms`
+- 說明：社會規範，派閥與世界共用同一個型別。
 
-- 型別：#/$defs/AdultWorld：成人向的世界層設定：合法性、規範、場所與制度。 / Adult-facing world settings: legality, norms, places and institutions.
-  - 說明：成人向的世界層設定，描述制度而不是鼓勵行為。 / Adult-facing world settings that describe institutions, not encourage conduct.
-  - `legality`（選填）：$ref #/$defs/AdultLegality
-    - 型別：#/$defs/AdultLegality：法律界線：裸露、公開性行為、性交易與同意年齡。 / Legal lines: nudity, public sex, prostitution and age of consent.
-      - 說明：法律上的界線；這些是虛構世界的設定，不是行為指引。 / Legal lines in a fictional world; settings, not conduct guidance.
-      - `nudity`（選填）：enum: banned | restricted | allowed
-        - 說明：裸露的合法程度。 / How legal nudity is.
-      - `public_sex`（選填）：enum: banned | restricted | allowed
-        - 說明：公開性行為的合法程度。 / How legal public sex is.
-      - `prostitution`（選填）：enum: banned | regulated | allowed
-        - 說明：性交易的合法程度。 / How legal prostitution is.
-  - `norms`（選填）：array, items $ref #/$defs/AdultNorm
-    - 說明：社會規範與違反它們的代價。 / Social norms and what breaking them costs.
-  - `places`（選填）：array, items $ref #/$defs/AdultPlace
-    - 說明：可用於親密場景的場所。 / Places available for intimate scenes.
-  - `institutions`（選填）：array, items $ref #/$defs/AdultInstitution
-    - 說明：有制度與權力的組織，例如教團、學園或氏族。 / Organizations with rules and power, such as a cult, academy or clan.
 
-## 章節層：chapter-card.sections.adult
+## 章節層：chapter-card.sections.scene
 
 - Schema：`oh-story/chapter-card/v1`（`packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json`）
-- 路徑：`properties.sections.properties.adult`
-- 說明：這一章的成人向註記：同意、高潮、事後與警告；參與者與場景沿用本章的 cast 與 beat。 / The adult annotations for this chapter: consent, climax, aftercare and warnings; cast and beats come from the chapter itself.
+- 路徑：`properties.sections.properties.scene`
+- 說明：這一章的親密場景：同意、高潮、事後照護與警告。
 
-- 型別：#/$defs/AdultCard：這一章的成人向註記：同意、高潮、事後與警告；參與者與場景沿用本章的 cast 與 beat。 / The adult annotations for this chapter: consent, climax, aftercare and warnings; cast and beats come from the chapter itself.
-  - 說明：成人向章節註記，與章卡的 cast、beats 共用，不另存一份場景。 / Adult chapter annotations sharing the card cast and beats instead of storing a second scene.
+- 型別：#/$defs/IntimateScene：這一章的親密場景：同意、高潮、事後照護與警告。
+  - 說明：成人向章節註記，與章卡的 cast、beats 共用，不另存一份場景。
   - `consent`（選填）：$ref #/$defs/AdultConsent
-    - 型別：#/$defs/AdultConsent：同意狀態與證據。 / The consent status and its evidence.
-      - 說明：同意狀態；小說可以寫模糊或非自願，但必須標記而不是默認。 / The consent status; fiction may depict dubious or non-consent, but it must be marked rather than assumed.
+    - 型別：#/$defs/AdultConsent：同意狀態與證據。
+      - 說明：同意狀態；小說可以寫模糊或非自願，但必須標記而不是默認。
       - `evidence`（選填）：string, minLength 1
-        - 說明：文本中的同意證據或作者註記。 / The in-text evidence of consent or an author note.
+        - 說明：文本中的同意證據或作者註記。
       - `model`（必填）：enum: negotiated | dubious | nonconsent_fiction
-        - 說明：同意模型：協商、模糊，或虛構非自願；不是進行中的狀態。 / The consent model: negotiated, dubious or fictional non-consent; not a live status.
+        - 說明：同意模型：協商、模糊，或虛構非自願；不是進行中的狀態。
   - `climax`（選填）：$ref #/$defs/AdultClimax
-    - 型別：#/$defs/AdultClimax：高潮的記錄。 / The climax record.
-      - 說明：高潮的記錄：誰、幾次、之後發生什麼。 / The climax record: who, how many times, and what follows.
+    - 型別：#/$defs/AdultClimax：高潮的記錄。
+      - 說明：高潮的記錄：誰、幾次、之後發生什麼。
       - `count`（選填）：integer, minimum 0
-        - 說明：次數，用來核對而不是當成內容。 / The count, used to reconcile rather than as content.
+        - 說明：次數，用來核對而不是當成內容。
       - `character_ids`（選填）：array, items string, minLength 1
-        - 說明：涉及的角色 id。 / The character ids involved.
+        - 說明：涉及的角色 id。
       - `aftermath`（選填）：string, minLength 1
-        - 說明：高潮之後的第一個動作或畫面。 / The first action or image after the climax.
+        - 說明：高潮之後的第一個動作或畫面。
   - `aftercare`（選填）：string, minLength 1
-    - 說明：事後照護：角色在場景後做了什麼，讓情緒落地。 / Aftercare: what the characters do afterwards so the emotion lands.
+    - 說明：事後照護：角色在場景後做了什麼，讓情緒落地。
   - `narrative_function`（選填）：string, minLength 1
-    - 說明：這場親密在故事裡的功能，例如權力翻轉或信任建立。 / What the intimacy does in the story, such as a power shift or building trust.
+    - 說明：這場親密在故事裡的功能，例如權力翻轉或信任建立。
   - `warnings`（選填）：array, items string, minLength 1
-    - 說明：要提醒讀者的內容警告。 / Content warnings for the reader.
+    - 說明：要提醒讀者的內容警告。
 
-## 章節層：chapter-card.beats[].adult
+## 章節層：chapter-card.beats[]
 
 - Schema：`oh-story/chapter-card/v1`（`packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json`）
-- 路徑：`$defs.Beat.properties.adult`
-- 說明：這一拍的成人向註記，只記術語與感官，不寫整段文字。 / Adult annotations for this beat: term and sensation only, never the whole passage.
+- 路徑：`$defs.Beat`
 
-- 型別：#/$defs/AdultBeat：這一拍的成人向註記，只記術語與感官，不寫整段文字。 / Adult annotations for this beat: term and sensation only, never the whole passage.
-  - 說明：一拍成人向內容的術語與感官標記。 / The term and sensation markers of one adult beat.
-  - `term_id`（必填）：string, minLength 1
-    - 說明：指向 adult-terms 的術語 id。 / A term id from adult-terms.
-  - `sensation`（選填）：string, minLength 1
-    - 說明：感官描寫的關鍵詞，不是完整句子。 / Keywords of the sensation, not a full sentence.
+- `id`（選填）：string
+  - 說明：識別碼，在同一類物件中唯一且穩定。
+- `beat`（必填）：string, minLength 1
+  - 說明：故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。
+- `turn`（選填）：boolean
+  - 說明：局面反轉的那一刻：預期被推翻，或權力換手。
+- `reveal`（選填）：string
+  - 說明：揭示：誰在什麼時候知道，以及用什麼方式知道。
+- `term_id`（選填）：string, minLength 1
+  - 說明：指向 adult-terms 的術語 id。
+- `sensation`（選填）：string, minLength 1
+  - 說明：感官描寫的關鍵詞，不是完整句子。
 
 ## 動態修飾：core.$defs.FetishEntry
 
 - Schema：`oh-story/core/v1`（`packages/knowledge/oh-story/shared/references/data/core.schema.json`）
 - 路徑：`$defs.FetishEntry`
-- 說明：性癖修飾：指向術語表的一個詞，強度可隨章節改變。 / A fetish modifier pointing at one glossary term, with a chapter-changing intensity.
+- 說明：性癖修飾：指向術語表的一個詞，強度可隨章節改變。
 
 - `kind`（必填）：const "fetish"
-  - 說明：種類固定是 fetish。 / The kind is always fetish.
-- `id`（必填）：$ref #/$defs/Identifier
-  - 型別：#/$defs/Identifier：術語表中的詞 id，英文 snake_case。 / The term id in the glossary, English snake_case.
-- `intensity`（必填）：integer, minimum 0, maximum 100
-  - 說明：性癖強度，0 到 100，只影響提示與排序。 / Fetish intensity from 0 to 100, only affecting hints and ordering.
-- `since_chapter`（選填）：integer, minimum 0
-  - 說明：從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening.
-- `until_chapter`（選填）：integer, minimum 0
-  - 說明：到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active.
-- `note`（選填）：string, minLength 1
-  - 說明：作者留下的補充。 / An author note.
-- `visibility`（選填）：$ref #/$defs/Visibility
-  - 型別：#/$defs/Visibility：別人知不知道這項性癖：公開或秘密；更細的誰知道記在 knowledge／secret。 / Whether others know this fetish: public or secret; the detailed who-knows lives in knowledge or secret.
-    - 說明：別人知不知道；只有部分人知道時交給 secrets。 / Whether others know; partial knowledge belongs to secrets.
+  - 說明：種類固定是 fetish。
+- `intensity`（必填）：$ref #/$defs/Percent
+  - 型別：#/$defs/Percent：性癖強度，0 到 100，只影響提示與排序。
+    - 說明：0 到 100 的整數，只影響提示與排序。
+- `target_slug`（必填）：$ref #/$defs/Slug
+  - 型別：#/$defs/Slug：術語表中的詞 id，英文 snake_case。
+    - 說明：小寫英文、數字與連字號組成的穩定 id；角色或檔名的 slug，個人狀態檔的檔名必須與 character 一致，顯示名另外放在 name。

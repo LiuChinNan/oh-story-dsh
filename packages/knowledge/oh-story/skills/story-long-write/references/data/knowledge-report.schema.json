@@ -31,31 +31,31 @@
     "facts": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/FactEvent"
+        "$ref": "#/$defs/KnowledgeReport.FactEvent"
       },
       "description": "截至該章已建立的事實事件。"
     },
     "reader": {
-      "$ref": "#/$defs/ReaderKnowledge",
+      "$ref": "#/$defs/KnowledgeReport.ReaderKnowledge",
       "description": "讀者在該章已知與未知的事實。"
     },
     "unresolved": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/Unresolved"
+        "$ref": "#/$defs/KnowledgeReport.Unresolved"
       },
       "description": "無法歸戶的來源條目，保留原文不猜。"
     },
     "character_knowledge": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/CharacterKnowledge"
+        "$ref": "#/$defs/KnowledgeReport.CharacterKnowledge"
       },
       "description": "每個角色的目前認知快照。"
     }
   },
   "$defs": {
-    "FactEvent": {
+    "KnowledgeReport.FactEvent": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -97,7 +97,7 @@
         }
       }
     },
-    "CharacterKnowledge": {
+    "KnowledgeReport.CharacterKnowledge": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -131,7 +131,7 @@
         }
       }
     },
-    "ReaderKnowledge": {
+    "KnowledgeReport.ReaderKnowledge": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -142,20 +142,20 @@
         "known": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/ReaderFact"
+            "$ref": "#/$defs/KnowledgeReport.ReaderFact"
           },
           "description": "讀者已知的事實。"
         },
         "hidden": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/ReaderFact"
+            "$ref": "#/$defs/KnowledgeReport.ReaderFact"
           },
           "description": "讀者尚不知道的事實。"
         }
       }
     },
-    "ReaderFact": {
+    "KnowledgeReport.ReaderFact": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -173,7 +173,7 @@
         }
       }
     },
-    "Unresolved": {
+    "KnowledgeReport.Unresolved": {
       "type": "object",
       "additionalProperties": false,
       "required": [

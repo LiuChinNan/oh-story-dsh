@@ -165,7 +165,7 @@ describe("proposal creation", () => {
     const file = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/proposal.schema.json");
     const schema = JSON.parse(readFileSync(file, "utf8"));
     assert.equal(schema.$id, "oh-story/proposal/v1");
-    assert.match(schema.$defs.ProposalItem.properties.after.description, /候選值/);
+    assert.match(schema.$defs["Proposal.ProposalItem"].properties.after.description, /候選值/);
   }));
 });
 
@@ -363,9 +363,9 @@ describe("accept", () => {
 
     const result = proposals.acceptProposal(book, record.id, { all: true });
     assert.equal(result.proposal_status, "accepted");
-    assert.equal(JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8")).body, "新\n");
+    assert.equal(JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8")).md_body, "新\n");
     assert.equal(readFileSync(join(book, "settings/characters/林晚.md"), "utf8"), "舊\n");
-    assert.equal(JSON.parse(readFileSync(join(book, "settings/world/金手指.json"), "utf8")).body, "世界\n");
+    assert.equal(JSON.parse(readFileSync(join(book, "settings/world/金手指.json"), "utf8")).md_body, "世界\n");
     assert.equal(proposals.showProposal(book, record.id).location, "accepted");
     assert.ok(existsSync(join(book, ".story/work/proposal-backup")));
   }));
@@ -508,13 +508,13 @@ describe("structured kinds", () => {
   it("materializes a chapter card with core refs", () => withBook((book) => {
     const record = proposals.createProposal(book, {
       node: "opening.chapter-outlines",
-      items: [{ item_id: "i1", target: "chapter-card:3", section: "beats", op: "create", after: [{ beat: "發現密信", turn: true }] }],
+      items: [{ item_id: "i1", target: "chapter-card:3", section: "beats", op: "create", after: [{ beat: "發現密信", is_turn: true }] }],
     });
     proposals.acceptProposal(book, record.id, { all: true });
     proposals.materialize(book, proposals.parseTarget("chapter-card:3"), { apply: true });
     const document = JSON.parse(readFileSync(join(book, "outline/chapter-003.json"), "utf8"));
     assert.equal(document.kind, "chapter-card");
-    assert.deepEqual(document.sections.beats, [{ beat: "發現密信", turn: true }]);
+    assert.deepEqual(document.sections.beats, [{ beat: "發現密信", is_turn: true }]);
 
     const cardSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json"), "utf8"));
     const coreSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json"), "utf8"));
@@ -678,7 +678,7 @@ describe("materialize", () => {
     proposals.materialize(book, proposals.parseTarget("synopsis"), { apply: true });
     const synopsis = JSON.parse(readFileSync(join(book, "settings/synopsis.json"), "utf8"));
     assert.equal(synopsis.kind, "synopsis");
-    assert.equal(synopsis.body, "全書梗概\n");
+    assert.equal(synopsis.md_body, "全書梗概\n");
 
     const volume = proposals.createProposal(book, {
       node: "opening.volume-outline",
@@ -689,7 +689,7 @@ describe("materialize", () => {
     const outline = JSON.parse(readFileSync(join(book, "outline/volume-02.json"), "utf8"));
     assert.equal(outline.kind, "volume-outline");
     assert.equal(outline.id, "2");
-    assert.equal(outline.body, "第二卷\n");
+    assert.equal(outline.md_body, "第二卷\n");
     const volumeSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/volume-outline.schema.json"), "utf8"));
     assert.deepEqual(require(join(scripts, "json-schema.js")).validate(volumeSchema, outline), []);
   }));
@@ -723,7 +723,7 @@ describe("cli", () => {
     const id = JSON.parse(pending).id;
 
     assert.equal(proposals.main(["accept", "--book", book, "--id", id, "--all"]), 0);
-    assert.equal(JSON.parse(readFileSync(join(book, "settings/synopsis.json"), "utf8")).body, "梗概\n");
+    assert.equal(JSON.parse(readFileSync(join(book, "settings/synopsis.json"), "utf8")).md_body, "梗概\n");
     assert.equal(proposals.main(["nope"]), 2);
   }));
 });

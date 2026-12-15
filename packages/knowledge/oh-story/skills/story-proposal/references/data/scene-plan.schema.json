@@ -24,10 +24,6 @@
       "minLength": 1,
       "description": "識別碼，在同一類物件中唯一且穩定。"
     },
-    "body": {
-      "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
-    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
@@ -35,7 +31,7 @@
         "scenes": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Scene"
+            "$ref": "#/$defs/ScenePlan.Scene"
           },
           "description": "場景清單，通常按順序且有視點。"
         },
@@ -59,12 +55,15 @@
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"
+    },
+    "md_body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     }
   },
   "$defs": {
-    "Scene": {
+    "ScenePlan.Scene": {
       "type": "object",
-      "additionalProperties": false,
       "required": [
         "viewpoint_id"
       ],
@@ -74,31 +73,28 @@
           "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "chapter": {
-          "type": "integer",
-          "minimum": 1,
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
           "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
         },
         "viewpoint_id": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
           "description": "這一場從誰的眼睛看，決定讀者知道什麼。"
         },
-        "goal": {
-          "type": "string",
-          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。"
-        },
-        "obstacle": {
-          "type": "string",
-          "description": "阻擋角色達到目標的具體力量，不是抽象的心情。"
-        },
-        "turn": {
-          "type": "string",
-          "description": "局面反轉的那一刻：預期被推翻，或權力換手。"
-        },
         "exit": {
           "type": "string",
           "description": "角色離開場景的方式或位置，決定下一場怎麼接。"
+        },
+        "want": {
+          "type": "string",
+          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。"
         }
-      }
+      },
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Dramatic"
+        }
+      ],
+      "unevaluatedProperties": false
     }
   }
 }

@@ -26,10 +26,6 @@
       ],
       "description": "識別碼，在同一類物件中唯一且穩定。"
     },
-    "body": {
-      "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
-    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
@@ -37,12 +33,12 @@
         "entries": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Prompt"
+            "$ref": "#/$defs/ImagePromptSet.Prompt"
           },
           "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。"
         },
         "style": {
-          "$ref": "#/$defs/Style",
+          "$ref": "#/$defs/ImagePromptSet.Style",
           "description": "文風設定：句長、標點、人稱與禁忌。"
         },
         "notes": {
@@ -51,10 +47,14 @@
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"
+    },
+    "md_body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     }
   },
   "$defs": {
-    "Prompt": {
+    "ImagePromptSet.Prompt": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -89,7 +89,7 @@
         }
       }
     },
-    "Style": {
+    "ImagePromptSet.Style": {
       "type": "object",
       "additionalProperties": false,
       "properties": {

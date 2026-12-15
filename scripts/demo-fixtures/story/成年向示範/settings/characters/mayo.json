@@ -6,7 +6,6 @@
     "identity": {
       "name": "真昼",
       "slug": "mayo",
-      "role": "supporting",
       "age": 29,
       "gender": "female"
     },
@@ -33,6 +32,9 @@
           "awareness": "known"
         }
       ]
+    },
+    "notes": {
+      "text": "## identity.role\n\"supporting\""
     }
   }
 }

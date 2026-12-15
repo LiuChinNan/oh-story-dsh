@@ -24,10 +24,6 @@
       "minLength": 1,
       "description": "識別碼，在同一類物件中唯一且穩定。"
     },
-    "body": {
-      "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
-    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
@@ -45,15 +41,11 @@
           "description": "目前的狀態，隨事件更新而不是重寫。"
         },
         "health": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
+          "$ref": "oh-story/core/v1#/$defs/Percent",
           "description": "角色的身體狀態數值，與 stress 分開記。"
         },
         "stress": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
+          "$ref": "oh-story/core/v1#/$defs/Percent",
           "description": "角色承受的壓力值，和 health 分開記。"
         },
         "resources": {
@@ -76,6 +68,10 @@
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"
+    },
+    "md_body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     }
   },
   "$defs": {}

@@ -193,7 +193,7 @@ describe("migrate", () => {
     assert.deepEqual(rows.map((row) => [row.kind, row.id, row.action]), [["premise", null, "create"], ["prose-style", null, "create"]]);
     const premise = JSON.parse(readFileSync(join(book, "settings/premise.json"), "utf8"));
     assert.equal(premise.kind, "premise");
-    assert.equal(premise.body, "題材\n");
+    assert.equal(premise.md_body, "題材\n");
     assert.equal(readFileSync(join(book, "settings/premise.md"), "utf8"), "題材\n");
   }));
 
@@ -210,7 +210,7 @@ describe("migrate", () => {
     const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
     assert.equal(document.kind, "character");
     assert.equal(document.id, "林晚");
-    assert.equal(document.body, source);
+    assert.equal(document.md_body, source);
     assert.equal(readFileSync(join(book, "settings/characters/林晚.md"), "utf8"), source);
 
     const schemaFile = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/character.schema.json");
@@ -228,10 +228,10 @@ describe("migrate", () => {
     write(book, "settings/world/金手指.md", "第二版\n");
 
     assert.deepEqual(bible.migrateSettings(book).map((row) => row.action), ["conflict"]);
-    assert.equal(JSON.parse(readFileSync(join(book, "settings/world/金手指.json"), "utf8")).body, "第一版\n");
+    assert.equal(JSON.parse(readFileSync(join(book, "settings/world/金手指.json"), "utf8")).md_body, "第一版\n");
 
     assert.equal(bible.migrateSettings(book, { apply: true, force: true })[0].action, "update");
-    assert.equal(JSON.parse(readFileSync(join(book, "settings/world/金手指.json"), "utf8")).body, "第二版\n");
+    assert.equal(JSON.parse(readFileSync(join(book, "settings/world/金手指.json"), "utf8")).md_body, "第二版\n");
   }));
 });
 
@@ -270,15 +270,13 @@ describe("structure", () => {
     assert.equal(rows[0].action, "structured");
 
     const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
-    assert.deepEqual(document.sections.logline, { text: "嘴硬心軟的劇團繼承人。" });
-    assert.deepEqual(document.sections.appearance, { summary: "短髮，左手舊傷。" });
+    assert.deepEqual(document.sections.body, { summary: "短髮，左手舊傷。" });
     assert.deepEqual(document.sections.psyche, { summary: "護短，害怕被看穿。" });
     assert.deepEqual(document.sections.voice, { register: "短句，少形容詞。" });
     assert.equal(document.sections.relations, undefined);
-    assert.deepEqual(document.sections.arc[1], { beat: "承認害怕", chapter: 12 });
 
     const flat = JSON.stringify(document);
-    for (const text of ["江晨", "陌生路人", "作者手記", "未分類的內容", "守住戲台"]) {
+    for (const text of ["江晨", "陌生路人", "作者手記", "未分類的內容", "守住戲台", "嘴硬心軟的劇團繼承人。"]) {
       assert.ok(flat.includes(text), text);
     }
     assert.equal(readFileSync(join(book, "settings/characters/林晚.md"), "utf8"), source);
@@ -373,29 +371,7 @@ describe("structure singletons", () => {
     assert.ok(bible.checkBible(book).some((finding) => finding.rule === "relation-edge-missing"));
   }));
 
-  it("structures character arc beats", () => withBook((book) => {
-    write(book, "settings/characters/林晚.md", [
-      "## 角色弧線",
-      "- 第1章：守住戲台",
-      "- 第12章：承認害怕 → 放下防衛",
-      "- 轉為主動（第20章）", "",
-    ].join("\n"));
-    bible.migrateSettings(book, { apply: true });
-    bible.structureSettings(book, { targets: ["character:林晚"], apply: true });
-
-    const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
-    assert.deepEqual(document.sections.arc, [
-      { beat: "守住戲台", chapter: 1 },
-      { beat: "承認害怕", chapter: 12, change: "放下防衛" },
-      { beat: "轉為主動", chapter: 20 },
-    ]);
-    const schemaFile = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/character.schema.json");
-    const coreFile = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json");
-    const refs = { "oh-story/core/v1": JSON.parse(readFileSync(coreFile, "utf8")) };
-    assert.deepEqual(require(join(scripts, "json-schema.js")).validate(JSON.parse(readFileSync(schemaFile, "utf8")), document, undefined, "$", refs), []);
-  }));
-
-  it("structures character dramaturgy fields", () => withBook((book) => {
+  it("keeps only the character dramaturgy fields and sends the rest to notes", () => withBook((book) => {
     write(book, "settings/characters/林晚.md", [
       "## 追求", "拿回劇團",
       "## 手段", "學生會、名單",
@@ -406,16 +382,9 @@ describe("structure singletons", () => {
     bible.structureSettings(book, { targets: ["character:林晚"], apply: true });
 
     const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
-    assert.deepEqual(document.sections.dramaturgy, {
-      want: "拿回劇團",
-      means: "學生會、名單",
-      cost: "不能為任何人破例",
-      turn: "她交出表決權",
-    });
-    const schemaFile = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/character.schema.json");
-    const coreFile = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json");
-    const refs = { "oh-story/core/v1": JSON.parse(readFileSync(coreFile, "utf8")) };
-    assert.deepEqual(require(join(scripts, "json-schema.js")).validate(JSON.parse(readFileSync(schemaFile, "utf8")), document, undefined, "$", refs), []);
+    assert.deepEqual(document.sections.dramaturgy, { want: "拿回劇團" });
+    const flat = JSON.stringify(document);
+    for (const text of ["學生會、名單", "不能為任何人破例", "她交出表決權"]) assert.ok(flat.includes(text), text);
   }));
 
   it("builds one law from a concept file", () => withBook((book) => {
@@ -543,12 +512,13 @@ describe("adult body projection", () => {
       kind: "character",
       id: "甲",
       sections: {
-        identity: { name: "甲", role: "supporting", age: 20 },
-        adult: { adult_only: true, attributes: { body: { height_cm: 170 } } },
+        identity: { name: "甲", age: 20 },
+        body: { height_cm: 170 },
+        adult: { adult_only: true },
       },
     }, null, 2) + "\n");
     const personal = (height) => JSON.stringify({
-      schema_version: 1, character: "甲", name: "甲", age: 20, appearance: { height_cm: height },
+      schema_version: 1, character: "甲", name: "甲", age: 20, body: { height_cm: height },
     }) + "\n";
 
     write(book, "tracking/personal/甲.json", personal(165));

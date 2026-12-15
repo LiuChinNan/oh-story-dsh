@@ -64,7 +64,7 @@ describe("schema consistency", () => {
       }
     }
     assert.equal(
-      schemas.get("oh-story/chronicle/v1").$defs.Entry.properties.concept_id.$ref,
+      schemas.get("oh-story/chronicle/v1").$defs["Chronicle.Entry"].properties.concept_id.$ref,
       "oh-story/core/v1#/$defs/XTagId",
     );
     assert.equal(isXTagId("0123456789abcdef"), true);
@@ -96,7 +96,7 @@ describe("schema consistency", () => {
           for (const [name, prop] of Object.entries(child)) {
             if (prop && typeof prop.description === "string" && /x-tag/.test(prop.description)) {
               const ref = typeof prop.$ref === "string" ? prop.$ref.split("/").pop() : "";
-              if (ref !== "XTagId" && !allowed.has(id + " " + path + ".properties." + name)) {
+              if (!/XTagId$/.test(ref) && !allowed.has(id + " " + path + ".properties." + name)) {
                 findings.push(id + " " + path + ".properties." + name + " ref=" + (prop.$ref || prop.type));
               }
             }
@@ -118,8 +118,8 @@ describe("schema consistency", () => {
   });
 
   it("keeps the ledger and its projection on the same Position field names", () => {
-    const context = schemas.get("oh-story/tracking-context/v1").$defs.Position;
-    const state = schemas.get("oh-story/tracking-state/v1").$defs.Position;
+    const context = schemas.get("oh-story/tracking-context/v1").$defs["TrackingContext.Position"];
+    const state = schemas.get("oh-story/tracking-state/v1").$defs["TrackingState.Position"];
     assert.deepEqual(Object.keys(context.properties).sort(), Object.keys(state.properties).sort());
     // The ledger requires the chapter anchor; the projection may omit it, so they stay separate defs.
     assert.deepEqual(state.required, ["volume_start_chapter"]);

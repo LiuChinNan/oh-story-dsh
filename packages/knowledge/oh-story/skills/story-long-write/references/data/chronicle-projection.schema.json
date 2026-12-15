@@ -43,7 +43,7 @@
     "entries": {
       "type": "array",
       "items": {
-        "$ref": "oh-story/chronicle/v1#/$defs/Entry"
+        "$ref": "oh-story/chronicle/v1#/$defs/Chronicle.Entry"
       },
       "description": "落在範圍內的生效簿條目。"
     }

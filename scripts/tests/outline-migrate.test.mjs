@@ -77,7 +77,7 @@ describe("outline structure", () => {
     assert.equal(document.sections.chapter_list, "第 6 章：記者登門");
     assert.equal(document.sections.key_points[0].chapter_ref, "第 6 章");
     assert.equal(document.sections.key_points[0].chapter, undefined);
-    assert.equal(document.body, undefined);
+    assert.equal(document.md_body, undefined);
 
     const core = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "core.schema.json"), "utf8"));
     const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "volume-outline.schema.json"), "utf8"));
@@ -136,18 +136,18 @@ describe("outline structure", () => {
 
     const card = JSON.parse(readFileSync(join(book, "outline/chapter-001.json"), "utf8"));
     assert.equal(card.sections.goal, "拿到密信。");
-    assert.deepEqual(card.sections.beats, [{ beat: "發現密信", turn: false }, { beat: "被追", turn: true }]);
+    assert.deepEqual(card.sections.beats, [{ beat: "發現密信", is_turn: false }, { beat: "被追", is_turn: true }]);
     assert.deepEqual(card.sections.emotion, { start: "不安" });
     assert.deepEqual(card.sections.foreshadow, [{ promise_id: "F001", action: "plant", note: "埋" }]);
     assert.deepEqual(card.sections.word_range, { min: 2000, max: 2500 });
     assert.equal(card.sections.stop_point, "門外有人。");
 
     const plan = JSON.parse(readFileSync(join(book, "outline/storyboard-001.json"), "utf8"));
-    assert.deepEqual(plan.sections.scenes, [{ viewpoint_id: "character:林晚", goal: "她在戲台找到信" }]);
+    assert.deepEqual(plan.sections.scenes, [{ viewpoint_id: "character:林晚", want: "她在戲台找到信" }]);
     assert.deepEqual(plan.sections.reveal_order, ["先看到信", "再看到人"]);
     assert.equal(plan.sections.sound, "雨聲。");
     assert.deepEqual(plan.sections.cuts, ["信的特寫切到臉"]);
-    assert.match(plan.body, /路人/);
+    assert.match(plan.md_body, /路人/);
 
     const core = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "core.schema.json"), "utf8"));
     const refs = { "oh-story/core/v1": core };
@@ -195,7 +195,7 @@ describe("outline migrate", () => {
     for (const [kind, spec] of Object.entries(DOCUMENTS)) {
       const document = JSON.parse(readFileSync(join(book, spec.file), "utf8"));
       assert.equal(document.kind, kind);
-      assert.equal(document.body, SOURCES[`outline/${spec.file.split("/")[1].replace(".json", ".md")}`]);
+      assert.equal(document.md_body, SOURCES[`outline/${spec.file.split("/")[1].replace(".json", ".md")}`]);
       const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", spec.schema), "utf8"));
       assert.deepEqual(jsonSchema.validate(schema, document, undefined, "$", refs), [], kind);
     }
@@ -210,9 +210,9 @@ describe("outline migrate", () => {
     write(book, "outline/volume-01.md", "第二版\n");
 
     assert.equal(outline.migrateOutline(book)[0].action, "conflict");
-    assert.equal(JSON.parse(readFileSync(join(book, "outline/volume-01.json"), "utf8")).body, "第一版\n");
+    assert.equal(JSON.parse(readFileSync(join(book, "outline/volume-01.json"), "utf8")).md_body, "第一版\n");
 
     assert.equal(outline.migrateOutline(book, { apply: true, force: true })[0].action, "update");
-    assert.equal(JSON.parse(readFileSync(join(book, "outline/volume-01.json"), "utf8")).body, "第二版\n");
+    assert.equal(JSON.parse(readFileSync(join(book, "outline/volume-01.json"), "utf8")).md_body, "第二版\n");
   }));
 });

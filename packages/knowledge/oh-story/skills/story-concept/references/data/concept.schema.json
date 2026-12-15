@@ -25,7 +25,7 @@
       "description": "文件類別。"
     },
     "id": {
-      "$ref": "#/$defs/XTagId",
+      "$ref": "#/$defs/Concept.XTagId",
       "description": "概念名稱的 x-tag id，也是跨檔引用的共同鍵。"
     },
     "topic": {
@@ -59,21 +59,21 @@
     "accepted_items": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/Phase"
+        "$ref": "#/$defs/Concept.Phase"
       },
       "description": "已接受、會進編年史的 phase。"
     },
     "rejected_items": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/Phase"
+        "$ref": "#/$defs/Concept.Phase"
       },
       "description": "已否決的 phase；只留在概念檔，不進編年史。"
     },
     "current_proposal": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/Phase"
+        "$ref": "#/$defs/Concept.Phase"
       },
       "description": "候選、也會進編年史但標為候選的 phase。"
     },
@@ -87,17 +87,17 @@
     }
   },
   "$defs": {
-    "XTagId": {
+    "Concept.XTagId": {
       "type": "string",
       "pattern": "^[0-9a-f]{16}$",
       "description": "16 位小寫十六進位 x-tag id。"
     },
-    "StoryDate": {
+    "Concept.StoryDate": {
       "type": "string",
       "pattern": "^(?:\\d{4}|\\d{4}-\\d{2}|\\d{4}-Q[1-4]|\\d{4}-\\d{2}-\\d{2}|9999)$",
       "description": "故事內日期：YYYY、YYYY-MM、YYYY-QN、YYYY-MM-DD，或 9999 表示開放結束；0000 表示年份未定。"
     },
-    "Phase": {
+    "Concept.Phase": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -108,18 +108,18 @@
       "description": "一段時間窗與其效果；沒有 id，由時間範圍識別。",
       "properties": {
         "active_from": {
-          "$ref": "#/$defs/StoryDate",
+          "$ref": "#/$defs/Concept.StoryDate",
           "description": "開始生效的日期，可為 0000（年份未定），不可為 9999。"
         },
         "active_until": {
-          "$ref": "#/$defs/StoryDate",
+          "$ref": "#/$defs/Concept.StoryDate",
           "description": "失效日期，開放式用 9999，不可為 0000。"
         },
         "effects": {
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "#/$defs/Effect"
+            "$ref": "#/$defs/Concept.Effect"
           },
           "description": "這段時間內的效果清單。"
         },
@@ -130,7 +130,7 @@
         }
       }
     },
-    "Effect": {
+    "Concept.Effect": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -159,7 +159,7 @@
           "description": "別人知不知道。"
         },
         "apply": {
-          "$ref": "#/$defs/Apply",
+          "$ref": "#/$defs/Concept.Apply",
           "description": "把一個特質套到某個目標；純文字效果可省略。"
         },
         "effect_id": {
@@ -169,7 +169,7 @@
         }
       }
     },
-    "Apply": {
+    "Concept.Apply": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -188,20 +188,20 @@
           "description": "目標類別：角色、派閥或種族。"
         },
         "id": {
-          "$ref": "#/$defs/XTagId",
+          "$ref": "#/$defs/Concept.XTagId",
           "description": "目標的 x-tag id。"
         },
         "trait": {
-          "$ref": "#/$defs/XTagId",
+          "$ref": "#/$defs/Concept.XTagId",
           "description": "要套用的特質 x-tag id。"
         },
         "when": {
-          "$ref": "#/$defs/GrantCondition",
+          "$ref": "#/$defs/Concept.GrantCondition",
           "description": "套用條件：成立才把 trait 套到目標；不成立時只保留效果文字。"
         }
       }
     },
-    "GrantCondition": {
+    "Concept.GrantCondition": {
       "description": "授予條件：all／any／not 的遞迴組合，或一個 fact 比較。",
       "oneOf": [
         {
@@ -215,7 +215,7 @@
               "type": "array",
               "minItems": 1,
               "items": {
-                "$ref": "#/$defs/GrantCondition"
+                "$ref": "#/$defs/Concept.GrantCondition"
               },
               "description": "子條件清單，全部都要成立。"
             }
@@ -232,7 +232,7 @@
               "type": "array",
               "minItems": 1,
               "items": {
-                "$ref": "#/$defs/GrantCondition"
+                "$ref": "#/$defs/Concept.GrantCondition"
               },
               "description": "子條件清單，任一成立即可。"
             }
@@ -246,7 +246,7 @@
           "additionalProperties": false,
           "properties": {
             "not": {
-              "$ref": "#/$defs/GrantCondition",
+              "$ref": "#/$defs/Concept.GrantCondition",
               "description": "要被否定的條件。"
             }
           }

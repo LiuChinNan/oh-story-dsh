@@ -26,29 +26,25 @@
       ],
       "description": "識別碼，在同一類物件中唯一且穩定。"
     },
-    "body": {
-      "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
-    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "direction": {
-          "$ref": "#/$defs/Direction",
+          "$ref": "#/$defs/Premise.Direction",
           "description": "這一卷或這本書要走的方向，是排綱與選事件的判準。"
         },
         "selling_points": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/SellingPoint"
+            "$ref": "#/$defs/Premise.SellingPoint"
           },
           "description": "賣點：讀者為什麼要拿起這本書，一句一個。"
         },
         "benchmarks": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Benchmark"
+            "$ref": "#/$defs/Premise.Benchmark"
           },
           "description": "可以對照的作品，說明這本書向誰借節奏、又刻意不學誰。"
         },
@@ -57,15 +53,19 @@
           "description": "作者留下的備註，也是未對應內容的落腳處。"
         },
         "adult_profile": {
-          "$ref": "#/$defs/AdultProfile",
+          "$ref": "#/$defs/Premise.AdultProfile",
           "description": "書籍層級的成人向設定，記下分級、讀者、警告、同意模型與語言。"
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"
+    },
+    "md_body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     }
   },
   "$defs": {
-    "Audience": {
+    "Premise.Audience": {
       "enum": [
         "male",
         "female",
@@ -77,7 +77,7 @@
       ],
       "description": "這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。"
     },
-    "ContentRating": {
+    "Premise.ContentRating": {
       "enum": [
         "general",
         "r18",
@@ -85,7 +85,7 @@
       ],
       "description": "內容分級，決定工具是否顯示、是否要求年齡確認。值是有序的：general < r18 < explicit；explicit 隱含 18 禁。"
     },
-    "Direction": {
+    "Premise.Direction": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -94,7 +94,7 @@
           "description": "作品的類型標籤，決定讀者的期待與要兌現的爽點。"
         },
         "audience": {
-          "$ref": "#/$defs/Audience",
+          "$ref": "#/$defs/Premise.Audience",
           "description": "這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。"
         },
         "tone": {
@@ -102,12 +102,12 @@
           "description": "整體調性：讀者讀完應該有什麼感覺。"
         },
         "content_rating": {
-          "$ref": "#/$defs/ContentRating",
+          "$ref": "#/$defs/Premise.ContentRating",
           "description": "內容分級，決定工具是否顯示、是否要求年齡確認。"
         }
       }
     },
-    "SellingPoint": {
+    "Premise.SellingPoint": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -125,7 +125,7 @@
         }
       }
     },
-    "Benchmark": {
+    "Premise.Benchmark": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -143,7 +143,7 @@
         }
       }
     },
-    "AdultProfile": {
+    "Premise.AdultProfile": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -152,11 +152,11 @@
       ],
       "properties": {
         "content_rating": {
-          "$ref": "#/$defs/ContentRating",
+          "$ref": "#/$defs/Premise.ContentRating",
           "description": "分級：這本書的成人尺度；與 direction 共用同一個值集，不再各留一份。"
         },
         "audience": {
-          "$ref": "#/$defs/Audience",
+          "$ref": "#/$defs/Premise.Audience",
           "description": "這本書預設的讀者；與 direction 共用同一份值集，不再各留一份。"
         },
         "warnings": {

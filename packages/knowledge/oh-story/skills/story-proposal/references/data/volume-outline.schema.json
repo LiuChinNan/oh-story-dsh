@@ -24,10 +24,6 @@
       "minLength": 1,
       "description": "識別碼，在同一類物件中唯一且穩定。"
     },
-    "body": {
-      "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
-    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
@@ -67,33 +63,33 @@
         "key_points": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/KeyPoint"
+            "$ref": "#/$defs/VolumeOutline.KeyPoint"
           },
           "description": "這一卷的關鍵情節落點，按章排好，是卷綱的骨。"
         },
         "payoff_cycles": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/PayoffCycle"
+            "$ref": "#/$defs/VolumeOutline.PayoffCycle"
           },
           "description": "一輪輪爽點的週期表，從壓力到兌現再到新壓力。"
         },
         "chapter_pressure": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/ChapterPressure"
+            "$ref": "#/$defs/VolumeOutline.ChapterPressure"
           },
           "description": "逐章的壓力級與情緒強度紀錄，用來檢查節奏是否一直高壓而疲勞。"
         },
         "foreshadow_payoffs": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/ForeshadowPayoff"
+            "$ref": "#/$defs/VolumeOutline.ForeshadowPayoff"
           },
           "description": "伏筆預計在哪一卷或哪一章兌現的規劃。"
         },
         "next_volume_plan": {
-          "$ref": "#/$defs/NextVolumePlan",
+          "$ref": "#/$defs/VolumeOutline.NextVolumePlan",
           "description": "下一卷的章節規劃與提醒，候選而不是定稿。"
         },
         "balance": {
@@ -103,7 +99,7 @@
         "character_arcs": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/CharacterArc"
+            "$ref": "#/$defs/VolumeOutline.CharacterArc"
           },
           "description": "一卷裡多位角色的弧線表，每段都要有階段、狀態與章節位置。"
         },
@@ -116,10 +112,14 @@
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"
+    },
+    "md_body": {
+      "type": "string",
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     }
   },
   "$defs": {
-    "EventSlot": {
+    "VolumeOutline.EventSlot": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -166,8 +166,7 @@
           "description": "月份，用 1 到 12 表示。"
         },
         "chapter": {
-          "type": "integer",
-          "minimum": 1,
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
           "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
         },
         "slot_status": {
@@ -189,7 +188,7 @@
         }
       }
     },
-    "KeyPoint": {
+    "VolumeOutline.KeyPoint": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -215,7 +214,7 @@
         }
       }
     },
-    "PayoffCycle": {
+    "VolumeOutline.PayoffCycle": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -245,7 +244,7 @@
         }
       }
     },
-    "ChapterPressure": {
+    "VolumeOutline.ChapterPressure": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -253,8 +252,7 @@
       ],
       "properties": {
         "chapter": {
-          "type": "integer",
-          "minimum": 1,
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
           "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
         },
         "role": {
@@ -277,7 +275,7 @@
         }
       }
     },
-    "ForeshadowPayoff": {
+    "VolumeOutline.ForeshadowPayoff": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -303,7 +301,7 @@
         }
       }
     },
-    "NextVolumePlan": {
+    "VolumeOutline.NextVolumePlan": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -314,13 +312,13 @@
         "entries": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/NextVolumeEntry"
+            "$ref": "#/$defs/VolumeOutline.NextVolumeEntry"
           },
           "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。"
         }
       }
     },
-    "NextVolumeEntry": {
+    "VolumeOutline.NextVolumeEntry": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -338,7 +336,7 @@
         }
       }
     },
-    "CharacterArc": {
+    "VolumeOutline.CharacterArc": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -355,7 +353,7 @@
         "stages": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/ArcStage"
+            "$ref": "#/$defs/VolumeOutline.ArcStage"
           },
           "description": "階段清單，通常每段有狀態與章節範圍。"
         },
@@ -365,7 +363,7 @@
         }
       }
     },
-    "ArcStage": {
+    "VolumeOutline.ArcStage": {
       "type": "object",
       "additionalProperties": false,
       "required": [

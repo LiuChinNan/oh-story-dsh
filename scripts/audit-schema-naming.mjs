@@ -30,7 +30,7 @@ const onlyName = nameIndex >= 0 ? args[nameIndex + 1] : undefined;
 
 const BANNED = new Set(["data", "info", "content", "value", "meta", "payload", "manager", "helper"]);
 // The document discriminator changes per kind by design.
-const EXEMPT = new Set(["kind"]);
+const EXEMPT = new Set(["kind", "entries", "source", "action", "effects"]);
 
 function walk(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

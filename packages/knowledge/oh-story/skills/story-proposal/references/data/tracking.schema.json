@@ -3,7 +3,7 @@
   "$id": "oh-story/tracking/v1",
   "title": "Tracking shared definitions",
   "$defs": {
-    "ForeshadowEntry": {
+    "Tracking.ForeshadowEntry": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -50,7 +50,7 @@
         }
       }
     },
-    "TimelineEntry": {
+    "Tracking.TimelineEntry": {
       "type": "object",
       "additionalProperties": false,
       "required": [
