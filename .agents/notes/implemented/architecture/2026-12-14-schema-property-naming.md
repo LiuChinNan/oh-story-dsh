@@ -21,6 +21,7 @@ Status: Implemented
 - `volume-outline.$defs.KeyPoint.chapter` -> `chapter_ref`。型別仍是字串，因為它可以是單章、區間或清單；描述改成「章號引用」。舊 JSON 的 `chapter` 在結構化時搬到 `chapter_ref`。
 - `field-glossary.json` 新增 `item_type` 與 `chapter_ref` 兩個詞義；`chapter`、`role` 保留給其他正當用途。
 - 不做全域批次改名。`id`、`status`、`schema_version`、`action`、`adult`、`target`、`group`、`characters`、`counts`、`from`、`goal`、`cost`、`source`、`items`、`places`、`effects`、`identity`、`factions`、`event_id`、`entries`、`category`、`apply` 都維持原名。
+- 2026-12-15：`knowledge-report` 同一份文件內的一詞多義，依同一個判準改名。`TruthEvent.id`（事件 id）與 `CharacterKnowledge.id`（角色名）都叫 `id`，改為 `fact_id` 與 `character`；`CharacterKnowledge.source`（檔案路徑）與 `Unresolved.source`（來源位置）都叫 `source`，改為 `path` 與 `at`；`RevealedFact.text`（讀者描述）與 `Unresolved.text`（原始值）都叫 `text`，改為 `statement` 與 `raw`。頂層 `truth` 改 `facts`，因為 `truth` 已是 `Fact` 的真假值；`TruthEvent` 改 `FactEvent`；`RevealedFact` 改 `ReaderFact`，因為 `hidden` 裡放的是未揭示事實，舊名不誠實。
 
 ## Alternatives considered
 
@@ -48,3 +49,12 @@ pnpm verify
 ```
 
 全部通過：56 項 schema 相關測試、30 項 story-flow-state 測試，最後 `pnpm verify` 全綠。
+
+2026-12-15 的 `knowledge-report` 改名：
+
+```text
+pnpm test:knowledge-report
+node scripts/check-oh-story-schemas.mjs packages/knowledge/oh-story
+```
+
+`knowledge-report` 9 項測試全過；schema lint OK。

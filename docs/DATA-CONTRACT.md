@@ -81,8 +81,8 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 
 ## 七、成人向模板
 
-- 書級：`premise.adult_profile`，含 `rating`、`audience`、`warnings`、`consent_model`，以及唯一的門檻 `adult_only`。語言沿用書的 `spec_language`，不另存一份。
-- 角色：`character.adult`，唯一的門檻是 `adult_only`；年齡由 `identity.age` 與個人狀態 `age` 交叉驗證（時間跳躍後 state 可大於起點）。`attributes` 含 `body`、`sensitivity`、`cues`、`limits` 等；敏感度與線索每項都記 `awareness`；誰知道是 n-m，記在 `tracking-knowledge`／`tracking-secret`，`fact_id` 用 `sensitivity:<x-tag>/<part>` 或 `cue:<x-tag>/<id>` 定址；跨檔引用一律用 x-tag id，不用檔名或顯示名，逐章經驗記在 `tracking/personal` 的 `history`；`fetish` 走 `dynamic_traits` 的 `fetish` kind。
+- 書級：`premise.adult_profile`，含 `content_rating`、`audience`、`warnings`、`consent_model`，以及唯一的門檻 `adult_only`。語言沿用書的 `spec_language`，不另存一份。
+- 角色：`character.adult`，唯一的門檻是 `adult_only`；年齡由 `identity.age` 與個人狀態 `age` 交叉驗證（時間跳躍後 state 可大於起點）。`attributes` 含 `body`、`sensitivity`、`cues` 等，全書共用的硬界線記在 `adult_profile.limits`；敏感度與線索每項都記 `awareness`；誰知道是 n-m，記在 `tracking-knowledge`／`tracking-secret`，`fact_id` 用 `sensitivity:<x-tag>/<part>` 或 `cue:<x-tag>/<id>` 定址；跨檔引用一律用 x-tag id，不用檔名或顯示名，逐章經驗記在 `tracking/personal` 的 `history`；`fetish` 走 `dynamic_traits` 的 `fetish` kind。
 - 世界：`world.adult`，含 `legality`、`norms`、`places`、`institutions`；同意年齡不由世界設定調低，工具固定以 18 歲為硬門檻。
 - 術語：不另建 kind；成人術語是 story-sim trait catalog 的一員，`group` 以 `adult:` 開頭，`name` 是日文顯示名，`id` 是穩定英文鍵。
 - 章節：`chapter-card` 的 `beats[].adult` 記術語與感官，`sections.adult` 記同意、高潮、事後與警告；`cast` 就是參與者，不另存第二份名單。

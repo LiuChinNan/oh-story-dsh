@@ -72,7 +72,7 @@ const TIMELINE_KEY_ALIASES = {
 const INVALID_FILE_CHARS = /[<>:"/\\|?*\x00-\x1f]/;
 const FORESHADOW_ID = /^F\d{3,}$/;
 const SNAPSHOT_TEXT_FIELDS = ['identity', 'location', 'goal', 'state'];
-const SNAPSHOT_LIST_FIELDS = ['abilities_resources', 'relationships', 'knowledge', 'open_threads'];
+const SNAPSHOT_LIST_FIELDS = ['abilities_resources', 'relationships', 'beliefs', 'open_threads'];
 const EVENT_ID = /^E\d{3,}$/;
 const WINDOWS_RESERVED_NAMES = new Set([
   'CON', 'PRN', 'AUX', 'NUL',
@@ -99,7 +99,7 @@ const DRAFT_LIMITS = {
   'delta.result': 160,
   'character_changes[].change': 120,
   'foreshadow_changes[].summary': 120,
-  'timeline_events[].objective_fact / reader_knowledge': 160,
+  'timeline_events[].objective_fact / reader_belief': 160,
   'context.position.story_time / scene': 80,
   'character_snapshots.*.identity / location': 80,
   'character_snapshots.*.goal / state': 100,
@@ -618,7 +618,7 @@ function normalizeSnapshot(value, label) {
   }
   requireKnownKeys(
     snapshot,
-    new Set(['identity', 'location', 'goal', 'state', 'abilities_resources', 'relationships', 'knowledge', 'open_threads']),
+    new Set(['identity', 'location', 'goal', 'state', 'abilities_resources', 'relationships', 'beliefs', 'open_threads']),
     label
   );
   return {
@@ -632,7 +632,7 @@ function normalizeSnapshot(value, label) {
     relationships: cleanStringList(snapshot.relationships ?? [], `${label}.relationships`, {
       itemMaxBytes: SNAPSHOT_ITEM_MAX_BYTES,
     }),
-    knowledge: cleanStringList(snapshot.knowledge ?? [], `${label}.knowledge`, {
+    beliefs: cleanStringList(snapshot.beliefs ?? [], `${label}.beliefs`, {
       itemMaxBytes: SNAPSHOT_ITEM_MAX_BYTES,
     }),
     open_threads: cleanStringList(snapshot.open_threads ?? [], `${label}.open_threads`, {
@@ -673,7 +673,7 @@ function renderSnapshot(name, snapshot, throughChapter, revision) {
     '',
     ...section('能力与资源', snapshot.abilities_resources),
     ...section('关键关系', snapshot.relationships),
-    ...section('已知信息', snapshot.knowledge),
+    ...section('已知信息', snapshot.beliefs),
     ...section('未结事项', snapshot.open_threads),
   ];
   const payload = `${lines.join('\n').replace(/\s+$/, '')}\n`;
@@ -684,7 +684,7 @@ function renderSnapshot(name, snapshot, throughChapter, revision) {
     const counts = [
       ['能力与资源', snapshot.abilities_resources],
       ['关键关系', snapshot.relationships],
-      ['已知信息', snapshot.knowledge],
+      ['已知信息', snapshot.beliefs],
       ['未结事项', snapshot.open_threads],
     ]
       .map(([title, values]) => `${title} ${values.length} 项`)
@@ -816,7 +816,7 @@ function normalizeTimelineChange(value, label, { allowDelete, throughChapter }) 
   const event = withAliases(asMapping(value, label), TIMELINE_KEY_ALIASES);
   requireKnownKeys(
     event,
-    new Set(['action', 'id', 'story_time', 'objective_fact', 'reader_knowledge', 'reveal_status', 'reveal_chapter', 'characters']),
+    new Set(['action', 'id', 'story_time', 'objective_fact', 'reader_belief', 'reveal_status', 'reveal_chapter', 'characters']),
     label
   );
   const action = normalizeAction(event.action !== undefined ? event.action : 'upsert', `${label}.action`, { allowDelete });
@@ -849,7 +849,7 @@ function normalizeTimelineChange(value, label, { allowDelete, throughChapter }) 
     id: identifier,
     story_time: cleanText(event.story_time, `${label}.story_time`, { maxBytes: 240 }),
     objective_fact: cleanText(event.objective_fact, `${label}.objective_fact`, { maxBytes: 480 }),
-    reader_knowledge: cleanText(event.reader_knowledge, `${label}.reader_knowledge`, { maxBytes: 480 }),
+    reader_belief: cleanText(event.reader_belief, `${label}.reader_belief`, { maxBytes: 480 }),
     reveal_status: revealStatus,
     reveal_chapter: revealChapter,
     characters: cleanStringList(event.characters ?? [], `${label}.characters`, { maximum: 12, itemMaxBytes: 120 }),
@@ -865,7 +865,7 @@ function normalizeTimelineState(value, lastChapter) {
     requireKnownKeys(
       event,
       new Set([
-        'id', 'story_time', 'objective_fact', 'reader_knowledge', 'reveal_status', 'reveal_chapter',
+        'id', 'story_time', 'objective_fact', 'reader_belief', 'reveal_status', 'reveal_chapter',
         'characters', 'first_recorded_chapter', 'updated_chapter',
       ]),
       `tracking state.timeline.${identifier}`
@@ -915,9 +915,9 @@ function renderTimelineViews(events, revision) {
     const objective = event.objective_fact + (characters ? `（涉及：${characters}）` : '');
     authorLines.push(
       `| ${identifier} | 第${event.first_recorded_chapter}章 | ${event.story_time} | ${objective} | ` +
-        `${event.reader_knowledge} | ${event.reveal_status} | ${reveal} |`
+        `${event.reader_belief} | ${event.reveal_status} | ${reveal} |`
     );
-    readerLines.push(`| ${identifier} | ${event.reader_knowledge} | 第${event.updated_chapter}章 |`);
+    readerLines.push(`| ${identifier} | ${event.reader_belief} | 第${event.updated_chapter}章 |`);
   }
   const author = `${authorLines.join('\n')}\n`;
   const reader = `${readerLines.join('\n')}\n`;
@@ -1172,7 +1172,7 @@ function renderDelta(chapter, title, delta, coreNames) {
       } else {
         lines.push(
           `- ${item.id}｜${item.story_time}｜事实：${item.objective_fact}｜` +
-            `读者：${item.reader_knowledge}｜${item.reveal_status}`
+            `读者：${item.reader_belief}｜${item.reveal_status}`
         );
       }
     }
@@ -1368,7 +1368,7 @@ function overlayEntryFiles(project, document) {
       id: identifier,
       story_time: sections.at?.story_time ?? '',
       objective_fact: sections.fact ?? '',
-      reader_knowledge: sections.reader?.knowledge ?? '',
+      reader_belief: sections.reader?.belief ?? '',
       reveal_status: REVEAL_STATUS_BACK[sections.reader?.reveal_status] ?? '未揭示',
       reveal_chapter: sections.reader?.reveal_chapter ?? null,
       characters: (sections.participants ?? []).map((ref) => String(ref).slice(String(ref).indexOf(':') + 1)),
@@ -1838,7 +1838,7 @@ function renderSnapshotDocument(name, snapshot, state) {
       state: snapshot.state,
       abilities_resources: snapshot.abilities_resources,
       relationships: snapshot.relationships,
-      knowledge: snapshot.knowledge,
+      beliefs: snapshot.beliefs,
       open_threads: snapshot.open_threads,
       header,
     },
@@ -1883,7 +1883,7 @@ function renderEventDocument(identifier, event) {
       reader: {
         reveal_status: REVEAL_STATUS[event.reveal_status] ?? 'hidden',
         reveal_chapter: event.reveal_chapter,
-        knowledge: event.reader_knowledge,
+        belief: event.reader_belief,
       },
       updated_at: { chapter: event.updated_chapter },
     },
@@ -2027,7 +2027,7 @@ function warnEmptiedSnapshots(previousCharacters, updatedSnapshots, warningsOut 
   const labels = {
     abilities_resources: '能力与资源',
     relationships: '关键关系',
-    knowledge: '已知信息',
+    beliefs: '已知信息',
   };
   for (const [name, updated] of Object.entries(updatedSnapshots)) {
     const previous = previousCharacters[name];
@@ -2470,7 +2470,7 @@ function entryShapes(chapter) {
       id: 'E012',
       story_time: '故事内时间',
       objective_fact: '客观发生了什么',
-      reader_knowledge: '读者此刻知道/以为什么',
+      reader_belief: '读者此刻知道/以为什么',
       reveal_status: REVEAL_STATUSES.join('|'),
       reveal_chapter: `已揭示或部分揭示时写揭示章的整数（不晚于 ${chapter}），未揭示写 null`,
       characters: ['角色名'],

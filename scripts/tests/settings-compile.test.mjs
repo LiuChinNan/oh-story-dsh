@@ -36,21 +36,21 @@ function concept(over = {}) {
     schema_version: 1,
     kind: "concept",
     id: "0123456789abcdef",
-    class: "母權社會",
+    topic: "母權社會",
     name: "氏族制度",
     accepted_items: [{
-      from: "2029-04-17",
-      to: "9999",
+      active_from: "2029-04-17",
+      active_until: "9999",
       effects: [{
         effect_id: "E1",
         text: "氏族主母位階受三要素影響。",
         awareness: "known",
         visibility: "secret",
-        apply: { target: "character", id: "fedcba9876543210", trait: "0011223344556677" },
+        apply: { target_kind: "character", id: "fedcba9876543210", trait: "0011223344556677" },
       }],
     }],
-    current_proposal: [{ from: "2029-05", to: "2029-06", effects: [{ text: "候選效果" }] }],
-    rejected_items: [{ from: "2029-01", to: "2029-02", effects: [{ text: "不要這個" }] }],
+    current_proposal: [{ active_from: "2029-05", active_until: "2029-06", effects: [{ text: "候選效果" }] }],
+    rejected_items: [{ active_from: "2029-01", active_until: "2029-02", effects: [{ text: "不要這個" }] }],
     ...over,
   };
 }
@@ -59,9 +59,9 @@ function seed(book) {
   writeJson(book, "settings/world/concept/母權社會_0000_氏族制度.json", concept());
   writeJson(book, "settings/world/concept/蟻后教_0000_赤備眾.json", concept({
     id: "fedcba9876543210",
-    class: "蟻后教",
+    topic: "蟻后教",
     name: "赤備眾",
-    accepted_items: [{ from: "2029-04-01", to: "2029-12-31", effects: [{ text: "赤備眾成立。" }] }],
+    accepted_items: [{ active_from: "2029-04-01", active_until: "2029-12-31", effects: [{ text: "赤備眾成立。" }] }],
     current_proposal: [],
     rejected_items: [],
   }));
@@ -93,21 +93,21 @@ describe("settings-compile compile", () => {
 
     const social = JSON.parse(readFileSync(join(book, "settings/world/母權社會.json"), "utf8"));
     assert.equal(social.kind, "class-chronicle");
-    assert.deepEqual(social.entries.map((entry) => entry.from), ["2029-04-17", "2029-05"]);
+    assert.deepEqual(social.entries.map((entry) => entry.active_from), ["2029-04-17", "2029-05"]);
     assert.equal(social.entries.some((entry) => entry.text === "不要這個"), false);
-    assert.deepEqual(social.entries[0].apply, { target: "character", id: "fedcba9876543210", trait: "0011223344556677" });
+    assert.deepEqual(social.entries[0].apply, { target_kind: "character", id: "fedcba9876543210", trait: "0011223344556677" });
 
     const chronicle = JSON.parse(readFileSync(join(book, "settings/world/YEAR_MON_DATE.json"), "utf8"));
     assert.equal(chronicle.kind, "chronicle");
-    assert.deepEqual(chronicle.entries.map((entry) => entry.from), ["2029-04-01", "2029-04-17", "2029-05"]);
+    assert.deepEqual(chronicle.entries.map((entry) => entry.active_from), ["2029-04-01", "2029-04-17", "2029-05"]);
     assert.equal(existsSync(join(book, ".story/settings-log")), false);
   }));
 
   it("reads a legacy concept that still uses the old field names", () => withBook((book) => {
     writeJson(book, "settings/world/concept/母權社會_0000_氏族制度.json", {
-      schema_version: 1, kind: "concept", id: "0123456789abcdef", class: "母權社會", name: "氏族制度",
+      schema_version: 1, kind: "concept", id: "0123456789abcdef", topic: "母權社會", name: "氏族制度",
       source_refs: ["舊稿"],
-      accepted: [{ from: "2029-04-17", to: "9999", effects: [{ text: "舊名效果" }] }],
+      accepted: [{ active_from: "2029-04-17", active_until: "9999", effects: [{ text: "舊名效果" }] }],
       candidate: [], rejected: [],
     });
     const result = compile.compile(book);
@@ -122,15 +122,15 @@ describe("settings-compile compile", () => {
     const trait = "0011223344556677";
     writeJson(book, "settings/world/concept/事件_0000_條件效果.json", concept({
       id: source,
-      class: "事件",
+      topic: "事件",
       name: "條件效果",
       accepted_items: [{
-        from: "2029-04-01",
-        to: "9999",
+        active_from: "2029-04-01",
+        active_until: "9999",
         effects: [{
           text: "得到特質",
           apply: {
-            target: "character",
+            target_kind: "character",
             id: target,
             trait,
             when: { all: [{ field: "gender", op: "eq", expected: "female" }, { field: "age", op: "gt", expected: 20 }] },
@@ -142,7 +142,7 @@ describe("settings-compile compile", () => {
     }));
     writeJson(book, "settings/world/concept/角色_0000_林晚.json", concept({
       id: target,
-      class: "角色",
+      topic: "角色",
       name: "林晚",
       accepted_items: [],
       current_proposal: [],
@@ -152,7 +152,7 @@ describe("settings-compile compile", () => {
     compile.compile(book);
     const read = () => JSON.parse(readFileSync(join(book, "settings/world/YEAR_MON_DATE.json"), "utf8"))
       .entries.find((entry) => entry.text === "得到特質");
-    assert.deepEqual(read().apply, { target: "character", id: target, trait });
+    assert.deepEqual(read().apply, { target_kind: "character", id: target, trait });
 
     writeText(book, "settings/characters/林晚.md", "---\nname: 林晚\ngender: male\nage: 21\n---\n");
     compile.compile(book);
@@ -166,16 +166,16 @@ describe("settings-compile compile", () => {
   it("rejects an unknown fact in an apply condition", () => withBook((book) => {
     writeJson(book, "settings/world/concept/事件_0000_條件效果.json", concept({
       accepted_items: [{
-        from: "2029-04-01",
-        to: "9999",
-        effects: [{ text: "得到特質", apply: { target: "character", id: "fedcba9876543210", trait: "0011223344556677", when: { field: "height", op: "gt", expected: 160 } } }],
+        active_from: "2029-04-01",
+        active_until: "9999",
+        effects: [{ text: "得到特質", apply: { target_kind: "character", id: "fedcba9876543210", trait: "0011223344556677", when: { field: "height", op: "gt", expected: 160 } } }],
       }],
       current_proposal: [],
       rejected_items: [],
     }));
     writeJson(book, "settings/world/concept/角色_0000_林晚.json", concept({
       id: "fedcba9876543210",
-      class: "角色",
+      topic: "角色",
       name: "林晚",
       accepted_items: [],
       current_proposal: [],
@@ -192,8 +192,8 @@ describe("settings-compile compile", () => {
     assert.equal(result.entries, 3);
     const projection = JSON.parse(readFileSync(join(book, "outline/volume-01.chronicle.json"), "utf8"));
     assert.equal(projection.kind, "chronicle-projection");
-    assert.deepEqual(projection.range, { from: "2029-05", to: "2029-12" });
-    assert.deepEqual(projection.entries.map((entry) => entry.from), ["2029-04-01", "2029-04-17", "2029-05"]);
+    assert.deepEqual(projection.range, { active_from: "2029-05", active_until: "2029-12" });
+    assert.deepEqual(projection.entries.map((entry) => entry.active_from), ["2029-04-01", "2029-04-17", "2029-05"]);
   }));
 
   it("rejects a reversed range", () => withBook((book) => {
@@ -216,7 +216,7 @@ describe("settings-compile check", () => {
     seed(book);
     compile.compile(book);
     writeJson(book, "settings/world/concept/母權社會_0000_氏族制度.json", concept({
-      accepted_items: [{ from: "2029-07", to: "9999", effects: [{ text: "改過的效果" }] }],
+      accepted_items: [{ active_from: "2029-07", active_until: "9999", effects: [{ text: "改過的效果" }] }],
     }));
     const report = compile.check(book);
     assert.equal(report.ok, false);
@@ -238,8 +238,8 @@ describe("settings-compile check", () => {
 
   it("rejects a phase whose from is later than to", () => withBook((book) => {
     writeJson(book, "settings/world/concept/壞_0000_範圍.json", concept({
-      accepted_items: [{ from: "2029-12", to: "2029-01", effects: [{ text: "反向" }] }],
+      accepted_items: [{ active_from: "2029-12", active_until: "2029-01", effects: [{ text: "反向" }] }],
     }));
-    assert.throws(() => compile.check(book), /from 晚於 to/);
+    assert.throws(() => compile.check(book), /active_from 晚於 active_until/);
   }));
 });

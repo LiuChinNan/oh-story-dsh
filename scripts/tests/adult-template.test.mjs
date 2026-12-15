@@ -41,10 +41,10 @@ describe("adult template: character gate", () => {
     assert.ok(errorsOf(character, characterWith({ adult_only: false })).length > 0);
   });
 
-  it("accepts attributes with aware senses and limits", () => {
+  it("accepts attributes with aware senses; limits moved to the book profile", () => {
     assert.deepEqual(errorsOf(character, characterWith({
       adult_only: true,
-      attributes: { sensitivity: [{ id: "neck", level: 70, awareness: "known" }], cues: [{ id: "c1", kind: "excitation", text: "耳邊低語" }], limits: ["暴力"] },
+      attributes: { sensitivity: [{ id: "neck", level: 70, awareness: "known" }], cues: [{ id: "c1", kind: "excitation", text: "耳邊低語" }] },
     })), []);
   });
 });

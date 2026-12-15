@@ -9,7 +9,7 @@
     "schema_version",
     "kind",
     "id",
-    "class",
+    "topic",
     "name",
     "accepted_items",
     "current_proposal",
@@ -28,7 +28,7 @@
       "$ref": "#/$defs/XTagId",
       "description": "概念名稱的 x-tag id，也是跨檔引用的共同鍵。 / The x-tag id of the concept name, the shared key across files."
     },
-    "class": {
+    "topic": {
       "type": "string",
       "minLength": 1,
       "description": "分類詞，也是編譯後的分類檔名，例如母權社會。 / The class word, also the compiled class file name, such as 母權社會."
@@ -101,19 +101,19 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "from",
-        "to",
+        "active_from",
+        "active_until",
         "effects"
       ],
       "description": "一段時間窗與其效果；沒有 id，由時間範圍識別。 / A time window and its effects, identified by its range rather than an id.",
       "properties": {
-        "from": {
+        "active_from": {
           "$ref": "#/$defs/StoryDate",
-          "description": "開始日期，可為 0000（年份未定），不可為 9999。 / The start date, possibly 0000, never 9999."
+          "description": "開始生效的日期，可為 0000（年份未定），不可為 9999。 / The date the effect starts, possibly 0000, never 9999."
         },
-        "to": {
+        "active_until": {
           "$ref": "#/$defs/StoryDate",
-          "description": "結束日期，開放式用 9999，不可為 0000。 / The end date, 9999 when open, never 0000."
+          "description": "失效日期，開放式用 9999，不可為 0000。 / The date the effect stops, 9999 when open, never 0000."
         },
         "effects": {
           "type": "array",
@@ -173,13 +173,13 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "target",
+        "target_kind",
         "id",
         "trait"
       ],
       "description": "效果的結構化套用：目標類別、目標 x-tag id、特質 x-tag id。 / The structured application: target kind, target x-tag id and trait x-tag id.",
       "properties": {
-        "target": {
+        "target_kind": {
           "enum": [
             "character",
             "faction",

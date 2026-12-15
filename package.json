@@ -47,6 +47,7 @@
     "test:adult-template": "node --test scripts/tests/adult-template.test.mjs",
     "test:adult-contract": "node --test scripts/tests/adult-contract.test.mjs",
     "test:knowledge-report": "node --test scripts/tests/knowledge-report.test.mjs",
+    "test:knowledge": "node --test scripts/tests/knowledge-schema.test.mjs",
     "test:artifact-migrate": "node --test scripts/tests/artifact-migrate.test.mjs",
     "test:md-heading": "node --test scripts/tests/md-heading-levels.test.mjs",
     "test:settings-compile": "node --test scripts/tests/settings-compile.test.mjs",

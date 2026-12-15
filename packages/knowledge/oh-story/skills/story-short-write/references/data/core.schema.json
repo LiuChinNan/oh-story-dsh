@@ -3938,9 +3938,9 @@
           "type": "string",
           "description": "範例值，用來說明格式，不參與驗證。 / An example value, showing the shape without taking part in validation."
         },
-        "rating": {
+        "explicitness": {
           "type": "string",
-          "description": "分級：一般向或成人向，決定誰能看到。 / The rating: general or adult, deciding who may see it."
+          "description": "聲音表演的露骨程度，例如含蓄、直白或淫語；書的整體分級記在 content_rating。 / How explicit the vocal performance is, such as restrained, direct or explicit; the book-level rating lives in content_rating."
         }
       }
     },
@@ -4064,7 +4064,7 @@
     "CharacterAdultAttributes": {
       "type": "object",
       "additionalProperties": false,
-      "description": "成人向的慢變設定：身體、界線、線索與註記。會隨章節改變的項目放 dynamic_traits。 / Slow-changing adult settings: body, limits, cues and notes. Things that change per chapter belong in dynamic_traits.",
+      "description": "成人向的慢變設定：身體、敏感度、線索與註記。全書共用的硬界線記在 premise 的 adult_profile。會隨章節改變的項目放 dynamic_traits。 / Slow-changing adult settings: body, sensitivity, cues and notes. Hard lines shared by the whole book live in adult_profile on premise. Things that change per chapter belong in dynamic_traits.",
       "properties": {
         "body": {
           "$ref": "#/$defs/CharacterBodyProfile",
@@ -4083,13 +4083,6 @@
             "$ref": "#/$defs/CharacterCueEntry"
           },
           "description": "勾起或抑制慾望的線索，每項記本人是否知道，以及誰能察覺。 / Cues that arouse or inhibit desire, each recording whether the character knows it and who can perceive it."
-        },
-        "limits": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "作者或角色畫下的硬界線，越過就不是同一個故事。 / Hard lines drawn by the author or the character, beyond which it is a different story."
         },
         "intimacy_profile_id": {
           "type": "string",

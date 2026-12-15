@@ -513,16 +513,16 @@ describe("adult template", () => {
       schema_version: 1,
       kind: "premise",
       id: null,
-      sections: { adult_profile: { rating: "r18", adult_only: true, warnings: ["explicit_sexual_content"] } },
+      sections: { adult_profile: { content_rating: "r18", adult_only: true, warnings: ["explicit_sexual_content"] } },
     };
     assert.deepEqual(jsonSchema.validate(premise, profile), []);
     assert.ok(jsonSchema.validate(premise, {
       ...profile,
-      sections: { adult_profile: { rating: "r18", adult_only: false } },
+      sections: { adult_profile: { content_rating: "r18", adult_only: false } },
     }).length > 0);
     assert.ok(jsonSchema.validate(premise, {
       ...profile,
-      sections: { adult_profile: { rating: "r18", all_actors_adult: true } },
+      sections: { adult_profile: { content_rating: "r18", all_actors_adult: true } },
     }).length > 0);
   });
 });

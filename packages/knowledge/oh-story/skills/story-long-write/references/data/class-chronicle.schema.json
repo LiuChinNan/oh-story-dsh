@@ -7,7 +7,7 @@
   "required": [
     "schema_version",
     "kind",
-    "class",
+    "topic",
     "category",
     "entries"
   ],
@@ -20,7 +20,7 @@
       "const": "class-chronicle",
       "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
     },
-    "class": {
+    "topic": {
       "type": "string",
       "minLength": 1,
       "description": "分類詞，也是這個檔案的名字。 / The class word, also the name of this file."

@@ -32,31 +32,44 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "character_id": {
+        "holder_id": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "角色在設定層的穩定 id，正文與關係都指向它。 / The stable id of a character in the setting layer, which prose and relations both point to."
+          "description": "相信這件事的持有者，例如 character:<id> 或 faction:<id>；勢力也能持有認知。 / The holder that believes it, such as character:<id> or faction:<id>; a faction can hold knowledge too."
         },
         "fact_id": {
           "type": "string",
           "minLength": 1,
           "description": "事實的穩定 id，讓知識、秘密與事件互相指向。 / The stable id of a fact, letting knowledge, secrets and events point at it."
         },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "description": "認知的命題原文；有穩定 id 時改用 fact_id 指向共用事實。 / The proposition known, as written; when a stable id exists, point at the shared fact with fact_id instead."
+        },
+        "state": {
+          "$ref": "oh-story/knowledge/v1#/$defs/BeliefState",
+          "description": "認知程度；比 belief 布林更能表達懷疑與相信錯的版本。 / How much is known; it expresses doubt and believing a wrong version better than the belief boolean."
+        },
+        "confidence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "持有者對此認知有多確定，0 到 100。 / How sure the holder is, 0 to 100."
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Ref"
+          },
+          "description": "支持這個認知的章節或文件。 / Chapters or documents supporting this belief."
+        },
         "learned_at": {
           "$ref": "oh-story/core/v1#/$defs/ChapterTime",
           "description": "角色得知某件事的時間點，通常包含章與故事時間。 / When a character learned something, usually a chapter plus story time."
         },
-        "source": {
-          "enum": [
-            "witness",
-            "told",
-            "document",
-            "deduced"
-          ],
-          "description": "資料或事件的來源，可以是檔案、章節或外部工具。 / The source of data or an event, which may be a file, a chapter or an external tool."
-        },
-        "belief": {
-          "type": "boolean",
-          "description": "false 表示角色相信的是錯誤版本"
+        "learned_from": {
+          "$ref": "oh-story/knowledge/v1#/$defs/BeliefSource",
+          "description": "認知從哪裡來：目睹、被告知、文件、推理、被騙或自行假設。 / Where the knowledge came from: witness, telling, document, deduction, deception or assumption."
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",

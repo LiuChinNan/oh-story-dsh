@@ -65,6 +65,26 @@
     }
   },
   "$defs": {
+    "Audience": {
+      "enum": [
+        "male",
+        "female",
+        "general",
+        "ya",
+        "bl",
+        "gl",
+        "mixed"
+      ],
+      "description": "這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。 / The intended reader, which decides tone, address and how emotion is paid off."
+    },
+    "ContentRating": {
+      "enum": [
+        "general",
+        "r18",
+        "explicit"
+      ],
+      "description": "內容分級，決定工具是否顯示、是否要求年齡確認。值是有序的：general < r18 < explicit；explicit 隱含 18 禁。 / The content rating, deciding whether tools display it and whether an age check is required. The values are ordered: general < r18 < explicit; explicit implies adult-only."
+    },
     "Direction": {
       "type": "object",
       "additionalProperties": false,
@@ -74,13 +94,7 @@
           "description": "作品的類型標籤，決定讀者的期待與要兌現的爽點。 / The genre label, which sets reader expectations and the payoffs to deliver."
         },
         "audience": {
-          "enum": [
-            "male",
-            "female",
-            "general",
-            "ya",
-            "bl"
-          ],
+          "$ref": "#/$defs/Audience",
           "description": "這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。 / The intended reader, which decides tone, address and how emotion is paid off."
         },
         "tone": {
@@ -88,10 +102,7 @@
           "description": "整體調性：讀者讀完應該有什麼感覺。 / The overall tone: what the reader should feel after reading."
         },
         "content_rating": {
-          "enum": [
-            "general",
-            "r18"
-          ],
+          "$ref": "#/$defs/ContentRating",
           "description": "內容分級，決定工具是否顯示、是否要求年齡確認。 / The content rating, deciding whether tools display it and whether an age check is required."
         }
       }
@@ -136,27 +147,17 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "rating",
+        "content_rating",
         "adult_only"
       ],
       "properties": {
-        "rating": {
-          "enum": [
-            "r18",
-            "explicit"
-          ],
-          "description": "分級：一般向或成人向，決定誰能看到。 / The rating: general or adult, deciding who may see it."
+        "content_rating": {
+          "$ref": "#/$defs/ContentRating",
+          "description": "分級：這本書的成人尺度；與 direction 共用同一個值集，不再各留一份。 / The rating: this book's adult level; it shares one value set with direction instead of keeping a second copy."
         },
         "audience": {
-          "enum": [
-            "male",
-            "female",
-            "general",
-            "bl",
-            "gl",
-            "mixed"
-          ],
-          "description": "這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。 / The intended reader, which decides tone, address and how emotion is paid off."
+          "$ref": "#/$defs/Audience",
+          "description": "這本書預設的讀者；與 direction 共用同一份值集，不再各留一份。 / The intended reader; it shares one value set with direction instead of keeping a second copy."
         },
         "warnings": {
           "type": "array",
@@ -164,6 +165,13 @@
             "type": "string"
           },
           "description": "要提醒讀者的內容警告，例如尺度、暴力或敏感題材。 / Content warnings for the reader, such as rating, violence or sensitive themes."
+        },
+        "limits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "全書共用的硬界線，越過就不是同一個故事；不再每個角色各存一份。 / Hard lines shared by the whole book, beyond which it is a different story; they are no longer stored per character."
         },
         "consent_model": {
           "enum": [

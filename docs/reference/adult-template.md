@@ -10,12 +10,16 @@
 - 說明：書籍層級的成人向設定，記下分級、讀者、警告、同意模型與語言。 / The book-level adult profile: rating, audience, warnings, consent model and language.
 
 - 型別：#/$defs/AdultProfile：書籍層級的成人向設定，記下分級、讀者、警告、同意模型與語言。 / The book-level adult profile: rating, audience, warnings, consent model and language.
-  - `rating`（必填）：enum: r18 | explicit
-    - 說明：分級：一般向或成人向，決定誰能看到。 / The rating: general or adult, deciding who may see it.
-  - `audience`（選填）：enum: male | female | general | bl | gl | mixed
-    - 說明：這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。 / The intended reader, which decides tone, address and how emotion is paid off.
+  - `content_rating`（必填）：$ref #/$defs/ContentRating
+    - 型別：#/$defs/ContentRating：分級：這本書的成人尺度；與 direction 共用同一個值集，不再各留一份。 / The rating: this book's adult level; it shares one value set with direction instead of keeping a second copy.
+      - 說明：內容分級，決定工具是否顯示、是否要求年齡確認。值是有序的：general < r18 < explicit；explicit 隱含 18 禁。 / The content rating, deciding whether tools display it and whether an age check is required. The values are ordered: general < r18 < explicit; explicit implies adult-only.
+  - `audience`（選填）：$ref #/$defs/Audience
+    - 型別：#/$defs/Audience：這本書預設的讀者；與 direction 共用同一份值集，不再各留一份。 / The intended reader; it shares one value set with direction instead of keeping a second copy.
+      - 說明：這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。 / The intended reader, which decides tone, address and how emotion is paid off.
   - `warnings`（選填）：array, items string
     - 說明：要提醒讀者的內容警告，例如尺度、暴力或敏感題材。 / Content warnings for the reader, such as rating, violence or sensitive themes.
+  - `limits`（選填）：array, items string
+    - 說明：全書共用的硬界線，越過就不是同一個故事；不再每個角色各存一份。 / Hard lines shared by the whole book, beyond which it is a different story; they are no longer stored per character.
   - `consent_model`（選填）：enum: negotiated | dubious | nonconsent_fiction
     - 說明：整本書預設的同意模型，用來讓讀者知道會遇到哪種敘事。 / The default consent model of the book, telling the reader what kind of narrative to expect.
   - `adult_only`（必填）：const true

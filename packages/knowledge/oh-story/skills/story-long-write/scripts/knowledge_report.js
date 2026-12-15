@@ -6,7 +6,7 @@
  *
  * Sources (first version, character only):
  *   - tracking/_tracking-state.json: timeline events (truth, reader reveal)
- *     and character snapshots (knowledge).
+ *     and character snapshots (beliefs).
  * It never writes a file. Settings, world and materialized tracking-*.json
  * documents are deliberately out of scope until the projection is trusted.
  *
@@ -53,41 +53,41 @@ function buildReport(state, chapter, sources = {}) {
   const unresolved = [];
   const timeline = isObject(state.timeline) ? state.timeline : {};
   if (state.timeline !== undefined && !isObject(state.timeline)) {
-    unresolved.push({ source: 'timeline', reason: '不是物件', text: textOf(state.timeline) });
+    unresolved.push({ at: 'timeline', reason: '不是物件', raw: textOf(state.timeline) });
   }
 
   const rows = [];
   for (const [key, raw] of Object.entries(timeline)) {
     if (!isObject(raw)) {
-      unresolved.push({ source: `timeline.${key}`, reason: '不是物件', text: textOf(raw) });
+      unresolved.push({ at: `timeline.${key}`, reason: '不是物件', raw: textOf(raw) });
       continue;
     }
     const first = isInt(raw.first_recorded_chapter) ? raw.first_recorded_chapter : null;
     if (first !== null && first > chapter) continue;
     const fact = typeof raw.objective_fact === 'string' ? raw.objective_fact.trim() : '';
     if (!fact) {
-      unresolved.push({ source: `timeline.${key}.objective_fact`, reason: '不是文字或為空', text: textOf(raw.objective_fact ?? '') });
+      unresolved.push({ at: `timeline.${key}.objective_fact`, reason: '不是文字或為空', raw: textOf(raw.objective_fact ?? '') });
     }
     let characters = [];
     if (Array.isArray(raw.characters)) {
       characters = raw.characters.filter((item) => typeof item === 'string');
     } else if (raw.characters !== undefined) {
-      unresolved.push({ source: `timeline.${key}.characters`, reason: '不是陣列', text: textOf(raw.characters) });
+      unresolved.push({ at: `timeline.${key}.characters`, reason: '不是陣列', raw: textOf(raw.characters) });
     }
     rows.push({
-      id: typeof raw.id === 'string' && raw.id ? raw.id : key,
+      fact_id: typeof raw.id === 'string' && raw.id ? raw.id : key,
       fact,
       story_time: typeof raw.story_time === 'string' ? raw.story_time : null,
       revealed_at: isInt(raw.reveal_chapter) ? raw.reveal_chapter : null,
       characters,
       reveal_status: typeof raw.reveal_status === 'string' ? raw.reveal_status : null,
-      reader_text: typeof raw.reader_knowledge === 'string' && raw.reader_knowledge.trim() ? raw.reader_knowledge.trim() : fact,
+      reader_text: typeof raw.reader_belief === 'string' && raw.reader_belief.trim() ? raw.reader_belief.trim() : fact,
     });
   }
-  rows.sort((left, right) => compare(left.id, right.id));
+  rows.sort((left, right) => compare(left.fact_id, right.fact_id));
 
-  const truth = rows.map(({ id, fact, story_time, revealed_at, characters }) => ({
-    id, fact, story_time, revealed_at, characters,
+  const facts = rows.map(({ fact_id, fact, story_time, revealed_at, characters }) => ({
+    fact_id, fact, story_time, revealed_at, characters,
   }));
 
   const known = [];
@@ -95,42 +95,42 @@ function buildReport(state, chapter, sources = {}) {
   for (const row of rows) {
     const revealed = (row.revealed_at !== null && row.revealed_at <= chapter)
       || (row.revealed_at === null && row.reveal_status === '已揭示');
-    const item = { id: row.id, text: row.reader_text };
+    const item = { fact_id: row.fact_id, statement: row.reader_text };
     (revealed ? known : hidden).push(item);
   }
 
   const characterKnowledge = [];
   if (state.characters !== undefined && !isObject(state.characters)) {
-    unresolved.push({ source: 'characters', reason: '不是物件', text: textOf(state.characters) });
+    unresolved.push({ at: 'characters', reason: '不是物件', raw: textOf(state.characters) });
   }
   for (const [name, raw] of Object.entries(isObject(state.characters) ? state.characters : {})) {
     if (!isObject(raw)) {
-      unresolved.push({ source: `characters.${name}`, reason: '不是物件', text: textOf(raw) });
+      unresolved.push({ at: `characters.${name}`, reason: '不是物件', raw: textOf(raw) });
       continue;
     }
-    const knowledge = [];
-    if (raw.knowledge !== undefined && !Array.isArray(raw.knowledge)) {
-      unresolved.push({ source: `characters.${name}.knowledge`, reason: '不是陣列', text: textOf(raw.knowledge) });
+    const beliefs = [];
+    if (raw.beliefs !== undefined && !Array.isArray(raw.beliefs)) {
+      unresolved.push({ at: `characters.${name}.beliefs`, reason: '不是陣列', raw: textOf(raw.beliefs) });
     }
-    (Array.isArray(raw.knowledge) ? raw.knowledge : []).forEach((item, index) => {
-      if (typeof item === 'string') knowledge.push(item);
-      else unresolved.push({ source: `characters.${name}.knowledge[${index}]`, reason: '不是文字', text: textOf(item) });
+    (Array.isArray(raw.beliefs) ? raw.beliefs : []).forEach((item, index) => {
+      if (typeof item === 'string') beliefs.push(item);
+      else unresolved.push({ at: `characters.${name}.beliefs[${index}]`, reason: '不是文字', raw: textOf(item) });
     });
     characterKnowledge.push({
-      id: name,
-      knowledge,
-      source: sources[name] ?? `_tracking-state.json#characters.${name}`,
+      character: name,
+      beliefs,
+      path: sources[name] ?? `_tracking-state.json#characters.${name}`,
       as_of_chapter: null,
     });
   }
-  characterKnowledge.sort((left, right) => compare(left.id, right.id));
-  unresolved.sort((left, right) => compare(left.source, right.source) || compare(left.reason, right.reason));
+  characterKnowledge.sort((left, right) => compare(left.character, right.character));
+  unresolved.sort((left, right) => compare(left.at, right.at) || compare(left.reason, right.reason));
 
   return {
     schema: SCHEMA_NAME,
     book_title: typeof state.book_title === 'string' && state.book_title ? state.book_title : '（未命名）',
     chapter,
-    truth,
+    facts,
     character_knowledge: characterKnowledge,
     reader: { known, hidden },
     unresolved,
@@ -138,7 +138,7 @@ function buildReport(state, chapter, sources = {}) {
 }
 
 /**
- * Trusted entry files win over the ledger for character knowledge. Only files
+ * Trusted entry files win over the ledger for character beliefs. Only files
  * the commit writer produced carry origin "tracking-commit"; legacy migration
  * output may hold renderer placeholders and is ignored.
  */
@@ -171,16 +171,16 @@ function overlayCharacterEntries(layout, state) {
 
 function formatText(report) {
   const lines = [`knowledge-report ${report.book_title} 第${report.chapter}章`];
-  lines.push(`  事實 ${report.truth.length} 筆`);
-  for (const item of report.truth) {
+  lines.push(`  事實 ${report.facts.length} 筆`);
+  for (const item of report.facts) {
     const reveal = item.revealed_at === null ? '未揭示' : `第${item.revealed_at}章揭示`;
-    lines.push(`  ${item.id} ${item.story_time ?? '—'} ${item.fact}（${reveal}）`);
+    lines.push(`  ${item.fact_id} ${item.story_time ?? '—'} ${item.fact}（${reveal}）`);
   }
   lines.push(`  讀者已知 ${report.reader.known.length} 筆，未知 ${report.reader.hidden.length} 筆`);
   for (const character of report.character_knowledge) {
-    lines.push(`  ${character.id} 知道 ${character.knowledge.length} 項`);
+    lines.push(`  ${character.character} 知道 ${character.beliefs.length} 項`);
   }
-  for (const item of report.unresolved) lines.push(`  未歸戶 ${item.source} ${item.reason}：${item.text}`);
+  for (const item of report.unresolved) lines.push(`  未歸戶 ${item.at} ${item.reason}：${item.raw}`);
   return `${lines.join('\n')}\n`;
 }
 

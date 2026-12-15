@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/knowledge/v1",
+  "title": "Oh Story knowledge definitions",
+  "$defs": {
+    "BeliefState": {
+      "enum": [
+        "unaware",
+        "suspects",
+        "partial",
+        "believes_true",
+        "believes_false",
+        "knows"
+      ],
+      "description": "角色對一個事實的認知程度，從完全不知道到確實知道。 / How far a character's knowledge of one fact goes, from unaware to knowing it."
+    },
+    "BeliefSource": {
+      "enum": [
+        "witness",
+        "told",
+        "document",
+        "deduced",
+        "deceived",
+        "assumed"
+      ],
+      "description": "角色為何相信這件事，決定他知道的可靠程度。 / Why a character believes something, which decides how reliable their knowledge is."
+    },
+    "RevealAudience": {
+      "enum": [
+        "reader",
+        "characters",
+        "public"
+      ],
+      "description": "這次揭露是給誰的：讀者、場內角色，或故事世界裡的眾人。 / Who a reveal is for: the reader, the characters present, or the public inside the story world."
+    },
+    "Fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fact_id",
+        "statement",
+        "truth"
+      ],
+      "description": "作者全知的事實，只存一次；角色的認知以 Belief 指向它。 / An author-omniscient fact, stored once; character knowledge points at it with a Belief.",
+      "properties": {
+        "fact_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "事實的穩定 id，讓知識、秘密與事件互相指向。 / A stable fact id, letting knowledge, secrets and events point at it."
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "description": "一句可檢查的命題，不是設定原文。 / One checkable proposition, not the original setting text."
+        },
+        "truth": {
+          "enum": [
+            "true",
+            "false",
+            "unknown"
+          ],
+          "description": "這個命題在故事世界裡是真是假；false 表示它是一個流傳的錯誤說法。 / Whether the proposition is true in the story world; false marks a circulating wrong claim."
+        },
+        "established_at": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterTime",
+          "description": "這個事實首次成立或被作者確認的時間點。 / When the fact first holds or was confirmed by the author."
+        },
+        "secret": {
+          "type": "boolean",
+          "description": "是否是刻意藏著的事實；真正的持有者名單仍由 Belief 推導。 / Whether the fact is deliberately hidden; the actual holder list is still derived from Belief."
+        }
+      }
+    },
+    "Belief": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "holder_id",
+        "fact_id",
+        "state"
+      ],
+      "description": "一個角色或勢力對一個事實的認知；它指向 Fact，不複製 Fact。 / One character's or faction's knowledge of one fact; it points at a Fact instead of copying it.",
+      "properties": {
+        "holder_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "相信這件事的持有者，例如 character:<id> 或 faction:<id>。 / The holder that believes it, such as character:<id> or faction:<id>."
+        },
+        "fact_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "指向的事實 id。 / The fact id this belief points at."
+        },
+        "state": {
+          "$ref": "#/$defs/BeliefState",
+          "description": "認知程度；布林無法表達懷疑或相信錯的版本。 / How much is known; a boolean cannot express doubt or believing a wrong version."
+        },
+        "learned_at": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterTime",
+          "description": "持有者得知或改變認知的時間點。 / When the holder learned it or changed their mind."
+        },
+        "learned_from": {
+          "$ref": "#/$defs/BeliefSource",
+          "description": "認知從哪裡來：目睹、被告知、文件、推理、被騙或自行假設。 / Where the knowledge came from: witness, telling, document, deduction, deception or assumption."
+        },
+        "confidence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "持有者對此認知有多確定，0 到 100；沒有把握就不要預設 100。 / How sure the holder is, 0 to 100; do not default to 100 without evidence."
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Ref"
+          },
+          "description": "支持這個認知的章節或文件。 / Chapters or documents supporting this belief."
+        }
+      }
+    },
+    "Reveal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fact_id",
+        "audience",
+        "at_chapter"
+      ],
+      "description": "一次揭露事件：哪個事實、給誰、在什麼時候、用什麼方式。 / One reveal event: which fact, to whom, when and by what method.",
+      "properties": {
+        "fact_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "被揭露的事實 id。 / The revealed fact id."
+        },
+        "audience": {
+          "$ref": "#/$defs/RevealAudience",
+          "description": "這次揭露是給誰的。 / Who the reveal is for."
+        },
+        "at_chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "揭露發生的章號。 / The chapter where the reveal happens."
+        },
+        "method": {
+          "type": "string",
+          "description": "揭露的方式，例如目睹、轉述、文件或推理。 / How it was revealed, such as witness, telling, a document or deduction."
+        },
+        "changed_beliefs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "因為這次揭露而改變的 belief id。 / The belief ids changed by this reveal."
+        }
+      }
+    }
+  }
+}

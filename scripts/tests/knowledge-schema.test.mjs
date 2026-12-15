@@ -1,0 +1,169 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join, resolve } from "node:path";
+import { describe, it } from "node:test";
+
+const require = createRequire(import.meta.url);
+const jsonSchema = require("../../packages/knowledge/oh-story/shared/scripts/json-schema.js");
+
+const SHARED = resolve("packages/knowledge/oh-story/shared/references/data");
+const PROPOSAL = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data");
+
+function load(dir, name) {
+  return JSON.parse(readFileSync(join(dir, name), "utf8"));
+}
+
+const CORE = load(SHARED, "core.schema.json");
+const KNOWLEDGE = load(SHARED, "knowledge.schema.json");
+const TRACKING_KNOWLEDGE = load(PROPOSAL, "tracking-knowledge.schema.json");
+const REFS = {
+  "oh-story/core/v1": CORE,
+  "oh-story/knowledge/v1": KNOWLEDGE
+};
+
+function check(name, value, refs = REFS) {
+  const schema = { $ref: "#/$defs/" + name, $defs: KNOWLEDGE.$defs };
+  return jsonSchema.validate(schema, value, schema, "$", refs);
+}
+
+function tracking(value) {
+  return jsonSchema.validate(TRACKING_KNOWLEDGE, value, TRACKING_KNOWLEDGE, "$", REFS);
+}
+
+function knowledgeDocument(sections) {
+  return { schema_version: 1, kind: "tracking-knowledge", id: "K001", sections };
+}
+
+describe("knowledge/v1 Fact", () => {
+  it("accepts a minimal fact", () => {
+    assert.deepEqual(check("Fact", { fact_id: "F1", statement: "城門在夜裡關閉", truth: "true" }), []);
+  });
+
+  it("accepts an open-ended fact with a chapter time and secret flag", () => {
+    assert.deepEqual(check("Fact", {
+      fact_id: "F2",
+      statement: "王弟其實還活著",
+      truth: "false",
+      established_at: { chapter: 3, story_time: "第三天" },
+      secret: true
+    }), []);
+  });
+
+  it("rejects a truth outside true, false and unknown", () => {
+    const errors = check("Fact", { fact_id: "F1", statement: "x", truth: "maybe" });
+    assert.equal(errors.length, 1);
+    assert.match(errors[0], /truth/);
+  });
+
+  it("rejects a fact without a statement", () => {
+    const errors = check("Fact", { fact_id: "F1", truth: "true" });
+    assert.ok(errors.some((error) => /缺少必填 statement/.test(error)));
+  });
+
+  it("rejects an unknown property", () => {
+    const errors = check("Fact", { fact_id: "F1", statement: "x", truth: "true", holder: "character:a" });
+    assert.ok(errors.length > 0);
+  });
+});
+
+describe("knowledge/v1 Belief", () => {
+  const base = { holder_id: "character:lin-wan", fact_id: "F1", state: "suspects" };
+
+  it("accepts a minimal belief", () => {
+    assert.deepEqual(check("Belief", base), []);
+  });
+
+  it("accepts a complete belief", () => {
+    assert.deepEqual(check("Belief", {
+      ...base,
+      state: "believes_false",
+      learned_at: { chapter: 4 },
+      learned_from: "deceived",
+      confidence: 70,
+      evidence_refs: ["chapter:4", "document:letter"]
+    }), []);
+  });
+
+  it("rejects a state outside the six closed values", () => {
+    const errors = check("Belief", { ...base, state: "believes" });
+    assert.equal(errors.length, 1);
+    assert.match(errors[0], /state/);
+  });
+
+  it("rejects a learned_from outside the closed values", () => {
+    const errors = check("Belief", { ...base, learned_from: "heard" });
+    assert.equal(errors.length, 1);
+  });
+
+  it("rejects confidence above 100 and below 0", () => {
+    assert.equal(check("Belief", { ...base, confidence: 101 }).length, 1);
+    assert.equal(check("Belief", { ...base, confidence: -1 }).length, 1);
+    assert.deepEqual(check("Belief", { ...base, confidence: 0 }), []);
+    assert.deepEqual(check("Belief", { ...base, confidence: 100 }), []);
+  });
+
+  it("rejects evidence_refs that is not an array", () => {
+    const errors = check("Belief", { ...base, evidence_refs: "chapter:4" });
+    assert.equal(errors.length, 1);
+  });
+
+  it("rejects a holder_id that is not a logical ref", () => {
+    const errors = check("Belief", { ...base, holder_id: "林晚" });
+    assert.equal(errors.length, 1);
+  });
+});
+
+describe("knowledge/v1 Reveal", () => {
+  it("accepts a minimal reveal", () => {
+    assert.deepEqual(check("Reveal", { fact_id: "F1", audience: "reader", at_chapter: 2 }), []);
+  });
+
+  it("accepts changed beliefs", () => {
+    assert.deepEqual(check("Reveal", {
+      fact_id: "F1",
+      audience: "characters",
+      at_chapter: 2,
+      method: "told",
+      changed_beliefs: ["B1", "B2"]
+    }), []);
+  });
+
+  it("rejects chapter zero", () => {
+    assert.equal(check("Reveal", { fact_id: "F1", audience: "reader", at_chapter: 0 }).length, 1);
+  });
+
+  it("rejects an audience outside reader, characters and public", () => {
+    assert.equal(check("Reveal", { fact_id: "F1", audience: "world", at_chapter: 2 }).length, 1);
+  });
+});
+
+describe("tracking-knowledge uses the shared vocabulary", () => {
+  it("accepts the expanded belief fields", () => {
+    assert.deepEqual(tracking(knowledgeDocument({
+      holder_id: "character:lin-wan",
+      statement: "知道密信",
+      state: "partial",
+      confidence: 40,
+      evidence_refs: ["chapter:2"]
+    })), []);
+  });
+
+  it("rejects the removed boolean belief; readers normalize it to state", () => {
+    assert.ok(tracking(knowledgeDocument({ holder_id: "character:lin-wan", belief: false })).length > 0);
+  });
+
+  it("rejects a state outside the shared enum", () => {
+    const errors = tracking(knowledgeDocument({ state: "believes" }));
+    assert.equal(errors.length, 1);
+  });
+
+  it("rejects confidence above 100", () => {
+    assert.equal(tracking(knowledgeDocument({ confidence: 101 })).length, 1);
+  });
+
+  it("is deterministic across repeated runs", () => {
+    const value = knowledgeDocument({ state: "knows", confidence: 90 });
+    assert.deepEqual(tracking(value), tracking(value));
+  });
+});

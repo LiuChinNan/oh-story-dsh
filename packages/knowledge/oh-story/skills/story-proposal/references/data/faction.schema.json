@@ -187,9 +187,9 @@
           "$ref": "oh-story/core/v1#/$defs/Ref",
           "description": "態度或行動指向的對象。 / The object a stance or action points toward."
         },
-        "position": {
+        "attitude": {
           "$ref": "oh-story/core/v1#/$defs/FactionStance",
-          "description": "對某人的立場：盟友、中立、對手或敵對。 / The stance toward someone: ally, neutral, rival or hostile."
+          "description": "對某人的態度：盟友、中立、對手或敵對；外層已是 stance，內層不再叫 position。 / The attitude toward someone: ally, neutral, rival or hostile; the outer object is already stance, so the inner field is not position."
         },
         "reason": {
           "type": "string",

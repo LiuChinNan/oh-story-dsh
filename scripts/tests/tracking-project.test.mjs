@@ -24,7 +24,7 @@ const LEDGER = {
       state: "受傷",
       abilities_resources: ["過目不忘"],
       relationships: ["與江晨互相利用"],
-      knowledge: ["知道密信"],
+      beliefs: ["知道密信"],
       open_threads: ["找兇手"]
     }
   },
@@ -73,7 +73,7 @@ describe("tracking project", () => {
     assert.equal(document.kind, "tracking-character");
     assert.equal(document.id, "林晚");
     assert.equal(document.sections.identity, "林家家主");
-    assert.deepEqual(document.sections.knowledge, ["知道密信"]);
+    assert.deepEqual(document.sections.beliefs, ["知道密信"]);
     assert.equal(document.sections.header.state_revision, 3);
     assert.equal(document.sections.header.through_chapter, 2);
 
@@ -106,7 +106,7 @@ describe("tracking project", () => {
       ...LEDGER,
       character_snapshots: {
         ...LEDGER.character_snapshots,
-        江晨: { identity: "劍客", location: "渡口", goal: "", state: "", abilities_resources: [], relationships: [], knowledge: [], open_threads: [] }
+        江晨: { identity: "劍客", location: "渡口", goal: "", state: "", abilities_resources: [], relationships: [], beliefs: [], open_threads: [] }
       }
     };
     writeFileSync(join(book, "tracking/_tracking-state.json"), JSON.stringify(ledger, null, 2) + "\n", "utf8");

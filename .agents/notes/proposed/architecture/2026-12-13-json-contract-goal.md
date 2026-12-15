@@ -34,6 +34,7 @@
 - Demo 書 42 份 Markdown 產物都有 JSON 兄弟；所有 JSON body 已清空。
 - `story-sim` 已改 snake_case，`$` bridge 已改 `md_`。
 - 六個段落仍是 undecided：character identity／dramaturgy／relations／arc、world laws、premise benchmarks、prose-style rhythm。
+  - 2026-12-15 重查：這六個段落現在都已在 schema 有欄位（character 的在 core `CharacterDocument`；world `laws`、premise `benchmarks`、prose-style `rhythm` 在各自 kind schema），`bible.js` 也有對應的抽取與關係 id 檢查。下面 Phases 的未勾選 Todos 是舊記錄；Phase 1 與 Phase 2 的 Surface 已存在。仍缺的是 `adult_scene` schema。
 - 已知風險：重疊 schema 會製造錯誤資料；日文顯示名與英文 id 會漂移。
 
 ## Assumptions and Open Decisions
@@ -58,10 +59,10 @@
     - [x] `character.dramaturgy`
     - [x] `character.arc`
     - [x] `character.relations` 存 edge id
-  - [x] Phase 3: R-18 模板
+  - [ ] Phase 3: R-18 模板
     - [x] `adult_profile`
     - [x] `character.adult` 的 body／experience／fetish／sensitivity
-    - [x] `adult_scene` schema
+    - [ ] `adult_scene` schema
   - [x] Phase 4: 文件與審計
     - [x] DATA-CONTRACT 參考
     - [x] migration_audit 全綠

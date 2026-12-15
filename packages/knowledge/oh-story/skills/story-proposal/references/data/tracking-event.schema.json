@@ -101,9 +101,9 @@
           "minimum": 1,
           "description": "讀者或角色真正看到這件事的章號。 / The chapter where the reader or character actually sees this."
         },
-        "knowledge": {
+        "belief": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "讀者目前知道或相信的內容。 / What the reader currently knows or believes."
+          "description": "讀者目前相信的內容，可能與事實不同；角色層的信念另記在角色條目。 / What the reader currently believes, possibly different from the fact; character beliefs live in the character entries."
         }
       }
     }

@@ -15,7 +15,7 @@
     "reader": {
       "reveal_status": "revealed",
       "reveal_chapter": 18,
-      "knowledge": "读者知道吴伟封号并收到公诉通知，但最终判决尚未发生"
+      "belief": "读者知道吴伟封号并收到公诉通知，但最终判决尚未发生"
     },
     "updated_at": {
       "chapter": 20

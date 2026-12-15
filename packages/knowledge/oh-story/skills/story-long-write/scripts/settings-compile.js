@@ -17,14 +17,14 @@
  * that an Outline-Volume file can reference.
  *
  * Concept document:
- *   { schema_version, kind: "concept", id, class, name, type?, subtype?, status?,
+ *   { schema_version, kind: "concept", id, topic, name, type?, subtype?, status?,
  *     user_prompts?: [string], accepted_items: [Phase], current_proposal: [Phase],
  *     rejected_items: [Phase] }
  * Legacy names (source_refs, accepted, candidate, rejected) are read, never written.
  * Phase:
  *   { from, to, effects: [Effect] }
  * Effect:
- *   { effect_id?, text, awareness?, visibility?, apply?: { target, id, trait } }
+ *   { effect_id?, text, awareness?, visibility?, apply?: { target_kind, id, trait } }
  *
  * Dates accept YYYY, YYYY-MM, YYYY-QN and YYYY-MM-DD. from may be 0000
  * (year undecided), to may be 9999 (open ended), and from must not be later
@@ -160,26 +160,26 @@ function sortKey(text) {
 }
 
 function checkRange(phase, label) {
-  const from = parseStoryDate(phase.from, label + '.from');
-  const to = parseStoryDate(phase.to, label + '.to');
-  if (from === '9999') throw new SettingsCompileError(label + '.from 不可為 9999');
-  if (to === '0000') throw new SettingsCompileError(label + '.to 不可為 0000');
-  if (sortKey(from) > sortKey(to)) throw new SettingsCompileError(label + ' 的 from 晚於 to：' + from + ' > ' + to);
+  const from = parseStoryDate(phase.active_from, label + '.active_from');
+  const to = parseStoryDate(phase.active_until, label + '.active_until');
+  if (from === '9999') throw new SettingsCompileError(label + '.active_from 不可為 9999');
+  if (to === '0000') throw new SettingsCompileError(label + '.active_until 不可為 0000');
+  if (sortKey(from) > sortKey(to)) throw new SettingsCompileError(label + ' 的 active_from 晚於 active_until：' + from + ' > ' + to);
   return { from, to };
 }
 
 function parseApply(apply, label) {
   if (!isObject(apply)) throw new SettingsCompileError(label + ' apply 必須是物件');
-  const target = apply.target;
-  if (!APPLY_TARGETS.includes(target)) {
-    throw new SettingsCompileError(label + ' apply.target 必須是 ' + APPLY_TARGETS.join('/') + '：' + String(target));
+  const targetKind = apply.target_kind;
+  if (!APPLY_TARGETS.includes(targetKind)) {
+    throw new SettingsCompileError(label + ' apply.target_kind 必須是 ' + APPLY_TARGETS.join('/') + '：' + String(targetKind));
   }
   for (const field of ['id', 'trait']) {
     if (!isXTagId(apply[field])) {
       throw new SettingsCompileError(label + ' apply.' + field + ' 必須是 16 位小寫 x-tag id：' + String(apply[field]));
     }
   }
-  const parsed = { target, id: apply.id, trait: apply.trait };
+  const parsed = { target_kind: targetKind, id: apply.id, trait: apply.trait };
   if (apply.when !== undefined) {
     if (!isObject(apply.when)) throw new SettingsCompileError(label + ' apply.when 必須是物件');
     parsed.when = apply.when;
@@ -210,8 +210,8 @@ function parsePhase(raw, label) {
     throw new SettingsCompileError(label + ' effects 必須是非空陣列');
   }
   return {
-    from,
-    to,
+    active_from: from,
+    active_until: to,
     effects: raw.effects.map((effect, index) => parseEffect(effect, label + '.effects[' + index + ']')),
   };
 }
@@ -221,8 +221,8 @@ function parseConcept(raw, file) {
   if (raw.schema_version !== 1) throw new SettingsCompileError(file + ' schema_version 必須是 1');
   if (raw.kind !== 'concept') throw new SettingsCompileError(file + ' kind 必須是 concept');
   if (!isXTagId(raw.id)) throw new SettingsCompileError(file + ' id 必須是 16 位小寫 x-tag id');
-  const conceptClass = requireText(raw.class, file + ' class');
-  if (!CLASS_RE.test(conceptClass)) throw new SettingsCompileError(file + ' class 不可含路徑分隔符');
+  const conceptTopic = requireText(raw.topic, file + ' topic');
+  if (!CLASS_RE.test(conceptTopic)) throw new SettingsCompileError(file + ' topic 不可含路徑分隔符');
   const name = requireText(raw.name, file + ' name');
   const phases = {};
   // 新名優先；舊書的 accepted／candidate／rejected／source_refs 只讀相容。
@@ -245,7 +245,7 @@ function parseConcept(raw, file) {
     schema_version: 1,
     kind: 'concept',
     id: raw.id,
-    class: conceptClass,
+    topic: conceptTopic,
     name,
     type: raw.type,
     subtype: raw.subtype,
@@ -288,17 +288,17 @@ function entriesOf(concept, sequenceStart) {
       for (const effect of phase.effects) {
         entries.push({
           concept_id: concept.id,
-          class: concept.class,
+          topic: concept.topic,
           name: concept.name,
-          from: phase.from,
-          to: phase.to,
+          active_from: phase.active_from,
+          active_until: phase.active_until,
           effect_id: effect.effect_id ?? null,
           text: effect.text,
           awareness: effect.awareness ?? null,
           visibility: effect.visibility ?? null,
           apply: effect.apply ?? null,
           sequence,
-          sort_key: sortKey(phase.from),
+          sort_key: sortKey(phase.active_from),
         });
         sequence += 1;
       }
@@ -316,7 +316,7 @@ function stripSort(entry) {
   return rest;
 }
 
-const APPLY_FACT_NAMES = new Set(['class', 'name', 'status', 'type', 'subtype', 'age', 'gender', 'role']);
+const APPLY_FACT_NAMES = new Set(['topic', 'name', 'status', 'type', 'subtype', 'age', 'gender', 'role']);
 
 function markdownFiles(dir) {
   const out = [];
@@ -365,7 +365,7 @@ function applyFacts(apply, conceptById, people) {
   const concept = conceptById.get(apply.id);
   if (!concept) throw new SettingsCompileError('apply.id 找不到對應概念 ' + apply.id);
   const facts = {};
-  for (const key of ['class', 'name', 'status', 'type', 'subtype']) {
+  for (const key of ['topic', 'name', 'status', 'type', 'subtype']) {
     if (concept[key] !== undefined) facts[key] = concept[key];
   }
   const person = people.get(concept.name);
@@ -375,7 +375,7 @@ function applyFacts(apply, conceptById, people) {
 
 /** Compile all categories in memory: class chronicles plus the full chronicle. */
 function build(book) {
-  const classes = new Map();
+  const topics = new Map();
   const all = [];
   let sequence = 0;
   const byCategory = CATEGORIES.map((category) => ({ category, concepts: readConcepts(book, category).concepts }));
@@ -393,22 +393,22 @@ function build(book) {
         }
         const withCategory = { ...entry, category };
         all.push(withCategory);
-        const key = category + '/' + concept.class;
-        if (!classes.has(key)) classes.set(key, { class: concept.class, category, entries: [] });
-        classes.get(key).entries.push(withCategory);
+        const key = category + '/' + concept.topic;
+        if (!topics.has(key)) topics.set(key, { topic: concept.topic, category, entries: [] });
+        topics.get(key).entries.push(withCategory);
       }
     }
   }
-  for (const item of classes.values()) item.entries.sort(byDateThenSequence);
+  for (const item of topics.values()) item.entries.sort(byDateThenSequence);
   all.sort(byDateThenSequence);
-  return { classes, chronicle: all };
+  return { topics, chronicle: all };
 }
 
 function classDoc(item) {
   return {
     schema_version: 1,
     kind: CLASS_FILE_KIND,
-    class: item.class,
+    topic: item.topic,
     category: item.category,
     entries: item.entries.map(stripSort),
   };
@@ -425,15 +425,15 @@ function outputPaths(book) {
 }
 
 function classPath(book, item) {
-  return path.join(book, 'settings', item.category, item.class + '.json');
+  return path.join(book, 'settings', item.category, item.topic + '.json');
 }
 
 /** Write class chronicles and the full chronicle. */
 function compile(book) {
   const root = requireBook(book);
-  const { classes, chronicle } = build(root);
+  const { topics, chronicle } = build(root);
   const written = [];
-  for (const item of [...classes.values()].sort((a, b) => (a.category + a.class).localeCompare(b.category + b.class))) {
+  for (const item of [...topics.values()].sort((a, b) => (a.category + a.topic).localeCompare(b.category + b.topic))) {
     const file = classPath(root, item);
     const document = classDoc(item);
     assertDocumentSchema(CLASS_CHRONICLE_SCHEMA, document, '分類編年史');
@@ -467,14 +467,14 @@ function project(book, options = {}) {
   const low = sortKey(from);
   const high = sortKey(to);
   const entries = document.entries.filter((entry) => {
-    const start = sortKey(String(entry.from));
-    const end = entry.to === undefined ? start : sortKey(String(entry.to));
+    const start = sortKey(String(entry.active_from));
+    const end = entry.active_until === undefined ? start : sortKey(String(entry.active_until));
     return start <= high && end >= low;
   });
   const projection = {
     schema_version: 1,
     kind: PROJECTION_KIND,
-    range: { from, to },
+    range: { active_from: from, active_until: to },
     entries,
   };
   fs.mkdirSync(path.dirname(out.target), { recursive: true });
@@ -517,8 +517,8 @@ function check(book) {
       }
     }
   }
-  const { classes, chronicle } = build(root);
-  for (const item of classes.values()) {
+  const { topics, chronicle } = build(root);
+  for (const item of topics.values()) {
     const file = classPath(root, item);
     if (!fs.existsSync(file)) {
       errors.push('尚未編譯：' + file);

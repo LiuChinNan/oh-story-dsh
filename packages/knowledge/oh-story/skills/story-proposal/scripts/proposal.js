@@ -47,8 +47,13 @@ const INPUT_SCHEMA = loadSchema('proposal-input.schema.json');
 const RECORD_SCHEMA = loadSchema('proposal.schema.json');
 const DOCUMENT_SCHEMA = loadSchema('document.schema.json');
 const CORE_SCHEMA = loadSchema('core.schema.json');
+const KNOWLEDGE_SCHEMA = loadSchema('knowledge.schema.json');
 const TRACKING_SCHEMA = loadSchema('tracking.schema.json');
-const SCHEMA_REFS = { 'oh-story/core/v1': CORE_SCHEMA, 'oh-story/tracking/v1': TRACKING_SCHEMA };
+const SCHEMA_REFS = {
+  'oh-story/core/v1': CORE_SCHEMA,
+  'oh-story/knowledge/v1': KNOWLEDGE_SCHEMA,
+  'oh-story/tracking/v1': TRACKING_SCHEMA
+};
 
 function assertSchema(schema, value, label, root = schema) {
   try {
@@ -678,6 +683,17 @@ function poolFor(book, target) {
 }
 
 /**
+ * Read an old boolean belief as the state enum, and write only the new name.
+ * True means the holder accepts the fact; false means they accept a wrong version.
+ */
+function normalizeBelief(sections) {
+  if (sections.belief === undefined) return sections;
+  const { belief, ...rest } = sections;
+  if (rest.state === undefined) rest.state = belief === true ? 'believes_true' : 'believes_false';
+  return rest;
+}
+
+/**
  * Project the accepted pool into the kind's JSON document. Reads the pool,
  * writes the document only with { apply: true }, and never deletes the legacy
  * Markdown entry.
@@ -695,6 +711,7 @@ function materialize(book, target, options = {}) {
   for (const [name, section] of Object.entries(pool.sections)) {
     if (name !== '' && section.current !== null) document.sections[name] = section.current;
   }
+  if (kind === 'tracking-knowledge') document.sections = normalizeBelief(document.sections);
   assertSchema(KIND_SCHEMAS[kind] ?? DOCUMENT_SCHEMA, document, '文件');
   const text = JSON.stringify(document, null, 2) + '\n';
   const before = isFile(resolved.documentPath) ? fs.readFileSync(resolved.documentPath, 'utf8') : null;
@@ -718,7 +735,7 @@ function readJsonObject(file, label) {
 }
 
 /** List sections of a tracking-character entry file. */
-const LIST_SECTIONS = ['abilities_resources', 'relationships', 'knowledge', 'open_threads'];
+const LIST_SECTIONS = ['abilities_resources', 'relationships', 'beliefs', 'open_threads'];
 
 /** The Markdown renderer writes 无 for an empty list; it is not an entry. */
 function livingList(value) {
@@ -784,9 +801,9 @@ function trackingViews(book, options = {}) {
       }
       const source = layout.rel(entryFile);
       push('tracking-character-state', name, sections, source);
-      (Array.isArray(sections.knowledge) ? sections.knowledge : []).forEach((fact, index) => {
-        push('tracking-knowledge', name + '/' + numbered('K', index), { character_id: name, fact },
-          source + '.knowledge[' + index + ']');
+      (Array.isArray(sections.beliefs) ? sections.beliefs : []).forEach((fact, index) => {
+        push('tracking-knowledge', name + '/' + numbered('K', index), { holder_id: name, statement: fact },
+          source + '.beliefs[' + index + ']');
       });
       (Array.isArray(sections.open_threads) ? sections.open_threads : []).forEach((thread, index) => {
         push('tracking-open-thread', name + '/' + numbered('T', index), { owner: name, summary: thread },
@@ -801,9 +818,9 @@ function trackingViews(book, options = {}) {
     const snapshot = snapshots[name];
     if (!isObject(snapshot)) continue;
     push('tracking-character-state', name, snapshot, 'character_snapshots.' + name);
-    (Array.isArray(snapshot.knowledge) ? snapshot.knowledge : []).forEach((fact, index) => {
-      push('tracking-knowledge', name + '/' + numbered('K', index), { character_id: name, fact },
-        'character_snapshots.' + name + '.knowledge[' + index + ']');
+    (Array.isArray(snapshot.beliefs) ? snapshot.beliefs : []).forEach((fact, index) => {
+      push('tracking-knowledge', name + '/' + numbered('K', index), { holder_id: name, statement: fact },
+        'character_snapshots.' + name + '.beliefs[' + index + ']');
     });
     (Array.isArray(snapshot.open_threads) ? snapshot.open_threads : []).forEach((thread, index) => {
       push('tracking-open-thread', name + '/' + numbered('T', index), { owner: name, summary: thread },

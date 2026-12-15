@@ -67,12 +67,12 @@
           },
           "description": "角色之間的關係，應該只在關係圖存一次。 / Relations between characters, which should be stored once in the relationship map."
         },
-        "knowledge": {
+        "beliefs": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "角色已知的資訊，和讀者已知分開記。 / What a character knows, recorded apart from what the reader knows."
+          "description": "角色目前相信的事，和讀者相信的事分開記。 / What a character currently believes, recorded apart from what the reader believes."
         },
         "open_threads": {
           "type": "array",

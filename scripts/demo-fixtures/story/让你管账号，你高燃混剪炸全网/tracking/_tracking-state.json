@@ -5,7 +5,7 @@
       "abilities_resources": [],
       "goal": "在法律追责下自保",
       "identity": "账号被永久封禁的自媒体黑博主",
-      "knowledge": [
+      "beliefs": [
         "自己的造谣视频和广告利益链已经成为追责证据"
       ],
       "location": "未明确",
@@ -24,7 +24,7 @@
       ],
       "goal": "护住江晨的创作空间，同时确保军宣流程和舆情安全",
       "identity": "火箭军文工团副团长；分管新媒体",
-      "knowledge": [
+      "beliefs": [
         "专业高清重拍版不如江晨手机原版有灵魂",
         "江晨的作品价值已经得到齐首长认可"
       ],
@@ -46,7 +46,7 @@
       ],
       "goal": "继续借江晨的作品扩大军宣影响，同时承接上级战略意图",
       "identity": "火箭军文工团团长",
-      "knowledge": [
+      "beliefs": [
         "首长要求军宣适时亮剑亮肌肉",
         "江晨手机原版的创作价值不可被专业流程简单替代"
       ],
@@ -73,7 +73,7 @@
       ],
       "goal": "承接老兵故事，继续做出能落到真实人群的军宣作品",
       "identity": "火箭军文工团宣传兵；军宣顶流创作者",
-      "knowledge": [
+      "beliefs": [
         "《诸君，且听龙吟》手机原版获高层确认",
         "《如愿》已经完成舆论反转并点击破亿",
         "有老兵邀请他上门听故事"
@@ -100,7 +100,7 @@
       ],
       "goal": "继续帮助江晨把老兵故事做成真正有影响力的军宣内容",
       "identity": "军报记者；具有尚未完全公开的军方家庭背景",
-      "knowledge": [
+      "beliefs": [
         "江晨两轮作品均已获得军内外认可",
         "军方培养江晨另有未公开安排"
       ],
@@ -300,7 +300,7 @@
       "first_recorded_chapter": 20,
       "id": "E001",
       "objective_fact": "江晨到火箭军文工团报到，并接到五天内把军宣账号做到百万粉的系统任务",
-      "reader_knowledge": "读者知道江晨重生后接手垫底军宣账号，并接到五天百万粉任务",
+      "reader_belief": "读者知道江晨重生后接手垫底军宣账号，并接到五天百万粉任务",
       "reveal_chapter": 1,
       "reveal_status": "已揭示",
       "story_time": "故事开始当日",
@@ -313,7 +313,7 @@
       "first_recorded_chapter": 20,
       "id": "E002",
       "objective_fact": "江晨完成《诸君，且听龙吟》剪辑并用新注册账号发布手机原版",
-      "reader_knowledge": "读者看到江晨用训练场素材和《中国军魂》做出第一条军宣视频并发布",
+      "reader_belief": "读者看到江晨用训练场素材和《中国军魂》做出第一条军宣视频并发布",
       "reveal_chapter": 2,
       "reveal_status": "已揭示",
       "story_time": "报到后的第一个凌晨",
@@ -327,7 +327,7 @@
       "first_recorded_chapter": 20,
       "id": "E003",
       "objective_fact": "手机原版迅速爆火，军报决定采访江晨",
-      "reader_knowledge": "读者知道视频一夜爆红，江晨获得军报采访机会",
+      "reader_belief": "读者知道视频一夜爆红，江晨获得军报采访机会",
       "reveal_chapter": 6,
       "reveal_status": "已揭示",
       "story_time": "视频发布后的次日",
@@ -340,7 +340,7 @@
       "first_recorded_chapter": 20,
       "id": "E004",
       "objective_fact": "钟嘉嘉的爷爷是退休高级军官，并决定帮助扩大江晨视频的影响",
-      "reader_knowledge": "读者已看到钟嘉嘉向爷爷展示视频，爷爷认可江晨并答应帮忙宣传",
+      "reader_belief": "读者已看到钟嘉嘉向爷爷展示视频，爷爷认可江晨并答应帮忙宣传",
       "reveal_chapter": 8,
       "reveal_status": "已揭示",
       "story_time": "军报采访后的当夜",
@@ -355,7 +355,7 @@
       "first_recorded_chapter": 20,
       "id": "E005",
       "objective_fact": "文工团高层否决专业重拍版，决定继续采用江晨手机拍摄的原版",
-      "reader_knowledge": "读者已看到周薄森指出专业版缺了灵魂，张耀祖当场拍板用回原版",
+      "reader_belief": "读者已看到周薄森指出专业版缺了灵魂，张耀祖当场拍板用回原版",
       "reveal_chapter": 10,
       "reveal_status": "已揭示",
       "story_time": "实弹训练两天后",
@@ -368,7 +368,7 @@
       "first_recorded_chapter": 20,
       "id": "E006",
       "objective_fact": "江晨完成百万粉任务，获得《如愿》伴奏、天王级嗓音和国运奖励",
-      "reader_knowledge": "读者知道百万粉任务结算，江晨拿到《如愿》伴奏和新能力",
+      "reader_belief": "读者知道百万粉任务结算，江晨拿到《如愿》伴奏和新能力",
       "reveal_chapter": 11,
       "reveal_status": "已揭示",
       "story_time": "手机原版发布周期第五天",
@@ -382,7 +382,7 @@
       "first_recorded_chapter": 20,
       "id": "E007",
       "objective_fact": "江晨与钟嘉嘉决定制作致敬老兵的《如愿》主题视频",
-      "reader_knowledge": "读者看到钟嘉嘉带来老兵素材，江晨确定《如愿》的创作方向",
+      "reader_belief": "读者看到钟嘉嘉带来老兵素材，江晨确定《如愿》的创作方向",
       "reveal_chapter": 12,
       "reveal_status": "已揭示",
       "story_time": "百万粉任务结算后",
@@ -396,7 +396,7 @@
       "first_recorded_chapter": 20,
       "id": "E008",
       "objective_fact": "吴伟为流量和广告利益造谣江晨消费老兵，舆论短暂恶化",
-      "reader_knowledge": "读者知道吴伟主动造谣，江晨当时仍专注做歌且不知情",
+      "reader_belief": "读者知道吴伟主动造谣，江晨当时仍专注做歌且不知情",
       "reveal_chapter": 14,
       "reveal_status": "已揭示",
       "story_time": "《如愿》预告发布后",
@@ -411,7 +411,7 @@
       "first_recorded_chapter": 20,
       "id": "E009",
       "objective_fact": "齐首长批准继续发布《如愿》，周薄森和张耀祖共同为江晨背书",
-      "reader_knowledge": "读者看到军方高层没有撤下项目，反而把危机当成关注老兵的机会",
+      "reader_belief": "读者看到军方高层没有撤下项目，反而把危机当成关注老兵的机会",
       "reveal_chapter": 15,
       "reveal_status": "已揭示",
       "story_time": "造谣风波当日凌晨",
@@ -425,7 +425,7 @@
       "first_recorded_chapter": 20,
       "id": "E010",
       "objective_fact": "《如愿》完成舆论反转并登上热搜，官方媒体陆续转发",
-      "reader_knowledge": "读者看到弹幕从质疑转为致敬，视频破百万并获官方媒体背书",
+      "reader_belief": "读者看到弹幕从质疑转为致敬，视频破百万并获官方媒体背书",
       "reveal_chapter": 17,
       "reveal_status": "已揭示",
       "story_time": "《如愿》发布当日",
@@ -438,7 +438,7 @@
       "first_recorded_chapter": 20,
       "id": "E011",
       "objective_fact": "平台永久封禁吴伟账号，司法机关以寻衅滋事启动公诉",
-      "reader_knowledge": "读者知道吴伟封号并收到公诉通知，但最终判决尚未发生",
+      "reader_belief": "读者知道吴伟封号并收到公诉通知，但最终判决尚未发生",
       "reveal_chapter": 18,
       "reveal_status": "已揭示",
       "story_time": "《如愿》爆红当日",
@@ -452,7 +452,7 @@
       "first_recorded_chapter": 20,
       "id": "E012",
       "objective_fact": "江晨获得《离别开出花》伴奏和专业级钢琴能力，钟嘉嘉送来老兵书法礼",
-      "reader_knowledge": "读者看到《如愿》点击破亿、系统结算新奖励，钟嘉嘉登门送礼",
+      "reader_belief": "读者看到《如愿》点击破亿、系统结算新奖励，钟嘉嘉登门送礼",
       "reveal_chapter": 20,
       "reveal_status": "已揭示",
       "story_time": "《如愿》点击破亿后的第二天",
@@ -466,7 +466,7 @@
       "first_recorded_chapter": 20,
       "id": "E013",
       "objective_fact": "军方培养江晨另有尚未公开的后续安排",
-      "reader_knowledge": "读者只知道钟嘉嘉说江晨只猜对了一半，不知道具体安排",
+      "reader_belief": "读者只知道钟嘉嘉说江晨只猜对了一半，不知道具体安排",
       "reveal_chapter": null,
       "reveal_status": "未揭示",
       "story_time": "第十章看片会后",

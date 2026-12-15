@@ -9,7 +9,7 @@
     "schema",
     "book_title",
     "chapter",
-    "truth",
+    "facts",
     "character_knowledge",
     "reader",
     "unresolved"
@@ -28,10 +28,10 @@
       "minimum": 0,
       "description": "報告截取的章號。 / The chapter the report is taken at."
     },
-    "truth": {
+    "facts": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/TruthEvent"
+        "$ref": "#/$defs/FactEvent"
       },
       "description": "截至該章已建立的事實事件。 / Fact events established by that chapter."
     },
@@ -55,20 +55,20 @@
     }
   },
   "$defs": {
-    "TruthEvent": {
+    "FactEvent": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "id",
+        "fact_id",
         "fact",
         "story_time",
         "revealed_at",
         "characters"
       ],
       "properties": {
-        "id": {
+        "fact_id": {
           "type": "string",
-          "description": "事件 id。 / The event id."
+          "description": "事實的穩定 id，取自 timeline 事件的 id。 / The stable fact id, taken from the timeline event id."
         },
         "fact": {
           "type": "string",
@@ -101,24 +101,24 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "id",
-        "knowledge",
-        "source",
+        "character",
+        "beliefs",
+        "path",
         "as_of_chapter"
       ],
       "properties": {
-        "id": {
+        "character": {
           "type": "string",
-          "description": "角色名。 / The character name."
+          "description": "角色名，是顯示名而不是穩定 id。 / The character name, a display name rather than a stable id."
         },
-        "knowledge": {
+        "beliefs": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "角色已知事項原文。 / What the character knows, as written."
+          "description": "角色相信的事，原文照錄。 / What the character believes, as written."
         },
-        "source": {
+        "path": {
           "type": "string",
           "description": "資料來源路徑。 / The path of the source document."
         },
@@ -142,32 +142,32 @@
         "known": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/RevealedFact"
+            "$ref": "#/$defs/ReaderFact"
           },
           "description": "讀者已知的事實。 / Facts the reader knows."
         },
         "hidden": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/RevealedFact"
+            "$ref": "#/$defs/ReaderFact"
           },
           "description": "讀者尚不知道的事實。 / Facts the reader does not know yet."
         }
       }
     },
-    "RevealedFact": {
+    "ReaderFact": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "id",
-        "text"
+        "fact_id",
+        "statement"
       ],
       "properties": {
-        "id": {
+        "fact_id": {
           "type": "string",
-          "description": "事件 id。 / The event id."
+          "description": "事實的穩定 id，與 facts 的 fact_id 相同。 / The stable fact id, the same as fact_id in facts."
         },
-        "text": {
+        "statement": {
           "type": "string",
           "description": "讀者視角的描述原文。 / The reader-facing description as written."
         }
@@ -177,12 +177,12 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "source",
+        "at",
         "reason",
-        "text"
+        "raw"
       ],
       "properties": {
-        "source": {
+        "at": {
           "type": "string",
           "description": "來源位置，例如 timeline.T002。 / The source location, such as timeline.T002."
         },
@@ -190,7 +190,7 @@
           "type": "string",
           "description": "無法歸戶的原因。 / Why the entry could not be assigned."
         },
-        "text": {
+        "raw": {
           "type": "string",
           "description": "原始值，保留不丟棄。 / The original value, kept rather than dropped."
         }

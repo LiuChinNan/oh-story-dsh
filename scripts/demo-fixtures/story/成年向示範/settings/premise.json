@@ -9,9 +9,10 @@
       "logline": "一名成年偵探在雨夜的舊劇院裡，發現證詞與記憶互相矛盾。"
     },
     "adult_profile": {
-      "rating": "r18",
+      "content_rating": "r18",
       "audience": "general",
       "warnings": ["explicit_sexual_content"],
+      "limits": ["暴力"],
       "consent_model": "negotiated",
       "language": { "metadata": "zh-TW", "ids": "en" },
       "adult_only": true

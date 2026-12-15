@@ -382,10 +382,10 @@ function recentTimelineAnchors(project) {
       const storyTime = ev.story_time.trim().replace(/\s+/g, ' ');
       const unrevealed = ev.reveal_status === '未揭示';
       const rawFact = unrevealed
-        ? (typeof ev.reader_knowledge === 'string' ? ev.reader_knowledge : '')
+        ? (typeof ev.reader_belief === 'string' ? ev.reader_belief : '')
         : (typeof ev.objective_fact === 'string' && ev.objective_fact.trim()
             ? ev.objective_fact
-            : (typeof ev.reader_knowledge === 'string' ? ev.reader_knowledge : ''));
+            : (typeof ev.reader_belief === 'string' ? ev.reader_belief : ''));
       return { id, ch, unrevealed, storyTime, fact: rawFact.trim().replace(/\s+/g, ' ') };
     })
     .sort((a, b) => (a.ch !== b.ch ? a.ch - b.ch : a.id < b.id ? -1 : a.id > b.id ? 1 : 0));

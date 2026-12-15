@@ -27,7 +27,7 @@ describe("tracking commit views", () => {
       const document = JSON.parse(views[`characters/${name}.json`]);
       assert.equal(document.kind, "tracking-character");
       assert.equal(document.id, name);
-      assert.deepEqual(document.sections.knowledge, state.characters[name].knowledge);
+      assert.deepEqual(document.sections.beliefs, state.characters[name].beliefs);
       assert.deepEqual(document.sections.open_threads, state.characters[name].open_threads);
       assert.equal(document.sections.header.through_chapter, state.last_committed_chapter);
       assert.equal(document.sections.header.state_revision, state.state_revision);
@@ -48,15 +48,15 @@ describe("tracking commit views", () => {
       const snapshot = state.characters[name];
       const document = JSON.parse(trackingCommit.renderViews(state)[`characters/${name}.json`]);
       assert.equal(document.origin, "tracking-commit");
-      document.sections.knowledge = ["條目檔優先"];
+      document.sections.beliefs = ["條目檔優先"];
       const entry = join(book, "tracking/characters", `${name}.json`);
       writeFileSync(entry, JSON.stringify(document, null, 2) + "\n");
 
-      assert.deepEqual(trackingCommit.loadState(book).characters[name].knowledge, ["條目檔優先"]);
+      assert.deepEqual(trackingCommit.loadState(book).characters[name].beliefs, ["條目檔優先"]);
 
       delete document.origin;
       writeFileSync(entry, JSON.stringify(document, null, 2) + "\n");
-      assert.deepEqual(trackingCommit.loadState(book).characters[name].knowledge, snapshot.knowledge);
+      assert.deepEqual(trackingCommit.loadState(book).characters[name].beliefs, snapshot.beliefs);
 
       document.origin = "tracking-commit";
       writeFileSync(entry, "{broken");
@@ -144,7 +144,7 @@ describe("tracking commit views", () => {
         characters: {
           林晚: {
             identity: "劍客", location: "書房", goal: "找劍", state: "清醒",
-            abilities_resources: [], relationships: [], knowledge: ["知道 A"], open_threads: []
+            abilities_resources: [], relationships: [], beliefs: ["知道 A"], open_threads: []
           }
         },
         foreshadow: {},

@@ -120,6 +120,14 @@
       ]
     },
     {
+      "file": "references/data/knowledge.schema.json",
+      "consumers": [
+        "story-bible",
+        "story-long-write",
+        "story-proposal"
+      ]
+    },
+    {
       "file": "references/data/migration-map.json",
       "consumers": [
         "story-bible",

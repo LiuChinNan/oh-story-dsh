@@ -87,7 +87,7 @@ describe("tracking structure", () => {
     assert.equal(document.sections.state, "疲惫");
     assert.deepEqual(document.sections.abilities_resources, ["会唱戏"]);
     assert.deepEqual(document.sections.relationships, ["江晨：互相利用"]);
-    assert.deepEqual(document.sections.knowledge, ["知道密信"]);
+    assert.deepEqual(document.sections.beliefs, ["知道密信"]);
     assert.deepEqual(document.sections.open_threads, ["找凶手"]);
     assert.deepEqual(document.sections.header, { title: "林晚", state_revision: 2, through_chapter: 5 });
 

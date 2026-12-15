@@ -87,6 +87,11 @@ Status: Proposed
 先落地唯讀投影（已完成）：`knowledge_report.js` 只讀 `_tracking-state.json` 的 `timeline` 與角色快照，輸出 `knowledge-report/v1`（`truth`、`character_knowledge`、`reader`、`unresolved`），不寫檔、不改 schema；它先證明現有資料能否歸戶，再決定要不要動 schema。
 
 1. 建 `knowledge.schema.json`（core），分發到需要它的 skill。
+   - 2026-12-15 已落地：`shared/references/data/knowledge.schema.json`（`oh-story/knowledge/v1`，`$defs` 為 `BeliefState`、`BeliefSource`、`RevealAudience`、`Fact`、`Belief`、`Reveal`），由 `shared/manifest.json` 分發給 `story-bible`、`story-long-write`、`story-proposal`。
+   - 同批追加：`tracking-knowledge` 增加 `fact`、`state`、`confidence`、`evidence_refs`，`state` 以 `$ref` 指向共用 `BeliefState`；`proposal.js` 的 `SCHEMA_REFS` 註冊 `oh-story/knowledge/v1`。`belief` 布林保留，舊書仍可讀。
+   - 尚未落地：`tracking-event`、`tracking-character`、`tracking-state`、`world.reveal` 的改寫，以及 migration-map 的舊名對照。
+   - 2026-12-15 編譯：`pnpm assets:check:shared` 退出 0；`pnpm build:dsh-plugin` 退出 0（Node 20 的 engines 警告，不影響編譯）。
+   - 2026-12-15 詞彙收斂：`tracking-knowledge` 的 `character_id` 改 `holder_id`、`fact` 改 `statement`、`source` 改 `learned_from`，布林 `belief` 移除並在物化時讀成 `state`；`knowledge/v1` 的 `Belief.source` 同步改 `learned_from`。優先序見 `.agents/notes/proposed/architecture/2026-12-15-semantic-vocabulary-precedence.md`。
 2. 先改 `tracking-knowledge` 與 `tracking-event`，因為它們已有 belief 欄位。
 3. 再改 `tracking-character`、`tracking-state`、`world.reveal`。
 4. `migration-map.json` 記舊名到新名：`knowledge` → `belief_ids`、`reader_knowledge` → `reader_belief`、`reveal_status` → `reveal_state`、`belief` → `state`。

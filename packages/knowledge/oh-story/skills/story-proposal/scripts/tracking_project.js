@@ -115,7 +115,7 @@ function characterDocument(name, snapshot, ledger) {
       state: textOf(snapshot.state),
       abilities_resources: listOf(snapshot.abilities_resources),
       relationships: listOf(snapshot.relationships),
-      knowledge: listOf(snapshot.knowledge),
+      beliefs: listOf(snapshot.beliefs),
       open_threads: listOf(snapshot.open_threads),
       header: headerOf(ledger, name),
     },

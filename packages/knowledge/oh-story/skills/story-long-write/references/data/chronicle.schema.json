@@ -32,10 +32,10 @@
       "additionalProperties": false,
       "required": [
         "concept_id",
-        "class",
+        "topic",
         "name",
-        "from",
-        "to",
+        "active_from",
+        "active_until",
         "text",
         "category"
       ],
@@ -45,7 +45,7 @@
           "$ref": "oh-story/core/v1#/$defs/XTagId",
           "description": "來源概念檔的 x-tag id。 / The x-tag id of the source concept file."
         },
-        "class": {
+        "topic": {
           "type": "string",
           "minLength": 1,
           "description": "分類詞，也是 $TOPIC 檔名。 / The class word, also the $TOPIC file name."
@@ -55,12 +55,12 @@
           "minLength": 1,
           "description": "概念顯示名。 / The concept display name."
         },
-        "from": {
+        "active_from": {
           "type": "string",
           "minLength": 1,
           "description": "生效起始日期。 / The start date of the effect."
         },
-        "to": {
+        "active_until": {
           "type": "string",
           "minLength": 1,
           "description": "生效結束日期，開放式用 9999。 / The end date, 9999 when open."

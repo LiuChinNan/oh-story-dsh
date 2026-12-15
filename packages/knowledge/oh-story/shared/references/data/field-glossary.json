@@ -289,11 +289,12 @@
       "en": "Continuity constraints added or still in force this chapter, which the next chapter must not violate."
     },
     "content_rating": {
-      "zh": "內容分級，決定工具是否顯示、是否要求年齡確認。",
-      "en": "The content rating, deciding whether tools display it and whether an age check is required.",
+      "zh": "內容分級，決定工具是否顯示、是否要求年齡確認。值是有序的：general < r18 < explicit；explicit 隱含 18 禁。",
+      "en": "The content rating, deciding whether tools display it and whether an age check is required. The values are ordered: general < r18 < explicit; explicit implies adult-only.",
       "enum": [
         "general",
-        "r18"
+        "r18",
+        "explicit"
       ]
     },
     "contested_by": {
@@ -714,8 +715,8 @@
       "en": "Limits imposed on a character from outside, unlike self-chosen restrictions."
     },
     "limits": {
-      "zh": "作者或角色畫下的硬界線，越過就不是同一個故事。",
-      "en": "Hard lines drawn by the author or the character, beyond which it is a different story."
+      "zh": "全書共用的硬界線，越過就不是同一個故事；記在 premise 的 adult_profile，不每個角色各存一份。",
+      "en": "Hard lines shared by the whole book, beyond which it is a different story; stored in adult_profile on premise, not copied per character."
     },
     "lines": {
       "zh": "文字的行，通常是 Markdown 節點裡的原文。",
@@ -866,8 +867,8 @@
       "en": "A number used to order or identify an object in a sequence."
     },
     "objective_fact": {
-      "zh": "不受角色認知影響的客觀事實，與 reader_knowledge 成對。",
-      "en": "The objective fact regardless of what characters know, paired with reader_knowledge."
+      "zh": "不受角色認知影響的客觀事實，與 reader_belief 成對。",
+      "en": "The objective fact regardless of what characters know, paired with reader_belief."
     },
     "obstacle": {
       "zh": "阻擋角色達到目標的具體力量，不是抽象的心情。",
@@ -1094,7 +1095,7 @@
       "zh": "讀者得知某件事的章，用來控制揭露先後。",
       "en": "The chapter where the reader learns something, used to control the order of reveal."
     },
-    "reader_knowledge": {
+    "reader_belief": {
       "zh": "讀者截至目前的認知，可以是不完整或錯誤的。",
       "en": "What the reader knows so far, which may be incomplete or wrong."
     },
@@ -1628,9 +1629,9 @@
       "zh": "對讀者立下的期待，要有埋下與兌現的位置。",
       "en": "An expectation set for the reader, with a place to be planted and a place to pay off."
     },
-    "rating": {
-      "zh": "分級：一般向或成人向，決定誰能看到。",
-      "en": "The rating: general or adult, deciding who may see it."
+    "explicitness": {
+      "zh": "聲音表演的露骨程度，例如含蓄、直白或淫語；書的整體分級記在 content_rating。",
+      "en": "How explicit the vocal performance is, such as restrained, direct or explicit; the book-level rating lives in content_rating."
     },
     "relations": {
       "zh": "角色之間的關係清單，應指向關係圖的 edge id。",
@@ -1827,6 +1828,22 @@
     "aftermath": {
       "zh": "四態裡的餘波：失守之後留下的樣子，可能是收拾，也可能是新的秩序。",
       "en": "the state after the break: what remains once the surface has given way, whether repair or a new order"
+    },
+    "holder_id": {
+      "zh": "相信或持有某件事的主體 id，例如 character:<id> 或 faction:<id>；勢力也能持有認知。",
+      "en": "The id of the holder that believes or owns something, such as character:<id> or faction:<id>; a faction can hold knowledge too."
+    },
+    "learned_from": {
+      "zh": "認知從哪裡來：目睹、被告知、文件、推理、被騙或自行假設。",
+      "en": "Where knowledge came from: witness, telling, document, deduction, deception or assumption."
+    },
+    "attitude": {
+      "zh": "對某人的態度：盟友、中立、對手或敵對；外層是 stance，內層不再叫 position。",
+      "en": "The attitude toward someone: ally, neutral, rival or hostile; the outer object is stance, so the inner field is not position."
+    },
+    "target_kind": {
+      "zh": "被指向對象的類別，例如角色、派閥或種族；與 target 物件分開。",
+      "en": "The kind of the object pointed at, such as character, faction or species; separate from a target object."
     }
   }
 }

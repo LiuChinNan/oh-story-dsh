@@ -70,11 +70,11 @@
         },
         "objective_fact": {
           "type": "string",
-          "description": "不受角色認知影響的客觀事實，與 reader_knowledge 成對。 / The objective fact regardless of what characters know, paired with reader_knowledge."
+          "description": "不受角色認知影響的客觀事實，與 reader_belief 成對。 / The objective fact regardless of what characters know, paired with reader_belief."
         },
-        "reader_knowledge": {
+        "reader_belief": {
           "type": "string",
-          "description": "讀者截至目前的認知，可以是不完整或錯誤的。 / What the reader knows so far, which may be incomplete or wrong."
+          "description": "讀者截至目前的認知，可以是不完整或錯誤的。 / What the reader believes so far, which may be incomplete or wrong."
         },
         "reveal_status": {
           "enum": [

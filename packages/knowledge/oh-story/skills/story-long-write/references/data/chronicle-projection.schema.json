@@ -23,17 +23,17 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "from",
-        "to"
+        "active_from",
+        "active_until"
       ],
       "description": "投影的日期範圍，含兩端。 / The projected date range, both ends inclusive.",
       "properties": {
-        "from": {
+        "active_from": {
           "type": "string",
           "minLength": 1,
           "description": "起始日期。 / The start date."
         },
-        "to": {
+        "active_until": {
           "type": "string",
           "minLength": 1,
           "description": "結束日期。 / The end date."
