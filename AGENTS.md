@@ -12,6 +12,21 @@ oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh
 - 发版前运行 `pnpm verify:release`（`verify` 加打包后原生 DSH Web 集成测试）。
 - `pnpm test:dsh:real` 与 `pnpm demo` 调用真实 DeepSeek，只在发布前观察 provider 兼容性或重做演示图时运行；缺凭据的 skipped 不算 passed。凭据只放环境变量或临时 Key 文件，不写入仓库。
 
+## AEL 架構規格
+
+`.ael/` 是本 repo 的架構規格（AEL），把 component 邊界、檔案歸屬、不變量與 verifier 綁到原始碼。指令的離線說明用 `ael doc <topic>`（如 `onboarding`、`authoring`、`workflow`、`rules`）。
+
+- 動工前：從最原始的材料開始，不看摘要：這次的 diff 或 PR patch、base revision、現有 `.ael/system.k` 與 `.ael/ael.lock`、實際的 AST import graph 與 first-parent git co-change。
+- 建立影響面：用 `ael scan --path <範圍> --hotspots/--cochange/--anchors`、`ael map`、`ael contract <file>`、`ael diff --base <base>`，列出改動碰到的 invariant、anchor、interface，以及哪些 component 的 contract 會變。需要某個決定的來由時用 `ael inspect <id>` 或 `ael history <id>`。
+- 邊界是假設，不是美感：新功能歸哪個 component、要不要新邊界，至少準備兩個候選切法，各跑一次 `ael reconcile`，比較 divergence、absence、cycle、cross-boundary co-change 與 instability，依觀察到的差異選一個並說明它贏在哪個數字。不要加 catch-all component 或萬用 glob 掩蓋未歸屬檔案。
+- 新 invariant 要綁 verifier 時，先故意破壞受保護的行為（或跑 mutation testing）確認測試會紅，再恢復，保留 red-green 證據；沒有失敗證據的測試不算 verifier。測試檔以 `verified_by` 綁定，不佔 `owns`。
+- 產品與偏好層面的選擇（功能範圍、命名、是否新增 interface、是否 waiver）由製作人決定；每個例外都要寫 scope、理由與退出條件。
+- 完成條件：`ael reconcile` 0 divergence／0 absence、`ael check --strict --depth` exit 0、`ael diff --base <base>` 只列預期 delta。需要更新 baseline 時跑 `ael lock` 並逐條解釋 delta。
+- `.ael/kcl.mod` 的 `[ael] ignore` 只收 vendored、generated 或未進版控的環境檔，不收本專案原始碼。
+- `.ael/ael.lock` 只由 `ael lock` 產生，不手改；不可自行加 `ael check --yes`。
+- 規格變更屬非平凡改動：照「決策筆記」留筆記（ADR，含被否決的替代方案），commit 說明附 `ael diff` 摘要。
+- 規格 entity 的陳述用英文（與 AEL 官方文件及 repo 既有 docs 一致）；決策筆記、AGENTS.md 與回覆仍用台灣繁體中文。
+
 ## 发布
 
 只按 [`docs/RELEASING.md`](docs/RELEASING.md) 发布：版本、安装示例与 `CHANGELOG.md` 先更新，经受保护的 PR 合入 `main` 且该提交的 main CI 四个 Job 全部通过后，才在该提交打与包版本一致的 `v<package-version>` Tag，由 `release.yml` 发布。不要移动 Tag、覆盖已发布资产，也不要绕过工作流手动发 npm。`CHANGELOG.md` 只记用户可见变更，正文中文。

@@ -86,7 +86,7 @@ ael.Component("shared_craft_scripts") {
     statement = "The single source of craft scripts copied into skills, with shared/manifest.json recording which skills may hold a copy."
     rationale = "AGENTS.md '共用紀律' and CONTRIBUTING.md: shared scripts have exactly one source, consumers are declared in the manifest, assets:check:shared compares copies and assets:sync:shared applies them."
     implements = [ref.interface("book_artifact_json")]
-    preserves = [ref.invariant("tracking_views_script_owned"), ref.invariant("adult_characters_only"), ref.invariant("shared_script_copies_match_manifest"), ref.invariant("book_artifacts_validate_or_fail")]
+    preserves = [ref.invariant("tracking_views_script_owned"), ref.invariant("adult_characters_only"), ref.invariant("shared_script_copies_match_manifest"), ref.invariant("book_artifacts_validate_or_fail"), ref.invariant("state_is_a_rebuildable_projection")]
 }
 
 # ---------------------------------------------------------------------------

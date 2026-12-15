@@ -74,7 +74,8 @@
     "test:presets": "node --test scripts/tests/presets.test.mjs",
     "audit:naming": "node scripts/audit-schema-naming.mjs",
     "audit:naming:json": "node scripts/audit-schema-naming.mjs --json",
-    "test:schema-consistency": "node --test scripts/tests/schema-consistency.test.mjs"
+    "test:schema-consistency": "node --test scripts/tests/schema-consistency.test.mjs",
+    "test:ael": "ael check --strict --depth"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
