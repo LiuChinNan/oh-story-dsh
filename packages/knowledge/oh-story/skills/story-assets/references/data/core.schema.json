@@ -1068,10 +1068,10 @@
           "$ref": "#/$defs/Timeline"
         },
         {
-          "$ref": "#/$defs/CandidateDocument"
+          "$ref": "#/$defs/Candidate.Document"
         },
         {
-          "$ref": "#/$defs/ReverseSettingsDraft"
+          "$ref": "#/$defs/ReverseSettings.Draft"
         },
         {
           "$ref": "#/$defs/MarkdownBridgeDocument"
@@ -2504,7 +2504,7 @@
         "$ref": "#/$defs/Timeline.Item"
       }
     },
-    "CandidateMetadata": {
+    "Candidate.Metadata": {
       "type": "object",
       "description": "候選稿的中繼資料（不含 content）。",
       "required": [
@@ -2543,11 +2543,11 @@
       },
       "additionalProperties": true
     },
-    "CandidateDocument": {
+    "Candidate.Document": {
       "description": ".story/candidates/<target-slug>/<id>.json：候選稿；content 是候選文件全文，套用前不動目標。",
       "allOf": [
         {
-          "$ref": "#/$defs/CandidateMetadata"
+          "$ref": "#/$defs/Candidate.Metadata"
         }
       ],
       "properties": {
@@ -2561,7 +2561,7 @@
       ],
       "additionalProperties": true
     },
-    "ReverseSettingsDraftEntry": {
+    "ReverseSettings.Entry": {
       "type": "object",
       "description": "反推設定草稿的一筆：value 會逐鍵合併進 target，evidence 是章節或行號等來源。",
       "required": [
@@ -2601,7 +2601,7 @@
         }
       }
     },
-    "ReverseSettingsDraft": {
+    "ReverseSettings.Draft": {
       "type": "object",
       "description": ".story/work/reverse/<run>/drafts.json：反推設定的草稿 run，只讀不改正式設定。",
       "required": [
@@ -2638,7 +2638,7 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "#/$defs/ReverseSettingsDraftEntry"
+            "$ref": "#/$defs/ReverseSettings.Entry"
           },
           "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。"
         }

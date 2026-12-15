@@ -29,7 +29,7 @@
 
 - 持久化欄位：`snake_case`。
 - `kind` 值：`kebab-case`。
-- JSON Schema 的 `$defs`：`PascalCase`。
+- JSON Schema 的 `$defs`：`PascalCase`，可帶一個 scope，寫成 `<Scope>.<Local>`（例如 `Character.Profile`、`Faction.Title`）。scope 是擁有該概念的領域或文件 kind，local 是概念本身；同一個概念只有一個全名。
 - 一個概念一個詞；同義詞不算命名。
 - x-tag 身分：`XTagId` 是 16 位小寫十六進位；跨檔引用用 x-tag id，不用檔名或顯示名。多型引用用 `{kind, id}`，`id` 是目標自己的 id（需要時就是 x-tag id）。
 - 實體與詞彙分開：角色、派閥、場景、道具、文件這類實體的 `id` 是 x-tag，另有一個可讀的 `slug` 當檔名與顯示；特質、技能、慾望、親密 profile、事件模板、物種這類詞彙的 `id` 是 slug。欄位名照這個規則：`*_id` 指向實體，`*_slug` 指向詞彙。
