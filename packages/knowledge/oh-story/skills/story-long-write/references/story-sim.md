@@ -10,7 +10,7 @@
 
 ## 檔案位置
 
-- 資料模型：`{skill 根}/references/data/story-sim/`（traits、skills、events、decisions、desires、intimacy-profiles、calendar、factions、places、species、items、person-state.schema.json）。
+- 資料模型：`{skill 根}/references/data/story-sim/`（traits、skills、events、decisions、desires、intimacy-profiles、calendar、factions、places、species、items、scales、person-state.schema.json）。
 - 角色狀態：`tracking/personal/<slug>.json`，一個角色一份。
 - 卷綱：作者指定的 JSON 檔，建議 `outline/volume-{NNN}.events.json`。
 - `tracking/_tracking-state.json` 仍是主帳；個人狀態只單向讀主帳，不回寫。`check-state` 在目錄模式會讀上層主帳的名冊（`character_snapshots`、`active_character_names`）：名冊沒列到的角色只給 warning，不改任何檔案。
@@ -77,7 +77,7 @@ node {skill 根}/scripts/story-sim.js reconcile --book {書目錄} --strict
 - desires：欲望強度 0..100；事件的標籤會與欲望的 eventTags 對分。
 - intimacy：性欲類型，含四軸（感官、交換、禁忌、展演）與三層（核心、反差、隱藏）；只描述心理傾向，不描述行為。
 - calendar：固定時間事件（校園祭 10 月、文化祭 11 月、修學旅行 5 月、卒業旅行 6 月、期末考 1 月）與可選時間事件（約會、社團活動、全國比賽，各有可排窗口）。
-- factions：派閥（家族、門派、勢力、社團都算），可帶 kind、leader、members、power、stance、demands 與 pretext（行動名目，對應 CK3 的 casus belli）。`grants_traits` 是成員繼承的特質；`grant_conditions` 以特質 id 為鍵，條件不成立時該特質不授予。
+- factions：派閥（家族、門派、勢力、社團都算），可帶 kind、leader、members、power、stance、demands 與 pretext（行動名目，對應 CK3 的 casus belli）。`grants_traits` 是成員繼承的特質；`grant_conditions` 以特質 id 為鍵，條件不成立時該特質不授予。`titles` 是職位階梯 `{id, name, level, scope, grants_traits?, demands?}`；`scope` 是 `global`（計入社會格差）或 `faction`（只在派系內有效）。`hierarchy` 是派系優先的職位順序，由低到高；加入派系時照它排序，與外部格差相差兩級以上就是格差反轉。
 - places：場景與地點的長期記憶，含地形（terrain，鍵名參考 CK3 並改 kebab-case）、屬性（travel_danger、fertility、supply_limit、atmosphere）、五感（sight、sound、smell）與上層地點 `parent`。
 - species：種族，例如人類、精靈、獸人、靈體；`grants_traits` 是成員天生繼承的特質 id，`grant_conditions` 可逐項加條件。角色的 `species` 指向它。
 - items：通用道具 `{id, name, category, description?, tags?, integrity?, holder?: {kind: character|faction, id}, owner?: {kind: character|faction, id}, since_chapter?, note?}`；`holder` 是現在持有、`owner` 是所有權；兩者都只指向一個角色或派閥。
@@ -104,7 +104,7 @@ node {skill 根}/scripts/story-sim.js reconcile --book {書目錄} --strict
 
 ## 每書 catalog
 
-每本書可以在 `.story/story-sim/` 放自己的 catalog 檔，檔名與內建相同（traits.json、skills.json、events.json、decisions.json、desires.json、intimacy-profiles.json、calendar.json、factions.json、places.json、items.json、species.json）。只建要改的檔，不必整份複製。
+每本書可以在 `.story/story-sim/` 放自己的 catalog 檔，檔名與內建相同（traits.json、skills.json、events.json、decisions.json、desires.json、intimacy-profiles.json、calendar.json、factions.json、places.json、items.json、species.json、scales.json）。只建要改的檔，不必整份複製。
 
 - 疊加規則：以 id 為鍵合併；同 id 的項目逐欄位深合併（陣列整個取代），新 id 追加。文件層級的其他欄位由書內版本覆蓋。
 - 每本書的 trait、skill 與 adult terms 因此各自獨立；adult terms 仍是在 traits.json 裡 group 為 `adult:<category>` 的條目。
@@ -129,6 +129,24 @@ node {skill 根}/scripts/story-sim.js reconcile --book {書目錄} --strict
 8. 起始月存在計畫的 `start_month`；`plan regen` 換起始月時，保留的格子也會跟著重驗。
 9. `plan show` 檢視。驗證會擋固定事件錯月、月份倒退、事件重複與章節倒退。
 10. 驗證失敗的計畫不會寫檔。
+
+## 公式效果與隨機
+
+事件的 option 效果是 `effects` 物件，鍵是目標，值是整數或帶機率的物件。
+
+- 鍵：`stress`、`health`、`ability:<id>`、`skill:<id>`、`trait:<id>`、`resource:<id>`、`relation:<slug>`、`event:<tag>`、`step:<scale>`。
+- 整數值：直接加減，例如 `"ability:charm": 1000`。
+- 物件值：`{amount, chance, min, max, op}`。`chance` 是 0 到 100 的發生機率；`min` 與 `max` 同時存在時改用隨機幅度；`op` 是 `add`（預設）或 `set`。
+- `step:<scale>` 沿 `scales.json` 的有序值移動，超出兩端就停在端點。例如 `"step:bust-cup": 2` 把 B 移到 D。
+- `abilities` 的鍵可自由命名，沒有上限；`social`、`combat`、`craft`、`insight`、`lore`、`body` 只是預設鍵。
+
+隨機由卷綱的 `seed` 決定，同一份計畫重跑得到同樣結果。機率沒中時，changes 會記一行「機率未命中」，狀態不變。
+
+## 格差與預覽
+
+`effective --states` 除了特質來源，也會列出每個人的格差：全域位階，以及每個派系內的位階與方向。`global` scope 的職位計入全域，`faction` scope 只在派系內有效；兩者相差兩級以上時標成「內高外低」或「外高內低」。
+
+`preview --states <dir> --changes <file>` 重播變更但不寫檔，逐欄位印出 `↑`／`↓` 的差異與格差移動，供作者在套用前檢查。`plan brief` 會帶入目前的格差，排卷綱時可當提示。
 
 ## 角色設定 → 追蹤 → 分析回寫
 

@@ -13,20 +13,20 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "tracking-promise",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+      "description": "識別碼，在同一類物件中唯一且穩定。"
     },
     "body": {
       "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     },
     "sections": {
       "type": "object",
@@ -34,15 +34,15 @@
       "properties": {
         "summary": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
+          "description": "短摘述，是可重讀的壓縮，不是原文。"
         },
         "planted_at": {
           "$ref": "oh-story/core/v1#/$defs/ChapterRef",
-          "description": "伏筆被埋下的章或時間。 / The chapter or time a promise was planted."
+          "description": "伏筆被埋下的章或時間。"
         },
         "payoff_at": {
           "$ref": "oh-story/core/v1#/$defs/OptionalChapterRef",
-          "description": "承諾預計或實際兌現的章節。 / The chapter where a promise is planned or actually paid off."
+          "description": "承諾預計或實際兌現的章節。"
         },
         "status": {
           "enum": [
@@ -51,14 +51,14 @@
             "paid",
             "abandoned"
           ],
-          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。 / The current disposition, such as pending, accepted or rejected."
+          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。"
         },
         "importance": {
-          "description": "重要度，決定資源要先花在哪裡。 / How much this matters, deciding where resources go first."
+          "description": "重要度，決定資源要先花在哪裡。"
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
+          "description": "作者留下的備註，也是未對應內容的落腳處。"
         },
         "updated_at": {
           "allOf": [
@@ -66,20 +66,20 @@
               "$ref": "oh-story/core/v1#/$defs/ChapterRef"
             }
           ],
-          "description": "最後一次更新這個條目的章。 / The chapter where this entry was last updated."
+          "description": "最後一次更新這個條目的章。"
         },
         "ledger_status": {
           "type": "string",
           "minLength": 1,
-          "description": "遷移期間保留的主帳原始狀態字串，讀取端優先採信。 / The ledger's original status string kept during migration; readers prefer it."
+          "description": "遷移期間保留的主帳原始狀態字串，讀取端優先採信。"
         }
       },
-      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
     },
     "origin": {
       "type": "string",
       "minLength": 1,
-      "description": "產生這份文件的工具；讀取端只信任 tracking-commit 寫出的檔案。 / The tool that produced this file; readers trust only files written by tracking-commit."
+      "description": "產生這份文件的工具；讀取端只信任 tracking-commit 寫出的檔案。"
     }
   },
   "$defs": {}

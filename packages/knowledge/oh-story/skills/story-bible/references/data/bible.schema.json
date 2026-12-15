@@ -23,40 +23,40 @@
             "factions",
             "world"
           ],
-          "description": "同一類事物的分組名，用來聚合而不是識別。 / A grouping name for things of one class, used to aggregate rather than identify."
+          "description": "同一類事物的分組名，用來聚合而不是識別。"
         },
         "label": {
           "type": "string",
-          "description": "給人或介面看的短名，不用來識別。 / A short name for people or interfaces, not used for identity."
+          "description": "給人或介面看的短名，不用來識別。"
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
         },
         "aliases": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "同一個角色或概念的其他稱呼，避免換個名字就變成新實體。 / Other names for the same character or concept, so a rename does not create a duplicate entity."
+          "description": "同一個角色或概念的其他稱呼，避免換個名字就變成新實體。"
         },
         "category": {
           "type": "string",
-          "description": "同一層的粗略分類，用來分組而不是當成識別碼。 / A coarse grouping within a layer, used to organize entries rather than to identify one."
+          "description": "同一層的粗略分類，用來分組而不是當成識別碼。"
         },
         "status": {
           "type": "string",
-          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。 / The current disposition, such as pending, accepted or rejected."
+          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。"
         },
         "summary": {
           "type": "string",
-          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
+          "description": "短摘述，是可重讀的壓縮，不是原文。"
         },
         "path": {
           "type": "string",
           "minLength": 1,
-          "description": "檔案或資源的位置，相對於書或工作區的根。 / The location of a file or resource, relative to the book or workspace root."
+          "description": "檔案或資源的位置，相對於書或工作區的根。"
         }
       }
     },
@@ -74,27 +74,27 @@
         "characters": {
           "type": "integer",
           "minimum": 0,
-          "description": "一組角色或參與者，用在事件、場景或關係的兩端。 / A set of characters or participants, used in events, scenes or both ends of a relation."
+          "description": "一組角色或參與者，用在事件、場景或關係的兩端。"
         },
         "factions": {
           "type": "integer",
           "minimum": 0,
-          "description": "勢力清單，每個勢力有身份、目標、規矩與立場。 / The list of factions, each with identity, goals, norms and a stance."
+          "description": "勢力清單，每個勢力有身份、目標、規矩與立場。"
         },
         "world": {
           "type": "integer",
           "minimum": 0,
-          "description": "世界觀：規則、代價、揭示與戲劇作用。 / The world: rules, costs, reveals and dramatic role."
+          "description": "世界觀：規則、代價、揭示與戲劇作用。"
         },
         "settings": {
           "type": "integer",
           "minimum": 0,
-          "description": "設定集合，可能是角色、世界觀或工作區設定。 / A collection of settings, of a character, the world or the workspace."
+          "description": "設定集合，可能是角色、世界觀或工作區設定。"
         },
         "drafts": {
           "type": "integer",
           "minimum": 0,
-          "description": "尚未定稿的草稿，接受之前不算正式設定。 / Drafts not yet final; they are not formal settings until accepted."
+          "description": "尚未定稿的草稿，接受之前不算正式設定。"
         }
       }
     }

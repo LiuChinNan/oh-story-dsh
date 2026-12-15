@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "oh-story/presets/v1",
   "title": "OH Story 章節結構與鍵名對照",
-  "description": "章節結構範本（structures）與中英鍵名對照（keys）的資料契約。 / Data contract for chapter structure presets and key maps.",
+  "description": "章節結構範本（structures）與中英鍵名對照（keys）的資料契約。",
   "oneOf": [
     {
       "$ref": "#/$defs/StructuresDoc"
@@ -14,14 +14,14 @@
   "$defs": {
     "PresetSchemaVersion": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "PresetId": {
       "type": "string",
       "minLength": 1,
       "maxLength": 64,
       "pattern": "^[a-z0-9][a-z0-9-]*$",
-      "description": "識別碼，在同一類物件中唯一且穩定，用小寫 kebab-case。 / An identifier, unique and stable among objects of the same kind, in lowercase kebab-case."
+      "description": "識別碼，在同一類物件中唯一且穩定，用小寫 kebab-case。"
     },
     "StructureBeat": {
       "type": "object",
@@ -35,18 +35,18 @@
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "節拍名稱，是人認得的標籤。 / The beat name readers recognize."
+          "description": "節拍名稱，是人認得的標籤。"
         },
         "share": {
           "type": "integer",
           "minimum": 1,
           "maximum": 100,
-          "description": "這個節拍佔本章的篇幅百分比；同一個結構的所有節拍合計 100。 / Percentage of the chapter spent on this beat; all beats of one structure add up to 100."
+          "description": "這個節拍佔本章的篇幅百分比；同一個結構的所有節拍合計 100。"
         },
         "goal": {
           "type": "string",
           "minLength": 1,
-          "description": "這一段要做到的事，寫成可檢查的目標。 / What this beat must accomplish, written as a checkable goal."
+          "description": "這一段要做到的事，寫成可檢查的目標。"
         }
       }
     },
@@ -65,27 +65,27 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/PresetId",
-          "description": "結構的穩定 id，取自來源檔名。 / The stable structure id, taken from the source file name."
+          "description": "結構的穩定 id，取自來源檔名。"
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
         },
         "scope": {
           "type": "string",
           "minLength": 1,
-          "description": "適用層級，例如單章、一卷或一個單元。 / The level this structure applies to, such as a chapter, a volume or a unit."
+          "description": "適用層級，例如單章、一卷或一個單元。"
         },
         "length_range": {
           "type": "string",
           "pattern": "^[0-9]+-[0-9]+$",
-          "description": "建議字數區間，只有部分結構有。 / The suggested length range, present only for some structures."
+          "description": "建議字數區間，只有部分結構有。"
         },
         "summary": {
           "type": "string",
           "minLength": 1,
-          "description": "一句話說明這個結構適合什麼。 / One sentence on what this structure is for."
+          "description": "一句話說明這個結構適合什麼。"
         },
         "beats": {
           "type": "array",
@@ -93,7 +93,7 @@
           "items": {
             "$ref": "#/$defs/StructureBeat"
           },
-          "description": "有序節拍，順序就是寫作順序。 / Ordered beats, in writing order."
+          "description": "有序節拍，順序就是寫作順序。"
         },
         "fits": {
           "type": "array",
@@ -101,7 +101,7 @@
             "type": "string",
             "minLength": 1
           },
-          "description": "適合的場景或題材。 / Suitable scenes or genres."
+          "description": "適合的場景或題材。"
         },
         "cautions": {
           "type": "array",
@@ -109,7 +109,7 @@
             "type": "string",
             "minLength": 1
           },
-          "description": "使用這個結構時要避免的常見錯誤。 / Common mistakes to avoid when using this structure."
+          "description": "使用這個結構時要避免的常見錯誤。"
         }
       }
     },
@@ -124,11 +124,11 @@
       "properties": {
         "schema_version": {
           "$ref": "#/$defs/PresetSchemaVersion",
-          "description": "資料契約的版本。 / The data contract version."
+          "description": "資料契約的版本。"
         },
         "kind": {
           "const": "structures",
-          "description": "文件類別，固定是 structures。 / The document kind, always structures."
+          "description": "文件類別，固定是 structures。"
         },
         "structures": {
           "type": "array",
@@ -136,7 +136,7 @@
           "items": {
             "$ref": "#/$defs/Structure"
           },
-          "description": "所有章節結構範本。 / All chapter structure presets."
+          "description": "所有章節結構範本。"
         }
       }
     },
@@ -151,12 +151,12 @@
         "en": {
           "type": "string",
           "minLength": 1,
-          "description": "英文鍵，程式內部使用。 / The English key used inside the program."
+          "description": "英文鍵，程式內部使用。"
         },
         "zh": {
           "type": "string",
           "minLength": 1,
-          "description": "中文鍵，作者檔案可能使用。 / The Chinese key author files may use."
+          "description": "中文鍵，作者檔案可能使用。"
         }
       }
     },
@@ -166,7 +166,7 @@
         "type": "string",
         "minLength": 1
       },
-      "description": "鍵名對照表：中文或舊鍵 → 英文鍵。 / A key map: Chinese or legacy key to English key."
+      "description": "鍵名對照表：中文或舊鍵 → 英文鍵。"
     },
     "KeysDoc": {
       "type": "object",
@@ -181,11 +181,11 @@
       "properties": {
         "schema_version": {
           "$ref": "#/$defs/PresetSchemaVersion",
-          "description": "資料契約的版本。 / The data contract version."
+          "description": "資料契約的版本。"
         },
         "kind": {
           "const": "keys",
-          "description": "文件類別，固定是 keys。 / The document kind, always keys."
+          "description": "文件類別，固定是 keys。"
         },
         "frontmatter": {
           "type": "object",
@@ -201,21 +201,21 @@
                 "en",
                 "zh"
               ],
-              "description": "新欄位預設用哪一種寫法。 / Which form new fields use by default."
+              "description": "新欄位預設用哪一種寫法。"
             },
             "pairs": {
               "type": "array",
               "items": {
                 "$ref": "#/$defs/KeyPair"
               },
-              "description": "英文鍵與中文鍵的對照清單；同一個英文鍵可以有多個中文寫法。 / English-Chinese key pairs; one English key may have several Chinese forms."
+              "description": "英文鍵與中文鍵的對照清單；同一個英文鍵可以有多個中文寫法。"
             },
             "title_by_type": {
               "$ref": "#/$defs/StringTable",
-              "description": "文件類型 → title 的中文寫法。 / Document type to the Chinese form of title."
+              "description": "文件類型 → title 的中文寫法。"
             }
           },
-          "description": "frontmatter 鍵的寫法與中英對照。 / The frontmatter key form and its Chinese-English pairs."
+          "description": "frontmatter 鍵的寫法與中英對照。"
         },
         "json": {
           "type": "object",
@@ -228,7 +228,7 @@
           "properties": {
             "keys": {
               "$ref": "#/$defs/StringTable",
-              "description": "英文鍵 → 中文鍵的完整對照。 / The full English-Chinese key map."
+              "description": "英文鍵 → 中文鍵的完整對照。"
             },
             "native": {
               "type": "array",
@@ -236,17 +236,17 @@
                 "type": "string",
                 "minLength": 1
               },
-              "description": "工作台原本就是英文的鍵，不得再當新的英文鍵。 / Workbench keys that were always English and must not be reused."
+              "description": "工作台原本就是英文的鍵，不得再當新的英文鍵。"
             },
             "value_kinds": {
               "$ref": "#/$defs/StringTable",
-              "description": "值是列舉值的中文鍵 → 列舉種類。 / Chinese keys whose value is an enum, mapped to the enum kind."
+              "description": "值是列舉值的中文鍵 → 列舉種類。"
             }
           },
-          "description": "模型輸出 JSON 的鍵名換算。 / Key conversion for model JSON output."
+          "description": "模型輸出 JSON 的鍵名換算。"
         },
         "tables": {
-          "description": "風格指紋、結構 DNA 與骨架的鍵名對照。 / Key maps for fingerprints, structure DNA and skeletons.",
+          "description": "風格指紋、結構 DNA 與骨架的鍵名對照。",
           "type": "object",
           "required": [
             "metrics",
@@ -258,23 +258,23 @@
           "additionalProperties": false,
           "properties": {
             "metrics": {
-              "description": "文字指標的中文名稱 → 英文 ID。 / Chinese metric names to English ids.",
+              "description": "文字指標的中文名稱 → 英文 ID。",
               "$ref": "#/$defs/StringTable"
             },
             "fingerprint": {
-              "description": "風格指紋檔的鍵名對照。 / Key map for fingerprint files.",
+              "description": "風格指紋檔的鍵名對照。",
               "$ref": "#/$defs/StringTable"
             },
             "dna": {
-              "description": "結構 DNA 檔的鍵名對照。 / Key map for structure DNA files.",
+              "description": "結構 DNA 檔的鍵名對照。",
               "$ref": "#/$defs/StringTable"
             },
             "skeleton": {
-              "description": "衍生新書骨架檔的鍵名對照。 / Key map for derived skeleton files.",
+              "description": "衍生新書骨架檔的鍵名對照。",
               "$ref": "#/$defs/StringTable"
             },
             "excluded": {
-              "description": "結構 DNA 排除清單的值對照。 / Value map for the DNA exclusion list.",
+              "description": "結構 DNA 排除清單的值對照。",
               "$ref": "#/$defs/StringTable"
             }
           }

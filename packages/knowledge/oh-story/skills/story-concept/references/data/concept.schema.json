@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "oh-story/concept/v1",
   "title": "concept document",
-  "description": "一個子概念的概念檔：x-tag 身分、分類詞、名稱，以及 accepted／candidate／rejected 三個 phase 清單。 / One subconcept: an x-tag identity, its class and name, and accepted, candidate and rejected phases.",
+  "description": "一個子概念的概念檔：x-tag 身分、分類詞、名稱，以及 accepted／candidate／rejected 三個 phase 清單。",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -18,35 +18,35 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本。 / The data contract version."
+      "description": "資料契約的版本。"
     },
     "kind": {
       "const": "concept",
-      "description": "文件類別。 / The document kind."
+      "description": "文件類別。"
     },
     "id": {
       "$ref": "#/$defs/XTagId",
-      "description": "概念名稱的 x-tag id，也是跨檔引用的共同鍵。 / The x-tag id of the concept name, the shared key across files."
+      "description": "概念名稱的 x-tag id，也是跨檔引用的共同鍵。"
     },
     "topic": {
       "type": "string",
       "minLength": 1,
-      "description": "分類詞，也是編譯後的分類檔名，例如母權社會。 / The class word, also the compiled class file name, such as 母權社會."
+      "description": "分類詞，也是編譯後的分類檔名，例如母權社會。"
     },
     "name": {
       "type": "string",
       "minLength": 1,
-      "description": "子概念顯示名。 / The subconcept display name."
+      "description": "子概念顯示名。"
     },
     "type": {
       "type": "string",
       "minLength": 1,
-      "description": "概念類型，例如 term。 / The concept type, such as term."
+      "description": "概念類型，例如 term。"
     },
     "subtype": {
       "type": "string",
       "minLength": 1,
-      "description": "概念子類型，例如 institution、ritual。 / The concept subtype, such as institution or ritual."
+      "description": "概念子類型，例如 institution、ritual。"
     },
     "user_prompts": {
       "type": "array",
@@ -54,28 +54,28 @@
         "type": "string",
         "minLength": 1
       },
-      "description": "來源發想檔與定位，例如檔名加行號。 / Source idea files and locators, such as a file name and line."
+      "description": "來源發想檔與定位，例如檔名加行號。"
     },
     "accepted_items": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/Phase"
       },
-      "description": "已接受、會進編年史的 phase。 / Accepted phases that enter the chronicle."
+      "description": "已接受、會進編年史的 phase。"
     },
     "rejected_items": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/Phase"
       },
-      "description": "已否決的 phase；只留在概念檔，不進編年史。 / Rejected phases, kept here and never compiled."
+      "description": "已否決的 phase；只留在概念檔，不進編年史。"
     },
     "current_proposal": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/Phase"
       },
-      "description": "候選、也會進編年史但標為候選的 phase。 / Candidate phases, also compiled but marked as candidates."
+      "description": "候選、也會進編年史但標為候選的 phase。"
     },
     "status": {
       "enum": [
@@ -83,19 +83,19 @@
         "finalized",
         "deprecated"
       ],
-      "description": "概念的生命週期：草稿、定稿或已廢止；與逐條 item 的狀態分開。 / The concept lifecycle: draft, finalized or deprecated, separate from per-item state."
+      "description": "概念的生命週期：草稿、定稿或已廢止；與逐條 item 的狀態分開。"
     }
   },
   "$defs": {
     "XTagId": {
       "type": "string",
       "pattern": "^[0-9a-f]{16}$",
-      "description": "16 位小寫十六進位 x-tag id。 / A 16-character lowercase hex x-tag id."
+      "description": "16 位小寫十六進位 x-tag id。"
     },
     "StoryDate": {
       "type": "string",
       "pattern": "^(?:\\d{4}|\\d{4}-\\d{2}|\\d{4}-Q[1-4]|\\d{4}-\\d{2}-\\d{2}|9999)$",
-      "description": "故事內日期：YYYY、YYYY-MM、YYYY-QN、YYYY-MM-DD，或 9999 表示開放結束；0000 表示年份未定。 / A story date in one of these forms, or 9999 for an open end; 0000 means the year is undecided."
+      "description": "故事內日期：YYYY、YYYY-MM、YYYY-QN、YYYY-MM-DD，或 9999 表示開放結束；0000 表示年份未定。"
     },
     "Phase": {
       "type": "object",
@@ -105,15 +105,15 @@
         "active_until",
         "effects"
       ],
-      "description": "一段時間窗與其效果；沒有 id，由時間範圍識別。 / A time window and its effects, identified by its range rather than an id.",
+      "description": "一段時間窗與其效果；沒有 id，由時間範圍識別。",
       "properties": {
         "active_from": {
           "$ref": "#/$defs/StoryDate",
-          "description": "開始生效的日期，可為 0000（年份未定），不可為 9999。 / The date the effect starts, possibly 0000, never 9999."
+          "description": "開始生效的日期，可為 0000（年份未定），不可為 9999。"
         },
         "active_until": {
           "$ref": "#/$defs/StoryDate",
-          "description": "失效日期，開放式用 9999，不可為 0000。 / The date the effect stops, 9999 when open, never 0000."
+          "description": "失效日期，開放式用 9999，不可為 0000。"
         },
         "effects": {
           "type": "array",
@@ -121,12 +121,12 @@
           "items": {
             "$ref": "#/$defs/Effect"
           },
-          "description": "這段時間內的效果清單。 / The effects inside this window."
+          "description": "這段時間內的效果清單。"
         },
         "reason": {
           "type": "string",
           "minLength": 1,
-          "description": "被否決的理由，只在 rejected_items 使用。 / Why it was rejected, used only in rejected_items."
+          "description": "被否決的理由，只在 rejected_items 使用。"
         }
       }
     },
@@ -136,12 +136,12 @@
       "required": [
         "text"
       ],
-      "description": "一個效果：文字，加上誰知道與是否可套用到某個目標。 / One effect: its text, who knows, and an optional application to a target.",
+      "description": "一個效果：文字，加上誰知道與是否可套用到某個目標。",
       "properties": {
         "text": {
           "type": "string",
           "minLength": 1,
-          "description": "效果的自由文字。 / The free-text effect."
+          "description": "效果的自由文字。"
         },
         "awareness": {
           "enum": [
@@ -149,23 +149,23 @@
             "subconscious",
             "denied"
           ],
-          "description": "角色自己知不知道。 / What the character knows."
+          "description": "角色自己知不知道。"
         },
         "visibility": {
           "enum": [
             "public",
             "secret"
           ],
-          "description": "別人知不知道。 / Whether others know."
+          "description": "別人知不知道。"
         },
         "apply": {
           "$ref": "#/$defs/Apply",
-          "description": "把一個特質套到某個目標；純文字效果可省略。 / Apply a trait to a target; pure-text effects omit it."
+          "description": "把一個特質套到某個目標；純文字效果可省略。"
         },
         "effect_id": {
           "type": "string",
           "minLength": 1,
-          "description": "效果在概念內的短 id，例如 E1。 / A short effect id inside the concept, such as E1."
+          "description": "效果在概念內的短 id，例如 E1。"
         }
       }
     },
@@ -177,7 +177,7 @@
         "id",
         "trait"
       ],
-      "description": "效果的結構化套用：目標類別、目標 x-tag id、特質 x-tag id。 / The structured application: target kind, target x-tag id and trait x-tag id.",
+      "description": "效果的結構化套用：目標類別、目標 x-tag id、特質 x-tag id。",
       "properties": {
         "target_kind": {
           "enum": [
@@ -185,24 +185,24 @@
             "faction",
             "species"
           ],
-          "description": "目標類別：角色、派閥或種族。 / The target kind: character, faction or species."
+          "description": "目標類別：角色、派閥或種族。"
         },
         "id": {
           "$ref": "#/$defs/XTagId",
-          "description": "目標的 x-tag id。 / The x-tag id of the target."
+          "description": "目標的 x-tag id。"
         },
         "trait": {
           "$ref": "#/$defs/XTagId",
-          "description": "要套用的特質 x-tag id。 / The x-tag id of the trait to apply."
+          "description": "要套用的特質 x-tag id。"
         },
         "when": {
           "$ref": "#/$defs/GrantCondition",
-          "description": "套用條件：成立才把 trait 套到目標；不成立時只保留效果文字。 / The apply condition: the trait is applied only when it holds; otherwise only the effect text remains."
+          "description": "套用條件：成立才把 trait 套到目標；不成立時只保留效果文字。"
         }
       }
     },
     "GrantCondition": {
-      "description": "授予條件：all／any／not 的遞迴組合，或一個 fact 比較。 / A grant condition: a recursive all/any/not combination or one fact comparison.",
+      "description": "授予條件：all／any／not 的遞迴組合，或一個 fact 比較。",
       "oneOf": [
         {
           "type": "object",
@@ -217,7 +217,7 @@
               "items": {
                 "$ref": "#/$defs/GrantCondition"
               },
-              "description": "子條件清單，全部都要成立。 / The subconditions, all of which must hold."
+              "description": "子條件清單，全部都要成立。"
             }
           }
         },
@@ -234,7 +234,7 @@
               "items": {
                 "$ref": "#/$defs/GrantCondition"
               },
-              "description": "子條件清單，任一成立即可。 / The subconditions, any of which may hold."
+              "description": "子條件清單，任一成立即可。"
             }
           }
         },
@@ -247,7 +247,7 @@
           "properties": {
             "not": {
               "$ref": "#/$defs/GrantCondition",
-              "description": "要被否定的條件。 / The condition to negate."
+              "description": "要被否定的條件。"
             }
           }
         },
@@ -262,7 +262,7 @@
             "field": {
               "type": "string",
               "pattern": "^[a-z][a-z0-9-]*(?::[a-z0-9-]+)?$",
-              "description": "事實名稱，例如 age、gender。 / The fact name, such as age or gender."
+              "description": "事實名稱，例如 age、gender。"
             },
             "op": {
               "enum": [
@@ -275,7 +275,7 @@
                 "in",
                 "exists"
               ],
-              "description": "比較方式。 / The comparison."
+              "description": "比較方式。"
             },
             "expected": {
               "oneOf": [
@@ -304,7 +304,7 @@
                   }
                 }
               ],
-              "description": "比較值；op 為 exists 時是布林，op 為 in 時是陣列。 / The operand; a boolean for exists and an array for in."
+              "description": "比較值；op 為 exists 時是布林，op 為 in 時是陣列。"
             }
           }
         }

@@ -14,11 +14,11 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "settings-log",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "category": {
       "enum": [
@@ -27,19 +27,19 @@
         "fiction",
         "asset"
       ],
-      "description": "同一層的粗略分類，用來分組而不是當成識別碼。 / A coarse grouping within a layer, used to organize entries rather than to identify one."
+      "description": "同一層的粗略分類，用來分組而不是當成識別碼。"
     },
     "domain": {
       "type": "string",
       "minLength": 1,
-      "description": "設定或資料的領域，例如 world、character、fiction、asset。 / The domain of a setting or record, such as world, character, fiction or asset."
+      "description": "設定或資料的領域，例如 world、character、fiction、asset。"
     },
     "entries": {
       "type": "array",
       "items": {
         "$ref": "oh-story/core/v1#/$defs/SettingsLogEntry"
       },
-      "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
+      "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。"
     }
   },
   "$defs": {}

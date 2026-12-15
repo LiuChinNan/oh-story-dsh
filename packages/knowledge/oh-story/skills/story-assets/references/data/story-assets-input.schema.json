@@ -12,24 +12,24 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "story-assets-input",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "request": {
       "type": "string",
       "minLength": 1,
-      "description": "作者這次要完成的事，一句話或一段需求。 / What the author wants done this time, in a sentence or a short brief."
+      "description": "作者這次要完成的事，一句話或一段需求。"
     },
     "book": {
       "type": "string",
-      "description": "書的目錄，通常是工作區內的相對或絕對路徑。 / The book directory, usually a relative or absolute path in the workspace."
+      "description": "書的目錄，通常是工作區內的相對或絕對路徑。"
     },
     "args": {
       "type": "object",
-      "description": "這個 skill 專屬的參數，放在通用欄位之外。 / Arguments specific to this skill, kept outside the common fields."
+      "description": "這個 skill 專屬的參數，放在通用欄位之外。"
     }
   }
 }

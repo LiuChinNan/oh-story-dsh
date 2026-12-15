@@ -17,41 +17,41 @@
   "properties": {
     "schema": {
       "const": "knowledge-report/v1",
-      "description": "輸出封套的版本名。 / The version name of the output envelope."
+      "description": "輸出封套的版本名。"
     },
     "book_title": {
       "type": "string",
-      "description": "書名，取自 tracking state。 / The book title, taken from the tracking state."
+      "description": "書名，取自 tracking state。"
     },
     "chapter": {
       "type": "integer",
       "minimum": 0,
-      "description": "報告截取的章號。 / The chapter the report is taken at."
+      "description": "報告截取的章號。"
     },
     "facts": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/FactEvent"
       },
-      "description": "截至該章已建立的事實事件。 / Fact events established by that chapter."
+      "description": "截至該章已建立的事實事件。"
     },
     "reader": {
       "$ref": "#/$defs/ReaderKnowledge",
-      "description": "讀者在該章已知與未知的事實。 / Facts the reader knows and does not know at that chapter."
+      "description": "讀者在該章已知與未知的事實。"
     },
     "unresolved": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/Unresolved"
       },
-      "description": "無法歸戶的來源條目，保留原文不猜。 / Source entries that could not be assigned, kept verbatim instead of guessed."
+      "description": "無法歸戶的來源條目，保留原文不猜。"
     },
     "character_knowledge": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/CharacterKnowledge"
       },
-      "description": "每個角色的目前認知快照。 / The current knowledge snapshot of each character."
+      "description": "每個角色的目前認知快照。"
     }
   },
   "$defs": {
@@ -68,32 +68,32 @@
       "properties": {
         "fact_id": {
           "type": "string",
-          "description": "事實的穩定 id，取自 timeline 事件的 id。 / The stable fact id, taken from the timeline event id."
+          "description": "事實的穩定 id，取自 timeline 事件的 id。"
         },
         "fact": {
           "type": "string",
-          "description": "客觀事實原文。 / The objective fact as written."
+          "description": "客觀事實原文。"
         },
         "story_time": {
           "type": [
             "string",
             "null"
           ],
-          "description": "故事時間；未記載時為 null。 / The story time, or null when it is not recorded."
+          "description": "故事時間；未記載時為 null。"
         },
         "revealed_at": {
           "type": [
             "integer",
             "null"
           ],
-          "description": "對讀者揭示的章號；未揭示時為 null。 / The chapter where the reader learns it, or null when unrevealed."
+          "description": "對讀者揭示的章號；未揭示時為 null。"
         },
         "characters": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "事件涉及的角色名。 / Names of the characters involved."
+          "description": "事件涉及的角色名。"
         }
       }
     },
@@ -109,25 +109,25 @@
       "properties": {
         "character": {
           "type": "string",
-          "description": "角色名，是顯示名而不是穩定 id。 / The character name, a display name rather than a stable id."
+          "description": "角色名，是顯示名而不是穩定 id。"
         },
         "beliefs": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "角色相信的事，原文照錄。 / What the character believes, as written."
+          "description": "角色相信的事，原文照錄。"
         },
         "path": {
           "type": "string",
-          "description": "資料來源路徑。 / The path of the source document."
+          "description": "資料來源路徑。"
         },
         "as_of_chapter": {
           "type": [
             "integer",
             "null"
           ],
-          "description": "快照的章號；快照是目前狀態時為 null。 / The snapshot chapter, or null when it is the current state."
+          "description": "快照的章號；快照是目前狀態時為 null。"
         }
       }
     },
@@ -144,14 +144,14 @@
           "items": {
             "$ref": "#/$defs/ReaderFact"
           },
-          "description": "讀者已知的事實。 / Facts the reader knows."
+          "description": "讀者已知的事實。"
         },
         "hidden": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/ReaderFact"
           },
-          "description": "讀者尚不知道的事實。 / Facts the reader does not know yet."
+          "description": "讀者尚不知道的事實。"
         }
       }
     },
@@ -165,11 +165,11 @@
       "properties": {
         "fact_id": {
           "type": "string",
-          "description": "事實的穩定 id，與 facts 的 fact_id 相同。 / The stable fact id, the same as fact_id in facts."
+          "description": "事實的穩定 id，與 facts 的 fact_id 相同。"
         },
         "statement": {
           "type": "string",
-          "description": "讀者視角的描述原文。 / The reader-facing description as written."
+          "description": "讀者視角的描述原文。"
         }
       }
     },
@@ -184,15 +184,15 @@
       "properties": {
         "at": {
           "type": "string",
-          "description": "來源位置，例如 timeline.T002。 / The source location, such as timeline.T002."
+          "description": "來源位置，例如 timeline.T002。"
         },
         "reason": {
           "type": "string",
-          "description": "無法歸戶的原因。 / Why the entry could not be assigned."
+          "description": "無法歸戶的原因。"
         },
         "raw": {
           "type": "string",
-          "description": "原始值，保留不丟棄。 / The original value, kept rather than dropped."
+          "description": "原始值，保留不丟棄。"
         }
       }
     }

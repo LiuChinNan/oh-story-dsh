@@ -13,20 +13,20 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "tracking-relation",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+      "description": "識別碼，在同一類物件中唯一且穩定。"
     },
     "body": {
       "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     },
     "sections": {
       "type": "object",
@@ -34,31 +34,31 @@
       "properties": {
         "from": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "來源、起點或關係的一端。 / The source, start, or one end of a relation."
+          "description": "來源、起點或關係的一端。"
         },
         "to": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "目標、終點或關係的另一端。 / The goal, endpoint, or the other end of a relation."
+          "description": "目標、終點或關係的另一端。"
         },
         "before": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "變更前的內容，用來比對提案到底改了什麼。 / The content before the change, used to compare what a proposal actually alters."
+          "description": "變更前的內容，用來比對提案到底改了什麼。"
         },
         "after": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "提案的候選值：字串是原文，物件是結構化段落。 / the proposed value: a string is text, an object is a structured section"
+          "description": "提案的候選值：字串是原文，物件是結構化段落。"
         },
         "reason": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "理由：為什麼這樣決定、這樣標記或這樣排序。 / The reason: why a decision, a mark or an order was made."
+          "description": "理由：為什麼這樣決定、這樣標記或這樣排序。"
         },
         "chapter": {
           "type": "integer",
           "minimum": 1,
-          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
         }
       },
-      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
     }
   },
   "$defs": {}

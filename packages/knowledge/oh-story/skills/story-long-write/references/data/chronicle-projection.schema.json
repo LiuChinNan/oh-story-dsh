@@ -13,11 +13,11 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "chronicle-projection",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "range": {
       "type": "object",
@@ -26,17 +26,17 @@
         "active_from",
         "active_until"
       ],
-      "description": "投影的日期範圍，含兩端。 / The projected date range, both ends inclusive.",
+      "description": "投影的日期範圍，含兩端。",
       "properties": {
         "active_from": {
           "type": "string",
           "minLength": 1,
-          "description": "起始日期。 / The start date."
+          "description": "起始日期。"
         },
         "active_until": {
           "type": "string",
           "minLength": 1,
-          "description": "結束日期。 / The end date."
+          "description": "結束日期。"
         }
       }
     },
@@ -45,7 +45,7 @@
       "items": {
         "$ref": "oh-story/chronicle/v1#/$defs/Entry"
       },
-      "description": "落在範圍內的生效簿條目。 / The ledger entries inside the range."
+      "description": "落在範圍內的生效簿條目。"
     }
   }
 }

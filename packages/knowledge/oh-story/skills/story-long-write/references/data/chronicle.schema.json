@@ -12,18 +12,18 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "chronicle",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "entries": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/Entry"
       },
-      "description": "依故事日期排序的生效簿條目，混合已接受與候選。 / Dated ledger entries sorted by story date, mixing accepted and candidate."
+      "description": "依故事日期排序的生效簿條目，混合已接受與候選。"
     }
   },
   "$defs": {
@@ -39,64 +39,64 @@
         "text",
         "category"
       ],
-      "description": "一條生效紀錄：哪個概念、哪段時間、什麼效果。 / One effective record: which concept, which window, which effect.",
+      "description": "一條生效紀錄：哪個概念、哪段時間、什麼效果。",
       "properties": {
         "concept_id": {
           "$ref": "oh-story/core/v1#/$defs/XTagId",
-          "description": "來源概念檔的 x-tag id。 / The x-tag id of the source concept file."
+          "description": "來源概念檔的 x-tag id。"
         },
         "topic": {
           "type": "string",
           "minLength": 1,
-          "description": "分類詞，也是 $TOPIC 檔名。 / The class word, also the $TOPIC file name."
+          "description": "分類詞，也是 $TOPIC 檔名。"
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "概念顯示名。 / The concept display name."
+          "description": "概念顯示名。"
         },
         "active_from": {
           "type": "string",
           "minLength": 1,
-          "description": "生效起始日期。 / The start date of the effect."
+          "description": "生效起始日期。"
         },
         "active_until": {
           "type": "string",
           "minLength": 1,
-          "description": "生效結束日期，開放式用 9999。 / The end date, 9999 when open."
+          "description": "生效結束日期，開放式用 9999。"
         },
         "effect_id": {
           "type": [
             "string",
             "null"
           ],
-          "description": "效果在概念檔內的編號，例如 E1。 / The effect number inside the concept, such as E1."
+          "description": "效果在概念檔內的編號，例如 E1。"
         },
         "text": {
           "type": "string",
           "minLength": 1,
-          "description": "效果的成文內容。 / The written effect."
+          "description": "效果的成文內容。"
         },
         "awareness": {
           "type": [
             "string",
             "null"
           ],
-          "description": "誰知道這件事的粗略標記。 / A coarse marker of who knows."
+          "description": "誰知道這件事的粗略標記。"
         },
         "visibility": {
           "type": [
             "string",
             "null"
           ],
-          "description": "公開或秘密的粗略標記。 / A coarse public or secret marker."
+          "description": "公開或秘密的粗略標記。"
         },
         "apply": {
           "type": [
             "object",
             "null"
           ],
-          "description": "若效果會套用到某個物件，這裡記目標與變更。 / When an effect applies to an object, the target and change are recorded here."
+          "description": "若效果會套用到某個物件，這裡記目標與變更。"
         },
         "category": {
           "enum": [
@@ -105,7 +105,7 @@
             "fiction",
             "asset"
           ],
-          "description": "概念所屬的設定類別。 / The settings category the concept belongs to."
+          "description": "概念所屬的設定類別。"
         }
       }
     }

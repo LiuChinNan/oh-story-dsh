@@ -13,20 +13,20 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "tracking-event",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+      "description": "識別碼，在同一類物件中唯一且穩定。"
     },
     "body": {
       "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     },
     "sections": {
       "type": "object",
@@ -34,22 +34,22 @@
       "properties": {
         "at": {
           "$ref": "oh-story/core/v1#/$defs/ChapterTime",
-          "description": "事件或知識發生的位置，通常是章節加上故事時間。 / Where an event or piece of knowledge happened, usually a chapter plus story time."
+          "description": "事件或知識發生的位置，通常是章節加上故事時間。"
         },
         "participants": {
           "type": "array",
           "items": {
             "$ref": "oh-story/core/v1#/$defs/Ref"
           },
-          "description": "參與事件或場景的角色與勢力，包含在場但不出聲的人。 / The characters and factions in an event or scene, including those present but silent."
+          "description": "參與事件或場景的角色與勢力，包含在場但不出聲的人。"
         },
         "fact": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "發生過的客觀事實，一句話能被人轉述。 / An objective fact that happened, short enough for someone to retell."
+          "description": "發生過的客觀事實，一句話能被人轉述。"
         },
         "reader": {
           "$ref": "#/$defs/Reader",
-          "description": "讀者目前知道或相信的事，與角色的 knowledge 分開。 / What the reader currently knows or believes, kept apart from a character's knowledge."
+          "description": "讀者目前知道或相信的事，與角色的 knowledge 分開。"
         },
         "status": {
           "enum": [
@@ -57,11 +57,11 @@
             "resolved",
             "retired"
           ],
-          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。 / The current disposition, such as pending, accepted or rejected."
+          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。"
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
+          "description": "作者留下的備註，也是未對應內容的落腳處。"
         },
         "updated_at": {
           "allOf": [
@@ -69,15 +69,15 @@
               "$ref": "oh-story/core/v1#/$defs/ChapterRef"
             }
           ],
-          "description": "最後一次更新這個條目的章。 / The chapter where this entry was last updated."
+          "description": "最後一次更新這個條目的章。"
         }
       },
-      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
     },
     "origin": {
       "type": "string",
       "minLength": 1,
-      "description": "產生這份文件的工具；讀取端只信任 tracking-commit 寫出的檔案。 / The tool that produced this file; readers trust only files written by tracking-commit."
+      "description": "產生這份文件的工具；讀取端只信任 tracking-commit 寫出的檔案。"
     }
   },
   "$defs": {
@@ -91,7 +91,7 @@
             "partial",
             "revealed"
           ],
-          "description": "揭露到什麼程度：未揭示、部分揭示或已揭示。 / How far something is revealed: hidden, partial or revealed."
+          "description": "揭露到什麼程度：未揭示、部分揭示或已揭示。"
         },
         "reveal_chapter": {
           "type": [
@@ -99,11 +99,11 @@
             "null"
           ],
           "minimum": 1,
-          "description": "讀者或角色真正看到這件事的章號。 / The chapter where the reader or character actually sees this."
+          "description": "讀者或角色真正看到這件事的章號。"
         },
         "belief": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "讀者目前相信的內容，可能與事實不同；角色層的信念另記在角色條目。 / What the reader currently believes, possibly different from the fact; character beliefs live in the character entries."
+          "description": "讀者目前相信的內容，可能與事實不同；角色層的信念另記在角色條目。"
         }
       }
     }

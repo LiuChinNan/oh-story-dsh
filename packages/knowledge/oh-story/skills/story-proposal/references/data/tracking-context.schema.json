@@ -13,20 +13,20 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "tracking-context",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+      "description": "識別碼，在同一類物件中唯一且穩定。"
     },
     "body": {
       "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     },
     "sections": {
       "type": "object",
@@ -34,63 +34,63 @@
       "properties": {
         "position": {
           "$ref": "#/$defs/Position",
-          "description": "位置或身分，例如學生會長、宣傳兵或某個座標。 / A position or status, such as student council president, publicist, or a coordinate."
+          "description": "位置或身分，例如學生會長、宣傳兵或某個座標。"
         },
         "long_term_constraints": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "整本書都不能違反的約束，例如世界規則、尺度或角色上限。 / Constraints the whole book must respect, such as world rules, rating limits or character ceilings."
+          "description": "整本書都不能違反的約束，例如世界規則、尺度或角色上限。"
         },
         "active_character_names": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "這一章真正有戲、會改變局面的角色，而不是所有在場的人。 / The characters who actually drive this chapter and change the situation, not everyone present."
+          "description": "這一章真正有戲、會改變局面的角色，而不是所有在場的人。"
         },
         "continuity_risks": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "已知會讓前後矛盾的點，通常是名字、年齡、時間或誰在場。 / Known points that could contradict earlier text, usually names, ages, time or who was present."
+          "description": "已知會讓前後矛盾的點，通常是名字、年齡、時間或誰在場。"
         },
         "recent_chapters": {
           "type": "array",
           "items": {
             "$ref": "oh-story/core/v1#/$defs/RecentChapter"
           },
-          "description": "最近幾章的摘要，讓續寫不用重讀全文。 / Summaries of the last few chapters, so continuation does not need the whole text."
+          "description": "最近幾章的摘要，讓續寫不用重讀全文。"
         },
         "next_chapter_commitments": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "下一章必須接住的承諾，是連續性檢查的第一項。 / Promises the next chapter must pick up, the first item in a continuity check."
+          "description": "下一章必須接住的承諾，是連續性檢查的第一項。"
         },
         "active_promises": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "已經對讀者立下、尚未兌現的承諾，是張力尚未還清的帳。 / Promises already made to the reader and not yet paid, the unpaid balance of tension."
+          "description": "已經對讀者立下、尚未兌現的承諾，是張力尚未還清的帳。"
         },
         "character_states": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "核心角色截至目前的狀態摘要，是給下一章用的連續性資料。 / Core characters' state as of now, continuity data for the next chapter."
+          "description": "核心角色截至目前的狀態摘要，是給下一章用的連續性資料。"
         },
         "header": {
           "$ref": "oh-story/core/v1#/$defs/TrackingHeader",
-          "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。 / The fixed information at the top of a document, such as title, state revision and through-chapter."
+          "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。"
         }
       },
-      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
     }
   },
   "$defs": {
@@ -100,23 +100,23 @@
       "properties": {
         "volume": {
           "type": "string",
-          "description": "卷號，長篇的第二層。 / The volume number, the second layer of a long work."
+          "description": "卷號，長篇的第二層。"
         },
         "volume_start_chapter": {
           "type": "integer",
           "minimum": 1,
-          "description": "這一卷從第幾章開始，換卷時一起更新。 / The chapter this volume starts at, updated together with the volume change."
+          "description": "這一卷從第幾章開始，換卷時一起更新。"
         },
         "story_time": {
           "type": "string",
-          "description": "故事內的時間，可能與章節順序不同，倒敘時就會分開。 / The in-world time, which can differ from chapter order whenever the story flashes back."
+          "description": "故事內的時間，可能與章節順序不同，倒敘時就會分開。"
         },
         "scene": {
           "type": "string",
-          "description": "一個有地點、人物與轉變的場面，是章節下的單位。 / A scene with place, people and a turn, the unit inside a chapter."
+          "description": "一個有地點、人物與轉變的場面，是章節下的單位。"
         }
       },
-      "description": "當前寫作位置：卷、卷起始章、故事時間與場景。兩份文件共用同一份定義。 / The current writing position: volume, volume start chapter, story time and scene, shared by both documents."
+      "description": "當前寫作位置：卷、卷起始章、故事時間與場景。兩份文件共用同一份定義。"
     }
   }
 }

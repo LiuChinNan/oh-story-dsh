@@ -13,20 +13,20 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "tracking-foreshadow",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+      "description": "識別碼，在同一類物件中唯一且穩定。"
     },
     "body": {
       "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     },
     "sections": {
       "type": "object",
@@ -37,14 +37,14 @@
           "additionalProperties": {
             "$ref": "oh-story/tracking/v1#/$defs/ForeshadowEntry"
           },
-          "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
+          "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。"
         },
         "header": {
           "$ref": "oh-story/core/v1#/$defs/TrackingHeader",
-          "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。 / The fixed information at the top of a document, such as title, state revision and through-chapter."
+          "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。"
         }
       },
-      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
     }
   },
   "$defs": {}

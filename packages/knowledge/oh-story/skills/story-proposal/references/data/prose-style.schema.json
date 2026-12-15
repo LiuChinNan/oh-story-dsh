@@ -13,22 +13,22 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "prose-style",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "id": {
       "type": [
         "string",
         "null"
       ],
-      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+      "description": "識別碼，在同一類物件中唯一且穩定。"
     },
     "body": {
       "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     },
     "sections": {
       "type": "object",
@@ -36,29 +36,29 @@
       "properties": {
         "voice": {
           "$ref": "#/$defs/ProseVoice",
-          "description": "聲音：語域、口頭習慣、內在與外在的差別。 / Voice: register, verbal habits and the gap between inside and outside."
+          "description": "聲音：語域、口頭習慣、內在與外在的差別。"
         },
         "diction": {
           "$ref": "#/$defs/Diction",
-          "description": "用詞偏好與禁用詞，是文風最容易被讀者認出的表面。 / Preferred and forbidden words, the most recognizable surface of a style."
+          "description": "用詞偏好與禁用詞，是文風最容易被讀者認出的表面。"
         },
         "rhythm": {
           "$ref": "#/$defs/Rhythm",
-          "description": "節奏：句長、段落密度與呼吸點，決定讀者讀得多快。 / Rhythm: sentence length, paragraph density and breathing points, deciding how fast a reader moves."
+          "description": "節奏：句長、段落密度與呼吸點，決定讀者讀得多快。"
         },
         "taboos": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "這本書禁止的寫法，違反會讓文風走樣。 / What this book forbids in the writing, violations that would break its voice."
+          "description": "這本書禁止的寫法，違反會讓文風走樣。"
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
+          "description": "作者留下的備註，也是未對應內容的落腳處。"
         }
       },
-      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
     }
   },
   "$defs": {
@@ -68,14 +68,14 @@
       "properties": {
         "register": {
           "type": "string",
-          "description": "語域：正式、口語、粗俗或網路腔，是聲音的第一層。 / Register: formal, colloquial, vulgar or internet slang, the first layer of voice."
+          "description": "語域：正式、口語、粗俗或網路腔，是聲音的第一層。"
         },
         "tense": {
           "enum": [
             "past",
             "present"
           ],
-          "description": "時態：過去或現在，影響敘述的距離。 / Tense: past or present, affecting narrative distance."
+          "description": "時態：過去或現在，影響敘述的距離。"
         },
         "person": {
           "enum": [
@@ -83,7 +83,7 @@
             "second",
             "third"
           ],
-          "description": "人稱：第一、第二或第三，決定敘述者與讀者的距離。 / Grammatical person: first, second or third, deciding the distance between narrator and reader."
+          "description": "人稱：第一、第二或第三，決定敘述者與讀者的距離。"
         }
       }
     },
@@ -96,14 +96,14 @@
           "items": {
             "type": "string"
           },
-          "description": "優先使用的詞，用來穩定角色的聲音。 / Words to prefer, used to keep a character's voice stable."
+          "description": "優先使用的詞，用來穩定角色的聲音。"
         },
         "banned_words": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "這本書禁止出現的詞，通常是文風或平台尺度留下的黑名單。 / Words this book forbids, usually a blacklist left by style or platform limits."
+          "description": "這本書禁止出現的詞，通常是文風或平台尺度留下的黑名單。"
         }
       }
     },
@@ -114,22 +114,22 @@
         "sentence_median": {
           "type": "integer",
           "minimum": 1,
-          "description": "句長中位數，用來判斷節奏是短促還是綿長。 / The median sentence length, used to judge whether the rhythm is clipped or flowing."
+          "description": "句長中位數，用來判斷節奏是短促還是綿長。"
         },
         "paragraph_max": {
           "type": "integer",
           "minimum": 1,
-          "description": "單一段落的最大字數，超過就要切。 / The maximum characters in one paragraph; beyond it, split."
+          "description": "單一段落的最大字數，超過就要切。"
         },
         "dash_per_1k": {
           "type": "number",
           "minimum": 0,
-          "description": "每千字最多能用幾處破折號，超過就代表標點在代替節奏。 / The maximum number of dashes per thousand characters; beyond it, punctuation is doing the rhythm's job."
+          "description": "每千字最多能用幾處破折號，超過就代表標點在代替節奏。"
         },
         "scene_warn_at": {
           "type": "integer",
           "minimum": 1,
-          "description": "場景數超過幾個就提醒，避免一章太碎。 / The scene count that triggers a warning, keeping a chapter from fragmenting."
+          "description": "場景數超過幾個就提醒，避免一章太碎。"
         }
       }
     }

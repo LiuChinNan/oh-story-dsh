@@ -13,22 +13,22 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "book-outline",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "id": {
       "type": [
         "string",
         "null"
       ],
-      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+      "description": "識別碼，在同一類物件中唯一且穩定。"
     },
     "body": {
       "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     },
     "sections": {
       "type": "object",
@@ -36,43 +36,43 @@
       "properties": {
         "summary": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
+          "description": "短摘述，是可重讀的壓縮，不是原文。"
         },
         "volumes": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/VolumeEntry"
           },
-          "description": "卷清單，通常含每卷的範圍與定位。 / The list of volumes, usually with each range and purpose."
+          "description": "卷清單，通常含每卷的範圍與定位。"
         },
         "threads": {
           "type": "array",
           "items": {
             "$ref": "oh-story/core/v1#/$defs/PromiseThread"
           },
-          "description": "多條同時進行的線，通常是伏筆或主線。 / Several threads running at once, usually promises or main lines."
+          "description": "多條同時進行的線，通常是伏筆或主線。"
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
+          "description": "作者留下的備註，也是未對應內容的落腳處。"
         },
         "rhythm": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "節奏：句長、段落密度與呼吸點，決定讀者讀得多快。 / Rhythm: sentence length, paragraph density and breathing points, deciding how fast a reader moves."
+          "description": "節奏：句長、段落密度與呼吸點，決定讀者讀得多快。"
         },
         "lines": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/LineEntry"
           },
-          "description": "文字的行，通常是 Markdown 節點裡的原文。 / Lines of text, usually the raw content inside a Markdown node."
+          "description": "文字的行，通常是 Markdown 節點裡的原文。"
         },
         "title": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "顯示用的標題，人可以換，但 id 不跟著換。 / A display title, which people may change while the id stays fixed."
+          "description": "顯示用的標題，人可以換，但 id 不跟著換。"
         }
       },
-      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
     }
   },
   "$defs": {
@@ -87,20 +87,20 @@
         "number": {
           "type": "integer",
           "minimum": 1,
-          "description": "編號，用於排序或識別一個有序的物件。 / A number used to order or identify an object in a sequence."
+          "description": "編號，用於排序或識別一個有序的物件。"
         },
         "title": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示用的標題，人可以換，但 id 不跟著換。 / A display title, which people may change while the id stays fixed."
+          "description": "顯示用的標題，人可以換，但 id 不跟著換。"
         },
         "premise": {
           "type": "string",
-          "description": "故事的起點處境：在什麼局面下，誰要什麼，被什麼擋住。 / The starting situation: in what circumstance, who wants what, and what blocks them."
+          "description": "故事的起點處境：在什麼局面下，誰要什麼，被什麼擋住。"
         },
         "chapter_range": {
           "type": "string",
-          "description": "章節範圍，通常是含頭含尾的區間或一份清單。 / A chapter range, usually an inclusive span or a list."
+          "description": "章節範圍，通常是含頭含尾的區間或一份清單。"
         }
       }
     },
@@ -114,15 +114,15 @@
         "id": {
           "type": "string",
           "minLength": 1,
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "function": {
           "type": "string",
-          "description": "一個東西在系統或故事裡實際負責什麼。 / What something actually does in the system or the story."
+          "description": "一個東西在系統或故事裡實際負責什麼。"
         },
         "text": {
           "type": "string",
-          "description": "文字內容本身，與它的位置或標籤分開。 / The text content itself, apart from its location or labels."
+          "description": "文字內容本身，與它的位置或標籤分開。"
         }
       }
     }

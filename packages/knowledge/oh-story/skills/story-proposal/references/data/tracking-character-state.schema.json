@@ -13,20 +13,20 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "tracking-character-state",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+      "description": "識別碼，在同一類物件中唯一且穩定。"
     },
     "body": {
       "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     },
     "sections": {
       "type": "object",
@@ -34,48 +34,48 @@
       "properties": {
         "location": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "事情發生的地點，也是角色目前的所在。 / Where something happens, and where a character currently is."
+          "description": "事情發生的地點，也是角色目前的所在。"
         },
         "goal": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。 / The result this unit tries to reach, distinct from motivation: motivation is why, goal is what."
+          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。"
         },
         "state": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "目前的狀態，隨事件更新而不是重寫。 / The current state, updated by events rather than rewritten."
+          "description": "目前的狀態，隨事件更新而不是重寫。"
         },
         "health": {
           "type": "integer",
           "minimum": 0,
           "maximum": 100,
-          "description": "角色的身體狀態數值，與 stress 分開記。 / The character's physical condition as a number, recorded apart from stress."
+          "description": "角色的身體狀態數值，與 stress 分開記。"
         },
         "stress": {
           "type": "integer",
           "minimum": 0,
           "maximum": 100,
-          "description": "角色承受的壓力值，和 health 分開記。 / The stress a character carries, recorded apart from health."
+          "description": "角色承受的壓力值，和 health 分開記。"
         },
         "resources": {
           "type": "object",
           "additionalProperties": {
             "type": "integer"
           },
-          "description": "角色可動用的資源：錢、人脈、兵力或道具。 / Resources a character can spend: money, connections, troops or props."
+          "description": "角色可動用的資源：錢、人脈、兵力或道具。"
         },
         "abilities": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "角色目前能做的事與會的技藝，是他在衝突中可動用的籌碼，不是願望清單。 / What a character can actually do in a conflict, the skills available as leverage rather than a wish list."
+          "description": "角色目前能做的事與會的技藝，是他在衝突中可動用的籌碼，不是願望清單。"
         },
         "last_seen": {
           "$ref": "oh-story/core/v1#/$defs/ChapterRef",
-          "description": "角色最後一次出場的位置，用來判斷是否被遺忘。 / Where a character last appeared, used to spot forgotten threads."
+          "description": "角色最後一次出場的位置，用來判斷是否被遺忘。"
         }
       },
-      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
     }
   },
   "$defs": {}

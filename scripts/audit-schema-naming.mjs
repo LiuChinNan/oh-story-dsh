@@ -112,9 +112,9 @@ for (const [name, places] of occurrences) {
 const glossary = JSON.parse(readFileSync(glossaryPath, "utf8")).fields ?? {};
 const byMeaning = new Map();
 for (const [name, entry] of Object.entries(glossary)) {
-  if (typeof entry?.en !== "string") continue;
-  if (!byMeaning.has(entry.en)) byMeaning.set(entry.en, []);
-  byMeaning.get(entry.en).push(name);
+  if (typeof entry?.zh !== "string") continue;
+  if (!byMeaning.has(entry.zh)) byMeaning.set(entry.zh, []);
+  byMeaning.get(entry.zh).push(name);
 }
 const synonyms = [...byMeaning.entries()]
   .filter(([, names]) => names.length > 1)

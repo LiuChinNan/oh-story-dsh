@@ -13,20 +13,20 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "chapter-card",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+      "description": "識別碼，在同一類物件中唯一且穩定。"
     },
     "body": {
       "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     },
     "sections": {
       "type": "object",
@@ -34,74 +34,74 @@
       "properties": {
         "summary": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
+          "description": "短摘述，是可重讀的壓縮，不是原文。"
         },
         "goal": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。 / The result this unit tries to reach, distinct from motivation: motivation is why, goal is what."
+          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。"
         },
         "beats": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Beat"
           },
-          "description": "按順序排列的轉變單位，合起來構成場景或章節的骨架。 / Change units in order, together forming the skeleton of a scene or chapter."
+          "description": "按順序排列的轉變單位，合起來構成場景或章節的骨架。"
         },
         "emotion": {
           "$ref": "#/$defs/Emotion",
-          "description": "角色或讀者在這一拍的情緒，是節奏的溫度計。 / The emotion of a character or reader at this beat, the thermometer of pacing."
+          "description": "角色或讀者在這一拍的情緒，是節奏的溫度計。"
         },
         "foreshadow": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/ForeshadowMove"
           },
-          "description": "對讀者立下的期待，埋下、推進、兌現或放棄都要有紀錄。 / An expectation set for the reader; planting, advancing, paying off or abandoning all get recorded."
+          "description": "對讀者立下的期待，埋下、推進、兌現或放棄都要有紀錄。"
         },
         "cast": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "這一章真正出場、且會影響場面的角色，名單之外的人只是路人。 / The characters who appear in this chapter and affect the scene; anyone outside the list is a walk-on."
+          "description": "這一章真正出場、且會影響場面的角色，名單之外的人只是路人。"
         },
         "word_range": {
           "$ref": "#/$defs/WordRange",
-          "description": "可接受的章節字數範圍，含下限與上限。 / The acceptable chapter length, with a minimum and a maximum."
+          "description": "可接受的章節字數範圍，含下限與上限。"
         },
         "stop_point": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "停筆點：這一章寫到哪裡收，避免拖進下一章。 / The stop point: where a chapter ends, keeping it from spilling into the next."
+          "description": "停筆點：這一章寫到哪裡收，避免拖進下一章。"
         },
         "hook": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "章首或章尾留下的問題，讓讀者想再翻一頁。 / The question left at the start or end of a chapter that makes the reader turn the page."
+          "description": "章首或章尾留下的問題，讓讀者想再翻一頁。"
         },
         "core_events": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "本章必須發生的關鍵事件，是章綱的骨，不是所有細節。 / The key events a chapter must contain, the bones of the card rather than every detail."
+          "description": "本章必須發生的關鍵事件，是章綱的骨，不是所有細節。"
         },
         "stage": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "階段或位置，例如開篇、發展、高潮與收束。 / A stage or position, such as setup, development, climax and resolution."
+          "description": "階段或位置，例如開篇、發展、高潮與收束。"
         },
         "word_basis": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "字數的口徑，例如可見字元或包含標點。 / The basis for counting words, such as visible characters or including punctuation."
+          "description": "字數的口徑，例如可見字元或包含標點。"
         },
         "title": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "顯示用的標題，人可以換，但 id 不跟著換。 / A display title, which people may change while the id stays fixed."
+          "description": "顯示用的標題，人可以換，但 id 不跟著換。"
         },
         "adult": {
           "$ref": "#/$defs/AdultCard",
-          "description": "這一章的成人向註記：同意、高潮、事後與警告；參與者與場景沿用本章的 cast 與 beat。 / The adult annotations for this chapter: consent, climax, aftercare and warnings; cast and beats come from the chapter itself."
+          "description": "這一章的成人向註記：同意、高潮、事後與警告；參與者與場景沿用本章的 cast 與 beat。"
         }
       },
-      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
     }
   },
   "$defs": {
@@ -114,24 +114,24 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "beat": {
           "type": "string",
           "minLength": 1,
-          "description": "故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。 / The smallest unit of change: an action, discovery or decision that shifts the situation."
+          "description": "故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。"
         },
         "turn": {
           "type": "boolean",
-          "description": "局面反轉的那一刻：預期被推翻，或權力換手。 / The moment the situation turns: an expectation overturned or power changing hands."
+          "description": "局面反轉的那一刻：預期被推翻，或權力換手。"
         },
         "reveal": {
           "type": "string",
-          "description": "揭示：誰在什麼時候知道，以及用什麼方式知道。 / Reveal: who learns what, when, and by what means."
+          "description": "揭示：誰在什麼時候知道，以及用什麼方式知道。"
         },
         "adult": {
           "$ref": "#/$defs/AdultBeat",
-          "description": "這一拍的成人向註記，只記術語與感官，不寫整段文字。 / Adult annotations for this beat: term and sensation only, never the whole passage."
+          "description": "這一拍的成人向註記，只記術語與感官，不寫整段文字。"
         }
       }
     },
@@ -141,11 +141,11 @@
       "properties": {
         "start": {
           "type": "string",
-          "description": "開始或起始位置，含頭。 / The start or starting position, inclusive."
+          "description": "開始或起始位置，含頭。"
         },
         "end": {
           "type": "string",
-          "description": "範圍或場景的結束位置，含頭含尾。 / The end position of a range or scene, inclusive."
+          "description": "範圍或場景的結束位置，含頭含尾。"
         }
       }
     },
@@ -158,7 +158,7 @@
       "properties": {
         "promise_id": {
           "type": "string",
-          "description": "指向一個承諾的 id，讓伏筆、章綱與追蹤說同一件事。 / An id pointing at a promise, so foreshadowing, cards and tracking speak of the same thing."
+          "description": "指向一個承諾的 id，讓伏筆、章綱與追蹤說同一件事。"
         },
         "action": {
           "enum": [
@@ -168,11 +168,11 @@
             "abandon",
             "hold"
           ],
-          "description": "角色或系統實際做了什麼，用動詞描述而不是形容詞。 / What a character or the system actually did, written as a verb rather than an adjective."
+          "description": "角色或系統實際做了什麼，用動詞描述而不是形容詞。"
         },
         "note": {
           "type": "string",
-          "description": "補充說明，不影響結構但會影響解讀。 / A supplementary note that does not change structure but changes interpretation."
+          "description": "補充說明，不影響結構但會影響解讀。"
         }
       }
     },
@@ -183,37 +183,37 @@
         "min": {
           "type": "integer",
           "minimum": 0,
-          "description": "允許的最小值，含邊界。 / The smallest allowed value, inclusive."
+          "description": "允許的最小值，含邊界。"
         },
         "max": {
           "type": "integer",
           "minimum": 0,
-          "description": "允許的最大值，含邊界。 / The largest allowed value, inclusive."
+          "description": "允許的最大值，含邊界。"
         }
       }
     },
     "AdultCard": {
       "type": "object",
       "additionalProperties": false,
-      "description": "成人向章節註記，與章卡的 cast、beats 共用，不另存一份場景。 / Adult chapter annotations sharing the card cast and beats instead of storing a second scene.",
+      "description": "成人向章節註記，與章卡的 cast、beats 共用，不另存一份場景。",
       "properties": {
         "consent": {
           "$ref": "#/$defs/AdultConsent",
-          "description": "同意狀態與證據。 / The consent status and its evidence."
+          "description": "同意狀態與證據。"
         },
         "climax": {
           "$ref": "#/$defs/AdultClimax",
-          "description": "高潮的記錄。 / The climax record."
+          "description": "高潮的記錄。"
         },
         "aftercare": {
           "type": "string",
           "minLength": 1,
-          "description": "事後照護：角色在場景後做了什麼，讓情緒落地。 / Aftercare: what the characters do afterwards so the emotion lands."
+          "description": "事後照護：角色在場景後做了什麼，讓情緒落地。"
         },
         "narrative_function": {
           "type": "string",
           "minLength": 1,
-          "description": "這場親密在故事裡的功能，例如權力翻轉或信任建立。 / What the intimacy does in the story, such as a power shift or building trust."
+          "description": "這場親密在故事裡的功能，例如權力翻轉或信任建立。"
         },
         "warnings": {
           "type": "array",
@@ -221,7 +221,7 @@
             "type": "string",
             "minLength": 1
           },
-          "description": "要提醒讀者的內容警告。 / Content warnings for the reader."
+          "description": "要提醒讀者的內容警告。"
         }
       }
     },
@@ -231,12 +231,12 @@
       "required": [
         "model"
       ],
-      "description": "同意狀態；小說可以寫模糊或非自願，但必須標記而不是默認。 / The consent status; fiction may depict dubious or non-consent, but it must be marked rather than assumed.",
+      "description": "同意狀態；小說可以寫模糊或非自願，但必須標記而不是默認。",
       "properties": {
         "evidence": {
           "type": "string",
           "minLength": 1,
-          "description": "文本中的同意證據或作者註記。 / The in-text evidence of consent or an author note."
+          "description": "文本中的同意證據或作者註記。"
         },
         "model": {
           "enum": [
@@ -244,7 +244,7 @@
             "dubious",
             "nonconsent_fiction"
           ],
-          "description": "同意模型：協商、模糊，或虛構非自願；不是進行中的狀態。 / The consent model: negotiated, dubious or fictional non-consent; not a live status."
+          "description": "同意模型：協商、模糊，或虛構非自願；不是進行中的狀態。"
         }
       }
     },
@@ -254,29 +254,29 @@
       "required": [
         "term_id"
       ],
-      "description": "一拍成人向內容的術語與感官標記。 / The term and sensation markers of one adult beat.",
+      "description": "一拍成人向內容的術語與感官標記。",
       "properties": {
         "term_id": {
           "type": "string",
           "minLength": 1,
-          "description": "指向 adult-terms 的術語 id。 / A term id from adult-terms."
+          "description": "指向 adult-terms 的術語 id。"
         },
         "sensation": {
           "type": "string",
           "minLength": 1,
-          "description": "感官描寫的關鍵詞，不是完整句子。 / Keywords of the sensation, not a full sentence."
+          "description": "感官描寫的關鍵詞，不是完整句子。"
         }
       }
     },
     "AdultClimax": {
       "type": "object",
       "additionalProperties": false,
-      "description": "高潮的記錄：誰、幾次、之後發生什麼。 / The climax record: who, how many times, and what follows.",
+      "description": "高潮的記錄：誰、幾次、之後發生什麼。",
       "properties": {
         "count": {
           "type": "integer",
           "minimum": 0,
-          "description": "次數，用來核對而不是當成內容。 / The count, used to reconcile rather than as content."
+          "description": "次數，用來核對而不是當成內容。"
         },
         "character_ids": {
           "type": "array",
@@ -284,12 +284,12 @@
             "type": "string",
             "minLength": 1
           },
-          "description": "涉及的角色 id。 / The character ids involved."
+          "description": "涉及的角色 id。"
         },
         "aftermath": {
           "type": "string",
           "minLength": 1,
-          "description": "高潮之後的第一個動作或畫面。 / The first action or image after the climax."
+          "description": "高潮之後的第一個動作或畫面。"
         }
       }
     }

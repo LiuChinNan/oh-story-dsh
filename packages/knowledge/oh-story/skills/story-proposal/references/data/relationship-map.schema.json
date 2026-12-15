@@ -11,7 +11,7 @@
       "properties": {
         "kind": {
           "const": "relationship-map",
-          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+          "description": "物件的類別名，決定它適用哪一份 schema。"
         }
       }
     }

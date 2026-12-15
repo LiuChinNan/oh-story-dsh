@@ -13,10 +13,10 @@
     "XTagId": {
       "type": "string",
       "pattern": "^[0-9a-f]{16}$",
-      "description": "16 位小寫十六進位的 x-tag 身分；跨檔引用用它，不用檔名或顯示名。 / A 16-character lowercase hex x-tag identity; cross-file references use it instead of a file or display name."
+      "description": "16 位小寫十六進位的 x-tag 身分；跨檔引用用它，不用檔名或顯示名。"
     },
     "GrantCondition": {
-      "description": "授予條件：all／any／not 的遞迴組合，或一個 fact 比較。 / A grant condition: a recursive all/any/not combination or one fact comparison.",
+      "description": "授予條件：all／any／not 的遞迴組合，或一個 fact 比較。",
       "oneOf": [
         {
           "$ref": "#/$defs/GrantConditionAll"
@@ -38,7 +38,7 @@
         "all"
       ],
       "additionalProperties": false,
-      "description": "全部子條件都成立。 / Every subcondition holds.",
+      "description": "全部子條件都成立。",
       "properties": {
         "all": {
           "type": "array",
@@ -46,7 +46,7 @@
           "items": {
             "$ref": "#/$defs/GrantCondition"
           },
-          "description": "子條件清單，全部都要成立。 / The subconditions, all of which must hold."
+          "description": "子條件清單，全部都要成立。"
         }
       }
     },
@@ -56,7 +56,7 @@
         "any"
       ],
       "additionalProperties": false,
-      "description": "任一子條件成立。 / Any subcondition holds.",
+      "description": "任一子條件成立。",
       "properties": {
         "any": {
           "type": "array",
@@ -64,7 +64,7 @@
           "items": {
             "$ref": "#/$defs/GrantCondition"
           },
-          "description": "子條件清單，任一成立即可。 / The subconditions, any of which may hold."
+          "description": "子條件清單，任一成立即可。"
         }
       }
     },
@@ -74,11 +74,11 @@
         "not"
       ],
       "additionalProperties": false,
-      "description": "子條件不成立。 / The subcondition does not hold.",
+      "description": "子條件不成立。",
       "properties": {
         "not": {
           "$ref": "#/$defs/GrantCondition",
-          "description": "要被否定的條件。 / The condition to negate."
+          "description": "要被否定的條件。"
         }
       }
     },
@@ -89,12 +89,12 @@
         "op"
       ],
       "additionalProperties": false,
-      "description": "一個 fact 比較：field 是事實名稱，op 是比較方式，expected 是比較值。 / One fact comparison: field names the fact, op the comparison, expected the operand.",
+      "description": "一個 fact 比較：field 是事實名稱，op 是比較方式，expected 是比較值。",
       "properties": {
         "field": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9-]*(?::[a-z0-9-]+)?$",
-          "description": "事實名稱，可帶冒號限定，例如 age、gender、skill:japanese。 / The fact name, optionally qualified with a colon, such as age, gender or skill:japanese."
+          "description": "事實名稱，可帶冒號限定，例如 age、gender、skill:japanese。"
         },
         "op": {
           "enum": [
@@ -107,7 +107,7 @@
             "in",
             "exists"
           ],
-          "description": "比較方式：相等、不等、大於、大於等於、小於、小於等於、屬於、存在。 / The comparison: eq, ne, gt, gte, lt, lte, in or exists."
+          "description": "比較方式：相等、不等、大於、大於等於、小於、小於等於、屬於、存在。"
         },
         "expected": {
           "oneOf": [
@@ -136,7 +136,7 @@
               }
             }
           ],
-          "description": "比較值；op 為 exists 時是布林，op 為 in 時是陣列。 / The operand; a boolean for exists and an array for in."
+          "description": "比較值；op 為 exists 時是布林，op 為 in 時是陣列。"
         }
       }
     },
@@ -151,20 +151,20 @@
         "kind": {
           "type": "string",
           "minLength": 1,
-          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+          "description": "物件的類別名，決定它適用哪一份 schema。"
         },
         "id": {
           "type": [
             "string",
             "null"
           ],
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         }
       }
     },
     "Ref": {
       "type": "string",
-      "description": "Logical target: <kind>:<id>.",
+      "description": "邏輯目標：<kind>:<id>。",
       "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)*:[^\\s/\\\\]+$"
     },
     "Notes": {
@@ -173,14 +173,14 @@
       "properties": {
         "text": {
           "type": "string",
-          "description": "文字內容本身，與它的位置或標籤分開。 / The text content itself, apart from its location or labels."
+          "description": "文字內容本身，與它的位置或標籤分開。"
         },
         "open_questions": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "還沒解決、需要作者回答的問題。 / Unresolved questions the author must answer."
+          "description": "還沒解決、需要作者回答的問題。"
         }
       }
     },
@@ -195,12 +195,12 @@
         "reason": {
           "type": "string",
           "minLength": 1,
-          "description": "理由：為什麼這樣決定、這樣標記或這樣排序。 / The reason: why a decision, a mark or an order was made."
+          "description": "理由：為什麼這樣決定、這樣標記或這樣排序。"
         },
         "at": {
           "type": "string",
           "minLength": 1,
-          "description": "事件或知識發生的位置，通常是章節加上故事時間。 / Where an event or piece of knowledge happened, usually a chapter plus story time."
+          "description": "事件或知識發生的位置，通常是章節加上故事時間。"
         }
       }
     },
@@ -217,23 +217,23 @@
         "rule": {
           "type": "string",
           "minLength": 1,
-          "description": "一條可檢查的規則，最好寫成能判對錯的形式。 / One checkable rule, preferably written so it can be judged true or false."
+          "description": "一條可檢查的規則，最好寫成能判對錯的形式。"
         },
         "severity": {
           "enum": [
             "error",
             "warning"
           ],
-          "description": "問題的嚴重度：錯誤要修，警告可評估。 / How serious a problem is: errors must be fixed, warnings considered."
+          "description": "問題的嚴重度：錯誤要修，警告可評估。"
         },
         "path": {
           "type": "string",
-          "description": "檔案或資源的位置，相對於書或工作區的根。 / The location of a file or resource, relative to the book or workspace root."
+          "description": "檔案或資源的位置，相對於書或工作區的根。"
         },
         "message": {
           "type": "string",
           "minLength": 1,
-          "description": "給作者或使用者看的說明，通常是人話而不是代碼。 / A message for the author or user, usually plain language rather than a code."
+          "description": "給作者或使用者看的說明，通常是人話而不是代碼。"
         }
       }
     },
@@ -247,15 +247,15 @@
         "text": {
           "type": "string",
           "minLength": 1,
-          "description": "文字內容本身，與它的位置或標籤分開。 / The text content itself, apart from its location or labels."
+          "description": "文字內容本身，與它的位置或標籤分開。"
         },
         "dramatic_question": {
           "type": "string",
-          "description": "這個角色或故事要回答的戲劇問題，是讀者往後讀的動力。 / The dramatic question this character or story must answer, the pull that keeps the reader going."
+          "description": "這個角色或故事要回答的戲劇問題，是讀者往後讀的動力。"
         },
         "promise": {
           "type": "string",
-          "description": "對讀者立下的期待，要有埋下與兌現的位置。 / An expectation set for the reader, with a place to be planted and a place to pay off."
+          "description": "對讀者立下的期待，要有埋下與兌現的位置。"
         }
       }
     },
@@ -268,16 +268,16 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "promise": {
           "type": "string",
           "minLength": 1,
-          "description": "對讀者立下的期待，要有埋下與兌現的位置。 / An expectation set for the reader, with a place to be planted and a place to pay off."
+          "description": "對讀者立下的期待，要有埋下與兌現的位置。"
         },
         "payoff": {
           "type": "string",
-          "description": "對讀者的承諾兌現了什麼，與 setup 成對。 / What a promise to the reader delivered, paired with its setup."
+          "description": "對讀者的承諾兌現了什麼，與 setup 成對。"
         }
       }
     },
@@ -290,13 +290,12 @@
       ],
       "properties": {
         "chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
+          "$ref": "#/$defs/ChapterNumber",
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
         },
         "summary": {
           "type": "string",
-          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
+          "description": "短摘述，是可重讀的壓縮，不是原文。"
         }
       }
     },
@@ -305,35 +304,33 @@
       "additionalProperties": false,
       "properties": {
         "chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
+          "$ref": "#/$defs/ChapterNumber",
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
         }
       }
     },
     "TrackingHeader": {
-      "type": "object",
-      "additionalProperties": false,
+      "allOf": [
+        {
+          "$ref": "#/$defs/Period"
+        }
+      ],
       "properties": {
         "title": {
           "type": "string",
-          "description": "顯示用的標題，人可以換，但 id 不跟著換。 / A display title, which people may change while the id stays fixed."
+          "description": "顯示用的標題，人可以換，但 id 不跟著換。"
         },
         "state_revision": {
           "type": "integer",
           "minimum": 0,
-          "description": "狀態修訂版號，每次提交加一，用來偵測過期寫入。 / The state revision number, incremented on each commit to detect stale writes."
+          "description": "狀態修訂版號，每次提交加一，用來偵測過期寫入。"
         },
         "through_chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "資料截至第幾章，之後的章節不算在內。 / The chapter the data runs through; later chapters are not included."
-        },
-        "note": {
-          "type": "string",
-          "description": "補充說明，不影響結構但會影響解讀。 / A supplementary note that does not change structure but changes interpretation."
+          "$ref": "#/$defs/ChapterNumber",
+          "description": "資料截至第幾章，之後的章節不算在內。"
         }
-      }
+      },
+      "unevaluatedProperties": false
     },
     "Question": {
       "type": "object",
@@ -346,23 +343,23 @@
         "id": {
           "type": "string",
           "minLength": 1,
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "question": {
           "type": "string",
           "minLength": 1,
-          "description": "一個要問作者的具體問題，附選項與建議。 / One concrete question for the author, with options and a suggestion."
+          "description": "一個要問作者的具體問題，附選項與建議。"
         },
         "options": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "多個可選項，讓同一事件有不同走法。 / Several options, letting one event go different ways."
+          "description": "多個可選項，讓同一事件有不同走法。"
         },
         "suggested": {
           "type": "string",
-          "description": "建議的答案，作者可以接受或改寫。 / A suggested answer the author may accept or rewrite."
+          "description": "建議的答案，作者可以接受或改寫。"
         }
       }
     },
@@ -371,13 +368,12 @@
       "additionalProperties": false,
       "properties": {
         "chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
+          "$ref": "#/$defs/ChapterNumber",
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
         },
         "story_time": {
           "type": "string",
-          "description": "故事內的時間，可能與章節順序不同，倒敘時就會分開。 / The in-world time, which can differ from chapter order whenever the story flashes back."
+          "description": "故事內的時間，可能與章節順序不同，倒敘時就會分開。"
         }
       }
     },
@@ -391,7 +387,7 @@
             "null"
           ],
           "minimum": 1,
-          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
         }
       }
     },
@@ -401,85 +397,75 @@
         "subconscious",
         "denied"
       ],
-      "description": "角色自己知不知道：known 知道、subconscious 不知道（作者知道）、denied 知道但否認。 / What the character knows: known knows, subconscious does not (the author does), denied knows but refuses to admit."
+      "description": "角色自己知不知道：known 知道、subconscious 不知道（作者知道）、denied 知道但否認。"
     },
     "Visibility": {
       "enum": [
         "public",
         "secret"
       ],
-      "description": "別人知不知道；只有部分人知道時交給 secrets。 / Whether others know; partial knowledge belongs to secrets."
+      "description": "別人知不知道；只有部分人知道時交給 secrets。"
     },
     "StaticTrait": {
-      "type": "object",
-      "required": [
-        "id"
-      ],
-      "additionalProperties": false,
-      "description": "一個固定特質，可附上自己與別人知不知道。 / A static trait, optionally with who knows about it.",
-      "properties": {
-        "id": {
-          "$ref": "#/$defs/Identifier",
-          "description": "特質的穩定 id，通常來自 catalog。 / The stable trait id, usually from a catalog."
-        },
-        "awareness": {
-          "$ref": "#/$defs/Awareness",
-          "description": "自己知不知道這個特質。 / What the character knows about it."
-        },
-        "visibility": {
-          "$ref": "#/$defs/Visibility",
-          "description": "別人知不知道這個特質。 / Whether others know about it."
+      "description": "一個固定特質，可附上自己與別人知不知道。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Known"
         }
-      }
+      ],
+      "properties": {
+        "trait_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "特質的穩定 id，通常來自 catalog。"
+        }
+      },
+      "required": [
+        "trait_slug"
+      ],
+      "unevaluatedProperties": false
     },
     "Wish": {
-      "type": "object",
-      "required": [
-        "target_kind",
-        "id"
+      "description": "角色渴望得到的一項具體能力或特質；用來排劇情，不做自動模擬。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Known"
+        }
       ],
-      "additionalProperties": false,
-      "description": "角色渴望得到的一項具體能力或特質；用來排劇情，不做自動模擬。 / A concrete ability or trait a character wants; it steers plotting, not simulation.",
       "properties": {
-        "id": {
-          "$ref": "#/$defs/Identifier",
-          "description": "對應 catalog 的 id。 / The catalog id."
-        },
         "level": {
           "type": "integer",
           "minimum": 1,
-          "description": "技能渴望的目標等級；特質渴望不得有這個欄位。 / The target level for a skill wish; trait wishes must omit it."
+          "description": "技能渴望的目標等級；特質渴望不得有這個欄位。"
         },
         "why": {
           "type": "string",
           "minLength": 1,
-          "description": "為什麼想要，寫成一句戲劇動機。 / Why they want it, as one dramatic motive."
+          "description": "為什麼想要，寫成一句戲劇動機。"
         },
         "priority": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
-          "description": "作者排序用的優先度，越高越先排進劇情。 / Author priority, higher means it enters the plot sooner."
-        },
-        "awareness": {
-          "$ref": "#/$defs/Awareness",
-          "description": "自己知不知道這個渴望。 / What the character knows about the wish."
-        },
-        "visibility": {
-          "$ref": "#/$defs/Visibility",
-          "description": "別人知不知道這個渴望。 / Whether others know about the wish."
+          "$ref": "#/$defs/Percent",
+          "description": "作者排序用的優先度，越高越先排進劇情。"
         },
         "target_kind": {
           "enum": [
             "trait",
             "skill"
           ],
-          "description": "渴望的對象是特質還是技能。 / Whether the wish is for a trait or a skill."
+          "description": "渴望的對象是特質還是技能。"
+        },
+        "target_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "對應 catalog 的 id。"
         }
-      }
+      },
+      "required": [
+        "target_kind",
+        "target_slug"
+      ],
+      "unevaluatedProperties": false
     },
     "DynamicTrait": {
-      "description": "角色身上會變的東西：技能、狀態、工作、派閥身分、資源或學生身分。每筆由 kind 決定 payload。 / Something that changes on a character: skill, condition, job, faction role, resource or student status. kind decides the payload.",
+      "description": "角色身上會變的東西：技能、狀態、工作、派閥身分、資源或學生身分。每筆由 kind 決定 payload。",
       "oneOf": [
         {
           "$ref": "#/$defs/SkillEntry"
@@ -517,214 +503,153 @@
       ]
     },
     "SkillEntry": {
-      "type": "object",
-      "required": [
-        "kind",
-        "id",
-        "level"
+      "description": "一個已學技能：指向 catalog 的技能與等級。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Period"
+        },
+        {
+          "$ref": "#/$defs/Known"
+        }
       ],
-      "additionalProperties": false,
-      "description": "一個已學技能：指向 catalog 的技能與等級。 / A learned skill: a catalog skill and its level.",
       "properties": {
         "kind": {
           "const": "skill",
-          "description": "種類固定是 skill。 / The kind is always skill."
-        },
-        "id": {
-          "$ref": "#/$defs/Identifier",
-          "description": "對應 catalog 或自由定義的穩定 id。 / A stable id from a catalog or a free-standing concept."
-        },
-        "since_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
-        },
-        "until_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
-        },
-        "note": {
-          "type": "string",
-          "minLength": 1,
-          "description": "作者留下的補充。 / An author note."
+          "description": "種類固定是 skill。"
         },
         "level": {
           "type": "integer",
           "minimum": 1,
-          "description": "目前等級，必須存在於該技能的 levels。 / The current level, which must exist in the skill levels."
+          "description": "目前等級，必須存在於該技能的 levels。"
         },
-        "awareness": {
-          "$ref": "#/$defs/Awareness",
-          "description": "自己知不知道這項狀態。 / What the character knows about it."
-        },
-        "visibility": {
-          "$ref": "#/$defs/Visibility",
-          "description": "別人知不知道這項狀態。 / Whether others know about it."
+        "target_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "對應 catalog 或自由定義的穩定 id。"
         }
-      }
-    },
-    "ConditionEntry": {
-      "type": "object",
+      },
       "required": [
         "kind",
-        "id",
-        "severity"
+        "target_slug",
+        "level"
       ],
-      "additionalProperties": false,
-      "description": "一個角色狀態：傷勢、詛咒、心結或暫時處境。 / A character condition: wound, curse, obsession or temporary situation.",
+      "unevaluatedProperties": false
+    },
+    "ConditionEntry": {
+      "description": "一個角色狀態：傷勢、詛咒、心結或暫時處境。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Period"
+        },
+        {
+          "$ref": "#/$defs/Known"
+        }
+      ],
       "properties": {
         "kind": {
           "const": "condition",
-          "description": "種類固定是 condition。 / The kind is always condition."
-        },
-        "id": {
-          "$ref": "#/$defs/Identifier",
-          "description": "對應 catalog 或自由定義的穩定 id。 / A stable id from a catalog or a free-standing concept."
-        },
-        "since_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
-        },
-        "until_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
-        },
-        "note": {
-          "type": "string",
-          "minLength": 1,
-          "description": "作者留下的補充。 / An author note."
+          "description": "種類固定是 condition。"
         },
         "severity": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 5,
-          "description": "嚴重度 1–5，只影響提示與排序。 / Severity 1–5, only affecting hints and ordering."
+          "$ref": "#/$defs/Severity",
+          "description": "嚴重度 1–5，只影響提示與排序。"
         },
-        "awareness": {
-          "$ref": "#/$defs/Awareness",
-          "description": "自己知不知道這項狀態。 / What the character knows about it."
-        },
-        "visibility": {
-          "$ref": "#/$defs/Visibility",
-          "description": "別人知不知道這項狀態。 / Whether others know about it."
+        "target_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "對應 catalog 或自由定義的穩定 id。"
         }
-      }
-    },
-    "JobEntry": {
-      "type": "object",
+      },
       "required": [
         "kind",
-        "id",
-        "employer",
-        "income"
+        "target_slug",
+        "severity"
       ],
-      "additionalProperties": false,
-      "description": "一份工作或職務，及其雇主與收入。 / A job or office, with its employer and income.",
+      "unevaluatedProperties": false
+    },
+    "JobEntry": {
+      "description": "一份工作或職務，及其雇主與收入。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Period"
+        },
+        {
+          "$ref": "#/$defs/Known"
+        }
+      ],
       "properties": {
         "kind": {
           "const": "job",
-          "description": "種類固定是 job。 / The kind is always job."
-        },
-        "id": {
-          "$ref": "#/$defs/Identifier",
-          "description": "對應 catalog 或自由定義的穩定 id。 / A stable id from a catalog or a free-standing concept."
-        },
-        "since_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
-        },
-        "until_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
-        },
-        "note": {
-          "type": "string",
-          "minLength": 1,
-          "description": "作者留下的補充。 / An author note."
-        },
-        "employer": {
-          "$ref": "#/$defs/Identifier",
-          "description": "雇主的 id，通常是 faction。 / The employer id, usually a faction."
+          "description": "種類固定是 job。"
         },
         "income": {
           "type": "integer",
-          "description": "每期收入；只是記錄，不自動累加到金錢。 / Income per period; recorded only, never auto-added to money."
+          "description": "每期收入；只是記錄，不自動累加到金錢。"
         },
-        "awareness": {
-          "$ref": "#/$defs/Awareness",
-          "description": "自己知不知道這項狀態。 / What the character knows about it."
+        "target_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "對應 catalog 或自由定義的穩定 id。"
         },
-        "visibility": {
-          "$ref": "#/$defs/Visibility",
-          "description": "別人知不知道這項狀態。 / Whether others know about it."
+        "employer_slug": {
+          "$ref": "#/$defs/XTagId",
+          "description": "雇主的 id，通常是 faction。"
         }
-      }
-    },
-    "FactionRoleEntry": {
-      "type": "object",
+      },
       "required": [
         "kind",
-        "id",
-        "role"
+        "target_slug",
+        "employer_slug",
+        "income"
       ],
-      "additionalProperties": false,
-      "description": "角色在某個派閥裡的身分；同一個派閥只能有一個角色。 / A role in one faction; one role per faction.",
+      "unevaluatedProperties": false
+    },
+    "FactionRoleEntry": {
+      "description": "角色在某個派閥裡的身分；同一個派閥只能有一個角色。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Period"
+        },
+        {
+          "$ref": "#/$defs/Known"
+        }
+      ],
       "properties": {
         "kind": {
           "const": "faction-role",
-          "description": "種類固定是 faction-role。 / The kind is always faction-role."
-        },
-        "id": {
-          "$ref": "#/$defs/Identifier",
-          "description": "對應 catalog 或自由定義的穩定 id。 / A stable id from a catalog or a free-standing concept."
-        },
-        "since_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
-        },
-        "until_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
-        },
-        "note": {
-          "type": "string",
-          "minLength": 1,
-          "description": "作者留下的補充。 / An author note."
+          "description": "種類固定是 faction-role。"
         },
         "role": {
           "$ref": "#/$defs/FactionRole",
-          "description": "派閥內的角色。 / The role inside the faction."
+          "description": "派閥內的角色。"
         },
-        "visibility": {
-          "$ref": "#/$defs/Visibility",
-          "description": "別人知不知道這項狀態。 / Whether others know about it."
+        "title_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "在該派閥擔任的職位 id，對應 faction.titles。"
         },
-        "awareness": {
-          "$ref": "#/$defs/Awareness",
-          "description": "自己知不知道這項狀態。 / What the character knows about it."
+        "target_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "對應 catalog 或自由定義的穩定 id。"
         }
-      }
-    },
-    "ResourceEntry": {
-      "type": "object",
+      },
       "required": [
         "kind",
-        "id",
-        "amount"
+        "target_slug",
+        "role"
       ],
-      "additionalProperties": false,
-      "description": "一項可累積或消耗的資源；金錢可為負，代表負債。 / An accumulable or spendable resource; money may be negative, meaning debt.",
+      "unevaluatedProperties": false
+    },
+    "ResourceEntry": {
+      "description": "一項可累積或消耗的資源；金錢可為負，代表負債。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Period"
+        },
+        {
+          "$ref": "#/$defs/Known"
+        }
+      ],
       "properties": {
         "kind": {
           "const": "resource",
-          "description": "種類固定是 resource。 / The kind is always resource."
+          "description": "種類固定是 resource。"
         },
         "id": {
           "enum": [
@@ -732,93 +657,60 @@
             "power",
             "influence"
           ],
-          "description": "資源名稱：money、power 或 influence。 / The resource: money, power or influence."
-        },
-        "since_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
-        },
-        "until_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
-        },
-        "note": {
-          "type": "string",
-          "minLength": 1,
-          "description": "作者留下的補充。 / An author note."
+          "description": "資源名稱：money、power 或 influence。"
         },
         "amount": {
           "type": "integer",
-          "description": "目前數量；只有 money 可為負。 / The current amount; only money may be negative."
-        },
-        "awareness": {
-          "$ref": "#/$defs/Awareness",
-          "description": "自己知不知道這項資源。 / What the character knows about it."
-        },
-        "visibility": {
-          "$ref": "#/$defs/Visibility",
-          "description": "別人知不知道這項資源。 / Whether others know about it."
+          "description": "目前數量；只有 money 可為負。"
         }
-      }
-    },
-    "StudentEntry": {
-      "type": "object",
+      },
       "required": [
         "kind",
         "id",
-        "stage",
-        "year"
+        "amount"
       ],
-      "additionalProperties": false,
-      "description": "學生身分：高中 1–3 年或大學 1–4 年。 / A student status: high-school years 1–3 or university years 1–4.",
+      "unevaluatedProperties": false
+    },
+    "StudentEntry": {
+      "description": "學生身分：高中 1–3 年或大學 1–4 年。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Period"
+        },
+        {
+          "$ref": "#/$defs/Known"
+        }
+      ],
       "properties": {
         "kind": {
           "const": "student",
-          "description": "種類固定是 student。 / The kind is always student."
-        },
-        "id": {
-          "$ref": "#/$defs/Identifier",
-          "description": "對應 catalog 或自由定義的穩定 id。 / A stable id from a catalog or a free-standing concept."
-        },
-        "since_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
-        },
-        "until_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
-        },
-        "note": {
-          "type": "string",
-          "minLength": 1,
-          "description": "作者留下的補充。 / An author note."
+          "description": "種類固定是 student。"
         },
         "stage": {
           "enum": [
             "high-school",
             "university"
           ],
-          "description": "學校階段。 / The school stage."
+          "description": "學校階段。"
         },
         "year": {
           "type": "integer",
           "minimum": 1,
           "maximum": 4,
-          "description": "年級；高中只到 3，大學到 4，由驗證器檢查。 / The year; high school stops at 3 and university at 4, checked by the validator."
+          "description": "年級；高中只到 3，大學到 4，由驗證器檢查。"
         },
-        "awareness": {
-          "$ref": "#/$defs/Awareness",
-          "description": "自己知不知道這項狀態。 / What the character knows about it."
-        },
-        "visibility": {
-          "$ref": "#/$defs/Visibility",
-          "description": "別人知不知道這項狀態。 / Whether others know about it."
+        "target_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "對應 catalog 或自由定義的穩定 id。"
         }
-      }
+      },
+      "required": [
+        "kind",
+        "target_slug",
+        "stage",
+        "year"
+      ],
+      "unevaluatedProperties": false
     },
     "RelationKind": {
       "enum": [
@@ -830,7 +722,7 @@
         "debt",
         "other"
       ],
-      "description": "兩個人或群體之間的關係種類。 / The kind of relation between two people or groups."
+      "description": "兩個人或群體之間的關係種類。"
     },
     "FactionStance": {
       "enum": [
@@ -839,7 +731,7 @@
         "rival",
         "hostile"
       ],
-      "description": "派閥對某人的長期立場。 / A faction's lasting stance toward someone."
+      "description": "派閥對某人的長期立場。"
     },
     "FactionRole": {
       "enum": [
@@ -847,88 +739,62 @@
         "officer",
         "member"
       ],
-      "description": "角色在派閥裡的位置。 / A character's place inside a faction."
+      "description": "角色在派閥裡的位置。"
     },
     "ClaimEntry": {
-      "type": "object",
-      "required": [
-        "kind",
-        "id",
-        "basis",
-        "strength"
+      "description": "角色對某個位置或資源的主張，是政治劇情的籌碼。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Period"
+        },
+        {
+          "$ref": "#/$defs/Known"
+        }
       ],
-      "additionalProperties": false,
-      "description": "角色對某個位置或資源的主張，是政治劇情的籌碼。 / A character's claim to a position or resource, leverage in a political plot.",
       "properties": {
         "kind": {
           "const": "claim",
-          "description": "種類固定是 claim。 / The kind is always claim."
-        },
-        "id": {
-          "$ref": "#/$defs/Identifier",
-          "description": "被爭奪的位置或資源 id。 / The contested position or resource id."
+          "description": "種類固定是 claim。"
         },
         "basis": {
           "type": "string",
           "minLength": 1,
-          "description": "主張的依據：血統、功績、承諾或武力。 / The basis of the claim: blood, merit, promise or force."
+          "description": "主張的依據：血統、功績、承諾或武力。"
         },
         "strength": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
-          "description": "主張的強度，只影響排序與提示。 / Claim strength, only affecting ordering and hints."
+          "$ref": "#/$defs/Percent",
+          "description": "主張的強度，只影響排序與提示。"
         },
-        "contested_by": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Identifier"
-          },
-          "description": "其他也主張同一位置的角色 slug。 / Slugs of others claiming the same position."
+        "target_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "被爭奪的位置或資源 id。"
         },
-        "since_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
-        },
-        "until_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
-        },
-        "note": {
-          "type": "string",
-          "minLength": 1,
-          "description": "作者留下的補充。 / An author note."
-        },
-        "awareness": {
-          "$ref": "#/$defs/Awareness",
-          "description": "自己知不知道這項主張。 / What the character knows about it."
-        },
-        "visibility": {
-          "$ref": "#/$defs/Visibility",
-          "description": "別人知不知道這項主張。 / Whether others know about it."
+        "contested_by_slugs": {
+          "description": "其他也主張同一位置的角色 slug。"
         }
-      }
-    },
-    "AversionEntry": {
-      "type": "object",
+      },
       "required": [
         "kind",
-        "id",
-        "target_kind",
-        "severity"
+        "target_slug",
+        "basis",
+        "strength"
       ],
-      "additionalProperties": false,
-      "description": "角色不喜歡或拒絕接觸的東西，是會變的動態狀態。 / Something a character dislikes or refuses contact with, a changing dynamic state.",
+      "unevaluatedProperties": false
+    },
+    "AversionEntry": {
+      "description": "角色不喜歡或拒絕接觸的東西，是會變的動態狀態。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Period"
+        },
+        {
+          "$ref": "#/$defs/Known"
+        }
+      ],
       "properties": {
         "kind": {
           "const": "aversion",
-          "description": "種類固定是 aversion（deny：不喜歡／拒絕接觸）。 / The kind is always aversion (deny: dislike or refuse contact)."
-        },
-        "id": {
-          "$ref": "#/$defs/Identifier",
-          "description": "被拒絕的對象 id，對應 target_kind 的命名空間。 / The refused object id, in the target_kind namespace."
+          "description": "種類固定是 aversion（deny：不喜歡／拒絕接觸）。"
         },
         "target_kind": {
           "enum": [
@@ -939,130 +805,87 @@
             "place",
             "concept"
           ],
-          "description": "對象是哪一類：角色、特質、技能、派閥、場景或自由概念。 / What kind of object it is: character, trait, skill, faction, place or free concept."
+          "description": "對象是哪一類：角色、特質、技能、派閥、場景或自由概念。"
         },
         "severity": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 5,
-          "description": "厭惡程度 1–5，只影響提示與排序。 / Aversion severity 1–5, only affecting hints and ordering."
+          "$ref": "#/$defs/Severity",
+          "description": "厭惡程度 1–5，只影響提示與排序。"
         },
         "reason": {
           "type": "string",
           "minLength": 1,
-          "description": "為什麼拒絕，寫成一句可演的動機。 / Why it is refused, as one playable motive."
+          "description": "為什麼拒絕，寫成一句可演的動機。"
         },
-        "since_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
+        "target_id": {
+          "$ref": "#/$defs/XTagId",
+          "description": "被拒絕對象的 x-tag，當 target_kind 是 character、faction 或 place。"
         },
-        "until_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
-        },
-        "note": {
-          "type": "string",
-          "minLength": 1,
-          "description": "作者留下的補充。 / An author note."
-        },
-        "awareness": {
-          "$ref": "#/$defs/Awareness",
-          "description": "自己知不知道這份厭惡。 / What the character knows about it."
-        },
-        "visibility": {
-          "$ref": "#/$defs/Visibility",
-          "description": "別人知不知道這份厭惡。 / Whether others know about it."
+        "target_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "被拒絕對象的 slug，當 target_kind 是 trait、skill 或 concept。"
         }
-      }
-    },
-    "PlaceEntry": {
-      "type": "object",
+      },
       "required": [
         "kind",
-        "id"
+        "target_kind",
+        "severity"
       ],
-      "additionalProperties": false,
-      "description": "角色所在的場景／地點 id，必須存在於 places.json；故事內的空間用 place，故事外的真實地理用 location。 / The place id the character is in, which must exist in places.json; use place for in-story space and location for real-world geography.",
+      "unevaluatedProperties": false
+    },
+    "PlaceEntry": {
+      "description": "角色所在的場景／地點 id，必須存在於 places.json；故事內的空間用 place，故事外的真實地理用 location。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Period"
+        },
+        {
+          "$ref": "#/$defs/Known"
+        }
+      ],
       "properties": {
         "kind": {
           "const": "place",
-          "description": "種類固定是 place。 / The kind is always place."
+          "description": "種類固定是 place。"
         },
-        "id": {
-          "$ref": "#/$defs/Identifier",
-          "description": "地點或場景的穩定 id。 / The stable place or scene id."
-        },
-        "since_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
-        },
-        "until_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
-        },
-        "note": {
-          "type": "string",
-          "minLength": 1,
-          "description": "作者留下的補充。 / An author note."
-        },
-        "awareness": {
-          "$ref": "#/$defs/Awareness",
-          "description": "自己知不知道這項狀態。 / What the character knows about it."
-        },
-        "visibility": {
-          "$ref": "#/$defs/Visibility",
-          "description": "別人知不知道這項狀態。 / Whether others know about it."
+        "target_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "地點或場景的穩定 id。"
         }
-      }
+      },
+      "required": [
+        "kind",
+        "target_slug"
+      ],
+      "unevaluatedProperties": false
     },
     "Item": {
-      "type": "object",
-      "required": [
-        "id",
-        "name",
-        "category"
+      "description": "通用道具：角色或派閥可以持有，用於特殊事件。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Period"
+        }
       ],
-      "additionalProperties": false,
-      "description": "通用道具：角色或派閥可以持有，用於特殊事件。 / A generic item a character or faction can hold for special events.",
       "properties": {
         "id": {
           "$ref": "#/$defs/Identifier",
-          "description": "道具的穩定 id。 / The stable item id."
+          "description": "道具的穩定 id。"
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名。 / The display name."
+          "description": "顯示名。"
         },
         "description": {
           "type": "string",
           "minLength": 1,
-          "description": "外觀與來歷。 / What it looks like and where it came from."
+          "description": "外觀與來歷。"
         },
         "tags": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Identifier"
           },
-          "description": "標籤，用來分類與觸發。 / Tags for classification and triggers."
-        },
-        "holder": {
-          "$ref": "#/$defs/Target",
-          "description": "目前持有者的邏輯身分；kind 用 character 或 faction。只記持有，不建模所有權。 / The current holder as a logical identity; kind is character or faction. This records possession, not ownership."
-        },
-        "since_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "從第幾章持有；0 代表開場就有。 / The chapter it was acquired; 0 means the opening."
-        },
-        "note": {
-          "type": "string",
-          "minLength": 1,
-          "description": "作者留下的補充。 / An author note."
+          "description": "標籤，用來分類與觸發。"
         },
         "category": {
           "enum": [
@@ -1075,129 +898,105 @@
             "treasure",
             "other"
           ],
-          "description": "道具類別，例如信物、武器、文件、鑰匙。 / The item category, such as keepsake, weapon, document or key."
+          "description": "道具類別，例如信物、武器、文件、鑰匙。"
         },
         "integrity": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
-          "description": "完好度 0–100。 / Integrity 0–100."
+          "$ref": "#/$defs/Percent",
+          "description": "完好度 0–100。"
         },
-        "owner": {
-          "$ref": "#/$defs/Target",
-          "description": "所有者的邏輯身分；kind 用 character 或 faction。與 holder 分開：owner 是所有權，holder 是現在在誰手上。 / The owner as a logical identity; kind is character or faction. Separate from holder: owner is ownership, holder is who has it now."
+        "holder_id": {
+          "description": "目前持有者的邏輯身分；kind 用 character 或 faction。只記持有，不建模所有權。"
+        },
+        "owner_id": {
+          "description": "所有者的邏輯身分；kind 用 character 或 faction。與 holder 分開：owner 是所有權，holder 是現在在誰手上。"
         }
-      }
+      },
+      "required": [
+        "id",
+        "name",
+        "category"
+      ],
+      "unevaluatedProperties": false
     },
     "IntimacyLayers": {
       "type": "object",
-      "description": "三層個性：核心、反差、隱藏開關，值是軸向 id。 / Three layers of personality: core, contrast and hidden, valued as axis ids.",
+      "description": "三層個性：核心、反差、隱藏開關，值是軸向 id。",
       "additionalProperties": false,
       "properties": {
         "core": {
           "$ref": "#/$defs/Identifier",
-          "description": "最中心、不可替代的那一層。 / The central, irreplaceable layer."
+          "description": "最中心、不可替代的那一層。"
         },
         "contrast": {
           "$ref": "#/$defs/Identifier",
-          "description": "刻意拉開的對照。 / A deliberate gap for contrast."
+          "description": "刻意拉開的對照。"
         },
         "hidden": {
           "$ref": "#/$defs/Identifier",
-          "description": "刻意藏住的那一層。 / The deliberately hidden layer."
+          "description": "刻意藏住的那一層。"
         }
       }
     },
     "RegionEntry": {
-      "type": "object",
-      "required": [
-        "kind",
-        "id"
+      "description": "角色的地理區域（城市、區域、勢力範圍）；故事內的具體地點請用 place。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Period"
+        },
+        {
+          "$ref": "#/$defs/Known"
+        }
       ],
-      "additionalProperties": false,
-      "description": "角色的地理區域（城市、區域、勢力範圍）；故事內的具體地點請用 place。 / A geographic region (city, district, sphere); use place for a concrete in-story place.",
       "properties": {
         "kind": {
           "const": "region",
-          "description": "種類固定是 region。 / The kind is always region."
+          "description": "種類固定是 region。"
         },
-        "id": {
-          "$ref": "#/$defs/Identifier",
-          "description": "地點或場景的穩定 id。 / The stable place or scene id."
-        },
-        "since_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
-        },
-        "until_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
-        },
-        "note": {
-          "type": "string",
-          "minLength": 1,
-          "description": "作者留下的補充。 / An author note."
-        },
-        "awareness": {
-          "$ref": "#/$defs/Awareness",
-          "description": "自己知不知道這項狀態。 / What the character knows about it."
-        },
-        "visibility": {
-          "$ref": "#/$defs/Visibility",
-          "description": "別人知不知道這項狀態。 / Whether others know about it."
+        "target_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "地點或場景的穩定 id。"
         }
-      }
-    },
-    "FetishEntry": {
-      "type": "object",
+      },
       "required": [
         "kind",
-        "id",
-        "intensity"
+        "target_slug"
       ],
-      "additionalProperties": false,
-      "description": "性癖修飾：指向術語表的一個詞，強度可隨章節改變。 / A fetish modifier pointing at one glossary term, with a chapter-changing intensity.",
+      "unevaluatedProperties": false
+    },
+    "FetishEntry": {
+      "description": "性癖修飾：指向術語表的一個詞，強度可隨章節改變。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Period"
+        },
+        {
+          "$ref": "#/$defs/Known"
+        }
+      ],
       "properties": {
         "kind": {
           "const": "fetish",
-          "description": "種類固定是 fetish。 / The kind is always fetish."
-        },
-        "id": {
-          "$ref": "#/$defs/Identifier",
-          "description": "術語表中的詞 id，英文 snake_case。 / The term id in the glossary, English snake_case."
+          "description": "種類固定是 fetish。"
         },
         "intensity": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
-          "description": "性癖強度，0 到 100，只影響提示與排序。 / Fetish intensity from 0 to 100, only affecting hints and ordering."
+          "$ref": "#/$defs/Percent",
+          "description": "性癖強度，0 到 100，只影響提示與排序。"
         },
-        "since_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "從第幾章開始成立；0 代表開場就有。 / The chapter it started; 0 means it was there at the opening."
-        },
-        "until_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "到第幾章結束；沒有填代表仍在生效。 / The chapter it ended; omitted means still active."
-        },
-        "note": {
-          "type": "string",
-          "minLength": 1,
-          "description": "作者留下的補充。 / An author note."
-        },
-        "visibility": {
-          "$ref": "#/$defs/Visibility",
-          "description": "別人知不知道這項性癖：公開或秘密；更細的誰知道記在 knowledge／secret。 / Whether others know this fetish: public or secret; the detailed who-knows lives in knowledge or secret."
+        "target_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "術語表中的詞 id，英文 snake_case。"
         }
-      }
+      },
+      "required": [
+        "kind",
+        "target_slug",
+        "intensity"
+      ],
+      "unevaluatedProperties": false
     },
     "SettingsLogEntry": {
       "type": "object",
-      "description": "settings log 的一筆：設定為什麼、變成什麼；id 是內容 id（sc- 加 16 位十六進位）。 / One settings-log record: why a setting changed and what it became; the id is a content id (sc- plus 16 hex digits).",
+      "description": "settings log 的一筆：設定為什麼、變成什麼；id 是內容 id（sc- 加 16 位十六進位）。",
       "required": [
         "id",
         "date",
@@ -1209,21 +1008,21 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/Identifier",
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "date": {
           "$ref": "#/$defs/IsoDate",
-          "description": "事件發生的曆日，是排時間線與判斷先後的最小單位。 / The calendar date of an event, the smallest unit for ordering the timeline."
+          "description": "事件發生的曆日，是排時間線與判斷先後的最小單位。"
         },
         "why": {
           "type": "string",
           "minLength": 1,
-          "description": "為什麼要改：理由比效果更容易被忘記。 / Why the change is made: the reason is easier to forget than the effect."
+          "description": "為什麼要改：理由比效果更容易被忘記。"
         },
         "effect": {
           "type": "string",
           "minLength": 1,
-          "description": "規則或行動造成的結果，與原因分開寫。 / The result a rule or action produces, written apart from its cause."
+          "description": "規則或行動造成的結果，與原因分開寫。"
         },
         "source": {
           "oneOf": [
@@ -1235,14 +1034,14 @@
               "minLength": 1
             }
           ],
-          "description": "資料或事件的來源，可以是檔案、章節或外部工具。 / The source of data or an event, which may be a file, a chapter or an external tool."
+          "description": "資料或事件的來源，可以是檔案、章節或外部工具。"
         }
       }
     },
     "IsoDate": {
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-      "description": "西元日期 YYYY-MM-DD；schema 只檢查形狀，日期是否實際存在由程式檢查。 / A calendar date YYYY-MM-DD; the schema checks the shape only and the program checks that the date exists."
+      "description": "西元日期 YYYY-MM-DD；schema 只檢查形狀，日期是否實際存在由程式檢查。"
     },
     "StoryDocument": {
       "description": "文件類別。每個分支都以必填欄位互斥；正文邊界由 ManuscriptDocument 明示：正文是 Markdown，不轉成 JSON。",
@@ -1284,16 +1083,16 @@
       "description": "文件格式版本；目前所有 story-sim 文件都是 1。"
     },
     "CatalogEnvelope": {
-      "type": "object",
       "description": "catalog 檔的共同信封：schemaVersion、kind 與可選 note；kind 決定 CatalogDocument 的哪一個分支成立。",
-      "required": [
-        "schema_version",
-        "kind"
+      "allOf": [
+        {
+          "$ref": "#/$defs/Period"
+        }
       ],
       "properties": {
         "schema_version": {
           "$ref": "#/$defs/CatalogSchemaVersion",
-          "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+          "description": "資料契約的版本，讀取端據此判斷相容。"
         },
         "kind": {
           "enum": [
@@ -1307,14 +1106,10 @@
             "factions",
             "places",
             "items",
-            "species"
+            "species",
+            "scales"
           ],
-          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
-        },
-        "note": {
-          "type": "string",
-          "minLength": 1,
-          "description": "補充說明，不影響結構但會影響解讀。 / A supplementary note that does not change structure but changes interpretation."
+          "description": "物件的類別名，決定它適用哪一份 schema。"
         },
         "remove_id_list": {
           "type": "array",
@@ -1322,10 +1117,14 @@
             "$ref": "#/$defs/Identifier"
           },
           "uniqueItems": true,
-          "description": "書內覆蓋層要移除的 id 清單，對 catalog 內所有帶 id 的項目生效；只在合併時使用，不會寫回文件。 / Ids a book layer removes from any id-bearing catalog item; used only while merging, never kept in the document."
+          "description": "書內覆蓋層要移除的 id 清單，對 catalog 內所有帶 id 的項目生效；只在合併時使用，不會寫回文件。"
         }
       },
-      "additionalProperties": true
+      "required": [
+        "schema_version",
+        "kind"
+      ],
+      "unevaluatedProperties": true
     },
     "Slug": {
       "type": "string",
@@ -1341,11 +1140,11 @@
       "properties": {
         "adult_only": {
           "const": true,
-          "description": "標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。 / Marks the data as adult-only so tools and interfaces can hide it or gate it."
+          "description": "標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。"
         },
         "min_age": {
           "const": 18,
-          "description": "可接受的最低年齡，成人向資料一律 18。 / The lowest acceptable age, always 18 for adult material."
+          "description": "可接受的最低年齡，成人向資料一律 18。"
         }
       },
       "additionalProperties": true
@@ -1362,17 +1161,17 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/Slug",
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
         },
         "description": {
           "type": "string",
           "minLength": 1,
-          "description": "給人或模型讀的說明，不是機器判定的欄位。 / A description for people or models to read, not a field a machine decides on."
+          "description": "給人或模型讀的說明，不是機器判定的欄位。"
         }
       }
     },
@@ -1388,24 +1187,24 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/Slug",
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
         },
         "description": {
           "type": "string",
           "minLength": 1,
-          "description": "給人或模型讀的說明，不是機器判定的欄位。 / A description for people or models to read, not a field a machine decides on."
+          "description": "給人或模型讀的說明，不是機器判定的欄位。"
         },
         "desires": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Slug"
           },
-          "description": "角色的欲望清單，通常分表層想要與深層需要。 / A character's desires, usually split between surface wants and deeper needs."
+          "description": "角色的欲望清單，通常分表層想要與深層需要。"
         }
       }
     },
@@ -1418,23 +1217,19 @@
         {
           "type": "object",
           "required": [
-            "profile"
+            "profile_slug"
           ],
           "additionalProperties": false,
           "properties": {
-            "profile": {
-              "$ref": "#/$defs/Slug",
-              "description": "一組設定檔，可能是角色、親密或平台資料。 / A profile record, of a character, intimacy settings or a platform."
-            },
             "level": {
               "type": "integer",
               "minimum": 0,
               "maximum": 100,
-              "description": "層級或等級，語意由所在 schema 決定。 / A level or rank; the containing schema decides what it ranks."
+              "description": "層級或等級，語意由所在 schema 決定。"
             },
             "axes": {
               "type": "object",
-              "description": "多個軸線，例如親密度的感官、交換、禁忌與展演四軸。 / Several axes, such as the sensory, exchange, taboo and performance axes of intimacy.",
+              "description": "多個軸線，例如親密度的感官、交換、禁忌與展演四軸。",
               "additionalProperties": {
                 "type": "integer",
                 "minimum": 0,
@@ -1443,7 +1238,10 @@
             },
             "layers": {
               "$ref": "#/$defs/IntimacyLayers",
-              "description": "一個概念的分層，例如表面、對照與隱藏。 / The layers of a concept, such as surface, contrast and hidden."
+              "description": "一個概念的分層，例如表面、對照與隱藏。"
+            },
+            "profile_slug": {
+              "description": "一組設定檔，可能是角色、親密或平台資料。"
             }
           }
         }
@@ -1460,21 +1258,21 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/Slug",
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
         },
         "group": {
           "type": "string",
           "minLength": 1,
-          "description": "同一類事物的分組名，用來聚合而不是識別。 / A grouping name for things of one class, used to aggregate rather than identify."
+          "description": "同一類事物的分組名，用來聚合而不是識別。"
         },
         "opposite": {
           "$ref": "#/$defs/Slug",
-          "description": "相反的特質或選項，不能同時存在。 / The opposing trait or option, which cannot coexist with this one."
+          "description": "相反的特質或選項，不能同時存在。"
         },
         "tags": {
           "type": "array",
@@ -1482,11 +1280,11 @@
             "type": "string",
             "minLength": 1
           },
-          "description": "標籤，用來分類、搜尋或觸發條件。 / Tags, used to classify, search or trigger conditions."
+          "description": "標籤，用來分類、搜尋或觸發條件。"
         },
         "effects": {
           "$ref": "#/$defs/Effects",
-          "description": "一組效果，可能同時改變狀態、資源與關係。 / A set of effects that may change state, resources and relations at once."
+          "description": "一組效果，可能同時改變狀態、資源與關係。"
         }
       }
     },
@@ -1499,21 +1297,21 @@
         "levels"
       ],
       "additionalProperties": false,
-      "description": "一個可學習的技能：身分、顯示名與等級效果階梯。 / A learnable skill: identity, display name and a ladder of level effects.",
+      "description": "一個可學習的技能：身分、顯示名與等級效果階梯。",
       "properties": {
         "id": {
           "$ref": "#/$defs/Slug",
-          "description": "技能的穩定 id。 / The stable skill id."
+          "description": "技能的穩定 id。"
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名，例如「日文」。 / The display name, such as 日文."
+          "description": "顯示名，例如「日文」。"
         },
         "description": {
           "type": "string",
           "minLength": 1,
-          "description": "給人或模型讀的說明。 / A description for people or models."
+          "description": "給人或模型讀的說明。"
         },
         "levels": {
           "type": "array",
@@ -1521,7 +1319,7 @@
           "items": {
             "$ref": "#/$defs/SkillLevel"
           },
-          "description": "等級效果階梯，level 必須是 1..n 且不重複。 / The level ladder; levels must be 1..n with no gaps or duplicates."
+          "description": "等級效果階梯，level 必須是 1..n 且不重複。"
         },
         "group": {
           "type": "string",
@@ -1531,7 +1329,7 @@
             "knowledge",
             "survival"
           ],
-          "description": "技能分組，用來篩選；不是識別碼。 / The skill group, used for filtering rather than identity."
+          "description": "技能分組，用來篩選；不是識別碼。"
         }
       }
     },
@@ -1545,21 +1343,21 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/Slug",
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
         },
         "effects": {
           "$ref": "#/$defs/Effects",
-          "description": "一組效果，可能同時改變狀態、資源與關係。 / A set of effects that may change state, resources and relations at once."
+          "description": "一組效果，可能同時改變狀態、資源與關係。"
         },
         "outcome": {
           "type": "string",
           "minLength": 1,
-          "description": "選項或事件的結果，通常是新的局面而不是分數。 / The result of an option or event, usually a new situation rather than a score."
+          "description": "選項或事件的結果，通常是新的局面而不是分數。"
         }
       }
     },
@@ -1575,33 +1373,32 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/Slug",
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
         },
         "tags": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Slug"
           },
-          "description": "標籤，用來分類、搜尋或觸發條件。 / Tags, used to classify, search or trigger conditions."
+          "description": "標籤，用來分類、搜尋或觸發條件。"
         },
         "weight": {
           "type": "integer",
           "minimum": 1,
-          "description": "權重，決定排序或取樣時的分量。 / A weight, deciding influence in ordering or sampling."
+          "description": "權重，決定排序或取樣時的分量。"
         },
         "chapter_min": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "事件或條件最早可能發生的章，用來避免提前引爆。 / The earliest chapter an event or condition may occur, used to stop premature reveals."
+          "$ref": "#/$defs/ChapterNumber",
+          "description": "事件或條件最早可能發生的章，用來避免提前引爆。"
         },
         "conditions": {
           "$ref": "#/$defs/Conditions",
-          "description": "一個事件或效果成立所需的觸發條件，全部要滿足且不能寫成願望。 / The trigger conditions an event or effect needs, all of which must hold and none a wish."
+          "description": "一個事件或效果成立所需的觸發條件，全部要滿足且不能寫成願望。"
         },
         "options": {
           "type": "array",
@@ -1609,7 +1406,7 @@
           "items": {
             "$ref": "#/$defs/SimEventOption"
           },
-          "description": "多個可選項，讓同一事件有不同走法。 / Several options, letting one event go different ways."
+          "description": "多個可選項，讓同一事件有不同走法。"
         }
       }
     },
@@ -1623,16 +1420,16 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/Slug",
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
         },
         "requirements": {
           "$ref": "#/$defs/Conditions",
-          "description": "要成立必須滿足的條件，缺一項就不成立。 / Conditions that must all hold for something to exist."
+          "description": "要成立必須滿足的條件，缺一項就不成立。"
         },
         "cost": {
           "type": "object",
@@ -1640,16 +1437,16 @@
             "type": "integer",
             "minimum": 0
           },
-          "description": "使用某個手段要付的代價，常由不是得利者的人承擔。 / The cost of using a means, often paid by someone other than the one who benefits."
+          "description": "使用某個手段要付的代價，常由不是得利者的人承擔。"
         },
         "effects": {
           "$ref": "#/$defs/Effects",
-          "description": "一組效果，可能同時改變狀態、資源與關係。 / A set of effects that may change state, resources and relations at once."
+          "description": "一組效果，可能同時改變狀態、資源與關係。"
         },
         "cooldown": {
           "type": "integer",
           "minimum": 0,
-          "description": "一個行動或效果再次可用前要等的時間，用來避免重複觸發。 / How long before an action or effect can fire again, preventing repeated triggers."
+          "description": "一個行動或效果再次可用前要等的時間，用來避免重複觸發。"
         }
       }
     },
@@ -1665,31 +1462,31 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/Slug",
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
         },
         "description": {
           "type": "string",
           "minLength": 1,
-          "description": "給人或模型讀的說明，不是機器判定的欄位。 / A description for people or models to read, not a field a machine decides on."
+          "description": "給人或模型讀的說明，不是機器判定的欄位。"
         },
         "related_traits": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Slug"
           },
-          "description": "相關的特質 id，用來檢查組合是否互斥。 / Related trait ids, used to check whether a combination is exclusive."
+          "description": "相關的特質 id，用來檢查組合是否互斥。"
         },
         "event_tags": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Slug"
           },
-          "description": "事件的標籤，用來找同類事件或避免重複。 / Tags on an event, used to find similar events or avoid repeats."
+          "description": "事件的標籤，用來找同類事件或避免重複。"
         }
       }
     },
@@ -1704,49 +1501,45 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/Slug",
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
         },
         "kind": {
           "enum": [
             "fixed",
             "flexible"
           ],
-          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+          "description": "物件的類別名，決定它適用哪一份 schema。"
         },
         "month": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 12,
-          "description": "月份，用 1 到 12 表示。 / The month, from 1 to 12."
+          "$ref": "#/$defs/Month",
+          "description": "月份，用 1 到 12 表示。"
         },
         "day": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 31,
-          "description": "月中的第幾日，與 month、year 一起定位。 / The day of the month, located together with month and year."
+          "$ref": "#/$defs/MonthDay",
+          "description": "月中的第幾日，與 month、year 一起定位。"
         },
         "window": {
           "$ref": "#/$defs/MonthWindow",
-          "description": "可發生的時間窗，含起訖月。 / The window in which it may happen, with start and end months."
+          "description": "可發生的時間窗，含起訖月。"
         },
         "tags": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Slug"
           },
-          "description": "標籤，用來分類、搜尋或觸發條件。 / Tags, used to classify, search or trigger conditions."
+          "description": "標籤，用來分類、搜尋或觸發條件。"
         },
         "desires": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Slug"
           },
-          "description": "角色的欲望清單，通常分表層想要與深層需要。 / A character's desires, usually split between surface wants and deeper needs."
+          "description": "角色的欲望清單，通常分表層想要與深層需要。"
         }
       }
     },
@@ -1760,40 +1553,38 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/Slug",
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
         },
         "tags": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Slug"
           },
-          "description": "標籤，用來分類、搜尋或觸發條件。 / Tags, used to classify, search or trigger conditions."
+          "description": "標籤，用來分類、搜尋或觸發條件。"
         },
         "desires": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Slug"
           },
-          "description": "角色的欲望清單，通常分表層想要與深層需要。 / A character's desires, usually split between surface wants and deeper needs."
+          "description": "角色的欲望清單，通常分表層想要與深層需要。"
         },
         "kind": {
           "$ref": "#/$defs/Slug",
-          "description": "派閥種類，例如 dynasty、sect、guild、court。 / The faction kind, such as dynasty, sect, guild or court."
+          "description": "派閥種類，例如 dynasty、sect、guild、court。"
         },
         "power": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
-          "description": "派閥影響力，只影響排序與提示。 / Faction influence; only affects ordering and hints."
+          "$ref": "#/$defs/Percent",
+          "description": "派閥影響力，只影響排序與提示。"
         },
         "stance": {
           "$ref": "#/$defs/FactionStance",
-          "description": "派閥對主角的立場。 / The faction stance toward the protagonist."
+          "description": "派閥對主角的立場。"
         },
         "demands": {
           "type": "array",
@@ -1801,33 +1592,49 @@
             "type": "string",
             "minLength": 1
           },
-          "description": "派閥的訴求。 / What the faction demands."
+          "description": "派閥的訴求。"
         },
         "pretext": {
           "type": "string",
           "minLength": 1,
-          "description": "派閥行動的藉口或名目，對應 CK3 的 casus belli。 / The pretext for faction action, like CK3 casus belli."
+          "description": "派閥行動的藉口或名目，對應 CK3 的 casus belli。"
         },
         "grants_traits": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Slug"
           },
-          "description": "加入這個派閥就會繼承的特質 id；離開就失去。 / Trait ids inherited while in this faction, lost on leaving."
+          "description": "加入這個派閥就會繼承的特質 id；離開就失去。"
         },
         "grant_conditions": {
           "type": "object",
           "additionalProperties": {
             "$ref": "#/$defs/GrantCondition"
           },
-          "description": "以特質 id 為鍵的授予條件；沒有條件的特質照常授予，條件不成立時不授予。 / Grant conditions keyed by trait id; an unlisted trait is always granted and a false condition withholds it."
+          "description": "以特質 id 為鍵的授予條件；沒有條件的特質照常授予，條件不成立時不授予。"
+        },
+        "titles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FactionTitle"
+          },
+          "description": "派閥的職位階梯；加入派系時照 hierarchy 排列。"
+        },
+        "hierarchy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Slug"
+          },
+          "uniqueItems": true,
+          "description": "派閥優先的職位順序，由低到高；沒有填時用 titles 的 level 排序。"
         }
       }
     },
     "Effects": {
       "type": "object",
+      "description": "一組效果，鍵是 stress、health、ability:<id>、skill:<id>、trait:<id>、resource:<id>、relation:<slug>、event:<tag> 或 step:<scale>。",
       "additionalProperties": {
-        "type": "integer"
+        "$ref": "#/$defs/EffectValue"
       }
     },
     "StateTargets": {
@@ -1835,16 +1642,12 @@
       "additionalProperties": false,
       "properties": {
         "stress": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
-          "description": "角色承受的壓力值，和 health 分開記。 / The stress a character carries, recorded apart from health."
+          "$ref": "#/$defs/Percent",
+          "description": "角色承受的壓力值，和 health 分開記。"
         },
         "health": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
-          "description": "角色的身體狀態數值，與 stress 分開記。 / The character's physical condition as a number, recorded apart from stress."
+          "$ref": "#/$defs/Percent",
+          "description": "角色的身體狀態數值，與 stress 分開記。"
         }
       }
     },
@@ -1857,21 +1660,21 @@
           "items": {
             "$ref": "#/$defs/Slug"
           },
-          "description": "至少具備一項的特質條件。 / Trait conditions of which at least one must hold."
+          "description": "至少具備一項的特質條件。"
         },
         "traits_all": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Slug"
           },
-          "description": "必須全部具備的特質條件。 / Trait conditions that must all hold."
+          "description": "必須全部具備的特質條件。"
         },
         "traits_none": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Slug"
           },
-          "description": "必須全部排除的特質條件。 / Trait conditions that must all be absent."
+          "description": "必須全部排除的特質條件。"
         },
         "skills_min": {
           "type": "object",
@@ -1879,47 +1682,46 @@
             "type": "integer",
             "minimum": 0
           },
-          "description": "技能門檻：至少要有幾項。 / The skill threshold: at least how many are required."
+          "description": "技能門檻：至少要有幾項。"
         },
         "state_min": {
           "$ref": "#/$defs/StateTargets",
-          "description": "狀態的下限。 / The minimum of a state value."
+          "description": "狀態的下限。"
         },
         "state_max": {
           "$ref": "#/$defs/StateTargets",
-          "description": "狀態的上限。 / The maximum of a state value."
+          "description": "狀態的上限。"
         },
         "tracking": {
           "type": "object",
           "additionalProperties": {
             "type": "number"
           },
-          "description": "追蹤層的資料，記發生過且角色該記得的事。 / Data in the tracking layer, recording what happened and what characters should remember."
+          "description": "追蹤層的資料，記發生過且角色該記得的事。"
         },
         "chapter_min": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "事件或條件最早可能發生的章，用來避免提前引爆。 / The earliest chapter an event or condition may occur, used to stop premature reveals."
+          "$ref": "#/$defs/ChapterNumber",
+          "description": "事件或條件最早可能發生的章，用來避免提前引爆。"
         },
         "age_min": {
           "type": "integer",
           "minimum": 0,
           "maximum": 200,
-          "description": "這個模板或場景允許的最低年齡，通常就是十八歲。 / The minimum age this template or scene allows, usually eighteen."
+          "description": "這個模板或場景允許的最低年齡，通常就是十八歲。"
         },
         "characters_min": {
           "type": "integer",
           "minimum": 1,
-          "description": "一個場景或條件最少要有幾個角色才成立。 / How many characters a scene or condition needs at minimum to exist."
+          "description": "一個場景或條件最少要有幾個角色才成立。"
         },
         "relations_min": {
           "type": "integer",
           "minimum": 1,
-          "description": "關係的最少數量門檻。 / The minimum number of relations required."
+          "description": "關係的最少數量門檻。"
         },
         "expr": {
           "$ref": "#/$defs/GrantCondition",
-          "description": "通用條件式：以 field／op／expected 描述事實比較，可用 all／any／not 組合；與具名條件同時存在時全部都要成立。 / A generic condition of fact comparisons combinable with all/any/not; when present with named conditions, all must hold."
+          "description": "通用條件式：以 field／op／expected 描述事實比較，可用 all／any／not 組合；與具名條件同時存在時全部都要成立。"
         }
       }
     },
@@ -1932,21 +1734,17 @@
       "additionalProperties": false,
       "properties": {
         "month_start": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 12,
-          "description": "時間窗的起始月，含當月。 / The starting month of a window, inclusive."
+          "$ref": "#/$defs/Month",
+          "description": "時間窗的起始月，含當月。"
         },
         "month_end": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 12,
-          "description": "時間窗的結束月，含當月。 / The ending month of a window, inclusive."
+          "$ref": "#/$defs/Month",
+          "description": "時間窗的結束月，含當月。"
         }
       }
     },
     "CatalogDocument": {
-      "description": "catalog 檔（traits、skills、events、decisions、desires、intimacy-profiles、calendar、factions）的 union；kind 決定分支。",
+      "description": "catalog 檔的 union；kind 決定分支。",
       "oneOf": [
         {
           "$ref": "#/$defs/TraitsDocument"
@@ -1980,6 +1778,9 @@
         },
         {
           "$ref": "#/$defs/SpeciesDocument"
+        },
+        {
+          "$ref": "#/$defs/ScalesDocument"
         }
       ]
     },
@@ -1992,14 +1793,14 @@
       "properties": {
         "kind": {
           "const": "traits",
-          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+          "description": "物件的類別名，決定它適用哪一份 schema。"
         },
         "traits": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Trait"
           },
-          "description": "特質清單，通常是封閉詞彙表中的 id。 / A trait list, usually ids from a closed vocabulary."
+          "description": "特質清單，通常是封閉詞彙表中的 id。"
         }
       },
       "required": [
@@ -2016,14 +1817,14 @@
       "properties": {
         "kind": {
           "const": "skills",
-          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+          "description": "物件的類別名，決定它適用哪一份 schema。"
         },
         "skills": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Skill"
           },
-          "description": "技能清單，每項通常是 catalog 裡的一個 id 加數值。 / A skill list, each usually a catalog id plus a value."
+          "description": "技能清單，每項通常是 catalog 裡的一個 id 加數值。"
         }
       },
       "required": [
@@ -2040,14 +1841,14 @@
       "properties": {
         "kind": {
           "const": "events",
-          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+          "description": "物件的類別名，決定它適用哪一份 schema。"
         },
         "events": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/SimEvent"
           },
-          "description": "事件清單，通常是排程或歷史的投影。 / A list of events, usually a projection of a schedule or history."
+          "description": "事件清單，通常是排程或歷史的投影。"
         }
       },
       "required": [
@@ -2064,14 +1865,14 @@
       "properties": {
         "kind": {
           "const": "decisions",
-          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+          "description": "物件的類別名，決定它適用哪一份 schema。"
         },
         "decisions": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Decision"
           },
-          "description": "角色或系統做過的決定清單，用來解釋後來的局面。 / The decisions a character or system made, used to explain the later situation."
+          "description": "角色或系統做過的決定清單，用來解釋後來的局面。"
         }
       },
       "required": [
@@ -2088,14 +1889,14 @@
       "properties": {
         "kind": {
           "const": "desires",
-          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+          "description": "物件的類別名，決定它適用哪一份 schema。"
         },
         "desires": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Desire"
           },
-          "description": "角色的欲望清單，通常分表層想要與深層需要。 / A character's desires, usually split between surface wants and deeper needs."
+          "description": "角色的欲望清單，通常分表層想要與深層需要。"
         }
       },
       "required": [
@@ -2115,21 +1916,21 @@
       "properties": {
         "kind": {
           "const": "intimacy-profiles",
-          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+          "description": "物件的類別名，決定它適用哪一份 schema。"
         },
         "axes": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/IntimacyAxis"
           },
-          "description": "多個軸線，例如親密度的感官、交換、禁忌與展演四軸。 / Several axes, such as the sensory, exchange, taboo and performance axes of intimacy."
+          "description": "多個軸線，例如親密度的感官、交換、禁忌與展演四軸。"
         },
         "profiles": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/IntimacyProfile"
           },
-          "description": "多份設定檔，通常依 id 查詢。 / Several profiles, usually looked up by id."
+          "description": "多份設定檔，通常依 id 查詢。"
         }
       },
       "required": [
@@ -2147,14 +1948,14 @@
       "properties": {
         "kind": {
           "const": "calendar",
-          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+          "description": "物件的類別名，決定它適用哪一份 schema。"
         },
         "events": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/CalendarEvent"
           },
-          "description": "事件清單，通常是排程或歷史的投影。 / A list of events, usually a projection of a schedule or history."
+          "description": "事件清單，通常是排程或歷史的投影。"
         }
       },
       "required": [
@@ -2171,14 +1972,14 @@
       "properties": {
         "kind": {
           "const": "factions",
-          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+          "description": "物件的類別名，決定它適用哪一份 schema。"
         },
         "factions": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Faction"
           },
-          "description": "派閥清單（家族、門派、勢力、社團皆可），含它們的標籤與欲望。 / The list of factions (families, schools, camps, clubs) with their tags and desires."
+          "description": "派閥清單（家族、門派、勢力、社團皆可），含它們的標籤與欲望。"
         }
       },
       "required": [
@@ -2206,114 +2007,98 @@
       "properties": {
         "schema_version": {
           "$ref": "#/$defs/CatalogSchemaVersion",
-          "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+          "description": "資料契約的版本，讀取端據此判斷相容。"
         },
         "character_slug": {
           "$ref": "#/$defs/Slug",
-          "description": "指向一個角色的邏輯參照，寫成角色 id 而不是名字或檔案路徑；個人狀態檔名必須與它一致。 / A logical reference to a character, written as a character id rather than a name or file path; the personal state file name must match it."
+          "description": "指向一個角色的邏輯參照，寫成角色 id 而不是名字或檔案路徑；個人狀態檔名必須與它一致。"
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
         },
         "age": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 200,
-          "description": "角色在故事當下的年齡，成人向內容以它作為成年判斷。 / The character's age at this point in the story; adult content uses it as the age gate."
+          "$ref": "#/$defs/Age",
+          "description": "角色在故事當下的年齡，成人向內容以它作為成年判斷。"
         },
         "desires": {
           "type": "object",
-          "description": "角色的欲望清單，通常分表層想要與深層需要。 / A character's desires, usually split between surface wants and deeper needs.",
+          "description": "角色的欲望清單，通常分表層想要與深層需要。",
           "additionalProperties": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100
+            "$ref": "#/$defs/Percent"
           }
         },
         "health": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
-          "description": "角色的身體狀態數值，與 stress 分開記。 / The character's physical condition as a number, recorded apart from stress."
+          "$ref": "#/$defs/Percent",
+          "description": "角色的身體狀態數值，與 stress 分開記。"
         },
         "stress": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
-          "description": "角色承受的壓力值，和 health 分開記。 / The stress a character carries, recorded apart from health."
+          "$ref": "#/$defs/Percent",
+          "description": "角色承受的壓力值，和 health 分開記。"
         },
         "appearance": {
           "type": "object",
-          "description": "外貌：五官、身形、衣著與辨識特徵，是第一眼能被記住的部分。 / Appearance: features, build, clothing and recognizable marks, what a reader remembers at first sight.",
+          "description": "外貌：五官、身形、衣著與辨識特徵，是第一眼能被記住的部分。",
           "properties": {
             "height_cm": {
-              "type": "integer",
-              "minimum": 100,
-              "maximum": 250,
-              "description": "身高公分，是視覺設定裡最穩定的量測。 / Height in centimetres, the most stable measurement in a visual setting."
+              "$ref": "#/$defs/HeightCm",
+              "description": "身高公分，是視覺設定裡最穩定的量測。"
             },
             "weight_kg": {
               "type": "integer",
               "minimum": 20,
               "maximum": 300,
-              "description": "體重公斤。 / Weight in kilograms."
+              "description": "體重公斤。"
             },
             "skin_tone": {
               "type": "string",
               "minLength": 1,
-              "description": "膚色，是視覺辨識裡最容易被記住的欄位之一。 / Skin tone, one of the most memorable visual fields."
+              "description": "膚色，是視覺辨識裡最容易被記住的欄位之一。"
             },
             "hair": {
               "type": "string",
               "minLength": 1,
-              "description": "髮型、髮長與髮色，是角色第一眼被認出的特徵。 / Hair style, length and colour, the first feature a character is recognized by."
+              "description": "髮型、髮長與髮色，是角色第一眼被認出的特徵。"
             },
             "eyes": {
               "type": "string",
               "minLength": 1,
-              "description": "眼睛的顏色或形狀，是視覺辨識的一部分。 / Eye colour or shape, part of visual recognition."
+              "description": "眼睛的顏色或形狀，是視覺辨識的一部分。"
             },
             "face": {
               "type": "string",
               "minLength": 1,
-              "description": "臉型與五官描述，通常與 eyes、hair 一起用。 / Face shape and features, usually used together with eyes and hair."
+              "description": "臉型與五官描述，通常與 eyes、hair 一起用。"
             },
             "measurements": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
                 "bust": {
-                  "type": "integer",
-                  "minimum": 30,
-                  "maximum": 200,
-                  "description": "胸圍的文字描述，是角色視覺辨識的一部分。 / A written description of the bust, part of the character's visual recognition."
+                  "$ref": "#/$defs/BodyCm",
+                  "description": "胸圍的文字描述，是角色視覺辨識的一部分。"
                 },
                 "waist": {
-                  "type": "integer",
-                  "minimum": 30,
-                  "maximum": 200,
-                  "description": "腰圍的文字描述。 / A written description of the waist."
+                  "$ref": "#/$defs/BodyCm",
+                  "description": "腰圍的文字描述。"
                 },
                 "hip": {
-                  "type": "integer",
-                  "minimum": 30,
-                  "maximum": 200,
-                  "description": "臀圍的文字描述，與 bust、waist 一起構成身體檔案。 / A written description of the hips, part of the body profile with bust and waist."
+                  "$ref": "#/$defs/BodyCm",
+                  "description": "臀圍的文字描述，與 bust、waist 一起構成身體檔案。"
                 }
               },
-              "description": "一組尺寸，例如身高、三圍或其他量測。 / A set of measurements, such as height, bust-waist-hip or other values."
+              "description": "一組尺寸，例如身高、三圍或其他量測。"
             },
             "build": {
               "type": "string",
               "minLength": 1,
-              "description": "身形與體態，例如瘦削、結實、豐腴。 / Build and physique, such as slender, sturdy or full."
+              "description": "身形與體態，例如瘦削、結實、豐腴。"
             },
             "voice": {
               "type": "string",
               "minLength": 1,
-              "description": "聲音特質，例如低沉、清亮、沙啞。 / Voice quality, such as low, bright or hoarse."
+              "description": "聲音特質，例如低沉、清亮、沙啞。"
             },
             "marks": {
               "type": "array",
@@ -2321,7 +2106,7 @@
                 "type": "string",
                 "minLength": 1
               },
-              "description": "可辨識的特徵，例如疤痕、痣、刺青。 / Recognizable marks, such as scars, moles or tattoos."
+              "description": "可辨識的特徵，例如疤痕、痣、刺青。"
             }
           },
           "additionalProperties": true
@@ -2331,37 +2116,30 @@
           "items": {
             "type": "object",
             "required": [
-              "target_character",
+              "target_character_slug",
               "attitude"
             ],
             "additionalProperties": false,
             "properties": {
-              "target_character": {
-                "type": "string",
-                "minLength": 1,
-                "description": "關係指向的角色 slug，寫成邏輯身分而不是名字或路徑。 / The character slug a relation points at, a logical identity rather than a name or path."
-              },
               "attitude": {
-                "type": "integer",
-                "minimum": -100,
-                "maximum": 100,
-                "description": "一個群體對某人的長期立場，會影響它提供幫助還是製造阻礙。 / A group's lasting stance toward someone, shaping whether it helps or obstructs."
+                "$ref": "#/$defs/Attitude",
+                "description": "一個群體對某人的長期立場，會影響它提供幫助還是製造阻礙。"
               },
               "hooks": {
                 "type": "array",
                 "items": {
                   "type": "string"
                 },
-                "description": "多個鉤子，通常分章首、章尾與段落內。 / Several hooks, usually split between chapter opening, chapter ending and inside a paragraph."
+                "description": "多個鉤子，通常分章首、章尾與段落內。"
               },
               "kind": {
                 "$ref": "#/$defs/RelationKind",
-                "description": "關係種類，決定 attitude 的意義。 / The relation kind, which gives attitude its meaning."
+                "description": "關係種類，決定 attitude 的意義。"
               },
               "alliance": {
                 "type": "object",
                 "additionalProperties": false,
-                "description": "結盟內容；只有 kind=alliance 時才有意義。 / Alliance details; meaningful only when kind is alliance.",
+                "description": "結盟內容；只有 kind=alliance 時才有意義。",
                 "properties": {
                   "kind": {
                     "enum": [
@@ -2369,13 +2147,11 @@
                       "defensive",
                       "offensive"
                     ],
-                    "description": "結盟來源或義務種類。 / What created the alliance or what it obliges."
+                    "description": "結盟來源或義務種類。"
                   },
                   "acceptance": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100,
-                    "description": "對方接受結盟的意願。 / How willing the other side is to accept the alliance."
+                    "$ref": "#/$defs/Percent",
+                    "description": "對方接受結盟的意願。"
                   },
                   "obligations": {
                     "type": "array",
@@ -2383,28 +2159,32 @@
                       "type": "string",
                       "minLength": 1
                     },
-                    "description": "結盟帶來的義務。 / Obligations the alliance creates."
+                    "description": "結盟帶來的義務。"
                   },
                   "broken": {
                     "type": "boolean",
-                    "description": "結盟是否已破裂。 / Whether the alliance has been broken."
+                    "description": "結盟是否已破裂。"
                   }
                 }
               },
               "intimacy": {
                 "$ref": "#/$defs/RelationIntimacy",
-                "description": "這段關係裡的親密程度；成年人限定。 / The intimacy in this relation; adults only."
+                "description": "這段關係裡的親密程度；成年人限定。"
+              },
+              "target_character_slug": {
+                "$ref": "#/$defs/XTagId",
+                "description": "關係指向的角色 slug，寫成邏輯身分而不是名字或路徑。"
               }
             }
           },
-          "description": "角色之間的關係清單，應指向關係圖的 edge id。 / The list of relations between characters, which should point at relationship edge ids."
+          "description": "角色之間的關係清單，應指向關係圖的 edge id。"
         },
         "secrets": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "多個秘密，通常每個有持有者與被隱瞞者。 / Several secrets, each usually with holders and people kept in the dark."
+          "description": "多個秘密，通常每個有持有者與被隱瞞者。"
         },
         "history": {
           "type": "array",
@@ -2417,132 +2197,72 @@
             "additionalProperties": false,
             "properties": {
               "chapter": {
-                "type": "integer",
-                "minimum": 1,
-                "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
+                "$ref": "#/$defs/ChapterNumber",
+                "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
               },
               "event_id": {
                 "$ref": "#/$defs/Slug",
-                "description": "帶時間、地點與參與者的一件事的 id，與單純的狀態不同。 / The id of something that happened, with time, place and participants, distinct from a mere state."
-              },
-              "option_id": {
-                "type": "string",
-                "description": "事件選項的 id。 / The id of the chosen event option."
+                "description": "帶時間、地點與參與者的一件事的 id，與單純的狀態不同。"
               },
               "effects": {
                 "type": "object",
-                "description": "一組效果，可能同時改變狀態、資源與關係。 / A set of effects that may change state, resources and relations at once."
+                "description": "一組效果，可能同時改變狀態、資源與關係。"
               },
               "note": {
                 "type": "string",
-                "description": "補充說明，不影響結構但會影響解讀。 / A supplementary note that does not change structure but changes interpretation."
+                "description": "補充說明，不影響結構但會影響解讀。"
+              },
+              "option_slug": {
+                "description": "事件選項的 id。"
               }
             }
           },
-          "description": "按時間排列的過往事件，用來解釋現在的狀態而不是取代它。 / Past events in time order, used to explain the present rather than replace it."
+          "description": "按時間排列的過往事件，用來解釋現在的狀態而不是取代它。"
         },
         "abilities": {
-          "type": "object",
-          "additionalProperties": false,
-          "description": "六項天賦能力，鍵名參考 CK3 的六個技能（diplomacy、martial、stewardship、intrigue、learning、prowess）；只作排序與提示，不做勝負判定。與 skills 同名時（例如 martial、intrigue、learning），abilities.<id> 是天賦，skills.<id> 是受訓技能，兩者分開記。 / Six innate abilities named after CK3 skills; they only order and hint, never decide a contest. When a name exists in both (martial, intrigue, learning), abilities.<id> is innate and skills.<id> is trained.",
-          "properties": {
-            "diplomacy": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100,
-              "description": "外交：說服、談判與維持關係。 / Diplomacy: persuasion, negotiation and keeping relationships."
-            },
-            "martial": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100,
-              "description": "軍事：帶兵、戰術與臨場決斷。 / Martial: command, tactics and decisive action."
-            },
-            "stewardship": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100,
-              "description": "管理：資源、組織與長期經營。 / Stewardship: resources, organization and long-term management."
-            },
-            "intrigue": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100,
-              "description": "謀略：情報、布局與看穿人心。 / Intrigue: information, plotting and reading people."
-            },
-            "learning": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100,
-              "description": "學識：知識、研究與推理。 / Learning: knowledge, research and reasoning."
-            },
-            "prowess": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100,
-              "description": "武藝：個人身手與身體對抗。 / Prowess: personal fighting skill and physical contest."
-            }
-          }
+          "$ref": "#/$defs/Abilities",
+          "description": "六項預設屬性加上任意具名屬性；只作提示與排序，不做勝負判定。"
         },
         "wishes": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Wish"
           },
-          "description": "渴望清單：角色現在還沒有的特質或技能等級。排大綱時先看角色現在有什麼、再看他渴望什麼。 / A wish list of traits or skill levels the character does not have yet. When outlining, read what they have first, then what they want."
+          "description": "渴望清單：角色現在還沒有的特質或技能等級。排大綱時先看角色現在有什麼、再看他渴望什麼。"
         },
         "static_traits": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/StaticTrait"
           },
-          "description": "不太會變的人格特質；與 dynamic_traits 分開。每筆可標自己與別人的知情程度。 / Slow-changing personality traits, kept apart from dynamic_traits; each may mark what the character and others know."
+          "description": "不太會變的人格特質；與 dynamic_traits 分開。每筆可標自己與別人的知情程度。"
         },
         "dynamic_traits": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/DynamicTrait"
           },
-          "description": "會獲得、升級或失去的角色修飾；每筆由 kind 決定。 / Character modifiers that can be gained, upgraded or lost; kind decides each entry."
+          "description": "會獲得、升級或失去的角色修飾；每筆由 kind 決定。"
         },
-        "species": {
+        "species_slug": {
           "$ref": "#/$defs/Slug",
-          "description": "種族 id，對應 species.json。 / The species id, from species.json."
+          "description": "種族 id，對應 species.json。"
         }
       }
     },
     "VolumeSlot": {
-      "type": "object",
       "description": "卷綱的一格；eventId 為 null 表示空格。",
-      "required": [
-        "index",
-        "event_id",
-        "source",
-        "name",
-        "month",
-        "chapter",
-        "slot_status",
-        "score",
-        "reason"
+      "allOf": [
+        {
+          "$ref": "#/$defs/Period"
+        }
       ],
-      "additionalProperties": false,
       "properties": {
         "index": {
           "type": "integer",
           "minimum": 1,
           "maximum": 12,
-          "description": "在清單中的位置或序號，從 0 或 1 開始要說清楚。 / A position or ordinal in a list; whether it starts at 0 or 1 must be stated."
-        },
-        "event_id": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "$ref": "#/$defs/Slug"
-            }
-          ],
-          "description": "事件的穩定 id，提供排程、伏筆與時間線共用。 / The stable id of an event, shared by scheduling, foreshadowing and the timeline."
+          "description": "在清單中的位置或序號，從 0 或 1 開始要說清楚。"
         },
         "source": {
           "oneOf": [
@@ -2556,7 +2276,7 @@
               ]
             }
           ],
-          "description": "資料或事件的來源，可以是檔案、章節或外部工具。 / The source of data or an event, which may be a file, a chapter or an external tool."
+          "description": "資料或事件的來源，可以是檔案、章節或外部工具。"
         },
         "name": {
           "oneOf": [
@@ -2568,7 +2288,7 @@
               "minLength": 1
             }
           ],
-          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
         },
         "month": {
           "oneOf": [
@@ -2581,12 +2301,11 @@
               "maximum": 12
             }
           ],
-          "description": "月份，用 1 到 12 表示。 / The month, from 1 to 12."
+          "description": "月份，用 1 到 12 表示。"
         },
         "chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
+          "$ref": "#/$defs/ChapterNumber",
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
         },
         "slot_status": {
           "enum": [
@@ -2597,34 +2316,16 @@
             "rejected",
             "applied"
           ],
-          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。 / The current disposition, such as pending, accepted or rejected."
+          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。"
         },
         "score": {
           "type": "integer",
           "minimum": 0,
-          "description": "候選的分數，只用來排序，不是判決。 / A candidate's score, used only for ordering, not as a verdict."
+          "description": "候選的分數，只用來排序，不是判決。"
         },
         "reason": {
           "type": "string",
-          "description": "理由：為什麼這樣決定、這樣標記或這樣排序。 / The reason: why a decision, a mark or an order was made."
-        },
-        "cast": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Slug"
-          },
-          "description": "這一格事件涉及的角色 slug；套用事件效果時對這些人套用。 / Character slugs involved in this slot; event effects are applied to them."
-        },
-        "option_id": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "$ref": "#/$defs/Slug"
-            }
-          ],
-          "description": "事件選了哪個選項的 id；事件的選項多於一個時必填。 / The id of the chosen event option; required when the event has more than one."
+          "description": "理由：為什麼這樣決定、這樣標記或這樣排序。"
         },
         "goal": {
           "oneOf": [
@@ -2636,7 +2337,7 @@
               "minLength": 1
             }
           ],
-          "description": "這一格要推進什麼目標。 / What this slot should advance."
+          "description": "這一格要推進什麼目標。"
         },
         "emotion": {
           "oneOf": [
@@ -2648,19 +2349,7 @@
               "minLength": 1
             }
           ],
-          "description": "這一格的目標情緒。 / The target emotion of this slot."
-        },
-        "note": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string",
-              "minLength": 1
-            }
-          ],
-          "description": "作者對這一格的指示。 / The author instruction for this slot."
+          "description": "這一格的目標情緒。"
         },
         "place": {
           "oneOf": [
@@ -2671,9 +2360,30 @@
               "$ref": "#/$defs/Slug"
             }
           ],
-          "description": "場景 id，必須存在於 places.json。 / The place id, which must exist in places.json."
+          "description": "場景 id，必須存在於 places.json。"
+        },
+        "event_slug": {
+          "description": "事件的穩定 id，提供排程、伏筆與時間線共用。"
+        },
+        "option_slug": {
+          "description": "事件選了哪個選項的 id；事件的選項多於一個時必填。"
+        },
+        "cast_slugs": {
+          "description": "這一格事件涉及的角色 slug；套用事件效果時對這些人套用。"
         }
-      }
+      },
+      "required": [
+        "index",
+        "event_slug",
+        "source",
+        "name",
+        "month",
+        "chapter",
+        "slot_status",
+        "score",
+        "reason"
+      ],
+      "unevaluatedProperties": false
     },
     "VolumePlan": {
       "type": "object",
@@ -2691,32 +2401,28 @@
       "properties": {
         "schema_version": {
           "$ref": "#/$defs/CatalogSchemaVersion",
-          "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+          "description": "資料契約的版本，讀取端據此判斷相容。"
         },
         "volume": {
           "type": "integer",
           "minimum": 1,
-          "description": "卷號，長篇的第二層。 / The volume number, the second layer of a long work."
+          "description": "卷號，長篇的第二層。"
         },
         "chapter_start": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "這段範圍的第一章，含頭含尾。 / The first chapter of the range, inclusive."
+          "$ref": "#/$defs/ChapterNumber",
+          "description": "這段範圍的第一章，含頭含尾。"
         },
         "chapter_end": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "這段範圍的最後一章，含頭含尾。 / The last chapter of the range, inclusive."
+          "$ref": "#/$defs/ChapterNumber",
+          "description": "這段範圍的最後一章，含頭含尾。"
         },
         "seed": {
           "type": "integer",
-          "description": "隨機種子：同一個種子要得到同一個結果。 / The random seed: the same seed must produce the same result."
+          "description": "隨機種子：同一個種子要得到同一個結果。"
         },
         "start_month": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 12,
-          "description": "第一卷第一格的起始月份，用來判斷十二格的月序是否遞增。 / The starting month of the first slot, used to check that the twelve slots run forward in time."
+          "$ref": "#/$defs/Month",
+          "description": "第一卷第一格的起始月份，用來判斷十二格的月序是否遞增。"
         },
         "slots": {
           "type": "array",
@@ -2724,14 +2430,14 @@
           "items": {
             "$ref": "#/$defs/VolumeSlot"
           },
-          "description": "排程的格位，例如一卷十二格的事件位置。 / Schedule slots, such as the twelve event positions of a volume."
+          "description": "排程的格位，例如一卷十二格的事件位置。"
         },
         "rejected_events": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/BeatRejection"
           },
-          "description": "這個計畫永久避開的事件與理由。 / Events this plan permanently avoids, with reasons."
+          "description": "這個計畫永久避開的事件與理由。"
         }
       }
     },
@@ -2763,19 +2469,15 @@
         "year": {
           "type": "integer",
           "minimum": 1,
-          "description": "年份，與 month、day 一起定位時間。 / The year, located together with month and day."
+          "description": "年份，與 month、day 一起定位時間。"
         },
         "month": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 12,
-          "description": "月份，用 1 到 12 表示。 / The month, from 1 to 12."
+          "$ref": "#/$defs/Month",
+          "description": "月份，用 1 到 12 表示。"
         },
         "day": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 31,
-          "description": "月中的第幾日，與 month、year 一起定位。 / The day of the month, located together with month and year."
+          "$ref": "#/$defs/MonthDay",
+          "description": "月中的第幾日，與 month、year 一起定位。"
         }
       }
     },
@@ -2793,21 +2495,21 @@
       "properties": {
         "date": {
           "$ref": "#/$defs/IsoDate",
-          "description": "事件發生的曆日，是排時間線與判斷先後的最小單位。 / The calendar date of an event, the smallest unit for ordering the timeline."
+          "description": "事件發生的曆日，是排時間線與判斷先後的最小單位。"
         },
         "domain": {
           "$ref": "#/$defs/Slug",
-          "description": "設定或資料的領域，例如 world、character、fiction、asset。 / The domain of a setting or record, such as world, character, fiction or asset."
+          "description": "設定或資料的領域，例如 world、character、fiction、asset。"
         },
         "event": {
           "type": "string",
           "minLength": 1,
-          "description": "帶時間、地點與參與者的一件事，與單純的狀態不同。 / Something that happened, with time, place and participants, distinct from a mere state."
+          "description": "帶時間、地點與參與者的一件事，與單純的狀態不同。"
         },
         "effect": {
           "type": "string",
           "minLength": 1,
-          "description": "規則或行動造成的結果，與原因分開寫。 / The result a rule or action produces, written apart from its cause."
+          "description": "規則或行動造成的結果，與原因分開寫。"
         },
         "refs": {
           "type": "array",
@@ -2816,7 +2518,7 @@
             "type": "string",
             "minLength": 1
           },
-          "description": "指到其他文件或 id 的參照，不是內容本身。 / References to other documents or ids, not the content itself."
+          "description": "指到其他文件或 id 的參照，不是內容本身。"
         }
       }
     },
@@ -2840,17 +2542,17 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/Slug",
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "target": {
           "type": "string",
           "minLength": 1,
-          "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。 / The object a change or check acts on, written as a logical identity rather than a path."
+          "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。"
         },
         "created_at": {
           "type": "string",
           "minLength": 1,
-          "description": "資料第一次被建立的時間，之後不因修改而變。 / When the record was first created, unchanged by later edits."
+          "description": "資料第一次被建立的時間，之後不因修改而變。"
         },
         "source": {
           "oneOf": [
@@ -2862,7 +2564,7 @@
               "minLength": 1
             }
           ],
-          "description": "資料或事件的來源，可以是檔案、章節或外部工具。 / The source of data or an event, which may be a file, a chapter or an external tool."
+          "description": "資料或事件的來源，可以是檔案、章節或外部工具。"
         }
       },
       "additionalProperties": true
@@ -2877,7 +2579,7 @@
       "properties": {
         "text": {
           "type": "string",
-          "description": "文字內容本身，與它的位置或標籤分開。 / The text content itself, apart from its location or labels."
+          "description": "文字內容本身，與它的位置或標籤分開。"
         }
       },
       "required": [
@@ -2899,7 +2601,7 @@
         "target": {
           "type": "string",
           "pattern": "^(settings|tracking)/.+\\.json$",
-          "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。 / The object a change or check acts on, written as a logical identity rather than a path."
+          "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。"
         },
         "kind": {
           "enum": [
@@ -2909,7 +2611,7 @@
             "world",
             "setting"
           ],
-          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+          "description": "物件的類別名，決定它適用哪一份 schema。"
         },
         "evidence": {
           "type": "array",
@@ -2917,11 +2619,11 @@
             "type": "string",
             "minLength": 1
           },
-          "description": "支持一個判斷或主張的具體來源，不是感覺。 / Concrete support for a claim or judgement, not a feeling."
+          "description": "支持一個判斷或主張的具體來源，不是感覺。"
         },
         "setting_value": {
           "type": "object",
-          "description": "一個設定項目的值，與鍵分開存。 / The value of one setting entry, stored apart from its key."
+          "description": "一個設定項目的值，與鍵分開存。"
         }
       }
     },
@@ -2939,12 +2641,12 @@
         "run": {
           "type": "string",
           "minLength": 1,
-          "description": "一次執行或一批的編號，用來區分同一流程的不同次。 / The id of one run or batch, distinguishing repeats of the same process."
+          "description": "一次執行或一批的編號，用來區分同一流程的不同次。"
         },
         "created_at": {
           "type": "string",
           "minLength": 1,
-          "description": "資料第一次被建立的時間，之後不因修改而變。 / When the record was first created, unchanged by later edits."
+          "description": "資料第一次被建立的時間，之後不因修改而變。"
         },
         "source": {
           "oneOf": [
@@ -2956,7 +2658,7 @@
               "minLength": 1
             }
           ],
-          "description": "資料或事件的來源，可以是檔案、章節或外部工具。 / The source of data or an event, which may be a file, a chapter or an external tool."
+          "description": "資料或事件的來源，可以是檔案、章節或外部工具。"
         },
         "entries": {
           "type": "array",
@@ -2964,42 +2666,42 @@
           "items": {
             "$ref": "#/$defs/ReverseSettingsDraftEntry"
           },
-          "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。 / The entries of a collection, each usually carrying an id and its own sections."
+          "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。"
         }
       }
     },
     "ObjectNode": {
       "type": "object",
-      "description": "A heading section (child class). Reserved $-keys hold the non-heading blocks of the section; every other property is a nested section, a keyed text value, or an enumeration.",
+      "description": "一個標題段落（子類別）。保留的 $ 鍵存該段落的非標題區塊；其餘每個屬性是嵌套段落、具名文字值或列舉。",
       "properties": {
         "md_meta": {
           "$ref": "#/$defs/MetaNode",
-          "description": "Markdown 的中繼資料，例如檔名、層級與來源。 / Metadata of the Markdown, such as file name, level and source."
+          "description": "Markdown 的中繼資料，例如檔名、層級與來源。"
         },
         "md_level": {
           "type": "integer",
           "minimum": 1,
           "maximum": 6,
-          "description": "原標題的層級，用來在跳階時還原結構。 / The original heading level, used to rebuild structure after a jump."
+          "description": "原標題的層級，用來在跳階時還原結構。"
         },
         "md_text": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/StringNode"
           },
-          "description": "純文字節點，段落裡的原文。 / A plain text node, the raw content of a paragraph."
+          "description": "純文字節點，段落裡的原文。"
         },
         "md_list": {
           "$ref": "#/$defs/ListNode",
-          "description": "Markdown 清單節點，項目依原順序保存。 / A Markdown list node, keeping items in their original order."
+          "description": "Markdown 清單節點，項目依原順序保存。"
         },
         "md_table": {
           "$ref": "#/$defs/TableNode",
-          "description": "Markdown 表格節點，列與欄維持原樣。 / A Markdown table node, keeping rows and columns as they were."
+          "description": "Markdown 表格節點，列與欄維持原樣。"
         },
         "md_code": {
           "$ref": "#/$defs/CodeNode",
-          "description": "Markdown 的程式碼節點，內文原樣保留。 / A Markdown code node, keeping its content verbatim."
+          "description": "Markdown 的程式碼節點，內文原樣保留。"
         }
       },
       "additionalProperties": {
@@ -3007,7 +2709,7 @@
       }
     },
     "ValueNode": {
-      "description": "Any value a section property can hold: a string leaf, a list block, or a nested section.",
+      "description": "段落屬性可容納的任何值：字串葉節點、清單區塊或嵌套段落。",
       "oneOf": [
         {
           "$ref": "#/$defs/StringNode"
@@ -3021,7 +2723,7 @@
       ]
     },
     "StringNode": {
-      "description": "A string leaf: prose text or a scalar literal.",
+      "description": "字串葉節點：散文文字或純量字面。",
       "oneOf": [
         {
           "$ref": "#/$defs/TextNode"
@@ -3033,39 +2735,39 @@
     },
     "TextNode": {
       "type": "string",
-      "description": "Prose, single-line or multi-line (a paragraph runs until the next heading), kept verbatim.",
+      "description": "散文，單行或多行（一段直到下一個標題為止），逐字保留。",
       "not": {
         "$ref": "#/$defs/ScalarNode"
       }
     },
     "ScalarNode": {
       "type": "string",
-      "description": "A string whose content is a scalar literal; the converter does not coerce types, so the class records the inferred shape instead.",
+      "description": "內容是純量字面的字串；轉換器不做型別強制轉換，只記下推斷的形狀。",
       "oneOf": [
         {
           "pattern": "^-?\\d+$",
-          "description": "integer"
+          "description": "整數"
         },
         {
           "pattern": "^-?\\d+\\.\\d+$",
-          "description": "float"
+          "description": "浮點數"
         },
         {
           "enum": [
             "true",
             "false"
           ],
-          "description": "boolean"
+          "description": "布林"
         },
         {
           "enum": [
             "null"
           ],
-          "description": "null"
+          "description": "空值"
         },
         {
           "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-          "description": "ISO date"
+          "description": "ISO 日期"
         }
       ]
     },
@@ -3078,7 +2780,7 @@
     },
     "TableNode": {
       "type": "array",
-      "description": "Every table of a section in document order; each table is an array of row objects keyed by normalized header name.",
+      "description": "一個段落的所有表格，依文件順序；每個表格是以正規化表頭為鍵的列物件陣列。",
       "items": {
         "type": "array",
         "items": {
@@ -3090,7 +2792,7 @@
       }
     },
     "CellNode": {
-      "description": "A table cell after exact-literal type inference.",
+      "description": "經型別推斷後的表格儲存格。",
       "oneOf": [
         {
           "type": "string"
@@ -3114,7 +2816,7 @@
     },
     "CodeNode": {
       "type": "array",
-      "description": "Fenced code blocks; the language is kept next to the verbatim body.",
+      "description": "圍籬程式碼區塊；語言緊接在逐字內容旁保留。",
       "items": {
         "type": "object",
         "required": [
@@ -3124,11 +2826,11 @@
         "properties": {
           "lang": {
             "type": "string",
-            "description": "語言標記，例如 zh-TW 或 ja。 / A language tag, such as zh-TW or ja."
+            "description": "語言標記，例如 zh-TW 或 ja。"
           },
           "text": {
             "type": "string",
-            "description": "文字內容本身，與它的位置或標籤分開。 / The text content itself, apart from its location or labels."
+            "description": "文字內容本身，與它的位置或標籤分開。"
           }
         },
         "additionalProperties": false
@@ -3136,14 +2838,14 @@
     },
     "MetaNode": {
       "type": "object",
-      "description": "Raw frontmatter key/value strings; YAML is not re-parsed, and lines without 'key: value' are kept under md_lines.",
+      "description": "frontmatter 的原始鍵值字串；不重新解析 YAML，沒有 'key: value' 的行留在 md_lines。",
       "properties": {
         "md_lines": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "多行內容節點，一行一個字串。 / A multi-line content node, one string per line."
+          "description": "多行內容節點，一行一個字串。"
         }
       },
       "additionalProperties": {
@@ -3161,16 +2863,16 @@
       "properties": {
         "format": {
           "const": "md-json",
-          "description": "資料或檔案的格式，讓讀取端知道怎麼解析。 / The format of the data or file, telling the reader how to parse it."
+          "description": "資料或檔案的格式，讓讀取端知道怎麼解析。"
         },
         "source": {
           "type": "string",
           "minLength": 1,
-          "description": "資料或事件的來源，可以是檔案、章節或外部工具。 / The source of data or an event, which may be a file, a chapter or an external tool."
+          "description": "資料或事件的來源，可以是檔案、章節或外部工具。"
         },
         "root": {
           "$ref": "#/$defs/ObjectNode",
-          "description": "樹或目錄的根，所有相對路徑從它算起。 / The root of a tree or directory, from which relative paths are measured."
+          "description": "樹或目錄的根，所有相對路徑從它算起。"
         }
       }
     },
@@ -3187,15 +2889,15 @@
         "path": {
           "type": "string",
           "pattern": "(^|/)(chapters/[^/]+\\.md|manuscript\\.md)$",
-          "description": "檔案或資源的位置，相對於書或工作區的根。 / The location of a file or resource, relative to the book or workspace root."
+          "description": "檔案或資源的位置，相對於書或工作區的根。"
         },
         "format": {
           "const": "markdown",
-          "description": "資料或檔案的格式，讓讀取端知道怎麼解析。 / The format of the data or file, telling the reader how to parse it."
+          "description": "資料或檔案的格式，讓讀取端知道怎麼解析。"
         },
         "converted": {
           "const": false,
-          "description": "這份 Markdown 已經轉成 JSON，原檔可能已不在。 / This Markdown was already converted to JSON, and the original may no longer exist."
+          "description": "這份 Markdown 已經轉成 JSON，原檔可能已不在。"
         }
       }
     },
@@ -3243,27 +2945,27 @@
         "drylands",
         "terraced-hills"
       ],
-      "description": "場景的地形類別，鍵名參考 CK3 的 terrain 名稱並改成 kebab-case。 / The scene terrain, borrowing CK3 terrain names in kebab-case."
+      "description": "場景的地形類別，鍵名參考 CK3 的 terrain 名稱並改成 kebab-case。"
     },
     "Senses": {
       "type": "object",
       "additionalProperties": false,
-      "description": "五感細節，用來把場景寫成可感知的畫面。 / Sensory details that make a scene perceivable.",
+      "description": "五感細節，用來把場景寫成可感知的畫面。",
       "properties": {
         "sight": {
           "type": "string",
           "minLength": 1,
-          "description": "看見什麼。 / What is seen."
+          "description": "看見什麼。"
         },
         "sound": {
           "type": "string",
           "minLength": 1,
-          "description": "聽見什麼。 / What is heard."
+          "description": "聽見什麼。"
         },
         "smell": {
           "type": "string",
           "minLength": 1,
-          "description": "聞到什麼。 / What is smelled."
+          "description": "聞到什麼。"
         }
       }
     },
@@ -3274,17 +2976,17 @@
         "effect"
       ],
       "additionalProperties": false,
-      "description": "技能的一個等級與它帶來的效果。 / One skill level and what it enables.",
+      "description": "技能的一個等級與它帶來的效果。",
       "properties": {
         "level": {
           "type": "integer",
           "minimum": 1,
-          "description": "等級，從 1 起連續遞增。 / The level, starting at 1 and increasing by one."
+          "description": "等級，從 1 起連續遞增。"
         },
         "effect": {
           "type": "string",
           "minLength": 1,
-          "description": "這個等級能做到什麼，用一句話寫。 / What this level enables, in one sentence."
+          "description": "這個等級能做到什麼，用一句話寫。"
         }
       }
     },
@@ -3294,16 +2996,16 @@
         "reason"
       ],
       "additionalProperties": false,
-      "description": "一個被否決的節拍與理由，下一次排程前會注入。 / A rejected beat and why; injected before the next plan.",
+      "description": "一個被否決的節拍與理由，下一次排程前會注入。",
       "properties": {
         "reason": {
           "type": "string",
           "minLength": 1,
-          "description": "為什麼不要這一格。 / Why this slot is rejected."
+          "description": "為什麼不要這一格。"
         },
-        "event_id": {
+        "event_slug": {
           "$ref": "#/$defs/Slug",
-          "description": "被否決的事件 id。 / The rejected event id."
+          "description": "被否決的事件 id。"
         }
       }
     },
@@ -3316,14 +3018,14 @@
       "properties": {
         "kind": {
           "const": "places",
-          "description": "文件類別。 / The document kind."
+          "description": "文件類別。"
         },
         "places": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Place"
           },
-          "description": "場景與地點清單。 / The list of places."
+          "description": "場景與地點清單。"
         }
       },
       "required": [
@@ -3339,54 +3041,48 @@
         "terrain"
       ],
       "additionalProperties": false,
-      "description": "一個場景或地點的長期記憶：地形、屬性與感官細節。 / Long-term memory of a scene or place: terrain, attributes and senses.",
+      "description": "一個場景或地點的長期記憶：地形、屬性與感官細節。",
       "properties": {
         "id": {
           "$ref": "#/$defs/Slug",
-          "description": "場景的穩定 id。 / The stable scene id."
+          "description": "場景的穩定 id。"
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名。 / The display name."
+          "description": "顯示名。"
         },
         "terrain": {
           "$ref": "#/$defs/Terrain",
-          "description": "地形類別，決定場景的基本條件。 / The terrain, which sets the scene's basic conditions."
+          "description": "地形類別，決定場景的基本條件。"
         },
         "attributes": {
           "type": "object",
           "additionalProperties": false,
-          "description": "場景屬性；數值只影響提示與排序。 / Scene attributes; numbers only affect hints and ordering.",
+          "description": "場景屬性；數值只影響提示與排序。",
           "properties": {
             "travel_danger": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100,
-              "description": "旅途危險度，對應 CK3 的 travel_danger。 / Travel danger, after CK3 travel_danger."
+              "$ref": "#/$defs/Percent",
+              "description": "旅途危險度，對應 CK3 的 travel_danger。"
             },
             "fertility": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100,
-              "description": "土地肥沃度，對應 CK3 的 county_fertility。 / Land fertility, after CK3 county_fertility."
+              "$ref": "#/$defs/Percent",
+              "description": "土地肥沃度，對應 CK3 的 county_fertility。"
             },
             "supply_limit": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100,
-              "description": "補給上限，對應 CK3 的 supply_limit。 / Supply limit, after CK3 supply_limit."
+              "$ref": "#/$defs/Percent",
+              "description": "補給上限，對應 CK3 的 supply_limit。"
             },
             "atmosphere": {
               "type": "string",
               "minLength": 1,
-              "description": "氣氛，例如壓抑、明亮、陰冷。 / Atmosphere, such as oppressive, bright or cold."
+              "description": "氣氛，例如壓抑、明亮、陰冷。"
             }
           }
         },
         "senses": {
           "$ref": "#/$defs/Senses",
-          "description": "五感細節。 / Sensory details."
+          "description": "五感細節。"
         },
         "parent": {
           "oneOf": [
@@ -3397,7 +3093,7 @@
               "$ref": "#/$defs/Slug"
             }
           ],
-          "description": "上層地點 id；校園、樓層、教室可以用它組成樹。 / The parent place id, letting a campus, floor and classroom form a tree."
+          "description": "上層地點 id；校園、樓層、教室可以用它組成樹。"
         }
       }
     },
@@ -3405,20 +3101,15 @@
       "type": "object",
       "required": [
         "chapter",
-        "character",
+        "character_slug",
         "action"
       ],
       "additionalProperties": false,
-      "description": "一章對一個角色狀態的一筆變更，重播時依章節順序套用。 / One state change for one character in one chapter, applied in chapter order on replay.",
+      "description": "一章對一個角色狀態的一筆變更，重播時依章節順序套用。",
       "properties": {
         "chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "第幾章發生。 / The chapter it happens in."
-        },
-        "character": {
-          "$ref": "#/$defs/Slug",
-          "description": "角色 slug。 / The character slug."
+          "$ref": "#/$defs/ChapterNumber",
+          "description": "第幾章發生。"
         },
         "action": {
           "enum": [
@@ -3426,25 +3117,27 @@
             "set",
             "remove"
           ],
-          "description": "新增、覆蓋或移除一筆 dynamic trait。 / Add, replace or remove one dynamic trait."
+          "description": "新增、覆蓋或移除一筆 dynamic trait。"
         },
         "entry": {
           "$ref": "#/$defs/DynamicTrait",
-          "description": "add／set 時的完整條目。 / The full entry for add or set."
+          "description": "add／set 時的完整條目。"
         },
         "kind": {
           "type": "string",
           "minLength": 1,
-          "description": "remove 時的條目種類。 / The entry kind when removing."
-        },
-        "id": {
-          "$ref": "#/$defs/Slug",
-          "description": "remove 時的條目 id。 / The entry id when removing."
+          "description": "remove 時的條目種類。"
         },
         "reason": {
           "type": "string",
           "minLength": 1,
-          "description": "為什麼變更，來自章節證據。 / Why, from chapter evidence."
+          "description": "為什麼變更，來自章節證據。"
+        },
+        "character_slug": {
+          "description": "角色 slug。"
+        },
+        "entry_slug": {
+          "description": "remove 時的條目 id。"
         }
       }
     },
@@ -3456,22 +3149,22 @@
         "changes"
       ],
       "additionalProperties": false,
-      "description": "分析或匯入產生的角色狀態變更清單，可重播成 personal state。 / A list of character state changes from analysis or import, replayable into personal state.",
+      "description": "分析或匯入產生的角色狀態變更清單，可重播成 personal state。",
       "properties": {
         "schema_version": {
           "$ref": "#/$defs/CatalogSchemaVersion",
-          "description": "資料契約的版本。 / The data contract version."
+          "description": "資料契約的版本。"
         },
         "kind": {
           "const": "state-changes",
-          "description": "文件類別。 / The document kind."
+          "description": "文件類別。"
         },
         "changes": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/StateChange"
           },
-          "description": "依章節排序的變更。 / Changes ordered by chapter."
+          "description": "依章節排序的變更。"
         }
       }
     },
@@ -3484,14 +3177,14 @@
       "properties": {
         "kind": {
           "const": "items",
-          "description": "文件類別。 / The document kind."
+          "description": "文件類別。"
         },
         "items": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Item"
           },
-          "description": "道具清單。 / The list of items."
+          "description": "道具清單。"
         }
       },
       "required": [
@@ -3506,35 +3199,35 @@
         "name"
       ],
       "additionalProperties": false,
-      "description": "一個種族：名稱與它天生帶給成員的特質。 / A species: its name and the traits it gives its members.",
+      "description": "一個種族：名稱與它天生帶給成員的特質。",
       "properties": {
         "id": {
           "$ref": "#/$defs/Slug",
-          "description": "種族的穩定 id。 / The stable species id."
+          "description": "種族的穩定 id。"
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名。 / The display name."
+          "description": "顯示名。"
         },
         "description": {
           "type": "string",
           "minLength": 1,
-          "description": "外觀與來歷。 / What it looks like and where it comes from."
+          "description": "外觀與來歷。"
         },
         "grants_traits": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Slug"
           },
-          "description": "成員天生擁有的特質 id。 / Trait ids every member has."
+          "description": "成員天生擁有的特質 id。"
         },
         "grant_conditions": {
           "type": "object",
           "additionalProperties": {
             "$ref": "#/$defs/GrantCondition"
           },
-          "description": "以特質 id 為鍵的授予條件；沒有條件的特質照常授予，條件不成立時不授予。 / Grant conditions keyed by trait id; an unlisted trait is always granted and a false condition withholds it."
+          "description": "以特質 id 為鍵的授予條件；沒有條件的特質照常授予，條件不成立時不授予。"
         }
       }
     },
@@ -3547,14 +3240,14 @@
       "properties": {
         "kind": {
           "const": "species",
-          "description": "文件類別。 / The document kind."
+          "description": "文件類別。"
         },
         "species": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Species"
           },
-          "description": "種族清單。 / The list of species."
+          "description": "種族清單。"
         }
       },
       "required": [
@@ -3563,15 +3256,16 @@
       "additionalProperties": true
     },
     "RelationIntimacy": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "兩人之間的親密程度與分層；只描述成年虛構角色。 / Intimacy between two characters with its layers; adults only.",
+      "description": "兩人之間的親密程度與分層；只描述成年虛構角色。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Period"
+        }
+      ],
       "properties": {
         "level": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
-          "description": "親密程度 0–100。 / The intimacy level 0–100."
+          "$ref": "#/$defs/Percent",
+          "description": "親密程度 0–100。"
         },
         "axes": {
           "type": "object",
@@ -3580,65 +3274,53 @@
             "minimum": 0,
             "maximum": 10
           },
-          "description": "四軸數值，鍵是軸向 id。 / Axis values keyed by axis id."
+          "description": "四軸數值，鍵是軸向 id。"
         },
         "layers": {
           "$ref": "#/$defs/IntimacyLayers",
-          "description": "核心、反差與隱藏三層。 / The core, contrast and hidden layers."
+          "description": "核心、反差與隱藏三層。"
         },
-        "since_chapter": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "從第幾章開始；0 代表開場。 / The chapter it started; 0 means the opening."
-        },
-        "note": {
-          "type": "string",
-          "minLength": 1,
-          "description": "作者補充。 / An author note."
-        },
-        "intimacy_profile_id": {
-          "$ref": "#/$defs/Slug",
-          "description": "親密 profile id，對應 intimacy-profiles.json。 / The intimacy profile id from intimacy-profiles.json."
+        "intimacy_profile_slug": {
+          "description": "親密 profile id，對應 intimacy-profiles.json。"
         }
-      }
+      },
+      "unevaluatedProperties": false
     },
     "RelationEdge": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "from",
-        "to"
+      "allOf": [
+        {
+          "$ref": "#/$defs/Period"
+        }
       ],
       "properties": {
         "id": {
           "type": "string",
           "pattern": "^rel-\\d{4}$",
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "from": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "來源、起點或關係的一端。 / The source, start, or one end of a relation."
+          "description": "來源、起點或關係的一端。"
         },
         "to": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "目標、終點或關係的另一端。 / The goal, endpoint, or the other end of a relation."
+          "description": "目標、終點或關係的另一端。"
         },
         "kind": {
           "$ref": "oh-story/core/v1#/$defs/RelationKind",
-          "description": "關係種類，和角色狀態裡的 kind 共用同一組值。 / The relation kind, sharing its values with the character state."
-        },
-        "note": {
-          "type": "string",
-          "description": "補充說明，不影響結構但會影響解讀。 / A supplementary note that does not change structure but changes interpretation."
+          "description": "關係種類，和角色狀態裡的 kind 共用同一組值。"
         },
         "attitude": {
-          "type": "integer",
-          "minimum": -100,
-          "maximum": 100,
-          "description": "對某人的好感數值，負值代表敵意。 / A numeric opinion of someone, negative meaning hostility."
+          "$ref": "#/$defs/Attitude",
+          "description": "對某人的好感數值，負值代表敵意。"
         }
-      }
+      },
+      "required": [
+        "id",
+        "from",
+        "to"
+      ],
+      "unevaluatedProperties": false
     },
     "RelationDocument": {
       "type": "object",
@@ -3649,27 +3331,27 @@
         "id",
         "sections"
       ],
-      "description": "關係圖的基底文件：封套與段落。具體 kind 由 thin 文件收窄。 / The base relation document: envelope and sections. A thin document narrows the kind.",
+      "description": "關係圖的基底文件：封套與段落。具體 kind 由 thin 文件收窄。",
       "properties": {
         "schema_version": {
           "const": 1,
-          "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+          "description": "資料契約的版本，讀取端據此判斷相容。"
         },
         "kind": {
           "type": "string",
           "minLength": 1,
-          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+          "description": "物件的類別名，決定它適用哪一份 schema。"
         },
         "id": {
           "type": [
             "string",
             "null"
           ],
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "body": {
           "type": "string",
-          "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+          "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
         },
         "sections": {
           "type": "object",
@@ -3680,21 +3362,21 @@
               "items": {
                 "$ref": "oh-story/core/v1#/$defs/Ref"
               },
-              "description": "節點清單，通常構成一份樹或一張圖。 / A list of nodes, usually forming a tree or a graph."
+              "description": "節點清單，通常構成一份樹或一張圖。"
             },
             "edges": {
               "type": "array",
               "items": {
                 "$ref": "#/$defs/RelationEdge"
               },
-              "description": "關係圖的邊，每一條要有 id、兩端與關係類型。 / The edges of a relationship graph; each has an id, two ends and a type."
+              "description": "關係圖的邊，每一條要有 id、兩端與關係類型。"
             },
             "notes": {
               "$ref": "oh-story/core/v1#/$defs/Notes",
-              "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
+              "description": "作者留下的備註，也是未對應內容的落腳處。"
             }
           },
-          "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
+          "description": "一份文件的所有段落，每個可分別接受或否決。"
         }
       }
     },
@@ -3708,7 +3390,7 @@
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "顯示名，是人認得的名字，不是穩定 id。 / The display name people recognize, not the stable id."
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
         },
         "role": {
           "enum": [
@@ -3717,28 +3399,27 @@
             "supporting",
             "minor"
           ],
-          "description": "功能位：這個人在故事或系統裡是做什麼的。 / Functional position: what this entity does in the story or system."
+          "description": "功能位：這個人在故事或系統裡是做什麼的。"
         },
         "age": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "角色在故事當下的年齡，成人向內容以它作為成年判斷。 / The character's age at this point in the story; adult content uses it as the age gate."
+          "$ref": "#/$defs/Age",
+          "description": "角色在故事當下的年齡，成人向內容以它作為成年判斷。"
         },
         "origin": {
           "type": "string",
-          "description": "來源、出身或產生方式。 / The source, origin or way something was produced."
+          "description": "來源、出身或產生方式。"
         },
         "position": {
           "type": "string",
-          "description": "位置或身分，例如學生會長、宣傳兵或某個座標。 / A position or status, such as student council president, publicist, or a coordinate."
+          "description": "位置或身分，例如學生會長、宣傳兵或某個座標。"
         },
         "description": {
           "type": "string",
-          "description": "給人或模型讀的說明，不是機器判定的欄位。 / A description for people or models to read, not a field a machine decides on."
+          "description": "給人或模型讀的說明，不是機器判定的欄位。"
         },
         "pcr": {
           "$ref": "#/$defs/CharacterPresenceProfile",
-          "description": "角色的主動性、能力與親近感，是讀者願不願意跟他的三個指標。 / A character's proactivity, capability and relatability, the three signals of whether readers follow them."
+          "description": "角色的主動性、能力與親近感，是讀者願不願意跟他的三個指標。"
         },
         "life_state": {
           "enum": [
@@ -3748,16 +3429,16 @@
             "dead",
             "retired"
           ],
-          "description": "角色的存續狀態：在場、轉學、遠行、死亡或退場。 / The character's life state: active, transferred, departed, dead or retired."
+          "description": "角色的存續狀態：在場、轉學、遠行、死亡或退場。"
         },
         "life_changed_at": {
           "$ref": "oh-story/core/v1#/$defs/ChapterTime",
-          "description": "存續狀態改變的章與故事時間。 / The chapter and story time when the life state changed."
+          "description": "存續狀態改變的章與故事時間。"
         },
         "slug": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9-]*$",
-          "description": "追蹤用的穩定 slug；檔名不是小寫 slug 時必填，對應 tracking/personal/<slug>.json。 / A stable slug for tracking; required when the file name is not a lowercase slug, matching tracking/personal/<slug>.json."
+          "description": "追蹤用的穩定 slug；檔名不是小寫 slug 時必填，對應 tracking/personal/<slug>.json。"
         }
       }
     },
@@ -3767,43 +3448,43 @@
       "properties": {
         "want": {
           "type": "string",
-          "description": "角色外顯想要的東西，是 drive 而不是結果。 / What a character visibly wants, a drive rather than an outcome."
+          "description": "角色外顯想要的東西，是 drive 而不是結果。"
         },
         "need": {
           "type": "string",
-          "description": "角色真正需要的內在功課，和他嘴上想要的 want 不同。 / The inner lesson a character truly needs, different from the want they state."
+          "description": "角色真正需要的內在功課，和他嘴上想要的 want 不同。"
         },
         "obstacle": {
           "type": "string",
-          "description": "阻擋角色達到目標的具體力量，不是抽象的心情。 / The concrete force blocking a character from the goal, not an abstract mood."
+          "description": "阻擋角色達到目標的具體力量，不是抽象的心情。"
         },
         "stakes": {
           "type": "string",
-          "description": "失敗會失去什麼，愈具體愈有壓力。 / What is lost on failure; the more concrete, the more pressure."
+          "description": "失敗會失去什麼，愈具體愈有壓力。"
         },
         "secret": {
           "type": "string",
-          "description": "角色或作者藏著的事，知道的人名單就是權力。 / Something a character or the author hides; the list of who knows is itself power."
+          "description": "角色或作者藏著的事，知道的人名單就是權力。"
         },
         "wound": {
           "type": "string",
-          "description": "角色過去的創傷，是他現在防衛的原因。 / A character's past wound, the reason for their present defenses."
+          "description": "角色過去的創傷，是他現在防衛的原因。"
         },
         "turn": {
           "type": "string",
-          "description": "局面反轉的那一刻：預期被推翻，或權力換手。 / The moment the situation turns: an expectation overturned or power changing hands."
+          "description": "局面反轉的那一刻：預期被推翻，或權力換手。"
         },
         "means": {
           "type": "string",
-          "description": "角色可以使用的手段，和代價一起讀才看得出他為什麼這樣選。 / The means a character can use, read together with the cost to show why they choose it."
+          "description": "角色可以使用的手段，和代價一起讀才看得出他為什麼這樣選。"
         },
         "cost": {
           "type": "string",
-          "description": "使用某個手段要付的代價，常由不是得利者的人承擔。 / The cost of using a means, often paid by someone other than the one who benefits."
+          "description": "使用某個手段要付的代價，常由不是得利者的人承擔。"
         },
         "breaking_condition": {
           "type": "string",
-          "description": "角色原本守住的禁忌被什麼情況打破，通常是制度失效或身體先於理智的那一刻。 / What situation breaks the taboo a character has been holding, usually when the institution fails or the body moves before reason."
+          "description": "角色原本守住的禁忌被什麼情況打破，通常是制度失效或身體先於理智的那一刻。"
         }
       }
     },
@@ -3813,14 +3494,14 @@
       "properties": {
         "summary": {
           "type": "string",
-          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
+          "description": "短摘述，是可重讀的壓縮，不是原文。"
         },
         "marks": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "角色身上可辨識的標記，例如傷痕、刺青、痣或飾品。 / Recognizable marks on a character, such as scars, tattoos, moles or accessories."
+          "description": "角色身上可辨識的標記，例如傷痕、刺青、痣或飾品。"
         }
       }
     },
@@ -3830,92 +3511,92 @@
       "properties": {
         "summary": {
           "type": "string",
-          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
+          "description": "短摘述，是可重讀的壓縮，不是原文。"
         },
         "fears": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "角色害怕的事，通常比「弱點」更能解釋他的選擇。 / What a character fears, often explaining their choices better than a generic weakness."
+          "description": "角色害怕的事，通常比「弱點」更能解釋他的選擇。"
         },
         "desires": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "角色的欲望清單，通常分表層想要與深層需要。 / A character's desires, usually split between surface wants and deeper needs."
+          "description": "角色的欲望清單，通常分表層想要與深層需要。"
         },
         "persona": {
           "type": "string",
-          "description": "角色對外維持的表層人格，常常與內在相反。 / The surface personality a character maintains in public, often the opposite of the inside."
+          "description": "角色對外維持的表層人格，常常與內在相反。"
         },
         "composure_states": {
           "$ref": "#/$defs/CharacterComposureStates",
-          "description": "角色在體面、裂縫、失守、事後四種狀態下的反應，是寫場面時最快可用的依據。 / A character's reactions in composed, crack, collapse and after states, the fastest guide when writing a scene."
+          "description": "角色在體面、裂縫、失守、事後四種狀態下的反應，是寫場面時最快可用的依據。"
         },
         "quirks": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "辨識度高的怪癖，比形容詞更能讓角色活起來。 / Recognizable quirks that make a character live better than adjectives do."
+          "description": "辨識度高的怪癖，比形容詞更能讓角色活起來。"
         },
         "flaws": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "角色的缺陷，是讓他做錯選擇的內在原因。 / A character's flaws, the inner reason they make the wrong choice."
+          "description": "角色的缺陷，是讓他做錯選擇的內在原因。"
         },
         "restrictions": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "角色自己不肯越過的道德界線，與外部 limitations 不同。 / Moral lines a character refuses to cross, unlike external limitations."
+          "description": "角色自己不肯越過的道德界線，與外部 limitations 不同。"
         },
         "limitations": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "外部加在角色身上的限制，與自己選擇的 restrictions 不同。 / Limits imposed on a character from outside, unlike self-chosen restrictions."
+          "description": "外部加在角色身上的限制，與自己選擇的 restrictions 不同。"
         },
         "backstory": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "角色在第一章之前經歷的成形事件，解釋他現在的防衛。 / The formative events before chapter one that explain the character's present defenses."
+          "description": "角色在第一章之前經歷的成形事件，解釋他現在的防衛。"
         },
         "excludes": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "不能同時存在的特質或選項，是封閉詞彙表的互斥規則。 / Traits or options that cannot coexist, the exclusion rule of a closed vocabulary."
+          "description": "不能同時存在的特質或選項，是封閉詞彙表的互斥規則。"
         },
         "static_traits": {
           "type": "array",
           "items": {
             "$ref": "oh-story/core/v1#/$defs/StaticTrait"
           },
-          "description": "固定特質清單，可標自己與別人的知情程度；與 dynamic_traits 分開。 / Slow-changing traits with optional awareness and visibility, kept apart from dynamic_traits."
+          "description": "固定特質清單，可標自己與別人的知情程度；與 dynamic_traits 分開。"
         },
         "wishes": {
           "type": "array",
           "items": {
             "$ref": "oh-story/core/v1#/$defs/Wish"
           },
-          "description": "角色渴望得到的具體特質或技能，用來排劇情。 / Concrete traits or skills the character wants, used to steer the plot."
+          "description": "角色渴望得到的具體特質或技能，用來排劇情。"
         },
         "dynamic_traits": {
           "type": "array",
           "items": {
             "$ref": "oh-story/core/v1#/$defs/DynamicTrait"
           },
-          "description": "角色目前具有、會變動的東西（技能、狀態、工作、派閥身分、學生身分、所在地）；與 static_traits 分開。 / What the character currently has that can change (skills, conditions, jobs, faction roles, student status, whereabouts), kept apart from static_traits."
+          "description": "角色目前具有、會變動的東西（技能、狀態、工作、派閥身分、學生身分、所在地）；與 static_traits 分開。"
         }
       }
     },
@@ -3925,22 +3606,22 @@
       "properties": {
         "register": {
           "type": "string",
-          "description": "語域：正式、口語、粗俗或網路腔，是聲音的第一層。 / Register: formal, colloquial, vulgar or internet slang, the first layer of voice."
+          "description": "語域：正式、口語、粗俗或網路腔，是聲音的第一層。"
         },
         "tics": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "反覆出現的語言習慣，是聲音的辨識點。 / Repeated language habits, the recognizable marks of a voice."
+          "description": "反覆出現的語言習慣，是聲音的辨識點。"
         },
         "sample": {
           "type": "string",
-          "description": "範例值，用來說明格式，不參與驗證。 / An example value, showing the shape without taking part in validation."
+          "description": "範例值，用來說明格式，不參與驗證。"
         },
         "explicitness": {
           "type": "string",
-          "description": "聲音表演的露骨程度，例如含蓄、直白或淫語；書的整體分級記在 content_rating。 / How explicit the vocal performance is, such as restrained, direct or explicit; the book-level rating lives in content_rating."
+          "description": "聲音表演的露骨程度，例如含蓄、直白或淫語；書的整體分級記在 content_rating。"
         }
       }
     },
@@ -3954,16 +3635,15 @@
         "beat": {
           "type": "string",
           "minLength": 1,
-          "description": "故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。 / The smallest unit of change: an action, discovery or decision that shifts the situation."
+          "description": "故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。"
         },
         "chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。 / The chapter number, the main axis of writing order and usually of story time unless story_time says otherwise."
+          "$ref": "#/$defs/ChapterNumber",
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
         },
         "change": {
           "type": "string",
-          "description": "相對於前一個版本淨改變了什麼，用一句話說清楚而不是列 diff。 / What changed net from the previous version, said in one line rather than as a diff."
+          "description": "相對於前一個版本淨改變了什麼，用一句話說清楚而不是列 diff。"
         }
       }
     },
@@ -3973,37 +3653,36 @@
       "required": [
         "adult_only"
       ],
-      "description": "成人向設定，鍵放在同一層：門檻、身體、敏感度、線索、親密設定參照與註記。 / Adult settings with keys on one level: gate, body, sensitivity, cues, an intimacy profile reference and notes.",
+      "description": "成人向設定，鍵放在同一層：門檻、身體、敏感度、線索、親密設定參照與註記。",
       "properties": {
         "adult_only": {
           "const": true,
-          "description": "標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。 / Marks the data as adult-only so tools and interfaces can hide it or gate it."
+          "description": "標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。"
         },
         "body": {
           "$ref": "#/$defs/CharacterBodyProfile",
-          "description": "身體的量測與可辨識特徵。 / Body measurements and recognizable features."
+          "description": "身體的量測與可辨識特徵。"
         },
         "sensitivity": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/CharacterSenseEntry"
           },
-          "description": "身體或心理對刺激的敏感度，每項記值、本人是否知道，以及誰能察覺。 / Sensitivity to a stimulus, each entry recording the value, whether the character knows it, and who can perceive it."
+          "description": "身體或心理對刺激的敏感度，每項記值、本人是否知道，以及誰能察覺。"
         },
         "cues": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/CharacterCueEntry"
           },
-          "description": "勾起或抑制慾望的線索，每項記本人是否知道，以及誰能察覺。 / Cues that arouse or inhibit desire, each recording whether the character knows it and who can perceive it."
-        },
-        "intimacy_profile_id": {
-          "type": "string",
-          "description": "指向一份親密設定檔的 id，讓同一套偏好可被重用。 / An id pointing at an intimacy profile, so the same preferences can be reused."
+          "description": "勾起或抑制慾望的線索，每項記本人是否知道，以及誰能察覺。"
         },
         "notes": {
           "type": "string",
-          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
+          "description": "作者留下的備註，也是未對應內容的落腳處。"
+        },
+        "intimacy_profile_slug": {
+          "description": "指向一份親密設定檔的 id，讓同一套偏好可被重用。"
         }
       }
     },
@@ -4017,7 +3696,7 @@
             "medium",
             "high"
           ],
-          "description": "角色主動改變局面的程度，和被動反應相對。 / How much a character drives the situation, as opposed to reacting."
+          "description": "角色主動改變局面的程度，和被動反應相對。"
         },
         "capability": {
           "enum": [
@@ -4025,7 +3704,7 @@
             "medium",
             "high"
           ],
-          "description": "角色在特定領域的能耐，和 proactivity 不同：一個是會不會做，一個是會不會主動去做。 / A character's competence in a specific domain, distinct from proactivity: one asks whether they can, the other whether they initiate."
+          "description": "角色在特定領域的能耐，和 proactivity 不同：一個是會不會做，一個是會不會主動去做。"
         },
         "relatability": {
           "enum": [
@@ -4033,7 +3712,7 @@
             "medium",
             "high"
           ],
-          "description": "讀者願意站在角色這邊的程度，通常靠具體的弱點。 / How much the reader sides with a character, usually through concrete weakness."
+          "description": "讀者願意站在角色這邊的程度，通常靠具體的弱點。"
         }
       }
     },
@@ -4043,19 +3722,19 @@
       "properties": {
         "composed": {
           "type": "string",
-          "description": "四態裡的體面：表面秩序完整，代價是內外不一致。 / The composed state: the surface order holds, at the price of a gap between inside and outside."
+          "description": "四態裡的體面：表面秩序完整，代價是內外不一致。"
         },
         "crack": {
           "type": "string",
-          "description": "四態裡的裂縫：敬語還在，句子開始變長，規矩開始被例外。 / The crack state: politeness remains, sentences grow longer, and the rules start admitting exceptions."
+          "description": "四態裡的裂縫：敬語還在，句子開始變長，規矩開始被例外。"
         },
         "collapse": {
           "type": "string",
-          "description": "四態裡的失守：身體先一步潰防，嘴裡還想維持體面。 / The collapse state: the body gives way first while the mouth still tries to keep composure."
+          "description": "四態裡的失守：身體先一步潰防，嘴裡還想維持體面。"
         },
         "aftermath": {
           "type": "string",
-          "description": "四態裡的餘波：失守之後留下的樣子，可能是收拾，也可能是新的秩序。 / The state after the break: what remains once the surface has given way, whether repair or a new order."
+          "description": "四態裡的餘波：失守之後留下的樣子，可能是收拾，也可能是新的秩序。"
         }
       }
     },
@@ -4070,77 +3749,75 @@
             "apprentice",
             "iconic"
           ],
-          "description": "弧線的型態，決定角色最後是成長、墮落、學徒式覺醒，還是堅持不變。 / The shape of the arc: growth, fall, apprentice awakening, or staying iconic."
+          "description": "弧線的型態，決定角色最後是成長、墮落、學徒式覺醒，還是堅持不變。"
         },
         "summary": {
           "type": "string",
-          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
+          "description": "短摘述，是可重讀的壓縮，不是原文。"
         },
         "shift_chapter": {
           "type": "integer",
           "minimum": 1,
-          "description": "弧線真正轉向的章，前後是不同的人。 / The chapter where the arc actually turns, after which the character is different."
+          "description": "弧線真正轉向的章，前後是不同的人。"
         }
       }
     },
     "CharacterSenseEntry": {
-      "type": "object",
-      "additionalProperties": false,
+      "description": "一項敏感度：部位或刺激來源、0 到 100 的值、知情範圍。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Known"
+        }
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "部位或刺激來源的 id，例如 neck。"
+        },
+        "level": {
+          "$ref": "#/$defs/Percent",
+          "description": "敏感度，0 到 100。"
+        }
+      },
       "required": [
         "id",
         "level"
       ],
-      "description": "一項敏感度：部位或刺激來源、0 到 100 的值、知情範圍。 / One sensitivity: a body part or stimulus, a value from 0 to 100, and who knows.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "minLength": 1,
-          "description": "部位或刺激來源的 id，例如 neck。 / The body part or stimulus id, such as neck."
-        },
-        "awareness": {
-          "$ref": "oh-story/core/v1#/$defs/Awareness",
-          "description": "本人知不知道這項敏感度；「誰知道」記在 knowledge 或 secret，不放在這裡。 / Whether the character knows about this sensitivity; who else knows lives in knowledge or secret, not here."
-        },
-        "level": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
-          "description": "敏感度，0 到 100。 / The sensitivity, from 0 to 100."
-        }
-      }
+      "unevaluatedProperties": false
     },
     "CharacterCueEntry": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "kind",
-        "text"
+      "description": "一條線索：會勾起或抑制慾望，並記知情範圍。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Known"
+        }
       ],
-      "description": "一條線索：會勾起或抑制慾望，並記知情範圍。 / One cue that arouses or inhibits desire, with who knows.",
       "properties": {
         "id": {
           "type": "string",
           "minLength": 1,
-          "description": "線索的穩定 id，讓 knowledge 或 secret 可以指向它。 / A stable cue id that knowledge or secret can point at."
+          "description": "線索的穩定 id，讓 knowledge 或 secret 可以指向它。"
         },
         "kind": {
           "enum": [
             "excitation",
             "inhibition"
           ],
-          "description": "勾起慾望或讓人退縮。 / Whether it arouses or makes the character withdraw."
+          "description": "勾起慾望或讓人退縮。"
         },
         "text": {
           "type": "string",
           "minLength": 1,
-          "description": "線索原文。 / The cue as written."
-        },
-        "awareness": {
-          "$ref": "oh-story/core/v1#/$defs/Awareness",
-          "description": "本人知不知道這條線索；「誰知道」記在 knowledge 或 secret，不放在這裡。 / Whether the character knows this cue; who else knows lives in knowledge or secret, not here."
+          "description": "線索原文。"
         }
-      }
+      },
+      "required": [
+        "id",
+        "kind",
+        "text"
+      ],
+      "unevaluatedProperties": false
     },
     "CharacterDocument": {
       "type": "object",
@@ -4151,21 +3828,21 @@
         "id",
         "sections"
       ],
-      "description": "角色的基底文件：封套與所有角色段落。具體 kind 由 thin 文件收窄。 / The base character document: envelope and every character section. A thin document narrows the kind.",
+      "description": "角色的基底文件：封套與所有角色段落。具體 kind 由 thin 文件收窄。",
       "properties": {
         "schema_version": {
           "const": 1,
-          "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+          "description": "資料契約的版本，讀取端據此判斷相容。"
         },
         "kind": {
           "type": "string",
           "minLength": 1,
-          "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+          "description": "物件的類別名，決定它適用哪一份 schema。"
         },
         "id": {
           "type": "string",
           "minLength": 1,
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "sections": {
           "type": "object",
@@ -4173,56 +3850,56 @@
           "properties": {
             "logline": {
               "$ref": "oh-story/core/v1#/$defs/Logline",
-              "description": "一句話賣點：主角是誰、想要什麼、被什麼擋住、失去什麼，四個元素缺一不可。 / The one-sentence pitch: who the protagonist is, what they want, what blocks them and what they lose, all four required."
+              "description": "一句話賣點：主角是誰、想要什麼、被什麼擋住、失去什麼，四個元素缺一不可。"
             },
             "identity": {
               "$ref": "#/$defs/CharacterIdentity",
-              "description": "身分：名字、角色、年齡、出身與地位，是角色的根。 / Identity: name, role, age, origin and rank, the root of a character."
+              "description": "身分：名字、角色、年齡、出身與地位，是角色的根。"
             },
             "dramaturgy": {
               "$ref": "#/$defs/CharacterDramaturgy",
-              "description": "角色的戲劇結構欄位：想要什麼、需要什麼、被什麼擋住、代價是什麼。 / A character's dramatic structure: what they want, need, what blocks them and what it costs."
+              "description": "角色的戲劇結構欄位：想要什麼、需要什麼、被什麼擋住、代價是什麼。"
             },
             "appearance": {
               "$ref": "#/$defs/CharacterAppearance",
-              "description": "外貌：五官、身形、衣著與辨識特徵，是第一眼能被記住的部分。 / Appearance: features, build, clothing and recognizable marks, what a reader remembers at first sight."
+              "description": "外貌：五官、身形、衣著與辨識特徵，是第一眼能被記住的部分。"
             },
             "psyche": {
               "$ref": "#/$defs/CharacterPsyche",
-              "description": "角色的內在：性格、恐懼、欲望與表層人格。 / A character's inside: personality, fears, desires and persona."
+              "description": "角色的內在：性格、恐懼、欲望與表層人格。"
             },
             "voice": {
               "$ref": "#/$defs/CharacterVoice",
-              "description": "聲音：語域、口頭習慣、內在與外在的差別。 / Voice: register, verbal habits and the gap between inside and outside."
+              "description": "聲音：語域、口頭習慣、內在與外在的差別。"
             },
             "relations": {
               "type": "array",
               "items": {
                 "type": "string"
               },
-              "description": "角色之間的關係清單，應指向關係圖的 edge id。 / The list of relations between characters, which should point at relationship edge ids."
+              "description": "角色之間的關係清單，應指向關係圖的 edge id。"
             },
             "arc": {
               "type": "array",
               "items": {
                 "$ref": "#/$defs/CharacterArcBeat"
               },
-              "description": "角色從起點到終點的內在轉變，每個 beat 都是欲望遇阻後的一次選擇。 / The character's inner change from start to end, where each beat is a choice made under obstacle."
+              "description": "角色從起點到終點的內在轉變，每個 beat 都是欲望遇阻後的一次選擇。"
             },
             "notes": {
               "$ref": "oh-story/core/v1#/$defs/Notes",
-              "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
+              "description": "作者留下的備註，也是未對應內容的落腳處。"
             },
             "adult": {
               "$ref": "#/$defs/CharacterAdult",
-              "description": "成人向設定，只描述成年虛構角色的內容，而且永遠是選填段落。 / Adult-oriented setting for fictional adult characters only, and always an optional section."
+              "description": "成人向設定，只描述成年虛構角色的內容，而且永遠是選填段落。"
             },
             "arc_frame": {
               "$ref": "#/$defs/CharacterArcFrame",
-              "description": "弧線的外框：型態、摘要與關鍵轉折章，讓每個 beat 有位置可掛。 / The frame around the arc: type, summary and the chapter where it turns, so beats have a place to hang."
+              "description": "弧線的外框：型態、摘要與關鍵轉折章，讓每個 beat 有位置可掛。"
             }
           },
-          "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
+          "description": "一份文件的所有段落，每個可分別接受或否決。"
         }
       }
     },
@@ -4231,43 +3908,335 @@
       "additionalProperties": false,
       "properties": {
         "height_cm": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "身高公分，是視覺設定裡最穩定的量測。 / Height in centimetres, the most stable measurement in a visual setting."
+          "$ref": "#/$defs/HeightCm",
+          "description": "身高公分，是視覺設定裡最穩定的量測。"
         },
         "bust_cm": {
           "type": "integer",
           "minimum": 1,
-          "description": "胸圍的公分數值，供需要量測的模板使用。 / The bust measurement in centimetres, for templates that need a number."
+          "description": "胸圍的公分數值，供需要量測的模板使用。"
         },
         "waist_cm": {
           "type": "integer",
           "minimum": 1,
-          "description": "腰圍公分。 / Waist in centimetres."
+          "description": "腰圍公分。"
         },
         "hip_cm": {
           "type": "integer",
           "minimum": 1,
-          "description": "臀圍的公分數值，供需要量測的模板使用。 / The hip measurement in centimetres, for templates that need a number."
+          "description": "臀圍的公分數值，供需要量測的模板使用。"
         },
         "hair": {
           "type": "string",
-          "description": "髮型、髮長與髮色，是角色第一眼被認出的特徵。 / Hair style, length and colour, the first feature a character is recognized by."
+          "description": "髮型、髮長與髮色，是角色第一眼被認出的特徵。"
         },
         "eyes": {
           "type": "string",
-          "description": "眼睛的顏色或形狀，是視覺辨識的一部分。 / Eye colour or shape, part of visual recognition."
+          "description": "眼睛的顏色或形狀，是視覺辨識的一部分。"
         },
         "skin": {
           "type": "string",
-          "description": "皮膚的顏色與質地。 / Skin colour and texture."
+          "description": "皮膚的顏色與質地。"
         },
         "marks": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "角色身上可辨識的標記，例如傷痕、刺青、痣或飾品。 / Recognizable marks on a character, such as scars, tattoos, moles or accessories."
+          "description": "角色身上可辨識的標記，例如傷痕、刺青、痣或飾品。"
+        },
+        "bust_cup": {
+          "type": "string",
+          "minLength": 1,
+          "description": "罩杯值，例如 B 或 D；有效值由 scales.json 的 bust_cup 尺度決定。"
+        }
+      }
+    },
+    "Age": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200,
+      "description": "角色年齡，0 到 200；成人向內容以 18 歲為硬門檻。"
+    },
+    "ChapterNumber": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "章號，從 1 起算。"
+    },
+    "ChapterMark": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "章節刻度；0 代表開場之前。"
+    },
+    "Percent": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "0 到 100 的整數，只影響提示與排序。"
+    },
+    "Severity": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "嚴重度，1 到 5。"
+    },
+    "Attitude": {
+      "type": "integer",
+      "minimum": -100,
+      "maximum": 100,
+      "description": "好感度，-100 到 100。"
+    },
+    "HeightCm": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 250,
+      "description": "身高公分。"
+    },
+    "BodyCm": {
+      "type": "integer",
+      "minimum": 30,
+      "maximum": 200,
+      "description": "三圍公分。"
+    },
+    "Month": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12,
+      "description": "月份，1 到 12。"
+    },
+    "MonthDay": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 31,
+      "description": "月內日，1 到 31。"
+    },
+    "Period": {
+      "x-fragment": true,
+      "type": "object",
+      "description": "條目的生命週期：從哪一章成立、到哪一章結束，以及作者補充。",
+      "properties": {
+        "since_chapter": {
+          "$ref": "#/$defs/ChapterMark",
+          "description": "從第幾章開始成立；0 代表開場就有。"
+        },
+        "until_chapter": {
+          "$ref": "#/$defs/ChapterMark",
+          "description": "到第幾章結束；沒有填代表仍在生效。"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者留下的補充。"
+        }
+      }
+    },
+    "Known": {
+      "x-fragment": true,
+      "type": "object",
+      "description": "知情範圍：自己知不知道，以及別人知不知道。",
+      "properties": {
+        "awareness": {
+          "$ref": "#/$defs/Awareness",
+          "description": "自己知不知道這項狀態。"
+        },
+        "visibility": {
+          "$ref": "#/$defs/Visibility",
+          "description": "別人知不知道這項狀態。"
+        }
+      }
+    },
+    "AttributeScore": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "屬性的分數，沒有上限，只作提示與排序。"
+    },
+    "Abilities": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/AttributeScore"
+      },
+      "description": "屬性分數，鍵可自由命名；social、combat、craft、insight、lore、body 是建議的預設鍵。",
+      "properties": {
+        "social": {
+          "$ref": "#/$defs/AttributeScore",
+          "description": "社交：說服、談判與維持關係。"
+        },
+        "combat": {
+          "$ref": "#/$defs/AttributeScore",
+          "description": "戰鬥：臨場對抗與身體使用。"
+        },
+        "craft": {
+          "$ref": "#/$defs/AttributeScore",
+          "description": "技藝：製作、操作與組織資源。"
+        },
+        "insight": {
+          "$ref": "#/$defs/AttributeScore",
+          "description": "洞察：情報、布局與看穿人心。"
+        },
+        "lore": {
+          "$ref": "#/$defs/AttributeScore",
+          "description": "學識：知識、研究與推理。"
+        },
+        "body": {
+          "$ref": "#/$defs/AttributeScore",
+          "description": "體能：耐力、身手與身體承受力。"
+        }
+      }
+    },
+    "ChancedEffect": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "帶機率或隨機幅度的效果值。",
+      "anyOf": [
+        {
+          "required": [
+            "amount"
+          ]
+        },
+        {
+          "required": [
+            "min",
+            "max"
+          ]
+        }
+      ],
+      "properties": {
+        "chance": {
+          "$ref": "#/$defs/Percent",
+          "description": "發生機率 0 到 100；沒有填代表必定發生。"
+        },
+        "min": {
+          "type": "integer",
+          "description": "隨機增減量的下限，含。"
+        },
+        "max": {
+          "type": "integer",
+          "description": "隨機增減量的上限，含。"
+        },
+        "op": {
+          "enum": [
+            "add",
+            "set"
+          ],
+          "description": "add 是加減，set 是直接設定。"
+        },
+        "amount": {
+          "type": "integer",
+          "description": "固定增減量；同時有 min 與 max 時改用隨機幅度。"
+        }
+      }
+    },
+    "EffectValue": {
+      "description": "一個效果值：整數是加減量，物件可帶機率與隨機幅度。",
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "$ref": "#/$defs/ChancedEffect"
+        }
+      ]
+    },
+    "Scale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "target",
+        "values"
+      ],
+      "description": "一個有序尺度：效果用 step:<id> 沿它上下移動。",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Slug",
+          "description": "尺度的穩定 id。"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)+$",
+          "description": "被調整的欄位路徑，例如 adult.body.bust_cup。"
+        },
+        "values": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "由低到高的有序值，不得重複。"
+        }
+      }
+    },
+    "ScalesDocument": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/CatalogEnvelope"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "scales",
+          "description": "物件的類別名。"
+        },
+        "scales": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scale"
+          },
+          "description": "尺度清單。"
+        }
+      },
+      "required": [
+        "scales"
+      ],
+      "additionalProperties": true
+    },
+    "FactionTitle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "level",
+        "scope"
+      ],
+      "description": "派閥內的職位；level 越高越大，scope 決定它算不算入社會格差。",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Slug",
+          "description": "職位的穩定 id。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名，例如 會長、若頭。"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "位階，越高越大。"
+        },
+        "scope": {
+          "enum": [
+            "global",
+            "faction"
+          ],
+          "description": "global 計入社會格差，faction 只在派系內有效。"
+        },
+        "grants_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Slug"
+          },
+          "description": "擔任此職位時繼承的特質。"
+        },
+        "demands": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "這個職位的義務。"
         }
       }
     }

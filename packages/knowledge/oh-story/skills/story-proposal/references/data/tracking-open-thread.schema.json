@@ -13,20 +13,20 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "tracking-open-thread",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+      "description": "識別碼，在同一類物件中唯一且穩定。"
     },
     "body": {
       "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     },
     "sections": {
       "type": "object",
@@ -34,19 +34,19 @@
       "properties": {
         "summary": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
+          "description": "短摘述，是可重讀的壓縮，不是原文。"
         },
         "owner": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "負責或擁有這項資料的實體。 / The entity that owns or is responsible for this data."
+          "description": "負責或擁有這項資料的實體。"
         },
         "opened_at": {
           "$ref": "oh-story/core/v1#/$defs/ChapterRef",
-          "description": "這條線開始的時間或章節。 / When or where this thread opened."
+          "description": "這條線開始的時間或章節。"
         },
         "due": {
           "$ref": "oh-story/core/v1#/$defs/OptionalChapterRef",
-          "description": "期限或預定完成的章，用來排事件與提醒。 / The deadline or planned chapter, used to schedule events and reminders."
+          "description": "期限或預定完成的章，用來排事件與提醒。"
         },
         "status": {
           "enum": [
@@ -54,10 +54,10 @@
             "closed",
             "dropped"
           ],
-          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。 / The current disposition, such as pending, accepted or rejected."
+          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。"
         }
       },
-      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
     }
   },
   "$defs": {}

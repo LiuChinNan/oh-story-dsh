@@ -13,25 +13,25 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "tracking-character",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+      "description": "識別碼，在同一類物件中唯一且穩定。"
     },
     "origin": {
       "type": "string",
       "minLength": 1,
-      "description": "產生這份文件的工具；讀取端只信任 tracking-commit 寫出的檔案。 / The tool that produced this file; readers trust only files written by tracking-commit."
+      "description": "產生這份文件的工具；讀取端只信任 tracking-commit 寫出的檔案。"
     },
     "body": {
       "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     },
     "sections": {
       "type": "object",
@@ -39,54 +39,54 @@
       "properties": {
         "identity": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "身分：名字、角色、年齡、出身與地位，是角色的根。 / Identity: name, role, age, origin and rank, the root of a character."
+          "description": "身分：名字、角色、年齡、出身與地位，是角色的根。"
         },
         "location": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "事情發生的地點，也是角色目前的所在。 / Where something happens, and where a character currently is."
+          "description": "事情發生的地點，也是角色目前的所在。"
         },
         "goal": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。 / The result this unit tries to reach, distinct from motivation: motivation is why, goal is what."
+          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。"
         },
         "state": {
           "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "目前的狀態，隨事件更新而不是重寫。 / The current state, updated by events rather than rewritten."
+          "description": "目前的狀態，隨事件更新而不是重寫。"
         },
         "abilities_resources": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "能力與資源合起來看，決定角色在壓力下能撐多久、能拿什麼去換。 / Abilities and resources together decide how long a character holds under pressure and what they can trade for."
+          "description": "能力與資源合起來看，決定角色在壓力下能撐多久、能拿什麼去換。"
         },
         "relationships": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "角色之間的關係，應該只在關係圖存一次。 / Relations between characters, which should be stored once in the relationship map."
+          "description": "角色之間的關係，應該只在關係圖存一次。"
         },
         "beliefs": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "角色目前相信的事，和讀者相信的事分開記。 / What a character currently believes, recorded apart from what the reader believes."
+          "description": "角色目前相信的事，和讀者相信的事分開記。"
         },
         "open_threads": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "還沒收的線，通常是伏筆、承諾或危機。 / Threads still open, usually promises, commitments or dangers."
+          "description": "還沒收的線，通常是伏筆、承諾或危機。"
         },
         "header": {
           "$ref": "oh-story/core/v1#/$defs/TrackingHeader",
-          "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。 / The fixed information at the top of a document, such as title, state revision and through-chapter."
+          "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。"
         }
       },
-      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
     }
   },
   "$defs": {}

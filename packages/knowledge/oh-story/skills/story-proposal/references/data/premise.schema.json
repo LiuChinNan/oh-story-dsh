@@ -13,22 +13,22 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "premise",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "id": {
       "type": [
         "string",
         "null"
       ],
-      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+      "description": "識別碼，在同一類物件中唯一且穩定。"
     },
     "body": {
       "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     },
     "sections": {
       "type": "object",
@@ -36,32 +36,32 @@
       "properties": {
         "direction": {
           "$ref": "#/$defs/Direction",
-          "description": "這一卷或這本書要走的方向，是排綱與選事件的判準。 / The direction a volume or book is taking, the test for arranging outlines and choosing events."
+          "description": "這一卷或這本書要走的方向，是排綱與選事件的判準。"
         },
         "selling_points": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/SellingPoint"
           },
-          "description": "賣點：讀者為什麼要拿起這本書，一句一個。 / Selling points: why a reader picks this book up, one per line."
+          "description": "賣點：讀者為什麼要拿起這本書，一句一個。"
         },
         "benchmarks": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Benchmark"
           },
-          "description": "可以對照的作品，說明這本書向誰借節奏、又刻意不學誰。 / Works to compare against, saying whose pacing this book borrows and whose it deliberately avoids."
+          "description": "可以對照的作品，說明這本書向誰借節奏、又刻意不學誰。"
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
+          "description": "作者留下的備註，也是未對應內容的落腳處。"
         },
         "adult_profile": {
           "$ref": "#/$defs/AdultProfile",
-          "description": "書籍層級的成人向設定，記下分級、讀者、警告、同意模型與語言。 / The book-level adult profile: rating, audience, warnings, consent model and language."
+          "description": "書籍層級的成人向設定，記下分級、讀者、警告、同意模型與語言。"
         }
       },
-      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
     }
   },
   "$defs": {
@@ -75,7 +75,7 @@
         "gl",
         "mixed"
       ],
-      "description": "這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。 / The intended reader, which decides tone, address and how emotion is paid off."
+      "description": "這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。"
     },
     "ContentRating": {
       "enum": [
@@ -83,7 +83,7 @@
         "r18",
         "explicit"
       ],
-      "description": "內容分級，決定工具是否顯示、是否要求年齡確認。值是有序的：general < r18 < explicit；explicit 隱含 18 禁。 / The content rating, deciding whether tools display it and whether an age check is required. The values are ordered: general < r18 < explicit; explicit implies adult-only."
+      "description": "內容分級，決定工具是否顯示、是否要求年齡確認。值是有序的：general < r18 < explicit；explicit 隱含 18 禁。"
     },
     "Direction": {
       "type": "object",
@@ -91,19 +91,19 @@
       "properties": {
         "genre": {
           "type": "string",
-          "description": "作品的類型標籤，決定讀者的期待與要兌現的爽點。 / The genre label, which sets reader expectations and the payoffs to deliver."
+          "description": "作品的類型標籤，決定讀者的期待與要兌現的爽點。"
         },
         "audience": {
           "$ref": "#/$defs/Audience",
-          "description": "這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。 / The intended reader, which decides tone, address and how emotion is paid off."
+          "description": "這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。"
         },
         "tone": {
           "type": "string",
-          "description": "整體調性：讀者讀完應該有什麼感覺。 / The overall tone: what the reader should feel after reading."
+          "description": "整體調性：讀者讀完應該有什麼感覺。"
         },
         "content_rating": {
           "$ref": "#/$defs/ContentRating",
-          "description": "內容分級，決定工具是否顯示、是否要求年齡確認。 / The content rating, deciding whether tools display it and whether an age check is required."
+          "description": "內容分級，決定工具是否顯示、是否要求年齡確認。"
         }
       }
     },
@@ -116,12 +116,12 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "point": {
           "type": "string",
           "minLength": 1,
-          "description": "一個要點或論點，通常是短句而不是段落。 / A point or claim, usually a short sentence rather than a paragraph."
+          "description": "一個要點或論點，通常是短句而不是段落。"
         }
       }
     },
@@ -135,11 +135,11 @@
         "work_id": {
           "type": "string",
           "minLength": 1,
-          "description": "作品或對標作品的 id。 / The id of a work, possibly a benchmark work."
+          "description": "作品或對標作品的 id。"
         },
         "why": {
           "type": "string",
-          "description": "為什麼要改：理由比效果更容易被忘記。 / Why the change is made: the reason is easier to forget than the effect."
+          "description": "為什麼要改：理由比效果更容易被忘記。"
         }
       }
     },
@@ -153,25 +153,25 @@
       "properties": {
         "content_rating": {
           "$ref": "#/$defs/ContentRating",
-          "description": "分級：這本書的成人尺度；與 direction 共用同一個值集，不再各留一份。 / The rating: this book's adult level; it shares one value set with direction instead of keeping a second copy."
+          "description": "分級：這本書的成人尺度；與 direction 共用同一個值集，不再各留一份。"
         },
         "audience": {
           "$ref": "#/$defs/Audience",
-          "description": "這本書預設的讀者；與 direction 共用同一份值集，不再各留一份。 / The intended reader; it shares one value set with direction instead of keeping a second copy."
+          "description": "這本書預設的讀者；與 direction 共用同一份值集，不再各留一份。"
         },
         "warnings": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "要提醒讀者的內容警告，例如尺度、暴力或敏感題材。 / Content warnings for the reader, such as rating, violence or sensitive themes."
+          "description": "要提醒讀者的內容警告，例如尺度、暴力或敏感題材。"
         },
         "limits": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "全書共用的硬界線，越過就不是同一個故事；不再每個角色各存一份。 / Hard lines shared by the whole book, beyond which it is a different story; they are no longer stored per character."
+          "description": "全書共用的硬界線，越過就不是同一個故事；不再每個角色各存一份。"
         },
         "consent_model": {
           "enum": [
@@ -179,11 +179,11 @@
             "dubious",
             "nonconsent_fiction"
           ],
-          "description": "整本書預設的同意模型，用來讓讀者知道會遇到哪種敘事。 / The default consent model of the book, telling the reader what kind of narrative to expect."
+          "description": "整本書預設的同意模型，用來讓讀者知道會遇到哪種敘事。"
         },
         "adult_only": {
           "const": true,
-          "description": "宣告場景中所有人都成年；這不是建議，而是必要條件。 / Declares that every actor in the scene is an adult; this is a requirement, not a suggestion."
+          "description": "宣告場景中所有人都成年；這不是建議，而是必要條件。"
         }
       }
     }

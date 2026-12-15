@@ -13,22 +13,22 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "synopsis",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "id": {
       "type": [
         "string",
         "null"
       ],
-      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+      "description": "識別碼，在同一類物件中唯一且穩定。"
     },
     "body": {
       "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     },
     "sections": {
       "type": "object",
@@ -39,25 +39,25 @@
           "items": {
             "$ref": "#/$defs/ArcUnit"
           },
-          "description": "角色從起點到終點的內在轉變，每個 beat 都是欲望遇阻後的一次選擇。 / The character's inner change from start to end, where each beat is a choice made under obstacle."
+          "description": "角色從起點到終點的內在轉變，每個 beat 都是欲望遇阻後的一次選擇。"
         },
         "ending": {
           "$ref": "#/$defs/Ending",
-          "description": "結局如何落地：最後留下什麼畫面、什麼問題被回答。 / How the ending lands: the last image left and the question answered."
+          "description": "結局如何落地：最後留下什麼畫面、什麼問題被回答。"
         },
         "threads": {
           "type": "array",
           "items": {
             "$ref": "oh-story/core/v1#/$defs/PromiseThread"
           },
-          "description": "多條同時進行的線，通常是伏筆或主線。 / Several threads running at once, usually promises or main lines."
+          "description": "多條同時進行的線，通常是伏筆或主線。"
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
+          "description": "作者留下的備註，也是未對應內容的落腳處。"
         }
       },
-      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
     }
   },
   "$defs": {
@@ -71,21 +71,21 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "act": {
           "type": "string",
           "minLength": 1,
-          "description": "一幕是一個不可逆的局面轉變，通常以角色做出無法收回的選擇收尾。 / An act is an irreversible shift in the situation, usually closing on a choice the character cannot take back."
+          "description": "一幕是一個不可逆的局面轉變，通常以角色做出無法收回的選擇收尾。"
         },
         "turn": {
           "type": "string",
           "minLength": 1,
-          "description": "局面反轉的那一刻：預期被推翻，或權力換手。 / The moment the situation turns: an expectation overturned or power changing hands."
+          "description": "局面反轉的那一刻：預期被推翻，或權力換手。"
         },
         "chapters": {
           "type": "string",
-          "description": "章節範圍或清單，可以是單章、區間或整卷。 / A chapter range or list: one chapter, a span, or a whole volume."
+          "description": "章節範圍或清單，可以是單章、區間或整卷。"
         }
       }
     },
@@ -95,11 +95,11 @@
       "properties": {
         "text": {
           "type": "string",
-          "description": "文字內容本身，與它的位置或標籤分開。 / The text content itself, apart from its location or labels."
+          "description": "文字內容本身，與它的位置或標籤分開。"
         },
         "payoff": {
           "type": "string",
-          "description": "對讀者的承諾兌現了什麼，與 setup 成對。 / What a promise to the reader delivered, paired with its setup."
+          "description": "對讀者的承諾兌現了什麼，與 setup 成對。"
         }
       }
     }

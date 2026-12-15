@@ -14,16 +14,16 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "class-chronicle",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "topic": {
       "type": "string",
       "minLength": 1,
-      "description": "分類詞，也是這個檔案的名字。 / The class word, also the name of this file."
+      "description": "分類詞，也是這個檔案的名字。"
     },
     "category": {
       "enum": [
@@ -32,14 +32,14 @@
         "fiction",
         "asset"
       ],
-      "description": "概念所屬的設定類別。 / The settings category the concept belongs to."
+      "description": "概念所屬的設定類別。"
     },
     "entries": {
       "type": "array",
       "items": {
         "$ref": "oh-story/chronicle/v1#/$defs/Entry"
       },
-      "description": "這個分類詞下、依故事日期排序的條目，混合已接受與候選。 / Entries under this class word, sorted by story date, mixing accepted and candidate."
+      "description": "這個分類詞下、依故事日期排序的條目，混合已接受與候選。"
     }
   }
 }

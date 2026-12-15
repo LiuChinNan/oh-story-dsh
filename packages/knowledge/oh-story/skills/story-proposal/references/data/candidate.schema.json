@@ -16,37 +16,37 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "candidate",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "id": {
       "type": "string",
       "pattern": "^c-[a-z0-9]+-[0-9a-f]+$",
-      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+      "description": "識別碼，在同一類物件中唯一且穩定。"
     },
     "target": {
       "type": "string",
       "minLength": 1,
-      "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。 / The object a change or check acts on, written as a logical identity rather than a path."
+      "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。"
     },
     "created_at": {
       "type": "string",
       "minLength": 1,
-      "description": "資料第一次被建立的時間，之後不因修改而變。 / When the record was first created, unchanged by later edits."
+      "description": "資料第一次被建立的時間，之後不因修改而變。"
     },
     "source": {
       "type": [
         "string",
         "null"
       ],
-      "description": "資料或事件的來源，可以是檔案、章節或外部工具。 / The source of data or an event, which may be a file, a chapter or an external tool."
+      "description": "資料或事件的來源，可以是檔案、章節或外部工具。"
     },
     "text": {
       "type": "string",
-      "description": "文字內容本身，與它的位置或標籤分開。 / The text content itself, apart from its location or labels."
+      "description": "文字內容本身，與它的位置或標籤分開。"
     }
   }
 }

@@ -124,8 +124,8 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 ## 十一、Schema 工具與圖
 
 - `node scripts/check-oh-story-schemas.mjs packages/knowledge/oh-story`：L001–L008。L008 要求每個 property 都有 `description`。
-- `field-glossary.json`：欄位名的單一說明來源；`annotate-oh-story-schemas.mjs` 把它寫進 schema 的 `description`（「中文 / English」），並在封閉值加代表性 enum。
-- `node scripts/annotate-oh-story-schemas.mjs --check`：缺說明或不是雙語就退出 1。
+- `field-glossary.json`：欄位名的單一說明來源；`annotate-oh-story-schemas.mjs` 把它寫進 schema 的 `description`（中文），並在封閉值加代表性 enum。
+- `node scripts/annotate-oh-story-schemas.mjs --check`：缺說明或不是中文就退出 1。
 - `node scripts/build-api-diagrams.mjs`：從 schema 產生 `docs/api/index.html` 的 UML 類別圖；`pnpm docs:api:check` 防漂移。
 
 ## 十二、驗證

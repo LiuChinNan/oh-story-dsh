@@ -70,15 +70,17 @@ export function lintSchema(schema, file = "<schema>") {
     }
   }
 
-  const visit = (node, path) => {
+  const visit = (node, path, closedByAncestor = false) => {
     if (Array.isArray(node)) {
-      node.forEach((item, index) => visit(item, path + "[" + index + "]"));
+      node.forEach((item, index) => visit(item, path + "[" + index + "]", closedByAncestor));
       return;
     }
     if (node === null || typeof node !== "object") return;
     if (node.properties !== undefined && typeof node.properties === "object") {
-      if (node.additionalProperties === undefined) {
-        add("L005", path, "object with properties must declare additionalProperties");
+      const closed = node.additionalProperties !== undefined || node.unevaluatedProperties !== undefined
+        || node["x-fragment"] === true || closedByAncestor;
+      if (!closed) {
+        add("L005", path, "object with properties must declare additionalProperties or unevaluatedProperties");
       }
       for (const key of Object.keys(node.properties)) {
         if (!namingExempt && !permits("L003") && !SNAKE.test(key)) add("L003", path + ".properties." + key, "property must be snake_case");
@@ -94,7 +96,9 @@ export function lintSchema(schema, file = "<schema>") {
     }
     for (const [key, value] of Object.entries(node)) {
       if (key === "properties") continue;
-      visit(value, path + "." + key);
+      const isBranch = key === "allOf" || key === "anyOf" || key === "oneOf";
+      const closesBranches = isBranch && node.unevaluatedProperties !== undefined;
+      visit(value, path + "." + key, closesBranches);
     }
   };
   visit(schema, "$");

@@ -13,20 +13,20 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "tracking-knowledge",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+      "description": "識別碼，在同一類物件中唯一且穩定。"
     },
     "body": {
       "type": "string",
-      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
+      "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     },
     "sections": {
       "type": "object",
@@ -34,49 +34,49 @@
       "properties": {
         "holder_id": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "相信這件事的持有者，例如 character:<id> 或 faction:<id>；勢力也能持有認知。 / The holder that believes it, such as character:<id> or faction:<id>; a faction can hold knowledge too."
+          "description": "相信這件事的持有者，例如 character:<id> 或 faction:<id>；勢力也能持有認知。"
         },
         "fact_id": {
           "type": "string",
           "minLength": 1,
-          "description": "事實的穩定 id，讓知識、秘密與事件互相指向。 / The stable id of a fact, letting knowledge, secrets and events point at it."
+          "description": "事實的穩定 id，讓知識、秘密與事件互相指向。"
         },
         "statement": {
           "type": "string",
           "minLength": 1,
-          "description": "認知的命題原文；有穩定 id 時改用 fact_id 指向共用事實。 / The proposition known, as written; when a stable id exists, point at the shared fact with fact_id instead."
+          "description": "認知的命題原文；有穩定 id 時改用 fact_id 指向共用事實。"
         },
         "state": {
           "$ref": "oh-story/knowledge/v1#/$defs/BeliefState",
-          "description": "認知程度；比 belief 布林更能表達懷疑與相信錯的版本。 / How much is known; it expresses doubt and believing a wrong version better than the belief boolean."
+          "description": "認知程度；比 belief 布林更能表達懷疑與相信錯的版本。"
         },
         "confidence": {
           "type": "integer",
           "minimum": 0,
           "maximum": 100,
-          "description": "持有者對此認知有多確定，0 到 100。 / How sure the holder is, 0 to 100."
+          "description": "持有者對此認知有多確定，0 到 100。"
         },
         "evidence_refs": {
           "type": "array",
           "items": {
             "$ref": "oh-story/core/v1#/$defs/Ref"
           },
-          "description": "支持這個認知的章節或文件。 / Chapters or documents supporting this belief."
+          "description": "支持這個認知的章節或文件。"
         },
         "learned_at": {
           "$ref": "oh-story/core/v1#/$defs/ChapterTime",
-          "description": "角色得知某件事的時間點，通常包含章與故事時間。 / When a character learned something, usually a chapter plus story time."
+          "description": "角色得知某件事的時間點，通常包含章與故事時間。"
         },
         "learned_from": {
           "$ref": "oh-story/knowledge/v1#/$defs/BeliefSource",
-          "description": "認知從哪裡來：目睹、被告知、文件、推理、被騙或自行假設。 / Where the knowledge came from: witness, telling, document, deduction, deception or assumption."
+          "description": "認知從哪裡來：目睹、被告知、文件、推理、被騙或自行假設。"
         },
         "notes": {
           "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
+          "description": "作者留下的備註，也是未對應內容的落腳處。"
         }
       },
-      "description": "一份文件的所有段落，每個可分別接受或否決。 / All sections of a document, each acceptable or rejectable on its own."
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
     }
   },
   "$defs": {}

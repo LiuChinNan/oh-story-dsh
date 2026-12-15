@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* global process */
 /**
- * Fill every JSON Schema property with a bilingual description and, where the
+ * Fill every JSON Schema property with a Chinese description and, where the
  * glossary declares a closed set, a representative enum.
  *
  * The glossary is the single source: packages/knowledge/oh-story/shared/
@@ -35,12 +35,12 @@ function walk(dir) {
 }
 
 const missing = new Set();
-const badBilingual = new Set();
+const badChinese = new Set();
 let annotated = 0;
 let enumed = 0;
 
-function isBilingual(text) {
-  return /[\u3400-\u9fff]/u.test(text) && /[A-Za-z]/.test(text);
+function hasChinese(text) {
+  return /[\u3400-\u9fff]/u.test(text);
 }
 
 function visit(node) {
@@ -54,12 +54,12 @@ function visit(node) {
       if (property === null || typeof property !== "object") continue;
       const entry = fields[name];
       if (entry !== undefined) {
-        property.description = entry.zh + " / " + entry.en;
+        property.description = entry.zh;
         annotated += 1;
       } else if (property.description === undefined) {
         missing.add(name);
       }
-      if (property.description !== undefined && !isBilingual(property.description)) badBilingual.add(name);
+      if (property.description !== undefined && !hasChinese(property.description)) badChinese.add(name);
       if (entry?.enum !== undefined && property.enum === undefined && property.const === undefined
         && property.$ref === undefined && (property.type === undefined || property.type === "string")) {
         property.enum = [...entry.enum];
@@ -80,11 +80,11 @@ for (const file of files) {
 }
 
 process.stdout.write("schemas " + files.length + "  annotated " + annotated + "  enums " + enumed
-  + "  missing names " + missing.size + "  not bilingual " + badBilingual.size + "\n");
+  + "  missing names " + missing.size + "  not Chinese " + badChinese.size + "\n");
 if (missing.size > 0) {
   process.stdout.write("missing: " + [...missing].sort().join(", ") + "\n");
 }
-if (badBilingual.size > 0) {
-  process.stdout.write("not bilingual: " + [...badBilingual].sort().join(", ") + "\n");
+if (badChinese.size > 0) {
+  process.stdout.write("not Chinese: " + [...badChinese].sort().join(", ") + "\n");
 }
-if (check && (missing.size > 0 || badBilingual.size > 0)) process.exit(1);
+if (check && (missing.size > 0 || badChinese.size > 0)) process.exit(1);

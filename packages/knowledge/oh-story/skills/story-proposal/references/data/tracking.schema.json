@@ -15,17 +15,17 @@
         "id": {
           "type": "string",
           "minLength": 1,
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "summary": {
           "type": "string",
           "minLength": 1,
-          "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
+          "description": "短摘述，是可重讀的壓縮，不是原文。"
         },
         "planted_chapter": {
           "type": "integer",
           "minimum": 1,
-          "description": "伏筆被埋下的章號。 / The chapter number where a promise was planted."
+          "description": "伏筆被埋下的章號。"
         },
         "planned_resolution_chapter": {
           "type": [
@@ -33,20 +33,20 @@
             "null"
           ],
           "minimum": 1,
-          "description": "伏筆預計回收的章，沒定就寫 null。 / The chapter a promise is planned to resolve, null when undecided."
+          "description": "伏筆預計回收的章，沒定就寫 null。"
         },
         "status": {
           "type": "string",
-          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。 / The current disposition, such as pending, accepted or rejected."
+          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。"
         },
         "importance": {
           "type": "string",
-          "description": "重要度，決定資源要先花在哪裡。 / How much this matters, deciding where resources go first."
+          "description": "重要度，決定資源要先花在哪裡。"
         },
         "updated_chapter": {
           "type": "integer",
           "minimum": 1,
-          "description": "最近一次更新的章，用來判斷資料新舊。 / The chapter of the latest update, used to judge how fresh the data is."
+          "description": "最近一次更新的章，用來判斷資料新舊。"
         }
       }
     },
@@ -62,19 +62,19 @@
         "id": {
           "type": "string",
           "minLength": 1,
-          "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+          "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "story_time": {
           "type": "string",
-          "description": "故事內的時間，可能與章節順序不同，倒敘時就會分開。 / The in-world time, which can differ from chapter order whenever the story flashes back."
+          "description": "故事內的時間，可能與章節順序不同，倒敘時就會分開。"
         },
         "objective_fact": {
           "type": "string",
-          "description": "不受角色認知影響的客觀事實，與 reader_belief 成對。 / The objective fact regardless of what characters know, paired with reader_belief."
+          "description": "不受角色認知影響的客觀事實，與 reader_belief 成對。"
         },
         "reader_belief": {
           "type": "string",
-          "description": "讀者截至目前的認知，可以是不完整或錯誤的。 / What the reader believes so far, which may be incomplete or wrong."
+          "description": "讀者截至目前的認知，可以是不完整或錯誤的。"
         },
         "reveal_status": {
           "enum": [
@@ -82,7 +82,7 @@
             "部分揭示",
             "已揭示"
           ],
-          "description": "揭露到什麼程度：未揭示、部分揭示或已揭示。 / How far something is revealed: hidden, partial or revealed."
+          "description": "揭露到什麼程度：未揭示、部分揭示或已揭示。"
         },
         "reveal_chapter": {
           "type": [
@@ -90,24 +90,24 @@
             "null"
           ],
           "minimum": 1,
-          "description": "讀者或角色真正看到這件事的章號。 / The chapter where the reader or character actually sees this."
+          "description": "讀者或角色真正看到這件事的章號。"
         },
         "characters": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "一組角色或參與者，用在事件、場景或關係的兩端。 / A set of characters or participants, used in events, scenes or both ends of a relation."
+          "description": "一組角色或參與者，用在事件、場景或關係的兩端。"
         },
         "first_recorded_chapter": {
           "type": "integer",
           "minimum": 1,
-          "description": "這件事第一次被記下的章，不等於它發生的章。 / The chapter where this was first recorded, which is not necessarily where it happened."
+          "description": "這件事第一次被記下的章，不等於它發生的章。"
         },
         "updated_chapter": {
           "type": "integer",
           "minimum": 1,
-          "description": "最近一次更新的章，用來判斷資料新舊。 / The chapter of the latest update, used to judge how fresh the data is."
+          "description": "最近一次更新的章，用來判斷資料新舊。"
         }
       }
     }

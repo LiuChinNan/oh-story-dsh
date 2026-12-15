@@ -13,11 +13,11 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "story-long-analyze-output",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "run_status": {
       "enum": [
@@ -26,31 +26,31 @@
         "pending_accept",
         "blocked"
       ],
-      "description": "目前的處置狀態，例如 pending、accepted 或 rejected。 / The current disposition, such as pending, accepted or rejected."
+      "description": "目前的處置狀態，例如 pending、accepted 或 rejected。"
     },
     "summary": {
       "type": "string",
       "minLength": 1,
-      "description": "短摘述，是可重讀的壓縮，不是原文。 / A short restatement, a rereadable compression rather than the original."
+      "description": "短摘述，是可重讀的壓縮，不是原文。"
     },
     "proposal_id": {
       "type": "string",
       "minLength": 1,
-      "description": "提案的 id；作者接受或否決的對象。 / The id of a proposal, the object the author accepts or rejects."
+      "description": "提案的 id；作者接受或否決的對象。"
     },
     "questions": {
       "type": "array",
       "items": {
         "$ref": "oh-story/core/v1#/$defs/Question"
       },
-      "description": "需要作者回答的問題清單，每一項都要能單獨回答。 / Questions the author must answer, each answerable on its own."
+      "description": "需要作者回答的問題清單，每一項都要能單獨回答。"
     },
     "artifacts": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "這次產生的檔案或產物路徑。 / Paths of the files or artifacts produced this run."
+      "description": "這次產生的檔案或產物路徑。"
     }
   }
 }

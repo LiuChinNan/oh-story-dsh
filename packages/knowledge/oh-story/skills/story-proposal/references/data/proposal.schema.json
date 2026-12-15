@@ -19,26 +19,26 @@
   "properties": {
     "schema_version": {
       "const": 2,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "proposal",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "id": {
       "type": "string",
       "pattern": "^prop-[a-z0-9]+-[0-9a-f]+$",
-      "description": "識別碼，在同一類物件中唯一且穩定。 / An identifier, unique and stable among objects of the same kind."
+      "description": "識別碼，在同一類物件中唯一且穩定。"
     },
     "node": {
       "type": "string",
       "minLength": 1,
-      "description": "圖或文件樹裡的一個節點，身分由所在結構決定。 / One node in a graph or document tree, identified by its surrounding structure."
+      "description": "圖或文件樹裡的一個節點，身分由所在結構決定。"
     },
     "attempt": {
       "type": "integer",
       "minimum": 1,
-      "description": "同一個節點被嘗試的次數，用來保留修訂歷程而不是覆蓋它。 / How many times the same node was attempted, keeping the revision history instead of overwriting it."
+      "description": "同一個節點被嘗試的次數，用來保留修訂歷程而不是覆蓋它。"
     },
     "origin": {
       "oneOf": [
@@ -49,12 +49,12 @@
           "type": "object"
         }
       ],
-      "description": "來源、出身或產生方式。 / The source, origin or way something was produced."
+      "description": "來源、出身或產生方式。"
     },
     "created_at": {
       "type": "string",
       "minLength": 1,
-      "description": "資料第一次被建立的時間，之後不因修改而變。 / When the record was first created, unchanged by later edits."
+      "description": "資料第一次被建立的時間，之後不因修改而變。"
     },
     "proposal_status": {
       "enum": [
@@ -63,7 +63,7 @@
         "accepted",
         "rejected"
       ],
-      "description": "目前的處置狀態，例如 pending、accepted 或 rejected。 / The current disposition, such as pending, accepted or rejected."
+      "description": "目前的處置狀態，例如 pending、accepted 或 rejected。"
     },
     "items": {
       "type": "array",
@@ -71,7 +71,7 @@
       "items": {
         "$ref": "#/$defs/ProposalItem"
       },
-      "description": "提案或清單中的多筆條目，每一筆都能被單獨決定。 / The entries of a proposal or list, each of which can be decided on its own."
+      "description": "提案或清單中的多筆條目，每一筆都能被單獨決定。"
     },
     "rejection": {
       "oneOf": [
@@ -82,7 +82,7 @@
           "$ref": "oh-story/core/v1#/$defs/Rejection"
         }
       ],
-      "description": "被否決的理由與時間，保留下次不再重提。 / Why and when something was rejected, kept so it is not proposed again."
+      "description": "被否決的理由與時間，保留下次不再重提。"
     },
     "supersedes": {
       "oneOf": [
@@ -93,7 +93,7 @@
           "type": "string"
         }
       ],
-      "description": "這一版取代了哪個舊提案或舊版本。 / Which earlier proposal or version this one supersedes."
+      "description": "這一版取代了哪個舊提案或舊版本。"
     }
   },
   "$defs": {
@@ -105,7 +105,7 @@
       "properties": {
         "schema": {
           "const": "story-proposal/v1",
-          "description": "輸出封套的 schema 名，例如 story-proposal/v1。 / The schema name of the output envelope, such as story-proposal/v1."
+          "description": "輸出封套的 schema 名，例如 story-proposal/v1。"
         }
       },
       "additionalProperties": true
@@ -131,11 +131,11 @@
         "item_id": {
           "type": "string",
           "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
-          "description": "清單中某一筆的 id，用來部分接受或部分否決。 / The id of one item in a list, used to accept or reject it in part."
+          "description": "清單中某一筆的 id，用來部分接受或部分否決。"
         },
         "target": {
           "$ref": "oh-story/core/v1#/$defs/Target",
-          "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。 / The object a change or check acts on, written as a logical identity rather than a path."
+          "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。"
         },
         "section": {
           "oneOf": [
@@ -147,7 +147,7 @@
               "minLength": 1
             }
           ],
-          "description": "文件中的一個段落名，也是候選與接受的單位。 / One section name in a document, also the unit of candidacy and acceptance."
+          "description": "文件中的一個段落名，也是候選與接受的單位。"
         },
         "op": {
           "enum": [
@@ -156,14 +156,14 @@
             "append",
             "delete"
           ],
-          "description": "對目標要做的操作：新增、取代、追加或刪除。 / The operation to perform on a target: create, replace, append or delete."
+          "description": "對目標要做的操作：新增、取代、追加或刪除。"
         },
         "item_type": {
           "enum": [
             "change",
             "finding"
           ],
-          "description": "提案項目的種類：內容變更或審查發現。 / The kind of proposal item: a content change or a review finding."
+          "description": "提案項目的種類：內容變更或審查發現。"
         },
         "parent_item_id": {
           "oneOf": [
@@ -174,7 +174,7 @@
               "type": "string"
             }
           ],
-          "description": "子項目所屬的父項目 id，用來保留部分接受的層級。 / The id of the parent item a sub-item belongs to, keeping the hierarchy of partial acceptance."
+          "description": "子項目所屬的父項目 id，用來保留部分接受的層級。"
         },
         "path_hint": {
           "oneOf": [
@@ -185,7 +185,7 @@
               "type": "string"
             }
           ],
-          "description": "給人或除錯看的路徑提示，不是身分。 / A path hint for people or debugging, not an identity."
+          "description": "給人或除錯看的路徑提示，不是身分。"
         },
         "before_sha256": {
           "oneOf": [
@@ -197,15 +197,15 @@
               "pattern": "^[0-9a-f]{64}$"
             }
           ],
-          "description": "變更前內容的雜湊，若與現況不同就代表有人先改過。 / The hash of the content before the change; a mismatch means someone edited it first."
+          "description": "變更前內容的雜湊，若與現況不同就代表有人先改過。"
         },
         "after": {
-          "description": "提案的候選值：字串是原文，物件是結構化段落。 / the proposed value: a string is text, an object is a structured section"
+          "description": "提案的候選值：字串是原文，物件是結構化段落。"
         },
         "after_sha256": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$",
-          "description": "套用變更後內容的雜湊，用來證明提案真的寫入了什麼。 / The hash of the content after the change, proving what the proposal actually wrote."
+          "description": "套用變更後內容的雜湊，用來證明提案真的寫入了什麼。"
         },
         "item_status": {
           "enum": [
@@ -213,7 +213,7 @@
             "accepted",
             "rejected"
           ],
-          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。 / The current disposition, such as pending, accepted or rejected."
+          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。"
         },
         "rejection": {
           "oneOf": [
@@ -224,11 +224,11 @@
               "$ref": "oh-story/core/v1#/$defs/Rejection"
             }
           ],
-          "description": "被否決的理由與時間，保留下次不再重提。 / Why and when something was rejected, kept so it is not proposed again."
+          "description": "被否決的理由與時間，保留下次不再重提。"
         },
         "accepted_at": {
           "type": "string",
-          "description": "提案被接受的那一刻，作為現行版本與否決記憶之間的分界時間。 / The moment a proposal was accepted, marking the boundary between the current version and the rejected memory."
+          "description": "提案被接受的那一刻，作為現行版本與否決記憶之間的分界時間。"
         },
         "override": {
           "oneOf": [
@@ -246,17 +246,17 @@
                 "reason": {
                   "type": "string",
                   "minLength": 1,
-                  "description": "作者越過近似否決防線的理由。 / Why the author overrode the approximate-rejection guard."
+                  "description": "作者越過近似否決防線的理由。"
                 },
                 "at": {
                   "type": "string",
                   "minLength": 1,
-                  "description": "越過的時刻，供日後追查。 / When the override happened, for later audit."
+                  "description": "越過的時刻，供日後追查。"
                 }
               }
             }
           ],
-          "description": "作者決定越過近似否決防線時的理由與時間；沒有越過就是 null。 / The reason and time when the author overrode the approximate-rejection guard; null otherwise."
+          "description": "作者決定越過近似否決防線時的理由與時間；沒有越過就是 null。"
         }
       }
     }

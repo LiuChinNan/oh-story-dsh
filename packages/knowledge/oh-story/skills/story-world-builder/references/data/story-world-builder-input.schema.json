@@ -12,36 +12,36 @@
   "properties": {
     "schema_version": {
       "const": 1,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
       "const": "story-world-builder-input",
-      "description": "物件的類別名，決定它適用哪一份 schema。 / The class name of an object, deciding which schema applies."
+      "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "request": {
       "type": "string",
       "minLength": 1,
-      "description": "作者這次要完成的事，一句話或一段需求。 / What the author wants done this time, in a sentence or a short brief."
+      "description": "作者這次要完成的事，一句話或一段需求。"
     },
     "book": {
       "type": "string",
-      "description": "書的目錄，通常是工作區內的相對或絕對路徑。 / The book directory, usually a relative or absolute path in the workspace."
+      "description": "書的目錄，通常是工作區內的相對或絕對路徑。"
     },
     "args": {
       "type": "object",
       "additionalProperties": false,
-      "description": "這個 skill 專屬的參數。 / Arguments specific to this skill.",
+      "description": "這個 skill 專屬的參數。",
       "properties": {
         "root_place": {
           "type": "string",
           "minLength": 1,
-          "description": "世界的最上層地點，例如一所高中或一座城市。 / The top-level place of the world, such as a school or a city."
+          "description": "世界的最上層地點，例如一所高中或一座城市。"
         },
         "depth": {
           "type": "integer",
           "minimum": 1,
           "maximum": 5,
-          "description": "地點樹要有幾層。 / How many levels the place tree has."
+          "description": "地點樹要有幾層。"
         },
         "factions": {
           "type": "array",
@@ -55,7 +55,7 @@
               "name": {
                 "type": "string",
                 "minLength": 1,
-                "description": "名稱，給人或物件一個可辨識的稱呼。 / A name, giving a person or object a recognizable label."
+                "description": "名稱，給人或物件一個可辨識的稱呼。"
               },
               "stance": {
                 "enum": [
@@ -64,11 +64,11 @@
                   "rival",
                   "hostile"
                 ],
-                "description": "派閥對其他派閥的立場：盟友、中立、競爭或敵對。 / A faction's stance toward another: ally, neutral, rival or hostile."
+                "description": "派閥對其他派閥的立場：盟友、中立、競爭或敵對。"
               }
             }
           },
-          "description": "要建立的派閥，以及彼此的立場。 / The factions to create, with their stances."
+          "description": "要建立的派閥，以及彼此的立場。"
         },
         "protagonists": {
           "type": "array",
@@ -82,20 +82,20 @@
               "name": {
                 "type": "string",
                 "minLength": 1,
-                "description": "名稱，給人或物件一個可辨識的稱呼。 / A name, giving a person or object a recognizable label."
+                "description": "名稱，給人或物件一個可辨識的稱呼。"
               },
               "want": {
                 "type": "string",
                 "minLength": 1,
-                "description": "這個角色現在想要什麼，寫成一句動機。 / What this character wants now, as one motive."
+                "description": "這個角色現在想要什麼，寫成一句動機。"
               }
             }
           },
-          "description": "主角群，一人一筆；陣列長度就是人數。 / The protagonist group, one entry per character; the length is the count."
+          "description": "主角群，一人一筆；陣列長度就是人數。"
         },
         "apply": {
           "type": "boolean",
-          "description": "作者是否已同意把結果寫進專案目錄。 / Whether the author has agreed to write the result into the project."
+          "description": "作者是否已同意把結果寫進專案目錄。"
         }
       }
     }

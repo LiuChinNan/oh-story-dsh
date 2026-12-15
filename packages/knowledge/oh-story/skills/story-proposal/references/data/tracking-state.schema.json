@@ -19,58 +19,58 @@
   "properties": {
     "schema_version": {
       "const": 4,
-      "description": "資料契約的版本，讀取端據此判斷相容。 / The version of the data contract, used by readers to check compatibility."
+      "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "book_title": {
       "type": "string",
-      "description": "這本書的顯示名，路徑與 id 不用它。 / The display title of the book; paths and ids do not use it."
+      "description": "這本書的顯示名，路徑與 id 不用它。"
     },
     "last_committed_chapter": {
       "type": "integer",
       "minimum": 0,
-      "description": "主帳最後一次提交的章，是耐久進度而不是本次流程進度。 / The last chapter committed to the ledger, durable progress rather than this run's progress."
+      "description": "主帳最後一次提交的章，是耐久進度而不是本次流程進度。"
     },
     "imported_through_chapter": {
       "type": "integer",
       "minimum": 0,
-      "description": "外部稿件匯入到第幾章，之後的章節才是新寫的。 / The chapter through which an external manuscript was imported; later chapters are newly written."
+      "description": "外部稿件匯入到第幾章，之後的章節才是新寫的。"
     },
     "state_revision": {
       "type": "integer",
       "minimum": 0,
-      "description": "狀態修訂版號，每次提交加一，用來偵測過期寫入。 / The state revision number, incremented on each commit to detect stale writes."
+      "description": "狀態修訂版號，每次提交加一，用來偵測過期寫入。"
     },
     "context": {
       "$ref": "#/$defs/Context",
-      "description": "目前的位置、約束、活躍角色與風險，是續寫前最短的狀態摘要。 / Current position, constraints, active characters and risks, the shortest state brief before writing."
+      "description": "目前的位置、約束、活躍角色與風險，是續寫前最短的狀態摘要。"
     },
     "characters": {
       "type": "object",
       "additionalProperties": {
         "$ref": "#/$defs/CharacterSnapshot"
       },
-      "description": "一組角色或參與者，用在事件、場景或關係的兩端。 / A set of characters or participants, used in events, scenes or both ends of a relation."
+      "description": "一組角色或參與者，用在事件、場景或關係的兩端。"
     },
     "foreshadow": {
       "type": "object",
       "additionalProperties": {
         "$ref": "oh-story/tracking/v1#/$defs/ForeshadowEntry"
       },
-      "description": "對讀者立下的期待，埋下、推進、兌現或放棄都要有紀錄。 / An expectation set for the reader; planting, advancing, paying off or abandoning all get recorded."
+      "description": "對讀者立下的期待，埋下、推進、兌現或放棄都要有紀錄。"
     },
     "timeline": {
       "type": "object",
       "additionalProperties": {
         "$ref": "oh-story/tracking/v1#/$defs/TimelineEntry"
       },
-      "description": "按故事時間排列的事件表，與章節順序分開。 / Events ordered by story time, separate from chapter order."
+      "description": "按故事時間排列的事件表，與章節順序分開。"
     },
     "wordcount_records": {
       "type": "object",
       "additionalProperties": {
         "type": "object"
       },
-      "description": "逐章字數紀錄，用來觀察節奏與長度漂移。 / Per-chapter word counts, used to watch pacing and length drift."
+      "description": "逐章字數紀錄，用來觀察節奏與長度漂移。"
     },
     "skipped_chapters": {
       "type": "array",
@@ -78,7 +78,7 @@
         "type": "integer",
         "minimum": 1
       },
-      "description": "被跳過的章，通常是空號或未寫。 / Chapters that were skipped, usually gaps or unwritten."
+      "description": "被跳過的章，通常是空號或未寫。"
     }
   },
   "$defs": {
@@ -94,42 +94,42 @@
       "properties": {
         "position": {
           "$ref": "#/$defs/Position",
-          "description": "位置或身分，例如學生會長、宣傳兵或某個座標。 / A position or status, such as student council president, publicist, or a coordinate."
+          "description": "位置或身分，例如學生會長、宣傳兵或某個座標。"
         },
         "long_term_constraints": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "整本書都不能違反的約束，例如世界規則、尺度或角色上限。 / Constraints the whole book must respect, such as world rules, rating limits or character ceilings."
+          "description": "整本書都不能違反的約束，例如世界規則、尺度或角色上限。"
         },
         "active_character_names": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "這一章真正有戲、會改變局面的角色，而不是所有在場的人。 / The characters who actually drive this chapter and change the situation, not everyone present."
+          "description": "這一章真正有戲、會改變局面的角色，而不是所有在場的人。"
         },
         "continuity_risks": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "已知會讓前後矛盾的點，通常是名字、年齡、時間或誰在場。 / Known points that could contradict earlier text, usually names, ages, time or who was present."
+          "description": "已知會讓前後矛盾的點，通常是名字、年齡、時間或誰在場。"
         },
         "recent_chapters": {
           "type": "array",
           "items": {
             "$ref": "oh-story/core/v1#/$defs/RecentChapter"
           },
-          "description": "最近幾章的摘要，讓續寫不用重讀全文。 / Summaries of the last few chapters, so continuation does not need the whole text."
+          "description": "最近幾章的摘要，讓續寫不用重讀全文。"
         },
         "next_chapter_commitments": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "下一章必須接住的承諾，是連續性檢查的第一項。 / Promises the next chapter must pick up, the first item in a continuity check."
+          "description": "下一章必須接住的承諾，是連續性檢查的第一項。"
         }
       }
     },
@@ -139,47 +139,47 @@
       "properties": {
         "identity": {
           "type": "string",
-          "description": "身分：名字、角色、年齡、出身與地位，是角色的根。 / Identity: name, role, age, origin and rank, the root of a character."
+          "description": "身分：名字、角色、年齡、出身與地位，是角色的根。"
         },
         "location": {
           "type": "string",
-          "description": "事情發生的地點，也是角色目前的所在。 / Where something happens, and where a character currently is."
+          "description": "事情發生的地點，也是角色目前的所在。"
         },
         "goal": {
           "type": "string",
-          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。 / The result this unit tries to reach, distinct from motivation: motivation is why, goal is what."
+          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。"
         },
         "state": {
           "type": "string",
-          "description": "目前的狀態，隨事件更新而不是重寫。 / The current state, updated by events rather than rewritten."
+          "description": "目前的狀態，隨事件更新而不是重寫。"
         },
         "abilities_resources": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "能力與資源合起來看，決定角色在壓力下能撐多久、能拿什麼去換。 / Abilities and resources together decide how long a character holds under pressure and what they can trade for."
+          "description": "能力與資源合起來看，決定角色在壓力下能撐多久、能拿什麼去換。"
         },
         "relationships": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "角色之間的關係，應該只在關係圖存一次。 / Relations between characters, which should be stored once in the relationship map."
+          "description": "角色之間的關係，應該只在關係圖存一次。"
         },
         "beliefs": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "角色目前相信的事，和讀者相信的事分開記。 / What a character currently believes, recorded apart from what the reader believes."
+          "description": "角色目前相信的事，和讀者相信的事分開記。"
         },
         "open_threads": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "還沒收的線，通常是伏筆、承諾或危機。 / Threads still open, usually promises, commitments or dangers."
+          "description": "還沒收的線，通常是伏筆、承諾或危機。"
         }
       }
     },
@@ -192,23 +192,23 @@
       "properties": {
         "volume": {
           "type": "string",
-          "description": "卷號，長篇的第二層。 / The volume number, the second layer of a long work."
+          "description": "卷號，長篇的第二層。"
         },
         "volume_start_chapter": {
           "type": "integer",
           "minimum": 1,
-          "description": "這一卷從第幾章開始，換卷時一起更新。 / The chapter this volume starts at, updated together with the volume change."
+          "description": "這一卷從第幾章開始，換卷時一起更新。"
         },
         "story_time": {
           "type": "string",
-          "description": "故事內的時間，可能與章節順序不同，倒敘時就會分開。 / The in-world time, which can differ from chapter order whenever the story flashes back."
+          "description": "故事內的時間，可能與章節順序不同，倒敘時就會分開。"
         },
         "scene": {
           "type": "string",
-          "description": "一個有地點、人物與轉變的場面，是章節下的單位。 / A scene with place, people and a turn, the unit inside a chapter."
+          "description": "一個有地點、人物與轉變的場面，是章節下的單位。"
         }
       },
-      "description": "當前寫作位置：卷、卷起始章、故事時間與場景。兩份文件共用同一份定義。 / The current writing position: volume, volume start chapter, story time and scene, shared by both documents."
+      "description": "當前寫作位置：卷、卷起始章、故事時間與場景。兩份文件共用同一份定義。"
     }
   }
 }
