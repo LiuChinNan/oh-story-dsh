@@ -20,7 +20,7 @@ function characterWith(adult) {
     schema_version: 1,
     kind: "character",
     id: "甲",
-    sections: { identity: { name: "甲", age: 20 }, adult },
+    sections: { identity: { name: "甲", age: 20 }, sexual: adult },
   };
 }
 
@@ -28,25 +28,16 @@ function worldWith(adult) {
   return { schema_version: 1, kind: "world", id: "w", sections: { ...adult } };
 }
 
-describe("adult template: character gate", () => {
-  it("accepts a gate with only the adult flag", () => {
-    assert.deepEqual(errorsOf(character, characterWith({ adult_only: true })), []);
-  });
-
-  it("rejects a second age inside the gate", () => {
-    assert.ok(errorsOf(character, characterWith({ adult_only: true, actor_age: 20 })).length > 0);
-  });
-
-  it("rejects a gate that is not adult-only", () => {
-    assert.ok(errorsOf(character, characterWith({ adult_only: false })).length > 0);
-  });
-
-  it("accepts flat adult keys with aware senses; limits moved to the book profile", () => {
+describe("adult template: character sexual section", () => {
+  it("accepts sexual keys without an age flag", () => {
     assert.deepEqual(errorsOf(character, characterWith({
-      adult_only: true,
       sensitivity: [{ id: "neck", level: 70, awareness: "known" }],
       cues: [{ id: "c1", kind: "excitation", text: "耳邊低語" }],
     })), []);
+  });
+
+  it("rejects an unknown key inside sexual", () => {
+    assert.ok(errorsOf(character, characterWith({ adult_only: true })).length > 0);
   });
 });
 

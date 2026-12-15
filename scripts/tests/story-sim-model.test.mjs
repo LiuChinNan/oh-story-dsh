@@ -25,10 +25,10 @@ const factionId = (slug) => catalog.factions.find((item) => item.slug === slug).
 const placeId = (slug) => catalog.places.find((item) => item.slug === slug).id;
 
 describe("story-sim person-state schema", () => {
-  const personDef = universalSchema.$defs.PersonState;
+  const personDef = universalSchema.$defs["Character.State"];
 
   it("is a thin $ref into the universal schema", () => {
-    assert.equal(personSchema.$ref, "oh-story/core/v1#/$defs/PersonState");
+    assert.equal(personSchema.$ref, "oh-story/core/v1#/$defs/Character.State");
     assert.equal(personSchema.$defs, undefined);
   });
 
@@ -153,7 +153,7 @@ describe("story-sim universal schema", () => {
     assert.deepEqual(viaThin, []);
 
     const viaId = [];
-    const byId = { $id: "story-sim/by-id.schema.json", $ref: "oh-story/core/v1#/$defs/PersonState" };
+    const byId = { $id: "story-sim/by-id.schema.json", $ref: "oh-story/core/v1#/$defs/Character.State" };
     const context = sim.createDataSchemaContext(byId, join(dataDir, "by-id.schema.json"), dataDir);
     sim.checkSchema(sim.generateNpc(catalog, { seed: 7, age: 18 }), byId, context, "npc.json", viaId);
     assert.deepEqual(viaId, []);
@@ -397,15 +397,14 @@ describe("story-sim person state files", () => {
     assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
   });
 
-  it("gates the adult section on age and adult_only", () => {
+  it("gates the sexual section on age, not on a flag", () => {
     const npc = sim.generateNpc(catalog, { seed: 7, age: 17 });
-    npc.adult = { adult_only: true, body: { bust_cup: "B" } };
+    npc.sexual = { cues: [] };
     assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => item.code === "adult-only"));
     npc.age = 18;
-    npc.adult = { body: { bust_cup: "B" } };
-    assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => /adult_only/.test(item.message)));
-    npc.adult = { adult_only: true, body: { bust_cup: "B" } };
     assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
+    npc.sexual = "not an object";
+    assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => /sexual 必須是物件/.test(item.message)));
   });
 
   it("never gives a minor measurements or an intimacy profile", () => {
@@ -826,7 +825,7 @@ describe("story-sim dynamic traits", () => {
     const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
     npc.dynamic_traits = [{ kind: "resource", id: "money", amount: 5 }];
     assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => /未知 kind/.test(item.message)));
-    const kinds = universalSchema.$defs.DynamicTrait.oneOf
+    const kinds = universalSchema.$defs["Character.DynamicTrait"].oneOf
       .map((branch) => universalSchema.$defs[branch.$ref.split("/").pop()].properties.kind.const);
     assert.equal(kinds.includes("resource"), false);
     assert.equal(universalSchema.$defs.ResourceEntry, undefined);
@@ -864,7 +863,7 @@ describe("story-sim dynamic traits", () => {
   });
 
   it("keeps the dynamic trait union closed to the kinds the validator knows", () => {
-    const schemaKinds = universalSchema.$defs.DynamicTrait.oneOf.map((branch) => {
+    const schemaKinds = universalSchema.$defs["Character.DynamicTrait"].oneOf.map((branch) => {
       const name = branch.$ref.split("/").pop();
       return universalSchema.$defs[name].properties.kind.const;
     });
@@ -995,6 +994,7 @@ describe("story-sim plan apply", () => {
     assert.ok(draft.static_traits.some((entry) => entry.trait_slug === "brave"));
     assert.ok(draft.dynamic_traits.some((entry) => entry.kind === "skill" && entry.target_slug === "resolve"));
     assert.ok(result.applied.has(1));
+    assert.equal(draft.through_chapter, plan.slots[0].chapter);
   });
 
   it("requires an option when the event has several", () => {
@@ -1051,10 +1051,10 @@ describe("story-sim formula effects", () => {
 
   it("steps a scale value and clamps at both ends", () => {
     const person = hero();
-    person.adult = { adult_only: true, sexual_body: { bust_cup: "B" } };
-    assert.equal(run({ "step:bust-cup": 2 }, person).drafts.get("hero").adult.sexual_body.bust_cup, "D");
-    assert.equal(run({ "step:bust-cup": 99 }, person).drafts.get("hero").adult.sexual_body.bust_cup, "J");
-    assert.equal(run({ "step:bust-cup": -99 }, person).drafts.get("hero").adult.sexual_body.bust_cup, "AA");
+    person.body = { bust_cup: "B" };
+    assert.equal(run({ "step:bust-cup": 2 }, person).drafts.get("hero").body.bust_cup, "D");
+    assert.equal(run({ "step:bust-cup": 99 }, person).drafts.get("hero").body.bust_cup, "J");
+    assert.equal(run({ "step:bust-cup": -99 }, person).drafts.get("hero").body.bust_cup, "AA");
   });
 
   it("adds or sets a named ability with no upper bound", () => {
@@ -1132,12 +1132,30 @@ describe("story-sim faction rank", () => {
 describe("story-sim preview", () => {
   it("highlights field changes and rank movement without writing", () => {
     const person = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero" });
-    const doc = { changes: [{ chapter: 1, character: "hero", state_action: "set", entry: { kind: "faction-role", target_id: catalog.factions[0].id, role: "leader" } }] };
+    const doc = { changes: [{ chapter: 1, character_slug: "hero", state_action: "set", entry: { kind: "faction-role", target_id: catalog.factions[0].id, role: "leader" } }] };
     const result = sim.previewChanges([person], doc, catalog);
     assert.equal(result.rows.length, 1);
     assert.ok(result.rows[0].changes.some((item) => item.field.startsWith("dynamic_traits.")));
     assert.ok(result.rows[0].rank.after >= result.rows[0].rank.before);
     assert.equal(person.dynamic_traits.some((item) => item.kind === "faction-role" && item.role === "leader"), false);
+  });
+});
+
+describe("story-sim snapshot", () => {
+  it("projects a character to a chapter without mutating the base", () => {
+    const person = sim.generateNpc(catalog, { seed: 7, age: 17, slug: "hero" });
+    const doc = { changes: [
+      { chapter: 1, character_slug: "hero", state_action: "add", entry: { kind: "skill", target_slug: "japanese", level: 1 } },
+      { chapter: 3, character_slug: "hero", state_action: "add", entry: { kind: "skill", target_slug: "resolve", level: 1 } },
+    ] };
+    const snap3 = sim.snapshotPerson(person, doc, 3, catalog);
+    assert.equal(snap3.chapter, 3);
+    assert.ok(snap3.dynamic_traits.some((entry) => entry.kind === "skill" && entry.target_slug === "resolve"));
+    assert.equal(snap3.is_adult, false);
+    assert.equal(person.dynamic_traits.some((entry) => entry.target_slug === "resolve"), false);
+    const snap2 = sim.snapshotPerson(person, doc, 2, catalog);
+    assert.equal(snap2.dynamic_traits.some((entry) => entry.target_slug === "resolve"), false);
+    assert.equal(sim.snapshotPerson(person, doc, 3, catalog).chapter, 3);
   });
 });
 
@@ -1211,6 +1229,51 @@ describe("story-sim beat workflow", () => {
     assert.match(brief, /渴望：/);
     assert.match(brief, /已排：/);
   });
+
+  it("shows outfit and holdings in the brief, and omits them when absent", () => {
+    const withGear = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero", name: "主角" });
+    withGear.outfit = [{
+      id: "ot-school",
+      name: "夏季制服",
+      occasion: "上學",
+      garments: [{ id: "gm-blazer", name: "西裝外套" }, { id: "gm-scarf", name: "領結" }],
+    }];
+    withGear.init = {
+      holding_resource: [{ id: "coin", name: "金幣", amount: 3 }],
+      holding_knowledge: [{ fact_id: "f1" }, { fact_id: "f2" }],
+      holding_secret: [{ fact_id: "f3" }],
+      holding_items: [{ item_id: "i1" }, { item_id: "i2" }, { item_id: "i3" }, { item_id: "i4" }],
+    };
+    const brief = sim.buildBrief(sim.newVolumePlan({ chapters: 12 }), catalog, [withGear]);
+    assert.match(brief, /^ {2}穿著：夏季制服（上學）／西裝外套、領結$/m);
+    assert.match(brief, /^ {2}持有：資源 1、知識 2、秘密 1、道具 4$/m);
+    const plain = sim.generateNpc(catalog, { seed: 8, age: 18, slug: "extra", name: "路人" });
+    const plainBrief = sim.buildBrief(sim.newVolumePlan({ chapters: 12 }), catalog, [plain]);
+    assert.doesNotMatch(plainBrief, /穿著：/);
+    assert.doesNotMatch(plainBrief, /持有：/);
+  });
+});
+
+describe("story-sim profile revision", () => {
+  it("fingerprints a profile stably and changes with its content", () => {
+    const a = { schema_version: 1, kind: "character", id: "x", sections: { identity: { name: "甲" } } };
+    const b = { sections: { identity: { name: "甲" } }, id: "x", kind: "character", schema_version: 1 };
+    assert.equal(sim.profileRevision(a), sim.profileRevision(b));
+    assert.match(sim.profileRevision(a), /^[0-9a-f]{32}$/);
+    assert.notEqual(sim.profileRevision(a), sim.profileRevision({ ...a, sections: { identity: { name: "乙" } } }));
+  });
+
+  it("rejects a malformed revision or a negative chapter", () => {
+    const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
+    npc.profile_revision = "not-hex";
+    npc.through_chapter = -1;
+    const messages = sim.validatePersonState(npc, catalog).errors.map((item) => item.message).join("\n");
+    assert.match(messages, /profile_revision/);
+    assert.match(messages, /through_chapter/);
+    npc.profile_revision = "0123456789abcdef0123456789abcdef";
+    npc.through_chapter = 0;
+    assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
+  });
 });
 
 describe("story-sim project settings", () => {
@@ -1248,6 +1311,8 @@ describe("story-sim project settings", () => {
       assert.equal(results[0].person.static_traits[0].trait_slug, "brave");
       assert.equal(results[0].person.dynamic_traits[0].target_slug, "japanese");
       assert.equal(results[0].person.wishes[0].level, 2);
+      assert.match(results[0].person.profile_revision, /^[0-9a-f]{32}$/);
+      assert.equal(results[0].person.through_chapter, 0);
       assert.ok(results[0].changes.includes("建立新檔案"));
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -1441,10 +1506,10 @@ describe("story-sim replay", () => {
     schema_version: 1,
     kind: "state-changes",
     changes: [
-      { chapter: 3, character: "hero", state_action: "add", entry: { kind: "skill", target_slug: "japanese", level: 1, since_chapter: 3 } },
-      { chapter: 8, character: "hero", state_action: "set", entry: { kind: "skill", target_slug: "japanese", level: 2, since_chapter: 8 } },
-      { chapter: 9, character: "hero", state_action: "add", entry: { kind: "condition", target_slug: "wounded", severity: 2, since_chapter: 9 } },
-      { chapter: 10, character: "hero", state_action: "remove", kind: "condition", target_slug: "wounded" },
+      { chapter: 3, character_slug: "hero", state_action: "add", entry: { kind: "skill", target_slug: "japanese", level: 1, since_chapter: 3 } },
+      { chapter: 8, character_slug: "hero", state_action: "set", entry: { kind: "skill", target_slug: "japanese", level: 2, since_chapter: 8 } },
+      { chapter: 9, character_slug: "hero", state_action: "add", entry: { kind: "condition", target_slug: "wounded", severity: 2, since_chapter: 9 } },
+      { chapter: 10, character_slug: "hero", state_action: "remove", kind: "condition", target_slug: "wounded" },
     ],
   });
 
@@ -1466,7 +1531,7 @@ describe("story-sim replay", () => {
 
   it("rejects an unknown character", () => {
     const doc = changes();
-    doc.changes[0].character = "nobody";
+    doc.changes[0].character_slug = "nobody";
     assert.throws(() => sim.replayChanges([hero()], doc, catalog), /未知角色/);
   });
 
@@ -1478,7 +1543,7 @@ describe("story-sim replay", () => {
 
   it("warns when removing something that is not there", () => {
     const doc = changes();
-    doc.changes = [{ chapter: 2, character: "hero", state_action: "remove", kind: "condition", target_slug: "wounded" }];
+    doc.changes = [{ chapter: 2, character_slug: "hero", state_action: "remove", kind: "condition", target_slug: "wounded" }];
     const result = sim.replayChanges([hero()], doc, catalog);
     assert.ok(result.warnings.some((line) => /不存在/.test(line)));
   });
@@ -1693,7 +1758,7 @@ describe("story-sim reconcile", () => {
     return npc;
   }
 
-  const change = { character: "hero", state_action: "add", entry: trait };
+  const change = { character_slug: "hero", state_action: "add", entry: trait };
 
   it("reports no drift when a record replays onto the stored state", () => {
     const book = makeBook({ person: hero([trait]), records: { "ch-001.md": block({ changes: [change] }) } });
@@ -1760,7 +1825,7 @@ describe("story-sim reconcile", () => {
   it("rejects a change for an unknown character", () => {
     const book = makeBook({
       person: hero([]),
-      records: { "ch-001.md": block({ changes: [{ ...change, character: "nobody" }] }) },
+      records: { "ch-001.md": block({ changes: [{ ...change, character_slug: "nobody" }] }) },
     });
     try {
       assert.throws(() => sim.reconcileBook(book, catalog), /未知角色：nobody/);
@@ -1814,7 +1879,7 @@ describe("story-sim fetish trait", () => {
       npc.dynamic_traits = [];
       writeFileSync(join(personal, "hero.json"), JSON.stringify(npc));
       writeFileSync(join(records, "ch-001.md"), "```changes\n" + JSON.stringify({
-        changes: [{ character: "hero", state_action: "add", entry: { kind: "fetish", target_slug: "bondage", intensity: 40 } }],
+        changes: [{ character_slug: "hero", state_action: "add", entry: { kind: "fetish", target_slug: "bondage", intensity: 40 } }],
       }) + "\n```\n");
       const result = sim.reconcileBook(book, catalog);
       assert.equal(result.ok, false);

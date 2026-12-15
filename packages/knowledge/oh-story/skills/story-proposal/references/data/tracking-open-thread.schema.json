@@ -26,23 +26,10 @@
     },
     "sections": {
       "type": "object",
-      "additionalProperties": false,
       "properties": {
-        "summary": {
-          "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "短摘述，是可重讀的壓縮，不是原文。"
-        },
         "owner": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
           "description": "負責或擁有這項資料的實體。"
-        },
-        "opened_at": {
-          "$ref": "oh-story/core/v1#/$defs/ChapterRef",
-          "description": "這條線開始的時間或章節。"
-        },
-        "due": {
-          "$ref": "oh-story/core/v1#/$defs/OptionalChapterRef",
-          "description": "期限或預定完成的章，用來排事件與提醒。"
         },
         "status": {
           "enum": [
@@ -51,9 +38,23 @@
             "dropped"
           ],
           "description": "目前的處置狀態，例如 pending、accepted 或 rejected。"
+        },
+        "opened_at": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterRef",
+          "description": "這條線開始的時間或章節。"
+        },
+        "due": {
+          "$ref": "oh-story/core/v1#/$defs/OptionalChapterRef",
+          "description": "期限或預定完成的章，用來排事件與提醒。"
         }
       },
-      "description": "一份文件的所有段落，每個可分別接受或否決。"
+      "description": "一份文件的所有段落，每個可分別接受或否決。",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Thread"
+        }
+      ],
+      "unevaluatedProperties": false
     },
     "md_body": {
       "type": "string",

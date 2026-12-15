@@ -406,7 +406,7 @@
       ],
       "description": "別人知不知道；只有部分人知道時交給 secrets。"
     },
-    "StaticTrait": {
+    "Character.StaticTrait": {
       "description": "一個固定特質，可附上自己與別人知不知道。",
       "allOf": [
         {
@@ -424,7 +424,7 @@
       ],
       "unevaluatedProperties": false
     },
-    "Wish": {
+    "Character.Wish": {
       "description": "角色渴望得到的一項具體能力或特質；用來排劇情，不做自動模擬。",
       "allOf": [
         {
@@ -464,7 +464,7 @@
       ],
       "unevaluatedProperties": false
     },
-    "DynamicTrait": {
+    "Character.DynamicTrait": {
       "description": "角色身上會變的東西：技能、狀態、工作、派閥身分、學生身分、場景、主張、厭惡或性癖。每筆由 kind 決定 payload。",
       "oneOf": [
         {
@@ -1024,7 +1024,7 @@
           "$ref": "#/$defs/CatalogDocument"
         },
         {
-          "$ref": "#/$defs/PersonState"
+          "$ref": "#/$defs/Character.State"
         },
         {
           "$ref": "#/$defs/VolumePlan"
@@ -1048,7 +1048,7 @@
           "$ref": "#/$defs/ManuscriptDocument"
         },
         {
-          "$ref": "#/$defs/StateChangesDoc"
+          "$ref": "#/$defs/Character.DeltaLog"
         }
       ]
     },
@@ -1965,7 +1965,7 @@
       ],
       "additionalProperties": true
     },
-    "PersonState": {
+    "Character.State": {
       "type": "object",
       "description": "一位書中角色的 CK3 式個人追蹤狀態，檔案放在 tracking/personal/<slug>.json；不回寫 _tracking-state.json 主帳。",
       "required": [
@@ -2011,21 +2011,21 @@
         "static_traits": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/StaticTrait"
+            "$ref": "#/$defs/Character.StaticTrait"
           },
           "description": "不太會變的人格特質；與 dynamic_traits 分開。每筆可標自己與別人的知情程度。"
         },
         "dynamic_traits": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/DynamicTrait"
+            "$ref": "#/$defs/Character.DynamicTrait"
           },
           "description": "會獲得、升級或失去的角色修飾；每筆由 kind 決定。"
         },
         "wishes": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Wish"
+            "$ref": "#/$defs/Character.Wish"
           },
           "description": "渴望清單：角色現在還沒有的特質或技能等級。排大綱時先看角色現在有什麼、再看他渴望什麼。"
         },
@@ -2153,12 +2153,8 @@
           },
           "description": "按時間排列的過往事件，用來解釋現在的狀態而不是取代它。"
         },
-        "adult": {
-          "$ref": "#/$defs/Character.Adult",
-          "description": "成人向的目前狀態：身體、敏感度、線索與親密 profile；只限年滿 18 歲的角色。"
-        },
         "body": {
-          "$ref": "#/$defs/BodyProfile",
+          "$ref": "#/$defs/Character.Body",
           "description": "目前的身體描述，與角色設定共用同一個型別。"
         },
         "life_state": {
@@ -2174,6 +2170,19 @@
         "life_changed_at": {
           "$ref": "#/$defs/ChapterTime",
           "description": "存續狀態改變的章與故事時間。"
+        },
+        "sexual": {
+          "$ref": "#/$defs/Character.Sexual",
+          "description": "目前的性設定；讀取時檢查該章年齡。"
+        },
+        "through_chapter": {
+          "$ref": "#/$defs/ChapterNumber",
+          "description": "這份 State 重播到第幾章。"
+        },
+        "profile_revision": {
+          "type": "string",
+          "minLength": 1,
+          "description": "產生這份 State 的 Profile 內容指紋；不符就重建，不做增量修補。"
         }
       }
     },
@@ -3028,79 +3037,6 @@
         }
       }
     },
-    "StateChange": {
-      "type": "object",
-      "required": [
-        "chapter",
-        "character_slug",
-        "state_action"
-      ],
-      "additionalProperties": false,
-      "description": "一章對一個角色狀態的一筆變更，重播時依章節順序套用。",
-      "properties": {
-        "chapter": {
-          "$ref": "#/$defs/ChapterNumber",
-          "description": "第幾章發生。"
-        },
-        "entry": {
-          "$ref": "#/$defs/DynamicTrait",
-          "description": "add／set 時的完整條目。"
-        },
-        "kind": {
-          "type": "string",
-          "minLength": 1,
-          "description": "remove 時的條目種類。"
-        },
-        "reason": {
-          "type": "string",
-          "minLength": 1,
-          "description": "為什麼變更，來自章節證據。"
-        },
-        "character_slug": {
-          "$ref": "#/$defs/Slug",
-          "description": "角色 slug。"
-        },
-        "entry_slug": {
-          "$ref": "#/$defs/Slug",
-          "description": "remove 時的條目 id。"
-        },
-        "state_action": {
-          "enum": [
-            "add",
-            "set",
-            "remove"
-          ],
-          "description": "新增、覆蓋或移除一筆 dynamic trait。"
-        }
-      }
-    },
-    "StateChangesDoc": {
-      "type": "object",
-      "required": [
-        "schema_version",
-        "kind",
-        "changes"
-      ],
-      "additionalProperties": false,
-      "description": "分析或匯入產生的角色狀態變更清單，可重播成 personal state。",
-      "properties": {
-        "schema_version": {
-          "$ref": "#/$defs/CatalogSchemaVersion",
-          "description": "資料契約的版本。"
-        },
-        "kind": {
-          "const": "state-changes",
-          "description": "文件類別。"
-        },
-        "changes": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/StateChange"
-          },
-          "description": "依章節排序的變更。"
-        }
-      }
-    },
     "ItemsDocument": {
       "allOf": [
         {
@@ -3337,6 +3273,10 @@
         "slug": {
           "$ref": "#/$defs/Slug",
           "description": "追蹤用的穩定 slug；檔名不是小寫 slug 時必填，對應 tracking/personal/<slug>.json。"
+        },
+        "species": {
+          "$ref": "#/$defs/Character.Species",
+          "description": "種族與出身，屬身分。"
         }
       }
     },
@@ -3425,21 +3365,21 @@
         "static_traits": {
           "type": "array",
           "items": {
-            "$ref": "oh-story/core/v1#/$defs/StaticTrait"
+            "$ref": "oh-story/core/v1#/$defs/Character.StaticTrait"
           },
           "description": "固定特質清單，可標自己與別人的知情程度；與 dynamic_traits 分開。"
         },
         "wishes": {
           "type": "array",
           "items": {
-            "$ref": "oh-story/core/v1#/$defs/Wish"
+            "$ref": "oh-story/core/v1#/$defs/Character.Wish"
           },
           "description": "角色渴望得到的具體特質或技能，用來排劇情。"
         },
         "dynamic_traits": {
           "type": "array",
           "items": {
-            "$ref": "oh-story/core/v1#/$defs/DynamicTrait"
+            "$ref": "oh-story/core/v1#/$defs/Character.DynamicTrait"
           },
           "description": "角色目前具有、會變動的東西（技能、狀態、工作、派閥身分、學生身分、所在地）；與 static_traits 分開。"
         }
@@ -3467,42 +3407,6 @@
         "explicitness": {
           "type": "string",
           "description": "聲音表演的露骨程度，例如含蓄、直白或淫語；書的整體分級記在 content_rating。"
-        }
-      }
-    },
-    "Character.Adult": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "adult_only"
-      ],
-      "description": "成人向設定，鍵放在同一層：門檻、身體、敏感度、線索、親密設定參照與註記。",
-      "properties": {
-        "adult_only": {
-          "const": true,
-          "description": "標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。"
-        },
-        "sensitivity": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Character.SenseEntry"
-          },
-          "description": "身體或心理對刺激的敏感度，每項記值、本人是否知道，以及誰能察覺。"
-        },
-        "cues": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Character.CueEntry"
-          },
-          "description": "勾起或抑制慾望的線索，每項記本人是否知道，以及誰能察覺。"
-        },
-        "notes": {
-          "type": "string",
-          "description": "作者留下的備註，也是未對應內容的落腳處。"
-        },
-        "intimacy_profile_slug": {
-          "$ref": "#/$defs/Slug",
-          "description": "指向一份親密設定檔的 id，讓同一套偏好可被重用。"
         }
       }
     },
@@ -3585,7 +3489,7 @@
       ],
       "unevaluatedProperties": false
     },
-    "Character.Document": {
+    "Character.Profile": {
       "type": "object",
       "additionalProperties": true,
       "required": [
@@ -3641,13 +3545,24 @@
               "$ref": "oh-story/core/v1#/$defs/Notes",
               "description": "作者留下的備註，也是未對應內容的落腳處。"
             },
-            "adult": {
-              "$ref": "#/$defs/Character.Adult",
+            "body": {
+              "$ref": "#/$defs/Character.Body",
+              "description": "身體：外觀與成年限定的量測，是唯一的身體描述。"
+            },
+            "sexual": {
+              "$ref": "#/$defs/Character.Sexual",
               "description": "成人向設定，只描述成年虛構角色的內容，而且永遠是選填段落。"
             },
-            "body": {
-              "$ref": "#/$defs/BodyProfile",
-              "description": "身體：外觀與成年限定的量測，是唯一的身體描述。"
+            "outfit": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Character.Outfit"
+              },
+              "description": "穿著清單，依場合與章節。"
+            },
+            "init": {
+              "$ref": "#/$defs/Character.Init",
+              "description": "初始值，State 以它為基線。"
             }
           },
           "description": "一份文件的所有段落，每個可分別接受或否決。"
@@ -3968,7 +3883,7 @@
         }
       }
     },
-    "BodyProfile": {
+    "Character.Body": {
       "type": "object",
       "additionalProperties": false,
       "description": "角色身體的唯一描述：外觀與成年限定的量測；設定與個人狀態共用同一個型別。",
@@ -4078,6 +3993,448 @@
         "turn": {
           "type": "string",
           "description": "局面反轉的那一刻：預期被推翻，或權力換手。"
+        }
+      }
+    },
+    "Character.Sexual": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "成人向的性設定；讀取時必須以該章年齡檢查 18 歲門檻，不靠旗標。",
+      "properties": {
+        "sensitivity": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Character.SenseEntry"
+          },
+          "description": "身體或心理對刺激的敏感度，每項記值、本人是否知道，以及誰能察覺。"
+        },
+        "cues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Character.CueEntry"
+          },
+          "description": "勾起或抑制慾望的線索，每項記本人是否知道，以及誰能察覺。"
+        },
+        "notes": {
+          "type": "string",
+          "description": "作者留下的備註，也是未對應內容的落腳處。"
+        },
+        "intimacy_profile_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "指向一份親密設定檔的 id，讓同一套偏好可被重用。"
+        }
+      }
+    },
+    "Character.Species": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "角色的種族與出身；繼承的特質仍由 species catalog 推導。",
+      "properties": {
+        "species_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "種族 id，對應 species.json。"
+        },
+        "heritage": {
+          "type": "string",
+          "minLength": 1,
+          "description": "血統或出身，例如混血、收養。"
+        },
+        "manifestation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "外顯的種族特徵。"
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者補充。"
+        }
+      }
+    },
+    "Character.Garment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name"
+      ],
+      "description": "一件衣著。",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Slug",
+          "description": "衣著的穩定 id。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名。"
+        },
+        "layer": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "穿著層次，0 最內層。"
+        },
+        "colors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "顏色。"
+        },
+        "material": {
+          "type": "string",
+          "minLength": 1,
+          "description": "材質。"
+        }
+      }
+    },
+    "Character.Outfit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "garments"
+      ],
+      "description": "一套穿著，對應場合與章節。",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Slug",
+          "description": "套裝的穩定 id。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名。"
+        },
+        "occasion": {
+          "type": "string",
+          "minLength": 1,
+          "description": "場合，例如制服、約會、戰鬥。"
+        },
+        "garments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Character.Garment"
+          },
+          "description": "這套穿著包含的衣著。"
+        },
+        "accessories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "配件。"
+        },
+        "condition": {
+          "enum": [
+            "worn",
+            "stored",
+            "ruined"
+          ],
+          "description": "目前狀態：穿著、收著或損壞。"
+        },
+        "since_chapter": {
+          "$ref": "#/$defs/ChapterMark",
+          "description": "從第幾章開始成立；0 代表開場就有。"
+        }
+      }
+    },
+    "Character.HistoryEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chapter"
+      ],
+      "description": "一筆已發生的事件紀錄。",
+      "properties": {
+        "chapter": {
+          "$ref": "#/$defs/ChapterNumber",
+          "description": "章號。"
+        },
+        "event_id": {
+          "$ref": "#/$defs/XTagId",
+          "description": "事件實例的 x-tag。"
+        },
+        "option_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "事件選項 id。"
+        },
+        "applied_effects": {
+          "$ref": "#/$defs/Effects",
+          "description": "這次套用的效果。"
+        },
+        "note": {
+          "type": "string",
+          "description": "補充說明。"
+        }
+      }
+    },
+    "Character.HoldingResource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "amount"
+      ],
+      "description": "角色持有的資源。",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Slug",
+          "description": "資源的穩定 id。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名。"
+        },
+        "amount": {
+          "type": "integer",
+          "description": "目前數量，可為負。"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者補充。"
+        }
+      }
+    },
+    "Character.HoldingKnowledge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fact_id"
+      ],
+      "description": "角色知道的一件事。",
+      "properties": {
+        "fact_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "事實 id。"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Percent",
+          "description": "確信程度。"
+        },
+        "learned_at_chapter": {
+          "$ref": "#/$defs/ChapterNumber",
+          "description": "得知的章號。"
+        }
+      }
+    },
+    "Character.HoldingSecret": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fact_id"
+      ],
+      "description": "角色握有、且對某些人隱瞞的事。",
+      "properties": {
+        "fact_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "事實 id。"
+        },
+        "hidden_from": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/XTagId"
+          },
+          "description": "被隱瞞對象的 x-tag。"
+        },
+        "stakes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "曝光會失去什麼。"
+        }
+      }
+    },
+    "Character.HoldingItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item_id"
+      ],
+      "description": "角色持有的道具。",
+      "properties": {
+        "item_id": {
+          "$ref": "#/$defs/XTagId",
+          "description": "道具的 x-tag。"
+        },
+        "since_chapter": {
+          "$ref": "#/$defs/ChapterMark",
+          "description": "持有的起始章。"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者補充。"
+        }
+      }
+    },
+    "Character.Init": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "初始值；State 以這些值為基線，只存後來的差異。",
+      "properties": {
+        "dynamic_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Character.DynamicTrait"
+          },
+          "description": "初始的動態修飾。"
+        },
+        "abilities": {
+          "$ref": "#/$defs/Abilities",
+          "description": "初始屬性分數。"
+        },
+        "health": {
+          "$ref": "#/$defs/Percent",
+          "description": "初始健康。"
+        },
+        "stress": {
+          "$ref": "#/$defs/Percent",
+          "description": "初始壓力。"
+        },
+        "life_state": {
+          "enum": [
+            "active",
+            "transferred",
+            "departed",
+            "dead",
+            "retired"
+          ],
+          "description": "初始存續狀態。"
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RelationEdge"
+          },
+          "description": "初始關係。"
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Character.HistoryEntry"
+          },
+          "description": "開場前的歷史。"
+        },
+        "holding_resource": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Character.HoldingResource"
+          },
+          "description": "持有的資源。"
+        },
+        "holding_knowledge": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Character.HoldingKnowledge"
+          },
+          "description": "知道的事。"
+        },
+        "holding_secret": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Character.HoldingSecret"
+          },
+          "description": "握有的秘密。"
+        },
+        "holding_items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Character.HoldingItem"
+          },
+          "description": "持有的道具。"
+        }
+      }
+    },
+    "Character.Delta": {
+      "type": "object",
+      "required": [
+        "chapter",
+        "character_slug",
+        "state_action"
+      ],
+      "additionalProperties": false,
+      "description": "一章對一個角色狀態的一筆變更，重播時依章節順序套用。",
+      "properties": {
+        "chapter": {
+          "$ref": "#/$defs/ChapterNumber",
+          "description": "第幾章發生。"
+        },
+        "entry": {
+          "$ref": "#/$defs/Character.DynamicTrait",
+          "description": "add／set 時的完整條目。"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "remove 時的條目種類。"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "為什麼變更，來自章節證據。"
+        },
+        "character_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "角色 slug。"
+        },
+        "entry_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "remove 時的條目 id。"
+        },
+        "state_action": {
+          "enum": [
+            "add",
+            "set",
+            "remove"
+          ],
+          "description": "新增、覆蓋或移除一筆 dynamic trait。"
+        }
+      }
+    },
+    "Character.DeltaLog": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "kind",
+        "changes"
+      ],
+      "additionalProperties": false,
+      "description": "分析或匯入產生的角色狀態變更清單，可重播成 personal state。",
+      "properties": {
+        "schema_version": {
+          "$ref": "#/$defs/CatalogSchemaVersion",
+          "description": "資料契約的版本。"
+        },
+        "kind": {
+          "const": "state-changes",
+          "description": "文件類別。"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Character.Delta"
+          },
+          "description": "依章節排序的變更。"
+        }
+      }
+    },
+    "Thread": {
+      "x-fragment": true,
+      "type": "object",
+      "description": "一條線索的共用欄位；承諾與未結事項共用，之後再擴充狀態與時間。",
+      "properties": {
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "description": "這條線索的一句話摘要。"
         }
       }
     }

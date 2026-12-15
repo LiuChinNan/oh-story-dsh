@@ -127,21 +127,21 @@ describe("index", () => {
 
 describe("check", () => {
   it("checks the adult gate against identity and the current personal age", () => withBook((book) => {
-    const writeCharacter = (identityAge, stateAge, gateShape = true) => {
+    const writeCharacter = (identityAge, stateAge) => {
       write(book, "settings/characters/甲.json", JSON.stringify({
         schema_version: 1,
         kind: "character",
         id: "甲",
         sections: {
-          identity: { name: "甲", role: "supporting", age: identityAge },
-          adult: gateShape ? { adult_only: true } : { gate: { adult_only: true } },
+          identity: { name: "甲", age: identityAge },
+          sexual: { notes: "性設定" },
         },
       }, null, 2) + "\n");
       const personal = join(book, "tracking/personal/甲.json");
       if (stateAge === undefined) {
         if (existsSync(personal)) rmSync(personal);
       } else {
-        write(book, "tracking/personal/甲.json", JSON.stringify({ schema_version: 1, character: "甲", name: "甲", age: stateAge }) + "\n");
+        write(book, "tracking/personal/甲.json", JSON.stringify({ schema_version: 1, character_slug: "甲", name: "甲", age: stateAge }) + "\n");
       }
     };
 
@@ -162,9 +162,6 @@ describe("check", () => {
     writeCharacter(20, 10);
     assert.ok(bible.checkBible(book).some((finding) => finding.rule === "adult-age-mismatch"));
 
-    // 舊文件把門檻放在 adult 頂層，仍要能讀。
-    writeCharacter(20, undefined, false);
-    assert.ok(!bible.checkBible(book).some((finding) => finding.rule.startsWith("adult-")));
   }));
 
   it("reports name mismatch, duplicates and a missing or stale index", () => withBook((book) => {
@@ -514,7 +511,6 @@ describe("adult body projection", () => {
       sections: {
         identity: { name: "甲", age: 20 },
         body: { height_cm: 170 },
-        adult: { adult_only: true },
       },
     }, null, 2) + "\n");
     const personal = (height) => JSON.stringify({

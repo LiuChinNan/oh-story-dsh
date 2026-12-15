@@ -1172,11 +1172,18 @@ function validatePersonState(state, catalog) {
   if (!isInt(state.age) || state.age < 0 || state.age > 200) {
     collect(errors, 'schema', where + '.age', '必須是 0..200 的整數');
   }
-  if (state.adult !== undefined) {
-    if (!isObject(state.adult) || state.adult.adult_only !== true) {
-      collect(errors, 'schema', where + '.adult', 'adult 需要 adult_only: true');
+  if (state.profile_revision !== undefined
+    && (typeof state.profile_revision !== 'string' || !/^[0-9a-f]{32}$/.test(state.profile_revision))) {
+    collect(errors, 'schema', where + '.profile_revision', 'profile_revision 必須是 32 位小寫十六進位');
+  }
+  if (state.through_chapter !== undefined && (!isInt(state.through_chapter) || state.through_chapter < 0)) {
+    collect(errors, 'schema', where + '.through_chapter', 'through_chapter 必須是 >= 0 的整數');
+  }
+  if (state.sexual !== undefined) {
+    if (!isObject(state.sexual)) {
+      collect(errors, 'schema', where + '.sexual', 'sexual 必須是物件');
     } else if (!isInt(state.age) || state.age < 18) {
-      collect(errors, 'adult-only', where + '.adult', '成人向資料只適用於年滿 18 歲的角色');
+      collect(errors, 'adult-only', where + '.sexual', '成人向資料只適用於年滿 18 歲的角色');
     }
   }
   if (state.desires !== undefined) {
@@ -2288,6 +2295,18 @@ function mergeSettingsIntoPerson(person, settings) {
  * Project settings/characters/*.json into tracking/personal/<slug>.json.
  * Existing files are merged upward only; nothing is written here.
  */
+/** Stable MD5 of a Profile document: keys sorted, UTF-8. */
+function profileRevision(settings) {
+  const stable = (value) => {
+    if (Array.isArray(value)) return value.map(stable);
+    if (value && typeof value === 'object') {
+      return Object.fromEntries(Object.keys(value).sort().map((key) => [key, stable(value[key])]));
+    }
+    return value;
+  };
+  return crypto.createHash('md5').update(JSON.stringify(stable(settings)), 'utf8').digest('hex');
+}
+
 function deriveSettings(settingsDir, statesDir, catalog) {
   if (!isDir(settingsDir)) throw new SimError('角色設定目錄不存在：' + settingsDir);
   const results = [];
@@ -2299,6 +2318,8 @@ function deriveSettings(settingsDir, statesDir, catalog) {
     const exists = isFile(target);
     const person = exists ? readJson(target) : personFromSettings(settings, slug);
     const changes = exists ? mergeSettingsIntoPerson(person, settings) : ['建立新檔案'];
+    person.profile_revision = profileRevision(settings);
+    if (!isInt(person.through_chapter)) person.through_chapter = 0;
     const report = validatePersonState(person, catalog);
     if (report.errors.length) {
       throw new SimError(slug + ' 投影後不合法，未寫入：\n' + formatReport(slug, report));
@@ -2346,6 +2367,7 @@ function applyPlan(plan, catalog, people) {
       if (!bySlug.has(slug)) throw new SimError('slot ' + slot.index + ' 的角色不存在：' + slug);
       if (!drafts.has(slug)) drafts.set(slug, structuredClone(bySlug.get(slug)));
       const person = drafts.get(slug);
+      person.through_chapter = Math.max(isInt(person.through_chapter) ? person.through_chapter : 0, isInt(slot.chapter) ? slot.chapter : 0);
       const rng = createRng((isInt(plan.seed) ? plan.seed : 1) + slot.index * 1009 + cast.indexOf(slug) * 7);
       for (const [key, raw] of Object.entries(effects)) {
         const { kind, name } = splitEffectKey(key);
@@ -2595,6 +2617,26 @@ function buildBrief(plan, catalog, people) {
       return entry.kind + ':' + entryTarget(entry);
     });
     lines.push('  現況：' + (current.join('、') || '無'));
+    for (const outfit of (Array.isArray(person.outfit) ? person.outfit : [])) {
+      if (!isObject(outfit) || !outfit.name) continue;
+      const garments = (Array.isArray(outfit.garments) ? outfit.garments : [])
+        .map((garment) => (isObject(garment) ? garment.name : '')).filter(Boolean);
+      lines.push('  穿著：' + outfit.name
+        + (outfit.occasion ? '（' + outfit.occasion + '）' : '')
+        + (garments.length ? '／' + garments.join('、') : ''));
+    }
+    const init = isObject(person.init) ? person.init : {};
+    const countHeld = (base, state) => (Array.isArray(state) ? state : Array.isArray(base) ? base : []).length;
+    const holdings = [
+      ['資源', init.holding_resource, person.holding_resource],
+      ['知識', init.holding_knowledge, person.holding_knowledge],
+      ['秘密', init.holding_secret, person.holding_secret],
+      ['道具', init.holding_items, person.holding_items],
+    ].map(([label, base, state]) => [label, countHeld(base, state)])
+      .filter((pair) => pair[1] > 0);
+    if (holdings.length) {
+      lines.push('  持有：' + holdings.map((pair) => pair[0] + ' ' + pair[1]).join('、'));
+    }
     const rank = personRank(person, catalog);
     if (rank.factions.length) {
       lines.push('  格差：全域 ' + rank.global + '；' + rank.factions.map((row) => row.name + ' 內 ' + row.level
@@ -2739,13 +2781,13 @@ function replayChanges(people, changeDoc, catalog) {
   for (const { change } of ordered) {
     if (!isObject(change)) throw new SimError('每一筆變更都必須是物件');
     if (!isInt(change.chapter) || change.chapter < 1) throw new SimError('chapter 必須是 >= 1 的整數');
-    if (typeof change.character !== 'string' || !bySlug.has(change.character)) {
-      throw new SimError('未知角色：' + change.character);
+    if (typeof change.character_slug !== 'string' || !bySlug.has(change.character_slug)) {
+      throw new SimError('未知角色：' + change.character_slug);
     }
     if (!CHANGE_ACTIONS.has(change.state_action)) throw new SimError('action 必須是 add、set 或 remove');
-    if (!drafts.has(change.character)) drafts.set(change.character, structuredClone(bySlug.get(change.character)));
-    const person = drafts.get(change.character);
-    const where = change.character + ' 第' + change.chapter + '章';
+    if (!drafts.has(change.character_slug)) drafts.set(change.character_slug, structuredClone(bySlug.get(change.character_slug)));
+    const person = drafts.get(change.character_slug);
+    const where = change.character_slug + ' 第' + change.chapter + '章';
     if (change.state_action === 'remove') {
       const before = person.dynamic_traits.length;
       person.dynamic_traits = person.dynamic_traits.filter(
@@ -2769,10 +2811,31 @@ function replayChanges(people, changeDoc, catalog) {
     }
     const report = validatePersonState(person, catalog);
     if (report.errors.length) {
-      throw new SimError(where + ' 重播後不合法，未寫入：\n' + formatReport(change.character, report));
+      throw new SimError(where + ' 重播後不合法，未寫入：\n' + formatReport(change.character_slug, report));
     }
   }
   return { drafts, lines, warnings };
+}
+
+/**
+ * Project one character to a chapter: replay the ordered deltas up to that
+ * chapter and return the full value. The base person is never mutated.
+ * Derived fields are recomputed here, never stored.
+ */
+function snapshotPerson(person, changeDoc, chapter, catalog) {
+  if (!isInt(chapter) || chapter < 1) throw new SimError('chapter 必須是 >= 1 的整數');
+  const changes = Array.isArray(changeDoc?.changes) ? changeDoc.changes : [];
+  const upTo = changes.filter((change) => isInt(change?.chapter) && change.chapter <= chapter);
+  const replay = replayChanges([structuredClone(person)], { changes: upTo }, catalog);
+  const value = replay.drafts.get(person.character_slug) ?? structuredClone(person);
+  const age = isInt(value.age) ? value.age : person.age;
+  return {
+    ...value,
+    chapter,
+    age_at_chapter: age,
+    is_adult: isInt(age) ? age >= 18 : false,
+    rank: personRank(value, catalog),
+  };
 }
 
 /** Field-level highlight of a replayed change set, including rank movement. */
@@ -3186,6 +3249,7 @@ const USAGE = [
   '  node story-sim.js derive --settings <dir> --states <dir> [--dry-run] [--allow-outside]',
   '  node story-sim.js replay --states <dir> --changes <file> [--write] [--json] [--allow-outside]',
   '  node story-sim.js preview --states <dir> --changes <file> [--json]',
+  '  node story-sim.js snapshot --states <dir> --changes <file> --chapter N [--json]',
   '  node story-sim.js reconcile --book <dir> [--strict] [--json]',
   '  node story-sim.js npc [--seed N] [--name 名字] [--age N] [--faction id] [--out <file>] [--allow-outside]',
   '  node story-sim.js plan init --out <file> [--volume N] [--chapters N] [--chapter-start N] [--start-month N] [--events a,b] [--allow-outside]',
@@ -3402,6 +3466,23 @@ function main(argv) {
         fsSafe.writeAtomic(path.join(statesDir, slug + '.json'), JSON.stringify(draft, null, 2) + '\n');
       }
       process.stdout.write('  已寫回 ' + result.drafts.size + ' 個角色\n');
+      return 0;
+    }
+    if (command === 'snapshot') {
+      const statesDir = requiredOption(options, 'states');
+      const changesFile = requiredOption(options, 'changes');
+      const chapter = intOption(options, 'chapter');
+      const changeDoc = readJson(changesFile);
+      const payload = loadPeople(statesDir, catalog)
+        .map((person) => snapshotPerson(person, changeDoc, chapter, catalog));
+      if (options.json) {
+        process.stdout.write(JSON.stringify(payload, null, 2) + '\n');
+      } else {
+        for (const snap of payload) {
+          process.stdout.write(snap.name + '（' + snap.character_slug + '）第 ' + snap.chapter + ' 章：'
+            + snap.age_at_chapter + ' 歲' + (snap.is_adult ? '（成年）' : '（未成年）') + '，格差 ' + snap.rank.global + '\n');
+        }
+      }
       return 0;
     }
     if (command === 'preview') {
@@ -3647,8 +3728,10 @@ module.exports = {
   buildBrief,
   registryEntries,
   deriveSettings,
+  profileRevision,
   replayChanges,
   previewChanges,
+  snapshotPerson,
   reconcileBook,
   diffPerson,
   effectiveTraits,

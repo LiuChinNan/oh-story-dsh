@@ -4,7 +4,7 @@
   "scales": [
     {
       "id": "bust-cup",
-      "target": "adult.sexual_body.bust_cup",
+      "target": "body.bust_cup",
       "values": [
         "AA",
         "A",

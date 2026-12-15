@@ -71,7 +71,9 @@ node {skill 根}/scripts/story-sim.js reconcile --book {書目錄} --strict
   - `aversion`：不喜歡或拒絕接觸的東西，含 `target_kind`（character／trait／skill／faction／place／concept）、`severity`（1–5）、`reason`，以及和 wishes 一樣的 `awareness`／`visibility`。
   `place` 與 `region` 同一時間最多一個生效中（沒有 `until_chapter` 的條目）。每筆都可帶 `awareness`（自己知不知道）與 `visibility`（別人知不知道）。
 - abilities 與 dynamic_traits 的 skill 同名時（martial、intrigue、learning），`abilities.<id>` 是天賦、`dynamic_traits` 的 `skill` 是後天訓練，兩者分開記。
-- appearance：身高、體重、膚色、髮、眼、臉、身形（build）、聲音（voice）與可辨識特徵（marks）；三圍仍受成年門檻限制。
+- body：身高、體重、膚色、髮、眼、臉、身形（build）、聲音（voice）、可辨識特徵（marks）與成年限定的三圍、罩杯（bust_cm、waist_cm、hip_cm、bust_cup）；三圍與罩杯仍受 18 歲門檻限制。
+- outfit：穿著清單，每套有 id、name、occasion、garments、accessories、condition 與 since_chapter。
+- init：Profile 的初始值（dynamic_traits、abilities、health、stress、life_state、relationships、history、holding_resource、holding_knowledge、holding_secret、holding_items）；State 以它為基線，只存後來的差異。
 - skills：技能目錄，每項有 group 與連續遞增的 levels（等級與效果）。
 - desires：欲望強度 0..100；事件的標籤會與欲望的 eventTags 對分。
 - intimacy：性欲類型，含四軸（感官、交換、禁忌、展演）與三層（核心、反差、隱藏）；只描述心理傾向，不描述行為。

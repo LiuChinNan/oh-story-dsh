@@ -95,7 +95,7 @@ describe("schema consistency", () => {
         if (key === "properties" && child && typeof child === "object") {
           for (const [name, prop] of Object.entries(child)) {
             if (prop && typeof prop.description === "string" && /x-tag/.test(prop.description)) {
-              const ref = typeof prop.$ref === "string" ? prop.$ref.split("/").pop() : "";
+              const ref = typeof prop.$ref === "string" ? prop.$ref.split("/").pop() : (typeof prop.items?.$ref === "string" ? prop.items.$ref.split("/").pop() : "");
               if (!/XTagId$/.test(ref) && !allowed.has(id + " " + path + ".properties." + name)) {
                 findings.push(id + " " + path + ".properties." + name + " ref=" + (prop.$ref || prop.type));
               }

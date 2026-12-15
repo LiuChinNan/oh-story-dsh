@@ -3,5 +3,5 @@
   "$id": "oh-story/person-state/v1",
   "title": "Story Sim Person State",
   "description": "薄文件：形狀只在 core.schema.json 定義一次（PersonState），這裡只指向它。",
-  "$ref": "oh-story/core/v1#/$defs/PersonState"
+  "$ref": "oh-story/core/v1#/$defs/Character.State"
 }

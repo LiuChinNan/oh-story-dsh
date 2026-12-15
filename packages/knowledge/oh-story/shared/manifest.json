@@ -2,61 +2,25 @@
   "schemaVersion": 1,
   "assets": [
     {
-      "file": "scripts/layout.js",
+      "file": "references/data/core.schema.json",
       "consumers": [
+        "story",
         "story-assets",
         "story-bible",
+        "story-cover",
+        "story-deslop",
         "story-illustrate",
         "story-image-prompts",
         "story-import",
         "story-long-analyze",
+        "story-long-scan",
         "story-long-write",
         "story-proposal",
+        "story-publish",
         "story-review",
-        "story-short-write"
-      ]
-    },
-    {
-      "file": "scripts/adult.js",
-      "consumers": [
-        "story-bible"
-      ]
-    },
-    {
-      "file": "scripts/fs-safe.js",
-      "consumers": [
-        "story-long-write",
-        "story-proposal",
-        "story-bible"
-      ]
-    },
-    {
-      "file": "scripts/json-schema.js",
-      "consumers": [
-        "story-bible",
-        "story-long-write",
-        "story-proposal"
-      ]
-    },
-    {
-      "file": "scripts/x-tag.js",
-      "consumers": [
-        "story-bible",
-        "story-long-write"
-      ]
-    },
-    {
-      "file": "scripts/grant-condition.js",
-      "consumers": [
-        "story-long-write"
-      ]
-    },
-    {
-      "file": "scripts/book_lint.js",
-      "consumers": [
-        "story-import",
-        "story-long-write",
-        "story-review",
+        "story-setup",
+        "story-short-analyze",
+        "story-short-scan",
         "story-short-write"
       ]
     },
@@ -97,29 +61,6 @@
       ]
     },
     {
-      "file": "references/data/core.schema.json",
-      "consumers": [
-        "story",
-        "story-assets",
-        "story-bible",
-        "story-cover",
-        "story-deslop",
-        "story-illustrate",
-        "story-image-prompts",
-        "story-import",
-        "story-long-analyze",
-        "story-long-scan",
-        "story-long-write",
-        "story-proposal",
-        "story-publish",
-        "story-review",
-        "story-setup",
-        "story-short-analyze",
-        "story-short-scan",
-        "story-short-write"
-      ]
-    },
-    {
       "file": "references/data/knowledge.schema.json",
       "consumers": [
         "story-bible",
@@ -132,6 +73,21 @@
       "consumers": [
         "story-bible",
         "story-long-write"
+      ]
+    },
+    {
+      "file": "scripts/adult.js",
+      "consumers": [
+        "story-bible"
+      ]
+    },
+    {
+      "file": "scripts/book_lint.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review",
+        "story-short-write"
       ]
     },
     {
@@ -155,6 +111,58 @@
         "story-short-analyze",
         "story-short-scan",
         "story-short-write"
+      ]
+    },
+    {
+      "file": "scripts/fs-safe.js",
+      "consumers": [
+        "story-long-write",
+        "story-proposal",
+        "story-bible"
+      ]
+    },
+    {
+      "file": "scripts/grant-condition.js",
+      "consumers": [
+        "story-long-write"
+      ]
+    },
+    {
+      "file": "scripts/json-schema.js",
+      "consumers": [
+        "story-bible",
+        "story-long-write",
+        "story-proposal"
+      ]
+    },
+    {
+      "file": "scripts/layout.js",
+      "consumers": [
+        "story-assets",
+        "story-bible",
+        "story-illustrate",
+        "story-image-prompts",
+        "story-import",
+        "story-long-analyze",
+        "story-long-write",
+        "story-proposal",
+        "story-review",
+        "story-short-write"
+      ]
+    },
+    {
+      "file": "scripts/tracking_commit.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review"
+      ]
+    },
+    {
+      "file": "scripts/x-tag.js",
+      "consumers": [
+        "story-bible",
+        "story-long-write"
       ]
     }
   ]

@@ -31,7 +31,7 @@ const WATCHED = {
     "sections.identity.life_state",
     "sections.identity.age",
     "sections.identity.name",
-    "sections.adult.actor_age",
+    "sections.sexual",
     "sections.relations",
     "sections.arc",
   ],

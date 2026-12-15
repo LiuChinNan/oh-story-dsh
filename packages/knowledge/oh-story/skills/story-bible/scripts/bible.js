@@ -347,16 +347,11 @@ function checkBible(book) {
       const slug = document?.sections?.identity?.slug ?? document?.id ?? stem;
       // 個人狀態記的是當前章節的年齡；時間跳躍後可以大於 identity.age 的起點。
       const state = personalState(root, slug);
-      const adult = document?.sections?.adult;
-      if (adult !== undefined) {
-        const gate = adultContract.adultGate(adult);
-        if (gate?.adult_only !== true) {
-          findings.push({ rule: 'adult-minor', severity: 'error', path: entry.path, message: 'adult 設定必須 adult_only: true' });
-        } else {
-          const check = adultContract.adultAgeFindings(identityAge, state?.age);
-          for (const item of check.findings) {
-            findings.push({ rule: item.rule, severity: 'error', path: entry.path, message: item.message });
-          }
+      const sexual = document?.sections?.sexual;
+      if (sexual !== undefined) {
+        const check = adultContract.adultAgeFindings(identityAge, state?.age);
+        for (const item of check.findings) {
+          findings.push({ rule: item.rule, severity: 'error', path: entry.path, message: item.message });
         }
       }
       // 設定是作者宣告的基線，個人狀態是當前值；兩邊都有同一個量測時必須一致。
