@@ -2,6 +2,6 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "oh-story/catalog/v1",
   "title": "Story Sim Catalog",
-  "description": "薄文件：形狀只在 core.schema.json 定義一次（CatalogDocument），這裡只指向它。",
-  "$ref": "oh-story/core/v1#/$defs/CatalogDocument"
+  "description": "薄文件：形狀只在 core.schema.json 定義一次（Catalog.Document），這裡只指向它。",
+  "$ref": "oh-story/core/v1#/$defs/Catalog.Document"
 }

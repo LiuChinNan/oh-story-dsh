@@ -33,6 +33,7 @@
 - 一個概念一個詞；同義詞不算命名。
 - x-tag 身分：`XTagId` 是 16 位小寫十六進位；跨檔引用用 x-tag id，不用檔名或顯示名。多型引用用 `{kind, id}`，`id` 是目標自己的 id（需要時就是 x-tag id）。
 - 實體與詞彙分開：角色、派閥、場景、道具、文件這類實體的 `id` 是 x-tag，另有一個可讀的 `slug` 當檔名與顯示；特質、技能、慾望、親密 profile、事件模板、物種這類詞彙的 `id` 是 slug。欄位名照這個規則：`*_id` 指向實體，`*_slug` 指向詞彙。
+- 值為 x-tag 的欄位，鍵名必須是 id 或以 _id 結尾（例如 holder_ids、hidden_from_ids、item_id）；值為 slug 的欄位用 _slug 結尾。
 - x-tag 由 `x-tag.js` 的 `mintXTag(keyPath, slug)` 產生：種子是 `<JSON key path>$<slug>`，取 MD5 前 16 位小寫十六進位；撞號時以 `#2`、`#3` 重鑄。同一個 key path 與 slug 永遠得到同一個 id。
 
 歷史例外：`story-sim` 曾用 camelCase 並以 `x-naming-exception` 豁免。現已全部改成 snake_case，`$` 前綴的 Markdown bridge 鍵也改成 `md_*`，沒有命名例外。
@@ -43,7 +44,7 @@ Envelope 例外：`tracking-state`（`tracking/_tracking-state.json`）是外部
 
 共用定義在 `oh-story/core/v1`（來源 `shared/references/data/core.schema.json`）：
 
-- `Text`、`Identifier`、`Target`、`Ref`、`Notes`、`Rejection`、`Finding`、`Logline`、`Thread`、`RecentChapter`、`ChapterRef`、`TrackingHeader`、`Question`、`ChapterTime`、`OptionalChapterRef`、`Awareness`、`Visibility`、`StaticTrait`、`Wish`、`DynamicTrait`、`SkillEntry`、`ConditionEntry`、`JobEntry`、`FactionRoleEntry`、`StudentEntry`、`RelationKind`、`FactionStance`、`FactionRole`、`ClaimEntry`、`AversionEntry`、`PlaceEntry`、`Item`、`IntimacyLayers`、`RegionEntry`。
+- 例如 `Text`、`Identifier`、`Target`、`Ref`、`Notes`、`Awareness`、`Visibility`，以及帶 scope 的 `Character.*`、`Relation.*`、`Intimacy.*`、`Condition.*`、`Catalog.*`、`Volume.*`、`Sim.*`；完整清單以 schema 為準。
 
 另有兩個領域共用 schema：
 
@@ -91,7 +92,7 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 - 術語：不另建 kind；成人術語是 story-sim trait catalog 的一員，`group` 以 `adult:` 開頭，`name` 是日文顯示名，`id` 是穩定英文鍵。
 - 章節：`chapter-card` 的 `beats[].adult` 記術語與感官，`sections.adult` 記同意、高潮、事後與警告；`cast` 就是參與者，不另存第二份名單。
 
-可見性分兩級：每個 trait 都有一個粗粒度的 `visibility`（public／secret）；只有重要事實才進 `tracking-knowledge`／`tracking-secret` 的 n-m 名單（`holders`／`hidden_from`）。不要再加行內的 `visible_to` 或 `secret_traits` 陣列，那會是第三份表示。
+可見性分兩級：每個 trait 都有一個粗粒度的 `visibility`（public／secret）；只有重要事實才進 `tracking-knowledge`／`tracking-secret` 的 n-m 名單（`holder_ids`／`hidden_from_ids`）。不要再加行內的 `visible_to` 或 `secret_traits` 陣列，那會是第三份表示。
 
 硬門檻有兩層：書級 `adult_profile.adult_only: true`，以及 `story-bible check` 與 `story-sim` 的 `adult-minor`／`adult-age-mismatch`（年齡取個人狀態，其次 identity，必須 >= 18）。所有涉及親密的角色都是成年虛構角色。
 

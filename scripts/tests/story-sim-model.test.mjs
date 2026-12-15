@@ -57,7 +57,7 @@ describe("story-sim catalog schema", () => {
   const defs = universalSchema.$defs;
 
   it("is a thin $ref into the universal schema", () => {
-    assert.equal(schema.$ref, "oh-story/core/v1#/$defs/CatalogDocument");
+    assert.equal(schema.$ref, "oh-story/core/v1#/$defs/Catalog.Document");
     assert.equal(schema.$defs, undefined);
   });
 
@@ -69,9 +69,9 @@ describe("story-sim catalog schema", () => {
       }
       return out;
     };
-    const envelope = resolved(defs.CatalogEnvelope);
-    assert.equal(defs.CatalogSchemaVersion.const, 1);
-    assert.equal(envelope.schema_version.$ref, "#/$defs/CatalogSchemaVersion");
+    const envelope = resolved(defs["Catalog.Envelope"]);
+    assert.equal(defs["Catalog.SchemaVersion"].const, 1);
+    assert.equal(envelope.schema_version.$ref, "#/$defs/Catalog.SchemaVersion");
     assert.equal(envelope.note.type, "string");
     assert.deepEqual(
       [...envelope.kind.enum].sort(),
@@ -178,11 +178,11 @@ describe("story-sim universal schema", () => {
     assert.deepEqual(intimacyDefs(catalog.schema), []);
     assert.deepEqual(intimacyDefs(personSchema), []);
     assert.deepEqual(intimacyDefs(universalSchema), [
-      "IntimacyAxis",
+      "Intimacy.Axis",
+      "Intimacy.Layers",
+      "Intimacy.Profile",
+      "Intimacy.State",
       "IntimacyDocument",
-      "IntimacyLayers",
-      "IntimacyProfile",
-      "IntimacyState",
     ]);
   });
 
@@ -267,7 +267,7 @@ describe("story-sim volume plan", () => {
   });
 
   it("is part of the VolumePlan schema contract", () => {
-    const def = universalSchema.$defs.VolumePlan;
+    const def = universalSchema.$defs["Volume.Plan"];
     assert.ok(def.required.includes("start_month"));
     assert.equal(def.properties.start_month.$ref, "#/$defs/Month");
     assert.equal(universalSchema.$defs.Month.minimum, 1);

@@ -15,24 +15,24 @@
       "pattern": "^[0-9a-f]{16}$",
       "description": "16 位小寫十六進位的 x-tag 身分；跨檔引用用它，不用檔名或顯示名。"
     },
-    "GrantCondition": {
+    "Condition.Grant": {
       "description": "授予條件：all／any／not 的遞迴組合，或一個 fact 比較。",
       "oneOf": [
         {
-          "$ref": "#/$defs/GrantConditionAll"
+          "$ref": "#/$defs/Condition.GrantAll"
         },
         {
-          "$ref": "#/$defs/GrantConditionAny"
+          "$ref": "#/$defs/Condition.GrantAny"
         },
         {
-          "$ref": "#/$defs/GrantConditionNot"
+          "$ref": "#/$defs/Condition.GrantNot"
         },
         {
-          "$ref": "#/$defs/GrantPredicate"
+          "$ref": "#/$defs/Condition.Predicate"
         }
       ]
     },
-    "GrantConditionAll": {
+    "Condition.GrantAll": {
       "type": "object",
       "required": [
         "all"
@@ -44,13 +44,13 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "#/$defs/GrantCondition"
+            "$ref": "#/$defs/Condition.Grant"
           },
           "description": "子條件清單，全部都要成立。"
         }
       }
     },
-    "GrantConditionAny": {
+    "Condition.GrantAny": {
       "type": "object",
       "required": [
         "any"
@@ -62,13 +62,13 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "#/$defs/GrantCondition"
+            "$ref": "#/$defs/Condition.Grant"
           },
           "description": "子條件清單，任一成立即可。"
         }
       }
     },
-    "GrantConditionNot": {
+    "Condition.GrantNot": {
       "type": "object",
       "required": [
         "not"
@@ -77,12 +77,12 @@
       "description": "子條件不成立。",
       "properties": {
         "not": {
-          "$ref": "#/$defs/GrantCondition",
+          "$ref": "#/$defs/Condition.Grant",
           "description": "要被否定的條件。"
         }
       }
     },
-    "GrantPredicate": {
+    "Condition.Predicate": {
       "type": "object",
       "required": [
         "field",
@@ -197,6 +197,22 @@
         "notes": {
           "$ref": "#/$defs/Notes",
           "description": "作者留下的備註，也是未對應內容的落腳處。"
+        },
+        "holder_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/XTagId"
+          },
+          "uniqueItems": true,
+          "description": "知道這個事實的角色的 x-tag。"
+        },
+        "hidden_from_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/XTagId"
+          },
+          "uniqueItems": true,
+          "description": "被隱瞞的角色的 x-tag。"
         }
       }
     },
@@ -297,7 +313,7 @@
         }
       }
     },
-    "RecentChapter": {
+    "Chapter.Recent": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -315,7 +331,7 @@
         }
       }
     },
-    "ChapterRef": {
+    "Chapter.Ref": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -379,7 +395,7 @@
         }
       }
     },
-    "ChapterTime": {
+    "Chapter.Time": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -393,7 +409,7 @@
         }
       }
     },
-    "OptionalChapterRef": {
+    "Chapter.OptionalRef": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -690,7 +706,7 @@
       ],
       "unevaluatedProperties": false
     },
-    "RelationKind": {
+    "Relation.Kind": {
       "enum": [
         "family",
         "romance",
@@ -908,7 +924,7 @@
       ],
       "unevaluatedProperties": false
     },
-    "IntimacyLayers": {
+    "Intimacy.Layers": {
       "type": "object",
       "description": "三層個性：核心、反差、隱藏開關，值是軸向 id。",
       "additionalProperties": false,
@@ -1037,13 +1053,13 @@
       "description": "文件類別。每個分支都以必填欄位互斥；正文邊界由 ManuscriptDocument 明示：正文是 Markdown，不轉成 JSON。",
       "oneOf": [
         {
-          "$ref": "#/$defs/CatalogDocument"
+          "$ref": "#/$defs/Catalog.Document"
         },
         {
           "$ref": "#/$defs/Character.State"
         },
         {
-          "$ref": "#/$defs/VolumePlan"
+          "$ref": "#/$defs/Volume.Plan"
         },
         {
           "$ref": "#/$defs/SettingsLog"
@@ -1068,12 +1084,12 @@
         }
       ]
     },
-    "CatalogSchemaVersion": {
+    "Catalog.SchemaVersion": {
       "const": 1,
       "description": "文件格式版本；目前所有 story-sim 文件都是 1。"
     },
-    "CatalogEnvelope": {
-      "description": "catalog 檔的共同信封：schemaVersion、kind 與可選 note；kind 決定 CatalogDocument 的哪一個分支成立。",
+    "Catalog.Envelope": {
+      "description": "catalog 檔的共同信封：schemaVersion、kind 與可選 note；kind 決定 Catalog.Document 的哪一個分支成立。",
       "allOf": [
         {
           "$ref": "#/$defs/Period"
@@ -1081,7 +1097,7 @@
       ],
       "properties": {
         "schema_version": {
-          "$ref": "#/$defs/CatalogSchemaVersion",
+          "$ref": "#/$defs/Catalog.SchemaVersion",
           "description": "資料契約的版本，讀取端據此判斷相容。"
         },
         "kind": {
@@ -1139,7 +1155,7 @@
       },
       "additionalProperties": true
     },
-    "IntimacyAxis": {
+    "Intimacy.Axis": {
       "type": "object",
       "description": "性慾類型的四軸之一（感官、交換、禁忌、展演）；只描述心理傾向，不描述行為。",
       "required": [
@@ -1165,7 +1181,7 @@
         }
       }
     },
-    "IntimacyProfile": {
+    "Intimacy.Profile": {
       "type": "object",
       "description": "性慾類型檔案（intimacy-profiles.json 的 profiles 項目）。",
       "required": [
@@ -1198,7 +1214,7 @@
         }
       }
     },
-    "IntimacyState": {
+    "Intimacy.State": {
       "description": "角色的性慾類型狀態；profile 必須在 intimacy-profiles.json，且角色必須年滿 18 歲（由程式硬擋）。null 表示未設定。",
       "oneOf": [
         {
@@ -1225,7 +1241,7 @@
               }
             },
             "layers": {
-              "$ref": "#/$defs/IntimacyLayers",
+              "$ref": "#/$defs/Intimacy.Layers",
               "description": "一個概念的分層，例如表面、對照與隱藏。"
             },
             "profile_slug": {
@@ -1322,7 +1338,7 @@
         }
       }
     },
-    "SimEventOption": {
+    "Sim.EventOption": {
       "type": "object",
       "required": [
         "id",
@@ -1350,7 +1366,7 @@
         }
       }
     },
-    "SimEvent": {
+    "Sim.Event": {
       "type": "object",
       "required": [
         "id",
@@ -1393,7 +1409,7 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "#/$defs/SimEventOption"
+            "$ref": "#/$defs/Sim.EventOption"
           },
           "description": "多個可選項，讓同一事件有不同走法。"
         }
@@ -1513,7 +1529,7 @@
           "description": "月中的第幾日，與 month、year 一起定位。"
         },
         "window": {
-          "$ref": "#/$defs/MonthWindow",
+          "$ref": "#/$defs/Month.Window",
           "description": "可發生的時間窗，含起訖月。"
         },
         "tags": {
@@ -1599,14 +1615,14 @@
         "grant_conditions": {
           "type": "object",
           "additionalProperties": {
-            "$ref": "#/$defs/GrantCondition"
+            "$ref": "#/$defs/Condition.Grant"
           },
           "description": "以特質 id 為鍵的授予條件；沒有條件的特質照常授予，條件不成立時不授予。"
         },
         "titles": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/FactionTitle"
+            "$ref": "#/$defs/Faction.Title"
           },
           "description": "派閥的職位階梯；加入派系時照 hierarchy 排列。"
         },
@@ -1714,12 +1730,12 @@
           "description": "關係的最少數量門檻。"
         },
         "expr": {
-          "$ref": "#/$defs/GrantCondition",
+          "$ref": "#/$defs/Condition.Grant",
           "description": "通用條件式：以 field／op／expected 描述事實比較，可用 all／any／not 組合；與具名條件同時存在時全部都要成立。"
         }
       }
     },
-    "MonthWindow": {
+    "Month.Window": {
       "type": "object",
       "required": [
         "month_start",
@@ -1737,7 +1753,7 @@
         }
       }
     },
-    "CatalogDocument": {
+    "Catalog.Document": {
       "description": "catalog 檔的 union；kind 決定分支。",
       "oneOf": [
         {
@@ -1781,7 +1797,7 @@
     "TraitsDocument": {
       "allOf": [
         {
-          "$ref": "#/$defs/CatalogEnvelope"
+          "$ref": "#/$defs/Catalog.Envelope"
         }
       ],
       "properties": {
@@ -1805,7 +1821,7 @@
     "SkillsDocument": {
       "allOf": [
         {
-          "$ref": "#/$defs/CatalogEnvelope"
+          "$ref": "#/$defs/Catalog.Envelope"
         }
       ],
       "properties": {
@@ -1829,7 +1845,7 @@
     "EventsDocument": {
       "allOf": [
         {
-          "$ref": "#/$defs/CatalogEnvelope"
+          "$ref": "#/$defs/Catalog.Envelope"
         }
       ],
       "properties": {
@@ -1840,7 +1856,7 @@
         "events": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/SimEvent"
+            "$ref": "#/$defs/Sim.Event"
           },
           "description": "事件清單，通常是排程或歷史的投影。"
         }
@@ -1853,7 +1869,7 @@
     "DecisionsDocument": {
       "allOf": [
         {
-          "$ref": "#/$defs/CatalogEnvelope"
+          "$ref": "#/$defs/Catalog.Envelope"
         }
       ],
       "properties": {
@@ -1877,7 +1893,7 @@
     "DesiresDocument": {
       "allOf": [
         {
-          "$ref": "#/$defs/CatalogEnvelope"
+          "$ref": "#/$defs/Catalog.Envelope"
         }
       ],
       "properties": {
@@ -1901,7 +1917,7 @@
     "IntimacyDocument": {
       "allOf": [
         {
-          "$ref": "#/$defs/CatalogEnvelope"
+          "$ref": "#/$defs/Catalog.Envelope"
         },
         {
           "$ref": "#/$defs/AdultGate"
@@ -1915,14 +1931,14 @@
         "axes": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/IntimacyAxis"
+            "$ref": "#/$defs/Intimacy.Axis"
           },
           "description": "多個軸線，例如親密度的感官、交換、禁忌與展演四軸。"
         },
         "profiles": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/IntimacyProfile"
+            "$ref": "#/$defs/Intimacy.Profile"
           },
           "description": "多份設定檔，通常依 id 查詢。"
         }
@@ -1936,7 +1952,7 @@
     "CalendarDocument": {
       "allOf": [
         {
-          "$ref": "#/$defs/CatalogEnvelope"
+          "$ref": "#/$defs/Catalog.Envelope"
         }
       ],
       "properties": {
@@ -1960,7 +1976,7 @@
     "FactionsDocument": {
       "allOf": [
         {
-          "$ref": "#/$defs/CatalogEnvelope"
+          "$ref": "#/$defs/Catalog.Envelope"
         }
       ],
       "properties": {
@@ -2000,7 +2016,7 @@
       "additionalProperties": false,
       "properties": {
         "schema_version": {
-          "$ref": "#/$defs/CatalogSchemaVersion",
+          "$ref": "#/$defs/Catalog.SchemaVersion",
           "description": "資料契約的版本，讀取端據此判斷相容。"
         },
         "character_slug": {
@@ -2074,7 +2090,7 @@
                 "description": "多個鉤子，通常分章首、章尾與段落內。"
               },
               "kind": {
-                "$ref": "#/$defs/RelationKind",
+                "$ref": "#/$defs/Relation.Kind",
                 "description": "關係種類，決定 attitude 的意義。"
               },
               "alliance": {
@@ -2109,11 +2125,11 @@
                 }
               },
               "intimacy": {
-                "$ref": "#/$defs/RelationIntimacy",
+                "$ref": "#/$defs/Relation.Intimacy",
                 "description": "這段關係裡的親密程度；成年人限定。"
               },
               "target_character_slug": {
-                "$ref": "#/$defs/XTagId",
+                "$ref": "#/$defs/Slug",
                 "description": "關係指向的角色 slug，寫成邏輯身分而不是名字或路徑。"
               }
             }
@@ -2184,7 +2200,7 @@
           "description": "目前的存續狀態：在場、轉學、遠行、死亡或退場。"
         },
         "life_changed_at": {
-          "$ref": "#/$defs/ChapterTime",
+          "$ref": "#/$defs/Chapter.Time",
           "description": "存續狀態改變的章與故事時間。"
         },
         "sexual": {
@@ -2202,7 +2218,7 @@
         }
       }
     },
-    "VolumeSlot": {
+    "Volume.Slot": {
       "description": "卷綱的一格；eventId 為 null 表示空格。",
       "allOf": [
         {
@@ -2343,7 +2359,7 @@
       ],
       "unevaluatedProperties": false
     },
-    "VolumePlan": {
+    "Volume.Plan": {
       "type": "object",
       "description": "一卷的事件排程（plan init 的輸出）；slots 固定 12 格，由程式檢查。",
       "required": [
@@ -2358,7 +2374,7 @@
       "additionalProperties": false,
       "properties": {
         "schema_version": {
-          "$ref": "#/$defs/CatalogSchemaVersion",
+          "$ref": "#/$defs/Catalog.SchemaVersion",
           "description": "資料契約的版本，讀取端據此判斷相容。"
         },
         "volume": {
@@ -2386,7 +2402,7 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "#/$defs/VolumeSlot"
+            "$ref": "#/$defs/Volume.Slot"
           },
           "description": "排程的格位，例如一卷十二格的事件位置。"
         },
@@ -2414,7 +2430,7 @@
         "$ref": "#/$defs/JsonDocument"
       }
     },
-    "TimelineDate": {
+    "Timeline.Date": {
       "type": "object",
       "description": "年、月、日的日期分解；字串日期一律用 YYYY-MM-DD（見 date）。",
       "required": [
@@ -2439,7 +2455,7 @@
         }
       }
     },
-    "TimelineItem": {
+    "Timeline.Item": {
       "type": "object",
       "description": "聚合時間線的一列；refs 指向來源設定條目（<domain>#<id>）。",
       "required": [
@@ -2485,7 +2501,7 @@
       "description": ".story/settings-log/timeline.json：所有設定領域的聚合時間線，依日期、領域、id 排序。",
       "minItems": 1,
       "items": {
-        "$ref": "#/$defs/TimelineItem"
+        "$ref": "#/$defs/Timeline.Item"
       }
     },
     "CandidateMetadata": {
@@ -2970,7 +2986,7 @@
     "PlacesDocument": {
       "allOf": [
         {
-          "$ref": "#/$defs/CatalogEnvelope"
+          "$ref": "#/$defs/Catalog.Envelope"
         }
       ],
       "properties": {
@@ -3056,7 +3072,7 @@
     "ItemsDocument": {
       "allOf": [
         {
-          "$ref": "#/$defs/CatalogEnvelope"
+          "$ref": "#/$defs/Catalog.Envelope"
         }
       ],
       "properties": {
@@ -3110,7 +3126,7 @@
         "grant_conditions": {
           "type": "object",
           "additionalProperties": {
-            "$ref": "#/$defs/GrantCondition"
+            "$ref": "#/$defs/Condition.Grant"
           },
           "description": "以特質 id 為鍵的授予條件；沒有條件的特質照常授予，條件不成立時不授予。"
         }
@@ -3119,7 +3135,7 @@
     "SpeciesDocument": {
       "allOf": [
         {
-          "$ref": "#/$defs/CatalogEnvelope"
+          "$ref": "#/$defs/Catalog.Envelope"
         }
       ],
       "properties": {
@@ -3140,7 +3156,7 @@
       ],
       "additionalProperties": true
     },
-    "RelationIntimacy": {
+    "Relation.Intimacy": {
       "description": "兩人之間的親密程度與分層；只描述成年虛構角色。",
       "allOf": [
         {
@@ -3162,7 +3178,7 @@
           "description": "四軸數值，鍵是軸向 id。"
         },
         "layers": {
-          "$ref": "#/$defs/IntimacyLayers",
+          "$ref": "#/$defs/Intimacy.Layers",
           "description": "核心、反差與隱藏三層。"
         },
         "intimacy_profile_slug": {
@@ -3172,7 +3188,7 @@
       },
       "unevaluatedProperties": false
     },
-    "RelationEdge": {
+    "Relation.Edge": {
       "allOf": [
         {
           "$ref": "#/$defs/Period"
@@ -3193,7 +3209,7 @@
           "description": "目標、終點或關係的另一端。"
         },
         "kind": {
-          "$ref": "oh-story/core/v1#/$defs/RelationKind",
+          "$ref": "oh-story/core/v1#/$defs/Relation.Kind",
           "description": "關係種類，和角色狀態裡的 kind 共用同一組值。"
         },
         "attitude": {
@@ -3208,7 +3224,7 @@
       ],
       "unevaluatedProperties": false
     },
-    "RelationDocument": {
+    "Relation.Document": {
       "type": "object",
       "additionalProperties": true,
       "required": [
@@ -3253,7 +3269,7 @@
             "edges": {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/RelationEdge"
+                "$ref": "#/$defs/Relation.Edge"
               },
               "description": "關係圖的邊，每一條要有 id、兩端與關係類型。"
             },
@@ -3803,7 +3819,7 @@
     "ScalesDocument": {
       "allOf": [
         {
-          "$ref": "#/$defs/CatalogEnvelope"
+          "$ref": "#/$defs/Catalog.Envelope"
         }
       ],
       "properties": {
@@ -3824,7 +3840,7 @@
       ],
       "additionalProperties": true
     },
-    "FactionTitle": {
+    "Faction.Title": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -4254,17 +4270,17 @@
           "minLength": 1,
           "description": "事實 id。"
         },
-        "hidden_from": {
+        "stakes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "曝光會失去什麼。"
+        },
+        "hidden_from_ids": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/XTagId"
           },
           "description": "被隱瞞對象的 x-tag。"
-        },
-        "stakes": {
-          "type": "string",
-          "minLength": 1,
-          "description": "曝光會失去什麼。"
         }
       }
     },
@@ -4328,7 +4344,7 @@
         "relationships": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/RelationEdge"
+            "$ref": "#/$defs/Relation.Edge"
           },
           "description": "初始關係。"
         },
@@ -4426,7 +4442,7 @@
       "description": "分析或匯入產生的角色狀態變更清單，可重播成 personal state。",
       "properties": {
         "schema_version": {
-          "$ref": "#/$defs/CatalogSchemaVersion",
+          "$ref": "#/$defs/Catalog.SchemaVersion",
           "description": "資料契約的版本。"
         },
         "kind": {
@@ -4453,11 +4469,11 @@
           "description": "這條線索的一句話摘要。"
         },
         "opened_at": {
-          "$ref": "#/$defs/ChapterRef",
+          "$ref": "#/$defs/Chapter.Ref",
           "description": "這條線開始的時間或章節。"
         },
         "due": {
-          "$ref": "#/$defs/OptionalChapterRef",
+          "$ref": "#/$defs/Chapter.OptionalRef",
           "description": "期限或預定完成的章，用來排事件與提醒。"
         }
       }

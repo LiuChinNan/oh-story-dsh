@@ -104,6 +104,7 @@ Status: Implemented
 - `action`：動作，由所在文件的 enum 限定。
 - `effects`：效果，由所在文件的 Effects 型別限定。
 - `$defs` 的 `<Scope>.<Local>` 形式（例如 `Character.Dramaturgy`、`ChapterCard.Beat`）：scope namespace 例外。L002 允許一個點，其他命名規則照舊。
+- x-tag 值的鍵名規則：id 或 *_id；slug 值用 *_slug。由值型別決定鍵名，不是由所在文件決定。
 
 ## Consequences
 

@@ -151,3 +151,6 @@ Stick following `story-*` skill and it's reference file spec, especially `story-
 - 輕量原則：CK3 只作鍵名參考，不引入遊戲資料庫，不做回合模擬或勝負判定；數值只影響提示與排序。
 - 安全邊界：涉及親密的角色一律成年，由 linter 硬擋，不只靠提示詞。
 
+Per session to ask me to allow:
+- you can start one and only one @fixer with `strata-win/local` model, not `strata/local` anymore to help you implement. and watch it to continue dispatch jobs after it previous job done. don't make it stop.
+And then you inline to implement.

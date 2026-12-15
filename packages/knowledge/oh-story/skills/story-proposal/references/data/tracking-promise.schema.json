@@ -46,7 +46,7 @@
         "updated_at": {
           "allOf": [
             {
-              "$ref": "oh-story/core/v1#/$defs/ChapterRef"
+              "$ref": "oh-story/core/v1#/$defs/Chapter.Ref"
             }
           ],
           "description": "最後一次更新這個條目的章。"

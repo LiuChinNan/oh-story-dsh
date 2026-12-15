@@ -174,12 +174,12 @@ function parseApply(apply, label) {
   if (!APPLY_TARGETS.includes(targetKind)) {
     throw new SettingsCompileError(label + ' apply.target_kind 必須是 ' + APPLY_TARGETS.join('/') + '：' + String(targetKind));
   }
-  for (const field of ['id', 'trait']) {
+  for (const field of ['id', 'trait_id']) {
     if (!isXTagId(apply[field])) {
       throw new SettingsCompileError(label + ' apply.' + field + ' 必須是 16 位小寫 x-tag id：' + String(apply[field]));
     }
   }
-  const parsed = { target_kind: targetKind, id: apply.id, trait: apply.trait };
+  const parsed = { target_kind: targetKind, id: apply.id, trait: apply.trait_id };
   if (apply.when !== undefined) {
     if (!isObject(apply.when)) throw new SettingsCompileError(label + ' apply.when 必須是物件');
     parsed.when = apply.when;

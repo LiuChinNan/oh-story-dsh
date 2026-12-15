@@ -1020,3 +1020,11 @@ impl.Bind(ref.invariant("book_artifacts_validate_or_fail")) {
 impl.Bind(ref.invariant("tracking_state_valid_before_prose")) {
     verified_by = [impl.file("packages/dsh-plugin/tests/native-hooks.test.ts")]
 }
+
+ael.Invariant("state_is_a_rebuildable_projection") {
+    category = "consistency"
+    scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
+    title = "State is a projection"
+    statement = "Personal state carries through_chapter and profile_revision; when the revision does not match the profile, it is rebuilt from the profile and the chapter-ordered deltas instead of patched."
+    description = "Implemented by story-sim.js profileRevision, deriveSettings and snapshotPerson; the snapshot CLI recomputes age_at_chapter and is_adult instead of storing them."
+}

@@ -62,7 +62,7 @@
           "description": "這個命題在故事世界裡是真是假；false 表示它是一個流傳的錯誤說法。"
         },
         "established_at": {
-          "$ref": "oh-story/core/v1#/$defs/ChapterTime",
+          "$ref": "oh-story/core/v1#/$defs/Chapter.Time",
           "description": "這個事實首次成立或被作者確認的時間點。"
         },
         "secret": {
@@ -91,7 +91,7 @@
           "description": "指向的事實 id。"
         },
         "learned_at": {
-          "$ref": "oh-story/core/v1#/$defs/ChapterTime",
+          "$ref": "oh-story/core/v1#/$defs/Chapter.Time",
           "description": "持有者得知或改變認知的時間點。"
         },
         "learned_from": {

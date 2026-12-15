@@ -29,7 +29,7 @@
       "additionalProperties": false,
       "properties": {
         "at": {
-          "$ref": "oh-story/core/v1#/$defs/ChapterTime",
+          "$ref": "oh-story/core/v1#/$defs/Chapter.Time",
           "description": "事件或知識發生的位置，通常是章節加上故事時間。"
         },
         "participants": {
@@ -62,7 +62,7 @@
         "updated_at": {
           "allOf": [
             {
-              "$ref": "oh-story/core/v1#/$defs/ChapterRef"
+              "$ref": "oh-story/core/v1#/$defs/Chapter.Ref"
             }
           ],
           "description": "最後一次更新這個條目的章。"

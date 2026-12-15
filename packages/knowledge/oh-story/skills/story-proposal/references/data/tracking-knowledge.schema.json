@@ -53,7 +53,7 @@
           "description": "支持這個認知的章節或文件。"
         },
         "learned_at": {
-          "$ref": "oh-story/core/v1#/$defs/ChapterTime",
+          "$ref": "oh-story/core/v1#/$defs/Chapter.Time",
           "description": "角色得知某件事的時間點，通常包含章與故事時間。"
         },
         "learned_from": {

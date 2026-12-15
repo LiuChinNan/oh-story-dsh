@@ -56,7 +56,7 @@
         "recent_chapters": {
           "type": "array",
           "items": {
-            "$ref": "oh-story/core/v1#/$defs/RecentChapter"
+            "$ref": "oh-story/core/v1#/$defs/Chapter.Recent"
           },
           "description": "最近幾章的摘要，讓續寫不用重讀全文。"
         },

@@ -175,7 +175,7 @@
       "required": [
         "target_kind",
         "id",
-        "trait"
+        "trait_id"
       ],
       "description": "效果的結構化套用：目標類別、目標 x-tag id、特質 x-tag id。",
       "properties": {
@@ -191,13 +191,13 @@
           "$ref": "#/$defs/Concept.XTagId",
           "description": "目標的 x-tag id。"
         },
-        "trait": {
-          "$ref": "#/$defs/Concept.XTagId",
-          "description": "要套用的特質 x-tag id。"
-        },
         "when": {
           "$ref": "#/$defs/Concept.GrantCondition",
           "description": "套用條件：成立才把 trait 套到目標；不成立時只保留效果文字。"
+        },
+        "trait_id": {
+          "$ref": "#/$defs/Concept.XTagId",
+          "description": "要套用的特質 x-tag id。"
         }
       }
     },

@@ -4,7 +4,7 @@
   "title": "relationship map document",
   "allOf": [
     {
-      "$ref": "oh-story/core/v1#/$defs/RelationDocument"
+      "$ref": "oh-story/core/v1#/$defs/Relation.Document"
     },
     {
       "additionalProperties": true,

@@ -131,7 +131,7 @@
           "description": "被合併進哪個派閥，解體時為空。"
         },
         "standing_changed_at": {
-          "$ref": "oh-story/core/v1#/$defs/ChapterTime",
+          "$ref": "oh-story/core/v1#/$defs/Chapter.Time",
           "description": "派閥狀態改變的章與故事時間。"
         }
       }

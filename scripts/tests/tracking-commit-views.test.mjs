@@ -38,6 +38,31 @@ describe("tracking commit views", () => {
     }
   });
 
+  it("renders secret holder lists as x-tag ids, never Ref strings", () => {
+    const state = trackingCommit.loadState(BOOK);
+    const views = trackingCommit.renderViews(state);
+    const xTag = /^[0-9a-f]{16}$/;
+    const offending = [];
+    const collect = (node, where) => {
+      if (Array.isArray(node)) { node.forEach((item, index) => collect(item, `${where}[${index}]`)); return; }
+      if (node === null || typeof node !== "object") return;
+      for (const [key, child] of Object.entries(node)) {
+        if (key === "holder_ids" || key === "hidden_from_ids") {
+          const values = Array.isArray(child) ? child : [child];
+          for (const [index, value] of values.entries()) {
+            if (typeof value !== "string" || !xTag.test(value)) offending.push(`${where}.${key}[${index}]=${JSON.stringify(value)}`);
+          }
+        }
+        collect(child, `${where}.${key}`);
+      }
+    };
+    for (const [relative, text] of Object.entries(views)) {
+      if (!relative.endsWith(".json")) continue;
+      collect(JSON.parse(text), relative);
+    }
+    assert.deepEqual(offending, [], `holder_ids／hidden_from_ids 必須是 16 位十六進位 x-tag，找到：${offending.join(", ")}`);
+  });
+
   it("trusts only entry files the commit writer produced", () => {
     const book = mkdtempSync(join(tmpdir(), "tracking-commit-"));
     try {

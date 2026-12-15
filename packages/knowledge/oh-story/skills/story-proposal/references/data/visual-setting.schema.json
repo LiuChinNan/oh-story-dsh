@@ -125,7 +125,7 @@
           "description": "物件或場景的完好程度：完好、受損或已毀。"
         },
         "changed_at": {
-          "$ref": "oh-story/core/v1#/$defs/ChapterTime",
+          "$ref": "oh-story/core/v1#/$defs/Chapter.Time",
           "description": "變更發生的章與故事時間。"
         }
       }

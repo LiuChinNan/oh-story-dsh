@@ -46,7 +46,7 @@ function concept(over = {}) {
         text: "氏族主母位階受三要素影響。",
         awareness: "known",
         visibility: "secret",
-        apply: { target_kind: "character", id: "fedcba9876543210", trait: "0011223344556677" },
+        apply: { target_kind: "character", id: "fedcba9876543210", trait_id: "0011223344556677" },
       }],
     }],
     current_proposal: [{ active_from: "2029-05", active_until: "2029-06", effects: [{ text: "候選效果" }] }],
@@ -132,7 +132,7 @@ describe("settings-compile compile", () => {
           apply: {
             target_kind: "character",
             id: target,
-            trait,
+            trait_id: trait,
             when: { all: [{ field: "gender", op: "eq", expected: "female" }, { field: "age", op: "gt", expected: 20 }] },
           },
         }],
@@ -168,7 +168,7 @@ describe("settings-compile compile", () => {
       accepted_items: [{
         active_from: "2029-04-01",
         active_until: "9999",
-        effects: [{ text: "得到特質", apply: { target_kind: "character", id: "fedcba9876543210", trait: "0011223344556677", when: { field: "height", op: "gt", expected: 160 } } }],
+        effects: [{ text: "得到特質", apply: { target_kind: "character", id: "fedcba9876543210", trait_id: "0011223344556677", when: { field: "height", op: "gt", expected: 160 } } }],
       }],
       current_proposal: [],
       rejected_items: [],
