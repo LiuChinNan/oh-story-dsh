@@ -75,7 +75,10 @@
     "audit:naming": "node scripts/audit-schema-naming.mjs",
     "audit:naming:json": "node scripts/audit-schema-naming.mjs --json",
     "test:schema-consistency": "node --test scripts/tests/schema-consistency.test.mjs",
-    "test:ael": "ael check --strict --depth"
+    "test:ael": "ael check --strict --depth",
+    "ael:map": "ael map",
+    "ael:contract": "ael contract",
+    "ael:check": "ael check --strict --depth"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
