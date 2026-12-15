@@ -1,0 +1,1022 @@
+# Ownership-only draft of the oh-story-dsh architecture spec.
+# Deepening (forbids, anchors, operations, states, flows, invariants, decisions) is a later pass.
+#
+# Intent sources read for this draft: AGENTS.md, docs/ARCHITECTURE.md, docs/DATA-CONTRACT.md,
+# CONTRIBUTING.md, README.md, package.json scripts, pnpm-workspace.yaml,
+# .github/workflows/{ci,release,real-provider,upstream-updates}.yml,
+# packages/dsh-plugin/package.json (exports + dsh.bundle), packages/knowledge/oh-story/manifest.json.
+
+import ael
+import ael.impl
+import ael.ref
+
+# ---------------------------------------------------------------------------
+# Product package: the single published artifact @oh-story/dsh
+# ---------------------------------------------------------------------------
+
+ael.Component("dsh_plugin_bundle") {
+    runtime = "cordis_plugin_package"
+    title = "DSH Plugin Package"
+    statement = "The one published package @oh-story/dsh: its Host and Browser entry exports and the DSH bundle patch are the product boundary DSH loads."
+    rationale = "docs/ARCHITECTURE.md and docs/RELEASING.md describe one product package with a Host entry and a Browser entry; everything else in the repo is not shipped as runtime code."
+}
+
+ael.Component("dsh_host_adapter") {
+    parent = ref.component("dsh_plugin_bundle")
+    runtime = "dsh_host_process"
+    title = "DSH Host Adapter"
+    statement = "Registers the plugin's Host-side contributions to DeepSeek Harness: Skill and Role providers, the oh_story_role and oh_story_bundled_reference tools, prose hooks, and the Session-scoped workspace routes."
+    rationale = "docs/ARCHITECTURE.md 'Host entry' lists exactly these five contributions; DSH owns agents, sessions, models and permissions, so this adapter only registers and forwards."
+    implements = [ref.interface("workbench_http_api"), ref.interface("role_tool_api")]
+    satisfies = [ref.requirement("workbench_editor_api"), ref.requirement("role_activation_tool")]
+    preserves = [ref.invariant("creative_paths_confined"), ref.invariant("prose_requires_outline_or_import"), ref.invariant("chapter_extractor_write_fenced"), ref.invariant("bundled_reference_pinned")]
+    forbids = [
+        ael.Forbid(ref.component("creative_workbench")) {
+            reason = "The Host entry runs in the DSH host process; the Browser entry imports react-dom and DOM code, which must never load there. The intended edge is client -> host, not the reverse."
+        },
+        ael.Forbid(ref.component("product_harness")) {
+            reason = "Runtime code must not import build, smoke-test or release scripts; the harness depends on the plugin at build time, never the reverse."
+        }
+    ]
+}
+
+ael.Component("creative_workbench") {
+    parent = ref.component("dsh_plugin_bundle")
+    runtime = "dsh_browser_web"
+    title = "Creative Workbench Browser Entry"
+    statement = "Renders the Session-scoped creative workbench through DSH Browser slots: file tree, editor and Markdown/JSONL preview, live file following, welcome guide and workbench settings."
+    rationale = "docs/ARCHITECTURE.md 'Browser entry' names the four registered slots and the creative-file presence rule; the workbench never becomes a second source of project state."
+    consumes = [ref.interface("workbench_http_api")]
+    preserves = [ref.invariant("creative_paths_confined"), ref.invariant("markdown_preview_safe"), ref.invariant("live_mutation_preview_is_conservative")]
+    forbids = [
+        ael.Forbid(ref.component("product_harness")) {
+            reason = "The Browser entry ships as lib/client.js; importing build, smoke or release scripts would pull Node-only harness code into the shipped client bundle."
+        }
+    ]
+    uses = [
+        ael.Use(ref.component("dsh_host_adapter")) {
+            purpose = "Reuses the Host's creative-path and story-flow contract modules so Browser and Host agree on which workspace files open the workbench."
+        }
+    ]
+}
+
+# ---------------------------------------------------------------------------
+# First-party knowledge bundle: Skills and Roles maintained in this repo
+# ---------------------------------------------------------------------------
+
+ael.Component("story_knowledge") {
+    title = "Oh Story Knowledge Bundle"
+    statement = "The first-party Oh Story skill set and specialist Roles: manifest.json is the registry of record, roles/*.md are the pinned Role craft definitions, and there is no upstream sync."
+    rationale = "AGENTS.md '知識資產' and docs/ARCHITECTURE.md 'Upstream assets': this repo is the canonical fork, assets:index:story rewrites the registry, assets:check fails on drift."
+}
+
+ael.Component("story_skills") {
+    parent = ref.component("story_knowledge")
+    runtime = "host_skill_scripts"
+    title = "Oh Story Skills"
+    statement = "The novel-craft skills themselves: SKILL.md and references plus the standalone Node/Python scripts each skill runs, one directory per skill."
+    rationale = "AGENTS.md keeps this set first-party with no upstream sync; the bundle ships skills as directories a new skill can join, so the broad glob belongs here."
+    preserves = [ref.invariant("tracking_views_script_owned"), ref.invariant("adult_characters_only"), ref.invariant("shared_script_copies_match_manifest")]
+}
+
+ael.Component("shared_craft_scripts") {
+    parent = ref.component("story_knowledge")
+    runtime = "host_skill_scripts"
+    title = "Shared Craft Scripts"
+    statement = "The single source of craft scripts copied into skills, with shared/manifest.json recording which skills may hold a copy."
+    rationale = "AGENTS.md '共用紀律' and CONTRIBUTING.md: shared scripts have exactly one source, consumers are declared in the manifest, assets:check:shared compares copies and assets:sync:shared applies them."
+    implements = [ref.interface("book_artifact_json")]
+    preserves = [ref.invariant("tracking_views_script_owned"), ref.invariant("adult_characters_only"), ref.invariant("shared_script_copies_match_manifest"), ref.invariant("book_artifacts_validate_or_fail")]
+}
+
+# ---------------------------------------------------------------------------
+# Repo tooling that is not shipped as runtime code
+# ---------------------------------------------------------------------------
+
+ael.Component("knowledge_tooling") {
+    title = "Knowledge Registry And Contract Tooling"
+    statement = "Builds and checks the knowledge registries, JSON data contracts and derived documentation the repo's verify gate depends on."
+    rationale = "package.json verify steps (assets:index:story, assets:check, assets:check:shared, docs:*:check, the test:* scripts) plus CONTRIBUTING.md's CI Quality gate make this the repo's knowledge-consistency lane."
+}
+
+ael.Component("product_harness") {
+    title = "Build, Integration And Release Harness"
+    statement = "Bundles the plugin, enforces the DSH boundary and packaged-artifact path rules, runs the packaged DSH Web integration and demo rendering, and performs release and upstream-update steps."
+    rationale = "CONTRIBUTING.md's three test layers, docs/RELEASING.md and .github/workflows/{ci,release,real-provider}.yml define this gate; nothing here is loaded by DSH at runtime."
+    preserves = [ref.invariant("release_bundle_excludes_dev_artifacts")]
+    uses = [
+        ael.Use(ref.component("dsh_host_adapter")) {
+            purpose = "Imports the plugin's contract constants and path policy when bundling, so the build consumes the same identifiers the Host entry publishes."
+        },
+        ael.Use(ref.component("knowledge_tooling")) {
+            purpose = "Imports the knowledge bundle layout and exclusion lists when copying the Oh Story set into the package."
+        }
+    ]
+}
+
+# --- Ownership territories (globs only match source files) ---
+
+# Test files (packages/dsh-plugin/tests/**, scripts/tests/**, scripts/*.test.mjs) are not indexed as
+# source, so no owns glob can claim them; bind them in the deepening pass through verified_by.
+
+
+impl.Bind(ref.component("dsh_host_adapter")) {
+    owns = [
+        impl.glob("packages/dsh-plugin/src/*.ts", "Host entry and its contributions: skill/role providers, role and reference tools, prose hooks, workspace routes and path guards."),
+    ]
+}
+
+impl.Bind(ref.component("creative_workbench")) {
+    owns = [
+        impl.glob("packages/dsh-plugin/src/client/**", "Browser-side workbench React code mounted into DSH conversation and shell slots."),
+    ]
+}
+
+impl.Bind(ref.component("story_skills")) {
+    owns = [
+        impl.glob("packages/knowledge/oh-story/skills/**", "One directory per skill: SKILL.md, references, and the standalone scripts the skill runs inside the host workspace."),
+    ]
+}
+
+impl.Bind(ref.component("shared_craft_scripts")) {
+    owns = [
+        impl.glob("packages/knowledge/oh-story/shared/**", "Single-source craft scripts and the consumer manifest that records which skills receive a copy."),
+    ]
+}
+
+impl.Bind(ref.component("knowledge_tooling")) {
+    owns = [
+        impl.glob("scripts/formal/**", "Formal-model sample checks for the Markdown/JSON data conversion."),
+        impl.glob("scripts/check-oh-story-index.ts", "Fails when the skill/role registry, versions or packaging exclusions drift."),
+        impl.glob("scripts/index-oh-story-assets.ts", "Rewrites packages/knowledge/oh-story/manifest.json from the skill and role directories."),
+        impl.glob("scripts/check-oh-story-schemas.mjs", "Validates the book-artifact JSON schemas against their contract rules."),
+        impl.glob("scripts/annotate-oh-story-schemas.mjs", "Adds the machine-readable contract annotations to the JSON schemas."),
+        impl.glob("scripts/apply-story-io-contract.mjs", "Applies the shared story input/output envelope across skill schemas."),
+        impl.glob("scripts/knowledge-assets.ts", "Names the knowledge bundle layout and the packaging exclusions the index check asserts."),
+        impl.glob("scripts/asset-sync-utils.ts", "File comparison helpers shared by the registry and shared-copy checks."),
+        impl.glob("scripts/sync-shared-assets.mjs", "Checks or applies the shared-script copies declared in shared/manifest.json."),
+        impl.glob("scripts/audit-schema-naming.mjs", "Audits persisted-field naming against the repo's naming rules."),
+        impl.glob("scripts/audit-schema-overlap.mjs", "Reports overlapping schema definitions that should reuse core objects."),
+        impl.glob("scripts/build-kind-inventory.mjs", "Generates and checks the kind inventory document from the schemas."),
+        impl.glob("scripts/build-api-diagrams.mjs", "Generates and checks the API diagram documents."),
+        impl.glob("scripts/build-adult-template-doc.mjs", "Generates and checks the adult content template document from its schema."),
+        impl.glob("scripts/md-data-to-json.mjs", "Converts legacy Markdown data ledgers to the JSON forms and their inventories."),
+        impl.glob("scripts/joern-key-evidence.mjs", "Collects code-query evidence for key-literal handling in the data conversion."),
+    ]
+}
+
+impl.Bind(ref.component("product_harness")) {
+    owns = [
+        impl.glob("scripts/build-dsh-plugin.ts", "Builds the Host and Browser bundles and the shipped knowledge copy, failing on excluded or development-only artifacts."),
+        impl.glob("packages/dsh-plugin/build-path-policy.ts", "Decides which workspace-local artifacts must never enter the packaged bundle."),
+        impl.glob("scripts/check-dsh-boundary.ts", "Fails when the plugin reaches past the DSH public surface it is allowed to use."),
+        impl.glob("scripts/native-dsh-smoke.ts", "Installs the built tarball into an isolated official DSH Web and exercises Session, Skills, Role and UI with fixed stub responses."),
+        impl.glob("scripts/native-dsh-real.ts", "Manual real-provider compatibility run against official DeepSeek, kept out of ordinary PR CI."),
+        impl.glob("scripts/native-dsh-helpers.ts", "Shared isolation, fixture and redaction helpers for the packaged DSH integration runs."),
+        impl.glob("scripts/render-workbench-demo.ts", "Re-records the README demo captures, with an explicit mock mode for local debugging."),
+        impl.glob("scripts/release.mjs", "Version, changelog, installation-example and tarball steps behind the release gate."),
+        impl.glob("scripts/upstream-updates.mjs", "Reports upstream skill-set changes for review without syncing them into this repo."),
+    ]
+}
+
+# ---------------------------------------------------------------------------
+# Interfaces
+# ---------------------------------------------------------------------------
+
+ael.Interface("workbench_http_api") {
+    mechanism = "api"
+    compatibility = "Additive JSON fields only; the Browser tolerates absent optional fields (truncated, welcomeGuide) from an older Host."
+    delivery = "Request/response over DSH connection.fetch, mounted under /api/oh-story/*"
+    title = "Workbench HTTP API"
+    statement = "The editor endpoints the Browser workbench calls: config, workspace listing, versioned text read/save, media streaming and the combined stylesheet."
+    preserves = [ref.invariant("creative_paths_confined")]
+}
+
+ael.Interface("role_tool_api") {
+    mechanism = "api"
+    compatibility = "Tool names and parameter schemas are stable; the Role set is a closed enum bumped with the knowledge bundle."
+    title = "Role Tool API"
+    statement = "The oh_story_role and oh_story_bundled_reference tool contracts exposed to DSH agents."
+}
+
+ael.Interface("book_artifact_json") {
+    mechanism = "format"
+    compatibility = "Each kind is versioned by schema_version; consumers reject unknown versions and reject undeclared fields, because schemas close documents with additionalProperties/unevaluatedProperties."
+    title = "Book Artifact JSON Envelope"
+    statement = "The JSON envelope shared by in-book artifacts: schema_version plus an independent kebab-case kind, reusing core objects through $defs instead of restating them."
+}
+
+# ---------------------------------------------------------------------------
+# Requirements and constraints
+# ---------------------------------------------------------------------------
+
+ael.Requirement("workbench_editor_api") {
+    title = "Browser-editable creative workspace"
+    statement = "An author can list, read, preview, stream media from and save the workspace's creative files through the DSH-authenticated Oh Story API without leaving the conversation."
+}
+
+ael.Requirement("role_activation_tool") {
+    title = "Bundled specialist roles"
+    statement = "An agent can run one of the bundled Oh Story specialist Roles as a DSH child with least-privilege tools, and read only the pinned craft references that Role needs."
+}
+
+ael.Constraint("dsh_runtime_boundary") {
+    category = "platform"
+    scope = [ref.component("dsh_plugin_bundle")]
+    title = "DSH owns the runtime"
+    statement = "The plugin registers contributions into an existing DSH process. It never starts a second agent runtime, session transport, dashboard, SSE stream or model configuration, and no independent polling loop runs beyond the workbench's bounded workspace re-list while a Session is live."
+}
+
+ael.Constraint("book_artifact_format") {
+    category = "policy"
+    scope = [ref.component("story_knowledge"), ref.component("shared_craft_scripts")]
+    title = "JSON book artifacts"
+    statement = "Only chapter prose is Markdown in a book. Every other in-book artifact is JSON reusing the core envelope, and a new feature must not add a Markdown format."
+}
+
+# ---------------------------------------------------------------------------
+# Configs
+# ---------------------------------------------------------------------------
+
+ael.Config(ref.component("dsh_host_adapter"), "editor_max_bytes") {
+    set_at = "boot"
+    default = "2097152"
+    title = "Editor size limit"
+    statement = "Largest file the workbench will read or save; reads, saves and request bodies beyond it are rejected with 413."
+}
+
+ael.Config(ref.component("dsh_host_adapter"), "trusted_hosts") {
+    set_at = "boot"
+    title = "Trusted host authorities"
+    statement = "Bare host[:port] authorities accepted besides loopback and the bind address; malformed entries abort plugin load instead of widening access."
+}
+
+ael.Config(ref.component("dsh_host_adapter"), "welcome_guide") {
+    set_at = "dynamic"
+    values = ["true", "false"]
+    default = "true"
+    title = "Welcome guide"
+    statement = "Whether a blank Session shows the WelcomeGuide; read live by the config route, the workspace payload and the Plugins page switch."
+}
+
+# ---------------------------------------------------------------------------
+# Assumptions
+# ---------------------------------------------------------------------------
+
+ael.Assumption("dsh_connection_auth_is_primary") {
+    title = "DSH connection auth is the primary trust boundary"
+    statement = "The DSH connection.fetch layer already enforces Host, Origin and Fetch-Metadata checks for /api/oh-story requests, so the plugin's exported isTrustedWorkspaceRequest is defense in depth rather than the request gate."
+    if_broken = "A cross-site browser request could reach the editor routes, since handleApiFetch does not itself call isTrustedWorkspaceRequest."
+    rationale = "registerWorkspaceRoute's comment says the routes inherit DSH connection auth and client-connection.trustedHosts natively; the only import of the trust helper on the request path today is index.ts's load-time assertion of trustedHosts entries."
+}
+
+# ---------------------------------------------------------------------------
+# States
+# ---------------------------------------------------------------------------
+
+ael.State(ref.component("dsh_host_adapter"), "workbench_stylesheet_cache") {
+    form = "cache"
+    persistence = "memory"
+    access = "owner_only"
+    concurrency = "single_owner"
+    consistency = "single in-flight load shared by concurrent readers"
+    invalidation = "Empty reads are never cached so transient rebuild failures recover; resetWorkbenchStylesheetCache clears it for recovery and tests; the version hash changes when the concatenated CSS changes."
+    title = "Workbench stylesheet cache"
+    statement = "The combined workbench CSS, its byte length, version hash and ETag, loaded once from lib/workbench.css or the source CSS files and served with immutable caching when the query version matches."
+}
+
+ael.State(ref.component("creative_workbench"), "session_workbench_memory") {
+    form = "store"
+    persistence = "memory"
+    access = "owner_only"
+    concurrency = "single_owner"
+    consistency = "per-session snapshot; unsaved buffers outrank incoming agent or disk updates"
+    invalidation = "Bounded by MAX_SESSION_MEMORY, least-recently-used sessions evicted; a file entry lives until saved, discarded, or its session ends."
+    title = "Session workbench memory"
+    statement = "Per-Session editor buffers, selected file, preview mode and unsaved edits, so switching files or receiving agent updates never discards an author's text."
+}
+
+ael.State(ref.component("shared_craft_scripts"), "tracking_ledger") {
+    form = "store"
+    persistence = "disk"
+    access = "owner_only"
+    concurrency = "mutex"
+    consistency = "transactional: one commit updates the ledger and its derived views together while holding the project write lock"
+    title = "Tracking ledger"
+    statement = "The book's _tracking-state.json: chapter records, character snapshots, foreshadow and timeline events, and promise state, written only through tracking_commit.js."
+}
+
+ael.State(ref.component("shared_craft_scripts"), "tracking_views") {
+    form = "cache"
+    persistence = "disk"
+    access = "owner_only"
+    derived_from = ref.component("shared_craft_scripts").state("tracking_ledger")
+    invalidation = "Regenerated from the ledger on every successful commit; hand edits are rejected because entry files are trusted only with the writer's provenance."
+    title = "Tracking views"
+    statement = "The human-readable context, per-chapter records, character cards, foreshadow list and timelines projected from the tracking ledger."
+}
+
+# ---------------------------------------------------------------------------
+# Invariants
+# ---------------------------------------------------------------------------
+
+ael.Invariant("creative_paths_confined") {
+    category = "security"
+    scope = [ref.component("dsh_host_adapter"), ref.component("creative_workbench")]
+    title = "Creative paths stay inside the workspace"
+    statement = "Every accepted creative path is relative, has no dot-prefixed segment, and resolves inside both the creative root and the workspace root; Host and Browser share the same creative-root rule."
+    description = "Verified by route tests that reject symlinks and dotfiles and by client tests that accept only editable story paths inside the current workspace."
+}
+
+ael.Invariant("prose_requires_outline_or_import") {
+    category = "safety"
+    scope = [ref.component("dsh_host_adapter")]
+    title = "New prose needs its outline"
+    statement = "A first or new chapter prose write is denied unless the matching chapter outline exists and is non-empty, or an import window is open while tracking state is absent; rewriting an existing chapter is not gated on its outline."
+}
+
+ael.Invariant("tracking_state_valid_before_prose") {
+    category = "safety"
+    scope = [ref.component("dsh_host_adapter")]
+    title = "Tracking state is valid before prose"
+    statement = "When a long-form book has tracking state and the calling Agent's filesystem can read it, any chapter prose write (new chapter or rewrite) is denied unless _tracking-state.json parses, is schema_version 4, and has integer state_revision and last_committed_chapter; the author is told to re-import instead of hand-repairing the ledger."
+}
+
+ael.Invariant("chapter_extractor_write_fenced") {
+    category = "security"
+    scope = [ref.component("dsh_host_adapter")]
+    title = "Chapter extractor is write-fenced"
+    statement = "A chapter-extractor child may mutate only {拆文目录}/_analysis_cache/输入-{RAW|REUSE}-{起章}-{止章}.md; any other mutation, an unknown project root, or a child without a filesystem is denied."
+}
+
+ael.Invariant("bundled_reference_pinned") {
+    category = "security"
+    scope = [ref.component("dsh_host_adapter")]
+    title = "Bundled references are pinned"
+    statement = "oh_story_bundled_reference serves only canonical story-setup references inside the bundled package; path escape or a scoped same-name shadow is rejected instead of executing untrusted reference code."
+}
+
+ael.Invariant("versioned_save_never_overwrites") {
+    category = "consistency"
+    scope = [ref.component("dsh_host_adapter")]
+    title = "Saves are version-checked"
+    statement = "A workbench save is applied only when its baseVersion matches the file's current opaque version; a stale version returns 412 and leaves the file untouched."
+    description = "Enforced by handleApiFetch's replaceIfVersion write and mapFsError's 412 mapping. No unit test exercises the POST route's stale-version path today; this is a test gap, not an unverified claim."
+}
+
+ael.Invariant("markdown_preview_safe") {
+    category = "security"
+    scope = [ref.component("creative_workbench")]
+    title = "Markdown preview never executes HTML"
+    statement = "Raw HTML in a preview renders as inert text, paired HTML comments are hidden outside code blocks, and only http/https links plus safe image sources activate."
+}
+
+ael.Invariant("tracking_views_script_owned") {
+    category = "consistency"
+    scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
+    title = "Tracking views are script-owned"
+    statement = "Tracking views are derived from the ledger by tracking_commit.js and never hand-edited; an entry file without the commit writer's provenance is not trusted."
+}
+
+ael.Invariant("adult_characters_only") {
+    category = "safety"
+    scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
+    title = "R-18 actors are adults"
+    statement = "R-18 gating treats every depicted actor as an adult fictional character and blocks a current age under 18, with the personal age winning over world or time-skip defaults."
+}
+
+ael.Invariant("shared_script_copies_match_manifest") {
+    category = "consistency"
+    scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
+    title = "Shared copies match the manifest"
+    statement = "Every copy of a shared script under a skill is byte-identical to shared/, and only skills listed in shared/manifest.json hold a copy; assets:check:shared fails on drift."
+    description = "Checked by pnpm assets:check:shared (scripts/sync-shared-assets.mjs --check); no test file binds this today."
+}
+
+ael.Invariant("book_artifacts_validate_or_fail") {
+    category = "consistency"
+    scope = [ref.component("shared_craft_scripts")]
+    title = "Invalid artifacts fail closed"
+    statement = "Machine input and output are schema-validated; a validation failure exits non-zero, writes no file, and prints no half-finished artifact."
+    description = "Enforced by shared/scripts/json-schema.js consumers such as tracking_commit.js; the validator itself is covered by scripts/tests/json-schema.test.mjs."
+}
+
+ael.Invariant("release_bundle_excludes_dev_artifacts") {
+    category = "consistency"
+    scope = [ref.component("product_harness"), ref.component("dsh_plugin_bundle")]
+    title = "Release bundle excludes development artifacts"
+    statement = "The packaged bundle never contains excluded scrapers or dashboards, development React builds, parallel-runtime markers, or generated lib/ and tarball artifacts in Git history."
+}
+
+# ---------------------------------------------------------------------------
+# Decisions
+# ---------------------------------------------------------------------------
+
+ael.Decision("dsh_owns_runtime") {
+    rationale = "docs/ARCHITECTURE.md's ownership table gives DSH workspace, session, history, agent loop, provider, model, credentials, presets, tools, permissions and approvals; the plugin contributes only its domain surface."
+    governs = [ref.component("dsh_plugin_bundle"), ref.component("dsh_host_adapter")]
+    rejected_alternatives = {
+        embedded_runtime = "A second agent runtime, session transport or dashboard would duplicate DSH state and split the author's history across two sources."
+    }
+    title = "DSH owns the runtime"
+    statement = "The plugin never reimplements DSH's agent loop, session store, model provider or UI shell; it registers into them."
+}
+
+ael.Decision("single_story_workbench") {
+    rationale = "The Oh Story contract is one creative workspace, and docs/ARCHITECTURE.md states the single Oh Story workbench is the only mode; a mode axis would fragment file state and navigation."
+    governs = [ref.component("creative_workbench")]
+    rejected_alternatives = {
+        per_genre_workbenches = "Separate long/short/scan workbenches would compete for the same conversation layout and duplicate the file tree, editor and buffers."
+    }
+    title = "One workbench mode"
+    statement = "The Browser exposes exactly one workbench mode (story), even though the mode list is typed as an array for future DSH tab plumbing."
+}
+
+ael.Decision("json_over_markdown_artifacts") {
+    rationale = "AGENTS.md requires machine-validated artifacts: JSON with schema_version and kind lets shared core objects be reused and every consumer validate input and output, while Markdown cannot enforce a contract."
+    governs = [ref.component("story_knowledge"), ref.component("shared_craft_scripts")]
+    rejected_alternatives = {
+        markdown_per_artifact = "Free-form Markdown in-book formats cannot be schema-validated and drift into incompatible hand-written shapes."
+    }
+    title = "JSON for book artifacts"
+    statement = "Chapter prose stays Markdown; every other in-book artifact is JSON on the core envelope."
+}
+
+ael.Decision("shared_scripts_single_source") {
+    rationale = "AGENTS.md fixes one source for shared scripts with consumers declared in shared/manifest.json; duplication without a manifest makes copies diverge invisibly."
+    governs = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
+    rejected_alternatives = {
+        copy_to_every_skill = "Copying to all skills regardless of use spreads code with no declared consumer and no drift check."
+    }
+    title = "Shared scripts have one source"
+    statement = "shared/ is the only source of craft scripts; only manifest-listed skills may hold a copy, and the copies are checked byte-for-byte."
+}
+
+# ---------------------------------------------------------------------------
+# Operations
+# ---------------------------------------------------------------------------
+
+ael.Operation(ref.component("dsh_host_adapter"), "serve_workbench_api") {
+    interface = ref.interface("workbench_http_api")
+    effects = ["io"]
+    pre = ["The request is addressed to a loopback, bind-address or trusted Host authority accepted by the DSH connection layer."]
+    post = [
+        "Every response is JSON or media with no-store or explicit cache headers, and errors are mapped to an HTTP status instead of leaking filesystem details.",
+        "A save is applied with replaceIfVersion under the session's sandbox policy and returns the new content, byte length and version."
+    ]
+    errors = {
+        InvalidPath = "403 when the path is not a relative creative path, or resolves outside the creative root or workspace root.",
+        UnsupportedType = "415 when the extension is not an editable text type or a supported media type.",
+        TooLarge = "413 when the file or request body exceeds editor_max_bytes.",
+        StaleVersion = "412 when the save's baseVersion no longer matches; the file is left unchanged and the author must resolve the conflict.",
+        SessionNotEditable = "403 for a subagent session or a session with a parent session; child Sessions receive no editor route.",
+        UnknownSession = "404 when the sessionId does not resolve to a DSH Agent."
+    }
+    preserves = [ref.invariant("creative_paths_confined"), ref.invariant("versioned_save_never_overwrites")]
+    reads = [ref.component("dsh_host_adapter").state("workbench_stylesheet_cache")]
+    title = "Serve the workbench API"
+    statement = "Dispatches /api/oh-story requests: config and welcome-guide state, workspace listing with tracking metadata errors, versioned text read and save, ranged media streaming, and the combined stylesheet with ETag/304 handling."
+}
+
+ael.Operation(ref.component("dsh_host_adapter"), "register_workspace_routes") {
+    interface = ref.interface("workbench_http_api")
+    effects = ["io"]
+    post = [
+        "Routes mount exclusively on DSH connection.fetch.register under /api/oh-story/*, inheriting DSH connection auth, remote login, reverse proxies and Electron IPC.",
+        "The versioned stylesheet link is injected on webserver/index-inject, and every disposer is released through a context effect."
+    ]
+    title = "Register workspace routes"
+    statement = "Mounts the workbench fetch routes and the stylesheet link into the current DSH process, falling back to a direct connection service only when inject is unavailable."
+}
+
+ael.Operation(ref.component("dsh_host_adapter"), "load_workbench_stylesheet") {
+    effects = ["io"]
+    writes = [ref.component("dsh_host_adapter").state("workbench_stylesheet_cache")]
+    post = [
+        "Concurrent callers share one in-flight load; an empty read is returned but never cached.",
+        "The asset carries the concatenated CSS, its byte length, a content version and an ETag."
+    ]
+    title = "Load the workbench stylesheet"
+    statement = "Loads the combined workbench CSS from the built lib asset, falling back to the ordered source CSS files during direct source or test runs, and caches it."
+}
+
+ael.Operation(ref.component("dsh_host_adapter"), "judge_story_mutation") {
+    effects = ["io"]
+    pre = ["A DSH file-mutation tool call (write, edit, str_replace_editor, apply_patch) names a target path."]
+    post = [
+        "Returns allow for non-book files and for existing chapters, and a plain-language deny reason for blocked writes.",
+        "A corrupt, non-v4, or missing integer state_revision/last_committed_chapter tracking ledger is a hard deny for any chapter prose write, including a rewrite, while prior-chapter quality, style and length findings stay advisory.",
+        "When no reason applies, the downstream DSH permission decision is preserved rather than forced.",
+        "When the calling Agent has no filesystem, or its filesystem cannot read bytes, the ledger check is skipped and the write passes through to the downstream decision."
+    ]
+    errors = {
+        Denied = "The chapter outline is missing or empty for a new chapter: the write is refused with the outline path in the reason.",
+        InvalidTrackingState = "The tracking ledger is corrupt, not schema_version 4, or lacks an integer state_revision/last_committed_chapter: the write is refused with the offending path and a re-import instruction."
+    }
+    preserves = [ref.invariant("prose_requires_outline_or_import"), ref.invariant("tracking_state_valid_before_prose")]
+    title = "Judge a story mutation"
+    statement = "Decides whether a file mutation may proceed: detects prose writes under chapter directories, honors an import window, requires a non-empty matching outline for new chapters, and reads tracking state through the calling Agent's filesystem."
+}
+
+ael.Operation(ref.component("dsh_host_adapter"), "fence_analysis_input") {
+    effects = ["io"]
+    pre = ["The calling Session is identified as a chapter-extractor child from the DSH subagent descriptor."]
+    post = [
+        "Only {拆文目录}/_analysis_cache/输入-{RAW|REUSE}-{起章}-{止章}.md is allowed, with a real analysis directory and a workspace-internal path.",
+        "Non-mutating tools and other Roles are unaffected; a missing filesystem fails closed."
+    ]
+    errors = {
+        Denied = "The target name, directory, chapter range or workspace containment is invalid, and the reason names every broken rule."
+    }
+    preserves = [ref.invariant("chapter_extractor_write_fenced")]
+    title = "Fence chapter-extractor writes"
+    statement = "Restricts a chapter-extractor child's file mutations to its one batch input file."
+}
+
+ael.Operation(ref.component("dsh_host_adapter"), "run_role_subagent") {
+    interface = ref.interface("role_tool_api")
+    pre = ["A calling DSH Agent exists and the requested Role is in the bundled enum."]
+    post = [
+        "The child is configured in agent/created before its first model request: persona prefix, restricted tools and Role identity.",
+        "A child that DSH does not initialize before publication is disposed and the call fails; the run is disposed in every path."
+    ]
+    errors = {
+        RoleUnavailable = "The Role is not bundled or the subagent runtime is absent.",
+        ChildFailed = "The child ended with a stop reason other than completed; the diagnostic is included.",
+        UninitializedChild = "DSH did not configure the reserved child before publication."
+    }
+    preserves = [ref.invariant("role_child_least_privilege")]
+    title = "Run a role subagent"
+    statement = "Activates one managed spawn child for a bundled Role, passes a self-contained prompt, waits for its result, and disposes it."
+}
+
+ael.Operation(ref.component("dsh_host_adapter"), "apply_role_tool_filter") {
+    post = ["Only tool names both visible to the agent and present in the global tool layer are allowed, because DSH's tools.restrict throws on unknown names.", "apply_patch is granted to a Role that allows edit only when the host exposes it."]
+    preserves = [ref.invariant("role_child_least_privilege")]
+    title = "Apply least-privilege role tools"
+    statement = "Intersects a Role's declared tool list with the host's visible tools before restricting the child."
+}
+
+ael.Operation(ref.component("dsh_host_adapter"), "resolve_bundled_reference") {
+    interface = ref.interface("role_tool_api")
+    effects = ["io"]
+    post = ["Only canonical paths collected from the packaged story-setup references resolve; the tool never reads project Skills or workspace files."]
+    errors = {
+        NotBundled = "The requested reference is not in the pinned allowlist.",
+        EscapedRoot = "A reference resolved outside the package root; the tool fails instead of serving it.",
+        Shadowed = "A scoped same-name tool replaced the pinned definition, so the guard denies execution."
+    }
+    preserves = [ref.invariant("bundled_reference_pinned")]
+    title = "Resolve a bundled reference"
+    statement = "Builds the read-only reference tool from realpath-checked Markdown under story-setup/agent-references and guards it against scoped shadowing."
+}
+
+ael.Operation(ref.component("dsh_host_adapter"), "provide_skill_catalog") {
+    effects = ["io"]
+    post = ["Each skill directory's SKILL.md is parsed, its name must match the directory and follow kebab-case, and the candidate locator is a file URL under the resolved root.", "get() rejects a locator that escapes the root and returns undefined when the parsed name differs from the candidate."]
+    errors = {
+        MissingFrontmatter = "The bundled skill has no YAML frontmatter.",
+        InvalidName = "The name is missing or not kebab-case.",
+        DirectoryNameMismatch = "The frontmatter name differs from the directory name.",
+        LocatorEscaped = "A candidate path resolved outside the packaged skill root."
+    }
+    preserves = [ref.invariant("bundled_skills_validate_before_load")]
+    title = "Provide the skill catalog"
+    statement = "Lists bundled Oh Story skills, prepends the DSH bridge text, and serves skill content on validated locators."
+}
+
+ael.Operation(ref.component("dsh_host_adapter"), "check_request_trust") {
+    effects = { forbids = ["io"] }
+    post = ["A request is trusted only when its Host is loopback, the bind address or an explicitly trusted authority; a cross-site Fetch-Metadata marker is always rejected and a present Origin must match the Host authority."]
+    title = "Check request trust"
+    statement = "Pure browser trust predicate mirroring DSH's native API boundary; exported for tests and defense in depth."
+}
+
+ael.Operation(ref.component("creative_workbench"), "project_live_mutations") {
+    effects = { forbids = ["io"] }
+    reads = [ref.component("creative_workbench").state("session_workbench_memory")]
+    post = ["Streaming and running write/edit calls yield a mutation activity with path, operation, old and new text when the arguments are complete.", "Tool-only Assistant steps and undispatched preparing calls stay visible until DSH settles them."]
+    preserves = [ref.invariant("live_mutation_preview_is_conservative")]
+    title = "Project live file mutations"
+    statement = "Turns the conversation timeline and running calls into file-mutation activities the workbench follows while an agent writes."
+}
+
+ael.Operation(ref.component("creative_workbench"), "preview_pending_mutation") {
+    effects = { forbids = ["io"] }
+    post = ["An incomplete edit returns undefined instead of applying a partial old string.", "A write replaces the buffer; an edit inserts, replaces or deletes exactly the matched text, honoring replace-all."]
+    preserves = [ref.invariant("live_mutation_preview_is_conservative")]
+    title = "Preview a pending mutation"
+    statement = "Applies a streamed mutation to the current buffer text so the author sees the pending agent change before it is dispatched."
+}
+
+ael.Operation(ref.component("creative_workbench"), "update_session_memory") {
+    effects = { forbids = ["io"] }
+    writes = [ref.component("creative_workbench").state("session_workbench_memory")]
+    post = ["Updates are applied immutably and only for the bounded set of remembered sessions; the most recent session survives eviction."]
+    title = "Update session memory"
+    statement = "Applies a buffer or selection update to the per-session workbench memory used to restore unsaved work."
+}
+
+ael.Operation(ref.component("creative_workbench"), "render_markdown_preview") {
+    effects = { forbids = ["io", "unsafe"] }
+    preserves = [ref.invariant("markdown_preview_safe")]
+    post = ["HTML is emitted as text, comments are stripped outside fences, and URLs are restricted to http/https with control characters rejected."]
+    title = "Render Markdown preview"
+    statement = "Parses Markdown into inert React blocks with tables, lists, fences and inline formatting, resolving images through a workspace-aware resolver."
+}
+
+ael.Operation(ref.component("creative_workbench"), "derive_flow_state") {
+    effects = { forbids = ["io"] }
+    post = ["Book markers, chapter and outline ranges, proposal records and tracking state are classified from the listed files only.", "A short story and a long book are distinguished by the same layout families the Host uses."]
+    title = "Derive story flow state"
+    statement = "Projects the workbench file listing into the current book, its chapters, outline coverage and proposal/tracking status."
+}
+
+ael.Operation(ref.component("creative_workbench"), "load_workspace_snapshot") {
+    reads = [ref.component("creative_workbench").state("session_workbench_memory")]
+    post = ["A failed request surfaces the server's message rather than a generic network error.", "While the session runs, the listing refreshes on LIVE_WORKSPACE_REFRESH_MS so Role-child and script writes appear."]
+    errors = {
+        WorkspaceRequestFailed = "The Host returned a non-2xx status or a non-JSON body; the author sees the server message."
+    }
+    title = "Load the workspace snapshot"
+    statement = "Fetches the creative file listing for a Session and polls it only while the session is live."
+}
+
+ael.Operation(ref.component("story_skills"), "simulate_story_state") {
+    effects = ["io"]
+    pre = ["The book's story-sim catalog and state files are valid JSON on the expected layout."]
+    post = ["A plan is applied through the same validation as the CLI: schema, unique ids and requirement checks fail closed with SimError.", "Derived settings and effective traits come only from catalog data, never invented values."]
+    errors = {
+        SimError = "Invalid catalog, state, id collision or unmet requirement; nothing is applied."
+    }
+    title = "Simulate story state"
+    statement = "Applies a validated state plan to the book's story simulation data and derives character settings and effective traits."
+}
+
+ael.Operation(ref.component("story_skills"), "resolve_book_layout") {
+    effects = ["io"]
+    post = ["Canonical names win, legacy Chinese spellings are still accepted, and an explicit config normalizes to the same layout object.", "Ambiguous or duplicate directory spellings surface instead of being silently merged."]
+    title = "Resolve book layout"
+    statement = "Resolves a book's workspace, book root and canonical spec file names from the accepted directory and file families."
+}
+
+ael.Operation(ref.component("story_skills"), "lint_book") {
+    effects = ["io"]
+    post = ["Findings carry rule ids and severities; strict mode promotes configured rules rather than changing rule meaning.", "Derived views, frontmatter schemas and cross-file references are checked against the ledger, not trusted as written."]
+    title = "Lint a book"
+    statement = "Checks a book's layout names, chapters, records, tracking state, config, frontmatter and cross-file consistency and reports findings."
+}
+
+ael.Operation(ref.component("shared_craft_scripts"), "commit_tracking_transaction") {
+    effects = ["io"]
+    pre = ["The transaction is JSON matching INPUT_SCHEMA_VERSION and the project layout resolves."]
+    post = ["Under the project write lock, the ledger and every derived view are updated together, with atomic file replacement and a backup.", "A rejected transaction leaves the ledger unchanged; warnings are reported without silently dropping data."]
+    errors = {
+        InvalidTransaction = "Schema, key, chapter order or foreshadow/timeline reference validation failed; nothing is written.",
+        LockTimeout = "The project write lock was not acquired in time; the commit is refused.",
+        LedgerConflict = "The on-disk ledger changed during the transaction; it is re-read rather than overwritten."
+    }
+    writes = [ref.component("shared_craft_scripts").state("tracking_ledger"), ref.component("shared_craft_scripts").state("tracking_views")]
+    preserves = [ref.invariant("tracking_views_script_owned"), ref.invariant("book_artifacts_validate_or_fail")]
+    title = "Commit a tracking transaction"
+    statement = "Normalizes, validates and merges one chapter transaction into the tracking ledger, then regenerates every derived view."
+}
+
+ael.Operation(ref.component("shared_craft_scripts"), "check_tracking_project") {
+    effects = ["io"]
+    reads = [ref.component("shared_craft_scripts").state("tracking_ledger")]
+    post = ["The ledger, its entry files and the derived views are compared; drift and conflicts are reported with the offending path.", "Strict mode escalates the documented warnings only."]
+    title = "Check tracking project"
+    statement = "Reads the ledger and views and reports structural or drift problems without modifying them."
+}
+
+ael.Operation(ref.component("shared_craft_scripts"), "write_atomic") {
+    effects = ["io"]
+    post = ["Content is written to a temporary sibling, flushed, then renamed over the target, so a crash never leaves a half-written artifact.", "The tracking ledger gets its backup before replacement; ordinary files do not."]
+    title = "Write a file atomically"
+    statement = "The durability primitive for JSON book artifacts: temp file plus rename, with ledger backup."
+}
+
+ael.Operation(ref.component("shared_craft_scripts"), "validate_json_schema") {
+    effects = { forbids = ["io"] }
+    post = ["Returns structured errors with the failing path and keyword; does not throw on ordinary invalid data.", "Local $ref resolution stays inside the supplied schema document."]
+    title = "Validate against a JSON schema"
+    statement = "Compiles and evaluates the subset of JSON Schema used by book artifact schemas."
+}
+
+ael.Operation(ref.component("shared_craft_scripts"), "check_adult_gate") {
+    effects = { forbids = ["io"] }
+    post = ["The personal age wins over world defaults, a time skip may advance but never rewind age, and any current age under ADULT_MINIMUM_AGE blocks."]
+    preserves = [ref.invariant("adult_characters_only")]
+    title = "Check the adult gate"
+    statement = "Pure age gate for R-18 content: resolves each actor's current age and returns findings for underage or malformed entries."
+}
+
+ael.Operation(ref.component("knowledge_tooling"), "check_knowledge_registry") {
+    effects = ["io"]
+    post = ["The registry, skill VERSION, agents version and packaging exclusions must agree with the directories on disk.", "Drift fails the command instead of rewriting the registry."]
+    title = "Check the knowledge registry"
+    statement = "Compares packages/knowledge/oh-story/manifest.json with the skill and role directories and the declared exclusions."
+}
+
+ael.Operation(ref.component("knowledge_tooling"), "sync_shared_assets") {
+    effects = ["io"]
+    post = ["Check mode reports each drifted or undeclared copy; apply mode rewrites only manifest-listed copies.", "A skill that is not a declared consumer is never given a copy."]
+    title = "Sync shared assets"
+    statement = "Checks or applies the shared-script copies declared in shared/manifest.json."
+}
+
+ael.Operation(ref.component("knowledge_tooling"), "check_book_schemas") {
+    effects = ["io"]
+    post = ["Naming, banned constructs and resolvable $refs are checked across the schema tree.", "Findings are reported per schema file; nothing is rewritten."]
+    title = "Check book schemas"
+    statement = "Lints the book artifact JSON schemas for naming, structure and reference integrity."
+}
+
+ael.Operation(ref.component("product_harness"), "build_plugin_bundle") {
+    effects = ["io", "allocates"]
+    post = ["Host and Browser bundles are emitted to packages/dsh-plugin/lib with the bundled knowledge set and CommonJS-safe package boundaries.", "The build fails when excluded scrapers, standalone dashboards, development React builds or parallel-runtime markers appear."]
+    preserves = [ref.invariant("release_bundle_excludes_dev_artifacts")]
+    title = "Build the plugin bundle"
+    statement = "Bundles the Host and Browser entries, concatenates the workbench CSS, and copies the knowledge set with exclusions."
+}
+
+ael.Operation(ref.component("product_harness"), "run_native_dsh_smoke") {
+    effects = ["io", "blocking"]
+    pre = ["A built tarball and an installed official DSH Web version are available."]
+    post = ["Session, Skills, Role and UI behavior are exercised against fixed stub responses in an isolated workspace.", "Evidence is captured for the report; a missing credential marks the real-provider run skipped, never passed."]
+    title = "Run packaged DSH smoke test"
+    statement = "Installs the built package into an isolated DSH Web and drives the real UI with a mock model."
+}
+
+ael.Operation(ref.component("product_harness"), "release_package") {
+    effects = ["io"]
+    pre = ["The protected main CI jobs for the target commit passed and the tag matches the package version."]
+    post = ["Version, changelog, installation examples, tarball digests and the release manifest are verified before publishing.", "Published assets are never overwritten and the tag is never moved."]
+    title = "Release the package"
+    statement = "Runs the documented release steps: manifest and digest verification, GitHub release assets, npm publish and post-publish verification."
+}
+
+# ---------------------------------------------------------------------------
+# Code anchors for operations and verifiers for invariants
+# ---------------------------------------------------------------------------
+
+impl.Bind(ref.component("dsh_host_adapter").operation("serve_workbench_api")) {
+    code = [impl.symbol("handleApiFetch", file = "packages/dsh-plugin/src/workspace-route.ts")]
+}
+
+impl.Bind(ref.component("dsh_host_adapter").operation("register_workspace_routes")) {
+    code = [impl.symbol("registerWorkspaceRoute", file = "packages/dsh-plugin/src/workspace-route.ts")]
+}
+
+impl.Bind(ref.component("dsh_host_adapter").operation("load_workbench_stylesheet")) {
+    code = [impl.symbol("loadWorkbenchStylesheet", file = "packages/dsh-plugin/src/workspace-route.ts")]
+}
+
+impl.Bind(ref.component("dsh_host_adapter").operation("judge_story_mutation")) {
+    code = [impl.symbol("decideStoryMutation", file = "packages/dsh-plugin/src/native-hooks.ts")]
+}
+
+impl.Bind(ref.component("dsh_host_adapter").operation("fence_analysis_input")) {
+    code = [impl.symbol("decideChapterExtractorWrite", file = "packages/dsh-plugin/src/native-hooks.ts")]
+}
+
+impl.Bind(ref.component("dsh_host_adapter").operation("run_role_subagent")) {
+    code = [impl.symbol("createOhStoryRoleTool", file = "packages/dsh-plugin/src/role-tool.ts")]
+}
+
+impl.Bind(ref.component("dsh_host_adapter").operation("apply_role_tool_filter")) {
+    code = [impl.symbol("roleToolFilter", file = "packages/dsh-plugin/src/role-tool.ts")]
+}
+
+impl.Bind(ref.component("dsh_host_adapter").operation("resolve_bundled_reference")) {
+    code = [impl.symbol("createOhStoryReferenceTool", file = "packages/dsh-plugin/src/reference-tool.ts")]
+}
+
+impl.Bind(ref.component("dsh_host_adapter").operation("provide_skill_catalog")) {
+    code = [impl.symbol("createOhStorySkillProvider", file = "packages/dsh-plugin/src/skill-provider.ts")]
+}
+
+impl.Bind(ref.component("dsh_host_adapter").operation("check_request_trust")) {
+    code = [impl.symbol("isTrustedWorkspaceRequest", file = "packages/dsh-plugin/src/workspace-request-trust.ts")]
+}
+
+impl.Bind(ref.component("creative_workbench").operation("project_live_mutations")) {
+    code = [impl.symbol("fileMutations", file = "packages/dsh-plugin/src/client/file-activity.ts")]
+}
+
+impl.Bind(ref.component("creative_workbench").operation("preview_pending_mutation")) {
+    code = [impl.symbol("previewMutation", file = "packages/dsh-plugin/src/client/file-activity.ts")]
+}
+
+impl.Bind(ref.component("creative_workbench").operation("update_session_memory")) {
+    code = [impl.symbol("applyUpdate", file = "packages/dsh-plugin/src/client/workbench-memory.ts")]
+}
+
+impl.Bind(ref.component("creative_workbench").operation("render_markdown_preview")) {
+    code = [impl.symbol("MarkdownPreview", file = "packages/dsh-plugin/src/client/markdown-preview.tsx")]
+}
+
+impl.Bind(ref.component("creative_workbench").operation("derive_flow_state")) {
+    code = [impl.symbol("deriveFlowProjectState", file = "packages/dsh-plugin/src/client/story-flow-state.ts")]
+}
+
+impl.Bind(ref.component("creative_workbench").operation("load_workspace_snapshot")) {
+    code = [impl.symbol("useWorkspace", file = "packages/dsh-plugin/src/client/workspace-data.ts")]
+}
+
+impl.Bind(ref.component("story_skills").operation("simulate_story_state")) {
+    code = [
+        impl.symbol("applyPlan", file = "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js"),
+        impl.symbol("deriveSettings", file = "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js")
+    ]
+}
+
+impl.Bind(ref.component("story_skills").operation("resolve_book_layout")) {
+    code = [impl.symbol("resolveBookLayout", file = "packages/knowledge/oh-story/skills/story-long-write/scripts/layout.js")]
+}
+
+impl.Bind(ref.component("story_skills").operation("lint_book")) {
+    code = [impl.symbol("main", file = "packages/knowledge/oh-story/skills/story-long-write/scripts/book_lint.js")]
+}
+
+impl.Bind(ref.component("shared_craft_scripts").operation("commit_tracking_transaction")) {
+    code = [impl.symbol("applyTransaction", file = "packages/knowledge/oh-story/shared/scripts/tracking_commit.js")]
+}
+
+impl.Bind(ref.component("shared_craft_scripts").operation("check_tracking_project")) {
+    code = [impl.symbol("checkProject", file = "packages/knowledge/oh-story/shared/scripts/tracking_commit.js")]
+}
+
+impl.Bind(ref.component("shared_craft_scripts").operation("write_atomic")) {
+    code = [impl.symbol("writeAtomic", file = "packages/knowledge/oh-story/shared/scripts/fs-safe.js")]
+}
+
+impl.Bind(ref.component("shared_craft_scripts").operation("validate_json_schema")) {
+    code = [impl.symbol("validate", file = "packages/knowledge/oh-story/shared/scripts/json-schema.js")]
+}
+
+impl.Bind(ref.component("shared_craft_scripts").operation("check_adult_gate")) {
+    code = [impl.symbol("adultGate", file = "packages/knowledge/oh-story/shared/scripts/adult.js")]
+}
+
+impl.Bind(ref.component("knowledge_tooling").operation("check_knowledge_registry")) {
+    code = [impl.file("scripts/check-oh-story-index.ts")]
+}
+
+impl.Bind(ref.component("knowledge_tooling").operation("sync_shared_assets")) {
+    code = [impl.symbol("check", file = "scripts/sync-shared-assets.mjs"), impl.symbol("apply", file = "scripts/sync-shared-assets.mjs")]
+}
+
+impl.Bind(ref.component("knowledge_tooling").operation("check_book_schemas")) {
+    code = [impl.symbol("main", file = "scripts/check-oh-story-schemas.mjs")]
+}
+
+impl.Bind(ref.component("product_harness").operation("build_plugin_bundle")) {
+    code = [impl.file("scripts/build-dsh-plugin.ts")]
+}
+
+impl.Bind(ref.component("product_harness").operation("run_native_dsh_smoke")) {
+    code = [impl.symbol("main", file = "scripts/native-dsh-smoke.ts")]
+}
+
+impl.Bind(ref.component("product_harness").operation("release_package")) {
+    code = [impl.symbol("main", file = "scripts/release.mjs")]
+}
+
+impl.Bind(ref.invariant("creative_paths_confined")) {
+    verified_by = [
+        impl.file("packages/dsh-plugin/tests/workspace-route.test.ts"),
+        impl.file("packages/dsh-plugin/tests/path-utils.test.ts"),
+        impl.file("packages/dsh-plugin/tests/file-activity.test.ts")
+    ]
+}
+
+impl.Bind(ref.invariant("prose_requires_outline_or_import")) {
+    verified_by = [impl.file("packages/dsh-plugin/tests/native-hooks.test.ts")]
+}
+
+impl.Bind(ref.invariant("chapter_extractor_write_fenced")) {
+    verified_by = [impl.file("packages/dsh-plugin/tests/native-hooks.test.ts")]
+}
+
+impl.Bind(ref.invariant("bundled_reference_pinned")) {
+    verified_by = [impl.file("packages/dsh-plugin/tests/role-tool.test.ts")]
+}
+
+impl.Bind(ref.invariant("markdown_preview_safe")) {
+    verified_by = [impl.file("packages/dsh-plugin/tests/markdown-preview.test.tsx")]
+}
+
+impl.Bind(ref.invariant("tracking_views_script_owned")) {
+    verified_by = [impl.file("scripts/tests/tracking-commit-views.test.mjs")]
+}
+
+impl.Bind(ref.invariant("adult_characters_only")) {
+    verified_by = [impl.file("scripts/tests/adult-contract.test.mjs")]
+}
+
+# ---------------------------------------------------------------------------
+# Second deepening pass: media boundary, skill and role guards, write lock
+# ---------------------------------------------------------------------------
+
+ael.State(ref.component("shared_craft_scripts"), "project_write_lock") {
+    form = "store"
+    persistence = "disk"
+    access = "owner_only"
+    concurrency = "mutex"
+    consistency = "exclusive: one commit holds the lock while others wait up to ten seconds"
+    phases = ["free", "held"]
+    transitions = [
+        ael.Transition {
+            from = "free"
+            to = "held"
+            via = [ref.component("shared_craft_scripts").operation("commit_tracking_transaction")]
+            condition = "the lock file was created with O_EXCL and the holder's pid was fsynced"
+        }
+        ael.Transition {
+            from = "held"
+            to = "free"
+            via = [ref.component("shared_craft_scripts").operation("commit_tracking_transaction")]
+            condition = "the commit finished or failed and the lock file was unlinked in a finally block"
+        }
+    ]
+    title = "Tracking project write lock"
+    statement = "The exclusive on-disk lock at tracking/.tracking-commit.lock: a busy or stale lock makes the commit fail after ten seconds instead of interleaving two writers on the ledger."
+}
+
+ael.Invariant("media_preview_read_only_bounded") {
+    category = "security"
+    scope = [ref.component("dsh_host_adapter")]
+    title = "Media preview is read-only and bounded"
+    statement = "Media previews are read-only and extension-allowlisted: host-visible files stream HTTP byte ranges without buffering the whole file, the non-local fallback uses DSH's bounded byte API (256 MiB by default, 413 beyond), malformed Range headers are ignored, and only unsatisfiable ranges return 416."
+}
+
+ael.Invariant("bundled_skills_validate_before_load") {
+    category = "security"
+    scope = [ref.component("dsh_host_adapter")]
+    title = "Bundled skills validate before load"
+    statement = "A bundled skill is served only after its frontmatter parses, its kebab-case name matches its directory, and its locator resolves strictly inside the packaged skill root; a mismatched or escaping candidate is rejected, not read."
+}
+
+ael.Invariant("role_child_least_privilege") {
+    category = "security"
+    scope = [ref.component("dsh_host_adapter")]
+    title = "Role children get least privilege"
+    statement = "A Role child receives only the intersection of its declared tool list with tools the host exposes to that agent, its persona and Role identity are applied before its first model request, and the child is disposed in every path."
+}
+
+ael.Invariant("live_mutation_preview_is_conservative") {
+    category = "consistency"
+    scope = [ref.component("creative_workbench")]
+    title = "Live preview never applies partial input"
+    statement = "A streamed mutation is previewed only from complete arguments: an unfinished old string or a preparing call returns no preview, while a completed write or edit is applied to the buffer exactly as DSH would."
+}
+
+ael.Operation(ref.component("dsh_host_adapter"), "stream_media_preview") {
+    effects = ["io"]
+    pre = ["The path is a relative creative path with an allowlisted media extension and the target is a regular file."]
+    post = [
+        "The response is read-only and carries the MIME type, Accept-Ranges and an exact Content-Length/Content-Range.",
+        "Host-visible files stream from disk; other backends read one bounded byte range."
+    ]
+    errors = {
+        UnsupportedMedia = "415 when the extension is not in the media allowlist.",
+        TooLarge = "413 when the requested range or fallback read exceeds the preview cap.",
+        RangeUnsatisfiable = "416 only for a well-formed range that cannot be satisfied; a malformed Range is ignored."
+    }
+    preserves = [ref.invariant("media_preview_read_only_bounded")]
+    title = "Stream media preview"
+    statement = "Serves image, video and audio previews over HTTP with RFC 9110 range handling, without ever writing to the target."
+}
+
+impl.Bind(ref.component("dsh_host_adapter").operation("stream_media_preview")) {
+    code = [impl.symbol("workspaceMediaResponse", file = "packages/dsh-plugin/src/workspace-media.ts")]
+}
+
+impl.Bind(ref.invariant("media_preview_read_only_bounded")) {
+    verified_by = [impl.file("packages/dsh-plugin/tests/workspace-media.test.ts")]
+}
+
+impl.Bind(ref.invariant("bundled_skills_validate_before_load")) {
+    verified_by = [impl.file("packages/dsh-plugin/tests/skill-provider.test.ts")]
+}
+
+impl.Bind(ref.invariant("role_child_least_privilege")) {
+    verified_by = [
+        impl.file("packages/dsh-plugin/tests/role-tool.test.ts"),
+        impl.file("packages/dsh-plugin/tests/role-tool-context.contract.test.ts")
+    ]
+}
+
+impl.Bind(ref.invariant("live_mutation_preview_is_conservative")) {
+    verified_by = [impl.file("packages/dsh-plugin/tests/file-activity.test.ts")]
+}
+
+impl.Bind(ref.invariant("book_artifacts_validate_or_fail")) {
+    verified_by = [impl.file("scripts/tests/json-schema.test.mjs")]
+}
+
+impl.Bind(ref.invariant("tracking_state_valid_before_prose")) {
+    verified_by = [impl.file("packages/dsh-plugin/tests/native-hooks.test.ts")]
+}

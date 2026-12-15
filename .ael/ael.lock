@@ -1,0 +1,344 @@
+{
+  "entities": {
+    "invariant.adult_characters_only": {
+      "verifier_files": {
+        "scripts/tests/adult-contract.test.mjs": {
+          "content_hash": "c66d23cbf3a9e9368fecee9104c82051c8a2ae207934213d4b6305d5de97f908"
+        }
+      }
+    },
+    "invariant.book_artifacts_validate_or_fail": {
+      "verifier_files": {
+        "scripts/tests/json-schema.test.mjs": {
+          "content_hash": "e3c2ed97a6634f8c12bcb4e4a544c28f3fcc2ba8b4da131cb04ad479e4d218ee"
+        }
+      }
+    },
+    "invariant.bundled_reference_pinned": {
+      "verifier_files": {
+        "packages/dsh-plugin/tests/role-tool.test.ts": {
+          "content_hash": "d479d1d0e056b1e9b252f9ee9180e33a0390a23392a9ec29a53a92cf323689f9"
+        }
+      }
+    },
+    "invariant.bundled_skills_validate_before_load": {
+      "verifier_files": {
+        "packages/dsh-plugin/tests/skill-provider.test.ts": {
+          "content_hash": "1a77ef745d4a399bbfd01f5c04e772f9ed84a3f5ae321144453d2aa944931be1"
+        }
+      }
+    },
+    "invariant.chapter_extractor_write_fenced": {
+      "verifier_files": {
+        "packages/dsh-plugin/tests/native-hooks.test.ts": {
+          "content_hash": "0b900b9f36283632b71413c70d86c182d6024734e3c3ccf1e55a9eea9654d17e"
+        }
+      }
+    },
+    "invariant.creative_paths_confined": {
+      "verifier_files": {
+        "packages/dsh-plugin/tests/file-activity.test.ts": {
+          "content_hash": "673ded836b237afe3e83a87684ae7643ff16382bc4dcd8e230cbb041626867f0"
+        },
+        "packages/dsh-plugin/tests/path-utils.test.ts": {
+          "content_hash": "e8ec7143d7f4c700cb51e5877ec834a7adf6eff35e479ee681c4e0a8a8dff803"
+        },
+        "packages/dsh-plugin/tests/workspace-route.test.ts": {
+          "content_hash": "7eccaf1959fa6e7741fcd9bc0806dcc6ff31ebf9c1f62bcd917bcf69eae9e2d6"
+        }
+      }
+    },
+    "invariant.live_mutation_preview_is_conservative": {
+      "verifier_files": {
+        "packages/dsh-plugin/tests/file-activity.test.ts": {
+          "content_hash": "673ded836b237afe3e83a87684ae7643ff16382bc4dcd8e230cbb041626867f0"
+        }
+      }
+    },
+    "invariant.markdown_preview_safe": {
+      "verifier_files": {
+        "packages/dsh-plugin/tests/markdown-preview.test.tsx": {
+          "content_hash": "ad5e78c9d7990c11a70b3119660c80340a6b601f29b260badbbda95ab14b3cfb"
+        }
+      }
+    },
+    "invariant.media_preview_read_only_bounded": {
+      "verifier_files": {
+        "packages/dsh-plugin/tests/workspace-media.test.ts": {
+          "content_hash": "c0130bf5cc8df546ccaab9b10486c2eec43955348c065905c9ee37ff93d34bf2"
+        }
+      }
+    },
+    "invariant.prose_requires_outline_or_import": {
+      "verifier_files": {
+        "packages/dsh-plugin/tests/native-hooks.test.ts": {
+          "content_hash": "0b900b9f36283632b71413c70d86c182d6024734e3c3ccf1e55a9eea9654d17e"
+        }
+      }
+    },
+    "invariant.role_child_least_privilege": {
+      "verifier_files": {
+        "packages/dsh-plugin/tests/role-tool-context.contract.test.ts": {
+          "content_hash": "f01e9b629be1795c1cd0495e76e99430b6e2a551445075e9ede28140f7a54803"
+        },
+        "packages/dsh-plugin/tests/role-tool.test.ts": {
+          "content_hash": "d479d1d0e056b1e9b252f9ee9180e33a0390a23392a9ec29a53a92cf323689f9"
+        }
+      }
+    },
+    "invariant.tracking_state_valid_before_prose": {
+      "verifier_files": {
+        "packages/dsh-plugin/tests/native-hooks.test.ts": {
+          "content_hash": "0b900b9f36283632b71413c70d86c182d6024734e3c3ccf1e55a9eea9654d17e"
+        }
+      }
+    },
+    "invariant.tracking_views_script_owned": {
+      "verifier_files": {
+        "scripts/tests/tracking-commit-views.test.mjs": {
+          "content_hash": "539addbf85fb7229fb1b6839ee5fb6b707ad29fc664d8b21586b92cce2fc3c1c"
+        }
+      }
+    },
+    "operation.creative_workbench::derive_flow_state": {
+      "signatures": {
+        "packages::dsh-plugin::src::client::story-flow-state::deriveFlowProjectState": {
+          "file": "packages/dsh-plugin/src/client/story-flow-state.ts",
+          "signature_hash": "8e9d2555437f89cba068ddd2ef8c377ffaef39bd01cda6fa50f5e46c8b134940"
+        }
+      }
+    },
+    "operation.creative_workbench::load_workspace_snapshot": {
+      "signatures": {
+        "packages::dsh-plugin::src::client::workspace-data::useWorkspace": {
+          "file": "packages/dsh-plugin/src/client/workspace-data.ts",
+          "signature_hash": "94fc0c8b21037693c6c1c28ed3cf171f9d29fda8c5de889a5b4112a5143866ee"
+        }
+      }
+    },
+    "operation.creative_workbench::preview_pending_mutation": {
+      "signatures": {
+        "packages::dsh-plugin::src::client::file-activity::previewMutation": {
+          "file": "packages/dsh-plugin/src/client/file-activity.ts",
+          "signature_hash": "f9794dfeaba6af3cbb71fa419b9a04feceef443d8f3c5b72b30e787d52b3bdb8"
+        }
+      }
+    },
+    "operation.creative_workbench::project_live_mutations": {
+      "signatures": {
+        "packages::dsh-plugin::src::client::file-activity::fileMutations": {
+          "file": "packages/dsh-plugin/src/client/file-activity.ts",
+          "signature_hash": "b14acff858a4cea225211f8ea42607cd68a8a26f89214329564b22123b7c51d2"
+        }
+      }
+    },
+    "operation.creative_workbench::render_markdown_preview": {
+      "signatures": {
+        "packages::dsh-plugin::src::client::markdown-preview::MarkdownPreview": {
+          "file": "packages/dsh-plugin/src/client/markdown-preview.tsx",
+          "signature_hash": "3f01b40c180c558fd93acbcf8ba2569359c4738e46dd1534323814159729c4e8"
+        }
+      }
+    },
+    "operation.creative_workbench::update_session_memory": {
+      "signatures": {
+        "packages::dsh-plugin::src::client::workbench-memory::applyUpdate": {
+          "file": "packages/dsh-plugin/src/client/workbench-memory.ts",
+          "signature_hash": "3e8ea7dad58feabbff16786e5678bd99f19d8b1e83d0b47e67357e6d38f4d747"
+        }
+      }
+    },
+    "operation.dsh_host_adapter::apply_role_tool_filter": {
+      "signatures": {
+        "packages::dsh-plugin::src::role-tool::roleToolFilter": {
+          "file": "packages/dsh-plugin/src/role-tool.ts",
+          "signature_hash": "b3a2f323b809e607c36cc0b7c5513d84f45b0853a96e5827f51db0ddba9a4794"
+        }
+      }
+    },
+    "operation.dsh_host_adapter::check_request_trust": {
+      "signatures": {
+        "packages::dsh-plugin::src::workspace-request-trust::isTrustedWorkspaceRequest": {
+          "file": "packages/dsh-plugin/src/workspace-request-trust.ts",
+          "signature_hash": "b7971156812a877fda650695a807ddf8aa521cf50be2099b4cd67f9e3f4b74b9"
+        }
+      }
+    },
+    "operation.dsh_host_adapter::fence_analysis_input": {
+      "signatures": {
+        "packages::dsh-plugin::src::native-hooks::decideChapterExtractorWrite": {
+          "file": "packages/dsh-plugin/src/native-hooks.ts",
+          "signature_hash": "d745203e29344524ba602f5991bb9c0b1a6b1776fb3799bd375e0dccf117c214"
+        }
+      }
+    },
+    "operation.dsh_host_adapter::judge_story_mutation": {
+      "signatures": {
+        "packages::dsh-plugin::src::native-hooks::decideStoryMutation": {
+          "file": "packages/dsh-plugin/src/native-hooks.ts",
+          "signature_hash": "6fd1f1c9918a54cda639976cc50b964bea5e132a89a4f325e1d9de54990c22cf"
+        }
+      }
+    },
+    "operation.dsh_host_adapter::load_workbench_stylesheet": {
+      "signatures": {
+        "packages::dsh-plugin::src::workspace-route::loadWorkbenchStylesheet": {
+          "file": "packages/dsh-plugin/src/workspace-route.ts",
+          "signature_hash": "97e902143f15bb0eed84a7d35a99e294916937f49e36416fe9007b630a41f2e6"
+        }
+      }
+    },
+    "operation.dsh_host_adapter::provide_skill_catalog": {
+      "signatures": {
+        "packages::dsh-plugin::src::skill-provider::createOhStorySkillProvider": {
+          "file": "packages/dsh-plugin/src/skill-provider.ts",
+          "signature_hash": "11fce2a9ad435f356db6fe423414150466a8fba53c006274ad435431404e55ad"
+        }
+      }
+    },
+    "operation.dsh_host_adapter::register_workspace_routes": {
+      "signatures": {
+        "packages::dsh-plugin::src::workspace-route::registerWorkspaceRoute": {
+          "file": "packages/dsh-plugin/src/workspace-route.ts",
+          "signature_hash": "2bddd29858e9621194c875c1a4f2c53882db0050fb5278e3b7feab32a170c3e0"
+        }
+      }
+    },
+    "operation.dsh_host_adapter::resolve_bundled_reference": {
+      "signatures": {
+        "packages::dsh-plugin::src::reference-tool::createOhStoryReferenceTool": {
+          "file": "packages/dsh-plugin/src/reference-tool.ts",
+          "signature_hash": "de15d07ca6e303902ff3889db84984cc9d7100e68574ddc2334c532f5cfbfb24"
+        }
+      }
+    },
+    "operation.dsh_host_adapter::run_role_subagent": {
+      "signatures": {
+        "packages::dsh-plugin::src::role-tool::createOhStoryRoleTool": {
+          "file": "packages/dsh-plugin/src/role-tool.ts",
+          "signature_hash": "3cdc4c673d1bd785de80b1d286339ffd90021ecec82ba9bfa8c4bd571814de0b"
+        }
+      }
+    },
+    "operation.dsh_host_adapter::serve_workbench_api": {
+      "signatures": {
+        "packages::dsh-plugin::src::workspace-route::handleApiFetch": {
+          "file": "packages/dsh-plugin/src/workspace-route.ts",
+          "signature_hash": "c3828793aa6d8ef040f6ebc1a131154d4725324c194b36feea26c6c72c92a9a0"
+        }
+      }
+    },
+    "operation.dsh_host_adapter::stream_media_preview": {
+      "signatures": {
+        "packages::dsh-plugin::src::workspace-media::workspaceMediaResponse": {
+          "file": "packages/dsh-plugin/src/workspace-media.ts",
+          "signature_hash": "ff820d961d4e3fe7d9d09b18f189a0b29b3f8839095ad72c6e947f25a969404c"
+        }
+      }
+    },
+    "operation.knowledge_tooling::check_book_schemas": {
+      "signatures": {
+        "scripts::check-oh-story-schemas::main": {
+          "file": "scripts/check-oh-story-schemas.mjs",
+          "signature_hash": "691c256bc35c334bed909cdec604dc3e242abd853aa596fb659f415857d5be79"
+        }
+      }
+    },
+    "operation.knowledge_tooling::sync_shared_assets": {
+      "signatures": {
+        "scripts::sync-shared-assets::apply": {
+          "file": "scripts/sync-shared-assets.mjs",
+          "signature_hash": "4e352ea8510e35bab90b6b21457450d9060813a714e22b4d378d391081be65b5"
+        },
+        "scripts::sync-shared-assets::check": {
+          "file": "scripts/sync-shared-assets.mjs",
+          "signature_hash": "2b43c88128892b40f29ac890046af2b5a615f300a315f1f18ee9296e231eaf78"
+        }
+      }
+    },
+    "operation.product_harness::release_package": {
+      "signatures": {
+        "scripts::release::main": {
+          "file": "scripts/release.mjs",
+          "signature_hash": "af99f5f48ab7c73cdca0811cf04bf084f704444f0bec90e814d6693dfff15698"
+        }
+      }
+    },
+    "operation.product_harness::run_native_dsh_smoke": {
+      "signatures": {
+        "scripts::native-dsh-smoke::main": {
+          "file": "scripts/native-dsh-smoke.ts",
+          "signature_hash": "02c9823feb3143b792807ff529ab61f860214fcee85166e6de8c7495f3f61ba4"
+        }
+      }
+    },
+    "operation.shared_craft_scripts::check_adult_gate": {
+      "signatures": {
+        "packages::knowledge::oh-story::shared::scripts::adult::adultGate": {
+          "file": "packages/knowledge/oh-story/shared/scripts/adult.js",
+          "signature_hash": "e37a0c2c24f84a3d9f795b07957d9d58746b1f8865becfe505510701e370fa63"
+        }
+      }
+    },
+    "operation.shared_craft_scripts::check_tracking_project": {
+      "signatures": {
+        "packages::knowledge::oh-story::shared::scripts::tracking_commit::checkProject": {
+          "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
+          "signature_hash": "09ed6a9aa84be5f09d13937ca8fa40f403c05b09681c2c08024c12e1393d6df9"
+        }
+      }
+    },
+    "operation.shared_craft_scripts::commit_tracking_transaction": {
+      "signatures": {
+        "packages::knowledge::oh-story::shared::scripts::tracking_commit::applyTransaction": {
+          "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
+          "signature_hash": "e3f4405670ff95e801788fd571f8cb0713a9b060789acb64a542d165456ec624"
+        }
+      }
+    },
+    "operation.shared_craft_scripts::validate_json_schema": {
+      "signatures": {
+        "packages::knowledge::oh-story::shared::scripts::json-schema::validate": {
+          "file": "packages/knowledge/oh-story/shared/scripts/json-schema.js",
+          "signature_hash": "69ef6b1550280487e6125e7ea5861c434e51149ba792138e11951dd943b5b9a7"
+        }
+      }
+    },
+    "operation.shared_craft_scripts::write_atomic": {
+      "signatures": {
+        "packages::knowledge::oh-story::shared::scripts::fs-safe::writeAtomic": {
+          "file": "packages/knowledge/oh-story/shared/scripts/fs-safe.js",
+          "signature_hash": "8c26ec0724f64b50ad782bb0cfaeadca29a97bd909ae2ad74cf55f0b21ad8f8e"
+        }
+      }
+    },
+    "operation.story_skills::lint_book": {
+      "signatures": {
+        "packages::knowledge::oh-story::skills::story-long-write::scripts::book_lint::main": {
+          "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/book_lint.js",
+          "signature_hash": "53b572ee00c309526f200bdd3432385994563516ceceeca409188cef03332475"
+        }
+      }
+    },
+    "operation.story_skills::resolve_book_layout": {
+      "signatures": {
+        "packages::knowledge::oh-story::skills::story-long-write::scripts::layout::resolveBookLayout": {
+          "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/layout.js",
+          "signature_hash": "3193b0029c828a9d29d42fdb45b05e5745f692b8387850c9ae557b241bcd692e"
+        }
+      }
+    },
+    "operation.story_skills::simulate_story_state": {
+      "signatures": {
+        "packages::knowledge::oh-story::skills::story-long-write::scripts::story-sim::applyPlan": {
+          "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
+          "signature_hash": "fab68d8486c8cfaaf0b89e691112a88e19164b7a4d3a342cf2a7c31c178384a5"
+        },
+        "packages::knowledge::oh-story::skills::story-long-write::scripts::story-sim::deriveSettings": {
+          "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
+          "signature_hash": "109f9f41304c27b5c1946cc731d89bda9f873f6095566824c92a5bef227fe34f"
+        }
+      }
+    }
+  }
+}
