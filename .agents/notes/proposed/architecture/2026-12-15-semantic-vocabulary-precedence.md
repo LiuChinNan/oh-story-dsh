@@ -49,6 +49,7 @@ Oh Story 現在有 86 個 kind、560 個屬性名。命名審計回報 84 組「
 
 - 一個值若對整本書都一樣，而每個角色都重複一份，就只存一次在 premise。
 - 已套用：`content_rating` 保持單一有序 enum（general < r18 < explicit），並把 `CharacterAdultAttributes.limits` 移到 `premise.adult_profile.limits`。
+- 已套用：移除 `CharacterAdult.attributes` 包裝，`adult` 的鍵放在同一層（`body`、`sensitivity`、`cues`、`intimacy_profile_id`、`notes`）。
 - 下一個判斷同樣的問題時，先問「這個欄位會讓某一段文字寫得更好嗎」，答不出來就不要加。
 
 ## Alternatives considered

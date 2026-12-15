@@ -12,29 +12,27 @@
     },
     "adult": {
       "adult_only": true,
-      "attributes": {
-        "sensitivity": [
-          {
-            "id": "neck",
-            "level": 70,
-            "awareness": "known"
-          }
-        ],
-        "cues": [
-          {
-            "id": "c1",
-            "kind": "excitation",
-            "text": "雨聲與低語",
-            "awareness": "known"
-          },
-          {
-            "id": "c2",
-            "kind": "inhibition",
-            "text": "有人在場",
-            "awareness": "known"
-          }
-        ]
-      }
+      "sensitivity": [
+        {
+          "id": "neck",
+          "level": 70,
+          "awareness": "known"
+        }
+      ],
+      "cues": [
+        {
+          "id": "c1",
+          "kind": "excitation",
+          "text": "雨聲與低語",
+          "awareness": "known"
+        },
+        {
+          "id": "c2",
+          "kind": "inhibition",
+          "text": "有人在場",
+          "awareness": "known"
+        }
+      ]
     }
   }
 }

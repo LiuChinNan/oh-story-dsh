@@ -3973,15 +3973,37 @@
       "required": [
         "adult_only"
       ],
-      "description": "成人向設定的入口：門檻、慢變檔案與歷史。 / The adult settings entry: gate, slow-changing profile and history.",
+      "description": "成人向設定，鍵放在同一層：門檻、身體、敏感度、線索、親密設定參照與註記。 / Adult settings with keys on one level: gate, body, sensitivity, cues, an intimacy profile reference and notes.",
       "properties": {
         "adult_only": {
           "const": true,
           "description": "標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。 / Marks the data as adult-only so tools and interfaces can hide it or gate it."
         },
-        "attributes": {
-          "$ref": "#/$defs/CharacterAdultAttributes",
-          "description": "成人向的慢變設定。 / Slow-changing adult settings."
+        "body": {
+          "$ref": "#/$defs/CharacterBodyProfile",
+          "description": "身體的量測與可辨識特徵。 / Body measurements and recognizable features."
+        },
+        "sensitivity": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CharacterSenseEntry"
+          },
+          "description": "身體或心理對刺激的敏感度，每項記值、本人是否知道，以及誰能察覺。 / Sensitivity to a stimulus, each entry recording the value, whether the character knows it, and who can perceive it."
+        },
+        "cues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CharacterCueEntry"
+          },
+          "description": "勾起或抑制慾望的線索，每項記本人是否知道，以及誰能察覺。 / Cues that arouse or inhibit desire, each recording whether the character knows it and who can perceive it."
+        },
+        "intimacy_profile_id": {
+          "type": "string",
+          "description": "指向一份親密設定檔的 id，讓同一套偏好可被重用。 / An id pointing at an intimacy profile, so the same preferences can be reused."
+        },
+        "notes": {
+          "type": "string",
+          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
         }
       }
     },
@@ -4058,39 +4080,6 @@
           "type": "integer",
           "minimum": 1,
           "description": "弧線真正轉向的章，前後是不同的人。 / The chapter where the arc actually turns, after which the character is different."
-        }
-      }
-    },
-    "CharacterAdultAttributes": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "成人向的慢變設定：身體、敏感度、線索與註記。全書共用的硬界線記在 premise 的 adult_profile。會隨章節改變的項目放 dynamic_traits。 / Slow-changing adult settings: body, sensitivity, cues and notes. Hard lines shared by the whole book live in adult_profile on premise. Things that change per chapter belong in dynamic_traits.",
-      "properties": {
-        "body": {
-          "$ref": "#/$defs/CharacterBodyProfile",
-          "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。 / Source text with no declared section yet, kept rather than dropped until the next structure pass."
-        },
-        "sensitivity": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/CharacterSenseEntry"
-          },
-          "description": "身體或心理對刺激的敏感度，每項記值、本人是否知道，以及誰能察覺。 / Sensitivity to a stimulus, each entry recording the value, whether the character knows it, and who can perceive it."
-        },
-        "cues": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/CharacterCueEntry"
-          },
-          "description": "勾起或抑制慾望的線索，每項記本人是否知道，以及誰能察覺。 / Cues that arouse or inhibit desire, each recording whether the character knows it and who can perceive it."
-        },
-        "intimacy_profile_id": {
-          "type": "string",
-          "description": "指向一份親密設定檔的 id，讓同一套偏好可被重用。 / An id pointing at an intimacy profile, so the same preferences can be reused."
-        },
-        "notes": {
-          "type": "string",
-          "description": "作者留下的備註，也是未對應內容的落腳處。 / Notes left by the author, also where unmapped content lands."
         }
       }
     },
