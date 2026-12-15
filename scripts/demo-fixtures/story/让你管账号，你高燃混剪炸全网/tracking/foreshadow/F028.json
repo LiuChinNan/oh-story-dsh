@@ -5,10 +5,10 @@
   "origin": "tracking-commit",
   "sections": {
     "summary": "钟嘉嘉说江晨只猜对了一半，军方培养他的深层安排尚未揭示",
-    "planted_at": {
+    "opened_at": {
       "chapter": 10
     },
-    "payoff_at": {
+    "due": {
       "chapter": null
     },
     "status": "planted",

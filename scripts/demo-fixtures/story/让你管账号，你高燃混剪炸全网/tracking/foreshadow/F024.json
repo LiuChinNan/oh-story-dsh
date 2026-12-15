@@ -5,10 +5,10 @@
   "origin": "tracking-commit",
   "sections": {
     "summary": "建军纪念日军事开放日已经宣布，火箭军首次公众开放尚未展开",
-    "planted_at": {
+    "opened_at": {
       "chapter": 9
     },
-    "payoff_at": {
+    "due": {
       "chapter": null
     },
     "status": "planted",

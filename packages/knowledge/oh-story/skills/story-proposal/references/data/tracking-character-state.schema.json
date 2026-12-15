@@ -74,5 +74,6 @@
       "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     }
   },
-  "$defs": {}
+  "$defs": {},
+  "description": "追蹤主帳中的角色狀態，是投影的來源；tracking_project.js 會把它投影成 tracking-character。"
 }

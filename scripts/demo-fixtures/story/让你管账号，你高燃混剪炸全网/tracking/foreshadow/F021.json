@@ -5,10 +5,10 @@
   "origin": "tracking-commit",
   "sections": {
     "summary": "江晨与钟嘉嘉的感情线已经升温，但双方尚未说破",
-    "planted_at": {
+    "opened_at": {
       "chapter": 8
     },
-    "payoff_at": {
+    "due": {
       "chapter": null
     },
     "status": "planted",

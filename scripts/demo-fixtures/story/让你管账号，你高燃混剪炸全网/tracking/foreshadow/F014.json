@@ -5,10 +5,10 @@
   "origin": "tracking-commit",
   "sections": {
     "summary": "军队正式表彰仍在路上，江晨尚未拿到完整嘉奖",
-    "planted_at": {
+    "opened_at": {
       "chapter": 6
     },
-    "payoff_at": {
+    "due": {
       "chapter": null
     },
     "status": "planted",

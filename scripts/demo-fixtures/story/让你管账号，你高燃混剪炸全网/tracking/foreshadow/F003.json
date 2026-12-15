@@ -5,10 +5,10 @@
   "origin": "tracking-commit",
   "sections": {
     "summary": "江晨前世在公司上市前因胃癌早逝，这份遗憾仍驱动他抓住重来机会",
-    "planted_at": {
+    "opened_at": {
       "chapter": 1
     },
-    "payoff_at": {
+    "due": {
       "chapter": null
     },
     "status": "planted",

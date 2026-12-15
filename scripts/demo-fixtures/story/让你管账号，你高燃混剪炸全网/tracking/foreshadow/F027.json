@@ -5,10 +5,10 @@
   "origin": "tracking-commit",
   "sections": {
     "summary": "专业团队仍拍不出江晨原版的灵魂，继续验证其创作能力不可复制",
-    "planted_at": {
+    "opened_at": {
       "chapter": 10
     },
-    "payoff_at": {
+    "due": {
       "chapter": null
     },
     "status": "planted",

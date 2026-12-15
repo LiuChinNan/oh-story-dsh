@@ -791,9 +791,6 @@
     "payoff": {
       "zh": "對讀者的承諾兌現了什麼，與 setup 成對。"
     },
-    "payoff_at": {
-      "zh": "承諾預計或實際兌現的章節。"
-    },
     "payoff_cycles": {
       "zh": "一輪輪爽點的週期表，從壓力到兌現再到新壓力。"
     },
@@ -819,9 +816,6 @@
     },
     "planned_resolution_chapter": {
       "zh": "伏筆預計回收的章，沒定就寫 null。"
-    },
-    "planted_at": {
-      "zh": "伏筆被埋下的章或時間。"
     },
     "planted_chapter": {
       "zh": "伏筆被埋下的章號。"

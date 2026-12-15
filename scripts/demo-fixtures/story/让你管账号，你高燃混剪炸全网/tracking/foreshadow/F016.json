@@ -5,10 +5,10 @@
   "origin": "tracking-commit",
   "sections": {
     "summary": "钟嘉嘉并非普通军报实习生，她的军方家庭背景仍未完全公开",
-    "planted_at": {
+    "opened_at": {
       "chapter": 7
     },
-    "payoff_at": {
+    "due": {
       "chapter": null
     },
     "status": "planted",

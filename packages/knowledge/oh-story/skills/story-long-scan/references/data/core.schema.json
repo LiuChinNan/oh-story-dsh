@@ -184,6 +184,22 @@
         }
       }
     },
+    "Fact": {
+      "x-fragment": true,
+      "type": "object",
+      "description": "知識帳本與秘密帳本共用的事實欄位：fact_id 與 notes；兩份帳本的段落都以 allOf 引用本片段。",
+      "properties": {
+        "fact_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "事實的穩定 id，讓知識、秘密與事件互相指向。"
+        },
+        "notes": {
+          "$ref": "#/$defs/Notes",
+          "description": "作者留下的備註，也是未對應內容的落腳處。"
+        }
+      }
+    },
     "Rejection": {
       "type": "object",
       "additionalProperties": false,
@@ -4435,6 +4451,14 @@
           "type": "string",
           "minLength": 1,
           "description": "這條線索的一句話摘要。"
+        },
+        "opened_at": {
+          "$ref": "#/$defs/ChapterRef",
+          "description": "這條線開始的時間或章節。"
+        },
+        "due": {
+          "$ref": "#/$defs/OptionalChapterRef",
+          "description": "期限或預定完成的章，用來排事件與提醒。"
         }
       }
     }

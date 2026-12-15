@@ -5,10 +5,10 @@
   "origin": "tracking-commit",
   "sections": {
     "summary": "《离别开出花》伴奏已经到手，下一首作品尚未启动",
-    "planted_at": {
+    "opened_at": {
       "chapter": 20
     },
-    "payoff_at": {
+    "due": {
       "chapter": null
     },
     "status": "planted",

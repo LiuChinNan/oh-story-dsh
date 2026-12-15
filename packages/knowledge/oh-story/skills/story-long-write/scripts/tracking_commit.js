@@ -1348,11 +1348,11 @@ function overlayEntryFiles(project, document) {
     foreshadow[identifier] = {
       id: identifier,
       summary: sections.summary,
-      planted_chapter: sections.planted_at?.chapter,
-      planned_resolution_chapter: sections.payoff_at?.chapter ?? null,
+      planted_chapter: sections.opened_at?.chapter,
+      planned_resolution_chapter: sections.due?.chapter ?? null,
       status: sections.ledger_status ?? PROMISE_STATUS_BACK[sections.status] ?? '已埋',
       importance: sections.importance ?? '中',
-      updated_chapter: sections.updated_at?.chapter ?? sections.planted_at?.chapter,
+      updated_chapter: sections.updated_at?.chapter ?? sections.opened_at?.chapter,
     };
   }
   document.foreshadow = foreshadow;
@@ -1859,8 +1859,8 @@ function renderPromiseDocument(identifier, row) {
     origin: 'tracking-commit',
     sections: {
       summary: row.summary,
-      planted_at: { chapter: row.planted_chapter },
-      payoff_at: { chapter: row.planned_resolution_chapter },
+      opened_at: { chapter: row.planted_chapter },
+      due: { chapter: row.planned_resolution_chapter },
       status: PROMISE_STATUS[row.status] ?? 'planted',
       ledger_status: row.status,
       importance: row.importance,

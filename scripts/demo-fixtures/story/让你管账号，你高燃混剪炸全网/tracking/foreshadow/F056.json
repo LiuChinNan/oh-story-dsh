@@ -5,10 +5,10 @@
   "origin": "tracking-commit",
   "sections": {
     "summary": "专业级钢琴演奏能力已经获得，尚未在公开作品或表演中落地",
-    "planted_at": {
+    "opened_at": {
       "chapter": 20
     },
-    "payoff_at": {
+    "due": {
       "chapter": null
     },
     "status": "planted",

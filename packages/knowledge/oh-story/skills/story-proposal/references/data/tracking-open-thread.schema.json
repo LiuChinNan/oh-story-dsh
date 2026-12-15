@@ -38,14 +38,6 @@
             "dropped"
           ],
           "description": "目前的處置狀態，例如 pending、accepted 或 rejected。"
-        },
-        "opened_at": {
-          "$ref": "oh-story/core/v1#/$defs/ChapterRef",
-          "description": "這條線開始的時間或章節。"
-        },
-        "due": {
-          "$ref": "oh-story/core/v1#/$defs/OptionalChapterRef",
-          "description": "期限或預定完成的章，用來排事件與提醒。"
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。",

@@ -5,10 +5,10 @@
   "origin": "tracking-commit",
   "sections": {
     "summary": "吴伟收到寻衅滋事公诉通知，最终法律结果尚未落地",
-    "planted_at": {
+    "opened_at": {
       "chapter": 18
     },
-    "payoff_at": {
+    "due": {
       "chapter": null
     },
     "status": "planted",

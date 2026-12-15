@@ -89,5 +89,6 @@
       "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
     }
   },
-  "$defs": {}
+  "$defs": {},
+  "description": "角色條目視圖：由 tracking-character-state 投影產生，檔案在 tracking/characters/<name>.json；不要把它當成狀態來源。"
 }

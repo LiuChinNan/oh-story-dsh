@@ -46,6 +46,22 @@ Status: Proposed
 
 沒有對應的非追蹤類別，維持現狀。若之後出現 `state`、`context`、`record` 的設定文件，再照同一規則對齊。
 
+## 落地狀態
+
+- `Thread` 片段已在 core：`summary`、`opened_at`、`due`。`tracking-promise` 與 `tracking-open-thread` 以 `allOf` 引用，`sections` 改用 `unevaluatedProperties`。
+- `planted_at`／`payoff_at` 已統一成 `opened_at`／`due`；`tracking_commit.js` 的讀寫與示範資料同步。
+- 尚未合併 `status` 的兩個 enum（生命週期不同），也尚未把 promise 與 open-thread 合成同一個 kind。
+
+## 對抗性審查：character 與 character-state 不應合併
+
+原本的提案是把 `tracking-character` 與 `tracking-character-state` 合成一個 State。實際檢查消費端後發現這是錯的：
+
+- `tracking_project.js` 的用途就是從追蹤主帳的 `tracking-character-state` 投影出 `tracking/characters/<name>.json`，再用 `tracking-character` schema 驗證。
+- `proposal.js` 也把 character snapshot 物化成 `tracking-character-state` 提案。
+- `SKILL.md` 把這條投影寫成正式流程。
+
+兩者是「帳本狀態」與「投影視圖」的關係，不是同一個東西的兩個名字。合併會拆掉投影。正確的命名調整是讓名字表達這個關係，例如 `tracking-character-state` 保留為 State，`tracking-character` 標成 View，而不是刪掉其中一個。
+
 ## Alternatives considered
 
 - 字面相同：讓 `tracking-character` 變成完整的角色設定檔。不採，因為追蹤文件是逐章帳本，設定檔是作者宣告的基線，生命週期不同。

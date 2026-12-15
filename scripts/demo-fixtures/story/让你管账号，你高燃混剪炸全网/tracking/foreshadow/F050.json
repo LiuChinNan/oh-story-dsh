@@ -5,10 +5,10 @@
   "origin": "tracking-commit",
   "sections": {
     "summary": "网友开始自发探访退伍老兵，社会影响仍会向线下扩散",
-    "planted_at": {
+    "opened_at": {
       "chapter": 18
     },
-    "payoff_at": {
+    "due": {
       "chapter": null
     },
     "status": "planted",

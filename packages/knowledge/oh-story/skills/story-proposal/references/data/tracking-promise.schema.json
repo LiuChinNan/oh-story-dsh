@@ -55,14 +55,6 @@
           "type": "string",
           "minLength": 1,
           "description": "遷移期間保留的主帳原始狀態字串，讀取端優先採信。"
-        },
-        "planted_at": {
-          "$ref": "oh-story/core/v1#/$defs/ChapterRef",
-          "description": "伏筆被埋下的章或時間。"
-        },
-        "payoff_at": {
-          "$ref": "oh-story/core/v1#/$defs/OptionalChapterRef",
-          "description": "承諾預計或實際兌現的章節。"
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。",

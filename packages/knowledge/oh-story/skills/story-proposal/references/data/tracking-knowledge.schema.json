@@ -26,16 +26,15 @@
     },
     "sections": {
       "type": "object",
-      "additionalProperties": false,
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Fact"
+        }
+      ],
       "properties": {
         "holder_id": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
           "description": "相信這件事的持有者，例如 character:<id> 或 faction:<id>；勢力也能持有認知。"
-        },
-        "fact_id": {
-          "type": "string",
-          "minLength": 1,
-          "description": "事實的穩定 id，讓知識、秘密與事件互相指向。"
         },
         "statement": {
           "type": "string",
@@ -61,15 +60,12 @@
           "$ref": "oh-story/knowledge/v1#/$defs/Knowledge.BeliefSource",
           "description": "認知從哪裡來：目睹、被告知、文件、推理、被騙或自行假設。"
         },
-        "notes": {
-          "$ref": "oh-story/core/v1#/$defs/Notes",
-          "description": "作者留下的備註，也是未對應內容的落腳處。"
-        },
         "belief_state": {
           "$ref": "oh-story/knowledge/v1#/$defs/Knowledge.BeliefState",
           "description": "認知程度；比 belief 布林更能表達懷疑與相信錯的版本。"
         }
       },
+      "unevaluatedProperties": false,
       "description": "一份文件的所有段落，每個可分別接受或否決。"
     },
     "md_body": {
