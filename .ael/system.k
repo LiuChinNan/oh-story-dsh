@@ -86,7 +86,7 @@ ael.Component("shared_craft_scripts") {
     statement = "The single source of craft scripts copied into skills, with shared/manifest.json recording which skills may hold a copy."
     rationale = "AGENTS.md '共用紀律' and CONTRIBUTING.md: shared scripts have exactly one source, consumers are declared in the manifest, assets:check:shared compares copies and assets:sync:shared applies them."
     implements = [ref.interface("book_artifact_json")]
-    preserves = [ref.invariant("tracking_views_script_owned"), ref.invariant("adult_characters_only"), ref.invariant("shared_script_copies_match_manifest"), ref.invariant("book_artifacts_validate_or_fail"), ref.invariant("state_is_a_rebuildable_projection")]
+    preserves = [ref.invariant("tracking_views_script_owned"), ref.invariant("adult_characters_only"), ref.invariant("shared_script_copies_match_manifest"), ref.invariant("book_artifacts_validate_or_fail"), ref.invariant("state_is_a_rebuildable_projection"), ref.invariant("entity_ids_are_x_tags")]
 }
 
 # ---------------------------------------------------------------------------
@@ -1027,4 +1027,12 @@ ael.Invariant("state_is_a_rebuildable_projection") {
     title = "State is a projection"
     statement = "Personal state carries through_chapter and profile_revision; when the revision does not match the profile, it is rebuilt from the profile and the chapter-ordered deltas instead of patched."
     description = "Implemented by story-sim.js profileRevision, deriveSettings and snapshotPerson; the snapshot CLI recomputes age_at_chapter and is_adult instead of storing them."
+}
+
+ael.Invariant("entity_ids_are_x_tags") {
+    category = "consistency"
+    scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
+    title = "Entity ids are x-tags"
+    statement = "A story entity (character, faction, place, item, document, chapter) has a 16-hex x-tag id as its canonical identity and a readable slug as its file and display handle; references use *_id for entities and *_slug for vocabulary."
+    description = "Minted by x-tag.js mintXTag from the JSON key path and the slug, recorded once and never re-minted on rename."
 }
