@@ -173,16 +173,16 @@ describe("story-sim universal schema", () => {
 
   it("defines intimacy exactly once", () => {
     const intimacyDefs = (schema) => Object.keys(schema.$defs || {})
-      .filter((key) => /^intimacy/i.test(key))
+      .filter((key) => /^intimacy/i.test(key) || key === "Catalog.IntimacyDocument")
       .sort();
     assert.deepEqual(intimacyDefs(catalog.schema), []);
     assert.deepEqual(intimacyDefs(personSchema), []);
     assert.deepEqual(intimacyDefs(universalSchema), [
+      "Catalog.IntimacyDocument",
       "Intimacy.Axis",
       "Intimacy.Layers",
       "Intimacy.Profile",
       "Intimacy.State",
-      "IntimacyDocument",
     ]);
   });
 
@@ -841,7 +841,7 @@ describe("story-sim dynamic traits", () => {
 
   it("keeps every validator vocabulary equal to its schema enum", () => {
     const defs = universalSchema.$defs;
-    assert.deepEqual(new Set(sim.FACTION_ROLES), new Set(defs.FactionRole.enum));
+    assert.deepEqual(new Set(sim.FACTION_ROLES), new Set(defs["Faction.Role"].enum));
     assert.deepEqual(new Set(sim.AWARENESSES), new Set(defs.Awareness.enum));
     assert.deepEqual(new Set(sim.VISIBILITIES), new Set(defs.Visibility.enum));
     assert.deepEqual(new Set(sim.STUDENT_STAGES), new Set(defs.StudentEntry.properties.stage.enum));

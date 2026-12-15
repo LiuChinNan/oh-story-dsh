@@ -166,7 +166,7 @@
           "description": "態度或行動指向的對象。"
         },
         "attitude": {
-          "$ref": "oh-story/core/v1#/$defs/FactionStance",
+          "$ref": "oh-story/core/v1#/$defs/Faction.StanceValue",
           "description": "對某人的態度：盟友、中立、對手或敵對；外層已是 stance，內層不再叫 position。"
         },
         "reason": {

@@ -291,7 +291,7 @@
         }
       }
     },
-    "PromiseThread": {
+    "Promise.Thread": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -341,7 +341,7 @@
         }
       }
     },
-    "TrackingHeader": {
+    "Tracking.Header": {
       "allOf": [
         {
           "$ref": "#/$defs/Period"
@@ -646,7 +646,7 @@
           "description": "種類固定是 faction-role。"
         },
         "role": {
-          "$ref": "#/$defs/FactionRole",
+          "$ref": "#/$defs/Faction.Role",
           "description": "派閥內的角色。"
         },
         "title_slug": {
@@ -718,7 +718,7 @@
       ],
       "description": "兩個人或群體之間的關係種類。"
     },
-    "FactionStance": {
+    "Faction.StanceValue": {
       "enum": [
         "ally",
         "neutral",
@@ -727,7 +727,7 @@
       ],
       "description": "派閥對某人的長期立場。"
     },
-    "FactionRole": {
+    "Faction.Role": {
       "enum": [
         "leader",
         "officer",
@@ -1000,7 +1000,7 @@
       ],
       "unevaluatedProperties": false
     },
-    "SettingsLogEntry": {
+    "Settings.LogEntry": {
       "type": "object",
       "description": "settings log 的一筆：設定為什麼、變成什麼；id 是內容 id（sc- 加 16 位十六進位）。",
       "required": [
@@ -1049,7 +1049,7 @@
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
       "description": "西元日期 YYYY-MM-DD；schema 只檢查形狀，日期是否實際存在由程式檢查。"
     },
-    "StoryDocument": {
+    "Story.Document": {
       "description": "文件類別。每個分支都以必填欄位互斥；正文邊界由 ManuscriptDocument 明示：正文是 Markdown，不轉成 JSON。",
       "oneOf": [
         {
@@ -1062,7 +1062,7 @@
           "$ref": "#/$defs/Volume.Plan"
         },
         {
-          "$ref": "#/$defs/SettingsLog"
+          "$ref": "#/$defs/Settings.Log"
         },
         {
           "$ref": "#/$defs/Timeline"
@@ -1137,7 +1137,7 @@
       "pattern": "^[a-z0-9][a-z0-9-]*$",
       "description": "小寫英文、數字與連字號組成的穩定 id；角色或檔名的 slug，個人狀態檔的檔名必須與 character 一致，顯示名另外放在 name。"
     },
-    "AdultGate": {
+    "Adult.Gate": {
       "type": "object",
       "description": "成年門檻：涉及親密、性慾或三圍的資料必須 adultOnly，且角色 age 至少 18（minAge）。",
       "required": [
@@ -1322,7 +1322,7 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "#/$defs/SkillLevel"
+            "$ref": "#/$defs/Skill.Level"
           },
           "description": "等級效果階梯，level 必須是 1..n 且不重複。"
         },
@@ -1495,7 +1495,7 @@
         }
       }
     },
-    "CalendarEvent": {
+    "Calendar.Event": {
       "type": "object",
       "required": [
         "id",
@@ -1589,7 +1589,7 @@
           "description": "派閥影響力，只影響排序與提示。"
         },
         "stance": {
-          "$ref": "#/$defs/FactionStance",
+          "$ref": "#/$defs/Faction.StanceValue",
           "description": "派閥對主角的立場。"
         },
         "demands": {
@@ -1644,10 +1644,10 @@
       "type": "object",
       "description": "一組效果，鍵是 stress、health、ability:<id>、skill:<id>、trait:<id>、relation:<slug>、event:<tag> 或 step:<scale>。",
       "additionalProperties": {
-        "$ref": "#/$defs/EffectValue"
+        "$ref": "#/$defs/Effect.Value"
       }
     },
-    "StateTargets": {
+    "State.Targets": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -1695,11 +1695,11 @@
           "description": "技能門檻：至少要有幾項。"
         },
         "state_min": {
-          "$ref": "#/$defs/StateTargets",
+          "$ref": "#/$defs/State.Targets",
           "description": "狀態的下限。"
         },
         "state_max": {
-          "$ref": "#/$defs/StateTargets",
+          "$ref": "#/$defs/State.Targets",
           "description": "狀態的上限。"
         },
         "tracking": {
@@ -1757,44 +1757,44 @@
       "description": "catalog 檔的 union；kind 決定分支。",
       "oneOf": [
         {
-          "$ref": "#/$defs/TraitsDocument"
+          "$ref": "#/$defs/Catalog.TraitsDocument"
         },
         {
-          "$ref": "#/$defs/SkillsDocument"
+          "$ref": "#/$defs/Catalog.SkillsDocument"
         },
         {
-          "$ref": "#/$defs/EventsDocument"
+          "$ref": "#/$defs/Catalog.EventsDocument"
         },
         {
-          "$ref": "#/$defs/DecisionsDocument"
+          "$ref": "#/$defs/Catalog.DecisionsDocument"
         },
         {
-          "$ref": "#/$defs/DesiresDocument"
+          "$ref": "#/$defs/Catalog.DesiresDocument"
         },
         {
-          "$ref": "#/$defs/IntimacyDocument"
+          "$ref": "#/$defs/Catalog.IntimacyDocument"
         },
         {
-          "$ref": "#/$defs/CalendarDocument"
+          "$ref": "#/$defs/Catalog.CalendarDocument"
         },
         {
-          "$ref": "#/$defs/FactionsDocument"
+          "$ref": "#/$defs/Catalog.FactionsDocument"
         },
         {
-          "$ref": "#/$defs/PlacesDocument"
+          "$ref": "#/$defs/Catalog.PlacesDocument"
         },
         {
-          "$ref": "#/$defs/ItemsDocument"
+          "$ref": "#/$defs/Catalog.ItemsDocument"
         },
         {
-          "$ref": "#/$defs/SpeciesDocument"
+          "$ref": "#/$defs/Catalog.SpeciesDocument"
         },
         {
-          "$ref": "#/$defs/ScalesDocument"
+          "$ref": "#/$defs/Catalog.ScalesDocument"
         }
       ]
     },
-    "TraitsDocument": {
+    "Catalog.TraitsDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/Catalog.Envelope"
@@ -1818,7 +1818,7 @@
       ],
       "additionalProperties": true
     },
-    "SkillsDocument": {
+    "Catalog.SkillsDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/Catalog.Envelope"
@@ -1842,7 +1842,7 @@
       ],
       "additionalProperties": true
     },
-    "EventsDocument": {
+    "Catalog.EventsDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/Catalog.Envelope"
@@ -1866,7 +1866,7 @@
       ],
       "additionalProperties": true
     },
-    "DecisionsDocument": {
+    "Catalog.DecisionsDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/Catalog.Envelope"
@@ -1890,7 +1890,7 @@
       ],
       "additionalProperties": true
     },
-    "DesiresDocument": {
+    "Catalog.DesiresDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/Catalog.Envelope"
@@ -1914,13 +1914,13 @@
       ],
       "additionalProperties": true
     },
-    "IntimacyDocument": {
+    "Catalog.IntimacyDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/Catalog.Envelope"
         },
         {
-          "$ref": "#/$defs/AdultGate"
+          "$ref": "#/$defs/Adult.Gate"
         }
       ],
       "properties": {
@@ -1949,7 +1949,7 @@
       ],
       "additionalProperties": true
     },
-    "CalendarDocument": {
+    "Catalog.CalendarDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/Catalog.Envelope"
@@ -1963,7 +1963,7 @@
         "events": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/CalendarEvent"
+            "$ref": "#/$defs/Calendar.Event"
           },
           "description": "事件清單，通常是排程或歷史的投影。"
         }
@@ -1973,7 +1973,7 @@
       ],
       "additionalProperties": true
     },
-    "FactionsDocument": {
+    "Catalog.FactionsDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/Catalog.Envelope"
@@ -2409,21 +2409,21 @@
         "rejected_events": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/BeatRejection"
+            "$ref": "#/$defs/Beat.Rejection"
           },
           "description": "這個計畫永久避開的事件與理由。"
         }
       }
     },
-    "SettingsLog": {
+    "Settings.Log": {
       "type": "array",
       "description": ".story/settings-log/<domain>.json：單一設定領域的變更紀錄，依發生順序排列。",
       "minItems": 1,
       "items": {
-        "$ref": "#/$defs/SettingsLogEntry"
+        "$ref": "#/$defs/Settings.LogEntry"
       }
     },
-    "DomainDocument": {
+    "Domain.Document": {
       "type": "object",
       "description": "settings/<group>/<domain>.json：既有設定鍵與 settings log 合併後的文件；鍵是設定名或條目 id，值是任意 JSON，因此不列入 StoryDocument 的 oneOf（無法與其他文件互斥）。",
       "additionalProperties": {
@@ -2943,7 +2943,7 @@
         }
       }
     },
-    "SkillLevel": {
+    "Skill.Level": {
       "type": "object",
       "required": [
         "level",
@@ -2964,7 +2964,7 @@
         }
       }
     },
-    "BeatRejection": {
+    "Beat.Rejection": {
       "type": "object",
       "required": [
         "reason"
@@ -2983,7 +2983,7 @@
         }
       }
     },
-    "PlacesDocument": {
+    "Catalog.PlacesDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/Catalog.Envelope"
@@ -3069,7 +3069,7 @@
         }
       }
     },
-    "ItemsDocument": {
+    "Catalog.ItemsDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/Catalog.Envelope"
@@ -3132,7 +3132,7 @@
         }
       }
     },
-    "SpeciesDocument": {
+    "Catalog.SpeciesDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/Catalog.Envelope"
@@ -3694,7 +3694,7 @@
         }
       }
     },
-    "AttributeScore": {
+    "Attribute.Score": {
       "type": "integer",
       "minimum": 0,
       "description": "屬性的分數，沒有上限，只作提示與排序。"
@@ -3702,37 +3702,37 @@
     "Abilities": {
       "type": "object",
       "additionalProperties": {
-        "$ref": "#/$defs/AttributeScore"
+        "$ref": "#/$defs/Attribute.Score"
       },
       "description": "屬性分數，鍵可自由命名；social、combat、craft、insight、lore、vigor 是建議的預設鍵。",
       "properties": {
         "social": {
-          "$ref": "#/$defs/AttributeScore",
+          "$ref": "#/$defs/Attribute.Score",
           "description": "社交：說服、談判與維持關係。"
         },
         "combat": {
-          "$ref": "#/$defs/AttributeScore",
+          "$ref": "#/$defs/Attribute.Score",
           "description": "戰鬥：臨場對抗與身體使用。"
         },
         "craft": {
-          "$ref": "#/$defs/AttributeScore",
+          "$ref": "#/$defs/Attribute.Score",
           "description": "技藝：製作、操作與組織資源。"
         },
         "insight": {
-          "$ref": "#/$defs/AttributeScore",
+          "$ref": "#/$defs/Attribute.Score",
           "description": "洞察：情報、布局與看穿人心。"
         },
         "lore": {
-          "$ref": "#/$defs/AttributeScore",
+          "$ref": "#/$defs/Attribute.Score",
           "description": "學識：知識、研究與推理。"
         },
         "vigor": {
-          "$ref": "#/$defs/AttributeScore",
+          "$ref": "#/$defs/Attribute.Score",
           "description": "體能：耐力、身手與身體承受力。"
         }
       }
     },
-    "ChancedEffect": {
+    "Effect.Chanced": {
       "type": "object",
       "additionalProperties": false,
       "description": "帶機率或隨機幅度的效果值。",
@@ -3775,14 +3775,14 @@
         }
       }
     },
-    "EffectValue": {
+    "Effect.Value": {
       "description": "一個效果值：整數是加減量，物件可帶機率與隨機幅度。",
       "oneOf": [
         {
           "type": "integer"
         },
         {
-          "$ref": "#/$defs/ChancedEffect"
+          "$ref": "#/$defs/Effect.Chanced"
         }
       ]
     },
@@ -3816,7 +3816,7 @@
         }
       }
     },
-    "ScalesDocument": {
+    "Catalog.ScalesDocument": {
       "allOf": [
         {
           "$ref": "#/$defs/Catalog.Envelope"

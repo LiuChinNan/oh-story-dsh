@@ -82,7 +82,7 @@
           "description": "核心角色截至目前的狀態摘要，是給下一章用的連續性資料。"
         },
         "header": {
-          "$ref": "oh-story/core/v1#/$defs/TrackingHeader",
+          "$ref": "oh-story/core/v1#/$defs/Tracking.Header",
           "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。"
         }
       },

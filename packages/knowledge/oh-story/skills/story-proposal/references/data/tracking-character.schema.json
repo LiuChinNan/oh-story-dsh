@@ -78,7 +78,7 @@
           "description": "還沒收的線，通常是伏筆、承諾或危機。"
         },
         "header": {
-          "$ref": "oh-story/core/v1#/$defs/TrackingHeader",
+          "$ref": "oh-story/core/v1#/$defs/Tracking.Header",
           "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。"
         }
       },

@@ -109,11 +109,11 @@ describe("schema consistency", () => {
     assert.deepEqual(findings, []);
   });
 
-  it("shares one SettingsLogEntry definition", () => {
+  it("shares one Settings.LogEntry definition", () => {
     for (const id of ["oh-story/settings-log/v1"]) {
       const schema = schemas.get(id);
-      assert.match(JSON.stringify(schema), /oh-story\/core\/v1#\/\$defs\/SettingsLogEntry/);
-      assert.equal(schema.$defs?.SettingsLogEntry, undefined);
+      assert.match(JSON.stringify(schema), /oh-story\/core\/v1#\/\$defs\/Settings\.LogEntry/);
+      assert.equal(schema.$defs?.["Settings.LogEntry"], undefined);
     }
   });
 
