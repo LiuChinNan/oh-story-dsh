@@ -64,11 +64,10 @@ node {skill 根}/scripts/story-sim.js reconcile --book {書目錄} --strict
   - `condition`：傷勢、詛咒、心結等，`severity` 1–5。
   - `job`：職務、雇主 `employer` 與 `income`；收入只記錄，不自動累加。
   - `faction-role`：派閥 id、`role`（leader／officer／member）與 `visibility`（public／secret）。同一個派閥只能有一個角色。
-  - `resource`：資源名稱 `money`／`power`／`influence` 與整數 `amount`；只有 `money` 可以為負，代表負債。
   - `student`：`stage`（high-school／university）與 `year`；高中 1–3，大學 1–4。
   - `place`：場景 id，必須存在於 places.json。
   - `region`：地理區域的自由 id；故事內的具體地點用 `place`。
-  - `claim`：對某個位置或資源的主張，含 `basis`、`strength`（0–100）與 `contested_by`。
+  - `claim`：對某個位置或資源的主張，含 `basis`、`strength`（0–100）與 `contested_by_slugs`。
   - `aversion`：不喜歡或拒絕接觸的東西，含 `target_kind`（character／trait／skill／faction／place／concept）、`severity`（1–5）、`reason`，以及和 wishes 一樣的 `awareness`／`visibility`。
   `place` 與 `region` 同一時間最多一個生效中（沒有 `until_chapter` 的條目）。每筆都可帶 `awareness`（自己知不知道）與 `visibility`（別人知不知道）。
 - abilities 與 dynamic_traits 的 skill 同名時（martial、intrigue、learning），`abilities.<id>` 是天賦、`dynamic_traits` 的 `skill` 是後天訓練，兩者分開記。
@@ -98,7 +97,7 @@ node {skill 根}/scripts/story-sim.js reconcile --book {書目錄} --strict
 
 `op` 是 `eq`、`ne`、`gt`、`gte`、`lt`、`lte`、`in`、`exists`。不存在的 fact 一律視為不成立，只有 `exists` 能分辨有無，所以打錯字不會誤授予。
 
-- species／faction 的 `grant_conditions`：可用 `age`、`health`、`stress`、`species`、`skill:<id>`、`resource:<id>`、`trait:<id>`、`faction-role:<id>`。
+- species／faction 的 `grant_conditions`：可用 `age`、`health`、`stress`、`species`、`skill:<id>`、`trait:<id>`、`faction-role:<id>`。
 - 事件／決策的 `conditions.expr`：同一組 fact，並會與具名條件一起檢查；事件寫進角色 `history` 時會實際評估。
 - 概念 `apply.when`：在設定編譯時評估，可用 `class`、`name`、`status`、`type`、`subtype`，以及角色 frontmatter 的 `age`、`gender`、`role`。`gender` 只從角色設定檔讀，不進個人狀態。
 
@@ -125,7 +124,7 @@ node {skill 根}/scripts/story-sim.js reconcile --book {書目錄} --strict
 4. `plan accept --slot N` 接受一格；`plan reject --slot N --reason ...` 否決一格，事件會進 `rejected_events`，之後的 `plan regen` 永久避開。`plan regen` 會自動保留 accepted 的格子。
 5. 每格可以帶 `goal`（推進目標）、`emotion`（目標情緒）、`place`（場景 id）、`note`（作者指示）；`plan edit` 用 `--goal`、`--emotion`、`--place`、`--note` 設定。
 6. `plan brief --file ... --states tracking/personal` 把角色現況解析成人看得懂的名字、技能等級效果、渴望與已排節拍，直接當 AI 編劇的輸入。
-7. `plan apply --file ... --states tracking/personal` 把事件選項的 effects 套到 `cast` 的角色：技能升等級、特質進 `static_traits`、資源加減進 `dynamic_traits` 的 `resource`、`stress`／`health` 加減；`--dry-run` 只印變更。已套用的格子標成 `applied`，重跑不會重複套用。
+7. `plan apply --file ... --states tracking/personal` 把事件選項的 effects 套到 `cast` 的角色：技能升等級、特質進 `static_traits`、屬性加減、尺度升降、`stress`／`health` 加減；`--dry-run` 只印變更。已套用的格子標成 `applied`，重跑不會重複套用。
 8. 起始月存在計畫的 `start_month`；`plan regen` 換起始月時，保留的格子也會跟著重驗。
 9. `plan show` 檢視。驗證會擋固定事件錯月、月份倒退、事件重複與章節倒退。
 10. 驗證失敗的計畫不會寫檔。
@@ -134,7 +133,7 @@ node {skill 根}/scripts/story-sim.js reconcile --book {書目錄} --strict
 
 事件的 option 效果是 `effects` 物件，鍵是目標，值是整數或帶機率的物件。
 
-- 鍵：`stress`、`health`、`ability:<id>`、`skill:<id>`、`trait:<id>`、`resource:<id>`、`relation:<slug>`、`event:<tag>`、`step:<scale>`。
+- 鍵：`stress`、`health`、`ability:<id>`、`skill:<id>`、`trait:<id>`、`relation:<slug>`、`event:<tag>`、`step:<scale>`。
 - 整數值：直接加減，例如 `"ability:charm": 1000`。
 - 物件值：`{amount, chance, min, max, op}`。`chance` 是 0 到 100 的發生機率；`min` 與 `max` 同時存在時改用隨機幅度；`op` 是 `add`（預設）或 `set`。
 - `step:<scale>` 沿 `scales.json` 的有序值移動，超出兩端就停在端點。例如 `"step:bust-cup": 2` 把 B 移到 D。

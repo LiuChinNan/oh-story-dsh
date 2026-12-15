@@ -35,9 +35,7 @@
       "requirements": {
         "relations_min": 1
       },
-      "cost": {
-        "resource:money": 5
-      },
+      "cost": {},
       "effects": {
         "relation:rival": -10
       },
@@ -68,9 +66,7 @@
           "health": 60
         }
       },
-      "cost": {
-        "resource:money": 3
-      },
+      "cost": {},
       "effects": {
         "health": 20
       },

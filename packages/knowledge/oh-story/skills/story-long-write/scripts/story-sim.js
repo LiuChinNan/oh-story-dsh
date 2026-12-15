@@ -70,7 +70,7 @@ function isAdultTerm(trait) {
   return typeof trait?.group === 'string' && trait.group.startsWith('adult:');
 }
 const MANUSCRIPT_PATH_RE = /(^|\/)(chapters\/[^/]+\.md|manuscript\.md)$/;
-const EFFECT_PREFIXES = new Set(['trait', 'skill', 'relation', 'resource']);
+const EFFECT_PREFIXES = new Set(['trait', 'skill', 'relation']);
 const SCALAR_EFFECTS = new Set(['stress', 'health']);
 const CONDITION_KEYS = new Set([
   'traits_any', 'traits_all', 'traits_none', 'skills_min', 'state_min', 'state_max', 'tracking', 'chapter_min', 'age_min', 'expr',
@@ -680,8 +680,6 @@ function validateEffects(effects, catalog, where, errors) {
       if (!catalog.skillIds.has(name)) collect(errors, 'unknown-ref', where, '未知技能：' + name);
     } else if (kind === 'relation') {
       if (!name || !SLUG_RE.test(name)) collect(errors, 'schema', where, 'relation 目標必須是小寫 slug：' + name);
-    } else if (kind === 'resource') {
-      if (!RESOURCE_IDS.has(name)) collect(errors, 'schema', where, 'resource 必須是 money、power 或 influence：' + name);
     } else if (kind === 'event') {
       if (!name || !ID_RE.test(name)) {
         collect(errors, 'schema', where, 'event 標籤必須是小寫 id：' + name);
@@ -745,10 +743,8 @@ function validateDecisions(catalog, errors) {
       } else {
         for (const [key, value] of Object.entries(decision.cost)) {
           const { kind, name } = splitEffectKey(key);
-          if (!COST_KEYS.has(kind) && kind !== 'resource') {
+          if (!COST_KEYS.has(kind)) {
             collect(errors, 'unknown-cost', where, '未知成本：' + key);
-          } else if (kind === 'resource' && !RESOURCE_IDS.has(name)) {
-            collect(errors, 'schema', where, 'resource 成本必須是 money、power 或 influence：' + name);
           }
           if (!isInt(value) || value < 0) collect(errors, 'schema', where, 'cost.' + key + ' 必須是非負整數');
         }
@@ -932,8 +928,7 @@ function validateCatalog(catalog) {
 
 const ABILITY_NAMES = ['social', 'combat', 'craft', 'insight', 'lore', 'body'];
 const SKILL_GROUPS = new Set(['social', 'combat', 'knowledge', 'survival']);
-const DYNAMIC_TRAIT_KINDS = new Set(['skill', 'condition', 'job', 'faction-role', 'resource', 'student', 'region', 'place', 'claim', 'aversion', 'fetish']);
-const RESOURCE_IDS = new Set(['money', 'power', 'influence']);
+const DYNAMIC_TRAIT_KINDS = new Set(['skill', 'condition', 'job', 'faction-role', 'student', 'region', 'place', 'claim', 'aversion', 'fetish']);
 const FACTION_ROLES = new Set(['leader', 'officer', 'member']);
 const VISIBILITIES = new Set(['public', 'secret']);
 const AWARENESSES = new Set(['known', 'subconscious', 'denied']);
@@ -1019,7 +1014,7 @@ function validateItems(catalog, errors) {
     }
   }
 }
-const GRANT_FACT_HEADS = new Set(['age', 'health', 'stress', 'species', 'skill', 'resource', 'trait', 'faction-role']);
+const GRANT_FACT_HEADS = new Set(['age', 'health', 'stress', 'species', 'skill', 'trait', 'faction-role']);
 
 /** Check every fact a condition reads against the catalog-backed vocabulary. */
 function validateConditionFacts(condition, catalog, where, errors) {
@@ -1033,8 +1028,6 @@ function validateConditionFacts(condition, catalog, where, errors) {
       collect(errors, 'unknown-ref', where, '條件指向不存在的特質：' + name);
     } else if (head === 'skill' && !catalog.skillIds.has(name)) {
       collect(errors, 'unknown-ref', where, '條件指向不存在的技能：' + name);
-    } else if (head === 'resource' && !RESOURCE_IDS.has(name)) {
-      collect(errors, 'unknown-ref', where, '條件指向不存在的資源：' + name);
     } else if (head === 'faction-role' && !catalog.factionIds.has(name)) {
       collect(errors, 'unknown-ref', where, '條件指向不存在的派閥：' + name);
     }
@@ -1155,7 +1148,6 @@ function validateAppearance(appearance, age, where, errors) {
 /** The kind-specific identity of a dynamic trait entry. */
 function entryTarget(entry) {
   if (!isObject(entry)) return undefined;
-  if (entry.kind === 'resource') return entry.id;
   if (entry.kind === 'faction-role' || entry.kind === 'place') return entry.target_slug;
   if (entry.kind === 'aversion') return entry.target_id ?? entry.target_slug;
   return entry.target_slug;
@@ -1269,8 +1261,7 @@ function validatePersonState(state, catalog) {
         collect(errors, 'schema', entryWhere, '未知 kind：' + entry.kind);
         continue;
       }
-      const target = entry.kind === 'resource' ? entry.id
-        : entry.kind === 'faction-role' || entry.kind === 'place' ? entry.target_slug
+      const target = entry.kind === 'faction-role' || entry.kind === 'place' ? entry.target_slug
         : entry.kind === 'aversion' ? (entry.target_id ?? entry.target_slug)
         : entry.target_slug;
       if (typeof target !== 'string' || !ID_RE.test(target)) {
@@ -1336,15 +1327,6 @@ function validatePersonState(state, catalog) {
           collect(errors, 'duplicate', entryWhere, '同一個派閥只能有一個角色：' + target);
         }
         factionRoles.add(target);
-      } else if (entry.kind === 'resource') {
-        if (!RESOURCE_IDS.has(target)) {
-          collect(errors, 'schema', entryWhere, 'resource 必須是 money、power 或 influence');
-        }
-        if (!isInt(entry.amount)) {
-          collect(errors, 'schema', entryWhere, 'amount 必須是整數');
-        } else if (target !== 'money' && entry.amount < 0) {
-          collect(errors, 'schema', entryWhere, '只有 money 可以為負');
-        }
       } else if (entry.kind === 'aversion') {
         const targetKind = entry.target_kind;
         if (!['character', 'trait', 'skill', 'faction', 'place', 'concept'].includes(targetKind)) {
@@ -2334,8 +2316,8 @@ function rollEffect(raw, rng) {
 
 /**
  * Apply the effects of locked volume events to personal state drafts.
- * Only explicit, author-chosen effects are applied: skills, traits, resources,
- * stress and health. Relations stay author-edited. Nothing is written here.
+ * Only explicit, author-chosen effects are applied: skills, traits, abilities,
+ * scaled values, stress and health. Relations stay author-edited. Nothing is written here.
  */
 function applyPlan(plan, catalog, people) {
   const bySlug = new Map(people.map((person) => [person.character_slug, person]));
@@ -2415,18 +2397,6 @@ function applyPlan(plan, catalog, people) {
             person.static_traits = person.static_traits.filter((entry) => entry.trait_slug !== name);
             changes.push(where + '：- trait ' + name);
           }
-        } else if (kind === 'resource') {
-          if (!RESOURCE_IDS.has(name)) { warnings.push(where + '：忽略未知資源 ' + name); continue; }
-          let entry = person.dynamic_traits.find((item) => item.kind === 'resource' && item.id === name);
-          if (!entry) {
-            entry = { kind: 'resource', id: name, amount: 0, since_chapter: slot.chapter };
-            person.dynamic_traits.push(entry);
-          }
-          const before = isInt(entry.amount) ? entry.amount : 0;
-          const next = roll.op === 'set' ? value : before + value;
-          if (name !== 'money' && next < 0) throw new SimError(where + '：' + name + ' 不能為負');
-          entry.amount = next;
-          changes.push(where + '：' + name + ' ' + before + ' → ' + next);
         } else if (kind === 'stress' || kind === 'health') {
           const before = person[kind];
           const next = roll.op === 'set' ? value : before + value;
@@ -2502,7 +2472,6 @@ function personGrantFacts(person) {
     const id = entryTarget(entry);
     if (typeof id !== 'string') continue;
     if (entry.kind === 'skill') facts['skill:' + id] = entry.level;
-    else if (entry.kind === 'resource') facts['resource:' + id] = entry.amount;
     else if (entry.kind === 'faction-role') facts['faction-role:' + id] = entry.role;
   }
   return facts;
@@ -3637,7 +3606,6 @@ module.exports = {
   LEGACY_FIELD_NAMES,
   PERSON_REQUIRED_FIELDS,
   DYNAMIC_TRAIT_KINDS,
-  RESOURCE_IDS,
   FACTION_ROLES,
   AWARENESSES,
   VISIBILITIES,

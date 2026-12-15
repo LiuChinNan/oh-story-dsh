@@ -129,8 +129,7 @@
         "中性"
       ],
       "effects": {
-        "skill:intrigue": 1,
-        "resource:money": 5
+        "skill:intrigue": 1
       }
     },
     {
@@ -287,8 +286,7 @@
         "惡行"
       ],
       "effects": {
-        "stress": 2,
-        "resource:money": -3
+        "stress": 2
       }
     },
     {
@@ -313,7 +311,6 @@
         "惡行"
       ],
       "effects": {
-        "resource:money": 5,
         "relation:default": -3
       }
     },

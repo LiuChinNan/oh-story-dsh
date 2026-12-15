@@ -465,7 +465,7 @@
       "unevaluatedProperties": false
     },
     "DynamicTrait": {
-      "description": "角色身上會變的東西：技能、狀態、工作、派閥身分、資源或學生身分。每筆由 kind 決定 payload。",
+      "description": "角色身上會變的東西：技能、狀態、工作、派閥身分、學生身分、場景、主張、厭惡或性癖。每筆由 kind 決定 payload。",
       "oneOf": [
         {
           "$ref": "#/$defs/SkillEntry"
@@ -478,9 +478,6 @@
         },
         {
           "$ref": "#/$defs/FactionRoleEntry"
-        },
-        {
-          "$ref": "#/$defs/ResourceEntry"
         },
         {
           "$ref": "#/$defs/StudentEntry"
@@ -633,41 +630,6 @@
         "kind",
         "target_slug",
         "role"
-      ],
-      "unevaluatedProperties": false
-    },
-    "ResourceEntry": {
-      "description": "一項可累積或消耗的資源；金錢可為負，代表負債。",
-      "allOf": [
-        {
-          "$ref": "#/$defs/Period"
-        },
-        {
-          "$ref": "#/$defs/Known"
-        }
-      ],
-      "properties": {
-        "kind": {
-          "const": "resource",
-          "description": "種類固定是 resource。"
-        },
-        "id": {
-          "enum": [
-            "money",
-            "power",
-            "influence"
-          ],
-          "description": "資源名稱：money、power 或 influence。"
-        },
-        "amount": {
-          "type": "integer",
-          "description": "目前數量；只有 money 可為負。"
-        }
-      },
-      "required": [
-        "kind",
-        "id",
-        "amount"
       ],
       "unevaluatedProperties": false
     },
@@ -1632,7 +1594,7 @@
     },
     "Effects": {
       "type": "object",
-      "description": "一組效果，鍵是 stress、health、ability:<id>、skill:<id>、trait:<id>、resource:<id>、relation:<slug>、event:<tag> 或 step:<scale>。",
+      "description": "一組效果，鍵是 stress、health、ability:<id>、skill:<id>、trait:<id>、relation:<slug>、event:<tag> 或 step:<scale>。",
       "additionalProperties": {
         "$ref": "#/$defs/EffectValue"
       }
@@ -2022,12 +1984,116 @@
           "$ref": "#/$defs/Age",
           "description": "角色在故事當下的年齡，成人向內容以它作為成年判斷。"
         },
+        "species_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "種族 id，對應 species.json。"
+        },
+        "abilities": {
+          "$ref": "#/$defs/Abilities",
+          "description": "六項預設屬性加上任意具名屬性；只作提示與排序，不做勝負判定。"
+        },
+        "static_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StaticTrait"
+          },
+          "description": "不太會變的人格特質；與 dynamic_traits 分開。每筆可標自己與別人的知情程度。"
+        },
+        "dynamic_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DynamicTrait"
+          },
+          "description": "會獲得、升級或失去的角色修飾；每筆由 kind 決定。"
+        },
+        "wishes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Wish"
+          },
+          "description": "渴望清單：角色現在還沒有的特質或技能等級。排大綱時先看角色現在有什麼、再看他渴望什麼。"
+        },
         "desires": {
           "type": "object",
           "description": "角色的欲望清單，通常分表層想要與深層需要。",
           "additionalProperties": {
             "$ref": "#/$defs/Percent"
           }
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "target_character_slug",
+              "attitude"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "attitude": {
+                "$ref": "#/$defs/Attitude",
+                "description": "一個群體對某人的長期立場，會影響它提供幫助還是製造阻礙。"
+              },
+              "hooks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "多個鉤子，通常分章首、章尾與段落內。"
+              },
+              "kind": {
+                "$ref": "#/$defs/RelationKind",
+                "description": "關係種類，決定 attitude 的意義。"
+              },
+              "alliance": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "結盟內容；只有 kind=alliance 時才有意義。",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "marriage",
+                      "defensive",
+                      "offensive"
+                    ],
+                    "description": "結盟來源或義務種類。"
+                  },
+                  "acceptance": {
+                    "$ref": "#/$defs/Percent",
+                    "description": "對方接受結盟的意願。"
+                  },
+                  "obligations": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "description": "結盟帶來的義務。"
+                  },
+                  "broken": {
+                    "type": "boolean",
+                    "description": "結盟是否已破裂。"
+                  }
+                }
+              },
+              "intimacy": {
+                "$ref": "#/$defs/RelationIntimacy",
+                "description": "這段關係裡的親密程度；成年人限定。"
+              },
+              "target_character_slug": {
+                "$ref": "#/$defs/XTagId",
+                "description": "關係指向的角色 slug，寫成邏輯身分而不是名字或路徑。"
+              }
+            }
+          },
+          "description": "角色之間的關係清單，應指向關係圖的 edge id。"
+        },
+        "secrets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "多個秘密，通常每個有持有者與被隱瞞者。"
         },
         "health": {
           "$ref": "#/$defs/Percent",
@@ -2111,81 +2177,6 @@
           },
           "additionalProperties": true
         },
-        "relations": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": [
-              "target_character_slug",
-              "attitude"
-            ],
-            "additionalProperties": false,
-            "properties": {
-              "attitude": {
-                "$ref": "#/$defs/Attitude",
-                "description": "一個群體對某人的長期立場，會影響它提供幫助還是製造阻礙。"
-              },
-              "hooks": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "多個鉤子，通常分章首、章尾與段落內。"
-              },
-              "kind": {
-                "$ref": "#/$defs/RelationKind",
-                "description": "關係種類，決定 attitude 的意義。"
-              },
-              "alliance": {
-                "type": "object",
-                "additionalProperties": false,
-                "description": "結盟內容；只有 kind=alliance 時才有意義。",
-                "properties": {
-                  "kind": {
-                    "enum": [
-                      "marriage",
-                      "defensive",
-                      "offensive"
-                    ],
-                    "description": "結盟來源或義務種類。"
-                  },
-                  "acceptance": {
-                    "$ref": "#/$defs/Percent",
-                    "description": "對方接受結盟的意願。"
-                  },
-                  "obligations": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "description": "結盟帶來的義務。"
-                  },
-                  "broken": {
-                    "type": "boolean",
-                    "description": "結盟是否已破裂。"
-                  }
-                }
-              },
-              "intimacy": {
-                "$ref": "#/$defs/RelationIntimacy",
-                "description": "這段關係裡的親密程度；成年人限定。"
-              },
-              "target_character_slug": {
-                "$ref": "#/$defs/XTagId",
-                "description": "關係指向的角色 slug，寫成邏輯身分而不是名字或路徑。"
-              }
-            }
-          },
-          "description": "角色之間的關係清單，應指向關係圖的 edge id。"
-        },
-        "secrets": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "多個秘密，通常每個有持有者與被隱瞞者。"
-        },
         "history": {
           "type": "array",
           "items": {
@@ -2218,35 +2209,6 @@
             }
           },
           "description": "按時間排列的過往事件，用來解釋現在的狀態而不是取代它。"
-        },
-        "abilities": {
-          "$ref": "#/$defs/Abilities",
-          "description": "六項預設屬性加上任意具名屬性；只作提示與排序，不做勝負判定。"
-        },
-        "wishes": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Wish"
-          },
-          "description": "渴望清單：角色現在還沒有的特質或技能等級。排大綱時先看角色現在有什麼、再看他渴望什麼。"
-        },
-        "static_traits": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/StaticTrait"
-          },
-          "description": "不太會變的人格特質；與 dynamic_traits 分開。每筆可標自己與別人的知情程度。"
-        },
-        "dynamic_traits": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/DynamicTrait"
-          },
-          "description": "會獲得、升級或失去的角色修飾；每筆由 kind 決定。"
-        },
-        "species_slug": {
-          "$ref": "#/$defs/Slug",
-          "description": "種族 id，對應 species.json。"
         }
       }
     },

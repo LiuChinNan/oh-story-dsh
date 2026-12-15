@@ -50,7 +50,9 @@ Status: Implemented
 - 這是破壞性變更。目前沒有以 JSON 儲存的書；Markdown 到 JSON 的遷移工具保留，目標是最新版本。
 - 已完成：具名純量、`Period`／`Known` 組合、中文說明、成人門檻集中、屬性語意化、尺度與公式效果、派系職位與格差、`preview`，以及 core 的身分欄位改名（`trait_slug`、`target_slug`、`target_character_slug`、`event_slug`、`option_slug`、`cast_slugs`、`employer_slug`、`contested_by_slugs`、`species_slug`、`profile_slug`、`intimacy_profile_slug`、`entry_slug`）。
 - 過渡規則：catalog 內的實體 id 還是 slug，所以指向它們的欄位暫用 `_slug`；catalog 轉成 x-tag 後再改成 `_id`。`Target.id` 接受兩者，由 `kind` 決定。
-- 尚未完成，屬下一批：拆掉 `sections` 這一層、移除 `resource`、把 catalog 實體 id 轉成 x-tag，以及其餘同名異義欄位（`entries`、`action`、`state`、`source`、`adult`）的逐一改名。
+- 尚未完成，屬下一批：把 catalog 實體 id 轉成 x-tag，以及其餘同名異義欄位（`entries`、`action`、`state`、`source`、`adult`）的逐一改名。
+- `sections` 保留（2026-12-15 製作人裁定）：只用在會輸出 Markdown 的文件。section 名稱是 schema 的階層鍵，鍵放在 section 之下，讓 Markdown 輸出維持同樣的段落層級。`PersonState`、`VolumePlan` 這類機器帳本不用 sectioning，鍵維持在頂層，並把提示詞最需要的鍵排前面。先前「拆掉 sections」的提案不再執行。
+- `resource` 已移除（2026-12-15）：動態特質、效果鍵、成本與授予事實都不再有它。金額改用 `claim` 或作者筆記，不再記帳。
 - `pnpm verify` 現在會通過；先前 `Reveal` 同名異形與 glossary 未使用欄位兩個失敗已一併修掉。
 
 ## Verification

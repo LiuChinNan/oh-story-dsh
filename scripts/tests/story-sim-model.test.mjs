@@ -809,34 +809,14 @@ describe("story-sim dynamic traits", () => {
     assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
   });
 
-  it("accepts resource entries through the schema and the validator", () => {
+  it("rejects resource entries now that resources are gone", () => {
     const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
-    npc.dynamic_traits = [
-      { kind: "resource", id: "money", amount: -50, since_chapter: 1 },
-      { kind: "resource", id: "power", amount: 10 },
-      { kind: "resource", id: "influence", amount: 0, awareness: "known", visibility: "public" },
-    ];
-    assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
-    const errors = [];
-    const context = sim.createDataSchemaContext(personSchema, join(dataDir, "person-state.schema.json"), dataDir);
-    sim.checkSchema(npc, personSchema, context, npc.character_slug + ".json", errors);
-    assert.deepEqual(errors, []);
-  });
-
-  it("rejects malformed resource entries", () => {
-    const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
-    npc.dynamic_traits = [
-      { kind: "resource", id: "gold", amount: 1 },
-      { kind: "resource", id: "money", amount: 1.5 },
-      { kind: "resource", id: "power", amount: -1 },
-      { kind: "resource", id: "money", amount: 1 },
-      { kind: "resource", id: "money", amount: 2 },
-    ];
-    const messages = sim.validatePersonState(npc, catalog).errors.map((item) => item.message).join("\n");
-    assert.match(messages, /money、power 或 influence/);
-    assert.match(messages, /amount 必須是整數/);
-    assert.match(messages, /只有 money 可以為負/);
-    assert.match(messages, /重複/);
+    npc.dynamic_traits = [{ kind: "resource", id: "money", amount: 5 }];
+    assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => /未知 kind/.test(item.message)));
+    const kinds = universalSchema.$defs.DynamicTrait.oneOf
+      .map((branch) => universalSchema.$defs[branch.$ref.split("/").pop()].properties.kind.const);
+    assert.equal(kinds.includes("resource"), false);
+    assert.equal(universalSchema.$defs.ResourceEntry, undefined);
   });
 
   it("requires a job employer", () => {
@@ -845,11 +825,6 @@ describe("story-sim dynamic traits", () => {
     assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => /employer/.test(item.message)));
     npc.dynamic_traits = [{ kind: "job", target_slug: "clerk", employer_slug: "bookstore", income: 10 }];
     assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
-  });
-
-  it("keeps the resource id set equal to the schema enum", () => {
-    const schemaIds = universalSchema.$defs.ResourceEntry.properties.id.enum;
-    assert.deepEqual(new Set(schemaIds), new Set(sim.RESOURCE_IDS));
   });
 
   it("keeps every validator vocabulary equal to its schema enum", () => {
@@ -867,7 +842,6 @@ describe("story-sim dynamic traits", () => {
     person.static_traits = [{ trait_slug: catalog.traits[0].id }];
     person.dynamic_traits = [
       { kind: "skill", target_slug: catalog.skills[0].id, level: 1 },
-      { kind: "resource", id: "money", amount: 5 },
       { kind: "faction-role", target_slug: catalog.factions[0].id, role: "member" },
     ];
     const facts = sim.personGrantFacts(person);
@@ -1008,26 +982,6 @@ describe("story-sim plan apply", () => {
     assert.ok(draft.static_traits.some((entry) => entry.trait_slug === "brave"));
     assert.ok(draft.dynamic_traits.some((entry) => entry.kind === "skill" && entry.target_slug === "resolve"));
     assert.ok(result.applied.has(1));
-  });
-
-  it("applies a resource effect to a dynamic trait", () => {
-    const plan = sim.newVolumePlan({ chapters: 12 });
-    Object.assign(plan.slots[0], {
-      event_slug: "evt-betrayal-chance",
-      source: "event",
-      name: "背叛誘惑",
-      slot_status: "edited",
-      chapter: 4,
-      cast_slugs: ["hero"],
-      option_slug: "betray",
-    });
-    const result = sim.applyPlan(plan, catalog, [hero()]);
-    const draft = result.drafts.get("hero");
-    const power = draft.dynamic_traits.find((entry) => entry.kind === "resource" && entry.id === "power");
-    assert.equal(power.amount, 10);
-    assert.equal(power.since_chapter, 4);
-    assert.ok(result.changes.some((line) => /power 0 → 10/.test(line)));
-    assert.deepEqual(sim.validatePersonState(draft, catalog).errors, []);
   });
 
   it("requires an option when the event has several", () => {

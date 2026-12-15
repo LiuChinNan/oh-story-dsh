@@ -281,8 +281,7 @@
           "name": "下手",
           "effects": {
             "trait:treacherous": 1,
-            "relation:ally": -20,
-            "resource:power": 10
+            "relation:ally": -20
           },
           "outcome": "你拿到了想要的東西，也失去了一個可以回頭的人。"
         },
