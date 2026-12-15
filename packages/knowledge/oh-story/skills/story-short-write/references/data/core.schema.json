@@ -585,7 +585,7 @@
           "$ref": "#/$defs/Slug",
           "description": "對應 catalog 或自由定義的穩定 id。"
         },
-        "employer_slug": {
+        "employer_id": {
           "$ref": "#/$defs/XTagId",
           "description": "雇主的 id，通常是 faction。"
         }
@@ -593,7 +593,7 @@
       "required": [
         "kind",
         "target_slug",
-        "employer_slug",
+        "employer_id",
         "income"
       ],
       "unevaluatedProperties": false
@@ -621,14 +621,14 @@
           "$ref": "#/$defs/Slug",
           "description": "在該派閥擔任的職位 id，對應 faction.titles。"
         },
-        "target_slug": {
-          "$ref": "#/$defs/Slug",
+        "target_id": {
+          "$ref": "#/$defs/XTagId",
           "description": "對應 catalog 或自由定義的穩定 id。"
         }
       },
       "required": [
         "kind",
-        "target_slug",
+        "target_id",
         "role"
       ],
       "unevaluatedProperties": false
@@ -809,14 +809,14 @@
           "const": "place",
           "description": "種類固定是 place。"
         },
-        "target_slug": {
-          "$ref": "#/$defs/Slug",
-          "description": "地點或場景的穩定 id。"
+        "target_id": {
+          "$ref": "#/$defs/XTagId",
+          "description": "場景的 x-tag。"
         }
       },
       "required": [
         "kind",
-        "target_slug"
+        "target_id"
       ],
       "unevaluatedProperties": false
     },
@@ -829,8 +829,8 @@
       ],
       "properties": {
         "id": {
-          "$ref": "#/$defs/Identifier",
-          "description": "道具的穩定 id。"
+          "$ref": "#/$defs/XTagId",
+          "description": "道具的 x-tag 身分。"
         },
         "name": {
           "type": "string",
@@ -871,10 +871,15 @@
         },
         "owner_id": {
           "description": "所有者的邏輯身分；kind 用 character 或 faction。與 holder 分開：owner 是所有權，holder 是現在在誰手上。"
+        },
+        "slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "道具的可讀 slug，用於顯示。"
         }
       },
       "required": [
         "id",
+        "slug",
         "name",
         "category"
       ],
@@ -1509,13 +1514,14 @@
       "type": "object",
       "required": [
         "id",
+        "slug",
         "name"
       ],
       "additionalProperties": false,
       "properties": {
         "id": {
-          "$ref": "#/$defs/Slug",
-          "description": "識別碼，在同一類物件中唯一且穩定。"
+          "$ref": "#/$defs/XTagId",
+          "description": "派閥的 x-tag 身分。"
         },
         "name": {
           "type": "string",
@@ -1589,6 +1595,10 @@
           },
           "uniqueItems": true,
           "description": "派閥優先的職位順序，由低到高；沒有填時用 titles 的 level 排序。"
+        },
+        "slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "派閥的可讀 slug，用於檔名與顯示。"
         }
       }
     },
@@ -2195,16 +2205,16 @@
                 "$ref": "#/$defs/Slug",
                 "description": "帶時間、地點與參與者的一件事的 id，與單純的狀態不同。"
               },
-              "effects": {
-                "type": "object",
-                "description": "一組效果，可能同時改變狀態、資源與關係。"
-              },
               "note": {
                 "type": "string",
                 "description": "補充說明，不影響結構但會影響解讀。"
               },
               "option_slug": {
                 "description": "事件選項的 id。"
+              },
+              "applied_effects": {
+                "type": "object",
+                "description": "一組效果，可能同時改變狀態、資源與關係。"
               }
             }
           },
@@ -2225,20 +2235,6 @@
           "minimum": 1,
           "maximum": 12,
           "description": "在清單中的位置或序號，從 0 或 1 開始要說清楚。"
-        },
-        "source": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "enum": [
-                "event",
-                "calendar"
-              ]
-            }
-          ],
-          "description": "資料或事件的來源，可以是檔案、章節或外部工具。"
         },
         "name": {
           "oneOf": [
@@ -2332,12 +2328,26 @@
         },
         "cast_slugs": {
           "description": "這一格事件涉及的角色 slug；套用事件效果時對這些人套用。"
+        },
+        "event_source": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "event",
+                "calendar"
+              ]
+            }
+          ],
+          "description": "資料或事件的來源，可以是檔案、章節或外部工具。"
         }
       },
       "required": [
         "index",
         "event_slug",
-        "source",
+        "event_source",
         "name",
         "month",
         "chapter",
@@ -2999,6 +3009,7 @@
       "type": "object",
       "required": [
         "id",
+        "slug",
         "name",
         "terrain"
       ],
@@ -3006,8 +3017,8 @@
       "description": "一個場景或地點的長期記憶：地形、屬性與感官細節。",
       "properties": {
         "id": {
-          "$ref": "#/$defs/Slug",
-          "description": "場景的穩定 id。"
+          "$ref": "#/$defs/XTagId",
+          "description": "場景的 x-tag 身分。"
         },
         "name": {
           "type": "string",
@@ -3046,16 +3057,13 @@
           "$ref": "#/$defs/Senses",
           "description": "五感細節。"
         },
-        "parent": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "$ref": "#/$defs/Slug"
-            }
-          ],
-          "description": "上層地點 id；校園、樓層、教室可以用它組成樹。"
+        "slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "場景的可讀 slug，用於檔名與顯示。"
+        },
+        "parent_id": {
+          "$ref": "#/$defs/XTagId",
+          "description": "上層地點的 x-tag；校園、樓層、教室可以用它組成樹。"
         }
       }
     },
@@ -3064,7 +3072,7 @@
       "required": [
         "chapter",
         "character_slug",
-        "action"
+        "state_action"
       ],
       "additionalProperties": false,
       "description": "一章對一個角色狀態的一筆變更，重播時依章節順序套用。",
@@ -3072,14 +3080,6 @@
         "chapter": {
           "$ref": "#/$defs/ChapterNumber",
           "description": "第幾章發生。"
-        },
-        "action": {
-          "enum": [
-            "add",
-            "set",
-            "remove"
-          ],
-          "description": "新增、覆蓋或移除一筆 dynamic trait。"
         },
         "entry": {
           "$ref": "#/$defs/DynamicTrait",
@@ -3100,6 +3100,14 @@
         },
         "entry_slug": {
           "description": "remove 時的條目 id。"
+        },
+        "state_action": {
+          "enum": [
+            "add",
+            "set",
+            "remove"
+          ],
+          "description": "新增、覆蓋或移除一筆 dynamic trait。"
         }
       }
     },

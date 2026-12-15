@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { describe, it } from "node:test";
 
 const require = createRequire(import.meta.url);
-const { XTAG_PATTERN, isXTagId } = require(resolve("packages/knowledge/oh-story/shared/scripts/x-tag.js"));
+const { XTAG_PATTERN, isXTagId, mintXTag, mintUniqueXTag } = require(resolve("packages/knowledge/oh-story/shared/scripts/x-tag.js"));
 const bundle = resolve("packages/knowledge/oh-story");
 
 function walk(dir) {
@@ -70,6 +70,16 @@ describe("schema consistency", () => {
     assert.equal(isXTagId("0123456789abcdef"), true);
     assert.equal(isXTagId("0123456789ABCDEF"), false);
     assert.equal(isXTagId("fedcba98"), false);
+  });
+
+  it("mints a stable x-tag from a key path and slug", () => {
+    const first = mintXTag("factions.id", "kendo");
+    assert.equal(first, mintXTag("factions.id", "kendo"));
+    assert.equal(isXTagId(first), true);
+    assert.notEqual(first, mintXTag("places.id", "kendo"));
+    assert.notEqual(first, mintXTag("factions.id", "literature"));
+    assert.equal(mintUniqueXTag("factions.id", "kendo", new Set([first])), mintXTag("factions.id", "kendo#2"));
+    assert.notEqual(mintUniqueXTag("factions.id", "kendo", new Set([first])), first);
   });
 
   it("types every x-tag reference as XTagId", () => {

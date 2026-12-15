@@ -3,7 +3,7 @@
   "schema_version": 1,
   "items": [
     {
-      "id": "old-letter",
+      "id": "eb1ae87cd1bbbd68",
       "name": "舊信",
       "description": "沒有署名的信，紙邊泛黃，字跡卻很新。",
       "tags": [
@@ -21,10 +21,11 @@
       "owner": {
         "kind": "character",
         "id": "lin-wan"
-      }
+      },
+      "slug": "old-letter"
     },
     {
-      "id": "silver-locket",
+      "id": "e93c8246713150ce",
       "name": "銀鎖片",
       "description": "打開會看見一張極小的合照，背面刻著兩個字母。",
       "tags": [
@@ -32,18 +33,19 @@
       ],
       "holder": {
         "kind": "faction",
-        "id": "literature"
+        "id": "d2dee6477ae8455e"
       },
       "since_chapter": 0,
       "category": "keepsake",
       "integrity": 95,
       "owner": {
         "kind": "faction",
-        "id": "literature"
-      }
+        "id": "d2dee6477ae8455e"
+      },
+      "slug": "silver-locket"
     },
     {
-      "id": "practice-sword",
+      "id": "58d5d6892e307596",
       "name": "練習木刀",
       "description": "刀身有許多修補的痕跡，握把被磨得發亮。",
       "tags": [
@@ -51,15 +53,16 @@
       ],
       "holder": {
         "kind": "faction",
-        "id": "kendo"
+        "id": "c30dc3edbc1867c3"
       },
       "since_chapter": 0,
       "category": "weapon",
       "integrity": 40,
       "owner": {
         "kind": "faction",
-        "id": "kendo"
-      }
+        "id": "c30dc3edbc1867c3"
+      },
+      "slug": "practice-sword"
     }
   ]
 }

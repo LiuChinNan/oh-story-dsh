@@ -44,6 +44,7 @@ const path = require('node:path');
 const fsSafe = require('./fs-safe.js');
 const layoutLib = require('./layout.js');
 const { evaluateGrantCondition, grantConditionFields } = require('./grant-condition.js');
+const { isXTagId, XTAG_RE } = require('./x-tag.js');
 
 const DEFAULT_DATA_DIR = path.join(__dirname, '..', 'references', 'data', 'story-sim');
 const CATALOG_SCHEMA_FILE = 'catalog.schema.json';
@@ -479,6 +480,7 @@ function loadCatalog(dataDir = DEFAULT_DATA_DIR, layers = []) {
   catalog.desireById = new Map(catalog.desires.map((item) => [item.id, item]));
   catalog.calendarById = new Map(catalog.calendar.map((item) => [item.id, item]));
   catalog.factionById = new Map(catalog.factions.map((item) => [item.id, item]));
+  catalog.factionBySlug = new Map(catalog.factions.map((item) => [item.slug, item]));
   return catalog;
 }
 
@@ -996,8 +998,8 @@ function validateItemParty(item, field, errors, where) {
   }
   if (party.kind === 'character' && (typeof party.id !== 'string' || !SLUG_RE.test(party.id))) {
     collect(errors, 'schema', where + '.' + field, 'character 的 id 必須是小寫 slug');
-  } else if (party.kind === 'faction' && (typeof party.id !== 'string' || !ID_RE.test(party.id))) {
-    collect(errors, 'schema', where + '.' + field, 'faction 的 id 必須是小寫 id');
+  } else if (party.kind === 'faction' && (typeof party.id !== 'string' || !XTAG_RE.test(party.id))) {
+    collect(errors, 'schema', where + '.' + field, 'faction 的 id 必須是 x-tag');
   }
 }
 
@@ -1148,7 +1150,8 @@ function validateAppearance(appearance, age, where, errors) {
 /** The kind-specific identity of a dynamic trait entry. */
 function entryTarget(entry) {
   if (!isObject(entry)) return undefined;
-  if (entry.kind === 'faction-role' || entry.kind === 'place') return entry.target_slug;
+  if (entry.kind === 'faction-role') return entry.target_id;
+  if (entry.kind === 'place') return entry.target_id;
   if (entry.kind === 'aversion') return entry.target_id ?? entry.target_slug;
   return entry.target_slug;
 }
@@ -1261,7 +1264,8 @@ function validatePersonState(state, catalog) {
         collect(errors, 'schema', entryWhere, '未知 kind：' + entry.kind);
         continue;
       }
-      const target = entry.kind === 'faction-role' || entry.kind === 'place' ? entry.target_slug
+      const target = entry.kind === 'faction-role' ? entry.target_id
+        : entry.kind === 'place' ? entry.target_id
         : entry.kind === 'aversion' ? (entry.target_id ?? entry.target_slug)
         : entry.target_slug;
       if (typeof target !== 'string' || !ID_RE.test(target)) {
@@ -1312,8 +1316,8 @@ function validatePersonState(state, catalog) {
           collect(errors, 'schema', entryWhere, 'severity 必須是 1..5 的整數');
         }
       } else if (entry.kind === 'job') {
-        if (typeof entry.employer_slug !== 'string' || !ID_RE.test(entry.employer_slug)) {
-          collect(errors, 'schema', entryWhere, 'job 需要 employer（小寫 id）');
+        if (typeof entry.employer_id !== 'string' || !XTAG_RE.test(entry.employer_id)) {
+          collect(errors, 'schema', entryWhere, 'job 需要 employer_id（x-tag）');
         }
         if (!isInt(entry.income)) collect(errors, 'schema', entryWhere, 'income 必須是整數');
       } else if (entry.kind === 'faction-role') {
@@ -1724,18 +1728,18 @@ function generateNpc(catalog, options = {}) {
     dynamicTraits.push({ kind: 'student', target_slug: 'default-school', stage, year, since_chapter: 0 });
   }
   if (catalog.places.length) {
-    dynamicTraits.push({ kind: 'place', target_slug: pick(rng, catalog.places).id, since_chapter: 0 });
+    dynamicTraits.push({ kind: 'place', target_id: pick(rng, catalog.places).id, since_chapter: 0 });
   }
   if (options.faction !== undefined) {
-    const chosen = catalog.factionById.get(options.faction);
+    const chosen = catalog.factionById.get(options.faction) || catalog.factionBySlug.get(options.faction);
     if (!chosen) throw new SimError('未知派閥：' + options.faction);
-    dynamicTraits.push({ kind: 'faction-role', target_slug: chosen.id, role: 'member', visibility: 'public', since_chapter: 0 });
+    dynamicTraits.push({ kind: 'faction-role', target_id: chosen.id, role: 'member', visibility: 'public', since_chapter: 0 });
   } else if (catalog.factions.length) {
     const primary = pick(rng, catalog.factions);
-    dynamicTraits.push({ kind: 'faction-role', target_slug: primary.id, role: pick(rng, ['member', 'officer']), visibility: 'public', since_chapter: 0 });
+    dynamicTraits.push({ kind: 'faction-role', target_id: primary.id, role: pick(rng, ['member', 'officer']), visibility: 'public', since_chapter: 0 });
     if (rng() < 0.4) {
       const hidden = pick(rng, catalog.factions.filter((item) => item.id !== primary.id));
-      if (hidden) dynamicTraits.push({ kind: 'faction-role', target_slug: hidden.id, role: 'member', visibility: 'secret', since_chapter: 0 });
+      if (hidden) dynamicTraits.push({ kind: 'faction-role', target_id: hidden.id, role: 'member', visibility: 'secret', since_chapter: 0 });
     }
   }
 
@@ -1980,7 +1984,7 @@ function seedPlanEvents(plan, catalog, eventIds, startMonth) {
       window: entry.calendar && entry.calendar.kind === 'flexible' ? entry.calendar.window : null,
     };
     slot.event_slug = entry.id;
-    slot.source = entry.calendar ? 'calendar' : 'event';
+    slot.event_source = entry.calendar ? 'calendar' : 'event';
     slot.name = (entry.calendar || entry.event).name;
     slot.month = monthForSlot(candidate, slot, startMonth);
     slot.slot_status = 'edited';
@@ -2140,7 +2144,7 @@ function editSlot(plan, catalog, options = {}) {
     const event = catalog.eventById.get(options.event);
     if (!calendar && !event) throw new SimError('未知事件：' + options.event);
     slot.event_slug = options.event;
-    slot.source = calendar ? 'calendar' : 'event';
+    slot.event_source = calendar ? 'calendar' : 'event';
     slot.name = (calendar || event).name;
     slot.score = 0;
     slot.reason = '';
@@ -2617,7 +2621,7 @@ function buildBrief(plan, catalog, people) {
   for (const id of [...factionIds].sort()) {
     const faction = catalog.factionById.get(id);
     if (!faction) continue;
-    const parts = [faction.name + '（' + id + '）'];
+    const parts = [faction.name + '（' + faction.slug + '）'];
     if (faction.kind) parts.push('種類 ' + faction.kind);
     if (isInt(faction.power)) parts.push('影響力 ' + faction.power);
     if (faction.stance) parts.push('立場 ' + faction.stance);
@@ -2630,7 +2634,7 @@ function buildBrief(plan, catalog, people) {
     const place = catalog.places.find((item) => item.id === id);
     if (!place) continue;
     const attributes = place.attributes || {};
-    const parts = [place.name + '（' + id + '）', '地形 ' + place.terrain];
+    const parts = [place.name + '（' + place.slug + '）', '地形 ' + place.terrain];
     for (const field of ['travel_danger', 'fertility', 'supply_limit']) {
       if (isInt(attributes[field])) parts.push(field + ' ' + attributes[field]);
     }
@@ -2647,8 +2651,9 @@ function buildBrief(plan, catalog, people) {
       ? castSlugs.has(item.holder.id)
       : factionIds.has(item.holder.id);
     if (!held) continue;
-    const parts = [item.name + '（' + item.id + '）', item.category, '持有 ' + item.holder.kind + ':' + item.holder.id];
-    if (isObject(item.owner)) parts.push('所有 ' + item.owner.kind + ':' + item.owner.id);
+    const party = (ref) => ref.kind === 'faction' ? (catalog.factionById.get(ref.id)?.slug ?? ref.id) : ref.id;
+    const parts = [item.name + '（' + item.slug + '）', item.category, '持有 ' + item.holder.kind + ':' + party(item.holder)];
+    if (isObject(item.owner)) parts.push('所有 ' + item.owner.kind + ':' + party(item.owner));
     if (isInt(item.integrity)) parts.push('完好 ' + item.integrity);
     if (item.description) parts.push(item.description);
     lines.push('道具：' + parts.join('／'));
@@ -2738,11 +2743,11 @@ function replayChanges(people, changeDoc, catalog) {
     if (typeof change.character !== 'string' || !bySlug.has(change.character)) {
       throw new SimError('未知角色：' + change.character);
     }
-    if (!CHANGE_ACTIONS.has(change.action)) throw new SimError('action 必須是 add、set 或 remove');
+    if (!CHANGE_ACTIONS.has(change.state_action)) throw new SimError('action 必須是 add、set 或 remove');
     if (!drafts.has(change.character)) drafts.set(change.character, structuredClone(bySlug.get(change.character)));
     const person = drafts.get(change.character);
     const where = change.character + ' 第' + change.chapter + '章';
-    if (change.action === 'remove') {
+    if (change.state_action === 'remove') {
       const before = person.dynamic_traits.length;
       person.dynamic_traits = person.dynamic_traits.filter(
         (entry) => !(entry.kind === change.kind && entry.id === change.id),

@@ -3,7 +3,7 @@
   "schema_version": 1,
   "factions": [
     {
-      "id": "literature",
+      "id": "d2dee6477ae8455e",
       "name": "文學社",
       "tags": [
         "social",
@@ -17,10 +17,11 @@
       "grants_traits": [
         "calm",
         "idealist"
-      ]
+      ],
+      "slug": "literature"
     },
     {
-      "id": "kendo",
+      "id": "c30dc3edbc1867c3",
       "name": "劍道社",
       "tags": [
         "confrontation",
@@ -34,10 +35,11 @@
       "grants_traits": [
         "brave",
         "diligent"
-      ]
+      ],
+      "slug": "kendo"
     },
     {
-      "id": "drama",
+      "id": "2dbf0bc071a63844",
       "name": "話劇社",
       "tags": [
         "social",
@@ -51,10 +53,11 @@
       "grants_traits": [
         "flamboyant",
         "compassionate"
-      ]
+      ],
+      "slug": "drama"
     },
     {
-      "id": "student-council",
+      "id": "0a014b295abb0a05",
       "name": "學生會",
       "tags": [
         "social",
@@ -68,10 +71,11 @@
       "grants_traits": [
         "decisive",
         "proud"
-      ]
+      ],
+      "slug": "student-council"
     },
     {
-      "id": "gardening",
+      "id": "dcfd7f2cee97a3fb",
       "name": "園藝社",
       "tags": [
         "rest",
@@ -85,10 +89,11 @@
       "grants_traits": [
         "patient",
         "temperate"
-      ]
+      ],
+      "slug": "gardening"
     },
     {
-      "id": "photography",
+      "id": "a0b5620d4bb4e6c1",
       "name": "攝影社",
       "tags": [
         "secret",
@@ -102,10 +107,11 @@
       "grants_traits": [
         "calm",
         "patient"
-      ]
+      ],
+      "slug": "photography"
     },
     {
-      "id": "music",
+      "id": "9cf4dde7616c9367",
       "name": "輕音社",
       "tags": [
         "social",
@@ -119,10 +125,11 @@
       "grants_traits": [
         "humorous",
         "flamboyant"
-      ]
+      ],
+      "slug": "music"
     },
     {
-      "id": "athletics",
+      "id": "c1a2b641df5f71af",
       "name": "運動社",
       "tags": [
         "confrontation",
@@ -136,7 +143,8 @@
       "grants_traits": [
         "brave",
         "impulsive"
-      ]
+      ],
+      "slug": "athletics"
     }
   ]
 }

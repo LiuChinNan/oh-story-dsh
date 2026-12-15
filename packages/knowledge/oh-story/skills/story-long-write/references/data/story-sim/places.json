@@ -3,7 +3,7 @@
   "schema_version": 1,
   "places": [
     {
-      "id": "academy-courtyard",
+      "id": "a4e5103d13a81fd2",
       "name": "學院中庭",
       "terrain": "plains",
       "attributes": {
@@ -17,10 +17,11 @@
         "sound": "鐘聲、談笑與腳步聲",
         "smell": "青草與烘焙坊飄來的甜味"
       },
-      "parent": "academy-main-building"
+      "slug": "academy-courtyard",
+      "parent_id": "b558133c54cff1e2"
     },
     {
-      "id": "old-library",
+      "id": "135816bafd83fd8f",
       "name": "舊圖書館",
       "terrain": "hills",
       "attributes": {
@@ -33,10 +34,11 @@
         "sight": "高書架、褪色的書脊與窗邊的長桌",
         "sound": "翻頁聲與遠處的鐘擺",
         "smell": "舊紙、皮革與木蠟"
-      }
+      },
+      "slug": "old-library"
     },
     {
-      "id": "misty-forest",
+      "id": "7a09e86366992313",
       "name": "霧林",
       "terrain": "forest",
       "attributes": {
@@ -49,10 +51,11 @@
         "sight": "霧中層層疊疊的樹影",
         "sound": "水滴、折枝與不明的鳥鳴",
         "smell": "濕土、腐葉與冷霧"
-      }
+      },
+      "slug": "misty-forest"
     },
     {
-      "id": "border-pass",
+      "id": "198475e63f0756cf",
       "name": "邊境山道",
       "terrain": "mountains",
       "attributes": {
@@ -65,10 +68,11 @@
         "sight": "窄路、碎石坡與下方深谷",
         "sound": "風切聲與落石",
         "smell": "岩石、雪水與遠處炊煙"
-      }
+      },
+      "slug": "border-pass"
     },
     {
-      "id": "academy-main-building",
+      "id": "b558133c54cff1e2",
       "name": "學院主樓",
       "terrain": "plains",
       "attributes": {
@@ -81,13 +85,13 @@
         "sight": "磨亮的樓梯扶手與一整排教室門",
         "sound": "上下課鐘聲與腳步",
         "smell": "粉筆、木地板與雨天的潮氣"
-      }
+      },
+      "slug": "academy-main-building"
     },
     {
-      "id": "academy-classroom-1",
+      "id": "8e0ccb08b2e763ed",
       "name": "一年級教室",
       "terrain": "plains",
-      "parent": "academy-main-building",
       "attributes": {
         "travel_danger": 0,
         "fertility": 5,
@@ -98,7 +102,9 @@
         "sight": "課桌椅、黑板角落的值日表",
         "sound": "窗外的球場與翻頁聲",
         "smell": "粉筆、便當與曬過的制服"
-      }
+      },
+      "slug": "academy-classroom-1",
+      "parent_id": "b558133c54cff1e2"
     }
   ]
 }

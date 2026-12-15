@@ -32,6 +32,8 @@
 - JSON Schema 的 `$defs`：`PascalCase`。
 - 一個概念一個詞；同義詞不算命名。
 - x-tag 身分：`XTagId` 是 16 位小寫十六進位；跨檔引用用 x-tag id，不用檔名或顯示名。多型引用用 `{kind, id}`，`id` 是目標自己的 id（需要時就是 x-tag id）。
+- 實體與詞彙分開：角色、派閥、場景、道具、文件這類實體的 `id` 是 x-tag，另有一個可讀的 `slug` 當檔名與顯示；特質、技能、慾望、親密 profile、事件模板、物種這類詞彙的 `id` 是 slug。欄位名照這個規則：`*_id` 指向實體，`*_slug` 指向詞彙。
+- x-tag 由 `x-tag.js` 的 `mintXTag(keyPath, slug)` 產生：種子是 `<JSON key path>$<slug>`，取 MD5 前 16 位小寫十六進位；撞號時以 `#2`、`#3` 重鑄。同一個 key path 與 slug 永遠得到同一個 id。
 
 歷史例外：`story-sim` 曾用 camelCase 並以 `x-naming-exception` 豁免。現已全部改成 snake_case，`$` 前綴的 Markdown bridge 鍵也改成 `md_*`，沒有命名例外。
 
