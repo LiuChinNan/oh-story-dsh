@@ -397,6 +397,17 @@ describe("story-sim person state files", () => {
     assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
   });
 
+  it("gates the adult section on age and adult_only", () => {
+    const npc = sim.generateNpc(catalog, { seed: 7, age: 17 });
+    npc.adult = { adult_only: true, body: { bust_cup: "B" } };
+    assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => item.code === "adult-only"));
+    npc.age = 18;
+    npc.adult = { body: { bust_cup: "B" } };
+    assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => /adult_only/.test(item.message)));
+    npc.adult = { adult_only: true, body: { bust_cup: "B" } };
+    assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
+  });
+
   it("never gives a minor measurements or an intimacy profile", () => {
     for (let seed = 1; seed <= 30; seed += 1) {
       const npc = sim.generateNpc(catalog, { seed, age: 17 });

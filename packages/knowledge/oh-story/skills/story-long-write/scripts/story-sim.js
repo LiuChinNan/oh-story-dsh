@@ -1178,6 +1178,13 @@ function validatePersonState(state, catalog) {
   if (!isInt(state.age) || state.age < 0 || state.age > 200) {
     collect(errors, 'schema', where + '.age', '必須是 0..200 的整數');
   }
+  if (state.adult !== undefined) {
+    if (!isObject(state.adult) || state.adult.adult_only !== true) {
+      collect(errors, 'schema', where + '.adult', 'adult 需要 adult_only: true');
+    } else if (!isInt(state.age) || state.age < 18) {
+      collect(errors, 'adult-only', where + '.adult', '成人向資料只適用於年滿 18 歲的角色');
+    }
+  }
   if (state.desires !== undefined) {
     if (!isObject(state.desires)) {
       collect(errors, 'schema', where + '.desires', '必須是物件');

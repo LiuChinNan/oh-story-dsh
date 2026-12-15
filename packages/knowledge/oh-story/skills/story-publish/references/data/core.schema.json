@@ -2219,6 +2219,10 @@
             }
           },
           "description": "按時間排列的過往事件，用來解釋現在的狀態而不是取代它。"
+        },
+        "adult": {
+          "$ref": "#/$defs/CharacterAdult",
+          "description": "成人向的目前狀態：身體、敏感度、線索與親密 profile；只限年滿 18 歲的角色。"
         }
       }
     },
