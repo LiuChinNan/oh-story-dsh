@@ -9,6 +9,7 @@ import { describe, it } from "node:test";
 const require = createRequire(import.meta.url);
 const scripts = resolve("packages/knowledge/oh-story/skills/story-proposal/scripts");
 const proposals = require(join(scripts, "proposal.js"));
+const { mintXTag } = require(join(scripts, "x-tag.js"));
 
 function makeBook() {
   return mkdtempSync(join(tmpdir(), "proposal-"));
@@ -664,9 +665,27 @@ describe("materialize", () => {
     proposals.materialize(book, proposals.parseTarget("character:林晚"), { apply: true });
     const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
     assert.equal(document.kind, "character");
-    assert.equal(document.id, "林晚");
+    assert.equal(document.id, mintXTag("characters.id", "林晚"));
     assert.deepEqual(document.sections, { psyche: { summary: "內向", fears: ["被看穿"] } });
     assert.equal(document.sections.voice, undefined);
+  }));
+
+  it("keeps the readable slug when a character document carries identity", () => withBook((book) => {
+    const record = proposals.createProposal(book, {
+      node: "opening.settings",
+      items: [{ item_id: "i1", target: "character:lin-wan", section: "identity", op: "replace", after: { name: "林晚" } }],
+    });
+    proposals.acceptProposal(book, record.id, { all: true });
+    proposals.materialize(book, proposals.parseTarget("character:lin-wan"), { apply: true });
+
+    const document = JSON.parse(readFileSync(join(book, "settings/characters/lin-wan.json"), "utf8"));
+    assert.equal(document.id, mintXTag("characters.id", "lin-wan"));
+    assert.deepEqual(document.sections.identity, { name: "林晚", slug: "lin-wan" });
+
+    const characterSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/character.schema.json"), "utf8"));
+    const coreSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8"));
+    const errors = require(join(scripts, "json-schema.js")).validate(characterSchema, document, undefined, "$", { "oh-story/core/v1": coreSchema });
+    assert.deepEqual(errors, []);
   }));
 
   it("materializes singleton and numbered kinds under canonical names", () => withBook((book) => {

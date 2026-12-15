@@ -26,6 +26,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const adultContract = require('./adult.js');
+const { mintXTag } = require('./x-tag.js');
 const fsSafe = require('./fs-safe.js');
 const jsonSchema = require('./json-schema.js');
 const layoutModule = require('./layout.js');
@@ -165,7 +166,9 @@ function readEntry(file, group, dir, layout) {
   if (file.json) {
     const document = JSON.parse(fs.readFileSync(path.join(dir, file.name), 'utf8'));
     const stem = path.basename(file.name, '.json');
-    const name = typeof document.id === 'string' && document.id.trim() ? document.id.trim() : stem;
+    const name = typeof document.sections?.identity?.name === 'string' && document.sections.identity.name.trim()
+      ? document.sections.identity.name.trim()
+      : stem;
     const sections = document.sections !== null && typeof document.sections === 'object' ? document.sections : {};
     const summary = firstLine(document.md_body ?? '')
       || Object.values(sections)
@@ -344,7 +347,7 @@ function checkBible(book) {
         document = null;
       }
       const identityAge = document?.sections?.identity?.age;
-      const slug = document?.sections?.identity?.slug ?? document?.id ?? stem;
+      const slug = document?.sections?.identity?.slug ?? stem;
       // 個人狀態記的是當前章節的年齡；時間跳躍後可以大於 identity.age 的起點。
       const state = personalState(root, slug);
       const sexual = document?.sections?.sexual;
@@ -451,7 +454,9 @@ const SINGLETONS = [
 ];
 
 function migrateOne(layout, source, target, kind, id, options) {
-  const document = { schema_version: 1, kind, id, md_body: fs.readFileSync(source, 'utf8'), sections: {} };
+  // 角色文件的 id 一律是 x-tag；其他 kind 照原本的 id。清單與報告仍用可讀 id。
+  const documentId = kind === 'character' ? mintXTag('characters.id', id) : id;
+  const document = { schema_version: 1, kind, id: documentId, md_body: fs.readFileSync(source, 'utf8'), sections: {} };
   const targetText = JSON.stringify(document, null, 2) + '\n';
   let action = 'create';
   if (isFile(target)) action = fs.readFileSync(target, 'utf8') === targetText ? 'unchanged' : 'conflict';
@@ -655,7 +660,7 @@ function structureCharacter(document) {
       if (rest.length) notes.push((section.heading === null ? '' : '## ' + section.heading + '\n') + rest.join('\n'));
     }
   }
-  if (sections.identity !== undefined && sections.identity.name === undefined) sections.identity.name = document.id;
+  if (sections.identity !== undefined && sections.identity.name === undefined) sections.identity.name = sections.identity.slug ?? document.id;
   if (notes.length) sections.notes = { text: notes.join('\n\n').trim() };
   const next = { ...document, sections };
   delete next.md_body;

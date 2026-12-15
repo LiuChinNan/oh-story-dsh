@@ -19,7 +19,7 @@ function characterWith(adult) {
   return {
     schema_version: 1,
     kind: "character",
-    id: "甲",
+    id: "0123456789abcdef",
     sections: { identity: { name: "甲", age: 20 }, sexual: adult },
   };
 }

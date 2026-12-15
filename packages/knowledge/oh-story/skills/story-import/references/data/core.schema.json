@@ -3542,9 +3542,8 @@
           "description": "物件的類別名，決定它適用哪一份 schema。"
         },
         "id": {
-          "type": "string",
-          "minLength": 1,
-          "description": "識別碼，在同一類物件中唯一且穩定。"
+          "$ref": "#/$defs/XTagId",
+          "description": "角色的 x-tag 身分。"
         },
         "sections": {
           "type": "object",

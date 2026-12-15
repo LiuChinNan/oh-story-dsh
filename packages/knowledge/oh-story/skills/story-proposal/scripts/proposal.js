@@ -31,8 +31,11 @@ const {
 } = require('./support.js');
 const { SIMILARITY_THRESHOLD, jaccard, shinglesOf } = require('./similarity.js');
 const { OPS, TARGETS, TARGET_KINDS, formatTarget, parseTarget, resolveTarget } = require('./targets.js');
+const { mintXTag } = require('./x-tag.js');
 
 const ITEM_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+// 與 core.schema.json 的 Slug 一致：只有這樣才配得上 identity.slug，否則可讀代稱留在檔名。
+const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
 
 const PROPOSALS_DIR = path.join('.story', 'proposals');
 const BACKUP_DIR = path.join('.story', 'work', 'proposal-backup');
@@ -481,6 +484,18 @@ function normalizedContent(target, op, after, exists) {
   return after;
 }
 
+/** 角色文件的 id 一律是 x-tag；可讀 slug 由 identity.slug 或檔名承擔。 */
+function documentId(kind, slug) {
+  return kind === 'character' ? mintXTag('characters.id', slug) : slug;
+}
+
+/** 已有 identity 段落卻沒有 slug 時，把可讀 slug 補回去；不是合法 slug 就交給檔名。 */
+function keepReadableSlug(document, slug) {
+  if (typeof slug !== 'string' || !SLUG_RE.test(slug)) return;
+  const identity = document.sections !== null && typeof document.sections === 'object' ? document.sections.identity : undefined;
+  if (identity !== null && typeof identity === 'object' && identity.slug === undefined) identity.slug = slug;
+}
+
 /** Merge one accepted section into the kind's JSON document, creating the envelope when absent. */
 function mergeDocument(resolved, item) {
   const file = resolved.documentPath;
@@ -492,7 +507,8 @@ function mergeDocument(resolved, item) {
       throw new ProposalError('文件不是合法 JSON：' + resolved.documentRelative + '（' + error.message + '）');
     }
   } else {
-    document = { schema_version: 1, kind: documentKind(item.target.kind), id: item.target.id };
+    const kind = documentKind(item.target.kind);
+    document = { schema_version: 1, kind, id: documentId(kind, item.target.id) };
   }
   if (!isObject(document)) throw new ProposalError('文件必須是 JSON 物件：' + resolved.documentRelative);
   if (item.section === null) {
@@ -501,6 +517,7 @@ function mergeDocument(resolved, item) {
     if (!isObject(document.sections)) document.sections = {};
     document.sections[item.section] = item.after;
   }
+  if (document.kind === 'character') keepReadableSlug(document, item.target.id);
   return JSON.stringify(document, null, 2) + '\n';
 }
 
@@ -704,7 +721,7 @@ function materialize(book, target, options = {}) {
   if (resolved.documentPath === null) throw new ProposalError('這個 kind 尚未支援物化：' + formatTarget(target));
   const pool = poolFor(root, target);
   const kind = documentKind(target.kind);
-  const document = { schema_version: 1, kind, id: target.id };
+  const document = { schema_version: 1, kind, id: documentId(kind, target.id) };
   const whole = pool.sections['']?.current;
   if (whole !== null && whole !== undefined) document.md_body = whole;
   document.sections = {};
@@ -712,6 +729,7 @@ function materialize(book, target, options = {}) {
     if (name !== '' && section.current !== null) document.sections[name] = section.current;
   }
   if (kind === 'tracking-knowledge') document.sections = normalizeBelief(document.sections);
+  if (kind === 'character') keepReadableSlug(document, target.id);
   assertSchema(KIND_SCHEMAS[kind] ?? DOCUMENT_SCHEMA, document, '文件');
   const text = JSON.stringify(document, null, 2) + '\n';
   const before = isFile(resolved.documentPath) ? fs.readFileSync(resolved.documentPath, 'utf8') : null;

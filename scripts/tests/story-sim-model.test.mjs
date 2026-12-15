@@ -1256,8 +1256,8 @@ describe("story-sim beat workflow", () => {
 
 describe("story-sim profile revision", () => {
   it("fingerprints a profile stably and changes with its content", () => {
-    const a = { schema_version: 1, kind: "character", id: "x", sections: { identity: { name: "甲" } } };
-    const b = { sections: { identity: { name: "甲" } }, id: "x", kind: "character", schema_version: 1 };
+    const a = { schema_version: 1, kind: "character", id: "0123456789abcdef", sections: { identity: { name: "甲" } } };
+    const b = { sections: { identity: { name: "甲" } }, id: "0123456789abcdef", kind: "character", schema_version: 1 };
     assert.equal(sim.profileRevision(a), sim.profileRevision(b));
     assert.match(sim.profileRevision(a), /^[0-9a-f]{32}$/);
     assert.notEqual(sim.profileRevision(a), sim.profileRevision({ ...a, sections: { identity: { name: "乙" } } }));
@@ -1289,7 +1289,7 @@ describe("story-sim project settings", () => {
   const settingsDoc = () => ({
     schema_version: 1,
     kind: "character",
-    id: "lin-wan",
+    id: "0123456789abcdef",
     sections: {
       identity: { name: "林晚", age: 20, slug: "lin-wan" },
       psyche: {

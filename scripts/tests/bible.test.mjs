@@ -8,6 +8,7 @@ import { describe, it } from "node:test";
 const require = createRequire(import.meta.url);
 const scripts = resolve("packages/knowledge/oh-story/skills/story-bible/scripts");
 const bible = require(join(scripts, "bible.js"));
+const { mintXTag } = require(join(scripts, "x-tag.js"));
 
 function makeBook() {
   return mkdtempSync(join(tmpdir(), "bible-"));
@@ -71,7 +72,7 @@ describe("settings entries", () => {
     write(book, "settings/characters/林晚.json", JSON.stringify({
       schema_version: 1,
       kind: "character",
-      id: "林晚",
+      id: "0123456789abcdef",
       sections: { logline: "主角", psyche: "護短" },
     }, null, 2) + "\n");
     write(book, "settings/characters/林晚.md", "---\nname: 舊林晚\n---\n舊的\n");
@@ -131,7 +132,7 @@ describe("check", () => {
       write(book, "settings/characters/甲.json", JSON.stringify({
         schema_version: 1,
         kind: "character",
-        id: "甲",
+        id: "0123456789abcdef",
         sections: {
           identity: { name: "甲", age: identityAge },
           sexual: { notes: "性設定" },
@@ -206,7 +207,7 @@ describe("migrate", () => {
     assert.equal(applied[0].action, "create");
     const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
     assert.equal(document.kind, "character");
-    assert.equal(document.id, "林晚");
+    assert.equal(document.id, mintXTag("characters.id", "林晚"));
     assert.equal(document.md_body, source);
     assert.equal(readFileSync(join(book, "settings/characters/林晚.md"), "utf8"), source);
 
@@ -507,7 +508,7 @@ describe("adult body projection", () => {
     write(book, "settings/characters/甲.json", JSON.stringify({
       schema_version: 1,
       kind: "character",
-      id: "甲",
+      id: "0123456789abcdef",
       sections: {
         identity: { name: "甲", age: 20 },
         body: { height_cm: 170 },
