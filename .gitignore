@@ -16,3 +16,21 @@ release/
 
 __pycache__/
 *.pyc
+
+# Generated per-skill copies of shared assets (source: packages/knowledge/oh-story/shared).
+packages/knowledge/oh-story/skills/*/references/data/core.schema.json
+packages/knowledge/oh-story/skills/*/references/data/frontmatter/character.json
+packages/knowledge/oh-story/skills/*/references/data/frontmatter/faction.json
+packages/knowledge/oh-story/skills/*/references/data/frontmatter/premise.json
+packages/knowledge/oh-story/skills/*/references/data/frontmatter/world.json
+packages/knowledge/oh-story/skills/*/references/data/knowledge.schema.json
+packages/knowledge/oh-story/skills/*/references/data/migration-map.json
+packages/knowledge/oh-story/skills/*/references/data/skill-io.schema.json
+packages/knowledge/oh-story/skills/*/scripts/book_lint.js
+packages/knowledge/oh-story/skills/*/scripts/classify-change.mjs
+packages/knowledge/oh-story/skills/*/scripts/decision.js
+packages/knowledge/oh-story/skills/*/scripts/fs-safe.js
+packages/knowledge/oh-story/skills/*/scripts/json-schema.js
+packages/knowledge/oh-story/skills/*/scripts/layout.js
+packages/knowledge/oh-story/skills/*/scripts/tracking_commit.js
+packages/knowledge/oh-story/skills/*/scripts/x-tag.js

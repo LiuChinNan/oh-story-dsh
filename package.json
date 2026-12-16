@@ -10,9 +10,10 @@
     "node": ">=24.0.0"
   },
   "scripts": {
+    "postinstall": "node scripts/sync-shared-assets.mjs --apply",
     "dev": "pnpm build:dsh-plugin",
     "build:dsh-plugin": "pnpm --filter @oh-story/dsh build",
-    "build": "pnpm -r --if-present build",
+    "build": "pnpm assets:sync:shared && pnpm -r --if-present build",
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "eslint . --max-warnings=0",
     "test": "pnpm test:unit",

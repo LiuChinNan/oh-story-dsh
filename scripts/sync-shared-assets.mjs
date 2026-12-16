@@ -17,7 +17,8 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 
-const root = resolve(import.meta.dirname, "..");
+// OH_STORY_SYNC_ROOT is a test seam; production always resolves the repo root.
+const root = resolve(process.env.OH_STORY_SYNC_ROOT ?? join(import.meta.dirname, ".."));
 const sharedRoot = join(root, "packages", "knowledge", "oh-story", "shared");
 const skillsRoot = join(root, "packages", "knowledge", "oh-story", "skills");
 const manifestPath = join(sharedRoot, "manifest.json");

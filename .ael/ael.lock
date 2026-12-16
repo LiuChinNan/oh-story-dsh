@@ -288,6 +288,22 @@
         }
       }
     },
+    "operation.shared_craft_scripts::lint_book": {
+      "signatures": {
+        "packages::knowledge::oh-story::shared::scripts::book_lint::main": {
+          "file": "packages/knowledge/oh-story/shared/scripts/book_lint.js",
+          "signature_hash": "53b572ee00c309526f200bdd3432385994563516ceceeca409188cef03332475"
+        }
+      }
+    },
+    "operation.shared_craft_scripts::resolve_book_layout": {
+      "signatures": {
+        "packages::knowledge::oh-story::shared::scripts::layout::resolveBookLayout": {
+          "file": "packages/knowledge/oh-story/shared/scripts/layout.js",
+          "signature_hash": "3193b0029c828a9d29d42fdb45b05e5745f692b8387850c9ae557b241bcd692e"
+        }
+      }
+    },
     "operation.shared_craft_scripts::validate_json_schema": {
       "signatures": {
         "packages::knowledge::oh-story::shared::scripts::json-schema::validate": {
@@ -309,22 +325,6 @@
         "packages::knowledge::oh-story::skills::story-bible::scripts::adult::adultGate": {
           "file": "packages/knowledge/oh-story/skills/story-bible/scripts/adult.js",
           "signature_hash": "e37a0c2c24f84a3d9f795b07957d9d58746b1f8865becfe505510701e370fa63"
-        }
-      }
-    },
-    "operation.story_skills::lint_book": {
-      "signatures": {
-        "packages::knowledge::oh-story::skills::story-long-write::scripts::book_lint::main": {
-          "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/book_lint.js",
-          "signature_hash": "53b572ee00c309526f200bdd3432385994563516ceceeca409188cef03332475"
-        }
-      }
-    },
-    "operation.story_skills::resolve_book_layout": {
-      "signatures": {
-        "packages::knowledge::oh-story::skills::story-long-write::scripts::layout::resolveBookLayout": {
-          "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/layout.js",
-          "signature_hash": "3193b0029c828a9d29d42fdb45b05e5745f692b8387850c9ae557b241bcd692e"
         }
       }
     },

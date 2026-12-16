@@ -653,14 +653,14 @@ ael.Operation(ref.component("story_skills"), "simulate_story_state") {
     statement = "Applies a validated state plan to the book's story simulation data and derives character settings and effective traits."
 }
 
-ael.Operation(ref.component("story_skills"), "resolve_book_layout") {
+ael.Operation(ref.component("shared_craft_scripts"), "resolve_book_layout") {
     effects = ["io"]
     post = ["Canonical names win, legacy Chinese spellings are still accepted, and an explicit config normalizes to the same layout object.", "Ambiguous or duplicate directory spellings surface instead of being silently merged."]
     title = "Resolve book layout"
     statement = "Resolves a book's workspace, book root and canonical spec file names from the accepted directory and file families."
 }
 
-ael.Operation(ref.component("story_skills"), "lint_book") {
+ael.Operation(ref.component("shared_craft_scripts"), "lint_book") {
     effects = ["io"]
     post = ["Findings carry rule ids and severities; strict mode promotes configured rules rather than changing rule meaning.", "Derived views, frontmatter schemas and cross-file references are checked against the ledger, not trusted as written."]
     title = "Lint a book"
@@ -832,12 +832,12 @@ impl.Bind(ref.component("story_skills").operation("simulate_story_state")) {
     ]
 }
 
-impl.Bind(ref.component("story_skills").operation("resolve_book_layout")) {
-    code = [impl.symbol("resolveBookLayout", file = "packages/knowledge/oh-story/skills/story-long-write/scripts/layout.js")]
+impl.Bind(ref.component("shared_craft_scripts").operation("resolve_book_layout")) {
+    code = [impl.symbol("resolveBookLayout", file = "packages/knowledge/oh-story/shared/scripts/layout.js")]
 }
 
-impl.Bind(ref.component("story_skills").operation("lint_book")) {
-    code = [impl.symbol("main", file = "packages/knowledge/oh-story/skills/story-long-write/scripts/book_lint.js")]
+impl.Bind(ref.component("shared_craft_scripts").operation("lint_book")) {
+    code = [impl.symbol("main", file = "packages/knowledge/oh-story/shared/scripts/book_lint.js")]
 }
 
 impl.Bind(ref.component("shared_craft_scripts").operation("commit_tracking_transaction")) {
