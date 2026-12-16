@@ -140,28 +140,6 @@
         }
       }
     },
-    "Target": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "kind",
-        "id"
-      ],
-      "properties": {
-        "kind": {
-          "type": "string",
-          "minLength": 1,
-          "description": "物件的類別名，決定它適用哪一份 schema。"
-        },
-        "id": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "識別碼，在同一類物件中唯一且穩定。"
-        }
-      }
-    },
     "Ref": {
       "type": "string",
       "description": "邏輯目標：<kind>:<id>。",
@@ -904,12 +882,12 @@
           "description": "完好度 0–100。"
         },
         "holder_id": {
-          "$ref": "#/$defs/Target",
-          "description": "目前持有者的邏輯身分；kind 用 character 或 faction。只記持有，不建模所有權。"
+          "$ref": "#/$defs/Ref",
+          "description": "目前持有者的邏輯身分，寫成 character:<slug> 或 faction:<slug>；只記持有，不建模所有權。"
         },
         "owner_id": {
-          "$ref": "#/$defs/Target",
-          "description": "所有者的邏輯身分；kind 用 character 或 faction。與 holder 分開：owner 是所有權，holder 是現在在誰手上。"
+          "$ref": "#/$defs/Ref",
+          "description": "所有者的邏輯身分，寫成 character:<slug> 或 faction:<slug>。與 holder 分開：owner 是所有權，holder 是現在在誰手上。"
         },
         "slug": {
           "$ref": "#/$defs/Slug",

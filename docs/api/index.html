@@ -100,7 +100,7 @@
       <h2>core</h2>
       <section class="card" id="core">
         <div class="card-head">
-          <h3>Core <span class="count">108 classes · 61 edges</span></h3>
+          <h3>Core <span class="count">107 classes · 60 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>共用的語彙層：事實、信念、段落與拒絕。戲劇上它區分「世界真的是什麼」與「誰以為是什麼」，這是所有衝突的根。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：當設定、追蹤與提案的共同語言，避免每個檔案各說一套。</p>
         </div>
@@ -542,8 +542,8 @@
     +Identifier[] tags
     +enum_keepsake_weapon_document_…_ category
     +Percent integrity
-    +Target holder_id
-    +Target owner_id
+    +Ref holder_id
+    +Ref owner_id
     +Slug slug
   }
   class JobEntry {
@@ -713,10 +713,6 @@
     +integer year
     +Slug target_slug
   }
-  class Target {
-    +string kind
-    +string_or_null id
-  }
   class Thread {
     +string summary
     +ChapterRef opened_at
@@ -826,7 +822,6 @@
   Decision *-- Conditions
   Fact *-- Notes
   Faction *-- FactionTitle
-  Item *-- Target
   Place *-- Senses
   RelationDocument *-- Notes
   RelationDocument *-- RelationEdge
@@ -840,7 +835,7 @@
   VolumePlan *-- BeatRejection
   VolumePlan *-- VolumeSlot</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>108 個類別 · 61 條組成</span></summary>
+        <summary>類別與欄位說明 <span>107 個類別 · 60 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>Abilities</h4>
@@ -2452,11 +2447,11 @@
               <dd>完好度 0–100。</dd>
             </div>
             <div class="field">
-              <dt><code>holder_id</code><span class="type">Target</span></dt>
+              <dt><code>holder_id</code><span class="type">Ref</span></dt>
               <dd>相信或持有某件事的主體 id，例如 character:&lt;id&gt; 或 faction:&lt;id&gt;；勢力也能持有認知。</dd>
             </div>
             <div class="field">
-              <dt><code>owner_id</code><span class="type">Target</span></dt>
+              <dt><code>owner_id</code><span class="type">Ref</span></dt>
               <dd>目前持有者，可能是角色、勢力或地點。</dd>
             </div>
             <div class="field">
@@ -3070,20 +3065,6 @@
             <div class="field">
               <dt><code>target_slug</code><span class="type">Slug</span></dt>
               <dd>對應 catalog 或自由定義的穩定 id。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>Target</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>kind</code><span class="type">string</span></dt>
-              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
-            </div>
-            <div class="field">
-              <dt><code>id</code><span class="type">string_or_null</span></dt>
-              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
             </div>
             </dl>
           </article>
@@ -5351,7 +5332,7 @@
       <h2>proposal</h2>
       <section class="card" id="proposal">
         <div class="card-head">
-          <h3>Proposal <span class="count">3 classes · 1 edges</span></h3>
+          <h3>Proposal <span class="count">4 classes · 2 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>提案是 AI 與作者之間的契約：先提出，再接受、部分接受或否決，否決理由留下。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：任何改書的動作都先提案，等作者點頭。</p>
         </div>
@@ -5375,7 +5356,7 @@
   }
   class ProposalProposalItem {
     +string item_id
-    +Target target
+    +ProposalTarget target
     +variant section
     +enum_create_replace_append_…_ op
     +enum_change_finding_ item_type
@@ -5389,9 +5370,14 @@
     +string accepted_at
     +variant override
   }
-  Proposal *-- ProposalProposalItem</pre></div>
+  class ProposalTarget {
+    +string kind
+    +string_or_null id
+  }
+  Proposal *-- ProposalProposalItem
+  ProposalProposalItem *-- ProposalTarget</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>3 個類別 · 1 條組成</span></summary>
+        <summary>類別與欄位說明 <span>4 個類別 · 2 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>Proposal</h4>
@@ -5462,7 +5448,7 @@
               <dd>清單中某一筆的 id，用來部分接受或部分否決。</dd>
             </div>
             <div class="field">
-              <dt><code>target</code><span class="type">Target</span></dt>
+              <dt><code>target</code><span class="type">ProposalTarget</span></dt>
               <dd>變更或檢查的對象，寫成邏輯身分而不是路徑。</dd>
             </div>
             <div class="field">
@@ -5512,6 +5498,20 @@
             <div class="field">
               <dt><code>override</code><span class="type">variant</span></dt>
               <dd>作者決定越過近似否決防線時的理由與時間；沒有越過就是 null。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>ProposalTarget</h4>
+            <p class="class-desc">提案項目的目標：kind 加上可選的 id。它只服務提案，不是全系統通用的參照型別；要指向已存在的東西就用 kind 加 id，要指向整份文件就讓 id 為 null。</p>
+            <dl>
+            <div class="field">
+              <dt><code>kind</code><span class="type">string</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>id</code><span class="type">string_or_null</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
             </div>
             </dl>
           </article>

@@ -134,7 +134,7 @@
           "description": "清單中某一筆的 id，用來部分接受或部分否決。"
         },
         "target": {
-          "$ref": "oh-story/core/v1#/$defs/Target",
+          "$ref": "#/$defs/Proposal.Target",
           "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。"
         },
         "section": {
@@ -257,6 +257,28 @@
             }
           ],
           "description": "作者決定越過近似否決防線時的理由與時間；沒有越過就是 null。"
+        }
+      }
+    },
+    "Proposal.Target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "description": "提案項目的目標：kind 加上可選的 id。它只服務提案，不是全系統通用的參照型別；要指向已存在的東西就用 kind 加 id，要指向整份文件就讓 id 為 null。",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "目標的類別名，例如 character、synopsis、volume-outline；它決定這一筆落到哪一份檔案。"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "目標的 id；提案可以指向整份文件，沒有特定目標時就是 null，所以這裡容許 null（與 core 的 Ref 字串不同）。"
         }
       }
     }
