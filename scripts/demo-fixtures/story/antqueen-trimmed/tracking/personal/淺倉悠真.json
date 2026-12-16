@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "character_slug": "淺倉悠真",
+  "name": "淺倉悠真",
+  "age": 18,
+  "health": 100,
+  "stress": 30,
+  "dynamic_traits": [],
+  "static_traits": [],
+  "relations": [],
+  "secrets": [],
+  "history": [
+    {
+      "chapter": 8,
+      "event_slug": "E017",
+      "option_slug": "corridor-pickup",
+      "applied_effects": {
+        "stress": 5,
+        "ability:insight": 1
+      },
+      "note": "実咲退回內衣，他追到走廊，紙袋掉地，兩個人蹲下去撿；乳頭擦過他的手。"
+    }
+  ],
+  "through_chapter": 8,
+  "profile_revision": "0123456789abcdef0123456789abcdef",
+  "review_id": "review:c0fa7da76cddd32b"
+}

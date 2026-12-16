@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "character",
+  "id": "d14a0345d6a41c15",
+  "sections": {
+    "psyche": {
+      "summary": "- 反差：表面被動順從，內心始終是冷靜的觀察者。他不主動、不拒絕、不占有，只記錄。[INFERRED]"
+    },
+    "notes": {
+      "text": "---\nstatus: draft\ntags: [source, characters]\n---\n\n## 備註\n- 生活技能：他會修東西——電腦、投影機、結在一起的線、卡住的門把，班上只有他能把那台機器弄回能用的狀態；這是他被叫進辦公室、社团室與倉庫的理由，也是他每一次都剛好在場的理由之一。"
+    },
+    "review_id": "review:c0fa7da76cddd32b"
+  }
+}
