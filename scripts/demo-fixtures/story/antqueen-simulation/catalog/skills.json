@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "skills",
+  "skills": [
+    {
+      "id": "observer",
+      "name": "觀察",
+      "group": "social",
+      "levels": [
+        { "level": 1, "effect": "看得出一個人的表裡不同。" },
+        { "level": 2, "effect": "記得住上次的細節，並在下一次對上。" }
+      ]
+    }
+  ]
+}
