@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/snapshot/v1",
+  "title": "snapshot",
+  "description": "卷邊界的讀取模型：把某個 subject 在某卷某章邊界的狀態固化成一份可重謀的檔案。Snapshot-World／Character／Faction 用的是同一個型別，差別只在 subject；裡面的內容由該 subject 自己的 schema 解釋，這裡不約束。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "subject",
+    "volume",
+    "chapter",
+    "revision",
+    "state"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "kind": {
+      "const": "snapshot",
+      "description": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "subject": {
+      "$ref": "oh-story/core/v1#/$defs/Ref",
+      "description": "被快照的對象，寫成邏輯身分：character:aya、faction:kendo、world:main。它決定 state 由哪一份 schema 解釋。"
+    },
+    "volume": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "這是第幾卷的邊界，對應卷綱的卷號，從 1 起算。"
+    },
+    "chapter": {
+      "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+      "description": "快照截至第幾章：這一章之後的事不在這份快照裡。"
+    },
+    "story_date": {
+      "$ref": "oh-story/core/v1#/$defs/StoryDate",
+      "description": "該章的故事日期，精度照作者知道的那一級；不知道就不寫，不補。"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "產生這份快照的來源修訂號，用來偵測快照是否過期；0 表示尚未記過修訂。"
+    },
+    "state": {
+      "type": "object",
+      "description": "該 subject 在這一卷／章邊界的狀態。內容由 subject 自己的 schema 解釋（角色的狀態卡、派閥的狀態、世界的狀態），所以這裡不列欄位也不限欄位。"
+    }
+  }
+}
