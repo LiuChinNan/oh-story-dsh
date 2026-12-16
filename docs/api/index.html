@@ -4182,7 +4182,7 @@
       </section>
       <section class="card" id="volume-outline">
         <div class="card-head">
-          <h3>Volume outline <span class="count">11 classes · 9 edges</span></h3>
+          <h3>Volume outline <span class="count">12 classes · 10 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>卷綱是一段完整升降。章節範圍、意圖、情緒曲線、事件與承諾要在同一張圖上。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：排章、排事件、檢查爽點與疲勞。</p>
         </div>
@@ -4220,6 +4220,7 @@
     +string scene_id
     +Ref viewpoint_id
     +Slug place_id
+    +VolumeOutlineIntimateHint intimate
     +Rejection rejection
   }
   class VolumeOutlineEventSlot {
@@ -4238,6 +4239,12 @@
     +string summary
     +string priority
     +string planned_at
+  }
+  class VolumeOutlineIntimateHint {
+    +string phase
+    +string[] tags
+    +string depiction
+    +string note
   }
   class VolumeOutlineKeyPoint {
     +string position
@@ -4268,9 +4275,10 @@
   VolumeOutline *-- VolumeOutlineNextVolumePlan
   VolumeOutline *-- VolumeOutlinePayoffCycle
   VolumeOutlineCharacterArc *-- VolumeOutlineArcStage
+  VolumeOutlineCut *-- VolumeOutlineIntimateHint
   VolumeOutlineNextVolumePlan *-- VolumeOutlineNextVolumeEntry</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>11 個類別 · 9 條組成</span></summary>
+        <summary>類別與欄位說明 <span>12 個類別 · 10 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>VolumeOutline</h4>
@@ -4393,6 +4401,10 @@
               <dd>地點 id，對應 places catalog；故事內空間用 place。</dd>
             </div>
             <div class="field">
+              <dt><code>intimate</code><span class="type">VolumeOutlineIntimateHint</span></dt>
+              <dd>成人向的計畫提示，不是已寫出的記錄；記錄留在章卡的 scene 屬性。</dd>
+            </div>
+            <div class="field">
               <dt><code>rejection</code><span class="type">Rejection</span></dt>
               <dd>被否決的理由與時間，保留下次不再重提。</dd>
             </div>
@@ -4459,6 +4471,28 @@
             <div class="field">
               <dt><code>planned_at</code><span class="type">string</span></dt>
               <dd>預定發生的章或時間，與實際發生分開記。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>VolumeOutlineIntimateHint</h4>
+            <p class="class-desc">給寫手的成人向計畫提示。值一律是自由字串，描述裡的詞只是常見寫法，不是封閉 enum；真正的記錄在章卡的 scene 屬性。</p>
+            <dl>
+            <div class="field">
+              <dt><code>phase</code><span class="type">string</span></dt>
+              <dd>一個機制或規則的階段，例如可變階段制中的第幾期。</dd>
+            </div>
+            <div class="field">
+              <dt><code>tags</code><span class="type">string[]</span></dt>
+              <dd>標籤，用來分類、搜尋或觸發條件。</dd>
+            </div>
+            <div class="field">
+              <dt><code>depiction</code><span class="type">string</span></dt>
+              <dd>呈現方式，例如 shown、implied、off_screen；不限定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>note</code><span class="type">string</span></dt>
+              <dd>補充說明，不影響結構但會影響解讀。</dd>
             </div>
             </dl>
           </article>

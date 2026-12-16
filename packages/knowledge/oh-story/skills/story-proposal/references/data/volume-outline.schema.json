@@ -447,6 +447,10 @@
           "$ref": "oh-story/core/v1#/$defs/Slug",
           "description": "地點 id，對應 places catalog；故事內空間用 place。"
         },
+        "intimate": {
+          "$ref": "#/$defs/VolumeOutline.IntimateHint",
+          "description": "成人向的計畫提示，不是已寫出的記錄；記錄留在章卡的 scene 屬性。"
+        },
         "rejection": {
           "$ref": "oh-story/core/v1#/$defs/Rejection",
           "description": "被否決時保留原文與理由，下一次生成前注入。"
@@ -458,6 +462,36 @@
         }
       ],
       "unevaluatedProperties": false
+    },
+    "VolumeOutline.IntimateHint": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "給寫手的成人向計畫提示。值一律是自由字串，描述裡的詞只是常見寫法，不是封閉 enum；真正的記錄在章卡的 scene 屬性。",
+      "properties": {
+        "phase": {
+          "type": "string",
+          "minLength": 1,
+          "description": "四拍中的哪一拍，例如 tease、escalation、orgasm、afterglow；不限定。"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "內容標籤，例如 first_time、exhibitionism、restraint；由 adult-terms catalog 解釋。"
+        },
+        "depiction": {
+          "type": "string",
+          "minLength": 1,
+          "description": "呈現方式，例如 shown、implied、off_screen；不限定。"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "給寫手的一句話方向：要強調什麼、避開什麼。"
+        }
+      }
     }
   }
 }

@@ -15,7 +15,7 @@ const refs = {
   "oh-story/chapter-card/v1": read("packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json"),
 };
 
-const errorsOf = (document) => jsonSchema.validate(cut, document, cut, "$", refs);
+const errorsOf = (document) => jsonSchema.validate(cut, document, schema, "$", refs);
 const minimal = { id: "v1-c1", chapter: 1, order: 1, summary: "開場的第一次碰撞。" };
 
 describe("VolumeOutline.Cut", () => {
@@ -38,7 +38,21 @@ describe("VolumeOutline.Cut", () => {
     }), []);
   });
 
-  it("rejects the adult annotation at cut level", () => {
+  it("accepts an open adult hint at cut level", () => {
+    assert.deepEqual(errorsOf({
+      ...minimal,
+      intimate: { phase: "tease", tags: ["first_time"], depiction: "implied", note: "只寫手和呼吸。" },
+    }), []);
+  });
+
+  it("keeps the hint vocabulary open", () => {
+    assert.deepEqual(errorsOf({
+      ...minimal,
+      intimate: { phase: "slow-burn", tags: ["自創標籤"], depiction: "畫外" },
+    }), []);
+  });
+
+  it("rejects an unknown key inside the hint", () => {
     assert.ok(errorsOf({
       ...minimal,
       intimate: { consent: { model: "negotiated" } },
