@@ -1,6 +1,6 @@
 # Agent Note: 移除 md_body
 
-Status: Proposed
+Status: Implemented
 
 相關：`.agents/notes/implemented/architecture/2026-12-15-schema-naming-ledger.md`。
 
@@ -32,3 +32,7 @@ Status: Proposed
 - 有些文件可能真的在段落之外有散文；遷移失敗會擋住流程。正確的修法是補 schema 段落，不是留一個傾倒場。
 - 既有測試若斷言 `md_body` 的內容，要改成斷言「完整結構化」或「明確錯誤」。
 - 這是破壞性變更；目前沒有書內 JSON 資料，但舊 Markdown 的遷移路徑會改變行為。
+
+## Verification
+
+2026-12-16 對帳：所有 `*.schema.json` 的 `md_body` 為 0；`outline_migrate.js` 只在記憶體暫存原文，結構化後 `delete document.md_body` 才寫檔；`proposal.js` 拒絕只改正文的提案（commit `628e6c8`）。`test:outline-migrate` 11 pass、`test:tracking-migrate` 9 pass、`test:proposal` 42 pass、`ael check` 0 errors。
