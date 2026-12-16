@@ -22,7 +22,7 @@ R-18 的同意與警告住在章卡的 `scene` 屬性，`Intimacy.*` 在角色�
 - `rejection` 重用 core 的 `Rejection`：被否決的 Cut 保留原文與理由，下一次生成前注入。
 - `allOf` 引用 core 的 `Dramatic`，以 `unevaluatedProperties: false` 關閉。
 
-Cut 不放進 core：它只被 Volume 這個 aggregate 使用，放進 universal kernel 只會讓所有 consumer 多背一個型別。它不是獨立 aggregate：沒有自己的檔案與生命週期，是 `Volume.Plan` 的一部分。
+2026-12-16 決定 B：Cut 併入 Sequence。Sequence 是 aggregate root，擁有 scenes（原 Cut 的欄位）；Volume 只以 `sequence_ids` 引用 Sequence，是 id-only 的弱連結，不複製內容。Cut 不再是一個獨立型別，也不放進 core。
 
 ## Alternatives considered
 
@@ -35,6 +35,7 @@ Cut 不放進 core：它只被 Volume 這個 aggregate 使用，放進 universal
 
 - 欄位是第一版，可能不足以描述真正的分鏡；`shot`、`duration`、`transition` 等欄位等有實際需求再加。
 - Cut 與 Chapter 都碰成人向，但層次不同：Cut 是開放字串的計畫提示，Chapter 是帶同意與警告的記錄；同一份資料不要兩邊都存。若提示最後被證明沒有用，刪掉它，不要把提示升成記錄。
+- B 的弱點：Sequence 的 scene 與 `ChapterCard` 都描述同一章，可能出現兩份權威。緩解：Sequence 只放規劃欄位（時間、視點、地點、beat ids、snapshot query），章卡放寫作欄位；同一個欄位只能有一邊擁有。
 - `order` 與陣列位置重複表達順序；刻意保留 `order`，讓重新排序不必依賴陣列索引。
 
 ## Verification
