@@ -22,7 +22,7 @@ const minimal = {
   volume: 1,
   chapter: 12,
   revision: 0,
-  state: { composure: "steady", holdings: [] },
+  state: [{ class_name: "World.Law", value: { statement: "夜間宵禁" } }],
 };
 
 describe("snapshot schema", () => {
@@ -37,12 +37,16 @@ describe("snapshot schema", () => {
     assert.equal(schema.properties.story_date.$ref, "oh-story/core/v1#/$defs/StoryDate");
   });
 
-  it("leaves state to the subject's own schema", () => {
+  it("keeps state as typed entries", () => {
     const state = schema.properties.state;
-    assert.equal(state.type, "object");
-    assert.equal(state.properties, undefined);
-    assert.equal(state.additionalProperties, undefined);
-    assert.equal(typeof state.description, "string");
+    assert.equal(state.type, "array");
+    assert.equal(state.items.$ref, "#/$defs/Snapshot.StateEntry");
+    const entry = schema.$defs["Snapshot.StateEntry"];
+    assert.deepEqual(entry.required, ["class_name", "value"]);
+    assert.equal(entry.additionalProperties, false);
+    assert.match("World.Law", new RegExp(entry.properties.class_name.pattern));
+    assert.doesNotMatch("world.law", new RegExp(entry.properties.class_name.pattern));
+    assert.deepEqual(errorsOf({ ...minimal, state: [{ class_name: "World.Law", story_date: "2029-04", value: {} }] }), []);
     // 同一份封套換 subject 就用得著：world 與 faction 不需要另一個 kind。
     for (const subject of ["world:main", "faction:kendo-club", "place:tokyo-east"]) {
       assert.deepEqual(errorsOf({ ...minimal, subject }), []);
@@ -99,8 +103,21 @@ describe("snapshot schema", () => {
     assert.deepEqual(errorsOf({ ...minimal, revision: 41 }), []);
   });
 
-  it("rejects a state that is not an object", () => {
-    for (const bad of [[], "composure=steady", null, 7]) {
+  it("rejects a state that is not an entry array", () => {
+    for (const bad of [{}, "composure=steady", null, 7]) {
+      assert.ok(errorsOf({ ...minimal, state: bad }).length > 0, JSON.stringify(bad));
+    }
+  });
+
+  it("rejects a malformed entry", () => {
+    for (const bad of [
+      [{ value: {} }],
+      [{ class_name: "world.law", value: {} }],
+      [{ class_name: "World.Law" }],
+      [{ class_name: "World.Law", value: 1 }],
+      [{ class_name: "World.Law", value: {}, extra: 1 }],
+      [{ class_name: "World.Law", story_date: "2029-13", value: {} }],
+    ]) {
       assert.ok(errorsOf({ ...minimal, state: bad }).length > 0, JSON.stringify(bad));
     }
   });

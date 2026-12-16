@@ -46,8 +46,37 @@
       "description": "產生這份快照的來源修訂號，用來偵測快照是否過期；0 表示尚未記過修訂。"
     },
     "state": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Snapshot.StateEntry"
+      },
+      "description": "該 subject 在這一卷／章邊界的事實投影，逐條可驗證。內容由每條的 class_name 指向的 schema 解釋（角色的狀態卡、派閥的狀態、世界的狀態）。"
+    }
+  },
+  "$defs": {
+    "Snapshot.StateEntry": {
       "type": "object",
-      "description": "該 subject 在這一卷／章邊界的狀態。內容由 subject 自己的 schema 解釋（角色的狀態卡、派閥的狀態、世界的狀態），所以這裡不列欄位也不限欄位。"
+      "additionalProperties": false,
+      "required": [
+        "class_name",
+        "value"
+      ],
+      "description": "一筆帶型別的投影事實；class_name 是 core $defs 的全名。",
+      "properties": {
+        "story_date": {
+          "$ref": "oh-story/core/v1#/$defs/StoryDate",
+          "description": "這個值成立的故事日期；省略就沿用 Snapshot 的 story_date。"
+        },
+        "class_name": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9]*(\\.[A-Z][A-Za-z0-9]*)?$",
+          "description": "值的 $defs 全名，例如 World.Law、Faction.Title。"
+        },
+        "value": {
+          "type": "object",
+          "description": "該 class 的值；形狀由 class_name 指向的 schema 解釋。"
+        }
+      }
     }
   }
 }
