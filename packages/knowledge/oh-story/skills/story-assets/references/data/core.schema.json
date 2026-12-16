@@ -1050,38 +1050,6 @@
       "pattern": "^sc-[0-9a-f]{16}$",
       "description": "設定日誌條目的內容 id：sc- 加 16 位小寫十六進位。"
     },
-    "Story.Document": {
-      "description": "文件類別。每個分支都以必填欄位互斥；正文邊界由 ManuscriptDocument 明示：正文是 Markdown，不轉成 JSON。",
-      "oneOf": [
-        {
-          "$ref": "#/$defs/Catalog.Document"
-        },
-        {
-          "$ref": "#/$defs/Character.State"
-        },
-        {
-          "$ref": "#/$defs/Volume.Plan"
-        },
-        {
-          "$ref": "#/$defs/Settings.Log"
-        },
-        {
-          "$ref": "#/$defs/Timeline"
-        },
-        {
-          "$ref": "#/$defs/Candidate.Document"
-        },
-        {
-          "$ref": "#/$defs/ReverseSettings.Draft"
-        },
-        {
-          "$ref": "#/$defs/Manuscript.Document"
-        },
-        {
-          "$ref": "#/$defs/Character.DeltaLog"
-        }
-      ]
-    },
     "Catalog.SchemaVersion": {
       "const": 1,
       "description": "文件格式版本；目前所有 story-sim 文件都是 1。"
@@ -2381,13 +2349,7 @@
         "$ref": "#/$defs/Settings.LogEntry"
       }
     },
-    "Domain.Document": {
-      "type": "object",
-      "description": "settings/<group>/<domain>.json：既有設定鍵與 settings log 合併後的文件；鍵是設定名或條目 id，值是任意 JSON，因此不列入 StoryDocument 的 oneOf（無法與其他文件互斥）。",
-      "additionalProperties": {
-        "$ref": "#/$defs/Json.Document"
-      }
-    },    "Timeline.Item": {
+    "Timeline.Item": {
       "type": "object",
       "description": "聚合時間線的一列；refs 指向來源設定條目（<domain>#<id>）。",
       "required": [
@@ -2665,30 +2627,6 @@
             "$ref": "#/$defs/ReverseSettings.Entry"
           },
           "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。"
-        }
-      }
-    },    "Manuscript.Document": {
-      "type": "object",
-      "description": "正文邊界：章節正文（chapters/*.md）與短篇 manuscript.md 是 Markdown 原文，不是 JSON，也不經過 md-data-to-json 轉換。這個分支只描述檔案位置與格式，不描述正文內容。",
-      "required": [
-        "path",
-        "format",
-        "converted"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "path": {
-          "type": "string",
-          "pattern": "(^|/)(chapters/[^/]+\\.md|manuscript\\.md)$",
-          "description": "檔案或資源的位置，相對於書或工作區的根。"
-        },
-        "format": {
-          "const": "markdown",
-          "description": "資料或檔案的格式，讓讀取端知道怎麼解析。"
-        },
-        "converted": {
-          "const": false,
-          "description": "這份 Markdown 已經轉成 JSON，原檔可能已不在。"
         }
       }
     },

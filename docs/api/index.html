@@ -163,7 +163,7 @@
             <p class="class-desc">語意 context；1 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
             <dl>
             <div class="field">
-              <dt><code>tracking</code><span class="type">6 $defs</span></dt>
+              <dt><code>tracking</code><span class="type">5 $defs</span></dt>
             </div>
             </dl>
           </article>
@@ -184,7 +184,7 @@
               <dt><code>kernel</code><span class="type">45 $defs</span></dt>
             </div>
             <div class="field">
-              <dt><code>document</code><span class="type">3 $defs</span></dt>
+              <dt><code>document</code><span class="type">1 $defs</span></dt>
             </div>
             </dl>
           </article>
@@ -196,7 +196,7 @@
       <h2>core</h2>
       <section class="card" id="core">
         <div class="card-head">
-          <h3>Core <span class="count">109 classes · 64 edges</span></h3>
+          <h3>Core <span class="count">108 classes · 64 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>共用的語彙層：事實、信念、段落與拒絕。戲劇上它區分「世界真的是什麼」與「誰以為是什麼」，這是所有衝突的根。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：當設定、追蹤與提案的共同語言，避免每個檔案各說一套。</p>
         </div>
@@ -670,11 +670,6 @@
     +string dramatic_question
     +string promise
   }
-  class ManuscriptDocument {
-    +string path
-    +literal format
-    +literal converted
-  }
   class MonthWindow {
     +Month month_start
     +Month month_end
@@ -948,7 +943,7 @@
   VolumePlan *-- BeatRejection
   VolumePlan *-- VolumeSlot</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>109 個類別 · 64 條組成</span></summary>
+        <summary>類別與欄位說明 <span>108 個類別 · 64 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>Abilities</h4>
@@ -2672,24 +2667,6 @@
             <div class="field">
               <dt><code>promise</code><span class="type">string</span></dt>
               <dd>對讀者立下的期待，要有埋下與兌現的位置。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>ManuscriptDocument</h4>
-            <p class="class-desc">正文邊界：章節正文（chapters/*.md）與短篇 manuscript.md 是 Markdown 原文，不是 JSON，也不經過 md-data-to-json 轉換。這個分支只描述檔案位置與格式，不描述正文內容。</p>
-            <dl>
-            <div class="field">
-              <dt><code>path</code><span class="type">string</span></dt>
-              <dd>檔案或資源的位置，相對於書或工作區的根。</dd>
-            </div>
-            <div class="field">
-              <dt><code>format</code><span class="type">literal</span></dt>
-              <dd>資料或檔案的格式，讓讀取端知道怎麼解析。</dd>
-            </div>
-            <div class="field">
-              <dt><code>converted</code><span class="type">literal</span></dt>
-              <dd>這份 Markdown 已經轉成 JSON，原檔可能已不在。</dd>
             </div>
             </dl>
           </article>

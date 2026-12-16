@@ -72,8 +72,6 @@
       "Catalog.SchemaVersion"
     ],
     "document": [
-      "Story.Document",
-      "Manuscript.Document",
       "Catalog.Document"
     ],
     "character": [
@@ -179,8 +177,7 @@
       "Timeline",
       "Timeline.Item",
       "Settings.Log",
-      "Settings.LogEntry",
-      "Domain.Document"
+      "Settings.LogEntry"
     ],
     "review": [
       "Candidate.Document",
