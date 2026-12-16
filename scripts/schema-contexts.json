@@ -58,24 +58,12 @@
     ],
     "document": [
       "Story.Document",
-      "Manuscript.Document"
+      "Manuscript.Document",
+      "Catalog.Document"
     ],
     "catalog": [
       "Catalog.SchemaVersion",
-      "Catalog.Envelope",
-      "Catalog.Document",
-      "Catalog.TraitsDocument",
-      "Catalog.SkillsDocument",
-      "Catalog.EventsDocument",
-      "Catalog.DecisionsDocument",
-      "Catalog.DesiresDocument",
-      "Catalog.IntimacyDocument",
-      "Catalog.CalendarDocument",
-      "Catalog.FactionsDocument",
-      "Catalog.PlacesDocument",
-      "Catalog.ItemsDocument",
-      "Catalog.SpeciesDocument",
-      "Catalog.ScalesDocument"
+      "Catalog.Envelope"
     ],
     "character": [
       "Character.Identity",
@@ -123,7 +111,8 @@
       "Faction.Role",
       "Faction.StanceValue",
       "Faction.Title",
-      "Norm"
+      "Norm",
+      "Catalog.FactionsDocument"
     ],
     "world": [
       "Place",
@@ -138,7 +127,11 @@
       "Timeline.Item",
       "Settings.Log",
       "Settings.LogEntry",
-      "Domain.Document"
+      "Domain.Document",
+      "Catalog.CalendarDocument",
+      "Catalog.PlacesDocument",
+      "Catalog.ItemsDocument",
+      "Catalog.SpeciesDocument"
     ],
     "simulation": [
       "Trait",
@@ -152,13 +145,20 @@
       "Conditions",
       "Scale",
       "Effects",
-      "Beat.Rejection"
+      "Beat.Rejection",
+      "Catalog.TraitsDocument",
+      "Catalog.SkillsDocument",
+      "Catalog.EventsDocument",
+      "Catalog.DecisionsDocument",
+      "Catalog.DesiresDocument",
+      "Catalog.ScalesDocument"
     ],
     "intimacy": [
       "Adult.Gate",
       "Intimacy.Axis",
       "Intimacy.Profile",
-      "Intimacy.Layers"
+      "Intimacy.Layers",
+      "Catalog.IntimacyDocument"
     ],
     "production": [
       "Tracking.Header",
