@@ -39,8 +39,9 @@ BookTime（2026-12-16）：現有時間型別是兩個座標系。`ChapterNumber
 - `ChapterCard` 擁有 cast、beats 內容、emotion、word_range、成人記錄（`IntimateRecord`）、storyboard 的 id 與 revision、foreshadow、必發情節、停筆點與鉤子。
 - `Storyboard` 擁有場的 `place_id`、`present_ids`、`viewpoint_id`、`purpose`，鏡的 `looking_at`、`moving`、`hidden`、`sound`、`cut_to`，以及 `edit` 的 `scene_links`、`ends_at`。
 - `Sequence`（含原本的 Cut）擁有 `event_id`、`parts`、`chapter_budget`、`word_budget`、`chapter_ids`，以及每個場景格的 `chapter`、`order`、`summary`、`beat_ids`（只引用）、`scene_id`（只引用）、`time_span`、`snapshot_query`、`intimate_plan`、`rejection`。
-- 互斥：Sequence 不存 consent、orgasm、aftercare、cast、shots 或正文；Storyboard 不存 beats、consent、time_span 或 snapshot_query；ChapterCard 不存 shots、time_span 或 snapshot_query。
-- 唯一允許重複的是文件鍵：`id`、`chapter`（檔案身分）、`schema_version`、`kind`、`revision`。其餘同名字段必須改名或移到單一 owner。
+- 互斥（同層）：Sequence 不存 consent、orgasm、aftercare、cast、shots 或正文；Storyboard 不存 beats、consent、time_span 或 snapshot_query；ChapterCard 不存 shots、time_span 或 snapshot_query。
+- 跨層投影（2026-12-16 定案）：Storyboard 是來源，擁有原始事實。Sequence 的場景格與 ChapterCard 是投影，可以重複 Storyboard 的欄位，但必須帶 `storyboard: { id, revision }`，且投影值不得手改；版本不符就重讀來源，不做增量修補。
+- 同層內唯一允許重複的是文件鍵：`id`、`chapter`（檔案身分）、`schema_version`、`kind`、`revision`。其餘同名字段必須改名或移到單一 owner。
 
 ## Alternatives considered
 
