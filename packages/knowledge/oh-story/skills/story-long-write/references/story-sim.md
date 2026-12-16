@@ -10,7 +10,7 @@
 
 ## 檔案位置
 
-- 資料模型：`{skill 根}/references/data/story-sim/`（traits、skills、events、decisions、desires、intimacy-profiles、calendar、factions、places、species、items、scales、person-state.schema.json）。
+- 資料模型：`{skill 根}/references/data/story-sim/`（traits、skills、events、decisions、desires、intimacy-profiles、calendar、factions、places、species、items、scales、character-state.schema.json）。
 - 角色狀態：`tracking/personal/<slug>.json`，一個角色一份。
 - 卷綱：作者指定的 JSON 檔，建議 `outline/volume-{NNN}.events.json`。
 - `tracking/_tracking-state.json` 仍是主帳；個人狀態只單向讀主帳，不回寫。`check-state` 在目錄模式會讀上層主帳的名冊（`character_snapshots`、`active_character_names`）：名冊沒列到的角色只給 warning，不改任何檔案。

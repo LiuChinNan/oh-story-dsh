@@ -19,17 +19,17 @@ function runSim(args, cwd) {
 
 const catalog = sim.loadCatalog();
 const dataDir = join(scripts, "..", "references", "data", "story-sim");
-const personSchema = require(join(dataDir, "person-state.schema.json"));
+const characterStateSchema = require(join(dataDir, "character-state.schema.json"));
 const universalSchema = require(join(dataDir, "..", "core.schema.json"));
 const factionId = (slug) => catalog.factions.find((item) => item.slug === slug).id;
 const placeId = (slug) => catalog.places.find((item) => item.slug === slug).id;
 
-describe("story-sim person-state schema", () => {
+describe("story-sim character-state schema", () => {
   const personDef = universalSchema.$defs["Character.State"];
 
   it("is a thin $ref into the universal schema", () => {
-    assert.equal(personSchema.$ref, "oh-story/core/v1#/$defs/Character.State");
-    assert.equal(personSchema.$defs, undefined);
+    assert.equal(characterStateSchema.$ref, "oh-story/core/v1#/$defs/Character.State");
+    assert.equal(characterStateSchema.$defs, undefined);
   });
 
   it("declares the same required fields as the validator", () => {
@@ -46,8 +46,8 @@ describe("story-sim person-state schema", () => {
   it("validates a generated NPC through the cross-file $ref", () => {
     const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
     const errors = [];
-    const context = sim.createDataSchemaContext(personSchema, join(dataDir, "person-state.schema.json"), dataDir);
-    sim.checkSchema(npc, personSchema, context, npc.character_slug + ".json", errors);
+    const context = sim.createDataSchemaContext(characterStateSchema, join(dataDir, "character-state.schema.json"), dataDir);
+    sim.checkSchema(npc, characterStateSchema, context, npc.character_slug + ".json", errors);
     assert.deepEqual(errors, []);
   });
 });
@@ -176,7 +176,7 @@ describe("story-sim universal schema", () => {
       .filter((key) => /^intimacy/i.test(key) || key === "Catalog.IntimacyDocument")
       .sort();
     assert.deepEqual(intimacyDefs(catalog.schema), []);
-    assert.deepEqual(intimacyDefs(personSchema), []);
+    assert.deepEqual(intimacyDefs(characterStateSchema), []);
     assert.deepEqual(intimacyDefs(universalSchema), [
       "Catalog.IntimacyDocument",
       "Intimacy.Axis",

@@ -6,12 +6,12 @@
  * The data model lives in references/data/story-sim/:
  *   traits.json, skills.json, events.json, decisions.json, desires.json,
  *   intimacy-profiles.json, calendar.json, factions.json, catalog.schema.json,
- *   person-state.schema.json
+ *   character-state.schema.json
  *
  * core.schema.json is the single source of truth for the shared document
  * shapes (catalog envelope and items, person state, intimacy, volume plan,
  * settings log, timeline, candidate, reverse-settings draft, Markdown bridge,
- * and the manuscript boundary); catalog.schema.json and person-state.schema.json
+ * and the manuscript boundary); catalog.schema.json and character-state.schema.json
  * are thin $ref documents into it. validateCatalog checks every catalog file
  * against the thin catalog document, resolving the cross-file $ref by $id or
  * relative path.

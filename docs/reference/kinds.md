@@ -3,7 +3,7 @@
 > 本檔由 `node scripts/build-kind-inventory.mjs` 從所有 `*.schema.json` 的 `$id` 產生；不要手改，`--check` 會抓漂移。
 > 家族與用途見 `docs/DATA-CONTRACT.md`。
 
-共 85 個 kind。
+共 87 個 kind。
 
 - `bible`：`skills/story-bible/references/data/bible.schema.json`
 - `bible-output`：`skills/story-bible/references/data/bible-output.schema.json`
@@ -13,6 +13,7 @@
 - `catalog`：`skills/story-long-write/references/data/story-sim/catalog.schema.json`
 - `chapter-card`：`skills/story-proposal/references/data/chapter-card.schema.json`
 - `character`：`skills/story-proposal/references/data/character.schema.json`
+- `character-state`：`skills/story-long-write/references/data/story-sim/character-state.schema.json`
 - `chronicle`：`skills/story-long-write/references/data/chronicle.schema.json`
 - `chronicle-projection`：`skills/story-long-write/references/data/chronicle-projection.schema.json`
 - `class-chronicle`：`skills/story-long-write/references/data/class-chronicle.schema.json`
@@ -21,8 +22,8 @@
 - `document`：`skills/story-proposal/references/data/document.schema.json`
 - `faction`：`skills/story-proposal/references/data/faction.schema.json`
 - `image-prompt-set`：`skills/story-proposal/references/data/image-prompt-set.schema.json`
+- `knowledge`（4 份副本）：`shared/references/data/knowledge.schema.json` 等 4 份
 - `knowledge-report`：`skills/story-long-write/references/data/knowledge-report.schema.json`
-- `person-state`：`skills/story-long-write/references/data/story-sim/person-state.schema.json`
 - `premise`：`skills/story-proposal/references/data/premise.schema.json`
 - `presets`：`skills/story-long-write/references/data/presets/presets.schema.json`
 - `proposal`：`skills/story-proposal/references/data/proposal.schema.json`
@@ -32,6 +33,7 @@
 - `scene-plan`：`skills/story-proposal/references/data/scene-plan.schema.json`
 - `setting-index`：`skills/story-bible/references/data/setting-index.schema.json`
 - `settings-log`：`skills/story-proposal/references/data/settings-log.schema.json`
+- `skill-io`（19 份副本）：`shared/references/data/skill-io.schema.json` 等 19 份
 - `story-assets-input`：`skills/story-assets/references/data/story-assets-input.schema.json`
 - `story-assets-output`：`skills/story-assets/references/data/story-assets-output.schema.json`
 - `story-bible-input`：`skills/story-bible/references/data/story-bible-input.schema.json`
