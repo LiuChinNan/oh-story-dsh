@@ -42,32 +42,31 @@
 
 - Schema：`oh-story/chapter-card/v1`（`packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json`）
 - 路徑：`properties.sections.properties.scene`
-- 說明：這一章的親密場景：同意、高潮、事後照護與警告。
+- 說明：這一章的場景註記：同意、警告、高潮、事後照護、敘事功能與寫手方向；只供閱讀與提示，不驅動正文生成。
 
-- 型別：#/$defs/ChapterCard.IntimateScene：這一章的親密場景：同意、高潮、事後照護與警告。
-  - 說明：成人向章節註記，與章卡的 cast、beats 共用，不另存一份場景。
-  - `consent`（選填）：$ref #/$defs/ChapterCard.AdultConsent
-    - 型別：#/$defs/ChapterCard.AdultConsent：同意狀態與證據。
-      - 說明：同意狀態；小說可以寫模糊或非自願，但必須標記而不是默認。
-      - `evidence`（選填）：string, minLength 1
-        - 說明：文本中的同意證據或作者註記。
-      - `model`（必填）：enum: negotiated | dubious | nonconsent_fiction
-        - 說明：同意模型：協商、模糊，或虛構非自願；不是進行中的狀態。
-  - `orgasm`（選填）：$ref #/$defs/ChapterCard.Orgasm
-    - 型別：#/$defs/ChapterCard.Orgasm：性高潮的記錄：誰、幾次、之後發生什麼。
-      - 說明：高潮的記錄：誰、幾次、之後發生什麼。
-      - `count`（選填）：integer, minimum 0
-        - 說明：次數，用來核對而不是當成內容。
-      - `character_ids`（選填）：array, items string, minLength 1
-        - 說明：涉及的角色 id。
-      - `aftermath`（選填）：string, minLength 1
-        - 說明：高潮之後的第一個動作或畫面。
-  - `aftercare`（選填）：string, minLength 1
-    - 說明：事後照護：角色在場景後做了什麼，讓情緒落地。
-  - `narrative_function`（選填）：string, minLength 1
-    - 說明：這場親密在故事裡的功能，例如權力翻轉或信任建立。
-  - `warnings`（選填）：array, items string, minLength 1
-    - 說明：要提醒讀者的內容警告。
+- `consent`（選填）：$ref #/$defs/ChapterCard.AdultConsent
+  - 型別：#/$defs/ChapterCard.AdultConsent：同意狀態與證據。
+    - 說明：同意狀態；小說可以寫模糊或非自願，但必須標記而不是默認。
+    - `evidence`（選填）：string, minLength 1
+      - 說明：文本中的同意證據或作者註記。
+    - `model`（必填）：enum: negotiated | dubious | nonconsent_fiction
+      - 說明：同意模型：協商、模糊，或虛構非自願；不是進行中的狀態。
+- `warnings`（選填）：array, items string, minLength 1
+  - 說明：要提醒讀者的內容警告。
+- `orgasm`（選填）：object
+  - 說明：性高潮的記錄：誰、幾次、之後發生什麼。
+  - `count`（選填）：integer, minimum 0
+    - 說明：次數，用來核對而不是當成內容。
+  - `character_ids`（選填）：array, items string, minLength 1
+    - 說明：涉及的角色 id。
+  - `aftermath`（選填）：string, minLength 1
+    - 說明：高潮之後的第一個動作或畫面。
+- `aftercare`（選填）：string, minLength 1
+  - 說明：事後照護：角色在場景後做了什麼，讓情緒落地。
+- `narrative_function`（選填）：string, minLength 1
+  - 說明：這場親密在故事裡的功能，例如權力翻轉或信任建立。
+- `direction`（選填）：string, minLength 1
+  - 說明：給寫手的提示：要強調什麼、避免什麼；不驗證。
 
 ## 章節層：chapter-card.beats[]
 

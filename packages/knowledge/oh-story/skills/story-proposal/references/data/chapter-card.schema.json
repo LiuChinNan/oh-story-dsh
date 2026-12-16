@@ -93,8 +93,63 @@
           "description": "顯示用的標題，人可以換，但 id 不跟著換。"
         },
         "scene": {
-          "$ref": "#/$defs/ChapterCard.IntimateScene",
-          "description": "這一章的親密場景：同意、高潮、事後照護與警告。"
+          "type": "object",
+          "additionalProperties": false,
+          "description": "這一章的場景註記：同意、警告、高潮、事後照護、敘事功能與寫手方向；只供閱讀與提示，不驅動正文生成。",
+          "properties": {
+            "consent": {
+              "$ref": "#/$defs/ChapterCard.AdultConsent",
+              "description": "同意狀態與證據。"
+            },
+            "warnings": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "要提醒讀者的內容警告。"
+            },
+            "orgasm": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "性高潮的記錄：誰、幾次、之後發生什麼。",
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "次數，用來核對而不是當成內容。"
+                },
+                "character_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "涉及的角色 id。"
+                },
+                "aftermath": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "高潮之後的第一個動作或畫面。"
+                }
+              }
+            },
+            "aftercare": {
+              "type": "string",
+              "minLength": 1,
+              "description": "事後照護：角色在場景後做了什麼，讓情緒落地。"
+            },
+            "narrative_function": {
+              "type": "string",
+              "minLength": 1,
+              "description": "這場親密在故事裡的功能，例如權力翻轉或信任建立。"
+            },
+            "direction": {
+              "type": "string",
+              "minLength": 1,
+              "description": "給寫手的提示：要強調什麼、避免什麼；不驗證。"
+            }
+          }
         },
         "notes": {
           "type": "object",
@@ -230,64 +285,6 @@
             "nonconsent_fiction"
           ],
           "description": "同意模型：協商、模糊，或虛構非自願；不是進行中的狀態。"
-        }
-      }
-    },
-    "ChapterCard.Orgasm": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "高潮的記錄：誰、幾次、之後發生什麼。",
-      "properties": {
-        "count": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "次數，用來核對而不是當成內容。"
-        },
-        "character_ids": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "description": "涉及的角色 id。"
-        },
-        "aftermath": {
-          "type": "string",
-          "minLength": 1,
-          "description": "高潮之後的第一個動作或畫面。"
-        }
-      }
-    },
-    "ChapterCard.IntimateScene": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "成人向章節註記，與章卡的 cast、beats 共用，不另存一份場景。",
-      "properties": {
-        "consent": {
-          "$ref": "#/$defs/ChapterCard.AdultConsent",
-          "description": "同意狀態與證據。"
-        },
-        "orgasm": {
-          "$ref": "#/$defs/ChapterCard.Orgasm",
-          "description": "性高潮的記錄：誰、幾次、之後發生什麼。"
-        },
-        "aftercare": {
-          "type": "string",
-          "minLength": 1,
-          "description": "事後照護：角色在場景後做了什麼，讓情緒落地。"
-        },
-        "narrative_function": {
-          "type": "string",
-          "minLength": 1,
-          "description": "這場親密在故事裡的功能，例如權力翻轉或信任建立。"
-        },
-        "warnings": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "description": "要提醒讀者的內容警告。"
         }
       }
     }
