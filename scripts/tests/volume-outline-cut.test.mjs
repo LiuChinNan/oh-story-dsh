@@ -31,12 +31,18 @@ describe("VolumeOutline.Cut", () => {
     assert.deepEqual(errorsOf({ ...minimal, want: "拿到名額", need: "承認自己怕輸", turn: "當眾退讓" }), []);
   });
 
-  it("accepts the R-18 addon and a rejection record", () => {
+  it("accepts a rejection record", () => {
     assert.deepEqual(errorsOf({
       ...minimal,
-      intimate: { consent: { model: "negotiated", evidence: "兩人都點頭。" }, aftercare: "一起喝水。" },
       rejection: { reason: "太早揭露", at: "ch1" },
     }), []);
+  });
+
+  it("rejects the adult annotation at cut level", () => {
+    assert.ok(errorsOf({
+      ...minimal,
+      intimate: { consent: { model: "negotiated" } },
+    }).length > 0);
   });
 
   it("rejects an unknown key even with allOf present", () => {

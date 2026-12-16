@@ -10,7 +10,7 @@ Status: proposed
 - `chapter-card.sections.beats` 是 `ChapterCard.Beat`，最小轉變單位，但它屬於章卡，不是卷。
 - `volume-outline.sections.event_plan` 與 `VolumeOutline.EventSlot` 是十二格排程，欄位是 `month`、`score`、`slot_status`，描述的是排程格，不是敘事上的一刀。
 
-R-18 也沒有附著點：`ChapterCard.IntimateScene` 在章卡層，`Intimacy.*` 在角色層，中間缺一個可以承載「這一刀是親密場景」的單位。
+R-18 的同意與警告住在章卡的 `scene` 屬性，`Intimacy.*` 在角色層。Cut 不需要再帶一份，否則就是下層重複上層的 attribute。
 
 ## Proposal
 
@@ -18,7 +18,6 @@ R-18 也沒有附著點：`ChapterCard.IntimateScene` 在章卡層，`Intimacy.*
 
 - `id`（Slug）、`chapter`（ChapterNumber）、`order`（整數，從 1 起）、`summary`（Text）為必填。
 - `beat_ids`、`scene_id`、`viewpoint_id`（Ref）、`place_id`（Slug）把 Cut 接到章卡、場景、視點與地點。
-- `intimate` 指向 `oh-story/chapter-card/v1#/$defs/ChapterCard.IntimateScene`：R-18 是 Cut 的選用面向，不是另一個 root。
 - `rejection` 重用 core 的 `Rejection`：被否決的 Cut 保留原文與理由，下一次生成前注入。
 - `allOf` 引用 core 的 `Dramatic`，以 `unevaluatedProperties: false` 關閉。
 
@@ -29,12 +28,12 @@ Cut 不放進 core：它只被 Volume 這個 aggregate 使用，放進 universal
 - 放進 core：拒絕。只有 volume outline 使用，會擴大所有 skill 的共用語彙。
 - 做成 root aggregate：拒絕。Cut 沒有獨立檔案、版本或生命週期，是 Volume 的 part。
 - 重用 `VolumeOutline.EventSlot`：拒絕。EventSlot 有 `month`、`score`、`slot_status`，回答「這格排哪個事件」，不回答「這一刀是什麼」。
-- 讓 R-18 成為獨立 root：拒絕，與專案的 aspect 模型相反；成人向是 Cut 與 Character 的 addon。
+- 讓 R-18 成為獨立 root：拒絕，與專案的 aspect 模型相反；成人向是 Character 與 Chapter 的 aspect，不是 Cut 的。
 
 ## Risks
 
 - 欄位是第一版，可能不足以描述真正的分鏡；`shot`、`duration`、`transition` 等欄位等有實際需求再加。
-- `intimate` 跨檔引用 `chapter-card`；兩者同在 story-proposal，部署時不會缺檔，但其他 skill 若要用 Cut 就必須同時帶上 chapter-card。
+- `intimate` 不再存在於 Cut；同意與警告留在 Chapter 的 `scene` 屬性，畫面描寫由 write model 處理，避免下層 attribute 重複上層。
 - `order` 與陣列位置重複表達順序；刻意保留 `order`，讓重新排序不必依賴陣列索引。
 
 ## Verification

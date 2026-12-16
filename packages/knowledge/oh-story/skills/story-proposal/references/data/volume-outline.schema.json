@@ -448,10 +448,6 @@
           "$ref": "oh-story/core/v1#/$defs/Slug",
           "description": "地點 id，對應 places catalog；故事內空間用 place。"
         },
-        "intimate": {
-          "$ref": "oh-story/chapter-card/v1#/$defs/ChapterCard.IntimateScene",
-          "description": "選用的成人向面向：同意、高潮、事後照護與警告；與章卡共用同一個型別。"
-        },
         "rejection": {
           "$ref": "oh-story/core/v1#/$defs/Rejection",
           "description": "被否決時保留原文與理由，下一次生成前注入。"
