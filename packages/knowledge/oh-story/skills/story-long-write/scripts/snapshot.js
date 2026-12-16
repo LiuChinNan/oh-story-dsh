@@ -1,0 +1,379 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * snapshot.js - project a Character.State into the generic Snapshot document.
+ *
+ * `Character.State`（core `$defs.Character.State`）是角色追蹤的主帳；
+ * `Snapshot`（`oh-story/snapshot/v1`，references/data/snapshot.schema.json 的複製在
+ * story-proposal 那份）是卷邊界的讀取模型：`subject` 決定是誰，`state` 是一串帶型別的
+ * 事實（`Snapshot.StateEntry { class_name, value }`）。World／Faction／Character 用的是
+ * 同一個 Snapshot 型別，差別只在 subject，所以這段只做投影，不新增任何契約。
+ *
+ * The library part reads no file and writes none; only the CLI reads a file.
+ *
+ * Mapping（只列有值的段落，空的陣列或缺的段落不產生條目）:
+ *   static_traits[]   -> Character.StaticTrait   （逐字）
+ *   dynamic_traits[]  -> Character.DynamicTrait  （逐字）
+ *   relations[]       -> Relation.Edge           （需要補形狀，見下）
+ *   history[]         -> Character.HistoryEntry  （逐字）
+ *   wishes[]          -> Character.Wish          （逐字）
+ *   secrets[]         -> Character.HoldingSecret （需要補形狀，見下）
+ *   abilities         -> Abilities               （一條，逐字）
+ *   body              -> Character.Body          （一條，逐字）
+ *   sexual            -> Character.Sexual        （一條，逐字）
+ *   純量段落           -> Character.State         （合成一條，只放有值的鍵）
+ *
+ * Three sections carry a narrower shape than the class their entry names, and those
+ * three are the only places this projection adds a key:
+ *   - `relations[]` stores only the other end (`target_character_slug`). A
+ *     `Relation.Edge` needs both ends and an id, so the edge gets
+ *     `from = character:<這份狀態的 slug>`, `to = character:<target_character_slug>`
+ *     and an `id` derived from its position in the list (`rel-0001`). 其餘鍵逐字保留。
+ *   - `secrets[]` are plain strings, while `Character.HoldingSecret` is an object whose
+ *     required key is `fact_id`, so the string becomes `fact_id`.
+ *   - `history[]` is copied verbatim on purpose: core's `Character.HistoryEntry` names
+ *     the event `event_id`, while a State history entry records `event_slug`. Keeping
+ *     the source key is the honest choice; renaming it would claim a different id type.
+ *     That divergence belongs to the contracts, not to this projection.
+ *
+ * `story_date` is never written: a State records chapter numbers, not story dates, and
+ * the Snapshot contract says an unknown date stays missing.
+ *
+ * Every `class_name` is checked against core `$defs` before it is written, so an entry
+ * can never name a type that does not exist.
+ *
+ * CLI:
+ *   node snapshot.js project --file <state.json> --volume <N> [--chapter <N>] [--json]
+ *
+ * Exit codes: 0 ok, 1 read or input error, 2 usage error.
+ *
+ * Export:
+ *   projectCharacterSnapshot(state, options) -> a Snapshot document
+ *   CLASS_NAMES                              -> 段落 -> class_name 的對照表
+ *   SCALAR_FIELDS                            -> 合成進 Character.State 條目的純量欄位
+ *   parseArgs                                -> CLI 參數解析
+ */
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const { readJsonFile } = require('./fs-safe.js');
+
+const CORE = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'core.schema.json'), 'utf8')
+);
+
+const CLASS_NAMES = {
+  staticTrait: 'Character.StaticTrait',
+  dynamicTrait: 'Character.DynamicTrait',
+  relation: 'Relation.Edge',
+  history: 'Character.HistoryEntry',
+  wish: 'Character.Wish',
+  secret: 'Character.HoldingSecret',
+  abilities: 'Abilities',
+  body: 'Character.Body',
+  sexual: 'Character.Sexual',
+  scalars: 'Character.State',
+};
+
+/** 這些欄位不是物件或清單，所以合成成一條 Character.State，value 只放有值的鍵。 */
+const SCALAR_FIELDS = [
+  'age',
+  'name',
+  'species_slug',
+  'health',
+  'stress',
+  'life_state',
+  'life_changed_at',
+  'through_chapter',
+  'profile_revision',
+];
+
+/** State 裡是清單的段落，順序就是 Snapshot 裡條目的順序。 */
+const LIST_SECTIONS = [
+  ['static_traits', CLASS_NAMES.staticTrait],
+  ['dynamic_traits', CLASS_NAMES.dynamicTrait],
+  ['relations', CLASS_NAMES.relation],
+  ['history', CLASS_NAMES.history],
+  ['wishes', CLASS_NAMES.wish],
+  ['secrets', CLASS_NAMES.secret],
+]
+/** State 裡是單一物件的段落，各產生一條。 */
+const OBJECT_SECTIONS = [
+  ['abilities', CLASS_NAMES.abilities],
+  ['body', CLASS_NAMES.body],
+  ['sexual', CLASS_NAMES.sexual],
+]
+
+function assertKnownClass(className) {
+  if (!CORE.$defs || !Object.prototype.hasOwnProperty.call(CORE.$defs, className)) {
+    throw new TypeError('class_name「' + className + '」不存在於 core $defs：Snapshot 的條目只能指向真實的型別全名。')
+  }
+  return className
+}
+
+function entry(className, value) {
+  return { class_name: assertKnownClass(className), value }
+}
+
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function requirePlainObject(value, where) {
+  if (!isPlainObject(value)) throw new TypeError(where + ' 必須是一個物件，收到：' + describe(value))
+  return value
+}
+
+function describe(value) {
+  if (value === undefined) return '（缺）'
+  try {
+    return JSON.stringify(value)
+  } catch {
+    return typeof value
+  }
+}
+
+function requirePositiveInteger(value, where) {
+  if (!Number.isInteger(value) || value < 1) {
+    throw new TypeError(where + ' 必須是從 1 起算的整數，收到：' + describe(value))
+  }
+  return value
+}
+
+function requireRevision(value, where) {
+  if (!Number.isInteger(value) || value < 0) {
+    throw new TypeError(where + ' 必須是 0 或更大的整數，收到：' + describe(value))
+  }
+  return value
+}
+
+/** 缺的段落當成空清單：不產生條目，也不報錯。放錯形狀就報錯，不猜。 */
+function sectionList(state, section) {
+  const value = state[section]
+  if (value === undefined || value === null) return []
+  if (!Array.isArray(value)) {
+    throw new TypeError('state.' + section + ' 要嘛不存在，要嘛是陣列，收到：' + describe(value))
+  }
+  return value
+}
+
+/**
+ * State 只存關係的另一端，而 Relation.Edge 要有兩端與 id，所以兩端由這份狀態自己與
+ * target_character_slug 湊出，id 用这一份清單裡的位置生成（`rel-0001`）。
+ * 這條边的真正身分是兩個角色的 slug；id 只是 Edge 契約要求的穩定標籤。
+ */
+function edgeOf(subjectSlug, relation, index) {
+  const where = 'state.relations[' + String(index) + ']'
+  requirePlainObject(relation, where)
+  const target = relation.target_character_slug
+  if (typeof target !== 'string' || target === '') {
+    throw new TypeError(where + ' 缺少 target_character_slug：沒有另一端就畫不出這條邊。')
+  }
+  const edge = {
+    id: 'rel-' + String(index + 1).padStart(4, '0'),
+    from: 'character:' + subjectSlug,
+    to: 'character:' + target,
+  }
+  for (const [key, value] of Object.entries(relation)) {
+    if (key === 'target_character_slug') continue
+    edge[key] = value
+  }
+  return edge
+}
+
+/** State 的 secrets 是字串；Character.HoldingSecret 要的是物件，必填欄位就是 fact_id。 */
+function secretOf(secret, index) {
+  const where = 'state.secrets[' + String(index) + ']'
+  if (typeof secret === 'string' && secret !== '') return { fact_id: secret }
+  if (isPlainObject(secret) && typeof secret.fact_id === 'string' && secret.fact_id !== '') return secret
+  throw new TypeError(where + ' 必須是一段秘密文字，或已經帶 fact_id 的物件，收到：' + describe(secret))
+}
+
+function objectSection(value, section) {
+  if (value === undefined || value === null) return null
+  return requirePlainObject(value, 'state.' + section)
+}
+
+function scalarsOf(state) {
+  const scalars = {}
+  for (const field of SCALAR_FIELDS) {
+    if (state[field] === undefined || state[field] === null) continue
+    scalars[field] = state[field]
+  }
+  return Object.keys(scalars).length > 0 ? scalars : null
+}
+
+/**
+ * Project one Character.State into a Snapshot at a volume boundary.
+ * options: { volume: 1.., chapter?: ChapterNumber, revision?: 0.. }
+ * chapter 省略時沿用 state.through_chapter：那份狀態本來就記了自己重播到第幾章。
+ */
+function projectCharacterSnapshot(state, options = {}) {
+  requirePlainObject(state, 'state')
+  requirePlainObject(options, 'options')
+  const slug = state.character_slug
+  if (typeof slug !== 'string' || slug === '') {
+    throw new TypeError('state.character_slug 必須是非空字串：沒有它就湊不出 subject。')
+  }
+  const volume = requirePositiveInteger(options.volume, 'options.volume')
+  const chapter = options.chapter === undefined
+    ? requirePositiveInteger(state.through_chapter, 'state.through_chapter（options.chapter 沒給時要用它當 chapter）')
+    : requirePositiveInteger(options.chapter, 'options.chapter')
+  const revision = options.revision === undefined ? 0 : requireRevision(options.revision, 'options.revision')
+
+  const entries = []
+  for (const [section, className] of LIST_SECTIONS) {
+    sectionList(state, section).forEach((item, index) => {
+      const where = 'state.' + section + '[' + String(index) + ']'
+      if (section === 'relations') {
+        entries.push(entry(className, edgeOf(slug, item, index)))
+        return
+      }
+      if (section === 'secrets') {
+        entries.push(entry(className, secretOf(item, index)))
+        return
+      }
+      // 這些段落的每一筆本來就是那個 class 的形狀，逐字放進去。
+      entries.push(entry(className, requirePlainObject(item, where)))
+    })
+  }
+  for (const [section, className] of OBJECT_SECTIONS) {
+    const value = objectSection(state[section], section)
+    if (value !== null) entries.push(entry(className, value))
+  }
+
+  const scalars = scalarsOf(state)
+  if (scalars !== null) entries.push(entry(CLASS_NAMES.scalars, scalars))
+
+  return {
+    schema_version: 1,
+    kind: 'snapshot',
+    subject: 'character:' + slug,
+    volume,
+    chapter,
+    revision,
+    state: entries,
+  }
+}
+
+// --- CLI -------------------------------------------------------------------------
+
+const USAGE = [
+  '用法：node snapshot.js project --file <state.json> --volume <N> [--chapter <N>] [--json]',
+  '',
+  'project：把一份角色狀態（core $defs.Character.State）投影成 Snapshot，只讀不寫檔。',
+  '  --file      角色狀態檔（通常是 tracking/personal/<slug>.json）（必填）',
+  '  --volume    這是第幾卷的邊界，從 1 起算（必填）',
+  '  --chapter   快照截至第幾章；省略時用狀態裡的 through_chapter',
+  '  --json      印出完整的 Snapshot；文字模式印出每個 class_name 的筆數',
+  '結束碼：0 成功，1 讀取或輸入錯誤，2 參數錯誤。',
+].join('\n')
+
+const COMMANDS = ['project']
+const VALUE_FLAGS = ['file', 'volume', 'chapter']
+
+function usageFailure(problems) {
+  process.stderr.write(problems.join('\n') + '\n' + USAGE + '\n')
+  return 2
+}
+
+function parseArgs(argv) {
+  const options = { command: null, file: undefined, volume: undefined, chapter: undefined, json: false, help: false }
+  for (let i = 0; i < argv.length; i += 1) {
+    const token = argv[i]
+    if (token === '--help' || token === '-h') {
+      options.help = true
+      continue
+    }
+    if (token === '--json') {
+      options.json = true
+      continue
+    }
+    if (token.startsWith('--')) {
+      const name = token.slice(2)
+      if (!VALUE_FLAGS.includes(name)) throw new TypeError('不認識的參數：' + token)
+      const value = argv[i + 1]
+      if (value === undefined) throw new TypeError('--' + name + ' 需要一個值')
+      options[name] = value
+      i += 1
+      continue
+    }
+    if (options.command === null) {
+      options.command = token
+      continue
+    }
+    throw new TypeError('多餘的位置參數：' + token)
+  }
+  return options
+}
+
+function missingRequired(options) {
+  const problems = []
+  for (const name of ['file', 'volume']) {
+    if (!options[name]) problems.push('必填參數缺失：--' + name)
+  }
+  if (options.command !== null && !COMMANDS.includes(options.command)) {
+    problems.push('不認識的子命令：' + options.command + '，這個工具只有 ' + COMMANDS.join('/'))
+  }
+  return problems
+}
+
+function integerFlag(value, name) {
+  if (!/^\d+$/.test(String(value))) throw new TypeError('--' + name + ' 必須是整數，收到：' + value)
+  return Number(value)
+}
+
+function main(argv) {
+  let options
+  try {
+    options = parseArgs(argv)
+  } catch (error) {
+    return usageFailure([error.message])
+  }
+  if (options.help || options.command === null) {
+    const problems = options.command === null && !options.help ? ['缺少子命令：' + COMMANDS.join('/')] : []
+    process.stderr.write((problems.length ? problems.join('\n') + '\n' + USAGE : USAGE) + '\n')
+    return options.help ? 0 : 2
+  }
+  const problems = missingRequired(options)
+  if (problems.length > 0) return usageFailure(problems)
+
+  let state
+  try {
+    state = readJsonFile(options.file, '角色狀態檔')
+  } catch (error) {
+    process.stderr.write((error && error.message ? error.message : String(error)) + '\n')
+    return 1
+  }
+
+  let snapshot
+  try {
+    snapshot = projectCharacterSnapshot(state, {
+      volume: integerFlag(options.volume, 'volume'),
+      chapter: options.chapter === undefined ? undefined : integerFlag(options.chapter, 'chapter'),
+    })
+  } catch (error) {
+    process.stderr.write((error && error.message ? error.message : String(error)) + '\n')
+    return 1
+  }
+
+  if (options.json) {
+    process.stdout.write(JSON.stringify(snapshot, null, 2) + '\n')
+    return 0
+  }
+  process.stdout.write(snapshot.subject + ' 第 ' + String(snapshot.volume) + ' 卷 第 ' + String(snapshot.chapter) + ' 章邊界（修訂 ' + String(snapshot.revision) + '）\n')
+  const counts = new Map()
+  for (const item of snapshot.state) counts.set(item.class_name, (counts.get(item.class_name) ?? 0) + 1)
+  for (const [className, count] of counts) process.stdout.write('  ' + className + ' ' + String(count) + ' 筆\n')
+  return 0
+}
+
+if (require.main === module) process.exit(main(process.argv.slice(2)))
+
+module.exports = {
+  CLASS_NAMES,
+  SCALAR_FIELDS,
+  parseArgs,
+  projectCharacterSnapshot,
+}
