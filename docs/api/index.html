@@ -4243,6 +4243,8 @@
     +string scene_id
     +Ref viewpoint_id
     +Slug place_id
+    +TimeSpan time_span
+    +object snapshot_query
     +ChapterCardIntimateNote intimate
     +Rejection rejection
   }
@@ -4415,6 +4417,14 @@
             <div class="field">
               <dt><code>place_id</code><span class="type">Slug</span></dt>
               <dd>地點 id，對應 places catalog；故事內空間用 place。</dd>
+            </div>
+            <div class="field">
+              <dt><code>time_span</code><span class="type">TimeSpan</span></dt>
+              <dd>這一刀涵蓋的故事時間（人事時地物的「時」），含頭含尾；只有 from 時是尚未收束的開放區間。用它去查這段時間內生效的世界事件。</dd>
+            </div>
+            <div class="field">
+              <dt><code>snapshot_query</code><span class="type">object</span></dt>
+              <dd>寫這一刀之前要抓的快照查詢：讀哪些 subject、在哪一段時間的狀態。</dd>
             </div>
             <div class="field">
               <dt><code>intimate</code><span class="type">ChapterCardIntimateNote</span></dt>

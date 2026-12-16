@@ -447,6 +447,33 @@
           "$ref": "oh-story/core/v1#/$defs/Slug",
           "description": "地點 id，對應 places catalog；故事內空間用 place。"
         },
+        "time_span": {
+          "$ref": "oh-story/core/v1#/$defs/TimeSpan",
+          "description": "這一刀涵蓋的故事時間（人事時地物的「時」），含頭含尾；只有 from 時是尚未收束的開放區間。用它去查這段時間內生效的世界事件。"
+        },
+        "snapshot_query": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "subjects",
+            "span"
+          ],
+          "description": "寫這一刀之前要抓的快照查詢：讀哪些 subject、在哪一段時間的狀態。",
+          "properties": {
+            "subjects": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "oh-story/core/v1#/$defs/Ref"
+              },
+              "description": "寫這一刀前要讀哪些 subject 的快照，寫成邏輯身分（例如 character:aya）。"
+            },
+            "span": {
+              "$ref": "oh-story/core/v1#/$defs/TimeSpan",
+              "description": "快照取樣的時間窗；通常就是這一刀的時間，或它前一段。"
+            }
+          }
+        },
         "intimate": {
           "$ref": "oh-story/chapter-card/v1#/$defs/ChapterCard.IntimateNote",
           "description": "成人向的計畫提示，與章卡共用同一個屬性群；已寫出的記錄留在章卡。"
