@@ -3,7 +3,7 @@
     "invariant.adult_characters_only": {
       "verifier_files": {
         "scripts/tests/adult-contract.test.mjs": {
-          "content_hash": "c66d23cbf3a9e9368fecee9104c82051c8a2ae207934213d4b6305d5de97f908"
+          "content_hash": "4b8e40d183a6ad9afd20ac0d664e72b43378814de5974c2a058f97f13c5ccd6f"
         }
       }
     },
@@ -272,14 +272,6 @@
         }
       }
     },
-    "operation.shared_craft_scripts::check_adult_gate": {
-      "signatures": {
-        "packages::knowledge::oh-story::shared::scripts::adult::adultGate": {
-          "file": "packages/knowledge/oh-story/shared/scripts/adult.js",
-          "signature_hash": "e37a0c2c24f84a3d9f795b07957d9d58746b1f8865becfe505510701e370fa63"
-        }
-      }
-    },
     "operation.shared_craft_scripts::check_tracking_project": {
       "signatures": {
         "packages::knowledge::oh-story::shared::scripts::tracking_commit::checkProject": {
@@ -309,6 +301,14 @@
         "packages::knowledge::oh-story::shared::scripts::fs-safe::writeAtomic": {
           "file": "packages/knowledge/oh-story/shared/scripts/fs-safe.js",
           "signature_hash": "8c26ec0724f64b50ad782bb0cfaeadca29a97bd909ae2ad74cf55f0b21ad8f8e"
+        }
+      }
+    },
+    "operation.story_skills::check_adult_gate": {
+      "signatures": {
+        "packages::knowledge::oh-story::skills::story-bible::scripts::adult::adultGate": {
+          "file": "packages/knowledge/oh-story/skills/story-bible/scripts/adult.js",
+          "signature_hash": "e37a0c2c24f84a3d9f795b07957d9d58746b1f8865becfe505510701e370fa63"
         }
       }
     },

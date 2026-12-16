@@ -704,7 +704,7 @@ ael.Operation(ref.component("shared_craft_scripts"), "validate_json_schema") {
     statement = "Compiles and evaluates the subset of JSON Schema used by book artifact schemas."
 }
 
-ael.Operation(ref.component("shared_craft_scripts"), "check_adult_gate") {
+ael.Operation(ref.component("story_skills"), "check_adult_gate") {
     effects = { forbids = ["io"] }
     post = ["The personal age wins over world defaults, a time skip may advance but never rewind age, and any current age under ADULT_MINIMUM_AGE blocks."]
     preserves = [ref.invariant("adult_characters_only")]
@@ -856,8 +856,8 @@ impl.Bind(ref.component("shared_craft_scripts").operation("validate_json_schema"
     code = [impl.symbol("validate", file = "packages/knowledge/oh-story/shared/scripts/json-schema.js")]
 }
 
-impl.Bind(ref.component("shared_craft_scripts").operation("check_adult_gate")) {
-    code = [impl.symbol("adultGate", file = "packages/knowledge/oh-story/shared/scripts/adult.js")]
+impl.Bind(ref.component("story_skills").operation("check_adult_gate")) {
+    code = [impl.symbol("adultGate", file = "packages/knowledge/oh-story/skills/story-bible/scripts/adult.js")]
 }
 
 impl.Bind(ref.component("knowledge_tooling").operation("check_knowledge_registry")) {

@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { describe, it } from "node:test";
 
 const require = createRequire(import.meta.url);
-const adult = require(join(resolve("packages/knowledge/oh-story/shared/scripts"), "adult.js"));
+const adult = require(join(resolve("packages/knowledge/oh-story/skills/story-bible/scripts"), "adult.js"));
 
 describe("adult gate", () => {
   it("normalizes every historical shape to one gating field", () => {

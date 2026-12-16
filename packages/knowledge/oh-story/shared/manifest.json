@@ -99,18 +99,6 @@
       ]
     },
     {
-      "file": "references/data/storyboard.schema.json",
-      "consumers": [
-        "story-long-write"
-      ]
-    },
-    {
-      "file": "scripts/adult.js",
-      "consumers": [
-        "story-bible"
-      ]
-    },
-    {
       "file": "scripts/book_lint.js",
       "consumers": [
         "story-import",
@@ -156,12 +144,6 @@
         "story-proposal",
         "story-bible",
         "story-concept"
-      ]
-    },
-    {
-      "file": "scripts/grant-condition.js",
-      "consumers": [
-        "story-long-write"
       ]
     },
     {

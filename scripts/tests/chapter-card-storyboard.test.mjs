@@ -65,7 +65,7 @@ describe("chapter card cast names characters by reference", () => {
 
   it("uses the same reference type as the storyboard scene roster", () => {
     const storyboard = JSON.parse(readFileSync(
-      resolve("packages/knowledge/oh-story/shared/references/data/storyboard.schema.json"),
+      resolve("packages/knowledge/oh-story/skills/story-long-write/references/data/storyboard.schema.json"),
       "utf8"
     ));
     assert.equal(
