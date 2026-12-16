@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { describe, it } from "node:test";
 
@@ -335,25 +335,22 @@ describe("both decision tools publish the same list", () => {
   it("the two CLIs print the same six-field shape and the same line format", () => {
     const dir = mkdtempSync(join(tmpdir(), "decision-clis-"));
     try {
-      writeFileSync(join(dir, "world.json"), JSON.stringify({
-        schema_version: 1, kind: "world", id: "w1",
-        sections: {
-          logline: { text: "一座把沉默當貨幣的城市。" },
-          review: {
-            candidates: [],
-            accepted: [],
-            rejected: [{ id: "mute-trade", target: "world:w1#laws", rejected_at: "2026-12-16T02:00:00Z", reason: "與現行的沉默法重複", content: "一切以硬幣計價。" }],
-          },
-        },
+      const reviewFile = join(dir, ".story", "reviews", "world.json");
+      mkdirSync(dirname(reviewFile), { recursive: true });
+      writeFileSync(reviewFile, JSON.stringify({
+        schema_version: 1, kind: "review", id: "world", subject: "world:w1",
+        candidates: [],
+        accepted: [],
+        rejected: [{ id: "mute-trade", target: "world:w1#laws", rejected_at: "2026-12-16T02:00:00Z", reason: "與現行的沉默法重複", content: "一切以硬幣計價。" }],
       }, null, 2) + "\n");
       writeFileSync(join(dir, "concept.json"), JSON.stringify({
         schema_version: 1, kind: "concept", id: CONCEPT_ID, topic: "母權社會", name: "繼承規則",
         accepted_items: [], current_proposal: [],
         rejected_items: [conceptPhase("0000", "9999", [{ text: "收養不算繼承" }], "與既有章節矛盾")],
       }, null, 2) + "\n");
-      const run = (cli, file) => spawnSync(process.execPath, [cli, "list", "--file", file, "--json"], { cwd: dir, encoding: "utf8" });
-      const review = run(REVIEW_CLI, "world.json");
-      const concept = run(CONCEPT_CLI, "concept.json");
+      const run = (cli, flag, file) => spawnSync(process.execPath, [cli, "list", flag, file, "--json"], { cwd: dir, encoding: "utf8" });
+      const review = run(REVIEW_CLI, "--review", ".story/reviews/world.json");
+      const concept = run(CONCEPT_CLI, "--file", "concept.json");
       assert.equal(review.status, 0, review.stderr);
       assert.equal(concept.status, 0, concept.stderr);
       const views = [JSON.parse(review.stdout), JSON.parse(concept.stdout)];
@@ -365,9 +362,9 @@ describe("both decision tools publish the same list", () => {
         assert.notEqual(list[0].content, null, name + " 要留住原文");
       }
       // 文字模式：兩邊都是同一種三欄行，第一個欄位只能是那三個值。
-      const lineOf = (cli, file) => spawnSync(process.execPath, [cli, "list", "--file", file], { cwd: dir, encoding: "utf8" }).stdout.trimEnd();
-      for (const [cli, file] of [[REVIEW_CLI, "world.json"], [CONCEPT_CLI, "concept.json"]]) {
-        const line = lineOf(cli, file);
+      const lineOf = (cli, flag, file) => spawnSync(process.execPath, [cli, "list", flag, file], { cwd: dir, encoding: "utf8" }).stdout.trimEnd();
+      for (const [cli, flag, file] of [[REVIEW_CLI, "--review", ".story/reviews/world.json"], [CONCEPT_CLI, "--file", "concept.json"]]) {
+        const line = lineOf(cli, flag, file);
         const [outcome, subject] = line.split(" ");
         assert.ok(decision.OUTCOMES.includes(outcome), line);
         assert.equal(outcome, "rejected");

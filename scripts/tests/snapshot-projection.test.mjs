@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { after, describe, it } from "node:test";
 
@@ -25,6 +25,7 @@ const refs = { "oh-story/core/v1": core };
 
 const validateSnapshot = (document) => jsonSchema.validate(snapshotSchema, document, snapshotSchema, "$", refs);
 const validateState = (document) => jsonSchema.validate(core.$defs["Character.State"], document, core, "$", refs);
+const validateReview = (value) => jsonSchema.validate(core.$defs.Review, value, core, "$", refs);
 const entriesOf = (document, className) => document.state.filter((item) => item.class_name === className);
 const classNames = (document) => document.state.map((item) => item.class_name);
 
@@ -64,11 +65,23 @@ const fullState = () => ({
   secrets: ["她從未簽下那份調令", "錄音檔其實是她拍的"],
 });
 
+/** 一份合法的 Review 片段；內容是什麼不重要，重要的是原樣內嵌、不增不減。 */
+const REVIEW = {
+  candidates: [{ id: "c1", target: "character:gu-he", created_at: "2026-12-17", source: null }],
+  accepted: [{ id: "a1", target: "character:gu-he", accepted_at: "2026-12-17", content: { note: "接受" } }],
+  rejected: [{ id: "r1", target: "character:gu-he", rejected_at: "2026-12-17", reason: "不要", content: { note: "否決" } }],
+};
+
+const stateWithReview = () => ({ ...minimalState(), through_chapter: 4, review_id: "review:gu-he" });
+
 const workdirs = [];
 function workspace(files = {}) {
   const dir = mkdtempSync(join(tmpdir(), "snapshot-projection-"));
   workdirs.push(dir);
-  for (const [name, value] of Object.entries(files)) writeFileSync(join(dir, name), JSON.stringify(value, null, 2) + "\n");
+  for (const [name, value] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, name)), { recursive: true });
+    writeFileSync(join(dir, name), JSON.stringify(value, null, 2) + "\n");
+  }
   return dir;
 }
 after(() => {
@@ -220,6 +233,49 @@ describe("snapshot projection: the whole document is a legal Snapshot", () => {
       "Abilities", "Character.Body", "Character.Sexual",
       "Character.State",
     ]);
+  });
+});
+
+describe("snapshot projection: the review ledger is embedded", () => {
+  it("embeds one Review entry when a ledger is given", () => {
+    const document = snapshot.projectCharacterSnapshot(stateWithReview(), { volume: 1, chapter: 4, review: REVIEW });
+    const reviews = entriesOf(document, "Review");
+    assert.equal(reviews.length, 1, "一份帳本只內嵌一次");
+    assert.deepEqual(reviews[0].value, REVIEW, "內嵌是副本，不增不減");
+    assert.deepEqual(validateReview(reviews[0].value), []);
+    assert.deepEqual(validateSnapshot(document), []);
+  });
+
+  it("embeds nothing when no ledger is given", () => {
+    const document = snapshot.projectCharacterSnapshot(stateWithReview(), { volume: 1, chapter: 4 });
+    assert.deepEqual(entriesOf(document, "Review"), []);
+  });
+
+  it("CLI reads .story/reviews/<id>.json when the state has review_id", () => {
+    const dir = workspace({
+      "gu-he.json": stateWithReview(),
+      ".story/reviews/gu-he.json": { schema_version: 1, kind: "review", id: "gu-he", subject: "character:gu-he", ...REVIEW },
+    });
+    const result = run(dir, ["project", "--file", "gu-he.json", "--volume", "1", "--chapter", "4", "--json"]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(entriesOf(JSON.parse(result.stdout), "Review")[0].value, REVIEW);
+  });
+
+  it("CLI --review overrides the path derived from review_id", () => {
+    const dir = workspace({
+      "gu-he.json": stateWithReview(),
+      "other.json": { schema_version: 1, kind: "review", id: "other", subject: "character:gu-he", ...REVIEW },
+    });
+    const result = run(dir, ["project", "--file", "gu-he.json", "--volume", "1", "--chapter", "4", "--review", "other.json", "--json"]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(entriesOf(JSON.parse(result.stdout), "Review")[0].value, REVIEW);
+  });
+
+  it("CLI fails when review_id points to a missing ledger", () => {
+    const dir = workspace({ "gu-he.json": stateWithReview() });
+    const result = run(dir, ["project", "--file", "gu-he.json", "--volume", "1", "--chapter", "4", "--json"]);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /review/u);
   });
 });
 

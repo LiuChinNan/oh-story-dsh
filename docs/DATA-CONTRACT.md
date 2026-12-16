@@ -88,7 +88,9 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 
 提案存在 `.story/proposals/{pending,accepted,rejected}/`。同一 target 加同一內容指紋不得重提。被否決的提案會在下次生成前注入提示詞。
 
-文件內的 `sections.review` 是同一契約的本地帳本：`candidates`、`accepted`、`rejected`。同一個 id 不得跨三份清單重複；AI 的唯一寫入點是 `review.js append`，`accepted` 只有作者能編輯或撤回。
+審核帳本（`Review.Document`）是獨立主帳，存在 `.story/reviews/<id>.json`。設定文件以 `review_id: review:<id>` 指向它，不內嵌整本帳。`Snapshot` 在卷邊界把帳本片段內嵌成一條 `Review` 唯讀副本；副本不是寫入權威，寫入仍只發生在主帳。
+
+審核帳本是一個獨立的 `Review.Document`：`candidates`、`accepted`、`rejected`。同一個 id 不得跨三份清單重複；AI 的唯一寫入點是 `review.js append`，`accepted` 只有作者能編輯或撤回。設定文件只存 `review_id`，不內嵌整本帳。
 
 ## 七、成人向模板
 

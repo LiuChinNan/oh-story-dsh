@@ -58,6 +58,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const { readJsonFile } = require('./fs-safe.js');
+const { validate } = require('./json-schema.js');
 
 const CORE = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'core.schema.json'), 'utf8')
@@ -74,6 +75,7 @@ const CLASS_NAMES = {
   body: 'Character.Body',
   sexual: 'Character.Sexual',
   scalars: 'Character.State',
+  review: 'Review',
 };
 
 /** 這些欄位不是物件或清單，所以合成成一條 Character.State，value 只放有值的鍵。 */
@@ -246,6 +248,11 @@ function projectCharacterSnapshot(state, options = {}) {
   const scalars = scalarsOf(state)
   if (scalars !== null) entries.push(entry(CLASS_NAMES.scalars, scalars))
 
+  // 審核帳本是獨立主帳；快照只留一份唯讀副本，寫入權仍在 Review.Document。
+  if (options.review !== undefined && options.review !== null) {
+    entries.push(entry(CLASS_NAMES.review, requirePlainObject(options.review, 'options.review')))
+  }
+
   return {
     schema_version: 1,
     kind: 'snapshot',
@@ -260,18 +267,37 @@ function projectCharacterSnapshot(state, options = {}) {
 // --- CLI -------------------------------------------------------------------------
 
 const USAGE = [
-  '用法：node snapshot.js project --file <state.json> --volume <N> [--chapter <N>] [--json]',
+  '用法：node snapshot.js project --file <state.json> --volume <N> [--chapter <N>] [--review <ledger.json>] [--json]',
   '',
   'project：把一份角色狀態（core $defs.Character.State）投影成 Snapshot，只讀不寫檔。',
   '  --file      角色狀態檔（通常是 tracking/personal/<slug>.json）（必填）',
   '  --volume    這是第幾卷的邊界，從 1 起算（必填）',
   '  --chapter   快照截至第幾章；省略時用狀態裡的 through_chapter',
+  '  --review    review 主帳檔；省略且狀態有 review_id 時讀 .story/reviews/<id>.json',
   '  --json      印出完整的 Snapshot；文字模式印出每個 class_name 的筆數',
   '結束碼：0 成功，1 讀取或輸入錯誤，2 參數錯誤。',
 ].join('\n')
 
 const COMMANDS = ['project']
-const VALUE_FLAGS = ['file', 'volume', 'chapter']
+const VALUE_FLAGS = ['file', 'volume', 'chapter', 'review']
+
+/**
+ * The Review fragment to embed, or undefined. Reads the ledger only in the CLI layer;
+ * the library stays file-free. A review_id that points nowhere is an error, not silence.
+ */
+function reviewFragmentOf(state, options) {
+  let file = options.review
+  if (file === undefined && state.review_id !== undefined && state.review_id !== null) {
+    const ref = String(state.review_id)
+    if (!ref.startsWith('review:')) throw new TypeError('state.review_id 必須是 review:<id>，收到：' + ref)
+    file = path.join('.story', 'reviews', ref.slice('review:'.length) + '.json')
+  }
+  if (file === undefined) return undefined
+  const ledger = readJsonFile(file, 'review 帳本')
+  const found = validate(CORE.$defs['Review.Document'], ledger, CORE, '$', { 'oh-story/core/v1': CORE })
+  if (found.length > 0) throw new Error('review 帳本 ' + file + ' 不符合 Review.Document：' + found.join('；'))
+  return { candidates: ledger.candidates, accepted: ledger.accepted, rejected: ledger.rejected }
+}
 
 function usageFailure(problems) {
   process.stderr.write(problems.join('\n') + '\n' + USAGE + '\n')
@@ -352,6 +378,7 @@ function main(argv) {
     snapshot = projectCharacterSnapshot(state, {
       volume: integerFlag(options.volume, 'volume'),
       chapter: options.chapter === undefined ? undefined : integerFlag(options.chapter, 'chapter'),
+      review: reviewFragmentOf(state, options),
     })
   } catch (error) {
     process.stderr.write((error && error.message ? error.message : String(error)) + '\n')

@@ -1,6 +1,6 @@
 # Schema 的 Context 視圖
 
-> 讀者是第一次接觸本專案的開發者與 Agent。這份文件說明蓋在 schema module 歸屬表之上的語意 context 視圖：context 是什麼、五個故事家族怎麼分、目前每個 context 含哪些 module、還留下哪些邊界問題。`$defs` 的歸屬規則見 `docs/DATA-CONTRACT.md` 第三節；kind 清單見 `docs/reference/kinds.md`。
+> 讀者是第一次接觸本專案的開發者與 Agent。這份文件說明蓋在 schema module 歸屬表之上的語意 context 視圖：context 是什麼、五個故事家族怎麼分、目前每個 context 含哪些 module、邊界怎麼被檢查。`$defs` 的歸屬規則見 `docs/DATA-CONTRACT.md` 第三節；kind 清單見 `docs/reference/kinds.md`。
 
 ## 一、context 不是第二個歸屬權威
 
@@ -38,13 +38,11 @@ Review 與 shared 是支援性 context，不屬於任何一個家族：
 
 一個 module 只屬一個 context，邊界就是 module 邊界。world 只持世界設定實體：Place、Terrain、Senses、Species、Item、Calendar.Event、Month.Window 與四份世界目錄文件。追蹤記錄（Tracking.Header、Timeline、Settings.Log、Domain.Document）在 tracking；卷、章與分鏡段落（Volume.Plan、Volume.Slot、Chapter.Ref、Thread）在 narrative；候選與反向設定帳本（Candidate.Document、ReverseSettings.Draft）在 review。
 
-## 四、留下的邊界問題
+## 四、邊界現況
 
-劃分已一對一，剩下的都是具體概念的待辦，不再是混合 module：
+劃分已一對一，目前沒有未決的 module 邊界。`Review` 已從內嵌段落改成獨立主帳：設定文件只存 `review_id`，`Snapshot` 在卷邊界內嵌唯讀副本。module 依賴由 `scripts/tests/module-edges.test.mjs` 檢查（kernel 無外向邊、模組圖無環）；歸屬由 `scripts/tests/module-ownership.test.mjs` 檢查；context 由 `scripts/tests/context-labels.test.mjs` 檢查。
 
-- `Character.Profile` 仍複合 `Review`：`packages/knowledge/oh-story/shared/references/data/core.schema.json` 裡 `Character.Profile` 的 `sections.review` 是 `$ref`，指向 review module 的 `Review`。fiction 的角色卡直接組合 review 的帳本契約，保留或拆開都還沒有決定；動它之前要先確認 `scripts/tests/module-edges.test.mjs`（kernel 無外向邊、模組圖無環）仍然通過。
-
-每項改動的步驟相同：先改 `scripts/schema-modules.json` 的 ownership，跑 `pnpm check:modules` 確認邊界仍合法，再同步 `contexts` 區。
+要改歸屬時：先改 `scripts/schema-modules.json` 的 ownership，跑 `pnpm check:modules` 確認邊界仍合法，再同步 `contexts` 區。
 
 ## 五、context 總覽圖
 

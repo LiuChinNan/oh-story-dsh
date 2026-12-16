@@ -55,7 +55,7 @@ AI 的草稿一律先進提案，不直接覆寫書稿。作者決定接受或�
 8. 物化：`materialize --book {書} --target {kind:id} --apply`，把 accepted_pool 寫成該 kind 的 JSON 文件。
 9. 節點被否決後要重試：`retry --book {書} --node {node} --reason "新方向"`，取得上次被否決的項目與理由，連同新方向貼進下一次生成。`retry` 不改帳本，下一次 `create` 會自動記成下一個 attempt。
 10. 追蹤生活狀態的遷移輔助：`node {skill 根}/scripts/tracking_project.js project --book {書} --target tracking-character-state:{角色}` 或 `--all`（可加 `--apply`、`--force`、`--strict`），從追蹤主帳投影單一角色到 `tracking/characters/{角色}.json`，用 `tracking-character` schema 驗證；預設乾跑，主帳不動，重跑冪等。
-11. 記候選／接受／否決帳本：`node {skill 根}/scripts/review.js append --file {文件} --item {條目.json} --to candidate|accepted|rejected [--reason "理由"]`。只追加，同一個 id 不得跨三份清單重複；已接受的條目只有作者能改或撤回。`world`、`scene-plan` 與角色文件的 `sections.review` 共用這個形狀。
+11. 記候選／接受／否決帳本：帳本是**獨立文件**，一個帳本一個檔案，放在 `.story/reviews/<id>.json`；設定文件（`world`、`scene-plan`、角色文件）只在 `sections.review_id` 放 `review:<id>` 指向它，不把帳本嵌進自己。先建立：`node {skill 根}/scripts/review.js create --review .story/reviews/{id}.json --id {id} --subject {kind}:{id}`（檔案已存在時拒絕，不覆寫既有決定）。再追加：`node {skill 根}/scripts/review.js append --review .story/reviews/{id}.json --item {條目.json} --to candidate|accepted|rejected [--reason "理由"]`；要看決定用 `review.js list --review .story/reviews/{id}.json`。只追加，同一個 id 不得跨三份清單重複；已接受的條目只有作者能改或撤回。
 
 ## CLI
 
@@ -72,6 +72,9 @@ node proposal.js materialize --book <dir> --target <kind:id> [--apply] [--json]
 node proposal.js nodes   --book <dir> [--json]
 node proposal.js retry   --book <dir> --node <node> --reason <text> [--json]
 node tracking_project.js project --book <dir> --target tracking-character-state:<name> [--apply] [--force] [--json]
+node review.js create --review .story/reviews/<id>.json --id <id> --subject <kind>:<id> [--json]
+node review.js append --review .story/reviews/<id>.json --item <條目.json> --to candidate|accepted|rejected [--reason <text>] [--json]
+node review.js list   --review .story/reviews/<id>.json [--json]
 ```
 
 退出碼：0 成功；1 無效、衝突或找不到；2 用法錯誤。

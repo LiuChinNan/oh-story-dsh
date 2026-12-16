@@ -136,7 +136,7 @@
             <p class="class-desc">語意 context；1 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
             <dl>
             <div class="field">
-              <dt><code>narrative</code><span class="type">7 $defs</span></dt>
+              <dt><code>narrative</code><span class="type">8 $defs</span></dt>
             </div>
             </dl>
           </article>
@@ -145,7 +145,7 @@
             <p class="class-desc">語意 context；1 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
             <dl>
             <div class="field">
-              <dt><code>simulation</code><span class="type">18 $defs</span></dt>
+              <dt><code>simulation</code><span class="type">17 $defs</span></dt>
             </div>
             </dl>
           </article>
@@ -172,7 +172,7 @@
             <p class="class-desc">語意 context；1 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
             <dl>
             <div class="field">
-              <dt><code>review</code><span class="type">7 $defs</span></dt>
+              <dt><code>review</code><span class="type">8 $defs</span></dt>
             </div>
             </dl>
           </article>
@@ -196,7 +196,7 @@
       <h2>core</h2>
       <section class="card" id="core">
         <div class="card-head">
-          <h3>Core <span class="count">108 classes · 64 edges</span></h3>
+          <h3>Core <span class="count">109 classes · 63 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>共用的語彙層：事實、信念、段落與拒絕。戲劇上它區分「世界真的是什麼」與「誰以為是什麼」，這是所有衝突的根。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：當設定、追蹤與提案的共同語言，避免每個檔案各說一套。</p>
         </div>
@@ -491,6 +491,7 @@
     +CharacterSexual sexual
     +ChapterNumber through_chapter
     +string profile_revision
+    +Ref review_id
   }
   class CharacterStaticTrait {
     +Slug trait_slug
@@ -757,6 +758,12 @@
     +CandidateAccepted[] accepted
     +CandidateRejected[] rejected
   }
+  class ReviewDocument {
+    +literal schema_version
+    +literal kind
+    +Slug id
+    +Ref subject
+  }
   class Scale {
     +Slug id
     +string target
@@ -910,7 +917,6 @@
   CharacterProfile *-- CharacterSexual
   CharacterProfile *-- CharacterVoice
   CharacterProfile *-- Notes
-  CharacterProfile *-- Review
   CharacterPsyche *-- CharacterComposureStates
   CharacterPsyche *-- CharacterStaticTrait
   CharacterPsyche *-- CharacterWish
@@ -943,7 +949,7 @@
   VolumePlan *-- BeatRejection
   VolumePlan *-- VolumeSlot</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>108 個類別 · 64 條組成</span></summary>
+        <summary>類別與欄位說明 <span>109 個類別 · 63 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>Abilities</h4>
@@ -2011,6 +2017,10 @@
               <dt><code>profile_revision</code><span class="type">string</span></dt>
               <dd>產生這份 State 的 Profile 內容指紋；不符就重建，不做增量修補。</dd>
             </div>
+            <div class="field">
+              <dt><code>review_id</code><span class="type">Ref</span></dt>
+              <dd>指向獨立審核主帳的邏輯身分；Snapshot 投影時用它找到帳本並內嵌成唯讀副本。</dd>
+            </div>
             </dl>
           </article>
           <article class="class">
@@ -2970,7 +2980,7 @@
           </article>
           <article class="class">
             <h4>Review</h4>
-            <p class="class-desc">一份文件的候選／接受／否決三段帳本，放在該文件的 sections.review。三份清單共用一個 id 空間，只追加不改寫；已接受的內容只有作者能改或撤回，AI 要新增只能追加新的條目。審核歷史跟著文件走，不另開一份外帳。</p>
+            <p class="class-desc">候選／接受／否決三段帳本片段。三份清單共用一個 id 空間，只追加不改寫；已接受的內容只有作者能改或撤回，AI 要新增只能追加新的條目。它嵌在 Review.Document 裡，也在 Snapshot 裡當唯讀副本。</p>
             <dl>
             <div class="field">
               <dt><code>candidates</code><span class="type">CandidateMetadata[]</span></dt>
@@ -2983,6 +2993,28 @@
             <div class="field">
               <dt><code>rejected</code><span class="type">CandidateRejected[]</span></dt>
               <dd>已否決的條目，連原文與理由；生成前先讀它，同一個壞點子不提第二次。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>ReviewDocument</h4>
+            <p class="class-desc">獨立審核主帳：一個帳本一個檔案，放在 .story/reviews/&lt;id&gt;.json。文件只追加，不覆寫已接受的條目；設定文件以 review_id 指向它，Snapshot 在卷邊界把片段內嵌成唯讀副本。</p>
+            <dl>
+            <div class="field">
+              <dt><code>schema_version</code><span class="type">literal</span></dt>
+              <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+            </div>
+            <div class="field">
+              <dt><code>kind</code><span class="type">literal</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>id</code><span class="type">Slug</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>subject</code><span class="type">Ref</span></dt>
+              <dd>帳本屬於誰的邏輯身分，例如 character:aya、world:main、scene-plan:ch01。</dd>
             </div>
             </dl>
           </article>

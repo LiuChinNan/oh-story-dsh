@@ -18,7 +18,7 @@
  * 這是共用資產：來源是 `shared/scripts/decision.js`，`shared/manifest.json` 的
  * consumer（story-proposal 與 story-concept）各自帶一份副本，副本只由
  * `node scripts/sync-shared-assets.mjs --apply` 寫。兩個消費端都用它實作自己的
- * `list` 子命令：`review.js list` 讀文件的 sections.review，`concept.js list` 讀
+ * `list` 子命令：`review.js list` 讀 Review 主帳（`Review.Document`），`concept.js list` 讀
  * 概念檔的三個 phase 清單，兩邊輸出同一種 list。
  *
  * 三條規則決定這個視圖的邊界：

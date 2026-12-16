@@ -2142,6 +2142,10 @@
           "type": "string",
           "minLength": 1,
           "description": "產生這份 State 的 Profile 內容指紋；不符就重建，不做增量修補。"
+        },
+        "review_id": {
+          "$ref": "#/$defs/Ref",
+          "description": "指向獨立審核主帳的邏輯身分；Snapshot 投影時用它找到帳本並內嵌成唯讀副本。"
         }
       }
     },
@@ -2522,7 +2526,7 @@
     "Review": {
       "x-fragment": true,
       "type": "object",
-      "description": "一份文件的候選／接受／否決三段帳本，放在該文件的 sections.review。三份清單共用一個 id 空間，只追加不改寫；已接受的內容只有作者能改或撤回，AI 要新增只能追加新的條目。審核歷史跟著文件走，不另開一份外帳。",
+      "description": "候選／接受／否決三段帳本片段。三份清單共用一個 id 空間，只追加不改寫；已接受的內容只有作者能改或撤回，AI 要新增只能追加新的條目。它嵌在 Review.Document 裡，也在 Snapshot 裡當唯讀副本。",
       "properties": {
         "candidates": {
           "type": "array",
@@ -2546,6 +2550,43 @@
           "description": "已否決的條目，連原文與理由；生成前先讀它，同一個壞點子不提第二次。"
         }
       }
+    },
+    "Review.Document": {
+      "type": "object",
+      "description": "獨立審核主帳：一個帳本一個檔案，放在 .story/reviews/<id>.json。文件只追加，不覆寫已接受的條目；設定文件以 review_id 指向它，Snapshot 在卷邊界把片段內嵌成唯讀副本。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Review"
+        }
+      ],
+      "required": [
+        "schema_version",
+        "kind",
+        "id",
+        "subject",
+        "candidates",
+        "accepted",
+        "rejected"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "description": "資料契約的版本，讀取端據此判斷相容。"
+        },
+        "kind": {
+          "const": "review",
+          "description": "物件的類別名，決定它適用哪一份 schema。"
+        },
+        "id": {
+          "$ref": "#/$defs/Slug",
+          "description": "帳本的穩定 id，也是檔名；設定文件以 review:<id> 指向它。"
+        },
+        "subject": {
+          "$ref": "#/$defs/Ref",
+          "description": "帳本屬於誰的邏輯身分，例如 character:aya、world:main、scene-plan:ch01。"
+        }
+      },
+      "unevaluatedProperties": false
     },
     "ReverseSettings.Entry": {
       "type": "object",
@@ -3350,9 +3391,9 @@
               "$ref": "#/$defs/Character.Init",
               "description": "初始值，State 以它為基線。"
             },
-            "review": {
-              "$ref": "#/$defs/Review",
-              "description": "這份角色檔案的候選／接受／否決帳本；與 world、scene-plan 用的是同一份契約。已接受的內容只有作者能改或撤回。"
+            "review_id": {
+              "$ref": "#/$defs/Ref",
+              "description": "指向獨立審核主帳的邏輯身分，例如 review:<id>；帳本檔案在 .story/reviews/<id>.json。"
             }
           },
           "description": "一份文件的所有段落，每個可分別接受或否決。"

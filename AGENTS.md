@@ -252,6 +252,7 @@ Stick following `story-*` skill and it's reference file spec, especially `story-
 
 - Vendor projects:
   - Upsteam repo: `../github.ai.novel.dsh.oh-story-dsh`
+  - Upsteam repo of Story Skills: `../github.ai.novel.skill.oh-story-claudecode`
   - Proposal concept repo: `../github.ai.novel.novel-studio/`
   - CK3 Mod trait base: `/Volumes/GameISO_2/SteamGame/CK3/Mod/game/`
   - Large but draft noval example book (pure md): `../github.work.novel.antqueen_2029/`

@@ -180,6 +180,7 @@
       "Settings.LogEntry"
     ],
     "review": [
+      "Review.Document",
       "Candidate.Document",
       "Candidate.Metadata",
       "Candidate.Accepted",

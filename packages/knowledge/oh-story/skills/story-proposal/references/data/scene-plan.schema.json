@@ -64,9 +64,9 @@
             }
           }
         },
-        "review": {
-          "$ref": "oh-story/core/v1#/$defs/Review",
-          "description": "這份場景計畫的候選／接受／否決帳本；三個採用者用同一份契約（core Review），不各開一套。"
+        "review_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "指向獨立審核主帳的邏輯身分，寫成 review:<id>；帳本是另一份文件，放在 .story/reviews/<id>.json，用 review.js create/append 寫它。"
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"
