@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "kind": "chapter-card",
+  "id": "8",
+  "sections": {
+    "storyboard": { "id": "ch8-board", "revision": 2 },
+    "cast": ["character:asakura-yuma", "character:shirasama-misaki"]
+  }
+}

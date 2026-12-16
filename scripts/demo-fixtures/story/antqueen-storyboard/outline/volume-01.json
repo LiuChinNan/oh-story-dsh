@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "kind": "volume-outline",
+  "id": "1",
+  "sections": {
+    "sequence_ids": ["seq-001"]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "kind": "storyboard",
+  "id": "ch8-board",
+  "chapter": 8,
+  "title": "教室走廊",
+  "volume_segment": "卷一《無罩的春天》",
+  "goal": "実咲退回內衣，悠真追到走廊，紙袋掉地，兩個人蹲下去撿。",
+  "word_target": 3000,
+  "revision": 2,
+  "scenes": [
+    {
+      "id": "s1",
+      "name": "教室走廊",
+      "place_slug": "school-corridor",
+      "present_ids": ["character:asakura-yuma", "character:shirasama-misaki"],
+      "viewpoint_id": "character:asakura-yuma",
+      "purpose": "讓兩個人的距離往前半步。",
+      "shots": [
+        {
+          "order": 1,
+          "looking_at": "紙袋掉在走廊地上",
+          "moving": "実咲把內衣退回去，轉身就走",
+          "hidden": "她其實在等他追上來",
+          "sound": "走廊的腳步聲與紙袋的摩擦",
+          "cut_to": "他蹲下去撿"
+        }
+      ]
+    }
+  ],
+  "edit": {
+    "scene_links": "單場到底",
+    "ends_at": "她收下便當，兩個人站起來"
+  }
+}
