@@ -182,7 +182,6 @@ describe("story-sim universal schema", () => {
       "Intimacy.Axis",
       "Intimacy.Layers",
       "Intimacy.Profile",
-      "Intimacy.State",
     ]);
   });
 

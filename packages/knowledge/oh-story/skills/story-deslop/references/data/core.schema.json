@@ -1211,44 +1211,6 @@
         }
       }
     },
-    "Intimacy.State": {
-      "description": "角色的性慾類型狀態；profile 必須在 intimacy-profiles.json，且角色必須年滿 18 歲（由程式硬擋）。null 表示未設定。",
-      "oneOf": [
-        {
-          "type": "null"
-        },
-        {
-          "type": "object",
-          "required": [
-            "profile_slug"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "level": {
-              "$ref": "#/$defs/Percent",
-              "description": "層級或等級，語意由所在 schema 決定。"
-            },
-            "axes": {
-              "type": "object",
-              "description": "多個軸線，例如親密度的感官、交換、禁忌與展演四軸。",
-              "additionalProperties": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 10
-              }
-            },
-            "layers": {
-              "$ref": "#/$defs/Intimacy.Layers",
-              "description": "一個概念的分層，例如表面、對照與隱藏。"
-            },
-            "profile_slug": {
-              "$ref": "#/$defs/Slug",
-              "description": "一組設定檔，可能是角色、親密或平台資料。"
-            }
-          }
-        }
-      ]
-    },
     "Trait": {
       "type": "object",
       "required": [
