@@ -76,7 +76,7 @@
 - `story-short-write-output`：`skills/story-short-write/references/data/story-short-write-output.schema.json`
 - `story-world-builder-input`：`skills/story-world-builder/references/data/story-world-builder-input.schema.json`
 - `story-world-builder-output`：`skills/story-world-builder/references/data/story-world-builder-output.schema.json`
-- `storyboard`：`skills/story-proposal/references/data/storyboard.schema.json`
+- `storyboard`（2 份副本）：`shared/references/data/storyboard.schema.json`、`skills/story-long-write/references/data/storyboard.schema.json`
 - `synopsis`：`skills/story-proposal/references/data/synopsis.schema.json`
 - `tracking`：`skills/story-proposal/references/data/tracking.schema.json`
 - `tracking-character`：`skills/story-proposal/references/data/tracking-character.schema.json`

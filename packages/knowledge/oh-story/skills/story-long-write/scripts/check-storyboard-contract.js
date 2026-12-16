@@ -12,31 +12,117 @@
  * 分镜 is the source and 细纲 is its projection (references/flow-storyboard.md), so this checker
  * guards the structure the projection depends on: chapter identity, sequential scenes and shots,
  * the five fields per shot, and the closing cut.
+ *
+ * The file is JSON (references/data/storyboard.schema.json, $id oh-story/storyboard/v1). Two layers
+ * of checking, in order:
+ *   1. the schema: field presence, types, formats, one viewpoint per scene, non-empty fields;
+ *   2. what a schema cannot see: chapter identity against the file name and --chapter, that shot
+ *      order is 1..n with no gap, that two scenes do not share an id, and the soft pacing notes.
+ * A schema failure is reported with the same codes the Markdown checker used, so the director sees
+ * the same field names and the same blocking style.
  */
 
 'use strict'
 
 const fs = require('fs')
 const path = require('path')
+const jsonSchema = require('./json-schema.js')
 const layoutCore = require('./layout.js')
 
 const USAGE = '用法: node scripts/check-storyboard-contract.js [--json] [--strict] [--project <书目录>] --chapter <N> | [--json] [--strict] <分镜路径...>\n'
 
-const TOP_FIELDS = ['章号', '卷纲段', '本章目标', '字数目标']
-const SCENE_HEADING = /^##\s*场\s*(\d+)\s*[：:]\s*(.+?)\s*$/
-const SCENE_FIELDS = ['地点', '在场', '视点', '这场图什么']
-const SHOT_HEADING = /^###\s*镜\s*(\d+)\s*$/
-const SHOT_FIELDS = ['看什么', '谁在动', '藏住', '声音', '剪到']
-const CUT_FIELDS = ['场间衔接', '本章停在哪']
-const FIELD = /^-\s*([^：:]{1,12})[：:]\s*(.*)$/
+const STORYBOARD_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'storyboard.schema.json'), 'utf8'))
+const CORE_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'core.schema.json'), 'utf8'))
+const SCHEMA_REFS = { 'oh-story/core/v1': CORE_SCHEMA }
+
+/** Chapter-level fields the checker names in its own words. */
+const TOP_FIELDS = ['chapter', 'volume_segment', 'goal', 'word_target']
+/** A scene must name its place, cast, one viewpoint and its purpose. */
+const SCENE_FIELDS = ['place_id', 'present_ids', 'viewpoint_id', 'purpose']
+/** The five fields that make a shot complete. */
+const SHOT_FIELD_HINT = '看什么/谁在动/藏住/声音/剪到'
+const SHOT_FIELDS = ['looking_at', 'moving', 'hidden', 'sound', 'cut_to']
+const CUT_FIELDS = ['scene_links', 'ends_at']
+/** 藏住 is written as a word for “nothing hidden”, never left empty. */
+const NOTHING_HIDDEN = new Set(['无', '無'])
+/** A shot count of 1 is a transition; more than this usually means the scene should be split. */
+const MANY_SHOTS = 6
+/** Words per shot that read as over-cut or over-long. */
+const MIN_WORDS_PER_SHOT = 80
+const MAX_WORDS_PER_SHOT = 400
 const CHAPTER_FROM_NAME = /(?:storyboard|分镜|分鏡)[-_]?第?(\d{1,4})/u
 
-function readText(file) {
+function readDocument(file) {
+  let text
   try {
-    return fs.readFileSync(file, 'utf8')
+    text = fs.readFileSync(file, 'utf8')
   } catch {
-    return null
+    return { document: null, reason: `无法读取分镜：${file}` }
   }
+  try {
+    return { document: JSON.parse(text), reason: null }
+  } catch (error) {
+    return { document: null, reason: `分镜 JSON 解析失败：${file}（${error.message}）` }
+  }
+}
+
+/** Name the field a person reads, not only the JSON key. */
+const LABELS = {
+  chapter: '章号',
+  volume_segment: '卷纲段',
+  goal: '本章目标',
+  word_target: '字数目标',
+  title: '章名',
+  revision: '版号',
+  place_id: '地点',
+  present_ids: '在场',
+  viewpoint_id: '视点',
+  purpose: '这场图什么',
+  looking_at: '看什么',
+  moving: '谁在动',
+  hidden: '藏住',
+  sound: '声音',
+  cut_to: '剪到',
+  scene_links: '场间衔接',
+  ends_at: '本章停在哪',
+}
+
+/**
+ * Map a schema error to the code the Markdown checker used for the same defect, so the
+ * director's list of blocking codes does not change with the file format.
+ */
+function schemaErrorCode(message) {
+  const where = message.split(':')[0].trim()
+  const missing = /缺少必填 (\w+)/u.exec(message)
+  if (missing) {
+    const key = missing[1]
+    if (key === 'scenes') return 'SB-05'
+    if (key === 'shots') return 'SB-07'
+    if (key === 'edit' || CUT_FIELDS.includes(key)) return 'SB-09'
+    if (SHOT_FIELDS.includes(key)) return 'SB-08'
+    if (SCENE_FIELDS.includes(key)) return 'SB-06'
+    return 'SB-04'
+  }
+  if (where === '$.scenes' || where === '$') return 'SB-05'
+  if (where.startsWith('$.edit')) return 'SB-09'
+  if (/^\$\.scenes\[\d+\]\.shots/u.test(where)) return 'SB-08'
+  if (where.startsWith('$.scenes')) return 'SB-06'
+  return 'SB-04'
+}
+
+function describeError(message) {
+  const where = message.split(':')[0].trim()
+  const key = where.split('.').pop().replace(/\[\d+\]$/u, '')
+  const label = LABELS[key]
+  return label ? `${message}（${label}）` : message
+}
+
+function nonEmpty(value) {
+  return typeof value === 'string' && value.trim().length > 0
+}
+
+function nonEmptyArray(value) {
+  return Array.isArray(value) && value.length > 0 && value.every((item) => nonEmpty(item))
 }
 
 function verify(file, options = {}) {
@@ -45,127 +131,98 @@ function verify(file, options = {}) {
   const add = (code, message) => hard.push({ code, message })
   const warn = (code, message) => soft.push({ code, message })
 
-  const text = readText(file)
-  if (text === null) {
-    add('SB-00', `无法读取分镜：${file}`)
-    return { ok: false, file, scenes: 0, shots: 0, hard, soft }
+  const { document, reason } = readDocument(file)
+  if (document === null) {
+    add('SB-00', reason)
+    return { ok: false, file, chapter: null, scenes: 0, shots: 0, hard, soft }
   }
 
-  const top = new Map()
-  const scenes = []
-  let scene = null
-  let shot = null
-  let inCut = false
+  // 1. the contract itself: field presence, formats, one viewpoint, non-empty text fields.
+  const schemaErrors = jsonSchema.validate(STORYBOARD_SCHEMA, document, STORYBOARD_SCHEMA, '$', SCHEMA_REFS)
+  for (const message of schemaErrors) add(schemaErrorCode(message), `${file} ${describeError(message)}`)
 
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim()
-    const sceneHeading = SCENE_HEADING.exec(line)
-    if (sceneHeading) {
-      scene = { number: Number(sceneHeading[1]), name: sceneHeading[2], fields: new Map(), shots: [] }
-      scenes.push(scene)
-      shot = null
-      inCut = false
-      continue
-    }
-    if (/^##\s*本章剪接\s*$/u.test(line)) {
-      inCut = true
-      scene = null
-      shot = null
-      continue
-    }
-    if (line.startsWith('## ')) {
-      add('SB-01', `无法识别的小节标题，应为「## 场 N：名称」或「## 本章剪接」：${line}`)
-      scene = null
-      shot = null
-      inCut = false
-      continue
-    }
-    const shotHeading = SHOT_HEADING.exec(line)
-    if (shotHeading) {
-      if (scene === null) {
-        add('SB-02', `镜 ${shotHeading[1]} 出现在任何场之外`)
-        continue
-      }
-      shot = { number: Number(shotHeading[1]), fields: new Map() }
-      scene.shots.push(shot)
-      continue
-    }
-    if (line.startsWith('### ')) {
-      add('SB-03', `无法识别的镜标题，应为「### 镜 N」：${line}`)
-      continue
-    }
-    const field = FIELD.exec(line)
-    if (!field) continue
-    const [, name, value] = field
-    if (shot !== null) {
-      if (!shot.fields.has(name)) shot.fields.set(name, value.trim())
-    } else if (scene !== null) {
-      if (!scene.fields.has(name)) scene.fields.set(name, value.trim())
-    } else if (inCut) {
-      if (!top.has(name)) top.set(`cut:${name}`, value.trim())
-    } else if (!top.has(name)) {
-      top.set(name, value.trim())
+  const scenes = Array.isArray(document.scenes) ? document.scenes : []
+  const chapter = Number.isSafeInteger(document.chapter) ? document.chapter : null
+
+  // 2. chapter identity: the file name and --chapter must agree with the document.
+  for (const key of TOP_FIELDS) {
+    const value = document[key]
+    if (value === undefined || value === null || (typeof value === 'string' && !value.trim())) {
+      add('SB-04', `${file} 缺「${key}」（${LABELS[key]}）或为空`)
     }
   }
-
-  for (const name of TOP_FIELDS) {
-    if (!top.get(name)) add('SB-04', `顶部缺「- ${name}：」或为空`)
-  }
-  const chapter = Number(top.get('章号'))
-  if (top.get('章号') && !Number.isSafeInteger(chapter)) add('SB-04', `「章号」不是整数：${top.get('章号')}`)
   const fromName = CHAPTER_FROM_NAME.exec(path.basename(file))
-  if (fromName && Number(fromName[1]) !== chapter) {
-    add('SB-04', `文件名章号 ${fromName[1]} 与「章号」${String(top.get('章号'))} 不一致`)
+  if (fromName && chapter !== null && Number(fromName[1]) !== chapter) {
+    add('SB-04', `${file} 文件名章号 ${fromName[1]} 与 chapter ${String(document.chapter)} 不一致`)
   }
   if (options.chapter !== undefined && options.chapter !== null && chapter !== options.chapter) {
-    add('SB-04', `「章号」${String(top.get('章号'))} 与请求的 --chapter ${options.chapter} 不一致`)
-  }
-  const target = top.get('字数目标')
-  if (target && !/^\d+$/u.test(target.replace(/[，,\s]/gu, ''))) {
-    add('SB-04', `「字数目标」应为纯数字：${target}`)
+    add('SB-04', `${file} chapter ${String(document.chapter)} 与请求的 --chapter ${options.chapter} 不一致`)
   }
 
-  if (scenes.length === 0) add('SB-05', '没有任何「## 场 N：名称」小节')
-  scenes.forEach((item, index) => {
-    if (item.number !== index + 1) add('SB-05', `场次应连续从 1 起，第 ${index + 1} 个场写的是场 ${item.number}`)
-    for (const name of SCENE_FIELDS) {
-      if (!item.fields.get(name)) add('SB-06', `场 ${item.number} 缺「- ${name}：」或为空`)
+  // 3. scenes: at least one, no id reused, every field filled, one viewpoint only.
+  if (scenes.length === 0) add('SB-05', `${file} scenes 是空的：一章至少要有一场`)
+  const seenIds = new Set()
+  scenes.forEach((scene, index) => {
+    if (!scene || typeof scene !== 'object') {
+      add('SB-05', `${file} scenes[${index}] 不是一个对象`)
+      return
     }
-    const pov = item.fields.get('视点') ?? ''
-    if (/[、,，/]/u.test(pov)) add('SB-06', `场 ${item.number} 的视点只能是一个人：${pov}`)
-    if (item.shots.length === 0) add('SB-07', `场 ${item.number} 没有任何镜头`)
-    if (item.shots.length === 1) warn('SB-11', `场 ${item.number} 只有 1 个镜头，可能只是过场，考虑并进相邻场`)
-    if (item.shots.length > 6) warn('SB-12', `场 ${item.number} 有 ${item.shots.length} 个镜头，超过 6 个通常该拆场`)
-    item.shots.forEach((item2, shotIndex) => {
-      if (item2.number !== shotIndex + 1) {
-        add('SB-07', `场 ${item.number} 的镜号应连续从 1 起，第 ${shotIndex + 1} 个镜写的是镜 ${item2.number}`)
+    if (seenIds.has(scene.id)) add('SB-05', `${file} 场 id「${String(scene.id)}」重复：场次不能重复或跳号，第 ${index + 1} 场与先前同名`)
+    seenIds.add(scene.id)
+    const where = `${file} 场 ${index + 1}（${String(scene.name ?? scene.id)}）`
+    for (const key of SCENE_FIELDS) {
+      const value = scene[key]
+      const filled = key === 'present_ids' ? nonEmptyArray(value) : nonEmpty(value)
+      if (!filled) add('SB-06', `${where} 缺「${key}」（${LABELS[key]}）或为空`)
+    }
+    // 视点只能是一个人：Ref 的格式允許一個值裡塞兩個名字，所以要像 Markdown 版一樣點名。
+    const pov = typeof scene.viewpoint_id === 'string' ? scene.viewpoint_id : ''
+    const refCount = (pov.match(/:/gu) || []).length
+    if (pov && (/[、,，/]/u.test(pov) || refCount > 1)) {
+      add('SB-06', `${where} 的视点（viewpoint_id）只能是一个人：${pov}`)
+    }
+    const shots = Array.isArray(scene.shots) ? scene.shots : []
+    if (shots.length === 0) add('SB-07', `${where} 没有任何镜头`)
+    if (shots.length === 1) warn('SB-11', `${where} 只有 1 个镜头，可能只是过场，考虑并进相邻场`)
+    if (shots.length > MANY_SHOTS) warn('SB-12', `${where} 有 ${shots.length} 个镜头，超过 ${MANY_SHOTS} 个通常该拆场`)
+    shots.forEach((shot, shotIndex) => {
+      if (!shot || typeof shot !== 'object') {
+        add('SB-07', `${where} shots[${shotIndex}] 不是一个对象`)
+        return
       }
-      for (const name of SHOT_FIELDS) {
-        if (!item2.fields.get(name)) add('SB-08', `场 ${item.number} 镜 ${item2.number} 缺「- ${name}：」或为空`)
+      if (shot.order !== shotIndex + 1) {
+        add('SB-07', `${where} 的镜号应连续从 1 起，第 ${shotIndex + 1} 个镜写的是镜 ${String(shot.order)}`)
+      }
+      for (const key of SHOT_FIELDS) {
+        if (!nonEmpty(shot[key])) add('SB-08', `${where} 镜 ${shotIndex + 1} 缺「${key}」（${LABELS[key]}）或为空`)
       }
     })
   })
 
-  for (const name of CUT_FIELDS) {
-    if (!top.get(`cut:${name}`)) add('SB-09', `「## 本章剪接」缺「- ${name}：」或为空`)
+  // 4. the closing cut: both fields, or the projection has nothing to end the chapter on.
+  const edit = document.edit && typeof document.edit === 'object' ? document.edit : {}
+  for (const key of CUT_FIELDS) {
+    if (!nonEmpty(edit[key])) add('SB-09', `${file} edit 缺「${key}」（${LABELS[key]}）或为空`)
   }
 
-  const shots = scenes.reduce((sum, item) => sum + item.shots.length, 0)
-  const words = Number((target ?? '').replace(/[，,\s]/gu, ''))
+  // 5. soft pacing notes: thresholds come from the shot count and the word target, not a fixed
+  //    shot budget, because 镜数 is derived from 字数目标 by design.
+  const shots = scenes.reduce((sum, scene) => sum + (Array.isArray(scene && scene.shots) ? scene.shots.length : 0), 0)
+  const words = Number(document.word_target)
   if (Number.isSafeInteger(words) && words > 0 && shots > 0) {
     const perShot = words / shots
-    if (perShot < 80) warn('SB-13', `每镜平均 ${Math.round(perShot)} 字，镜头切得过碎（建议 120–180 字）`)
-    if (perShot > 400) warn('SB-14', `每镜平均 ${Math.round(perShot)} 字，镜头过少或过长（建议 120–180 字）`)
+    if (perShot < MIN_WORDS_PER_SHOT) warn('SB-13', `${file} 每镜平均 ${Math.round(perShot)} 字，镜头切得过碎（建议 120–180 字）`)
+    if (perShot > MAX_WORDS_PER_SHOT) warn('SB-14', `${file} 每镜平均 ${Math.round(perShot)} 字，镜头过少或过长（建议 120–180 字）`)
   }
-  const hidden = scenes.flatMap((item) => item.shots.map((item2) => item2.fields.get('藏住')))
-  if (hidden.length > 0 && hidden.every((value) => value === '无')) {
-    warn('SB-15', '所有镜头都写「藏住：无」，本章没有信息差，读者会提前看穿')
+  const hidden = scenes.flatMap((scene) => (Array.isArray(scene && scene.shots) ? scene.shots : []).map((shot) => shot && shot.hidden))
+  if (hidden.length > 0 && hidden.every((value) => typeof value === 'string' && NOTHING_HIDDEN.has(value.trim()))) {
+    warn('SB-15', `${file} 所有镜头都写「藏住：无」，本章没有信息差，读者会提前看穿`)
   }
 
   return {
     ok: hard.length === 0 && (!options.strict || soft.length === 0),
     file,
-    chapter: Number.isSafeInteger(chapter) ? chapter : null,
+    chapter,
     scenes: scenes.length,
     shots,
     hard,
@@ -229,4 +286,15 @@ function main(argv) {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2))
 
-module.exports = { verify, parseArgs, TOP_FIELDS, SCENE_FIELDS, SHOT_FIELDS, CUT_FIELDS }
+module.exports = {
+  verify,
+  parseArgs,
+  TOP_FIELDS,
+  SCENE_FIELDS,
+  SHOT_FIELDS,
+  CUT_FIELDS,
+  SHOT_FIELD_HINT,
+  MANY_SHOTS,
+  MIN_WORDS_PER_SHOT,
+  MAX_WORDS_PER_SHOT,
+}

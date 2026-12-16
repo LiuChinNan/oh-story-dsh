@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/json-schema.js"));
 
 const schema = JSON.parse(readFileSync(
-  resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/storyboard.schema.json"),
+  resolve("packages/knowledge/oh-story/shared/references/data/storyboard.schema.json"),
   "utf8"
 ));
 const refs = {

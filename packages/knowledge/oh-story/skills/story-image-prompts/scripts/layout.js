@@ -237,9 +237,9 @@ function specName(kind, language, number) {
     return language === 'en' ? 'ch-' + pad(number, 3) + '.md' : '第' + pad(number, 3) + '章.md';
   }
   if (kind === 'storyboard') {
-    if (language === 'en') return 'storyboard-' + pad(number, 3) + '.md';
+    if (language === 'en') return 'storyboard-' + pad(number, 3) + '.json';
     const stem = language === 'zh-TW' ? '分鏡_第' : '分镜_第';
-    return stem + pad(number, 3) + '章.md';
+    return stem + pad(number, 3) + '章.json';
   }
   const entry = SPEC_FILES[kind];
   if (!entry) throw new Error('unknown spec file kind: ' + kind);
@@ -267,8 +267,8 @@ function specNameCandidates(kind, value) {
     return [specName('record', 'en', value), specName('record', 'zh-CN', value), '第' + value + '章.md', 'ch-' + value + '.md'];
   }
   if (kind === 'storyboard') {
-    return [specName('storyboard', 'en', value), specName('storyboard', 'zh-CN', value), specName('storyboard', 'zh-TW', value),
-      '分镜_第' + pad(value, 3) + '章.md', '分鏡_第' + pad(value, 3) + '章.md'];
+    // 分鏡是 JSON 文件：不保留 .md 讀取名單，也不做 Markdown 相容層。
+    return [specName('storyboard', 'en', value), specName('storyboard', 'zh-CN', value), specName('storyboard', 'zh-TW', value)];
   }
   const entry = SPEC_FILES[kind];
   return [entry.names.en, entry.names['zh-TW'], entry.names['zh-CN']];
