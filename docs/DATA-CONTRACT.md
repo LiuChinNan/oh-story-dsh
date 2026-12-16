@@ -33,7 +33,10 @@
 - 一個概念一個詞；同義詞不算命名。
 - x-tag 身分：`XTagId` 是 16 位小寫十六進位；跨檔引用用 x-tag id，不用檔名或顯示名。邏輯參照一律是 `Ref` 字串（`<kind>:<id>`，id 不可省略）；只有提案的目標是 `{kind, id}`（`Proposal.Target`，指向整份文件時 id 為 null），它不是 core 的通用型別。
 - 實體與詞彙分開：角色、派閥、場景、道具、文件這類實體的 `id` 是 x-tag，另有一個可讀的 `slug` 當檔名與顯示；特質、技能、慾望、親密 profile、事件模板、物種這類詞彙的 `id` 是 slug。欄位名照這個規則：`*_id` 指向實體，`*_slug` 指向詞彙。
-- 值為 x-tag 的欄位，鍵名必須是 id 或以 _id 結尾（例如 holder_ids、hidden_from_ids、item_id）；值為 slug 的欄位用 _slug 結尾。
+- 值為 x-tag 的欄位，鍵名必須是 id 或以 _id 結尾（例如 holder_ids、hidden_from_ids、item_id）；值為 slug 的欄位用 _slug 結尾。這是單向規則：`_id` 也允許存 `Ref`（複合身分），但存 slug 的欄位不得叫 `_id`。
+- 複數欄位（`*_ids`、`*_slugs`、`*_refs`）的元素遵守同一條規則，不因為是陣列就放寬。
+- 同一個概念在每份文件要用同一種身分表示。做不到時，用概念限定欄位名（例如 `plot_event_ref`、`history_event_slug`），不要讓同一個名字在不同文件承載不同身分。
+- 裸 `id` 只表示「所在物件自己的身分」，不表示指向別的物件。指向別的物件時一律加目標名。
 - x-tag 由 `x-tag.js` 的 `mintXTag(keyPath, slug)` 產生：種子是 `<JSON key path>$<slug>`，取 MD5 前 16 位小寫十六進位；撞號時以 `#2`、`#3` 重鑄。同一個 key path 與 slug 永遠得到同一個 id。
 
 歷史例外：`story-sim` 曾用 camelCase 並以 `x-naming-exception` 豁免。現已全部改成 snake_case，`$` 前綴的 Markdown bridge 鍵也改成 `md_*`，沒有命名例外。

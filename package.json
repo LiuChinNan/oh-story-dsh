@@ -76,6 +76,7 @@
     "test:presets": "node --test scripts/tests/presets.test.mjs",
     "audit:naming": "node scripts/audit-schema-naming.mjs",
     "audit:naming:json": "node scripts/audit-schema-naming.mjs --json",
+    "audit:naming:identities": "node scripts/audit-schema-naming.mjs --identities",
     "check:contexts": "node --test scripts/tests/context-ownership.test.mjs",
     "test:schema-consistency": "node --test scripts/tests/schema-consistency.test.mjs",
     "test:ael": "ael check --strict --depth",
