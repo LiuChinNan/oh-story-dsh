@@ -34,11 +34,22 @@ function withBook(run) {
 const BOOK = resolve("scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网");
 
 const SOURCES = {
-  "tracking/context.md": "## 當前位置\n- 第2章\n",
-  "tracking/foreshadow.md": "| ID | 內容 |\n|---|---|\n| F001 | 密信 |\n",
-  "tracking/records/ch-001.md": "# 第1章記錄\n事件。\n",
-  "tracking/characters/林晚.md": "# 林晚\n- 位置：戲台\n",
-  "tracking/timeline/作者真相.md": "| ID | 事實 |\n|---|---|\n| E001 | 失火 |\n",
+  // 遷移現在一次做完，所以這些視圖必須全部映射得到段落；映射不到的會被拒絕。
+  "tracking/context.md": "# 上下文｜當前狀態\n## 當前位置\n- 卷：第一卷\n- 場景：戲台\n",
+  "tracking/foreshadow.md": [
+    "# 伏筆當前狀態",
+    "| ID | 內容 | 埋設章 | 計劃回收章 | 狀態 | 重要度 | 最近變更章 |",
+    "|---|---|---:|---:|---|---|---:|",
+    "| F001 | 密信 | 第3章 | 第12章 | 已埋 | 高 | 第5章 |", "",
+  ].join("\n"),
+  "tracking/records/ch-001.md": "# 第001章 · 開場\n- 結果：主角入局\n",
+  "tracking/characters/林晚.md": "# 林晚｜當前狀態\n- 狀態修訂：2\n- 位置：戲台\n",
+  "tracking/timeline/作者真相.md": [
+    "# 作者真相時間線",
+    "| ID | 首次登記章 | 故事時間 | 客觀事實 | 讀者當前認知 | 揭示狀態 | 實際揭示章 |",
+    "|---|---:|---|---|---|---|---:|",
+    "| E001 | 第3章 | 第一天 | 戲台失火 | 看到火光 | 已揭示 | 第5章 |", "",
+  ].join("\n"),
 };
 
 const DOCUMENTS = {
@@ -77,10 +88,12 @@ describe("tracking structure", () => {
     ].join("\n"));
     tracking.migrateTracking(book, { apply: true });
 
+    // 遷移已經一次做完，structure 指令對既有 JSON 是冪等的 no-op。
     const rows = tracking.structureTracking(book, { targets: ["tracking-character:林晚"], apply: true });
-    assert.equal(rows[0].action, "structured");
+    assert.equal(rows[0].action, "unchanged");
 
     const document = JSON.parse(readFileSync(join(book, "tracking/characters/林晚.json"), "utf8"));
+    assert.equal(document.md_body, undefined);
     assert.equal(document.sections.identity, "剧团继承人");
     assert.equal(document.sections.location, "戏台");
     assert.equal(document.sections.goal, "拿回产权");
@@ -96,6 +109,23 @@ describe("tracking structure", () => {
     assert.deepEqual(jsonSchema.validate(schema, document, undefined, "$", { "oh-story/core/v1": core }), []);
 
     assert.equal(tracking.structureTracking(book, { targets: ["tracking-character:林晚"] })[0].action, "unchanged");
+  }));
+
+  it("structures a JSON document still carrying md_body from the old two-pass output", () => withBook((book) => {
+    // 舊兩段式留下的 JSON：md_body 還在。structure 指令仍要能把段落拆出來。
+    write(book, "tracking/characters/江晨.json", JSON.stringify({
+      schema_version: 1,
+      kind: "tracking-character",
+      id: "江晨",
+      md_body: "- 位置：後台\n",
+      sections: {},
+    }, null, 2) + "\n");
+
+    const rows = tracking.structureTracking(book, { targets: ["tracking-character:江晨"], apply: true });
+    assert.deepEqual(rows.map((row) => row.action), ["structured"]);
+    const document = JSON.parse(readFileSync(join(book, "tracking/characters/江晨.json"), "utf8"));
+    assert.equal(document.md_body, undefined);
+    assert.equal(document.sections.location, "後台");
   }));
 });
 
@@ -136,9 +166,11 @@ describe("tracking structure passes", () => {
     tracking.migrateTracking(book, { apply: true });
 
     const targets = ["tracking-context:context", "tracking-foreshadow:foreshadow", "tracking-record:1", "tracking-timeline:作者真相"];
-    assert.deepEqual(tracking.structureTracking(book, { targets, apply: true }).map((row) => row.action), ["structured", "structured", "structured", "structured"]);
+    // 遷移已經一次做完，這裡是冪等的 no-op。
+    assert.deepEqual(tracking.structureTracking(book, { targets, apply: true }).map((row) => row.action), ["unchanged", "unchanged", "unchanged", "unchanged"]);
 
     const context = JSON.parse(readFileSync(join(book, "tracking/context.json"), "utf8"));
+    assert.equal(context.md_body, undefined);
     assert.deepEqual(context.sections.position, { volume: "第一卷", scene: "戲台", story_time: "第二天" });
     assert.deepEqual(context.sections.long_term_constraints, ["不得寫死主角結局"]);
     assert.deepEqual(context.sections.recent_chapters, [{ chapter: 3, summary: "主角拿到密信" }]);
@@ -148,12 +180,14 @@ describe("tracking structure passes", () => {
     assert.deepEqual(context.sections.active_promises, ["F001｜密信｜埋第1章"]);
 
     const foreshadow = JSON.parse(readFileSync(join(book, "tracking/foreshadow.json"), "utf8"));
+    assert.equal(foreshadow.md_body, undefined);
     assert.deepEqual(foreshadow.sections.entries.F001, {
       id: "F001", summary: "密信", planted_chapter: 3, planned_resolution_chapter: 12,
       status: "已埋", importance: "高", updated_chapter: 5,
     });
 
     const record = JSON.parse(readFileSync(join(book, "tracking/records/ch-001.json"), "utf8"));
+    assert.equal(record.md_body, undefined);
     assert.equal(record.sections.title, "開場");
     assert.equal(record.sections.result, "主角入局");
     assert.deepEqual(record.sections.next_chapter_commitments, ["找兇手", "守住戲台"]);
@@ -162,6 +196,7 @@ describe("tracking structure passes", () => {
     assert.deepEqual(record.sections.constraints, ["戲台不能重建"]);
 
     const timeline = JSON.parse(readFileSync(join(book, "tracking/timeline/作者真相.json"), "utf8"));
+    assert.equal(timeline.md_body, undefined);
     assert.equal(timeline.sections.entries.E001.first_recorded_chapter, 3);
     assert.equal(timeline.sections.entries.E001.reveal_chapter, 5);
     assert.equal(timeline.sections.entries.E001.updated_chapter, 5);
@@ -203,7 +238,9 @@ describe("tracking migrate", () => {
       const document = JSON.parse(readFileSync(join(book, spec.file), "utf8"));
       assert.equal(document.kind, kind);
       assert.equal(document.id, spec.id);
-      assert.equal(document.md_body, SOURCES[spec.file.replace(/\.json$/u, ".md")]);
+      // 一次做完：不寫 md_body，段落已經在同一份 JSON 裡。
+      assert.equal(document.md_body, undefined, kind);
+      assert.ok(Object.keys(document.sections ?? {}).length >= 1, kind);
       const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", spec.schema), "utf8"));
       assert.deepEqual(jsonSchema.validate(schema, document, undefined, "$", refs), [], kind);
       assert.equal(readFileSync(join(book, spec.file.replace(/\.json$/u, ".md")), "utf8"), SOURCES[spec.file.replace(/\.json$/u, ".md")]);
@@ -213,15 +250,46 @@ describe("tracking migrate", () => {
   }));
 
   it("reports a conflict instead of overwriting", () => withBook((book) => {
-    write(book, "tracking/context.md", "第一版\n");
+    write(book, "tracking/context.md", "# 上下文｜當前狀態\n## 當前位置\n- 卷：第一卷\n");
     tracking.migrateTracking(book, { apply: true });
-    write(book, "tracking/context.md", "第二版\n");
+    write(book, "tracking/context.md", "# 上下文｜當前狀態\n## 當前位置\n- 卷：第二卷\n");
 
     assert.equal(tracking.migrateTracking(book)[0].action, "conflict");
-    assert.equal(JSON.parse(readFileSync(join(book, "tracking/context.json"), "utf8")).md_body, "第一版\n");
+    const first = JSON.parse(readFileSync(join(book, "tracking/context.json"), "utf8"));
+    assert.equal(first.md_body, undefined);
+    assert.deepEqual(first.sections.position, { volume: "第一卷" });
 
     assert.equal(tracking.migrateTracking(book, { apply: true, force: true })[0].action, "update");
-    assert.equal(JSON.parse(readFileSync(join(book, "tracking/context.json"), "utf8")).md_body, "第二版\n");
+    const second = JSON.parse(readFileSync(join(book, "tracking/context.json"), "utf8"));
+    assert.equal(second.md_body, undefined);
+    assert.deepEqual(second.sections.position, { volume: "第二卷" });
+  }));
+
+  it("refuses a view whose text maps to no section", () => withBook((book) => {
+    // 這五種 kind 的 schema 都沒有 notes 段落：寧可拒絕，也不寫出 schema 不接受的 JSON。
+    const text = "過期的視圖\n";
+    write(book, "tracking/foreshadow.md", text);
+
+    assert.throws(() => tracking.migrateTracking(book, { apply: true }), (error) => {
+      assert.match(error.message, /tracking-foreshadow/u);
+      assert.match(error.message, /tracking\/foreshadow\.md/u);
+      assert.match(error.message, /過期的視圖/u);
+      return error.name === "TrackingMigrateError";
+    });
+    assert.equal(existsSync(join(book, "tracking/foreshadow.json")), false);
+    assert.equal(readFileSync(join(book, "tracking/foreshadow.md"), "utf8"), text);
+    // 不帶 apply 也照樣檢查：不會先規劃、之後才發現寫不下去。
+    assert.throws(() => tracking.migrateTracking(book), /過期的視圖/u);
+  }));
+
+  it("truncates the reported remainder to its first 80 characters", () => withBook((book) => {
+    write(book, "tracking/foreshadow.md", "頭" + "長".repeat(200) + "尾\n");
+    assert.throws(() => tracking.migrateTracking(book), (error) => {
+      const shown = JSON.parse(/剩下：(.*)$/u.exec(error.message)[1]);
+      assert.equal(shown.length, 80);
+      assert.ok(!shown.includes("尾"));
+      return true;
+    });
   }));
 
   it("leaves views owned by the tracking commit writer to that writer", () => withBook((book) => {
@@ -229,12 +297,46 @@ describe("tracking migrate", () => {
     copyFileSync(join(BOOK, "tracking/_tracking-state.json"), join(book, "tracking/_tracking-state.json"));
     write(book, "tracking/foreshadow.md", "過期的視圖\n");
     write(book, "tracking/timeline/作者真相.md", "舊名的視圖\n");
-    write(book, "tracking/records/ch-001.md", "# 第1章記錄\n事件。\n");
+    write(book, "tracking/records/ch-001.md", "# 第001章 · 開場\n- 結果：主角入局\n");
 
     const rows = tracking.migrateTracking(book, { apply: true });
 
     assert.deepEqual(rows.map((row) => row.kind), ["tracking-record"]);
+    assert.equal(rows[0].action, "create");
     assert.equal(existsSync(join(book, "tracking/foreshadow.json")), false);
     assert.equal(readFileSync(join(book, "tracking/foreshadow.md"), "utf8"), "過期的視圖\n");
+    // 被讓給 tracking_commit 的視圖連檢查都不做，壞內容也不會讓整批失敗。
+    assert.equal(existsSync(join(book, "tracking/timeline/作者真相.json")), false);
+    const record = JSON.parse(readFileSync(join(book, "tracking/records/ch-001.json"), "utf8"));
+    assert.equal(record.md_body, undefined);
+    assert.equal(record.sections.result, "主角入局");
   }));
+
+  it("lands leftover text in notes with a blank line, never overwriting notes", () => {
+    // 今天五種視圖的 schema 都還沒有 notes 段落，所以 notes 落腳點在公開指令上不會被走到。
+    // 把結構表的 notes 能力暫時打開，測的就是 schema 補上 notes 之後的實際行為。
+    const entry = tracking.TRACKING_STRUCTURERS["tracking-character"];
+    entry.notes = true;
+    try {
+      const merged = tracking.keepAsNotes(
+        { md_body: "舊的", sections: { notes: { text: "既有的 notes。" } } },
+        "這段沒有對應段落。",
+        "tracking-character",
+      );
+      assert.equal(merged.md_body, undefined);
+      assert.equal(merged.sections.notes.text, "既有的 notes。\n\n這段沒有對應段落。");
+      assert.equal(
+        tracking.keepAsNotes({ md_body: "", sections: {} }, "這段沒有對應段落。", "tracking-character").md_body,
+        undefined,
+      );
+    } finally {
+      entry.notes = false;
+    }
+    // 沒有殘留就不該憑空生出 notes。
+    assert.deepEqual(tracking.keepAsNotes({ md_body: "舊的", sections: {} }, "", "tracking-character").sections, {});
+    // schema 沒有 notes 的 kind：文字留在 md_body，由呼叫端拒絕，不會寫出非法 JSON。
+    const refused = tracking.keepAsNotes({ md_body: "", sections: {} }, "這段沒有對應段落。", "tracking-record");
+    assert.equal(refused.sections.notes, undefined);
+    assert.equal(refused.md_body, "這段沒有對應段落。");
+  });
 });

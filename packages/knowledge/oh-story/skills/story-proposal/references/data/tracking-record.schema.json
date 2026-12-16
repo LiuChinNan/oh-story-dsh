@@ -77,6 +77,17 @@
             "type": "string"
           },
           "description": "已退場或停用的項目，保留紀錄但不再生效。"
+        },
+        "notes": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "作者留下的備註，也是未對應內容的落腳處。",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "備註原文。"
+            }
+          }
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"

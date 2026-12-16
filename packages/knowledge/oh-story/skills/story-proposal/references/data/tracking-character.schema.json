@@ -80,6 +80,17 @@
         "header": {
           "$ref": "oh-story/core/v1#/$defs/Tracking.Header",
           "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。"
+        },
+        "notes": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "作者留下的備註，也是未對應內容的落腳處。",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "備註原文。"
+            }
+          }
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"

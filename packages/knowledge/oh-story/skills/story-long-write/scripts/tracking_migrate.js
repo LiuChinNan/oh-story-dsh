@@ -5,8 +5,10 @@
  *
  * Tracking views are derived from _tracking-state.json by tracking_commit.js.
  * This script does not change the generator and does not move the ledger: it
- * writes one JSON document next to each Markdown view, preserving the whole
- * Markdown text in `body` for a later structure pass.
+ * writes one JSON document next to each Markdown view, splitting the Markdown
+ * into its declared sections in the same pass. Text that maps to no section
+ * only stays out when that kind's schema has a `notes` section; otherwise the
+ * file is refused and nothing is written.
  *
  *   tracking/context.md             -> tracking/context.json             (tracking-context)
  *   tracking/foreshadow.md          -> tracking/foreshadow.json          (tracking-foreshadow)
@@ -120,7 +122,19 @@ function migrateTracking(book, options = {}) {
       if (!match) continue;
       if (owned && match.kind !== 'tracking-record') continue;
       const target = full.slice(0, -3) + '.json';
-      const document = { schema_version: 1, kind: match.kind, id: match.id, md_body: fs.readFileSync(full, 'utf8'), sections: {} };
+      let document = { schema_version: 1, kind: match.kind, id: match.id, md_body: fs.readFileSync(full, 'utf8'), sections: {} };
+      const structurer = TRACKING_STRUCTURERS[match.kind];
+      if (structurer !== undefined) {
+        // 一次做完：段落直接在記憶體裡從原始 Markdown 拆出。
+        document = structurer.structure(document);
+        const remainder = typeof document.md_body === 'string' ? document.md_body.trim() : '';
+        if (remainder !== '') {
+          // 該 kind 的 schema 沒有 notes：宁可拒絕，也不寫出 schema 不接受的 JSON。
+          throw new TrackingMigrateError('Markdown 有映射不到段落的內容，拒絕寫入 ' + match.kind + '：'
+            + relative + ' 剩下：' + JSON.stringify(remainder.slice(0, 80)));
+        }
+        delete document.md_body;
+      }
       const targetText = JSON.stringify(document, null, 2) + '\n';
       let action = 'create';
       if (isFile(target)) action = fs.readFileSync(target, 'utf8') === targetText ? 'unchanged' : 'conflict';
@@ -185,14 +199,8 @@ function structureTrackingCharacter(document) {
     if (field !== null && field !== undefined) sections[field] = pair[2].trim();
     else if (line.trim()) remainder.push(line);
   }
-  const next = { ...document, sections };
-  const rest = remainder.join('\n').trim();
-  if (rest) next.md_body = rest;
-  else delete next.md_body;
-  return next;
+  return keepAsNotes({ ...document, sections }, remainder.join('\n').trim(), 'tracking-character');
 }
-
-const TRACKING_STRUCTURERS = { 'tracking-character': structureTrackingCharacter };
 
 function headingKey(value) {
   return String(value).replace(/[（(].*$/u, '').trim().toLowerCase();
@@ -239,12 +247,25 @@ function chapterNumber(text) {
   return match === null ? null : Number(match[1]);
 }
 
-function finish(document, sections, remainder) {
-  const next = { ...document, sections };
-  const rest = remainder.join('\n').trim();
-  if (rest) next.md_body = rest;
-  else delete next.md_body;
+/**
+ * Put text that maps to no section into sections.notes when the kind's schema
+ * has one; otherwise leave it on md_body so the caller can refuse the file.
+ * The raw Markdown body is never persisted as md_body.
+ */
+function keepAsNotes(next, rest, kind) {
+  delete next.md_body;
+  if (!rest) return next;
+  if (!allowsNotes(kind)) return { ...next, md_body: rest };
+  const previous = typeof next.sections.notes?.text === 'string' && next.sections.notes.text.trim()
+    ? next.sections.notes.text.trim() + '\n\n'
+    : '';
+  next.sections.notes = { text: (previous + rest).trim() };
   return next;
+}
+
+function finish(document, sections, remainder, kind) {
+  const next = { ...document, sections };
+  return keepAsNotes(next, remainder.join('\n').trim(), kind);
 }
 
 /** Absorb a prelude metadata line into `meta`; returns true when it did. */
@@ -340,7 +361,7 @@ function structureTrackingContext(document) {
       }
     }
   }
-  return finish(document, sections, remainder);
+  return finish(document, sections, remainder, 'tracking-context');
 }
 
 function structureTrackingForeshadow(document) {
@@ -389,7 +410,7 @@ function structureTrackingForeshadow(document) {
   if (sections.meta !== undefined && sections.header === undefined) sections.header = sections.meta;
   delete sections.meta;
   if (Object.keys(meta).length) sections.header = meta;
-  return finish(document, sections, remainder);
+  return finish(document, sections, remainder, 'tracking-foreshadow');
 }
 
 function structureTrackingRecord(document) {
@@ -432,7 +453,7 @@ function structureTrackingRecord(document) {
       remainder.push(line);
     }
   }
-  return finish(document, sections, remainder);
+  return finish(document, sections, remainder, 'tracking-record');
 }
 
 function structureTrackingTimeline(document) {
@@ -504,13 +525,27 @@ function structureTrackingTimeline(document) {
   if (sections.meta !== undefined && sections.header === undefined) sections.header = sections.meta;
   delete sections.meta;
   if (Object.keys(meta).length) sections.header = meta;
-  return finish(document, sections, remainder);
+  return finish(document, sections, remainder, 'tracking-timeline');
 }
 
-TRACKING_STRUCTURERS['tracking-context'] = structureTrackingContext;
-TRACKING_STRUCTURERS['tracking-foreshadow'] = structureTrackingForeshadow;
-TRACKING_STRUCTURERS['tracking-record'] = structureTrackingRecord;
-TRACKING_STRUCTURERS['tracking-timeline'] = structureTrackingTimeline;
+/**
+ * One table for both passes: the function that splits a view's Markdown into
+ * its sections, and whether that kind's schema has a `notes` section that text
+ * with no matching section may land in. A kind listed as false is refused
+ * instead of written, so the writer never emits schema-invalid JSON.
+ * Keep this in step with each kind's schema under references/data/.
+ */
+const TRACKING_STRUCTURERS = {
+  'tracking-character': { structure: structureTrackingCharacter, notes: false },
+  'tracking-context': { structure: structureTrackingContext, notes: false },
+  'tracking-foreshadow': { structure: structureTrackingForeshadow, notes: false },
+  'tracking-record': { structure: structureTrackingRecord, notes: false },
+  'tracking-timeline': { structure: structureTrackingTimeline, notes: false },
+};
+
+function allowsNotes(kind) {
+  return TRACKING_STRUCTURERS[kind]?.notes === true;
+}
 
 function findRecordJson(layout, id) {
   const dir = layout.dir('tracking.records');
@@ -559,7 +594,7 @@ function structureTracking(book, options = {}) {
     } catch (error) {
       throw new TrackingMigrateError('視圖文件不是合法 JSON：' + layout.rel(file) + '（' + error.message + '）');
     }
-    const text = JSON.stringify(TRACKING_STRUCTURERS[kind](document), null, 2) + '\n';
+    const text = JSON.stringify(TRACKING_STRUCTURERS[kind].structure(document), null, 2) + '\n';
     const changed = fs.readFileSync(file, 'utf8') !== text;
     if (options.apply === true && changed) fsSafe.writeAtomic(file, text);
     rows.push({ target, action: changed ? 'structured' : 'unchanged', path: layout.rel(file) });
@@ -661,7 +696,9 @@ module.exports = {
   SCHEMA,
   TrackingMigrateError,
   UsageError,
+  TRACKING_STRUCTURERS,
   hasTrackingLedger,
+  keepAsNotes,
   main,
   matchView,
   migrateTracking,
