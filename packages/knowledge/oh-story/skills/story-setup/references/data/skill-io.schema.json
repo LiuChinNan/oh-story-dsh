@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/skill-io/v1",
+  "title": "Oh Story skill input/output envelope",
+  "description": "所有 *-input 與 *-output 薄文件共用的封套片段。schema_version、kind 與 required 留在各薄文件的 top-level，讓工具能逐檔看到 kind 與封套欄位；這裡只放與 kind 無關的共有欄位。欄位定義與描述逐字取自原本的 18 份共同封套，不改變任何契約。",
+  "$defs": {
+    "InputCommon": {
+      "type": "object",
+      "x-fragment": true,
+      "description": "輸入封套的共用欄位：request 之外的 book 與 args。request 由薄文件自己宣告（required）。",
+      "properties": {
+        "book": {
+          "type": "string",
+          "description": "書的目錄，通常是工作區內的相對或絕對路徑。"
+        },
+        "args": {
+          "type": "object",
+          "description": "這個 skill 專屬的參數，放在通用欄位之外。"
+        }
+      }
+    },
+    "OutputCommon": {
+      "type": "object",
+      "x-fragment": true,
+      "description": "輸出封套的共用欄位：run_status 與 summary 之外的可選回傳。run_status、summary 由薄文件自己宣告（required）。",
+      "properties": {
+        "proposal_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "提案的 id；作者接受或否決的對象。"
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Question"
+          },
+          "description": "需要作者回答的問題清單，每一項都要能單獨回答。"
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "這次產生的檔案或產物路徑。"
+        }
+      }
+    }
+  }
+}

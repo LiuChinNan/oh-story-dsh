@@ -3,7 +3,6 @@
   "$id": "oh-story/story-assets-output/v1",
   "title": "story-assets output",
   "type": "object",
-  "additionalProperties": false,
   "required": [
     "schema_version",
     "kind",
@@ -32,25 +31,12 @@
       "type": "string",
       "minLength": 1,
       "description": "短摘述，是可重讀的壓縮，不是原文。"
-    },
-    "proposal_id": {
-      "type": "string",
-      "minLength": 1,
-      "description": "提案的 id；作者接受或否決的對象。"
-    },
-    "questions": {
-      "type": "array",
-      "items": {
-        "$ref": "oh-story/core/v1#/$defs/Question"
-      },
-      "description": "需要作者回答的問題清單，每一項都要能單獨回答。"
-    },
-    "artifacts": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "這次產生的檔案或產物路徑。"
     }
-  }
+  },
+  "allOf": [
+    {
+      "$ref": "oh-story/skill-io/v1#/$defs/OutputCommon"
+    }
+  ],
+  "unevaluatedProperties": false
 }

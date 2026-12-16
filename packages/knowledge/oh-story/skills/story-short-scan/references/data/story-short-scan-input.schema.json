@@ -3,7 +3,6 @@
   "$id": "oh-story/story-short-scan-input/v1",
   "title": "story-short-scan input",
   "type": "object",
-  "additionalProperties": false,
   "required": [
     "schema_version",
     "kind",
@@ -22,14 +21,12 @@
       "type": "string",
       "minLength": 1,
       "description": "作者這次要完成的事，一句話或一段需求。"
-    },
-    "book": {
-      "type": "string",
-      "description": "書的目錄，通常是工作區內的相對或絕對路徑。"
-    },
-    "args": {
-      "type": "object",
-      "description": "這個 skill 專屬的參數，放在通用欄位之外。"
     }
-  }
+  },
+  "allOf": [
+    {
+      "$ref": "oh-story/skill-io/v1#/$defs/InputCommon"
+    }
+  ],
+  "unevaluatedProperties": false
 }
