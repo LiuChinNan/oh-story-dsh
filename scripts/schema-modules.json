@@ -148,7 +148,6 @@
       "Conditions",
       "Scale",
       "Effects",
-      "Beat.Rejection",
       "Catalog.TraitsDocument",
       "Catalog.SkillsDocument",
       "Catalog.EventsDocument",
@@ -166,6 +165,7 @@
     "narrative": [
       "Thread",
       "Promise.Thread",
+      "Beat.Rejection",
       "Chapter.Recent",
       "Chapter.Ref",
       "Chapter.OptionalRef",

@@ -42,7 +42,6 @@ Review 與 shared 是支援性 context，不屬於任何一個家族：
 
 劃分已一對一，剩下的都是具體概念的待辦，不再是混合 module：
 
-- `Beat.Rejection` 仍登記在 simulation module。節拍的否決是戲劇概念，語意上屬 narrative；尚未搬移，所以 context 視圖目前把它呈現成模擬詞彙。
 - `Character.Profile` 仍複合 `Review`：`packages/knowledge/oh-story/shared/references/data/core.schema.json` 裡 `Character.Profile` 的 `sections.review` 是 `$ref`，指向 review module 的 `Review`。fiction 的角色卡直接組合 review 的帳本契約，保留或拆開都還沒有決定；動它之前要先確認 `scripts/tests/module-edges.test.mjs`（kernel 無外向邊、模組圖無環）仍然通過。
 
 每項改動的步驟相同：先改 `scripts/schema-modules.json` 的 ownership，跑 `pnpm check:modules` 確認邊界仍合法，再同步 `contexts` 區。
