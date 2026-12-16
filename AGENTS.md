@@ -3,6 +3,7 @@
 oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh-story/dsh`（`packages/dsh-plugin`），给 DSH Web 加小说创作工作台。Agent、会话、模型与权限归 DSH，插件只加 Skills、Roles、项目文件协议和界面；归属边界见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。环境、测试分层与 CI 见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
 
 ##
+
 * 本 repo 是 forked DSH Web 加小说创作工作台，是小說 AI genernator。
 * 所以要有小說基本設定類的 class:
    * World Setting, Specics, Charactor, Faction, Items (Scene)
@@ -10,10 +11,68 @@ oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh
    * Outline-Volume%d, Outline-Vol%d-Beat, Outline-Vol%d-Cut, Outline-Vol%d-Chapter%d,
    * Snapshot-Vol%d-World, Snapshot-Vol%d-Character,
      Snapshot-Vol%d-Faction
-* 我又引入 ck3 like, trait/skill/event attribue
-* 我又引入 R-18 Jananese noval ERO scenes,
-* 我又引入 ck3 tracking state 來記錄變化
-* 我又引入 AI native proposal from concept and accept, reject.
+* 引入 ck3 like, trait/skill/event attribue
+* 引入 R-18 Jananese noval ERO scenes,
+* 引入 ck3 tracking state 來記錄變化
+* 引入 AI native proposal from concept and accept, reject.
+* 從 R-18 帶進來，又精簡掉的表，都要留在現在的欄位，變成 attriubute 當 example enums 
+
+現有 10 個 module：
+- Fiction：character、social、world。
+- Narrative：narrative。
+- Simulation：simulation。
+- Intimacy：intimacy。
+- Tracking：tracking。
+- Review：review。
+- Shared：kernel、document（改名 registry）。
+
+## Current State
+
+這不是一個有 SQL 資料庫與 HTTP API 的服務。它的基底是：DSH 主機與插件 UI、`story-*` skills、書內 Markdown 正文、其餘一律 JSON 的書內產物、JSON Schema 契約，以及跑在 host workspace 的 scripts。所以通用架構題裡的每個名詞要換算：
+
+- Database schema → 書內 JSON artifact schema 與 `core.schema.json` 的 `$defs`。
+- API design → skill 的 input/output JSON 封套與 CLI script 參數（如 `story-sim.js snapshot`）。
+- Caching → 可重建的 projection：`Character.State`、`Timeline`、`context.md`、知識報告。
+- Scaling bottleneck → 不是 QPS，而是 context window 與每章要讀多少檔案。
+
+我不會為了套模板而憑空生出資料庫或 Web API；那會是另一套系統。
+
+---
+
+### 1. 架構摘要
+
+分層:
+
+1. **Host 層**：DSH Web 提供 agent、session、model、permission。這一層不屬於本 repo。
+2. **Plugin 層**：`packages/dsh-plugin`，只加 Skills、Roles、專案檔案協定與工作台 UI；邊界由 `pnpm dsh:boundary` 看守。
+3. **Skill 層**：`packages/knowledge/oh-story/skills/story-*`。每個 skill 是一個資料夾，含 `SKILL.md`、`references/`、可獨立執行的 scripts。
+4. **契約層**：`shared/references/data/core.schema.json`（153 個 `$defs`）加上各 skill 的 thin 文件 schema。這是全系統的型別權威。
+5. **執行層**：`shared/scripts/`（`tracking_commit.js`、`json-schema.js`、`adult.js`、`fs-safe.js`）與各 skill 的 script 副本。
+6. **資料層**：書目錄。章節正文是 Markdown；settings、tracking、catalog、candidate 都是 JSON。
+
+資料流:
+
+- **寫作**：作者需求 → skill → 大綱／章卡 → 正文 Markdown → 去 AI 味 → 落盤。
+- **追蹤**：章節事件 → `Character.Delta` 或 `Settings.LogEntry` → `tracking_commit.js` 原子寫入 → `_tracking-state.json` 主帳 → `context.md` 等固定視圖。
+- **模擬**：`catalog`（trait/skill/event/scale）＋ 角色 State → `story-sim` 解 effects → 更新 State 或排程。
+- **設定**：章節內容 → `ReverseSettings.Draft` → 候選 `Candidate.Document` → accept/reject → 正式 settings 與 `accepted_pool`；被否決的候選保留原文與理由，下次生成前注入。
+- **投影**：`Timeline` 由 settings log 聚合；`Character.State` 由 Profile 加 Delta 重播；`Snapshot-Vol%d-*` 是某個 subject 在卷邊界的 State。
+
+你要的類別清單對到哪裡:
+
+- World Setting → `world.schema.json` 的 `World.*`（只在 story-proposal 層，core 沒有 `World` root）。
+- Specics → `Species`（core）＋ `Catalog.SpeciesDocument`＋ `story-sim/species.json`。
+- Charactor → `Character.Profile`（canon）與 `Character.State`（投影）。
+- Faction → `Faction`＋`Faction.Role`／`StanceValue`／`Title`；`grants_traits` 是 trait 來源。
+- Items (Scene) → `Item` 與 `Place`。
+- Outline-Volume%d → `Volume.Plan`（12 格）與 `Volume.Slot`。
+- Outline-Vol%d-Beat → `ChapterCard.Beat`（proposal）；core 只有 `Beat.Rejection`。
+- Outline-Vol%d-Cut → **目前沒有對應 class**。
+- Outline-Vol%d-Chapter%d → `chapter-card` 與 `Chapter.Time`／`Chapter.Ref`。
+- Snapshot-Vol%d-World／Character／Faction → 只有 Character 有可重建的 State；World 與 Faction 快照沒有型別。
+
+
+
 
 ## 知识资产
 
@@ -76,6 +135,18 @@ oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh
 - 全部適合的 skills：能用的技能先用，不要憑記憶硬做。
 
 Stick following `story-*` skill and it's reference file spec, especially `story-setup/**` skill and `story-long-write/**` skill and their reference file spec.
+
+
+六、命名的四層決策程序
+* nameing (json class, fields, file name) should following `simple-english` skill with 戲劇編劇學 > R-18 Janapes novel (ERO, Hentai, Adult scene) > CK3 (Policis, Alliense) segmatic meanings.
+
+* 依 simple-english 與你給的優先序，每當要取一個新名字，依序問：
+1. 這是身分嗎？是就用 Ref／XTagId，欄位以 `_id` 結尾；是詞彙就用 slug，欄位以 `_slug` 結尾。身分先於語意。
+2. 這個概念在戲裡是什麼？用戲劇詞：`want`、`need`、`obstacle`、`stakes`、`turn`、`reveal`、`beat`、`payoff`。
+3. 它涉及成人內容嗎？用 R-18 的詞：`consent`、`intensity`、`sensitivity`、`limit`、`aftercare`、`climax`、`warnings`。日文只放顯示名，id 仍是英文。
+4. 需要 CK3 的資料語法嗎？只借形狀：id 指向 `catalog`、封閉 `enum`、純量 `map`、`holder`、`scope`、`trigger`／`effect` 分離。不要把 `sim`、`game`、`modifier` 這種引擎詞放進共用名稱。
+
+- 好的例子：`Character`.`Wish`（戲劇）、`Intimacy`.`Layers`（R-18）、`Faction`.`grants_traits`（CK3 形狀）、`Knowledge`.`Belief`（戲劇＋認知）。
 
 
 ## 共用紀律
@@ -178,6 +249,12 @@ Stick following `story-*` skill and it's reference file spec, especially `story-
 - 來源、vendor 參考與 TDD 清單見 `.agents/notes/proposed/architecture/2026-12-10-story-sim-port.md`。
 - 輕量原則：CK3 只作鍵名參考，不引入遊戲資料庫，不做回合模擬或勝負判定；數值只影響提示與排序。
 - 安全邊界：涉及親密的角色一律成年，由 linter 硬擋，不只靠提示詞。
+
+- Vendor projects:
+  - Upsteam repo: `../github.ai.novel.dsh.oh-story-dsh`
+  - Proposal concept repo: `../github.ai.novel.novel-studio/`
+  - CK3 Mod trait base: `/Volumes/GameISO_2/SteamGame/CK3/Mod/game/`
+  - Large but draft noval example book (pure md): `../github.work.novel.antqueen_2029/`
 
 Per session to ask me to allow:
 - you can start one and only one @fixer with `strata-win/local` model, not `strata/local` anymore to help you implement. and watch it to continue dispatch jobs after it previous job done. don't make it stop.
