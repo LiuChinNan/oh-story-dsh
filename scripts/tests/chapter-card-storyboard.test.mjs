@@ -47,3 +47,31 @@ describe("chapter card storyboard reference", () => {
     }
   });
 });
+
+const withCast = (cast) => ({ schema_version: 1, kind: "chapter-card", id: "1", sections: { cast } });
+
+describe("chapter card cast names characters by reference", () => {
+  it("accepts character refs, and an empty list is still allowed", () => {
+    assert.deepEqual(errorsOf(withCast([])), []);
+    assert.deepEqual(errorsOf(withCast(["character:aya"])), []);
+    assert.deepEqual(errorsOf(withCast(["character:aya", "character:mayo"])), []);
+  });
+
+  it("rejects a bare name, so the card and the storyboard can be compared", () => {
+    for (const cast of [["aya"], ["aya", "character:mayo"], [""], ["character:"], ["character:aya a"], [null]]) {
+      assert.ok(errorsOf(withCast(cast)).length > 0, JSON.stringify(cast));
+    }
+  });
+
+  it("uses the same reference type as the storyboard scene roster", () => {
+    const storyboard = JSON.parse(readFileSync(
+      resolve("packages/knowledge/oh-story/shared/references/data/storyboard.schema.json"),
+      "utf8"
+    ));
+    assert.equal(
+      card.properties.sections.properties.cast.items.$ref,
+      storyboard.$defs["Storyboard.Scene"].properties.present_ids.items.$ref,
+      "cast 與 present_ids 必須是同一种身分型別，兩邊的名單才能比對",
+    );
+  });
+});

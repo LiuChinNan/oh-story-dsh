@@ -417,6 +417,21 @@ function bulletLines(lines) {
   return lines.map((line) => /^\s*[-*]\s*(.+)$/u.exec(line)?.[1].trim()).filter(Boolean);
 }
 
+/**
+ * cast 是角色清單，不是自由文字：每一筆都是 core 的 `Ref`（`character:<slug>`），
+ * 與場景計畫的 viewpoint_id、分鏡場景的 present_ids 用同一種邏輯身分，兩邊的名單才能比對。
+ * 來源已經帶前綴時不重複加，所以重跑不會變成 character:character:。
+ */
+function characterRef(name) {
+  const value = String(name).trim();
+  if (!value) return null;
+  return value.startsWith('character:') ? value : 'character:' + value;
+}
+
+function characterRefs(names) {
+  return names.map(characterRef).filter(Boolean);
+}
+
 function firstLine(text) {
   return text.split(/\r?\n/u).find((line) => line.trim())?.trim() ?? '';
 }
@@ -529,7 +544,7 @@ function absorbCardLine(line, sections) {
   } else if (key === 'word_basis') {
     if (value) sections.word_basis = value;
   } else if (key === 'cast') {
-    if (value) sections.cast = [...(sections.cast ?? []), ...value.split(/[、,，]/u).map((item) => item.trim()).filter(Boolean)];
+    if (value) sections.cast = [...(sections.cast ?? []), ...characterRefs(value.split(/[、,，]/u))];
   } else if (key === 'word_range') {
     const range = /(\d+)\s*[-–~到]\s*(\d+)/u.exec(value);
     const single = /(\d+)/u.exec(value);
@@ -598,9 +613,9 @@ function structureChapterCard(document) {
       const events = bulletLines(section.lines);
       sections.core_events = events.length ? events : (text ? [text] : []);
     } else if (key === 'cast') {
-      const cast = bulletLines(section.lines);
+      const cast = characterRefs(bulletLines(section.lines));
       if (cast.length) sections.cast = [...(sections.cast ?? []), ...cast];
-      else if (text) sections.cast = [...(sections.cast ?? []), ...text.split(/[、,，]/u).map((item) => item.trim()).filter(Boolean)];
+      else if (text) sections.cast = [...(sections.cast ?? []), ...characterRefs(text.split(/[、,，]/u))];
     } else if (text) {
       remainder.push(section.heading === null ? text : '## ' + section.heading + '\n' + text);
     }

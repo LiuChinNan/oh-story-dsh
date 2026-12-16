@@ -283,6 +283,23 @@ describe("outline migrate", () => {
     assert.ok(card.sections.notes.text.includes("- 目的： 站穩位置"));
   }));
 
+  it("migrates a cast heading into character references", () => withBook((book) => {
+    // `cast` 是角色清單，所以遷移出来的名字要写成 `character:<名字>`，
+    // 與分鏡場景的 present_ids 用同一種邏輯身分；只有已带前綴的值不重複加。
+    write(book, "outline/chapter-001.md", [
+      "## 本章目標", "拿到密信。",
+      "## 出場角色", "- 江晨", "- 周薄森", "",
+    ].join("\n"));
+
+    assert.deepEqual(outline.migrateOutline(book, { apply: true }).map((row) => row.action), ["create"]);
+    const card = JSON.parse(readFileSync(join(book, "outline/chapter-001.json"), "utf8"));
+    assert.deepEqual(card.sections.cast, ["character:江晨", "character:周薄森"]);
+
+    const core = JSON.parse(readFileSync(join(resolve("packages/knowledge/oh-story"), "shared", "references", "data", "core.schema.json"), "utf8"));
+    const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "chapter-card.schema.json"), "utf8"));
+    assert.deepEqual(jsonSchema.validate(schema, card, undefined, "$", { "oh-story/core/v1": core }), []);
+  }));
+
   it("checks every document even without apply", () => withBook((book) => {
     // 沒有 apply 也照樣跑結構函式與段落檢查：不會先規劃、之後才發現寫不下去。
     write(book, "outline/volume-01.md", "## 章節範圍\n第 1–10 章\n");
