@@ -5,18 +5,18 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 
 /**
- * Companion to context-ownership.test.mjs: the ownership map says who owns each
+ * Companion to module-ownership.test.mjs: the ownership map says who owns each
  * core $defs; this test checks the dependency graph that ownership implies.
  * Every `#/$defs/<Name>` (and its absolute `oh-story/core/v1#/$defs/<Name>`
  * spelling, which resolves to the same document) whose target belongs to a
- * different context becomes one edge (source context -> target context).
+ * different module becomes one edge (source module -> target module).
  * Invariants: every referenced $defs has an owner, `kernel` has no outgoing
- * edge (it is the sink every context may depend on), and the context graph
+ * edge (it is the sink every module may depend on), and the module graph
  * has no cycle.
  */
 
 const root = resolve(import.meta.dirname, "..", "..");
-const map = JSON.parse(readFileSync(join(root, "scripts/schema-contexts.json"), "utf8"));
+const map = JSON.parse(readFileSync(join(root, "scripts/schema-modules.json"), "utf8"));
 const core = JSON.parse(
   readFileSync(join(root, "packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8")
 );
@@ -26,8 +26,8 @@ const SELF_ID = core.$id ?? "oh-story/core/v1";
 
 function ownerByName() {
   const owners = new Map();
-  for (const [context, names] of Object.entries(map.ownership)) {
-    for (const name of names) owners.set(name, context);
+  for (const [moduleName, names] of Object.entries(map.ownership)) {
+    for (const name of names) owners.set(name, moduleName);
   }
   return owners;
 }
@@ -64,7 +64,7 @@ function collectRefs(node, out) {
 }
 
 /**
- * Build context-level edges from core $defs references.
+ * Build module-level edges from core $defs references.
  * Returns { edges: Map<"src->dst", {count, examples:Set}>, unowned: [{from, to}], unknown: [...] }.
  */
 function buildGraph() {
@@ -74,7 +74,7 @@ function buildGraph() {
   for (const [fromDef, body] of Object.entries(definitions)) {
     const refs = [];
     collectRefs(body, refs);
-    const fromCtx = owners.get(fromDef); // may be undefined; ownership test covers that
+    const fromMod = owners.get(fromDef); // may be undefined; ownership test covers that
     for (const ref of refs) {
       const hash = ref.indexOf("#");
       const idPart = hash === -1 ? ref : ref.slice(0, hash);
@@ -86,16 +86,16 @@ function buildGraph() {
         unknown.push({ from: fromDef, to: toDef });
         continue;
       }
-      const toCtx = owners.get(toDef);
-      if (toCtx === undefined) {
+      const toMod = owners.get(toDef);
+      if (toMod === undefined) {
         unowned.push({ from: fromDef, to: toDef });
         continue;
       }
-      if (fromCtx === undefined || fromCtx === toCtx) continue; // no context edge
-      const key = `${fromCtx}->${toCtx}`;
+      if (fromMod === undefined || fromMod === toMod) continue; // no module edge
+      const key = `${fromMod}->${toMod}`;
       let edge = edges.get(key);
       if (!edge) {
-        edge = { from: fromCtx, to: toCtx, count: 0, examples: new Set() };
+        edge = { from: fromMod, to: toMod, count: 0, examples: new Set() };
         edges.set(key, edge);
       }
       edge.count += 1;
@@ -108,18 +108,18 @@ function buildGraph() {
 const { edges, unowned, unknown } = buildGraph();
 
 function printEdgeMatrix() {
-  console.log("context edge matrix (source -> target, ref count, example defs):");
+  console.log("module edge matrix (source -> target, ref count, example defs):");
   const sorted = [...edges.values()].sort(
     (a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to)
   );
-  if (sorted.length === 0) console.log("  (no cross-context edges)");
+  if (sorted.length === 0) console.log("  (no cross-module edges)");
   for (const edge of sorted) {
     console.log(`  ${edge.from} -> ${edge.to}: ${edge.count} [${[...edge.examples].join("; ")}]`);
   }
 }
 printEdgeMatrix();
 
-test("every referenced $defs has a context owner", () => {
+test("every referenced $defs has a module owner", () => {
   assert.deepEqual(
     unknown.map((e) => `${e.from} -> ${e.to}`),
     [],
@@ -128,24 +128,24 @@ test("every referenced $defs has a context owner", () => {
   assert.deepEqual(
     unowned.map((e) => `${e.from} -> ${e.to}`),
     [],
-    "referenced $defs without an owner in schema-contexts.json"
+    "referenced $defs without an owner in schema-modules.json"
   );
 });
 
-test("kernel has no outgoing context edge", () => {
+test("kernel has no outgoing module edge", () => {
   const outgoing = [...edges.values()]
     .filter((edge) => edge.from === "kernel")
     .map((edge) => `${edge.from} -> ${edge.to} [${[...edge.examples].join("; ")}]`);
-  assert.deepEqual(outgoing, [], "kernel definitions must not reference other contexts");
+  assert.deepEqual(outgoing, [], "kernel definitions must not reference other modules");
 });
 
-test("the context dependency graph has no cycle", () => {
+test("the module dependency graph has no cycle", () => {
   const adjacency = new Map();
-  for (const context of map.contexts) adjacency.set(context, []);
+  for (const moduleName of map.modules) adjacency.set(moduleName, []);
   for (const edge of edges.values()) adjacency.get(edge.from).push(edge.to);
 
   const WHITE = 0, GRAY = 1, BLACK = 2;
-  const color = new Map(map.contexts.map((c) => [c, WHITE]));
+  const color = new Map(map.modules.map((moduleName) => [moduleName, WHITE]));
   const cycles = [];
 
   function dfs(node, stack) {
@@ -163,8 +163,8 @@ test("the context dependency graph has no cycle", () => {
     color.set(node, BLACK);
   }
 
-  for (const context of map.contexts) {
-    if (color.get(context) === WHITE) dfs(context, []);
+  for (const moduleName of map.modules) {
+    if (color.get(moduleName) === WHITE) dfs(moduleName, []);
   }
-  assert.deepEqual(cycles, [], "cycle detected in the context dependency graph");
+  assert.deepEqual(cycles, [], "cycle detected in the module dependency graph");
 });

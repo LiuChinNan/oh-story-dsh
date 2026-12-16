@@ -30,6 +30,7 @@
 - 持久化欄位：`snake_case`。
 - `kind` 值：`kebab-case`。
 - JSON Schema 的 `$defs`：`PascalCase`，可帶一個 scope，寫成 `<Scope>.<Local>`（例如 `Character.Profile`、`Faction.Title`）。scope 是擁有該概念的領域或文件 kind，local 是概念本身；同一個概念只有一個全名。
+- 新的共享概念只有在「只依賴 kernel、且被三個以上模組使用」時才進 kernel；否則成立具名共享模組（例如 review），不要為了讓 kernel 是 sink 而把東西塞進 kernel。模組歸屬登記在 `scripts/schema-modules.json`（那是 schema 模組歸屬表，不是 DDD 的 bounded context），由 `pnpm check:modules` 檢查每個 `$defs` 恰好一個 owner，`node --test scripts/tests/module-edges.test.mjs` 檢查 kernel 沒有外向邊、模組圖沒有環。
 - 一個概念一個詞；同義詞不算命名。
 - x-tag 身分：`XTagId` 是 16 位小寫十六進位；跨檔引用用 x-tag id，不用檔名或顯示名。邏輯參照一律是 `Ref` 字串（`<kind>:<id>`，id 不可省略）；只有提案的目標是 `{kind, id}`（`Proposal.Target`，指向整份文件時 id 為 null），它不是 core 的通用型別。
 - 實體與詞彙分開：角色、派閥、場景、道具、文件這類實體的 `id` 是 x-tag，另有一個可讀的 `slug` 當檔名與顯示；特質、技能、慾望、親密 profile、事件模板、物種這類詞彙的 `id` 是 slug。欄位名照這個規則：`*_id` 指向實體，`*_slug` 指向詞彙。
