@@ -69,10 +69,39 @@ describe("volume outline keeps only weak links to sequences", () => {
   it("the fields the cut had now live in the sequence", () => {
     const sequence = read("packages/knowledge/oh-story/skills/story-proposal/references/data/sequence.schema.json");
     const scene = sequence.$defs["Sequence.Scene"];
-    for (const name of ["id", "chapter", "order", "summary", "beat_ids", "scene_id", "viewpoint_id", "place_id", "time_span", "snapshot_query", "intimate_plan", "rejection"]) {
+    for (const name of ["id", "chapter", "order", "summary", "beat_ids", "scene_id", "viewpoint_id", "place_slug", "time_span", "snapshot_query", "intimate_plan", "rejection"]) {
       assert.ok(scene.properties[name] !== undefined, "Scene 少了 " + name);
     }
     // 卷不重複這些欄位：弱連結只有 id。
     assert.deepEqual(Object.keys(schema.properties.sections.properties).filter((name) => name.includes("cut")), []);
+  });
+});
+
+/**
+ * 事件池只有一份 schema：VolumeOutline.EventSlot 已併入 core 的 Volume.Slot。
+ */
+describe("event slots use the one Volume.Slot schema", () => {
+  it("references Volume.Slot and no longer defines its own slot", () => {
+    assert.equal(schema.$defs["VolumeOutline.EventSlot"], undefined);
+    assert.equal(
+      schema.properties.sections.properties.event_slots.items.$ref,
+      "oh-story/core/v1#/$defs/Volume.Slot"
+    );
+  });
+
+  it("accepts a slot and rejects a field the merged schema does not have", () => {
+    const slot = {
+      index: 1,
+      event_slug: "evt-school-festival",
+      event_source: "event",
+      name: "體育祭",
+      month: 6,
+      chapter: 3,
+      slot_status: "generated",
+      score: 0,
+      reason: "排在六月",
+    };
+    assert.deepEqual(errorsOf(volume({ event_slots: [slot] })), []);
+    assert.ok(errorsOf(volume({ event_slots: [{ ...slot, event_id: "evt-old" }] })).length > 0);
   });
 });

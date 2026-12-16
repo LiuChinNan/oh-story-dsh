@@ -4251,7 +4251,7 @@
       </section>
       <section class="card" id="volume-outline">
         <div class="card-head">
-          <h3>Volume outline <span class="count">10 classes · 8 edges</span></h3>
+          <h3>Volume outline <span class="count">9 classes · 8 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>卷綱是一段完整升降。章節範圍、意圖、情緒曲線、事件與承諾要在同一張圖上。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：排章、排事件、檢查爽點與疲勞。</p>
         </div>
@@ -4279,17 +4279,6 @@
     +string_or_null character_id
     +VolumeOutlineArcStage[] stages
     +string direction
-  }
-  class VolumeOutlineEventSlot {
-    +integer index
-    +enum_event_calendar_null_ source
-    +string_or_null name
-    +integer_or_null month
-    +ChapterNumber chapter
-    +enum_empty_generated_edited_ slot_status
-    +integer score
-    +string reason
-    +string_or_null event_slug
   }
   class VolumeOutlineForeshadowPayoff {
     +string promise_id
@@ -4327,7 +4316,7 @@
   VolumeOutlineCharacterArc *-- VolumeOutlineArcStage
   VolumeOutlineNextVolumePlan *-- VolumeOutlineNextVolumeEntry</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>10 個類別 · 8 條組成</span></summary>
+        <summary>類別與欄位說明 <span>9 個類別 · 8 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>VolumeOutline</h4>
@@ -4410,48 +4399,6 @@
             <div class="field">
               <dt><code>direction</code><span class="type">string</span></dt>
               <dd>這一卷或這本書要走的方向，是排綱與選事件的判準。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>VolumeOutlineEventSlot</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>index</code><span class="type">integer</span></dt>
-              <dd>在清單中的位置或序號，從 0 或 1 開始要說清楚。</dd>
-            </div>
-            <div class="field">
-              <dt><code>source</code><span class="type">enum(event|calendar|null)</span></dt>
-              <dd>資料或事件的來源，可以是檔案、章節或外部工具。</dd>
-            </div>
-            <div class="field">
-              <dt><code>name</code><span class="type">string_or_null</span></dt>
-              <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
-            </div>
-            <div class="field">
-              <dt><code>month</code><span class="type">integer_or_null</span></dt>
-              <dd>月份，用 1 到 12 表示。</dd>
-            </div>
-            <div class="field">
-              <dt><code>chapter</code><span class="type">ChapterNumber</span></dt>
-              <dd>章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。</dd>
-            </div>
-            <div class="field">
-              <dt><code>slot_status</code><span class="type">enum(empty|generated|edited)</span></dt>
-              <dd>目前的處置狀態，例如 pending、accepted 或 rejected。</dd>
-            </div>
-            <div class="field">
-              <dt><code>score</code><span class="type">integer</span></dt>
-              <dd>候選的分數，只用來排序，不是判決。</dd>
-            </div>
-            <div class="field">
-              <dt><code>reason</code><span class="type">string</span></dt>
-              <dd>理由：為什麼這樣決定、這樣標記或這樣排序。</dd>
-            </div>
-            <div class="field">
-              <dt><code>event_slug</code><span class="type">string_or_null</span></dt>
-              <dd>事件目錄（catalog）裡那個事件的穩定 id；與 Volume.Slot.event_slug 同一個概念，還沒排事件時是 null。</dd>
             </div>
             </dl>
           </article>

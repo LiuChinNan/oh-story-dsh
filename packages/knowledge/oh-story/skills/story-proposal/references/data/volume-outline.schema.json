@@ -48,6 +48,13 @@
           "$ref": "oh-story/core/v1#/$defs/Text",
           "description": "按章排的事件排程，讓每個事件有位置、有代價、也有回收。"
         },
+        "event_slots": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Volume.Slot"
+          },
+          "description": "這一卷的事件池，一格一個事件；Sequence 從這裡挑事件，排程投影見 Volume.Plan。"
+        },
         "promises": {
           "$ref": "oh-story/core/v1#/$defs/Text",
           "description": "已經立下、等待兌現的期待，是卷末要還的債。"
@@ -132,76 +139,7 @@
       "description": "一份文件的所有段落，每個可分別接受或否決。"
     }
   },
-  "$defs": {
-    "VolumeOutline.EventSlot": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "index",
-        "chapter",
-        "slot_status"
-      ],
-      "properties": {
-        "index": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "在清單中的位置或序號，從 0 或 1 開始要說清楚。"
-        },
-        "source": {
-          "enum": [
-            "event",
-            "calendar",
-            null
-          ],
-          "description": "資料或事件的來源，可以是檔案、章節或外部工具。"
-        },
-        "name": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "顯示名，是人認得的名字，不是穩定 id。"
-        },
-        "month": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "minimum": 1,
-          "maximum": 12,
-          "description": "月份，用 1 到 12 表示。"
-        },
-        "chapter": {
-          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
-          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
-        },
-        "slot_status": {
-          "enum": [
-            "empty",
-            "generated",
-            "edited"
-          ],
-          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。"
-        },
-        "score": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "候選的分數，只用來排序，不是判決。"
-        },
-        "reason": {
-          "type": "string",
-          "description": "理由：為什麼這樣決定、這樣標記或這樣排序。"
-        },
-        "event_slug": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "事件目錄（catalog）裡那個事件的穩定 id；與 Volume.Slot.event_slug 同一個概念，還沒排事件時是 null。"
-        }
-      }
-    },
-    "VolumeOutline.KeyPoint": {
+  "$defs": {    "VolumeOutline.KeyPoint": {
       "type": "object",
       "additionalProperties": false,
       "required": [
