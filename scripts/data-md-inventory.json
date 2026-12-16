@@ -8,12 +8,12 @@
     "prose": "instructional or narrative reference markdown without a keyed value catalog"
   },
   "totals": {
-    "md": 196,
+    "md": 197,
     "data": 4,
     "contract": 68,
-    "prose": 124,
+    "prose": 125,
     "converted": 4,
-    "kept": 192
+    "kept": 193
   },
   "files": [
     {
@@ -146,7 +146,7 @@
     },
     {
       "path": "skills/story-concept/SKILL.md",
-      "headings": 19,
+      "headings": 20,
       "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
@@ -490,7 +490,7 @@
     },
     {
       "path": "skills/story-long-write/references/artifact-layout.md",
-      "headings": 41,
+      "headings": 42,
       "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
@@ -770,7 +770,7 @@
     },
     {
       "path": "skills/story-long-write/references/story-sim.md",
-      "headings": 29,
+      "headings": 41,
       "maxDepth": 3,
       "classification": "prose",
       "disposition": "keep",
@@ -1301,6 +1301,14 @@
       "reason": "prose: instructional reference without a keyed value catalog"
     },
     {
+      "path": "skills/story-setup/references/upgrading.md",
+      "headings": 23,
+      "maxDepth": 3,
+      "classification": "prose",
+      "disposition": "keep",
+      "reason": "prose: instructional reference without a keyed value catalog"
+    },
+    {
       "path": "skills/story-setup/SKILL.md",
       "headings": 41,
       "maxDepth": 4,
@@ -1574,7 +1582,7 @@
     },
     {
       "path": "skills/story-world-builder/SKILL.md",
-      "headings": 15,
+      "headings": 20,
       "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",

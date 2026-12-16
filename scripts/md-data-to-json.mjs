@@ -1045,7 +1045,7 @@ function buildInventory(root, files) {
   };
 }
 
-function writeInventory(root, inventoryPath) {
+function writeInventory(root, inventoryPath, { convert = true } = {}) {
   const byPath = new Map(inventoryEntries(root).map((entry) => [entry.path, entry]));
   if (existsSync(inventoryPath)) {
     // Converted sources are gone from disk; keep their record so the conversion stays proven.
@@ -1058,7 +1058,7 @@ function writeInventory(root, inventoryPath) {
   }
   const files = [...byPath.values()].sort((left, right) => left.path.localeCompare(right.path));
   const converted = [];
-  for (const entry of files.filter((item) => item.classification === "data")) {
+  for (const entry of convert ? files.filter((item) => item.classification === "data") : []) {
     const source = join(root, entry.path);
     const target = join(root, entry.jsonPath);
     if (!existsSync(source)) {
@@ -1152,7 +1152,7 @@ function printSummary(inventory) {
 }
 
 function usage() {
-  process.stdout.write("Usage: node scripts/md-data-to-json.mjs [--write|--check|--keys|--json <file.md>] [--root <dir>]\n");
+  process.stdout.write("Usage: node scripts/md-data-to-json.mjs [--write [--inventory-only]|--check|--keys|--json <file.md>] [--root <dir>]\n");
 }
 
 function main(argv) {
@@ -1160,6 +1160,7 @@ function main(argv) {
   let inventoryPath = DEFAULT_INVENTORY;
   let keyInventoryPath = DEFAULT_KEY_INVENTORY;
   let mode = "summary";
+  let inventoryOnly = false;
   let jsonFile;
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
@@ -1179,6 +1180,8 @@ function main(argv) {
       }
     } else if (argument === "--write") {
       mode = "write";
+    } else if (argument === "--inventory-only") {
+      inventoryOnly = true;
     } else if (argument === "--check") {
       mode = "check";
     } else if (argument === "--keys") {
@@ -1225,8 +1228,12 @@ function main(argv) {
     process.stdout.write(`${JSON.stringify(parsed.tree, null, 2)}\n`);
     return 0;
   }
+  if (inventoryOnly && mode !== "write") {
+    process.stderr.write("--inventory-only needs --write\n");
+    return 2;
+  }
   if (mode === "write") {
-    writeInventory(root, inventoryPath);
+    writeInventory(root, inventoryPath, { convert: !inventoryOnly });
     return 0;
   }
   if (mode === "check") {
