@@ -145,7 +145,6 @@
         "index": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 12,
           "description": "在清單中的位置或序號，從 0 或 1 開始要說清楚。"
         },
         "event_id": {

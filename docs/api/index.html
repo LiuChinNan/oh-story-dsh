@@ -3194,7 +3194,7 @@
           </article>
           <article class="class">
             <h4>VolumePlan</h4>
-            <p class="class-desc">一卷的事件排程（plan init 的輸出）；slots 固定 12 格，由程式檢查。</p>
+            <p class="class-desc">一卷的事件排程（plan init 的輸出）；格數由排程決定，不寫死。</p>
             <dl>
             <div class="field">
               <dt><code>schema_version</code><span class="type">CatalogSchemaVersion</span></dt>
@@ -3218,7 +3218,7 @@
             </div>
             <div class="field">
               <dt><code>start_month</code><span class="type">Month</span></dt>
-              <dd>第一卷第一格的起始月份，用來判斷十二格的月序是否遞增。</dd>
+              <dd>第一卷第一格的起始月份，用來判斷各格月序是否遞增。</dd>
             </div>
             <div class="field">
               <dt><code>slots</code><span class="type">VolumeSlot[]</span></dt>

@@ -2188,7 +2188,6 @@
         "index": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 12,
           "description": "在清單中的位置或序號，從 0 或 1 開始要說清楚。"
         },
         "name": {
@@ -2320,7 +2319,7 @@
     },
     "Volume.Plan": {
       "type": "object",
-      "description": "一卷的事件排程（plan init 的輸出）；slots 固定 12 格，由程式檢查。",
+      "description": "一卷的事件排程（plan init 的輸出）；格數由排程決定，不寫死。",
       "required": [
         "schema_version",
         "volume",
@@ -2355,7 +2354,7 @@
         },
         "start_month": {
           "$ref": "#/$defs/Month",
-          "description": "第一卷第一格的起始月份，用來判斷十二格的月序是否遞增。"
+          "description": "第一卷第一格的起始月份，用來判斷各格月序是否遞增。"
         },
         "slots": {
           "type": "array",
@@ -2363,7 +2362,7 @@
           "items": {
             "$ref": "#/$defs/Volume.Slot"
           },
-          "description": "排程的格位，例如一卷十二格的事件位置。"
+          "description": "排程的格位；格數由排程決定，index 只是位置。"
         },
         "rejected_events": {
           "type": "array",
