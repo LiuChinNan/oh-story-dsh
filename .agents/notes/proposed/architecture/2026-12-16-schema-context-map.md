@@ -31,7 +31,16 @@ Tracking 的無損對照（2026-12-16）：`Character.Delta` 有 `chapter`、`ch
 
 BookTime（2026-12-16）：現有時間型別是兩個座標系。`ChapterNumber` 與 `Chapter.Time` 描述寫作順序，`Chapter.Time.story_time` 只是自由字串；`IsoDate` 與 `Timeline.Date` 描述故事曆日。`Character.Delta` 只有 chapter，`Settings.LogEntry` 只有 date。要共用 Delta 必須先有 chapter ↔ date 的正典對照，但目前沒有這個索引，`Timeline` 只是 settings log 依日期排序的投影。現在新增 `BookTime` 會是沒有 consumer 的預防性抽象，因此暫不新增；下一個決定是這本書是否需要一份正典時間線（章號對曆日），或允許兩個座標系各自獨立。
 
-成人向不是一個 context，而是四層：書是政策（`Premise.AdultProfile` 的 `content_rating`、`audience`、`warnings`、`limits`、`consent_model`）；世界是法律（`World.AdultLegality`、`AdultPlace`、`AdultInstitution`）；場景是實例（`ChapterCard.IntimateScene` 的 `consent`、`climax`、`aftercare`、`narrative_function`、`warnings`）；角色是傾向（`Intimacy.*`、`Character.Sexual`、`SenseEntry`、`CueEntry`、`ComposureStates`、`FetishEntry`、`AversionEntry`、`Relation.Intimacy`）。年齡硬擋在程式（`adult.js`、`story-sim`、`bible.js`），`Adult.Gate` 只是常數標記。權威是交集而不是單一層：讀者必須同時檢查書的政策、場景的同意、角色的傾向與世界的法律。`Intimacy.State` 目前 0 個引用，是這個模型裡最可疑的死枝，應在下一次審查決定刪除或接上。
+成人向不是一個 context，而是四層：書是政策（`Premise.AdultProfile` 的 `content_rating`、`audience`、`warnings`、`limits`、`consent_model`）；世界是法律（`World.AdultLegality`、`AdultPlace`、`AdultInstitution`）；場景是實例（`ChapterCard.IntimateRecord` 的 `consent`、`orgasm`、`aftercare`、`narrative_function`、`warnings`）；角色是傾向（`Intimacy.*`、`Character.Sexual`、`SenseEntry`、`CueEntry`、`ComposureStates`、`FetishEntry`、`AversionEntry`、`Relation.Intimacy`）。年齡硬擋在程式（`adult.js`、`story-sim`、`bible.js`），`Adult.Gate` 只是常數標記。權威是交集而不是單一層：讀者必須同時檢查書的政策、場景的同意、角色的傾向與世界的法律。
+
+所有權矩陣（2026-12-16，一章的文件群）：同一個內容欄位只能有一個 owner。
+
+- `Chapter`（正文）擁有正文文字與章號（檔案身分）。
+- `ChapterCard` 擁有 cast、beats 內容、emotion、word_range、成人記錄（`IntimateRecord`）、storyboard 的 id 與 revision、foreshadow、必發情節、停筆點與鉤子。
+- `Storyboard` 擁有場的 `place_id`、`present_ids`、`viewpoint_id`、`purpose`，鏡的 `looking_at`、`moving`、`hidden`、`sound`、`cut_to`，以及 `edit` 的 `scene_links`、`ends_at`。
+- `Sequence`（含原本的 Cut）擁有 `event_id`、`parts`、`chapter_budget`、`word_budget`、`chapter_ids`，以及每個場景格的 `chapter`、`order`、`summary`、`beat_ids`（只引用）、`scene_id`（只引用）、`time_span`、`snapshot_query`、`intimate_plan`、`rejection`。
+- 互斥：Sequence 不存 consent、orgasm、aftercare、cast、shots 或正文；Storyboard 不存 beats、consent、time_span 或 snapshot_query；ChapterCard 不存 shots、time_span 或 snapshot_query。
+- 唯一允許重複的是文件鍵：`id`、`chapter`（檔案身分）、`schema_version`、`kind`、`revision`。其餘同名字段必須改名或移到單一 owner。
 
 ## Alternatives considered
 
