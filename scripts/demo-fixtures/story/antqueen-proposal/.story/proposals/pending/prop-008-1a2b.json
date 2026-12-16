@@ -1,0 +1,45 @@
+{
+  "schema_version": 2,
+  "kind": "proposal",
+  "id": "prop-008-1a2b",
+  "node": "outline/chapter-008",
+  "attempt": 1,
+  "origin": null,
+  "created_at": "2026-12-17T00:00:00Z",
+  "proposal_status": "partial",
+  "rejection": null,
+  "supersedes": null,
+  "items": [
+    {
+      "item_id": "i1",
+      "target": { "kind": "character", "id": "d14a0345d6a41c15" },
+      "section": "sections.history",
+      "op": "replace",
+      "item_type": "change",
+      "parent_item_id": null,
+      "path_hint": "tracking/personal/淺倉悠真.json",
+      "before_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "after": { "chapter": 8, "note": "她收下便當，兩個人在走廊站起來。" },
+      "after_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "item_status": "accepted",
+      "rejection": null
+    },
+    {
+      "item_id": "i2",
+      "target": { "kind": "chapter-card", "id": null },
+      "section": "sections.beats",
+      "op": "replace",
+      "item_type": "change",
+      "parent_item_id": null,
+      "path_hint": "outline/chapter-008.json",
+      "before_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "after": { "summary": "多加一個走廊撿紙袋的節拍。" },
+      "after_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "item_status": "rejected",
+      "rejection": {
+        "reason": "走廊撿紙袋的節拍與前一章重複",
+        "at": "2026-12-17T01:00:00Z"
+      }
+    }
+  ]
+}
