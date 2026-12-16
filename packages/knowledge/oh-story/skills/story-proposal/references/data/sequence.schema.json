@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/sequence/v1",
+  "title": "sequence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "event_id",
+    "parts",
+    "chapter_budget",
+    "word_budget"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "kind": {
+      "const": "sequence",
+      "description": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "id": {
+      "$ref": "oh-story/core/v1#/$defs/Slug",
+      "description": "這條細綱的穩定 id，章卡與分鏡用同一個 id 回指它。"
+    },
+    "event_id": {
+      "$ref": "oh-story/core/v1#/$defs/Ref",
+      "description": "這條細綱對應的那一個被挑中的情節事件（PlotEvent），寫成邏輯身分而不是路徑。"
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/SequencePart"
+      },
+      "description": "這一串的段落，按敘事順序排列。段數與段名由大綱寫手或導演決定：起承転合只是常見的一種，不是固定常數，所以只要求至少一段，不設上限。"
+    },
+    "chapter_budget": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "這一串打算切成幾章，至少一章。"
+    },
+    "word_budget": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "這一串的總字數預算，用來決定章數與每章篇幅。"
+    }
+  },
+  "$defs": {
+    "SequencePart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "summary"
+      ],
+      "description": "這一串中的一段：它叫什麼、要完成什麼，以及落在哪幾章。段名不固定，由寫手或導演決定。",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "這段的名字，由寫手或導演決定，例如 setup、turn、coda 或「轉」；不設固定清單，因為分段方式是大綱的判斷而不是常數。"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "description": "這一段要完成什麼，寫成可檢查的變化而不是形容詞。"
+        },
+        "chapter_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/ChapterNumber"
+          },
+          "description": "這段預計落在哪些章號；章號是否重複由作者與工具檢查，schema 不判。"
+        }
+      }
+    }
+  }
+}
