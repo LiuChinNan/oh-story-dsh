@@ -1,5 +1,7 @@
 # Agent Note: Cut 作為 Volume 的剪接單位
 
+相關：2026-12-16 的 B 決定把 Cut 併入 Sequence，Cut 不再是獨立型別；見 `.agents/notes/proposed/architecture/2026-12-16-schema-context-map.md`。
+
 Status: proposed
 
 ## Problem

@@ -1,6 +1,6 @@
 # Agent Note: Skill 共用腳本的單一來源
 
-Status: Proposed
+Status: Implemented
 
 ## Problem
 
@@ -33,5 +33,9 @@ skill 是獨立部署的：每個 skill 目錄會被整份複製到宿主，執�
 - 副本仍是副本：`--check` 只能保證現在一致，不能阻止有人手改後不跑檢查；已接進 verify。
 - manifest 可能漏列新 skill；orphan 檢查會抓「有副本但未登記」，但抓不到「應該有副本卻完全沒有」——那要靠新 skill 的作者先宣告。
 - `shared/` 若被誤當成 skill 部署會多一份；目前 indexer 只掃 `skills/` 與 `roles/`，不在其中。
+
+## Verification
+
+2026-12-16 對帳：`shared/manifest.json` 是 consumer 登記，`scripts/sync-shared-assets.mjs --check` 與 `pnpm assets:check:shared` 都 exit 0；`--apply` 是唯一寫入者。
 
 來源：本次工作區變更；`packages/knowledge/oh-story/shared/manifest.json`、`scripts/sync-shared-assets.mjs`、`package.json`。
