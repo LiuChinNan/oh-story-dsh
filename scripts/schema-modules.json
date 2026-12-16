@@ -61,7 +61,6 @@
       "Logline",
       "Question",
       "Dramatic",
-      "Json.Document",
       "Catalog.Envelope",
       "Catalog.SchemaVersion"
     ],

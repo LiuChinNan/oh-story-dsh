@@ -2671,29 +2671,6 @@
         }
       }
     },
-    "Json.Document": {
-      "description": "任何 JSON 文件：合約的預設側。StoryDocument 是已具名文件類別的聯集；其他 JSON（例如 domainDocument）仍是合法文件。不要把它放進 oneOf，因為它會和所有物件分支同時成立。",
-      "oneOf": [
-        {
-          "type": "object"
-        },
-        {
-          "type": "array"
-        },
-        {
-          "type": "string"
-        },
-        {
-          "type": "number"
-        },
-        {
-          "type": "boolean"
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
     "Terrain": {
       "type": "string",
       "enum": [

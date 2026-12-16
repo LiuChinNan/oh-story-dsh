@@ -23,7 +23,7 @@ Status: proposed
 
 2026-12-17：`production` 拆成 `narrative`（卷／章／分鏡／Thread）與 `tracking`（Tracking.Header、Timeline、Settings.Log、Domain.Document）；`Candidate.Document`、`ReverseSettings.*` 併入 `review`；`Chapter.Time` 下沉 `kernel`；`world` 的編年史型別移到 `tracking`。現在是 10 個 module，每個 module 恰好一個 context，`context_notes` 為空。
 
-同日刪除三個死類型：`Story.Document`、`Manuscript.Document`、`Domain.Document`。core 從 147 降到 144 個 `$defs`；`registry` module（原 `document`）只剩 `Catalog.Document`，`tracking` module 不再有 `Domain.Document`。`document` 已改名 `registry`，因為它是一個 union 註冊表，不是 domain。同日把 `Effects`、`Conditions` 等規則文法從 simulation 與 kernel 抽出成 `rules` module，歸 `shared` context；`character -> simulation` 因此消失，改成 `character -> rules`。
+同日刪除三個死類型：`Story.Document`、`Manuscript.Document`、`Domain.Document`。core 從 147 降到 144 個 `$defs`；`registry` module（原 `document`）只剩 `Catalog.Document`，`tracking` module 不再有 `Domain.Document`。`document` 已改名 `registry`，因為它是一個 union 註冊表，不是 domain。同日把 `Effects`、`Conditions` 等規則文法從 simulation 與 kernel 抽出成 `rules` module，歸 `shared` context；`character -> simulation` 因此消失，改成 `character -> rules`。`Json.Document` 也刪除了：量測顯示它沒有 schema 或程式引用，只剩定義本身。
 
 通過之後的第二步才是搬遷。2026-12-16 的結論：`Markdown.*` 直接移除，不另立 `$id`，因為 `scripts/formal/md-json-node.schema.json` 已經是受測試的轉換權威，另存一份只會製造第二個權威。`Intimacy.*` 留在 core：它是 `Character.Profile` 這個所有 consumer 都會收到的 aspect 語彙，搬出去只會迫使每個 skill 多帶一個檔案。
 
