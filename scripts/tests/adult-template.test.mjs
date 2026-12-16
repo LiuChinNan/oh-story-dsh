@@ -99,7 +99,7 @@ describe("adult template: chapter card", () => {
     }
   });
 
-  it("points the card at the record layer and the cut at the plan layer", () => {
+  it("points the card at the record layer and the scene at the plan layer", () => {
     assert.equal(card.properties.sections.properties.scene.$ref, "#/$defs/ChapterCard.IntimateRecord");
     assert.equal(card.$defs["ChapterCard.IntimateNote"], undefined);
     const recordFields = Object.keys(card.$defs["ChapterCard.IntimateRecord"].properties);
@@ -108,12 +108,15 @@ describe("adult template: chapter card", () => {
     assert.deepEqual(planFields, ["phase", "tags", "depiction", "note"]);
     // 十個欄位全留，但兩邊不重疊。
     assert.deepEqual(recordFields.filter((name) => planFields.includes(name)), []);
-    const volume = load("volume-outline.schema.json");
-    assert.equal(volume.$defs["VolumeOutline.Cut"].properties.intimate, undefined);
+    // 計畫層挂在 Sequence 的場景格上：卷綱不再有 Cut，也沒有親密面向。
+    const sequence = load("sequence.schema.json");
     assert.equal(
-      volume.$defs["VolumeOutline.Cut"].properties.intimate_plan.$ref,
+      sequence.$defs["Sequence.Scene"].properties.intimate_plan.$ref,
       "oh-story/chapter-card/v1#/$defs/ChapterCard.IntimatePlan",
     );
+    const volume = load("volume-outline.schema.json");
+    assert.equal(volume.$defs["VolumeOutline.Cut"], undefined);
+    assert.equal(JSON.stringify(volume).includes("IntimatePlan"), false);
   });
 
   it("rejects a beat annotation without a term", () => {

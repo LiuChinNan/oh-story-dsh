@@ -38,6 +38,14 @@
       },
       "description": "這一串的段落，按敘事順序排列。段數與段名由大綱寫手或導演決定：起承転合只是常見的一種，不是固定常數，所以只要求至少一段，不設上限。"
     },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/Sequence.Scene"
+      },
+      "description": "這一串的場景格，按 order 排序。它是分鏡（Storyboard）的投影：原始事實在分鏡那一側，這裡可以重複來源的欄位，但每一格都要帶 storyboard 版本戳記，且值不手改。"
+    },
     "chapter_budget": {
       "type": "integer",
       "minimum": 1,
@@ -77,6 +85,125 @@
           "description": "這段預計落在哪些章號；章號是否重複由作者與工具檢查，schema 不判。"
         }
       }
+    },
+    "Sequence.Scene": {
+      "type": "object",
+      "description": "一串裡的一格場景：把事件、場景與節拍切成可排序、可接受或否決的段落，並写明它投影自哪份分鏡。這些欄位原本住在卷綱的 Cut，現在由 Sequence 持有，卷綱只留 id 弱連結。R-18 只是它的選用面向，不是另一個 root。",
+      "required": [
+        "id",
+        "chapter",
+        "order",
+        "summary"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "這一格的穩定 id，串內唯一。"
+        },
+        "chapter": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+          "description": "這一格落在第幾章。"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "串內順序，從 1 起算；排序用它，不用陣列位置。"
+        },
+        "summary": {
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "這一格發生什麼事，一句話到一段。"
+        },
+        "beat_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "這一格實現的章卡 beat id；跨檔引用用 id，不用標題。"
+        },
+        "scene_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "對應 scene-plan 的場景 id；一格可以落在一個 Scene。"
+        },
+        "viewpoint_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "這一格從誰的眼睛看，決定讀者知道什麼。這是分鏡的原始事實，所以要有 storyboard 版本戳記才能出現在這裡。"
+        },
+        "place_id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "地點 id，對應 places catalog；故事內空間用 place。這是分鏡的原始事實，所以要有 storyboard 版本戳記才能出現在這裡。"
+        },
+        "time_span": {
+          "$ref": "oh-story/core/v1#/$defs/TimeSpan",
+          "description": "這一格涵蓋的故事時間（人事時地物的「時」），含頭含尾；只有 from 時是尚未收束的開放區間。用它去查這段時間內生效的世界事件。"
+        },
+        "snapshot_query": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "subjects",
+            "span"
+          ],
+          "description": "寫這一格之前要抓的快照查詢：讀哪些 subject、在哪一段時間的狀態。",
+          "properties": {
+            "subjects": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "oh-story/core/v1#/$defs/Ref"
+              },
+              "description": "寫這一格前要讀哪些 subject 的快照，寫成邏輯身分（例如 character:aya）。"
+            },
+            "span": {
+              "$ref": "oh-story/core/v1#/$defs/TimeSpan",
+              "description": "快照取樣的時間窗；通常就是這一格的時間，或它前一段。"
+            }
+          }
+        },
+        "intimate_plan": {
+          "$ref": "oh-story/chapter-card/v1#/$defs/ChapterCard.IntimatePlan",
+          "description": "這一格的成人向計畫提示；寫出來的記錄留在章卡的 sections.scene（ChapterCard.IntimateRecord），兩層欄位不重疊。"
+        },
+        "rejection": {
+          "$ref": "oh-story/core/v1#/$defs/Rejection",
+          "description": "被否決時保留原文與理由，下一次生成前注入。"
+        },
+        "storyboard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "revision"
+          ],
+          "description": "這一格投影自哪份分鏡與哪個版本。分鏡是來源、擁有原始事實；有版本戳記才允許重複分鏡那一側的欄位，分鏡改版時要重新生成這一格而不是手改值。",
+          "properties": {
+            "id": {
+              "$ref": "oh-story/core/v1#/$defs/Slug",
+              "description": "來源分鏡的 id（storyboard 文件的 slug），不是路徑。"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "來源分鏡的版本號；這一格照這個版本生成，分鏡改版後要重新生成而不是手工修。"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Dramatic"
+        }
+      ],
+      "dependentRequired": {
+        "viewpoint_id": [
+          "storyboard"
+        ],
+        "place_id": [
+          "storyboard"
+        ]
+      },
+      "unevaluatedProperties": false
     }
   }
 }

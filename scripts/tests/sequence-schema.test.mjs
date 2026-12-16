@@ -138,3 +138,234 @@ describe("sequence schema", () => {
     }
   });
 });
+
+// 場景格：VolumeOutline.Cut 的欄位全部搬到这里，由 Sequence 持有；卷綱只留 id 弱連結。
+// 它是分鏡的投影，所以重複來源欄位時必須帶 storyboard 版本戳記。
+describe("Sequence.Scene", () => {
+  const sceneSchema = schema.$defs["Sequence.Scene"];
+  const storyboard = { id: "v1-s2-tk-01", revision: 3 };
+  const base = { id: "v1-s2-c1", chapter: 1, order: 1, summary: "開場的第一次碰撞。" };
+  const sceneRefs = { ...refs, "oh-story/chapter-card/v1": read("packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json") };
+  const errorsOfScene = (document) => jsonSchema.validate(sceneSchema, document, schema, "$", sceneRefs);
+
+  it("is the item of the optional scenes section", () => {
+    assert.equal(schema.properties.scenes.type, "array");
+    assert.equal(schema.properties.scenes.minItems, 1);
+    assert.equal(schema.properties.scenes.items.$ref, "#/$defs/Sequence.Scene");
+    // required 不動：scenes 是選用段落，舊的細綱仍然合法。
+    assert.ok(!schema.required.includes("scenes"));
+    assert.deepEqual(errorsOfScene(base), []);
+  });
+
+  it("carries every field the cut used to have", () => {
+    assert.deepEqual(Object.keys(sceneSchema.properties), [
+      "id", "chapter", "order", "summary", "beat_ids", "scene_id",
+      "viewpoint_id", "place_id", "time_span", "snapshot_query", "intimate_plan",
+      "rejection", "storyboard",
+    ]);
+    for (const [name, prop] of Object.entries(sceneSchema.properties)) {
+      assert.ok(typeof prop.description === "string" && prop.description.length > 0, name);
+    }
+    assert.deepEqual(sceneSchema.required, ["id", "chapter", "order", "summary"]);
+    assert.equal(sceneSchema.allOf[0].$ref, "oh-story/core/v1#/$defs/Dramatic");
+    assert.equal(sceneSchema.unevaluatedProperties, false);
+    // 版本戳記是這一格自己的欄位，不另開一個 def；兩個來源欄位都要它。
+    assert.equal(Object.keys(schema.$defs).includes("SequenceStoryboard"), false);
+    assert.deepEqual(sceneSchema.dependentRequired, { viewpoint_id: ["storyboard"], place_id: ["storyboard"] });
+  });
+
+  it("accepts a scene with the cut's own detail", () => {
+    assert.deepEqual(errorsOfScene({
+      ...base,
+      beat_ids: ["b1", "b2"],
+      scene_id: "dressing-room",
+      rejection: { reason: "太早揭露", at: "ch1" },
+    }), []);
+  });
+
+  it("accepts the dramatic fields through allOf", () => {
+    assert.deepEqual(errorsOfScene({ ...base, want: "拿到名額", need: "承認自己怕輸", turn: "當眾退讓" }), []);
+  });
+
+  it("accepts a projected scene with viewpoint and place when it names its storyboard", () => {
+    assert.deepEqual(errorsOfScene({
+      ...base,
+      viewpoint_id: "character:aya",
+      place_id: "dressing-room",
+      storyboard,
+    }), []);
+  });
+
+  it("requires a storyboard stamp for a viewpoint copied from the source", () => {
+    const errors = errorsOfScene({ ...base, viewpoint_id: "character:aya" });
+    assert.ok(errors.length > 0);
+    assert.ok(errors.some((item) => /viewpoint_id|storyboard/.test(String(item))), JSON.stringify(errors));
+  });
+
+  it("requires a storyboard stamp for a place copied from the source", () => {
+    const errors = errorsOfScene({ ...base, place_id: "dressing-room" });
+    assert.ok(errors.length > 0);
+    assert.ok(errors.some((item) => /place_id|storyboard/.test(String(item))), JSON.stringify(errors));
+  });
+
+  it("does not accept the old cut name or the old intimate name", () => {
+    for (const old of [{ cut: base }, { intimate: { phase: "tease" } }]) {
+      assert.ok(errorsOfScene({ ...base, ...old }).length > 0, JSON.stringify(old));
+    }
+  });
+
+  it("rejects an unknown key", () => {
+    assert.ok(errorsOfScene({ ...base, shot: "close-up" }).length > 0);
+    assert.ok(errorsOfScene({ ...base, storyboard: { id: "v1-s2-tk-01", revision: 3, note: "手改的說明" } }).length > 0);
+  });
+
+  it("requires the storyboard stamp to name an id and a revision", () => {
+    const stamp = sceneSchema.properties.storyboard;
+    assert.deepEqual(stamp.required, ["id", "revision"]);
+    assert.equal(stamp.additionalProperties, false);
+    assert.equal(stamp.properties.id.$ref, "oh-story/core/v1#/$defs/Slug");
+    assert.equal(stamp.properties.revision.type, "integer");
+    assert.equal(stamp.properties.revision.minimum, 0);
+    for (const bad of [
+      {},
+      { id: "v1-s2-tk-01" },
+      { revision: 3 },
+      { id: "v1-s2-tk-01", revision: -1 },
+      { id: "v1-s2-tk-01", revision: 1.5 },
+      { id: "V1 S2", revision: 3 },
+      "storyboard.json",
+    ]) {
+      assert.ok(errorsOfScene({ ...base, viewpoint_id: "character:aya", storyboard: bad }).length > 0, JSON.stringify(bad));
+    }
+  });
+
+  it("rejects missing required fields and a bad order", () => {
+    for (const bad of [
+      { chapter: 1, order: 1, summary: "x" },
+      { ...base, chapter: undefined },
+      { ...base, order: 0 },
+      { ...base, summary: undefined },
+    ]) {
+      assert.ok(errorsOfScene(bad).length > 0, JSON.stringify(bad));
+    }
+  });
+
+  it("accepts the intimate plan but not the record layer", () => {
+    assert.deepEqual(errorsOfScene({ ...base, intimate_plan: { phase: "tease", tags: ["first_time"], depiction: "implied", note: "只寫手和呼吸。" } }), []);
+    // 開放詞彙：值由作者與 adult-terms catalog 決定，不是封閉清單。
+    assert.deepEqual(errorsOfScene({ ...base, intimate_plan: { phase: "slow-burn", tags: ["自創標籤"], depiction: "畫外" } }), []);
+    for (const record_field of [
+      { consent: { model: "negotiated", evidence: "口頭確認" } },
+      { orgasm: { count: 1, character_ids: ["aya"], aftermath: "額頭抵著肩" } },
+      { aftercare: "披上外套" },
+      { narrative_function: "權力翻轉" },
+      { direction: "強調呼吸，不寫全貌" },
+    ]) {
+      assert.ok(errorsOfScene({ ...base, intimate_plan: record_field }).length > 0, JSON.stringify(record_field));
+    }
+  });
+
+  it("rejects a bad cross-file reference value", () => {
+    assert.ok(errorsOfScene({ ...base, intimate_plan: { orgasm: { count: "many" } } }).length > 0);
+    assert.ok(errorsOfScene({ ...base, viewpoint_id: "not a ref", storyboard }).length > 0);
+  });
+});
+
+describe("Sequence.Scene time and snapshot query", () => {
+  const scene = schema.$defs["Sequence.Scene"];
+  const sceneRefs = { ...refs, "oh-story/chapter-card/v1": read("packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json") };
+  const base = { id: "v1-s2-c1", chapter: 1, order: 1, summary: "開場的第一次碰撞。" };
+  const errorsOfScene = (document) => jsonSchema.validate(scene, document, schema, "$", sceneRefs);
+  const sceneProperties = scene.properties;
+
+  it("declares the story time and the snapshot query it needs", () => {
+    assert.equal(sceneProperties.time_span.$ref, "oh-story/core/v1#/$defs/TimeSpan");
+    assert.equal(sceneProperties.snapshot_query.type, "object");
+    assert.equal(sceneProperties.snapshot_query.additionalProperties, false);
+    assert.deepEqual(sceneProperties.snapshot_query.required, ["subjects", "span"]);
+    assert.equal(sceneProperties.snapshot_query.properties.subjects.minItems, 1);
+    assert.equal(sceneProperties.snapshot_query.properties.subjects.items.$ref, "oh-story/core/v1#/$defs/Ref");
+    assert.equal(sceneProperties.snapshot_query.properties.span.$ref, "oh-story/core/v1#/$defs/TimeSpan");
+    // 時間與快照查詢是這一格的宣告，不是必填：舊的細綱仍然合法。
+    for (const optional of ["time_span", "snapshot_query"]) {
+      assert.ok(!scene.required.includes(optional), optional + " 不該是必填");
+    }
+  });
+
+  it("accepts a story time with a fuzzy qualifier", () => {
+    assert.deepEqual(errorsOfScene({ ...base, time_span: { from: "2029-04", qualifier: "下旬" } }), []);
+  });
+
+  it("accepts a snapshot query naming subjects and a span", () => {
+    assert.deepEqual(errorsOfScene({
+      ...base,
+      snapshot_query: { subjects: ["character:aya"], span: { from: "2029-04-17", to: "2029-04-18" } },
+    }), []);
+  });
+
+  it("accepts both together as the time of the scene", () => {
+    assert.deepEqual(errorsOfScene({
+      ...base,
+      time_span: { from: "2029-04-17", to: "2029-04-18", qualifier: "深夜至清晨" },
+      snapshot_query: { subjects: ["character:aya", "faction:kendo-club"], span: { from: "2029-04" } },
+    }), []);
+  });
+
+  it("requires a start for the scene's own time span", () => {
+    assert.ok(errorsOfScene({ ...base, time_span: { to: "2029-05" } }).length > 0);
+  });
+
+  it("rejects a month that is not a month", () => {
+    assert.ok(errorsOfScene({ ...base, time_span: { from: "2029-13" } }).length > 0);
+  });
+
+  it("requires at least one snapshot subject", () => {
+    assert.ok(errorsOfScene({
+      ...base,
+      snapshot_query: { subjects: [], span: { from: "2029-04" } },
+    }).length > 0);
+  });
+
+  it("requires each subject to be a logical reference", () => {
+    assert.ok(errorsOfScene({
+      ...base,
+      snapshot_query: { subjects: ["aya"], span: { from: "2029-04" } },
+    }).length > 0);
+  });
+
+  it("requires the snapshot query to name a span", () => {
+    assert.ok(errorsOfScene({ ...base, snapshot_query: { subjects: ["character:aya"] } }).length > 0);
+  });
+
+  it("rejects an unknown key inside the snapshot query", () => {
+    assert.ok(errorsOfScene({
+      ...base,
+      snapshot_query: { subjects: ["character:aya"], span: { from: "2029-04" }, at: "2029-04" },
+    }).length > 0);
+  });
+});
+
+describe("a sequence that carries its scenes", () => {
+  const scene = {
+    id: "v1-s2-c1",
+    chapter: 1,
+    order: 1,
+    summary: "開場的第一次碰撞。",
+    viewpoint_id: "character:aya",
+    place_id: "dressing-room",
+    storyboard: { id: "v1-s2-tk-01", revision: 3 },
+  };
+
+  it("accepts scenes beside the parts it was cut from", () => {
+    assert.deepEqual(errorsOf({ ...minimal, scenes: [scene, { ...scene, id: "v1-s2-c2", order: 2 }] }), []);
+  });
+
+  it("keeps scenes optional", () => {
+    assert.deepEqual(errorsOf(minimal), []);
+  });
+
+  it("rejects an empty scenes array and an unknown key inside it", () => {
+    assert.ok(errorsOf({ ...minimal, scenes: [] }).length > 0);
+    assert.ok(errorsOf({ ...minimal, scenes: [{ ...scene, camera: "low" }] }).length > 0);
+  });
+});

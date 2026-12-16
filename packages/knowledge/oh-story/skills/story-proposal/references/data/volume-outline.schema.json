@@ -121,12 +121,12 @@
             }
           }
         },
-        "cuts": {
+        "sequence_ids": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/VolumeOutline.Cut"
+            "$ref": "oh-story/core/v1#/$defs/Slug"
           },
-          "description": "卷內的剪接單位，按 order 排序；成人向面向掛在各自的 Cut 上，不是另一個根。"
+          "description": "這一卷包含的 Sequence id；只存 id，不複製內容。場景格與成人向面向都住在 Sequence 那一側，卷綱不重複它們。"
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"
@@ -398,97 +398,6 @@
           "description": "章節範圍或清單，可以是單章、區間或整卷。"
         }
       }
-    },
-    "VolumeOutline.Cut": {
-      "type": "object",
-      "description": "一卷裡的一個剪接單位：把事件、場景與節拍切成可排序、可接受或否決的段落。R-18 只是它的選用面向，不是另一個 root。",
-      "required": [
-        "id",
-        "chapter",
-        "order",
-        "summary"
-      ],
-      "properties": {
-        "id": {
-          "$ref": "oh-story/core/v1#/$defs/Slug",
-          "description": "這一刀的穩定 id，卷內唯一。"
-        },
-        "chapter": {
-          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
-          "description": "這一刀落在第幾章。"
-        },
-        "order": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "卷內順序，從 1 起算；排序用它，不用陣列位置。"
-        },
-        "summary": {
-          "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "這一刀發生什麼事，一句話到一段。"
-        },
-        "beat_ids": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "description": "這一刀實現的章卡 beat id；跨檔引用用 id，不用標題。"
-        },
-        "scene_id": {
-          "type": "string",
-          "minLength": 1,
-          "description": "對應 scene-plan 的場景 id；一個 Cut 可以落在一個 Scene。"
-        },
-        "viewpoint_id": {
-          "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "這一刀從誰的眼睛看，決定讀者知道什麼。"
-        },
-        "place_id": {
-          "$ref": "oh-story/core/v1#/$defs/Slug",
-          "description": "地點 id，對應 places catalog；故事內空間用 place。"
-        },
-        "time_span": {
-          "$ref": "oh-story/core/v1#/$defs/TimeSpan",
-          "description": "這一刀涵蓋的故事時間（人事時地物的「時」），含頭含尾；只有 from 時是尚未收束的開放區間。用它去查這段時間內生效的世界事件。"
-        },
-        "snapshot_query": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "subjects",
-            "span"
-          ],
-          "description": "寫這一刀之前要抓的快照查詢：讀哪些 subject、在哪一段時間的狀態。",
-          "properties": {
-            "subjects": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "$ref": "oh-story/core/v1#/$defs/Ref"
-              },
-              "description": "寫這一刀前要讀哪些 subject 的快照，寫成邏輯身分（例如 character:aya）。"
-            },
-            "span": {
-              "$ref": "oh-story/core/v1#/$defs/TimeSpan",
-              "description": "快照取樣的時間窗；通常就是這一刀的時間，或它前一段。"
-            }
-          }
-        },
-        "intimate_plan": {
-          "$ref": "oh-story/chapter-card/v1#/$defs/ChapterCard.IntimatePlan",
-          "description": "這一刀的成人向計畫提示；寫出來的記錄留在章卡的 sections.scene（ChapterCard.IntimateRecord），兩層欄位不重疊。"
-        },
-        "rejection": {
-          "$ref": "oh-story/core/v1#/$defs/Rejection",
-          "description": "被否決時保留原文與理由，下一次生成前注入。"
-        }
-      },
-      "allOf": [
-        {
-          "$ref": "oh-story/core/v1#/$defs/Dramatic"
-        }
-      ],
-      "unevaluatedProperties": false
     }
   }
 }

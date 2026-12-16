@@ -100,7 +100,7 @@
       <h2>core</h2>
       <section class="card" id="core">
         <div class="card-head">
-          <h3>Core <span class="count">107 classes · 60 edges</span></h3>
+          <h3>Core <span class="count">106 classes · 60 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>共用的語彙層：事實、信念、段落與拒絕。戲劇上它區分「世界真的是什麼」與「誰以為是什麼」，這是所有衝突的根。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：當設定、追蹤與提案的共同語言，避免每個檔案各說一套。</p>
         </div>
@@ -718,11 +718,6 @@
     +ChapterRef opened_at
     +ChapterOptionalRef due
   }
-  class TimelineDate {
-    +integer year
-    +Month month
-    +MonthDay day
-  }
   class TimelineItem {
     +IsoDate date
     +Slug domain
@@ -835,7 +830,7 @@
   VolumePlan *-- BeatRejection
   VolumePlan *-- VolumeSlot</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>107 個類別 · 60 條組成</span></summary>
+        <summary>類別與欄位說明 <span>106 個類別 · 60 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>Abilities</h4>
@@ -3087,24 +3082,6 @@
             </dl>
           </article>
           <article class="class">
-            <h4>TimelineDate</h4>
-            <p class="class-desc">年、月、日的日期分解；字串日期一律用 YYYY-MM-DD（見 date）。</p>
-            <dl>
-            <div class="field">
-              <dt><code>year</code><span class="type">integer</span></dt>
-              <dd>年份，與 month、day 一起定位時間。</dd>
-            </div>
-            <div class="field">
-              <dt><code>month</code><span class="type">Month</span></dt>
-              <dd>月份，用 1 到 12 表示。</dd>
-            </div>
-            <div class="field">
-              <dt><code>day</code><span class="type">MonthDay</span></dt>
-              <dd>月中的第幾日，與 month、year 一起定位。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
             <h4>TimelineItem</h4>
             <p class="class-desc">聚合時間線的一列；refs 指向來源設定條目（&lt;domain&gt;#&lt;id&gt;）。</p>
             <dl>
@@ -4186,7 +4163,7 @@
       </section>
       <section class="card" id="volume-outline">
         <div class="card-head">
-          <h3>Volume outline <span class="count">11 classes · 9 edges</span></h3>
+          <h3>Volume outline <span class="count">10 classes · 8 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>卷綱是一段完整升降。章節範圍、意圖、情緒曲線、事件與承諾要在同一張圖上。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：排章、排事件、檢查爽點與疲勞。</p>
         </div>
@@ -4214,20 +4191,6 @@
     +string_or_null character_id
     +VolumeOutlineArcStage[] stages
     +string direction
-  }
-  class VolumeOutlineCut {
-    +Slug id
-    +ChapterNumber chapter
-    +integer order
-    +Text summary
-    +string[] beat_ids
-    +string scene_id
-    +Ref viewpoint_id
-    +Slug place_id
-    +TimeSpan time_span
-    +object snapshot_query
-    +ChapterCardIntimatePlan intimate_plan
-    +Rejection rejection
   }
   class VolumeOutlineEventSlot {
     +integer index
@@ -4269,7 +4232,6 @@
   }
   VolumeOutline *-- VolumeOutlineChapterPressure
   VolumeOutline *-- VolumeOutlineCharacterArc
-  VolumeOutline *-- VolumeOutlineCut
   VolumeOutline *-- VolumeOutlineForeshadowPayoff
   VolumeOutline *-- VolumeOutlineKeyPoint
   VolumeOutline *-- VolumeOutlineNextVolumePlan
@@ -4277,7 +4239,7 @@
   VolumeOutlineCharacterArc *-- VolumeOutlineArcStage
   VolumeOutlineNextVolumePlan *-- VolumeOutlineNextVolumeEntry</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>11 個類別 · 9 條組成</span></summary>
+        <summary>類別與欄位說明 <span>10 個類別 · 8 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>VolumeOutline</h4>
@@ -4360,60 +4322,6 @@
             <div class="field">
               <dt><code>direction</code><span class="type">string</span></dt>
               <dd>這一卷或這本書要走的方向，是排綱與選事件的判準。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>VolumeOutlineCut</h4>
-            <p class="class-desc">一卷裡的一個剪接單位：把事件、場景與節拍切成可排序、可接受或否決的段落。R-18 只是它的選用面向，不是另一個 root。</p>
-            <dl>
-            <div class="field">
-              <dt><code>id</code><span class="type">Slug</span></dt>
-              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
-            </div>
-            <div class="field">
-              <dt><code>chapter</code><span class="type">ChapterNumber</span></dt>
-              <dd>章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。</dd>
-            </div>
-            <div class="field">
-              <dt><code>order</code><span class="type">integer</span></dt>
-              <dd>卷內順序，從 1 起算；排序用它，不用陣列位置。</dd>
-            </div>
-            <div class="field">
-              <dt><code>summary</code><span class="type">Text</span></dt>
-              <dd>短摘述，是可重讀的壓縮，不是原文。</dd>
-            </div>
-            <div class="field">
-              <dt><code>beat_ids</code><span class="type">string[]</span></dt>
-              <dd>這一刀實現的章卡 beat id；跨檔引用用 id，不用標題。</dd>
-            </div>
-            <div class="field">
-              <dt><code>scene_id</code><span class="type">string</span></dt>
-              <dd>對應 scene-plan 的場景 id；一個 Cut 可以落在一個 Scene。</dd>
-            </div>
-            <div class="field">
-              <dt><code>viewpoint_id</code><span class="type">Ref</span></dt>
-              <dd>這一場從誰的眼睛看，決定讀者知道什麼。</dd>
-            </div>
-            <div class="field">
-              <dt><code>place_id</code><span class="type">Slug</span></dt>
-              <dd>地點 id，對應 places catalog；故事內空間用 place。</dd>
-            </div>
-            <div class="field">
-              <dt><code>time_span</code><span class="type">TimeSpan</span></dt>
-              <dd>這一刀涵蓋的故事時間（人事時地物的「時」），含頭含尾；只有 from 時是尚未收束的開放區間。用它去查這段時間內生效的世界事件。</dd>
-            </div>
-            <div class="field">
-              <dt><code>snapshot_query</code><span class="type">object</span></dt>
-              <dd>寫這一刀之前要抓的快照查詢：讀哪些 subject、在哪一段時間的狀態。</dd>
-            </div>
-            <div class="field">
-              <dt><code>intimate_plan</code><span class="type">ChapterCardIntimatePlan</span></dt>
-              <dd>這一刀的成人向計畫提示；寫出來的記錄留在章卡的 sections.scene（ChapterCard.IntimateRecord），兩層欄位不重疊。</dd>
-            </div>
-            <div class="field">
-              <dt><code>rejection</code><span class="type">Rejection</span></dt>
-              <dd>被否決的理由與時間，保留下次不再重提。</dd>
             </div>
             </dl>
           </article>

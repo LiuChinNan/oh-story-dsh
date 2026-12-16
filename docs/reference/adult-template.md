@@ -42,9 +42,9 @@
 
 - Schema：`oh-story/chapter-card/v1`（`packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json`）
 - 路徑：`properties.sections.properties.scene`
-- 說明：這一章實際寫到的成人向記錄；形狀由 ChapterCard.IntimateRecord 定義。要給下一段的計畫用 VolumeOutline.Cut.intimate_plan。
+- 說明：這一章實際寫到的成人向記錄；形狀由 ChapterCard.IntimateRecord 定義。要給下一段的計畫用 Sequence.Scene.intimate_plan。
 
-- 型別：#/$defs/ChapterCard.IntimateRecord：這一章實際寫到的成人向記錄；形狀由 ChapterCard.IntimateRecord 定義。要給下一段的計畫用 VolumeOutline.Cut.intimate_plan。
+- 型別：#/$defs/ChapterCard.IntimateRecord：這一章實際寫到的成人向記錄；形狀由 ChapterCard.IntimateRecord 定義。要給下一段的計畫用 Sequence.Scene.intimate_plan。
   - 說明：成人向的記錄層：章卡上這一章實際寫到的內容，同意、警告、高潮、事後照護、敘事功能與給寫手的回看提示。計畫用的相位、標籤與呈現方式不在這裡，那些是 ChapterCard.IntimatePlan。
   - `consent`（選填）：$ref #/$defs/ChapterCard.AdultConsent
     - 型別：#/$defs/ChapterCard.AdultConsent：同意狀態與證據。
