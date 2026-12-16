@@ -96,6 +96,26 @@
           "$ref": "#/$defs/ChapterCard.IntimateNote",
           "description": "這一章的成人向屬性群；形狀由 IntimateNote 定義。"
         },
+        "storyboard": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "寫這一章時依據的分鏡；版本不符就是過期，要重讀或重審。",
+          "required": [
+            "id",
+            "revision"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "oh-story/core/v1#/$defs/Slug",
+              "description": "分鏡文件的穩定 id。"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "寫作時的分鏡修訂版號；與分鏡檔的 revision 不符就是過期。"
+            }
+          }
+        },
         "notes": {
           "type": "object",
           "additionalProperties": false,
