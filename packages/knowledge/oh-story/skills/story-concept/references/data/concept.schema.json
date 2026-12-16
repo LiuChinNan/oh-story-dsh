@@ -56,6 +56,30 @@
       },
       "description": "來源發想檔與定位，例如檔名加行號。"
     },
+    "raw_inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "text"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "description": "來源發想檔與定位，例如檔名加行號。"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "作者原話，逐字保留，不改寫。"
+          }
+        }
+      },
+      "description": "作者的原話，逐條保留；user_prompts 記來源指標，這裡記內容。"
+    },
     "accepted_items": {
       "type": "array",
       "items": {
