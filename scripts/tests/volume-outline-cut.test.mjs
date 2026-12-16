@@ -55,7 +55,7 @@ describe("VolumeOutline.Cut", () => {
   it("rejects an unknown key inside the hint", () => {
     assert.ok(errorsOf({
       ...minimal,
-      intimate: { consent: { model: "negotiated" } },
+      intimate: { camera: { angle: "low" } },
     }).length > 0);
   });
 
@@ -75,7 +75,7 @@ describe("VolumeOutline.Cut", () => {
   });
 
   it("rejects a bad cross-file reference value", () => {
-    assert.ok(errorsOf({ ...minimal, intimate: { consent: { model: "maybe" } } }).length > 0);
+    assert.ok(errorsOf({ ...minimal, intimate: { orgasm: { count: "many" } } }).length > 0);
     assert.ok(errorsOf({ ...minimal, viewpoint_id: "not a ref" }).length > 0);
   });
 });

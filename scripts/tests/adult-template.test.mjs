@@ -77,8 +77,8 @@ describe("adult template: chapter card", () => {
     )), []);
   });
 
-  it("rejects a consent model outside the enum", () => {
-    assert.ok(errorsOf(card, cardWith({ consent: { model: "assumed" } })).length > 0);
+  it("keeps an author-defined consent model", () => {
+    assert.deepEqual(errorsOf(card, cardWith({ consent: { model: "ongoing" } })), []);
   });
 
   it("rejects a beat annotation without a term", () => {

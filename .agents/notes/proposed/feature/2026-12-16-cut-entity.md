@@ -18,7 +18,7 @@ R-18 的同意與警告住在章卡的 `scene` 屬性，`Intimacy.*` 在角色�
 
 - `id`（Slug）、`chapter`（ChapterNumber）、`order`（整數，從 1 起）、`summary`（Text）為必填。
 - `beat_ids`、`scene_id`、`viewpoint_id`（Ref）、`place_id`（Slug）把 Cut 接到章卡、場景、視點與地點。
-- `intimate`：成人向的**計畫提示**（`VolumeOutline.IntimateHint`），值全是自由字串，描述裡的詞只是常見寫法；真正的**記錄**（同意、警告、高潮、事後照護）留在章卡的 `scene` 屬性。
+- `intimate`：成人向的屬性群（`ChapterCard.IntimateNote`），與章卡的 `scene` 共用同一個型別。欄位有 consent、warnings、orgasm、aftercare、narrative_function、direction、phase、tags、depiction、note；可列舉的值是自由字串，舊 enum 值只留在描述當例子。Cut 是計畫，Chapter 是記錄，形狀相同、來源不同。
 - `rejection` 重用 core 的 `Rejection`：被否決的 Cut 保留原文與理由，下一次生成前注入。
 - `allOf` 引用 core 的 `Dramatic`，以 `unevaluatedProperties: false` 關閉。
 
