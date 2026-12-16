@@ -27,7 +27,7 @@
     {
       "id": "s1",
       "name": "{场名}",
-      "place_id": "{visual-assets 的地点条目 slug}",
+      "place_slug": "{visual-assets 的地点条目 slug}",
       "present_ids": [
         "character:{人物条目名}"
       ],
@@ -76,7 +76,7 @@
 | 章首钩子 | `scenes[0].shots[0].looking_at` ＋ `.hidden` |
 | 爽点 | 卷纲段「怎么兑现、好处归谁」 |
 | 这章怎么走（五段） | 按 `scenes[].shots[]` 的 `order` 压成起因／发展／转折／高潮／结尾，每段一句，不抄镜头原文 |
-| 分场 | 每场一行：`place_id`、`present_ids`、`purpose` |
+| 分场 | 每场一行：`place_slug`、`present_ids`、`purpose` |
 | 情节安排 | 主线推进＝`goal`；辅线＝卷纲段的次要收获 |
 | 人物关系和出场顺序 | 出场顺序＝各场 `present_ids` 按场序去重；关系与信息差＝各场 `viewpoint_id` 与 `hidden` 的差集 |
 | 情节细化 | 每镜一行：谁做了什么＝`moving`；作用＝由 `looking_at`、`hidden` 推出的钩、阻滞、反咬或代价 |

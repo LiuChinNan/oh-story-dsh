@@ -38,7 +38,7 @@ const SCHEMA_REFS = { 'oh-story/core/v1': CORE_SCHEMA }
 /** Chapter-level fields the checker names in its own words. */
 const TOP_FIELDS = ['chapter', 'volume_segment', 'goal', 'word_target']
 /** A scene must name its place, cast, one viewpoint and its purpose. */
-const SCENE_FIELDS = ['place_id', 'present_ids', 'viewpoint_id', 'purpose']
+const SCENE_FIELDS = ['place_slug', 'present_ids', 'viewpoint_id', 'purpose']
 /** The five fields that make a shot complete. */
 const SHOT_FIELD_HINT = '看什么/谁在动/藏住/声音/剪到'
 const SHOT_FIELDS = ['looking_at', 'moving', 'hidden', 'sound', 'cut_to']
@@ -74,7 +74,7 @@ const LABELS = {
   word_target: '字数目标',
   title: '章名',
   revision: '版号',
-  place_id: '地点',
+  place_slug: '地点',
   present_ids: '在场',
   viewpoint_id: '视点',
   purpose: '这场图什么',

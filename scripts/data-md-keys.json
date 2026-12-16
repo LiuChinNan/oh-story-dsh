@@ -3331,13 +3331,13 @@
     "totals": {
       "keys": 1095,
       "definitions": 2189,
-      "references": 6271,
+      "references": 6273,
       "orphans": 166,
       "codeUsages": 256,
       "byCategory": {
         "skill": 989,
         "reference": 4247,
-        "data": 1852,
+        "data": 1854,
         "script": 1372,
         "other": 0
       }
@@ -7552,27 +7552,27 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-concept/references/data/concept.schema.json",
-            "line": 120,
+            "line": 144,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-concept/references/data/concept.schema.json",
-            "line": 216,
+            "line": 240,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-concept/references/data/concept.schema.json",
-            "line": 233,
+            "line": 257,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-concept/references/data/concept.schema.json",
-            "line": 293,
+            "line": 317,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-concept/references/data/concept.schema.json",
-            "line": 294,
+            "line": 318,
             "category": "data"
           },
           {
@@ -60345,7 +60345,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/snapshot.schema.json",
-            "line": 5,
+            "line": 8,
             "category": "data"
           },
           {
@@ -80365,7 +80365,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/snapshot.schema.json",
-            "line": 24,
+            "line": 27,
             "category": "data"
           },
           {
@@ -88259,6 +88259,16 @@
             "category": "data"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/snapshot.schema.json",
+            "line": 5,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/snapshot.schema.json",
+            "line": 56,
+            "category": "data"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
             "line": 132,
             "category": "reference"
@@ -88432,7 +88442,7 @@
         "categories": {
           "skill": 26,
           "reference": 7,
-          "data": 40,
+          "data": 42,
           "script": 15,
           "other": 0
         },
@@ -122929,7 +122939,7 @@
             {
               "class": "description",
               "type": null,
-              "text": "每场一行：`place_id`、`present_ids`、`purpose`"
+              "text": "每场一行：`place_slug`、`present_ids`、`purpose`"
             },
             {
               "class": "literal",

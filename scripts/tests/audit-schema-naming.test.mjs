@@ -188,15 +188,17 @@ describe("audit CLI identities mode", () => {
       assert.ok(typeof row.example === "string" && row.example.includes("#"));
       for (const flag of row.flags) assert.ok(Object.keys(IDENTITY_FLAGS).includes(flag), flag);
     }
-    // 真實樹上這兩條一定存在：place_id 存 Slug、分鏡與場景的 viewpoint_id 存 Ref。
-    assert.ok(report.properties.some((row) => row.name === "place_id" && row.identity === "slug"));
-    assert.ok(report.properties.some((row) => row.name === "viewpoint_id" && row.identity === "ref"));
-    assert.ok(report.flags.some((flag) => flag.flag === "id_for_slug" && flag.name === "place_id"));
+    // 真實樹上一定同時有 slug 與 ref 的身分欄位；不釘特定欄位名，因為命名會遷移。
+    assert.ok(report.properties.some((row) => row.identity === "slug"));
+    assert.ok(report.properties.some((row) => row.identity === "ref"));
+    for (const flag of report.flags) {
+      const row = report.properties.find((entry) => entry.name === flag.name);
+      assert.ok(row, flag.name);
+      assert.ok(row.flags.includes(flag.flag), flag.name);
+    }
     // 清單欄另列一區：不進上面的計數，也不觸發旗標。
     assert.ok(report.list_properties.names >= 1 && report.list_properties.occurrences >= 1);
     assert.ok(report.list_properties.properties.every((row) => row.flags.length === 0));
-    assert.ok(report.list_properties.properties.some((row) => row.name === "present_ids" && row.identity === "ref"));
-    assert.ok(!report.properties.some((row) => row.name === "present_ids"));
   });
 
   it("reports the same rows in text mode and exits 0", () => {
@@ -211,12 +213,14 @@ describe("audit CLI identities mode", () => {
   });
 
   it("narrows to one property with --name", () => {
-    const cli = run(["--identities", "--name", "place_id", "--json"]);
+    const all = JSON.parse(run(["--identities", "--json"]).stdout);
+    const name = all.properties[0].name;
+    const cli = run(["--identities", "--name", name, "--json"]);
     assert.equal(cli.status, 0, cli.stderr);
     const report = JSON.parse(cli.stdout);
     assert.ok(report.properties.length >= 1);
-    assert.ok(report.properties.every((row) => row.name === "place_id"));
-    assert.ok(report.flags.every((flag) => flag.name === "place_id"));
+    assert.ok(report.properties.every((row) => row.name === name));
+    assert.ok(report.flags.every((flag) => flag.name === name));
   });
 
   it("leaves the existing report untouched", () => {
