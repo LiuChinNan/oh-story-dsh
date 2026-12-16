@@ -456,7 +456,18 @@ const SINGLETONS = [
 function migrateOne(layout, source, target, kind, id, options) {
   // 角色文件的 id 一律是 x-tag；其他 kind 照原本的 id。清單與報告仍用可讀 id。
   const documentId = kind === 'character' ? mintXTag('characters.id', id) : id;
-  const document = { schema_version: 1, kind, id: documentId, md_body: fs.readFileSync(source, 'utf8'), sections: {} };
+  let document = { schema_version: 1, kind, id: documentId, md_body: fs.readFileSync(source, 'utf8'), sections: {} };
+  const structure = STRUCTURE_BY_KIND[kind];
+  if (structure !== undefined) {
+    // 一次做完：段落直接在記憶體裡從原始 Markdown 拆出，不落地 md_body。
+    document = structure(document);
+    const remainder = typeof document.md_body === 'string' ? document.md_body : '';
+    if (remainder.trim() !== '') {
+      throw new BibleError('Markdown 有映射不到段落的內容，拒絕寫入：' + layout.rel(source)
+        + ' 剩下：' + JSON.stringify(remainder.trim().slice(0, 80)));
+    }
+    delete document.md_body;
+  }
   const targetText = JSON.stringify(document, null, 2) + '\n';
   let action = 'create';
   if (isFile(target)) action = fs.readFileSync(target, 'utf8') === targetText ? 'unchanged' : 'conflict';
@@ -995,17 +1006,22 @@ function structureImagePromptSet(document) {
   return next;
 }
 
+/** kind -> 把 Markdown 正文拆成段落的函式；沒有列出的 kind 維持原樣。 */
+const STRUCTURE_BY_KIND = {
+  character: structureCharacter,
+  faction: structureFaction,
+  world: structureWorld,
+  premise: structurePremise,
+  'prose-style': structureProseStyle,
+  'relationship-map': structureRelationshipMap,
+  synopsis: structureSynopsis,
+  'visual-setting': structureVisualSetting,
+  'image-prompt-set': structureImagePromptSet,
+};
+
 function structureDocument(document) {
-  if (document.kind === 'character') return structureCharacter(document);
-  if (document.kind === 'faction') return structureFaction(document);
-  if (document.kind === 'world') return structureWorld(document);
-  if (document.kind === 'premise') return structurePremise(document);
-  if (document.kind === 'prose-style') return structureProseStyle(document);
-  if (document.kind === 'relationship-map') return structureRelationshipMap(document);
-  if (document.kind === 'synopsis') return structureSynopsis(document);
-  if (document.kind === 'visual-setting') return structureVisualSetting(document);
-  if (document.kind === 'image-prompt-set') return structureImagePromptSet(document);
-  return document;
+  const structure = STRUCTURE_BY_KIND[document.kind];
+  return structure === undefined ? document : structure(document);
 }
 
 /** Structure migrated JSON documents for the named targets. */

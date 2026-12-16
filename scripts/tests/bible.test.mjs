@@ -191,7 +191,9 @@ describe("migrate", () => {
     assert.deepEqual(rows.map((row) => [row.kind, row.id, row.action]), [["premise", null, "create"], ["prose-style", null, "create"]]);
     const premise = JSON.parse(readFileSync(join(book, "settings/premise.json"), "utf8"));
     assert.equal(premise.kind, "premise");
-    assert.equal(premise.md_body, "題材\n");
+    // 一次做完：原始正文不落地 md_body，拆不进欄位的文字進 notes。
+    assert.equal(premise.md_body, undefined);
+    assert.deepEqual(premise.sections.notes, { text: "## 前言\n題材" });
     assert.equal(readFileSync(join(book, "settings/premise.md"), "utf8"), "題材\n");
   }));
 
@@ -208,7 +210,8 @@ describe("migrate", () => {
     const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
     assert.equal(document.kind, "character");
     assert.equal(document.id, mintXTag("characters.id", "林晚"));
-    assert.equal(document.md_body, source);
+    assert.equal(document.md_body, undefined);
+    assert.deepEqual(document.sections.notes, { text: "---\nname: 林晚\n---\n主角" });
     assert.equal(readFileSync(join(book, "settings/characters/林晚.md"), "utf8"), source);
 
     const schemaFile = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/character.schema.json");
@@ -220,16 +223,45 @@ describe("migrate", () => {
     assert.equal(bible.readEntries(book).formal.length, 1);
   }));
 
+  it("never persists md_body and never drops the text for any migrated kind", () => withBook((book) => {
+    // 每一種 kind 都给一段映射不到欄位的文字：既不能留在 md_body，也不能被丟掉。
+    const sources = [
+      ["settings/characters/甲.md", "# 只有標題\n這段沒有對應段落。\n"],
+      ["settings/factions/乙.md", "## 沒見過的段落\n這段沒有對應段落。\n"],
+      ["settings/world/丙.md", "## 沒見過的段落\n這段沒有對應段落。\n"],
+      ["settings/premise.md", "## 沒見過的段落\n這段沒有對應段落。\n"],
+      ["settings/synopsis.md", "## 沒見過的段落\n這段沒有對應段落。\n"],
+      ["settings/style.md", "## 沒見過的段落\n這段沒有對應段落。\n"],
+      ["settings/relationships.md", "## 沒見過的段落\n這段沒有對應段落。\n"],
+      ["settings/visual-assets.md", "## 沒見過的段落\n這段沒有對應段落。\n"],
+      ["settings/visual-prompts.md", "## 沒見過的段落\n這段沒有對應段落。\n"],
+    ];
+    for (const [rel, text] of sources) write(book, rel, text);
+    const rows = bible.migrateSettings(book, { apply: true });
+    assert.equal(rows.filter((row) => row.action === "create").length, sources.length);
+
+    for (const [rel] of sources) {
+      const json = join(book, rel.replace(/\.md$/, ".json"));
+      const text = readFileSync(json, "utf8");
+      assert.equal(JSON.parse(text).md_body, undefined, rel);
+      assert.ok(text.includes("這段沒有對應段落。"), rel);
+    }
+  }));
+
   it("reports a conflict instead of overwriting", () => withBook((book) => {
     write(book, "settings/world/金手指.md", "第一版\n");
     bible.migrateSettings(book, { apply: true });
     write(book, "settings/world/金手指.md", "第二版\n");
 
     assert.deepEqual(bible.migrateSettings(book).map((row) => row.action), ["conflict"]);
-    assert.equal(JSON.parse(readFileSync(join(book, "settings/world/金手指.json"), "utf8")).md_body, "第一版\n");
+    const first = JSON.parse(readFileSync(join(book, "settings/world/金手指.json"), "utf8"));
+    assert.equal(first.md_body, undefined);
+    assert.equal(first.sections.notes.text, "## 前言\n第一版");
 
     assert.equal(bible.migrateSettings(book, { apply: true, force: true })[0].action, "update");
-    assert.equal(JSON.parse(readFileSync(join(book, "settings/world/金手指.json"), "utf8")).md_body, "第二版\n");
+    const second = JSON.parse(readFileSync(join(book, "settings/world/金手指.json"), "utf8"));
+    assert.equal(second.md_body, undefined);
+    assert.equal(second.sections.notes.text, "## 前言\n第二版");
   }));
 });
 
@@ -263,11 +295,13 @@ describe("structure", () => {
     write(book, "settings/characters/江晨.md", "江晨\n");
     bible.migrateSettings(book, { apply: true });
 
+    // 遷移已經一次做完，structure 指令對既有 JSON 是冪等的 no-op。
     const rows = bible.structureSettings(book, { targets: ["character:林晚"], apply: true });
     assert.equal(rows.length, 1);
-    assert.equal(rows[0].action, "structured");
+    assert.equal(rows[0].action, "unchanged");
 
     const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
+    assert.equal(document.md_body, undefined);
     assert.deepEqual(document.sections.body, { summary: "短髮，左手舊傷。" });
     assert.deepEqual(document.sections.psyche, { summary: "護短，害怕被看穿。" });
     assert.deepEqual(document.sections.voice, { register: "短句，少形容詞。" });
@@ -286,6 +320,23 @@ describe("structure", () => {
 
     assert.equal(bible.structureSettings(book, { targets: ["character:林晚"] })[0].action, "unchanged");
   }));
+  it("structures a JSON document still carrying md_body from the old two-pass output", () => withBook((book) => {
+    write(book, "settings/characters/林晚.json", JSON.stringify({
+      schema_version: 1,
+      kind: "character",
+      id: mintXTag("characters.id", "林晚"),
+      md_body: "## 內在\n護短，害怕被看穿。\n",
+      sections: {},
+    }, null, 2) + "\n");
+
+    const rows = bible.structureSettings(book, { targets: ["character:林晚"], apply: true });
+    assert.deepEqual(rows.map((row) => row.action), ["structured"]);
+    const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
+    assert.equal(document.md_body, undefined);
+    assert.deepEqual(document.sections.psyche, { summary: "護短，害怕被看穿。" });
+    assert.deepEqual(bible.structureSettings(book, { targets: ["character:林晚"] }).map((row) => row.action), ["unchanged"]);
+  }));
+
   it("structures faction and world documents", () => withBook((book) => {
     write(book, "settings/factions/巴恩爾家.md", [
       "## 一句話",
@@ -442,7 +493,10 @@ describe("structure singletons", () => {
     bible.migrateSettings(book, { apply: true });
 
     const rows = bible.structureSettings(book, { targets: ["synopsis", "visual-setting", "image-prompt-set"], apply: true });
-    assert.deepEqual(rows.map((row) => row.action), ["structured", "structured", "structured"]);
+    assert.deepEqual(rows.map((row) => row.action), ["unchanged", "unchanged", "unchanged"]);
+    for (const rel of ["settings/synopsis.json", "settings/visual-assets.json", "settings/visual-prompts.json"]) {
+      assert.equal(JSON.parse(readFileSync(join(book, rel), "utf8")).md_body, undefined, rel);
+    }
 
     const synopsis = JSON.parse(readFileSync(join(book, "settings/synopsis.json"), "utf8"));
     assert.deepEqual(synopsis.sections.arc[0], { id: "A01", act: "第一幕", turn: "主角入局" });
