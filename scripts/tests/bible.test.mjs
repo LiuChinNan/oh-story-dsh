@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -379,6 +379,111 @@ describe("structure", () => {
     assert.deepEqual(world.sections.cost, { price: "會失憶" });
     assert.deepEqual(world.sections.reveal, { method: "第3章" });
     assert.deepEqual(world.sections.dramatic_role, { function: "主角的底牌" });
+  }));
+});
+
+describe("review ledger", () => {
+  const ledgerIdOf = (ref) => {
+    assert.match(ref, /^review:[0-9a-f]{16}$/u);
+    return ref.slice("review:".length);
+  };
+
+  it("a character document gets a minted ledger ref and its empty ledger", () => withBook((book) => {
+    write(book, "settings/characters/林晚.md", "---\nname: 林晚\n---\n主角\n");
+    bible.migrateSettings(book, { apply: true });
+
+    const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
+    const expectedLedgerId = mintXTag("reviews.id", "character:" + document.id);
+    assert.equal(document.sections.review_id, "review:" + expectedLedgerId);
+    assert.notEqual(document.sections.review_id, "review:" + document.id);
+
+    const ledger = JSON.parse(readFileSync(join(book, ".story/reviews/" + expectedLedgerId + ".json"), "utf8"));
+    assert.equal(ledger.kind, "review");
+    assert.equal(ledger.id, expectedLedgerId);
+    assert.equal(ledger.subject, "character:" + document.id);
+    assert.deepEqual([ledger.candidates, ledger.accepted, ledger.rejected], [[], [], []]);
+    assert.ok(!bible.checkBible(book).some((finding) => finding.rule.startsWith("review-")));
+  }));
+
+  it("a world document with a Chinese id gets a slug-shaped ledger id", () => withBook((book) => {
+    write(book, "settings/world/世界觀.md", "## 一句話\n血統決定一切。\n");
+    bible.migrateSettings(book, { apply: true });
+
+    const document = JSON.parse(readFileSync(join(book, "settings/world/世界觀.json"), "utf8"));
+    const ledgerId = ledgerIdOf(document.sections.review_id);
+    assert.equal(existsSync(join(book, ".story/reviews/世界觀.json")), false);
+
+    const ledgerFile = join(book, ".story/reviews/" + ledgerId + ".json");
+    assert.ok(existsSync(ledgerFile));
+    const ledger = JSON.parse(readFileSync(ledgerFile, "utf8"));
+    assert.equal(ledger.id, ledgerId);
+    assert.equal(ledger.subject, "world:世界觀");
+
+    const jsonSchema = require(join(scripts, "json-schema.js"));
+    const core = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8"));
+    assert.deepEqual(jsonSchema.validate(core.$defs["Review.Document"], ledger, core, "$", { "oh-story/core/v1": core }), []);
+    assert.ok(!bible.checkBible(book).some((finding) => finding.rule.startsWith("review-")));
+  }));
+
+  it("the same run twice creates no second ledger and changes no bytes", () => withBook((book) => {
+    write(book, "settings/characters/林晚.md", "---\nname: 林晚\n---\n主角\n");
+    bible.migrateSettings(book, { apply: true });
+    const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
+    const documentText = readFileSync(join(book, "settings/characters/林晚.json"), "utf8");
+    const ledgerRel = ".story/reviews/" + ledgerIdOf(document.sections.review_id) + ".json";
+    const ledgerText = readFileSync(join(book, ledgerRel), "utf8");
+
+    assert.deepEqual(bible.migrateSettings(book, { apply: true }).map((row) => row.action), ["unchanged"]);
+    assert.deepEqual(readdirSync(join(book, ".story/reviews")), [ledgerRel.split("/").pop()]);
+    assert.equal(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"), documentText);
+    assert.equal(readFileSync(join(book, ledgerRel), "utf8"), ledgerText);
+  }));
+
+  it("check rejects a ledger whose subject does not match", () => withBook((book) => {
+    write(book, "settings/characters/林晚.md", "---\nname: 林晚\n---\n主角\n");
+    bible.migrateSettings(book, { apply: true });
+    const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
+    const rel = ".story/reviews/" + ledgerIdOf(document.sections.review_id) + ".json";
+    const ledger = JSON.parse(readFileSync(join(book, rel), "utf8"));
+    write(book, rel, JSON.stringify({ ...ledger, subject: "world:別的" }, null, 2) + "\n");
+
+    assert.ok(bible.checkBible(book).some((finding) => finding.rule === "review-ledger-mismatch"));
+  }));
+
+  it("check rejects a document whose ledger file is missing", () => withBook((book) => {
+    write(book, "settings/characters/林晚.md", "---\nname: 林晚\n---\n主角\n");
+    bible.migrateSettings(book, { apply: true });
+    const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
+    rmSync(join(book, ".story/reviews/" + ledgerIdOf(document.sections.review_id) + ".json"));
+
+    assert.ok(bible.checkBible(book).some((finding) => finding.rule === "review-ledger-missing"));
+  }));
+
+  it("refuses to append to an existing ledger that is not a Review.Document and leaves it untouched", () => withBook((book) => {
+    write(book, "settings/characters/林晚.md", "---\nname: 林晚\n---\n主角\n");
+    bible.migrateSettings(book, { apply: true });
+    const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
+    const rel = ".story/reviews/" + ledgerIdOf(document.sections.review_id) + ".json";
+    const broken = JSON.stringify({
+      schema_version: 1,
+      kind: "review",
+      id: ledgerIdOf(document.sections.review_id),
+      subject: "character:" + document.id,
+    }, null, 2) + "\n";
+    write(book, rel, broken);
+
+    assert.throws(() => bible.migrateSettings(book, { apply: true }), (error) => error instanceof bible.BibleError);
+    assert.equal(readFileSync(join(book, rel), "utf8"), broken);
+  }));
+
+  it("a faction document gets no review_id and no ledger", () => withBook((book) => {
+    write(book, "settings/factions/門派.md", "## 一句話\n母系家族。\n");
+    const rows = bible.migrateSettings(book, { apply: true });
+    assert.deepEqual(rows.map((row) => row.action), ["create"]);
+
+    const document = JSON.parse(readFileSync(join(book, "settings/factions/門派.json"), "utf8"));
+    assert.equal(document.sections.review_id, undefined);
+    assert.equal(existsSync(join(book, ".story/reviews/門派.json")), false);
   }));
 });
 

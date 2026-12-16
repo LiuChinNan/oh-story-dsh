@@ -1369,6 +1369,41 @@ describe("story-sim project settings", () => {
     }
   });
 
+  it("carries review_id from the profile into a new personal state", () => {
+    const { root, settings, states } = book();
+    try {
+      const doc = settingsDoc();
+      doc.sections.review_id = "review:0123456789abcdef";
+      writeFileSync(join(settings, "lin-wan.json"), JSON.stringify(doc, null, 2));
+      const results = sim.deriveSettings(settings, states, catalog);
+      assert.equal(results[0].person.review_id, "review:0123456789abcdef");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("updates an existing state's review_id and keeps it when the profile has none", () => {
+    const { root, settings, states } = book();
+    try {
+      const existing = sim.generateNpc(catalog, { seed: 7, age: 20, slug: "lin-wan", name: "林晚" });
+      existing.review_id = "review:0123456789abcdef";
+      writeFileSync(join(states, "lin-wan.json"), JSON.stringify(existing, null, 2));
+      writeFileSync(join(settings, "lin-wan.json"), JSON.stringify(settingsDoc(), null, 2));
+
+      const kept = sim.deriveSettings(settings, states, catalog);
+      assert.equal(kept[0].person.review_id, "review:0123456789abcdef", "沒有新連結時不能清掉舊的");
+
+      writeFileSync(join(states, "lin-wan.json"), JSON.stringify(kept[0].person, null, 2));
+      const doc = settingsDoc();
+      doc.sections.review_id = "review:fedcba9876543210";
+      writeFileSync(join(settings, "lin-wan.json"), JSON.stringify(doc, null, 2));
+      const moved = sim.deriveSettings(settings, states, catalog);
+      assert.equal(moved[0].person.review_id, "review:fedcba9876543210");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("merges upward and is idempotent", () => {
     const { root, settings, states } = book();
     try {

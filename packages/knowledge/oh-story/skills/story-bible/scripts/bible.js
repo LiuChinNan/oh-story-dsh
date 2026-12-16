@@ -402,6 +402,27 @@ function checkBible(book) {
     if (document?.kind === 'character' && Array.isArray(document.sections?.relations)) {
       for (const id of document.sections.relations) characterRelations.push({ path: rel, id });
     }
+    // 帶 review_id 的文件必須找得到它自己的帳本：帳本 id 取自 review_id（review:<帳本 id>），
+    // 帳本的 id 要與之相同，subject 要等於文件自己的 <kind>:<document.id>。
+    const reviewRef = document?.sections?.review_id;
+    if (document !== null && typeof reviewRef === 'string' && reviewRef !== '') {
+      const subject = document.kind + ':' + (typeof document.id === 'string' ? document.id : '');
+      const ledgerId = reviewRef.startsWith('review:') ? reviewRef.slice('review:'.length) : '';
+      const ledgerFile = reviewLedgerFile(layout, ledgerId);
+      if (ledgerId === '' || !isFile(ledgerFile)) {
+        findings.push({ rule: 'review-ledger-missing', severity: 'error', path: rel, message: 'sections.review_id「' + reviewRef + '」的帳本不存在：' + layout.rel(ledgerFile) });
+      } else {
+        let ledger = null;
+        try {
+          ledger = JSON.parse(fs.readFileSync(ledgerFile, 'utf8'));
+        } catch {
+          ledger = null;
+        }
+        if (ledger === null || typeof ledger !== 'object' || Array.isArray(ledger) || ledger.id !== ledgerId || ledger.subject !== subject) {
+          findings.push({ rule: 'review-ledger-mismatch', severity: 'error', path: rel, message: 'review 帳本與設定文件不符：' + layout.rel(ledgerFile) + ' 應為 id「' + ledgerId + '」subject「' + subject + '」' });
+        }
+      }
+    }
   }
   for (const relation of characterRelations) {
     if (!edgeIds.has(relation.id)) {
@@ -453,6 +474,77 @@ const SINGLETONS = [
   ['visualPrompts', 'image-prompt-set', 'visual-prompts.json'],
 ];
 
+// 只有 schema 帶 sections.review_id 的 kind 才接帳本：core $defs.Character.Profile 與
+// world.schema.json 有這個欄位，faction 沒有，所以 faction 刻意不在名單內。
+const REVIEW_LINKED_KINDS = ['character', 'world'];
+
+/**
+ * 帳本 id 一律另鑄 x-tag，不沿用設定文件的 id：world 文件的 id 可能是中文檔名，
+ * 而 Review.Document.id 是 Slug。mintXTag 的輸出是 16 位小寫十六進位，必然合於 Slug。
+ * subject 仍指向文件本身（<kind>:<document.id>），檔名與 review_id 用鑄出的帳本 id。
+ */
+function mintLedgerId(kind, documentId) {
+  return mintXTag('reviews.id', kind + ':' + documentId);
+}
+
+/** 設定文件的審核帳本：以鑄出的帳本 id 為檔名，位置是 .story/reviews/<id>.json。 */
+function reviewLedgerFile(layout, ledgerId) {
+  return path.join(layout.dir('story.reviews'), ledgerId + '.json');
+}
+
+/** 在文件上放 sections.review_id = review:<帳本 id>；不帶該欄位的 kind 回傳 null。 */
+function attachReviewRef(document) {
+  if (!REVIEW_LINKED_KINDS.includes(document.kind)) return null;
+  if (typeof document.id !== 'string' || document.id === '') return null;
+  const linked = { id: mintLedgerId(document.kind, document.id), subject: document.kind + ':' + document.id };
+  document.sections = { ...(document.sections ?? {}), review_id: 'review:' + linked.id };
+  return linked;
+}
+
+/** 帳本必須是 core $defs.Review.Document；不合格的檔只報錯，絕不改寫。 */
+function assertReviewLedger(ledger, rel) {
+  try {
+    jsonSchema.assertValid({ $ref: '#/$defs/Review.Document' }, ledger, 'review 帳本 ' + rel, CORE_SCHEMA, SCHEMA_REFS);
+  } catch (error) {
+    throw new BibleError('review 帳本不符合 core $defs.Review.Document：' + rel + '（' + error.message + '）');
+  }
+}
+
+/** 已存在的帳本先驗證、再核對它指向同一份文件；三份清單是作者的決定，只核對、不改寫。 */
+function verifyReviewLedger(layout, linked) {
+  const file = reviewLedgerFile(layout, linked.id);
+  if (!isFile(file)) return;
+  let ledger;
+  try {
+    ledger = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    throw new BibleError('review 帳本不是合法 JSON：' + layout.rel(file));
+  }
+  const rel = layout.rel(file);
+  assertReviewLedger(ledger, rel);
+  if (ledger.id !== linked.id || ledger.subject !== linked.subject) {
+    throw new BibleError('review 帳本與設定文件不符，拒絕繼續：' + rel
+      + ' 應為 id「' + linked.id + '」subject「' + linked.subject + '」');
+  }
+}
+
+/** 缺的帳本先驗證再寫入，內容是空的 core $defs.Review.Document；已存在的從不改寫。冪等。 */
+function writeReviewLedger(layout, linked) {
+  const file = reviewLedgerFile(layout, linked.id);
+  if (isFile(file)) return;
+  const ledger = {
+    schema_version: 1,
+    kind: 'review',
+    id: linked.id,
+    subject: linked.subject,
+    candidates: [],
+    accepted: [],
+    rejected: [],
+  };
+  assertReviewLedger(ledger, layout.rel(file));
+  fsSafe.writeAtomic(file, JSON.stringify(ledger, null, 2) + '\n');
+}
+
 function migrateOne(layout, source, target, kind, id, options) {
   // 角色文件的 id 一律是 x-tag；其他 kind 照原本的 id。清單與報告仍用可讀 id。
   const documentId = kind === 'character' ? mintXTag('characters.id', id) : id;
@@ -468,6 +560,9 @@ function migrateOne(layout, source, target, kind, id, options) {
     }
     delete document.md_body;
   }
+  // 帳本連結留在寫入路徑：檔案 IO 與 review_id 都在這裡做，structure* 保持純函式。
+  const linked = attachReviewRef(document);
+  if (linked !== null) verifyReviewLedger(layout, linked);
   const targetText = JSON.stringify(document, null, 2) + '\n';
   let action = 'create';
   if (isFile(target)) action = fs.readFileSync(target, 'utf8') === targetText ? 'unchanged' : 'conflict';
@@ -475,6 +570,8 @@ function migrateOne(layout, source, target, kind, id, options) {
   if (options.apply === true && (action === 'create' || action === 'update')) {
     fsSafe.writeAtomic(target, targetText);
   }
+  // 冪等：已存在的帳本一個位元都不動；只有缺檔時才補一份空帳本。衝突未解決時不動帳本。
+  if (options.apply === true && linked !== null && action !== 'conflict') writeReviewLedger(layout, linked);
   return { kind, id, from: layout.rel(source), to: layout.rel(target), action };
 }
 
@@ -1068,9 +1165,13 @@ function structureSettings(book, options = {}) {
       rows.push({ target, action: 'unsupported', path: layout.rel(file) });
       continue;
     }
-    const text = JSON.stringify(structureDocument(document), null, 2) + '\n';
+    const structured = structureDocument(document);
+    const linked = attachReviewRef(structured);
+    if (linked !== null) verifyReviewLedger(layout, linked);
+    const text = JSON.stringify(structured, null, 2) + '\n';
     const changed = fs.readFileSync(file, 'utf8') !== text;
     if (options.apply === true && changed) fsSafe.writeAtomic(file, text);
+    if (options.apply === true && linked !== null) writeReviewLedger(layout, linked);
     rows.push({ target, action: changed ? 'structured' : 'unchanged', path: layout.rel(file) });
   }
   return rows;

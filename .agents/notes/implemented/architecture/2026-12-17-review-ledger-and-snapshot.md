@@ -29,6 +29,13 @@ Review 是獨立主帳 `Review.Document`，存在 `.story/reviews/<id>.json`。�
 - `review.js` 的 CLI 從 `--file` 改成 `--review`，並新增 `create`。
 - 所有 `sections.review` 的採用者都要遷移，不留相容層。
 
+## Landing
+
+- `bible.js` 在寫入設定文件時，為 character 與 world 鑄一個 x-tag 帳本 id（`mintXTag("reviews.id", kind + ":" + document.id)`），缺檔時建立 `.story/reviews/<id>.json`，並在文件寫 `sections.review_id = review:<id>`。既有帳本只核對 id 與 subject，不改寫三份清單。
+- `story-sim.js` 的 `personFromSettings` 與 `mergeSettingsIntoPerson` 把 `sections.review_id` 帶進 `Character.State.review_id`；設定沒有連結時不清掉既有值。
+- `snapshot.js` 依 `state.review_id` 讀帳本（或 `--review` 覆寫），內嵌一條 `Review` 唯讀副本。
+- `checkBible` 驗證帳本存在、id 與 subject 相符；`Review.Document` 在寫入與讀取時都以 core schema 驗證。
+
 ## Verification
 
 - `pnpm test:review`：25 pass。

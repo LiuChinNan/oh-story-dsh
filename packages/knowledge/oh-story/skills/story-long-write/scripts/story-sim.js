@@ -2274,6 +2274,10 @@ function personFromSettings(settings, slug) {
   if (Array.isArray(body.marks) && body.marks.length) {
     state.body = { marks: [...body.marks] };
   }
+  // The ledger is external; the state only carries the link so the Snapshot can embed it.
+  if (typeof sections.review_id === 'string' && sections.review_id) {
+    state.review_id = sections.review_id;
+  }
   return state;
 }
 
@@ -2283,6 +2287,11 @@ function personFromSettings(settings, slug) {
  */
 function mergeSettingsIntoPerson(person, settings) {
   const changes = [];
+  const reviewId = (settings.sections || {}).review_id;
+  if (typeof reviewId === 'string' && reviewId && person.review_id !== reviewId) {
+    person.review_id = reviewId;
+    changes.push('review ' + reviewId);
+  }
   const psyche = (settings.sections || {}).psyche || {};
   for (const entry of psyche.static_traits || []) {
     if (!person.static_traits.some((item) => item.trait_slug === entry.trait_slug)) {
