@@ -46,7 +46,7 @@ function concept(over = {}) {
         text: "氏族主母位階受三要素影響。",
         awareness: "known",
         visibility: "secret",
-        apply: { target_kind: "character", id: "fedcba9876543210", trait_id: "0011223344556677" },
+        apply: { target_kind: "character", target_id: "fedcba9876543210", trait_id: "0011223344556677" },
       }],
     }],
     current_proposal: [{ active_from: "2029-05", active_until: "2029-06", effects: [{ text: "候選效果" }] }],
@@ -95,7 +95,7 @@ describe("settings-compile compile", () => {
     assert.equal(social.kind, "topic-chronicle");
     assert.deepEqual(social.entries.map((entry) => entry.active_from), ["2029-04-17", "2029-05"]);
     assert.equal(social.entries.some((entry) => entry.text === "不要這個"), false);
-    assert.deepEqual(social.entries[0].apply, { target_kind: "character", id: "fedcba9876543210", trait: "0011223344556677" });
+    assert.deepEqual(social.entries[0].apply, { target_kind: "character", target_id: "fedcba9876543210", trait: "0011223344556677" });
 
     const chronicle = JSON.parse(readFileSync(join(book, "settings/world/YEAR_MON_DATE.json"), "utf8"));
     assert.equal(chronicle.kind, "chronicle");
@@ -131,7 +131,7 @@ describe("settings-compile compile", () => {
           text: "得到特質",
           apply: {
             target_kind: "character",
-            id: target,
+            target_id: target,
             trait_id: trait,
             when: { all: [{ field: "gender", op: "eq", expected: "female" }, { field: "age", op: "gt", expected: 20 }] },
           },
@@ -152,7 +152,7 @@ describe("settings-compile compile", () => {
     compile.compile(book);
     const read = () => JSON.parse(readFileSync(join(book, "settings/world/YEAR_MON_DATE.json"), "utf8"))
       .entries.find((entry) => entry.text === "得到特質");
-    assert.deepEqual(read().apply, { target_kind: "character", id: target, trait });
+    assert.deepEqual(read().apply, { target_kind: "character", target_id: target, trait });
 
     writeText(book, "settings/characters/林晚.md", "---\nname: 林晚\ngender: male\nage: 21\n---\n");
     compile.compile(book);
@@ -168,7 +168,7 @@ describe("settings-compile compile", () => {
       accepted_items: [{
         active_from: "2029-04-01",
         active_until: "9999",
-        effects: [{ text: "得到特質", apply: { target_kind: "character", id: "fedcba9876543210", trait_id: "0011223344556677", when: { field: "height", op: "gt", expected: 160 } } }],
+        effects: [{ text: "得到特質", apply: { target_kind: "character", target_id: "fedcba9876543210", trait_id: "0011223344556677", when: { field: "height", op: "gt", expected: 160 } } }],
       }],
       current_proposal: [],
       rejected_items: [],
@@ -233,7 +233,7 @@ describe("settings-compile check", () => {
   it("flags an apply id that no concept defines", () => withBook((book) => {
     writeJson(book, "settings/world/concept/母權社會_0000_氏族制度.json", concept());
     const report = compile.check(book);
-    assert.ok(report.errors.some((line) => /apply\.id 找不到/.test(line)));
+    assert.ok(report.errors.some((line) => /apply\.target_id 找不到/.test(line)));
   }));
 
   it("rejects a phase whose from is later than to", () => withBook((book) => {

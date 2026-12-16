@@ -24,7 +24,7 @@
  * Phase:
  *   { from, to, effects: [Effect] }
  * Effect:
- *   { effect_id?, text, awareness?, visibility?, apply?: { target_kind, id, trait } }
+ *   { effect_id?, text, awareness?, visibility?, apply?: { target_kind, target_id, trait } }
  *
  * Dates accept YYYY, YYYY-MM, YYYY-QN and YYYY-MM-DD. from may be 0000
  * (year undecided), to may be 9999 (open ended), and from must not be later
@@ -174,12 +174,12 @@ function parseApply(apply, label) {
   if (!APPLY_TARGETS.includes(targetKind)) {
     throw new SettingsCompileError(label + ' apply.target_kind 必須是 ' + APPLY_TARGETS.join('/') + '：' + String(targetKind));
   }
-  for (const field of ['id', 'trait_id']) {
+  for (const field of ['target_id', 'trait_id']) {
     if (!isXTagId(apply[field])) {
       throw new SettingsCompileError(label + ' apply.' + field + ' 必須是 16 位小寫 x-tag id：' + String(apply[field]));
     }
   }
-  const parsed = { target_kind: targetKind, id: apply.id, trait: apply.trait_id };
+  const parsed = { target_kind: targetKind, target_id: apply.target_id, trait: apply.trait_id };
   if (apply.when !== undefined) {
     if (!isObject(apply.when)) throw new SettingsCompileError(label + ' apply.when 必須是物件');
     parsed.when = apply.when;
@@ -362,8 +362,8 @@ function characterFacts(book) {
 
 /** Facts one apply condition can read: the target concept plus its character file. */
 function applyFacts(apply, conceptById, people) {
-  const concept = conceptById.get(apply.id);
-  if (!concept) throw new SettingsCompileError('apply.id 找不到對應概念 ' + apply.id);
+  const concept = conceptById.get(apply.target_id);
+  if (!concept) throw new SettingsCompileError('apply.target_id 找不到對應概念 ' + apply.target_id);
   const facts = {};
   for (const key of ['topic', 'name', 'status', 'type', 'subtype']) {
     if (concept[key] !== undefined) facts[key] = concept[key];
@@ -503,8 +503,8 @@ function check(book) {
     for (const concept of concepts) {
       for (const phase of [...concept.accepted, ...concept.candidate, ...concept.rejected]) {
         for (const effect of phase.effects) {
-          if (effect.apply && !ids.has(effect.apply.id)) {
-            errors.push(category + '/' + concept.file + '：apply.id 找不到對應概念 ' + effect.apply.id);
+          if (effect.apply && !ids.has(effect.apply.target_id)) {
+            errors.push(category + '/' + concept.file + '：apply.target_id 找不到對應概念 ' + effect.apply.target_id);
           }
           if (effect.apply && effect.apply.when !== undefined) {
             for (const field of grantConditionFields(effect.apply.when)) {
