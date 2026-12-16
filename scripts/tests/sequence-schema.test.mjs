@@ -373,8 +373,8 @@ describe("a sequence that carries its scenes", () => {
 // 分鏡格的視點是一個人，所以它的型別是具名的 CharacterRef，不是泛用 Ref。
 const CHARACTER_REF = "oh-story/core/v1#/$defs/CharacterRef";
 const GENERAL_REF = "oh-story/core/v1#/$defs/Ref";
-const OK_REFS = ["character:aya", "character:lin-wan", "character:aya-2"];
-const BAD_REFS = ["place:aya", "character:", "character:Bad Slug", "character:Upper", "aya", "Character:aya"];
+const OK_REFS = ["character:aya", "character:lin-wan", "character:江晨", "character:Upper", "character:aya-2"];
+const BAD_REFS = ["character:", "character:Bad Slug", "place:aya", "aya", "Character:aya"];
 
 describe("Sequence.Scene viewpoint is a character reference", () => {
   const scene = schema.$defs["Sequence.Scene"];
@@ -384,7 +384,7 @@ describe("Sequence.Scene viewpoint is a character reference", () => {
     assert.equal(scene.properties.viewpoint_id.$ref, CHARACTER_REF);
   });
 
-  it("accepts a lowercase slug and rejects every other shape", () => {
+  it("accepts any Ref id after character: and rejects every other shape", () => {
     for (const value of OK_REFS) {
       assert.deepEqual(checkValue(scene.properties.viewpoint_id, value), [], value);
     }

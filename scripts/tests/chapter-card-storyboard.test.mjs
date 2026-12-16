@@ -77,8 +77,8 @@ describe("chapter card cast names characters by reference", () => {
 });
 
 const CHARACTER_REF = "oh-story/core/v1#/$defs/CharacterRef";
-const OK_REFS = ["character:aya", "character:lin-wan", "character:aya-2"];
-const BAD_REFS = ["place:aya", "character:", "character:Bad Slug", "character:Upper", "aya", "Character:aya"];
+const OK_REFS = ["character:aya", "character:lin-wan", "character:江晨", "character:Upper", "character:aya-2"];
+const BAD_REFS = ["character:", "character:Bad Slug", "place:aya", "aya", "Character:aya"];
 
 describe("chapter card cast names characters by the named type", () => {
   it("points at core CharacterRef, not the general Ref", () => {
@@ -86,16 +86,16 @@ describe("chapter card cast names characters by the named type", () => {
     assert.equal(card.properties.sections.properties.cast.items.$ref, CHARACTER_REF);
     // 具名型別本身要有可檢查的 pattern，不能只寫在 description 裡。
     assert.equal(core.$defs.CharacterRef.type, "string");
-    assert.equal(core.$defs.CharacterRef.pattern, "^character:[a-z0-9][a-z0-9-]*$");
+    assert.equal(core.$defs.CharacterRef.pattern, "^character:[^\\s/\\\\]+$");
   });
 
-  it("accepts character: followed by a lowercase slug", () => {
+  it("accepts character: followed by any Ref id, including a Chinese entry name", () => {
     for (const value of OK_REFS) {
       assert.deepEqual(errorsOf(withCast([value])), [], value);
     }
   });
 
-  it("rejects a place ref, an empty id, uppercase, a space and a bare name", () => {
+  it("rejects an empty id, a space, another kind and a bare name", () => {
     for (const value of BAD_REFS) {
       assert.ok(errorsOf(withCast([value])).length > 0, value);
     }

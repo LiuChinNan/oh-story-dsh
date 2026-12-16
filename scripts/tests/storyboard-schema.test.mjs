@@ -94,11 +94,12 @@ describe("storyboard schema", () => {
   });
 });
 
-// 角色欄位的型別是具名的 core CharacterRef，不是泛用 Ref：
-// `place:aya`、空的 id、大寫或帶空格的 id 都不再算一個在場人物或視點人物。
+// 角色欄位的型別是具名的 core CharacterRef，不是泛用 Ref：它只把 kind 固定在 character，
+// id 段沿用 Ref 的規則——真實書的角色條目名就是中文，那不是 Slug。
+// 空的 id、帶空格的 id、別的 kind 或沒有前綴的裸名字不算一個人。
 const CHARACTER_REF = "oh-story/core/v1#/$defs/CharacterRef";
-const OK_REFS = ["character:aya", "character:lin-wan", "character:aya-2"];
-const BAD_REFS = ["place:aya", "character:", "character:Bad Slug", "character:Upper", "aya", "Character:aya"];
+const OK_REFS = ["character:aya", "character:lin-wan", "character:江晨", "character:Upper", "character:aya-2"];
+const BAD_REFS = ["character:", "character:Bad Slug", "place:aya", "aya", "Character:aya"];
 const sceneDef = schema.$defs["Storyboard.Scene"];
 const checkValue = (subschema, value) => jsonSchema.validate(subschema, value, schema, "$", refs);
 
@@ -108,7 +109,7 @@ describe("storyboard rosters name characters by CharacterRef", () => {
     assert.equal(sceneDef.properties.viewpoint_id.$ref, CHARACTER_REF);
   });
 
-  it("accepts character: followed by a lowercase slug, in both fields", () => {
+  it("accepts character: followed by any Ref id, in both fields", () => {
     for (const value of OK_REFS) {
       assert.deepEqual(errorsOf({ ...minimal, scenes: [{ ...scene, present_ids: [value], viewpoint_id: value }] }), [], value);
     }

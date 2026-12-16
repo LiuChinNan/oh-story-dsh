@@ -418,7 +418,8 @@ function bulletLines(lines) {
 }
 
 /**
- * cast 是角色清單，不是自由文字：每一筆都是 core 的 `Ref`（`character:<slug>`），
+ * cast 是角色清單，不是自由文字：每一筆都是 core 的 `CharacterRef`（`character:<id>`，id 段與
+ * `Ref` 相同，所以真實書裡的中文條目名照樣合格），
  * 與場景計畫的 viewpoint_id、分鏡場景的 present_ids 用同一種邏輯身分，兩邊的名單才能比對。
  * 來源已經帶前綴時不重複加，所以重跑不會變成 character:character:。
  */

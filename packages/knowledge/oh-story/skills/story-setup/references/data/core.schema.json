@@ -150,8 +150,8 @@
     },
     "CharacterRef": {
       "type": "string",
-      "description": "指向角色的邏輯身分：character: 加小寫 slug。比 Ref 更嚴，只給角色欄位用。",
-      "pattern": "^character:[a-z0-9][a-z0-9-]*$"
+      "description": "指向角色的邏輯身分：character: 加 id。id 段與 Ref 相同，不可含空白、斜線或反斜線；比 Ref 只多一個 kind 限制，不要求 ASCII slug。",
+      "pattern": "^character:[^\\s/\\\\]+$"
     },
     "Notes": {
       "type": "object",

@@ -36,7 +36,7 @@ const SOURCES = {
   "outline/outline.md": "## 摘要\n全書總綱。\n",
   "outline/volume-01.md": "## 章節範圍\n第 1–10 章\n",
   "outline/chapter-001.md": "## 本章目標\n拿到密信。\n",
-  "outline/storyboard-001.md": "## 場景\n- lin-wan：她在戲台找到信\n",
+  "outline/storyboard-001.md": "## 場景\n- 林晚：她在戲台找到信\n",
 };
 
 const DOCUMENTS = {
@@ -110,7 +110,7 @@ describe("outline structure", () => {
   }));
 
   it("structures book outline, chapter card and scene plan", () => withBook((book) => {
-    write(book, "settings/characters/lin-wan.md", "林晚\n");
+    write(book, "settings/characters/林晚.md", "林晚\n");
     write(book, "outline/outline.md", [
       "## 摘要", "全書總綱。",
       "## 分卷", "| 卷號 | 標題 | 前提 | 章節 |", "|---|---|---|---|", "| 1 | 起 | 主角入局 | 1-10 |", "| 2 | 承 | 反派現身 | 11-20 |",
@@ -126,7 +126,7 @@ describe("outline structure", () => {
       "## 停筆點", "門外有人。", "",
     ].join("\n"));
     write(book, "outline/storyboard-001.md", [
-      "## 場景", "- lin-wan：她在戲台找到信",
+      "## 場景", "- 林晚：她在戲台找到信",
       "## 揭露順序", "- 先看到信", "- 再看到人",
       "## 聲音", "雨聲。",
       "## 剪接", "- 信的特寫切到臉", "",
@@ -152,7 +152,7 @@ describe("outline structure", () => {
     assert.equal(card.sections.stop_point, "門外有人。");
 
     const plan = JSON.parse(readFileSync(join(book, "outline/scene-plan-001.json"), "utf8"));
-    assert.deepEqual(plan.sections.scenes, [{ viewpoint_id: "character:lin-wan", want: "她在戲台找到信" }]);
+    assert.deepEqual(plan.sections.scenes, [{ viewpoint_id: "character:林晚", want: "她在戲台找到信" }]);
     assert.deepEqual(plan.sections.reveal_order, ["先看到信", "再看到人"]);
     assert.equal(plan.sections.sound, "雨聲。");
     assert.deepEqual(plan.sections.cuts, ["信的特寫切到臉"]);
@@ -194,7 +194,7 @@ describe("outline migrate", () => {
   it("writes the scene plan under its own name, not the director's storyboard", () => withBook((book) => {
     // 分鏡（director 的來源文件）是 outline/storyboard-{NNN}.json；場景計畫是另一回事，
     // 它用自己的名字。舊的 `.md` 檔名仍然是讀取來源，不做舊 JSON 路徑的相容讀取。
-    write(book, "settings/characters/lin-wan.md", "林晚\n");
+    write(book, "settings/characters/林晚.md", "林晚\n");
     for (const [rel, text] of Object.entries(SOURCES)) write(book, rel, text);
 
     const mapped = outline.matchKind("storyboard-001.md");
@@ -209,7 +209,7 @@ describe("outline migrate", () => {
 
     const document = JSON.parse(readFileSync(join(book, "outline/scene-plan-001.json"), "utf8"));
     assert.equal(document.kind, "scene-plan");
-    assert.deepEqual(document.sections.scenes, [{ viewpoint_id: "character:lin-wan", want: "她在戲台找到信" }]);
+    assert.deepEqual(document.sections.scenes, [{ viewpoint_id: "character:林晚", want: "她在戲台找到信" }]);
     // 場景計畫不再寫 outline/storyboard-001.json：那個名字留給分鏡，兩邊不會撞檔。
     assert.equal(existsSync(join(book, "outline/storyboard-001.json")), false);
     // 原始 Markdown 保持原樣；沒有遷移器，也不新增舊路徑的相容讀取。
@@ -218,7 +218,7 @@ describe("outline migrate", () => {
   }));
 
   it("wraps every outline document as JSON and keeps the Markdown", () => withBook((book) => {
-    write(book, "settings/characters/lin-wan.md", "林晚\n");
+    write(book, "settings/characters/林晚.md", "林晚\n");
     for (const [rel, text] of Object.entries(SOURCES)) write(book, rel, text);
 
     const dry = outline.migrateOutline(book);
@@ -288,22 +288,27 @@ describe("outline migrate", () => {
     // 與分鏡場景的 present_ids 用同一種邏輯身分；只有已带前綴的值不重複加。
     write(book, "outline/chapter-001.md", [
       "## 本章目標", "拿到密信。",
-      "## 出場角色", "- lin-wan", "- zhou-bosen", "",
+      "## 出場角色", "- 江晨", "- 周薄森", "",
     ].join("\n"));
 
     assert.deepEqual(outline.migrateOutline(book, { apply: true }).map((row) => row.action), ["create"]);
     const card = JSON.parse(readFileSync(join(book, "outline/chapter-001.json"), "utf8"));
-    assert.deepEqual(card.sections.cast, ["character:lin-wan", "character:zhou-bosen"]);
+    assert.deepEqual(card.sections.cast, ["character:江晨", "character:周薄森"]);
 
     const core = JSON.parse(readFileSync(join(resolve("packages/knowledge/oh-story"), "shared", "references", "data", "core.schema.json"), "utf8"));
     const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "chapter-card.schema.json"), "utf8"));
     assert.deepEqual(jsonSchema.validate(schema, card, undefined, "$", { "oh-story/core/v1": core }), []);
 
-    // cast 的型別是 CharacterRef：character: 之後要是小寫 slug。角色條目名用中文時，
-    // 遷移出来的值不再是合格的 Ref，所以上面的角色條目名與本檔 fixture 都用 slug。
-    const prose = JSON.parse(JSON.stringify(card));
-    prose.sections.cast = ["character:江晨"];
-    assert.ok(jsonSchema.validate(schema, prose, undefined, "$", { "oh-story/core/v1": core }).length > 0);
+    // 真實書的角色條目名就是中文（`settings/characters/江晨.md`），所以 CharacterRef 的 id 段
+    // 沿用 Ref 的規則：上面遷移出来的 `character:江晨` 必須合格，而不是被擋。
+    const checkRef = (value) => jsonSchema.validate(core.$defs.CharacterRef, value, core, "$", { "oh-story/core/v1": core });
+    for (const good of ["character:江晨", "character:周薄森", "character:aya-2"]) {
+      assert.deepEqual(checkRef(good), [], good);
+    }
+    // 只有 kind 不對、id 段為空或含空白才擋。
+    for (const bad of ["character:", "character:江 晨", "place:江晨", "江晨"]) {
+      assert.ok(checkRef(bad).length > 0, bad);
+    }
   }));
 
   it("checks every document even without apply", () => withBook((book) => {

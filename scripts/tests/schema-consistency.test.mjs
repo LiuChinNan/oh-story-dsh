@@ -197,13 +197,13 @@ describe("character reference type", () => {
   const coreRefs = { "oh-story/core/v1": schemas.get("oh-story/core/v1") };
   const CHARACTER_REF = "oh-story/core/v1#/$defs/CharacterRef";
   const GENERAL_REF = "oh-story/core/v1#/$defs/Ref";
-  const OK_REFS = ["character:aya", "character:lin-wan", "character:aya-2"];
-  const BAD_REFS = ["place:aya", "character:", "character:Bad Slug", "character:Upper", "aya", "Character:aya"];
+  const OK_REFS = ["character:aya", "character:lin-wan", "character:江晨", "character:Upper", "character:aya-2"];
+  const BAD_REFS = ["character:", "character:Bad Slug", "place:aya", "aya", "Character:aya"];
 
   it("defines CharacterRef in core as a checkable pattern", () => {
     const core = schemas.get("oh-story/core/v1");
     assert.equal(core.$defs.CharacterRef.type, "string");
-    assert.equal(core.$defs.CharacterRef.pattern, "^character:[a-z0-9][a-z0-9-]*$");
+    assert.equal(core.$defs.CharacterRef.pattern, "^character:[^\\s/\\\\]+$");
     // 泛用的 Ref 沒有跟著變嚴：它仍然接受任何 <kind>:<id>。
     assert.equal(core.$defs.Ref.pattern, "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)*:[^\\s/\\\\]+$");
   });
