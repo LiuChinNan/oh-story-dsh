@@ -2,15 +2,21 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "oh-story/storyboard/v1",
   "title": "storyboard",
-  "description": "一章的鏡頭提示表：只記章設定沒有、但會改變寫法的畫面選擇。",
+  "description": "一章的分鏡 JSON。欄位對應 outline/storyboard-{NNN}.md 的模板：章頭、場、鏡與本章剪接；一顆鏡頭只記讀者看得到、聽得到與還不知道的東西。",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema_version",
     "kind",
+    "id",
     "chapter",
+    "title",
+    "volume_segment",
+    "goal",
+    "word_target",
     "revision",
-    "shots"
+    "scenes",
+    "edit"
   ],
   "properties": {
     "schema_version": {
@@ -21,82 +27,170 @@
       "const": "storyboard",
       "description": "物件的類別名，決定它適用哪一份 schema。"
     },
+    "id": {
+      "$ref": "oh-story/core/v1#/$defs/Slug",
+      "description": "分鏡的穩定 id；章卡記住它與 revision。"
+    },
     "chapter": {
       "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
       "description": "這份分鏡屬於第幾章。"
     },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "章名，顯示用。"
+    },
+    "volume_segment": {
+      "type": "string",
+      "minLength": 1,
+      "description": "卷綱的哪一段剧情，例如 L1-01 第一段劇情加一句話。"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1,
+      "description": "本章目標：這一章要發生什麼，一句話。"
+    },
+    "word_target": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "字數目標；鏡數按它反推，不寫死。"
+    },
     "revision": {
       "type": "integer",
       "minimum": 0,
-      "description": "分鏡修訂版號；Chapter 記住寫作時的版號，不符就是過期。"
+      "description": "分鏡修訂版號；章卡記住寫作時的版號，不符就是過期。"
     },
-    "shots": {
+    "scenes": {
       "type": "array",
       "minItems": 1,
       "items": {
-        "$ref": "#/$defs/Shot"
+        "$ref": "#/$defs/Storyboard.Scene"
       },
-      "description": "按 order 呈現的鏡頭提示；列出的每一顆都必須寫。"
+      "description": "場的清單，通常按順序；一場一個連續時空。"
+    },
+    "edit": {
+      "$ref": "#/$defs/Storyboard.Edit",
+      "description": "本章剪接：場與場怎麼接，最後停在哪。"
     }
   },
   "$defs": {
-    "Shot": {
+    "Storyboard.Scene": {
       "type": "object",
       "additionalProperties": false,
-      "description": "一顆鏡頭的提示。只帶畫面選擇，不重複場景的人事時地物。",
+      "description": "一場：同一個連續時空、同一個視點。",
+      "required": [
+        "id",
+        "name",
+        "place_id",
+        "present_ids",
+        "viewpoint_id",
+        "purpose",
+        "shots"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "場的穩定 id，場內唯一。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "場名，顯示用。"
+        },
+        "place_id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "地點 id，對應 visual-assets 的地點條目。"
+        },
+        "present_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Ref"
+          },
+          "description": "在場人物，按入畫順序，寫成邏輯身分。"
+        },
+        "viewpoint_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "視點人物，只能一個；別人的反應只寫外部可觀察處。"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "description": "這場圖什麼：讀者此刻要知道、擔心或期待什麼。"
+        },
+        "shots": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Storyboard.Shot"
+          },
+          "description": "場內的鏡頭，按 order 排序；鏡數由字數目標反推，不寫死上限。"
+        }
+      }
+    },
+    "Storyboard.Shot": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "一顆鏡頭：五樣齊全才算完成。",
       "required": [
         "order",
-        "focus_id",
-        "framing",
-        "angle"
+        "looking_at",
+        "moving",
+        "hidden",
+        "sound",
+        "cut_to"
       ],
       "properties": {
         "order": {
           "type": "integer",
           "minimum": 1,
-          "description": "章內呈現順序，從 1 起算；同一份分鏡不得重複。"
+          "description": "場內鏡號，從 1 起連續，不跳號。"
         },
-        "focus_id": {
-          "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "畫面要對準的人或物；只寫比場景 cast 更窄的那個。"
-        },
-        "framing": {
-          "enum": [
-            "close_up",
-            "medium",
-            "wide",
-            "insert",
-            "over_shoulder"
-          ],
-          "description": "景別：特寫、中景、遠景、插入鏡、過肩。"
-        },
-        "angle": {
-          "enum": [
-            "eye_level",
-            "low",
-            "high",
-            "dutch",
-            "behind"
-          ],
-          "description": "機位角度：平視、仰角、俯角、斜角、背面。"
-        },
-        "viewpoint_id": {
-          "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "這一顆暫時換視角時才寫；與場景的 viewpoint 相同就省略。"
-        },
-        "emphasis": {
+        "looking_at": {
           "type": "string",
           "minLength": 1,
-          "description": "這一顆只能讓讀者注意到的一件事。"
+          "description": "看什麼：取景與畫面裡最顯眼的東西。"
         },
-        "motion": {
-          "enum": [
-            "static",
-            "push_in",
-            "pull_out",
-            "pan"
-          ],
-          "description": "鏡頭運動；不動就省略或寫 static。"
+        "moving": {
+          "type": "string",
+          "minLength": 1,
+          "description": "誰在動：第一拍動作或對白。"
+        },
+        "hidden": {
+          "type": "string",
+          "minLength": 1,
+          "description": "藏住：此刻讀者還看不到什麼；沒有就寫「無」，不留空。"
+        },
+        "sound": {
+          "type": "string",
+          "minLength": 1,
+          "description": "聲音：環境底聲、對白或靜默。"
+        },
+        "cut_to": {
+          "type": "string",
+          "minLength": 1,
+          "description": "剪到：切在哪個動作或信息上，不切在「於是」「然後」。"
+        }
+      }
+    },
+    "Storyboard.Edit": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "本章剪接：場間銜接與停筆點。",
+      "required": [
+        "scene_links",
+        "ends_at"
+      ],
+      "properties": {
+        "scene_links": {
+          "type": "string",
+          "minLength": 1,
+          "description": "場間銜接：上一場收在什麼畫面，下一場從什麼畫面起；單場寫「單場到底」。"
+        },
+        "ends_at": {
+          "type": "string",
+          "minLength": 1,
+          "description": "本章停在哪：最後一鏡的畫面與鉤子。"
         }
       }
     }
