@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "kind": "topic-chronicle",
+  "topic": "母權社會",
+  "category": "world",
+  "entries": [
+    {
+      "concept_id": "c4c0127a504095be",
+      "topic": "母權社會",
+      "name": "氏族制度",
+      "active_from": "2034",
+      "active_until": "2038",
+      "effect_id": null,
+      "text": "氏族取代公司與政府。",
+      "awareness": null,
+      "visibility": null,
+      "apply": null,
+      "category": "world"
+    },
+    {
+      "concept_id": "c4c0127a504095be",
+      "topic": "母權社會",
+      "name": "氏族制度",
+      "active_from": "2034",
+      "active_until": "2038",
+      "effect_id": "E1",
+      "text": "<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>位階受先天<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>適性、<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>規模與效忠品質三要素影響；G 階須同時具備先天適性與家臣團支持，不能靠血統繼承。[KNOWN]",
+      "awareness": null,
+      "visibility": null,
+      "apply": null,
+      "category": "world"
+    },
+    {
+      "concept_id": "c4c0127a504095be",
+      "topic": "母權社會",
+      "name": "氏族制度",
+      "active_from": "2034",
+      "active_until": "2038",
+      "effect_id": "E2",
+      "text": "家臣團倒戈可使政治力量立即衰退，身體位階不會立即改變；正式降階要等年末的<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>。[KNOWN]",
+      "awareness": null,
+      "visibility": null,
+      "apply": null,
+      "category": "world"
+    },
+    {
+      "concept_id": "c4c0127a504095be",
+      "topic": "母權社會",
+      "name": "氏族制度",
+      "active_from": "2039",
+      "active_until": "9999",
+      "effect_id": null,
+      "text": "女權氏族社會完成；貞操觀逆轉；乳汁成為階級憑證。",
+      "awareness": null,
+      "visibility": null,
+      "apply": null,
+      "category": "world"
+    },
+    {
+      "concept_id": "c4c0127a504095be",
+      "topic": "母權社會",
+      "name": "氏族制度",
+      "active_from": "2039",
+      "active_until": "9999",
+      "effect_id": null,
+      "text": "男性不能行<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>，因此不能建立女性<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>體系；此規則不可被主角的神聖身分打破。",
+      "awareness": null,
+      "visibility": null,
+      "apply": null,
+      "category": "world"
+    }
+  ]
+}
