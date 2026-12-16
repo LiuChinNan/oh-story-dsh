@@ -5,7 +5,6 @@
   "contexts": [
     "kernel",
     "document",
-    "catalog",
     "character",
     "social",
     "world",
@@ -53,16 +52,14 @@
       "Condition.GrantNot",
       "Condition.Predicate",
       "Dramatic",
-      "Json.Document"
+      "Json.Document",
+      "Catalog.Envelope",
+      "Catalog.SchemaVersion"
     ],
     "document": [
       "Story.Document",
       "Manuscript.Document",
       "Catalog.Document"
-    ],
-    "catalog": [
-      "Catalog.SchemaVersion",
-      "Catalog.Envelope"
     ],
     "character": [
       "Character.Identity",
