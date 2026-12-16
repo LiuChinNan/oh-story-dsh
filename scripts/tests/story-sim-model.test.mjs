@@ -11,6 +11,7 @@ import { describe, it } from "node:test";
 const require = createRequire(import.meta.url);
 const scripts = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts");
 const sim = require(join(scripts, "story-sim.js"));
+const jsonSchema = require(join(scripts, "json-schema.js"));
 const SCRIPT = join(scripts, "story-sim.js");
 
 function runSim(args, cwd) {
@@ -1572,7 +1573,7 @@ describe("story-sim world memory", () => {
   });
 
   it("rejects an item held by something other than a character or faction", () => {
-    const item = { id: "probe", name: "試探物", category: "keepsake", holder: { kind: "place", target_id: placeId("old-library") } };
+    const item = { id: "probe", name: "試探物", category: "keepsake", holder_id: "place:" + placeId("old-library") };
     const broken = {
       ...catalog,
       items: [item],
@@ -1582,13 +1583,74 @@ describe("story-sim world memory", () => {
   });
 
   it("checks the holder id shape by holder kind", () => {
-    const item = { id: "probe", name: "試探物", category: "keepsake", holder: { kind: "character", id: "Bad Slug" } };
+    const item = { id: "probe", name: "試探物", category: "keepsake", holder_id: "character:Bad Slug" };
     const broken = {
       ...catalog,
       items: [item],
       docs: { ...catalog.docs, items: { ...catalog.docs.items, items: [item] } },
     };
     assert.ok(sim.validateCatalog(broken).errors.some((entry) => /小寫 slug/.test(entry.message)));
+  });
+
+  it("rejects a party that is not a Ref string", () => {
+    for (const [label, holder_id] of [
+      ["舊的 {kind,id} 物件", { kind: "character", id: "lin-wan" }],
+      ["裸名字", "aya"],
+      ["空字串", ""],
+    ]) {
+      const item = { id: "probe", name: "試探物", category: "keepsake", holder_id };
+      const broken = {
+        ...catalog,
+        items: [item],
+        docs: { ...catalog.docs, items: { ...catalog.docs.items, items: [item] } },
+      };
+      const errors = sim.validateCatalog(broken).errors.filter((entry) => /holder_id/.test(entry.where ?? ""));
+      assert.ok(errors.length > 0, label + " 沒被擋下");
+    }
+  });
+
+  it("rejects a faction holder that is not in the faction roster", () => {
+    const item = { id: "probe", name: "試探物", category: "keepsake", holder_id: "faction:0000000000000000" };
+    const broken = {
+      ...catalog,
+      items: [item],
+      docs: { ...catalog.docs, items: { ...catalog.docs.items, items: [item] } },
+    };
+    assert.ok(sim.validateCatalog(broken).errors.some((entry) => /派閥不存在/.test(entry.message)));
+    // 對的名冊與形状就合法：拿真實存在的派閥再跑一次。
+    const good = {
+      ...catalog,
+      items: [{ id: "probe", name: "試探物", category: "keepsake", holder_id: "faction:" + factionId("literature") }],
+      docs: { ...catalog.docs, items: { ...catalog.docs.items, items: [{ id: "probe", name: "試探物", category: "keepsake", holder_id: "faction:" + factionId("literature") }] } },
+    };
+    assert.deepEqual(sim.validateCatalog(good).errors.filter((entry) => /probe/.test(entry.where ?? "")), []);
+  });
+
+  it("ships items that are valid core Item documents", () => {
+    // 同一個模型：story-sim 的道具檔要能直接被 core 的 Item 與 Catalog.ItemsDocument 接受。
+    const refs = { "oh-story/core/v1": universalSchema };
+    assert.deepEqual(universalSchema.$defs.Item.allOf, [{ $ref: "#/$defs/Period" }]);
+    for (const item of catalog.items) {
+      assert.deepEqual(jsonSchema.validate(universalSchema.$defs.Item, item, universalSchema, "$", refs), [], item.slug);
+      assert.equal(item.holder === undefined, true, item.slug + " 不該再有 holder 欄位");
+      assert.equal(item.owner === undefined, true, item.slug + " 不該再有 owner 欄位");
+    }
+    const document = jsonSchema.validate(universalSchema.$defs["Catalog.ItemsDocument"], catalog.docs.items, universalSchema, "$", refs);
+    assert.deepEqual(document, []);
+    const context = sim.createDataSchemaContext(catalog.schema, join(dataDir, "catalog.schema.json"), dataDir);
+    const errors = [];
+    sim.checkSchema(catalog.docs.items, catalog.schema, context, "items.json", errors);
+    assert.deepEqual(errors, []);
+  });
+
+  it("gets since_chapter and note from the shared Period fragment", () => {
+    // 這兩個欄位不在 Item 上重複宣告：它們來自 core 的 Period 片段。
+    const refs = { "oh-story/core/v1": universalSchema };
+    const base = { id: "eb1ae87cd1bbbd68", slug: "probe", name: "試探物", category: "keepsake" };
+    assert.deepEqual(jsonSchema.validate(universalSchema.$defs.Item, { ...base, since_chapter: 0, note: "作者補充" }, universalSchema, "$", refs), []);
+    assert.deepEqual(jsonSchema.validate(universalSchema.$defs.Item, { ...base, since_chapter: -1 }, universalSchema, "$", refs).length > 0, true);
+    assert.ok(Object.keys(universalSchema.$defs.Item.properties).includes("holder_id"));
+    assert.equal(Object.keys(universalSchema.$defs.Item.properties).includes("since_chapter"), false);
   });
 
   it("shows items held by the cast or their factions in the brief", () => {

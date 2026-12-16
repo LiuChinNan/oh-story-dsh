@@ -65,6 +65,8 @@ const CATALOG_FILES = {
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
+/** An item party is a Ref string; only a character or a faction can hold one. */
+const PARTY_REF_RE = /^(character|faction):(.*)$/;
 
 /** Adult terms live in the trait catalog under an `adult:` group. */
 function isAdultTerm(trait) {
@@ -986,28 +988,46 @@ function validatePlaces(catalog, errors) {
   }
 }
 
-function validateItemParty(item, field, errors, where) {
-  const party = item[field];
-  if (party === undefined) return;
-  if (!isObject(party)) {
-    collect(errors, 'schema', where + '.' + field, '必須是 {kind, id}');
+/**
+ * An item party is a Ref string: character:<slug> or faction:<x-tag>.
+ * Returns { kind, id }, or null when the value is not such a string
+ * (the old {kind, id} object is not accepted any more).
+ */
+function parsePartyRef(value) {
+  if (typeof value !== 'string') return null;
+  const match = PARTY_REF_RE.exec(value);
+  if (match === null) return null;
+  return { kind: match[1], id: match[2] };
+}
+
+function validateItemParty(item, field, catalog, errors, where) {
+  const value = item[field];
+  if (value === undefined) return;
+  if (typeof value !== 'string') {
+    collect(errors, 'schema', where + '.' + field, '必須是 character:<slug> 或 faction:<x-tag> 的 Ref 字串，不再是 {kind, id}');
     return;
   }
-  if (!['character', 'faction'].includes(party.kind)) {
-    collect(errors, 'schema', where + '.' + field, 'kind 必須是 character 或 faction');
+  if (!PARTY_REF_RE.test(value)) {
+    collect(errors, 'schema', where + '.' + field, 'kind 必須是 character 或 faction：' + value);
+    return;
   }
-  if (party.kind === 'character' && (typeof party.id !== 'string' || !SLUG_RE.test(party.id))) {
+  const party = parsePartyRef(value);
+  if (party.kind === 'character' && !SLUG_RE.test(party.id)) {
     collect(errors, 'schema', where + '.' + field, 'character 的 id 必須是小寫 slug');
-  } else if (party.kind === 'faction' && (typeof party.id !== 'string' || !XTAG_RE.test(party.id))) {
-    collect(errors, 'schema', where + '.' + field, 'faction 的 id 必須是 x-tag');
+  } else if (party.kind === 'faction') {
+    if (!XTAG_RE.test(party.id)) {
+      collect(errors, 'schema', where + '.' + field, 'faction 的 id 必須是 x-tag');
+    } else if (!catalog.factionIds.has(party.id)) {
+      collect(errors, 'unknown-ref', where + '.' + field, '派閥不存在：' + party.id);
+    }
   }
 }
 
 function validateItems(catalog, errors) {
   for (const item of catalog.items) {
     const where = 'items/' + item.id;
-    validateItemParty(item, 'holder', errors, where);
-    validateItemParty(item, 'owner', errors, where);
+    validateItemParty(item, 'holder_id', catalog, errors, where);
+    validateItemParty(item, 'owner_id', catalog, errors, where);
     if (item.integrity !== undefined && (!isInt(item.integrity) || item.integrity < 0 || item.integrity > 100)) {
       collect(errors, 'schema', where + '.integrity', '必須是 0..100 的整數');
     }
@@ -2687,14 +2707,16 @@ function buildBrief(plan, catalog, people) {
   }
   const castSlugs = new Set(people.map((person) => person.character_slug));
   for (const item of catalog.items) {
-    if (!isObject(item.holder)) continue;
-    const held = item.holder.kind === 'character'
-      ? castSlugs.has(item.holder.id)
-      : factionIds.has(item.holder.id);
+    const holder = parsePartyRef(item.holder_id);
+    if (holder === null) continue;
+    const held = holder.kind === 'character'
+      ? castSlugs.has(holder.id)
+      : factionIds.has(holder.id);
     if (!held) continue;
     const party = (ref) => ref.kind === 'faction' ? (catalog.factionById.get(ref.id)?.slug ?? ref.id) : ref.id;
-    const parts = [item.name + '（' + item.slug + '）', item.category, '持有 ' + item.holder.kind + ':' + party(item.holder)];
-    if (isObject(item.owner)) parts.push('所有 ' + item.owner.kind + ':' + party(item.owner));
+    const parts = [item.name + '（' + item.slug + '）', item.category, '持有 ' + holder.kind + ':' + party(holder)];
+    const owner = parsePartyRef(item.owner_id);
+    if (owner !== null) parts.push('所有 ' + owner.kind + ':' + party(owner));
     if (isInt(item.integrity)) parts.push('完好 ' + item.integrity);
     if (item.description) parts.push(item.description);
     lines.push('道具：' + parts.join('／'));

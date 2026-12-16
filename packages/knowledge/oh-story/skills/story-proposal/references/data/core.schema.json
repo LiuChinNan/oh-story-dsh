@@ -883,11 +883,11 @@
         },
         "holder_id": {
           "$ref": "#/$defs/Ref",
-          "description": "目前持有者的邏輯身分，寫成 character:<slug> 或 faction:<slug>；只記持有，不建模所有權。"
+          "description": "目前持有者的邏輯身分，寫成 character:<角色的 slug> 或 faction:<派閥的 id>；只記持有，不建模所有權。"
         },
         "owner_id": {
           "$ref": "#/$defs/Ref",
-          "description": "所有者的邏輯身分，寫成 character:<slug> 或 faction:<slug>。與 holder 分開：owner 是所有權，holder 是現在在誰手上。"
+          "description": "所有者的邏輯身分，寫成 character:<角色的 slug> 或 faction:<派閥的 id>。與 holder 分開：owner 是所有權，holder 是現在在誰手上。"
         },
         "slug": {
           "$ref": "#/$defs/Slug",

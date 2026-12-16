@@ -31,7 +31,7 @@
 - `kind` 值：`kebab-case`。
 - JSON Schema 的 `$defs`：`PascalCase`，可帶一個 scope，寫成 `<Scope>.<Local>`（例如 `Character.Profile`、`Faction.Title`）。scope 是擁有該概念的領域或文件 kind，local 是概念本身；同一個概念只有一個全名。
 - 一個概念一個詞；同義詞不算命名。
-- x-tag 身分：`XTagId` 是 16 位小寫十六進位；跨檔引用用 x-tag id，不用檔名或顯示名。多型引用用 `{kind, id}`，`id` 是目標自己的 id（需要時就是 x-tag id）。
+- x-tag 身分：`XTagId` 是 16 位小寫十六進位；跨檔引用用 x-tag id，不用檔名或顯示名。邏輯參照一律是 `Ref` 字串（`<kind>:<id>`，id 不可省略）；只有提案的目標是 `{kind, id}`（`Proposal.Target`，指向整份文件時 id 為 null），它不是 core 的通用型別。
 - 實體與詞彙分開：角色、派閥、場景、道具、文件這類實體的 `id` 是 x-tag，另有一個可讀的 `slug` 當檔名與顯示；特質、技能、慾望、親密 profile、事件模板、物種這類詞彙的 `id` 是 slug。欄位名照這個規則：`*_id` 指向實體，`*_slug` 指向詞彙。
 - 值為 x-tag 的欄位，鍵名必須是 id 或以 _id 結尾（例如 holder_ids、hidden_from_ids、item_id）；值為 slug 的欄位用 _slug 結尾。
 - x-tag 由 `x-tag.js` 的 `mintXTag(keyPath, slug)` 產生：種子是 `<JSON key path>$<slug>`，取 MD5 前 16 位小寫十六進位；撞號時以 `#2`、`#3` 重鑄。同一個 key path 與 slug 永遠得到同一個 id。

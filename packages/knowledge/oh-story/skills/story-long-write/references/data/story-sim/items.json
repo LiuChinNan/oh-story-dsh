@@ -10,18 +10,12 @@
         "secret",
         "clue"
       ],
-      "holder": {
-        "kind": "character",
-        "id": "lin-wan"
-      },
+      "holder_id": "character:lin-wan",
       "since_chapter": 1,
       "note": "信是誰寫的，先不揭曉。",
       "category": "document",
       "integrity": 80,
-      "owner": {
-        "kind": "character",
-        "id": "lin-wan"
-      },
+      "owner_id": "character:lin-wan",
       "slug": "old-letter"
     },
     {
@@ -31,17 +25,11 @@
       "tags": [
         "memory"
       ],
-      "holder": {
-        "kind": "faction",
-        "id": "d2dee6477ae8455e"
-      },
+      "holder_id": "faction:d2dee6477ae8455e",
       "since_chapter": 0,
       "category": "keepsake",
       "integrity": 95,
-      "owner": {
-        "kind": "faction",
-        "id": "d2dee6477ae8455e"
-      },
+      "owner_id": "faction:d2dee6477ae8455e",
       "slug": "silver-locket"
     },
     {
@@ -51,17 +39,11 @@
       "tags": [
         "training"
       ],
-      "holder": {
-        "kind": "faction",
-        "id": "c30dc3edbc1867c3"
-      },
+      "holder_id": "faction:c30dc3edbc1867c3",
       "since_chapter": 0,
       "category": "weapon",
       "integrity": 40,
-      "owner": {
-        "kind": "faction",
-        "id": "c30dc3edbc1867c3"
-      },
+      "owner_id": "faction:c30dc3edbc1867c3",
       "slug": "practice-sword"
     }
   ]
