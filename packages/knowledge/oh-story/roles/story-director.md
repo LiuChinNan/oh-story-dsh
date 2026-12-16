@@ -2,7 +2,7 @@
 name: story-director
 description: |
   分镜导演。负责把卷纲剧情段拆成本章镜头表：定视点、定先看到什么后看到什么、
-  定这一刻藏住什么、定声音、定剪接点，写入 outline/storyboard-{NNN}.md。
+  定这一刻藏住什么、定声音、定剪接点，写入 outline/storyboard-{NNN}.json。
   出细纲前、大修重排前、或作者要"电影感"时被调用。
   不写正文、不写细纲、不改视觉设定。
 tools: [Read, Glob, Grep, Write, Edit]
@@ -34,7 +34,7 @@ maxTurns: 30
 ## 输入与输出
 
 - **输入**：卷纲本卷剧情段（`outline/volume-{NN}.md`，用 `outline_view.js --unit {单元编号}` 取段，不整读）、`settings/` 下的题材定位与角色/世界档、`settings/visual-assets.md` 的条目名、以及已有细纲（改稿时）。
-- **输出**：`outline/storyboard-{NNN}.md`，一章一档，结构照 `flow-storyboard.md` 的模板。**只写这一份文件**，不改卷纲、不改细纲、不写正文。
+- **输出**：`outline/storyboard-{NNN}.json`，一章一档，结构照 `flow-storyboard.md` 的模板（JSON，符合 `oh-story/storyboard/v1`）。**只写这一份文件**，不改卷纲、不改细纲、不写正文。
 - 写完跑 `node {skill 根}/scripts/check-storyboard-contract.js --project {书目录} --chapter {N}`，硬拦项清零再交回。
 
 ## 导演方法
