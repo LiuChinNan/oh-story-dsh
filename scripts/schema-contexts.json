@@ -10,7 +10,8 @@
     "world",
     "simulation",
     "intimacy",
-    "production"
+    "production",
+    "review"
   ],
   "ownership": {
     "kernel": [
@@ -54,11 +55,7 @@
       "Dramatic",
       "Json.Document",
       "Catalog.Envelope",
-      "Catalog.SchemaVersion",
-      "Candidate.Metadata",
-      "Candidate.Accepted",
-      "Candidate.Rejected",
-      "Review"
+      "Catalog.SchemaVersion"
     ],
     "document": [
       "Story.Document",
@@ -172,6 +169,12 @@
       "Candidate.Document",
       "ReverseSettings.Entry",
       "ReverseSettings.Draft"
+    ],
+    "review": [
+      "Candidate.Metadata",
+      "Candidate.Accepted",
+      "Candidate.Rejected",
+      "Review"
     ]
   }
 }
