@@ -2,6 +2,19 @@
 
 oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh-story/dsh`（`packages/dsh-plugin`），给 DSH Web 加小说创作工作台。Agent、会话、模型与权限归 DSH，插件只加 Skills、Roles、项目文件协议和界面；归属边界见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。环境、测试分层与 CI 见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
 
+##
+* 本 repo 是 forked DSH Web 加小说创作工作台，是小說 AI genernator。
+* 所以要有小說基本設定類的 class:
+   * World Setting, Specics, Charactor, Faction, Items (Scene)
+* 所以要有戲劇編劇/導演分鏡類的 class:
+   * Outline-Volume%d, Outline-Vol%d-Beat, Outline-Vol%d-Cut, Outline-Vol%d-Chapter%d,
+   * Snapshot-Vol%d-World, Snapshot-Vol%d-Character,
+     Snapshot-Vol%d-Faction
+* 我又引入 ck3 like, trait/skill/event attribue
+* 我又引入 R-18 Jananese noval ERO scenes,
+* 我又引入 ck3 tracking state 來記錄變化
+* 我又引入 AI native proposal from concept and accept, reject.
+
 ## 知识资产
 
 - `packages/knowledge/oh-story` 是本 repo 直接维护的 Oh Story 技能包（这套技能集的分叉正本就在这里），**没有上游同步**：改 `SKILL.md`、`references/`、`scripts/` 直接改这里。改完跑 `pnpm assets:index:story` 更新 `manifest.json` 登记（schemaVersion 3，只登记 skills、roles、`bundleVersion` 与 `agentsVersion`，不含逐文件哈希），`pnpm assets:check` 会核对登记与目录是否一致。

@@ -512,8 +512,9 @@ function mergeDocument(resolved, item) {
   }
   if (!isObject(document)) throw new ProposalError('文件必須是 JSON 物件：' + resolved.documentRelative);
   if (item.section === null) {
-    document.md_body = item.after;
-  } else {
+    throw new ProposalError('提案必須指定段落，不能只改正文：' + resolved.documentRelative);
+  }
+  {
     if (!isObject(document.sections)) document.sections = {};
     document.sections[item.section] = item.after;
   }
@@ -723,7 +724,7 @@ function materialize(book, target, options = {}) {
   const kind = documentKind(target.kind);
   const document = { schema_version: 1, kind, id: documentId(kind, target.id) };
   const whole = pool.sections['']?.current;
-  if (whole !== null && whole !== undefined) document.md_body = whole;
+  if (whole !== null && whole !== undefined) throw new ProposalError('提案必須指定段落，不能只改正文：' + formatTarget(target));
   document.sections = {};
   for (const [name, section] of Object.entries(pool.sections)) {
     if (name !== '' && section.current !== null) document.sections[name] = section.current;
