@@ -1326,6 +1326,27 @@ describe("story-sim profile revision", () => {
   });
 });
 
+describe("story-sim adult threshold", () => {
+  it("uses the same adult floor as the shared adult contract", () => {
+    const adult = require(resolve("packages/knowledge/oh-story/skills/story-bible/scripts/adult.js"));
+    assert.equal(sim.ADULT_MINIMUM_AGE, adult.ADULT_MINIMUM_AGE);
+    assert.equal(sim.ADULT_MINIMUM_AGE, 18);
+  });
+
+  it("marks a person adult exactly at the floor", () => {
+    const base = {
+      ...sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero", name: "主角" }),
+      dynamic_traits: [],
+      static_traits: [],
+    };
+    delete base.body;
+    delete base.sexual;
+    const changes = { changes: [] };
+    assert.equal(sim.snapshotPerson(base, changes, 1, catalog).is_adult, true);
+    assert.equal(sim.snapshotPerson({ ...base, age: 17 }, changes, 1, catalog).is_adult, false);
+  });
+});
+
 describe("story-sim project settings", () => {
   function book() {
     const root = mkdtempSync(join(tmpdir(), "story-sim-project-"));

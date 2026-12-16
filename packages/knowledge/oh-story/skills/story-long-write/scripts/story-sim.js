@@ -65,6 +65,8 @@ const CATALOG_FILES = {
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
+/** The one adult floor in this file; adult.js owns the cross-skill contract. */
+const ADULT_MINIMUM_AGE = 18;
 /** An item party is a Ref string; only a character or a faction can hold one. */
 const PARTY_REF_RE = /^(character|faction):(.*)$/;
 
@@ -1154,7 +1156,7 @@ function validateBody(body, age, where, errors) {
   }
   for (const field of ['bust_cm', 'waist_cm', 'hip_cm', 'bust_cup']) {
     if (body[field] === undefined) continue;
-    if (!isInt(age) || age < 18) collect(errors, 'adult-only', where + '.' + field, '三圍與罩杯只適用於年滿 18 歲的角色');
+    if (!isInt(age) || age < ADULT_MINIMUM_AGE) collect(errors, 'adult-only', where + '.' + field, '三圍與罩杯只適用於年滿 18 歲的角色');
     if (field !== 'bust_cup' && (!isInt(body[field]) || body[field] < 30 || body[field] > 200)) {
       collect(errors, 'schema', where + '.' + field, '必須是 30..200 的整數');
     }
@@ -1202,7 +1204,7 @@ function validatePersonState(state, catalog) {
   if (state.sexual !== undefined) {
     if (!isObject(state.sexual)) {
       collect(errors, 'schema', where + '.sexual', 'sexual 必須是物件');
-    } else if (!isInt(state.age) || state.age < 18) {
+    } else if (!isInt(state.age) || state.age < ADULT_MINIMUM_AGE) {
       collect(errors, 'adult-only', where + '.sexual', '成人向資料只適用於年滿 18 歲的角色');
     }
   }
@@ -1513,7 +1515,7 @@ function validatePersonState(state, catalog) {
               }
             }
           }
-          if (!isInt(state.age) || state.age < 18) {
+          if (!isInt(state.age) || state.age < ADULT_MINIMUM_AGE) {
             collect(errors, 'adult-only', where + '.relations.intimacy', '親密關係只適用於年滿 18 歲的角色');
           }
         }
@@ -1790,7 +1792,7 @@ function generateNpc(catalog, options = {}) {
     voice: pick(rng, ['低沉', '清亮', '沙啞', '溫和', '冷冽']),
     marks: rng() < 0.5 ? [pick(rng, ['左眉疤', '眼角痣', '手腕刺青', '耳後小痣'])] : [],
   };
-  if (age >= 18) {
+  if (age >= ADULT_MINIMUM_AGE) {
     body.bust_cm = randInt(rng, 72, 100);
     body.waist_cm = randInt(rng, 55, 80);
     body.hip_cm = randInt(rng, 78, 105);
@@ -2866,7 +2868,7 @@ function snapshotPerson(person, changeDoc, chapter, catalog) {
     ...value,
     chapter,
     age_at_chapter: age,
-    is_adult: isInt(age) ? age >= 18 : false,
+    is_adult: isInt(age) ? age >= ADULT_MINIMUM_AGE : false,
     rank: personRank(value, catalog),
   };
 }
@@ -3735,6 +3737,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  ADULT_MINIMUM_AGE,
   DEFAULT_DATA_DIR,
   CATALOG_FILES,
   LEGACY_FIELD_NAMES,
