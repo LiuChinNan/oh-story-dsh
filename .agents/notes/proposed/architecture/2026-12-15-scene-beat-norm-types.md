@@ -2,7 +2,7 @@
 
 Status: Proposed
 
-相關：`.agents/notes/implemented/architecture/2026-12-13-character-state-container.md`（角色狀態容器）、`.agents/notes/implemented/architecture/2026-12-15-schema-naming-ledger.md`（同名欄位清單）。
+相關：`.agents/notes/implemented/architecture/2026-12-13-character-state-container.md`（角色狀態容器）、`.agents/notes/implemented/architecture/2026-12-15-schema-naming-ledger.md`（同名欄位清單）。2026-12-16 對帳：`IntimacyScene` 已由 `IntimatePlan`（計畫）與 `IntimateRecord`（記錄）取代，`Cut` 已併入 `Sequence`；`Scene`／`Beat`／`Norm` 的共用型別提案仍有效。
 
 ## Problem
 
