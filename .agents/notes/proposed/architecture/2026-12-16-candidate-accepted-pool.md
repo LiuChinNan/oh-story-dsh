@@ -37,6 +37,8 @@ Status: proposed
 
 套用的 subject（依 `./AGENTS.md`）：World、Character、Faction、VolumeEvents、Sequence、Chapter、Item、Trait、Skill。`Trail` 我讀作 `Trait`。
 
+2026-12-16 落地：通用片段叫 `Review`，內容是 `candidates`（`Candidate.Metadata`）、`accepted`（`Candidate.Accepted`）、`rejected`（`Candidate.Rejected`）。`Candidate.Accepted` 有 `id`、`target`、`accepted_at`、`content`；`Candidate.Rejected` 另有 `rejected_at` 與 `reason`，並保留 `content`。三個 builder 各加一個選用的 `sections.review`：`world`、`scene-plan`，以及 core 的 `Character.Profile`。唯一的 AI 寫入工具是 story-proposal 的 `review.js append`；同一個 id 不得跨 `candidates`、`accepted`、`rejected` 重複。`concept.schema.json` 的 `accepted_items`／`rejected_items`／`current_proposal` 是概念檔的既有實作，先不動，等 Review 在三個 builder 站穩再談是否收斂。
+
 ## Alternatives considered
 
 - 每個 kind 各自一個 `status` enum（現況）：拒絕。同一個生命週期四套字彙，且無法回答「被否決的原文是什麼」。
