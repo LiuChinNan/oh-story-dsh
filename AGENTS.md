@@ -24,7 +24,7 @@ oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh
 - Intimacy：intimacy。
 - Tracking：tracking。
 - Review：review。
-- Shared：kernel、document（改名 registry）。
+- Shared：kernel、registry。
 
 ## Current State
 

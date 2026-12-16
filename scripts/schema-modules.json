@@ -4,7 +4,7 @@
   "description": "core.schema.json 每個 $defs 的唯一 owner（schema 模組歸屬，不是 DDD 的 bounded context）。這是 proposed 的架構假設，由 scripts/tests/module-ownership.test.mjs 檢查；不是 runtime 資料，也不隨 skill 出貨。Markdown bridge 已於 2026-12-16 從 core 移除，正式轉換 schema 是 scripts/formal/md-json-node.schema.json。",
   "modules": [
     "kernel",
-    "document",
+    "registry",
     "character",
     "social",
     "world",
@@ -21,7 +21,7 @@
     "intimacy": ["intimacy"],
     "tracking": ["tracking"],
     "review": ["review"],
-    "shared": ["kernel", "document"]
+    "shared": ["kernel", "registry"]
   },
   "ownership": {
     "kernel": [
@@ -71,7 +71,7 @@
       "Catalog.Envelope",
       "Catalog.SchemaVersion"
     ],
-    "document": [
+    "registry": [
       "Catalog.Document"
     ],
     "character": [
