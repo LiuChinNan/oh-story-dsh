@@ -3331,14 +3331,14 @@
     "totals": {
       "keys": 1095,
       "definitions": 2189,
-      "references": 6306,
+      "references": 6314,
       "orphans": 166,
       "codeUsages": 256,
       "byCategory": {
         "skill": 989,
         "reference": 4247,
         "data": 1854,
-        "script": 1405,
+        "script": 1413,
         "other": 0
       }
     },
@@ -5399,6 +5399,26 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
+            "line": 12,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
+            "line": 45,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
+            "line": 54,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
+            "line": 260,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-lint.js",
             "line": 17,
             "category": "script"
@@ -5838,7 +5858,7 @@
           "skill": 6,
           "reference": 7,
           "data": 1,
-          "script": 177,
+          "script": 181,
           "other": 0
         },
         "orphanDefinition": false,
@@ -12948,7 +12968,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 177,
+            "line": 180,
             "kind": "field",
             "raw": "`pnpm test",
             "path": "角色個人狀態與事件排程(story-sim) > 驗證 > pnpm test",
@@ -12961,7 +12981,7 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 179,
+            "line": 182,
             "category": "reference"
           },
           {
@@ -23745,12 +23765,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 70,
+            "line": 73,
             "category": "reference"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 114,
+            "line": 117,
             "category": "reference"
           },
           {
@@ -23831,6 +23851,16 @@
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/outline_view.js",
             "line": 32,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
+            "line": 163,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
+            "line": 306,
             "category": "script"
           },
           {
@@ -25103,7 +25133,7 @@
           "skill": 18,
           "reference": 99,
           "data": 355,
-          "script": 72,
+          "script": 74,
           "other": 0
         },
         "orphanDefinition": false,
@@ -26500,7 +26530,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 134,
+            "line": 137,
             "kind": "heading",
             "raw": "公式效果與隨機",
             "path": "角色個人狀態與事件排程(story-sim) > 公式效果與隨機",
@@ -32154,7 +32184,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 121,
+            "line": 124,
             "kind": "heading",
             "raw": "卷綱排程",
             "path": "角色個人狀態與事件排程(story-sim) > 卷綱排程",
@@ -35154,7 +35184,9 @@
             "kind": "heading",
             "raw": "命令",
             "path": "角色個人狀態與事件排程(story-sim) > 命令",
-            "valueClasses": [],
+            "valueClasses": [
+              "description"
+            ],
             "types": []
           }
         ],
@@ -35415,6 +35447,16 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
+            "line": 317,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
+            "line": 335,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
             "line": 3302,
             "category": "script"
@@ -35569,14 +35611,16 @@
           "skill": 21,
           "reference": 27,
           "data": 0,
-          "script": 34,
+          "script": 36,
           "other": 0
         },
         "orphanDefinition": false,
         "paths": [
           "角色個人狀態與事件排程(story-sim) > 命令"
         ],
-        "valueClasses": [],
+        "valueClasses": [
+          "description"
+        ],
         "types": [],
         "codeUsages": []
       },
@@ -40386,7 +40430,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 161,
+            "line": 164,
             "kind": "heading",
             "raw": "對帳（reconcile）",
             "path": "角色個人狀態與事件排程(story-sim) > 對帳(reconcile)",
@@ -46678,7 +46722,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 36,
+            "line": 39,
             "kind": "heading",
             "raw": "從設定投影角色狀態",
             "path": "角色個人狀態與事件排程(story-sim) > 從設定投影角色狀態",
@@ -48057,7 +48101,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 116,
+            "line": 119,
             "kind": "heading",
             "raw": "成年門檻（硬規則）",
             "path": "角色個人狀態與事件排程(story-sim) > 成年門檻(硬規則)",
@@ -52067,7 +52111,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 159,
+            "line": 162,
             "category": "reference"
           },
           {
@@ -57346,7 +57390,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 146,
+            "line": 149,
             "kind": "heading",
             "raw": "格差與預覽",
             "path": "角色個人狀態與事件排程(story-sim) > 格差與預覽",
@@ -60375,7 +60419,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 112,
+            "line": 115,
             "category": "reference"
           },
           {
@@ -62359,7 +62403,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 106,
+            "line": 109,
             "kind": "heading",
             "raw": "每書 catalog",
             "path": "角色個人狀態與事件排程(story-sim) > 每書 catalog",
@@ -66333,7 +66377,7 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 116,
+            "line": 119,
             "category": "reference"
           },
           {
@@ -68488,7 +68532,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 86,
+            "line": 89,
             "kind": "field",
             "raw": "繼承",
             "path": "角色個人狀態與事件排程(story-sim) > 資料模型 > 繼承",
@@ -68706,12 +68750,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 81,
+            "line": 84,
             "category": "reference"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 83,
+            "line": 86,
             "category": "reference"
           },
           {
@@ -74437,7 +74481,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 152,
+            "line": 155,
             "kind": "heading",
             "raw": "角色設定 → 追蹤 → 分析回寫",
             "path": "角色個人狀態與事件排程(story-sim) > 角色設定 → 追蹤 → 分析回寫",
@@ -74648,7 +74692,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 48,
+            "line": 51,
             "kind": "heading",
             "raw": "註冊表",
             "path": "角色個人狀態與事件排程(story-sim) > 註冊表",
@@ -74662,7 +74706,7 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 54,
+            "line": 57,
             "category": "reference"
           }
         ],
@@ -75488,7 +75532,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 56,
+            "line": 59,
             "kind": "heading",
             "raw": "資料模型",
             "path": "角色個人狀態與事件排程(story-sim) > 資料模型",
@@ -75507,7 +75551,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 179,
+            "line": 182,
             "category": "reference"
           },
           {
@@ -79205,7 +79249,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 89,
+            "line": 92,
             "kind": "heading",
             "raw": "通用條件式（GrantCondition）",
             "path": "角色個人狀態與事件排程(story-sim) > 通用條件式(grantcondition)",
@@ -88136,7 +88180,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 175,
+            "line": 178,
             "kind": "heading",
             "raw": "驗證",
             "path": "角色個人狀態與事件排程(story-sim) > 驗證",
@@ -88360,27 +88404,27 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 44,
+            "line": 47,
             "category": "reference"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 63,
+            "line": 66,
             "category": "reference"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 123,
+            "line": 126,
             "category": "reference"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 131,
+            "line": 134,
             "category": "reference"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/story-sim.md",
-            "line": 132,
+            "line": 135,
             "category": "reference"
           },
           {
@@ -90676,7 +90720,7 @@
     "keys": 2189,
     "headings": 1966,
     "fields": 223,
-    "values": 10781,
+    "values": 10782,
     "typedValues": 2648,
     "emptySections": 5,
     "colon": {
@@ -90694,7 +90738,7 @@
     "shapes": {
       "child": 446,
       "list": 1306,
-      "single": 982,
+      "single": 983,
       "multi": 311
     },
     "shapeSets": {
@@ -90704,11 +90748,11 @@
       "single": 344,
       "child": 208,
       "list": 805,
-      "multi+single": 77,
+      "multi+single": 78,
       "list+single": 293,
       "child+single": 197,
       "child+multi+single": 10,
-      "multi": 37,
+      "multi": 36,
       "child+list+single": 8,
       "list+multi": 129,
       "child+list": 18
@@ -90718,7 +90762,7 @@
     "valueClasses": {
       "literal": 2609,
       "template": 837,
-      "description": 7296,
+      "description": 7297,
       "example": 39
     },
     "types": {
@@ -143785,16 +143829,25 @@
             "命令"
           ],
           "shapes": [
-            "multi"
+            "multi",
+            "single"
           ],
-          "valueClasses": [],
+          "valueClasses": [
+            "description"
+          ],
           "types": [],
           "tables": [],
-          "values": []
+          "values": [
+            {
+              "class": "description",
+              "type": null,
+              "text": "`snapshot.js project` 只讀不寫：把一份角色狀態投影成卷邊界的通用 Snapshot（subject、volume、chapter、revision 加帶型別的條目），給 `Snapshot-Vol%d-Character` 這類讀模型用。它不回寫追蹤主帳。"
+            }
+          ]
         },
         {
           "kind": "heading",
-          "line": 36,
+          "line": 39,
           "raw": "從設定投影角色狀態",
           "normalized": "從設定投影角色狀態",
           "language": "zh",
@@ -143853,7 +143906,7 @@
         },
         {
           "kind": "heading",
-          "line": 48,
+          "line": 51,
           "raw": "註冊表",
           "normalized": "註冊表",
           "language": "zh",
@@ -143897,7 +143950,7 @@
         },
         {
           "kind": "heading",
-          "line": 56,
+          "line": 59,
           "raw": "資料模型",
           "normalized": "資料模型",
           "language": "zh",
@@ -144066,7 +144119,7 @@
         },
         {
           "kind": "field",
-          "line": 86,
+          "line": 89,
           "raw": "繼承",
           "normalized": "繼承",
           "language": "zh",
@@ -144093,7 +144146,7 @@
         },
         {
           "kind": "heading",
-          "line": 89,
+          "line": 92,
           "raw": "通用條件式（GrantCondition）",
           "normalized": "通用條件式(grantcondition)",
           "language": "mixed",
@@ -144143,7 +144196,7 @@
         },
         {
           "kind": "heading",
-          "line": 106,
+          "line": 109,
           "raw": "每書 catalog",
           "normalized": "每書 catalog",
           "language": "mixed",
@@ -144197,7 +144250,7 @@
         },
         {
           "kind": "heading",
-          "line": 116,
+          "line": 119,
           "raw": "成年門檻（硬規則）",
           "normalized": "成年門檻(硬規則)",
           "language": "zh",
@@ -144229,7 +144282,7 @@
         },
         {
           "kind": "heading",
-          "line": 121,
+          "line": 124,
           "raw": "卷綱排程",
           "normalized": "卷綱排程",
           "language": "zh",
@@ -144302,7 +144355,7 @@
         },
         {
           "kind": "heading",
-          "line": 134,
+          "line": 137,
           "raw": "公式效果與隨機",
           "normalized": "公式效果與隨機",
           "language": "zh",
@@ -144361,7 +144414,7 @@
         },
         {
           "kind": "heading",
-          "line": 146,
+          "line": 149,
           "raw": "格差與預覽",
           "normalized": "格差與預覽",
           "language": "zh",
@@ -144394,7 +144447,7 @@
         },
         {
           "kind": "heading",
-          "line": 152,
+          "line": 155,
           "raw": "角色設定 → 追蹤 → 分析回寫",
           "normalized": "角色設定 → 追蹤 → 分析回寫",
           "language": "zh",
@@ -144447,7 +144500,7 @@
         },
         {
           "kind": "heading",
-          "line": 161,
+          "line": 164,
           "raw": "對帳（reconcile）",
           "normalized": "對帳(reconcile)",
           "language": "mixed",
@@ -144497,7 +144550,7 @@
         },
         {
           "kind": "heading",
-          "line": 175,
+          "line": 178,
           "raw": "驗證",
           "normalized": "驗證",
           "language": "zh",
@@ -144530,7 +144583,7 @@
         },
         {
           "kind": "field",
-          "line": 177,
+          "line": 180,
           "raw": "`pnpm test",
           "normalized": "pnpm test",
           "language": "en",
