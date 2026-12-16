@@ -16,7 +16,6 @@
 - `character-state`：`skills/story-long-write/references/data/story-sim/character-state.schema.json`
 - `chronicle`：`skills/story-long-write/references/data/chronicle.schema.json`
 - `chronicle-projection`：`skills/story-long-write/references/data/chronicle-projection.schema.json`
-- `class-chronicle`：`skills/story-long-write/references/data/class-chronicle.schema.json`
 - `concept`：`skills/story-concept/references/data/concept.schema.json`
 - `core`（19 份副本）：`shared/references/data/core.schema.json` 等 19 份
 - `document`：`skills/story-proposal/references/data/document.schema.json`
@@ -78,6 +77,7 @@
 - `story-world-builder-output`：`skills/story-world-builder/references/data/story-world-builder-output.schema.json`
 - `storyboard`（2 份副本）：`shared/references/data/storyboard.schema.json`、`skills/story-long-write/references/data/storyboard.schema.json`
 - `synopsis`：`skills/story-proposal/references/data/synopsis.schema.json`
+- `topic-chronicle`：`skills/story-long-write/references/data/topic-chronicle.schema.json`
 - `tracking`：`skills/story-proposal/references/data/tracking.schema.json`
 - `tracking-character`：`skills/story-proposal/references/data/tracking-character.schema.json`
 - `tracking-character-state`：`skills/story-proposal/references/data/tracking-character-state.schema.json`

@@ -50,7 +50,7 @@ const { isXTagId } = require('./x-tag.js');
 
 const CATEGORIES = ['world', 'character', 'fiction', 'asset'];
 const CONCEPT_DIR = 'concept';
-const CLASS_FILE_KIND = 'class-chronicle';
+const TOPIC_FILE_KIND = 'topic-chronicle';
 const CHRONICLE_KIND = 'chronicle';
 const PROJECTION_KIND = 'chronicle-projection';
 const CHRONICLE_BASENAME = 'YEAR_MON_DATE';
@@ -60,7 +60,7 @@ const APPLY_TARGETS = ['character', 'faction', 'species'];
 
 const DATA_DIR = path.join(__dirname, '..', 'references', 'data');
 const CHRONICLE_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'chronicle.schema.json'), 'utf8'));
-const CLASS_CHRONICLE_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'class-chronicle.schema.json'), 'utf8'));
+const TOPIC_CHRONICLE_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'topic-chronicle.schema.json'), 'utf8'));
 const PROJECTION_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'chronicle-projection.schema.json'), 'utf8'));
 const CORE_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'core.schema.json'), 'utf8'));
 const SCHEMA_REFS = { 'oh-story/chronicle/v1': CHRONICLE_SCHEMA, 'oh-story/core/v1': CORE_SCHEMA };
@@ -407,7 +407,7 @@ function build(book) {
 function classDoc(item) {
   return {
     schema_version: 1,
-    kind: CLASS_FILE_KIND,
+    kind: TOPIC_FILE_KIND,
     topic: item.topic,
     category: item.category,
     entries: item.entries.map(stripSort),
@@ -436,7 +436,7 @@ function compile(book) {
   for (const item of [...topics.values()].sort((a, b) => (a.category + a.topic).localeCompare(b.category + b.topic))) {
     const file = classPath(root, item);
     const document = classDoc(item);
-    assertDocumentSchema(CLASS_CHRONICLE_SCHEMA, document, '分類編年史');
+    assertDocumentSchema(TOPIC_CHRONICLE_SCHEMA, document, '分類編年史');
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fsSafe.writeAtomic(file, JSON.stringify(document, null, 2) + '\n');
     written.push({ file, entries: item.entries.length });

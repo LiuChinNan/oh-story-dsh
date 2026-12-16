@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "oh-story/class-chronicle/v1",
-  "title": "class chronicle",
+  "$id": "oh-story/topic-chronicle/v1",
+  "title": "topic chronicle",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -17,7 +17,7 @@
       "description": "資料契約的版本，讀取端據此判斷相容。"
     },
     "kind": {
-      "const": "class-chronicle",
+      "const": "topic-chronicle",
       "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "topic": {

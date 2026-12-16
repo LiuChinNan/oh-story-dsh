@@ -92,7 +92,7 @@ describe("settings-compile compile", () => {
     assert.equal(result.entries, 3);
 
     const social = JSON.parse(readFileSync(join(book, "settings/world/母權社會.json"), "utf8"));
-    assert.equal(social.kind, "class-chronicle");
+    assert.equal(social.kind, "topic-chronicle");
     assert.deepEqual(social.entries.map((entry) => entry.active_from), ["2029-04-17", "2029-05"]);
     assert.equal(social.entries.some((entry) => entry.text === "不要這個"), false);
     assert.deepEqual(social.entries[0].apply, { target_kind: "character", id: "fedcba9876543210", trait: "0011223344556677" });
