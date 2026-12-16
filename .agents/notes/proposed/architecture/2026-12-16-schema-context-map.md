@@ -33,6 +33,8 @@ BookTime（2026-12-16）：現有時間型別是兩個座標系。`ChapterNumber
 
 成人向不是一個 context，而是四層：書是政策（`Premise.AdultProfile` 的 `content_rating`、`audience`、`warnings`、`limits`、`consent_model`）；世界是法律（`World.AdultLegality`、`AdultPlace`、`AdultInstitution`）；場景是實例（`ChapterCard.IntimateRecord` 的 `consent`、`orgasm`、`aftercare`、`narrative_function`、`warnings`）；角色是傾向（`Intimacy.*`、`Character.Sexual`、`SenseEntry`、`CueEntry`、`ComposureStates`、`FetishEntry`、`AversionEntry`、`Relation.Intimacy`）。年齡硬擋在程式（`adult.js`、`story-sim`、`bible.js`），`Adult.Gate` 只是常數標記。權威是交集而不是單一層：讀者必須同時檢查書的政策、場景的同意、角色的傾向與世界的法律。
 
+Fiction 的追蹤已經有形狀，不需要新 aggregate：Fiction × State = `Snapshot`（subject 加帶型別的條目）；Fiction × Delta = `Settings.LogEntry`（所在檔案就是 subject）加 `Timeline` 投影。Character × State = `Character.State`；Character × Delta = `Character.DeltaLog`。缺的是兩者之間的投影：`projectCharacterSnapshot` 把 Character.State 的段落映射成 `Snapshot.StateEntry`，`class_name` 必須是 core `$defs` 的真名。這是讀模型，不是新的寫入權威。
+
 所有權矩陣（2026-12-16，一章的文件群）：同一個內容欄位只能有一個 owner。
 
 - `Chapter`（正文）擁有正文文字與章號（檔案身分）。
