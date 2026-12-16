@@ -1,6 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "oh-story/snapshot/v1",
+  "x-naming-allow": {
+    "L004": "範圍：只用於 $defs.Snapshot.StateEntry 的 value 欄。理由：它是任意 class 的值，與 class_name 成對；叫 payload／data 同樣泛用，叫 setting 會與世界設定混淆。退出條件：若值的形狀改由各自的 class schema 分檔驗證、不再需要通用容器，就移除這條允許。"
+  },
   "title": "snapshot",
   "description": "卷邊界的讀取模型：把某個 subject 在某卷某章邊界的狀態固化成一份可重謀的檔案。Snapshot-World／Character／Faction 用的是同一個型別，差別只在 subject；裡面的內容由該 subject 自己的 schema 解釋，這裡不約束。",
   "type": "object",
