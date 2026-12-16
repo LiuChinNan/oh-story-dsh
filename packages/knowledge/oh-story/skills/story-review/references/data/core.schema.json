@@ -2,6 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "oh-story/core/v1",
   "title": "Oh Story core definitions",
+  "x-naming-allow": {
+    "L004": "範圍：只用於 $defs.Candidate.Accepted 與 $defs.Candidate.Rejected 的 content 兩欄。理由：那兩欄留的是已定格的內容本體，形狀由該文件自己的段落 schema 決定，這裡沒有可命名的型別，命名成 body 或 document 都會跟既有段落欄位相撞。退出條件：若契約改成按段落寫入（逐段具名），或能找到不與既有欄位衝突的具名寫法，就移除這條允許。"
+  },
   "$defs": {
     "Text": {
       "type": "string"
@@ -2476,6 +2479,98 @@
       ],
       "additionalProperties": true
     },
+    "Candidate.Accepted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "target",
+        "accepted_at",
+        "content"
+      ],
+      "description": "已接受的候選：id 與 target 認出它是哪一筆，accepted_at 記下作者點頭的時刻，content 留下定格後的內容本體。這一筆只追加；要改或撤回是作者的動作，工具不做。",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Slug",
+          "description": "條目的穩定 id；candidates／accepted／rejected 三份清單共用同一個 id 空間，所以同一 id 只能出現一次。"
+        },
+        "target": {
+          "$ref": "#/$defs/Identifier",
+          "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。"
+        },
+        "accepted_at": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者接受這條的時刻。"
+        },
+        "content": {
+          "description": "已接受的內容本體；形狀由該文件自己的段落 schema 決定，這裡不另設一套型別。"
+        }
+      }
+    },
+    "Candidate.Rejected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "target",
+        "rejected_at",
+        "reason",
+        "content"
+      ],
+      "description": "已否決的候選：留原文與理由，是下次生成的輸入，不是垃圾桶。已接受過的條目要否決，是作者改那份 accepted 的決定，不是在這裡補一筆。",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Slug",
+          "description": "條目的穩定 id；三份清單共用同一個 id 空間。"
+        },
+        "target": {
+          "$ref": "#/$defs/Identifier",
+          "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。"
+        },
+        "rejected_at": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者否決這條的時刻。"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "為什麼不要：下一次生成前要先讀它，不要再提同一個壞點子。"
+        },
+        "content": {
+          "description": "被否決的內容本體，照原樣留著；不留原文，就等於忘記這次為什麼不要。"
+        }
+      }
+    },
+    "Review": {
+      "x-fragment": true,
+      "type": "object",
+      "description": "一份文件的候選／接受／否決三段帳本，放在該文件的 sections.review。三份清單共用一個 id 空間，只追加不改寫；已接受的內容只有作者能改或撤回，AI 要新增只能追加新的條目。審核歷史跟著文件走，不另開一份外帳。",
+      "properties": {
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Candidate.Metadata"
+          },
+          "description": "等作者表態的候選，只記中繼資料；內容本體在 .story/candidates 的候選檔裡，套用前不動目標。"
+        },
+        "accepted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Candidate.Accepted"
+          },
+          "description": "已接受的條目，連內容本體與接受時刻；對 AI 是唯讀，只能追加新的。"
+        },
+        "rejected": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Candidate.Rejected"
+          },
+          "description": "已否決的條目，連原文與理由；生成前先讀它，同一個壞點子不提第二次。"
+        }
+      }
+    },
     "ReverseSettings.Entry": {
       "type": "object",
       "description": "反推設定草稿的一筆：value 會逐鍵合併進 target，evidence 是章節或行號等來源。",
@@ -3302,6 +3397,10 @@
             "init": {
               "$ref": "#/$defs/Character.Init",
               "description": "初始值，State 以它為基線。"
+            },
+            "review": {
+              "$ref": "#/$defs/Review",
+              "description": "這份角色檔案的候選／接受／否決帳本；與 world、scene-plan 用的是同一份契約。已接受的內容只有作者能改或撤回。"
             }
           },
           "description": "一份文件的所有段落，每個可分別接受或否決。"

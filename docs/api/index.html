@@ -100,7 +100,7 @@
       <h2>core</h2>
       <section class="card" id="core">
         <div class="card-head">
-          <h3>Core <span class="count">106 classes · 60 edges</span></h3>
+          <h3>Core <span class="count">109 classes · 64 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>共用的語彙層：事實、信念、段落與拒絕。戲劇上它區分「世界真的是什麼」與「誰以為是什麼」，這是所有衝突的根。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：當設定、追蹤與提案的共同語言，避免每個檔案各說一套。</p>
         </div>
@@ -140,6 +140,12 @@
     +Slug[] tags
     +Slug[] desires
   }
+  class CandidateAccepted {
+    +Slug id
+    +Identifier target
+    +string accepted_at
+    +any content
+  }
   class CandidateDocument {
     +string text
   }
@@ -148,6 +154,13 @@
     +string target
     +string created_at
     +variant source
+  }
+  class CandidateRejected {
+    +Slug id
+    +Identifier target
+    +string rejected_at
+    +string reason
+    +any content
   }
   class CatalogCalendarDocument {
     +literal kind
@@ -648,6 +661,11 @@
     +string[] evidence
     +object setting_value
   }
+  class Review {
+    +CandidateMetadata[] candidates
+    +CandidateAccepted[] accepted
+    +CandidateRejected[] rejected
+  }
   class Scale {
     +Slug id
     +string target
@@ -801,6 +819,7 @@
   CharacterProfile *-- CharacterSexual
   CharacterProfile *-- CharacterVoice
   CharacterProfile *-- Notes
+  CharacterProfile *-- Review
   CharacterPsyche *-- CharacterComposureStates
   CharacterPsyche *-- CharacterStaticTrait
   CharacterPsyche *-- CharacterWish
@@ -822,6 +841,9 @@
   RelationDocument *-- RelationEdge
   RelationIntimacy *-- IntimacyLayers
   ReverseSettingsDraft *-- ReverseSettingsEntry
+  Review *-- CandidateAccepted
+  Review *-- CandidateMetadata
+  Review *-- CandidateRejected
   SimEvent *-- Conditions
   SimEvent *-- SimEventOption
   Skill *-- SkillLevel
@@ -830,7 +852,7 @@
   VolumePlan *-- BeatRejection
   VolumePlan *-- VolumeSlot</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>106 個類別 · 60 條組成</span></summary>
+        <summary>類別與欄位說明 <span>109 個類別 · 64 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>Abilities</h4>
@@ -959,6 +981,28 @@
             </dl>
           </article>
           <article class="class">
+            <h4>CandidateAccepted</h4>
+            <p class="class-desc">已接受的候選：id 與 target 認出它是哪一筆，accepted_at 記下作者點頭的時刻，content 留下定格後的內容本體。這一筆只追加；要改或撤回是作者的動作，工具不做。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">Slug</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>target</code><span class="type">Identifier</span></dt>
+              <dd>變更或檢查的對象，寫成邏輯身分而不是路徑。</dd>
+            </div>
+            <div class="field">
+              <dt><code>accepted_at</code><span class="type">string</span></dt>
+              <dd>提案被接受的那一刻，作為現行版本與否決記憶之間的分界時間。</dd>
+            </div>
+            <div class="field">
+              <dt><code>content</code><span class="type">any</span></dt>
+              <dd>已接受的內容本體；形狀由該文件自己的段落 schema 決定，這裡不另設一套型別。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
             <h4>CandidateDocument</h4>
             <p class="class-desc">.story/candidates/&lt;target-slug&gt;/&lt;id&gt;.json：候選稿；content 是候選文件全文，套用前不動目標。</p>
             <dl>
@@ -987,6 +1031,32 @@
             <div class="field">
               <dt><code>source</code><span class="type">variant</span></dt>
               <dd>資料或事件的來源，可以是檔案、章節或外部工具。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>CandidateRejected</h4>
+            <p class="class-desc">已否決的候選：留原文與理由，是下次生成的輸入，不是垃圾桶。已接受過的條目要否決，是作者改那份 accepted 的決定，不是在這裡補一筆。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">Slug</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>target</code><span class="type">Identifier</span></dt>
+              <dd>變更或檢查的對象，寫成邏輯身分而不是路徑。</dd>
+            </div>
+            <div class="field">
+              <dt><code>rejected_at</code><span class="type">string</span></dt>
+              <dd>作者否決這條的時刻。</dd>
+            </div>
+            <div class="field">
+              <dt><code>reason</code><span class="type">string</span></dt>
+              <dd>理由：為什麼這樣決定、這樣標記或這樣排序。</dd>
+            </div>
+            <div class="field">
+              <dt><code>content</code><span class="type">any</span></dt>
+              <dd>被否決的內容本體，照原樣留著；不留原文，就等於忘記這次為什麼不要。</dd>
             </div>
             </dl>
           </article>
@@ -2822,6 +2892,24 @@
             <div class="field">
               <dt><code>setting_value</code><span class="type">object</span></dt>
               <dd>一個設定項目的值，與鍵分開存。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>Review</h4>
+            <p class="class-desc">一份文件的候選／接受／否決三段帳本，放在該文件的 sections.review。三份清單共用一個 id 空間，只追加不改寫；已接受的內容只有作者能改或撤回，AI 要新增只能追加新的條目。審核歷史跟著文件走，不另開一份外帳。</p>
+            <dl>
+            <div class="field">
+              <dt><code>candidates</code><span class="type">CandidateMetadata[]</span></dt>
+              <dd>等作者表態的候選，只記中繼資料；內容本體在 .story/candidates 的候選檔裡，套用前不動目標。</dd>
+            </div>
+            <div class="field">
+              <dt><code>accepted</code><span class="type">CandidateAccepted[]</span></dt>
+              <dd>已接受的條目，連內容本體與接受時刻；對 AI 是唯讀，只能追加新的。</dd>
+            </div>
+            <div class="field">
+              <dt><code>rejected</code><span class="type">CandidateRejected[]</span></dt>
+              <dd>已否決的條目，連原文與理由；生成前先讀它，同一個壞點子不提第二次。</dd>
             </div>
             </dl>
           </article>

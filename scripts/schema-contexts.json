@@ -167,6 +167,9 @@
       "Volume.Plan",
       "Candidate.Metadata",
       "Candidate.Document",
+      "Candidate.Accepted",
+      "Candidate.Rejected",
+      "Review",
       "ReverseSettings.Entry",
       "ReverseSettings.Draft"
     ]

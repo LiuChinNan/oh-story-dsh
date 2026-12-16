@@ -63,6 +63,10 @@
               "description": "備註原文。"
             }
           }
+        },
+        "review": {
+          "$ref": "oh-story/core/v1#/$defs/Review",
+          "description": "這份場景計畫的候選／接受／否決帳本；三個採用者用同一份契約（core Review），不各開一套。"
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"
