@@ -59,7 +59,7 @@
           "items": {
             "$ref": "oh-story/core/v1#/$defs/CharacterRef"
           },
-          "description": "這一章真正出場、且會影響場面的角色，寫成 character:<slug>；名單之外的人只是路人。"
+          "description": "這一章真正出場、且會影響場面的角色，寫成 character:<id>，id 是角色條目名；名單之外的人只是路人。"
         },
         "word_range": {
           "$ref": "#/$defs/ChapterCard.WordRange",

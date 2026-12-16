@@ -989,7 +989,7 @@ function validatePlaces(catalog, errors) {
 }
 
 /**
- * An item party is a Ref string: character:<slug> or faction:<x-tag>.
+ * An item party is a Ref string: character:<id>，id 是角色條目名 or faction:<x-tag>.
  * Returns { kind, id }, or null when the value is not such a string
  * (the old {kind, id} object is not accepted any more).
  */
@@ -1004,7 +1004,7 @@ function validateItemParty(item, field, catalog, errors, where) {
   const value = item[field];
   if (value === undefined) return;
   if (typeof value !== 'string') {
-    collect(errors, 'schema', where + '.' + field, '必須是 character:<slug> 或 faction:<x-tag> 的 Ref 字串，不再是 {kind, id}');
+    collect(errors, 'schema', where + '.' + field, '必須是 character:<id> 或 faction:<id> 的 Ref 字串，不再是 {kind, id}');
     return;
   }
   if (!PARTY_REF_RE.test(value)) {
