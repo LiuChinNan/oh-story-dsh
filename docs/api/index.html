@@ -4226,7 +4226,7 @@
     +Slug place_id
     +TimeSpan time_span
     +object snapshot_query
-    +ChapterCardIntimateNote intimate
+    +ChapterCardIntimatePlan intimate_plan
     +Rejection rejection
   }
   class VolumeOutlineEventSlot {
@@ -4408,8 +4408,8 @@
               <dd>寫這一刀之前要抓的快照查詢：讀哪些 subject、在哪一段時間的狀態。</dd>
             </div>
             <div class="field">
-              <dt><code>intimate</code><span class="type">ChapterCardIntimateNote</span></dt>
-              <dd>成人向的計畫提示，與章卡共用同一個屬性群；已寫出的記錄留在章卡。</dd>
+              <dt><code>intimate_plan</code><span class="type">ChapterCardIntimatePlan</span></dt>
+              <dd>這一刀的成人向計畫提示；寫出來的記錄留在章卡的 sections.scene（ChapterCard.IntimateRecord），兩層欄位不重疊。</dd>
             </div>
             <div class="field">
               <dt><code>rejection</code><span class="type">Rejection</span></dt>
@@ -4562,7 +4562,7 @@
       </section>
       <section class="card" id="chapter-card">
         <div class="card-head">
-          <h3>Chapter card <span class="count">7 classes · 6 edges</span></h3>
+          <h3>Chapter card <span class="count">8 classes · 6 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>章綱是單章的戲。目標、beat、情緒、伏筆與停筆點決定這一章推進什麼。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：寫章前先確認這一章的轉變與鉤子。</p>
         </div>
@@ -4595,17 +4595,19 @@
     +enum_plant_advance_payoff_…_ action
     +string note
   }
-  class ChapterCardIntimateNote {
+  class ChapterCardIntimatePlan {
+    +string phase
+    +string[] tags
+    +string depiction
+    +string note
+  }
+  class ChapterCardIntimateRecord {
     +ChapterCardAdultConsent consent
     +string[] warnings
     +object orgasm
     +string aftercare
     +string narrative_function
     +string direction
-    +string phase
-    +string[] tags
-    +string depiction
-    +string note
   }
   class ChapterCardWordRange {
     +integer min
@@ -4614,11 +4616,11 @@
   ChapterCard *-- ChapterCardBeat
   ChapterCard *-- ChapterCardEmotion
   ChapterCard *-- ChapterCardForeshadowMove
-  ChapterCard *-- ChapterCardIntimateNote
+  ChapterCard *-- ChapterCardIntimateRecord
   ChapterCard *-- ChapterCardWordRange
-  ChapterCardIntimateNote *-- ChapterCardAdultConsent</pre></div>
+  ChapterCardIntimateRecord *-- ChapterCardAdultConsent</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>7 個類別 · 6 條組成</span></summary>
+        <summary>類別與欄位說明 <span>8 個類別 · 6 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>ChapterCard</h4>
@@ -4719,8 +4721,30 @@
             </dl>
           </article>
           <article class="class">
-            <h4>ChapterCardIntimateNote</h4>
-            <p class="class-desc">成人向的屬性群：同意、警告、高潮、事後照護、敘事功能、方向與開放提示。計畫（Cut）與記錄（Chapter）共用同一個型別，差別在來源，不在形狀。</p>
+            <h4>ChapterCardIntimatePlan</h4>
+            <p class="class-desc">成人向的計畫層：給 Cut 與 Sequence 的 AI 提示，只寫這一拍要什麼，不寫還沒發生的事。欄位與記錄層分開，兩邊不重疊；寫出來的結果留在 ChapterCard.IntimateRecord。</p>
+            <dl>
+            <div class="field">
+              <dt><code>phase</code><span class="type">string</span></dt>
+              <dd>一個機制或規則的階段，例如可變階段制中的第幾期。</dd>
+            </div>
+            <div class="field">
+              <dt><code>tags</code><span class="type">string[]</span></dt>
+              <dd>標籤，用來分類、搜尋或觸發條件。</dd>
+            </div>
+            <div class="field">
+              <dt><code>depiction</code><span class="type">string</span></dt>
+              <dd>呈現方式，例如 shown、implied、off_screen；值是例子，不是封閉清單。</dd>
+            </div>
+            <div class="field">
+              <dt><code>note</code><span class="type">string</span></dt>
+              <dd>補充說明，不影響結構但會影響解讀。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>ChapterCardIntimateRecord</h4>
+            <p class="class-desc">成人向的記錄層：章卡上這一章實際寫到的內容，同意、警告、高潮、事後照護、敘事功能與給寫手的回看提示。計畫用的相位、標籤與呈現方式不在這裡，那些是 ChapterCard.IntimatePlan。</p>
             <dl>
             <div class="field">
               <dt><code>consent</code><span class="type">ChapterCardAdultConsent</span></dt>
@@ -4745,22 +4769,6 @@
             <div class="field">
               <dt><code>direction</code><span class="type">string</span></dt>
               <dd>這一卷或這本書要走的方向，是排綱與選事件的判準。</dd>
-            </div>
-            <div class="field">
-              <dt><code>phase</code><span class="type">string</span></dt>
-              <dd>一個機制或規則的階段，例如可變階段制中的第幾期。</dd>
-            </div>
-            <div class="field">
-              <dt><code>tags</code><span class="type">string[]</span></dt>
-              <dd>標籤，用來分類、搜尋或觸發條件。</dd>
-            </div>
-            <div class="field">
-              <dt><code>depiction</code><span class="type">string</span></dt>
-              <dd>呈現方式，例如 shown、implied、off_screen；值是例子，不是封閉清單。</dd>
-            </div>
-            <div class="field">
-              <dt><code>note</code><span class="type">string</span></dt>
-              <dd>補充說明，不影響結構但會影響解讀。</dd>
             </div>
             </dl>
           </article>

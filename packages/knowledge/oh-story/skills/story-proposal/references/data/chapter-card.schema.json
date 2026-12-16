@@ -93,8 +93,8 @@
           "description": "顯示用的標題，人可以換，但 id 不跟著換。"
         },
         "scene": {
-          "$ref": "#/$defs/ChapterCard.IntimateNote",
-          "description": "這一章的成人向屬性群；形狀由 IntimateNote 定義。"
+          "$ref": "#/$defs/ChapterCard.IntimateRecord",
+          "description": "這一章實際寫到的成人向記錄；形狀由 ChapterCard.IntimateRecord 定義。要給下一段的計畫用 VolumeOutline.Cut.intimate_plan。"
         },
         "storyboard": {
           "type": "object",
@@ -250,10 +250,40 @@
         }
       }
     },
-    "ChapterCard.IntimateNote": {
+    "ChapterCard.IntimatePlan": {
       "type": "object",
       "additionalProperties": false,
-      "description": "成人向的屬性群：同意、警告、高潮、事後照護、敘事功能、方向與開放提示。計畫（Cut）與記錄（Chapter）共用同一個型別，差別在來源，不在形狀。",
+      "description": "成人向的計畫層：給 Cut 與 Sequence 的 AI 提示，只寫這一拍要什麼，不寫還沒發生的事。欄位與記錄層分開，兩邊不重疊；寫出來的結果留在 ChapterCard.IntimateRecord。",
+      "properties": {
+        "phase": {
+          "type": "string",
+          "minLength": 1,
+          "description": "四拍中的哪一拍，例如 tease、escalation、orgasm、afterglow；值是例子，不是封閉清單。"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "內容標籤，例如 first_time、exhibitionism、restraint；由 adult-terms catalog 解釋。"
+        },
+        "depiction": {
+          "type": "string",
+          "minLength": 1,
+          "description": "呈現方式，例如 shown、implied、off_screen；值是例子，不是封閉清單。"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "給寫手的一句話方向：要強調什麼、避開什麼。"
+        }
+      }
+    },
+    "ChapterCard.IntimateRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "成人向的記錄層：章卡上這一章實際寫到的內容，同意、警告、高潮、事後照護、敘事功能與給寫手的回看提示。計畫用的相位、標籤與呈現方式不在這裡，那些是 ChapterCard.IntimatePlan。",
       "properties": {
         "consent": {
           "$ref": "#/$defs/ChapterCard.AdultConsent",
@@ -306,29 +336,6 @@
           "type": "string",
           "minLength": 1,
           "description": "給寫手的提示：要強調什麼、避免什麼；不驗證。"
-        },
-        "phase": {
-          "type": "string",
-          "minLength": 1,
-          "description": "四拍中的哪一拍，例如 tease、escalation、orgasm、afterglow；值是例子，不是封閉清單。"
-        },
-        "tags": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "description": "內容標籤，例如 first_time、exhibitionism、restraint；由 adult-terms catalog 解釋。"
-        },
-        "depiction": {
-          "type": "string",
-          "minLength": 1,
-          "description": "呈現方式，例如 shown、implied、off_screen；值是例子，不是封閉清單。"
-        },
-        "note": {
-          "type": "string",
-          "minLength": 1,
-          "description": "給寫手的一句話方向：要強調什麼、避開什麼。"
         }
       }
     }

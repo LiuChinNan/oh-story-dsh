@@ -38,25 +38,70 @@ describe("VolumeOutline.Cut", () => {
     }), []);
   });
 
-  it("accepts an open adult hint at cut level", () => {
+  it("accepts an open adult plan at cut level", () => {
     assert.deepEqual(errorsOf({
       ...minimal,
-      intimate: { phase: "tease", tags: ["first_time"], depiction: "implied", note: "只寫手和呼吸。" },
+      intimate_plan: { phase: "tease", tags: ["first_time"], depiction: "implied", note: "只寫手和呼吸。" },
     }), []);
   });
 
-  it("keeps the hint vocabulary open", () => {
+  it("keeps the plan vocabulary open", () => {
     assert.deepEqual(errorsOf({
       ...minimal,
-      intimate: { phase: "slow-burn", tags: ["自創標籤"], depiction: "畫外" },
+      intimate_plan: { phase: "slow-burn", tags: ["自創標籤"], depiction: "畫外" },
     }), []);
   });
 
-  it("rejects an unknown key inside the hint", () => {
+  it("rejects an unknown key inside the plan", () => {
     assert.ok(errorsOf({
       ...minimal,
-      intimate: { camera: { angle: "low" } },
+      intimate_plan: { camera: { angle: "low" } },
     }).length > 0);
+  });
+
+  it("renamed the field: the old intimate key is no longer accepted", () => {
+    // 不保留舊名：intimate 現在是未定義的欄位。
+    for (const old of [
+      { phase: "tease" },
+      { consent: { model: "negotiated" } },
+    ]) {
+      const errors = errorsOf({ ...minimal, intimate: old });
+      assert.ok(errors.length > 0, JSON.stringify(old));
+      assert.ok(errors.some((item) => /intimate/.test(String(item))), "錯誤訊息要點名舊欄位名");
+    }
+  });
+
+  it("keeps record-only fields out of the plan", () => {
+    // 分層：同意、高潮、事後照護、敘事功能與方向是章卡的記錄，不是計畫。
+    for (const record_field of [
+      { consent: { model: "negotiated", evidence: "口頭確認" } },
+      { orgasm: { count: 1, character_ids: ["aya"], aftermath: "額頭抵著肩" } },
+      { aftercare: "披上外套" },
+      { narrative_function: "權力翻轉" },
+      { direction: "強調呼吸，不寫全貌" },
+    ]) {
+      assert.ok(errorsOf({ ...minimal, intimate_plan: record_field }).length > 0, JSON.stringify(record_field));
+    }
+  });
+
+  it("points the cut at the plan layer and the card at the record layer", () => {
+    // 一個 context 只有一個成人向型別族：計畫給卷綱，記錄給章卡，欄位不重疊。
+    assert.equal(cut.properties.intimate, undefined);
+    assert.equal(cut.properties.intimate_plan.$ref, "oh-story/chapter-card/v1#/$defs/ChapterCard.IntimatePlan");
+    const cardSchema = refs["oh-story/chapter-card/v1"];
+    assert.equal(cardSchema.$defs["ChapterCard.IntimateNote"], undefined);
+    assert.equal(cardSchema.properties.sections.properties.scene.$ref, "#/$defs/ChapterCard.IntimateRecord");
+    const planFields = Object.keys(cardSchema.$defs["ChapterCard.IntimatePlan"].properties);
+    const recordFields = Object.keys(cardSchema.$defs["ChapterCard.IntimateRecord"].properties);
+    assert.deepEqual(planFields, ["phase", "tags", "depiction", "note"]);
+    assert.deepEqual(recordFields, ["consent", "warnings", "orgasm", "aftercare", "narrative_function", "direction"]);
+    assert.deepEqual(planFields.filter((name) => recordFields.includes(name)), []);
+    for (const def of ["ChapterCard.IntimatePlan", "ChapterCard.IntimateRecord"]) {
+      assert.equal(cardSchema.$defs[def].additionalProperties, false, def);
+      for (const [name, prop] of Object.entries(cardSchema.$defs[def].properties)) {
+        assert.ok(typeof prop.description === "string" && prop.description.length > 0, def + "." + name);
+      }
+    }
   });
 
   it("rejects an unknown key even with allOf present", () => {
@@ -75,7 +120,7 @@ describe("VolumeOutline.Cut", () => {
   });
 
   it("rejects a bad cross-file reference value", () => {
-    assert.ok(errorsOf({ ...minimal, intimate: { orgasm: { count: "many" } } }).length > 0);
+    assert.ok(errorsOf({ ...minimal, intimate_plan: { orgasm: { count: "many" } } }).length > 0);
     assert.ok(errorsOf({ ...minimal, viewpoint_id: "not a ref" }).length > 0);
   });
 });

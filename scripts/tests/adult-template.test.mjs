@@ -81,6 +81,41 @@ describe("adult template: chapter card", () => {
     assert.deepEqual(errorsOf(card, cardWith({ consent: { model: "ongoing" } })), []);
   });
 
+  it("accepts the rest of the record layer", () => {
+    assert.deepEqual(errorsOf(card, cardWith({
+      narrative_function: "信任建立",
+      direction: "只寫手的動作，不寫全貌",
+    })), []);
+  });
+
+  it("keeps plan-only fields out of the record: phase belongs to intimate_plan", () => {
+    for (const plan_field of [
+      { phase: "tease" },
+      { tags: ["first_time"] },
+      { depiction: "implied" },
+      { note: "只寫手和呼吸。" },
+    ]) {
+      assert.ok(errorsOf(card, cardWith(plan_field)).length > 0, JSON.stringify(plan_field));
+    }
+  });
+
+  it("points the card at the record layer and the cut at the plan layer", () => {
+    assert.equal(card.properties.sections.properties.scene.$ref, "#/$defs/ChapterCard.IntimateRecord");
+    assert.equal(card.$defs["ChapterCard.IntimateNote"], undefined);
+    const recordFields = Object.keys(card.$defs["ChapterCard.IntimateRecord"].properties);
+    const planFields = Object.keys(card.$defs["ChapterCard.IntimatePlan"].properties);
+    assert.deepEqual(recordFields, ["consent", "warnings", "orgasm", "aftercare", "narrative_function", "direction"]);
+    assert.deepEqual(planFields, ["phase", "tags", "depiction", "note"]);
+    // 十個欄位全留，但兩邊不重疊。
+    assert.deepEqual(recordFields.filter((name) => planFields.includes(name)), []);
+    const volume = load("volume-outline.schema.json");
+    assert.equal(volume.$defs["VolumeOutline.Cut"].properties.intimate, undefined);
+    assert.equal(
+      volume.$defs["VolumeOutline.Cut"].properties.intimate_plan.$ref,
+      "oh-story/chapter-card/v1#/$defs/ChapterCard.IntimatePlan",
+    );
+  });
+
   it("rejects a beat annotation without a term", () => {
     assert.ok(errorsOf(card, cardWith(undefined, [{ beat: "她靠近", sensation: "呼吸" }])).length > 0);
   });

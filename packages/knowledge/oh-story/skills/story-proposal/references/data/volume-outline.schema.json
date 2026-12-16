@@ -474,9 +474,9 @@
             }
           }
         },
-        "intimate": {
-          "$ref": "oh-story/chapter-card/v1#/$defs/ChapterCard.IntimateNote",
-          "description": "成人向的計畫提示，與章卡共用同一個屬性群；已寫出的記錄留在章卡。"
+        "intimate_plan": {
+          "$ref": "oh-story/chapter-card/v1#/$defs/ChapterCard.IntimatePlan",
+          "description": "這一刀的成人向計畫提示；寫出來的記錄留在章卡的 sections.scene（ChapterCard.IntimateRecord），兩層欄位不重疊。"
         },
         "rejection": {
           "$ref": "oh-story/core/v1#/$defs/Rejection",
