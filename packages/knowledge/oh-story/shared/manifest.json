@@ -141,7 +141,8 @@
       "consumers": [
         "story-long-write",
         "story-proposal",
-        "story-bible"
+        "story-bible",
+        "story-concept"
       ]
     },
     {
@@ -155,7 +156,8 @@
       "consumers": [
         "story-bible",
         "story-long-write",
-        "story-proposal"
+        "story-proposal",
+        "story-concept"
       ]
     },
     {

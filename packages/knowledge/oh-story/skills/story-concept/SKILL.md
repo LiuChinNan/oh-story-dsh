@@ -32,6 +32,7 @@ description: "維護概念檔並編譯成編年史：從 prompt 找出現有 $CL
 
 - [ ] 1. 讀 prompt 與現有概念（REQUIRED）
   - 先列同 `class` 的概念，比對 `name`、`id`（x-tag）、年份。
+  - **必須讀 `rejected_items` 與它們的 `reason`**（REQUIRED）：生成任何提案前先逐條看過去被否決的 phase 和否決理由，不得再提同一個壞點子。要提相近的，必須說它與那條 reason 的差異在哪，否則就不提。
   - 多個候選時列出差異並問作者；不要猜。
 - [ ] 2. 決定 phase
   - phase 是 `{from, to, effects}`；`from` 可為 `0000`（年份未定），`to` 可為 `9999`（開放式），`from` 不可為 `9999`、`to` 不可為 `0000`。
@@ -45,6 +46,10 @@ description: "維護概念檔並編譯成編年史：從 prompt 找出現有 $CL
 - [ ] 4. 分派到 accepted／candidate／rejected
   - accepted 與 candidate 會進編年史；rejected 只留在概念檔。
   - 作者接受後才把 candidate 升為 accepted。
+  - **追加規則（REQUIRED）**：三個清單都只追加，AI 不改寫也不刪除既有條目。`accepted_items` 對 AI 是唯讀：只有作者可以編輯或撤回一條已同意的 phase，AI 一律不能。AI 要新增，只能走：
+    `node {story-concept skill 根}/scripts/concept.js append --file <概念檔> --phase <phase.json> --to accepted|candidate|rejected`
+    同一個 phase（完整內容相同，含日期與 effects）已在哪個清單裡，這個工具就拒絕並說明它在哪裡，檔案不變；所以「把已接受的改成否決」不是 AI 能做的動作，要作者編輯。
+    新增已同意的概念時用 `--to accepted` 只補新的 phase，不重寫舊的；被否決的要留在 `rejected_items` 並帶 `reason`，那是下次生成的輸入。
 - [ ] 5. 驗證與編譯
   - `node {story-long-write skill 根}/scripts/settings-compile.js check --book <書>`
   - `node .../settings-compile.js compile --book <書>`
@@ -54,31 +59,43 @@ description: "維護概念檔並編譯成編年史：從 prompt 找出現有 $CL
 
 ## 不成文法的例子
 
+概念檔（`{書}/settings/world/concept/母權社會_2029_不成文法.json`）的形狀照 `references/data/concept.schema.json`：
+
 ```json
 {
   "schema_version": 1,
   "kind": "concept",
   "id": "707f398ec9d68a78",
-  "class": "母權社會",
+  "topic": "母權社會",
   "name": "不成文法",
-  "accepted": [{
-    "from": "2029-04-17",
-    "to": "9999",
+  "accepted_items": [{
+    "active_from": "2029-04-17",
+    "active_until": "9999",
     "effects": [{
-      "id": "E1",
+      "effect_id": "E1",
       "text": "男性不得主持授印之儀；違者由氏族議會處以去標記。",
       "awareness": "known",
       "visibility": "secret"
     }]
   }],
-  "candidate": [],
-  "rejected": []
+  "current_proposal": [],
+  "rejected_items": [{
+    "active_from": "2029-06",
+    "active_until": "9999",
+    "effects": [{ "text": "改由外部氏族仲裁此爭。" }],
+    "reason": "與既有的氏族仲裁制重複"
+  }]
 }
 ```
+
+上面那條 `rejected_items` 就是下次生成提案前要先讀的東西：`reason` 說明了這個點子為什麼已經被否決。
 
 ## 反模式
 
 - 手改 `{CLASS}.json` 或 `YEAR_MON_DATE.json`；它們是投影。
+- 沒讀 `rejected_items` 與 `reason` 就生成提案，把作者已經否決的點子再提一遍。
+- AI 直接改寫或刪除 `accepted_items` 裡的一條 phase，或把已接受的 phase 搬到 `rejected_items`；那兩種動作只有作者能做。
+- 把同一個 phase 追加兩次，或把它同時放進兩個清單；一個 phase 只有一個落處。
 - 把 rejected 的效果編進編年史。
 - 用檔名或顯示名當 id；跨檔引用只用 x-tag id。
 - 把 `awareness` 與 `visibility` 合成一個欄位。
