@@ -815,7 +815,15 @@ function structureFaction(document) {
     } else if (key === 'goals') {
       sections.goals = (list.length ? list : [text]).filter(Boolean).map((goal) => ({ goal }));
     } else if (key === 'norms') {
-      sections.norms = (list.length ? list : [text]).filter(Boolean).map((rule) => ({ rule }));
+      // core $defs.Norm：文件內穩定 id（norm-001 起，依原文順序）加逐字 statement；同名段落相接。
+      const entries = (list.length ? list : [text]).filter(Boolean);
+      if (entries.length) {
+        const previous = sections.norms ?? [];
+        sections.norms = [...previous, ...entries.map((statement, index) => ({
+          id: 'norm-' + String(previous.length + index + 1).padStart(3, '0'),
+          statement,
+        }))];
+      }
     } else if (key === 'stance') {
       sections.stance = { reason: text };
     } else if (key === 'notes') {

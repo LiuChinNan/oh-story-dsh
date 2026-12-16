@@ -371,7 +371,7 @@ describe("structure", () => {
 
     const faction = JSON.parse(readFileSync(join(book, "settings/factions/巴恩爾家.json"), "utf8"));
     assert.deepEqual(faction.sections.goals, [{ goal: "奪回席位" }, { goal: "保住女兒" }]);
-    assert.deepEqual(faction.sections.norms, [{ rule: "不得外嫁" }]);
+    assert.deepEqual(faction.sections.norms, [{ id: "norm-001", statement: "不得外嫁" }]);
     assert.deepEqual(faction.sections.stance, { reason: "敵對" });
 
     const world = JSON.parse(readFileSync(join(book, "settings/world/蜘蛛魔法.json"), "utf8"));
@@ -379,6 +379,34 @@ describe("structure", () => {
     assert.deepEqual(world.sections.cost, { price: "會失憶" });
     assert.deepEqual(world.sections.reveal, { method: "第3章" });
     assert.deepEqual(world.sections.dramatic_role, { function: "主角的底牌" });
+  }));
+
+  it("emits faction norms as core Norm entries that validate against the faction schema", () => withBook((book) => {
+    // faction.schema.json 的 sections.norms 引用 core $defs.Norm（必填 id 與 statement）。
+    // 遷移輸出必須是那份形狀：文件內穩定 id（norm-001 起，依原文順序）加逐字 statement。
+    write(book, "settings/factions/巴恩爾家.md", [
+      "## 內部規矩",
+      "- 不得外嫁",
+      "- 年長者先發言",
+      "## 內部規矩",
+      "- 會議不得帶兵器", "",
+    ].join("\n"));
+    bible.migrateSettings(book, { apply: true });
+
+    const document = JSON.parse(readFileSync(join(book, "settings/factions/巴恩爾家.json"), "utf8"));
+    assert.deepEqual(document.sections.norms, [
+      { id: "norm-001", statement: "不得外嫁" },
+      { id: "norm-002", statement: "年長者先發言" },
+      { id: "norm-003", statement: "會議不得帶兵器" },
+    ]);
+
+    const jsonSchema = require(join(scripts, "json-schema.js"));
+    const schema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/faction.schema.json"), "utf8"));
+    const core = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json"), "utf8"));
+    assert.deepEqual(jsonSchema.validate(schema, document, schema, "$", { "oh-story/core/v1": core }), []);
+
+    // 冪等：同一份 Markdown 再遷移一次，id 與位階一個位元都不動。
+    assert.deepEqual(bible.migrateSettings(book).map((row) => row.action), ["unchanged"]);
   }));
 });
 
