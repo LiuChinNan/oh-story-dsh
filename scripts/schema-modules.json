@@ -10,9 +10,19 @@
     "world",
     "simulation",
     "intimacy",
-    "production",
+    "narrative",
+    "tracking",
     "review"
   ],
+  "contexts": {
+    "fiction": ["character", "social", "world"],
+    "narrative": ["narrative"],
+    "simulation": ["simulation"],
+    "intimacy": ["intimacy"],
+    "tracking": ["tracking"],
+    "review": ["review"],
+    "shared": ["kernel", "document"]
+  },
   "ownership": {
     "kernel": [
       "Text",
@@ -29,6 +39,7 @@
       "BodyCm",
       "ChapterNumber",
       "ChapterMark",
+      "Chapter.Time",
       "Month",
       "MonthDay",
       "Period",
@@ -122,11 +133,6 @@
       "Item",
       "Calendar.Event",
       "Month.Window",
-      "Timeline",
-      "Timeline.Item",
-      "Settings.Log",
-      "Settings.LogEntry",
-      "Domain.Document",
       "Catalog.CalendarDocument",
       "Catalog.PlacesDocument",
       "Catalog.ItemsDocument",
@@ -159,24 +165,30 @@
       "Intimacy.Layers",
       "Catalog.IntimacyDocument"
     ],
-    "production": [
-      "Tracking.Header",
+    "narrative": [
       "Thread",
       "Promise.Thread",
       "Chapter.Recent",
       "Chapter.Ref",
-      "Chapter.Time",
       "Chapter.OptionalRef",
       "Volume.Slot",
-      "Volume.Plan",
-      "Candidate.Document",
-      "ReverseSettings.Entry",
-      "ReverseSettings.Draft"
+      "Volume.Plan"
+    ],
+    "tracking": [
+      "Tracking.Header",
+      "Timeline",
+      "Timeline.Item",
+      "Settings.Log",
+      "Settings.LogEntry",
+      "Domain.Document"
     ],
     "review": [
+      "Candidate.Document",
       "Candidate.Metadata",
       "Candidate.Accepted",
       "Candidate.Rejected",
+      "ReverseSettings.Entry",
+      "ReverseSettings.Draft",
       "Review"
     ]
   }

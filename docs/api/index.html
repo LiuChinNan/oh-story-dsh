@@ -86,6 +86,7 @@
       <li><strong>小說化用</strong> 寫作時怎麼用</li>
     </ul>
     <nav>
+      <a href="#architecture">architecture</a>
       <a href="#core">core</a>
       <a href="#settings">settings</a>
       <a href="#outline">outline</a>
@@ -96,6 +97,101 @@
     </nav>
   </header>
   <main>
+    <section id="architecture" class="group">
+      <h2>architecture</h2>
+      <section class="card" id="schema-contexts">
+        <div class="card-head">
+          <h3>Schema contexts <span class="count">7 contexts · 10 modules</span></h3>
+          <p class="drama"><span class="tag">戲劇讀法</span>同一個故事有兩個 root：世界裡有什麼（Fiction），以及它被說成什麼順序（Narrative）。其餘是掛在兩者上的 aspect 或投影。</p>
+          <p class="use"><span class="tag">小說化用</span>小說化用：寫設定時問 Fiction，排章節與分鏡時問 Narrative，寫成人場景或模擬屬性時問 aspect。</p>
+        </div>
+        <div class="diagram"><pre class="mermaid">flowchart TB
+  fiction["Fiction&lt;br/&gt;character · social · world"]
+  narrative["Narrative&lt;br/&gt;narrative"]
+  simulation["Simulation&lt;br/&gt;simulation"]
+  intimacy["Intimacy&lt;br/&gt;intimacy"]
+  tracking["Tracking&lt;br/&gt;tracking"]
+  review["Review&lt;br/&gt;review"]
+  shared["Shared&lt;br/&gt;kernel · document"]</pre></div>
+      <details class="class-details">
+        <summary>Context 與 module <span>7 個 context · 10 個 module</span></summary>
+        <div class="class-grid">
+          <article class="class">
+            <h4>fiction</h4>
+            <p class="class-desc">語意 context；3 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
+            <dl>
+            <div class="field">
+              <dt><code>character</code><span class="type">35 $defs</span></dt>
+            </div>
+            <div class="field">
+              <dt><code>social</code><span class="type">10 $defs</span></dt>
+            </div>
+            <div class="field">
+              <dt><code>world</code><span class="type">11 $defs</span></dt>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>narrative</h4>
+            <p class="class-desc">語意 context；1 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
+            <dl>
+            <div class="field">
+              <dt><code>narrative</code><span class="type">7 $defs</span></dt>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>simulation</h4>
+            <p class="class-desc">語意 context；1 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
+            <dl>
+            <div class="field">
+              <dt><code>simulation</code><span class="type">18 $defs</span></dt>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>intimacy</h4>
+            <p class="class-desc">語意 context；1 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
+            <dl>
+            <div class="field">
+              <dt><code>intimacy</code><span class="type">5 $defs</span></dt>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>tracking</h4>
+            <p class="class-desc">語意 context；1 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
+            <dl>
+            <div class="field">
+              <dt><code>tracking</code><span class="type">6 $defs</span></dt>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>review</h4>
+            <p class="class-desc">語意 context；1 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
+            <dl>
+            <div class="field">
+              <dt><code>review</code><span class="type">7 $defs</span></dt>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>shared</h4>
+            <p class="class-desc">語意 context；2 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
+            <dl>
+            <div class="field">
+              <dt><code>kernel</code><span class="type">45 $defs</span></dt>
+            </div>
+            <div class="field">
+              <dt><code>document</code><span class="type">3 $defs</span></dt>
+            </div>
+            </dl>
+          </article>
+        </div>
+      </details>
+      </section>
+    </section>
     <section id="core" class="group">
       <h2>core</h2>
       <section class="card" id="core">

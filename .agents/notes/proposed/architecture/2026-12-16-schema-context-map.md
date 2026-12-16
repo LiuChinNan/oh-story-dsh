@@ -4,7 +4,7 @@ Status: proposed
 
 ## Problem
 
-`packages/knowledge/oh-story/shared/references/data/core.schema.json` 在審查當時集中 153 個 `$defs`，同一份檔案同時承擔小說設定、CK3 式模擬、成人向場景與舊 Markdown 橋接。實際症狀：
+`packages/knowledge/oh-story/shared/references/data/core.schema.json` 在審查當時集中 153 個 `$defs`（2026-12-16 現況為 147 個），同一份檔案同時承擔小說設定、CK3 式模擬、成人向場景與舊 Markdown 橋接。實際症狀：
 
 - `pnpm audit:naming` 報 89 組同名不同形，`id` 有 8 種形狀、`status` 6 種、`schema_version` 5 種。
 - 邏輯目標有兩種序列化：`Target {kind,id}` 與 `Ref "<kind>:<id>"`；`Ref` 在 skill schemas 被引用 78 次，`Target` 在 core 只有 2 次。
@@ -15,9 +15,13 @@ Status: proposed
 
 先把分群變成可執行的事實，再談拆檔：
 
-1. `scripts/schema-contexts.json` 登記九個 context（kernel、document、catalog、character、social、world、simulation、intimacy、production），每個 `$defs` 恰好一個 owner。
-2. `scripts/tests/context-ownership.test.mjs`（`pnpm check:contexts`）驗證四件事：所有 `$defs` 都有 owner、沒有重複 owner、沒有已不存在的 stale owner、各 context 計數合計等於 `$defs` 總數。
+1. `scripts/schema-modules.json` 登記九個 module（kernel、document、character、social、world、simulation、intimacy、production、review），每個 `$defs` 恰好一個 owner。
+2. `scripts/tests/module-ownership.test.mjs`（`pnpm check:modules`）驗證四件事：所有 `$defs` 都有 owner、沒有重複 owner、沒有已不存在的 stale owner、各 module 計數合計等於 `$defs` 總數。
 3. 這份 map 是 proposed 的架構假設，不是 runtime 資料；未被任何 skill 讀取，也不改動任何既有 schema。
+
+2026-12-16 對帳：`context` 已正名 `module`（`2be69e4`），檔案是 `scripts/schema-modules.json`，指令是 `pnpm check:modules`；依賴圖由 `scripts/tests/module-edges.test.mjs` 檢查。舊稿寫的 `schema-contexts.json`、`check:contexts`、九個 context 與 142 個 owner 都是改名前的說法。`catalog` context 已解散，`review` module 已新增；現況是 147 個 `$defs` 全部有 owner。
+
+2026-12-17：`production` 拆成 `narrative`（卷／章／分鏡／Thread）與 `tracking`（Tracking.Header、Timeline、Settings.Log、Domain.Document）；`Candidate.Document`、`ReverseSettings.*` 併入 `review`；`Chapter.Time` 下沉 `kernel`；`world` 的編年史型別移到 `tracking`。現在是 10 個 module，每個 module 恰好一個 context，`context_notes` 為空。
 
 通過之後的第二步才是搬遷。2026-12-16 的結論：`Markdown.*` 直接移除，不另立 `$id`，因為 `scripts/formal/md-json-node.schema.json` 已經是受測試的轉換權威，另存一份只會製造第二個權威。`Intimacy.*` 留在 core：它是 `Character.Profile` 這個所有 consumer 都會收到的 aspect 語彙，搬出去只會迫使每個 skill 多帶一個檔案。
 
@@ -47,7 +51,7 @@ Fiction 的追蹤已經有形狀，不需要新 aggregate：Fiction × State = `
 
 ## Alternatives considered
 
-- 只寫文件、不做檢查：無法防止 map 與 142 個 `$defs` 漂移，等於下一個過期文件。
+- 只寫文件、不做檢查：無法防止 map 與 147 個 `$defs` 漂移，等於下一個過期文件。
 - 直接把 core 拆成九個 schema 檔：第一次 diff 過大，且九個 context 的切法尚未被跨 context 的 `$ref` 邊數驗證。
 - 粗切成三塊（設定／模擬／製作）：比較安全，但把成人向與 Markdown 橋接藏在其他 context 裡，無法回答「這個 class 屬於誰」。
 
@@ -59,7 +63,7 @@ Fiction 的追蹤已經有形狀，不需要新 aggregate：Fiction × State = `
 
 ## Verification
 
-`pnpm check:contexts` 輸出九個 context 的計數，合計 142 個 core `$defs`，4 個測試全過。
+`pnpm check:modules` 輸出九個 module 的計數，合計 147 個 core `$defs`，4 個測試全過；`node --test scripts/tests/module-edges.test.mjs` 3 個測試全過。
 
 Stage 1 已在 worktree 執行：`Markdown.*` 十一類從 `core.schema.json` 移除，`Story.Document` 移除 bridge 分支。沒有另存檔案；正式的轉換 schema 是 `scripts/formal/md-json-node.schema.json`，由 `scripts/tests/md-json-schema.test.mjs` 驗證。grep 確認沒有任何程式或 skill schema 引用 `Markdown.*` 或 `Story.Document`，所以執行時行為不變；但 `Story.Document` 的合法集合確實縮小，這是刻意的契約變更。
 

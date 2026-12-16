@@ -106,6 +106,10 @@ const NOTES = {
     drama: "輸出是嚴格的回覆契約：結果、狀態、問題與提案 id。",
     use: "小說化用：讓每個 skill 用同一種 JSON 回答。",
   },
+  "Schema contexts": {
+    drama: "同一個故事有兩個 root：世界裡有什麼（Fiction），以及它被說成什麼順序（Narrative）。其餘是掛在兩者上的 aspect 或投影。",
+    use: "小說化用：寫設定時問 Fiction，排章節與分鏡時問 Narrative，寫成人場景或模擬屬性時問 aspect。",
+  },
 };
 
 /** Curated diagram list: readable size and useful to API readers. */
@@ -132,6 +136,39 @@ const DIAGRAMS = [
   ["Skill input", "skills", "skills/story/references/data/story-input.schema.json"],
   ["Skill output", "skills", "skills/story/references/data/story-output.schema.json"],
 ];
+
+/** Package view of the semantic contexts over the module ownership map. */
+function buildContextDiagram() {
+  const map = JSON.parse(readFileSync(join(root, "scripts", "schema-modules.json"), "utf8"));
+  const contexts = map.contexts ?? {};
+  const notes = map.context_notes ?? {};
+  const lines = ["flowchart TB"];
+  for (const [context, modules] of Object.entries(contexts)) {
+    const label = context.charAt(0).toUpperCase() + context.slice(1);
+    const members = modules
+      .map((moduleName) => moduleName + (notes[moduleName] ? "（混合）" : ""))
+      .join(" · ");
+    lines.push(`  ${context}["${label}<br/>${members}"]`);
+  }
+  return {
+    mermaid: lines.join("\n"),
+    classes: Object.keys(contexts).length,
+    edges: map.modules.length,
+    countLabel: `${Object.keys(contexts).length} contexts · ${map.modules.length} modules`,
+    detailLabel: "Context 與 module",
+    classUnit: "個 context",
+    edgeUnit: "個 module",
+    details: Object.entries(contexts).map(([context, modules]) => ({
+      name: context,
+      description: `語意 context；${modules.length} 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。`,
+      fields: modules.map((moduleName) => ({
+        name: moduleName,
+        type: `${(map.ownership[moduleName] ?? []).length} $defs`,
+        description: notes[moduleName] ?? "",
+      })),
+    })),
+  };
+}
 
 function pascal(value) {
   return String(value)
@@ -274,7 +311,7 @@ function renderClassDetails(entry) {
   }).join("\n");
   return [
     "      <details class=\"class-details\">",
-    "        <summary>類別與欄位說明 <span>" + entry.classes + " 個類別 · " + entry.edges + " 條組成</span></summary>",
+    "        <summary>" + (entry.detailLabel ?? "類別與欄位說明") + " <span>" + entry.classes + " " + (entry.classUnit ?? "個類別") + " · " + entry.edges + " " + (entry.edgeUnit ?? "條組成") + "</span></summary>",
     "        <div class=\"class-grid\">",
     classes,
     "        </div>",
@@ -292,7 +329,7 @@ function renderHtml(diagrams) {
       return [
         "      <section class=\"card\" id=\"" + slugify(entry.title) + "\">",
         "        <div class=\"card-head\">",
-        "          <h3>" + escapeHtml(entry.title) + " <span class=\"count\">" + entry.classes + " classes · " + entry.edges + " edges</span></h3>",
+        "          <h3>" + escapeHtml(entry.title) + " <span class=\"count\">" + escapeHtml(entry.countLabel ?? (entry.classes + " classes · " + entry.edges + " edges")) + "</span></h3>",
         note.drama ? "          <p class=\"drama\"><span class=\"tag\">戲劇讀法</span>" + escapeHtml(note.drama) + "</p>" : "",
         note.use ? "          <p class=\"use\"><span class=\"tag\">小說化用</span>" + escapeHtml(note.use) + "</p>" : "",
         "        </div>",
@@ -418,7 +455,10 @@ ${sections}
 `;
 }
 
-const diagrams = DIAGRAMS.map(([title, group, file]) => ({ title, group, file, ...buildDiagram(file) }));
+const diagrams = [
+  { title: "Schema contexts", group: "architecture", ...buildContextDiagram() },
+  ...DIAGRAMS.map(([title, group, file]) => ({ title, group, file, ...buildDiagram(file) })),
+];
 const html = renderHtml(diagrams);
 const check = process.argv.includes("--check");
 if (check) {
