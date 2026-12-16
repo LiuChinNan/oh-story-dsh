@@ -160,7 +160,7 @@ describe("Sequence.Scene", () => {
   it("carries every field the cut used to have", () => {
     assert.deepEqual(Object.keys(sceneSchema.properties), [
       "id", "chapter", "order", "summary", "beat_ids", "scene_id",
-      "viewpoint_id", "place_id", "time_span", "snapshot_query", "intimate_plan",
+      "viewpoint_id", "place_slug", "time_span", "snapshot_query", "intimate_plan",
       "rejection", "storyboard",
     ]);
     for (const [name, prop] of Object.entries(sceneSchema.properties)) {
@@ -171,7 +171,7 @@ describe("Sequence.Scene", () => {
     assert.equal(sceneSchema.unevaluatedProperties, false);
     // 版本戳記是這一格自己的欄位，不另開一個 def；兩個來源欄位都要它。
     assert.equal(Object.keys(schema.$defs).includes("SequenceStoryboard"), false);
-    assert.deepEqual(sceneSchema.dependentRequired, { viewpoint_id: ["storyboard"], place_id: ["storyboard"] });
+    assert.deepEqual(sceneSchema.dependentRequired, { viewpoint_id: ["storyboard"], place_slug: ["storyboard"] });
   });
 
   it("accepts a scene with the cut's own detail", () => {
@@ -191,7 +191,7 @@ describe("Sequence.Scene", () => {
     assert.deepEqual(errorsOfScene({
       ...base,
       viewpoint_id: "character:aya",
-      place_id: "dressing-room",
+      place_slug: "dressing-room",
       storyboard,
     }), []);
   });
@@ -203,9 +203,9 @@ describe("Sequence.Scene", () => {
   });
 
   it("requires a storyboard stamp for a place copied from the source", () => {
-    const errors = errorsOfScene({ ...base, place_id: "dressing-room" });
+    const errors = errorsOfScene({ ...base, place_slug: "dressing-room" });
     assert.ok(errors.length > 0);
-    assert.ok(errors.some((item) => /place_id|storyboard/.test(String(item))), JSON.stringify(errors));
+    assert.ok(errors.some((item) => /place_slug|storyboard/.test(String(item))), JSON.stringify(errors));
   });
 
   it("does not accept the old cut name or the old intimate name", () => {
@@ -352,7 +352,7 @@ describe("a sequence that carries its scenes", () => {
     order: 1,
     summary: "開場的第一次碰撞。",
     viewpoint_id: "character:aya",
-    place_id: "dressing-room",
+    place_slug: "dressing-room",
     storyboard: { id: "v1-s2-tk-01", revision: 3 },
   };
 

@@ -81,7 +81,7 @@
       "required": [
         "id",
         "name",
-        "place_id",
+        "place_slug",
         "present_ids",
         "viewpoint_id",
         "purpose",
@@ -97,7 +97,7 @@
           "minLength": 1,
           "description": "場名，顯示用。"
         },
-        "place_id": {
+        "place_slug": {
           "$ref": "oh-story/core/v1#/$defs/Slug",
           "description": "地點 id，對應 visual-assets 的地點條目。"
         },

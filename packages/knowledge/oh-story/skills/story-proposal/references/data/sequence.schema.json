@@ -130,7 +130,7 @@
           "$ref": "oh-story/core/v1#/$defs/Ref",
           "description": "這一格從誰的眼睛看，決定讀者知道什麼。這是分鏡的原始事實，所以要有 storyboard 版本戳記才能出現在這裡。"
         },
-        "place_id": {
+        "place_slug": {
           "$ref": "oh-story/core/v1#/$defs/Slug",
           "description": "地點 id，對應 places catalog；故事內空間用 place。這是分鏡的原始事實，所以要有 storyboard 版本戳記才能出現在這裡。"
         },
@@ -199,7 +199,7 @@
         "viewpoint_id": [
           "storyboard"
         ],
-        "place_id": [
+        "place_slug": [
           "storyboard"
         ]
       },

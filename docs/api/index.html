@@ -4282,7 +4282,6 @@
   }
   class VolumeOutlineEventSlot {
     +integer index
-    +string_or_null catalog_event_id
     +enum_event_calendar_null_ source
     +string_or_null name
     +integer_or_null month
@@ -4290,6 +4289,7 @@
     +enum_empty_generated_edited_ slot_status
     +integer score
     +string reason
+    +string_or_null event_slug
   }
   class VolumeOutlineForeshadowPayoff {
     +string promise_id
@@ -4422,10 +4422,6 @@
               <dd>在清單中的位置或序號，從 0 或 1 開始要說清楚。</dd>
             </div>
             <div class="field">
-              <dt><code>catalog_event_id</code><span class="type">string_or_null</span></dt>
-              <dd>事件目錄（catalog）裡那個事件的穩定 id；還沒排事件時是 null。</dd>
-            </div>
-            <div class="field">
               <dt><code>source</code><span class="type">enum(event|calendar|null)</span></dt>
               <dd>資料或事件的來源，可以是檔案、章節或外部工具。</dd>
             </div>
@@ -4452,6 +4448,10 @@
             <div class="field">
               <dt><code>reason</code><span class="type">string</span></dt>
               <dd>理由：為什麼這樣決定、這樣標記或這樣排序。</dd>
+            </div>
+            <div class="field">
+              <dt><code>event_slug</code><span class="type">string_or_null</span></dt>
+              <dd>事件目錄（catalog）裡那個事件的穩定 id；與 Volume.Slot.event_slug 同一個概念，還沒排事件時是 null。</dd>
             </div>
             </dl>
           </article>

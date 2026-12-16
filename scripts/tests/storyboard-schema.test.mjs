@@ -30,7 +30,7 @@ const shot = {
 const scene = {
   id: "s1",
   name: "更衣室",
-  place_id: "changing-room",
+  place_slug: "changing-room",
   present_ids: ["character:aya"],
   viewpoint_id: "character:aya",
   purpose: "她知道有人在等",
