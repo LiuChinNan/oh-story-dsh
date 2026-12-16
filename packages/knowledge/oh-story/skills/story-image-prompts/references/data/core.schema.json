@@ -153,6 +153,11 @@
       "description": "指向角色的邏輯身分：character: 加 id。id 段與 Ref 相同，不可含空白、斜線或反斜線；比 Ref 只多一個 kind 限制，不要求 ASCII slug。",
       "pattern": "^character:[^\\s/\\\\]+$"
     },
+    "PartyRef": {
+      "type": "string",
+      "description": "指向行為主體（角色或派閥）的邏輯身分：character: 或 faction: 加 id。id 段與 Ref 相同，不可含空白、斜線或反斜線。",
+      "pattern": "^(character|faction):[^\\s/\\\\]+$"
+    },
     "Notes": {
       "type": "object",
       "additionalProperties": false,
@@ -890,12 +895,12 @@
           "description": "完好度 0–100。"
         },
         "holder_id": {
-          "$ref": "#/$defs/Ref",
-          "description": "目前持有者的邏輯身分，寫成 character:<角色的 slug> 或 faction:<派閥的 id>；只記持有，不建模所有權。"
+          "$ref": "#/$defs/PartyRef",
+          "description": "目前持有者的邏輯身分，寫成 character:<角色的 id> 或 faction:<派閥的 id>；只記持有，不建模所有權。"
         },
         "owner_id": {
-          "$ref": "#/$defs/Ref",
-          "description": "所有者的邏輯身分，寫成 character:<角色的 slug> 或 faction:<派閥的 id>。與 holder 分開：owner 是所有權，holder 是現在在誰手上。"
+          "$ref": "#/$defs/PartyRef",
+          "description": "所有者的邏輯身分，寫成 character:<角色的 id> 或 faction:<派閥的 id>。與 holder 分開：owner 是所有權，holder 是現在在誰手上。"
         },
         "slug": {
           "$ref": "#/$defs/Slug",

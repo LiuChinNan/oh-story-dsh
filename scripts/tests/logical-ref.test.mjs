@@ -29,8 +29,8 @@ const errorsOfTarget = (value) => jsonSchema.validate(proposalTarget, value, pro
 describe("core Item references use the Ref string", () => {
   it("no longer carries a core Target type", () => {
     assert.equal(core.$defs.Target, undefined);
-    assert.equal(core.$defs.Item.properties.holder_id.$ref, "#/$defs/Ref");
-    assert.equal(core.$defs.Item.properties.owner_id.$ref, "#/$defs/Ref");
+    assert.equal(core.$defs.Item.properties.holder_id.$ref, "#/$defs/PartyRef");
+    assert.equal(core.$defs.Item.properties.owner_id.$ref, "#/$defs/PartyRef");
     assert.equal(JSON.stringify(core).includes("#/$defs/Target"), false);
   });
 
@@ -47,6 +47,7 @@ describe("core Item references use the Ref string", () => {
       "",
       "character:",
       "Character:aya",
+      "place:aya",
       null,
     ]) {
       assert.ok(errorsOfItem({ ...baseItem, holder_id: bad }).length > 0, JSON.stringify(bad));

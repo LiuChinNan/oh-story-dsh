@@ -42,6 +42,7 @@
       "Abilities",
       "Ref",
       "CharacterRef",
+      "PartyRef",
       "Fact",
       "Rejection",
       "Finding",

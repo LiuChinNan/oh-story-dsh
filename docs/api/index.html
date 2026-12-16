@@ -555,8 +555,8 @@
     +Identifier[] tags
     +enum_keepsake_weapon_document_…_ category
     +Percent integrity
-    +Ref holder_id
-    +Ref owner_id
+    +PartyRef holder_id
+    +PartyRef owner_id
     +Slug slug
   }
   class JobEntry {
@@ -2512,11 +2512,11 @@
               <dd>完好度 0–100。</dd>
             </div>
             <div class="field">
-              <dt><code>holder_id</code><span class="type">Ref</span></dt>
+              <dt><code>holder_id</code><span class="type">PartyRef</span></dt>
               <dd>相信或持有某件事的主體 id，例如 character:&lt;id&gt; 或 faction:&lt;id&gt;；勢力也能持有認知。</dd>
             </div>
             <div class="field">
-              <dt><code>owner_id</code><span class="type">Ref</span></dt>
+              <dt><code>owner_id</code><span class="type">PartyRef</span></dt>
               <dd>目前持有者，可能是角色、勢力或地點。</dd>
             </div>
             <div class="field">
