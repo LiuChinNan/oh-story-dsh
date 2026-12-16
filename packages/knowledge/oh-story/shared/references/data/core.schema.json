@@ -400,20 +400,6 @@
         }
       }
     },
-    "Chapter.OptionalRef": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "chapter": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "minimum": 1,
-          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
-        }
-      }
-    },
     "Awareness": {
       "enum": [
         "known",
@@ -4272,8 +4258,15 @@
           "description": "這條線開始的時間或章節。"
         },
         "due": {
-          "$ref": "#/$defs/Chapter.OptionalRef",
-          "description": "期限或預定完成的章，用來排事件與提醒。"
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Chapter.Ref"
+            }
+          ],
+          "description": "期限或預定完成的章；null 表示期限未知。"
         }
       }
     }

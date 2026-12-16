@@ -8,9 +8,7 @@
     "opened_at": {
       "chapter": 20
     },
-    "due": {
-      "chapter": null
-    },
+    "due": null,
     "status": "planted",
     "ledger_status": "已埋",
     "importance": "高",
