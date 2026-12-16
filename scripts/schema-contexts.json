@@ -32,6 +32,8 @@
       "Month",
       "MonthDay",
       "Period",
+      "StoryDate",
+      "TimeSpan",
       "Known",
       "Awareness",
       "Visibility",

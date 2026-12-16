@@ -1049,6 +1049,11 @@
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
       "description": "西元日期 YYYY-MM-DD；schema 只檢查形狀，日期是否實際存在由程式檢查。"
     },
+    "StoryDate": {
+      "type": "string",
+      "pattern": "^[0-9]{4}(-(Q[1-4]|0[1-9]|1[0-2])(-[0-9]{2})?)?$",
+      "description": "故事日期，精度可只到年、季、月或日：YYYY、YYYY-QN、YYYY-MM、YYYY-MM-DD；不補到不存在的精度。schema 只檢查形狀，日期是否實際存在由程式檢查。"
+    },
     "Story.Document": {
       "description": "文件類別。每個分支都以必填欄位互斥；正文邊界由 ManuscriptDocument 明示：正文是 Markdown，不轉成 JSON。",
       "oneOf": [
@@ -3426,6 +3431,29 @@
           "type": "string",
           "minLength": 1,
           "description": "作者留下的補充。"
+        }
+      }
+    },
+    "TimeSpan": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "一段故事時間，含頭含尾；只有 from 時是開放區間。",
+      "required": [
+        "from"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/StoryDate",
+          "description": "區間的起點。"
+        },
+        "to": {
+          "$ref": "#/$defs/StoryDate",
+          "description": "區間的終點；省略表示尚未收束。"
+        },
+        "qualifier": {
+          "type": "string",
+          "minLength": 1,
+          "description": "原文的模糊限定詞，例如 深夜、下旬、第 1 週。"
         }
       }
     },
