@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/storyboard/v1",
+  "title": "storyboard",
+  "description": "一章的鏡頭提示表：只記章設定沒有、但會改變寫法的畫面選擇。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "chapter",
+    "revision",
+    "shots"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "kind": {
+      "const": "storyboard",
+      "description": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "chapter": {
+      "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+      "description": "這份分鏡屬於第幾章。"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "分鏡修訂版號；Chapter 記住寫作時的版號，不符就是過期。"
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/Shot"
+      },
+      "description": "按 order 呈現的鏡頭提示；列出的每一顆都必須寫。"
+    }
+  },
+  "$defs": {
+    "Shot": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "一顆鏡頭的提示。只帶畫面選擇，不重複場景的人事時地物。",
+      "required": [
+        "order",
+        "focus_id",
+        "framing",
+        "angle"
+      ],
+      "properties": {
+        "order": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "章內呈現順序，從 1 起算；同一份分鏡不得重複。"
+        },
+        "focus_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "畫面要對準的人或物；只寫比場景 cast 更窄的那個。"
+        },
+        "framing": {
+          "enum": [
+            "close_up",
+            "medium",
+            "wide",
+            "insert",
+            "over_shoulder"
+          ],
+          "description": "景別：特寫、中景、遠景、插入鏡、過肩。"
+        },
+        "angle": {
+          "enum": [
+            "eye_level",
+            "low",
+            "high",
+            "dutch",
+            "behind"
+          ],
+          "description": "機位角度：平視、仰角、俯角、斜角、背面。"
+        },
+        "viewpoint_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "這一顆暫時換視角時才寫；與場景的 viewpoint 相同就省略。"
+        },
+        "emphasis": {
+          "type": "string",
+          "minLength": 1,
+          "description": "這一顆只能讓讀者注意到的一件事。"
+        },
+        "motion": {
+          "enum": [
+            "static",
+            "push_in",
+            "pull_out",
+            "pan"
+          ],
+          "description": "鏡頭運動；不動就省略或寫 static。"
+        }
+      }
+    }
+  }
+}
