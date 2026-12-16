@@ -6,6 +6,7 @@ import { describe, it } from "node:test";
 
 const require = createRequire(import.meta.url);
 const { XTAG_PATTERN, isXTagId, mintXTag, mintUniqueXTag } = require(resolve("packages/knowledge/oh-story/shared/scripts/x-tag.js"));
+const { validate } = require(resolve("packages/knowledge/oh-story/shared/scripts/json-schema.js"));
 const bundle = resolve("packages/knowledge/oh-story");
 
 function walk(dir) {
@@ -116,6 +117,25 @@ describe("schema consistency", () => {
       assert.equal(schema.$defs?.["Settings.LogEntry"], undefined);
     }
   });
+
+  it("checks the settings log entry id by shape, not by prose", () => {
+    // 形狀不能只寫在 description 裡：id 要有可檢查的 pattern。
+    const core = schemas.get("oh-story/core/v1");
+    const entryDef = core.$defs["Settings.LogEntry"];
+    assert.equal(entryDef.properties.id.$ref, "#/$defs/SettingsLogId");
+    assert.equal(core.$defs.SettingsLogId.type, "string");
+    assert.equal(core.$defs.SettingsLogId.pattern, "^sc-[0-9a-f]{16}$");
+
+    const refs = { "oh-story/core/v1": core };
+    const check = (id) => validate(entryDef, { id, date: "2026-01-02", why: "雨季來臨", effect: "河階地改期", source: null }, core, "$", refs);
+    assert.deepEqual(check("sc-0123456789abcdef"), []);
+    for (const bad of ["sc-XYZ", "abc", "sc-0123456789ABCDEF", "sc-0123456789abcde", "sc-0123456789abcdef0", "0123456789abcdef"]) {
+      const errors = check(bad);
+      assert.equal(errors.length, 1, bad);
+      assert.match(errors[0], /\.id/, bad);
+    }
+  });
+
 
   it("keeps the ledger and its projection on the same Position field names", () => {
     const context = schemas.get("oh-story/tracking-context/v1").$defs["TrackingContext.Position"];

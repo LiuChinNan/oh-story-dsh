@@ -677,7 +677,7 @@
     +string smell
   }
   class SettingsLogEntry {
-    +Identifier id
+    +SettingsLogId id
     +IsoDate date
     +string why
     +string effect
@@ -2954,7 +2954,7 @@
             <p class="class-desc">settings log 的一筆：設定為什麼、變成什麼；id 是內容 id（sc- 加 16 位十六進位）。</p>
             <dl>
             <div class="field">
-              <dt><code>id</code><span class="type">Identifier</span></dt>
+              <dt><code>id</code><span class="type">SettingsLogId</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
             </div>
             <div class="field">

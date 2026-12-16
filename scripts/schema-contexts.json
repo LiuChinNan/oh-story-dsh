@@ -33,6 +33,7 @@
       "MonthDay",
       "Period",
       "StoryDate",
+      "SettingsLogId",
       "TimeSpan",
       "Known",
       "Awareness",
