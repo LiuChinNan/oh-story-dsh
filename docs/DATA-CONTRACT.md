@@ -40,7 +40,7 @@
 - 裸 `id` 只表示「所在物件自己的身分」，不表示指向別的物件。指向別的物件時一律加目標名。
 - x-tag 由 `x-tag.js` 的 `mintXTag(keyPath, slug)` 產生：種子是 `<JSON key path>$<slug>`，取 MD5 前 16 位小寫十六進位；撞號時以 `#2`、`#3` 重鑄。同一個 key path 與 slug 永遠得到同一個 id。
 
-歷史例外：`story-sim` 曾用 camelCase 並以 `x-naming-exception` 豁免。現已全部改成 snake_case，`$` 前綴的 Markdown bridge 鍵也改成 `md_*`，沒有命名例外。
+歷史例外：`story-sim` 曾用 camelCase 並以 `x-naming-exception` 豁免。現已全部改成 snake_case，`$` 前綴的 Markdown bridge 鍵也改成 `md_*`。目前沒有整份檔的 `x-naming-exception`；只有兩條具範圍的 `x-naming-allow`（L004）：core `Candidate.Accepted`／`Candidate.Rejected` 的 `content`，以及 `Snapshot.StateEntry` 的 `value`，各自寫明範圍與退出條件。
 
 Envelope 例外：`tracking-state`（`tracking/_tracking-state.json`）是外部主帳契約，root 只有 `schema_version` 與既定鍵，沒有 `kind`；讀寫以 `tracking_commit.js` 的驗證為準。
 
@@ -55,7 +55,7 @@ Envelope 例外：`tracking-state`（`tracking/_tracking-state.json`）是外部
 - `oh-story/tracking/v1`（`tracking.schema.json`）：`ForeshadowEntry`、`TimelineEntry`。
 - `oh-story/bible/v1`（`bible.schema.json`）：`Entry`、`Counts`。
 
-- 數值界線只有一份：core 的具名純量（`Age`、`ChapterNumber`、`ChapterMark`、`Percent`、`Severity`、`Attitude`、`HeightCm`、`BodyCm`、`Month`、`MonthDay`、`AttributeScore`）。schema 用 `$ref` 指向它，不重寫 `minimum`／`maximum`。
+- 數值界線只有一份：core 的具名純量（`Age`、`ChapterNumber`、`ChapterMark`、`Percent`、`Severity`、`Attitude`、`HeightCm`、`BodyCm`、`Month`、`MonthDay`、`Attribute.Score`）。schema 用 `$ref` 指向它，不重寫 `minimum`／`maximum`。
 
 Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-schema.js` 支援以 `$id` 註冊的跨檔 `$ref`。
 
@@ -63,10 +63,10 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 
 - 設定：`character`、`faction`、`world`、`premise`、`synopsis`、`prose-style`、`relationship-map`、`visual-setting`、`image-prompt-set`。
 - 索引：`setting-index`。
-- 大綱：`book-outline`、`volume-outline`、`chapter-card`、`scene-plan`。
+- 大綱：`book-outline`、`volume-outline`、`sequence`、`storyboard`、`chapter-card`、`scene-plan`。
 - 追蹤：`tracking-state`（外部主帳）、`tracking-context`、`tracking-foreshadow`、`tracking-record`、`tracking-character`、`tracking-timeline`、`tracking-event`、`tracking-knowledge`、`tracking-secret`、`tracking-promise`、`tracking-relation`、`tracking-character-state`、`tracking-open-thread`。
-- 編年史：`class-chronicle`（每個分類詞一份 ��、`chronicle`（年月日生效簿）、`chronicle-projection`（日期範圍投影）。
-- 書級狀態：`book-config`、`candidate`、`settings-log`、`proposal`。
+- 編年史：`topic-chronicle`（每個分類詞一份）、`chronicle`（年月日生效簿）、`chronicle-projection`（日期範圍投影）。
+- 書級狀態：`book-config`、`candidate`、`settings-log`、`proposal`、`snapshot`。
 - Skill I/O：每個 `story*` skill 的 `<skill>-input` 與 `<skill>-output`。
 
 每份 schema 在擁有它的 skill 的 `references/data/`；共用 schema 由 `shared/` 分發。
@@ -75,7 +75,7 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 
 完整 kind 清單與 schema 位置見 `docs/reference/kinds.md`（由 `scripts/build-kind-inventory.mjs` 產生，`pnpm docs:kinds:check` 防漂移）。
 
-追蹤補充層：`tracking/personal/<slug>.json` 是 story-sim 的 `PersonState`（角色個人狀態），一個角色一份。它只單向讀 `_tracking-state.json` 的名冊（`character_snapshots`、`active_character_names`），不回寫主帳；目錄模式的名冊缺角色只報 warning，不改檔案。story-sim 的 catalog（特質、技能、事件、派閥、場景等）是 skill 資產資料，不是書內產物。
+追蹤補充層：`tracking/personal/<slug>.json` 是 story-sim 的 `Character.State`（角色個人狀態），一個角色一份。它只單向讀 `_tracking-state.json` 的名冊（`character_snapshots`、`active_character_names`），不回寫主帳；目錄模式的名冊缺角色只報 warning，不改檔案。story-sim 的 catalog（特質、技能、事件、派閥、場景等）是 skill 資產資料，不是書內產物。
 
 ## 六、候選、接受與否決
 
@@ -88,13 +88,15 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 
 提案存在 `.story/proposals/{pending,accepted,rejected}/`。同一 target 加同一內容指紋不得重提。被否決的提案會在下次生成前注入提示詞。
 
+文件內的 `sections.review` 是同一契約的本地帳本：`candidates`、`accepted`、`rejected`。同一個 id 不得跨三份清單重複；AI 的唯一寫入點是 `review.js append`，`accepted` 只有作者能編輯或撤回。
+
 ## 七、成人向模板
 
 - 書級：`premise.adult_profile`，含 `content_rating`、`audience`、`warnings`、`consent_model`，以及唯一的門檻 `adult_only`。語言沿用書的 `spec_language`，不另存一份。
 - 角色：`character.sexual`，沒有 `adult_only` 旗標；年齡由 `identity.age` 與個人狀態 `age` 在讀取時交叉驗證（時間跳躍後 state 可大於起點），未滿 18 歲直接報錯。`sexual` 段落含 `sensitivity`、`cues`、`intimacy_profile_slug`、`notes`，身體在 `body`，全書共用的硬界線記在 `adult_profile.limits`；敏感度與線索每項都記 `awareness`；誰知道是 n-m，記在 `tracking-knowledge`／`tracking-secret`，`fact_id` 用 `sensitivity:<x-tag>/<part>` 或 `cue:<x-tag>/<id>` 定址；跨檔引用一律用 x-tag id，不用檔名或顯示名，逐章經驗記在 `tracking/personal` 的 `history`；`fetish` 走 `dynamic_traits` 的 `fetish` kind。
 - 世界：`world.adult`，含 `legality`、`norms`、`places`、`institutions`；同意年齡不由世界設定調低，工具固定以 18 歲為硬門檻。
 - 術語：不另建 kind；成人術語是 story-sim trait catalog 的一員，`group` 以 `adult:` 開頭，`name` 是日文顯示名，`id` 是穩定英文鍵。
-- 章節：`chapter-card` 的 `beats[].adult` 記術語與感官，`sections.adult` 記同意、高潮、事後與警告；`cast` 就是參與者，不另存第二份名單。
+- 章節：`chapter-card` 的 `beats[].term_id`／`sensation` 記術語與感官，`sections.scene`（`IntimateRecord`）記同意、高潮（`orgasm`）、事後照護與警告；`cast` 就是參與者，不另存第二份名單。計畫層的提示在 `Sequence.Scene.intimate_plan`，不與記錄混用。
 
 可見性分兩級：每個 trait 都有一個粗粒度的 `visibility`（public／secret）；只有重要事實才進 `tracking-knowledge`／`tracking-secret` 的 n-m 名單（`holder_ids`／`hidden_from_ids`）。不要再加行內的 `visible_to` 或 `secret_traits` 陣列，那會是第三份表示。
 
