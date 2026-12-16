@@ -54,7 +54,11 @@
       "Dramatic",
       "Json.Document",
       "Catalog.Envelope",
-      "Catalog.SchemaVersion"
+      "Catalog.SchemaVersion",
+      "Candidate.Metadata",
+      "Candidate.Accepted",
+      "Candidate.Rejected",
+      "Review"
     ],
     "document": [
       "Story.Document",
@@ -165,11 +169,7 @@
       "Chapter.OptionalRef",
       "Volume.Slot",
       "Volume.Plan",
-      "Candidate.Metadata",
       "Candidate.Document",
-      "Candidate.Accepted",
-      "Candidate.Rejected",
-      "Review",
       "ReverseSettings.Entry",
       "ReverseSettings.Draft"
     ]

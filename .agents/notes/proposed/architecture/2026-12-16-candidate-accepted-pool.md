@@ -39,6 +39,8 @@ Status: proposed
 
 2026-12-16 落地：通用片段叫 `Review`，內容是 `candidates`（`Candidate.Metadata`）、`accepted`（`Candidate.Accepted`）、`rejected`（`Candidate.Rejected`）。`Candidate.Accepted` 有 `id`、`target`、`accepted_at`、`content`；`Candidate.Rejected` 另有 `rejected_at` 與 `reason`，並保留 `content`。三個 builder 各加一個選用的 `sections.review`：`world`、`scene-plan`，以及 core 的 `Character.Profile`。唯一的 AI 寫入工具是 story-proposal 的 `review.js append`；同一個 id 不得跨 `candidates`、`accepted`、`rejected` 重複。`concept.schema.json` 的 `accepted_items`／`rejected_items`／`current_proposal` 是概念檔的既有實作，先不動，等 Review 在三個 builder 站穩再談是否收斂。
 
+落地後的修正：`Review` 與 `Candidate.Metadata`、`Candidate.Accepted`、`Candidate.Rejected` 全部歸 `kernel`，不是 `production`。原本只把 `Review` 放 production 是為了讓 kernel 維持 sink，但那只掩蓋了分類錯誤：整個候選語彙是通用的，`Candidate.Document` 才是 production 的檔案產物。四者一起歸 kernel 後，`context-edges` 仍 3 pass。`content` 的 L004 豁免被接受，因為它是邊界上的通用 payload，形狀由目標段落的 schema 決定；`body` 與 `document` 都會與既有欄位相撞。豁免有範圍與退出條件，寫在 core 的 `x-naming-allow`。
+
 ## Alternatives considered
 
 - 每個 kind 各自一個 `status` enum（現況）：拒絕。同一個生命週期四套字彙，且無法回答「被否決的原文是什麼」。

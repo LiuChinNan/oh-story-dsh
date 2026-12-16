@@ -55,6 +55,7 @@ AI 的草稿一律先進提案，不直接覆寫書稿。作者決定接受或�
 8. 物化：`materialize --book {書} --target {kind:id} --apply`，把 accepted_pool 寫成該 kind 的 JSON 文件。
 9. 節點被否決後要重試：`retry --book {書} --node {node} --reason "新方向"`，取得上次被否決的項目與理由，連同新方向貼進下一次生成。`retry` 不改帳本，下一次 `create` 會自動記成下一個 attempt。
 10. 追蹤生活狀態的遷移輔助：`node {skill 根}/scripts/tracking_project.js project --book {書} --target tracking-character-state:{角色}` 或 `--all`（可加 `--apply`、`--force`、`--strict`），從追蹤主帳投影單一角色到 `tracking/characters/{角色}.json`，用 `tracking-character` schema 驗證；預設乾跑，主帳不動，重跑冪等。
+11. 記候選／接受／否決帳本：`node {skill 根}/scripts/review.js append --file {文件} --item {條目.json} --to candidate|accepted|rejected [--reason "理由"]`。只追加，同一個 id 不得跨三份清單重複；已接受的條目只有作者能改或撤回。`world`、`scene-plan` 與角色文件的 `sections.review` 共用這個形狀。
 
 ## CLI
 
