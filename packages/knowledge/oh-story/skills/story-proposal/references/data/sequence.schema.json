@@ -127,7 +127,7 @@
           "description": "對應 scene-plan 的場景 id；一格可以落在一個 Scene。"
         },
         "viewpoint_id": {
-          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "$ref": "oh-story/core/v1#/$defs/CharacterRef",
           "description": "這一格從誰的眼睛看，決定讀者知道什麼。這是分鏡的原始事實，所以要有 storyboard 版本戳記才能出現在這裡。"
         },
         "place_slug": {

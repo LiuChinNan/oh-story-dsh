@@ -105,12 +105,12 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "oh-story/core/v1#/$defs/Ref"
+            "$ref": "oh-story/core/v1#/$defs/CharacterRef"
           },
           "description": "在場人物，按入畫順序，寫成邏輯身分。"
         },
         "viewpoint_id": {
-          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "$ref": "oh-story/core/v1#/$defs/CharacterRef",
           "description": "視點人物，只能一個；別人的反應只寫外部可觀察處。"
         },
         "purpose": {

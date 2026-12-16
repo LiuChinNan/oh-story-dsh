@@ -75,3 +75,39 @@ describe("chapter card cast names characters by reference", () => {
     );
   });
 });
+
+const CHARACTER_REF = "oh-story/core/v1#/$defs/CharacterRef";
+const OK_REFS = ["character:aya", "character:lin-wan", "character:aya-2"];
+const BAD_REFS = ["place:aya", "character:", "character:Bad Slug", "character:Upper", "aya", "Character:aya"];
+
+describe("chapter card cast names characters by the named type", () => {
+  it("points at core CharacterRef, not the general Ref", () => {
+    const core = refs["oh-story/core/v1"];
+    assert.equal(card.properties.sections.properties.cast.items.$ref, CHARACTER_REF);
+    // 具名型別本身要有可檢查的 pattern，不能只寫在 description 裡。
+    assert.equal(core.$defs.CharacterRef.type, "string");
+    assert.equal(core.$defs.CharacterRef.pattern, "^character:[a-z0-9][a-z0-9-]*$");
+  });
+
+  it("accepts character: followed by a lowercase slug", () => {
+    for (const value of OK_REFS) {
+      assert.deepEqual(errorsOf(withCast([value])), [], value);
+    }
+  });
+
+  it("rejects a place ref, an empty id, uppercase, a space and a bare name", () => {
+    for (const value of BAD_REFS) {
+      assert.ok(errorsOf(withCast([value])).length > 0, value);
+    }
+  });
+
+  it("keeps the general Ref general, so only role fields were tightened", () => {
+    const core = refs["oh-story/core/v1"];
+    for (const value of ["place:aya", "item:old-letter", "faction:0123456789abcdef"]) {
+      assert.deepEqual(jsonSchema.validate(core.$defs.Ref, value, core, "$", refs), [], value);
+    }
+    for (const value of BAD_REFS) {
+      assert.ok(jsonSchema.validate(core.$defs.CharacterRef, value, core, "$", refs).length > 0, value);
+    }
+  });
+});

@@ -93,3 +93,40 @@ describe("storyboard schema", () => {
     assert.ok(errorsOf({ ...minimal, revision: -1 }).length > 0);
   });
 });
+
+// 角色欄位的型別是具名的 core CharacterRef，不是泛用 Ref：
+// `place:aya`、空的 id、大寫或帶空格的 id 都不再算一個在場人物或視點人物。
+const CHARACTER_REF = "oh-story/core/v1#/$defs/CharacterRef";
+const OK_REFS = ["character:aya", "character:lin-wan", "character:aya-2"];
+const BAD_REFS = ["place:aya", "character:", "character:Bad Slug", "character:Upper", "aya", "Character:aya"];
+const sceneDef = schema.$defs["Storyboard.Scene"];
+const checkValue = (subschema, value) => jsonSchema.validate(subschema, value, schema, "$", refs);
+
+describe("storyboard rosters name characters by CharacterRef", () => {
+  it("declares both role fields as the named core type", () => {
+    assert.equal(sceneDef.properties.present_ids.items.$ref, CHARACTER_REF);
+    assert.equal(sceneDef.properties.viewpoint_id.$ref, CHARACTER_REF);
+  });
+
+  it("accepts character: followed by a lowercase slug, in both fields", () => {
+    for (const value of OK_REFS) {
+      assert.deepEqual(errorsOf({ ...minimal, scenes: [{ ...scene, present_ids: [value], viewpoint_id: value }] }), [], value);
+    }
+  });
+
+  it("rejects every other shape, in both fields", () => {
+    for (const value of BAD_REFS) {
+      assert.ok(errorsOf({ ...minimal, scenes: [{ ...scene, present_ids: [value] }] }).length > 0, "present_ids " + value);
+      assert.ok(errorsOf({ ...minimal, scenes: [{ ...scene, viewpoint_id: value }] }).length > 0, "viewpoint_id " + value);
+    }
+  });
+
+  it("leaves the fields that may name a person or a thing alone", () => {
+    // 鏡頭的 looking_at 可以是人物、物品或畫面：它沒有被收緊成角色 Ref。
+    assert.deepEqual(errorsOf({ ...minimal, scenes: [{ ...scene, shots: [{ ...shot, looking_at: "item:old-letter" }] }] }), []);
+    // 泛用的 Ref 本身也沒有變嚴：地點、派系、物品的邏輯身分照樣合格。
+    for (const value of ["place:aya", "faction:0123456789abcdef", "item:old-letter"]) {
+      assert.deepEqual(checkValue(refs["oh-story/core/v1"].$defs.Ref, value), [], value);
+    }
+  });
+});

@@ -88,7 +88,7 @@
           "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
         },
         "viewpoint_id": {
-          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "$ref": "oh-story/core/v1#/$defs/CharacterRef",
           "description": "這一場從誰的眼睛看，決定讀者知道什麼。"
         },
         "exit": {

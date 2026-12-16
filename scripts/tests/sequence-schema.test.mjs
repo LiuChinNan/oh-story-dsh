@@ -369,3 +369,37 @@ describe("a sequence that carries its scenes", () => {
     assert.ok(errorsOf({ ...minimal, scenes: [{ ...scene, camera: "low" }] }).length > 0);
   });
 });
+
+// 分鏡格的視點是一個人，所以它的型別是具名的 CharacterRef，不是泛用 Ref。
+const CHARACTER_REF = "oh-story/core/v1#/$defs/CharacterRef";
+const GENERAL_REF = "oh-story/core/v1#/$defs/Ref";
+const OK_REFS = ["character:aya", "character:lin-wan", "character:aya-2"];
+const BAD_REFS = ["place:aya", "character:", "character:Bad Slug", "character:Upper", "aya", "Character:aya"];
+
+describe("Sequence.Scene viewpoint is a character reference", () => {
+  const scene = schema.$defs["Sequence.Scene"];
+  const checkValue = (subschema, value) => jsonSchema.validate(subschema, value, schema, "$", refs);
+
+  it("types the viewpoint as core CharacterRef", () => {
+    assert.equal(scene.properties.viewpoint_id.$ref, CHARACTER_REF);
+  });
+
+  it("accepts a lowercase slug and rejects every other shape", () => {
+    for (const value of OK_REFS) {
+      assert.deepEqual(checkValue(scene.properties.viewpoint_id, value), [], value);
+    }
+    for (const value of BAD_REFS) {
+      assert.ok(checkValue(scene.properties.viewpoint_id, value).length > 0, value);
+    }
+  });
+
+  it("leaves the fields that are not character-only as the general Ref", () => {
+    // 快照的 subjects 可以是角色、派系或世界；事件引用也不是角色專屬。
+    assert.equal(scene.properties.snapshot_query.properties.subjects.items.$ref, GENERAL_REF);
+    assert.equal(schema.properties.plot_event_ref.$ref, GENERAL_REF);
+    for (const value of ["character:aya", "faction:0123456789abcdef", "world:world-river#laws"]) {
+      assert.deepEqual(checkValue(scene.properties.snapshot_query.properties.subjects.items, value), [], value);
+    }
+    assert.deepEqual(checkValue(schema.properties.plot_event_ref, "plot-event:v1-e4"), []);
+  });
+});

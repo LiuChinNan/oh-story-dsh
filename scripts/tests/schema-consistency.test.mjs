@@ -191,3 +191,44 @@ describe("field glossary", () => {
     assert.deepEqual(stale, [], "glossary 有 schema 不再使用的欄位名");
   });
 });
+
+describe("character reference type", () => {
+  const schemas = uniqueSchemas();
+  const coreRefs = { "oh-story/core/v1": schemas.get("oh-story/core/v1") };
+  const CHARACTER_REF = "oh-story/core/v1#/$defs/CharacterRef";
+  const GENERAL_REF = "oh-story/core/v1#/$defs/Ref";
+  const OK_REFS = ["character:aya", "character:lin-wan", "character:aya-2"];
+  const BAD_REFS = ["place:aya", "character:", "character:Bad Slug", "character:Upper", "aya", "Character:aya"];
+
+  it("defines CharacterRef in core as a checkable pattern", () => {
+    const core = schemas.get("oh-story/core/v1");
+    assert.equal(core.$defs.CharacterRef.type, "string");
+    assert.equal(core.$defs.CharacterRef.pattern, "^character:[a-z0-9][a-z0-9-]*$");
+    // 泛用的 Ref 沒有跟著變嚴：它仍然接受任何 <kind>:<id>。
+    assert.equal(core.$defs.Ref.pattern, "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)*:[^\\s/\\\\]+$");
+  });
+
+  it("types every character-only field as CharacterRef, and nothing else", () => {
+    const roleFields = [
+      ["oh-story/chapter-card/v1", (s) => s.properties.sections.properties.cast.items],
+      ["oh-story/storyboard/v1", (s) => s.$defs["Storyboard.Scene"].properties.present_ids.items],
+      ["oh-story/storyboard/v1", (s) => s.$defs["Storyboard.Scene"].properties.viewpoint_id],
+      ["oh-story/sequence/v1", (s) => s.$defs["Sequence.Scene"].properties.viewpoint_id],
+      ["oh-story/scene-plan/v1", (s) => s.$defs["ScenePlan.Scene"].properties.viewpoint_id],
+    ];
+    // 這些欄位的描述都寫了「人物／視點人物」，型別必須真的把關，而不是靠文字說明。
+    for (const [id, pick] of roleFields) {
+      const schema = schemas.get(id);
+      const field = pick(schema);
+      assert.equal(field.$ref, CHARACTER_REF, id);
+      for (const good of OK_REFS) assert.deepEqual(validate(field, good, schema, "$", coreRefs), [], id + " " + good);
+      for (const bad of BAD_REFS) assert.ok(validate(field, bad, schema, "$", coreRefs).length > 0, id + " " + bad);
+    }
+
+    const generalFields = [
+      ["oh-story/sequence/v1", (s) => s.$defs["Sequence.Scene"].properties.snapshot_query.properties.subjects.items],
+      ["oh-story/sequence/v1", (s) => s.properties.plot_event_ref],
+    ];
+    for (const [id, pick] of generalFields) assert.equal(pick(schemas.get(id)).$ref, GENERAL_REF, id);
+  });
+});

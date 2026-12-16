@@ -148,6 +148,11 @@
       "description": "邏輯目標：<kind>:<id>。",
       "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)*:[^\\s/\\\\]+$"
     },
+    "CharacterRef": {
+      "type": "string",
+      "description": "指向角色的邏輯身分：character: 加小寫 slug。比 Ref 更嚴，只給角色欄位用。",
+      "pattern": "^character:[a-z0-9][a-z0-9-]*$"
+    },
     "Notes": {
       "type": "object",
       "additionalProperties": false,

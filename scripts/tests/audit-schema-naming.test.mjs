@@ -29,6 +29,9 @@ describe("identity classifier", () => {
     assert.equal(classifyIdentity(IDENTIFIER), "identifier");
     // concept.schema.json 有自己的 Concept.XTagId，它還是同一種身分。
     assert.equal(classifyIdentity(CONCEPT), "x-tag");
+    // CharacterRef 是 Ref 的角色專屬子型別：值仍是 `<kind>:<id>`，身分照樣是邏輯 ref。
+    // 少了這一行，角色欄位會從身份盤點裡消失而沒有人發現。
+    assert.equal(classifyIdentity({ $ref: "oh-story/core/v1#/$defs/CharacterRef" }), "ref");
   });
 
   it("follows a core type wrapped in a composition keyword", () => {
