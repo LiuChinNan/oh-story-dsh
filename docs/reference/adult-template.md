@@ -53,8 +53,8 @@
         - 說明：文本中的同意證據或作者註記。
       - `model`（必填）：enum: negotiated | dubious | nonconsent_fiction
         - 說明：同意模型：協商、模糊，或虛構非自願；不是進行中的狀態。
-  - `climax`（選填）：$ref #/$defs/ChapterCard.AdultClimax
-    - 型別：#/$defs/ChapterCard.AdultClimax：高潮的記錄。
+  - `orgasm`（選填）：$ref #/$defs/ChapterCard.Orgasm
+    - 型別：#/$defs/ChapterCard.Orgasm：性高潮的記錄：誰、幾次、之後發生什麼。
       - 說明：高潮的記錄：誰、幾次、之後發生什麼。
       - `count`（選填）：integer, minimum 0
         - 說明：次數，用來核對而不是當成內容。

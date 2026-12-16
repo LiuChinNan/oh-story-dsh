@@ -233,7 +233,7 @@
         }
       }
     },
-    "ChapterCard.AdultClimax": {
+    "ChapterCard.Orgasm": {
       "type": "object",
       "additionalProperties": false,
       "description": "高潮的記錄：誰、幾次、之後發生什麼。",
@@ -267,9 +267,9 @@
           "$ref": "#/$defs/ChapterCard.AdultConsent",
           "description": "同意狀態與證據。"
         },
-        "climax": {
-          "$ref": "#/$defs/ChapterCard.AdultClimax",
-          "description": "高潮的記錄。"
+        "orgasm": {
+          "$ref": "#/$defs/ChapterCard.Orgasm",
+          "description": "性高潮的記錄：誰、幾次、之後發生什麼。"
         },
         "aftercare": {
           "type": "string",

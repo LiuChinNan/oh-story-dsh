@@ -72,7 +72,7 @@ describe("adult template: chapter card", () => {
 
   it("accepts adult annotations on the card and one beat", () => {
     assert.deepEqual(errorsOf(card, cardWith(
-      { consent: { model: "negotiated", evidence: "口頭確認，可隨時停" }, climax: { character_ids: ["aya"], count: 1, aftermath: "額頭抵著肩" }, aftercare: "披上外套", warnings: ["explicit_sexual_content"] },
+      { consent: { model: "negotiated", evidence: "口頭確認，可隨時停" }, orgasm: { character_ids: ["aya"], count: 1, aftermath: "額頭抵著肩" }, aftercare: "披上外套", warnings: ["explicit_sexual_content"] },
       [{ beat: "她靠近", term_id: "kiss", sensation: "唇、齒、呼吸" }],
     )), []);
   });
