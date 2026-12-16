@@ -105,8 +105,10 @@ const TARGETS = {
   },
   'scene-plan': {
     numeric: true,
-    path: (layout, id) => layout.path('storyboard', Number(id)),
-    document: (layout, id) => path.join(layout.root, 'outline', 'storyboard-' + pad(Number(id), 3) + '.json'),
+    // 場景計畫用自己的檔名，不借用 director 的分鏡（outline/storyboard-{NNN}.json）。
+    // `document` 保留：有它才走 mergeDocument 的段落合併，不是整份覆寫。
+    path: (layout, id) => path.join(layout.root, 'outline', 'scene-plan-' + pad(Number(id), 3) + '.json'),
+    document: (layout, id) => path.join(layout.root, 'outline', 'scene-plan-' + pad(Number(id), 3) + '.json'),
   },
   chapter: { numeric: true, path: (layout, id) => chapterPath(layout, Number(id)) },
   'tracking.state': { singleton: true, tracking: true, path: (layout) => layout.path('trackingState') },

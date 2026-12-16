@@ -7,7 +7,12 @@
  *   outline/outline.md          -> outline/outline.json          (book-outline, id null)
  *   outline/volume-01.md        -> outline/volume-01.json        (volume-outline, id "1")
  *   outline/chapter-001.md      -> outline/chapter-001.json      (chapter-card, id "1")
- *   outline/storyboard-001.md   -> outline/storyboard-001.json   (scene-plan, id "1")
+ *   outline/storyboard-001.md   -> outline/scene-plan-001.json   (scene-plan, id "1")
+ *
+ * 場景計畫（scene-plan）有自己的輸出檔名，不借用分鏡（storyboard）的名字：分鏡是
+ * director 的來源文件（outline/storyboard-001.json），場景計畫是另一回事。舊的
+ * `.md` 名字仍然是讀取來源，但寫出的 JSON 一律是 scene-plan-{NNN}.json；旧的
+ * outline/storyboard-001.json（scene-plan）不做相容讀取，也不自動遷移。
  *
  * The Markdown body is preserved verbatim in `body`; sections stay empty
  * until a structure pass runs. The .md file is never changed or deleted.
@@ -92,8 +97,9 @@ const KINDS = [
   },
   {
     kind: 'scene-plan',
+    // 舊 `.md` 檔名照舊讀（那些書裡的分鏡草稿就是這樣檔名），但寫出的 JSON 用自己的名字。
     patterns: [/^storyboard-(\d{1,4})\.md$/u, /^分鏡_第(\d{1,4})章\.md$/u, /^分镜_第(\d{1,4})章\.md$/u],
-    file: (number) => 'storyboard-' + pad(number, 3),
+    file: (number) => 'scene-plan-' + pad(number, 3),
   },
 ];
 
@@ -661,7 +667,7 @@ const OUTLINE_FILES = {
   'book-outline': { singleton: true, file: () => 'outline.json' },
   'volume-outline': { file: (id) => 'volume-' + pad(Number(id), 2) + '.json' },
   'chapter-card': { file: (id) => 'chapter-' + pad(Number(id), 3) + '.json' },
-  'scene-plan': { file: (id) => 'storyboard-' + pad(Number(id), 3) + '.json' },
+  'scene-plan': { file: (id) => 'scene-plan-' + pad(Number(id), 3) + '.json' },
 };
 
 const OUTLINE_STRUCTURERS = {

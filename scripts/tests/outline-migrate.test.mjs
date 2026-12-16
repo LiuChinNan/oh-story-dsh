@@ -43,7 +43,7 @@ const DOCUMENTS = {
   "book-outline": { file: "outline/outline.json", schema: "book-outline.schema.json" },
   "volume-outline": { file: "outline/volume-01.json", schema: "volume-outline.schema.json" },
   "chapter-card": { file: "outline/chapter-001.json", schema: "chapter-card.schema.json" },
-  "scene-plan": { file: "outline/storyboard-001.json", schema: "scene-plan.schema.json" },
+  "scene-plan": { file: "outline/scene-plan-001.json", schema: "scene-plan.schema.json" },
 };
 
 describe("outline structure", () => {
@@ -151,18 +151,18 @@ describe("outline structure", () => {
     assert.deepEqual(card.sections.word_range, { min: 2000, max: 2500 });
     assert.equal(card.sections.stop_point, "門外有人。");
 
-    const plan = JSON.parse(readFileSync(join(book, "outline/storyboard-001.json"), "utf8"));
+    const plan = JSON.parse(readFileSync(join(book, "outline/scene-plan-001.json"), "utf8"));
     assert.deepEqual(plan.sections.scenes, [{ viewpoint_id: "character:林晚", want: "她在戲台找到信" }]);
     assert.deepEqual(plan.sections.reveal_order, ["先看到信", "再看到人"]);
     assert.equal(plan.sections.sound, "雨聲。");
     assert.deepEqual(plan.sections.cuts, ["信的特寫切到臉"]);
-    for (const file of ["outline/outline.json", "outline/chapter-001.json", "outline/storyboard-001.json"]) {
+    for (const file of ["outline/outline.json", "outline/chapter-001.json", "outline/scene-plan-001.json"]) {
       assert.equal(JSON.parse(readFileSync(join(book, file), "utf8")).md_body, undefined, file);
     }
 
     const core = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "core.schema.json"), "utf8"));
     const refs = { "oh-story/core/v1": core };
-    for (const [kind, file] of [["book-outline", "outline/outline.json"], ["chapter-card", "outline/chapter-001.json"], ["scene-plan", "outline/storyboard-001.json"]]) {
+    for (const [kind, file] of [["book-outline", "outline/outline.json"], ["chapter-card", "outline/chapter-001.json"], ["scene-plan", "outline/scene-plan-001.json"]]) {
       const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", kind + ".schema.json"), "utf8"));
       assert.deepEqual(jsonSchema.validate(schema, JSON.parse(readFileSync(join(book, file), "utf8")), undefined, "$", refs), [], kind);
     }
@@ -170,6 +170,7 @@ describe("outline structure", () => {
     assert.ok(outline.structureOutline(book, { targets: ["book-outline", "chapter-card:1", "scene-plan:1"] }).every((row) => row.action === "unchanged"));
   }));
   it("structures character arc tables with their direction", () => withBook((book) => {
+
     write(book, "settings/characters/林晚.md", "林晚\n");
     write(book, "outline/volume-01.md", [
       "| 階段 | 狀態 | 章節 |",
@@ -190,6 +191,32 @@ describe("outline structure", () => {
 });
 
 describe("outline migrate", () => {
+  it("writes the scene plan under its own name, not the director's storyboard", () => withBook((book) => {
+    // 分鏡（director 的來源文件）是 outline/storyboard-{NNN}.json；場景計畫是另一回事，
+    // 它用自己的名字。舊的 `.md` 檔名仍然是讀取來源，不做舊 JSON 路徑的相容讀取。
+    write(book, "settings/characters/林晚.md", "林晚\n");
+    for (const [rel, text] of Object.entries(SOURCES)) write(book, rel, text);
+
+    const mapped = outline.matchKind("storyboard-001.md");
+    assert.equal(mapped.kind, "scene-plan");
+    assert.equal(mapped.id, "1");
+    assert.equal(mapped.file, "scene-plan-001");
+
+    const rows = outline.migrateOutline(book, { apply: true });
+    const sceneRow = rows.find((row) => row.from === "outline/storyboard-001.md");
+    assert.equal(sceneRow.action, "create");
+    assert.equal(sceneRow.to, "outline/scene-plan-001.json");
+
+    const document = JSON.parse(readFileSync(join(book, "outline/scene-plan-001.json"), "utf8"));
+    assert.equal(document.kind, "scene-plan");
+    assert.deepEqual(document.sections.scenes, [{ viewpoint_id: "character:林晚", want: "她在戲台找到信" }]);
+    // 場景計畫不再寫 outline/storyboard-001.json：那個名字留給分鏡，兩邊不會撞檔。
+    assert.equal(existsSync(join(book, "outline/storyboard-001.json")), false);
+    // 原始 Markdown 保持原樣；沒有遷移器，也不新增舊路徑的相容讀取。
+    assert.equal(readFileSync(join(book, "outline/storyboard-001.md"), "utf8"), SOURCES["outline/storyboard-001.md"]);
+    assert.deepEqual(outline.structureOutline(book, { targets: ["scene-plan:1"] }).map((row) => row.action), ["unchanged"]);
+  }));
+
   it("wraps every outline document as JSON and keeps the Markdown", () => withBook((book) => {
     write(book, "settings/characters/林晚.md", "林晚\n");
     for (const [rel, text] of Object.entries(SOURCES)) write(book, rel, text);
@@ -227,7 +254,7 @@ describe("outline migrate", () => {
     const rows = outline.migrateOutline(book, { apply: true });
     assert.deepEqual(rows.map((row) => row.action), ["create", "create"]);
 
-    const plan = JSON.parse(readFileSync(join(book, "outline/storyboard-001.json"), "utf8"));
+    const plan = JSON.parse(readFileSync(join(book, "outline/scene-plan-001.json"), "utf8"));
     assert.equal(plan.md_body, undefined);
     assert.equal(plan.sections.notes.text, "路人：路過");
     const volume = JSON.parse(readFileSync(join(book, "outline/volume-01.json"), "utf8"));

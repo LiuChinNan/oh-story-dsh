@@ -127,7 +127,7 @@ Item：`pending`、`accepted`、`rejected`。
 
 - 設定條目：`settings/characters/{id}.json`、`settings/factions/{id}.json`、`settings/world/{id}.json`。
 - 設定單例：`settings/premise.json`、`settings/synopsis.json`、`settings/style.json`、`settings/relationships.json`、`settings/visual-assets.json`、`settings/visual-prompts.json`。
-- 大綱：`outline/outline.json`、`outline/volume-{NN}.json`、`outline/chapter-{NNN}.json`、`outline/storyboard-{NNN}.json`。
+- 大綱：`outline/outline.json`、`outline/volume-{NN}.json`、`outline/chapter-{NNN}.json`、`outline/scene-plan-{NNN}.json`（場景計畫；`outline/storyboard-{NNN}.json` 是 director 的分鏡，不是提案目標）。
 - 文件形狀：`{ schema_version: 1, kind, id, body?, sections }`。`kind` 是 target kind 的 kebab-case 投影（`volume-outline` → `volume-outline`）。
 - 每個 kind 用自己的 schema 驗證（`character.schema.json`、`faction.schema.json`、`world.schema.json`、`volume-outline.schema.json`）；沒有專屬 schema 的 kind 才用 `document.schema.json`。
 - `sections`：每個段落 id 對應 `current`；沒有接受值的段落不出現。
