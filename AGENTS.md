@@ -17,14 +17,14 @@ oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh
 * 引入 AI native proposal from concept and accept, reject.
 * 從 R-18 帶進來，又精簡掉的表，都要留在現在的欄位，變成 attriubute 當 example enums 
 
-現有 10 個 module：
+現有 11 個 module：
 - Fiction：character、social、world。
 - Narrative：narrative。
 - Simulation：simulation。
 - Intimacy：intimacy。
 - Tracking：tracking。
 - Review：review。
-- Shared：kernel、registry。
+- Shared：kernel、registry、rules。
 
 ## Current State
 

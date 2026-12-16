@@ -8,6 +8,7 @@
     "character",
     "social",
     "world",
+    "rules",
     "simulation",
     "intimacy",
     "narrative",
@@ -21,7 +22,7 @@
     "intimacy": ["intimacy"],
     "tracking": ["tracking"],
     "review": ["review"],
-    "shared": ["kernel", "registry"]
+    "shared": ["kernel", "registry", "rules"]
   },
   "ownership": {
     "kernel": [
@@ -59,13 +60,6 @@
       "Finding",
       "Logline",
       "Question",
-      "Effect.Value",
-      "Effect.Chanced",
-      "Condition.Grant",
-      "Condition.GrantAll",
-      "Condition.GrantAny",
-      "Condition.GrantNot",
-      "Condition.Predicate",
       "Dramatic",
       "Json.Document",
       "Catalog.Envelope",
@@ -144,16 +138,25 @@
       "Sim.EventOption",
       "Decision",
       "Desire",
-      "State.Targets",
-      "Conditions",
       "Scale",
-      "Effects",
       "Catalog.TraitsDocument",
       "Catalog.SkillsDocument",
       "Catalog.EventsDocument",
       "Catalog.DecisionsDocument",
       "Catalog.DesiresDocument",
       "Catalog.ScalesDocument"
+    ],
+    "rules": [
+      "Effects",
+      "Effect.Value",
+      "Effect.Chanced",
+      "Conditions",
+      "Condition.Grant",
+      "Condition.GrantAll",
+      "Condition.GrantAny",
+      "Condition.GrantNot",
+      "Condition.Predicate",
+      "State.Targets"
     ],
     "intimacy": [
       "Adult.Gate",

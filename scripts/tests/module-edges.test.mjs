@@ -139,6 +139,16 @@ test("kernel has no outgoing module edge", () => {
   assert.deepEqual(outgoing, [], "kernel definitions must not reference other modules");
 });
 
+test("character has no module edge to simulation", () => {
+  // Character.HistoryEntry applies effects through the shared `rules` grammar,
+  // not through the simulation catalog. A character->simulation edge here means
+  // a character definition reached a simulation-owned $defs directly.
+  const direct = [...edges.values()]
+    .filter((edge) => edge.from === "character" && edge.to === "simulation")
+    .map((edge) => `${edge.from} -> ${edge.to} [${[...edge.examples].join("; ")}]`);
+  assert.deepEqual(direct, [], "character must not depend on the simulation module");
+});
+
 test("the module dependency graph has no cycle", () => {
   const adjacency = new Map();
   for (const moduleName of map.modules) adjacency.set(moduleName, []);

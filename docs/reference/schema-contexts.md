@@ -4,7 +4,7 @@
 
 ## 一、context 不是第二個歸屬權威
 
-- module 是 `$defs` 唯一的歸屬單位。目前有十個 module：kernel、registry、character、social、world、simulation、intimacy、narrative、tracking、review。每個定義恰好一個 owner，登記在 `scripts/schema-modules.json`，由 `scripts/tests/module-ownership.test.mjs` 檢查。
+- module 是 `$defs` 唯一的歸屬單位。目前有十一個 module：kernel、registry、character、social、world、rules、simulation、intimacy、narrative、tracking、review。每個定義恰好一個 owner，登記在 `scripts/schema-modules.json`，由 `scripts/tests/module-ownership.test.mjs` 檢查。
 - context 是語意邊界，只回答「這個概念在故事上屬於哪一類」。它不是 root class，不參與 schema 檔案的物理位置，也不是第二個歸屬權威。
 - 唯一權威仍是 `scripts/schema-modules.json`。同一檔內的 `contexts` 區只是視圖；任何成員調整都先改 module 歸屬，再看 context 要不要跟著變。
 - 視圖由 `scripts/tests/context-labels.test.mjs` 看守：每個 module 恰好屬於一個 context；跨兩個 context 的 module 必須拆開，不能標兩次名。`pnpm check:modules` 把這支與另兩支 module 測試一起執行。
@@ -22,7 +22,7 @@
 Review 與 shared 是支援性 context，不屬於任何一個家族：
 
 - review：candidate、accept、reject、accepted_pool 的帳本契約（見 `docs/DATA-CONTRACT.md` 第六節）。每個 kind 的每個段落都會走這條路，所以它跨家族存在。
-- shared：kernel 與 registry，被所有家族依賴的最底層。
+- shared：kernel、registry 與 rules，被所有家族依賴的最底層。rules 是套用效果（effects）與條件（conditions）的文法，供角色歷史、事件選項與世界條件共用。
 
 ## 三、目前的 context 成員
 
@@ -34,13 +34,13 @@ Review 與 shared 是支援性 context，不屬於任何一個家族：
 - intimacy：intimacy
 - tracking：tracking
 - review：review
-- shared：kernel, registry
+- shared：kernel, registry, rules
 
-一個 module 只屬一個 context，邊界就是 module 邊界。world 只持世界設定實體：Place、Terrain、Senses、Species、Item、Calendar.Event、Month.Window 與四份世界目錄文件。追蹤記錄（Tracking.Header、Timeline、Settings.Log、Domain.Document）在 tracking；卷、章與分鏡段落（Volume.Plan、Volume.Slot、Chapter.Ref、Thread）在 narrative；候選與反向設定帳本（Candidate.Document、ReverseSettings.Draft）在 review。
+一個 module 只屬一個 context，邊界就是 module 邊界。world 只持世界設定實體：Place、Terrain、Senses、Species、Item、Calendar.Event、Month.Window 與四份世界目錄文件。rules 是套用效果與條件的共同文法，由角色歷史、事件選項與世界條件共用，因此掛在 shared context；simulation 只能引用它，不能反過來依賴 simulation。追蹤記錄（Tracking.Header、Timeline、Settings.Log、Domain.Document）在 tracking；卷、章與分鏡段落（Volume.Plan、Volume.Slot、Chapter.Ref、Thread）在 narrative；候選與反向設定帳本（Candidate.Document、ReverseSettings.Draft）在 review。
 
 ## 四、邊界現況
 
-劃分已一對一，目前沒有未決的 module 邊界。`Review` 已從內嵌段落改成獨立主帳：設定文件只存 `review_id`，`Snapshot` 在卷邊界內嵌唯讀副本。module 依賴由 `scripts/tests/module-edges.test.mjs` 檢查（kernel 無外向邊、模組圖無環）；歸屬由 `scripts/tests/module-ownership.test.mjs` 檢查；context 由 `scripts/tests/context-labels.test.mjs` 檢查。
+劃分已一對一，目前沒有未決的 module 邊界。`Review` 已從內嵌段落改成獨立主帳：設定文件只存 `review_id`，`Snapshot` 在卷邊界內嵌唯讀副本。module 依賴由 `scripts/tests/module-edges.test.mjs` 檢查（kernel 無外向邊、character 無直連 simulation 的邊、模組圖無環）；歸屬由 `scripts/tests/module-ownership.test.mjs` 檢查；context 由 `scripts/tests/context-labels.test.mjs` 檢查。
 
 要改歸屬時：先改 `scripts/schema-modules.json` 的 ownership，跑 `pnpm check:modules` 確認邊界仍合法，再同步 `contexts` 區。
 
@@ -56,7 +56,7 @@ flowchart TB
     intimacy["intimacy（R-18）<br/>intimacy"]
     tracking["tracking（狀態與投影）<br/>tracking"]
     review["review（候選帳本）<br/>review"]
-    shared["shared（共用底層）<br/>kernel, registry"]
+    shared["shared（共用底層）<br/>kernel, registry, rules"]
 ```
 
 一個 module 只出現在一個節點裡，圖上不再出現同一 module 兩次。
