@@ -119,7 +119,6 @@
       "Calendar.Event",
       "Month.Window",
       "Timeline",
-      "Timeline.Date",
       "Timeline.Item",
       "Settings.Log",
       "Settings.LogEntry",

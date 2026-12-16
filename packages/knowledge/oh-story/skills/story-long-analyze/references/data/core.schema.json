@@ -2370,33 +2370,7 @@
       "additionalProperties": {
         "$ref": "#/$defs/Json.Document"
       }
-    },
-    "Timeline.Date": {
-      "type": "object",
-      "description": "年、月、日的日期分解；字串日期一律用 YYYY-MM-DD（見 date）。",
-      "required": [
-        "year",
-        "month",
-        "day"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "year": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "年份，與 month、day 一起定位時間。"
-        },
-        "month": {
-          "$ref": "#/$defs/Month",
-          "description": "月份，用 1 到 12 表示。"
-        },
-        "day": {
-          "$ref": "#/$defs/MonthDay",
-          "description": "月中的第幾日，與 month、year 一起定位。"
-        }
-      }
-    },
-    "Timeline.Item": {
+    },    "Timeline.Item": {
       "type": "object",
       "description": "聚合時間線的一列；refs 指向來源設定條目（<domain>#<id>）。",
       "required": [
