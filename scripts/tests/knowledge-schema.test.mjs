@@ -22,6 +22,8 @@ const REFS = {
   "oh-story/knowledge/v1": KNOWLEDGE
 };
 
+// knowledge.schema.json 的 $defs 用帶域名的名稱（L002：`<Scope>.<Local>`），
+// 這裡照契約實際名稱呼叫，不在 schema 端加不帶域名的別名。
 function check(name, value, refs = REFS) {
   const schema = { $ref: "#/$defs/" + name, $defs: KNOWLEDGE.$defs };
   return jsonSchema.validate(schema, value, schema, "$", refs);
@@ -35,13 +37,13 @@ function knowledgeDocument(sections) {
   return { schema_version: 1, kind: "tracking-knowledge", id: "K001", sections };
 }
 
-describe("knowledge/v1 Fact", () => {
+describe("knowledge/v1 Knowledge.Fact", () => {
   it("accepts a minimal fact", () => {
-    assert.deepEqual(check("Fact", { fact_id: "F1", statement: "城門在夜裡關閉", truth: "true" }), []);
+    assert.deepEqual(check("Knowledge.Fact", { fact_id: "F1", statement: "城門在夜裡關閉", truth: "true" }), []);
   });
 
   it("accepts an open-ended fact with a chapter time and secret flag", () => {
-    assert.deepEqual(check("Fact", {
+    assert.deepEqual(check("Knowledge.Fact", {
       fact_id: "F2",
       statement: "王弟其實還活著",
       truth: "false",
@@ -51,31 +53,31 @@ describe("knowledge/v1 Fact", () => {
   });
 
   it("rejects a truth outside true, false and unknown", () => {
-    const errors = check("Fact", { fact_id: "F1", statement: "x", truth: "maybe" });
+    const errors = check("Knowledge.Fact", { fact_id: "F1", statement: "x", truth: "maybe" });
     assert.equal(errors.length, 1);
     assert.match(errors[0], /truth/);
   });
 
   it("rejects a fact without a statement", () => {
-    const errors = check("Fact", { fact_id: "F1", truth: "true" });
+    const errors = check("Knowledge.Fact", { fact_id: "F1", truth: "true" });
     assert.ok(errors.some((error) => /缺少必填 statement/.test(error)));
   });
 
   it("rejects an unknown property", () => {
-    const errors = check("Fact", { fact_id: "F1", statement: "x", truth: "true", holder: "character:a" });
+    const errors = check("Knowledge.Fact", { fact_id: "F1", statement: "x", truth: "true", holder: "character:a" });
     assert.ok(errors.length > 0);
   });
 });
 
-describe("knowledge/v1 Belief", () => {
+describe("knowledge/v1 Knowledge.Belief", () => {
   const base = { holder_id: "character:lin-wan", fact_id: "F1", belief_state: "suspects" };
 
   it("accepts a minimal belief", () => {
-    assert.deepEqual(check("Belief", base), []);
+    assert.deepEqual(check("Knowledge.Belief", base), []);
   });
 
   it("accepts a complete belief", () => {
-    assert.deepEqual(check("Belief", {
+    assert.deepEqual(check("Knowledge.Belief", {
       ...base,
       belief_state: "believes_false",
       learned_at: { chapter: 4 },
@@ -86,41 +88,41 @@ describe("knowledge/v1 Belief", () => {
   });
 
   it("rejects a state outside the six closed values", () => {
-    const errors = check("Belief", { ...base, belief_state: "believes" });
+    const errors = check("Knowledge.Belief", { ...base, belief_state: "believes" });
     assert.equal(errors.length, 1);
     assert.match(errors[0], /state/);
   });
 
   it("rejects a learned_from outside the closed values", () => {
-    const errors = check("Belief", { ...base, learned_from: "heard" });
+    const errors = check("Knowledge.Belief", { ...base, learned_from: "heard" });
     assert.equal(errors.length, 1);
   });
 
   it("rejects confidence above 100 and below 0", () => {
-    assert.equal(check("Belief", { ...base, confidence: 101 }).length, 1);
-    assert.equal(check("Belief", { ...base, confidence: -1 }).length, 1);
-    assert.deepEqual(check("Belief", { ...base, confidence: 0 }), []);
-    assert.deepEqual(check("Belief", { ...base, confidence: 100 }), []);
+    assert.equal(check("Knowledge.Belief", { ...base, confidence: 101 }).length, 1);
+    assert.equal(check("Knowledge.Belief", { ...base, confidence: -1 }).length, 1);
+    assert.deepEqual(check("Knowledge.Belief", { ...base, confidence: 0 }), []);
+    assert.deepEqual(check("Knowledge.Belief", { ...base, confidence: 100 }), []);
   });
 
   it("rejects evidence_refs that is not an array", () => {
-    const errors = check("Belief", { ...base, evidence_refs: "chapter:4" });
+    const errors = check("Knowledge.Belief", { ...base, evidence_refs: "chapter:4" });
     assert.equal(errors.length, 1);
   });
 
   it("rejects a holder_id that is not a logical ref", () => {
-    const errors = check("Belief", { ...base, holder_id: "林晚" });
+    const errors = check("Knowledge.Belief", { ...base, holder_id: "林晚" });
     assert.equal(errors.length, 1);
   });
 });
 
-describe("knowledge/v1 Reveal", () => {
+describe("knowledge/v1 Knowledge.Reveal", () => {
   it("accepts a minimal reveal", () => {
-    assert.deepEqual(check("Reveal", { fact_id: "F1", audience: "reader", at_chapter: 2 }), []);
+    assert.deepEqual(check("Knowledge.Reveal", { fact_id: "F1", audience: "reader", at_chapter: 2 }), []);
   });
 
   it("accepts changed beliefs", () => {
-    assert.deepEqual(check("Reveal", {
+    assert.deepEqual(check("Knowledge.Reveal", {
       fact_id: "F1",
       audience: "characters",
       at_chapter: 2,
@@ -130,11 +132,11 @@ describe("knowledge/v1 Reveal", () => {
   });
 
   it("rejects chapter zero", () => {
-    assert.equal(check("Reveal", { fact_id: "F1", audience: "reader", at_chapter: 0 }).length, 1);
+    assert.equal(check("Knowledge.Reveal", { fact_id: "F1", audience: "reader", at_chapter: 0 }).length, 1);
   });
 
   it("rejects an audience outside reader, characters and public", () => {
-    assert.equal(check("Reveal", { fact_id: "F1", audience: "world", at_chapter: 2 }).length, 1);
+    assert.equal(check("Knowledge.Reveal", { fact_id: "F1", audience: "world", at_chapter: 2 }).length, 1);
   });
 });
 
