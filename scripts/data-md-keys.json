@@ -3331,14 +3331,14 @@
     "totals": {
       "keys": 1095,
       "definitions": 2189,
-      "references": 6273,
+      "references": 6306,
       "orphans": 166,
       "codeUsages": 256,
       "byCategory": {
         "skill": 989,
         "reference": 4247,
         "data": 1854,
-        "script": 1372,
+        "script": 1405,
         "other": 0
       }
     },
@@ -4970,7 +4970,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-concept/scripts/concept.js",
-            "line": 19,
+            "line": 24,
             "category": "script"
           },
           {
@@ -5440,12 +5440,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/review.js",
-            "line": 14,
+            "line": 15,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/review.js",
-            "line": 18,
+            "line": 24,
             "category": "script"
           },
           {
@@ -7201,6 +7201,31 @@
             "category": "data"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/decision.js",
+            "line": 38,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/decision.js",
+            "line": 169,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/decision.js",
+            "line": 174,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/decision.js",
+            "line": 175,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/decision.js",
+            "line": 215,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/shared/scripts/json-schema.js",
             "line": 8,
             "category": "script"
@@ -7574,6 +7599,31 @@
             "file": "packages/knowledge/oh-story/skills/story-concept/references/data/concept.schema.json",
             "line": 318,
             "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/decision.js",
+            "line": 38,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/decision.js",
+            "line": 169,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/decision.js",
+            "line": 174,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/decision.js",
+            "line": 175,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/decision.js",
+            "line": 215,
+            "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-concept/scripts/json-schema.js",
@@ -9392,27 +9442,27 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/decision.js",
-            "line": 32,
+            "line": 38,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/decision.js",
-            "line": 152,
+            "line": 169,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/decision.js",
-            "line": 157,
+            "line": 174,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/decision.js",
-            "line": 158,
+            "line": 175,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/decision.js",
-            "line": 198,
+            "line": 215,
             "category": "script"
           },
           {
@@ -10690,7 +10740,7 @@
           "skill": 1,
           "reference": 1,
           "data": 515,
-          "script": 210,
+          "script": 220,
           "other": 0
         },
         "orphanDefinition": false,
@@ -35150,6 +35200,16 @@
             "category": "reference"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/decision.js",
+            "line": 21,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/decision.js",
+            "line": 41,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/browser-cdp/scripts/setup-cdp-chrome.js",
             "line": 318,
             "category": "script"
@@ -35201,22 +35261,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-concept/scripts/concept.js",
-            "line": 54,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/concept.js",
-            "line": 82,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/concept.js",
             "line": 104,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-concept/scripts/concept.js",
-            "line": 184,
+            "line": 123,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/concept.js",
+            "line": 134,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/concept.js",
+            "line": 246,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/decision.js",
+            "line": 21,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/decision.js",
+            "line": 41,
             "category": "script"
           },
           {
@@ -35360,23 +35430,33 @@
             "category": "script"
           },
           {
-            "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/review.js",
-            "line": 55,
+            "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/decision.js",
+            "line": 21,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/decision.js",
+            "line": 41,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/review.js",
-            "line": 84,
+            "line": 99,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/review.js",
-            "line": 106,
+            "line": 118,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/review.js",
-            "line": 204,
+            "line": 129,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/review.js",
+            "line": 254,
             "category": "script"
           },
           {
@@ -35489,7 +35569,7 @@
           "skill": 21,
           "reference": 27,
           "data": 0,
-          "script": 28,
+          "script": 34,
           "other": 0
         },
         "orphanDefinition": false,
@@ -51671,6 +51751,36 @@
             "category": "data"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/decision.js",
+            "line": 11,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/decision.js",
+            "line": 38,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/decision.js",
+            "line": 167,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/decision.js",
+            "line": 169,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/decision.js",
+            "line": 170,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/decision.js",
+            "line": 184,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/skill-io.schema.json",
             "line": 30,
             "category": "data"
@@ -51724,6 +51834,36 @@
             "file": "packages/knowledge/oh-story/skills/story-concept/references/data/story-concept-output.schema.json",
             "line": 39,
             "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/decision.js",
+            "line": 11,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/decision.js",
+            "line": 38,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/decision.js",
+            "line": 167,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/decision.js",
+            "line": 169,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/decision.js",
+            "line": 170,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/decision.js",
+            "line": 184,
+            "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-concept/SKILL.md",
@@ -52097,27 +52237,27 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/decision.js",
-            "line": 32,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/decision.js",
-            "line": 150,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/decision.js",
-            "line": 152,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/decision.js",
-            "line": 153,
+            "line": 38,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/decision.js",
             "line": 167,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/decision.js",
+            "line": 169,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/decision.js",
+            "line": 170,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/decision.js",
+            "line": 184,
             "category": "script"
           },
           {
@@ -52560,7 +52700,7 @@
           "skill": 80,
           "reference": 20,
           "data": 44,
-          "script": 45,
+          "script": 57,
           "other": 0
         },
         "orphanDefinition": false,
@@ -59464,6 +59604,11 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/decision.js",
+            "line": 15,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
             "line": 244,
             "category": "data"
@@ -59640,12 +59785,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-concept/scripts/concept.js",
-            "line": 60,
+            "line": 81,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-concept/scripts/concept.js",
-            "line": 62,
+            "line": 83,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/decision.js",
+            "line": 15,
             "category": "script"
           },
           {
@@ -60380,17 +60530,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/review.js",
-            "line": 7,
+            "line": 8,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/review.js",
-            "line": 62,
+            "line": 76,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/review.js",
-            "line": 64,
+            "line": 78,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/review.js",
+            "line": 118,
             "category": "script"
           },
           {
@@ -60903,7 +61058,7 @@
           "skill": 7,
           "reference": 13,
           "data": 271,
-          "script": 19,
+          "script": 22,
           "other": 0
         },
         "orphanDefinition": false,
@@ -88019,6 +88174,11 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/decision.js",
+            "line": 15,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
             "line": 675,
             "category": "data"
@@ -88060,7 +88220,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-concept/scripts/concept.js",
-            "line": 62,
+            "line": 83,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-concept/scripts/decision.js",
+            "line": 15,
             "category": "script"
           },
           {
@@ -88280,7 +88445,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/review.js",
-            "line": 64,
+            "line": 78,
             "category": "script"
           },
           {
@@ -88443,7 +88608,7 @@
           "skill": 26,
           "reference": 7,
           "data": 42,
-          "script": 15,
+          "script": 17,
           "other": 0
         },
         "orphanDefinition": false,

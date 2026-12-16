@@ -266,3 +266,72 @@ describe("review CLI: append only", () => {
     assert.deepEqual(readdirSync(dir).filter((name) => name !== "doc.json" && name !== "item-a.json"), []);
   });
 });
+
+const withLedger = () => ({
+  ...WORLD(),
+  sections: { ...WORLD().sections, review: { candidates: [CANDIDATE], accepted: [ACCEPTED], rejected: [REJECTED] } },
+});
+const listArgs = (docFile, extra = []) => ["list", "--file", docFile, ...extra];
+const VIEW_KEYS = ["subject", "outcome", "reason", "at", "content", "extra"];
+
+describe("list reads the ledger as Decision views", () => {
+  it("--json prints one view per entry, in candidates/accepted/rejected order", () => {
+    const dir = workspace({ "doc.json": withLedger() });
+    const bytes = readFileSync(join(dir, "doc.json"), "utf8");
+    const result = run(dir, listArgs("doc.json", ["--json"]));
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stderr, "");
+    const views = JSON.parse(result.stdout);
+    assert.deepEqual(views.map((view) => view.outcome), ["pending", "accepted", "rejected"]);
+    for (const view of views) assert.deepEqual(Object.keys(view), VIEW_KEYS);
+    assert.deepEqual(views[0], {
+      subject: CANDIDATE.target, outcome: "pending", reason: null, at: CANDIDATE.created_at,
+      content: null, extra: { id: CANDIDATE.id, source: CANDIDATE.source },
+    });
+    assert.deepEqual(views[1], {
+      subject: ACCEPTED.target, outcome: "accepted", reason: null, at: ACCEPTED.accepted_at,
+      content: ACCEPTED.content, extra: { id: ACCEPTED.id },
+    });
+    assert.deepEqual(views[2], {
+      subject: REJECTED.target, outcome: "rejected", reason: REJECTED.reason, at: REJECTED.rejected_at,
+      content: REJECTED.content, extra: { id: REJECTED.id },
+    });
+    // list 只讀：檔案一個字都不動。
+    assert.equal(readFileSync(join(dir, "doc.json"), "utf8"), bytes);
+  });
+
+  it("prints one line per decision in text mode: outcome subject reason, with - for no reason", () => {
+    const result = run(workspace({ "doc.json": withLedger() }), listArgs("doc.json"));
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(result.stdout.trimEnd().split("\n"), [
+      "pending " + CANDIDATE.target + " -",
+      "accepted " + ACCEPTED.target + " -",
+      "rejected " + REJECTED.target + " " + REJECTED.reason,
+    ]);
+  });
+
+  it("an empty ledger prints an empty list, not an error", () => {
+    const json = run(workspace({ "doc.json": WORLD() }), listArgs("doc.json", ["--json"]));
+    assert.equal(json.status, 0, json.stderr);
+    assert.deepEqual(JSON.parse(json.stdout), []);
+    const text = run(workspace({ "doc.json": WORLD() }), listArgs("doc.json"));
+    assert.equal(text.status, 0, text.stderr);
+    assert.equal(text.stdout, "");
+  });
+
+  it("names the place of a broken entry", () => {
+    const broken = { ...WORLD(), sections: { ...WORLD().sections, review: { accepted: [{ id: "x", target: "" }] } } };
+    const result = run(workspace({ "doc.json": broken }), listArgs("doc.json"));
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /sections\.review\.accepted\[0\]/);
+  });
+
+  it("refuses append's flags on list with exit 2", () => {
+    const dir = workspace({ "doc.json": withLedger() });
+    for (const extra of [["--to", "accepted"], ["--item", "item-x.json"], ["--reason", "x"]]) {
+      const result = run(dir, listArgs("doc.json", extra));
+      assert.equal(result.status, 2, extra.join(" "));
+      assert.match(result.stderr, /用法：node review\.js append/);
+    }
+  });
+});

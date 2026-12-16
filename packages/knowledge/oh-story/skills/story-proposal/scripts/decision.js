@@ -15,6 +15,12 @@
  * 還是還沒表態」在三個帳本之間可比。它不讀寫檔案、不做 schema 驗證，也不取代任何
  * 一種落盤格式；三種帳本照舊各自落盤，這裡只是讀取時的共同視圖。
  *
+ * 這是共用資產：來源是 `shared/scripts/decision.js`，`shared/manifest.json` 的
+ * consumer（story-proposal 與 story-concept）各自帶一份副本，副本只由
+ * `node scripts/sync-shared-assets.mjs --apply` 寫。兩個消費端都用它實作自己的
+ * `list` 子命令：`review.js list` 讀文件的 sections.review，`concept.js list` 讀
+ * 概念檔的三個 phase 清單，兩邊輸出同一種 list。
+ *
  * 三條規則決定這個視圖的邊界：
  *   1. outcome 只有 accepted／rejected／pending 三個值。來源寫了三個之外的值，照映射
  *      規則落到 pending，原值逐字留在 extra，不自作主張翻譯。
@@ -32,6 +38,7 @@
  *   fromProposalItem({ proposal, item })           -> view   提案檔的一個 item
  *   DECISION_FIELDS                                -> view 的六欄欄名
  *   OUTCOMES                                       -> 三個 outcome 值
+ *   renderDecisionLine(view)                       -> 文字模式的一行，兩個 list 子命令共用它
  *
  * 不合法的輸入一律丟 TypeError，不回傳半筆視圖。
  */
@@ -89,6 +96,16 @@ function leftover(source, consumed) {
 
 function view(subject, outcome, reason, at, content, extra) {
   return { subject, outcome, reason, at, content, extra };
+}
+
+/**
+ * 文字模式的一行：`<outcome> <subject> <reason 或 ->`。
+ * 放在這裡而不是各工具自己寫，是因為兩個決策工具要用同一種 list；
+ * 沒有理由時用 `-` 佔位，行內的欄位數永遠是三個。
+ */
+function renderDecisionLine(decision) {
+  const reason = decision.reason === null || decision.reason === undefined ? '-' : decision.reason;
+  return [decision.outcome, decision.subject, reason].join(' ');
 }
 
 /**
@@ -196,4 +213,5 @@ module.exports = {
   fromConceptPhase,
   fromReviewEntry,
   fromProposalItem,
+  renderDecisionLine,
 };

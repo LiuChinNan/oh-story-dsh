@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import process from "node:process";
 import { describe, it } from "node:test";
 
 /**
@@ -16,7 +19,7 @@ import { describe, it } from "node:test";
  */
 
 const require = createRequire(import.meta.url);
-const decision = require(resolve("packages/knowledge/oh-story/skills/story-proposal/scripts/decision.js"));
+const decision = require(resolve("packages/knowledge/oh-story/shared/scripts/decision.js"));
 const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/json-schema.js"));
 
 const read = (rel) => JSON.parse(readFileSync(resolve(rel), "utf8"));
@@ -321,5 +324,58 @@ describe("三個來源共用同一個詞彙與同一個形狀", () => {
     }
     const conceptView = decision.fromConceptPhase({ concept_id: conceptDoc.id, list: "accepted", phase: conceptDoc.accepted_items[0] });
     assert.equal(conceptView.at, null);
+  });
+});
+
+// 兩個決策工具都必須真的用這個視圖：只被測試使用不算消費者。
+describe("both decision tools publish the same list", () => {
+  const REVIEW_CLI = resolve("packages/knowledge/oh-story/skills/story-proposal/scripts/review.js");
+  const CONCEPT_CLI = resolve("packages/knowledge/oh-story/skills/story-concept/scripts/concept.js");
+
+  it("the two CLIs print the same six-field shape and the same line format", () => {
+    const dir = mkdtempSync(join(tmpdir(), "decision-clis-"));
+    try {
+      writeFileSync(join(dir, "world.json"), JSON.stringify({
+        schema_version: 1, kind: "world", id: "w1",
+        sections: {
+          logline: { text: "一座把沉默當貨幣的城市。" },
+          review: {
+            candidates: [],
+            accepted: [],
+            rejected: [{ id: "mute-trade", target: "world:w1#laws", rejected_at: "2026-12-16T02:00:00Z", reason: "與現行的沉默法重複", content: "一切以硬幣計價。" }],
+          },
+        },
+      }, null, 2) + "\n");
+      writeFileSync(join(dir, "concept.json"), JSON.stringify({
+        schema_version: 1, kind: "concept", id: CONCEPT_ID, topic: "母權社會", name: "繼承規則",
+        accepted_items: [], current_proposal: [],
+        rejected_items: [conceptPhase("0000", "9999", [{ text: "收養不算繼承" }], "與既有章節矛盾")],
+      }, null, 2) + "\n");
+      const run = (cli, file) => spawnSync(process.execPath, [cli, "list", "--file", file, "--json"], { cwd: dir, encoding: "utf8" });
+      const review = run(REVIEW_CLI, "world.json");
+      const concept = run(CONCEPT_CLI, "concept.json");
+      assert.equal(review.status, 0, review.stderr);
+      assert.equal(concept.status, 0, concept.stderr);
+      const views = [JSON.parse(review.stdout), JSON.parse(concept.stdout)];
+      for (const [name, list] of [["review", views[0]], ["concept", views[1]]]) {
+        assert.equal(list.length, 1, name);
+        assert.deepEqual(Object.keys(list[0]), decision.DECISION_FIELDS, name);
+        assert.deepEqual(list[0].outcome, "rejected", name);
+        assert.equal(typeof list[0].reason, "string", name);
+        assert.notEqual(list[0].content, null, name + " 要留住原文");
+      }
+      // 文字模式：兩邊都是同一種三欄行，第一個欄位只能是那三個值。
+      const lineOf = (cli, file) => spawnSync(process.execPath, [cli, "list", "--file", file], { cwd: dir, encoding: "utf8" }).stdout.trimEnd();
+      for (const [cli, file] of [[REVIEW_CLI, "world.json"], [CONCEPT_CLI, "concept.json"]]) {
+        const line = lineOf(cli, file);
+        const [outcome, subject] = line.split(" ");
+        assert.ok(decision.OUTCOMES.includes(outcome), line);
+        assert.equal(outcome, "rejected");
+        assert.ok(subject.length > 0 && !subject.includes("\t"), line);
+        assert.equal(line.split(" ").length, 3, line);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

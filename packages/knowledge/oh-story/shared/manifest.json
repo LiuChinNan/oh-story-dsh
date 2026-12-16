@@ -143,6 +143,13 @@
       ]
     },
     {
+      "file": "scripts/decision.js",
+      "consumers": [
+        "story-proposal",
+        "story-concept"
+      ]
+    },
+    {
       "file": "scripts/fs-safe.js",
       "consumers": [
         "story-long-write",

@@ -2,7 +2,8 @@
 'use strict';
 
 /**
- * review.js - append one entry to a document's review ledger (core `$defs.Review`).
+ * review.js - append an entry to, or list the decisions of, a document's review
+ * ledger (core `$defs.Review`).
  *
  * 一份契約、一個工具、三個採用者：world 設定、角色檔案、場景計畫都在自己的
  * `sections.review` 裡帶同一份帳本（candidates／accepted／rejected），不各開一套。
@@ -13,16 +14,24 @@
  *
  * The library part reads no file and writes none. Only the CLI does file IO, and it
  * writes back only after every check passed, so a refused entry leaves the file
- * untouched, byte for byte.
+ * untouched, byte for byte. `list` only reads; it never writes the file back.
+ *
+ * `list` prints the ledger through the shared Decision view (`decision.js`) — the
+ * same six-field shape `concept.js list` prints for a concept file. Both tools
+ * answer「這一筆准了、否了、還是還沒表態」in one vocabulary, so the two ledgers
+ * can be read together and compared entry by entry.
  *
  * CLI:
  *   node review.js append --file <doc.json> --item <item.json> --to candidate|accepted|rejected [--reason <text>] [--json]
+ *   node review.js list --file <doc.json> [--json]
  *
  * Exit codes: 0 ok, 1 read, schema or duplicate refusal, 2 usage error.
  *
  * Export:
  *   appendReview(document, item, target) -> a new document with the entry appended
  *   findEntry(document, id)              -> "<list>[<index>]" when that id is already there, else null
+ *   decisionViews(document)              -> 三份清單每一筆的 Decision 視圖，順序是 candidates→accepted→rejected
+ *   renderDecisionLine(view)             -> list 文字模式的一行（由 decision.js 提供，兩個工具同一種輸出）
  *   TARGETS                              -> the --to values this tool accepts
  */
 
@@ -30,6 +39,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { validate } = require('./json-schema.js');
 const { readJsonFile, writeAtomic } = require('./fs-safe.js');
+const { fromReviewEntry, renderDecisionLine } = require('./decision.js');
 
 const CORE_SCHEMA = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'core.schema.json'), 'utf8')
@@ -50,20 +60,25 @@ class UsageError extends Error {}
 
 const USAGE = [
   '用法：node review.js append --file <doc.json> --item <item.json> --to candidate|accepted|rejected [--reason <text>] [--json]',
+  '用法：node review.js list --file <doc.json> [--json]',
   '',
-  '把一筆條目追加到文件的 sections.review；只追加，不改寫也不刪除既有條目。',
-  '  append      唯一的子命令',
+  'append：把一筆條目追加到文件的 sections.review；只追加，不改寫也不刪除既有條目。',
   '  --file      帶有 sections.review 的文件（world／character／scene-plan），讀它也寫回同一個檔（必填）',
   '  --item      一筆條目的 JSON 檔（必填）',
   '  --to        candidate（candidates）／accepted（accepted）／rejected（rejected）（必填）',
   '  --reason    只給 --to rejected 用：沒有時條目自帶 reason，有時以這個值補進條目',
   '  --json      印出更新後三份清單的計數，而不是文字結果',
+  'list：讀文件的 sections.review，把三份清單的每一筆轉成同一種 Decision 視圖，只讀不寫。',
+  '  --file      要讀的文件（必填）',
+  '  --json      印出 Decision 陣列；文字模式一行一筆 `<outcome> <subject> <reason 或 ->`',
+  '              帳本是空的就輸出空陣列（不報錯）',
   '',
   '同一個 id 已在三份清單任何一個裡時拒絕並退出 1，檔案不變；',
   '已接受的條目要改成否決或撤回，是作者編輯那份 accepted，這個工具不做。',
   '結束碼：0 成功，1 讀取、驗證或重複被拒（不寫回檔案），2 參數錯誤。',
 ].join('\n');
 
+const COMMANDS = ['append', 'list'];
 const VALUE_FLAGS = ['file', 'item', 'to', 'reason'];
 
 /** Read the flags. A bad flag or a missing value is a usage error. */
@@ -99,11 +114,19 @@ function parseArgs(argv) {
 /** Report every missing or impossible option at once, so the author fixes them in one pass. */
 function missingRequired(options) {
   const problems = [];
-  for (const name of ['file', 'item', 'to']) {
-    if (!options[name]) problems.push('必填參數缺失：--' + name);
+  if (options.command === 'list') {
+    // list 只讀一個檔案：其他 append 的旗標出現在這裡通常是打錯了子命令。
+    if (!options.file) problems.push('必填參數缺失：--file');
+    for (const name of ['item', 'to', 'reason']) {
+      if (options[name] !== undefined) problems.push('--' + name + ' 只用在 append；list 只讀 --file。');
+    }
+  } else {
+    for (const name of ['file', 'item', 'to']) {
+      if (!options[name]) problems.push('必填參數缺失：--' + name);
+    }
   }
-  if (options.command !== null && options.command !== 'append') {
-    problems.push('不認識的子命令：' + options.command + '，這個工具只有 append');
+  if (options.command !== null && !COMMANDS.includes(options.command)) {
+    problems.push('不認識的子命令：' + options.command + '，這個工具只有 ' + COMMANDS.join('/'));
   }
   if (options.to && !LISTS[options.to]) {
     problems.push('--to 必須是 ' + TARGETS.join('/') + ' 之一，收到：' + options.to);
@@ -193,6 +216,33 @@ function appendFromFiles(options) {
   return { document: next, list: LISTS[options.to].list };
 }
 
+/**
+ * Turn every entry of the three lists into one Decision view (`decision.js`).
+ * The order is fixed: candidates, then accepted, then rejected. An id only ever
+ * sits in one list, so this list is that document's current answer per decision.
+ * A malformed entry names its place in the file instead of throwing a bare
+ * type error, so the author can find it.
+ */
+function decisionViews(document) {
+  const review = reviewOf(document);
+  const views = [];
+  for (const { list } of Object.values(LISTS)) {
+    review[list].forEach((entry, index) => {
+      try {
+        views.push(fromReviewEntry({ list, entry }));
+      } catch (error) {
+        throw new Error('sections.review.' + list + '[' + index + ']：' + (error && error.message ? error.message : String(error)));
+      }
+    });
+  }
+  return views;
+}
+
+/** list only reads: a file without a ledger yet is an empty list, not an error. */
+function listFromFile(options) {
+  return decisionViews(readJsonFile(options.file, '文件'));
+}
+
 function main(argv) {
   let options;
   try {
@@ -201,12 +251,27 @@ function main(argv) {
     return usageFailure([error.message]);
   }
   if (options.help || options.command === null) {
-    const problems = options.command === null && !options.help ? ['缺少子命令：append'] : [];
+    const problems = options.command === null && !options.help ? ['缺少子命令：' + COMMANDS.join('/')] : [];
     process.stderr.write((problems.length ? problems.join('\n') + '\n' + USAGE : USAGE) + '\n');
     return options.help ? 0 : 2;
   }
   const problems = missingRequired(options);
   if (problems.length > 0) return usageFailure(problems);
+
+  if (options.command === 'list') {
+    try {
+      const views = listFromFile(options);
+      if (options.json) {
+        process.stdout.write(JSON.stringify(views) + '\n');
+        return 0;
+      }
+      if (views.length > 0) process.stdout.write(views.map(renderDecisionLine).join('\n') + '\n');
+      return 0;
+    } catch (error) {
+      process.stderr.write((error && error.message ? error.message : String(error)) + '\n');
+      return 1;
+    }
+  }
 
   try {
     const { document, list } = appendFromFiles(options);
@@ -238,4 +303,6 @@ module.exports = {
   TARGETS,
   appendReview,
   findEntry,
+  decisionViews,
+  renderDecisionLine,
 };

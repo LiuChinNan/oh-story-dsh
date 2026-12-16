@@ -261,3 +261,78 @@ describe("concept ledger: the file it writes", () => {
     assert.equal(nested.status, 1);
   });
 });
+
+const VIEW_KEYS = ["subject", "outcome", "reason", "at", "content", "extra"];
+const listArgs = (extra = []) => ["list", "--file", "concept.json", ...extra];
+const filledConcept = () => ({
+  ...emptyConcept(),
+  accepted_items: [PHASE_A],
+  current_proposal: [PHASE_B],
+  rejected_items: [PHASE_REJECTED],
+});
+const subjectOf = (phase) => "concept:" + ID + "#" + phase.active_from + ".." + phase.active_until;
+
+describe("concept ledger: list 讀成與 review.js 同一種 Decision", () => {
+  it("--json 輸出三個清單每一筆的 Decision 視圖", () => {
+    const dir = book(filledConcept());
+    const bytes = readFileSync(join(dir, "concept.json"), "utf8");
+    const result = run(dir, listArgs(["--json"]));
+    assert.equal(result.status, 0, result.stderr);
+    const views = JSON.parse(result.stdout);
+    assert.deepEqual(views.map((view) => view.outcome), ["accepted", "pending", "rejected"]);
+    for (const view of views) assert.deepEqual(Object.keys(view), VIEW_KEYS);
+    assert.deepEqual(views[0], {
+      subject: subjectOf(PHASE_A), outcome: "accepted", reason: null, at: null,
+      content: PHASE_A.effects, extra: { active_from: PHASE_A.active_from, active_until: PHASE_A.active_until },
+    });
+    assert.deepEqual(views[1], {
+      subject: subjectOf(PHASE_B), outcome: "pending", reason: null, at: null,
+      content: PHASE_B.effects, extra: { active_from: PHASE_B.active_from, active_until: PHASE_B.active_until },
+    });
+    assert.deepEqual(views[2], {
+      subject: subjectOf(PHASE_REJECTED), outcome: "rejected", reason: PHASE_REJECTED.reason, at: null,
+      content: PHASE_REJECTED.effects, extra: { active_from: PHASE_REJECTED.active_from, active_until: PHASE_REJECTED.active_until },
+    });
+    // 概念檔沒有「作者點頭的時刻」這種資料，at 一律是 null，不編一個時間。
+    assert.deepEqual(views.map((view) => view.at), [null, null, null]);
+    // list 只讀：概念檔一個字都不動。
+    assert.equal(readFileSync(join(dir, "concept.json"), "utf8"), bytes);
+  });
+
+  it("文字模式一行一筆：outcome subject reason，沒有理由用 - 佔位", () => {
+    const result = run(book(filledConcept()), listArgs());
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(result.stdout.trimEnd().split("\n"), [
+      "accepted " + subjectOf(PHASE_A) + " -",
+      "pending " + subjectOf(PHASE_B) + " -",
+      "rejected " + subjectOf(PHASE_REJECTED) + " " + PHASE_REJECTED.reason,
+    ]);
+  });
+
+  it("三個清單都是空的就是空陣列，不是錯誤", () => {
+    const json = run(book(emptyConcept()), listArgs(["--json"]));
+    assert.equal(json.status, 0, json.stderr);
+    assert.deepEqual(JSON.parse(json.stdout), []);
+    const text = run(book(emptyConcept()), listArgs());
+    assert.equal(text.status, 0, text.stderr);
+    assert.equal(text.stdout, "");
+  });
+
+  it("壞掉的 phase 點名它在檔案裡的位置", () => {
+    const dir = book({ ...emptyConcept(), accepted_items: [{ effects: [{ text: "缺日期" }] }] });
+    const result = run(dir, listArgs());
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /accepted_items\[0\]/);
+    assert.match(result.stderr, /active_from/);
+  });
+
+  it("list 不接受 append 的旗標，也不接受未知子命令", () => {
+    const dir = book(filledConcept());
+    for (const extra of [["--phase", "phase-a.json"], ["--to", "accepted"]]) {
+      const result = run(dir, listArgs(extra));
+      assert.equal(result.status, 2, extra.join(" "));
+      assert.match(result.stderr, /用法：node concept\.js append/);
+    }
+    assert.equal(run(dir, ["withdraw", "--file", "concept.json"]).status, 2);
+  });
+});
