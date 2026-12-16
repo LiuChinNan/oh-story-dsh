@@ -29,6 +29,8 @@ Status: proposed
 
 Tracking 的無損對照（2026-12-16）：`Character.Delta` 有 `chapter`、`character_slug`、`state_action`、`entry`、`entry_slug`、`reason`、`kind`；`Settings.LogEntry` 有 `id`、`date`、`why`、`effect`、`source`。目前可無損共用的只有 subject 參照與理由。時間基準不同（章號對 ISO 日期）、Delta 沒有 source、LogEntry 沒有 action，所以通用 Delta 還不成立；先共用 Header 與 SubjectRef，並定義 BookTime（chapter 與 date 的對應）之後才有下一步。
 
+成人向不是一個 context，而是四層：書是政策（`Premise.AdultProfile` 的 `content_rating`、`audience`、`warnings`、`limits`、`consent_model`）；世界是法律（`World.AdultLegality`、`AdultPlace`、`AdultInstitution`）；場景是實例（`ChapterCard.IntimateScene` 的 `consent`、`climax`、`aftercare`、`narrative_function`、`warnings`）；角色是傾向（`Intimacy.*`、`Character.Sexual`、`SenseEntry`、`CueEntry`、`ComposureStates`、`FetishEntry`、`AversionEntry`、`Relation.Intimacy`）。年齡硬擋在程式（`adult.js`、`story-sim`、`bible.js`），`Adult.Gate` 只是常數標記。權威是交集而不是單一層：讀者必須同時檢查書的政策、場景的同意、角色的傾向與世界的法律。`Intimacy.State` 目前 0 個引用，是這個模型裡最可疑的死枝，應在下一次審查決定刪除或接上。
+
 ## Alternatives considered
 
 - 只寫文件、不做檢查：無法防止 map 與 142 個 `$defs` 漂移，等於下一個過期文件。
