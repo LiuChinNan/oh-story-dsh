@@ -2820,12 +2820,14 @@ function replayChanges(people, changeDoc, catalog) {
     const person = drafts.get(change.character_slug);
     const where = change.character_slug + ' 第' + change.chapter + '章';
     if (change.state_action === 'remove') {
+      // 條目的身分是 target（skill 是 target_slug、trait 是 trait_slug），不是不存在的 entry.id。
+      const target = change.entry_slug ?? change.id;
       const before = person.dynamic_traits.length;
       person.dynamic_traits = person.dynamic_traits.filter(
-        (entry) => !(entry.kind === change.kind && entry.id === change.id),
+        (entry) => !(entry.kind === change.kind && entryTarget(entry) === target),
       );
-      if (person.dynamic_traits.length === before) warnings.push(where + '：要移除的 ' + change.kind + ':' + change.id + ' 不存在');
-      else lines.push(where + '：- ' + change.kind + ':' + change.id);
+      if (person.dynamic_traits.length === before) warnings.push(where + '：要移除的 ' + change.kind + ':' + target + ' 不存在');
+      else lines.push(where + '：- ' + change.kind + ':' + target);
     } else {
       const entry = change.entry;
       if (!isObject(entry) || typeof entry.kind !== 'string' || entryTarget(entry) === undefined) {

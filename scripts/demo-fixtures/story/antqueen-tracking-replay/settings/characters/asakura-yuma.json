@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "kind": "character",
+  "id": "d14a0345d6a41c15",
+  "sections": {
+    "identity": {
+      "name": "淺倉悠真",
+      "age": 18,
+      "slug": "asakura-yuma"
+    },
+    "psyche": {
+      "static_traits": [{ "trait_slug": "brave" }],
+      "dynamic_traits": [{ "kind": "skill", "target_slug": "japanese", "level": 1 }]
+    }
+  }
+}
