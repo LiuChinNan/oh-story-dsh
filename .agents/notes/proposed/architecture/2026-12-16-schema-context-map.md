@@ -29,6 +29,8 @@ Status: proposed
 
 Tracking 的無損對照（2026-12-16）：`Character.Delta` 有 `chapter`、`character_slug`、`state_action`、`entry`、`entry_slug`、`reason`、`kind`；`Settings.LogEntry` 有 `id`、`date`、`why`、`effect`、`source`。目前可無損共用的只有 subject 參照與理由。時間基準不同（章號對 ISO 日期）、Delta 沒有 source、LogEntry 沒有 action，所以通用 Delta 還不成立；先共用 Header 與 SubjectRef，並定義 BookTime（chapter 與 date 的對應）之後才有下一步。
 
+BookTime（2026-12-16）：現有時間型別是兩個座標系。`ChapterNumber` 與 `Chapter.Time` 描述寫作順序，`Chapter.Time.story_time` 只是自由字串；`IsoDate` 與 `Timeline.Date` 描述故事曆日。`Character.Delta` 只有 chapter，`Settings.LogEntry` 只有 date。要共用 Delta 必須先有 chapter ↔ date 的正典對照，但目前沒有這個索引，`Timeline` 只是 settings log 依日期排序的投影。現在新增 `BookTime` 會是沒有 consumer 的預防性抽象，因此暫不新增；下一個決定是這本書是否需要一份正典時間線（章號對曆日），或允許兩個座標系各自獨立。
+
 成人向不是一個 context，而是四層：書是政策（`Premise.AdultProfile` 的 `content_rating`、`audience`、`warnings`、`limits`、`consent_model`）；世界是法律（`World.AdultLegality`、`AdultPlace`、`AdultInstitution`）；場景是實例（`ChapterCard.IntimateScene` 的 `consent`、`climax`、`aftercare`、`narrative_function`、`warnings`）；角色是傾向（`Intimacy.*`、`Character.Sexual`、`SenseEntry`、`CueEntry`、`ComposureStates`、`FetishEntry`、`AversionEntry`、`Relation.Intimacy`）。年齡硬擋在程式（`adult.js`、`story-sim`、`bible.js`），`Adult.Gate` 只是常數標記。權威是交集而不是單一層：讀者必須同時檢查書的政策、場景的同意、角色的傾向與世界的法律。`Intimacy.State` 目前 0 個引用，是這個模型裡最可疑的死枝，應在下一次審查決定刪除或接上。
 
 ## Alternatives considered
