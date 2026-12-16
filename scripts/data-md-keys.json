@@ -19175,7 +19175,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/check-storyboard-projection.js",
-            "line": 32,
+            "line": 44,
             "category": "script"
           },
           {
@@ -95113,7 +95113,7 @@
             {
               "class": "description",
               "type": null,
-              "text": "投影后跑 `check-storyboard-projection.js`：章卡戳记的 id 与 revision 与本档一致，不一致就回分镜重投影。"
+              "text": "投影后跑 `check-storyboard-projection.js`：章卡戳记的 id 与 revision 与本档一致，`sections.cast` 与各场 `present_ids` 的集合也一致；不一致就回分镜重投影。"
             },
             {
               "class": "description",
@@ -123176,7 +123176,7 @@
             {
               "class": "template",
               "type": null,
-              "text": "投影后再跑 `node {skill 根}/scripts/check-storyboard-projection.js --book {书} --chapter {N}`：它比对分镜（`outline/storyboard-{NNN}.json`）的 `id` 与 `revision` 和章卡（`outline/chapter-{NNN}.json`）里 `sections.storyboard` 的戳记。它报 id 或 revision 不符，就是细纲比它的分镜旧：回分镜改，再按新分镜重新投影，不直接改细纲；改完再跑一次，清零才交下去。要一次核整本书就不带 `--chapter`（只带 `--book {书}`），它扫出所有有分镜或有章卡的章。"
+              "text": "投影后再跑 `node {skill 根}/scripts/check-storyboard-projection.js --book {书} --chapter {N}`：它比对分镜（`outline/storyboard-{NNN}.json`）的 `id` 与 `revision` 和章卡（`outline/chapter-{NNN}.json`）里 `sections.storyboard` 的戳记。它报 id 或 revision 不符，就是细纲比它的分镜旧：回分镜改，再按新分镜重新投影，不直接改细纲；改完再跑一次，清零才交下去。要一次核整本书就不带 `--chapter`（只带 `--book {书}`），它扫出所有有分镜或有章卡的章。它也比对章卡的 `sections.cast` 与各场 `present_ids`：少一个或多一个都阻挡，只有顺序不同则列提醒，不改结束码。"
             }
           ]
         },

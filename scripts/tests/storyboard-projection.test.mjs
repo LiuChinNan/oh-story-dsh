@@ -63,7 +63,7 @@ function board(over = {}) {
     scenes: [{
       id: "s1",
       name: "值班室交接",
-      place_id: "old-station-office",
+      place_slug: "old-station-office",
       present_ids: ["character:gu-he"],
       viewpoint_id: "character:gu-he",
       purpose: "读者要知道她接了个烫手班",
@@ -143,7 +143,7 @@ describe("story-long-write check-storyboard-projection", () => {
 
   it("skips a chapter that has neither file", () => {
     const root = book();
-    assert.deepEqual(checkOf(root, 1), { ok: true, chapter: 1, storyboard: null, stamp: null, errors: [] });
+    assert.deepEqual(checkOf(root, 1), { ok: true, chapter: 1, storyboard: null, stamp: null, errors: [], warnings: [] });
     const cli = run(root, ["--chapter", "1"]);
     assert.equal(cli.status, 0, cli.stderr);
     const scanned = run(root, ["--json"]);
@@ -201,12 +201,13 @@ describe("story-long-write check-storyboard-projection", () => {
     const cli = run(root, ["--chapter", "1", "--json"]);
     assert.equal(cli.status, 1, cli.stderr);
     const report = JSON.parse(cli.stdout);
-    assert.deepEqual(Object.keys(report).sort(), ["chapter", "errors", "ok", "stamp", "storyboard"]);
+    assert.deepEqual(Object.keys(report).sort(), ["chapter", "errors", "ok", "stamp", "storyboard", "warnings"]);
     assert.equal(report.ok, false);
     assert.equal(report.chapter, 1);
     assert.deepEqual(Object.keys(report.storyboard).sort(), ["file", "id", "revision"]);
     assert.deepEqual(Object.keys(report.stamp).sort(), ["id", "revision"]);
     assert.ok(Array.isArray(report.errors) && report.errors.every((line) => typeof line === "string"));
+    assert.deepEqual(report.warnings, []);
   });
 
   it("refuses a 分镜 that carries no identity of its own", () => {
@@ -257,5 +258,129 @@ describe("story-long-write check-storyboard-projection", () => {
     assert.deepEqual(jsonSchema.validate(CARD_SCHEMA, card(STAMP()), CARD_SCHEMA, "$", refs), []);
     assert.deepEqual(jsonSchema.validate(CARD_SCHEMA, card(null), CARD_SCHEMA, "$", refs), []);
     assert.deepEqual(jsonSchema.validate(CARD_SCHEMA, card(STAMP({ path: "outline/storyboard-001.json" })), CARD_SCHEMA, "$", refs).length, 1);
+  });
+});
+
+// cast 與各場 present_ids 現在都是 core 的 Ref（`character:<id>`），
+// 所以同一個人兩邊寫的是同一個字串，投影守衛可以比值，而不只比 id 與修訂版號。
+const CAST_A = "character:gu-he";
+const CAST_B = "character:zhou-wan";
+const CAST_C = "character:lin-shi";
+const scenesWith = (presentLists) => presentLists.map((present, index) => ({
+  id: "s" + String(index + 1),
+  name: "場 " + String(index + 1),
+  place_slug: "old-station-office",
+  present_ids: present,
+  viewpoint_id: present[0] ?? "character:gu-he",
+  purpose: "讀者要知道這一章發生了什麼",
+  shots: [{ ...SHOT, order: 1 }],
+}));
+const boardWithRoster = (presentLists) => board({ scenes: scenesWith(presentLists) });
+const cardWithCast = (cast, stamp = STAMP()) => ({
+  schema_version: 1,
+  kind: "chapter-card",
+  id: "1",
+  sections: { storyboard: stamp, ...(cast === undefined ? {} : { cast }) },
+});
+
+describe("story-long-write check-storyboard-projection roster", () => {
+  it("the roster fixtures satisfy both contracts, so the checks run on real documents", () => {
+    const rosterBoard = boardWithRoster([[CAST_A], [CAST_A, CAST_B]]);
+    assert.deepEqual(jsonSchema.validate(BOARD_SCHEMA, rosterBoard, BOARD_SCHEMA, "$", refs), []);
+    assert.deepEqual(jsonSchema.validate(CARD_SCHEMA, cardWithCast([CAST_A, CAST_B]), CARD_SCHEMA, "$", refs), []);
+    // 裸名字不是 Ref：契約層就先擋掉，守衛不需要處理兩種寫法。
+    assert.ok(jsonSchema.validate(CARD_SCHEMA, cardWithCast(["gu-he"]), CARD_SCHEMA, "$", refs).length > 0);
+  });
+
+  it("passes when cast is exactly the roster, in the same order", () => {
+    const root = book({
+      "storyboard-001.json": boardWithRoster([[CAST_A], [CAST_A, CAST_B]]),
+      "chapter-001.json": cardWithCast([CAST_A, CAST_B]),
+    });
+    const report = checkOf(root, 1);
+    assert.deepEqual(report.errors, []);
+    assert.deepEqual(report.warnings, []);
+    assert.equal(report.ok, true);
+    const cli = run(root, ["--chapter", "1"]);
+    assert.equal(cli.status, 0, cli.stderr);
+    assert.match(cli.stdout, /^PASS 1 章/um);
+  });
+
+  it("blocks a cast member no scene puts on stage, and names that Ref", () => {
+    const root = book({
+      "storyboard-001.json": boardWithRoster([[CAST_A], [CAST_A, CAST_B]]),
+      "chapter-001.json": cardWithCast([CAST_A, CAST_B, CAST_C]),
+    });
+    const report = checkOf(root, 1);
+    assert.equal(report.ok, false);
+    assert.equal(report.errors.length, 1);
+    assert.match(report.errors[0], /outline\/chapter-001\.json/u);
+    assert.match(report.errors[0], /sections\.cast/u);
+    assert.match(report.errors[0], new RegExp(CAST_C, "u"));
+    assert.match(report.errors[0], /沒有他/u);
+    const cli = run(root, ["--chapter", "1"]);
+    assert.equal(cli.status, 1);
+    assert.match(cli.stdout, /阻断/u);
+  });
+
+  it("blocks a person on stage that cast left out, and names the scene and the Ref", () => {
+    const root = book({
+      "storyboard-001.json": boardWithRoster([[CAST_A], [CAST_A, CAST_B]]),
+      "chapter-001.json": cardWithCast([CAST_A]),
+    });
+    const report = checkOf(root, 1);
+    assert.equal(report.ok, false);
+    assert.equal(report.errors.length, 1);
+    assert.match(report.errors[0], /outline\/storyboard-001\.json/u);
+    assert.match(report.errors[0], /scenes\[1\]\.present_ids/u);
+    assert.match(report.errors[0], new RegExp(CAST_B, "u"));
+    assert.match(report.errors[0], /補進 cast/u);
+    assert.deepEqual(report.warnings, []);
+  });
+
+  // 順序是投影規則（出场顺序＝各场 present_ids 按场序去重），但只當軟提醒：
+  // 選定的行為是 warning 不進 errors、不影響結束碼，--strict 也不把它升級成錯誤。
+  it("warns without blocking when the same people are in a different order, and --strict does not escalate it", () => {
+    const root = book({
+      "storyboard-001.json": boardWithRoster([[CAST_A], [CAST_A, CAST_B]]),
+      "chapter-001.json": cardWithCast([CAST_B, CAST_A]),
+    });
+    const report = checkOf(root, 1);
+    assert.deepEqual(report.errors, []);
+    assert.equal(report.warnings.length, 1);
+    assert.match(report.warnings[0], /sections\.cast 順序是 character:zhou-wan、character:gu-he/u);
+    assert.match(report.warnings[0], /present_ids 第一次出現的順序是 character:gu-he、character:zhou-wan/u);
+    assert.equal(report.ok, true);
+    const cli = run(root, ["--chapter", "1"]);
+    assert.equal(cli.status, 0, cli.stderr);
+    assert.match(cli.stdout, /提醒/u);
+    const strict = checker.check(layoutModule.resolveBookLayout(root), 1, { strict: true });
+    assert.deepEqual(strict.errors, []);
+    assert.equal(strict.ok, true);
+    assert.equal(run(root, ["--chapter", "1", "--strict"]).status, 0);
+    const json = JSON.parse(run(root, ["--chapter", "1", "--json"]).stdout);
+    assert.equal(json.ok, true);
+    assert.equal(json.warnings.length, 1);
+  });
+
+  it("skips the roster when the card has no cast or the 分镜 has no scenes", () => {
+    // 章卡沒有 cast：只有戳記比對，不報名單。
+    const noCast = book({ "storyboard-001.json": boardWithRoster([[CAST_A], [CAST_A, CAST_B]]), "chapter-001.json": card(STAMP()) });
+    assert.deepEqual(checkOf(noCast, 1).errors, []);
+    assert.deepEqual(checkOf(noCast, 1).warnings, []);
+    assert.equal(run(noCast, ["--chapter", "1"]).status, 0);
+    // 分鏡沒有 scenes：同理跳過。
+    const noScenes = book({ "storyboard-001.json": board({ scenes: [] }), "chapter-001.json": cardWithCast([CAST_A]) });
+    assert.deepEqual(checkOf(noScenes, 1).errors, []);
+    assert.deepEqual(checkOf(noScenes, 1).warnings, []);
+    assert.equal(run(noScenes, ["--chapter", "1"]).status, 0);
+    // 兩者都沒有：照舊是跳過，不是錯誤。
+    const neither = book({ "storyboard-001.json": board({ scenes: [] }), "chapter-001.json": card(STAMP()) });
+    assert.deepEqual(checkOf(neither, 1), { ok: true, chapter: 1, storyboard: { id: "ch1-board", revision: 1, file: "outline/storyboard-001.json" }, stamp: { id: "ch1-board", revision: 1 }, errors: [], warnings: [] });
+    // 讀取端自己也要能區分「沒有」與「空的」。
+    assert.equal(checker.castOf(card(STAMP())), null);
+    assert.deepEqual(checker.castOf(cardWithCast([])), []);
+    assert.equal(checker.rosterOf(board({ scenes: [] })), null);
+    assert.deepEqual(checker.rosterOf(boardWithRoster([[CAST_A], [CAST_B, CAST_A]])).order, [CAST_A, CAST_B]);
   });
 });

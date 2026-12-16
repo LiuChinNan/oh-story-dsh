@@ -58,6 +58,6 @@ maxTurns: 30
 - 每场都有视点，且只有一个；每镜五样齐全。
 - 场次与镜号连续、不跳号、不重号。
 - 章号、字数目标、卷纲段编号与卷纲一致。
-- 投影后跑 `check-storyboard-projection.js`：章卡戳记的 id 与 revision 与本档一致，不一致就回分镜重投影。
+- 投影后跑 `check-storyboard-projection.js`：章卡戳记的 id 与 revision 与本档一致，`sections.cast` 与各场 `present_ids` 的集合也一致；不一致就回分镜重投影。
 - 本章停笔点与细纲「结尾设定」要停的那一拍一致（已有细纲时核对）。
 - 自检通过后只回一句：写了第 N 章分镜，几场几镜，本章停在什么画面。

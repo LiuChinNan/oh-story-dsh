@@ -16,8 +16,20 @@
  *   - the two revisions differ: the 细纲 is older than its own 分镜, so re-project from the 分镜;
  *   - the card has a stamp but no 分镜 file: the stamp points at a source that is not there;
  *   - neither exists: skipped, not an error (a book without 分镜 keeps writing 细纲 directly).
- * It compares identity and revision only. The structure of a 分镜 is guarded by
- * check-storyboard-contract.js and the 细纲 fields by check-outline-contract.js.
+ *
+ * It also compares the two rosters, which became possible once both sides carry a
+ * core `Ref`: the card's `sections.cast` and every scene's `present_ids` name the
+ * same person with the same string. Both directions are blocking:
+ *   - a name in cast that no scene's present_ids has: this 章 never puts him on stage;
+ *   - a name some scene puts on stage that cast does not have: the card lost a person.
+ * 出场顺序 is the projection rule in references/flow-storyboard.md（各场 present_ids 按场序去重）.
+ * When the two rosters hold the same people in a different order, that is a 提醒 in
+ * `warnings`, not an error: warnings never change `errors`, `ok` or the exit code, and
+ * --strict keeps meaning one extra blocking check (a 细纲 with no 分镜 source).
+ * A roster comparison is skipped when the card has no cast, when the 分镜 has no
+ * scenes, or when neither side exists.
+ * The structure of a 分镜 is guarded by check-storyboard-contract.js and the 细纲
+ * fields by check-outline-contract.js.
  *
  * Every path comes from layout.js (`resolveBookLayout`), never from a name built here: a 分镜 has
  * three dialect names, and the outline directory may be a legacy one.
@@ -79,12 +91,46 @@ function stampOf(card) {
 }
 
 /**
+ * The card's `sections.cast`: a list of core `Ref` strings. null means "this card
+ * declares no cast", which skips the roster comparison instead of failing it.
+ */
+function castOf(card) {
+  const sections = card && typeof card === 'object' ? card.sections : null
+  const cast = sections && typeof sections === 'object' ? sections.cast : undefined
+  if (!Array.isArray(cast)) return null
+  return cast.filter((name) => typeof name === 'string' && name !== '')
+}
+
+/**
+ * The union of every scene's `present_ids`, in order of first appearance: that order
+ * is the projection rule for 出场顺序 (references/flow-storyboard.md 第六节：出场顺序＝各场
+ * present_ids 按场序去重). null means "this 分镜 has no scenes", which skips the
+ * comparison. `where` names the scene so a message can point at one place.
+ */
+function rosterOf(board) {
+  const scenes = board && typeof board === 'object' ? board.scenes : undefined
+  if (!Array.isArray(scenes) || scenes.length === 0) return null
+  const order = []
+  const where = new Map()
+  scenes.forEach((scene, index) => {
+    const present = scene && typeof scene === 'object' && Array.isArray(scene.present_ids) ? scene.present_ids : []
+    for (const name of present) {
+      if (typeof name !== 'string' || name === '' || where.has(name)) continue
+      order.push(name)
+      where.set(name, `scenes[${String(index)}].present_ids`)
+    }
+  })
+  return { order, where }
+}
+
+/**
  * Compare one chapter's 分镜 and chapter card. Both missing is a skip, not an error.
  * Under --strict a chapter card with no 分镜 at all is reported too, because a new book or volume
  * must lay out the 分镜 before projecting the 细纲 (references/flow-storyboard.md 第六节).
  */
 function check(layout, chapter, options = {}) {
   const errors = []
+  const warnings = []
   const boardPath = storyboardFile(layout, chapter)
   const cardPath = cardFile(layout, chapter)
   const hasBoard = isFile(boardPath)
@@ -93,7 +139,7 @@ function check(layout, chapter, options = {}) {
   const cardRel = layout.rel(cardPath)
 
   if (!hasBoard && !hasCard) {
-    return { ok: true, chapter, storyboard: null, stamp: null, errors }
+    return { ok: true, chapter, storyboard: null, stamp: null, errors, warnings }
   }
 
   const board = hasBoard ? readJson(boardPath, '分镜') : { document: null, reason: null }
@@ -136,12 +182,35 @@ function check(layout, chapter, options = {}) {
     }
   }
 
-  // 6. --strict: a 细纲 exists with no 分镜 source at all.
+  // 6. 兩邊都是 core Ref，同一个字串就是同一個人，所以名單可以直接比。
+  const cast = castOf(card.document)
+  const roster = rosterOf(board.document)
+  if (cast !== null && roster !== null) {
+    const inRoster = new Set(roster.order)
+    const inCast = new Set(cast)
+    for (const name of cast) {
+      if (inRoster.has(name)) continue
+      errors.push(`${cardRel} 的 sections.cast 有「${name}」，但 ${boardRel} 各場的 present_ids 都沒有他：這一章他沒有出場，要嘛從 cast 刪掉，要嘛在分鏡裡讓他出場`)
+    }
+    for (const name of roster.order) {
+      if (inCast.has(name)) continue
+      errors.push(`${boardRel} 的 ${roster.where.get(name)} 有「${name}」，但 ${cardRel} 的 sections.cast 沒有他：把他補進 cast，或從那場的人名單裡刪掉`)
+    }
+    // 同一批人、只有順序不同：那是「出场顺序＝各场 present_ids 按场序去重」被違反。
+    // 只提醒，不進 errors，也不影響 ok 與結束碼（--strict 的意義照舊只有第 7 條）。
+    const sameRoster = cast.length === roster.order.length && cast.every((name, index) => roster.order[index] === name)
+    const samePeople = new Set(cast).size === cast.length && cast.length === roster.order.length && cast.every((name) => inRoster.has(name))
+    if (!sameRoster && samePeople) {
+      warnings.push(`${cardRel} 的 sections.cast 順序是 ${cast.join('、')}，${boardRel} 各場 present_ids 第一次出現的順序是 ${roster.order.join('、')}：人是一樣的人，順序按場序去重才对，照分鏡重排 cast`)
+    }
+  }
+
+  // 7. --strict: a 细纲 exists with no 分镜 source at all.
   if (options.strict && hasCard && !hasBoard && !stamp) {
     errors.push(`${cardRel} 没有分镜来源：${boardRel} 不存在，且章卡也没有 sections.storyboard 戳记（--strict：新卷要先排分镜再投影细纲）`)
   }
 
-  return { ok: errors.length === 0, chapter, storyboard, stamp, errors }
+  return { ok: errors.length === 0, chapter, storyboard, stamp, errors, warnings }
 }
 
 function parseArgs(argv) {
@@ -206,12 +275,13 @@ function main(argv) {
   const reports = chapters.map((chapter) => check(layout, chapter, { strict: parsed.strict }))
 
   if (parsed.json) {
-    const body = parsed.chapter === null ? reports : (reports[0] ?? { ok: true, chapter: null, storyboard: null, stamp: null, errors: [] })
+    const body = parsed.chapter === null ? reports : (reports[0] ?? { ok: true, chapter: null, storyboard: null, stamp: null, errors: [], warnings: [] })
     process.stdout.write(`${JSON.stringify(body, null, 2)}\n`)
   } else {
     for (const report of reports) {
       process.stdout.write(`${report.ok ? 'PASS' : 'FAIL'} ${describe(report)}\n`)
       for (const message of report.errors) process.stdout.write(`  阻断 ${message}\n`)
+      for (const message of report.warnings) process.stdout.write(`  提醒 ${message}\n`)
     }
     if (reports.length === 0) process.stdout.write('PASS 这本书没有分镜也没有章卡，无需核对\n')
   }
@@ -227,5 +297,7 @@ module.exports = {
   storyboardFile,
   cardFile,
   stampOf,
+  castOf,
+  rosterOf,
   STAMP_FIELDS,
 }
