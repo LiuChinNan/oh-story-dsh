@@ -1552,20 +1552,20 @@ function validatePersonState(state, catalog) {
         continue;
       }
       if (!isInt(entry.chapter) || entry.chapter < 1) collect(errors, 'schema', where + '.history', 'chapter 必須是 >= 1 的整數');
-      const event = catalog.eventById.get(entry.event_id);
+      const event = catalog.eventById.get(entry.event_slug);
       if (!event) {
-        collect(errors, 'unknown-ref', where + '.history', '未知事件：' + entry.event_id);
+        collect(errors, 'unknown-ref', where + '.history', '未知事件：' + entry.event_slug);
         continue;
       }
       const min_age = event.conditions && event.conditions.age_min;
       if (isInt(min_age) && isInt(state.age) && state.age < min_age) {
-        collect(errors, 'age-min', where + '.history', '事件 ' + entry.event_id + ' 需要年滿 ' + min_age + ' 歲');
+        collect(errors, 'age-min', where + '.history', '事件 ' + entry.event_slug + ' 需要年滿 ' + min_age + ' 歲');
       }
       const expr = event.conditions && event.conditions.expr;
       if (expr !== undefined) {
         try {
           if (!evaluateGrantCondition(expr, personGrantFacts(state))) {
-            collect(errors, 'condition', where + '.history', '事件 ' + entry.event_id + ' 的條件不成立');
+            collect(errors, 'condition', where + '.history', '事件 ' + entry.event_slug + ' 的條件不成立');
           }
         } catch (error) {
           collect(errors, 'schema', where + '.history', error.message);
@@ -1574,10 +1574,10 @@ function validatePersonState(state, catalog) {
       if (entry.option_slug !== undefined) {
         const ids = new Set((event.options || []).map((option) => option.id));
         if (!ids.has(entry.option_slug)) {
-          collect(errors, 'unknown-ref', where + '.history', '事件 ' + entry.event_id + ' 沒有選項：' + entry.option_slug);
+          collect(errors, 'unknown-ref', where + '.history', '事件 ' + entry.event_slug + ' 沒有選項：' + entry.option_slug);
         }
       } else if ((event.options || []).length > 0) {
-        collect(warnings, 'missing', where + '.history', '事件 ' + entry.event_id + ' 沒有記錄選項');
+        collect(warnings, 'missing', where + '.history', '事件 ' + entry.event_slug + ' 沒有記錄選項');
       }
     }
   } else {
@@ -3165,7 +3165,10 @@ function migratePersonStateShapes(document, changes = [], where = '$') {
     changes.push(where + '.skills -> dynamic_traits');
   }
   for (const [index, entry] of (Array.isArray(document.history) ? document.history : []).entries()) {
-    renameShapeField(entry, 'event', 'event_id', changes, where + '.history[' + index + ']');
+    // 一筆親歷選的是「要經歷哪個事件」，那個 id 是事件目錄的 slug，不是事件實例的 x-tag；
+    // `event` 與中間那版 `event_id` 都是同一個值，都收到 event_slug。
+    renameShapeField(entry, 'event', 'event_slug', changes, where + '.history[' + index + ']');
+    renameShapeField(entry, 'event_id', 'event_slug', changes, where + '.history[' + index + ']');
     renameShapeField(entry, 'option', 'option_slug', changes, where + '.history[' + index + ']');
   }
   for (const [index, relation] of (Array.isArray(document.relations) ? document.relations : []).entries()) {
@@ -3185,6 +3188,17 @@ function renameShapeField(object, oldKey, newKey, changes, where) {
   object[newKey] = object[oldKey];
   delete object[oldKey];
   changes.push(where + '.' + oldKey + ' -> ' + newKey);
+}
+
+/**
+ * Rename a sequence document's event reference. The key is required by
+ * oh-story/sequence/v1, so an old document is invalid until it is renamed.
+ * Only documents of that kind are touched; nothing else is renamed by name.
+ */
+function migrateSequenceShapes(document, changes = [], where = '$') {
+  if (!isObject(document) || document.kind !== 'sequence') return changes;
+  renameShapeField(document, 'event_id', 'plot_event_ref', changes, where);
+  return changes;
 }
 
 /** Rename the volume-plan option key; the CLI flag stays --option. */
@@ -3251,6 +3265,7 @@ function migrateKeys(paths, options = {}) {
       }
       const changes = migratePersonStateShapes(document);
       migrateVolumePlanShapes(document, changes);
+      migrateSequenceShapes(document, changes);
       migrateLegacyKeys(document, changes);
       const after = changes.length ? JSON.stringify(document, null, 2) + '\n' : before;
       const changed = after !== before;
@@ -3741,6 +3756,7 @@ module.exports = {
   migrateLegacyKeys,
   migratePersonStateShapes,
   migrateVolumePlanShapes,
+  migrateSequenceShapes,
   newVolumePlan,
   seedPlanEvents,
   regenPlan,

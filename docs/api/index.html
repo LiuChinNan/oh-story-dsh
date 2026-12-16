@@ -1488,7 +1488,7 @@
             </div>
             <div class="field">
               <dt><code>event_id</code><span class="type">XTagId</span></dt>
-              <dd>事件的穩定 id，提供排程、伏筆與時間線共用。</dd>
+              <dd>事件實例本身的 x-tag；要指事件目錄裡那個事件的穩定 id 用 event_slug。</dd>
             </div>
             <div class="field">
               <dt><code>option_slug</code><span class="type">Slug</span></dt>
@@ -4282,7 +4282,7 @@
   }
   class VolumeOutlineEventSlot {
     +integer index
-    +string_or_null event_id
+    +string_or_null catalog_event_id
     +enum_event_calendar_null_ source
     +string_or_null name
     +integer_or_null month
@@ -4422,8 +4422,8 @@
               <dd>在清單中的位置或序號，從 0 或 1 開始要說清楚。</dd>
             </div>
             <div class="field">
-              <dt><code>event_id</code><span class="type">string_or_null</span></dt>
-              <dd>事件的穩定 id，提供排程、伏筆與時間線共用。</dd>
+              <dt><code>catalog_event_id</code><span class="type">string_or_null</span></dt>
+              <dd>事件目錄（catalog）裡那個事件的穩定 id；還沒排事件時是 null。</dd>
             </div>
             <div class="field">
               <dt><code>source</code><span class="type">enum(event|calendar|null)</span></dt>

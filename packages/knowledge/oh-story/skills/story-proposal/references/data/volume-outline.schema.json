@@ -147,13 +147,6 @@
           "minimum": 1,
           "description": "在清單中的位置或序號，從 0 或 1 開始要說清楚。"
         },
-        "event_id": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "事件的穩定 id，提供排程、伏筆與時間線共用。"
-        },
         "source": {
           "enum": [
             "event",
@@ -198,6 +191,13 @@
         "reason": {
           "type": "string",
           "description": "理由：為什麼這樣決定、這樣標記或這樣排序。"
+        },
+        "event_slug": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "事件目錄（catalog）裡那個事件的穩定 id；與 Volume.Slot.event_slug 同一個概念，還沒排事件時是 null。"
         }
       }
     },

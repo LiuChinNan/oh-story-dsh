@@ -2101,8 +2101,7 @@
           "items": {
             "type": "object",
             "required": [
-              "chapter",
-              "event"
+              "chapter"
             ],
             "additionalProperties": false,
             "properties": {
@@ -2110,9 +2109,9 @@
                 "$ref": "#/$defs/ChapterNumber",
                 "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
               },
-              "event_id": {
+              "event_slug": {
                 "$ref": "#/$defs/Slug",
-                "description": "帶時間、地點與參與者的一件事的 id，與單純的狀態不同。"
+                "description": "這段親歷指向的那個事件的穩定 id（它選的是要經歷哪件事，不是這件事本身的憑證）。"
               },
               "note": {
                 "type": "string",
@@ -4017,7 +4016,7 @@
         },
         "event_id": {
           "$ref": "#/$defs/XTagId",
-          "description": "事件實例的 x-tag。"
+          "description": "事件實例本身的 x-tag；要指事件目錄裡那個事件的穩定 id 用 event_slug。"
         },
         "option_slug": {
           "$ref": "#/$defs/Slug",

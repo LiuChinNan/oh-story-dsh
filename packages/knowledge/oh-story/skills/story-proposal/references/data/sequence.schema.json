@@ -8,7 +8,7 @@
     "schema_version",
     "kind",
     "id",
-    "event_id",
+    "plot_event_ref",
     "parts",
     "chapter_budget",
     "word_budget"
@@ -26,9 +26,9 @@
       "$ref": "oh-story/core/v1#/$defs/Slug",
       "description": "這條細綱的穩定 id，章卡與分鏡用同一個 id 回指它。"
     },
-    "event_id": {
+    "plot_event_ref": {
       "$ref": "oh-story/core/v1#/$defs/Ref",
-      "description": "這條細綱對應的那一個被挑中的情節事件（PlotEvent），寫成邏輯身分而不是路徑。"
+      "description": "被挑中的情節事件（PlotEvent），寫成 plot-event:<id> 這樣的邏輯參照，不是檔案路徑。"
     },
     "parts": {
       "type": "array",

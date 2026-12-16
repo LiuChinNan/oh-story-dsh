@@ -19,7 +19,7 @@ const minimal = {
   schema_version: 1,
   kind: "sequence",
   id: "v1-s2",
-  event_id: "plot-event:v1-e4",
+  plot_event_ref: "plot-event:v1-e4",
   parts: [
     part("setup", "把主角放進比賽場，交代名額只有一個。"),
     part("development", "練習與試煉逐級加壓，代價開始累積。"),
@@ -38,7 +38,7 @@ describe("sequence schema", () => {
       "schema_version",
       "kind",
       "id",
-      "event_id",
+      "plot_event_ref",
       "parts",
       "chapter_budget",
       "word_budget",
@@ -119,9 +119,9 @@ describe("sequence schema", () => {
     }
   });
 
-  it("rejects a bad event_id that is not a logical reference", () => {
+  it("rejects a bad plot_event_ref that is not a logical reference", () => {
     for (const bad of ["", "plot event", "plot-event:", "books/x.json", 42]) {
-      assert.ok(errorsOf({ ...minimal, event_id: bad }).length > 0, String(bad));
+      assert.ok(errorsOf({ ...minimal, plot_event_ref: bad }).length > 0, String(bad));
     }
   });
 
@@ -131,7 +131,7 @@ describe("sequence schema", () => {
 
   it("rejects an unknown key and a missing required field", () => {
     assert.ok(errorsOf({ ...minimal, act: "act-1" }).length > 0);
-    for (const key of ["schema_version", "kind", "id", "event_id", "parts", "chapter_budget", "word_budget"]) {
+    for (const key of ["schema_version", "kind", "id", "plot_event_ref", "parts", "chapter_budget", "word_budget"]) {
       const bad = { ...minimal };
       delete bad[key];
       assert.ok(errorsOf(bad).length > 0, "少了 " + key + " 仍被接受");

@@ -386,14 +386,14 @@ describe("story-sim person state files", () => {
 
   it("blocks a minor whose history includes an adult-only event", () => {
     const npc = sim.generateNpc(catalog, { seed: 3, age: 17 });
-    npc.history = [{ chapter: 1, event_id: "evt-intimacy-crossroads" }];
+    npc.history = [{ chapter: 1, event_slug: "evt-intimacy-crossroads" }];
     const report = sim.validatePersonState(npc, catalog);
     assert.ok(report.errors.some((item) => item.code === "age-min"));
   });
 
   it("accepts an adult with the same event history", () => {
     const npc = sim.generateNpc(catalog, { seed: 3, age: 18 });
-    npc.history = [{ chapter: 1, event_id: "evt-intimacy-crossroads" }];
+    npc.history = [{ chapter: 1, event_slug: "evt-intimacy-crossroads" }];
     assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
   });
 
@@ -619,12 +619,15 @@ describe("story-sim key migration", () => {
       character: "lin_wan",
       name: "林晚",
       age: 20,
-      history: [{ chapter: 1, event: "evt-a", option: "go" }],
+      history: [{ chapter: 1, event: "evt-a", option: "go" }, { chapter: 2, event_id: "evt-b" }],
       relations: [{ target: "other-person", intimacy: { intimacy_profile: "soft" } }],
     };
     sim.migratePersonStateShapes(doc);
     assert.equal(doc.character_slug, "lin_wan");
-    assert.deepEqual(doc.history, [{ chapter: 1, event_id: "evt-a", option_slug: "go" }]);
+    assert.deepEqual(doc.history, [
+      { chapter: 1, event_slug: "evt-a", option_slug: "go" },
+      { chapter: 2, event_slug: "evt-b" },
+    ]);
     assert.equal(doc.relations[0].target_character_slug, "other-person");
     assert.deepEqual(doc.relations[0].intimacy, { intimacy_profile_slug: "soft" });
     assert.equal(sim.migratePersonStateShapes(doc).length, 0);
@@ -634,6 +637,53 @@ describe("story-sim key migration", () => {
     assert.equal(plan.slots[0].option_slug, "go");
     assert.equal("option" in plan.slots[0], false);
     assert.equal(sim.migrateVolumePlanShapes(plan).length, 0);
+  });
+
+  it("renames only a sequence document's event reference", () => {
+    // `event_id` 現在只有一個意思：角色身上那次事件紀錄的 x-tag。
+    // 細綱那一側存的是被挑中的 PlotEvent，所以它有自己的名字。
+    const doc = {
+      schema_version: 1,
+      kind: "sequence",
+      id: "v1-s2",
+      event_id: "plot-event:v1-e4",
+      parts: [{ label: "起", summary: "把主角放進比賽場。" }],
+      chapter_budget: 3,
+      word_budget: 9000,
+    };
+    assert.deepEqual(sim.migrateSequenceShapes(doc), ["$.event_id -> plot_event_ref"]);
+    assert.equal(doc.plot_event_ref, "plot-event:v1-e4");
+    assert.equal("event_id" in doc, false);
+    assert.equal(sim.migrateSequenceShapes(doc).length, 0);
+
+    // 別種文件不因同名的 key 被改寫。
+    const other = { kind: "chapter-card", sections: { event_id: "keep-me" } };
+    assert.equal(sim.migrateSequenceShapes(other).length, 0);
+    assert.equal(other.sections.event_id, "keep-me");
+
+    // 落盤路徑：migrate-keys 會把舊的細綱檔改名，重跑是 no-op。
+    const dir = mkdtempSync(join(tmpdir(), "story-sim-sequence-"));
+    try {
+      const file = join(dir, "sequence-v1-s2.json");
+      writeFileSync(file, JSON.stringify({
+        schema_version: 1,
+        kind: "sequence",
+        id: "v1-s2",
+        event_id: "plot-event:v1-e4",
+        parts: [{ label: "起", summary: "把主角放進比賽場。" }],
+        chapter_budget: 3,
+        word_budget: 9000,
+      }, null, 2) + "\n");
+      assert.equal(sim.migrateKeys([file]).changed, 1);
+      assert.equal(JSON.parse(readFileSync(file, "utf8")).event_id, "plot-event:v1-e4");
+      assert.equal(sim.migrateKeys([file], { apply: true }).changed, 1);
+      const migrated = JSON.parse(readFileSync(file, "utf8"));
+      assert.equal(migrated.plot_event_ref, "plot-event:v1-e4");
+      assert.equal("event_id" in migrated, false);
+      assert.equal(sim.migrateKeys([file]).changed, 0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
@@ -1763,7 +1813,7 @@ describe("story-sim species and faction inheritance", () => {
     };
     const local = { ...catalog, eventById: new Map([...catalog.eventById, [event.id, event]]) };
     const person = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero" });
-    person.history = [{ chapter: 1, event_id: event.id, option_slug: "go" }];
+    person.history = [{ chapter: 1, event_slug: event.id, option_slug: "go" }];
     assert.ok(sim.validatePersonState(person, local).errors.some((item) => /條件不成立/.test(item.message)));
     person.age = 21;
     assert.deepEqual(sim.validatePersonState(person, local).errors, []);
