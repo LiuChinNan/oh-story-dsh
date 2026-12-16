@@ -11,6 +11,8 @@ Status: proposed
 - 沒有 `accepted_pool` 這個型別。各 skill 各自用 `status` enum 表達生命週期：`draft|finalized|deprecated`、`open|resolved|retired`、`planted|advanced|paid|abandoned`、`kept|leaked|exposed`。同一個概念四套字彙。
 - 作者的原話與 AI 的提案混在一起，下一次生成看不到上一次被否決的歷史。
 
+相關的既有設計（這份筆記只補差額，不重定義它們）：`story-concept/references/data/concept.schema.json` 已有 `user_prompts`、`accepted_items`、`rejected_items`、`current_proposal`；`2026-12-13-concept-compiler.md` 已定概念檔是唯一來源、rejected 永不編譯；`2026-12-12-proposal-ledger.md` 已有 typed target、逐 item accept／reject、`pool`、否決記憶與 `context`。真正的差額是：concept 的 `Concept.Phase` 以時間範圍識別，proposal 的 item 以 id 識別，兩本帳沒有共同身分；`user_prompts` 只存來源指標，不存原文。
+
 ## Proposal
 
 一個概念是一份 append-only 的帳本，存在書內，例如 `settings/world/concept/<topic>.json`。作者的原話是正本，AI 的提案是衍生物。
