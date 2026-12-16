@@ -25,6 +25,8 @@ Status: proposed
 
 追蹤是同一個模式的重複：`Tracking<Subject>` = Header（revision、through_chapter）＋ State（可重建的快照）＋ Delta（append-only）。角色側已有 `Character.State`、`Init`、`Delta`、`DeltaLog` 與 `profile_revision`；設定側是 `Settings.LogEntry`＋`Timeline`＋`Domain.Document`，兩邊欄位不同（`state_action`、`chapter` 對 `why`、`effect`、`source`、`date`）。AEL 的 `state_is_a_rebuildable_projection` 已宣告共同不變量，語彙卻沒有共用。建議共用 Delta 契約與 Header，State 的 payload 留在各 subject；`Fiction` 不是單一 subject，而是 World、Faction、Place、Item 等 `Ref` 的集合。`Snapshot-Vol%d-World/Character/Faction` 就是某個 subject 在卷邊界的 State。
 
+跨 context 的 `$ref` 邊數（2026-12-16，只算 core）：kernel 是唯一的 sink。`document` 只透過 `Story.Document` 這個 union 指向 character、catalog、production、world，所以它是 composition root，不是一個模組。第一次計算出現 `document → catalog → world → document` 的環，原因是 `Json.Document` 被歸在 document，而 world 的 `Domain.Document` 引用它；把 `Json.Document` 重新歸到 kernel（它是不限形狀的 JSON 值）之後環消失。另一個發現：`catalog` 是 hub，依賴 intimacy、simulation、social 與 world；`Catalog.XDocument` 其實是各 domain 的集合文件，長期應由 owning domain 持有，catalog 只留 `Envelope` 與 `Document` union。`character → production`（`Character.State → Chapter.Time`）則表示時間型別應該下沉到 kernel。
+
 ## Alternatives considered
 
 - 只寫文件、不做檢查：無法防止 map 與 142 個 `$defs` 漂移，等於下一個過期文件。

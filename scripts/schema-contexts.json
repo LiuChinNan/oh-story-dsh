@@ -51,11 +51,11 @@
       "Condition.GrantAny",
       "Condition.GrantNot",
       "Condition.Predicate",
-      "Dramatic"
+      "Dramatic",
+      "Json.Document"
     ],
     "document": [
       "Story.Document",
-      "Json.Document",
       "Manuscript.Document"
     ],
     "catalog": [
