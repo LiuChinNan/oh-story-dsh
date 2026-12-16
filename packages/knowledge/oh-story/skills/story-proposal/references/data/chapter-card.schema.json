@@ -95,6 +95,17 @@
         "scene": {
           "$ref": "#/$defs/ChapterCard.IntimateScene",
           "description": "這一章的親密場景：同意、高潮、事後照護與警告。"
+        },
+        "notes": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "作者留下的備註，也是未對應內容的落腳處。",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "備註原文。"
+            }
+          }
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"

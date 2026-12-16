@@ -122,13 +122,25 @@ function migrateOutline(book, options = {}) {
   const names = fs.readdirSync(dir)
     .filter((name) => name.endsWith('.md') && isFile(path.join(dir, name)))
     .sort((left, right) => left.localeCompare(right));
+  const context = { characters: characterNames(layout) };
   for (const name of names) {
     const match = matchKind(name);
     if (!match) continue;
     const source = path.join(dir, name);
     const target = path.join(dir, match.file + '.json');
-    const text = fs.readFileSync(source, 'utf8');
-    const document = { schema_version: 1, kind: match.kind, id: match.id, md_body: text, sections: {} };
+    let document = { schema_version: 1, kind: match.kind, id: match.id, md_body: fs.readFileSync(source, 'utf8'), sections: {} };
+    const structure = OUTLINE_STRUCTURERS[match.kind];
+    if (structure !== undefined) {
+      // 一次做完：段落直接在記憶體裡從原始 Markdown 拆出，拆不到的收進 sections.notes，不落地 md_body。
+      document = structure(document, context);
+      // 防禦性不變量：結構函式都該把拆不到的收進 notes，所以 md_body 不該還有東西。
+      const remainder = typeof document.md_body === 'string' ? document.md_body : '';
+      if (remainder.trim() !== '') {
+        throw new OutlineMigrateError('Markdown 有映射不到段落的內容，拒絕寫入：' + layout.rel(source)
+          + ' 剩下：' + JSON.stringify(remainder.trim().slice(0, 80)));
+      }
+      delete document.md_body;
+    }
     const targetText = JSON.stringify(document, null, 2) + '\n';
     let action = 'create';
     if (isFile(target)) action = fs.readFileSync(target, 'utf8') === targetText ? 'unchanged' : 'conflict';
@@ -193,7 +205,18 @@ function sectionText(section) {
   return section.lines.join('\n').trim();
 }
 
-/** Map volume headings and table rows into sections; unmapped lines stay in body. */
+/** Put text that maps to no section into sections.notes; the raw Markdown body never stays on disk. */
+function keepAsNotes(next, rest) {
+  delete next.md_body;
+  if (!rest) return next;
+  const previous = typeof next.sections.notes?.text === 'string' && next.sections.notes.text.trim()
+    ? next.sections.notes.text.trim() + '\n\n'
+    : '';
+  next.sections.notes = { text: (previous + rest).trim() };
+  return next;
+}
+
+/** Map volume headings and table rows into sections; unmapped lines go to notes. */
 function structureVolume(document, context = {}) {
   if (typeof document.md_body !== 'string' || !document.md_body.trim()) return document;
   const sections = { ...(document.sections ?? {}) };
@@ -369,10 +392,7 @@ function structureVolume(document, context = {}) {
     kept.push(line);
   }
   const next = { ...document, sections };
-  const rest = kept.join('\n').trim();
-  if (rest) next.md_body = rest;
-  else delete next.md_body;
-  return next;
+  return keepAsNotes(next, kept.join('\n').trim());
 }
 
 function tableRows(lines) {
@@ -480,10 +500,7 @@ function structureBookOutline(document) {
     }
   }
   const next = { ...document, sections };
-  const rest = remainder.join('\n\n').trim();
-  if (rest) next.md_body = rest;
-  else delete next.md_body;
-  return next;
+  return keepAsNotes(next, remainder.join('\n\n').trim());
 }
 
 function absorbCardLine(line, sections) {
@@ -603,10 +620,7 @@ function structureChapterCard(document) {
     if (line.trim()) leftover.push(line);
   }
   const next = { ...document, sections };
-  const rest = leftover.join('\n\n').trim();
-  if (rest) next.md_body = rest;
-  else delete next.md_body;
-  return next;
+  return keepAsNotes(next, leftover.join('\n\n').trim());
 }
 
 function structureScenePlan(document, context) {
@@ -640,10 +654,7 @@ function structureScenePlan(document, context) {
     }
   }
   const next = { ...document, sections };
-  const rest = remainder.join('\n\n').trim();
-  if (rest) next.md_body = rest;
-  else delete next.md_body;
-  return next;
+  return keepAsNotes(next, remainder.join('\n\n').trim());
 }
 
 const OUTLINE_FILES = {

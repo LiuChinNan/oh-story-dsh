@@ -31,11 +31,12 @@ function withBook(run) {
   }
 }
 
+// 遷移現在一次做完，所以這些 Markdown 必須全部映射得到段落；映射不到的文件會被拒絕。
 const SOURCES = {
-  "outline/outline.md": "# 全書大綱\n第一卷 起。\n",
-  "outline/volume-01.md": "## 核心信息\n| 章節範圍 | 1-10 |\n",
-  "outline/chapter-001.md": "# 第1章\n開場。\n",
-  "outline/storyboard-001.md": "## 場景\n- 戲台\n",
+  "outline/outline.md": "## 摘要\n全書總綱。\n",
+  "outline/volume-01.md": "## 章節範圍\n第 1–10 章\n",
+  "outline/chapter-001.md": "## 本章目標\n拿到密信。\n",
+  "outline/storyboard-001.md": "## 場景\n- 林晚：她在戲台找到信\n",
 };
 
 const DOCUMENTS = {
@@ -65,8 +66,9 @@ describe("outline structure", () => {
     ].join("\n"));
     outline.migrateOutline(book, { apply: true });
 
+    // 遷移已經一次做完，structure 指令對既有 JSON 是冪等的 no-op。
     const rows = outline.structureOutline(book, { targets: ["volume-outline:1"], apply: true });
-    assert.equal(rows[0].action, "structured");
+    assert.equal(rows[0].action, "unchanged");
 
     const document = JSON.parse(readFileSync(join(book, "outline/volume-01.json"), "utf8"));
     assert.equal(document.sections.chapter_range, "第 1–10 章");
@@ -87,18 +89,24 @@ describe("outline structure", () => {
   }));
 
   it("moves a legacy key point chapter to chapter_ref", () => withBook((book) => {
-    write(book, "outline/volume-01.md", "## 章節範圍\n第 1–10 章\n");
-    outline.migrateOutline(book, { apply: true });
-    const file = join(book, "outline/volume-01.json");
-    const document = JSON.parse(readFileSync(file, "utf8"));
-    document.sections.key_points = [{ position: "1/4", chapter: "第 6 章", plot: "記者登門", type: "激勵" }];
-    writeFileSync(file, JSON.stringify(document, null, 2) + "\n");
+    // 舊兩段式的產物：md_body 還在，key_points 用的是舊鍵名 chapter。
+    write(book, "outline/volume-01.json", JSON.stringify({
+      schema_version: 1,
+      kind: "volume-outline",
+      id: "1",
+      md_body: "## 章節範圍\n第 1–10 章\n",
+      sections: { key_points: [{ position: "1/4", chapter: "第 6 章", plot: "記者登門", type: "激勵" }] },
+    }, null, 2) + "\n");
 
-    outline.structureOutline(book, { targets: ["volume-outline:1"], apply: true });
+    const file = join(book, "outline/volume-01.json");
+    const rows = outline.structureOutline(book, { targets: ["volume-outline:1"], apply: true });
+    assert.deepEqual(rows.map((row) => row.action), ["structured"]);
 
     const next = JSON.parse(readFileSync(file, "utf8"));
     assert.equal(next.sections.key_points[0].chapter_ref, "第 6 章");
     assert.equal(next.sections.key_points[0].chapter, undefined);
+    // 舊產物的 md_body 也被拆掉，不會留在檔裡。
+    assert.equal(next.md_body, undefined);
   }));
 
   it("structures book outline, chapter card and scene plan", () => withBook((book) => {
@@ -118,15 +126,16 @@ describe("outline structure", () => {
       "## 停筆點", "門外有人。", "",
     ].join("\n"));
     write(book, "outline/storyboard-001.md", [
-      "## 場景", "- 林晚：她在戲台找到信", "- 路人：路過",
+      "## 場景", "- 林晚：她在戲台找到信",
       "## 揭露順序", "- 先看到信", "- 再看到人",
       "## 聲音", "雨聲。",
       "## 剪接", "- 信的特寫切到臉", "",
     ].join("\n"));
     outline.migrateOutline(book, { apply: true });
 
+    // 遷移已經一次做完，structure 指令對既有 JSON 是冪等的 no-op。
     const rows = outline.structureOutline(book, { targets: ["book-outline", "chapter-card:1", "scene-plan:1"], apply: true });
-    assert.deepEqual(rows.map((row) => row.action), ["structured", "structured", "structured"]);
+    assert.deepEqual(rows.map((row) => row.action), ["unchanged", "unchanged", "unchanged"]);
 
     const bookOutline = JSON.parse(readFileSync(join(book, "outline/outline.json"), "utf8"));
     assert.equal(bookOutline.sections.summary, "全書總綱。");
@@ -147,7 +156,9 @@ describe("outline structure", () => {
     assert.deepEqual(plan.sections.reveal_order, ["先看到信", "再看到人"]);
     assert.equal(plan.sections.sound, "雨聲。");
     assert.deepEqual(plan.sections.cuts, ["信的特寫切到臉"]);
-    assert.match(plan.md_body, /路人/);
+    for (const file of ["outline/outline.json", "outline/chapter-001.json", "outline/storyboard-001.json"]) {
+      assert.equal(JSON.parse(readFileSync(join(book, file), "utf8")).md_body, undefined, file);
+    }
 
     const core = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "core.schema.json"), "utf8"));
     const refs = { "oh-story/core/v1": core };
@@ -180,6 +191,7 @@ describe("outline structure", () => {
 
 describe("outline migrate", () => {
   it("wraps every outline document as JSON and keeps the Markdown", () => withBook((book) => {
+    write(book, "settings/characters/林晚.md", "林晚\n");
     for (const [rel, text] of Object.entries(SOURCES)) write(book, rel, text);
 
     const dry = outline.migrateOutline(book);
@@ -195,7 +207,9 @@ describe("outline migrate", () => {
     for (const [kind, spec] of Object.entries(DOCUMENTS)) {
       const document = JSON.parse(readFileSync(join(book, spec.file), "utf8"));
       assert.equal(document.kind, kind);
-      assert.equal(document.md_body, SOURCES[`outline/${spec.file.split("/")[1].replace(".json", ".md")}`]);
+      // 一次做完：不寫 md_body，段落已經在同一份 JSON 裡。
+      assert.equal(document.md_body, undefined, kind);
+      assert.ok(Object.keys(document.sections ?? {}).length >= 1, kind);
       const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", spec.schema), "utf8"));
       assert.deepEqual(jsonSchema.validate(schema, document, undefined, "$", refs), [], kind);
     }
@@ -204,15 +218,82 @@ describe("outline migrate", () => {
     assert.ok(outline.migrateOutline(book).every((row) => row.action === "unchanged"));
   }));
 
+  it("keeps text that maps to no section in sections.notes without aborting the batch", () => withBook((book) => {
+    // 沒有 settings/characters，分鏡的視角對不上；卷綱那行也不是段落標題。兩者都不准中止整批。
+    const sceneSource = "## 場景\n- 路人：路過\n";
+    write(book, "outline/storyboard-001.md", sceneSource);
+    write(book, "outline/volume-01.md", "這段映射不到\n\n## 章節範圍\n第 1–10 章\n");
+
+    const rows = outline.migrateOutline(book, { apply: true });
+    assert.deepEqual(rows.map((row) => row.action), ["create", "create"]);
+
+    const plan = JSON.parse(readFileSync(join(book, "outline/storyboard-001.json"), "utf8"));
+    assert.equal(plan.md_body, undefined);
+    assert.equal(plan.sections.notes.text, "路人：路過");
+    const volume = JSON.parse(readFileSync(join(book, "outline/volume-01.json"), "utf8"));
+    assert.equal(volume.md_body, undefined);
+    assert.equal(volume.sections.chapter_range, "第 1–10 章");
+    assert.equal(volume.sections.notes.text, "這段映射不到");
+    // 原 Markdown 原封不動。
+    assert.equal(readFileSync(join(book, "outline/storyboard-001.md"), "utf8"), sceneSource);
+  }));
+
+  it("keeps unmappable chapter card headings in notes too", () => withBook((book) => {
+    // demo fixture 的實際形狀：`## 細綱（第 N 章）` 不是可映射的段落標題。
+    write(book, "outline/chapter-001.md", [
+      "## 細綱（第 1 章）",
+      "- 場景： rehearsal room",
+      "- 目的： 站穩位置",
+      "",
+    ].join("\n"));
+
+    const rows = outline.migrateOutline(book, { apply: true });
+    assert.deepEqual(rows.map((row) => row.action), ["create"]);
+    const card = JSON.parse(readFileSync(join(book, "outline/chapter-001.json"), "utf8"));
+    assert.equal(card.md_body, undefined);
+    assert.match(card.sections.notes.text, /^## 細綱（第 1 章）/u);
+    assert.ok(card.sections.notes.text.includes("- 場景： rehearsal room"));
+    assert.ok(card.sections.notes.text.includes("- 目的： 站穩位置"));
+  }));
+
+  it("checks every document even without apply", () => withBook((book) => {
+    // 沒有 apply 也照樣跑結構函式與段落檢查：不會先規劃、之後才發現寫不下去。
+    write(book, "outline/volume-01.md", "## 章節範圍\n第 1–10 章\n");
+    assert.deepEqual(outline.migrateOutline(book).map((row) => row.action), ["create"]);
+    assert.equal(existsSync(join(book, "outline/volume-01.json")), false);
+  }));
+
+  it("appends leftover text to notes that already exist", () => withBook((book) => {
+    // 舊兩段式的產物：md_body 還在，且 notes 已經有內容。兩邊都要留下來。
+    write(book, "outline/outline.json", JSON.stringify({
+      schema_version: 1,
+      kind: "book-outline",
+      id: null,
+      md_body: "這段映射不到\n",
+      sections: { notes: { text: "既有的 notes。" } },
+    }, null, 2) + "\n");
+
+    const rows = outline.structureOutline(book, { targets: ["book-outline"], apply: true });
+    assert.deepEqual(rows.map((row) => row.action), ["structured"]);
+
+    const document = JSON.parse(readFileSync(join(book, "outline/outline.json"), "utf8"));
+    assert.equal(document.md_body, undefined);
+    assert.equal(document.sections.notes.text, "既有的 notes。\n\n這段映射不到");
+  }));
+
   it("reports a conflict instead of overwriting", () => withBook((book) => {
-    write(book, "outline/volume-01.md", "第一版\n");
+    write(book, "outline/volume-01.md", "## 章節範圍\n第 1–10 章\n");
     outline.migrateOutline(book, { apply: true });
-    write(book, "outline/volume-01.md", "第二版\n");
+    write(book, "outline/volume-01.md", "## 章節範圍\n第 11–20 章\n");
 
     assert.equal(outline.migrateOutline(book)[0].action, "conflict");
-    assert.equal(JSON.parse(readFileSync(join(book, "outline/volume-01.json"), "utf8")).md_body, "第一版\n");
+    const first = JSON.parse(readFileSync(join(book, "outline/volume-01.json"), "utf8"));
+    assert.equal(first.md_body, undefined);
+    assert.equal(first.sections.chapter_range, "第 1–10 章");
 
     assert.equal(outline.migrateOutline(book, { apply: true, force: true })[0].action, "update");
-    assert.equal(JSON.parse(readFileSync(join(book, "outline/volume-01.json"), "utf8")).md_body, "第二版\n");
+    const second = JSON.parse(readFileSync(join(book, "outline/volume-01.json"), "utf8"));
+    assert.equal(second.md_body, undefined);
+    assert.equal(second.sections.chapter_range, "第 11–20 章");
   }));
 });

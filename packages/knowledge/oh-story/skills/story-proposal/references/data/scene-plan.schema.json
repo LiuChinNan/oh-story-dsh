@@ -52,6 +52,17 @@
             "type": "string"
           },
           "description": "剪接點或轉場，決定讀者從哪一顆鏡頭跳到下一顆。"
+        },
+        "notes": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "作者留下的備註，也是未對應內容的落腳處。",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "備註原文。"
+            }
+          }
         }
       },
       "description": "一份文件的所有段落，每個可分別接受或否決。"

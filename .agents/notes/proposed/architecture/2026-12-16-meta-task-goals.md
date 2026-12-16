@@ -23,6 +23,14 @@ Status: Proposed
 - 測試後：`pnpm test:ael`（`ael check --strict --depth`）；`pnpm verify` 已把這步放在最後。
 - 若改動影響 component 邊界、不變量或 verifier：先更新 `.ael/system.k`，由架構師接受（`ael check --yes` 或 `git -c ael.architect=true commit`）後才進 baseline。
 
+目標 2 的完整步驟（md_body 移除）：
+
+1. `outline_migrate.js` 改成一次遷移：記憶體結構化、剩餘正文報錯、成功才寫檔且不含 `md_body`；更新 `outline-migrate` 測試。
+2. `tracking_migrate.js` 同樣處理；更新 `tracking-migrate` 測試。
+3. `proposal.js` 不再寫 `document.md_body = item.after`；只改正文的提案必須指定段落，否則拒絕。
+4. 三支都單趟後，從 24 份 schema 的根層移除 `md_body`，並清掉讀取它的程式。
+5. 每步都跑 `pnpm verify` 與 `pnpm test:ael`，綠燈才自動提交。
+
 停止規則：若某項改名需要同時改兩個以上擁有者的資料契約，且無法用一份測試證明，就先拆成更小的切片，不硬做。
 
 ## Risks
