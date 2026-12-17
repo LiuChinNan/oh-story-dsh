@@ -3324,21 +3324,21 @@
       "totals": {
         "literals": 89073,
         "keys": 36,
-        "usages": 256
+        "usages": 146
       },
       "note": "Joern reads code only: string literals from the CPGs are matched to registered keys and listed as codeUsages per key. It cannot read Markdown prose, so prose sites (definitions/references) are traced separately by literal grep and read line by line; the two kinds of evidence are kept apart"
     },
     "totals": {
       "keys": 1095,
       "definitions": 2189,
-      "references": 6239,
+      "references": 6245,
       "orphans": 166,
-      "codeUsages": 256,
+      "codeUsages": 146,
       "byCategory": {
         "skill": 990,
         "reference": 4247,
         "data": 1772,
-        "script": 1419,
+        "script": 1425,
         "other": 0
       }
     },
@@ -3403,13 +3403,6 @@
         "valueClasses": [],
         "types": [],
         "codeUsages": [
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
-            "line": 44,
-            "method": ":",
-            "code": ".story/outline-notes/{剧情段编号}.md",
-            "match": "exact"
-          },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
             "line": 44,
@@ -6363,27 +6356,6 @@
         ],
         "codeUsages": [
           {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 78,
-            "method": ":",
-            "code": "CON",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 78,
-            "method": ":",
-            "code": "CON",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 78,
-            "method": ":",
-            "code": "CON",
-            "match": "normalized"
-          },
-          {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
             "line": 78,
             "method": ":",
@@ -6466,132 +6438,6 @@
           "string"
         ],
         "codeUsages": [
-          {
-            "file": "packages/dsh-plugin/lib/index.js",
-            "line": 3744,
-            "method": "h",
-            "code": "config",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/index.js",
-            "line": 3859,
-            "method": "f",
-            "code": "config",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-assets/scripts/layout.js",
-            "line": 392,
-            "method": "m",
-            "code": "--config",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-assets/scripts/layout.js",
-            "line": 398,
-            "method": "m",
-            "code": "--config",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-illustrate/scripts/layout.js",
-            "line": 392,
-            "method": "m",
-            "code": "--config",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-illustrate/scripts/layout.js",
-            "line": 398,
-            "method": "m",
-            "code": "--config",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-image-prompts/scripts/layout.js",
-            "line": 392,
-            "method": "m",
-            "code": "--config",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-image-prompts/scripts/layout.js",
-            "line": 398,
-            "method": "m",
-            "code": "--config",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-import/scripts/layout.js",
-            "line": 392,
-            "method": "m",
-            "code": "--config",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-import/scripts/layout.js",
-            "line": 398,
-            "method": "m",
-            "code": "--config",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-analyze/scripts/layout.js",
-            "line": 392,
-            "method": "m",
-            "code": "--config",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-analyze/scripts/layout.js",
-            "line": 398,
-            "method": "m",
-            "code": "--config",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/layout.js",
-            "line": 392,
-            "method": "m",
-            "code": "--config",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/layout.js",
-            "line": 398,
-            "method": "m",
-            "code": "--config",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-review/scripts/layout.js",
-            "line": 392,
-            "method": "m",
-            "code": "--config",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-review/scripts/layout.js",
-            "line": 398,
-            "method": "m",
-            "code": "--config",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-short-write/scripts/layout.js",
-            "line": 392,
-            "method": "m",
-            "code": "--config",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-short-write/scripts/layout.js",
-            "line": 398,
-            "method": "m",
-            "code": "--config",
-            "match": "normalized"
-          },
           {
             "file": "packages/dsh-plugin/src/client/welcome-guide.tsx",
             "line": 37,
@@ -11628,13 +11474,6 @@
         "types": [],
         "codeUsages": [
           {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
-            "line": 41,
-            "method": ":",
-            "code": "outline/outline.md",
-            "match": "exact"
-          },
-          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
             "line": 41,
             "method": ":",
@@ -13780,13 +13619,6 @@
         "types": [],
         "codeUsages": [
           {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
-            "line": 36,
-            "method": ":",
-            "code": "settings/premise.md",
-            "match": "exact"
-          },
-          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
             "line": 36,
             "method": ":",
@@ -13881,13 +13713,6 @@
         "types": [],
         "codeUsages": [
           {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
-            "line": 38,
-            "method": ":",
-            "code": "settings/relationships.md",
-            "match": "exact"
-          },
-          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
             "line": 38,
             "method": ":",
@@ -13976,13 +13801,6 @@
         "valueClasses": [],
         "types": [],
         "codeUsages": [
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
-            "line": 37,
-            "method": ":",
-            "code": "settings/synopsis.md",
-            "match": "exact"
-          },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
             "line": 37,
@@ -14150,62 +13968,6 @@
         ],
         "types": [],
         "codeUsages": [
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-assets/scripts/layout.js",
-            "line": 192,
-            "method": "r",
-            "code": "spec_file_names",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-illustrate/scripts/layout.js",
-            "line": 192,
-            "method": "r",
-            "code": "spec_file_names",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-image-prompts/scripts/layout.js",
-            "line": 192,
-            "method": "r",
-            "code": "spec_file_names",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-import/scripts/layout.js",
-            "line": 192,
-            "method": "r",
-            "code": "spec_file_names",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-analyze/scripts/layout.js",
-            "line": 192,
-            "method": "r",
-            "code": "spec_file_names",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/layout.js",
-            "line": 192,
-            "method": "r",
-            "code": "spec_file_names",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-review/scripts/layout.js",
-            "line": 192,
-            "method": "r",
-            "code": "spec_file_names",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-short-write/scripts/layout.js",
-            "line": 192,
-            "method": "r",
-            "code": "spec_file_names",
-            "match": "normalized"
-          },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/scripts/layout.js",
             "line": 192,
@@ -20167,13 +19929,6 @@
         "types": [],
         "codeUsages": [
           {
-            "file": "packages/dsh-plugin/lib/index.js",
-            "line": 1609,
-            "method": ":",
-            "code": "交付",
-            "match": "exact"
-          },
-          {
             "file": "packages/dsh-plugin/src/client/file-activity.ts",
             "line": 456,
             "method": "f",
@@ -20525,62 +20280,6 @@
           "string"
         ],
         "codeUsages": [
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-assets/scripts/layout.js",
-            "line": 79,
-            "method": ":",
-            "code": "人物关系图",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-illustrate/scripts/layout.js",
-            "line": 79,
-            "method": ":",
-            "code": "人物关系图",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-image-prompts/scripts/layout.js",
-            "line": 79,
-            "method": ":",
-            "code": "人物关系图",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-import/scripts/layout.js",
-            "line": 79,
-            "method": ":",
-            "code": "人物关系图",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-analyze/scripts/layout.js",
-            "line": 79,
-            "method": ":",
-            "code": "人物关系图",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/layout.js",
-            "line": 79,
-            "method": ":",
-            "code": "人物关系图",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-review/scripts/layout.js",
-            "line": 79,
-            "method": ":",
-            "code": "人物关系图",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-short-write/scripts/layout.js",
-            "line": 79,
-            "method": ":",
-            "code": "人物关系图",
-            "match": "exact"
-          },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/scripts/layout.js",
             "line": 79,
@@ -24955,27 +24654,6 @@
         ],
         "types": [],
         "codeUsages": [
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 660,
-            "method": "r",
-            "code": "- 位置：",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 660,
-            "method": "r",
-            "code": "- 位置：",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 660,
-            "method": "r",
-            "code": "- 位置：",
-            "match": "normalized"
-          },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
             "line": 660,
@@ -31530,27 +31208,6 @@
         ],
         "codeUsages": [
           {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-import/scripts/outline_view.js",
-            "line": 63,
-            "method": "i",
-            "code": "剧情单元",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
-            "line": 257,
-            "method": "u",
-            "code": "剧情单元",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/outline_view.js",
-            "line": 63,
-            "method": "i",
-            "code": "剧情单元",
-            "match": "normalized"
-          },
-          {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/outline_view.js",
             "line": 63,
             "method": "i",
@@ -32483,13 +32140,6 @@
         "types": [],
         "codeUsages": [
           {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-image-prompts/scripts/check-prompts.js",
-            "line": 121,
-            "method": "v",
-            "code": "参考",
-            "match": "normalized"
-          },
-          {
             "file": "packages/dsh-plugin/src/client/drama-production.ts",
             "line": 219,
             "method": "<",
@@ -32962,13 +32612,6 @@
         ],
         "codeUsages": [
           {
-            "file": "packages/dsh-plugin/lib/index.js",
-            "line": 1602,
-            "method": ":",
-            "code": "参考资料",
-            "match": "exact"
-          },
-          {
             "file": "packages/dsh-plugin/src/client/file-activity.ts",
             "line": 419,
             "method": "f",
@@ -33435,13 +33078,6 @@
         ],
         "types": [],
         "codeUsages": [
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-short-write/scripts/check-phase2-contract.js",
-            "line": 292,
-            "method": "v",
-            "code": "反转类型",
-            "match": "normalized"
-          },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/scripts/check-phase2-contract.js",
             "line": 292,
@@ -40136,41 +39772,6 @@
         "types": [],
         "codeUsages": [
           {
-            "file": "packages/dsh-plugin/lib/index.js",
-            "line": 1605,
-            "method": ":",
-            "code": "封面",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-publish/scripts/check-publish-format.js",
-            "line": 153,
-            "method": "p",
-            "code": "封面",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-publish/scripts/check-publish-format.js",
-            "line": 275,
-            "method": "c",
-            "code": "封面",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-publish/scripts/check-publish-format.js",
-            "line": 305,
-            "method": "c",
-            "code": "封面",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-publish/scripts/check-publish-format.js",
-            "line": 315,
-            "method": "c",
-            "code": "封面",
-            "match": "exact"
-          },
-          {
             "file": "packages/dsh-plugin/src/client/file-activity.ts",
             "line": 412,
             "method": "f",
@@ -44860,13 +44461,6 @@
         "types": [],
         "codeUsages": [
           {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/browser-cdp/scripts/setup-cdp-chrome.js",
-            "line": 746,
-            "method": "m",
-            "code": "平台: ",
-            "match": "normalized"
-          },
-          {
             "file": "packages/knowledge/oh-story/skills/browser-cdp/scripts/setup-cdp-chrome.js",
             "line": 746,
             "method": "m",
@@ -46910,62 +46504,6 @@
         "types": [],
         "codeUsages": [
           {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-assets/scripts/layout.js",
-            "line": 86,
-            "method": ":",
-            "code": "快速预览.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-illustrate/scripts/layout.js",
-            "line": 86,
-            "method": ":",
-            "code": "快速预览.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-image-prompts/scripts/layout.js",
-            "line": 86,
-            "method": ":",
-            "code": "快速预览.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-import/scripts/layout.js",
-            "line": 86,
-            "method": ":",
-            "code": "快速预览.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-analyze/scripts/layout.js",
-            "line": 86,
-            "method": ":",
-            "code": "快速预览.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/layout.js",
-            "line": 86,
-            "method": ":",
-            "code": "快速预览.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-review/scripts/layout.js",
-            "line": 86,
-            "method": ":",
-            "code": "快速预览.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-short-write/scripts/layout.js",
-            "line": 86,
-            "method": ":",
-            "code": "快速预览.md",
-            "match": "exact"
-          },
-          {
             "file": "packages/knowledge/oh-story/skills/story-assets/scripts/layout.js",
             "line": 86,
             "method": ":",
@@ -47377,27 +46915,6 @@
         ],
         "types": [],
         "codeUsages": [
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-analyze/scripts/inspect_existing_assets.js",
-            "line": 624,
-            "method": "i",
-            "code": "情绪模块.md",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-analyze/scripts/inspect_existing_assets.js",
-            "line": 628,
-            "method": "i",
-            "code": "情绪模块.md",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 901,
-            "method": "e",
-            "code": "情绪模块.md",
-            "match": "normalized"
-          },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/scripts/inspect_existing_assets.js",
             "line": 624,
@@ -49269,6 +48786,11 @@
             "category": "reference"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-setup/scripts/merge-project-instructions.js",
+            "line": 415,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-setup/SKILL.md",
             "line": 25,
             "category": "skill"
@@ -49638,7 +49160,7 @@
           "skill": 43,
           "reference": 116,
           "data": 0,
-          "script": 50,
+          "script": 51,
           "other": 0
         },
         "orphanDefinition": false,
@@ -50119,125 +49641,6 @@
         ],
         "types": [],
         "codeUsages": [
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-assets/scripts/layout.js",
-            "line": 84,
-            "method": ":",
-            "code": "拆文报告.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-assets/scripts/layout.js",
-            "line": 104,
-            "method": ":",
-            "code": "拆文报告.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-illustrate/scripts/layout.js",
-            "line": 84,
-            "method": ":",
-            "code": "拆文报告.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-illustrate/scripts/layout.js",
-            "line": 104,
-            "method": ":",
-            "code": "拆文报告.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-image-prompts/scripts/layout.js",
-            "line": 84,
-            "method": ":",
-            "code": "拆文报告.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-image-prompts/scripts/layout.js",
-            "line": 104,
-            "method": ":",
-            "code": "拆文报告.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-import/scripts/layout.js",
-            "line": 84,
-            "method": ":",
-            "code": "拆文报告.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-import/scripts/layout.js",
-            "line": 104,
-            "method": ":",
-            "code": "拆文报告.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-analyze/scripts/layout.js",
-            "line": 84,
-            "method": ":",
-            "code": "拆文报告.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-analyze/scripts/layout.js",
-            "line": 104,
-            "method": ":",
-            "code": "拆文报告.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 860,
-            "method": "e",
-            "code": "拆文报告.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/layout.js",
-            "line": 84,
-            "method": ":",
-            "code": "拆文报告.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/layout.js",
-            "line": 104,
-            "method": ":",
-            "code": "拆文报告.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-review/scripts/layout.js",
-            "line": 84,
-            "method": ":",
-            "code": "拆文报告.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-review/scripts/layout.js",
-            "line": 104,
-            "method": ":",
-            "code": "拆文报告.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-short-write/scripts/layout.js",
-            "line": 84,
-            "method": ":",
-            "code": "拆文报告.md",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-short-write/scripts/layout.js",
-            "line": 104,
-            "method": ":",
-            "code": "拆文报告.md",
-            "match": "exact"
-          },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/scripts/layout.js",
             "line": 84,
@@ -51328,13 +50731,6 @@
         "types": [],
         "codeUsages": [
           {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
-            "line": 353,
-            "method": "b",
-            "code": "排纲方法",
-            "match": "exact"
-          },
-          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
             "line": 353,
             "method": "b",
@@ -51403,13 +50799,6 @@
           "string"
         ],
         "codeUsages": [
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
-            "line": 342,
-            "method": "b",
-            "code": "排纲方法（卷纲）",
-            "match": "exact"
-          },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
             "line": 342,
@@ -57051,13 +56440,6 @@
         ],
         "codeUsages": [
           {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
-            "line": 326,
-            "method": "b",
-            "code": "核心设定方法",
-            "match": "exact"
-          },
-          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
             "line": 326,
             "method": "b",
@@ -59039,6 +58421,16 @@
             "category": "data"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-setup/scripts/merge-project-instructions.js",
+            "line": 30,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-setup/scripts/merge-project-instructions.js",
+            "line": 42,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-setup/SKILL.md",
             "line": 129,
             "category": "skill"
@@ -59243,7 +58635,7 @@
           "skill": 17,
           "reference": 104,
           "data": 23,
-          "script": 82,
+          "script": 84,
           "other": 0
         },
         "orphanDefinition": false,
@@ -62990,27 +62382,6 @@
           "string"
         ],
         "codeUsages": [
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/author_memory_commit.js",
-            "line": 1175,
-            "method": "s",
-            "code": "流程",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1787,
-            "method": "<",
-            "code": "流程",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-short-write/scripts/author_memory_commit.js",
-            "line": 1175,
-            "method": "s",
-            "code": "流程",
-            "match": "exact"
-          },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/author_memory_commit.js",
             "line": 1175,
@@ -68522,13 +67893,6 @@
         "types": [],
         "codeUsages": [
           {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
-            "line": 361,
-            "method": "b",
-            "code": "细纲与排纲笔记白话模板",
-            "match": "exact"
-          },
-          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_architect_brief.js",
             "line": 361,
             "method": "b",
@@ -69938,27 +69302,6 @@
         ],
         "types": [],
         "codeUsages": [
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-analyze/scripts/inspect_existing_assets.js",
-            "line": 625,
-            "method": "i",
-            "code": "节奏.md",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-analyze/scripts/inspect_existing_assets.js",
-            "line": 628,
-            "method": "i",
-            "code": "节奏.md",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 950,
-            "method": "e",
-            "code": "节奏.md",
-            "match": "normalized"
-          },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/scripts/inspect_existing_assets.js",
             "line": 625,
@@ -72955,6 +72298,11 @@
             "category": "reference"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-setup/scripts/merge-project-instructions.js",
+            "line": 31,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-setup/SKILL.md",
             "line": 30,
             "category": "skill"
@@ -73389,7 +72737,7 @@
           "skill": 36,
           "reference": 316,
           "data": 25,
-          "script": 79,
+          "script": 80,
           "other": 0
         },
         "orphanDefinition": false,
@@ -75602,6 +74950,16 @@
             "category": "reference"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-setup/scripts/merge-project-instructions.js",
+            "line": 33,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-setup/scripts/merge-project-instructions.js",
+            "line": 44,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-setup/SKILL.md",
             "line": 144,
             "category": "skill"
@@ -75616,7 +74974,7 @@
           "skill": 3,
           "reference": 1,
           "data": 0,
-          "script": 0,
+          "script": 2,
           "other": 0
         },
         "orphanDefinition": false,
@@ -76146,13 +75504,6 @@
         ],
         "types": [],
         "codeUsages": [
-          {
-            "file": "packages/dsh-plugin/lib/index.js",
-            "line": 1609,
-            "method": ":",
-            "code": "输入",
-            "match": "exact"
-          },
           {
             "file": "packages/dsh-plugin/src/client/file-activity.ts",
             "line": 454,
@@ -77923,13 +77274,6 @@
         ],
         "types": [],
         "codeUsages": [
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-assets/scripts/check-assets.js",
-            "line": 176,
-            "method": "v",
-            "code": "连戏锁",
-            "match": "normalized"
-          },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/scripts/check-assets.js",
             "line": 176,
@@ -81966,13 +81310,6 @@
           "string"
         ],
         "codeUsages": [
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-short-analyze/scripts/measure-short-metrics.js",
-            "line": 579,
-            "method": "f",
-            "code": "#### 量化网感体检表",
-            "match": "normalized"
-          },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/scripts/measure-short-metrics.js",
             "line": 579,
@@ -87106,83 +86443,6 @@
         ],
         "types": [],
         "codeUsages": [
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/author_memory_commit.js",
-            "line": 1175,
-            "method": "s",
-            "code": "题材",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 550,
-            "method": "g",
-            "code": "题材",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1734,
-            "method": "<",
-            "code": "题材 ",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1787,
-            "method": "<",
-            "code": "题材",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-short-write/scripts/author_memory_commit.js",
-            "line": 1175,
-            "method": "s",
-            "code": "题材",
-            "match": "exact"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-short-write/scripts/check-phase2-contract.js",
-            "line": 170,
-            "method": "v",
-            "code": "题材：",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-short-write/scripts/check-phase2-contract.js",
-            "line": 173,
-            "method": "v",
-            "code": "题材：",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-short-write/scripts/check-phase2-contract.js",
-            "line": 196,
-            "method": "v",
-            "code": "题材：",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-short-write/scripts/check-phase2-contract.js",
-            "line": 232,
-            "method": "v",
-            "code": "题材：",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-short-write/scripts/check-phase2-contract.js",
-            "line": 233,
-            "method": "v",
-            "code": "题材：",
-            "match": "normalized"
-          },
-          {
-            "file": "packages/dsh-plugin/lib/oh-story/skills/story-short-write/scripts/check-phase2-contract.js",
-            "line": 292,
-            "method": "v",
-            "code": "题材",
-            "match": "exact"
-          },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/scripts/aggregate-rank.js",
             "line": 670,
