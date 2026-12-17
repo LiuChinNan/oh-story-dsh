@@ -22,31 +22,52 @@
 
 設定層：
 
-- `book`（單例）：整書骨架；外部套用。
-- `book.config`（單例）：`.story/config.json`。
-- `rules.project`（單例）：CLAUDE.md／AGENTS.md 的 oh-story 管理塊；外部套用。
-- `premise`、`synopsis`、`style`、`relationships`（單例）。
-- `character:<名>`、`faction:<名>`、`world:<主題>`。
-- `visual-assets`、`visual-prompts`（單例）。
+- `book`（單例）。
+- `book.config`（單例）。
+- `rules.project`（單例）。
+- `premise`（單例）。
+- `synopsis`（單例）。
+- `prose-style`（單例）。
+- `relationship-map`（單例）。
+- `character`。
+- `faction`。
+- `world`。
+- `visual-setting`（單例）。
+- `image-prompt-set`（單例）。
 
 大綱層：
 
 - `book-outline`（單例）。
-- `volume-outline:<卷號>`。
-- `plot-event:<卷號>/<slot 或 eventId>`：卷綱或 story-sim 的一格事件；寫入落在該卷卷綱。
-- `chapter-card:<章號>`。
-- `scene-plan:<章號>`。
+- `volume-outline`。
+- `plot-event`。
+- `chapter-card`。
+- `scene-plan`。
 
 正文與追蹤：
 
-- `chapter:<章號>`：正文。
-- `tracking.state`、`tracking.context`、`tracking.foreshadow`（單例）。
-- `tracking.timeline:<id>`、`tracking.character:<名>`、`tracking.personal:<x-tag>`、`tracking.record:<章號>`。
-- `tracking-faction:<id>`、`tracking-world:<topic>`：派閥與世界觀的活狀態條目。
+- `chapter`。
+- `tracking.state`（單例）。
+- `tracking.context`（單例）。
+- `tracking.foreshadow`（單例）。
+- `tracking.timeline`。
+- `tracking.character`。
+- `tracking.personal`。
+- `tracking.record`。
+- `tracking-event`。
+- `tracking-knowledge`。
+- `tracking-secret`。
+- `tracking-promise`。
+- `tracking-relation`。
+- `tracking-character-state`。
+- `tracking-open-thread`。
+- `tracking-faction`。
+- `tracking-world`。
 
 媒體：
 
-- `illustration:<IMG>`、`cover`、`export.epub`：外部產物，只記決策。
+- `illustration`。
+- `cover`（單例）。
+- `export.epub`（單例）。
 
 ## 三、Node 對照
 
@@ -107,10 +128,33 @@ Item：`pending`、`accepted`、`rejected`。
 
 每個 item 可帶 `section`。段落清單不是手抄的常數，而是來自該 kind 的 schema（`references/data/<kind>.schema.json` 的 `sections.properties`）。目前有 schema 的 kind：
 
-- `character`：`logline`、`appearance`、`psyche`、`voice`、`relations`、`arc`、`notes`。
+- `premise`：`direction`、`selling_points`、`benchmarks`、`notes`、`adult_profile`。
+- `synopsis`：`arc`、`ending`、`threads`、`notes`。
+- `prose-style`：`voice`、`diction`、`rhythm`、`taboos`、`notes`。
+- `relationship-map`：`nodes`、`edges`、`notes`。
+- `character`：`identity`、`dramaturgy`、`psyche`、`voice`、`relations`、`notes`、`body`、`sexual`、`outfit`、`init`、`review_id`。
 - `faction`：`logline`、`identity`、`goals`、`norms`、`stance`、`hierarchy`、`succession`、`claims`、`notes`。
-- `world`：`logline`、`laws`、`cost`、`reveal`、`dramatic_role`、`notes`。
-- `volume-outline`：`chapter_range`、`intent`、`emotional_arc`、`chapter_list`、`event_plan`、`promises`。
+- `world`：`logline`、`laws`、`cost`、`reveal`、`dramatic_role`、`notes`、`mechanics`、`norms`、`legality`、`institutions`、`places`、`review_id`。
+- `visual-setting`：`characters`、`costumes`、`places`、`props`、`voices`、`locks`、`notes`。
+- `image-prompt-set`：`entries`、`style`、`notes`。
+- `book-outline`：`summary`、`volumes`、`threads`、`notes`、`rhythm`、`lines`、`title`。
+- `volume-outline`：`chapter_range`、`intent`、`emotional_arc`、`chapter_list`、`event_plan`、`event_slots`、`promises`、`word_target`、`progress`、`key_points`、`payoff_cycles`、`chapter_pressure`、`foreshadow_payoffs`、`next_volume_plan`、`balance`、`character_arcs`、`arc_directions`、`notes`、`sequence_ids`。
+- `chapter-card`：`summary`、`goal`、`beats`、`triggers_before`、`triggers_after`、`emotion`、`foreshadow`、`cast`、`word_range`、`stop_point`、`hook`、`core_events`、`stage`、`word_basis`、`title`、`scene`、`storyboard`、`notes`。
+- `scene-plan`：`scenes`、`reveal_order`、`sound`、`notes`、`review_id`。
+- `tracking.context`：`position`、`long_term_constraints`、`active_character_names`、`continuity_risks`、`recent_chapters`、`next_chapter_commitments`、`active_promises`、`character_states`、`header`、`notes`。
+- `tracking.foreshadow`：`entries`、`header`、`notes`。
+- `tracking.timeline`：`entries`、`header`、`notes`。
+- `tracking.character`：`identity`、`location`、`goal`、`state`、`abilities_resources`、`relationships`、`beliefs`、`open_threads`、`header`、`notes`。
+- `tracking.record`：`title`、`result`、`next_chapter_commitments`、`character_changes`、`foreshadow_changes`、`timeline_events`、`constraints`、`retired`、`notes`。
+- `tracking-event`：`at`、`participants`、`fact`、`reader`、`status`、`notes`、`updated_at`。
+- `tracking-knowledge`：`holder_id`、`statement`、`confidence`、`evidence_refs`、`learned_at`、`learned_from`、`belief_state`。
+- `tracking-secret`：`stakes`、`status`、`revealed_at_chapter`。
+- `tracking-promise`：`status`、`importance`、`notes`、`updated_at`、`ledger_status`。
+- `tracking-relation`：`from`、`to`、`before`、`after`、`reason`、`chapter`。
+- `tracking-character-state`：`location`、`goal`、`state`、`health`、`stress`、`resources`、`abilities`、`last_seen`。
+- `tracking-open-thread`：`owner`、`status`。
+- `tracking-faction`：`stance`、`influence`、`resources`、`claims`、`members`、`relations`、`open_threads`、`secrets`、`header`、`notes`。
+- `tracking-world`：`facts`、`institutions`、`places`、`costs`、`open_threads`、`header`、`notes`。
 
 沒有宣告 section 的 kind 只能寫整份文件（`section: null`）。
 

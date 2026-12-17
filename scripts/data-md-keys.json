@@ -5674,7 +5674,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 142,
+            "line": 186,
             "category": "reference"
           },
           {
@@ -7151,7 +7151,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 84,
+            "line": 105,
             "kind": "field",
             "raw": "Item",
             "path": "target-registry:提案的目標身分與節點對照 > 狀態 > item",
@@ -9232,7 +9232,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 140,
+            "line": 184,
             "kind": "heading",
             "raw": "八、JSON 慣例",
             "path": "target-registry:提案的目標身分與節點對照 > json 慣例",
@@ -9843,7 +9843,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 51,
+            "line": 72,
             "kind": "heading",
             "raw": "三、Node 對照",
             "path": "target-registry:提案的目標身分與節點對照 > node 對照",
@@ -14240,8 +14240,7 @@
             "path": "target-registry:提案的目標身分與節點對照 > target kinds",
             "valueClasses": [
               "description",
-              "literal",
-              "template"
+              "literal"
             ],
             "types": [
               "string"
@@ -14262,8 +14261,7 @@
         ],
         "valueClasses": [
           "description",
-          "literal",
-          "template"
+          "literal"
         ],
         "types": [
           "string"
@@ -32839,7 +32837,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 92,
+            "line": 113,
             "kind": "heading",
             "raw": "五、否決記憶",
             "path": "target-registry:提案的目標身分與節點對照 > 否決記憶",
@@ -49458,7 +49456,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 82,
+            "line": 103,
             "kind": "field",
             "raw": "提案",
             "path": "target-registry:提案的目標身分與節點對照 > 狀態 > 提案",
@@ -49966,47 +49964,47 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 86,
+            "line": 107,
             "category": "reference"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 87,
+            "line": 108,
             "category": "reference"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 88,
+            "line": 109,
             "category": "reference"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 90,
+            "line": 111,
             "category": "reference"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 97,
+            "line": 118,
             "category": "reference"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 101,
+            "line": 122,
             "category": "reference"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 102,
+            "line": 123,
             "category": "reference"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 131,
+            "line": 175,
             "category": "reference"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 143,
+            "line": 187,
             "category": "reference"
           },
           {
@@ -59370,7 +59368,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 106,
+            "line": 127,
             "kind": "heading",
             "raw": "六、段落與 accepted pool",
             "path": "target-registry:提案的目標身分與節點對照 > 段落與 accepted pool",
@@ -60955,7 +60953,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 125,
+            "line": 169,
             "kind": "heading",
             "raw": "七、物化",
             "path": "target-registry:提案的目標身分與節點對照 > 物化",
@@ -61027,7 +61025,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 80,
+            "line": 101,
             "kind": "heading",
             "raw": "四、狀態",
             "path": "target-registry:提案的目標身分與節點對照 > 狀態",
@@ -65209,7 +65207,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 90,
+            "line": 111,
             "kind": "field",
             "raw": "節點決策由最新一次的提案投影",
             "path": "target-registry:提案的目標身分與節點對照 > 狀態 > 節點決策由最新一次的提案投影",
@@ -67844,7 +67842,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 123,
+            "line": 167,
             "kind": "field",
             "raw": "被否決的候選不會消失",
             "path": "target-registry:提案的目標身分與節點對照 > 段落與 accepted pool > 被否決的候選不會消失",
@@ -84478,7 +84476,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 133,
+            "line": 177,
             "category": "reference"
           },
           {
@@ -86654,7 +86652,7 @@
     "keys": 2191,
     "headings": 1966,
     "fields": 225,
-    "values": 10790,
+    "values": 10834,
     "typedValues": 2648,
     "emptySections": 5,
     "colon": {
@@ -86695,8 +86693,8 @@
     "tableRows": 930,
     "valueClasses": {
       "literal": 2609,
-      "template": 841,
-      "description": 7301,
+      "template": 832,
+      "description": 7354,
       "example": 39
     },
     "types": {
@@ -141337,8 +141335,7 @@
           ],
           "valueClasses": [
             "description",
-            "literal",
-            "template"
+            "literal"
           ],
           "types": [
             "string"
@@ -141355,32 +141352,62 @@
             {
               "class": "description",
               "type": null,
-              "text": "整書骨架；外部套用。"
+              "text": "`book`（單例）。"
             },
             {
               "class": "description",
               "type": null,
-              "text": "`book.config`（單例）：`.story/config.json`。"
+              "text": "`book.config`（單例）。"
             },
             {
               "class": "description",
               "type": null,
-              "text": "`rules.project`（單例）：CLAUDE.md／AGENTS.md 的 oh-story 管理塊；外部套用。"
+              "text": "`rules.project`（單例）。"
             },
             {
               "class": "description",
               "type": null,
-              "text": "`premise`、`synopsis`、`style`、`relationships`（單例）。"
-            },
-            {
-              "class": "template",
-              "type": null,
-              "text": "<名>`、`faction:<名>`、`world:<主題>`。"
+              "text": "`premise`（單例）。"
             },
             {
               "class": "description",
               "type": null,
-              "text": "`visual-assets`、`visual-prompts`（單例）。"
+              "text": "`synopsis`（單例）。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`prose-style`（單例）。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`relationship-map`（單例）。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`character`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`faction`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`world`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`visual-setting`（單例）。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`image-prompt-set`（單例）。"
             },
             {
               "class": "literal",
@@ -141395,24 +141422,24 @@
               "text": "`book-outline`（單例）。"
             },
             {
-              "class": "template",
+              "class": "description",
               "type": null,
-              "text": "<卷號>`。"
+              "text": "`volume-outline`。"
             },
             {
-              "class": "template",
+              "class": "description",
               "type": null,
-              "text": "<卷號>/<slot 或 eventId>`：卷綱或 story-sim 的一格事件；寫入落在該卷卷綱。"
+              "text": "`plot-event`。"
             },
             {
-              "class": "template",
+              "class": "description",
               "type": null,
-              "text": "<章號>`。"
+              "text": "`chapter-card`。"
             },
             {
-              "class": "template",
+              "class": "description",
               "type": null,
-              "text": "<章號>`。"
+              "text": "`scene-plan`。"
             },
             {
               "class": "description",
@@ -141420,24 +141447,89 @@
               "text": "正文與追蹤："
             },
             {
-              "class": "template",
+              "class": "description",
               "type": null,
-              "text": "<章號>`：正文。"
+              "text": "`chapter`。"
             },
             {
               "class": "description",
               "type": null,
-              "text": "`tracking.state`、`tracking.context`、`tracking.foreshadow`（單例）。"
+              "text": "`tracking.state`（單例）。"
             },
             {
-              "class": "template",
+              "class": "description",
               "type": null,
-              "text": "`tracking.timeline:<id>`、`tracking.character:<名>`、`tracking.personal:<x-tag>`、`tracking.record:<章號>`。"
+              "text": "`tracking.context`（單例）。"
             },
             {
-              "class": "template",
+              "class": "description",
               "type": null,
-              "text": "`tracking-faction:<id>`、`tracking-world:<topic>`：派閥與世界觀的活狀態條目。"
+              "text": "`tracking.foreshadow`（單例）。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking.timeline`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking.character`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking.personal`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking.record`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking-event`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking-knowledge`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking-secret`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking-promise`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking-relation`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking-character-state`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking-open-thread`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking-faction`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking-world`。"
             },
             {
               "class": "literal",
@@ -141447,15 +141539,25 @@
               "text": "媒體："
             },
             {
-              "class": "template",
+              "class": "description",
               "type": null,
-              "text": "<IMG>`、`cover`、`export.epub`：外部產物，只記決策。"
+              "text": "`illustration`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`cover`（單例）。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`export.epub`（單例）。"
             }
           ]
         },
         {
           "kind": "heading",
-          "line": 51,
+          "line": 72,
           "raw": "三、Node 對照",
           "normalized": "node 對照",
           "language": "mixed",
@@ -141592,7 +141694,7 @@
         },
         {
           "kind": "heading",
-          "line": 80,
+          "line": 101,
           "raw": "四、狀態",
           "normalized": "狀態",
           "language": "zh",
@@ -141646,7 +141748,7 @@
         },
         {
           "kind": "field",
-          "line": 82,
+          "line": 103,
           "raw": "提案",
           "normalized": "提案",
           "language": "zh",
@@ -141673,7 +141775,7 @@
         },
         {
           "kind": "field",
-          "line": 84,
+          "line": 105,
           "raw": "Item",
           "normalized": "item",
           "language": "en",
@@ -141700,7 +141802,7 @@
         },
         {
           "kind": "field",
-          "line": 90,
+          "line": 111,
           "raw": "節點決策由最新一次的提案投影",
           "normalized": "節點決策由最新一次的提案投影",
           "language": "zh",
@@ -141727,7 +141829,7 @@
         },
         {
           "kind": "heading",
-          "line": 92,
+          "line": 113,
           "raw": "五、否決記憶",
           "normalized": "否決記憶",
           "language": "zh",
@@ -141777,7 +141879,7 @@
         },
         {
           "kind": "heading",
-          "line": 106,
+          "line": 127,
           "raw": "六、段落與 accepted pool",
           "normalized": "段落與 accepted pool",
           "language": "mixed",
@@ -141805,7 +141907,27 @@
             {
               "class": "description",
               "type": null,
-              "text": "`logline`、`appearance`、`psyche`、`voice`、`relations`、`arc`、`notes`。"
+              "text": "`direction`、`selling_points`、`benchmarks`、`notes`、`adult_profile`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`arc`、`ending`、`threads`、`notes`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`voice`、`diction`、`rhythm`、`taboos`、`notes`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`relationship-map`：`nodes`、`edges`、`notes`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`identity`、`dramaturgy`、`psyche`、`voice`、`relations`、`notes`、`body`、`sexual`、`outfit`、`init`、`review_id`。"
             },
             {
               "class": "description",
@@ -141815,12 +141937,107 @@
             {
               "class": "description",
               "type": null,
-              "text": "`logline`、`laws`、`cost`、`reveal`、`dramatic_role`、`notes`。"
+              "text": "`logline`、`laws`、`cost`、`reveal`、`dramatic_role`、`notes`、`mechanics`、`norms`、`legality`、`institutions`、`places`、`review_id`。"
             },
             {
               "class": "description",
               "type": null,
-              "text": "`chapter_range`、`intent`、`emotional_arc`、`chapter_list`、`event_plan`、`promises`。"
+              "text": "`characters`、`costumes`、`places`、`props`、`voices`、`locks`、`notes`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`image-prompt-set`：`entries`、`style`、`notes`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`summary`、`volumes`、`threads`、`notes`、`rhythm`、`lines`、`title`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`chapter_range`、`intent`、`emotional_arc`、`chapter_list`、`event_plan`、`event_slots`、`promises`、`word_target`、`progress`、`key_points`、`payoff_cycles`、`chapter_pressure`、`foreshadow_payoffs`、`next_volume_plan`、`balance`、`character_arcs`、`arc_directions`、`notes`、`sequence_ids`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`summary`、`goal`、`beats`、`triggers_before`、`triggers_after`、`emotion`、`foreshadow`、`cast`、`word_range`、`stop_point`、`hook`、`core_events`、`stage`、`word_basis`、`title`、`scene`、`storyboard`、`notes`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`scenes`、`reveal_order`、`sound`、`notes`、`review_id`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking.context`：`position`、`long_term_constraints`、`active_character_names`、`continuity_risks`、`recent_chapters`、`next_chapter_commitments`、`active_promises`、`character_states`、`header`、`notes`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking.foreshadow`：`entries`、`header`、`notes`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking.timeline`：`entries`、`header`、`notes`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking.character`：`identity`、`location`、`goal`、`state`、`abilities_resources`、`relationships`、`beliefs`、`open_threads`、`header`、`notes`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking.record`：`title`、`result`、`next_chapter_commitments`、`character_changes`、`foreshadow_changes`、`timeline_events`、`constraints`、`retired`、`notes`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`at`、`participants`、`fact`、`reader`、`status`、`notes`、`updated_at`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking-knowledge`：`holder_id`、`statement`、`confidence`、`evidence_refs`、`learned_at`、`learned_from`、`belief_state`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking-secret`：`stakes`、`status`、`revealed_at_chapter`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking-promise`：`status`、`importance`、`notes`、`updated_at`、`ledger_status`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking-relation`：`from`、`to`、`before`、`after`、`reason`、`chapter`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking-character-state`：`location`、`goal`、`state`、`health`、`stress`、`resources`、`abilities`、`last_seen`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking-open-thread`：`owner`、`status`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`tracking-faction`：`stance`、`influence`、`resources`、`claims`、`members`、`relations`、`open_threads`、`secrets`、`header`、`notes`。"
+            },
+            {
+              "class": "description",
+              "type": null,
+              "text": "`facts`、`institutions`、`places`、`costs`、`open_threads`、`header`、`notes`。"
             },
             {
               "class": "description",
@@ -141856,7 +142073,7 @@
         },
         {
           "kind": "field",
-          "line": 123,
+          "line": 167,
           "raw": "被否決的候選不會消失",
           "normalized": "被否決的候選不會消失",
           "language": "zh",
@@ -141883,7 +142100,7 @@
         },
         {
           "kind": "heading",
-          "line": 125,
+          "line": 169,
           "raw": "七、物化",
           "normalized": "物化",
           "language": "zh",
@@ -141962,7 +142179,7 @@
         },
         {
           "kind": "heading",
-          "line": 140,
+          "line": 184,
           "raw": "八、JSON 慣例",
           "normalized": "json 慣例",
           "language": "mixed",
