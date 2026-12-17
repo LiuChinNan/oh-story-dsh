@@ -45,6 +45,12 @@ const fsSafe = require('./fs-safe.js');
 const layoutLib = require('./layout.js');
 const { evaluateGrantCondition, grantConditionFields } = require('./grant-condition.js');
 const { isXTagId, XTAG_RE } = require('./x-tag.js');
+const { diffFrames, pointKey } = require('./sim-core.js');
+const triggerLog = require('./trigger_log.js');
+
+// 卷綱格子可選的觸發點座標；契約與 trigger-record schema 的 TriggerPoint 一致。
+const POINT_WHERE = ['chapter-enter', 'scene-enter', 'beat', 'scene-leave', 'chapter-leave'];
+const POINT_WITH_ID = new Set(['scene-enter', 'beat', 'scene-leave']);
 
 const DEFAULT_DATA_DIR = path.join(__dirname, '..', 'references', 'data', 'story-sim');
 const CATALOG_SCHEMA_FILE = 'catalog.schema.json';
@@ -2020,6 +2026,28 @@ function seedPlanEvents(plan, catalog, eventIds, startMonth) {
   return plan;
 }
 
+/** 格子可選的觸發點：where 必須是五種之一，scene/beat 要 id，chapter 兩端不許 id。 */
+function validateSlotPoint(point, where, errors) {
+  if (point === undefined || point === null) return;
+  if (!isObject(point)) {
+    collect(errors, 'schema', where, 'point 必須是 { where, id? } 物件');
+    return;
+  }
+  const unknown = Object.keys(point).filter((key) => key !== 'where' && key !== 'id');
+  if (unknown.length) collect(errors, 'schema', where, 'point 含不支援欄位：' + unknown.join('、'));
+  if (!POINT_WHERE.includes(point.where)) {
+    collect(errors, 'schema', where, 'point.where 只能是 ' + POINT_WHERE.join('|'));
+    return;
+  }
+  if (POINT_WITH_ID.has(point.where)) {
+    if (typeof point.id !== 'string' || !point.id.trim()) {
+      collect(errors, 'schema', where, 'point.where=' + point.where + ' 需要非空 point.id');
+    }
+  } else if (point.id !== undefined && point.id !== null) {
+    collect(errors, 'schema', where, 'point.where=' + point.where + ' 不接受 point.id（章節兩端沒有容器）');
+  }
+}
+
 function validatePlan(plan, catalog) {
   const errors = [];
   const warnings = [];
@@ -2056,6 +2084,7 @@ function validatePlan(plan, catalog) {
     } else {
       lastChapter = slot.chapter;
     }
+    validateSlotPoint(slot.point, where, errors);
     if (slot.event_slug === null || slot.event_slug === undefined) continue;
     if (eventIds.has(slot.event_slug)) collect(errors, 'duplicate', where, '事件重複：' + slot.event_slug);
     eventIds.add(slot.event_slug);
@@ -2156,6 +2185,23 @@ function readPlan(file) {
   return readJson(file);
 }
 
+/** 解析 --point 的 where[:id] 寫法；非法座標直接擋下，不猜。 */
+function parsePointSpec(value) {
+  const text = String(value).trim();
+  const colon = text.indexOf(':');
+  const where = colon < 0 ? text : text.slice(0, colon);
+  if (!POINT_WHERE.includes(where)) {
+    throw new SimError('--point 只收 ' + POINT_WHERE.join('|') + '（scene/beat 用 where:id）');
+  }
+  if (POINT_WITH_ID.has(where)) {
+    const id = colon < 0 ? '' : text.slice(colon + 1).trim();
+    if (!id) throw new SimError('--point ' + where + ' 需要寫成 ' + where + ':<id>');
+    return { where, id };
+  }
+  if (colon >= 0) throw new SimError('--point ' + where + ' 不接受 id（章節兩端沒有容器）');
+  return { where };
+}
+
 /**
  * Change one slot of a volume plan.
  * A fixed calendar event sets its month; changing the event clears stale scoring.
@@ -2190,6 +2236,7 @@ function editSlot(plan, catalog, options = {}) {
   }
   if (options.option !== undefined) slot.option_slug = options.option;
   if (options.event) slot.option_slug = options.option === undefined ? null : options.option;
+  if (options.point !== undefined) slot.point = parsePointSpec(options.point);
   for (const field of ['goal', 'emotion', 'place', 'note']) {
     if (options[field] !== undefined) slot[field] = options[field];
   }
@@ -2373,6 +2420,10 @@ function rollEffect(raw, rng) {
  * Apply the effects of locked volume events to personal state drafts.
  * Only explicit, author-chosen effects are applied: skills, traits, abilities,
  * scaled values, stress and health. Relations stay author-edited. Nothing is written here.
+ * Besides the drafts, each applied slot that carries a `point` also yields one
+ * trigger record: the resolved effects that were really applied, diffed per cast
+ * member against that member's state before the slot. Slots without a point are
+ * skipped, never guessed.
  */
 function applyPlan(plan, catalog, people) {
   const bySlug = new Map(people.map((person) => [person.character_slug, person]));
@@ -2380,6 +2431,7 @@ function applyPlan(plan, catalog, people) {
   const changes = [];
   const warnings = [];
   const applied = new Set();
+  const records = [];
   for (const slot of plan.slots) {
     if (!slot.event_slug || slot.slot_status === 'empty' || slot.slot_status === 'applied') continue;
     const event = catalog.eventById.get(slot.event_slug);
@@ -2394,10 +2446,12 @@ function applyPlan(plan, catalog, people) {
     }
     const effects = option ? option.effects || {} : {};
     if (Object.keys(effects).length) applied.add(slot.index);
+    const slotRows = [];
     for (const slug of cast) {
       if (!bySlug.has(slug)) throw new SimError('slot ' + slot.index + ' 的角色不存在：' + slug);
       if (!drafts.has(slug)) drafts.set(slug, structuredClone(bySlug.get(slug)));
       const person = drafts.get(slug);
+      const stateBefore = structuredClone(person);
       person.through_chapter = Math.max(isInt(person.through_chapter) ? person.through_chapter : 0, isInt(slot.chapter) ? slot.chapter : 0);
       const rng = createRng((isInt(plan.seed) ? plan.seed : 1) + slot.index * 1009 + cast.indexOf(slug) * 7);
       for (const [key, raw] of Object.entries(effects)) {
@@ -2462,6 +2516,21 @@ function applyPlan(plan, catalog, people) {
           warnings.push(where + '：忽略 ' + key + '（由作者手改）');
         }
       }
+      const rows = diffFrames({ values: stateBefore }, { values: person });
+      for (const row of rows) {
+        slotRows.push({ path: 'characters.' + slug + '.' + row.path, before: row.before ?? null, after: row.after ?? null });
+      }
+    }
+    if (isObject(slot.point) && POINT_WHERE.includes(slot.point.where) && slotRows.length) {
+      const point = POINT_WITH_ID.has(slot.point.where)
+        ? { where: slot.point.where, id: slot.point.id }
+        : { where: slot.point.where };
+      const record = { chapter: slot.chapter, point, event_slug: slot.event_slug };
+      if (typeof slot.option_slug === 'string' && slot.option_slug) record.option_slug = slot.option_slug;
+      if (Array.isArray(slot.cast_slugs) && slot.cast_slugs.length) record.cast_slugs = [...slot.cast_slugs];
+      if (isInt(plan.seed)) record.seed = plan.seed;
+      record.resolved = slotRows;
+      records.push(record);
     }
   }
   for (const [slug, draft] of drafts) {
@@ -2470,7 +2539,7 @@ function applyPlan(plan, catalog, people) {
       throw new SimError(slug + ' 套用後不合法，未寫入：\n' + formatReport(slug, report));
     }
   }
-  return { drafts, changes, warnings, applied };
+  return { drafts, changes, warnings, applied, records };
 }
 
 function findSlot(plan, index) {
@@ -3304,8 +3373,8 @@ const USAGE = [
   '  node story-sim.js npc [--seed N] [--name 名字] [--age N] [--faction id] [--out <file>] [--allow-outside]',
   '  node story-sim.js plan init --out <file> [--volume N] [--chapters N] [--chapter-start N] [--start-month N] [--events a,b] [--allow-outside]',
   '  node story-sim.js plan regen --file <file> [--keep 1,3,5] [--seed N] [--states <dir>] [--start-month N] [--allow-outside]',
-  '  node story-sim.js plan edit --file <file> --slot N [--event id] [--month N] [--chapter N] [--cast a,b] [--option id] [--allow-outside]',
-  '  node story-sim.js plan apply --file <file> --states <dir> [--dry-run] [--allow-outside]',
+  '  node story-sim.js plan edit --file <file> --slot N [--event id] [--month N] [--chapter N] [--cast a,b] [--option id] [--point where[:id]] [--allow-outside]',
+  '  node story-sim.js plan apply --file <file> --states <dir> [--dry-run] [--allow-outside]  # 附 point 的格子會追加觸發記錄到 tracking/records/',
   '  node story-sim.js plan accept --file <file> --slot N [--allow-outside]',
   '  node story-sim.js plan reject --file <file> --slot N --reason <text> [--allow-outside]',
   '  node story-sim.js plan brief --file <file> --states <dir>',
@@ -3652,6 +3721,7 @@ function main(argv) {
           chapter: options.values.chapter === undefined ? undefined : intOption(options, 'chapter'),
           cast: options.values.cast,
           option: options.values.option,
+          point: options.values.point,
           goal: options.values.goal,
           emotion: options.values.emotion,
           stage: options.values.stage,
@@ -3693,6 +3763,38 @@ function main(argv) {
         const after = savePlanChecked(file, plan, catalog);
         process.stdout.write('  已更新 ' + result.drafts.size + ' 個角色、' + result.applied.size
           + ' 格（' + after.errors.length + ' error(s), ' + after.warnings.length + ' warning(s)）\n');
+        if (result.records && result.records.length) {
+          const bookRoot = layoutLib.findBookRoot(statesDir) || statesDir;
+          const byChapter = new Map();
+          for (const record of result.records) {
+            if (!isInt(record.chapter) || record.chapter < 1) {
+              process.stderr.write('  WARN 觸發記錄缺 chapter，略過：' + record.event_slug + '\n');
+              continue;
+            }
+            if (!byChapter.has(record.chapter)) byChapter.set(record.chapter, []);
+            byChapter.get(record.chapter).push(record);
+          }
+          for (const [chapter, rows] of [...byChapter.entries()].sort((a, b) => a[0] - b[0])) {
+            // 只追加、永不重排：序號接在既有日誌最大序號之後。
+            const existing = triggerLog.readTriggerLog(bookRoot, chapter);
+            let maxOrdinal = 0;
+            for (const row of existing) if (isInt(row.ordinal)) maxOrdinal = Math.max(maxOrdinal, row.ordinal);
+            const next = [...existing];
+            for (const row of rows) {
+              maxOrdinal += 1;
+              next.push({
+                schema_version: 1,
+                kind: 'trigger-record',
+                id: pointKey(row.point) + ':' + row.event_slug,
+                chapter,
+                ordinal: maxOrdinal,
+                ...row,
+              });
+            }
+            const triggerFile = triggerLog.writeTriggerLog(bookRoot, chapter, next);
+            process.stdout.write('  觸發記錄：第' + chapter + '章 追加 ' + rows.length + ' 筆（' + triggerFile + '）\n');
+          }
+        }
         return 0;
       }
       if (sub === 'accept' || sub === 'reject') {
