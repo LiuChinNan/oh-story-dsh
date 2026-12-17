@@ -83,6 +83,8 @@ function isAdultTerm(trait) {
 const MANUSCRIPT_PATH_RE = /(^|\/)(chapters\/[^/]+\.md|manuscript\.md)$/;
 const EFFECT_PREFIXES = new Set(['trait', 'skill', 'relation']);
 const SCALAR_EFFECTS = new Set(['stress', 'health']);
+// 派系效果鍵：faction:<id>.influence。id 是追蹤條目用的派系鍵（也可與 catalog slug 相同）。
+const FACTION_EFFECT_FIELD = '.influence';
 const CONDITION_KEYS = new Set([
   'traits_any', 'traits_all', 'traits_none', 'skills_min', 'state_min', 'state_max', 'tracking', 'chapter_min', 'age_min', 'expr',
 ]);
@@ -692,6 +694,12 @@ function validateEffects(effects, catalog, where, errors) {
       if (!catalog.skillIds.has(name)) collect(errors, 'unknown-ref', where, '未知技能：' + name);
     } else if (kind === 'relation') {
       if (!name || !SLUG_RE.test(name)) collect(errors, 'schema', where, 'relation 目標必須是小寫 slug：' + name);
+    } else if (kind === 'faction') {
+      // 第一片只開 influence；其他派系欄位一律走未知效果錯誤路徑。
+      const factionTarget = key.slice('faction:'.length);
+      if (!factionTarget.endsWith(FACTION_EFFECT_FIELD) || !factionTarget.slice(0, -FACTION_EFFECT_FIELD.length)) {
+        collect(errors, 'unknown-effect', where, '派系效果目前只支援 faction:<id>.influence：' + key);
+      }
     } else if (kind === 'event') {
       if (!name || !ID_RE.test(name)) {
         collect(errors, 'schema', where, 'event 標籤必須是小寫 id：' + name);
@@ -2418,26 +2426,42 @@ function rollEffect(raw, rng) {
 
 /**
  * Apply the effects of locked volume events to personal state drafts.
- * Only explicit, author-chosen effects are applied: skills, traits, abilities,
- * scaled values, stress and health. Relations stay author-edited. Nothing is written here.
+ * Only explicit, author-chosen effects: skills, traits, abilities, scaled
+ * values, stress, health and faction influence. Relations stay author-edited.
+ * Nothing is written here.
+ * `tracking`（選用的第四參數或 options 物件）是巨集狀態的唯讀快照
+ * `{ factions, world }`（tracking_commit.loadState 的輸出形状）：派系效果只在其
+ * id 已存在時作用，改的是草稿副本， callers 的物件不動。回傳的
+ * `trackingPatch` 只含被碰到的段落（`{ faction_snapshots, world_snapshots }`），
+ * 由呼叫者（卷末交接）決定要不要寫盤；story-sim 自己永不寫 tracking 檔。
  * Besides the drafts, each applied slot that carries a `point` also yields one
  * trigger record: the resolved effects that were really applied, diffed per cast
- * member against that member's state before the slot. Slots without a point are
- * skipped, never guessed.
+ * member against that member's state before the slot（派系效果則以
+ * `factions.<id>.influence` 路徑併入同一個 resolved 陣列）。Slots without a point
+ * are skipped, never guessed.
  */
-function applyPlan(plan, catalog, people) {
+function applyPlan(plan, catalog, people, trackingInput = null) {
+  // 第四參數收两种形状：直接的 { factions, world }，或 { tracking } options 物件。
+  let tracking = null;
+  if (isObject(trackingInput)) {
+    if (trackingInput.tracking !== undefined) tracking = trackingInput.tracking;
+    else if (trackingInput.factions !== undefined || trackingInput.world !== undefined) tracking = trackingInput;
+  }
+  if (tracking !== null && !isObject(tracking)) tracking = null;
   const bySlug = new Map(people.map((person) => [person.character_slug, person]));
   const drafts = new Map();
   const changes = [];
   const warnings = [];
   const applied = new Set();
   const records = [];
+  // 派系草稿：只在被碰到的 id 上複製段落，永不改呼叫者的 tracking 物件。
+  const factionDrafts = new Map();
+  const hasFactionEffect = (effects) => Object.keys(effects).some((key) => splitEffectKey(key).kind === 'faction');
   for (const slot of plan.slots) {
     if (!slot.event_slug || slot.slot_status === 'empty' || slot.slot_status === 'applied') continue;
     const event = catalog.eventById.get(slot.event_slug);
     if (!event) continue;
     const cast = Array.isArray(slot.cast_slugs) ? slot.cast_slugs : [];
-    if (!cast.length) continue;
     const optionList = event.options || [];
     const optionId = slot.option_slug ?? (optionList.length === 1 ? optionList[0].id : null);
     const option = optionList.find((item) => item.id === optionId);
@@ -2446,7 +2470,30 @@ function applyPlan(plan, catalog, people) {
     }
     const effects = option ? option.effects || {} : {};
     if (Object.keys(effects).length) applied.add(slot.index);
+    if (!cast.length && !hasFactionEffect(effects)) continue;
     const slotRows = [];
+    const factionRows = [];
+    // 派系效果一次一格（與演員無關）：只改草稿副本，缺狀態就警告跳過，不憑空生派系。
+    for (const [key, raw] of Object.entries(effects)) {
+      if (splitEffectKey(key).kind !== 'faction') continue;
+      const factionId = key.slice('faction:'.length, key.length - FACTION_EFFECT_FIELD.length);
+      const where = 'slot ' + slot.index + ' faction ' + factionId;
+      const known = isObject(tracking) && isObject(tracking.factions) ? tracking.factions[factionId] : undefined;
+      if (!isObject(known)) {
+        warnings.push(where + '：沒有可套用的派閥狀態：' + factionId);
+        continue;
+      }
+      const rng = createRng((isInt(plan.seed) ? plan.seed : 1) + slot.index * 1009 + factionId.length * 31);
+      const roll = rollEffect(raw, rng);
+      if (!roll) { changes.push(where + '：' + key + ' 機率未命中'); continue; }
+      if (!factionDrafts.has(factionId)) factionDrafts.set(factionId, structuredClone(known));
+      const section = factionDrafts.get(factionId);
+      const before = isInt(section.influence) ? section.influence : 0;
+      const next = clampValue(roll.op === 'set' ? roll.amount : before + roll.amount, 0, 100);
+      section.influence = next;
+      changes.push(where + '：influence ' + before + ' → ' + next);
+      factionRows.push({ path: 'factions.' + factionId + FACTION_EFFECT_FIELD, before, after: next });
+    }
     for (const slug of cast) {
       if (!bySlug.has(slug)) throw new SimError('slot ' + slot.index + ' 的角色不存在：' + slug);
       if (!drafts.has(slug)) drafts.set(slug, structuredClone(bySlug.get(slug)));
@@ -2456,6 +2503,7 @@ function applyPlan(plan, catalog, people) {
       const rng = createRng((isInt(plan.seed) ? plan.seed : 1) + slot.index * 1009 + cast.indexOf(slug) * 7);
       for (const [key, raw] of Object.entries(effects)) {
         const { kind, name } = splitEffectKey(key);
+        if (kind === 'faction') continue; // 派系效果一次一格，已在演員迴圈外處理。
         const where = 'slot ' + slot.index + ' ' + slug;
         const roll = rollEffect(raw, rng);
         if (!roll) { changes.push(where + '：' + key + ' 機率未命中'); continue; }
@@ -2521,6 +2569,7 @@ function applyPlan(plan, catalog, people) {
         slotRows.push({ path: 'characters.' + slug + '.' + row.path, before: row.before ?? null, after: row.after ?? null });
       }
     }
+    for (const row of factionRows) slotRows.push(row);
     if (isObject(slot.point) && POINT_WHERE.includes(slot.point.where) && slotRows.length) {
       const point = POINT_WITH_ID.has(slot.point.where)
         ? { where: slot.point.where, id: slot.point.id }
@@ -2539,7 +2588,11 @@ function applyPlan(plan, catalog, people) {
       throw new SimError(slug + ' 套用後不合法，未寫入：\n' + formatReport(slug, report));
     }
   }
-  return { drafts, changes, warnings, applied, records };
+  // 交接用的 patch：只含被碰到的段落；world 在本切片恆為空。
+  const factionSnapshots = {};
+  for (const [factionId, section] of factionDrafts) factionSnapshots[factionId] = section;
+  const trackingPatch = { faction_snapshots: factionSnapshots, world_snapshots: {} };
+  return { drafts, changes, warnings, applied, records, trackingPatch };
 }
 
 function findSlot(plan, index) {
@@ -3374,7 +3427,7 @@ const USAGE = [
   '  node story-sim.js plan init --out <file> [--volume N] [--chapters N] [--chapter-start N] [--start-month N] [--events a,b] [--allow-outside]',
   '  node story-sim.js plan regen --file <file> [--keep 1,3,5] [--seed N] [--states <dir>] [--start-month N] [--allow-outside]',
   '  node story-sim.js plan edit --file <file> --slot N [--event id] [--month N] [--chapter N] [--cast a,b] [--option id] [--point where[:id]] [--allow-outside]',
-  '  node story-sim.js plan apply --file <file> --states <dir> [--dry-run] [--allow-outside]  # 附 point 的格子會追加觸發記錄到 tracking/records/',
+  '  node story-sim.js plan apply --file <file> --states <dir> [--dry-run] [--json] [--allow-outside]  # 附 point 的格子會追加觸發記錄到 tracking/records/；派系／世界觀只交 patch，不寫 tracking 檔',
   '  node story-sim.js plan accept --file <file> --slot N [--allow-outside]',
   '  node story-sim.js plan reject --file <file> --slot N --reason <text> [--allow-outside]',
   '  node story-sim.js plan brief --file <file> --states <dir>',
@@ -3747,11 +3800,41 @@ function main(argv) {
           process.stderr.write(formatReport('卷綱有錯誤，先修好再套用', report) + '\n');
           return 1;
         }
-        const result = applyPlan(plan, catalog, loadPeople(statesDir, catalog));
-        for (const line of result.changes) process.stdout.write('  ' + line + '\n');
-        for (const line of result.warnings) process.stdout.write('  WARN ' + line + '\n');
+        // 唯讀載入巨集狀態供派系效果使用；載不到就傳 null，走警告路徑。
+        // story-sim 在這條路徑永不寫 tracking 檔：tracking_commit 是唯一寫者。
+        const applyBookRoot = layoutLib.findBookRoot(statesDir) || statesDir;
+        let trackingState = null;
+        try {
+          trackingState = require('./tracking_commit.js').loadState(applyBookRoot);
+        } catch {
+          trackingState = null;
+        }
+        const result = applyPlan(plan, catalog, loadPeople(statesDir, catalog), trackingState);
+        const jsonDry = options.json && options.flags['dry-run'];
+        if (!jsonDry) {
+          for (const line of result.changes) process.stdout.write('  ' + line + '\n');
+          for (const line of result.warnings) process.stdout.write('  WARN ' + line + '\n');
+        }
+        const patchTouched = Object.keys(result.trackingPatch.faction_snapshots).length
+          + Object.keys(result.trackingPatch.world_snapshots).length;
+        if (jsonDry) {
+          const draftsObject = {};
+          for (const [slug, draft] of result.drafts) draftsObject[slug] = draft;
+          process.stdout.write(JSON.stringify({
+            dryRun: true,
+            updated: result.drafts.size,
+            appliedSlots: [...result.applied].sort((a, b) => a - b),
+            changes: result.changes,
+            warnings: result.warnings,
+            records: result.records,
+            tracking_patch: result.trackingPatch,
+            drafts: draftsObject,
+          }, null, 2) + '\n');
+          return 0;
+        }
         if (options.flags['dry-run']) {
           process.stdout.write('  dry-run：' + result.drafts.size + ' 個角色、' + result.applied.size + ' 格，未寫入\n');
+          if (patchTouched) process.stdout.write('  派系／世界觀變更（patch，不寫盤）：' + patchTouched + ' 段\n');
           return 0;
         }
         for (const [slug, draft] of result.drafts) {
@@ -3763,6 +3846,10 @@ function main(argv) {
         const after = savePlanChecked(file, plan, catalog);
         process.stdout.write('  已更新 ' + result.drafts.size + ' 個角色、' + result.applied.size
           + ' 格（' + after.errors.length + ' error(s), ' + after.warnings.length + ' warning(s)）\n');
+        if (patchTouched) {
+          // 只交 patch：寫 tracking 的權限在 tracking_commit，本指令不碰 tracking 檔。
+          process.stdout.write('  派系／世界觀變更（patch，不寫盤）：' + patchTouched + ' 段\n');
+        }
         if (result.records && result.records.length) {
           const bookRoot = layoutLib.findBookRoot(statesDir) || statesDir;
           const byChapter = new Map();

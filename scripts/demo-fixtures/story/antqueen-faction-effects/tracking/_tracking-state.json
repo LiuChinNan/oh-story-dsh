@@ -1,0 +1,42 @@
+{
+  "book_title": "蟻后 faction effects fixture",
+  "context": {
+    "active_character_names": [],
+    "continuity_risks": [],
+    "long_term_constraints": [
+      "所有親密角色一律年滿十八歲"
+    ],
+    "next_chapter_commitments": [],
+    "position": {
+      "scene": "校舍中庭",
+      "story_time": "第一天放學後",
+      "volume": "第一卷",
+      "volume_start_chapter": 1
+    },
+    "recent_chapters": [
+      {
+        "chapter": 1,
+        "summary": "演劇社在校園裡的發言權被壓了一頭"
+      }
+    ]
+  },
+  "imported_through_chapter": 0,
+  "last_committed_chapter": 1,
+  "manifest": [
+    {
+      "id": "白山実咲",
+      "kind": "tracking-character",
+      "path": "characters/白山実咲.json",
+      "sha256": "fceb796d2e8f3b39f11d13f3fb6726ff6bdd686ab8182994ae0891f664c4faf2"
+    },
+    {
+      "id": "演劇社",
+      "kind": "tracking-faction",
+      "path": "factions/演劇社.json",
+      "sha256": "4ac130d3ff6f77f21bee7f49fba14df88e62022154fdc16c41ac3638c04cab8d"
+    }
+  ],
+  "schema_version": 4,
+  "state_revision": 1,
+  "wordcount_records": {}
+}

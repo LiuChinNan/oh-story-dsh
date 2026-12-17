@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "kind": "events",
+  "events": [
+    {
+      "id": "evt-faction-shift",
+      "name": "派系表態",
+      "tags": [
+        "school"
+      ],
+      "weight": 5,
+      "options": [
+        {
+          "id": "press",
+          "name": "施壓",
+          "effects": {
+            "faction:演劇社.influence": 5
+          },
+          "outcome": "學生會当众施壓，演劇社的分量被抬高了一格。"
+        }
+      ]
+    },
+    {
+      "id": "evt-faction-claim",
+      "name": "派系表態（非法欄位）",
+      "tags": [
+        "school"
+      ],
+      "weight": 3,
+      "options": [
+        {
+          "id": "claim",
+          "name": "表態",
+          "effects": {
+            "faction:演劇社.stance": 1
+          },
+          "outcome": "社內第一次有人公開表態。"
+        }
+      ]
+    }
+  ]
+}

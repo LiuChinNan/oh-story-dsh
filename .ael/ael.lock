@@ -332,7 +332,7 @@
       "signatures": {
         "packages::knowledge::oh-story::skills::story-long-write::scripts::story-sim::applyPlan": {
           "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-          "signature_hash": "fab68d8486c8cfaaf0b89e691112a88e19164b7a4d3a342cf2a7c31c178384a5"
+          "signature_hash": "cb450a9640cf2b766d6791a905dabb77ed494ab53d65afa60365a381076d4e71"
         },
         "packages::knowledge::oh-story::skills::story-long-write::scripts::story-sim::deriveSettings": {
           "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",

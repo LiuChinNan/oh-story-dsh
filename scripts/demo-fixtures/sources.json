@@ -39,6 +39,14 @@
       "sourcePath": "蟻后的前夜",
       "localPath": "story/antqueen-beat-triggers",
       "trim": "合成的 beat／trigger fixture：帶觸發欄位的章卡與序列、固定 ordinal 的觸發日誌、beat map 與五段正文；不是正文刪節"
+    },
+    {
+      "kind": "story",
+      "repository": "../github.work.novel.antqueen_2029",
+      "commit": null,
+      "sourcePath": "蟻后的前夜",
+      "localPath": "story/antqueen-faction-effects",
+      "trim": "合成的派系效果 fixture：一個帶 influence 20 派系快照的 checkpoint、一份個人狀態、一個帶 faction:<id>.influence 效果的 overlay 事件、一章正文；不是正文刪節"
     }
   ]
 }
