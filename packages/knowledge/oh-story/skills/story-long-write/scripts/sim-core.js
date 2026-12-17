@@ -172,8 +172,34 @@ function diffFrames(before, after) {
   return out;
 }
 
-function covers(intentPath, diffPath) {
-  return diffPath === intentPath || diffPath.startsWith(intentPath + '.') || intentPath.startsWith(diffPath + '.');
+function setPath(root, path, value) {
+  const parts = path.split('.');
+  let holder = root;
+  for (let index = 0; index < parts.length - 1; index += 1) {
+    const key = parts[index];
+    if (!isObject(holder[key])) holder[key] = {};
+    holder = holder[key];
+  }
+  const leaf = parts[parts.length - 1];
+  if (value === undefined) delete holder[leaf];
+  else holder[leaf] = clone(value);
+}
+
+/** Apply one resolved diff to a copy of a values object; a missing `after` deletes. */
+function applyDiff(values, diff) {
+  if (!isObject(values)) throw new TypeError('values 必須是物件');
+  if (!Array.isArray(diff)) throw new TypeError('diff 必須是陣列');
+  const next = clone(values);
+  for (const row of diff) {
+    if (!isObject(row) || typeof row.path !== 'string' || row.path === '') {
+      throw new TypeError('每一列 diff 都要有非空 path');
+    }
+    setPath(next, row.path, row.after);
+  }
+  return next;
+}
+
+function covers(intentPath, diffPath) {  return diffPath === intentPath || diffPath.startsWith(intentPath + '.') || intentPath.startsWith(diffPath + '.');
 }
 
 /**
@@ -200,6 +226,7 @@ function matchIntent(diff, intents) {
 }
 
 module.exports = {
+  applyDiff,
   createFrame,
   diffFrames,
   foldFrame,

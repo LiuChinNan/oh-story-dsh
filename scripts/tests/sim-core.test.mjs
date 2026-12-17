@@ -51,8 +51,7 @@ describe("resolveTriggerOrder", () => {
   });
 });
 
-describe("frames", () => {
-  it("folds in ordinal order and records what ran", () => {
+describe("frames", () => {  it("folds in ordinal order and records what ran", () => {
     const checkpoint = sim.createFrame({ subject: "character:林晚", chapter: 3, values: { trust: 0 } });
     const rows = [
       { ordinal: 2, point: { where: "beat", id: "B2" }, trigger: { delta: 5 } },
@@ -85,5 +84,23 @@ describe("frames", () => {
     assert.deepEqual(result.matched, [{ path: "knowledge" }]);
     assert.deepEqual(result.missing, [{ path: "relation.周薄森" }]);
     assert.deepEqual(result.extra, [{ path: "rank.global", before: 5, after: 3 }]);
+  });
+});
+
+describe("applyDiff", () => {
+  it("applies resolved paths to a copy and leaves the source alone", () => {
+    const values = { trust: 2, nested: { goal: "找劍", tags: ["a"] }, gone: 1 };
+    const next = sim.applyDiff(values, [
+      { path: "trust", before: 2, after: 5 },
+      { path: "nested.goal", before: "找劍", after: "找到劍" },
+      { path: "nested.tags", before: ["a"], after: ["a", "b"] },
+      { path: "gone", before: 1, after: undefined },
+    ]);
+    assert.deepEqual(next, { trust: 5, nested: { goal: "找到劍", tags: ["a", "b"] } });
+    assert.deepEqual(values, { trust: 2, nested: { goal: "找劍", tags: ["a"] }, gone: 1 });
+  });
+
+  it("creates missing intermediate objects", () => {
+    assert.deepEqual(sim.applyDiff({}, [{ path: "a.b.c", after: 1 }]), { a: { b: { c: 1 } } });
   });
 });
