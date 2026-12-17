@@ -60,6 +60,8 @@ const path = require('node:path');
 const { readJsonFile } = require('./fs-safe.js');
 const { validate } = require('./json-schema.js');
 const layoutLib = require('./layout.js');
+const simCore = require('./sim-core.js');
+const triggerLog = require('./trigger_log.js');
 const trackingCommit = require('./tracking_commit.js');
 
 const CORE = JSON.parse(
@@ -438,6 +440,9 @@ function snapshotDocuments(project, options = {}) {
   validatePoint(options)
   const layout = layoutLib.resolveBookLayout(project)
   const state = trackingCommit.loadState(project)
+  if (options.phase === 'sequence-start' || options.phase === 'sequence-end') {
+    return sequenceSnapshotDocuments(project, options, state, layout)
+  }
   const chapter = options.chapter === undefined ? state.last_committed_chapter : options.chapter
   if (!Number.isInteger(chapter) || chapter < 1) throw new TypeError('chapter 必須是 >= 1 的整數（還沒有已提交的章就沒有快照）')
   const point = { ...options, chapter }
@@ -447,6 +452,161 @@ function snapshotDocuments(project, options = {}) {
     for (const name of fs.readdirSync(personalDir).filter((file) => file.endsWith('.json')).sort()) {
       const person = JSON.parse(fs.readFileSync(path.join(personalDir, name), 'utf8'))
       documents.push(projectCharacterSnapshot(person, point))
+    }
+  }
+  return documents
+}
+
+/** Find a sequence document by id in the outline directory; null when absent. */
+function resolveSequence(project, sequenceId) {
+  if (typeof sequenceId !== 'string' || sequenceId.trim() === '') return null
+  const dir = layoutLib.resolveBookLayout(project).dir('outline')
+  if (!fs.existsSync(dir)) return null
+  for (const name of fs.readdirSync(dir).sort()) {
+    if (!name.toLowerCase().endsWith('.json')) continue
+    let document
+    try {
+      document = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'))
+    } catch {
+      continue // 壞檔不擋別序列；找不到就是找不到。
+    }
+    if (isPlainObject(document) && document.kind === 'sequence' && document.id === sequenceId) return document
+  }
+  return null
+}
+
+/**
+ * The exact state frame at one sequence boundary, computed from the frozen
+ * trigger log（Approach A：checkpoint 是最終狀態，沿著日誌精確回退）。
+ * Returns { sequence, chapter, target, values }.
+ * chapter: min scene chapter for start, max for end; an explicit
+ * options.chapter must fall inside that range. target: just before the first
+ * record whose point falls inside the sequence's beats/scenes（進場邊界的
+ * chapter-enter／首景 scene-enter 屬於邊界本身，含在起點框架內），or ordinal
+ * 0 of the min chapter when nothing lands inside; end: the last record
+ * touching the sequence, or the max ordinal found. A missing or empty log
+ * inside the range is an explicit error, not a guess.
+ */
+function sequenceFrame(project, options = {}, state = undefined) {
+  const sequenceId = options.sequence_id
+  if (typeof sequenceId !== 'string' || sequenceId.trim() === '') {
+    throw new TypeError('sequence-start／sequence-end 需要 sequence_id')
+  }
+  const sequence = resolveSequence(project, sequenceId)
+  if (sequence === null) {
+    throw new Error('找不到序列「' + sequenceId + '」：outline/ 下沒有 kind=sequence、id 相符的文件；序列邊界不猜。')
+  }
+  const scenes = Array.isArray(sequence.scenes) ? sequence.scenes.filter(isPlainObject) : []
+  const chapters = scenes.map((scene) => scene.chapter).filter((c) => Number.isInteger(c) && c >= 1)
+  if (chapters.length === 0) {
+    throw new Error('序列「' + sequenceId + '」沒有帶有效章節的場景：無法決定快照章號。')
+  }
+  const firstChapter = Math.min(...chapters)
+  const lastChapter = Math.max(...chapters)
+  const chapter = options.phase === 'sequence-start' ? firstChapter : lastChapter
+  if (options.chapter !== undefined) {
+    if (!Number.isInteger(options.chapter) || options.chapter < firstChapter || options.chapter > lastChapter) {
+      throw new Error('--chapter ' + describe(options.chapter) + ' 不在序列「' + sequenceId + '」的章節範圍（第'
+        + firstChapter + '–' + lastChapter + '章）。')
+    }
+  }
+  const checkpoint = state === undefined ? trackingCommit.loadState(project) : state
+  const throughChapter = Number.isInteger(checkpoint.last_committed_chapter)
+    ? Math.max(lastChapter, checkpoint.last_committed_chapter)
+    : lastChapter
+  const records = []
+  for (let chapterNumber = firstChapter; chapterNumber <= throughChapter; chapterNumber += 1) {
+    for (const row of triggerLog.readTriggerLog(project, chapterNumber)) {
+      if (!isPlainObject(row)) continue
+      records.push({ ...row, chapter: Number.isInteger(row.chapter) ? row.chapter : chapterNumber })
+    }
+  }
+  if (!records.some((record) => record.chapter <= lastChapter)) {
+    throw new Error('第' + firstChapter + '–' + lastChapter + '章沒有觸發日誌（或日誌是空的）：序列「' + sequenceId
+      + '」的歷史框架無法從日誌重建。')
+  }
+  const sceneIds = new Set(scenes.map((scene) => scene.id).filter((id) => typeof id === 'string' && id))
+  const beatIds = new Set(scenes.flatMap((scene) => (Array.isArray(scene.beat_ids) ? scene.beat_ids : []))
+    .filter((id) => typeof id === 'string' && id))
+  const pointOf = (record) => (isPlainObject(record.point) ? record.point : {})
+  const touchesSequence = (record) => {
+    const point = pointOf(record)
+    return ((point.where === 'scene-enter' || point.where === 'scene-leave') && sceneIds.has(point.id))
+      || (point.where === 'beat' && beatIds.has(point.id))
+  }
+  const insideSequence = (record) => {
+    const point = pointOf(record)
+    return (point.where === 'scene-leave' && sceneIds.has(point.id)) || (point.where === 'beat' && beatIds.has(point.id))
+  }
+  const byPoint = (left, right) => (left.chapter - right.chapter)
+    || ((Number.isInteger(left.ordinal) ? left.ordinal : 0) - (Number.isInteger(right.ordinal) ? right.ordinal : 0))
+  let target
+  if (options.phase === 'sequence-start') {
+    const inner = records.filter(insideSequence).sort(byPoint)
+    target = inner.length > 0
+      ? { chapter: inner[0].chapter, ordinal: (Number.isInteger(inner[0].ordinal) ? inner[0].ordinal : 1) - 1 }
+      : { chapter: firstChapter, ordinal: 0 }
+  } else {
+    const touched = records.filter(touchesSequence).sort(byPoint)
+    if (touched.length > 0) {
+      const last = touched[touched.length - 1]
+      target = { chapter: last.chapter, ordinal: Number.isInteger(last.ordinal) ? last.ordinal : 0 }
+    } else {
+      const maxOrdinal = records.filter((record) => record.chapter === lastChapter)
+        .reduce((max, record) => Math.max(max, Number.isInteger(record.ordinal) ? record.ordinal : 0), 0)
+      target = { chapter: lastChapter, ordinal: maxOrdinal }
+    }
+  }
+  // Checkpoint 就是最終狀態：角色以 character_slug 為鍵，派系與世界用活狀態。
+  const checkpointValues = {
+    characters: {},
+    factions: isPlainObject(checkpoint.factions) ? checkpoint.factions : {},
+    world: isPlainObject(checkpoint.world) ? checkpoint.world : {},
+  }
+  const personalDir = path.join(layoutLib.resolveBookLayout(project).dir('tracking'), 'personal')
+  if (fs.existsSync(personalDir)) {
+    for (const name of fs.readdirSync(personalDir).filter((file) => file.endsWith('.json')).sort()) {
+      let person
+      try {
+        person = JSON.parse(fs.readFileSync(path.join(personalDir, name), 'utf8'))
+      } catch {
+        continue
+      }
+      if (isPlainObject(person) && typeof person.character_slug === 'string' && person.character_slug !== '') {
+        checkpointValues.characters[person.character_slug] = person
+      }
+    }
+  }
+  const values = simCore.frameAt(
+    {
+      values: checkpointValues,
+      chapter: Number.isInteger(checkpoint.last_committed_chapter) ? checkpoint.last_committed_chapter : lastChapter,
+    },
+    records,
+    target
+  )
+  return { sequence, chapter, target, values }
+}
+
+/** Subject snapshots at one sequence boundary, projected from the rewound frame. */
+function sequenceSnapshotDocuments(project, options, state, layout) {
+  const frame = sequenceFrame(project, options, state)
+  const point = { ...options, chapter: frame.chapter }
+  const documents = snapshotsForState(
+    {
+      factions: isPlainObject(frame.values.factions) ? frame.values.factions : {},
+      world: isPlainObject(frame.values.world) ? frame.values.world : {},
+    },
+    point
+  )
+  const personalDir = path.join(layout.dir('tracking'), 'personal')
+  if (fs.existsSync(personalDir)) {
+    for (const name of fs.readdirSync(personalDir).filter((file) => file.endsWith('.json')).sort()) {
+      const person = JSON.parse(fs.readFileSync(path.join(personalDir, name), 'utf8'))
+      const rewound = isPlainObject(frame.values.characters) && typeof person.character_slug === 'string'
+        ? frame.values.characters[person.character_slug]
+        : undefined
+      documents.push(projectCharacterSnapshot(isPlainObject(rewound) ? rewound : person, point))
     }
   }
   return documents
@@ -696,6 +856,8 @@ module.exports = {
   planSnapshots,
   projectCharacterSnapshot,
   projectSubjectSnapshot,
+  resolveSequence,
+  sequenceFrame,
   snapshotsForState,
   snapshotDocuments,
   snapshotPath,

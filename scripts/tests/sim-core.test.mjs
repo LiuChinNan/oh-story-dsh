@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { describe, it } from "node:test";
@@ -109,5 +110,42 @@ describe("applyDiff", () => {
 
   it("creates missing intermediate objects", () => {
     assert.deepEqual(sim.applyDiff({}, [{ path: "a.b.c", after: 1 }]), { a: { b: { c: 1 } } });
+  });
+});
+
+// fixture 的冻结日誌：第 1 章 trust 0→1→2→3→4，ordinal 1..4。
+const fixtureLog = JSON.parse(
+  readFileSync(resolve("scripts/demo-fixtures/story/antqueen-beat-triggers/tracking/records/ch-001.triggers.json"), "utf8")
+);
+const fixtureRecords = fixtureLog.records.map((record) => ({ chapter: fixtureLog.chapter, ...record }));
+const trustOf = (values) => values.characters["淺倉悠真"].trust;
+
+describe("rewindFrame / frameAt", () => {
+  it("rewinds a chapter-1 checkpoint of trust 4 back through the frozen records", () => {
+    const checkpointValues = { characters: { 淺倉悠真: { trust: 4 } } };
+    // 回到 B1（ordinal 3）之前：只回退 ordinal 4 與 3。
+    assert.equal(trustOf(sim.rewindFrame(checkpointValues, fixtureRecords, { chapter: 1, ordinal: 2 })), 2);
+    // 回到 B1 結束：只回退 ordinal 4。
+    assert.equal(trustOf(sim.rewindFrame(checkpointValues, fixtureRecords, { chapter: 1, ordinal: 3 })), 3);
+    // 原物件不被改动。
+    assert.equal(trustOf(checkpointValues), 4);
+  });
+
+  it("frameAt returns the checkpoint at its end and rewinds inside", () => {
+    const checkpoint = { values: { characters: { 淺倉悠真: { trust: 4 } } }, chapter: 1 };
+    assert.equal(trustOf(sim.frameAt(checkpoint, fixtureRecords, { chapter: 1, ordinal: 4 })), 4);
+    assert.equal(trustOf(sim.frameAt(checkpoint, fixtureRecords, { chapter: 1, ordinal: 2 })), 2);
+  });
+
+  it("frameAt folds forward for a target beyond the checkpoint chapter", () => {
+    const checkpoint = { values: { characters: { 淺倉悠真: { trust: 0 } } }, chapter: 0 };
+    assert.equal(trustOf(sim.frameAt(checkpoint, fixtureRecords, { chapter: 1, ordinal: 4 })), 4);
+    assert.equal(trustOf(sim.frameAt(checkpoint, fixtureRecords, { chapter: 1, ordinal: 1 })), 1);
+  });
+
+  it("rejects malformed targets and records", () => {
+    assert.throws(() => sim.rewindFrame({}, [], { chapter: 1 }), TypeError);
+    assert.throws(() => sim.rewindFrame({}, [{ ordinal: 1 }], { chapter: 1, ordinal: 0 }), TypeError);
+    assert.throws(() => sim.frameAt({ values: {} }, [], { chapter: 1, ordinal: "x" }), TypeError);
   });
 });

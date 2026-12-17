@@ -204,6 +204,76 @@ function applyDiff(values, diff) {
   return next;
 }
 
+function comparePointOrder(left, right) {
+  return left.chapter !== right.chapter ? left.chapter - right.chapter : left.ordinal - right.ordinal;
+}
+
+function requireTargetPoint(target) {
+  if (!isObject(target) || !Number.isInteger(target.chapter) || target.chapter < 0
+    || !Number.isInteger(target.ordinal) || target.ordinal < 0) {
+    throw new TypeError('target 必須是 { chapter, ordinal }，兩者都是 >= 0 的整數，收到：' + JSON.stringify(target));
+  }
+  return { chapter: target.chapter, ordinal: target.ordinal };
+}
+
+function orderedRecords(records, where = 'records') {
+  return listOf(records, where)
+    .map((record, index) => {
+      if (!isObject(record) || !Number.isInteger(record.chapter) || !Number.isInteger(record.ordinal)) {
+        throw new TypeError(where + '[' + index + '] 需要整數 chapter 與 ordinal');
+      }
+      return record;
+    })
+    .sort((left, right) => comparePointOrder(left, right));
+}
+
+/**
+ * Rewind a values object to just after `target` by replaying the frozen
+ * trigger records backwards: every record after (chapter, ordinal) = target
+ * sets its resolved paths back to the row's `before` (a missing `before`
+ * deletes the path). Returns a new object; nothing is mutated.
+ */
+function rewindFrame(values, records, target) {
+  if (!isObject(values)) throw new TypeError('values 必須是物件');
+  const point = requireTargetPoint(target);
+  const ordered = orderedRecords(records);
+  const next = clone(values);
+  for (let index = ordered.length - 1; index >= 0; index -= 1) {
+    if (comparePointOrder(ordered[index], point) <= 0) break;
+    for (const row of [...listOf(ordered[index].resolved, 'record.resolved')].reverse()) {
+      if (!isObject(row) || typeof row.path !== 'string' || row.path === '') {
+        throw new TypeError('每一列 resolved 都要有非空 path');
+      }
+      setPath(next, row.path, row.before);
+    }
+  }
+  return next;
+}
+
+/**
+ * The exact values at one (chapter, ordinal) point. `checkpoint` is
+ * `{ values, chapter }` holding the final state of the last committed
+ * chapter. A target before or inside the checkpoint rewinds records after
+ * it; a target beyond the checkpoint chapter folds forward with applyDiff.
+ */
+function frameAt(checkpoint, records, target) {
+  if (!isObject(checkpoint) || !isObject(checkpoint.values) || !Number.isInteger(checkpoint.chapter)) {
+    throw new TypeError('checkpoint 必須是 { values, chapter }，chapter 是整數');
+  }
+  const point = requireTargetPoint(target);
+  const ordered = orderedRecords(records);
+  if (comparePointOrder(point, { chapter: checkpoint.chapter, ordinal: Number.MAX_SAFE_INTEGER }) <= 0) {
+    return rewindFrame(checkpoint.values, ordered, point);
+  }
+  let values = clone(checkpoint.values);
+  for (const record of ordered) {
+    if (record.chapter <= checkpoint.chapter) continue; // 已折進 checkpoint
+    if (comparePointOrder(record, point) > 0) break;
+    values = applyDiff(values, listOf(record.resolved, 'record.resolved'));
+  }
+  return values;
+}
+
 function covers(intentPath, diffPath) {  return diffPath === intentPath || diffPath.startsWith(intentPath + '.') || intentPath.startsWith(diffPath + '.');
 }
 
@@ -235,7 +305,9 @@ module.exports = {
   createFrame,
   diffFrames,
   foldFrame,
+  frameAt,
   matchIntent,
   pointKey,
   resolveTriggerOrder,
+  rewindFrame,
 };
