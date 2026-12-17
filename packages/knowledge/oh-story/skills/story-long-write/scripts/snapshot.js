@@ -433,7 +433,8 @@ function validatePoint({ phase, sequence_id, beat_id } = {}) {
  * return their rows. Characters come from tracking/personal; factions and
  * world from the checkpoint plus entry files.
  */
-function buildSnapshots(project, options = {}) {
+/** Every subject snapshot document for one point, without touching disk. */
+function snapshotDocuments(project, options = {}) {
   validatePoint(options)
   const layout = layoutLib.resolveBookLayout(project)
   const state = trackingCommit.loadState(project)
@@ -448,13 +449,38 @@ function buildSnapshots(project, options = {}) {
       documents.push(projectCharacterSnapshot(person, point))
     }
   }
-  return documents.map((document) => ({ subject: document.subject, phase: document.phase, path: writeSnapshot(project, document) }))
+  return documents
+}
+
+/** Build and write every snapshot of one point. */
+function buildSnapshots(project, options = {}) {
+  return snapshotDocuments(project, options)
+    .map((document) => ({ subject: document.subject, phase: document.phase, path: writeSnapshot(project, document) }))
+}
+
+/**
+ * Compare the would-be snapshots with the work cache. Read-only:
+ * action is create, update or unchanged, so a stale cache is visible.
+ */
+function planSnapshots(project, options = {}) {
+  return snapshotDocuments(project, options).map((document) => {
+    const file = snapshotPath(project, document)
+    const text = JSON.stringify(document, null, 2) + '\n'
+    let action = 'create'
+    try {
+      action = fs.readFileSync(file, 'utf8') === text ? 'unchanged' : 'update'
+    } catch {
+      // absent -> create
+    }
+    return { subject: document.subject, phase: document.phase, path: file, action }
+  })
 }
 
 // --- CLI -------------------------------------------------------------------------
 const USAGE = [
   '用法：node snapshot.js project --file <state.json> --volume <N> [--chapter <N>] [--phase <point>] [--sequence <id>] [--beat <id>] [--review <ledger.json>] [--json]',
   '      node snapshot.js build --book <dir> --volume <N> --phase <point> [--chapter <N>] [--sequence <id>] [--beat <id>] [--json]',
+  '      node snapshot.js check --book <dir> --volume <N> --phase <point> [--chapter <N>] [--sequence <id>] [--beat <id>] [--json]',
   '',
   'build：從追蹤 checkpoint 與條目檔建立本點的所有 subject 快照，寫入 .story/work/snapshots（可重建的快取）。',
   '  --book      書目錄（必填）',
@@ -476,7 +502,7 @@ const USAGE = [
   '結束碼：0 成功，1 讀取或輸入錯誤，2 參數錯誤。',
 ].join('\n')
 
-const COMMANDS = ['project', 'build']
+const COMMANDS = ['project', 'build', 'check']
 const VALUE_FLAGS = ['book', 'file', 'volume', 'chapter', 'review', 'phase', 'sequence', 'beat']
 
 /**
@@ -534,7 +560,7 @@ function parseArgs(argv) {
 
 function missingRequired(options) {
   const problems = []
-  if (options.command === 'build') {
+  if (options.command === 'build' || options.command === 'check') {
     for (const name of ['book', 'volume', 'phase']) {
       if (!options[name]) problems.push('必填參數缺失：--' + name)
     }
@@ -591,6 +617,28 @@ function main(argv) {
     return 0
   }
 
+  if (options.command === 'check') {
+    let rows
+    try {
+      rows = planSnapshots(options.book, {
+        volume: integerFlag(options.volume, 'volume'),
+        phase: options.phase,
+        chapter: options.chapter === undefined ? undefined : integerFlag(options.chapter, 'chapter'),
+        sequence_id: options.sequence,
+        beat_id: options.beat,
+      })
+    } catch (error) {
+      process.stderr.write((error && error.message ? error.message : String(error)) + '\n')
+      return 1
+    }
+    if (options.json) {
+      process.stdout.write(JSON.stringify(rows, null, 2) + '\n')
+    } else {
+      for (const row of rows) process.stdout.write(row.action + '  ' + row.subject + '  ' + row.phase + '  ' + row.path + '\n')
+    }
+    return rows.some((row) => row.action !== 'unchanged') ? 1 : 0
+  }
+
   let state
   try {
     state = readJsonFile(options.file, '狀態檔')
@@ -645,9 +693,11 @@ module.exports = {
   SCALAR_FIELDS,
   buildSnapshots,
   parseArgs,
+  planSnapshots,
   projectCharacterSnapshot,
   projectSubjectSnapshot,
   snapshotsForState,
+  snapshotDocuments,
   snapshotPath,
   validatePoint,
   writeSnapshot,

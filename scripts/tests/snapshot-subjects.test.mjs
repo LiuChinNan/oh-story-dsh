@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -190,6 +190,35 @@ describe("snapshot build", () => {
       assert.equal(rows[0].subject, "character:asakura-yuma");
       assert.ok(rows[0].path.endsWith("v001-chapter-end-ch007.json"));
       assert.ok(existsSync(rows[0].path));
+    } finally {
+      rmSync(book, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("snapshot plan", () => {
+  it("reports create, unchanged and update against the work cache", () => {
+    const book = mkdtempSync(join(tmpdir(), "snapshot-plan-"));
+    try {
+      trackingCommit.initialize(book, trackingInitDocument());
+      const personal = join(book, "tracking/personal");
+      mkdirSync(personal, { recursive: true });
+      copyFileSync(
+        resolve("scripts/demo-fixtures/story/antqueen-tracking-replay/tracking/personal/asakura-yuma.json"),
+        join(personal, "asakura-yuma.json")
+      );
+      const point = { volume: 1, phase: "chapter-end", chapter: 7 };
+      assert.deepEqual(snapshot.planSnapshots(book, point).map((row) => row.action), ["create"]);
+
+      snapshot.buildSnapshots(book, point);
+      assert.deepEqual(snapshot.planSnapshots(book, point).map((row) => row.action), ["unchanged"]);
+
+      const file = snapshot.planSnapshots(book, point)[0].path;
+      writeFileSync(file, "{}\n");
+      assert.deepEqual(snapshot.planSnapshots(book, point).map((row) => row.action), ["update"]);
+
+      rmSync(file);
+      assert.deepEqual(snapshot.planSnapshots(book, point).map((row) => row.action), ["create"]);
     } finally {
       rmSync(book, { recursive: true, force: true });
     }
