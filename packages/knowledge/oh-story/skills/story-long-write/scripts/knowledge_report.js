@@ -159,6 +159,30 @@ function buildReport(state, chapter, sources = {}) {
     });
   }
   characterKnowledge.sort((left, right) => compare(left.character, right.character));
+
+  const factionKnowledge = [];
+  if (state.factions !== undefined && !isObject(state.factions)) {
+    unresolved.push({ at: 'factions', reason: '不是物件', raw: textOf(state.factions) });
+  }
+  for (const [name, raw] of Object.entries(isObject(state.factions) ? state.factions : {})) {
+    if (!isObject(raw)) {
+      unresolved.push({ at: `factions.${name}`, reason: '不是物件', raw: textOf(raw) });
+      continue;
+    }
+    const list = (key) => {
+      const values = [];
+      if (raw[key] !== undefined && !Array.isArray(raw[key])) {
+        unresolved.push({ at: `factions.${name}.${key}`, reason: '不是陣列', raw: textOf(raw[key]) });
+      }
+      (Array.isArray(raw[key]) ? raw[key] : []).forEach((item, index) => {
+        if (typeof item === 'string') values.push(item);
+        else unresolved.push({ at: `factions.${name}.${key}[${index}]`, reason: '不是文字', raw: textOf(item) });
+      });
+      return values;
+    };
+    factionKnowledge.push({ faction: name, stance: list('stance'), secrets: list('secrets') });
+  }
+  factionKnowledge.sort((left, right) => compare(left.faction, right.faction));
   unresolved.sort((left, right) => compare(left.at, right.at) || compare(left.reason, right.reason));
 
   return {
@@ -167,6 +191,7 @@ function buildReport(state, chapter, sources = {}) {
     chapter,
     facts,
     character_knowledge: characterKnowledge,
+    faction_knowledge: factionKnowledge,
     reader: { known, hidden },
     unresolved,
   };

@@ -184,6 +184,15 @@ describe("knowledge report", () => {
     assert.equal(first.stdout, second.stdout);
   }));
 
+  it("includes faction stance and secrets", () => withBook(state({
+    factions: { 演劇社: { stance: ["對學生會：觀望"], secrets: ["暗中借場地"] } },
+  }), (book) => {
+    const { report } = reportOf(book, ["--chapter", "3"]);
+    assert.deepEqual(report.faction_knowledge, [
+      { faction: "演劇社", stance: ["對學生會：觀望"], secrets: ["暗中借場地"] },
+    ]);
+  }));
+
   it("includes world facts with their reveal status", () => withBook(state({
     world: {
       校園: {

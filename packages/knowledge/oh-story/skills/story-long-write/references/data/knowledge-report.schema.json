@@ -11,6 +11,7 @@
     "chapter",
     "facts",
     "character_knowledge",
+    "faction_knowledge",
     "reader",
     "unresolved"
   ],
@@ -52,6 +53,13 @@
         "$ref": "#/$defs/KnowledgeReport.CharacterKnowledge"
       },
       "description": "每個角色的目前認知快照。"
+    },
+    "faction_knowledge": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/KnowledgeReport.FactionKnowledge"
+      },
+      "description": "每個派閥目前的立場與持有的祕密。"
     }
   },
   "$defs": {
@@ -170,6 +178,35 @@
         "statement": {
           "type": "string",
           "description": "讀者視角的描述原文。"
+        }
+      }
+    },
+    "KnowledgeReport.FactionKnowledge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "faction",
+        "stance",
+        "secrets"
+      ],
+      "properties": {
+        "faction": {
+          "type": "string",
+          "description": "派閥 id，與 tracking/factions 的條目同名。"
+        },
+        "stance": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "目前的立場，一句一個對象。"
+        },
+        "secrets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "派閥持有、尚未公開的事實。"
         }
       }
     },
