@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "F015",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "筑波丈夫排不到病房",
+    "opened_at": {
+      "chapter": 9
+    },
+    "due": null,
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "中",
+    "updated_at": {
+      "chapter": 9
+    }
+  }
+}

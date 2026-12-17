@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "F009",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "実咲的第一次觸發：她自己也不知道那是什麼",
+    "opened_at": {
+      "chapter": 3
+    },
+    "due": null,
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "高",
+    "updated_at": {
+      "chapter": 3
+    }
+  }
+}

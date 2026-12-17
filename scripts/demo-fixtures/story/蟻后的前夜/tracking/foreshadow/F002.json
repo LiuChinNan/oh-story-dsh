@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "F002",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "冴子的風紀台帳第一筆",
+    "opened_at": {
+      "chapter": 1
+    },
+    "due": null,
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "中",
+    "updated_at": {
+      "chapter": 1
+    }
+  }
+}

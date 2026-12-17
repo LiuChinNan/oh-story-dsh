@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-event",
+  "id": "E019",
+  "origin": "tracking-commit",
+  "sections": {
+    "at": {
+      "chapter": 10,
+      "story_time": "五月上旬"
+    },
+    "participants": [
+      "character:淺倉悠真",
+      "character:白山実咲",
+      "character:江戸冴子"
+    ],
+    "fact": "典禮上學姐的破口、実咲的課本、後台技師",
+    "reader": {
+      "reveal_status": "hidden",
+      "reveal_chapter": null,
+      "belief": "讀者看見全校共同承認卻沒人敢說"
+    },
+    "updated_at": {
+      "chapter": 10
+    }
+  }
+}

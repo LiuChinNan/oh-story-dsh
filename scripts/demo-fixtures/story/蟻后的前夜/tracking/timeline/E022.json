@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-event",
+  "id": "E022",
+  "origin": "tracking-commit",
+  "sections": {
+    "at": {
+      "chapter": 13,
+      "story_time": "五月下旬夜"
+    },
+    "participants": [
+      "character:淺倉悠真"
+    ],
+    "fact": "美容師在洗髮椅與吹整之間替他做完",
+    "reader": {
+      "reveal_status": "hidden",
+      "reveal_chapter": null,
+      "belief": "讀者看見路人在工作崗位上"
+    },
+    "updated_at": {
+      "chapter": 13
+    }
+  }
+}

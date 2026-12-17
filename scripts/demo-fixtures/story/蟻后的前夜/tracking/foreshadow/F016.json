@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "F016",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "実咲開始管他看誰",
+    "opened_at": {
+      "chapter": 10
+    },
+    "due": null,
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "中",
+    "updated_at": {
+      "chapter": 10
+    }
+  }
+}

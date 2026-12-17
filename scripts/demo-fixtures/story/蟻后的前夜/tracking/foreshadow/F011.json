@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "F011",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "胶帶會不會溶（紙膠防線的極限）",
+    "opened_at": {
+      "chapter": 5
+    },
+    "due": null,
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "中",
+    "updated_at": {
+      "chapter": 5
+    }
+  }
+}

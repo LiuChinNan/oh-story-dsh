@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "F014",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "紙條的句點戳破一個洞",
+    "opened_at": {
+      "chapter": 8
+    },
+    "due": null,
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "低",
+    "updated_at": {
+      "chapter": 8
+    }
+  }
+}
