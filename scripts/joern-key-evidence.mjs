@@ -2,7 +2,7 @@
 /* global process */
 
 // Matches Joern string literals from the two CPGs against the keys registered in
-// scripts/data-md-keys.json and writes scripts/joern-key-evidence.json.
+// scripts/md-key-aliases.json and writes scripts/joern-key-evidence.json.
 //
 // Joern only understands code. Markdown prose sites stay in the key register (grep-based);
 // this file is the separate code evidence: per key, the exact string-literal sites in the
