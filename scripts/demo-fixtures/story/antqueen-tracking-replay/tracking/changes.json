@@ -4,21 +4,21 @@
   "changes": [
     {
       "chapter": 8,
-      "character_slug": "asakura-yuma",
+      "character_id": "d14a0345d6a41c15",
       "state_action": "set",
       "entry": { "kind": "skill", "target_slug": "japanese", "level": 2, "since_chapter": 8 },
       "reason": "第 008 章第一次當眾唱歌"
     },
     {
       "chapter": 9,
-      "character_slug": "asakura-yuma",
+      "character_id": "d14a0345d6a41c15",
       "state_action": "add",
       "entry": { "kind": "skill", "target_slug": "charm", "level": 1, "since_chapter": 9 },
       "reason": "第 009 章學會開口"
     },
     {
       "chapter": 12,
-      "character_slug": "asakura-yuma",
+      "character_id": "d14a0345d6a41c15",
       "state_action": "remove",
       "kind": "skill",
       "entry_slug": "martial",

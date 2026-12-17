@@ -16,7 +16,7 @@ Phase 2（done）：`Character.State` 新增必填 `character_id`（XTagId）。
 
 Phase 3（done）：`Relation.target_character_slug` 改成 `target_character_id`（XTagId）；story-sim 的關係驗證與 snapshot 的 `subject`／`from`／`to` 都改用 id。
 
-Phase 4：`Character.Delta.character_slug` 與 replay changes 改成 `character_id`；`migrate-keys` 轉換舊名。
+Phase 4（done）：`Character.Delta.character_slug` 與 replay changes 改成 `character_id`；replay 以 id 建索引，報告仍顯示 slug。舊 change 文件的 slug 值不再被讀取，需以名冊改寫成 id（不保留相容）。
 
 Phase 5：建立 `scripts/demo-fixtures/story/antqueen-modules/`：從來源書取一份 bounded 子集（`.story/config.json`、settings 的 JSON 子集、第 1 卷大綱與章卡、現行 tracking JSON、兩章正文），不含 `正文.old`、`追踪.old`、`.story/work`、`.story/proposals`、`outline/.old`。
 

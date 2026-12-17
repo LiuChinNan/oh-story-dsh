@@ -3051,7 +3051,7 @@ function replayChanges(people, changeDoc, catalog) {
   if (!isObject(changeDoc) || !Array.isArray(changeDoc.changes)) {
     throw new SimError('變更文件必須是物件且有 changes 陣列');
   }
-  const bySlug = new Map(people.map((person) => [person.character_slug, person]));
+  const byId = new Map(people.map((person) => [person.character_id, person]));
   const drafts = new Map();
   const lines = [];
   const warnings = [];
@@ -3061,13 +3061,14 @@ function replayChanges(people, changeDoc, catalog) {
   for (const { change } of ordered) {
     if (!isObject(change)) throw new SimError('每一筆變更都必須是物件');
     if (!isInt(change.chapter) || change.chapter < 1) throw new SimError('chapter 必須是 >= 1 的整數');
-    if (typeof change.character_slug !== 'string' || !bySlug.has(change.character_slug)) {
-      throw new SimError('未知角色：' + change.character_slug);
+    if (typeof change.character_id !== 'string' || !byId.has(change.character_id)) {
+      throw new SimError('未知角色：' + change.character_id);
     }
     if (!CHANGE_ACTIONS.has(change.state_action)) throw new SimError('action 必須是 add、set 或 remove');
-    if (!drafts.has(change.character_slug)) drafts.set(change.character_slug, structuredClone(bySlug.get(change.character_slug)));
-    const person = drafts.get(change.character_slug);
-    const where = change.character_slug + ' 第' + change.chapter + '章';
+    const origin = byId.get(change.character_id);
+    if (!drafts.has(change.character_id)) drafts.set(change.character_id, structuredClone(origin));
+    const person = drafts.get(change.character_id);
+    const where = origin.character_slug + ' 第' + change.chapter + '章';
     if (change.state_action === 'remove') {
       // 條目的身分是 target（skill 是 target_slug、trait 是 trait_slug），不是不存在的 entry.id。
       const target = change.entry_slug ?? change.id;
@@ -3093,7 +3094,7 @@ function replayChanges(people, changeDoc, catalog) {
     }
     const report = validatePersonState(person, catalog);
     if (report.errors.length) {
-      throw new SimError(where + ' 重播後不合法，未寫入：\n' + formatReport(change.character_slug, report));
+      throw new SimError(where + ' 重播後不合法，未寫入：\n' + formatReport(origin.character_slug, report));
     }
   }
   return { drafts, lines, warnings };
@@ -3109,7 +3110,7 @@ function snapshotPerson(person, changeDoc, chapter, catalog) {
   const changes = Array.isArray(changeDoc?.changes) ? changeDoc.changes : [];
   const upTo = changes.filter((change) => isInt(change?.chapter) && change.chapter <= chapter);
   const replay = replayChanges([structuredClone(person)], { changes: upTo }, catalog);
-  const value = replay.drafts.get(person.character_slug) ?? structuredClone(person);
+  const value = replay.drafts.get(person.character_id) ?? structuredClone(person);
   const age = isInt(value.age) ? value.age : person.age;
   return {
     ...value,
@@ -3123,10 +3124,10 @@ function snapshotPerson(person, changeDoc, chapter, catalog) {
 /** Field-level highlight of a replayed change set, including rank movement. */
 function previewChanges(people, changeDoc, catalog) {
   const replay = replayChanges(people, changeDoc, catalog);
-  const bySlug = new Map(people.map((person) => [person.character_slug, person]));
+  const byId = new Map(people.map((person) => [person.character_id, person]));
   const rows = [];
-  for (const [slug, draft] of replay.drafts) {
-    const disk = bySlug.get(slug);
+  for (const [id, draft] of replay.drafts) {
+    const disk = byId.get(id);
     const changes = diffPerson(disk, draft).map((item) => {
       const pick = (entry) => (isObject(entry) ? (entry.level ?? entry.amount ?? entry.id ?? null) : entry);
       const before = pick(item.disk);
@@ -3137,7 +3138,7 @@ function previewChanges(people, changeDoc, catalog) {
     const beforeRank = personRank(disk, catalog);
     const afterRank = personRank(draft, catalog);
     rows.push({
-      character: slug,
+      character: disk.character_slug,
       changes,
       rank: { before: beforeRank.global, after: afterRank.global, inversions: afterRank.inversions },
     });
@@ -3225,10 +3226,10 @@ function reconcileBook(book, catalog) {
   }
   const replayed = replayChanges(people, { changes }, catalog);
   const drift = [];
-  for (const [slug, draft] of replayed.drafts) {
-    const disk = people.find((person) => person.character_slug === slug);
+  for (const [id, draft] of replayed.drafts) {
+    const disk = people.find((person) => person.character_id === id);
     const items = diffPerson(disk, draft);
-    if (items.length) drift.push({ character: slug, drift: items });
+    if (items.length) drift.push({ character: disk.character_slug, drift: items });
   }
   return {
     schema: 'story-sim/v1',

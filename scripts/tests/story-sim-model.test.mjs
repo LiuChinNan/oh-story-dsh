@@ -19,6 +19,7 @@ function runSim(args, cwd) {
 }
 
 const catalog = sim.loadCatalog();
+const HERO_ID = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero", name: "主角" }).character_id;
 const dataDir = join(scripts, "..", "references", "data", "story-sim");
 const characterStateSchema = require(join(dataDir, "character-state.schema.json"));
 const universalSchema = require(join(dataDir, "..", "core.schema.json"));
@@ -1182,7 +1183,7 @@ describe("story-sim faction rank", () => {
 describe("story-sim preview", () => {
   it("highlights field changes and rank movement without writing", () => {
     const person = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero" });
-    const doc = { changes: [{ chapter: 1, character_slug: "hero", state_action: "set", entry: { kind: "faction-role", target_id: catalog.factions[0].id, role: "leader" } }] };
+    const doc = { changes: [{ chapter: 1, character_id: HERO_ID, state_action: "set", entry: { kind: "faction-role", target_id: catalog.factions[0].id, role: "leader" } }] };
     const result = sim.previewChanges([person], doc, catalog);
     assert.equal(result.rows.length, 1);
     assert.ok(result.rows[0].changes.some((item) => item.field.startsWith("dynamic_traits.")));
@@ -1195,8 +1196,8 @@ describe("story-sim snapshot", () => {
   it("projects a character to a chapter without mutating the base", () => {
     const person = sim.generateNpc(catalog, { seed: 7, age: 17, slug: "hero" });
     const doc = { changes: [
-      { chapter: 1, character_slug: "hero", state_action: "add", entry: { kind: "skill", target_slug: "japanese", level: 1 } },
-      { chapter: 3, character_slug: "hero", state_action: "add", entry: { kind: "skill", target_slug: "resolve", level: 1 } },
+      { chapter: 1, character_id: HERO_ID, state_action: "add", entry: { kind: "skill", target_slug: "japanese", level: 1 } },
+      { chapter: 3, character_id: HERO_ID, state_action: "add", entry: { kind: "skill", target_slug: "resolve", level: 1 } },
     ] };
     const snap3 = sim.snapshotPerson(person, doc, 3, catalog);
     assert.equal(snap3.chapter, 3);
@@ -1615,10 +1616,10 @@ describe("story-sim replay", () => {
     schema_version: 1,
     kind: "state-changes",
     changes: [
-      { chapter: 3, character_slug: "hero", state_action: "add", entry: { kind: "skill", target_slug: "japanese", level: 1, since_chapter: 3 } },
-      { chapter: 8, character_slug: "hero", state_action: "set", entry: { kind: "skill", target_slug: "japanese", level: 2, since_chapter: 8 } },
-      { chapter: 9, character_slug: "hero", state_action: "add", entry: { kind: "condition", target_slug: "wounded", severity: 2, since_chapter: 9 } },
-      { chapter: 10, character_slug: "hero", state_action: "remove", kind: "condition", target_slug: "wounded" },
+      { chapter: 3, character_id: HERO_ID, state_action: "add", entry: { kind: "skill", target_slug: "japanese", level: 1, since_chapter: 3 } },
+      { chapter: 8, character_id: HERO_ID, state_action: "set", entry: { kind: "skill", target_slug: "japanese", level: 2, since_chapter: 8 } },
+      { chapter: 9, character_id: HERO_ID, state_action: "add", entry: { kind: "condition", target_slug: "wounded", severity: 2, since_chapter: 9 } },
+      { chapter: 10, character_id: HERO_ID, state_action: "remove", kind: "condition", target_slug: "wounded" },
     ],
   });
 
@@ -1626,7 +1627,7 @@ describe("story-sim replay", () => {
     const doc = changes();
     doc.changes.reverse();
     const result = sim.replayChanges([hero()], doc, catalog);
-    const draft = result.drafts.get("hero");
+    const draft = result.drafts.get(HERO_ID);
     assert.equal(draft.dynamic_traits.find((entry) => entry.target_slug === "japanese").level, 2);
     assert.equal(draft.dynamic_traits.some((entry) => entry.id === "wounded"), false);
   });
@@ -1634,13 +1635,13 @@ describe("story-sim replay", () => {
   it("reports drift against the on-disk state", () => {
     const disk = hero();
     const result = sim.replayChanges([disk], changes(), catalog);
-    const drift = sim.diffPerson(disk, result.drafts.get("hero"));
+    const drift = sim.diffPerson(disk, result.drafts.get(HERO_ID));
     assert.ok(drift.some((item) => item.field.includes("japanese")));
   });
 
   it("rejects an unknown character", () => {
     const doc = changes();
-    doc.changes[0].character_slug = "nobody";
+    doc.changes[0].character_id = "9999999999999999";
     assert.throws(() => sim.replayChanges([hero()], doc, catalog), /未知角色/);
   });
 
@@ -1652,7 +1653,7 @@ describe("story-sim replay", () => {
 
   it("warns when removing something that is not there", () => {
     const doc = changes();
-    doc.changes = [{ chapter: 2, character_slug: "hero", state_action: "remove", kind: "condition", target_slug: "wounded" }];
+    doc.changes = [{ chapter: 2, character_id: HERO_ID, state_action: "remove", kind: "condition", target_slug: "wounded" }];
     const result = sim.replayChanges([hero()], doc, catalog);
     assert.ok(result.warnings.some((line) => /不存在/.test(line)));
   });
@@ -1917,7 +1918,7 @@ describe("story-sim reconcile", () => {
     const recordDir = join(root, "tracking", "records");
     mkdirSync(personal, { recursive: true });
     mkdirSync(recordDir, { recursive: true });
-    if (person) writeFileSync(join(personal, person.character_slug + ".json"), JSON.stringify(person, null, 2));
+    if (person) writeFileSync(join(personal, person.character_id + ".json"), JSON.stringify(person, null, 2));
     for (const [name, text] of Object.entries(records || {})) writeFileSync(join(recordDir, name), text);
     return root;
   }
@@ -1928,7 +1929,7 @@ describe("story-sim reconcile", () => {
     return npc;
   }
 
-  const change = { character_slug: "hero", state_action: "add", entry: trait };
+  const change = { character_id: HERO_ID, state_action: "add", entry: trait };
 
   it("reports no drift when a record replays onto the stored state", () => {
     const book = makeBook({ person: hero([trait]), records: { "ch-001.md": block({ changes: [change] }) } });
@@ -1995,10 +1996,10 @@ describe("story-sim reconcile", () => {
   it("rejects a change for an unknown character", () => {
     const book = makeBook({
       person: hero([]),
-      records: { "ch-001.md": block({ changes: [{ ...change, character_slug: "nobody" }] }) },
+      records: { "ch-001.md": block({ changes: [{ ...change, character_id: "9999999999999999" }] }) },
     });
     try {
-      assert.throws(() => sim.reconcileBook(book, catalog), /未知角色：nobody/);
+      assert.throws(() => sim.reconcileBook(book, catalog), /未知角色：9999999999999999/);
     } finally {
       rmSync(book, { recursive: true, force: true });
     }
@@ -2049,7 +2050,7 @@ describe("story-sim fetish trait", () => {
       npc.dynamic_traits = [];
       writeFileSync(join(personal, npc.character_id + ".json"), JSON.stringify(npc));
       writeFileSync(join(records, "ch-001.md"), "```changes\n" + JSON.stringify({
-        changes: [{ character_slug: "hero", state_action: "add", entry: { kind: "fetish", target_slug: "bondage", intensity: 40 } }],
+        changes: [{ character_id: HERO_ID, state_action: "add", entry: { kind: "fetish", target_slug: "bondage", intensity: 40 } }],
       }) + "\n```\n");
       const result = sim.reconcileBook(book, catalog);
       assert.equal(result.ok, false);

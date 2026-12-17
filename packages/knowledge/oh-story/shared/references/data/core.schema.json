@@ -4411,7 +4411,7 @@
       "type": "object",
       "required": [
         "chapter",
-        "character_slug",
+        "character_id",
         "state_action"
       ],
       "additionalProperties": false,
@@ -4435,9 +4435,9 @@
           "minLength": 1,
           "description": "為什麼變更，來自章節證據。"
         },
-        "character_slug": {
-          "$ref": "#/$defs/Slug",
-          "description": "角色 slug。"
+        "character_id": {
+          "$ref": "#/$defs/XTagId",
+          "description": "角色的 x-tag。"
         },
         "entry_slug": {
           "$ref": "#/$defs/Slug",
