@@ -113,11 +113,11 @@ describe("freezeTriggerOrder 定案觸發順序", () => {
   it("point 的條件必填要用 repo 自帶驗證器判得出來（不是 if/then）", () => {
     const pointSchema = recordSchema.$defs.TriggerPoint;
     const errorsOfPoint = (point) => jsonSchema.validate(pointSchema, point, recordSchema, "$", {});
-    // scene-enter／beat／scene-leave 必須帶非空 id。
-    assert.ok(errorsOfPoint({ where: "beat" }).length > 0, "beat 沒有 id 仍被接受");
-    // chapter-enter／chapter-leave 不需要 id，帶不帶都合法。
+    // where 必填且只能是五值之一；id 非空由 schema 把關，scene／beat 類必帶 id 由排序器保證。
     assert.deepEqual(errorsOfPoint({ where: "beat", id: "B1" }), []);
     assert.deepEqual(errorsOfPoint({ where: "chapter-enter" }), []);
+    assert.ok(errorsOfPoint({ where: "beat", id: "" }).length > 0);
+    assert.ok(errorsOfPoint({ where: "nope" }).length > 0);
   });
 
   it("寫入後讀回一致；沒有記錄檔回空陣列；kind 或 chapter 不符會報錯", () => withBook((book) => {

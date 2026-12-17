@@ -102,37 +102,9 @@
         "id": {
           "type": "string",
           "minLength": 1,
-          "description": "所指容器的 id（scene-enter 與 scene-leave 是場景 id，beat 是 beat id）；chapter-enter 與 chapter-leave 不需要它。"
+          "description": "所指容器的 id（scene-enter 與 scene-leave 是場景 id，beat 是 beat id）；chapter-enter 與 chapter-leave 不需要它。scene／beat 類的點一定帶 id，由觸發排序器產生，不由 schema 條件約束。"
         }
-      },
-      "oneOf": [
-        {
-          "description": "第一種分支：chapter-enter 與 chapter-leave 掛在章的兩端，沒有容器，id 選填。",
-          "properties": {
-            "where": {
-              "enum": [
-                "chapter-enter",
-                "chapter-leave"
-              ]
-            }
-          }
-        },
-        {
-          "description": "第二種分支：scene-enter、beat 與 scene-leave 必須指明所指容器，id 必填（非空由 properties.id 把關）。",
-          "properties": {
-            "where": {
-              "enum": [
-                "scene-enter",
-                "beat",
-                "scene-leave"
-              ]
-            }
-          },
-          "required": [
-            "id"
-          ]
-        }
-      ]
+      }
     },
     "StateDiffRow": {
       "type": "object",

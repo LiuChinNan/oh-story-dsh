@@ -14,6 +14,9 @@
       ".story/outline-notes/{剧情段编号}.md": [
         ".story/outline-notes/{剧情段编号}.md"
       ],
+      "4a. 採用並提交追蹤": [
+        "4a. 採用並提交追蹤"
+      ],
       "<!-- output to": [
         "<!-- output to"
       ],
@@ -3332,16 +3335,16 @@
       "note": "Joern reads code only: string literals from the CPGs are matched to registered keys and listed as codeUsages per key. It cannot read Markdown prose, so prose sites (definitions/references) are traced separately by literal grep and read line by line; the two kinds of evidence are kept apart"
     },
     "totals": {
-      "keys": 1096,
-      "definitions": 2190,
-      "references": 6310,
-      "orphans": 166,
+      "keys": 1097,
+      "definitions": 2191,
+      "references": 6352,
+      "orphans": 167,
       "codeUsages": 146,
       "byCategory": {
-        "skill": 990,
+        "skill": 994,
         "reference": 4253,
-        "data": 1831,
-        "script": 1426,
+        "data": 1848,
+        "script": 1448,
         "other": 0
       }
     },
@@ -3414,6 +3417,41 @@
             "match": "exact"
           }
         ]
+      },
+      "4a. 採用並提交追蹤": {
+        "spellings": [
+          "4a. 採用並提交追蹤"
+        ],
+        "definitions": [
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/SKILL.md",
+            "line": 52,
+            "kind": "field",
+            "raw": "4a. 採用並提交追蹤",
+            "path": "story-proposal:候選提案帳本 > 工作流程 > 4a. 採用並提交追蹤",
+            "valueClasses": [
+              "template"
+            ],
+            "types": []
+          }
+        ],
+        "references": [],
+        "categories": {
+          "skill": 1,
+          "reference": 0,
+          "data": 0,
+          "script": 0,
+          "other": 0
+        },
+        "orphanDefinition": true,
+        "paths": [
+          "story-proposal:候選提案帳本 > 工作流程 > 4a. 採用並提交追蹤"
+        ],
+        "valueClasses": [
+          "template"
+        ],
+        "types": [],
+        "codeUsages": []
       },
       "<!-- output to": {
         "spellings": [
@@ -4872,7 +4910,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/SKILL.md",
-            "line": 60,
+            "line": 61,
             "kind": "heading",
             "raw": "CLI",
             "path": "story-proposal:候選提案帳本 > cli",
@@ -5411,12 +5449,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 267,
+            "line": 320,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 285,
+            "line": 337,
             "category": "script"
           },
           {
@@ -5445,8 +5483,13 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/trigger_log.js",
+            "line": 11,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 141,
+            "line": 142,
             "category": "reference"
           },
           {
@@ -5456,7 +5499,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 955,
+            "line": 1116,
             "category": "script"
           },
           {
@@ -5859,7 +5902,7 @@
           "skill": 6,
           "reference": 7,
           "data": 1,
-          "script": 182,
+          "script": 183,
           "other": 0
         },
         "orphanDefinition": false,
@@ -6918,7 +6961,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 83,
+            "line": 84,
             "kind": "field",
             "raw": "Item",
             "path": "target-registry:提案的目標身分與節點對照 > 狀態 > item",
@@ -7051,17 +7094,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
@@ -7116,22 +7159,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 991,
+            "line": 1087,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 992,
+            "line": 1088,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 1842,
+            "line": 1964,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 1850,
+            "line": 1972,
             "category": "script"
           },
           {
@@ -7261,17 +7304,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
@@ -7396,17 +7439,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
@@ -7646,17 +7689,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
@@ -7781,17 +7824,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
@@ -7916,17 +7959,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
@@ -8051,17 +8094,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
@@ -8186,17 +8229,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
@@ -8216,22 +8259,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 991,
+            "line": 1087,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 992,
+            "line": 1088,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 1842,
+            "line": 1964,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 1850,
+            "line": 1972,
             "category": "script"
           },
           {
@@ -8356,17 +8399,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
@@ -8491,17 +8534,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
@@ -8636,17 +8679,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
@@ -8881,12 +8924,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 854,
+            "line": 945,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 860,
+            "line": 951,
             "category": "script"
           },
           {
@@ -9171,23 +9214,33 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 991,
+            "line": 1087,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 992,
+            "line": 1088,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 1842,
+            "line": 1964,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 1850,
+            "line": 1972,
             "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/beat-map.schema.json",
+            "line": 53,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/beat-map.schema.json",
+            "line": 54,
+            "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
@@ -9311,17 +9364,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
@@ -9357,6 +9410,11 @@
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/sequence.schema.json",
             "line": 152,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/trigger-record.schema.json",
+            "line": 62,
             "category": "data"
           },
           {
@@ -9531,17 +9589,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
@@ -9666,37 +9724,37 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 991,
+            "line": 1087,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 992,
+            "line": 1088,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 1842,
+            "line": 1964,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 1850,
+            "line": 1972,
             "category": "script"
           },
           {
@@ -9821,17 +9879,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
@@ -9956,17 +10014,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
@@ -10091,17 +10149,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
@@ -10226,17 +10284,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
@@ -10596,17 +10654,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 3798,
+            "line": 3937,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 4111,
+            "line": 4250,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 4206,
+            "line": 4345,
             "category": "data"
           },
           {
@@ -10693,7 +10751,7 @@
         "categories": {
           "skill": 1,
           "reference": 1,
-          "data": 531,
+          "data": 534,
           "script": 220,
           "other": 0
         },
@@ -10729,7 +10787,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 139,
+            "line": 140,
             "kind": "heading",
             "raw": "八、JSON 慣例",
             "path": "target-registry:提案的目標身分與節點對照 > json 慣例",
@@ -11340,7 +11398,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 50,
+            "line": 51,
             "kind": "heading",
             "raw": "三、Node 對照",
             "path": "target-registry:提案的目標身分與節點對照 > node 對照",
@@ -18995,12 +19053,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1266,
+            "line": 1357,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1267,
+            "line": 1358,
             "category": "script"
           },
           {
@@ -19854,17 +19912,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1412,
+            "line": 1503,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1763,
+            "line": 1865,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1806,
+            "line": 1908,
             "category": "script"
           },
           {
@@ -20275,32 +20333,32 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/shared/scripts/layout.js",
-            "line": 80,
+            "line": 82,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/scripts/layout.js",
-            "line": 80,
+            "line": 82,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/scripts/layout.js",
-            "line": 80,
+            "line": 82,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/scripts/layout.js",
-            "line": 80,
+            "line": 82,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/scripts/layout.js",
-            "line": 80,
+            "line": 82,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/layout.js",
-            "line": 80,
+            "line": 82,
             "category": "script"
           },
           {
@@ -20330,7 +20388,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/scripts/layout.js",
-            "line": 80,
+            "line": 82,
             "category": "script"
           },
           {
@@ -20340,22 +20398,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/layout.js",
-            "line": 80,
+            "line": 82,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/layout.js",
-            "line": 80,
+            "line": 82,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/layout.js",
-            "line": 80,
+            "line": 82,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/scripts/layout.js",
-            "line": 80,
+            "line": 82,
             "category": "script"
           }
         ],
@@ -22023,7 +22081,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1800,
+            "line": 1902,
             "category": "script"
           },
           {
@@ -22457,17 +22515,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 695,
+            "line": 791,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 1039,
+            "line": 1135,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 2674,
+            "line": 2822,
             "category": "script"
           },
           {
@@ -23162,17 +23220,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 695,
+            "line": 791,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 1039,
+            "line": 1135,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 2674,
+            "line": 2822,
             "category": "script"
           },
           {
@@ -23622,7 +23680,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 332,
+            "line": 384,
             "category": "script"
           },
           {
@@ -23632,17 +23690,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 695,
+            "line": 791,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 1039,
+            "line": 1135,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 2674,
+            "line": 2822,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/trigger_log.js",
+            "line": 195,
             "category": "script"
           },
           {
@@ -23821,6 +23884,21 @@
             "category": "data"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/trigger-record.schema.json",
+            "line": 44,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/trigger-record.schema.json",
+            "line": 89,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/trigger-record.schema.json",
+            "line": 100,
+            "category": "data"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/volume-outline.schema.json",
             "line": 49,
             "category": "data"
@@ -23854,6 +23932,11 @@
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/review.js",
             "line": 73,
             "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/SKILL.md",
+            "line": 29,
+            "category": "skill"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
@@ -24052,17 +24135,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 695,
+            "line": 791,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 1039,
+            "line": 1135,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 2674,
+            "line": 2822,
             "category": "script"
           },
           {
@@ -24862,10 +24945,10 @@
           }
         ],
         "categories": {
-          "skill": 18,
+          "skill": 19,
           "reference": 104,
-          "data": 337,
-          "script": 76,
+          "data": 340,
+          "script": 77,
           "other": 0
         },
         "orphanDefinition": false,
@@ -27112,12 +27195,12 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1697,
+            "line": 1788,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1727,
+            "line": 1829,
             "category": "script"
           }
         ],
@@ -32542,7 +32625,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1412,
+            "line": 1503,
             "category": "script"
           }
         ],
@@ -34726,7 +34809,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 91,
+            "line": 92,
             "kind": "heading",
             "raw": "五、否決記憶",
             "path": "target-registry:提案的目標身分與節點對照 > 否決記憶",
@@ -35117,12 +35200,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 343,
+            "line": 395,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 361,
+            "line": 413,
             "category": "script"
           },
           {
@@ -37623,7 +37706,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 2976,
+            "line": 3124,
             "category": "script"
           },
           {
@@ -37783,7 +37866,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 2976,
+            "line": 3124,
             "category": "script"
           },
           {
@@ -38018,7 +38101,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 2976,
+            "line": 3124,
             "category": "script"
           },
           {
@@ -38188,7 +38271,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 2976,
+            "line": 3124,
             "category": "script"
           },
           {
@@ -38628,7 +38711,7 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1267,
+            "line": 1358,
             "category": "script"
           }
         ],
@@ -43302,6 +43385,11 @@
             "category": "data"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
+            "line": 709,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/browser-cdp/scripts/setup-cdp-chrome.js",
             "line": 3,
             "category": "script"
@@ -43465,6 +43553,11 @@
             "file": "packages/knowledge/oh-story/skills/story-import/references/structure-mapping-short.md",
             "line": 27,
             "category": "reference"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
+            "line": 709,
+            "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/SKILL.md",
@@ -43807,6 +43900,11 @@
             "category": "reference"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
+            "line": 709,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/SKILL.md",
             "line": 56,
             "category": "skill"
@@ -44015,6 +44113,11 @@
             "file": "packages/knowledge/oh-story/skills/story-review/references/solo.md",
             "line": 18,
             "category": "reference"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
+            "line": 709,
+            "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/SKILL.md",
@@ -44671,7 +44774,7 @@
           "skill": 93,
           "reference": 137,
           "data": 3,
-          "script": 45,
+          "script": 49,
           "other": 0
         },
         "orphanDefinition": false,
@@ -46459,12 +46562,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1412,
+            "line": 1503,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1754,
+            "line": 1856,
             "category": "script"
           },
           {
@@ -46646,32 +46749,32 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/shared/scripts/layout.js",
-            "line": 87,
+            "line": 89,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/scripts/layout.js",
-            "line": 87,
+            "line": 89,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/scripts/layout.js",
-            "line": 87,
+            "line": 89,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/scripts/layout.js",
-            "line": 87,
+            "line": 89,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/scripts/layout.js",
-            "line": 87,
+            "line": 89,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/layout.js",
-            "line": 87,
+            "line": 89,
             "category": "script"
           },
           {
@@ -46681,7 +46784,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/scripts/layout.js",
-            "line": 87,
+            "line": 89,
             "category": "script"
           },
           {
@@ -46691,22 +46794,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/layout.js",
-            "line": 87,
+            "line": 89,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/layout.js",
-            "line": 87,
+            "line": 89,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/layout.js",
-            "line": 87,
+            "line": 89,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/scripts/layout.js",
-            "line": 87,
+            "line": 89,
             "category": "script"
           }
         ],
@@ -47351,27 +47454,27 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/shared/scripts/layout.js",
-            "line": 89,
+            "line": 91,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/scripts/layout.js",
-            "line": 89,
+            "line": 91,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/scripts/layout.js",
-            "line": 89,
+            "line": 91,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/scripts/layout.js",
-            "line": 89,
+            "line": 91,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/scripts/layout.js",
-            "line": 89,
+            "line": 91,
             "category": "script"
           },
           {
@@ -47381,12 +47484,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/layout.js",
-            "line": 89,
+            "line": 91,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/scripts/layout.js",
-            "line": 89,
+            "line": 91,
             "category": "script"
           },
           {
@@ -47396,17 +47499,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/layout.js",
-            "line": 89,
+            "line": 91,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/layout.js",
-            "line": 89,
+            "line": 91,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/layout.js",
-            "line": 89,
+            "line": 91,
             "category": "script"
           },
           {
@@ -47451,7 +47554,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/scripts/layout.js",
-            "line": 89,
+            "line": 91,
             "category": "script"
           }
         ],
@@ -48380,22 +48483,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
@@ -48405,12 +48508,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
@@ -48460,12 +48563,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
@@ -48475,12 +48578,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
@@ -48530,12 +48633,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
@@ -48630,12 +48733,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
@@ -48780,12 +48883,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 867,
+            "line": 958,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1624,
+            "line": 1715,
             "category": "script"
           },
           {
@@ -48810,12 +48913,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
@@ -48830,12 +48933,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
@@ -48895,12 +48998,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
@@ -49355,12 +49458,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
@@ -49699,62 +49802,62 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/shared/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
@@ -49769,12 +49872,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
@@ -49784,37 +49887,37 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 867,
+            "line": 958,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           },
           {
@@ -49839,12 +49942,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/scripts/layout.js",
-            "line": 85,
+            "line": 87,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/scripts/layout.js",
-            "line": 105,
+            "line": 107,
             "category": "script"
           }
         ],
@@ -51145,7 +51248,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 81,
+            "line": 82,
             "kind": "field",
             "raw": "提案",
             "path": "target-registry:提案的目標身分與節點對照 > 狀態 > 提案",
@@ -51537,6 +51640,11 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
+            "line": 461,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/SKILL.md",
             "line": 15,
             "category": "skill"
@@ -51648,11 +51756,6 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 85,
-            "category": "reference"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
             "line": 86,
             "category": "reference"
           },
@@ -51663,17 +51766,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 89,
+            "line": 88,
             "category": "reference"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 96,
+            "line": 90,
             "category": "reference"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 100,
+            "line": 97,
             "category": "reference"
           },
           {
@@ -51683,12 +51786,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 130,
+            "line": 102,
             "category": "reference"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 142,
+            "line": 131,
+            "category": "reference"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
+            "line": 143,
             "category": "reference"
           },
           {
@@ -51723,17 +51831,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 210,
+            "line": 212,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 219,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 220,
+            "line": 221,
             "category": "script"
           },
           {
@@ -51748,32 +51851,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 232,
+            "line": 226,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 233,
+            "line": 234,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 254,
+            "line": 235,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 259,
+            "line": 256,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 315,
+            "line": 261,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 316,
+            "line": 317,
             "category": "script"
           },
           {
@@ -51783,22 +51886,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 322,
+            "line": 320,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 333,
+            "line": 324,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 373,
+            "line": 335,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 386,
+            "line": 375,
             "category": "script"
           },
           {
@@ -51808,47 +51911,47 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 422,
+            "line": 390,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 436,
+            "line": 424,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 448,
+            "line": 438,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 466,
+            "line": 450,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 515,
+            "line": 468,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 535,
+            "line": 517,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 559,
+            "line": 537,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 592,
+            "line": 561,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 632,
+            "line": 594,
             "category": "script"
           },
           {
@@ -51858,22 +51961,47 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 727,
+            "line": 636,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 965,
+            "line": 729,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 991,
+            "line": 1036,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 1006,
+            "line": 1065,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
+            "line": 1073,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
+            "line": 1106,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
+            "line": 1126,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
+            "line": 1153,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
+            "line": 1168,
             "category": "script"
           },
           {
@@ -51943,12 +52071,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/SKILL.md",
-            "line": 53,
+            "line": 52,
             "category": "skill"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/SKILL.md",
-            "line": 63,
+            "line": 54,
+            "category": "skill"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/SKILL.md",
+            "line": 64,
             "category": "skill"
           },
           {
@@ -52158,10 +52291,10 @@
           }
         ],
         "categories": {
-          "skill": 80,
+          "skill": 81,
           "reference": 20,
           "data": 44,
-          "script": 57,
+          "script": 62,
           "other": 0
         },
         "orphanDefinition": false,
@@ -53651,12 +53784,12 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1041,
+            "line": 1132,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1043,
+            "line": 1134,
             "category": "script"
           },
           {
@@ -55919,12 +56052,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1773,
+            "line": 1875,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1774,
+            "line": 1876,
             "category": "script"
           },
           {
@@ -57473,12 +57606,12 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1041,
+            "line": 1132,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1622,
+            "line": 1713,
             "category": "script"
           },
           {
@@ -57797,7 +57930,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 1613,
+            "line": 1729,
             "category": "script"
           },
           {
@@ -58057,7 +58190,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 1613,
+            "line": 1729,
             "category": "script"
           },
           {
@@ -58272,7 +58405,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1774,
+            "line": 1876,
             "category": "script"
           },
           {
@@ -58357,7 +58490,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 1613,
+            "line": 1729,
             "category": "script"
           },
           {
@@ -58517,7 +58650,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 1613,
+            "line": 1729,
             "category": "script"
           },
           {
@@ -58948,7 +59081,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/SKILL.md",
-            "line": 84,
+            "line": 86,
             "kind": "heading",
             "raw": "檔案",
             "path": "story-proposal:候選提案帳本 > 檔案",
@@ -59057,6 +59190,11 @@
           {
             "file": "packages/knowledge/oh-story/shared/scripts/decision.js",
             "line": 15,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
+            "line": 709,
             "category": "script"
           },
           {
@@ -59560,6 +59698,11 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
+            "line": 709,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
             "line": 254,
             "category": "data"
@@ -59790,6 +59933,11 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
+            "line": 462,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/candidate.js",
             "line": 450,
             "category": "script"
@@ -59817,6 +59965,26 @@
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
             "line": 3386,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
+            "line": 709,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/trigger_log.js",
+            "line": 61,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/trigger_log.js",
+            "line": 62,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/trigger_log.js",
+            "line": 92,
             "category": "script"
           },
           {
@@ -59915,6 +60083,16 @@
             "category": "data"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-faction.schema.json",
+            "line": 30,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-faction.schema.json",
+            "line": 111,
+            "category": "data"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-promise.schema.json",
             "line": 71,
             "category": "data"
@@ -59925,13 +60103,38 @@
             "category": "data"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-world.schema.json",
+            "line": 30,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-world.schema.json",
+            "line": 91,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/trigger-record.schema.json",
+            "line": 5,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/trigger-record.schema.json",
+            "line": 49,
+            "category": "data"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/decision.js",
             "line": 15,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
-            "line": 556,
+            "line": 558,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js",
+            "line": 1011,
             "category": "script"
           },
           {
@@ -59976,7 +60179,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/SKILL.md",
-            "line": 58,
+            "line": 59,
             "category": "skill"
           },
           {
@@ -60102,6 +60305,11 @@
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/book_lint.js",
             "line": 437,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
+            "line": 709,
             "category": "script"
           },
           {
@@ -60448,8 +60656,8 @@
         "categories": {
           "skill": 8,
           "reference": 13,
-          "data": 252,
-          "script": 26,
+          "data": 258,
+          "script": 35,
           "other": 0
         },
         "orphanDefinition": false,
@@ -61246,17 +61454,17 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1622,
+            "line": 1713,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1689,
+            "line": 1780,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1717,
+            "line": 1819,
             "category": "script"
           },
           {
@@ -61582,7 +61790,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 105,
+            "line": 106,
             "kind": "heading",
             "raw": "六、段落與 accepted pool",
             "path": "target-registry:提案的目標身分與節點對照 > 段落與 accepted pool",
@@ -62412,7 +62620,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1794,
+            "line": 1896,
             "category": "script"
           },
           {
@@ -63242,7 +63450,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 124,
+            "line": 125,
             "kind": "heading",
             "raw": "七、物化",
             "path": "target-registry:提案的目標身分與節點對照 > 物化",
@@ -63314,7 +63522,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 79,
+            "line": 80,
             "kind": "heading",
             "raw": "四、狀態",
             "path": "target-registry:提案的目標身分與節點對照 > 狀態",
@@ -67496,7 +67704,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 89,
+            "line": 90,
             "kind": "field",
             "raw": "節點決策由最新一次的提案投影",
             "path": "target-registry:提案的目標身分與節點對照 > 狀態 > 節點決策由最新一次的提案投影",
@@ -67785,7 +67993,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -67830,7 +68038,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -67845,7 +68053,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -67865,7 +68073,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -67880,7 +68088,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -67895,7 +68103,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -67910,7 +68118,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -67925,7 +68133,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -67940,7 +68148,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -67955,7 +68163,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -67970,7 +68178,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -68005,7 +68213,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -68040,7 +68248,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -68055,7 +68263,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -68070,7 +68278,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -68085,7 +68293,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -68100,7 +68308,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -68115,7 +68323,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -68140,7 +68348,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 3887,
+            "line": 4026,
             "category": "data"
           },
           {
@@ -69455,7 +69663,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1805,
+            "line": 1907,
             "category": "script"
           },
           {
@@ -70356,7 +70564,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 122,
+            "line": 123,
             "kind": "field",
             "raw": "被否決的候選不會消失",
             "path": "target-registry:提案的目標身分與節點對照 > 段落與 accepted pool > 被否決的候選不會消失",
@@ -70476,7 +70684,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1806,
+            "line": 1908,
             "category": "script"
           }
         ],
@@ -70653,7 +70861,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 591,
+            "line": 682,
             "category": "script"
           },
           {
@@ -71774,17 +71982,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 591,
+            "line": 682,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1366,
+            "line": 1457,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1419,
+            "line": 1510,
             "category": "script"
           },
           {
@@ -75638,7 +75846,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 2183,
+            "line": 2331,
             "category": "script"
           },
           {
@@ -75648,7 +75856,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 2183,
+            "line": 2331,
             "category": "script"
           },
           {
@@ -75733,7 +75941,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 2183,
+            "line": 2331,
             "category": "script"
           },
           {
@@ -75763,7 +75971,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 2183,
+            "line": 2331,
             "category": "script"
           },
           {
@@ -76790,12 +76998,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1462,
+            "line": 1553,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1806,
+            "line": 1908,
             "category": "script"
           },
           {
@@ -77918,7 +78126,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/SKILL.md",
-            "line": 80,
+            "line": 82,
             "kind": "field",
             "raw": "退出碼",
             "path": "story-proposal:候選提案帳本 > cli > 退出碼",
@@ -79696,6 +79904,16 @@
             "category": "reference"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
+            "line": 328,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
+            "line": 438,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
             "line": 1159,
             "category": "script"
@@ -79709,6 +79927,11 @@
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
             "line": 1519,
             "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/beat-map.schema.json",
+            "line": 21,
+            "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/book-config.schema.json",
@@ -79896,6 +80119,11 @@
             "category": "data"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-faction.schema.json",
+            "line": 20,
+            "category": "data"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-foreshadow.schema.json",
             "line": 20,
             "category": "data"
@@ -79933,6 +80161,16 @@
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-timeline.schema.json",
             "line": 20,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-world.schema.json",
+            "line": 20,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/trigger-record.schema.json",
+            "line": 24,
             "category": "data"
           },
           {
@@ -80539,8 +80777,8 @@
         "categories": {
           "skill": 0,
           "reference": 3,
-          "data": 351,
-          "script": 3,
+          "data": 355,
+          "script": 5,
           "other": 0
         },
         "orphanDefinition": false,
@@ -81099,12 +81337,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 589,
+            "line": 680,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 590,
+            "line": 681,
             "category": "script"
           },
           {
@@ -81832,7 +82070,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1806,
+            "line": 1908,
             "category": "script"
           },
           {
@@ -84248,22 +84486,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/layout.js",
-            "line": 60,
+            "line": 62,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/layout.js",
-            "line": 110,
+            "line": 112,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/scripts/layout.js",
-            "line": 60,
+            "line": 62,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/scripts/layout.js",
-            "line": 110,
+            "line": 112,
             "category": "script"
           },
           {
@@ -84283,12 +84521,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/scripts/layout.js",
-            "line": 60,
+            "line": 62,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/scripts/layout.js",
-            "line": 110,
+            "line": 112,
             "category": "script"
           },
           {
@@ -84448,22 +84686,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/scripts/layout.js",
-            "line": 60,
+            "line": 62,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/scripts/layout.js",
-            "line": 110,
+            "line": 112,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/scripts/layout.js",
-            "line": 60,
+            "line": 62,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/scripts/layout.js",
-            "line": 110,
+            "line": 112,
             "category": "script"
           },
           {
@@ -84548,12 +84786,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/layout.js",
-            "line": 60,
+            "line": 62,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/layout.js",
-            "line": 110,
+            "line": 112,
             "category": "script"
           },
           {
@@ -84633,12 +84871,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/scripts/layout.js",
-            "line": 60,
+            "line": 62,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/scripts/layout.js",
-            "line": 110,
+            "line": 112,
             "category": "script"
           },
           {
@@ -85468,42 +85706,42 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 557,
+            "line": 648,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1041,
+            "line": 1132,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1522,
+            "line": 1613,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1623,
+            "line": 1714,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1741,
+            "line": 1843,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1750,
+            "line": 1852,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1767,
+            "line": 1869,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1794,
+            "line": 1896,
             "category": "script"
           },
           {
@@ -85528,12 +85766,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/layout.js",
-            "line": 60,
+            "line": 62,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/layout.js",
-            "line": 110,
+            "line": 112,
             "category": "script"
           },
           {
@@ -85558,12 +85796,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/layout.js",
-            "line": 60,
+            "line": 62,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/scripts/layout.js",
-            "line": 110,
+            "line": 112,
             "category": "script"
           },
           {
@@ -85683,12 +85921,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/layout.js",
-            "line": 60,
+            "line": 62,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/layout.js",
-            "line": 110,
+            "line": 112,
             "category": "script"
           },
           {
@@ -86693,12 +86931,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/scripts/layout.js",
-            "line": 60,
+            "line": 62,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/scripts/layout.js",
-            "line": 110,
+            "line": 112,
             "category": "script"
           },
           {
@@ -87704,6 +87942,11 @@
             "category": "skill"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/beat-map.schema.json",
+            "line": 5,
+            "category": "data"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json",
             "line": 359,
             "category": "data"
@@ -87730,7 +87973,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/target-registry.md",
-            "line": 132,
+            "line": 133,
             "category": "reference"
           },
           {
@@ -87750,12 +87993,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/SKILL.md",
-            "line": 57,
+            "line": 52,
             "category": "skill"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/SKILL.md",
-            "line": 82,
+            "line": 58,
+            "category": "skill"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/SKILL.md",
+            "line": 84,
             "category": "skill"
           },
           {
@@ -87900,9 +88148,9 @@
           }
         ],
         "categories": {
-          "skill": 26,
+          "skill": 27,
           "reference": 7,
-          "data": 42,
+          "data": 43,
           "script": 18,
           "other": 0
         },
@@ -89968,39 +90216,39 @@
   },
   "totals": {
     "files": 193,
-    "keys": 2190,
+    "keys": 2191,
     "headings": 1966,
-    "fields": 224,
-    "values": 10786,
+    "fields": 225,
+    "values": 10789,
     "typedValues": 2648,
     "emptySections": 5,
     "colon": {
       "none": 1597,
-      "fullwidth": 579,
+      "fullwidth": 580,
       "halfwidth": 14,
       "both": 0
     },
     "language": {
       "zh": 1738,
       "en": 36,
-      "mixed": 416,
+      "mixed": 417,
       "none": 0
     },
     "shapes": {
       "child": 446,
       "list": 1306,
-      "single": 984,
+      "single": 986,
       "multi": 311
     },
     "shapeSets": {
       "none": 5,
       "list+multi+single": 53,
       "child+multi": 5,
-      "single": 345,
+      "single": 346,
       "child": 208,
-      "list": 805,
+      "list": 804,
       "multi+single": 78,
-      "list+single": 293,
+      "list+single": 294,
       "child+single": 197,
       "child+multi+single": 10,
       "multi": 36,
@@ -90012,7 +90260,7 @@
     "tableRows": 930,
     "valueClasses": {
       "literal": 2609,
-      "template": 838,
+      "template": 841,
       "description": 7300,
       "example": 39
     },
@@ -90028,7 +90276,7 @@
     },
     "ambiguousValues": 0,
     "unknownValues": 12,
-    "uniqueKeys": 1096,
+    "uniqueKeys": 1097,
     "keysWithSeveralSpellings": 15
   },
   "files": [
@@ -144227,7 +144475,7 @@
             {
               "class": "description",
               "type": null,
-              "text": "`tracking/_tracking-state.json` 是追蹤主帳，只有 `tracking_commit.js` 能寫；`tracking.*` target 一律拒絕由本 skill 套用。"
+              "text": "`tracking/_tracking-state.json` 是追蹤 checkpoint（位置、修訂、帳簿與條目 manifest），只有 `tracking_commit.js` 能寫；活狀態在 `tracking/characters|factions|world|foreshadow|timeline/` 的條目檔。`tracking.*` target 一律拒絕由本 skill 套用。"
             },
             {
               "class": "description",
@@ -144316,7 +144564,8 @@
             "工作流程"
           ],
           "shapes": [
-            "list"
+            "list",
+            "single"
           ],
           "valueClasses": [
             "description",
@@ -144344,6 +144593,11 @@
               "class": "template",
               "type": null,
               "text": "`accept --book {書} --id {id} --items i1,i3 --reason \"其餘退回的理由\"`。未選的 item 轉為 rejected。"
+            },
+            {
+              "class": "template",
+              "type": null,
+              "text": "`adopt --book {書} --id {id} --input {追蹤交易.json} [--beat-map {beat-map.json}] [--deviation \"理由\"] [--items i1]`。它寫入 chapter 提案的正文、呼叫 story-long-write 的 `tracking_commit.js` 提交該章交易，最後才把提案標成 accepted。journal 在 `.story/work/adopt/{id}.json`，中斷後重跑會略過已完成步驟。有 beat map 時先驗證段落覆蓋與宣告意圖；意圖與交易路徑不符時要給 `--deviation` 理由。"
             },
             {
               "class": "template",
@@ -144383,8 +144637,35 @@
           ]
         },
         {
+          "kind": "field",
+          "line": 52,
+          "raw": "4a. 採用並提交追蹤",
+          "normalized": "4a. 採用並提交追蹤",
+          "language": "mixed",
+          "colon": "fullwidth",
+          "path": [
+            "story-proposal:候選提案帳本",
+            "工作流程",
+            "4a. 採用並提交追蹤"
+          ],
+          "shapes": [
+            "single"
+          ],
+          "valueClasses": [
+            "template"
+          ],
+          "types": [],
+          "values": [
+            {
+              "class": "template",
+              "type": null,
+              "text": "`adopt --book {書} --id {id} --input {追蹤交易.json} [--beat-map {beat-map.json}] [--deviation \"理由\"] [--items i1]`。它寫入 chapter 提案的正文、呼叫 story-long-write 的 `tracking_commit.js` 提交該章交易，最後才把提案標成 accepted。journal 在 `.story/work/adopt/{id}.json`，中斷後重跑會略過已完成步驟。有 beat map 時先驗證段落覆蓋與宣告意圖；意圖與交易路徑不符時要給 `--deviation` 理由。"
+            }
+          ]
+        },
+        {
           "kind": "heading",
-          "line": 60,
+          "line": 61,
           "raw": "CLI",
           "normalized": "cli",
           "language": "en",
@@ -144418,7 +144699,7 @@
         },
         {
           "kind": "field",
-          "line": 80,
+          "line": 82,
           "raw": "退出碼",
           "normalized": "退出碼",
           "language": "zh",
@@ -144445,7 +144726,7 @@
         },
         {
           "kind": "heading",
-          "line": 84,
+          "line": 86,
           "raw": "檔案",
           "normalized": "檔案",
           "language": "zh",
@@ -144714,6 +144995,11 @@
               "text": "`tracking.timeline:<id>`、`tracking.character:<名>`、`tracking.personal:<slug>`、`tracking.record:<章號>`。"
             },
             {
+              "class": "template",
+              "type": null,
+              "text": "`tracking-faction:<id>`、`tracking-world:<topic>`：派閥與世界觀的活狀態條目。"
+            },
+            {
               "class": "literal",
               "type": [
                 "string"
@@ -144729,7 +145015,7 @@
         },
         {
           "kind": "heading",
-          "line": 50,
+          "line": 51,
           "raw": "三、Node 對照",
           "normalized": "node 對照",
           "language": "mixed",
@@ -144866,7 +145152,7 @@
         },
         {
           "kind": "heading",
-          "line": 79,
+          "line": 80,
           "raw": "四、狀態",
           "normalized": "狀態",
           "language": "zh",
@@ -144920,7 +145206,7 @@
         },
         {
           "kind": "field",
-          "line": 81,
+          "line": 82,
           "raw": "提案",
           "normalized": "提案",
           "language": "zh",
@@ -144947,7 +145233,7 @@
         },
         {
           "kind": "field",
-          "line": 83,
+          "line": 84,
           "raw": "Item",
           "normalized": "item",
           "language": "en",
@@ -144974,7 +145260,7 @@
         },
         {
           "kind": "field",
-          "line": 89,
+          "line": 90,
           "raw": "節點決策由最新一次的提案投影",
           "normalized": "節點決策由最新一次的提案投影",
           "language": "zh",
@@ -145001,7 +145287,7 @@
         },
         {
           "kind": "heading",
-          "line": 91,
+          "line": 92,
           "raw": "五、否決記憶",
           "normalized": "否決記憶",
           "language": "zh",
@@ -145051,7 +145337,7 @@
         },
         {
           "kind": "heading",
-          "line": 105,
+          "line": 106,
           "raw": "六、段落與 accepted pool",
           "normalized": "段落與 accepted pool",
           "language": "mixed",
@@ -145130,7 +145416,7 @@
         },
         {
           "kind": "field",
-          "line": 122,
+          "line": 123,
           "raw": "被否決的候選不會消失",
           "normalized": "被否決的候選不會消失",
           "language": "zh",
@@ -145157,7 +145443,7 @@
         },
         {
           "kind": "heading",
-          "line": 124,
+          "line": 125,
           "raw": "七、物化",
           "normalized": "物化",
           "language": "zh",
@@ -145236,7 +145522,7 @@
         },
         {
           "kind": "heading",
-          "line": 139,
+          "line": 140,
           "raw": "八、JSON 慣例",
           "normalized": "json 慣例",
           "language": "mixed",
