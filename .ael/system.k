@@ -837,7 +837,7 @@ impl.Bind(ref.component("creative_workbench").operation("load_workspace_snapshot
 
 impl.Bind(ref.component("story_skills").operation("simulate_story_state")) {
     code = [
-        impl.symbol("applyPlan", file = "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js"),
+        impl.symbol("applyPlan", file = "packages/knowledge/oh-story/skills/story-long-write/scripts/volume-plan.js"),
         impl.symbol("deriveSettings", file = "packages/knowledge/oh-story/skills/story-long-write/scripts/person-state.js")
     ]
 }

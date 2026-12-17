@@ -334,8 +334,8 @@
           "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/person-state.js",
           "signature_hash": "109f9f41304c27b5c1946cc731d89bda9f873f6095566824c92a5bef227fe34f"
         },
-        "packages::knowledge::oh-story::skills::story-long-write::scripts::story-sim::applyPlan": {
-          "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
+        "packages::knowledge::oh-story::skills::story-long-write::scripts::volume-plan::applyPlan": {
+          "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/volume-plan.js",
           "signature_hash": "cb450a9640cf2b766d6791a905dabb77ed494ab53d65afa60365a381076d4e71"
         }
       }
