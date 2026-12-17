@@ -3337,14 +3337,14 @@
     "totals": {
       "keys": 1097,
       "definitions": 2191,
-      "references": 5638,
+      "references": 5639,
       "orphans": 167,
       "codeUsages": 146,
       "byCategory": {
         "skill": 994,
         "reference": 4253,
         "data": 928,
-        "script": 1654,
+        "script": 1655,
         "other": 0
       }
     },
@@ -5588,6 +5588,16 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/migration.js",
+            "line": 5,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/migration.js",
+            "line": 158,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/normalize-punctuation.js",
             "line": 13,
             "category": "script"
@@ -5650,11 +5660,6 @@
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
             "line": 27,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 345,
             "category": "script"
           },
           {
@@ -6087,7 +6092,7 @@
           "skill": 6,
           "reference": 7,
           "data": 1,
-          "script": 220,
+          "script": 221,
           "other": 0
         },
         "orphanDefinition": false,
@@ -8404,12 +8409,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 75,
+            "line": 76,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 957,
+            "line": 744,
             "category": "script"
           },
           {
@@ -33250,7 +33255,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 443,
+            "line": 230,
             "category": "script"
           },
           {
@@ -57839,7 +57844,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 514,
+            "line": 301,
             "category": "script"
           },
           {
