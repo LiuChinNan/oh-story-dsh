@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, it } from "node:test";
 
+import { trackingInitDocument } from "./helpers/book-fixtures.mjs";
+
 const require = createRequire(import.meta.url);
 const snapshot = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js"));
+const trackingCommit = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js"));
 const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/json-schema.js"));
 
 const DATA = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data");
@@ -120,5 +123,43 @@ describe("snapshot storage", () => {
   it("refuses to store a snapshot without a phase", () => {
     const document = snapshot.projectSubjectSnapshot(faction(), { volume: 1 });
     assert.throws(() => snapshot.snapshotPath("/tmp/book", document), /phase/);
+  });
+});
+
+describe("snapshot build", () => {
+  it("projects every faction and world row of a state at one point", () => {
+    const documents = snapshot.snapshotsForState({
+      factions: { kendo: { influence: 42 } },
+      world: { main: { institutions: ["王立學院"] } },
+    }, { volume: 1, chapter: 12, phase: "chapter-end" });
+    assert.deepEqual(documents.map((document) => document.subject), ["faction:kendo", "world:main"]);
+    for (const document of documents) assert.equal(document.phase, "chapter-end");
+  });
+
+  it("requires the container a phase lives in", () => {
+    assert.equal(snapshot.validatePoint({ phase: "during", beat_id: "B1" }), true);
+    assert.throws(() => snapshot.validatePoint({ phase: "during" }), /beat_id/);
+    assert.throws(() => snapshot.validatePoint({ phase: "chapter-end", beat_id: "B1" }), /beat_id/);
+    assert.throws(() => snapshot.validatePoint({ phase: "sequence-start" }), /sequence_id/);
+  });
+
+  it("builds and stores the personal-state snapshots of a book", () => {
+    const book = mkdtempSync(join(tmpdir(), "snapshot-build-"));
+    try {
+      trackingCommit.initialize(book, trackingInitDocument());
+      const personal = join(book, "tracking/personal");
+      mkdirSync(personal, { recursive: true });
+      copyFileSync(
+        resolve("scripts/demo-fixtures/story/antqueen-tracking-replay/tracking/personal/asakura-yuma.json"),
+        join(personal, "asakura-yuma.json")
+      );
+      const rows = snapshot.buildSnapshots(book, { volume: 1, phase: "chapter-end", chapter: 7 });
+      assert.equal(rows.length, 1);
+      assert.equal(rows[0].subject, "character:asakura-yuma");
+      assert.ok(rows[0].path.endsWith("v001-chapter-end-ch007.json"));
+      assert.ok(existsSync(rows[0].path));
+    } finally {
+      rmSync(book, { recursive: true, force: true });
+    }
   });
 });

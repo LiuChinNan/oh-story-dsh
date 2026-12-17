@@ -43,12 +43,14 @@
       "enum": [
         "volume-start",
         "volume-end",
+        "sequence-start",
+        "sequence-end",
         "chapter-start",
         "chapter-entered",
         "during",
         "chapter-end"
       ],
-      "description": "快照落在時間線的哪一類點：卷界、章界、進章後、章內某點或章末。chapter-start 是章界（前一章末），chapter-entered 已套用進章觸發，兩者不同。"
+      "description": "快照落在時間線的哪一類點：卷界、序列界、章界、進章後、章內某點或章末。chapter-start 是章界（前一章末），chapter-entered 已套用進章觸發，兩者不同。"
     },
     "sequence_id": {
       "type": "string",

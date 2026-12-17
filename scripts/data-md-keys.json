@@ -5449,12 +5449,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 395,
+            "line": 453,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 415,
+            "line": 482,
             "category": "script"
           },
           {
@@ -23675,12 +23675,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 190,
+            "line": 196,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 462,
+            "line": 529,
             "category": "script"
           },
           {
@@ -35200,12 +35200,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 473,
+            "line": 546,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 491,
+            "line": 564,
             "category": "script"
           },
           {
@@ -79905,12 +79905,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 406,
+            "line": 473,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 519,
+            "line": 614,
             "category": "script"
           },
           {
@@ -87968,7 +87968,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/snapshot.schema.json",
-            "line": 77,
+            "line": 79,
             "category": "data"
           },
           {

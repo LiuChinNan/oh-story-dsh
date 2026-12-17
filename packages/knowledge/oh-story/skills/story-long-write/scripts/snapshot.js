@@ -59,13 +59,19 @@ const path = require('node:path');
 
 const { readJsonFile } = require('./fs-safe.js');
 const { validate } = require('./json-schema.js');
+const layoutLib = require('./layout.js');
+const trackingCommit = require('./tracking_commit.js');
 
 const CORE = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'core.schema.json'), 'utf8')
 );
 
 /** The named points on the snapshot timeline. */
-const PHASES = ['volume-start', 'volume-end', 'chapter-start', 'chapter-entered', 'during', 'chapter-end']
+const PHASES = [
+  'volume-start', 'volume-end',
+  'sequence-start', 'sequence-end',
+  'chapter-start', 'chapter-entered', 'during', 'chapter-end',
+]
 
 function requirePhase(value) {
   if (!PHASES.includes(value)) {
@@ -392,9 +398,70 @@ function writeSnapshot(project, snapshot) {
   return file
 }
 
+/** Envelope for one faction or world living-state row. */
+function subjectDocument(kind, id, sections) {
+  return { schema_version: 1, kind, id, sections }
+}
+
+/** Faction and world snapshots from a tracking state at one point. */
+function snapshotsForState(state, options = {}) {
+  if (!isPlainObject(state)) throw new TypeError('state 必須是物件')
+  const documents = []
+  for (const [kind, key] of [['tracking-faction', 'factions'], ['tracking-world', 'world']]) {
+    const rows = isPlainObject(state[key]) ? state[key] : {}
+    for (const id of Object.keys(rows).sort()) {
+      documents.push(projectSubjectSnapshot(subjectDocument(kind, id, isPlainObject(rows[id]) ? rows[id] : {}), options))
+    }
+  }
+  return documents
+}
+
+/** A point must name the container its phase lives in. */
+function validatePoint({ phase, sequence_id, beat_id } = {}) {
+  requirePhase(phase)
+  if (phase === 'during' && beat_id === undefined) throw new TypeError('during 的點需要 beat_id')
+  if (phase !== 'during' && beat_id !== undefined) throw new TypeError('只有 during 的點可以帶 beat_id')
+  if ((phase === 'sequence-start' || phase === 'sequence-end') && sequence_id === undefined) {
+    throw new TypeError(phase + ' 的點需要 sequence_id')
+  }
+  return true
+}
+
+/**
+ * Build every subject snapshot at one point, write them to the work cache and
+ * return their rows. Characters come from tracking/personal; factions and
+ * world from the checkpoint plus entry files.
+ */
+function buildSnapshots(project, options = {}) {
+  validatePoint(options)
+  const layout = layoutLib.resolveBookLayout(project)
+  const state = trackingCommit.loadState(project)
+  const chapter = options.chapter === undefined ? state.last_committed_chapter : options.chapter
+  if (!Number.isInteger(chapter) || chapter < 1) throw new TypeError('chapter 必須是 >= 1 的整數（還沒有已提交的章就沒有快照）')
+  const point = { ...options, chapter }
+  const documents = snapshotsForState(state, point)
+  const personalDir = path.join(layout.dir('tracking'), 'personal')
+  if (fs.existsSync(personalDir)) {
+    for (const name of fs.readdirSync(personalDir).filter((file) => file.endsWith('.json')).sort()) {
+      const person = JSON.parse(fs.readFileSync(path.join(personalDir, name), 'utf8'))
+      documents.push(projectCharacterSnapshot(person, point))
+    }
+  }
+  return documents.map((document) => ({ subject: document.subject, phase: document.phase, path: writeSnapshot(project, document) }))
+}
+
 // --- CLI -------------------------------------------------------------------------
 const USAGE = [
   '用法：node snapshot.js project --file <state.json> --volume <N> [--chapter <N>] [--phase <point>] [--sequence <id>] [--beat <id>] [--review <ledger.json>] [--json]',
+  '      node snapshot.js build --book <dir> --volume <N> --phase <point> [--chapter <N>] [--sequence <id>] [--beat <id>] [--json]',
+  '',
+  'build：從追蹤 checkpoint 與條目檔建立本點的所有 subject 快照，寫入 .story/work/snapshots（可重建的快取）。',
+  '  --book      書目錄（必填）',
+  '  --volume    卷號，從 1 起算（必填）',
+  '  --phase     volume-start／volume-end／sequence-start／sequence-end／chapter-start／chapter-entered／during／chapter-end（必填）',
+  '  --chapter   快照截至第幾章；省略時用 checkpoint 的 last_committed_chapter',
+  '  --sequence  序列 id；sequence-start／sequence-end 必填',
+  '  --beat      beat id；during 必填，其餘不得給',
   '',
   'project：把一份狀態投影成 Snapshot，只讀不寫檔。角色狀態（core $defs.Character.State）、或 tracking-faction／tracking-world 條目檔。',
   '  --file      狀態檔（tracking/personal/<slug>.json，或 tracking/factions|world/<id>.json）（必填）',
@@ -408,8 +475,8 @@ const USAGE = [
   '結束碼：0 成功，1 讀取或輸入錯誤，2 參數錯誤。',
 ].join('\n')
 
-const COMMANDS = ['project']
-const VALUE_FLAGS = ['file', 'volume', 'chapter', 'review', 'phase', 'sequence', 'beat']
+const COMMANDS = ['project', 'build']
+const VALUE_FLAGS = ['book', 'file', 'volume', 'chapter', 'review', 'phase', 'sequence', 'beat']
 
 /**
  * The Review fragment to embed, or undefined. Reads the ledger only in the CLI layer;
@@ -466,8 +533,14 @@ function parseArgs(argv) {
 
 function missingRequired(options) {
   const problems = []
-  for (const name of ['file', 'volume']) {
-    if (!options[name]) problems.push('必填參數缺失：--' + name)
+  if (options.command === 'build') {
+    for (const name of ['book', 'volume', 'phase']) {
+      if (!options[name]) problems.push('必填參數缺失：--' + name)
+    }
+  } else {
+    for (const name of ['file', 'volume']) {
+      if (!options[name]) problems.push('必填參數缺失：--' + name)
+    }
   }
   if (options.command !== null && !COMMANDS.includes(options.command)) {
     problems.push('不認識的子命令：' + options.command + '，這個工具只有 ' + COMMANDS.join('/'))
@@ -494,6 +567,28 @@ function main(argv) {
   }
   const problems = missingRequired(options)
   if (problems.length > 0) return usageFailure(problems)
+
+  if (options.command === 'build') {
+    let rows
+    try {
+      rows = buildSnapshots(options.book, {
+        volume: integerFlag(options.volume, 'volume'),
+        phase: options.phase,
+        chapter: options.chapter === undefined ? undefined : integerFlag(options.chapter, 'chapter'),
+        sequence_id: options.sequence,
+        beat_id: options.beat,
+      })
+    } catch (error) {
+      process.stderr.write((error && error.message ? error.message : String(error)) + '\n')
+      return 1
+    }
+    if (options.json) {
+      process.stdout.write(JSON.stringify(rows, null, 2) + '\n')
+    } else {
+      for (const row of rows) process.stdout.write(row.subject + '  ' + row.phase + '  ' + row.path + '\n')
+    }
+    return 0
+  }
 
   let state
   try {
@@ -547,9 +642,12 @@ module.exports = {
   CLASS_NAMES,
   PHASES,
   SCALAR_FIELDS,
+  buildSnapshots,
   parseArgs,
   projectCharacterSnapshot,
   projectSubjectSnapshot,
+  snapshotsForState,
   snapshotPath,
+  validatePoint,
   writeSnapshot,
 }
