@@ -143,7 +143,7 @@ describe("sequence schema", () => {
 // 它是分鏡的投影，所以重複來源欄位時必須帶 storyboard 版本戳記。
 describe("Sequence.Scene", () => {
   const sceneSchema = schema.$defs["Sequence.Scene"];
-  const storyboard = { id: "v1-s2-tk-01", revision: 3 };
+  const storyboard = { storyboard_slug: "v1-s2-tk-01", revision: 3 };
   const base = { id: "v1-s2-c1", chapter: 1, order: 1, summary: "開場的第一次碰撞。" };
   const sceneRefs = { ...refs, "oh-story/chapter-card/v1": read("packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json") };
   const errorsOfScene = (document) => jsonSchema.validate(sceneSchema, document, schema, "$", sceneRefs);
@@ -216,19 +216,19 @@ describe("Sequence.Scene", () => {
 
   it("rejects an unknown key", () => {
     assert.ok(errorsOfScene({ ...base, shot: "close-up" }).length > 0);
-    assert.ok(errorsOfScene({ ...base, storyboard: { id: "v1-s2-tk-01", revision: 3, note: "手改的說明" } }).length > 0);
+    assert.ok(errorsOfScene({ ...base, storyboard: { storyboard_slug: "v1-s2-tk-01", revision: 3, note: "手改的說明" } }).length > 0);
   });
 
-  it("requires the storyboard stamp to name an id and a revision", () => {
+  it("requires the storyboard stamp to name a slug and a revision", () => {
     const stamp = sceneSchema.properties.storyboard;
-    assert.deepEqual(stamp.required, ["id", "revision"]);
+    assert.deepEqual(stamp.required, ["storyboard_slug", "revision"]);
     assert.equal(stamp.additionalProperties, false);
-    assert.equal(stamp.properties.id.$ref, "oh-story/core/v1#/$defs/Slug");
+    assert.equal(stamp.properties.storyboard_slug.$ref, "oh-story/core/v1#/$defs/Slug");
     assert.equal(stamp.properties.revision.type, "integer");
     assert.equal(stamp.properties.revision.minimum, 0);
     for (const bad of [
       {},
-      { id: "v1-s2-tk-01" },
+      { storyboard_slug: "v1-s2-tk-01" },
       { revision: 3 },
       { id: "v1-s2-tk-01", revision: -1 },
       { id: "v1-s2-tk-01", revision: 1.5 },
@@ -353,7 +353,7 @@ describe("a sequence that carries its scenes", () => {
     summary: "開場的第一次碰撞。",
     viewpoint_id: "character:aya",
     place_slug: "dressing-room",
-    storyboard: { id: "v1-s2-tk-01", revision: 3 },
+    storyboard: { storyboard_slug: "v1-s2-tk-01", revision: 3 },
   };
 
   it("accepts scenes beside the parts it was cut from", () => {

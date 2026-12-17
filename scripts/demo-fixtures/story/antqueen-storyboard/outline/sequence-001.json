@@ -20,7 +20,7 @@
       "scene_id": "s1",
       "viewpoint_id": "character:asakura-yuma",
       "place_slug": "school-corridor",
-      "storyboard": { "id": "ch8-board", "revision": 2 }
+      "storyboard": { "storyboard_slug": "ch8-board", "revision": 2 }
     }
   ],
   "chapter_budget": 1,

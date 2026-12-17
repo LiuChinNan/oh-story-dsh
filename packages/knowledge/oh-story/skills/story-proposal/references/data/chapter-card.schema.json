@@ -115,13 +115,13 @@
           "additionalProperties": false,
           "description": "寫這一章時依據的分鏡；版本不符就是過期，要重讀或重審。",
           "required": [
-            "id",
+            "storyboard_slug",
             "revision"
           ],
           "properties": {
-            "id": {
+            "storyboard_slug": {
               "$ref": "oh-story/core/v1#/$defs/Slug",
-              "description": "分鏡文件的穩定 id。"
+              "description": "分鏡文件的穩定 slug；分鏡領 x-tag 後改成 storyboard_id。"
             },
             "revision": {
               "type": "integer",

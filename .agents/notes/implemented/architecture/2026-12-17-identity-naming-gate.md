@@ -19,7 +19,7 @@ Status: Implemented
   - fixture 驅動：分類器、旗標、文件形狀與清單身分都直接讀群組資料。
   - 真實樹政策：不得出現 `id_for_slug`、`slug_for_x_tag`、`ref_for_identity`；每個裸 `id` 站點必須登記在 `BARE_ID_SITES`。
 - `BARE_ID_SITES` 目前 30 個站點，分三類：文件根層自己的 id、`$defs` 型別自己的 id、引用別人的戳記。
-- 戳記是已知債務：`chapter-card.sections.storyboard` 與 `sequence.$defs.Sequence.Scene.storyboard` 仍是 `{ id, revision }`。分鏡文件 id 目前是 Slug；等它領 x-tag 後改成 `storyboard_id`，並把這兩個站點移出債務區。
+- 戳記先改名為 `{ storyboard_slug, revision }`（2026-12-17）：分鏡文件 id 目前是 Slug，名字照實說。等分鏡領 x-tag 後再改成 `storyboard_id`。兩個站點已從 `BARE_ID_SITES` 的債務區移除。
 
 ## Alternatives considered
 

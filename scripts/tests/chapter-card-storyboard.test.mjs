@@ -30,20 +30,20 @@ describe("chapter card storyboard reference", () => {
     assert.deepEqual(errorsOf({ schema_version: 1, kind: "chapter-card", id: "1", sections: {} }), []);
   });
 
-  it("accepts an id and a revision", () => {
-    assert.deepEqual(errorsOf(withStoryboard({ id: "sb-001", revision: 0 })), []);
-    assert.deepEqual(errorsOf(withStoryboard({ id: "sb-001", revision: 7 })), []);
+  it("accepts a slug and a revision", () => {
+    assert.deepEqual(errorsOf(withStoryboard({ storyboard_slug: "sb-001", revision: 0 })), []);
+    assert.deepEqual(errorsOf(withStoryboard({ storyboard_slug: "sb-001", revision: 7 })), []);
   });
 
   it("rejects a missing revision, a negative one and an unknown key", () => {
-    assert.ok(errorsOf(withStoryboard({ id: "sb-001" })).length > 0);
-    assert.ok(errorsOf(withStoryboard({ id: "sb-001", revision: -1 })).length > 0);
-    assert.ok(errorsOf(withStoryboard({ id: "sb-001", revision: 0, path: "x" })).length > 0);
+    assert.ok(errorsOf(withStoryboard({ storyboard_slug: "sb-001" })).length > 0);
+    assert.ok(errorsOf(withStoryboard({ storyboard_slug: "sb-001", revision: -1 })).length > 0);
+    assert.ok(errorsOf(withStoryboard({ storyboard_slug: "sb-001", revision: 0, path: "x" })).length > 0);
   });
 
-  it("rejects a malformed id", () => {
-    for (const id of ["SB-001", "sb 001", "", 1]) {
-      assert.ok(errorsOf(withStoryboard({ id, revision: 0 })).length > 0, String(id));
+  it("rejects a malformed slug", () => {
+    for (const slug of ["SB-001", "sb 001", "", 1]) {
+      assert.ok(errorsOf(withStoryboard({ storyboard_slug: slug, revision: 0 })).length > 0, String(slug));
     }
   });
 });

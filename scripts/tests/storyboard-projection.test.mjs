@@ -9,7 +9,7 @@ import { after, describe, it } from "node:test";
 
 /**
  * 分镜是源、细纲是投影，所以细纲不能默默比它的分镜旧。分鏡帶 id 與 revision，章卡帶
- * sections.storyboard { id, revision } 的戳記；這裡驗的是 check-storyboard-projection.js
+ * sections.storyboard { storyboard_slug, revision } 的戳記；這裡驗的是 check-storyboard-projection.js
  * 是否把兩者比對出來，以及它用 layout 解析路徑（不分方言檔名都認）。
  */
 
@@ -76,7 +76,7 @@ function board(over = {}) {
 function card(stamp, chapter = "1") {
   return { schema_version: 1, kind: "chapter-card", id: chapter, sections: stamp ? { storyboard: stamp } : {} };
 }
-const STAMP = (over = {}) => ({ id: "ch1-board", revision: 1, ...over });
+const STAMP = (over = {}) => ({ storyboard_slug: "ch1-board", revision: 1, ...over });
 
 function checkOf(root, chapter) {
   return checker.check(layoutModule.resolveBookLayout(root), chapter);
@@ -94,7 +94,7 @@ describe("story-long-write check-storyboard-projection", () => {
     assert.equal(report.ok, true);
     assert.equal(report.chapter, 1);
     assert.deepEqual(report.storyboard, { id: "ch1-board", revision: 1, file: "outline/storyboard-001.json" });
-    assert.deepEqual(report.stamp, { id: "ch1-board", revision: 1 });
+    assert.deepEqual(report.stamp, { storyboard_slug: "ch1-board", revision: 1 });
 
     const cli = run(root, ["--chapter", "1"]);
     assert.equal(cli.status, 0, cli.stderr);
@@ -115,7 +115,7 @@ describe("story-long-write check-storyboard-projection", () => {
   });
 
   it("names both ids when the two sides are different 分镜", () => {
-    const root = book({ "storyboard-001.json": board(), "chapter-001.json": card(STAMP({ id: "ch2-board" })) });
+    const root = book({ "storyboard-001.json": board(), "chapter-001.json": card(STAMP({ storyboard_slug: "ch2-board" })) });
     const report = checkOf(root, 1);
     assert.equal(report.ok, false);
     assert.match(report.errors.join("\n"), /ch2-board/u);
@@ -205,7 +205,7 @@ describe("story-long-write check-storyboard-projection", () => {
     assert.equal(report.ok, false);
     assert.equal(report.chapter, 1);
     assert.deepEqual(Object.keys(report.storyboard).sort(), ["file", "id", "revision"]);
-    assert.deepEqual(Object.keys(report.stamp).sort(), ["id", "revision"]);
+    assert.deepEqual(Object.keys(report.stamp).sort(), ["revision", "storyboard_slug"]);
     assert.ok(Array.isArray(report.errors) && report.errors.every((line) => typeof line === "string"));
     assert.deepEqual(report.warnings, []);
   });
@@ -217,7 +217,7 @@ describe("story-long-write check-storyboard-projection", () => {
     });
     const report = checkOf(root, 1);
     assert.equal(report.ok, false);
-    assert.match(report.errors.join("\n"), /缺 id（分镜 id）、revision（修订版号）/u);
+    assert.match(report.errors.join("\n"), /缺 storyboard_slug（分镜 slug）、revision（修订版号）/u);
   });
 
   it("names the file when a document is not readable JSON", () => {
@@ -376,7 +376,7 @@ describe("story-long-write check-storyboard-projection roster", () => {
     assert.equal(run(noScenes, ["--chapter", "1"]).status, 0);
     // 兩者都沒有：照舊是跳過，不是錯誤。
     const neither = book({ "storyboard-001.json": board({ scenes: [] }), "chapter-001.json": card(STAMP()) });
-    assert.deepEqual(checkOf(neither, 1), { ok: true, chapter: 1, storyboard: { id: "ch1-board", revision: 1, file: "outline/storyboard-001.json" }, stamp: { id: "ch1-board", revision: 1 }, errors: [], warnings: [] });
+    assert.deepEqual(checkOf(neither, 1), { ok: true, chapter: 1, storyboard: { id: "ch1-board", revision: 1, file: "outline/storyboard-001.json" }, stamp: { storyboard_slug: "ch1-board", revision: 1 }, errors: [], warnings: [] });
     // 讀取端自己也要能區分「沒有」與「空的」。
     assert.equal(checker.castOf(card(STAMP())), null);
     assert.deepEqual(checker.castOf(cardWithCast([])), []);

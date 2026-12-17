@@ -50,8 +50,8 @@ describe("demo fixture: end-to-end storyboard projection", () => {
     const board = read("outline/storyboard-008.json");
     const card = read("outline/chapter-008.json");
     assert.deepEqual(volume.sections.sequence_ids, [sequence.id]);
-    assert.deepEqual(sequence.scenes[0].storyboard, { id: board.id, revision: board.revision });
-    assert.deepEqual(card.sections.storyboard, { id: board.id, revision: board.revision });
+    assert.deepEqual(sequence.scenes[0].storyboard, { storyboard_slug: board.id, revision: board.revision });
+    assert.deepEqual(card.sections.storyboard, { storyboard_slug: board.id, revision: board.revision });
     assert.deepEqual(card.sections.cast, board.scenes[0].present_ids);
   });
 
@@ -59,7 +59,7 @@ describe("demo fixture: end-to-end storyboard projection", () => {
     const report = checker.check(layout.resolveBookLayout(FIXTURE), 8);
     assert.deepEqual(report.errors, []);
     assert.equal(report.ok, true);
-    assert.deepEqual(report.stamp, { id: "ch8-board", revision: 2 });
+    assert.deepEqual(report.stamp, { storyboard_slug: "ch8-board", revision: 2 });
   });
 
   it("reports a chapter card that is older than its storyboard", () => {

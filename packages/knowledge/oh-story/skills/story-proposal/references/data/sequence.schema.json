@@ -173,14 +173,14 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "id",
+            "storyboard_slug",
             "revision"
           ],
           "description": "這一格投影自哪份分鏡與哪個版本。分鏡是來源、擁有原始事實；有版本戳記才允許重複分鏡那一側的欄位，分鏡改版時要重新生成這一格而不是手改值。",
           "properties": {
-            "id": {
+            "storyboard_slug": {
               "$ref": "oh-story/core/v1#/$defs/Slug",
-              "description": "來源分鏡的 id（storyboard 文件的 slug），不是路徑。"
+              "description": "來源分鏡的 slug（storyboard 文件的可讀 id），不是路徑；分鏡領 x-tag 後改成 storyboard_id。"
             },
             "revision": {
               "type": "integer",

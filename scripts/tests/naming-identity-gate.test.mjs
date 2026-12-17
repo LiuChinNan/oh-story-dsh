@@ -144,7 +144,4 @@ const BARE_ID_SITES = [
   // 巢狀物件自己的 id。
   "sequence#$defs.Sequence.Scene.id",
   "storyboard#$defs.Storyboard.Scene.id",
-  // 引用別人的戳記：已知債務，不是自己的身分。
-  "chapter-card#sections.storyboard.id",
-  "sequence#$defs.Sequence.Scene.storyboard.id",
 ];

@@ -9,7 +9,7 @@
  *
  * 分镜 is the source and 细纲 is its projection (references/flow-storyboard.md). A 分镜 carries
  * `id` and `revision`; a chapter card carries the stamp it was projected with in
- * `sections.storyboard { id, revision }`. This checker asks whether the two are the same document
+ * `sections.storyboard { storyboard_slug, revision }`. This checker asks whether the two are the same document
  * at the same revision:
  *   - a 分镜 exists but the card has no stamp: the 细纲 came from nowhere;
  *   - the two ids differ: the card was not projected from this 分镜;
@@ -43,8 +43,8 @@ const layoutModule = require('./layout.js')
 
 const USAGE = '用法: node scripts/check-storyboard-projection.js --book <书目录> [--chapter <N>] [--json] [--strict]\n'
 /** A stamp the projection is written with; the field names the checker names in its own words. */
-const STAMP_FIELDS = ['id', 'revision']
-const STAMP_LABELS = { id: '分镜 id', revision: '修订版号' }
+const STAMP_FIELDS = ['storyboard_slug', 'revision']
+const STAMP_LABELS = { storyboard_slug: '分镜 slug', revision: '修订版号' }
 
 function isFile(target) {
   return fs.existsSync(target) && fs.statSync(target).isFile()
@@ -87,7 +87,7 @@ function stampOf(card) {
   const sections = card && typeof card === 'object' ? card.sections : null
   const stamp = sections && typeof sections === 'object' ? sections.storyboard : null
   if (!stamp || typeof stamp !== 'object' || Array.isArray(stamp)) return null
-  return { id: stamp.id ?? null, revision: stamp.revision ?? null }
+  return { storyboard_slug: stamp.storyboard_slug ?? null, revision: stamp.revision ?? null }
 }
 
 /**
@@ -161,7 +161,7 @@ function check(layout, chapter, options = {}) {
 
   // 2. the card carries a stamp but the 分镜 is not there: the stamp points at a missing source.
   if (stamp && !hasBoard) {
-    errors.push(`${cardRel} 的 sections.storyboard 指向分镜 id「${String(stamp.id)}」（修订 ${String(stamp.revision)}），但分镜档不存在：${boardRel}`)
+    errors.push(`${cardRel} 的 sections.storyboard 指向分镜 slug「${String(stamp.storyboard_slug)}」（修订 ${String(stamp.revision)}），但分镜档不存在：${boardRel}`)
   }
 
   if (stamp && hasBoard) {
@@ -172,8 +172,8 @@ function check(layout, chapter, options = {}) {
       errors.push(`${boardRel} 缺 ${missing.join('、')}：章卡无法核对这份分镜的身份`)
     } else {
       // 4. both sides must name the same 分镜.
-      if (String(stamp.id) !== String(board.document.id)) {
-        errors.push(`${cardRel} 的 sections.storyboard.id 是「${String(stamp.id)}」，${boardRel} 的 id 是「${String(board.document.id)}」：两份不是同一个分镜，细纲要按这份分镜重新投影`)
+      if (String(stamp.storyboard_slug) !== String(board.document.id)) {
+        errors.push(`${cardRel} 的 sections.storyboard.storyboard_slug 是「${String(stamp.storyboard_slug)}」，${boardRel} 的 id 是「${String(board.document.id)}」：两份不是同一个分镜，细纲要按这份分镜重新投影`)
       }
       // 5. and the same revision of it.
       if (stamp.revision !== board.document.revision) {
@@ -250,7 +250,7 @@ function scanChapters(layout) {
 function describe(report) {
   if (report.storyboard === null && report.stamp === null) return `${report.chapter} 章：跳过（没有分镜也没有章卡）`
   const board = report.storyboard === null ? '无分镜' : `分镜 ${report.storyboard.id} 修订 ${String(report.storyboard.revision)}`
-  const stamp = report.stamp === null ? '无戳记' : `戳记 ${String(report.stamp.id)} 修订 ${String(report.stamp.revision)}`
+  const stamp = report.stamp === null ? '无戳记' : `戳记 ${String(report.stamp.storyboard_slug)} 修订 ${String(report.stamp.revision)}`
   return `${report.chapter} 章：${board} / ${stamp}`
 }
 
