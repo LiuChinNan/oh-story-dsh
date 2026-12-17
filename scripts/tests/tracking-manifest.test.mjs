@@ -5,31 +5,19 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, it } from "node:test";
+import { trackingInitDocument } from "./helpers/book-fixtures.mjs";
 
 const require = createRequire(import.meta.url);
 const trackingCommit = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js"));
 
-function initDocument({ active = [] } = {}) {
-  return {
-    schema_version: 1,
-    book_title: "測試書",
-    last_chapter: 0,
-    context: {
-      position: { volume: "第一卷", volume_start_chapter: 1, story_time: "第一天", scene: "書房" },
-      long_term_constraints: [],
-      active_character_names: active,
-      continuity_risks: [],
-    },
-    character_snapshots: {
-      林晚: {
-        identity: "劍客", location: "書房", goal: "找劍", state: "清醒",
-        abilities_resources: [], relationships: [], beliefs: ["知道 A"], open_threads: [],
-      },
-    },
-    foreshadow: [],
-    timeline_events: [],
-  };
-}
+// 測試書的本輪快照與位置；交给共用的 trackingInitDocument，書本內容與原先一致。
+const LINWAN_SNAPSHOT = {
+  林晚: {
+    identity: "劍客", location: "書房", goal: "找劍", state: "清醒",
+    abilities_resources: [], relationships: [], beliefs: ["知道 A"], open_threads: [],
+  },
+};
+const POSITION = { volume: "第一卷", volume_start_chapter: 1, story_time: "第一天", scene: "書房" };
 
 function withBook(run) {
   const book = mkdtempSync(join(tmpdir(), "tracking-manifest-"));
@@ -50,7 +38,7 @@ function writeCheckpoint(book, value) {
 
 describe("tracking checkpoint manifest", () => {
   it("commits every living-state entry with its digest and no content maps", () => withBook((book) => {
-    trackingCommit.initialize(book, initDocument());
+    trackingCommit.initialize(book, trackingInitDocument({ snapshots: LINWAN_SNAPSHOT, position: POSITION }));
     const checkpoint = checkpointOf(book);
     assert.deepEqual(checkpoint.manifest.map((row) => row.path), ["characters/林晚.json"]);
     for (const row of checkpoint.manifest) {
@@ -64,7 +52,7 @@ describe("tracking checkpoint manifest", () => {
   }));
 
   it("ignores an entry whose bytes no longer match the manifest", () => withBook((book) => {
-    trackingCommit.initialize(book, initDocument());
+    trackingCommit.initialize(book, trackingInitDocument({ snapshots: LINWAN_SNAPSHOT, position: POSITION }));
     const file = join(book, "tracking/characters/林晚.json");
     const document = JSON.parse(readFileSync(file, "utf8"));
     document.sections.beliefs = ["被手改的知識"];
@@ -73,7 +61,7 @@ describe("tracking checkpoint manifest", () => {
   }));
 
   it("ignores an entry the manifest never committed", () => withBook((book) => {
-    trackingCommit.initialize(book, initDocument());
+    trackingCommit.initialize(book, trackingInitDocument({ snapshots: LINWAN_SNAPSHOT, position: POSITION }));
     const extra = join(book, "tracking/characters/新角色.json");
     mkdirSync(dirname(extra), { recursive: true });
     writeFileSync(extra, JSON.stringify({
@@ -84,7 +72,7 @@ describe("tracking checkpoint manifest", () => {
   }));
 
   it("refuses a checkpoint without a manifest but keeps the origin path for migration", () => withBook((book) => {
-    trackingCommit.initialize(book, initDocument());
+    trackingCommit.initialize(book, trackingInitDocument({ snapshots: LINWAN_SNAPSHOT, position: POSITION }));
     const checkpoint = checkpointOf(book);
     delete checkpoint.manifest;
     writeCheckpoint(book, checkpoint);
@@ -93,13 +81,13 @@ describe("tracking checkpoint manifest", () => {
   }));
 
   it("tolerates a missing committed file instead of failing the load", () => withBook((book) => {
-    trackingCommit.initialize(book, initDocument());
+    trackingCommit.initialize(book, trackingInitDocument({ snapshots: LINWAN_SNAPSHOT, position: POSITION }));
     rmSync(join(book, "tracking/characters/林晚.json"));
     assert.deepEqual(trackingCommit.loadState(book).characters, {});
   }));
 
   it("refreshes the manifest after sync-views applies", () => withBook((book) => {
-    trackingCommit.initialize(book, initDocument());
+    trackingCommit.initialize(book, trackingInitDocument({ snapshots: LINWAN_SNAPSHOT, position: POSITION }));
     const file = join(book, "tracking/characters/林晚.json");
     const document = JSON.parse(readFileSync(file, "utf8"));
     document.sections.beliefs = ["被手改的知識"];
