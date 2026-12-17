@@ -31,12 +31,12 @@
         "entries": {
           "type": "object",
           "additionalProperties": {
-            "$ref": "oh-story/tracking/v1#/$defs/Tracking.ForeshadowEntry"
+            "type": "object"
           },
           "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。"
         },
         "header": {
-          "$ref": "oh-story/core/v1#/$defs/Tracking.Header",
+          "$ref": "oh-story/module/tracking/v1#/$defs/Tracking.Header",
           "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。"
         },
         "notes": {

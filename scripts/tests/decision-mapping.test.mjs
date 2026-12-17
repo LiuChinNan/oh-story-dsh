@@ -27,6 +27,7 @@ const core = read("packages/knowledge/oh-story/shared/references/data/core.schem
 const conceptSchema = read("packages/knowledge/oh-story/skills/story-concept/references/data/concept.schema.json");
 const proposalSchema = read("packages/knowledge/oh-story/skills/story-proposal/references/data/proposal.schema.json");
 const refs = {
+  ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")),
   "oh-story/core/v1": core,
   "oh-story/concept/v1": conceptSchema,
   "oh-story/proposal/v1": proposalSchema,

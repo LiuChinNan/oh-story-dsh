@@ -11,7 +11,8 @@ const core = JSON.parse(readFileSync(
   "utf8"
 ));
 
-const errorsOf = (name, document) => jsonSchema.validate(core.$defs[name], document, core, "$", {});
+const refs = jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data"));
+const errorsOf = (name, document) => jsonSchema.validate(core.$defs[name], document, core, "$", refs);
 
 describe("StoryDate", () => {
   it("accepts every precision the ledger writes", () => {

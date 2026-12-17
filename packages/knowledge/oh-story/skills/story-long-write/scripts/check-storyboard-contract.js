@@ -33,8 +33,8 @@ const USAGE = '用法: node scripts/check-storyboard-contract.js [--json] [--str
 
 const STORYBOARD_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'storyboard.schema.json'), 'utf8'))
 const CORE_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'core.schema.json'), 'utf8'))
-const INTIMACY_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'intimacy.schema.json'), 'utf8'))
-const SCHEMA_REFS = { 'oh-story/core/v1': CORE_SCHEMA, 'oh-story/intimacy/v1': INTIMACY_SCHEMA }
+const INTIMACY_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'intimacy.module.schema.json'), 'utf8'))
+const SCHEMA_REFS = { ...jsonSchema.loadSchemaDirectory(path.join(__dirname, '..', 'references', 'data')), 'oh-story/core/v1': CORE_SCHEMA, 'oh-story/intimacy/v1': INTIMACY_SCHEMA }
 
 /** Chapter-level fields the checker names in its own words. */
 const TOP_FIELDS = ['chapter', 'volume_segment', 'goal', 'word_target']

@@ -17,11 +17,12 @@ const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/j
 const read = (rel) => JSON.parse(readFileSync(resolve(rel), "utf8"));
 const core = read("packages/knowledge/oh-story/shared/references/data/core.schema.json");
 const proposal = read("packages/knowledge/oh-story/skills/story-proposal/references/data/proposal.schema.json");
-const refs = { "oh-story/core/v1": core, "oh-story/proposal/v1": proposal };
+const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core, "oh-story/proposal/v1": proposal };
 
 const proposalItem = proposal.$defs["Proposal.ProposalItem"];
 const baseItem = { id: "09ca4fd2c2dc4b33", slug: "old-letter", name: "舊信", category: "document" };
-const errorsOfItem = (document) => jsonSchema.validate(core.$defs.Item, document, core, "$", refs);
+const item = refs["oh-story/module/world/v1"].$defs.Item;
+const errorsOfItem = (document) => jsonSchema.validate(item, document, refs["oh-story/module/world/v1"], "$", refs);
 
 const proposalTarget = proposal.$defs["Proposal.Target"];
 const errorsOfTarget = (value) => jsonSchema.validate(proposalTarget, value, proposal, "$", refs);
@@ -29,8 +30,8 @@ const errorsOfTarget = (value) => jsonSchema.validate(proposalTarget, value, pro
 describe("core Item references use the Ref string", () => {
   it("no longer carries a core Target type", () => {
     assert.equal(core.$defs.Target, undefined);
-    assert.equal(core.$defs.Item.properties.holder_id.$ref, "#/$defs/PartyRef");
-    assert.equal(core.$defs.Item.properties.owner_id.$ref, "#/$defs/PartyRef");
+    assert.equal(item.properties.holder_id.$ref, "oh-story/core/v1#/$defs/PartyRef");
+    assert.equal(item.properties.owner_id.$ref, "oh-story/core/v1#/$defs/PartyRef");
     assert.equal(JSON.stringify(core).includes("#/$defs/Target"), false);
   });
 

@@ -1,0 +1,417 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/module/social/v1",
+  "title": "social",
+  "description": "Oh Story social module fragment. Distributed by shared/manifest.json; not a kind document.",
+  "x-fragment": true,
+  "$defs": {
+    "Relation.Kind": {
+      "enum": [
+        "family",
+        "romance",
+        "alliance",
+        "rivalry",
+        "mentor",
+        "debt",
+        "other"
+      ],
+      "description": "兩個人或群體之間的關係種類。"
+    },
+    "Relation.Intimacy": {
+      "description": "兩人之間的親密程度與分層；只描述成年虛構角色。",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Period"
+        }
+      ],
+      "properties": {
+        "level": {
+          "$ref": "oh-story/core/v1#/$defs/Percent",
+          "description": "親密程度 0–100。"
+        },
+        "axes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "description": "四軸數值，鍵是軸向 id。"
+        },
+        "layers": {
+          "$ref": "oh-story/module/intimacy/v1#/$defs/Intimacy.Layers",
+          "description": "核心、反差與隱藏三層。"
+        },
+        "intimacy_profile_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "親密 profile id，對應 intimacy-profiles.json。"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "Relation.Edge": {
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Period"
+        }
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^rel-\\d{4}$",
+          "description": "識別碼，在同一類物件中唯一且穩定。"
+        },
+        "from": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "來源、起點或關係的一端。"
+        },
+        "to": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "目標、終點或關係的另一端。"
+        },
+        "kind": {
+          "$ref": "oh-story/module/social/v1#/$defs/Relation.Kind",
+          "description": "關係種類，和角色狀態裡的 kind 共用同一組值。"
+        },
+        "attitude": {
+          "$ref": "oh-story/core/v1#/$defs/Attitude",
+          "description": "對某人的好感數值，負值代表敵意。"
+        }
+      },
+      "required": [
+        "id",
+        "from",
+        "to"
+      ],
+      "unevaluatedProperties": false
+    },
+    "Relation.Document": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "schema_version",
+        "kind",
+        "id",
+        "sections"
+      ],
+      "description": "關係圖的基底文件：封套與段落。具體 kind 由 thin 文件收窄。",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "description": "資料契約的版本，讀取端據此判斷相容。"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "物件的類別名，決定它適用哪一份 schema。"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "識別碼，在同一類物件中唯一且穩定。"
+        },
+        "body": {
+          "type": "string",
+          "description": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。"
+        },
+        "sections": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "nodes": {
+              "type": "array",
+              "items": {
+                "$ref": "oh-story/core/v1#/$defs/Ref"
+              },
+              "description": "節點清單，通常構成一份樹或一張圖。"
+            },
+            "edges": {
+              "type": "array",
+              "items": {
+                "$ref": "oh-story/module/social/v1#/$defs/Relation.Edge"
+              },
+              "description": "關係圖的邊，每一條要有 id、兩端與關係類型。"
+            },
+            "notes": {
+              "$ref": "oh-story/core/v1#/$defs/Notes",
+              "description": "作者留下的備註，也是未對應內容的落腳處。"
+            }
+          },
+          "description": "一份文件的所有段落，每個可分別接受或否決。"
+        }
+      }
+    },
+    "Faction": {
+      "type": "object",
+      "required": [
+        "id",
+        "slug",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "派閥的 x-tag 身分。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "標籤，用來分類、搜尋或觸發條件。"
+        },
+        "desires": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "角色的欲望清單，通常分表層想要與深層需要。"
+        },
+        "kind": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "派閥種類，例如 dynasty、sect、guild、court。"
+        },
+        "power": {
+          "$ref": "oh-story/core/v1#/$defs/Percent",
+          "description": "派閥影響力，只影響排序與提示。"
+        },
+        "stance": {
+          "$ref": "oh-story/module/social/v1#/$defs/Faction.StanceValue",
+          "description": "派閥對主角的立場。"
+        },
+        "demands": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "派閥的訴求。"
+        },
+        "pretext": {
+          "type": "string",
+          "minLength": 1,
+          "description": "派閥行動的藉口或名目，對應 CK3 的 casus belli。"
+        },
+        "grants_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "加入這個派閥就會繼承的特質 id；離開就失去。"
+        },
+        "grant_conditions": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "oh-story/module/rules/v1#/$defs/Condition.Grant"
+          },
+          "description": "以特質 id 為鍵的授予條件；沒有條件的特質照常授予，條件不成立時不授予。"
+        },
+        "titles": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/social/v1#/$defs/Faction.Title"
+          },
+          "description": "派閥的職位階梯；加入派系時照 hierarchy 排列。"
+        },
+        "hierarchy": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "uniqueItems": true,
+          "description": "派閥優先的職位順序，由低到高；沒有填時用 titles 的 level 排序。"
+        },
+        "slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "派閥的可讀 slug，用於檔名與顯示。"
+        }
+      }
+    },
+    "Faction.Role": {
+      "enum": [
+        "leader",
+        "officer",
+        "member"
+      ],
+      "description": "角色在派閥裡的位置。"
+    },
+    "Faction.StanceValue": {
+      "enum": [
+        "ally",
+        "neutral",
+        "rival",
+        "hostile"
+      ],
+      "description": "派閥對某人的長期立場。"
+    },
+    "Faction.State": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "派閥在某一點的生活狀態投影；靜態設定仍在 settings/factions，這裡只放會變的立場、影響力與資源。",
+      "properties": {
+        "stance": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "目前對其他派閥或角色的立場，一句一個對象。"
+        },
+        "influence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "目前影響力，0 到 100；只作排序與提示。"
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "目前可動用的資源。"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "目前的主張或爭議中的權利。"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "目前的成員與職位。"
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "與其他派閥的關係摘要。"
+        },
+        "open_threads": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "還沒收的線。"
+        },
+        "secrets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "派閥持有、尚未公開的事實。"
+        }
+      }
+    },
+    "Faction.Title": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "level",
+        "scope"
+      ],
+      "description": "派閥內的職位；level 越高越大，scope 決定它算不算入社會格差。",
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "職位的穩定 id。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名，例如 會長、若頭。"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "位階，越高越大。"
+        },
+        "scope": {
+          "enum": [
+            "global",
+            "faction"
+          ],
+          "description": "global 計入社會格差，faction 只在派系內有效。"
+        },
+        "grants_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "擔任此職位時繼承的特質。"
+        },
+        "demands": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "這個職位的義務。"
+        }
+      }
+    },
+    "Norm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "statement"
+      ],
+      "description": "一條社會規範及其代價；派閥與世界共用同一個型別。",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "規範的穩定 id。"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "description": "規範的內容，一句話。"
+        },
+        "cost": {
+          "type": "string",
+          "minLength": 1,
+          "description": "違反時要付的代價或制裁。"
+        }
+      }
+    },
+    "Catalog.FactionsDocument": {
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.Envelope"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "factions",
+          "description": "物件的類別名，決定它適用哪一份 schema。"
+        },
+        "factions": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/social/v1#/$defs/Faction"
+          },
+          "description": "派閥清單（家族、門派、勢力、社團皆可），含它們的標籤與欲望。"
+        }
+      },
+      "required": [
+        "factions"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

@@ -9,7 +9,7 @@ const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/j
 
 const read = (rel) => JSON.parse(readFileSync(resolve(rel), "utf8"));
 const schema = read("packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-world.schema.json");
-const refs = { "oh-story/core/v1": read("packages/knowledge/oh-story/shared/references/data/core.schema.json") };
+const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": read("packages/knowledge/oh-story/shared/references/data/core.schema.json") };
 
 const errorsOf = (document) => jsonSchema.validate(schema, document, schema, "$", refs);
 

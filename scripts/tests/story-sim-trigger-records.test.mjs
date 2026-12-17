@@ -106,7 +106,7 @@ describe("story-sim plan apply writes trigger records", () => {
     const stressRow = record.resolved.find((row) => row.path === "characters.asakura-yuma.stress");
     assert.deepEqual({ before: stressRow.before, after: stressRow.after }, { before: 30, after: 35 });
     // 記錄列要過 trigger-record schema。
-    assert.deepEqual(jsonSchema.validate(recordSchema, record, recordSchema, "$", { "oh-story/core/v1": core }), []);
+    assert.deepEqual(jsonSchema.validate(recordSchema, record, recordSchema, "$", { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core }), []);
 
     const first = readFileSync(logFile(book), "utf8");
     const again = runSim(applyArgs, book);

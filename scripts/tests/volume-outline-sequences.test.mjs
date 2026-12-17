@@ -10,6 +10,7 @@ const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/j
 const read = (rel) => JSON.parse(readFileSync(resolve(rel), "utf8"));
 const schema = read("packages/knowledge/oh-story/skills/story-proposal/references/data/volume-outline.schema.json");
 const refs = {
+  ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")),
   "oh-story/core/v1": read("packages/knowledge/oh-story/shared/references/data/core.schema.json"),
   "oh-story/chapter-card/v1": read("packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json"),
 };
@@ -78,14 +79,14 @@ describe("volume outline keeps only weak links to sequences", () => {
 });
 
 /**
- * 事件池只有一份 schema：VolumeOutline.EventSlot 已併入 core 的 Volume.Slot。
+ * 事件池只有一份 schema：VolumeOutline.EventSlot 已併入 narrative module 的 Volume.Slot。
  */
 describe("event slots use the one Volume.Slot schema", () => {
   it("references Volume.Slot and no longer defines its own slot", () => {
     assert.equal(schema.$defs["VolumeOutline.EventSlot"], undefined);
     assert.equal(
       schema.properties.sections.properties.event_slots.items.$ref,
-      "oh-story/core/v1#/$defs/Volume.Slot"
+      "oh-story/module/narrative/v1#/$defs/Volume.Slot"
     );
   });
 

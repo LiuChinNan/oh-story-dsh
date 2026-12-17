@@ -63,8 +63,8 @@ const CHRONICLE_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'chronic
 const TOPIC_CHRONICLE_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'topic-chronicle.schema.json'), 'utf8'));
 const PROJECTION_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'chronicle-projection.schema.json'), 'utf8'));
 const CORE_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'core.schema.json'), 'utf8'));
-const INTIMACY_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'intimacy.schema.json'), 'utf8'));
-const SCHEMA_REFS = { 'oh-story/chronicle/v1': CHRONICLE_SCHEMA, 'oh-story/core/v1': CORE_SCHEMA, 'oh-story/intimacy/v1': INTIMACY_SCHEMA };
+const INTIMACY_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'intimacy.module.schema.json'), 'utf8'));
+const SCHEMA_REFS = { ...jsonSchema.loadSchemaDirectory(DATA_DIR), 'oh-story/chronicle/v1': CHRONICLE_SCHEMA, 'oh-story/core/v1': CORE_SCHEMA, 'oh-story/intimacy/v1': INTIMACY_SCHEMA };
 
 /** Validate before writing: an invalid chronicle never reaches the disk. */
 function assertDocumentSchema(schema, value, label) {

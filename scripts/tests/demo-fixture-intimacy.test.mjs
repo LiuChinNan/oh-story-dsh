@@ -17,10 +17,7 @@ const adult = require(resolve("packages/knowledge/oh-story/skills/story-bible/sc
 const core = JSON.parse(
   readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8")
 );
-const intimacy = JSON.parse(
-  readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/intimacy.schema.json"), "utf8")
-);
-const refs = { "oh-story/core/v1": core, "oh-story/intimacy/v1": intimacy };
+const refs = jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data"));
 
 const read = (relativePath) => JSON.parse(readFileSync(join(FIXTURE, relativePath), "utf8"));
 const validate = (definition, value) => jsonSchema.validate(definition, value, core, "$", refs);

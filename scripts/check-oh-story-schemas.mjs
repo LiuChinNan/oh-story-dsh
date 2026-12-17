@@ -24,6 +24,7 @@ const BANNED = new Set(["data", "info", "content", "value", "meta", "payload", "
 const PASCAL = /^[A-Z][A-Za-z0-9]*(\.[A-Z][A-Za-z0-9]*)?$/;
 const SNAKE = /^[a-z][a-z0-9_]*$/;
 const ID = /^oh-story\/[a-z0-9-]+\/v1$/;
+const FRAGMENT_ID = /^oh-story\/module\/[a-z0-9-]+\/v1$/;
 
 function walk(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -60,7 +61,8 @@ export function lintSchema(schema, file = "<schema>") {
   const allowed = schema["x-naming-allow"] ?? {};
   const permits = (rule) => typeof allowed[rule] === "string";
 
-  if (!namingExempt && (typeof schema.$id !== "string" || !ID.test(schema.$id))) {
+  const fragmentId = schema["x-fragment"] === true && typeof schema.$id === "string" && FRAGMENT_ID.test(schema.$id);
+  if (!namingExempt && !fragmentId && (typeof schema.$id !== "string" || !ID.test(schema.$id))) {
     add("L001", "$.$id", "$id must match oh-story/<kind>/v1: " + JSON.stringify(schema.$id));
   }
 

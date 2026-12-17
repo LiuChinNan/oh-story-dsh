@@ -10,7 +10,7 @@
     "invariant.book_artifacts_validate_or_fail": {
       "verifier_files": {
         "scripts/tests/json-schema.test.mjs": {
-          "content_hash": "e3c2ed97a6634f8c12bcb4e4a544c28f3fcc2ba8b4da131cb04ad479e4d218ee"
+          "content_hash": "aa389d973f0b59d26a8e29dca7fe59be5edc4f7743f36042e97433a11ab079e1"
         }
       }
     },
@@ -96,7 +96,7 @@
     "invariant.tracking_views_script_owned": {
       "verifier_files": {
         "scripts/tests/tracking-commit-views.test.mjs": {
-          "content_hash": "1998a5db3c696d2af543e7574f4e63a3a08d10e1011cbefa24e542e897247006"
+          "content_hash": "cd9db8787c481a8141f3e766ab168008eacc90a39c812fac56e6a8ef18a792f5"
         }
       }
     },

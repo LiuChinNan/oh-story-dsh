@@ -44,7 +44,7 @@
         "threads": {
           "type": "array",
           "items": {
-            "$ref": "oh-story/core/v1#/$defs/Promise.Thread"
+            "$ref": "oh-story/module/narrative/v1#/$defs/Promise.Thread"
           },
           "description": "多條同時進行的線，通常是伏筆或主線。"
         },

@@ -46,7 +46,7 @@
         "norms": {
           "type": "array",
           "items": {
-            "$ref": "oh-story/core/v1#/$defs/Norm"
+            "$ref": "oh-story/module/social/v1#/$defs/Norm"
           },
           "description": "群體內部的規矩，表面是秩序，實際是權力的分配。"
         },
@@ -162,7 +162,7 @@
           "description": "態度或行動指向的對象。"
         },
         "attitude": {
-          "$ref": "oh-story/core/v1#/$defs/Faction.StanceValue",
+          "$ref": "oh-story/module/social/v1#/$defs/Faction.StanceValue",
           "description": "對某人的態度：盟友、中立、對手或敵對；外層已是 stance，內層不再叫 position。"
         },
         "reason": {

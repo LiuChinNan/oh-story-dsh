@@ -1,0 +1,447 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/module/simulation/v1",
+  "title": "simulation",
+  "description": "Oh Story simulation module fragment. Distributed by shared/manifest.json; not a kind document.",
+  "x-fragment": true,
+  "$defs": {
+    "Trait": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "group"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "識別碼，在同一類物件中唯一且穩定。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
+        },
+        "group": {
+          "type": "string",
+          "minLength": 1,
+          "description": "同一類事物的分組名，用來聚合而不是識別。"
+        },
+        "opposite": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "相反的特質或選項，不能同時存在。"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "標籤，用來分類、搜尋或觸發條件。"
+        },
+        "effects": {
+          "$ref": "oh-story/module/rules/v1#/$defs/Effects",
+          "description": "一組效果，可能同時改變狀態、資源與關係。"
+        }
+      }
+    },
+    "Skill": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "group",
+        "levels"
+      ],
+      "additionalProperties": false,
+      "description": "一個可學習的技能：身分、顯示名與等級效果階梯。",
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "技能的穩定 id。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名，例如「日文」。"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "給人或模型讀的說明。"
+        },
+        "levels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "oh-story/module/simulation/v1#/$defs/Skill.Level"
+          },
+          "description": "等級效果階梯，level 必須是 1..n 且不重複。"
+        },
+        "group": {
+          "type": "string",
+          "enum": [
+            "social",
+            "combat",
+            "knowledge",
+            "survival"
+          ],
+          "description": "技能分組，用來篩選；不是識別碼。"
+        }
+      }
+    },
+    "Skill.Level": {
+      "type": "object",
+      "required": [
+        "level",
+        "effect"
+      ],
+      "additionalProperties": false,
+      "description": "技能的一個等級與它帶來的效果。",
+      "properties": {
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "等級，從 1 起連續遞增。"
+        },
+        "effect": {
+          "type": "string",
+          "minLength": 1,
+          "description": "這個等級能做到什麼，用一句話寫。"
+        }
+      }
+    },
+    "Sim.Event": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "weight",
+        "options"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "識別碼，在同一類物件中唯一且穩定。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "標籤，用來分類、搜尋或觸發條件。"
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "權重，決定排序或取樣時的分量。"
+        },
+        "chapter_min": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+          "description": "事件或條件最早可能發生的章，用來避免提前引爆。"
+        },
+        "conditions": {
+          "$ref": "oh-story/module/rules/v1#/$defs/Conditions",
+          "description": "一個事件或效果成立所需的觸發條件，全部要滿足且不能寫成願望。"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "oh-story/module/simulation/v1#/$defs/Sim.EventOption"
+          },
+          "description": "多個可選項，讓同一事件有不同走法。"
+        }
+      }
+    },
+    "Sim.EventOption": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "識別碼，在同一類物件中唯一且穩定。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
+        },
+        "effects": {
+          "$ref": "oh-story/module/rules/v1#/$defs/Effects",
+          "description": "一組效果，可能同時改變狀態、資源與關係。"
+        },
+        "outcome": {
+          "type": "string",
+          "minLength": 1,
+          "description": "選項或事件的結果，通常是新的局面而不是分數。"
+        }
+      }
+    },
+    "Decision": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "識別碼，在同一類物件中唯一且穩定。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
+        },
+        "requirements": {
+          "$ref": "oh-story/module/rules/v1#/$defs/Conditions",
+          "description": "要成立必須滿足的條件，缺一項就不成立。"
+        },
+        "cost": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "description": "使用某個手段要付的代價，常由不是得利者的人承擔。"
+        },
+        "effects": {
+          "$ref": "oh-story/module/rules/v1#/$defs/Effects",
+          "description": "一組效果，可能同時改變狀態、資源與關係。"
+        },
+        "cooldown": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "一個行動或效果再次可用前要等的時間，用來避免重複觸發。"
+        }
+      }
+    },
+    "Desire": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "related_traits",
+        "event_tags"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "識別碼，在同一類物件中唯一且穩定。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "給人或模型讀的說明，不是機器判定的欄位。"
+        },
+        "related_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "相關的特質 id，用來檢查組合是否互斥。"
+        },
+        "event_tags": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "事件的標籤，用來找同類事件或避免重複。"
+        }
+      }
+    },
+    "Scale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "target",
+        "values"
+      ],
+      "description": "一個有序尺度：效果用 step:<id> 沿它上下移動。",
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "尺度的穩定 id。"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)+$",
+          "description": "被調整的欄位路徑，例如 adult.body.bust_cup。"
+        },
+        "values": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "由低到高的有序值，不得重複。"
+        }
+      }
+    },
+    "Catalog.TraitsDocument": {
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.Envelope"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "traits",
+          "description": "物件的類別名，決定它適用哪一份 schema。"
+        },
+        "traits": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/simulation/v1#/$defs/Trait"
+          },
+          "description": "特質清單，通常是封閉詞彙表中的 id。"
+        }
+      },
+      "required": [
+        "traits"
+      ],
+      "additionalProperties": true
+    },
+    "Catalog.SkillsDocument": {
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.Envelope"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "skills",
+          "description": "物件的類別名，決定它適用哪一份 schema。"
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/simulation/v1#/$defs/Skill"
+          },
+          "description": "技能清單，每項通常是 catalog 裡的一個 id 加數值。"
+        }
+      },
+      "required": [
+        "skills"
+      ],
+      "additionalProperties": true
+    },
+    "Catalog.EventsDocument": {
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.Envelope"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "events",
+          "description": "物件的類別名，決定它適用哪一份 schema。"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/simulation/v1#/$defs/Sim.Event"
+          },
+          "description": "事件清單，通常是排程或歷史的投影。"
+        }
+      },
+      "required": [
+        "events"
+      ],
+      "additionalProperties": true
+    },
+    "Catalog.DecisionsDocument": {
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.Envelope"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "decisions",
+          "description": "物件的類別名，決定它適用哪一份 schema。"
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/simulation/v1#/$defs/Decision"
+          },
+          "description": "角色或系統做過的決定清單，用來解釋後來的局面。"
+        }
+      },
+      "required": [
+        "decisions"
+      ],
+      "additionalProperties": true
+    },
+    "Catalog.DesiresDocument": {
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.Envelope"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "desires",
+          "description": "物件的類別名，決定它適用哪一份 schema。"
+        },
+        "desires": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/simulation/v1#/$defs/Desire"
+          },
+          "description": "角色的欲望清單，通常分表層想要與深層需要。"
+        }
+      },
+      "required": [
+        "desires"
+      ],
+      "additionalProperties": true
+    },
+    "Catalog.ScalesDocument": {
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.Envelope"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "scales",
+          "description": "物件的類別名。"
+        },
+        "scales": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/simulation/v1#/$defs/Scale"
+          },
+          "description": "尺度清單。"
+        }
+      },
+      "required": [
+        "scales"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

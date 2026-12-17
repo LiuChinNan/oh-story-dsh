@@ -27,7 +27,7 @@ const dataOf = (skill, file) =>
   );
 const snapshotSchema = dataOf("story-proposal", "snapshot.schema.json");
 const volumeOutlineSchema = dataOf("story-proposal", "volume-outline.schema.json");
-const refs = { "oh-story/core/v1": core };
+const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
 
 const read = (fixture, relativePath) => JSON.parse(readFileSync(join(STORY, fixture, relativePath), "utf8"));
 const validate = (schema, value) => jsonSchema.validate(schema, value, schema, "$", refs);

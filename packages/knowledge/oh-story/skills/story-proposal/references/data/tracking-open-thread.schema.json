@@ -43,7 +43,7 @@
       "description": "一份文件的所有段落，每個可分別接受或否決。",
       "allOf": [
         {
-          "$ref": "oh-story/core/v1#/$defs/Thread"
+          "$ref": "oh-story/module/narrative/v1#/$defs/Thread"
         }
       ],
       "unevaluatedProperties": false

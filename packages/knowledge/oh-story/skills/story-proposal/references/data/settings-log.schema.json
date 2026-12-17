@@ -37,7 +37,7 @@
     "entries": {
       "type": "array",
       "items": {
-        "$ref": "oh-story/core/v1#/$defs/Settings.LogEntry"
+        "$ref": "oh-story/module/tracking/v1#/$defs/Settings.LogEntry"
       },
       "description": "一個集合裡的條目，每筆通常有 id 與自己的段落。"
     }

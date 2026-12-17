@@ -83,7 +83,7 @@ describe("outline structure", () => {
 
     const core = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "core.schema.json"), "utf8"));
     const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "volume-outline.schema.json"), "utf8"));
-    assert.deepEqual(jsonSchema.validate(schema, document, undefined, "$", { "oh-story/core/v1": core }), []);
+    assert.deepEqual(jsonSchema.validate(schema, document, undefined, "$", { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core }), []);
 
     assert.equal(outline.structureOutline(book, { targets: ["volume-outline:1"] })[0].action, "unchanged");
   }));
@@ -162,7 +162,7 @@ describe("outline structure", () => {
     }
 
     const core = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "core.schema.json"), "utf8"));
-    const refs = { "oh-story/core/v1": core };
+    const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
     for (const [kind, file] of [["book-outline", "outline/outline.json"], ["chapter-card", "outline/chapter-001.json"], ["scene-plan", "outline/scene-plan-001.json"]]) {
       const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", kind + ".schema.json"), "utf8"));
       assert.deepEqual(jsonSchema.validate(schema, JSON.parse(readFileSync(join(book, file), "utf8")), undefined, "$", refs), [], kind);
@@ -231,7 +231,7 @@ describe("outline migrate", () => {
     assert.equal(applied.length, 4);
 
     const core = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "core.schema.json"), "utf8"));
-    const refs = { "oh-story/core/v1": core };
+    const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
     for (const [kind, spec] of Object.entries(DOCUMENTS)) {
       const document = JSON.parse(readFileSync(join(book, spec.file), "utf8"));
       assert.equal(document.kind, kind);
@@ -298,11 +298,11 @@ describe("outline migrate", () => {
 
     const core = JSON.parse(readFileSync(join(resolve("packages/knowledge/oh-story"), "shared", "references", "data", "core.schema.json"), "utf8"));
     const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "chapter-card.schema.json"), "utf8"));
-    assert.deepEqual(jsonSchema.validate(schema, card, undefined, "$", { "oh-story/core/v1": core }), []);
+    assert.deepEqual(jsonSchema.validate(schema, card, undefined, "$", { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core }), []);
 
     // 真實書的角色條目名就是中文（`settings/characters/江晨.md`），所以 CharacterRef 的 id 段
     // 沿用 Ref 的規則：上面遷移出来的 `character:江晨` 必須合格，而不是被擋。
-    const checkRef = (value) => jsonSchema.validate(core.$defs.CharacterRef, value, core, "$", { "oh-story/core/v1": core });
+    const checkRef = (value) => jsonSchema.validate(core.$defs.CharacterRef, value, core, "$", { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core });
     for (const good of ["character:江晨", "character:周薄森", "character:aya-2"]) {
       assert.deepEqual(checkRef(good), [], good);
     }

@@ -56,7 +56,7 @@
         "recent_chapters": {
           "type": "array",
           "items": {
-            "$ref": "oh-story/core/v1#/$defs/Chapter.Recent"
+            "$ref": "oh-story/module/narrative/v1#/$defs/Chapter.Recent"
           },
           "description": "最近幾章的摘要，讓續寫不用重讀全文。"
         },
@@ -82,7 +82,7 @@
           "description": "核心角色截至目前的狀態摘要，是給下一章用的連續性資料。"
         },
         "header": {
-          "$ref": "oh-story/core/v1#/$defs/Tracking.Header",
+          "$ref": "oh-story/module/tracking/v1#/$defs/Tracking.Header",
           "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。"
         },
         "notes": {

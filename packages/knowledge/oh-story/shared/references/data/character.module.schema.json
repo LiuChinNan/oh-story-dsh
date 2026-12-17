@@ -1,0 +1,1566 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/module/character/v1",
+  "title": "character",
+  "description": "Oh Story character module fragment. Distributed by shared/manifest.json; not a kind document.",
+  "x-fragment": true,
+  "$defs": {
+    "Character.Identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
+        },
+        "age": {
+          "$ref": "oh-story/core/v1#/$defs/Age",
+          "description": "角色在故事當下的年齡，成人向內容以它作為成年判斷。"
+        },
+        "origin": {
+          "type": "string",
+          "description": "來源、出身或產生方式。"
+        },
+        "slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "追蹤用的穩定 slug；對應個人狀態檔內的可讀 handle。"
+        },
+        "species": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Species",
+          "description": "種族與出身，屬身分。"
+        }
+      }
+    },
+    "Character.Profile": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "schema_version",
+        "kind",
+        "id",
+        "sections"
+      ],
+      "description": "角色的基底文件：封套與所有角色段落。具體 kind 由 thin 文件收窄。",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "description": "資料契約的版本，讀取端據此判斷相容。"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "物件的類別名，決定它適用哪一份 schema。"
+        },
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "角色的 x-tag 身分。"
+        },
+        "sections": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "identity": {
+              "$ref": "oh-story/module/character/v1#/$defs/Character.Identity",
+              "description": "身分：名字、角色、年齡、出身與地位，是角色的根。"
+            },
+            "dramaturgy": {
+              "$ref": "oh-story/module/character/v1#/$defs/Character.Dramaturgy",
+              "description": "角色的戲劇結構欄位：想要什麼、需要什麼、被什麼擋住、代價是什麼。"
+            },
+            "psyche": {
+              "$ref": "oh-story/module/character/v1#/$defs/Character.Psyche",
+              "description": "角色的內在：性格、恐懼、欲望與表層人格。"
+            },
+            "voice": {
+              "$ref": "oh-story/module/character/v1#/$defs/Character.Voice",
+              "description": "聲音：語域、口頭習慣、內在與外在的差別。"
+            },
+            "relations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "角色之間的關係清單，應指向關係圖的 edge id。"
+            },
+            "notes": {
+              "$ref": "oh-story/core/v1#/$defs/Notes",
+              "description": "作者留下的備註，也是未對應內容的落腳處。"
+            },
+            "body": {
+              "$ref": "oh-story/module/character/v1#/$defs/Character.Body",
+              "description": "身體：外觀與成年限定的量測，是唯一的身體描述。"
+            },
+            "sexual": {
+              "$ref": "oh-story/module/character/v1#/$defs/Character.Sexual",
+              "description": "成人向設定，只描述成年虛構角色的內容，而且永遠是選填段落。"
+            },
+            "outfit": {
+              "type": "array",
+              "items": {
+                "$ref": "oh-story/module/character/v1#/$defs/Character.Outfit"
+              },
+              "description": "穿著清單，依場合與章節。"
+            },
+            "init": {
+              "$ref": "oh-story/module/character/v1#/$defs/Character.Init",
+              "description": "初始值，State 以它為基線。"
+            },
+            "review_id": {
+              "$ref": "oh-story/core/v1#/$defs/Ref",
+              "description": "指向獨立審核主帳的邏輯身分，例如 review:<id>；帳本檔案在 .story/reviews/<id>.json。"
+            }
+          },
+          "description": "一份文件的所有段落，每個可分別接受或否決。"
+        }
+      }
+    },
+    "Character.Current": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "角色在某一點的敘事狀態：身分、位置、目標、處境、能力資源、關係、已知資訊與未結事項；由 tracking-character 條目投影。",
+      "properties": {
+        "identity": {
+          "type": "string",
+          "description": "身分：名字、角色、年齡、出身與地位，是角色的根。"
+        },
+        "location": {
+          "type": "string",
+          "description": "事情發生的地點，也是角色目前的所在。"
+        },
+        "goal": {
+          "type": "string",
+          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。"
+        },
+        "state": {
+          "type": "string",
+          "description": "目前的狀態，隨事件更新而不是重寫。"
+        },
+        "abilities_resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "能力與資源合起來看，決定角色在壓力下能撐多久、能拿什麼去換。"
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "角色之間的關係摘要。"
+        },
+        "beliefs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "角色目前相信的事，和讀者相信的事分開記。"
+        },
+        "open_threads": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "還沒收的線，通常是伏筆、承諾或危機。"
+        }
+      }
+    },
+    "Character.Dramaturgy": {
+      "type": "object",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Dramatic"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "Character.Psyche": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "type": "string",
+          "description": "短摘述，是可重讀的壓縮，不是原文。"
+        },
+        "fears": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "角色害怕的事，通常比「弱點」更能解釋他的選擇。"
+        },
+        "desires": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "角色的欲望清單，通常分表層想要與深層需要。"
+        },
+        "persona": {
+          "type": "string",
+          "description": "角色對外維持的表層人格，常常與內在相反。"
+        },
+        "composure_states": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.ComposureStates",
+          "description": "角色在體面、裂縫、失守、事後四種狀態下的反應，是寫場面時最快可用的依據。"
+        },
+        "quirks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "辨識度高的怪癖，比形容詞更能讓角色活起來。"
+        },
+        "flaws": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "角色的缺陷，是讓他做錯選擇的內在原因。"
+        },
+        "restrictions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "角色自己不肯越過的道德界線，與外部 limitations 不同。"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "外部加在角色身上的限制，與自己選擇的 restrictions 不同。"
+        },
+        "backstory": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "角色在第一章之前經歷的成形事件，解釋他現在的防衛。"
+        },
+        "excludes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "不能同時存在的特質或選項，是封閉詞彙表的互斥規則。"
+        },
+        "static_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/character/v1#/$defs/Character.StaticTrait"
+          },
+          "description": "固定特質清單，可標自己與別人的知情程度；與 dynamic_traits 分開。"
+        },
+        "wishes": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/character/v1#/$defs/Character.Wish"
+          },
+          "description": "角色渴望得到的具體特質或技能，用來排劇情。"
+        },
+        "dynamic_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/character/v1#/$defs/Character.DynamicTrait"
+          },
+          "description": "角色目前具有、會變動的東西（技能、狀態、工作、派閥身分、學生身分、所在地）；與 static_traits 分開。"
+        }
+      }
+    },
+    "Character.Voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "register": {
+          "type": "string",
+          "description": "語域：正式、口語、粗俗或網路腔，是聲音的第一層。"
+        },
+        "tics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "反覆出現的語言習慣，是聲音的辨識點。"
+        },
+        "sample": {
+          "type": "string",
+          "description": "範例值，用來說明格式，不參與驗證。"
+        },
+        "explicitness": {
+          "type": "string",
+          "description": "聲音表演的露骨程度，例如含蓄、直白或淫語；書的整體分級記在 content_rating。"
+        }
+      }
+    },
+    "Character.StaticTrait": {
+      "description": "一個固定特質，可附上自己與別人知不知道。",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Known"
+        }
+      ],
+      "properties": {
+        "trait_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "特質的穩定 id，通常來自 catalog。"
+        }
+      },
+      "required": [
+        "trait_slug"
+      ],
+      "unevaluatedProperties": false
+    },
+    "Character.DynamicTrait": {
+      "description": "角色身上會變的東西：技能、狀態、工作、派閥身分、學生身分、場景、主張、厭惡或性癖。每筆由 kind 決定 payload。",
+      "oneOf": [
+        {
+          "$ref": "oh-story/module/character/v1#/$defs/SkillEntry"
+        },
+        {
+          "$ref": "oh-story/module/character/v1#/$defs/ConditionEntry"
+        },
+        {
+          "$ref": "oh-story/module/character/v1#/$defs/JobEntry"
+        },
+        {
+          "$ref": "oh-story/module/character/v1#/$defs/FactionRoleEntry"
+        },
+        {
+          "$ref": "oh-story/module/character/v1#/$defs/StudentEntry"
+        },
+        {
+          "$ref": "oh-story/module/character/v1#/$defs/RegionEntry"
+        },
+        {
+          "$ref": "oh-story/module/character/v1#/$defs/PlaceEntry"
+        },
+        {
+          "$ref": "oh-story/module/character/v1#/$defs/ClaimEntry"
+        },
+        {
+          "$ref": "oh-story/module/character/v1#/$defs/AversionEntry"
+        },
+        {
+          "$ref": "oh-story/module/character/v1#/$defs/FetishEntry"
+        }
+      ]
+    },
+    "Character.Wish": {
+      "description": "角色渴望得到的一項具體能力或特質；用來排劇情，不做自動模擬。",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Known"
+        }
+      ],
+      "properties": {
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "技能渴望的目標等級；特質渴望不得有這個欄位。"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "為什麼想要，寫成一句戲劇動機。"
+        },
+        "priority": {
+          "$ref": "oh-story/core/v1#/$defs/Percent",
+          "description": "作者排序用的優先度，越高越先排進劇情。"
+        },
+        "target_kind": {
+          "enum": [
+            "trait",
+            "skill"
+          ],
+          "description": "渴望的對象是特質還是技能。"
+        },
+        "target_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "對應 catalog 的 id。"
+        }
+      },
+      "required": [
+        "target_kind",
+        "target_slug"
+      ],
+      "unevaluatedProperties": false
+    },
+    "Character.Body": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "角色身體的唯一描述：外觀與成年限定的量測；設定與個人狀態共用同一個型別。",
+      "properties": {
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "description": "一眼可讀的外觀摘要。"
+        },
+        "height_cm": {
+          "$ref": "oh-story/core/v1#/$defs/HeightCm",
+          "description": "身高公分。"
+        },
+        "weight_kg": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 300,
+          "description": "體重公斤。"
+        },
+        "skin": {
+          "type": "string",
+          "minLength": 1,
+          "description": "膚色與膚質。"
+        },
+        "hair": {
+          "type": "string",
+          "minLength": 1,
+          "description": "髮型、髮長與髮色。"
+        },
+        "eyes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "眼睛的顏色或形狀。"
+        },
+        "face": {
+          "type": "string",
+          "minLength": 1,
+          "description": "臉型與五官。"
+        },
+        "build": {
+          "type": "string",
+          "minLength": 1,
+          "description": "身形與體態。"
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 1,
+          "description": "聲音特質。"
+        },
+        "marks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "可辨識的特徵，例如疤痕、痣、刺青。"
+        },
+        "bust_cm": {
+          "$ref": "oh-story/core/v1#/$defs/BodyCm",
+          "description": "胸圍公分；只限年滿 18 歲的角色。"
+        },
+        "waist_cm": {
+          "$ref": "oh-story/core/v1#/$defs/BodyCm",
+          "description": "腰圍公分；只限年滿 18 歲的角色。"
+        },
+        "hip_cm": {
+          "$ref": "oh-story/core/v1#/$defs/BodyCm",
+          "description": "臀圍公分；只限年滿 18 歲的角色。"
+        },
+        "bust_cup": {
+          "type": "string",
+          "minLength": 1,
+          "description": "罩杯；只限年滿 18 歲的角色，有效值由 scales.json 決定。"
+        }
+      }
+    },
+    "Character.Species": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "角色的種族與出身；繼承的特質仍由 species catalog 推導。",
+      "properties": {
+        "species_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "種族 id，對應 species.json。"
+        },
+        "heritage": {
+          "type": "string",
+          "minLength": 1,
+          "description": "血統或出身，例如混血、收養。"
+        },
+        "manifestation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "外顯的種族特徵。"
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者補充。"
+        }
+      }
+    },
+    "Character.Garment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name"
+      ],
+      "description": "一件衣著。",
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "衣著的穩定 id。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名。"
+        },
+        "layer": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "穿著層次，0 最內層。"
+        },
+        "colors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "顏色。"
+        },
+        "material": {
+          "type": "string",
+          "minLength": 1,
+          "description": "材質。"
+        }
+      }
+    },
+    "Character.Outfit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "garments"
+      ],
+      "description": "一套穿著，對應場合與章節。",
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "套裝的穩定 id。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名。"
+        },
+        "occasion": {
+          "type": "string",
+          "minLength": 1,
+          "description": "場合，例如制服、約會、戰鬥。"
+        },
+        "garments": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/character/v1#/$defs/Character.Garment"
+          },
+          "description": "這套穿著包含的衣著。"
+        },
+        "accessories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "配件。"
+        },
+        "condition": {
+          "enum": [
+            "worn",
+            "stored",
+            "ruined"
+          ],
+          "description": "目前狀態：穿著、收著或損壞。"
+        },
+        "since_chapter": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterMark",
+          "description": "從第幾章開始成立；0 代表開場就有。"
+        }
+      }
+    },
+    "Character.HistoryEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chapter"
+      ],
+      "description": "一筆已發生的事件紀錄。",
+      "properties": {
+        "chapter": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+          "description": "章號。"
+        },
+        "event_id": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "事件實例本身的 x-tag；要指事件目錄裡那個事件的穩定 id 用 event_slug。"
+        },
+        "option_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "事件選項 id。"
+        },
+        "applied_effects": {
+          "$ref": "oh-story/module/rules/v1#/$defs/Effects",
+          "description": "這次套用的效果。"
+        },
+        "note": {
+          "type": "string",
+          "description": "補充說明。"
+        }
+      }
+    },
+    "Character.HoldingResource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "amount"
+      ],
+      "description": "角色持有的資源。",
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "資源的穩定 id。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名。"
+        },
+        "amount": {
+          "type": "integer",
+          "description": "目前數量，可為負。"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者補充。"
+        }
+      }
+    },
+    "Character.HoldingKnowledge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fact_id"
+      ],
+      "description": "角色知道的一件事。",
+      "properties": {
+        "fact_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "事實 id。"
+        },
+        "confidence": {
+          "$ref": "oh-story/core/v1#/$defs/Percent",
+          "description": "確信程度。"
+        },
+        "learned_at_chapter": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+          "description": "得知的章號。"
+        }
+      }
+    },
+    "Character.HoldingSecret": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fact_id"
+      ],
+      "description": "角色握有、且對某些人隱瞞的事。",
+      "properties": {
+        "fact_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "事實 id。"
+        },
+        "stakes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "曝光會失去什麼。"
+        },
+        "hidden_from_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/XTagId"
+          },
+          "description": "被隱瞞對象的 x-tag。"
+        }
+      }
+    },
+    "Character.HoldingItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item_id"
+      ],
+      "description": "角色持有的道具。",
+      "properties": {
+        "item_id": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "道具的 x-tag。"
+        },
+        "since_chapter": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterMark",
+          "description": "持有的起始章。"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者補充。"
+        }
+      }
+    },
+    "Character.State": {
+      "type": "object",
+      "description": "一位書中角色的 CK3 式個人追蹤狀態，檔案放在 tracking/personal/<x-tag>.json；檔名是角色 x-tag，文件內的 character_slug 是可讀的搜尋 handle；不回寫 _tracking-state.json 主帳。",
+      "required": [
+        "schema_version",
+        "character_id",
+        "character_slug",
+        "name",
+        "age",
+        "dynamic_traits",
+        "static_traits",
+        "health",
+        "stress",
+        "relations",
+        "secrets",
+        "history"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.SchemaVersion",
+          "description": "資料契約的版本，讀取端據此判斷相容。"
+        },
+        "character_id": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "角色的實體身分；personal 檔名必須等於它。"
+        },
+        "character_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "可讀的搜尋 handle，寫成小寫 slug；不是檔案身分。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
+        },
+        "age": {
+          "$ref": "oh-story/core/v1#/$defs/Age",
+          "description": "角色在故事當下的年齡，成人向內容以它作為成年判斷。"
+        },
+        "species_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "種族 id，對應 species.json。"
+        },
+        "abilities": {
+          "$ref": "oh-story/core/v1#/$defs/Abilities",
+          "description": "六項預設屬性加上任意具名屬性；只作提示與排序，不做勝負判定。"
+        },
+        "static_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/character/v1#/$defs/Character.StaticTrait"
+          },
+          "description": "不太會變的人格特質；與 dynamic_traits 分開。每筆可標自己與別人的知情程度。"
+        },
+        "dynamic_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/character/v1#/$defs/Character.DynamicTrait"
+          },
+          "description": "會獲得、升級或失去的角色修飾；每筆由 kind 決定。"
+        },
+        "wishes": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/character/v1#/$defs/Character.Wish"
+          },
+          "description": "渴望清單：角色現在還沒有的特質或技能等級。排大綱時先看角色現在有什麼、再看他渴望什麼。"
+        },
+        "desires": {
+          "type": "object",
+          "description": "角色的欲望清單，通常分表層想要與深層需要。",
+          "additionalProperties": {
+            "$ref": "oh-story/core/v1#/$defs/Percent"
+          }
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "target_character_id",
+              "attitude"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "attitude": {
+                "$ref": "oh-story/core/v1#/$defs/Attitude",
+                "description": "一個群體對某人的長期立場，會影響它提供幫助還是製造阻礙。"
+              },
+              "hooks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "多個鉤子，通常分章首、章尾與段落內。"
+              },
+              "kind": {
+                "$ref": "oh-story/module/social/v1#/$defs/Relation.Kind",
+                "description": "關係種類，決定 attitude 的意義。"
+              },
+              "alliance": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "結盟內容；只有 kind=alliance 時才有意義。",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "marriage",
+                      "defensive",
+                      "offensive"
+                    ],
+                    "description": "結盟來源或義務種類。"
+                  },
+                  "acceptance": {
+                    "$ref": "oh-story/core/v1#/$defs/Percent",
+                    "description": "對方接受結盟的意願。"
+                  },
+                  "obligations": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "description": "結盟帶來的義務。"
+                  },
+                  "broken": {
+                    "type": "boolean",
+                    "description": "結盟是否已破裂。"
+                  }
+                }
+              },
+              "intimacy": {
+                "$ref": "oh-story/module/social/v1#/$defs/Relation.Intimacy",
+                "description": "這段關係裡的親密程度；成年人限定。"
+              },
+              "target_character_id": {
+                "$ref": "oh-story/core/v1#/$defs/XTagId",
+                "description": "關係指向的角色 x-tag，寫成邏輯身分而不是名字或路徑。"
+              }
+            }
+          },
+          "description": "角色之間的關係清單，應指向關係圖的 edge id。"
+        },
+        "secrets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "多個秘密，通常每個有持有者與被隱瞞者。"
+        },
+        "health": {
+          "$ref": "oh-story/core/v1#/$defs/Percent",
+          "description": "角色的身體狀態數值，與 stress 分開記。"
+        },
+        "stress": {
+          "$ref": "oh-story/core/v1#/$defs/Percent",
+          "description": "角色承受的壓力值，和 health 分開記。"
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "chapter"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "chapter": {
+                "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+                "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
+              },
+              "event_slug": {
+                "$ref": "oh-story/core/v1#/$defs/Slug",
+                "description": "這段親歷指向的那個事件的穩定 id（它選的是要經歷哪件事，不是這件事本身的憑證）。"
+              },
+              "note": {
+                "type": "string",
+                "description": "補充說明，不影響結構但會影響解讀。"
+              },
+              "option_slug": {
+                "$ref": "oh-story/core/v1#/$defs/Slug",
+                "description": "事件選項的 id。"
+              },
+              "applied_effects": {
+                "type": "object",
+                "description": "一組效果，可能同時改變狀態、資源與關係。"
+              }
+            }
+          },
+          "description": "按時間排列的過往事件，用來解釋現在的狀態而不是取代它。"
+        },
+        "body": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Body",
+          "description": "目前的身體描述，與角色設定共用同一個型別。"
+        },
+        "life_state": {
+          "enum": [
+            "active",
+            "transferred",
+            "departed",
+            "dead",
+            "retired"
+          ],
+          "description": "目前的存續狀態：在場、轉學、遠行、死亡或退場。"
+        },
+        "life_changed_at": {
+          "$ref": "oh-story/core/v1#/$defs/Chapter.Time",
+          "description": "存續狀態改變的章與故事時間。"
+        },
+        "sexual": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Sexual",
+          "description": "目前的性設定；讀取時檢查該章年齡。"
+        },
+        "through_chapter": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+          "description": "這份 State 重播到第幾章。"
+        },
+        "profile_revision": {
+          "type": "string",
+          "minLength": 1,
+          "description": "產生這份 State 的 Profile 內容指紋；不符就重建，不做增量修補。"
+        },
+        "review_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "指向獨立審核主帳的邏輯身分；Snapshot 投影時用它找到帳本並內嵌成唯讀副本。"
+        }
+      }
+    },
+    "Character.Init": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "初始值；State 以這些值為基線，只存後來的差異。",
+      "properties": {
+        "dynamic_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/character/v1#/$defs/Character.DynamicTrait"
+          },
+          "description": "初始的動態修飾。"
+        },
+        "abilities": {
+          "$ref": "oh-story/core/v1#/$defs/Abilities",
+          "description": "初始屬性分數。"
+        },
+        "health": {
+          "$ref": "oh-story/core/v1#/$defs/Percent",
+          "description": "初始健康。"
+        },
+        "stress": {
+          "$ref": "oh-story/core/v1#/$defs/Percent",
+          "description": "初始壓力。"
+        },
+        "life_state": {
+          "enum": [
+            "active",
+            "transferred",
+            "departed",
+            "dead",
+            "retired"
+          ],
+          "description": "初始存續狀態。"
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/social/v1#/$defs/Relation.Edge"
+          },
+          "description": "初始關係。"
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/character/v1#/$defs/Character.HistoryEntry"
+          },
+          "description": "開場前的歷史。"
+        },
+        "holding_resource": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/character/v1#/$defs/Character.HoldingResource"
+          },
+          "description": "持有的資源。"
+        },
+        "holding_knowledge": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/character/v1#/$defs/Character.HoldingKnowledge"
+          },
+          "description": "知道的事。"
+        },
+        "holding_secret": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/character/v1#/$defs/Character.HoldingSecret"
+          },
+          "description": "握有的秘密。"
+        },
+        "holding_items": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/character/v1#/$defs/Character.HoldingItem"
+          },
+          "description": "持有的道具。"
+        }
+      }
+    },
+    "Character.Delta": {
+      "type": "object",
+      "required": [
+        "chapter",
+        "character_id",
+        "state_action"
+      ],
+      "additionalProperties": false,
+      "description": "一章對一個角色狀態的一筆變更，重播時依章節順序套用。",
+      "properties": {
+        "chapter": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+          "description": "第幾章發生。"
+        },
+        "entry": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.DynamicTrait",
+          "description": "add／set 時的完整條目。"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "remove 時的條目種類。"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "為什麼變更，來自章節證據。"
+        },
+        "character_id": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "角色的 x-tag。"
+        },
+        "entry_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "remove 時的條目 id。"
+        },
+        "state_action": {
+          "enum": [
+            "add",
+            "set",
+            "remove"
+          ],
+          "description": "新增、覆蓋或移除一筆 dynamic trait。"
+        }
+      }
+    },
+    "Character.DeltaLog": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "kind",
+        "changes"
+      ],
+      "additionalProperties": false,
+      "description": "分析或匯入產生的角色狀態變更清單，可重播成 personal state。",
+      "properties": {
+        "schema_version": {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.SchemaVersion",
+          "description": "資料契約的版本。"
+        },
+        "kind": {
+          "const": "state-changes",
+          "description": "文件類別。"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/character/v1#/$defs/Character.Delta"
+          },
+          "description": "依章節排序的變更。"
+        }
+      }
+    },
+    "Character.ComposureStates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "composed": {
+          "type": "string",
+          "description": "四態裡的體面：表面秩序完整，代價是內外不一致。"
+        },
+        "crack": {
+          "type": "string",
+          "description": "四態裡的裂縫：敬語還在，句子開始變長，規矩開始被例外。"
+        },
+        "collapse": {
+          "type": "string",
+          "description": "四態裡的失守：身體先一步潰防，嘴裡還想維持體面。"
+        },
+        "aftermath": {
+          "type": "string",
+          "description": "四態裡的餘波：失守之後留下的樣子，可能是收拾，也可能是新的秩序。"
+        }
+      }
+    },
+    "Character.SenseEntry": {
+      "description": "一項敏感度：部位或刺激來源、0 到 100 的值、知情範圍。",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Known"
+        }
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "部位或刺激來源的 id，例如 neck。"
+        },
+        "level": {
+          "$ref": "oh-story/core/v1#/$defs/Percent",
+          "description": "敏感度，0 到 100。"
+        }
+      },
+      "required": [
+        "id",
+        "level"
+      ],
+      "unevaluatedProperties": false
+    },
+    "Character.CueEntry": {
+      "description": "一條線索：會勾起或抑制慾望，並記知情範圍。",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Known"
+        }
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "線索的穩定 id，讓 knowledge 或 secret 可以指向它。"
+        },
+        "kind": {
+          "enum": [
+            "excitation",
+            "inhibition"
+          ],
+          "description": "勾起慾望或讓人退縮。"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "線索原文。"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "text"
+      ],
+      "unevaluatedProperties": false
+    },
+    "Character.Sexual": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "成人向的性設定；讀取時必須以該章年齡檢查 18 歲門檻，不靠旗標。",
+      "properties": {
+        "sensitivity": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/character/v1#/$defs/Character.SenseEntry"
+          },
+          "description": "身體或心理對刺激的敏感度，每項記值、本人是否知道，以及誰能察覺。"
+        },
+        "cues": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/character/v1#/$defs/Character.CueEntry"
+          },
+          "description": "勾起或抑制慾望的線索，每項記本人是否知道，以及誰能察覺。"
+        },
+        "notes": {
+          "type": "string",
+          "description": "作者留下的備註，也是未對應內容的落腳處。"
+        },
+        "intimacy_profile_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "指向一份親密設定檔的 id，讓同一套偏好可被重用。"
+        }
+      }
+    },
+    "SkillEntry": {
+      "description": "一個已學技能：指向 catalog 的技能與等級。",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Period"
+        },
+        {
+          "$ref": "oh-story/core/v1#/$defs/Known"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "skill",
+          "description": "種類固定是 skill。"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "目前等級，必須存在於該技能的 levels。"
+        },
+        "target_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "對應 catalog 或自由定義的穩定 id。"
+        }
+      },
+      "required": [
+        "kind",
+        "target_slug",
+        "level"
+      ],
+      "unevaluatedProperties": false
+    },
+    "ConditionEntry": {
+      "description": "一個角色狀態：傷勢、詛咒、心結或暫時處境。",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Period"
+        },
+        {
+          "$ref": "oh-story/core/v1#/$defs/Known"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "condition",
+          "description": "種類固定是 condition。"
+        },
+        "severity": {
+          "$ref": "oh-story/core/v1#/$defs/Severity",
+          "description": "嚴重度 1–5，只影響提示與排序。"
+        },
+        "target_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "對應 catalog 或自由定義的穩定 id。"
+        }
+      },
+      "required": [
+        "kind",
+        "target_slug",
+        "severity"
+      ],
+      "unevaluatedProperties": false
+    },
+    "JobEntry": {
+      "description": "一份工作或職務，及其雇主與收入。",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Period"
+        },
+        {
+          "$ref": "oh-story/core/v1#/$defs/Known"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "job",
+          "description": "種類固定是 job。"
+        },
+        "income": {
+          "type": "integer",
+          "description": "每期收入；只是記錄，不自動累加到金錢。"
+        },
+        "target_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "對應 catalog 或自由定義的穩定 id。"
+        },
+        "employer_id": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "雇主的 id，通常是 faction。"
+        }
+      },
+      "required": [
+        "kind",
+        "target_slug",
+        "employer_id",
+        "income"
+      ],
+      "unevaluatedProperties": false
+    },
+    "FactionRoleEntry": {
+      "description": "角色在某個派閥裡的身分；同一個派閥只能有一個角色。",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Period"
+        },
+        {
+          "$ref": "oh-story/core/v1#/$defs/Known"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "faction-role",
+          "description": "種類固定是 faction-role。"
+        },
+        "role": {
+          "$ref": "oh-story/module/social/v1#/$defs/Faction.Role",
+          "description": "派閥內的角色。"
+        },
+        "title_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "在該派閥擔任的職位 id，對應 faction.titles。"
+        },
+        "target_id": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "對應 catalog 或自由定義的穩定 id。"
+        }
+      },
+      "required": [
+        "kind",
+        "target_id",
+        "role"
+      ],
+      "unevaluatedProperties": false
+    },
+    "StudentEntry": {
+      "description": "學生身分：高中 1–3 年或大學 1–4 年。",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Period"
+        },
+        {
+          "$ref": "oh-story/core/v1#/$defs/Known"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "student",
+          "description": "種類固定是 student。"
+        },
+        "stage": {
+          "enum": [
+            "high-school",
+            "university"
+          ],
+          "description": "學校階段。"
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
+          "description": "年級；高中只到 3，大學到 4，由驗證器檢查。"
+        },
+        "target_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "對應 catalog 或自由定義的穩定 id。"
+        }
+      },
+      "required": [
+        "kind",
+        "target_slug",
+        "stage",
+        "year"
+      ],
+      "unevaluatedProperties": false
+    },
+    "ClaimEntry": {
+      "description": "角色對某個位置或資源的主張，是政治劇情的籌碼。",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Period"
+        },
+        {
+          "$ref": "oh-story/core/v1#/$defs/Known"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "claim",
+          "description": "種類固定是 claim。"
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1,
+          "description": "主張的依據：血統、功績、承諾或武力。"
+        },
+        "strength": {
+          "$ref": "oh-story/core/v1#/$defs/Percent",
+          "description": "主張的強度，只影響排序與提示。"
+        },
+        "target_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "被爭奪的位置或資源 id。"
+        },
+        "contested_by_slugs": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "uniqueItems": true,
+          "description": "其他也主張同一位置的角色 slug。"
+        }
+      },
+      "required": [
+        "kind",
+        "target_slug",
+        "basis",
+        "strength"
+      ],
+      "unevaluatedProperties": false
+    },
+    "AversionEntry": {
+      "description": "角色不喜歡或拒絕接觸的東西，是會變的動態狀態。",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Period"
+        },
+        {
+          "$ref": "oh-story/core/v1#/$defs/Known"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "aversion",
+          "description": "種類固定是 aversion（deny：不喜歡／拒絕接觸）。"
+        },
+        "target_kind": {
+          "enum": [
+            "character",
+            "trait",
+            "skill",
+            "faction",
+            "place",
+            "concept"
+          ],
+          "description": "對象是哪一類：角色、特質、技能、派閥、場景或自由概念。"
+        },
+        "severity": {
+          "$ref": "oh-story/core/v1#/$defs/Severity",
+          "description": "厭惡程度 1–5，只影響提示與排序。"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "為什麼拒絕，寫成一句可演的動機。"
+        },
+        "target_id": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "被拒絕對象的 x-tag，當 target_kind 是 character、faction 或 place。"
+        },
+        "target_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "被拒絕對象的 slug，當 target_kind 是 trait、skill 或 concept。"
+        }
+      },
+      "required": [
+        "kind",
+        "target_kind",
+        "severity"
+      ],
+      "unevaluatedProperties": false
+    },
+    "PlaceEntry": {
+      "description": "角色所在的場景／地點 id，必須存在於 places.json；故事內的空間用 place，故事外的真實地理用 location。",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Period"
+        },
+        {
+          "$ref": "oh-story/core/v1#/$defs/Known"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "place",
+          "description": "種類固定是 place。"
+        },
+        "target_id": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "場景的 x-tag。"
+        }
+      },
+      "required": [
+        "kind",
+        "target_id"
+      ],
+      "unevaluatedProperties": false
+    },
+    "RegionEntry": {
+      "description": "角色的地理區域（城市、區域、勢力範圍）；故事內的具體地點請用 place。",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Period"
+        },
+        {
+          "$ref": "oh-story/core/v1#/$defs/Known"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "region",
+          "description": "種類固定是 region。"
+        },
+        "target_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "地點或場景的穩定 id。"
+        }
+      },
+      "required": [
+        "kind",
+        "target_slug"
+      ],
+      "unevaluatedProperties": false
+    },
+    "FetishEntry": {
+      "description": "性癖修飾：指向術語表的一個詞，強度可隨章節改變。",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Period"
+        },
+        {
+          "$ref": "oh-story/core/v1#/$defs/Known"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "fetish",
+          "description": "種類固定是 fetish。"
+        },
+        "intensity": {
+          "$ref": "oh-story/core/v1#/$defs/Percent",
+          "description": "性癖強度，0 到 100，只影響提示與排序。"
+        },
+        "target_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "術語表中的詞 id，英文 snake_case。"
+        }
+      },
+      "required": [
+        "kind",
+        "target_slug",
+        "intensity"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

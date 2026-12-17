@@ -1,0 +1,466 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/module/world/v1",
+  "title": "world",
+  "description": "Oh Story world module fragment. Distributed by shared/manifest.json; not a kind document.",
+  "x-fragment": true,
+  "$defs": {
+    "Place": {
+      "type": "object",
+      "required": [
+        "id",
+        "slug",
+        "name",
+        "terrain"
+      ],
+      "additionalProperties": false,
+      "description": "一個場景或地點的長期記憶：地形、屬性與感官細節。",
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "場景的 x-tag 身分。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名。"
+        },
+        "terrain": {
+          "$ref": "oh-story/module/world/v1#/$defs/Terrain",
+          "description": "地形類別，決定場景的基本條件。"
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "場景屬性；數值只影響提示與排序。",
+          "properties": {
+            "travel_danger": {
+              "$ref": "oh-story/core/v1#/$defs/Percent",
+              "description": "旅途危險度，對應 CK3 的 travel_danger。"
+            },
+            "fertility": {
+              "$ref": "oh-story/core/v1#/$defs/Percent",
+              "description": "土地肥沃度，對應 CK3 的 county_fertility。"
+            },
+            "supply_limit": {
+              "$ref": "oh-story/core/v1#/$defs/Percent",
+              "description": "補給上限，對應 CK3 的 supply_limit。"
+            },
+            "atmosphere": {
+              "type": "string",
+              "minLength": 1,
+              "description": "氣氛，例如壓抑、明亮、陰冷。"
+            }
+          }
+        },
+        "senses": {
+          "$ref": "oh-story/module/world/v1#/$defs/Senses",
+          "description": "五感細節。"
+        },
+        "slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "場景的可讀 slug，用於檔名與顯示。"
+        },
+        "parent_id": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "上層地點的 x-tag；校園、樓層、教室可以用它組成樹。"
+        }
+      }
+    },
+    "Terrain": {
+      "type": "string",
+      "enum": [
+        "plains",
+        "sea",
+        "coastal-sea",
+        "farmlands",
+        "hills",
+        "mountains",
+        "desert",
+        "desert-mountains",
+        "oasis",
+        "jungle",
+        "forest",
+        "taiga",
+        "wetlands",
+        "steppe",
+        "floodplains",
+        "drylands",
+        "terraced-hills"
+      ],
+      "description": "場景的地形類別，鍵名參考 CK3 的 terrain 名稱並改成 kebab-case。"
+    },
+    "Senses": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "五感細節，用來把場景寫成可感知的畫面。",
+      "properties": {
+        "sight": {
+          "type": "string",
+          "minLength": 1,
+          "description": "看見什麼。"
+        },
+        "sound": {
+          "type": "string",
+          "minLength": 1,
+          "description": "聽見什麼。"
+        },
+        "smell": {
+          "type": "string",
+          "minLength": 1,
+          "description": "聞到什麼。"
+        }
+      }
+    },
+    "Species": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false,
+      "description": "一個種族：名稱與它天生帶給成員的特質。",
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "種族的穩定 id。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名。"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "外觀與來歷。"
+        },
+        "grants_traits": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "成員天生擁有的特質 id。"
+        },
+        "grant_conditions": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "oh-story/module/rules/v1#/$defs/Condition.Grant"
+          },
+          "description": "以特質 id 為鍵的授予條件；沒有條件的特質照常授予，條件不成立時不授予。"
+        }
+      }
+    },
+    "Item": {
+      "description": "通用道具：角色或派閥可以持有，用於特殊事件。",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Period"
+        }
+      ],
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "道具的 x-tag 身分。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名。"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "外觀與來歷。"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Identifier"
+          },
+          "description": "標籤，用來分類與觸發。"
+        },
+        "category": {
+          "enum": [
+            "keepsake",
+            "weapon",
+            "document",
+            "tool",
+            "key",
+            "consumable",
+            "treasure",
+            "other"
+          ],
+          "description": "道具類別，例如信物、武器、文件、鑰匙。"
+        },
+        "integrity": {
+          "$ref": "oh-story/core/v1#/$defs/Percent",
+          "description": "完好度 0–100。"
+        },
+        "holder_id": {
+          "$ref": "oh-story/core/v1#/$defs/PartyRef",
+          "description": "目前持有者的邏輯身分，寫成 character:<角色的 id> 或 faction:<派閥的 id>；只記持有，不建模所有權。"
+        },
+        "owner_id": {
+          "$ref": "oh-story/core/v1#/$defs/PartyRef",
+          "description": "所有者的邏輯身分，寫成 character:<角色的 id> 或 faction:<派閥的 id>。與 holder 分開：owner 是所有權，holder 是現在在誰手上。"
+        },
+        "slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "道具的可讀 slug，用於顯示。"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "name",
+        "category"
+      ],
+      "unevaluatedProperties": false
+    },
+    "Calendar.Event": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "識別碼，在同一類物件中唯一且穩定。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
+        },
+        "kind": {
+          "enum": [
+            "fixed",
+            "flexible"
+          ],
+          "description": "物件的類別名，決定它適用哪一份 schema。"
+        },
+        "month": {
+          "$ref": "oh-story/core/v1#/$defs/Month",
+          "description": "月份，用 1 到 12 表示。"
+        },
+        "day": {
+          "$ref": "oh-story/core/v1#/$defs/MonthDay",
+          "description": "月中的第幾日，與 month、year 一起定位。"
+        },
+        "window": {
+          "$ref": "oh-story/module/world/v1#/$defs/Month.Window",
+          "description": "可發生的時間窗，含起訖月。"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "標籤，用來分類、搜尋或觸發條件。"
+        },
+        "desires": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "角色的欲望清單，通常分表層想要與深層需要。"
+        }
+      }
+    },
+    "Month.Window": {
+      "type": "object",
+      "required": [
+        "month_start",
+        "month_end"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "month_start": {
+          "$ref": "oh-story/core/v1#/$defs/Month",
+          "description": "時間窗的起始月，含當月。"
+        },
+        "month_end": {
+          "$ref": "oh-story/core/v1#/$defs/Month",
+          "description": "時間窗的結束月，含當月。"
+        }
+      }
+    },
+    "Catalog.CalendarDocument": {
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.Envelope"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "calendar",
+          "description": "物件的類別名，決定它適用哪一份 schema。"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/world/v1#/$defs/Calendar.Event"
+          },
+          "description": "事件清單，通常是排程或歷史的投影。"
+        }
+      },
+      "required": [
+        "events"
+      ],
+      "additionalProperties": true
+    },
+    "Catalog.PlacesDocument": {
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.Envelope"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "places",
+          "description": "文件類別。"
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/world/v1#/$defs/Place"
+          },
+          "description": "場景與地點清單。"
+        }
+      },
+      "required": [
+        "places"
+      ],
+      "additionalProperties": true
+    },
+    "Catalog.ItemsDocument": {
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.Envelope"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "items",
+          "description": "文件類別。"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/world/v1#/$defs/Item"
+          },
+          "description": "道具清單。"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": true
+    },
+    "Catalog.SpeciesDocument": {
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.Envelope"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "species",
+          "description": "文件類別。"
+        },
+        "species": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/world/v1#/$defs/Species"
+          },
+          "description": "種族清單。"
+        }
+      },
+      "required": [
+        "species"
+      ],
+      "additionalProperties": true
+    },
+    "World.State": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "世界觀在某一點的生活狀態投影；靜態設定仍在 settings/world。",
+      "properties": {
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/world/v1#/$defs/World.Fact"
+          },
+          "description": "世界觀的事實與讀者目前知道到哪裡。"
+        },
+        "institutions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "制度目前的有效狀態。"
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "地點目前的控制者或狀態。"
+        },
+        "costs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "目前有效的代價或限制。"
+        },
+        "open_threads": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "還沒收的線。"
+        }
+      }
+    },
+    "World.Fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "statement",
+        "reveal_status"
+      ],
+      "description": "世界觀的一條事實，以及讀者目前的認知程度。",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "事實的穩定 id。"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "description": "事實本身，一句話。"
+        },
+        "reveal_status": {
+          "enum": [
+            "未揭示",
+            "部分揭示",
+            "已揭示"
+          ],
+          "description": "讀者目前知道到哪裡。"
+        },
+        "reveal_chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "實際揭示的章號；未揭示時省略。"
+        }
+      }
+    }
+  }
+}

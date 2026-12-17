@@ -11,6 +11,7 @@ const card = JSON.parse(readFileSync(
   "utf8"
 ));
 const refs = {
+  ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")),
   "oh-story/core/v1": JSON.parse(readFileSync(
     resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"),
     "utf8"

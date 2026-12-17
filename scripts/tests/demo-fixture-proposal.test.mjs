@@ -22,7 +22,7 @@ const dataOf = (file) =>
   );
 const proposalSchema = dataOf("proposal.schema.json");
 const candidateSchema = dataOf("candidate.schema.json");
-const refs = { "oh-story/core/v1": core };
+const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
 
 const read = (relativePath) => JSON.parse(readFileSync(join(FIXTURE, relativePath), "utf8"));
 const validate = (schema, value) => jsonSchema.validate(schema, value, schema, "$", refs);

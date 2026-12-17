@@ -105,7 +105,7 @@ describe("tracking structure", () => {
 
     const core = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "core.schema.json"), "utf8"));
     const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "tracking-character.schema.json"), "utf8"));
-    assert.deepEqual(jsonSchema.validate(schema, document, undefined, "$", { "oh-story/core/v1": core }), []);
+    assert.deepEqual(jsonSchema.validate(schema, document, undefined, "$", { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core }), []);
 
     assert.equal(tracking.structureTracking(book, { targets: ["tracking-character:林晚"] })[0].action, "unchanged");
   }));
@@ -209,7 +209,7 @@ describe("tracking structure passes", () => {
     };
     const core = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "core.schema.json"), "utf8"));
     const trackingDefs = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "tracking.schema.json"), "utf8"));
-    const refs = { "oh-story/core/v1": core, "oh-story/tracking/v1": trackingDefs };
+    const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core, "oh-story/tracking/v1": trackingDefs };
     for (const [kind, spec] of Object.entries(files)) {
       const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", spec.schema), "utf8"));
       assert.deepEqual(jsonSchema.validate(schema, JSON.parse(readFileSync(join(book, spec.file), "utf8")), undefined, "$", refs), [], kind);
@@ -232,7 +232,7 @@ describe("tracking migrate", () => {
 
     const core = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "core.schema.json"), "utf8"));
     const trackingDefs = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "tracking.schema.json"), "utf8"));
-    const refs = { "oh-story/core/v1": core, "oh-story/tracking/v1": trackingDefs };
+    const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core, "oh-story/tracking/v1": trackingDefs };
     for (const [kind, spec] of Object.entries(DOCUMENTS)) {
       const document = JSON.parse(readFileSync(join(book, spec.file), "utf8"));
       assert.equal(document.kind, kind);

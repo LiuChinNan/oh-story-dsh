@@ -46,7 +46,7 @@
         "updated_at": {
           "allOf": [
             {
-              "$ref": "oh-story/core/v1#/$defs/Chapter.Ref"
+              "$ref": "oh-story/module/narrative/v1#/$defs/Chapter.Ref"
             }
           ],
           "description": "最後一次更新這個條目的章。"
@@ -60,7 +60,7 @@
       "description": "一份文件的所有段落，每個可分別接受或否決。",
       "allOf": [
         {
-          "$ref": "oh-story/core/v1#/$defs/Thread"
+          "$ref": "oh-story/module/narrative/v1#/$defs/Thread"
         }
       ],
       "unevaluatedProperties": false

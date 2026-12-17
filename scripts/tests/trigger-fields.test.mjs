@@ -12,7 +12,7 @@ const DATA = resolve("packages/knowledge/oh-story/skills/story-proposal/referenc
 const CORE = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8"));
 const CHAPTER_CARD = JSON.parse(readFileSync(resolve(DATA, "chapter-card.schema.json"), "utf8"));
 const SEQUENCE = JSON.parse(readFileSync(resolve(DATA, "sequence.schema.json"), "utf8"));
-const REFS = { "oh-story/core/v1": CORE };
+const REFS = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": CORE };
 
 const validate = (schema, value) => jsonSchema.validate(schema, value, schema, "$", REFS);
 

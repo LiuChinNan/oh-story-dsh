@@ -4,7 +4,7 @@
   "title": "character document",
   "allOf": [
     {
-      "$ref": "oh-story/core/v1#/$defs/Character.Profile"
+      "$ref": "oh-story/module/character/v1#/$defs/Character.Profile"
     },
     {
       "additionalProperties": true,

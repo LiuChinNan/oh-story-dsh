@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/json-schema.js"));
 const dataDir = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data");
 const core = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8"));
-const refs = { "oh-story/core/v1": core };
+const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
 const load = (name) => JSON.parse(readFileSync(resolve(dataDir, name), "utf8"));
 const errorsOf = (schema, document) => jsonSchema.validate(schema, document, schema, "$", refs);
 

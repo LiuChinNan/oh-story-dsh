@@ -36,7 +36,7 @@ describe("tracking commit views", () => {
       assert.equal(document.sections.header.through_chapter, state.last_committed_chapter);
       assert.equal(document.sections.header.state_revision, state.state_revision);
       assert.deepEqual(
-        jsonSchema.validate(CHARACTER_SCHEMA, document, CHARACTER_SCHEMA, "$", { "oh-story/core/v1": CORE_SCHEMA }),
+        jsonSchema.validate(CHARACTER_SCHEMA, document, CHARACTER_SCHEMA, "$", { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": CORE_SCHEMA }),
         []
       );
     }
@@ -122,10 +122,10 @@ describe("tracking commit views", () => {
       const promiseSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-promise.schema.json"), "utf8"));
       const eventSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-event.schema.json"), "utf8"));
       for (const id of Object.keys(state.foreshadow)) {
-        assert.deepEqual(jsonSchema.validate(promiseSchema, JSON.parse(views[`foreshadow/${id}.json`]), promiseSchema, "$", { "oh-story/core/v1": CORE_SCHEMA }), [], id);
+        assert.deepEqual(jsonSchema.validate(promiseSchema, JSON.parse(views[`foreshadow/${id}.json`]), promiseSchema, "$", { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": CORE_SCHEMA }), [], id);
       }
       for (const id of Object.keys(state.timeline)) {
-        assert.deepEqual(jsonSchema.validate(eventSchema, JSON.parse(views[`timeline/${id}.json`]), eventSchema, "$", { "oh-story/core/v1": CORE_SCHEMA }), [], id);
+        assert.deepEqual(jsonSchema.validate(eventSchema, JSON.parse(views[`timeline/${id}.json`]), eventSchema, "$", { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": CORE_SCHEMA }), [], id);
       }
 
       const reloaded = trackingCommit.loadState(book);

@@ -21,7 +21,7 @@ const snapshot = require(CLI);
 const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/json-schema.js"));
 const core = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8"));
 const snapshotSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/snapshot.schema.json"), "utf8"));
-const refs = { "oh-story/core/v1": core };
+const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
 
 const validateSnapshot = (document) => jsonSchema.validate(snapshotSchema, document, snapshotSchema, "$", refs);
 const validateState = (document) => jsonSchema.validate(core.$defs["Character.State"], document, core, "$", refs);
@@ -98,12 +98,14 @@ describe("snapshot projection: the fixtures are real documents", () => {
     assert.deepEqual(validateState(fullState()), []);
   });
 
-  it("maps every section to a class name that really exists in core $defs", () => {
+  it("maps every section to a class name that really exists in module $defs", () => {
+    const known = new Set(Object.values(jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")))
+      .flatMap((document) => Object.keys(document.$defs ?? {})));
     for (const className of Object.values(snapshot.CLASS_NAMES)) {
-      assert.ok(core.$defs[className], "core $defs 裡沒有 " + className);
+      assert.ok(known.has(className), "module $defs 裡沒有 " + className);
     }
     for (const document of [snapshot.projectCharacterSnapshot(minimalState(), { volume: 1, chapter: 3 }), snapshot.projectCharacterSnapshot(fullState(), { volume: 1, chapter: 3 })]) {
-      for (const name of classNames(document)) assert.ok(core.$defs[name], name);
+      for (const name of classNames(document)) assert.ok(known.has(name), name);
     }
   });
 });
@@ -158,7 +160,8 @@ describe("snapshot projection: the sections", () => {
     const secrets = entriesOf(document, "Character.HoldingSecret");
     assert.deepEqual(secrets.map((item) => item.value.fact_id), ["她從未簽下那份調令", "錄音檔其實是她拍的"]);
     // State 的 secrets 是字串，而那個 class 的必填欄位就是 fact_id：值放到那裡，不另造文字。
-    assert.deepEqual(core.$defs["Character.HoldingSecret"].required, ["fact_id"]);
+    const character = jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data"))["oh-story/module/character/v1"];
+    assert.deepEqual(character.$defs["Character.HoldingSecret"].required, ["fact_id"]);
   });
 
   it("emits the single-object sections exactly once, verbatim", () => {

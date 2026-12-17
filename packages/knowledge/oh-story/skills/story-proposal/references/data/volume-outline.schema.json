@@ -51,7 +51,7 @@
         "event_slots": {
           "type": "array",
           "items": {
-            "$ref": "oh-story/core/v1#/$defs/Volume.Slot"
+            "$ref": "oh-story/module/narrative/v1#/$defs/Volume.Slot"
           },
           "description": "這一卷的事件池，一格一個事件；Sequence 從這裡挑事件，排程投影見 Volume.Plan。"
         },

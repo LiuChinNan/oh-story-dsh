@@ -14,7 +14,7 @@ const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/j
 const BOOK = resolve("scripts/demo-fixtures/story/antqueen-beat-triggers");
 const DATA = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data");
 const CORE = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8"));
-const REFS = { "oh-story/core/v1": CORE };
+const REFS = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": CORE };
 const read = (relative) => JSON.parse(readFileSync(join(BOOK, relative), "utf8"));
 
 const card = read("outline/chapter-001.json");

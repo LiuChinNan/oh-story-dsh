@@ -89,7 +89,7 @@
           "description": "派閥持有、尚未公開的事實。"
         },
         "header": {
-          "$ref": "oh-story/core/v1#/$defs/Tracking.Header",
+          "$ref": "oh-story/module/tracking/v1#/$defs/Tracking.Header",
           "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。"
         },
         "notes": {

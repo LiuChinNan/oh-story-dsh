@@ -25,14 +25,15 @@ const HERO_ID = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero", name:
 const dataDir = join(scripts, "..", "references", "data", "story-sim");
 const characterStateSchema = require(join(dataDir, "character-state.schema.json"));
 const universalSchema = require(join(dataDir, "..", "core.schema.json"));
+const allDefs = Object.assign({}, ...Object.values(jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data"))).map((doc) => doc.$defs ?? {}));
 const factionId = (slug) => catalog.factions.find((item) => item.slug === slug).id;
 const placeId = (slug) => catalog.places.find((item) => item.slug === slug).id;
 
 describe("story-sim character-state schema", () => {
-  const personDef = universalSchema.$defs["Character.State"];
+  const personDef = jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data"))["oh-story/module/character/v1"].$defs["Character.State"];
 
   it("is a thin $ref into the universal schema", () => {
-    assert.equal(characterStateSchema.$ref, "oh-story/core/v1#/$defs/Character.State");
+    assert.equal(characterStateSchema.$ref, "oh-story/module/character/v1#/$defs/Character.State");
     assert.equal(characterStateSchema.$defs, undefined);
   });
 
@@ -61,7 +62,7 @@ describe("story-sim catalog schema", () => {
   const defs = universalSchema.$defs;
 
   it("is a thin $ref into the universal schema", () => {
-    assert.equal(schema.$ref, "oh-story/core/v1#/$defs/Catalog.Document");
+    assert.equal(schema.$ref, "oh-story/module/registry/v1#/$defs/Catalog.Document");
     assert.equal(schema.$defs, undefined);
   });
 
@@ -157,7 +158,7 @@ describe("story-sim universal schema", () => {
     assert.deepEqual(viaThin, []);
 
     const viaId = [];
-    const byId = { $id: "story-sim/by-id.schema.json", $ref: "oh-story/core/v1#/$defs/Character.State" };
+    const byId = { $id: "story-sim/by-id.schema.json", $ref: "oh-story/module/character/v1#/$defs/Character.State" };
     const context = sim.createDataSchemaContext(byId, join(dataDir, "by-id.schema.json"), dataDir);
     sim.checkSchema(sim.generateNpc(catalog, { seed: 7, age: 18 }), byId, context, "npc.json", viaId);
     assert.deepEqual(viaId, []);
@@ -277,9 +278,9 @@ describe("story-sim volume plan", () => {
   });
 
   it("is part of the VolumePlan schema contract", () => {
-    const def = universalSchema.$defs["Volume.Plan"];
+    const def = allDefs["Volume.Plan"];
     assert.ok(def.required.includes("start_month"));
-    assert.equal(def.properties.start_month.$ref, "#/$defs/Month");
+    assert.equal(def.properties.start_month.$ref, "oh-story/core/v1#/$defs/Month");
     assert.equal(universalSchema.$defs.Month.minimum, 1);
     assert.equal(universalSchema.$defs.Month.maximum, 12);
   });
@@ -885,8 +886,8 @@ describe("story-sim dynamic traits", () => {
     const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
     npc.dynamic_traits = [{ kind: "resource", id: "money", amount: 5 }];
     assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => /未知 kind/.test(item.message)));
-    const kinds = universalSchema.$defs["Character.DynamicTrait"].oneOf
-      .map((branch) => universalSchema.$defs[branch.$ref.split("/").pop()].properties.kind.const);
+    const kinds = allDefs["Character.DynamicTrait"].oneOf
+      .map((branch) => allDefs[branch.$ref.split("/").pop()].properties.kind.const);
     assert.equal(kinds.includes("resource"), false);
     assert.equal(universalSchema.$defs.ResourceEntry, undefined);
   });
@@ -900,7 +901,7 @@ describe("story-sim dynamic traits", () => {
   });
 
   it("keeps every validator vocabulary equal to its schema enum", () => {
-    const defs = universalSchema.$defs;
+    const defs = allDefs;
     assert.deepEqual(new Set(sim.FACTION_ROLES), new Set(defs["Faction.Role"].enum));
     assert.deepEqual(new Set(sim.AWARENESSES), new Set(defs.Awareness.enum));
     assert.deepEqual(new Set(sim.VISIBILITIES), new Set(defs.Visibility.enum));
@@ -923,9 +924,9 @@ describe("story-sim dynamic traits", () => {
   });
 
   it("keeps the dynamic trait union closed to the kinds the validator knows", () => {
-    const schemaKinds = universalSchema.$defs["Character.DynamicTrait"].oneOf.map((branch) => {
+    const schemaKinds = allDefs["Character.DynamicTrait"].oneOf.map((branch) => {
       const name = branch.$ref.split("/").pop();
-      return universalSchema.$defs[name].properties.kind.const;
+      return allDefs[name].properties.kind.const;
     });
     assert.deepEqual(new Set(schemaKinds), new Set(sim.DYNAMIC_TRAIT_KINDS));
   });
@@ -1747,14 +1748,14 @@ describe("story-sim world memory", () => {
 
   it("ships items that are valid core Item documents", () => {
     // 同一個模型：story-sim 的道具檔要能直接被 core 的 Item 與 Catalog.ItemsDocument 接受。
-    const refs = { "oh-story/core/v1": universalSchema };
-    assert.deepEqual(universalSchema.$defs.Item.allOf, [{ $ref: "#/$defs/Period" }]);
+    const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": universalSchema };
+    assert.deepEqual(allDefs.Item.allOf, [{ $ref: "oh-story/core/v1#/$defs/Period" }]);
     for (const item of catalog.items) {
-      assert.deepEqual(jsonSchema.validate(universalSchema.$defs.Item, item, universalSchema, "$", refs), [], item.slug);
+      assert.deepEqual(jsonSchema.validate(allDefs.Item, item, refs["oh-story/module/world/v1"], "$", refs), [], item.slug);
       assert.equal(item.holder === undefined, true, item.slug + " 不該再有 holder 欄位");
       assert.equal(item.owner === undefined, true, item.slug + " 不該再有 owner 欄位");
     }
-    const document = jsonSchema.validate(universalSchema.$defs["Catalog.ItemsDocument"], catalog.docs.items, universalSchema, "$", refs);
+    const document = jsonSchema.validate(allDefs["Catalog.ItemsDocument"], catalog.docs.items, refs["oh-story/module/registry/v1"], "$", refs);
     assert.deepEqual(document, []);
     const context = sim.createDataSchemaContext(catalog.schema, join(dataDir, "catalog.schema.json"), dataDir);
     const errors = [];
@@ -1764,12 +1765,12 @@ describe("story-sim world memory", () => {
 
   it("gets since_chapter and note from the shared Period fragment", () => {
     // 這兩個欄位不在 Item 上重複宣告：它們來自 core 的 Period 片段。
-    const refs = { "oh-story/core/v1": universalSchema };
+    const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": universalSchema };
     const base = { id: "eb1ae87cd1bbbd68", slug: "probe", name: "試探物", category: "keepsake" };
-    assert.deepEqual(jsonSchema.validate(universalSchema.$defs.Item, { ...base, since_chapter: 0, note: "作者補充" }, universalSchema, "$", refs), []);
-    assert.deepEqual(jsonSchema.validate(universalSchema.$defs.Item, { ...base, since_chapter: -1 }, universalSchema, "$", refs).length > 0, true);
-    assert.ok(Object.keys(universalSchema.$defs.Item.properties).includes("holder_id"));
-    assert.equal(Object.keys(universalSchema.$defs.Item.properties).includes("since_chapter"), false);
+    assert.deepEqual(jsonSchema.validate(allDefs.Item, { ...base, since_chapter: 0, note: "作者補充" }, universalSchema, "$", refs), []);
+    assert.deepEqual(jsonSchema.validate(allDefs.Item, { ...base, since_chapter: -1 }, universalSchema, "$", refs).length > 0, true);
+    assert.ok(Object.keys(allDefs.Item.properties).includes("holder_id"));
+    assert.equal(Object.keys(allDefs.Item.properties).includes("since_chapter"), false);
   });
 
   it("shows items held by the cast or their factions in the brief", () => {

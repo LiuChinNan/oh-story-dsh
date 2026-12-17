@@ -12,7 +12,7 @@ const { toChronicleEntry, buildWorldChronicle } = buildWorld;
 
 const read = (rel) => JSON.parse(readFileSync(resolve(rel), "utf8"));
 const chronicleSchema = read("packages/knowledge/oh-story/skills/story-long-write/references/data/chronicle.schema.json");
-const schemaRefs = { "oh-story/core/v1": read("packages/knowledge/oh-story/shared/references/data/core.schema.json") };
+const schemaRefs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": read("packages/knowledge/oh-story/shared/references/data/core.schema.json") };
 
 // 四行真實 ledger 樣本，逐字照抄（與 world-ledger.test.mjs 相同）。
 const LINE_METEOR =

@@ -1,0 +1,323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/module/rules/v1",
+  "title": "rules",
+  "description": "Oh Story rules module fragment. Distributed by shared/manifest.json; not a kind document.",
+  "x-fragment": true,
+  "$defs": {
+    "Effects": {
+      "type": "object",
+      "description": "一組效果，鍵是 stress、health、ability:<id>、skill:<id>、trait:<id>、relation:<slug>、event:<tag>、step:<scale>、faction:<id>.influence 或 world:<主題>.<段落>。",
+      "additionalProperties": {
+        "$ref": "oh-story/module/rules/v1#/$defs/Effect.Value"
+      }
+    },
+    "Effect.Value": {
+      "description": "一個效果值：整數是加減量，物件可帶機率與隨機幅度；世界觀段落是字串或 {op, value, chance?}。",
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "$ref": "oh-story/module/rules/v1#/$defs/Effect.Chanced"
+        },
+        {
+          "$ref": "oh-story/module/rules/v1#/$defs/Effect.World"
+        }
+      ]
+    },
+    "Effect.Chanced": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "帶機率或隨機幅度的效果值。",
+      "anyOf": [
+        {
+          "required": [
+            "amount"
+          ]
+        },
+        {
+          "required": [
+            "min",
+            "max"
+          ]
+        }
+      ],
+      "properties": {
+        "chance": {
+          "$ref": "oh-story/core/v1#/$defs/Percent",
+          "description": "發生機率 0 到 100；沒有填代表必定發生。"
+        },
+        "min": {
+          "type": "integer",
+          "description": "隨機增減量的下限，含。"
+        },
+        "max": {
+          "type": "integer",
+          "description": "隨機增減量的上限，含。"
+        },
+        "op": {
+          "enum": [
+            "add",
+            "set"
+          ],
+          "description": "add 是加減，set 是直接設定。"
+        },
+        "amount": {
+          "type": "integer",
+          "description": "固定增減量；同時有 min 與 max 時改用隨機幅度。"
+        }
+      }
+    },
+    "Effect.World": {
+      "description": "世界觀字串陣列段落的效果：字串是新增條目，物件帶 {op: add|remove, value, chance?}；只作用在已存在的主題上。",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value"
+          ],
+          "properties": {
+            "op": {
+              "enum": [
+                "add",
+                "remove"
+              ],
+              "description": "add 是新增（重複即跳過），remove 是移除既有條目。"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "要新增或移除的條目原文。"
+            },
+            "chance": {
+              "$ref": "oh-story/core/v1#/$defs/Percent",
+              "description": "發生機率 0 到 100；沒有填代表必定發生。"
+            }
+          }
+        }
+      ]
+    },
+    "Conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "traits_any": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "至少具備一項的特質條件。"
+        },
+        "traits_all": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "必須全部具備的特質條件。"
+        },
+        "traits_none": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "必須全部排除的特質條件。"
+        },
+        "skills_min": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "description": "技能門檻：至少要有幾項。"
+        },
+        "state_min": {
+          "$ref": "oh-story/module/rules/v1#/$defs/State.Targets",
+          "description": "狀態的下限。"
+        },
+        "state_max": {
+          "$ref": "oh-story/module/rules/v1#/$defs/State.Targets",
+          "description": "狀態的上限。"
+        },
+        "tracking": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "追蹤層的資料，記發生過且角色該記得的事。"
+        },
+        "chapter_min": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+          "description": "事件或條件最早可能發生的章，用來避免提前引爆。"
+        },
+        "age_min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200,
+          "description": "這個模板或場景允許的最低年齡，通常就是十八歲。"
+        },
+        "characters_min": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "一個場景或條件最少要有幾個角色才成立。"
+        },
+        "relations_min": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "關係的最少數量門檻。"
+        },
+        "expr": {
+          "$ref": "oh-story/module/rules/v1#/$defs/Condition.Grant",
+          "description": "通用條件式：以 field／op／expected 描述事實比較，可用 all／any／not 組合；與具名條件同時存在時全部都要成立。"
+        }
+      }
+    },
+    "Condition.Grant": {
+      "description": "授予條件：all／any／not 的遞迴組合，或一個 fact 比較。",
+      "oneOf": [
+        {
+          "$ref": "oh-story/module/rules/v1#/$defs/Condition.GrantAll"
+        },
+        {
+          "$ref": "oh-story/module/rules/v1#/$defs/Condition.GrantAny"
+        },
+        {
+          "$ref": "oh-story/module/rules/v1#/$defs/Condition.GrantNot"
+        },
+        {
+          "$ref": "oh-story/module/rules/v1#/$defs/Condition.Predicate"
+        }
+      ]
+    },
+    "Condition.GrantAll": {
+      "type": "object",
+      "required": [
+        "all"
+      ],
+      "additionalProperties": false,
+      "description": "全部子條件都成立。",
+      "properties": {
+        "all": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "oh-story/module/rules/v1#/$defs/Condition.Grant"
+          },
+          "description": "子條件清單，全部都要成立。"
+        }
+      }
+    },
+    "Condition.GrantAny": {
+      "type": "object",
+      "required": [
+        "any"
+      ],
+      "additionalProperties": false,
+      "description": "任一子條件成立。",
+      "properties": {
+        "any": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "oh-story/module/rules/v1#/$defs/Condition.Grant"
+          },
+          "description": "子條件清單，任一成立即可。"
+        }
+      }
+    },
+    "Condition.GrantNot": {
+      "type": "object",
+      "required": [
+        "not"
+      ],
+      "additionalProperties": false,
+      "description": "子條件不成立。",
+      "properties": {
+        "not": {
+          "$ref": "oh-story/module/rules/v1#/$defs/Condition.Grant",
+          "description": "要被否定的條件。"
+        }
+      }
+    },
+    "Condition.Predicate": {
+      "type": "object",
+      "required": [
+        "field",
+        "op"
+      ],
+      "additionalProperties": false,
+      "description": "一個 fact 比較：field 是事實名稱，op 是比較方式，expected 是比較值。",
+      "properties": {
+        "field": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(?::[a-z0-9-]+)?$",
+          "description": "事實名稱，可帶冒號限定，例如 age、gender、skill:japanese。"
+        },
+        "op": {
+          "enum": [
+            "eq",
+            "ne",
+            "gt",
+            "gte",
+            "lt",
+            "lte",
+            "in",
+            "exists"
+          ],
+          "description": "比較方式：相等、不等、大於、大於等於、小於、小於等於、屬於、存在。"
+        },
+        "expected": {
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            }
+          ],
+          "description": "比較值；op 為 exists 時是布林，op 為 in 時是陣列。"
+        }
+      }
+    },
+    "State.Targets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stress": {
+          "$ref": "oh-story/core/v1#/$defs/Percent",
+          "description": "角色承受的壓力值，和 health 分開記。"
+        },
+        "health": {
+          "$ref": "oh-story/core/v1#/$defs/Percent",
+          "description": "角色的身體狀態數值，與 stress 分開記。"
+        }
+      }
+    }
+  },
+  "x-naming-allow": {
+    "L004": "範圍：只用於 $defs.Effect.World 的 value。理由：它是效果的 polyglot payload，形狀由 effect key 決定，沒有單一可命名型別。退出條件：每個 effect variant 都有自己的具名 payload 欄位時移除。"
+  }
+}

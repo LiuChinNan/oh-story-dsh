@@ -119,7 +119,7 @@ describe("tracking project", () => {
 
     const schema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-character.schema.json"), "utf8"));
     const core = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json"), "utf8"));
-    assert.deepEqual(jsonSchema.validate(schema, document, schema, "$", { "oh-story/core/v1": core }), []);
+    assert.deepEqual(jsonSchema.validate(schema, document, schema, "$", { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core }), []);
 
     const first = readTarget(book);
     assert.equal(project.projectBookTracking(book, { target: TARGET, apply: true })[0].action, "unchanged");

@@ -31,6 +31,7 @@ const chronicleSchema = dataOf("story-long-write", "chronicle.schema.json");
 const topicSchema = dataOf("story-long-write", "topic-chronicle.schema.json");
 const projectionSchema = dataOf("story-long-write", "chronicle-projection.schema.json");
 const refs = {
+  ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")),
   "oh-story/core/v1": core,
   "oh-story/chronicle/v1": chronicleSchema,
 };

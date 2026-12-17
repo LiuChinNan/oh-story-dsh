@@ -6,7 +6,8 @@ import { describe, it } from "node:test";
 
 const require = createRequire(import.meta.url);
 const { XTAG_PATTERN, isXTagId, mintXTag, mintUniqueXTag } = require(resolve("packages/knowledge/oh-story/shared/scripts/x-tag.js"));
-const { validate } = require(resolve("packages/knowledge/oh-story/shared/scripts/json-schema.js"));
+const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/json-schema.js"));
+const { validate } = jsonSchema;
 const bundle = resolve("packages/knowledge/oh-story");
 
 function walk(dir) {
@@ -113,7 +114,7 @@ describe("schema consistency", () => {
   it("shares one Settings.LogEntry definition", () => {
     for (const id of ["oh-story/settings-log/v1"]) {
       const schema = schemas.get(id);
-      assert.match(JSON.stringify(schema), /oh-story\/core\/v1#\/\$defs\/Settings\.LogEntry/);
+      assert.match(JSON.stringify(schema), /oh-story\/module\/tracking\/v1#\/\$defs\/Settings\.LogEntry/);
       assert.equal(schema.$defs?.["Settings.LogEntry"], undefined);
     }
   });
@@ -121,12 +122,13 @@ describe("schema consistency", () => {
   it("checks the settings log entry id by shape, not by prose", () => {
     // 形狀不能只寫在 description 裡：id 要有可檢查的 pattern。
     const core = schemas.get("oh-story/core/v1");
-    const entryDef = core.$defs["Settings.LogEntry"];
-    assert.equal(entryDef.properties.id.$ref, "#/$defs/SettingsLogId");
+    const tracking = schemas.get("oh-story/module/tracking/v1");
+    const entryDef = tracking.$defs["Settings.LogEntry"];
+    assert.equal(entryDef.properties.id.$ref, "oh-story/core/v1#/$defs/SettingsLogId");
     assert.equal(core.$defs.SettingsLogId.type, "string");
     assert.equal(core.$defs.SettingsLogId.pattern, "^sc-[0-9a-f]{16}$");
 
-    const refs = { "oh-story/core/v1": core };
+    const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
     const check = (id) => validate(entryDef, { id, date: "2026-01-02", why: "雨季來臨", effect: "河階地改期", source: null }, core, "$", refs);
     assert.deepEqual(check("sc-0123456789abcdef"), []);
     for (const bad of ["sc-XYZ", "abc", "sc-0123456789ABCDEF", "sc-0123456789abcde", "sc-0123456789abcdef0", "0123456789abcdef"]) {
@@ -194,7 +196,7 @@ describe("field glossary", () => {
 
 describe("character reference type", () => {
   const schemas = uniqueSchemas();
-  const coreRefs = { "oh-story/core/v1": schemas.get("oh-story/core/v1") };
+  const coreRefs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": schemas.get("oh-story/core/v1") };
   const CHARACTER_REF = "oh-story/core/v1#/$defs/CharacterRef";
   const GENERAL_REF = "oh-story/core/v1#/$defs/Ref";
   const OK_REFS = ["character:aya", "character:lin-wan", "character:江晨", "character:Upper", "character:aya-2"];

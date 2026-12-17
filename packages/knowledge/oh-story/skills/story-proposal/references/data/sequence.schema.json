@@ -192,14 +192,14 @@
         "triggers_before": {
           "type": "array",
           "items": {
-            "$ref": "oh-story/core/v1#/$defs/Trigger"
+            "$ref": "oh-story/module/narrative/v1#/$defs/Trigger"
           },
           "description": "進入這一格之前要觸發的事件；預設空，缺席等同空清單。"
         },
         "triggers_after": {
           "type": "array",
           "items": {
-            "$ref": "oh-story/core/v1#/$defs/Trigger"
+            "$ref": "oh-story/module/narrative/v1#/$defs/Trigger"
           },
           "description": "離開這一格之後要觸發的事件；預設空，缺席等同空清單。"
         }

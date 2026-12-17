@@ -12,6 +12,7 @@ import { withAdoptableBook } from "./helpers/book-fixtures.mjs";
 
 const require = createRequire(import.meta.url);
 const scripts = resolve("packages/knowledge/oh-story/skills/story-proposal/scripts");
+const jsonSchema = require(join(scripts, "json-schema.js"));
 const proposals = require(join(scripts, "proposal.js"));
 const trackingCommit = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js"));
 const { mintXTag } = require(join(scripts, "x-tag.js"));
@@ -552,7 +553,7 @@ describe("structured kinds", () => {
 
     const cardSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json"), "utf8"));
     const coreSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json"), "utf8"));
-    const refs = { "oh-story/core/v1": coreSchema };
+    const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": coreSchema };
     assert.deepEqual(require(join(scripts, "json-schema.js")).validate(cardSchema, document, cardSchema, "$", refs), []);
   }));
 
@@ -797,7 +798,7 @@ describe("materialize", () => {
 
     const characterSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/character.schema.json"), "utf8"));
     const coreSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8"));
-    const errors = require(join(scripts, "json-schema.js")).validate(characterSchema, document, undefined, "$", { "oh-story/core/v1": coreSchema });
+    const errors = require(join(scripts, "json-schema.js")).validate(characterSchema, document, undefined, "$", { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": coreSchema });
     assert.deepEqual(errors, []);
   }));
 
@@ -826,7 +827,7 @@ describe("materialize", () => {
     assert.equal(outline.sections.intent, "第二卷\n");
     const volumeSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/volume-outline.schema.json"), "utf8"));
     const coreSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8"));
-    assert.deepEqual(require(join(scripts, "json-schema.js")).validate(volumeSchema, outline, undefined, "$", { "oh-story/core/v1": coreSchema }), []);
+    assert.deepEqual(require(join(scripts, "json-schema.js")).validate(volumeSchema, outline, undefined, "$", { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": coreSchema }), []);
   }));
 
   it("is idempotent and refuses kinds without a document path", () => withBook((book) => {

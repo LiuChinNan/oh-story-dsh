@@ -12,6 +12,9 @@
  * list means valid. assertValid throws SchemaError with every error attached.
  */
 
+const fs = require('node:fs');
+const path = require('node:path');
+
 class SchemaError extends Error {
   constructor(message, errors) {
     super(message);
@@ -174,4 +177,19 @@ function compile(schema, label = 'document') {
   return (value) => assertValid(schema, value, label);
 }
 
-module.exports = { SchemaError, assertValid, compile, validate };
+/**
+ * Read every *.schema.json in a directory into a $ref table keyed by $id.
+ * Skills deploy as file copies, so a validator is handed a directory of
+ * sibling schema documents rather than one file.
+ */
+function loadSchemaDirectory(dir) {
+  const refs = {};
+  for (const name of fs.readdirSync(dir)) {
+    if (!name.endsWith('.schema.json')) continue;
+    const document = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+    if (typeof document.$id === 'string' && document.$id !== '') refs[document.$id] = document;
+  }
+  return refs;
+}
+
+module.exports = { SchemaError, assertValid, compile, loadSchemaDirectory, validate };

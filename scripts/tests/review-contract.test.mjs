@@ -24,8 +24,10 @@ const core = read("packages/knowledge/oh-story/shared/references/data/core.schem
 const world = read("packages/knowledge/oh-story/skills/story-proposal/references/data/world.schema.json");
 const character = read("packages/knowledge/oh-story/skills/story-proposal/references/data/character.schema.json");
 const scenePlan = read("packages/knowledge/oh-story/skills/story-proposal/references/data/scene-plan.schema.json");
-const refs = { "oh-story/core/v1": core };
+const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
 
+const reviewModule = refs["oh-story/module/review/v1"];
+const characterModule = refs["oh-story/module/character/v1"];
 const LEDGER_ID = "world-w1";
 const SUBJECT = "world:w1";
 /** 契約上的位置：一個帳本一個檔案，檔名就是帳本 id。 */
@@ -38,7 +40,8 @@ const REVIEW_REF = "review:" + LEDGER_ID;
 const missing = (defName, value, key) => {
   const copy = JSON.parse(JSON.stringify(value));
   delete copy[key];
-  return jsonSchema.validate(core.$defs[defName], copy, core, "$", refs);
+  const doc = Object.values(refs).find((item) => item.$defs?.[defName]);
+  return jsonSchema.validate(doc.$defs[defName], copy, doc, "$", refs);
 };
 
 const workspaces = [];
@@ -111,8 +114,8 @@ after(() => {
   for (const dir of workspaces) rmSync(dir, { recursive: true, force: true });
 });
 
-describe("core Review.Document is the ledger file", () => {
-  const validate = (defName, value) => jsonSchema.validate(core.$defs[defName], value, core, "$", refs);
+describe("Review.Document is the ledger file", () => {
+  const validate = (defName, value) => jsonSchema.validate(reviewModule.$defs[defName], value, reviewModule, "$", refs);
 
   it("a filled and an empty ledger both validate as Review.Document", () => {
     assert.deepEqual(validate("Review.Document", emptyLedger()), []);
@@ -131,22 +134,22 @@ describe("core Review.Document is the ledger file", () => {
     assert.ok(validate("Review.Document", { candidates: [], accepted: [], rejected: [] }).length > 0);
     // 片段本身仍是開放的：Snapshot 要在卷邊界內嵌唯讀副本。
     assert.deepEqual(validate("Review", fullLedger()), []);
-    assert.equal(core.$defs.Review["x-fragment"], true);
+    assert.equal(reviewModule.$defs.Review["x-fragment"], true);
   });
 
   it("the three lists keep the entry rules", () => {
     for (const [property, def] of [["candidates", "Candidate.Metadata"], ["accepted", "Candidate.Accepted"], ["rejected", "Candidate.Rejected"]]) {
-      assert.equal(core.$defs.Review.properties[property].items.$ref, "#/$defs/" + def, property);
-      assert.ok(typeof core.$defs.Review.properties[property].description === "string", property);
+      assert.equal(reviewModule.$defs.Review.properties[property].items.$ref, "oh-story/module/review/v1#/$defs/" + def, property);
+      assert.ok(typeof reviewModule.$defs.Review.properties[property].description === "string", property);
     }
-    assert.deepEqual(jsonSchema.validate(core.$defs["Candidate.Accepted"], ACCEPTED, core, "$", refs), []);
-    assert.deepEqual(jsonSchema.validate(core.$defs["Candidate.Rejected"], REJECTED, core, "$", refs), []);
-    assert.deepEqual(core.$defs["Candidate.Accepted"].properties.target.$ref, "#/$defs/Identifier");
+    assert.deepEqual(jsonSchema.validate(reviewModule.$defs["Candidate.Accepted"], ACCEPTED, reviewModule, "$", refs), []);
+    assert.deepEqual(jsonSchema.validate(reviewModule.$defs["Candidate.Rejected"], REJECTED, reviewModule, "$", refs), []);
+    assert.deepEqual(reviewModule.$defs["Candidate.Accepted"].properties.target.$ref, "oh-story/core/v1#/$defs/Identifier");
     // 否決要留住原文與理由：那是下一次生成的輸入。
     for (const key of ["reason", "content", "rejected_at"]) {
       assert.ok(missing("Candidate.Rejected", REJECTED, key).some((item) => new RegExp(key).test(item)), key + " 缺了該被擋下");
     }
-    assert.ok(jsonSchema.validate(core.$defs["Candidate.Rejected"], { ...REJECTED, reason: "" }, core, "$", refs).length > 0);
+    assert.ok(jsonSchema.validate(reviewModule.$defs["Candidate.Rejected"], { ...REJECTED, reason: "" }, reviewModule, "$", refs).length > 0);
     assert.ok(missing("Candidate.Accepted", ACCEPTED, "content").some((item) => /content/.test(item)));
   });
 });
@@ -162,13 +165,13 @@ describe("adopters point at the ledger instead of embedding it", () => {
   });
 
   it("the character profile in core carries review_id and no embedded review", () => {
-    const profile = core.$defs["Character.Profile"].properties.sections.properties;
+    const profile = characterModule.$defs["Character.Profile"].properties.sections.properties;
     assert.equal(profile.review, undefined);
-    assert.equal(profile.review_id.$ref, "#/$defs/Ref");
+    assert.equal(profile.review_id.$ref, "oh-story/core/v1#/$defs/Ref");
     assert.ok(typeof profile.review_id.description === "string");
     // Character.State 的 review_id 是選填的 Ref。
-    assert.equal(core.$defs["Character.State"].properties.review_id.$ref, "#/$defs/Ref");
-    assert.ok(!(core.$defs["Character.State"].required ?? []).includes("review_id"));
+    assert.equal(characterModule.$defs["Character.State"].properties.review_id.$ref, "oh-story/core/v1#/$defs/Ref");
+    assert.ok(!(characterModule.$defs["Character.State"].required ?? []).includes("review_id"));
   });
 
   it("every adopter stays valid with and without review_id", () => {
@@ -195,7 +198,7 @@ describe("review CLI: create writes the ledger file", () => {
     assert.ok(text.includes('\n  "kind": "review",'), "縮排兩格");
     const ledger = JSON.parse(text);
     assert.deepEqual(ledger, emptyLedger());
-    assert.deepEqual(jsonSchema.validate(core.$defs["Review.Document"], ledger, core, "$", refs), []);
+    assert.deepEqual(jsonSchema.validate(reviewModule.$defs["Review.Document"], ledger, core, "$", refs), []);
   });
 
   it("refuses a ledger id that is not the file name", () => {
@@ -233,7 +236,7 @@ describe("review CLI: append only", () => {
     assert.deepEqual(ledger.candidates, [CANDIDATE]);
     assert.deepEqual(ledger.accepted, [ACCEPTED]);
     assert.deepEqual(ledger.rejected, [REJECTED]);
-    assert.deepEqual(jsonSchema.validate(core.$defs["Review.Document"], ledger, core, "$", refs), [], "追加後的帳本要是有效的 Review.Document");
+    assert.deepEqual(jsonSchema.validate(reviewModule.$defs["Review.Document"], ledger, core, "$", refs), [], "追加後的帳本要是有效的 Review.Document");
   });
 
   it("keeps every entry already in the file and only adds one", () => {

@@ -217,7 +217,7 @@ describe("migrate", () => {
     const schemaFile = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/character.schema.json");
     const jsonSchema = require(join(scripts, "json-schema.js"));
     const coreSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8"));
-    assert.deepEqual(jsonSchema.validate(JSON.parse(readFileSync(schemaFile, "utf8")), document, undefined, "$", { "oh-story/core/v1": coreSchema }), []);
+    assert.deepEqual(jsonSchema.validate(JSON.parse(readFileSync(schemaFile, "utf8")), document, undefined, "$", { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": coreSchema }), []);
 
     assert.deepEqual(bible.migrateSettings(book).map((row) => row.action), ["unchanged"]);
     assert.equal(bible.readEntries(book).formal.length, 1);
@@ -315,8 +315,9 @@ describe("structure", () => {
 
     const schemaFile = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/character.schema.json");
     const coreFile = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json");
-    const refs = { "oh-story/core/v1": JSON.parse(readFileSync(coreFile, "utf8")) };
-    assert.deepEqual(require(join(scripts, "json-schema.js")).validate(JSON.parse(readFileSync(schemaFile, "utf8")), document, undefined, "$", refs), []);
+    const jsonSchema = require(join(scripts, "json-schema.js"));
+    const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": JSON.parse(readFileSync(coreFile, "utf8")) };
+    assert.deepEqual(jsonSchema.validate(JSON.parse(readFileSync(schemaFile, "utf8")), document, undefined, "$", refs), []);
 
     assert.equal(bible.structureSettings(book, { targets: ["character:林晚"] })[0].action, "unchanged");
   }));
@@ -403,7 +404,7 @@ describe("structure", () => {
     const jsonSchema = require(join(scripts, "json-schema.js"));
     const schema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/faction.schema.json"), "utf8"));
     const core = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json"), "utf8"));
-    assert.deepEqual(jsonSchema.validate(schema, document, schema, "$", { "oh-story/core/v1": core }), []);
+    assert.deepEqual(jsonSchema.validate(schema, document, schema, "$", { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core }), []);
 
     // 冪等：同一份 Markdown 再遷移一次，id 與位階一個位元都不動。
     assert.deepEqual(bible.migrateSettings(book).map((row) => row.action), ["unchanged"]);
@@ -449,7 +450,7 @@ describe("review ledger", () => {
 
     const jsonSchema = require(join(scripts, "json-schema.js"));
     const core = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8"));
-    assert.deepEqual(jsonSchema.validate(core.$defs["Review.Document"], ledger, core, "$", { "oh-story/core/v1": core }), []);
+    assert.deepEqual(jsonSchema.validate(core.$defs["Review.Document"], ledger, core, "$", { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core }), []);
     assert.ok(!bible.checkBible(book).some((finding) => finding.rule.startsWith("review-")));
   }));
 
@@ -646,7 +647,7 @@ describe("structure singletons", () => {
 
     const jsonSchema = require(join(scripts, "json-schema.js"));
     const core = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data", "core.schema.json"), "utf8"));
-    const refs = { "oh-story/core/v1": core };
+    const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
     for (const [file, schemaFile] of [
       ["settings/synopsis.json", "synopsis.schema.json"],
       ["settings/visual-assets.json", "visual-setting.schema.json"],

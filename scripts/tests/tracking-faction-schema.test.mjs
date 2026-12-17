@@ -10,7 +10,7 @@ const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/j
 const DATA = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data");
 const FACTION_SCHEMA = JSON.parse(readFileSync(resolve(DATA, "tracking-faction.schema.json"), "utf8"));
 const CORE_SCHEMA = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8"));
-const REFS = { "oh-story/core/v1": CORE_SCHEMA };
+const REFS = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": CORE_SCHEMA };
 
 const check = (document) => jsonSchema.validate(FACTION_SCHEMA, document, FACTION_SCHEMA, "$", REFS);
 

@@ -24,7 +24,7 @@ const load = (path) => JSON.parse(readFileSync(path, "utf8"));
 const core = load(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"));
 const BOARD_SCHEMA = load(join(SCRIPTS, "..", "references", "data", "storyboard.schema.json"));
 const CARD_SCHEMA = load(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json"));
-const refs = { "oh-story/core/v1": core };
+const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
 
 const roots = [];
 function book(files = {}) {

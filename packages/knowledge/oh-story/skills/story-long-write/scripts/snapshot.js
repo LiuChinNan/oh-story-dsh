@@ -58,7 +58,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const { readJsonFile } = require('./fs-safe.js');
-const { validate } = require('./json-schema.js');
+const { loadSchemaDirectory, validate } = require('./json-schema.js');
 const layoutLib = require('./layout.js');
 const simCore = require('./sim-core.js');
 const triggerLog = require('./trigger_log.js');
@@ -67,9 +67,7 @@ const trackingCommit = require('./tracking_commit.js');
 const CORE = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'core.schema.json'), 'utf8')
 );
-const INTIMACY = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'intimacy.schema.json'), 'utf8')
-);
+
 
 /** The named points on the snapshot timeline. */
 const PHASES = [
@@ -143,9 +141,14 @@ const OBJECT_SECTIONS = [
   ['sexual', CLASS_NAMES.sexual],
 ]
 
+const KNOWN_CLASSES = new Set(
+  Object.values(loadSchemaDirectory(path.join(__dirname, '..', 'references', 'data')))
+    .flatMap((document) => Object.keys(document.$defs ?? {}))
+);
+
 function assertKnownClass(className) {
-  if (!CORE.$defs || !Object.prototype.hasOwnProperty.call(CORE.$defs, className)) {
-    throw new TypeError('class_name「' + className + '」不存在於 core $defs：Snapshot 的條目只能指向真實的型別全名。')
+  if (!KNOWN_CLASSES.has(className)) {
+    throw new TypeError('class_name「' + className + '」不存在於 module $defs：Snapshot 的條目只能指向真實的型別全名。')
   }
   return className
 }
@@ -683,7 +686,9 @@ function reviewFragmentOf(state, options) {
   }
   if (file === undefined) return undefined
   const ledger = readJsonFile(file, 'review 帳本')
-  const found = validate(CORE.$defs['Review.Document'], ledger, CORE, '$', { 'oh-story/core/v1': CORE, 'oh-story/intimacy/v1': INTIMACY })
+  const refs = loadSchemaDirectory(path.join(__dirname, '..', 'references', 'data'))
+  const review = refs['oh-story/module/review/v1']
+  const found = validate(review.$defs['Review.Document'], ledger, review, '$', refs)
   if (found.length > 0) throw new Error('review 帳本 ' + file + ' 不符合 Review.Document：' + found.join('；'))
   return { candidates: ledger.candidates, accepted: ledger.accepted, rejected: ledger.rejected }
 }

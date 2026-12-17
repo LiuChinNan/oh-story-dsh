@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/module/narrative/v1",
+  "title": "narrative",
+  "description": "Oh Story narrative module fragment. Distributed by shared/manifest.json; not a kind document.",
+  "x-fragment": true,
+  "$defs": {
+    "Thread": {
+      "x-fragment": true,
+      "type": "object",
+      "description": "一條線索的共用欄位；承諾與未結事項共用，之後再擴充狀態與時間。",
+      "properties": {
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "description": "這條線索的一句話摘要。"
+        },
+        "opened_at": {
+          "$ref": "oh-story/module/narrative/v1#/$defs/Chapter.Ref",
+          "description": "這條線開始的時間或章節。"
+        },
+        "due": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "oh-story/module/narrative/v1#/$defs/Chapter.Ref"
+            }
+          ],
+          "description": "期限或預定完成的章；null 表示期限未知。"
+        }
+      }
+    },
+    "Promise.Thread": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "promise"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "識別碼，在同一類物件中唯一且穩定。"
+        },
+        "promise": {
+          "type": "string",
+          "minLength": 1,
+          "description": "對讀者立下的期待，要有埋下與兌現的位置。"
+        },
+        "payoff": {
+          "type": "string",
+          "description": "對讀者的承諾兌現了什麼，與 setup 成對。"
+        }
+      }
+    },
+    "Beat.Rejection": {
+      "type": "object",
+      "required": [
+        "reason"
+      ],
+      "additionalProperties": false,
+      "description": "一個被否決的節拍與理由，下一次排程前會注入。",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "為什麼不要這一格。"
+        },
+        "event_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "被否決的事件 id。"
+        }
+      }
+    },
+    "Chapter.Recent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chapter",
+        "summary"
+      ],
+      "properties": {
+        "chapter": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
+        },
+        "summary": {
+          "type": "string",
+          "description": "短摘述，是可重讀的壓縮，不是原文。"
+        }
+      }
+    },
+    "Chapter.Ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "chapter": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
+        }
+      }
+    },
+    "Volume.Slot": {
+      "description": "卷綱的一格；eventId 為 null 表示空格。",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Period"
+        }
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "在清單中的位置或序號，從 0 或 1 開始要說清楚。"
+        },
+        "name": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
+        },
+        "month": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            }
+          ],
+          "description": "月份，用 1 到 12 表示。"
+        },
+        "chapter": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
+        },
+        "slot_status": {
+          "enum": [
+            "empty",
+            "generated",
+            "edited",
+            "accepted",
+            "rejected",
+            "applied"
+          ],
+          "description": "目前的處置狀態，例如 pending、accepted 或 rejected。"
+        },
+        "score": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "候選的分數，只用來排序，不是判決。"
+        },
+        "reason": {
+          "type": "string",
+          "description": "理由：為什麼這樣決定、這樣標記或這樣排序。"
+        },
+        "goal": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "description": "這一格要推進什麼目標。"
+        },
+        "emotion": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "description": "這一格的目標情緒。"
+        },
+        "place": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "oh-story/core/v1#/$defs/Slug"
+            }
+          ],
+          "description": "場景 id，必須存在於 places.json。"
+        },
+        "event_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "事件的穩定 id，提供排程、伏筆與時間線共用。"
+        },
+        "option_slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "事件選了哪個選項的 id；事件的選項多於一個時必填。"
+        },
+        "cast_slugs": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "這一格事件涉及的角色 slug；套用事件效果時對這些人套用。"
+        },
+        "event_source": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "event",
+                "calendar"
+              ]
+            }
+          ],
+          "description": "資料或事件的來源，可以是檔案、章節或外部工具。"
+        }
+      },
+      "required": [
+        "index",
+        "event_slug",
+        "event_source",
+        "name",
+        "month",
+        "chapter",
+        "slot_status",
+        "score",
+        "reason"
+      ],
+      "unevaluatedProperties": false
+    },
+    "Volume.Plan": {
+      "type": "object",
+      "description": "一卷的事件排程（plan init 的輸出）；格數由排程決定，不寫死。",
+      "required": [
+        "schema_version",
+        "volume",
+        "chapter_start",
+        "chapter_end",
+        "seed",
+        "start_month",
+        "slots"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.SchemaVersion",
+          "description": "資料契約的版本，讀取端據此判斷相容。"
+        },
+        "volume": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "卷號，長篇的第二層。"
+        },
+        "chapter_start": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+          "description": "這段範圍的第一章，含頭含尾。"
+        },
+        "chapter_end": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+          "description": "這段範圍的最後一章，含頭含尾。"
+        },
+        "seed": {
+          "type": "integer",
+          "description": "隨機種子：同一個種子要得到同一個結果。"
+        },
+        "start_month": {
+          "$ref": "oh-story/core/v1#/$defs/Month",
+          "description": "第一卷第一格的起始月份，用來判斷各格月序是否遞增。"
+        },
+        "slots": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "oh-story/module/narrative/v1#/$defs/Volume.Slot"
+          },
+          "description": "排程的格位；格數由排程決定，index 只是位置。"
+        },
+        "rejected_events": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/narrative/v1#/$defs/Beat.Rejection"
+          },
+          "description": "這個計畫永久避開的事件與理由。"
+        }
+      }
+    },
+    "Trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "event_slug"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "這個觸發在同一個容器內的穩定 id，供插入、關閉與重播定位。"
+        },
+        "event_slug": {
+          "type": "string",
+          "minLength": 1,
+          "description": "指向 story-sim event catalog 的事件 id；不是檔案路徑。"
+        },
+        "option_slug": {
+          "type": "string",
+          "minLength": 1,
+          "description": "事件需要選項時，指定要套用的那個選項。"
+        },
+        "cast_slugs": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "uniqueItems": true,
+          "description": "這次觸發的參與角色 slug；省略時沿用所在章節的 cast。"
+        },
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "關閉時保留觸發與作者的理由，但不參與排序與套用。"
+        }
+      },
+      "description": "一個事件觸發點：在章節、場景或 beat 的指定位置套用 story-sim 事件。空清單就是沒有觸發，欄位缺席等同空清單。"
+    }
+  }
+}

@@ -36,7 +36,7 @@
         "facts": {
           "type": "array",
           "items": {
-            "$ref": "oh-story/core/v1#/$defs/World.Fact"
+            "$ref": "oh-story/module/world/v1#/$defs/World.Fact"
           },
           "description": "世界觀的事實與讀者目前知道到哪裡。"
         },
@@ -69,7 +69,7 @@
           "description": "還沒收的線，通常是世界層級的危機、承諾或尚未揭曉的謎。"
         },
         "header": {
-          "$ref": "oh-story/core/v1#/$defs/Tracking.Header",
+          "$ref": "oh-story/module/tracking/v1#/$defs/Tracking.Header",
           "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。"
         },
         "notes": {

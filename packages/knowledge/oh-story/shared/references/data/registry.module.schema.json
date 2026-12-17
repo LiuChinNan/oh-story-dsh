@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/module/registry/v1",
+  "title": "registry",
+  "description": "Oh Story registry module fragment. Distributed by shared/manifest.json; not a kind document.",
+  "x-fragment": true,
+  "$defs": {
+    "Catalog.Document": {
+      "description": "catalog 檔的 union；kind 決定分支。",
+      "oneOf": [
+        {
+          "$ref": "oh-story/module/simulation/v1#/$defs/Catalog.TraitsDocument"
+        },
+        {
+          "$ref": "oh-story/module/simulation/v1#/$defs/Catalog.SkillsDocument"
+        },
+        {
+          "$ref": "oh-story/module/simulation/v1#/$defs/Catalog.EventsDocument"
+        },
+        {
+          "$ref": "oh-story/module/simulation/v1#/$defs/Catalog.DecisionsDocument"
+        },
+        {
+          "$ref": "oh-story/module/simulation/v1#/$defs/Catalog.DesiresDocument"
+        },
+        {
+          "$ref": "oh-story/module/intimacy/v1#/$defs/Catalog.IntimacyDocument"
+        },
+        {
+          "$ref": "oh-story/module/world/v1#/$defs/Catalog.CalendarDocument"
+        },
+        {
+          "$ref": "oh-story/module/social/v1#/$defs/Catalog.FactionsDocument"
+        },
+        {
+          "$ref": "oh-story/module/world/v1#/$defs/Catalog.PlacesDocument"
+        },
+        {
+          "$ref": "oh-story/module/world/v1#/$defs/Catalog.ItemsDocument"
+        },
+        {
+          "$ref": "oh-story/module/world/v1#/$defs/Catalog.SpeciesDocument"
+        },
+        {
+          "$ref": "oh-story/module/simulation/v1#/$defs/Catalog.ScalesDocument"
+        }
+      ]
+    }
+  }
+}

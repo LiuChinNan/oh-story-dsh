@@ -44,7 +44,8 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { validate } = require('./json-schema.js');
+const jsonSchema = require('./json-schema.js');
+const { validate } = jsonSchema;
 const { readJsonFile, writeAtomic } = require('./fs-safe.js');
 const { fromReviewEntry, renderDecisionLine } = require('./decision.js');
 
@@ -52,10 +53,10 @@ const CORE_SCHEMA = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'core.schema.json'), 'utf8')
 );
 const INTIMACY_SCHEMA = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'intimacy.schema.json'), 'utf8')
+  fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'intimacy.module.schema.json'), 'utf8')
 );
 const DEFS = CORE_SCHEMA.$defs;
-const SCHEMA_REFS = { 'oh-story/core/v1': CORE_SCHEMA, 'oh-story/intimacy/v1': INTIMACY_SCHEMA };
+const SCHEMA_REFS = { ...jsonSchema.loadSchemaDirectory(path.join(__dirname, '..', 'references', 'data')), 'oh-story/core/v1': CORE_SCHEMA, 'oh-story/intimacy/v1': INTIMACY_SCHEMA };
 
 /** --to 的值 → 它追加到哪份清單、那一筆照哪個 $defs 驗。 */
 const LISTS = {
@@ -181,7 +182,8 @@ function listsOf(ledger) {
 }
 
 function errorsAgainst(defName, value, label) {
-  const found = validate(DEFS[defName], value, CORE_SCHEMA, '$', SCHEMA_REFS);
+  const document = Object.values(SCHEMA_REFS).find((schema) => schema.$defs?.[defName]);
+  const found = validate(document.$defs[defName], value, document, '$', SCHEMA_REFS);
   if (found.length > 0) {
     throw new Error(label + ' 不符合 core $defs.' + defName + '：' + found.join('；'));
   }

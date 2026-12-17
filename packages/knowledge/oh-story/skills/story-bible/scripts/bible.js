@@ -35,9 +35,9 @@ const BIBLE_SCHEMA = 'story-bible/v1';
 const INDEX_FILE = '_index.json';
 const OUTPUT_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'bible-output.schema.json'), 'utf8'));
 const CORE_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'core.schema.json'), 'utf8'));
-const INTIMACY_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'intimacy.schema.json'), 'utf8'));
+const INTIMACY_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'intimacy.module.schema.json'), 'utf8'));
 const BIBLE_DEFS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'bible.schema.json'), 'utf8'));
-const SCHEMA_REFS = { 'oh-story/core/v1': CORE_SCHEMA, 'oh-story/intimacy/v1': INTIMACY_SCHEMA, 'oh-story/bible/v1': BIBLE_DEFS };
+const SCHEMA_REFS = { ...jsonSchema.loadSchemaDirectory(path.join(__dirname, '..', 'references', 'data')), 'oh-story/core/v1': CORE_SCHEMA, 'oh-story/intimacy/v1': INTIMACY_SCHEMA, 'oh-story/bible/v1': BIBLE_DEFS };
 const INDEX_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'setting-index.schema.json'), 'utf8'));
 
 const GROUPS = [
@@ -502,12 +502,13 @@ function attachReviewRef(document) {
   return linked;
 }
 
-/** 帳本必須是 core $defs.Review.Document；不合格的檔只報錯，絕不改寫。 */
+/** 帳本必須是 Review.Document；不合格的檔只報錯，絕不改寫。 */
 function assertReviewLedger(ledger, rel) {
+  const schema = SCHEMA_REFS['oh-story/module/review/v1'];
   try {
-    jsonSchema.assertValid({ $ref: '#/$defs/Review.Document' }, ledger, 'review 帳本 ' + rel, CORE_SCHEMA, SCHEMA_REFS);
+    jsonSchema.assertValid(schema.$defs['Review.Document'], ledger, 'review 帳本 ' + rel, schema, SCHEMA_REFS);
   } catch (error) {
-    throw new BibleError('review 帳本不符合 core $defs.Review.Document：' + rel + '（' + error.message + '）');
+    throw new BibleError('review 帳本不符合 Review.Document：' + rel + '（' + error.message + '）');
   }
 }
 

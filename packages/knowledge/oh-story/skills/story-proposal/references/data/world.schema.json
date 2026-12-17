@@ -65,7 +65,7 @@
         "norms": {
           "type": "array",
           "items": {
-            "$ref": "oh-story/core/v1#/$defs/Norm"
+            "$ref": "oh-story/module/social/v1#/$defs/Norm"
           },
           "description": "社會規範，派閥與世界共用同一個型別。"
         },

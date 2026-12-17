@@ -5,7 +5,8 @@ import { describe, it } from "node:test";
 
 const require = createRequire(import.meta.url);
 const shared = resolve("packages/knowledge/oh-story/shared/scripts");
-const { SchemaError, assertValid, validate } = require(join(shared, "json-schema.js"));
+const jsonSchema = require(join(shared, "json-schema.js"));
+const { SchemaError, assertValid, validate } = jsonSchema;
 
 const schema = {
   $id: "test/v1",
@@ -67,7 +68,7 @@ describe("json-schema validator", () => {
       additionalProperties: false,
       properties: { name: { $ref: "oh-story/core/v1#/$defs/Text" } },
     };
-    const refs = { "oh-story/core/v1": core };
+    const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
     assert.deepEqual(validate(schema, { name: "ab" }, schema, "$", refs), []);
     assert.equal(validate(schema, { name: "a" }, schema, "$", refs).length, 1);
     assert.throws(() => validate(schema, { name: "ab" }, schema, "$", {}), /未知的 \$ref/);

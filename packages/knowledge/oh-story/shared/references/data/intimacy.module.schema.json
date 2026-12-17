@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "oh-story/intimacy/v1",
+  "$id": "oh-story/module/intimacy/v1",
   "title": "intimacy",
   "description": "R-18 詞彙的 module fragment：同意、強度、敏感度、事後照護與成人門檻。由 shared/manifest.json 散發，不是 kind 文件。",
   "x-fragment": true,
@@ -107,7 +107,7 @@
           "$ref": "oh-story/core/v1#/$defs/Catalog.Envelope"
         },
         {
-          "$ref": "#/$defs/Adult.Gate"
+          "$ref": "oh-story/module/intimacy/v1#/$defs/Adult.Gate"
         }
       ],
       "properties": {
@@ -118,14 +118,14 @@
         "axes": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Intimacy.Axis"
+            "$ref": "oh-story/module/intimacy/v1#/$defs/Intimacy.Axis"
           },
           "description": "多個軸線，例如親密度的感官、交換、禁忌與展演四軸。"
         },
         "profiles": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Intimacy.Profile"
+            "$ref": "oh-story/module/intimacy/v1#/$defs/Intimacy.Profile"
           },
           "description": "多份設定檔，通常依 id 查詢。"
         }

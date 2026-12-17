@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/module/tracking/v1",
+  "title": "tracking",
+  "description": "Oh Story tracking module fragment. Distributed by shared/manifest.json; not a kind document.",
+  "x-fragment": true,
+  "$defs": {
+    "Tracking.Header": {
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Period"
+        }
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "顯示用的標題，人可以換，但 id 不跟著換。"
+        },
+        "state_revision": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "狀態修訂版號，每次提交加一，用來偵測過期寫入。"
+        },
+        "through_chapter": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+          "description": "資料截至第幾章，之後的章節不算在內。"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "Timeline": {
+      "type": "array",
+      "description": ".story/settings-log/timeline.json：所有設定領域的聚合時間線，依日期、領域、id 排序。",
+      "minItems": 1,
+      "items": {
+        "$ref": "oh-story/module/tracking/v1#/$defs/Timeline.Item"
+      }
+    },
+    "Timeline.Item": {
+      "type": "object",
+      "description": "聚合時間線的一列；refs 指向來源設定條目（<domain>#<id>）。",
+      "required": [
+        "date",
+        "domain",
+        "event",
+        "effect",
+        "refs"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "$ref": "oh-story/core/v1#/$defs/IsoDate",
+          "description": "事件發生的曆日，是排時間線與判斷先後的最小單位。"
+        },
+        "domain": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "設定或資料的領域，例如 world、character、fiction、asset。"
+        },
+        "event": {
+          "type": "string",
+          "minLength": 1,
+          "description": "帶時間、地點與參與者的一件事，與單純的狀態不同。"
+        },
+        "effect": {
+          "type": "string",
+          "minLength": 1,
+          "description": "規則或行動造成的結果，與原因分開寫。"
+        },
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "指到其他文件或 id 的參照，不是內容本身。"
+        }
+      }
+    },
+    "Settings.Log": {
+      "type": "array",
+      "description": ".story/settings-log/<domain>.json：單一設定領域的變更紀錄，依發生順序排列。",
+      "minItems": 1,
+      "items": {
+        "$ref": "oh-story/module/tracking/v1#/$defs/Settings.LogEntry"
+      }
+    },
+    "Settings.LogEntry": {
+      "type": "object",
+      "description": "settings log 的一筆：設定為什麼、變成什麼；id 是內容 id（sc- 加 16 位十六進位）。",
+      "required": [
+        "id",
+        "date",
+        "why",
+        "effect",
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/SettingsLogId",
+          "description": "設定日誌條目的內容 id（sc- 加 16 位小寫十六進位）。"
+        },
+        "date": {
+          "$ref": "oh-story/core/v1#/$defs/IsoDate",
+          "description": "事件發生的曆日，是排時間線與判斷先後的最小單位。"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "為什麼要改：理由比效果更容易被忘記。"
+        },
+        "effect": {
+          "type": "string",
+          "minLength": 1,
+          "description": "規則或行動造成的結果，與原因分開寫。"
+        },
+        "source": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "description": "資料或事件的來源，可以是檔案、章節或外部工具。"
+        }
+      }
+    }
+  }
+}

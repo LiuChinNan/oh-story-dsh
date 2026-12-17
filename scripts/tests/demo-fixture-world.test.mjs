@@ -22,7 +22,7 @@ const dataOf = (file) =>
   );
 const worldSchema = dataOf("world.schema.json");
 const factionSchema = dataOf("faction.schema.json");
-const refs = { "oh-story/core/v1": core };
+const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
 
 const read = (relativePath) => JSON.parse(readFileSync(join(STORY, "antqueen-world", relativePath), "utf8"));
 const validate = (schema, value) => jsonSchema.validate(schema, value, schema, "$", refs);

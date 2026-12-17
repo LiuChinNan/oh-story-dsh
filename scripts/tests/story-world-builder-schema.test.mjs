@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 const require = createRequire(import.meta.url);
 const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/json-schema.js"));
 const core = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8"));
-const refs = { "oh-story/core/v1": core };
+const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
 const input = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-world-builder/references/data/story-world-builder-input.schema.json"), "utf8"));
 const output = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-world-builder/references/data/story-world-builder-output.schema.json"), "utf8"));
 
