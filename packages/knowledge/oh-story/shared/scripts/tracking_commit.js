@@ -16,6 +16,7 @@ const { performance } = require('node:perf_hooks');
 
 const wordcountCore = require('./wordcount_core.js');
 const layoutCore = require('./layout.js');
+const triggerLog = require('./trigger_log.js');
 
 const INPUT_SCHEMA_VERSION = 1;
 const TRACKING_SCHEMA_VERSION = 4;
@@ -1370,6 +1371,17 @@ function normalizeManifest(value) {
   }).sort((left, right) => left.path.localeCompare(right.path));
 }
 
+/**
+ * 觸發位置：這份 checkpoint 代表觸發日誌的哪一個尾端點。兩個座標都是 >= 0
+ * 的整數；寫入端一律用 triggerLog.tailOf 取得，讀取端（sim-core frameAt）
+ * 用它拒絕回放不同的歷史。
+ */
+function normalizeTriggerPosition(value, label = 'tracking state.trigger_position') {
+  const row = asMapping(value, label);
+  requireKnownKeys(row, new Set(['chapter', 'ordinal']), label);
+  return { chapter: asInt(row.chapter, `${label}.chapter`), ordinal: asInt(row.ordinal, `${label}.ordinal`) };
+}
+
 function normalizeState(document) {
   const root = asMapping(document, 'tracking state');
   requireKnownKeys(
@@ -1377,7 +1389,7 @@ function normalizeState(document) {
     new Set([
       'schema_version', 'book_title', 'last_committed_chapter', 'imported_through_chapter',
       'state_revision', 'context', 'characters', 'foreshadow', 'timeline', 'factions', 'world', 'wordcount_records',
-      'skipped_chapters', 'manifest',
+      'skipped_chapters', 'trigger_position', 'manifest',
     ]),
     'tracking state'
   );
@@ -1447,6 +1459,7 @@ function normalizeState(document) {
   }
   const manifest = normalizeManifest(root.manifest);
   if (manifest !== undefined) normalized.manifest = manifest;
+  if (root.trigger_position !== undefined) normalized.trigger_position = normalizeTriggerPosition(root.trigger_position);
   return normalized;
 }
 
@@ -2313,6 +2326,8 @@ function initializeLocked(project, document, { warningsOut = null } = {}) {
   requireCondition(!exists(statePath(project)), 'tracking state already exists; init never overwrites project state');
   const softWarnings = [];
   const state = normalizeInitialDocument(document, softWarnings);
+  // checkpoint 代表此刻冻结的觸發尾端；init 還沒有日誌，就是 0/0。
+  state.trigger_position = triggerLog.tailOf(project);
   const views = renderViews(state);
   const statePayload = ledgerPayload(state, entryManifest(views));
   const archived = archiveRetiredTrackingPaths(tracking);
@@ -2397,6 +2412,8 @@ function applyTransactionLocked(project, document, { allowGap = false, warningsO
   const softWarnings = [];
   const transaction = normalizeTransaction(project, state, document, { allowGap, warningsOut: softWarnings });
   const nextState = mergeTransaction(state, transaction);
+  // 每次提交都把 checkpoint 對準當時凍結的觸發尾端；沒有日誌就是 0/0。
+  nextState.trigger_position = triggerLog.tailOf(project);
   const filePath = deltaPath(tracking, transaction.chapter);
   const previousRecord = transaction.mode === 'revision' ? parseChapterRecord(filePath) : null;
   if (previousRecord !== null) {

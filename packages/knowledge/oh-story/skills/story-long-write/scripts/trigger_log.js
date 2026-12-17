@@ -116,6 +116,56 @@ function writeTriggerLog(project, chapter, records) {
   return file;
 }
 
+/**
+ * 全書觸發日誌的尾端：所有 ch-NNN.triggers.json 裡最高的 (chapter, ordinal)，
+ * 沒有記錄時回傳 { chapter: 0, ordinal: 0 }。記錄列自带 chapter 時以列為準，
+ * 手寫日誌沒有列 chapter 时用檔案信封的 chapter。
+ * checkpoint 用它記錄自己代表哪一個觸發位置；尾端對不上就不是同一份歷史。
+ */
+function tailOf(project) {
+  const dir = bookLayout(project).dir('tracking.records');
+  let names;
+  try {
+    names = fs.readdirSync(dir);
+  } catch (err) {
+    if (err && err.code === 'ENOENT') return { chapter: 0, ordinal: 0 };
+    throw new Error(`無法讀取觸發記錄目錄 ${dir}: ${err.message}`);
+  }
+  let tail = { chapter: 0, ordinal: 0 };
+  for (const name of names.filter((file) => file.endsWith('.triggers.json')).sort()) {
+    const file = path.join(dir, name);
+    let document;
+    try {
+      document = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch (err) {
+      throw new Error(`觸發記錄 ${file} 不是合法 JSON: ${err.message}`);
+    }
+    requireCondition(isObject(document), `觸發記錄 ${file} 頂層必須是物件`);
+    requireCondition(
+      document.kind === TRIGGER_LOG_KIND,
+      `觸發記錄 ${file} 的 kind 是 ${JSON.stringify(document.kind)}，不是 ${TRIGGER_LOG_KIND}`
+    );
+    requireCondition(
+      Number.isInteger(document.chapter) && document.chapter >= 1,
+      `觸發記錄 ${file} 的 chapter 必須是從 1 起算的整數`
+    );
+    requireCondition(Array.isArray(document.records), `觸發記錄 ${file} 的 records 必須是陣列`);
+    for (let index = 0; index < document.records.length; index += 1) {
+      const record = document.records[index];
+      requireCondition(isObject(record), `觸發記錄 ${file} 的 records[${index}] 必須是物件`);
+      requireCondition(
+        Number.isInteger(record.ordinal) && record.ordinal >= 0,
+        `觸發記錄 ${file} 的 records[${index}] 的 ordinal 必須是 >= 0 的整數`
+      );
+      const chapter = Number.isInteger(record.chapter) ? record.chapter : document.chapter;
+      if (chapter > tail.chapter || (chapter === tail.chapter && record.ordinal > tail.ordinal)) {
+        tail = { chapter, ordinal: record.ordinal };
+      }
+    }
+  }
+  return tail;
+}
+
 /** 記錄鍵：觸發點座標加容器內 id。同一鍵就是同一筆歷史。 */
 function recordKey(point, id, where) {
   requireNonEmptyString(id, `${where} 的 id`);
@@ -247,5 +297,6 @@ module.exports = {
   freezeTriggerOrder,
   logPath,
   readTriggerLog,
+  tailOf,
   writeTriggerLog,
 };

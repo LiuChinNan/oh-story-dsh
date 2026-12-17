@@ -3337,14 +3337,14 @@
     "totals": {
       "keys": 1097,
       "definitions": 2191,
-      "references": 6379,
+      "references": 6404,
       "orphans": 167,
       "codeUsages": 146,
       "byCategory": {
         "skill": 994,
         "reference": 4253,
-        "data": 1867,
-        "script": 1456,
+        "data": 1868,
+        "script": 1480,
         "other": 0
       }
     },
@@ -5188,6 +5188,11 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-import/scripts/trigger_log.js",
+            "line": 11,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/scripts/layout.js",
             "line": 16,
             "category": "script"
@@ -5449,12 +5454,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 639,
+            "line": 641,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 669,
+            "line": 671,
             "category": "script"
           },
           {
@@ -5693,6 +5698,11 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-review/scripts/trigger_log.js",
+            "line": 11,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/diagnostics.md",
             "line": 32,
             "category": "reference"
@@ -5902,7 +5912,7 @@
           "skill": 6,
           "reference": 7,
           "data": 1,
-          "script": 183,
+          "script": 185,
           "other": 0
         },
         "orphanDefinition": false,
@@ -7159,22 +7169,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 1085,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
             "line": 1086,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 1962,
+            "line": 1087,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 1970,
+            "line": 1975,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
+            "line": 1983,
             "category": "script"
           },
           {
@@ -8259,22 +8269,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 1085,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
             "line": 1086,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 1962,
+            "line": 1087,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 1970,
+            "line": 1975,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
+            "line": 1983,
             "category": "script"
           },
           {
@@ -9214,22 +9224,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 1085,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
             "line": 1086,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 1962,
+            "line": 1087,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 1970,
+            "line": 1975,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
+            "line": 1983,
             "category": "script"
           },
           {
@@ -9739,22 +9749,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 1085,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
             "line": 1086,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 1962,
+            "line": 1087,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 1970,
+            "line": 1975,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
+            "line": 1983,
             "category": "script"
           },
           {
@@ -22515,22 +22525,27 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 34,
+            "line": 35,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 789,
+            "line": 790,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 1133,
+            "line": 1134,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 2880,
+            "line": 1375,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
+            "line": 2897,
             "category": "script"
           },
           {
@@ -23254,23 +23269,43 @@
             "category": "script"
           },
           {
-            "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 34,
+            "file": "packages/knowledge/oh-story/skills/story-import/scripts/sim-core.js",
+            "line": 279,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 789,
+            "line": 35,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 1133,
+            "line": 790,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 2880,
+            "line": 1134,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
+            "line": 1375,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
+            "line": 2897,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-import/scripts/trigger_log.js",
+            "line": 123,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-import/scripts/trigger_log.js",
+            "line": 245,
             "category": "script"
           },
           {
@@ -23729,38 +23764,58 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/sim-core.js",
+            "line": 279,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
             "line": 198,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 716,
+            "line": 584,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
+            "line": 718,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 34,
+            "line": 35,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 789,
+            "line": 790,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 1133,
+            "line": 1134,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 2880,
+            "line": 1375,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
+            "line": 2897,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/trigger_log.js",
-            "line": 195,
+            "line": 123,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/trigger_log.js",
+            "line": 245,
             "category": "script"
           },
           {
@@ -23935,12 +23990,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-state.schema.json",
-            "line": 113,
+            "line": 46,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-state.schema.json",
-            "line": 177,
+            "line": 137,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-state.schema.json",
+            "line": 201,
             "category": "data"
           },
           {
@@ -24199,23 +24259,43 @@
             "category": "script"
           },
           {
-            "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 34,
+            "file": "packages/knowledge/oh-story/skills/story-review/scripts/sim-core.js",
+            "line": 279,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 789,
+            "line": 35,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 1133,
+            "line": 790,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 2880,
+            "line": 1134,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
+            "line": 1375,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
+            "line": 2897,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-review/scripts/trigger_log.js",
+            "line": 123,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-review/scripts/trigger_log.js",
+            "line": 245,
             "category": "script"
           },
           {
@@ -25042,8 +25122,8 @@
         "categories": {
           "skill": 19,
           "reference": 104,
-          "data": 359,
-          "script": 77,
+          "data": 360,
+          "script": 90,
           "other": 0
         },
         "orphanDefinition": false,
@@ -35295,12 +35375,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 733,
+            "line": 735,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 751,
+            "line": 753,
             "category": "script"
           },
           {
@@ -37801,7 +37881,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 3182,
+            "line": 3199,
             "category": "script"
           },
           {
@@ -37961,7 +38041,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 3182,
+            "line": 3199,
             "category": "script"
           },
           {
@@ -38196,7 +38276,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 3182,
+            "line": 3199,
             "category": "script"
           },
           {
@@ -38366,7 +38446,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 3182,
+            "line": 3199,
             "category": "script"
           },
           {
@@ -43481,7 +43561,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 709,
+            "line": 710,
             "category": "script"
           },
           {
@@ -43651,7 +43731,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 709,
+            "line": 710,
             "category": "script"
           },
           {
@@ -43996,7 +44076,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 709,
+            "line": 710,
             "category": "script"
           },
           {
@@ -44211,7 +44291,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 709,
+            "line": 710,
             "category": "script"
           },
           {
@@ -58025,7 +58105,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 1727,
+            "line": 1740,
             "category": "script"
           },
           {
@@ -58285,7 +58365,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 1727,
+            "line": 1740,
             "category": "script"
           },
           {
@@ -58585,7 +58665,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 1727,
+            "line": 1740,
             "category": "script"
           },
           {
@@ -58745,7 +58825,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 1727,
+            "line": 1740,
             "category": "script"
           },
           {
@@ -59289,17 +59369,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 709,
+            "line": 710,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 2480,
+            "line": 2497,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 2491,
+            "line": 2508,
             "category": "script"
           },
           {
@@ -59804,17 +59884,37 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 709,
+            "line": 710,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 2480,
+            "line": 2497,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 2491,
+            "line": 2508,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-import/scripts/trigger_log.js",
+            "line": 61,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-import/scripts/trigger_log.js",
+            "line": 62,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-import/scripts/trigger_log.js",
+            "line": 92,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-import/scripts/trigger_log.js",
+            "line": 122,
             "category": "script"
           },
           {
@@ -60084,17 +60184,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 709,
+            "line": 710,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 2480,
+            "line": 2497,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 2491,
+            "line": 2508,
             "category": "script"
           },
           {
@@ -60110,6 +60210,11 @@
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/trigger_log.js",
             "line": 92,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/trigger_log.js",
+            "line": 122,
             "category": "script"
           },
           {
@@ -60224,7 +60329,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-state.schema.json",
-            "line": 96,
+            "line": 120,
             "category": "data"
           },
           {
@@ -60434,17 +60539,37 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 709,
+            "line": 710,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 2480,
+            "line": 2497,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 2491,
+            "line": 2508,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-review/scripts/trigger_log.js",
+            "line": 61,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-review/scripts/trigger_log.js",
+            "line": 62,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-review/scripts/trigger_log.js",
+            "line": 92,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-review/scripts/trigger_log.js",
+            "line": 122,
             "category": "script"
           },
           {
@@ -60792,7 +60917,7 @@
           "skill": 8,
           "reference": 13,
           "data": 258,
-          "script": 43,
+          "script": 52,
           "other": 0
         },
         "orphanDefinition": false,
@@ -75981,7 +76106,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 2329,
+            "line": 2344,
             "category": "script"
           },
           {
@@ -75991,7 +76116,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 2329,
+            "line": 2344,
             "category": "script"
           },
           {
@@ -76076,7 +76201,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 2329,
+            "line": 2344,
             "category": "script"
           },
           {
@@ -76106,7 +76231,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 2329,
+            "line": 2344,
             "category": "script"
           },
           {
@@ -80040,12 +80165,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 660,
+            "line": 662,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
-            "line": 823,
+            "line": 825,
             "category": "script"
           },
           {

@@ -132,20 +132,51 @@ describe("rewindFrame / frameAt", () => {
   });
 
   it("frameAt returns the checkpoint at its end and rewinds inside", () => {
-    const checkpoint = { values: { characters: { 淺倉悠真: { trust: 4 } } }, chapter: 1 };
+    const checkpoint = {
+      values: { characters: { 淺倉悠真: { trust: 4 } } },
+      chapter: 1,
+      trigger_position: { chapter: 1, ordinal: 4 },
+    };
     assert.equal(trustOf(sim.frameAt(checkpoint, fixtureRecords, { chapter: 1, ordinal: 4 })), 4);
     assert.equal(trustOf(sim.frameAt(checkpoint, fixtureRecords, { chapter: 1, ordinal: 2 })), 2);
   });
 
   it("frameAt folds forward for a target beyond the checkpoint chapter", () => {
-    const checkpoint = { values: { characters: { 淺倉悠真: { trust: 0 } } }, chapter: 0 };
+    const checkpoint = {
+      values: { characters: { 淺倉悠真: { trust: 0 } } },
+      chapter: 0,
+      trigger_position: { chapter: 1, ordinal: 4 },
+    };
     assert.equal(trustOf(sim.frameAt(checkpoint, fixtureRecords, { chapter: 1, ordinal: 4 })), 4);
     assert.equal(trustOf(sim.frameAt(checkpoint, fixtureRecords, { chapter: 1, ordinal: 1 })), 1);
   });
 
-  it("rejects malformed targets and records", () => {
+  it("refuses when the frozen log's tail differs from the checkpoint's trigger_position", () => {
+    const checkpoint = {
+      values: { characters: { 淺倉悠真: { trust: 4 } } },
+      chapter: 1,
+      trigger_position: { chapter: 1, ordinal: 3 },
+    };
+    // 报错必须同时点名两个位置并给出补救。
+    assert.throws(
+      () => sim.frameAt(checkpoint, fixtureRecords, { chapter: 1, ordinal: 2 }),
+      /trigger_position 是第1章 ordinal 3[\s\S]*日誌尾端是第1章 ordinal 4[\s\S]*提交/
+    );
+    // 沒有日誌就配 0/0：這是誠實的配對，可以回放。
+    assert.deepEqual(
+      sim.frameAt({ values: { a: 1 }, chapter: 0, trigger_position: { chapter: 0, ordinal: 0 } }, [], { chapter: 0, ordinal: 0 }),
+      { a: 1 }
+    );
+  });
+
+  it("rejects malformed targets, records and checkpoints", () => {
     assert.throws(() => sim.rewindFrame({}, [], { chapter: 1 }), TypeError);
     assert.throws(() => sim.rewindFrame({}, [{ ordinal: 1 }], { chapter: 1, ordinal: 0 }), TypeError);
-    assert.throws(() => sim.frameAt({ values: {} }, [], { chapter: 1, ordinal: "x" }), TypeError);
+    assert.throws(
+      () => sim.frameAt({ values: {}, chapter: 1, trigger_position: { chapter: 0, ordinal: 0 } }, [], { chapter: 1, ordinal: "x" }),
+      TypeError
+    );
+    // 缺 trigger_position 的 checkpoint 不可回放。
+    assert.throws(() => sim.frameAt({ values: {}, chapter: 1 }, [], { chapter: 1, ordinal: 0 }), /trigger_position/);
   });
 });

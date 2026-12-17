@@ -252,16 +252,35 @@ function rewindFrame(values, records, target) {
 
 /**
  * The exact values at one (chapter, ordinal) point. `checkpoint` is
- * `{ values, chapter }` holding the final state of the last committed
- * chapter. A target before or inside the checkpoint rewinds records after
- * it; a target beyond the checkpoint chapter folds forward with applyDiff.
+ * `{ values, chapter, trigger_position }` holding the final state of the
+ * last committed chapter plus the trigger position it represents (written
+ * by tracking_commit from triggerLog.tailOf). A target before or inside the
+ * checkpoint rewinds records after it; a target beyond the checkpoint
+ * chapter folds forward with applyDiff. The frozen log must end exactly at
+ * the checkpoint's trigger_position: a different tail is a different
+ * history, and replaying it would silently return wrong frames.
  */
 function frameAt(checkpoint, records, target) {
   if (!isObject(checkpoint) || !isObject(checkpoint.values) || !Number.isInteger(checkpoint.chapter)) {
-    throw new TypeError('checkpoint 必須是 { values, chapter }，chapter 是整數');
+    throw new TypeError('checkpoint 必須是 { values, chapter, trigger_position }，chapter 是整數');
+  }
+  if (!isObject(checkpoint.trigger_position)
+    || !Number.isInteger(checkpoint.trigger_position.chapter) || checkpoint.trigger_position.chapter < 0
+    || !Number.isInteger(checkpoint.trigger_position.ordinal) || checkpoint.trigger_position.ordinal < 0) {
+    throw new TypeError('checkpoint 必須帶 trigger_position { chapter, ordinal }（由 tracking_commit 隨觸發日誌寫入），收到：'
+      + JSON.stringify(checkpoint.trigger_position));
   }
   const point = requireTargetPoint(target);
   const ordered = orderedRecords(records);
+  const tail = ordered.length === 0
+    ? { chapter: 0, ordinal: 0 }
+    : { chapter: ordered[ordered.length - 1].chapter, ordinal: ordered[ordered.length - 1].ordinal };
+  if (tail.chapter !== checkpoint.trigger_position.chapter || tail.ordinal !== checkpoint.trigger_position.ordinal) {
+    throw new Error('觸發日誌與 checkpoint 記錄的位置不一致：checkpoint 的 trigger_position 是第'
+      + checkpoint.trigger_position.chapter + '章 ordinal ' + checkpoint.trigger_position.ordinal
+      + '，日誌尾端是第' + tail.chapter + '章 ordinal ' + tail.ordinal
+      + '；請先提交缺少的觸發日誌，或還原日誌／重新提交 checkpoint，再回放這段歷史。');
+  }
   if (comparePointOrder(point, { chapter: checkpoint.chapter, ordinal: Number.MAX_SAFE_INTEGER }) <= 0) {
     return rewindFrame(checkpoint.values, ordered, point);
   }

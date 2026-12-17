@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "oh-story/tracking-checkpoint/v1",
   "title": "tracking/_tracking-state.json",
-  "description": "External contract owned by tracking_commit.js (TRACKING_SCHEMA_VERSION = 4). 主帳檔是 checkpoint：只保存位置（last_committed_chapter、imported_through_chapter）、修訂（state_revision）、帳簿（book_title、context、wordcount_records、skipped_chapters）與已提交條目檔的 manifest。活的角色、伏筆與時間線狀態不在這裡：讀者一律經 tracking_commit.loadState 從條目檔（tracking/characters/*.json、tracking/foreshadow/*.json、tracking/timeline/*.json）讀取。舊書的內容鍵不是本契約的一部分，由 tracking_commit.js 的 sync-views --apply 遷移。init input 用的是另一組名字：last_chapter、character_snapshots、timeline_events。",
+  "description": "External contract owned by tracking_commit.js (TRACKING_SCHEMA_VERSION = 4). 主帳檔是 checkpoint：只保存位置（last_committed_chapter、imported_through_chapter、trigger_position）、修訂（state_revision）、帳簿（book_title、context、wordcount_records、skipped_chapters）與已提交條目檔的 manifest。活的角色、伏筆與時間線狀態不在這裡：讀者一律經 tracking_commit.loadState 從條目檔（tracking/characters/*.json、tracking/foreshadow/*.json、tracking/timeline/*.json）讀取。舊書的內容鍵不是本契約的一部分，由 tracking_commit.js 的 sync-views --apply 遷移。init input 用的是另一組名字：last_chapter、character_snapshots、timeline_events。",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -37,6 +37,10 @@
       "minimum": 0,
       "description": "狀態修訂版號，每次提交加一，用來偵測過期寫入。"
     },
+    "trigger_position": {
+      "$ref": "#/$defs/TrackingState.TriggerPosition",
+      "description": "這份 checkpoint 代表的觸發日誌尾端位置（chapter, ordinal）。tracking_commit 在 init 與每次 commit 時依 tracking/records/*.triggers.json 的尾端寫入；沒有日誌就是 0/0。sim-core frameAt 用它拒絕回放尾端不同的歷史。"
+    },
     "context": {
       "$ref": "#/$defs/TrackingState.Context",
       "description": "目前的位置、約束、活躍角色與風險，是續寫前最短的狀態摘要。"
@@ -65,6 +69,26 @@
     }
   },
   "$defs": {
+    "TrackingState.TriggerPosition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chapter",
+        "ordinal"
+      ],
+      "properties": {
+        "chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "日誌尾端所在章；0 表示還沒有任何定案觸發記錄。"
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "該章記錄列的最高 ordinal；0 表示還沒有記錄。"
+        }
+      }
+    },
     "TrackingState.ManifestEntry": {
       "type": "object",
       "additionalProperties": false,

@@ -259,6 +259,10 @@
   ],
   "schema_version": 4,
   "state_revision": 27,
+  "trigger_position": {
+    "chapter": 0,
+    "ordinal": 0
+  },
   "wordcount_records": {
     "1": {
       "actual": 3474,

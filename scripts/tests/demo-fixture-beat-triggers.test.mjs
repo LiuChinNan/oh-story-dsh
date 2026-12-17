@@ -120,7 +120,13 @@ function withFixtureBook(run) {
   }
 }
 
-const syntheticCheckpoint = { last_committed_chapter: 1, factions: {}, world: {} };
+// 合成 checkpoint：日誌尾端是第 1 章 ordinal 4，trigger_position 必須與之一致。
+const syntheticCheckpoint = {
+  last_committed_chapter: 1,
+  trigger_position: { chapter: 1, ordinal: 4 },
+  factions: {},
+  world: {},
+};
 const trustOf = (values) => values.characters["淺倉悠真"].trust;
 
 describe("antqueen-beat-triggers sequence frames", () => {

@@ -27,7 +27,7 @@ describe("蟻后的前夜 demo fixture", () => {
     for (const key of ["characters", "foreshadow", "timeline"]) assert.equal(checkpoint[key], undefined, key);
     assert.deepEqual(Object.keys(checkpoint).sort(), [
       "book_title", "context", "imported_through_chapter", "last_committed_chapter",
-      "manifest", "schema_version", "state_revision", "wordcount_records",
+      "manifest", "schema_version", "state_revision", "trigger_position", "wordcount_records",
     ]);
   });
 

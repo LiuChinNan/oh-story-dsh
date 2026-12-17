@@ -581,6 +581,8 @@ function sequenceFrame(project, options = {}, state = undefined) {
     {
       values: checkpointValues,
       chapter: Number.isInteger(checkpoint.last_committed_chapter) ? checkpoint.last_committed_chapter : lastChapter,
+      // checkpoint 代表的觸發位置由 tracking_commit 寫入；缺了就不是可回放的歷史。
+      trigger_position: checkpoint.trigger_position,
     },
     records,
     target
