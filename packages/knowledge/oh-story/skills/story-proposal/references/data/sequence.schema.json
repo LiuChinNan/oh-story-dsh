@@ -180,7 +180,7 @@
           "properties": {
             "storyboard_slug": {
               "$ref": "oh-story/core/v1#/$defs/Slug",
-              "description": "來源分鏡的 slug（storyboard 文件的可讀 id），不是路徑；分鏡領 x-tag 後改成 storyboard_id。"
+              "description": "來源分鏡的 slug（storyboard 文件的可讀 id），不是路徑。"
             },
             "revision": {
               "type": "integer",
