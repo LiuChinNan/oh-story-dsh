@@ -36,7 +36,7 @@ const VALID = {
   scenes: [{
     id: "s1",
     name: "值班室交接",
-    place_id: "old-station-office",
+    place_slug: "old-station-office",
     present_ids: ["character:gu-he", "character:wei-shu"],
     viewpoint_id: "character:gu-he",
     purpose: "读者要知道她接了个烫手班",
