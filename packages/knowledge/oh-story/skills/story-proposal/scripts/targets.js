@@ -118,12 +118,14 @@ const TARGETS = {
   'tracking.character': { tracking: true, path: (layout, id) => path.join(layout.dir('tracking.characters'), id + '.md') },
   'tracking.personal': { tracking: true, path: (layout, id) => path.join(layout.dir('tracking'), 'personal', id + '.json') },
   'tracking.record': { numeric: true, tracking: true, path: (layout, id) => layout.path('record', Number(id)) },
-  'tracking-event': { tracking: true, path: (layout) => layout.path('trackingState') },
+  // 三個 file-backed kind 的活狀態已在條目檔，位址跟著存储走；其余 tracking-* 仍是主帳的投影。
+  // 一律 tracking: true：accept 仍被拒，寫入歸 tracking_commit.js。
+  'tracking-event': { tracking: true, path: (layout, id) => path.join(layout.dir('tracking.timeline'), id + '.json') },
   'tracking-knowledge': { tracking: true, path: (layout) => layout.path('trackingState') },
   'tracking-secret': { tracking: true, path: (layout) => layout.path('trackingState') },
-  'tracking-promise': { tracking: true, path: (layout) => layout.path('trackingState') },
+  'tracking-promise': { tracking: true, path: (layout, id) => path.join(layout.dir('tracking'), 'foreshadow', id + '.json') },
   'tracking-relation': { tracking: true, path: (layout) => layout.path('trackingState') },
-  'tracking-character-state': { tracking: true, path: (layout) => layout.path('trackingState') },
+  'tracking-character-state': { tracking: true, path: (layout, id) => path.join(layout.dir('tracking.characters'), id + '.json') },
   'tracking-open-thread': { tracking: true, path: (layout) => layout.path('trackingState') },
   illustration: { apply: 'external' },
   cover: { singleton: true, apply: 'external' },

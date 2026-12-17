@@ -571,17 +571,26 @@ describe("structured kinds", () => {
 });
 
 describe("tracking targets", () => {
-  it("addresses ledger entries without writing the ledger", () => withBook((book) => {
+  it("addresses entry-backed tracking kinds at their own files", () => withBook((book) => {
     write(book, "tracking/_tracking-state.json", "{}\n");
-    for (const text of [
-      "tracking-event:E001",
+    const ENTRY_TARGETS = [
+      ["tracking-event:E001", "tracking/timeline/E001.json"],
+      ["tracking-promise:F001", "tracking/foreshadow/F001.json"],
+      ["tracking-character-state:lin_wan", "tracking/characters/lin_wan.json"]
+    ];
+    for (const [text, expected] of ENTRY_TARGETS) {
+      const resolved = proposals.resolveTarget(book, proposals.parseTarget(text));
+      assert.equal(resolved.relative, expected, text);
+      assert.equal(resolved.apply, "tracking", text);
+    }
+
+    const LEDGER_TARGETS = [
       "tracking-knowledge:lin_wan/K001",
       "tracking-secret:S001",
-      "tracking-promise:F001",
       "tracking-relation:lin_wan/jiang_chen",
-      "tracking-character-state:lin_wan",
-      "tracking-open-thread:T001",
-    ]) {
+      "tracking-open-thread:T001"
+    ];
+    for (const text of LEDGER_TARGETS) {
       const resolved = proposals.resolveTarget(book, proposals.parseTarget(text));
       assert.equal(resolved.relative, "tracking/_tracking-state.json", text);
       assert.equal(resolved.apply, "tracking", text);
