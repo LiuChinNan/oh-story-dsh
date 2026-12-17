@@ -3,8 +3,9 @@
 > 本檔由 `node scripts/build-kind-inventory.mjs` 從所有 `*.schema.json` 的 `$id` 產生；不要手改，`--check` 會抓漂移。
 > 家族與用途見 `docs/DATA-CONTRACT.md`。
 
-共 90 個 kind。
+共 94 個 kind。
 
+- `beat-map`：`skills/story-proposal/references/data/beat-map.schema.json`
 - `bible`：`skills/story-bible/references/data/bible.schema.json`
 - `bible-output`：`skills/story-bible/references/data/bible-output.schema.json`
 - `book-config`：`skills/story-proposal/references/data/book-config.schema.json`
@@ -84,6 +85,7 @@
 - `tracking-checkpoint`：`skills/story-proposal/references/data/tracking-state.schema.json`
 - `tracking-context`：`skills/story-proposal/references/data/tracking-context.schema.json`
 - `tracking-event`：`skills/story-proposal/references/data/tracking-event.schema.json`
+- `tracking-faction`：`skills/story-proposal/references/data/tracking-faction.schema.json`
 - `tracking-foreshadow`：`skills/story-proposal/references/data/tracking-foreshadow.schema.json`
 - `tracking-knowledge`：`skills/story-proposal/references/data/tracking-knowledge.schema.json`
 - `tracking-open-thread`：`skills/story-proposal/references/data/tracking-open-thread.schema.json`
@@ -92,6 +94,8 @@
 - `tracking-relation`：`skills/story-proposal/references/data/tracking-relation.schema.json`
 - `tracking-secret`：`skills/story-proposal/references/data/tracking-secret.schema.json`
 - `tracking-timeline`：`skills/story-proposal/references/data/tracking-timeline.schema.json`
+- `tracking-world`：`skills/story-proposal/references/data/tracking-world.schema.json`
+- `trigger-record`：`skills/story-proposal/references/data/trigger-record.schema.json`
 - `visual-setting`：`skills/story-proposal/references/data/visual-setting.schema.json`
 - `volume-outline`：`skills/story-proposal/references/data/volume-outline.schema.json`
 - `world`：`skills/story-proposal/references/data/world.schema.json`

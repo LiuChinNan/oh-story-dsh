@@ -20,8 +20,8 @@
 1. **Host 層**：DSH Web 提供 agent、session、model、permission。這一層不屬於本 repo。
 2. **Plugin 層**：`packages/dsh-plugin`，只加 Skills、Roles、專案檔案協定與工作台 UI；邊界由 `pnpm dsh:boundary` 看守。
 3. **Skill 層**：`packages/knowledge/oh-story/skills/story-*`。每個 skill 是一個資料夾，含 `SKILL.md`、`references/`、可獨立執行的 scripts。
-4. **契約層**：`shared/references/data/core.schema.json`（143 個 `$defs`，歸屬見 `scripts/schema-modules.json`）加上各 skill 的 thin 文件 schema。這是全系統的型別權威。
-5. **執行層**：`shared/scripts/`（`tracking_commit.js`、`json-schema.js`、`fs-safe.js`、`book_lint.js`、`layout.js`、`x-tag.js`、`classify-change.mjs`、`decision.js`）與各 skill 的 script 副本；例如 `adult.js` 屬 `story-bible/scripts/`，不在 shared。
+4. **契約層**：`shared/references/data/core.schema.json`（`$defs` 歸屬見 `scripts/schema-modules.json`，由 `pnpm check:modules` 驗證）加上各 skill 的 thin 文件 schema。這是全系統的型別權威。
+5. **執行層**：`shared/scripts/`（`tracking_commit.js`、`json-schema.js`、`fs-safe.js`、`book_lint.js`、`layout.js`、`x-tag.js`、`classify-change.mjs`、`decision.js`、`sim-core.js`、`trigger_log.js`、`wordcount_core.js`）與各 skill 的 script 副本；例如 `adult.js` 屬 `story-bible/scripts/`，不在 shared。
 6. **資料層**：書目錄。章節正文是 Markdown；settings、tracking、catalog、candidate 都是 JSON。
 
 資料流:

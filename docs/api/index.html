@@ -121,13 +121,13 @@
             <p class="class-desc">語意 context；3 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
             <dl>
             <div class="field">
-              <dt><code>character</code><span class="type">35 $defs</span></dt>
+              <dt><code>character</code><span class="type">36 $defs</span></dt>
             </div>
             <div class="field">
-              <dt><code>social</code><span class="type">10 $defs</span></dt>
+              <dt><code>social</code><span class="type">11 $defs</span></dt>
             </div>
             <div class="field">
-              <dt><code>world</code><span class="type">11 $defs</span></dt>
+              <dt><code>world</code><span class="type">13 $defs</span></dt>
             </div>
             </dl>
           </article>
@@ -136,7 +136,7 @@
             <p class="class-desc">語意 context；1 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
             <dl>
             <div class="field">
-              <dt><code>narrative</code><span class="type">7 $defs</span></dt>
+              <dt><code>narrative</code><span class="type">8 $defs</span></dt>
             </div>
             </dl>
           </article>
@@ -187,7 +187,7 @@
               <dt><code>registry</code><span class="type">1 $defs</span></dt>
             </div>
             <div class="field">
-              <dt><code>rules</code><span class="type">10 $defs</span></dt>
+              <dt><code>rules</code><span class="type">11 $defs</span></dt>
             </div>
             </dl>
           </article>
@@ -199,7 +199,7 @@
       <h2>core</h2>
       <section class="card" id="core">
         <div class="card-head">
-          <h3>Core <span class="count">108 classes · 62 edges</span></h3>
+          <h3>Core <span class="count">113 classes · 63 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>共用的語彙層：事實、信念、段落與拒絕。戲劇上它區分「世界真的是什麼」與「誰以為是什麼」，這是所有衝突的根。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：當設定、追蹤與提案的共同語言，避免每個檔案各說一套。</p>
         </div>
@@ -353,12 +353,22 @@
     +enum_excitation_inhibition_ kind
     +string text
   }
+  class CharacterCurrent {
+    +string identity
+    +string location
+    +string goal
+    +string state
+    +string[] abilities_resources
+    +string[] relationships
+    +string[] beliefs
+    +string[] open_threads
+  }
   class CharacterDelta {
     +ChapterNumber chapter
     +CharacterDynamicTrait entry
     +string kind
     +string reason
-    +Slug character_slug
+    +XTagId character_id
     +Slug entry_slug
     +enum_add_set_remove_ state_action
   }
@@ -471,6 +481,7 @@
   }
   class CharacterState {
     +CatalogSchemaVersion schema_version
+    +XTagId character_id
     +Slug character_slug
     +string name
     +Age age
@@ -609,6 +620,16 @@
     +FactionRole role
     +Slug title_slug
     +XTagId target_id
+  }
+  class FactionState {
+    +string[] stance
+    +integer influence
+    +string[] resources
+    +string[] claims
+    +string[] members
+    +string[] relations
+    +string[] open_threads
+    +string[] secrets
   }
   class FactionTitle {
     +Slug id
@@ -859,6 +880,13 @@
     +string[] tags
     +Effects effects
   }
+  class Trigger {
+    +string id
+    +string event_slug
+    +string option_slug
+    +Slug[] cast_slugs
+    +boolean enabled
+  }
   class VolumePlan {
     +CatalogSchemaVersion schema_version
     +integer volume
@@ -884,6 +912,19 @@
     +Slug option_slug
     +Slug[] cast_slugs
     +variant event_source
+  }
+  class WorldFact {
+    +string id
+    +string statement
+    +enum_未揭示_部分揭示_已揭示_ reveal_status
+    +integer reveal_chapter
+  }
+  class WorldState {
+    +WorldFact[] facts
+    +string[] institutions
+    +string[] places
+    +string[] costs
+    +string[] open_threads
   }
   CalendarEvent *-- MonthWindow
   CatalogCalendarDocument *-- CalendarEvent
@@ -946,9 +987,10 @@
   Skill *-- SkillLevel
   Thread *-- ChapterRef
   VolumePlan *-- BeatRejection
-  VolumePlan *-- VolumeSlot</pre></div>
+  VolumePlan *-- VolumeSlot
+  WorldState *-- WorldFact</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>108 個類別 · 62 條組成</span></summary>
+        <summary>類別與欄位說明 <span>113 個類別 · 63 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>Abilities</h4>
@@ -1487,6 +1529,44 @@
             </dl>
           </article>
           <article class="class">
+            <h4>CharacterCurrent</h4>
+            <p class="class-desc">角色在某一點的敘事狀態：身分、位置、目標、處境、能力資源、關係、已知資訊與未結事項；由 tracking-character 條目投影。</p>
+            <dl>
+            <div class="field">
+              <dt><code>identity</code><span class="type">string</span></dt>
+              <dd>身分：名字、角色、年齡、出身與地位，是角色的根。</dd>
+            </div>
+            <div class="field">
+              <dt><code>location</code><span class="type">string</span></dt>
+              <dd>事情發生的地點，也是角色目前的所在。</dd>
+            </div>
+            <div class="field">
+              <dt><code>goal</code><span class="type">string</span></dt>
+              <dd>這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。</dd>
+            </div>
+            <div class="field">
+              <dt><code>state</code><span class="type">string</span></dt>
+              <dd>目前的狀態，隨事件更新而不是重寫。</dd>
+            </div>
+            <div class="field">
+              <dt><code>abilities_resources</code><span class="type">string[]</span></dt>
+              <dd>能力與資源合起來看，決定角色在壓力下能撐多久、能拿什麼去換。</dd>
+            </div>
+            <div class="field">
+              <dt><code>relationships</code><span class="type">string[]</span></dt>
+              <dd>角色之間的關係，應該只在關係圖存一次。</dd>
+            </div>
+            <div class="field">
+              <dt><code>beliefs</code><span class="type">string[]</span></dt>
+              <dd>角色目前相信的事，和讀者相信的事分開記。</dd>
+            </div>
+            <div class="field">
+              <dt><code>open_threads</code><span class="type">string[]</span></dt>
+              <dd>還沒收的線，通常是伏筆、承諾或危機。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
             <h4>CharacterDelta</h4>
             <p class="class-desc">一章對一個角色狀態的一筆變更，重播時依章節順序套用。</p>
             <dl>
@@ -1507,8 +1587,8 @@
               <dd>理由：為什麼這樣決定、這樣標記或這樣排序。</dd>
             </div>
             <div class="field">
-              <dt><code>character_slug</code><span class="type">Slug</span></dt>
-              <dd>個人狀態所屬角色的 slug；檔名必須與它一致。</dd>
+              <dt><code>character_id</code><span class="type">XTagId</span></dt>
+              <dd>角色在設定層的穩定 id，正文與關係都指向它。</dd>
             </div>
             <div class="field">
               <dt><code>entry_slug</code><span class="type">Slug</span></dt>
@@ -1920,11 +2000,15 @@
           </article>
           <article class="class">
             <h4>CharacterState</h4>
-            <p class="class-desc">一位書中角色的 CK3 式個人追蹤狀態，檔案放在 tracking/personal/&lt;slug&gt;.json；不回寫 _tracking-state.json 主帳。</p>
+            <p class="class-desc">一位書中角色的 CK3 式個人追蹤狀態，檔案放在 tracking/personal/&lt;x-tag&gt;.json；檔名是角色 x-tag，文件內的 character_slug 是可讀的搜尋 handle；不回寫 _tracking-state.json 主帳。</p>
             <dl>
             <div class="field">
               <dt><code>schema_version</code><span class="type">CatalogSchemaVersion</span></dt>
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+            </div>
+            <div class="field">
+              <dt><code>character_id</code><span class="type">XTagId</span></dt>
+              <dd>角色在設定層的穩定 id，正文與關係都指向它。</dd>
             </div>
             <div class="field">
               <dt><code>character_slug</code><span class="type">Slug</span></dt>
@@ -2442,6 +2526,44 @@
             <div class="field">
               <dt><code>target_id</code><span class="type">XTagId</span></dt>
               <dd>對應 catalog 或自由定義的穩定 id。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>FactionState</h4>
+            <p class="class-desc">派閥在某一點的生活狀態投影；靜態設定仍在 settings/factions，這裡只放會變的立場、影響力與資源。</p>
+            <dl>
+            <div class="field">
+              <dt><code>stance</code><span class="type">string[]</span></dt>
+              <dd>對某人的立場，會決定他出手幫忙、保持中立還是阻擋。</dd>
+            </div>
+            <div class="field">
+              <dt><code>influence</code><span class="type">integer</span></dt>
+              <dd>目前影響力，0 到 100；只作排序與提示。</dd>
+            </div>
+            <div class="field">
+              <dt><code>resources</code><span class="type">string[]</span></dt>
+              <dd>角色可動用的資源：錢、人脈、兵力或道具。</dd>
+            </div>
+            <div class="field">
+              <dt><code>claims</code><span class="type">string[]</span></dt>
+              <dd>對某個位置或名分提出的主張，每一筆都要有主張者與依據。</dd>
+            </div>
+            <div class="field">
+              <dt><code>members</code><span class="type">string[]</span></dt>
+              <dd>一個群體的成員，可能是角色、勢力或職位。</dd>
+            </div>
+            <div class="field">
+              <dt><code>relations</code><span class="type">string[]</span></dt>
+              <dd>角色之間的關係清單，應指向關係圖的 edge id。</dd>
+            </div>
+            <div class="field">
+              <dt><code>open_threads</code><span class="type">string[]</span></dt>
+              <dd>還沒收的線，通常是伏筆、承諾或危機。</dd>
+            </div>
+            <div class="field">
+              <dt><code>secrets</code><span class="type">string[]</span></dt>
+              <dd>多個秘密，通常每個有持有者與被隱瞞者。</dd>
             </div>
             </dl>
           </article>
@@ -3356,6 +3478,32 @@
             </dl>
           </article>
           <article class="class">
+            <h4>Trigger</h4>
+            <p class="class-desc">一個事件觸發點：在章節、場景或 beat 的指定位置套用 story-sim 事件。空清單就是沒有觸發，欄位缺席等同空清單。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">string</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>event_slug</code><span class="type">string</span></dt>
+              <dd>指向 story-sim event catalog 的事件 id；不是檔案路徑。</dd>
+            </div>
+            <div class="field">
+              <dt><code>option_slug</code><span class="type">string</span></dt>
+              <dd>事件需要選項時，指定要套用的那個選項。</dd>
+            </div>
+            <div class="field">
+              <dt><code>cast_slugs</code><span class="type">Slug[]</span></dt>
+              <dd>這次觸發的參與角色 slug；省略時沿用所在章節的 cast。</dd>
+            </div>
+            <div class="field">
+              <dt><code>enabled</code><span class="type">boolean</span></dt>
+              <dd>關閉時保留觸發與作者的理由，但不參與排序與套用。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
             <h4>VolumePlan</h4>
             <p class="class-desc">一卷的事件排程（plan init 的輸出）；格數由排程決定，不寫死。</p>
             <dl>
@@ -3452,6 +3600,54 @@
             <div class="field">
               <dt><code>event_source</code><span class="type">variant</span></dt>
               <dd>資料或事件的來源，可以是檔案、章節或外部工具。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>WorldFact</h4>
+            <p class="class-desc">世界觀的一條事實，以及讀者目前的認知程度。</p>
+            <dl>
+            <div class="field">
+              <dt><code>id</code><span class="type">string</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>statement</code><span class="type">string</span></dt>
+              <dd>一句可檢查的陳述，例如世界規則或主張內容。</dd>
+            </div>
+            <div class="field">
+              <dt><code>reveal_status</code><span class="type">enum(未揭示|部分揭示|已揭示)</span></dt>
+              <dd>揭露到什麼程度：未揭示、部分揭示或已揭示。</dd>
+            </div>
+            <div class="field">
+              <dt><code>reveal_chapter</code><span class="type">integer</span></dt>
+              <dd>讀者或角色真正看到這件事的章號。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>WorldState</h4>
+            <p class="class-desc">世界觀在某一點的生活狀態投影；靜態設定仍在 settings/world。</p>
+            <dl>
+            <div class="field">
+              <dt><code>facts</code><span class="type">WorldFact[]</span></dt>
+              <dd>世界觀的事實與讀者目前知道到哪裡。</dd>
+            </div>
+            <div class="field">
+              <dt><code>institutions</code><span class="type">string[]</span></dt>
+              <dd>制度目前的有效狀態。</dd>
+            </div>
+            <div class="field">
+              <dt><code>places</code><span class="type">string[]</span></dt>
+              <dd>地點清單，每個地點有自己的私密度與功能。</dd>
+            </div>
+            <div class="field">
+              <dt><code>costs</code><span class="type">string[]</span></dt>
+              <dd>目前有效的代價或限制。</dd>
+            </div>
+            <div class="field">
+              <dt><code>open_threads</code><span class="type">string[]</span></dt>
+              <dd>還沒收的線，通常是伏筆、承諾或危機。</dd>
             </div>
             </dl>
           </article>
@@ -4622,6 +4818,7 @@
     +string term_id
     +string sensation
     +boolean is_turn
+    +Trigger[] triggers_after
   }
   class ChapterCardEmotion {
     +string start
@@ -4629,7 +4826,7 @@
   }
   class ChapterCardForeshadowMove {
     +string promise_id
-    +enum_plant_advance_payoff_…_ action
+    +enum_plant_advance_payoff_…_ move
     +string note
   }
   class ChapterCardIntimatePlan {
@@ -4723,6 +4920,10 @@
               <dt><code>is_turn</code><span class="type">boolean</span></dt>
               <dd>局面反轉的那一刻：預期被推翻，或權力換手。</dd>
             </div>
+            <div class="field">
+              <dt><code>triggers_after</code><span class="type">Trigger[]</span></dt>
+              <dd>這個 beat 之後、下一個 beat 之前要觸發的事件；預設空，缺席等同空清單。</dd>
+            </div>
             </dl>
           </article>
           <article class="class">
@@ -4748,8 +4949,8 @@
               <dd>指向一個承諾的 id，讓伏筆、章綱與追蹤說同一件事。</dd>
             </div>
             <div class="field">
-              <dt><code>action</code><span class="type">enum(plant|advance|payoff|…)</span></dt>
-              <dd>角色或系統實際做了什麼，用動詞描述而不是形容詞。</dd>
+              <dt><code>move</code><span class="type">enum(plant|advance|payoff|…)</span></dt>
+              <dd>伏筆在這一章的動作：埋下、推進、兌現、放棄或按住。</dd>
             </div>
             <div class="field">
               <dt><code>note</code><span class="type">string</span></dt>
@@ -5180,7 +5381,7 @@
       </section>
       <section class="card" id="tracking-state">
         <div class="card-head">
-          <h3>Tracking state <span class="count">4 classes · 3 edges</span></h3>
+          <h3>Tracking state <span class="count">5 classes · 4 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>主帳是唯一權威：位置、快照、伏筆與時間線都由它派生。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：續寫與檢查時讀它，不手改派生視圖。</p>
         </div>
@@ -5192,22 +5393,11 @@
     +integer last_committed_chapter
     +integer imported_through_chapter
     +integer state_revision
+    +TrackingStateTriggerPosition trigger_position
     +TrackingStateContext context
-    +object characters
-    +object foreshadow
-    +object timeline
     +object wordcount_records
     +integer[] skipped_chapters
-  }
-  class TrackingStateCharacterSnapshot {
-    +string identity
-    +string location
-    +string goal
-    +string state
-    +string[] abilities_resources
-    +string[] relationships
-    +string[] beliefs
-    +string[] open_threads
+    +TrackingStateManifestEntry[] manifest
   }
   class TrackingStateContext {
     +TrackingStatePosition position
@@ -5217,21 +5407,32 @@
     +ChapterRecent[] recent_chapters
     +string[] next_chapter_commitments
   }
+  class TrackingStateManifestEntry {
+    +string path
+    +string kind
+    +string id
+    +string md5
+  }
   class TrackingStatePosition {
     +string volume
     +integer volume_start_chapter
     +string story_time
     +string scene
   }
-  TrackingState *-- TrackingStateCharacterSnapshot
+  class TrackingStateTriggerPosition {
+    +integer chapter
+    +integer ordinal
+  }
   TrackingState *-- TrackingStateContext
+  TrackingState *-- TrackingStateManifestEntry
+  TrackingState *-- TrackingStateTriggerPosition
   TrackingStateContext *-- TrackingStatePosition</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>4 個類別 · 3 條組成</span></summary>
+        <summary>類別與欄位說明 <span>5 個類別 · 4 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>TrackingState</h4>
-            <p class="class-desc">External contract owned by tracking_commit.js (TRACKING_SCHEMA_VERSION = 4). The ledger is canonical; consumers must read last_committed_chapter, characters and timeline, not the init-input names last_chapter, character_snapshots and timeline_events.</p>
+            <p class="class-desc">External contract owned by tracking_commit.js (TRACKING_SCHEMA_VERSION = 4). 主帳檔是 checkpoint：只保存位置（last_committed_chapter、imported_through_chapter、trigger_position）、修訂（state_revision）、帳簿（book_title、context、wordcount_records、skipped_chapters）與已提交條目檔的 manifest。活的角色、伏筆與時間線狀態不在這裡：讀者一律經 tracking_commit.loadState 從條目檔（tracking/characters/*.json、tracking/foreshadow/*.json、tracking/timeline/*.json）讀取。舊書的內容鍵不是本契約的一部分，由 tracking_commit.js 的 sync-views --apply 遷移。init input 用的是另一組名字：last_chapter、character_snapshots、timeline_events。</p>
             <dl>
             <div class="field">
               <dt><code>schema_version</code><span class="type">literal</span></dt>
@@ -5254,20 +5455,12 @@
               <dd>狀態修訂版號，每次提交加一，用來偵測過期寫入。</dd>
             </div>
             <div class="field">
+              <dt><code>trigger_position</code><span class="type">TrackingStateTriggerPosition</span></dt>
+              <dd>這份 checkpoint 代表的觸發日誌尾端位置（chapter, ordinal）。tracking_commit 在 init 與每次 commit 時依 tracking/records/*.triggers.json 的尾端寫入；沒有日誌就是 0/0。sim-core frameAt 用它拒絕回放尾端不同的歷史。</dd>
+            </div>
+            <div class="field">
               <dt><code>context</code><span class="type">TrackingStateContext</span></dt>
               <dd>目前的位置、約束、活躍角色與風險，是續寫前最短的狀態摘要。</dd>
-            </div>
-            <div class="field">
-              <dt><code>characters</code><span class="type">object</span></dt>
-              <dd>一組角色或參與者，用在事件、場景或關係的兩端。</dd>
-            </div>
-            <div class="field">
-              <dt><code>foreshadow</code><span class="type">object</span></dt>
-              <dd>對讀者立下的期待，埋下、推進、兌現或放棄都要有紀錄。</dd>
-            </div>
-            <div class="field">
-              <dt><code>timeline</code><span class="type">object</span></dt>
-              <dd>按故事時間排列的事件表，與章節順序分開。</dd>
             </div>
             <div class="field">
               <dt><code>wordcount_records</code><span class="type">object</span></dt>
@@ -5277,43 +5470,9 @@
               <dt><code>skipped_chapters</code><span class="type">integer[]</span></dt>
               <dd>被跳過的章，通常是空號或未寫。</dd>
             </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>TrackingStateCharacterSnapshot</h4>
-
-            <dl>
             <div class="field">
-              <dt><code>identity</code><span class="type">string</span></dt>
-              <dd>身分：名字、角色、年齡、出身與地位，是角色的根。</dd>
-            </div>
-            <div class="field">
-              <dt><code>location</code><span class="type">string</span></dt>
-              <dd>事情發生的地點，也是角色目前的所在。</dd>
-            </div>
-            <div class="field">
-              <dt><code>goal</code><span class="type">string</span></dt>
-              <dd>這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。</dd>
-            </div>
-            <div class="field">
-              <dt><code>state</code><span class="type">string</span></dt>
-              <dd>目前的狀態，隨事件更新而不是重寫。</dd>
-            </div>
-            <div class="field">
-              <dt><code>abilities_resources</code><span class="type">string[]</span></dt>
-              <dd>能力與資源合起來看，決定角色在壓力下能撐多久、能拿什麼去換。</dd>
-            </div>
-            <div class="field">
-              <dt><code>relationships</code><span class="type">string[]</span></dt>
-              <dd>角色之間的關係，應該只在關係圖存一次。</dd>
-            </div>
-            <div class="field">
-              <dt><code>beliefs</code><span class="type">string[]</span></dt>
-              <dd>角色目前相信的事，和讀者相信的事分開記。</dd>
-            </div>
-            <div class="field">
-              <dt><code>open_threads</code><span class="type">string[]</span></dt>
-              <dd>還沒收的線，通常是伏筆、承諾或危機。</dd>
+              <dt><code>manifest</code><span class="type">TrackingStateManifestEntry[]</span></dt>
+              <dd>這份 checkpoint 提交的條目檔清單與內容 digest。有 manifest 時，只有路徑在清單內且 digest 相符的條目檔才算已提交；沒有 manifest 的舊書才退回 origin 標記。</dd>
             </div>
             </dl>
           </article>
@@ -5348,6 +5507,28 @@
             </dl>
           </article>
           <article class="class">
+            <h4>TrackingStateManifestEntry</h4>
+            <p class="class-desc">checkpoint 對一個條目檔的承諾：路徑、身分與內容 digest。</p>
+            <dl>
+            <div class="field">
+              <dt><code>path</code><span class="type">string</span></dt>
+              <dd>檔案或資源的位置，相對於書或工作區的根。</dd>
+            </div>
+            <div class="field">
+              <dt><code>kind</code><span class="type">string</span></dt>
+              <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+            </div>
+            <div class="field">
+              <dt><code>id</code><span class="type">string</span></dt>
+              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>md5</code><span class="type">string</span></dt>
+              <dd>條目檔內容的 MD5，用來判斷檔案是否已被提交、是否被改動。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
             <h4>TrackingStatePosition</h4>
             <p class="class-desc">當前寫作位置：卷、卷起始章、故事時間與場景。兩份文件共用同一份定義。</p>
             <dl>
@@ -5366,6 +5547,20 @@
             <div class="field">
               <dt><code>scene</code><span class="type">string</span></dt>
               <dd>一個有地點、人物與轉變的場面，是章節下的單位。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>TrackingStateTriggerPosition</h4>
+
+            <dl>
+            <div class="field">
+              <dt><code>chapter</code><span class="type">integer</span></dt>
+              <dd>章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。</dd>
+            </div>
+            <div class="field">
+              <dt><code>ordinal</code><span class="type">integer</span></dt>
+              <dd>該章記錄列的最高 ordinal；0 表示還沒有記錄。</dd>
             </div>
             </dl>
           </article>
@@ -5407,9 +5602,9 @@
     +enum_change_finding_ item_type
     +variant parent_item_id
     +variant path_hint
-    +variant before_sha256
+    +variant before_md5
     +any after
-    +string after_sha256
+    +string after_md5
     +enum_pending_accepted_rejected_ item_status
     +variant rejection
     +string accepted_at
@@ -5517,7 +5712,7 @@
               <dd>給人或除錯看的路徑提示，不是身分。</dd>
             </div>
             <div class="field">
-              <dt><code>before_sha256</code><span class="type">variant</span></dt>
+              <dt><code>before_md5</code><span class="type">variant</span></dt>
               <dd>變更前內容的雜湊，若與現況不同就代表有人先改過。</dd>
             </div>
             <div class="field">
@@ -5525,7 +5720,7 @@
               <dd>提案的候選值：字串是原文，物件是結構化段落。</dd>
             </div>
             <div class="field">
-              <dt><code>after_sha256</code><span class="type">string</span></dt>
+              <dt><code>after_md5</code><span class="type">string</span></dt>
               <dd>套用變更後內容的雜湊，用來證明提案真的寫入了什麼。</dd>
             </div>
             <div class="field">
