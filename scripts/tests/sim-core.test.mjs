@@ -36,8 +36,15 @@ describe("resolveTriggerOrder", () => {
     assert.deepEqual(rows.map((row) => row.trigger.id), ["b1", "b2"]);
   });
 
-  it("refuses an unknown or doubly referenced beat", () => {
-    assert.throws(() => sim.resolveTriggerOrder({
+  it("skips a disabled trigger but keeps the rest in order", () => {
+    const rows = sim.resolveTriggerOrder({
+      chapter: { triggers_before: [{ id: "a" }, { id: "b", enabled: false }, { id: "c" }] },
+    });
+    assert.deepEqual(rows.map((row) => row.trigger.id), ["a", "c"]);
+    assert.deepEqual(rows.map((row) => row.ordinal), [1, 2]);
+  });
+
+  it("refuses an unknown or doubly referenced beat", () => {    assert.throws(() => sim.resolveTriggerOrder({
       scenes: [{ id: "S1", order: 1, beat_ids: ["missing"] }],
       beats: [],
     }), /不存在的 beat/);

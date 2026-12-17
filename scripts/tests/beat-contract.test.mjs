@@ -100,8 +100,7 @@ describe("beat map contract", () => {
   });
 });
 
-describe("adopt preflight", () => {
-  const map = (declared) => valid({
+describe("adopt preflight", () => {  const map = (declared) => valid({
     beats: [{ beat_id: "B1", paragraphs: [1, 3], declared }],
   });
 
@@ -166,5 +165,60 @@ describe("beat sheet", () => {
     const first = beat.formatBeatSheet([frame]);
     assert.equal(first, beat.formatBeatSheet([frame]));
     assert.doesNotMatch(first, /這段要發生|出場|禁區/);
+  });
+});
+
+describe("trigger frames", () => {
+  it("accumulates resolved trigger diffs into per-point before/after frames", () => {
+    const frames = beat.framesOfTriggers({ trust: 0, rank: 5 }, [
+      { ordinal: 2, point: { where: "beat", id: "B1" }, resolved: [{ path: "rank", after: 3 }] },
+      { ordinal: 1, point: { where: "chapter-enter" }, resolved: [{ path: "trust", after: 2 }] },
+    ]);
+    assert.deepEqual(frames["chapter-enter"], { before: { trust: 0, rank: 5 }, after: { trust: 2, rank: 5 } });
+    assert.deepEqual(frames["beat:B1"], { before: { trust: 2, rank: 5 }, after: { trust: 2, rank: 3 } });
+  });
+
+  it("merges several triggers at the same point and keeps a no-op point", () => {
+    const frames = beat.framesOfTriggers({ a: 0 }, [
+      { ordinal: 1, point: { where: "beat", id: "B1" }, resolved: [{ path: "a", after: 1 }] },
+      { ordinal: 2, point: { where: "beat", id: "B1" }, resolved: [] },
+      { ordinal: 3, point: { where: "beat", id: "B2" }, resolved: [] },
+    ]);
+    assert.deepEqual(frames["beat:B1"], { before: { a: 0 }, after: { a: 1 } });
+    assert.deepEqual(frames["beat:B2"], { before: { a: 1 }, after: { a: 1 } });
+  });
+});
+
+describe("beat frames", () => {
+  const record = (point, id, path, after) => ({ point, id, resolved: [{ path, after }] });
+
+  it("gives every beat a before and after frame in timeline order", () => {
+    const result = beat.beatFrames({
+      checkpointValues: { trust: 0 },
+      chapterTriggers: { triggers_before: [{ id: "c1" }], triggers_after: [{ id: "c2" }] },
+      scenes: [{ id: "S1", order: 1, beat_ids: ["B1", "B2"], triggers_before: [{ id: "s1" }], triggers_after: [{ id: "s2" }] }],
+      beats: [{ id: "B1", triggers_after: [{ id: "b1" }] }, { id: "B2" }],
+      records: [
+        record({ where: "chapter-enter" }, "c1", "trust", 1),
+        record({ where: "scene-enter", id: "S1" }, "s1", "trust", 2),
+        record({ where: "beat", id: "B1" }, "b1", "trust", 3),
+        record({ where: "scene-leave", id: "S1" }, "s2", "trust", 4),
+        record({ where: "chapter-leave" }, "c2", "trust", 5),
+      ],
+    });
+    assert.deepEqual(result.frames.B1, { before: { trust: 2 }, after: { trust: 3 } });
+    assert.deepEqual(result.frames.B2, { before: { trust: 3 }, after: { trust: 3 } });
+    assert.deepEqual(result.stale, []);
+  });
+
+  it("reports records the current outline no longer names", () => {
+    const result = beat.beatFrames({
+      checkpointValues: { trust: 0 },
+      scenes: [{ id: "S1", order: 1, beat_ids: ["B1"] }],
+      beats: [{ id: "B1" }],
+      records: [record({ where: "beat", id: "B9" }, "gone", "trust", 9)],
+    });
+    assert.deepEqual(result.frames.B1, { before: { trust: 0 }, after: { trust: 0 } });
+    assert.deepEqual(result.stale, ["beat:B9:gone"]);
   });
 });

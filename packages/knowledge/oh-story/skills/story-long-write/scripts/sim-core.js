@@ -34,6 +34,11 @@ function listOf(value, where) {
   return value;
 }
 
+/** Triggers that participate in the timeline; a disabled one stays on disk. */
+function activeTriggers(value, where) {
+  return listOf(value, where).filter((trigger) => !(isObject(trigger) && trigger.enabled === false));
+}
+
 /**
  * One ordered timeline for a chapter. Chapter triggers wrap the scene
  * sequence; scenes order by their explicit `order`; beats run inside the
@@ -74,14 +79,14 @@ function resolveTriggerOrder({ chapter = {}, scenes = [], beats = [] } = {}) {
     rows.push({ ordinal, point, trigger });
   };
 
-  for (const trigger of listOf(chapter.triggers_before, 'chapter.triggers_before')) {
+  for (const trigger of activeTriggers(chapter.triggers_before, 'chapter.triggers_before')) {
     push({ where: 'chapter-enter' }, trigger);
   }
 
   const usedBeats = new Set();
   const orderedScenes = [...scenes].sort((left, right) => left.order - right.order);
   for (const scene of orderedScenes) {
-    for (const trigger of listOf(scene.triggers_before, 'scene.triggers_before')) {
+    for (const trigger of activeTriggers(scene.triggers_before, 'scene.triggers_before')) {
       push({ where: 'scene-enter', id: scene.id }, trigger);
     }
     for (const beatId of listOf(scene.beat_ids, 'scene.beat_ids')) {
@@ -89,23 +94,23 @@ function resolveTriggerOrder({ chapter = {}, scenes = [], beats = [] } = {}) {
       if (!beat) throw new TypeError('scene ' + scene.id + ' 引用不存在的 beat：' + String(beatId));
       if (usedBeats.has(beatId)) throw new TypeError('beat 被多個 scene 引用：' + beatId);
       usedBeats.add(beatId);
-      for (const trigger of listOf(beat.triggers_after, 'beat.triggers_after')) {
+      for (const trigger of activeTriggers(beat.triggers_after, 'beat.triggers_after')) {
         push({ where: 'beat', id: beatId }, trigger);
       }
     }
-    for (const trigger of listOf(scene.triggers_after, 'scene.triggers_after')) {
+    for (const trigger of activeTriggers(scene.triggers_after, 'scene.triggers_after')) {
       push({ where: 'scene-leave', id: scene.id }, trigger);
     }
   }
   // Beats no scene names still belong to the chapter; keep their list order.
   for (const beat of beats) {
     if (usedBeats.has(beat.id)) continue;
-    for (const trigger of listOf(beat.triggers_after, 'beat.triggers_after')) {
+    for (const trigger of activeTriggers(beat.triggers_after, 'beat.triggers_after')) {
       push({ where: 'beat', id: beat.id }, trigger);
     }
   }
 
-  for (const trigger of listOf(chapter.triggers_after, 'chapter.triggers_after')) {
+  for (const trigger of activeTriggers(chapter.triggers_after, 'chapter.triggers_after')) {
     push({ where: 'chapter-leave' }, trigger);
   }
   return rows;

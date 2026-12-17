@@ -11,7 +11,7 @@
  * It reads no file and prints nothing.
  */
 
-const { diffFrames, matchIntent } = require('./sim-core.js');
+const { applyDiff, diffFrames, matchIntent, pointKey, resolveTriggerOrder } = require('./sim-core.js');
 
 const INTENT_KINDS = [
   'knowledge-create',
@@ -29,6 +29,12 @@ function isObject(value) {
 
 function isPositiveInt(value) {
   return Number.isInteger(value) && value >= 1;
+}
+
+function listOf(value, where) {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value)) throw new TypeError(where + ' 必須是陣列');
+  return value;
 }
 
 function text(value) {
@@ -233,9 +239,86 @@ function preflightBeatMap({ beatMap, beatIds = null, paragraphCount = null, tran
   return { errors, warnings, intent, deviation: text(deviation) || null };
 }
 
+/**
+ * Replay resolved trigger diffs over a checkpoint and return one
+ * before/after frame pair per trigger point. Several triggers at the same
+ * point keep the first `before` and the last `after`.
+ */
+function framesOfTriggers(checkpointValues, rows) {
+  if (!isObject(checkpointValues)) throw new TypeError('checkpointValues 必須是物件');
+  if (!Array.isArray(rows)) throw new TypeError('rows 必須是陣列');
+  let values = structuredClone(checkpointValues);
+  const frames = {};
+  for (const row of [...rows].sort((left, right) => left.ordinal - right.ordinal)) {
+    if (!isObject(row) || !isObject(row.point) || !Number.isInteger(row.ordinal)) {
+      throw new TypeError('每一列都要有 ordinal 與 point');
+    }
+    const key = pointKey(row.point);
+    const before = structuredClone(values);
+    values = applyDiff(values, Array.isArray(row.resolved) ? row.resolved : []);
+    const after = structuredClone(values);
+    if (frames[key] === undefined) frames[key] = { before, after };
+    else frames[key].after = after;
+  }
+  return frames;
+}
+
+/**
+ * One before/after frame per beat, from the resolved trigger records. Rows are
+ * read in the current outline order; records whose key the outline no longer
+ * names are returned as `stale` instead of being silently applied.
+ */
+function beatFrames({ checkpointValues, records = [], chapterTriggers = {}, scenes = [], beats = [] } = {}) {
+  if (!isObject(checkpointValues)) throw new TypeError('checkpointValues 必須是物件');
+  if (!Array.isArray(records)) throw new TypeError('records 必須是陣列');
+  const rows = resolveTriggerOrder({ chapter: chapterTriggers, scenes, beats });
+  const byKey = new Map();
+  for (const record of records) {
+    if (!isObject(record) || !isObject(record.point) || typeof record.id !== 'string') {
+      throw new TypeError('每一筆 trigger record 都要有 point 與 id');
+    }
+    byKey.set(pointKey(record.point) + ':' + record.id, record);
+  }
+
+  let values = structuredClone(checkpointValues);
+  const used = new Set();
+  const applyRows = (selected) => {
+    for (const row of selected) {
+      const key = pointKey(row.point) + ':' + row.trigger.id;
+      const record = byKey.get(key);
+      if (record === undefined) continue;
+      used.add(key);
+      values = applyDiff(values, Array.isArray(record.resolved) ? record.resolved : []);
+    }
+  };
+
+  applyRows(rows.filter((row) => row.point.where === 'chapter-enter'));
+  const frames = {};
+  for (const scene of [...scenes].sort((left, right) => left.order - right.order)) {
+    applyRows(rows.filter((row) => row.point.where === 'scene-enter' && row.point.id === scene.id));
+    for (const beatId of listOf(scene.beat_ids, 'scene.beat_ids')) {
+      const before = structuredClone(values);
+      applyRows(rows.filter((row) => row.point.where === 'beat' && row.point.id === beatId));
+      frames[beatId] = { before, after: structuredClone(values) };
+    }
+    applyRows(rows.filter((row) => row.point.where === 'scene-leave' && row.point.id === scene.id));
+  }
+  const inScene = new Set(scenes.flatMap((scene) => listOf(scene.beat_ids, 'scene.beat_ids')));
+  for (const beat of beats) {
+    if (inScene.has(beat.id)) continue;
+    const before = structuredClone(values);
+    applyRows(rows.filter((row) => row.point.where === 'beat' && row.point.id === beat.id));
+    frames[beat.id] = { before, after: structuredClone(values) };
+  }
+  applyRows(rows.filter((row) => row.point.where === 'chapter-leave'));
+  return { frames, stale: [...byKey.keys()].filter((key) => !used.has(key)).sort() };
+}
+
 module.exports = {
   INTENT_KINDS,
+  beatFrames,
   formatBeatSheet,
+  framesOfTriggers,
   intentsOf,
   preflightBeatMap,
   transactionDiffPaths,
