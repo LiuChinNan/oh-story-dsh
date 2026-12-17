@@ -57,6 +57,7 @@ packages/knowledge/oh-story/skills/*/scripts/tracking-commit-utils.js
 packages/knowledge/oh-story/skills/*/scripts/tracking-io.js
 packages/knowledge/oh-story/skills/*/scripts/tracking-model.js
 packages/knowledge/oh-story/skills/*/scripts/tracking-state.js
+packages/knowledge/oh-story/skills/*/scripts/tracking-views.js
 packages/knowledge/oh-story/skills/*/scripts/trigger_log.js
 packages/knowledge/oh-story/skills/*/scripts/wordcount_core.js
 packages/knowledge/oh-story/skills/*/scripts/x-tag.js

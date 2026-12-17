@@ -394,6 +394,14 @@
         "story-long-write",
         "story-review"
       ]
+    },
+    {
+      "file": "scripts/tracking-views.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review"
+      ]
     }
   ]
 }
