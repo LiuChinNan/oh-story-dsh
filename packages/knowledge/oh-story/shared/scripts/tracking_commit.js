@@ -739,9 +739,7 @@ function normalizeFact(value, label) {
 function normalizeFactionRow(value, label) {
   const row = asMapping(value, label);
   requireKnownKeys(row, FACTION_SECTION_KEYS, label);
-  if (row.stance !== undefined) {
-    requireCondition(typeof row.stance === 'string', `${label}.stance 必須是字串`);
-  }
+  if (row.stance !== undefined) requireStringArray(row.stance, `${label}.stance`);
   if (row.influence !== undefined) {
     requireCondition(Number.isInteger(row.influence), `${label}.influence 必須是整數`);
     requireCondition(row.influence >= 0 && row.influence <= 100, `${label}.influence 必須在 0 到 100 之間`);

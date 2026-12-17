@@ -26,7 +26,7 @@ const checkpointOf = (book) => JSON.parse(readFileSync(statePathOf(book), "utf8"
 
 const FACTION = {
   鐵嶽會: {
-    stance: "官方中立，個別成員私下幫忙",
+    stance: ["對學生會：官方中立，個別成員私下幫忙"],
     influence: 40,
     resources: ["鏢局兩間", "河堤夜巡名額"],
     claims: ["河堤經營權"],
