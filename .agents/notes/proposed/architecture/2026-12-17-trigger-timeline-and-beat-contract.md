@@ -139,10 +139,10 @@ end(N)      = fold 本章全部觸發
 
 ## Remaining goals
 
-- G1：`story-sim plan apply` 寫出觸發紀錄（point、ordinal、resolved diff），dry-run 不寫，重跑冪等。進行中。
-- G2：從章卡與正文草擬 beat map（段落範圍與 declared 意圖），不手寫。未開始。
-- G3：faction／world 的活狀態接進卷末體檢與反推設定。未開始。
-- G4：adopt 內重跑效果模擬；只在證明與預覽逐位元組相同後才可做，否則維持「驗證已提交效果」。未開始。
+- G1：`story-sim plan apply` 寫出觸發紀錄（point、ordinal、resolved diff），dry-run 不寫，重跑冪等。已完成。
+- G2：從章卡與正文草擬 beat map（段落範圍與 declared 意圖），不手寫。已完成。
+- G3：faction／world 的活狀態接進卷末體檢與反推設定。已完成。
+- G4：adopt 內重跑效果模擬。不做（決定）：重跑會讓 adopt 的結果取決於執行時機與當時的 catalog，而 adopt 已驗證提交效果與觸發紀錄一致。若未來要做，必須先證明同一 seed、同一 catalog 下重跑與預覽逐位元組相同，並把 catalog 版本寫進紀錄。
 
 ## Alternatives considered
 
