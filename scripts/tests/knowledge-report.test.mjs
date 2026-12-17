@@ -105,6 +105,46 @@ describe("knowledge report", () => {
     assert.deepEqual(byId["配角"].beliefs, ["知道 C"]);
   }));
 
+  it("reads living state from entry files when the ledger is a checkpoint", () => withBook((() => {
+    const ledger = state();
+    delete ledger.characters;
+    delete ledger.foreshadow;
+    delete ledger.timeline;
+    ledger.state_revision = 1;
+    return ledger;
+  })(), (book) => {
+    write(book, "tracking/characters/主角.json", JSON.stringify({
+      schema_version: 1,
+      kind: "tracking-character",
+      id: "主角",
+      origin: "tracking-commit",
+      sections: {
+        identity: "劍客", location: "書房", goal: "找劍", state: "清醒",
+        abilities_resources: [], relationships: [], beliefs: ["條目知識"], open_threads: [],
+        header: { through_chapter: 3, state_revision: 1 },
+      },
+    }) + "\n");
+    write(book, "tracking/timeline/T001.json", JSON.stringify({
+      schema_version: 1,
+      kind: "tracking-event",
+      id: "T001",
+      origin: "tracking-commit",
+      sections: {
+        at: { chapter: 1, story_time: "第一天" },
+        participants: ["character:主角"],
+        fact: "主角得到劍",
+        reader: { reveal_status: "revealed", reveal_chapter: 1, belief: "讀者看到劍" },
+        updated_at: { chapter: 1 },
+      },
+    }) + "\n");
+
+    const { status, report } = reportOf(book, ["--chapter", "3"]);
+    assert.equal(status, 0);
+    assert.deepEqual(report.facts.map((item) => item.fact_id), ["T001"]);
+    assert.deepEqual(report.character_knowledge.map((item) => item.character), ["主角"]);
+    assert.deepEqual(report.character_knowledge[0].beliefs, ["條目知識"]);
+  }));
+
   it("filters truth by first recorded chapter", () => withBook(state(), (book) => {
     const { report } = reportOf(book, ["--chapter", "1"]);
     assert.deepEqual(report.facts.map((item) => item.fact_id), ["T001"]);

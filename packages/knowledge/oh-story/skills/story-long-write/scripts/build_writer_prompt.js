@@ -47,6 +47,7 @@ const LONG_WRITE_WORKFLOWS = new Set([
 ]);
 const WORKSPACE_MARKERS = ['.active-book', '长篇', '短篇', '拆文库', 'deconstructions'];
 const layoutCore = require('./layout.js');
+const trackingCommit = require('./tracking_commit.js');
 const GENRE_CARD_DIR = path.resolve(__dirname, '..', 'references', 'genre-styles');
 const FALLBACK_CARD = path.join(GENRE_CARD_DIR, '通用长篇.md');
 
@@ -361,6 +362,12 @@ function recentTimelineAnchors(project) {
   }
   if (!state || typeof state !== 'object' || Array.isArray(state)) {
     return { error: 'tracking/_tracking-state.json 顶层不是合法对象，请先修复或重新 /story-import' };
+  }
+  // 活狀態在條目檔；主帳只是 checkpoint。讀不到條目檔時保留主帳舊形狀。
+  try {
+    trackingCommit.overlayEntryFiles(project, state);
+  } catch {
+    // ignore: legacy ledger content is still below
   }
   let events = [];
   if (state.timeline && typeof state.timeline === 'object' && !Array.isArray(state.timeline)) {
@@ -1931,4 +1938,4 @@ if (require.main === module) {
   process.exitCode = main();
 }
 
-module.exports = { build, genreLine, matchGenreCards, queryAuthorMemory, sliceGenrePack, extractGenreProseTechniques, main };
+module.exports = { build, genreLine, matchGenreCards, queryAuthorMemory, sliceGenrePack, extractGenreProseTechniques, main, recentTimelineAnchors };

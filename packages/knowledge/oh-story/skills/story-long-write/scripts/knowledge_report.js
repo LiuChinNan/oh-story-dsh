@@ -5,8 +5,9 @@
  * knowledge_report.js - read-only projection of who knows what at one chapter.
  *
  * Sources (first version, character only):
- *   - tracking/_tracking-state.json: timeline events (truth, reader reveal)
- *     and character snapshots (beliefs).
+ *   - tracking_commit.loadState: the checkpoint plus the per-entry living
+ *     state files (timeline events: truth and reader reveal; character
+ *     snapshots: beliefs).
  * It never writes a file. Settings, world and materialized tracking-*.json
  * documents are deliberately out of scope until the projection is trusted.
  *
@@ -20,6 +21,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const layoutLib = require('./layout.js');
 const jsonSchema = require('./json-schema.js');
+const trackingCommit = require('./tracking_commit.js');
 
 const SCHEMA_PATH = path.join(__dirname, '..', 'references', 'data', 'knowledge-report.schema.json');
 const SCHEMA_NAME = 'knowledge-report/v1';
@@ -138,11 +140,11 @@ function buildReport(state, chapter, sources = {}) {
 }
 
 /**
- * Trusted entry files win over the ledger for character beliefs. Only files
- * the commit writer produced carry origin "tracking-commit"; legacy migration
- * output may hold renderer placeholders and is ignored.
+ * Trusted character entry files, as display sources. The living state itself
+ * comes from tracking_commit.loadState; this only reports where it came from.
+ * Only files the commit writer produced carry origin "tracking-commit".
  */
-function overlayCharacterEntries(layout, state) {
+function characterEntrySources(layout) {
   const sources = {};
   const tracking = layout.dirs.tracking;
   if (!tracking) return sources;
@@ -162,8 +164,6 @@ function overlayCharacterEntries(layout, state) {
       continue;
     }
     if (!isObject(entry) || entry.origin !== 'tracking-commit' || !isObject(entry.sections)) continue;
-    if (!isObject(state.characters)) state.characters = {};
-    state.characters[id] = entry.sections;
     sources[id] = `characters/${name}`;
   }
   return sources;
@@ -241,12 +241,20 @@ function main(argv = process.argv.slice(2)) {
     process.stderr.write(`knowledge-report: tracking state 必須是物件：${statePath}\n`);
     return 1;
   }
-  const chapter = args.chapter === undefined ? state.last_committed_chapter : args.chapter;
+  // Entry files are the living state; the ledger stays the tolerant fallback.
+  try {
+    trackingCommit.overlayEntryFiles(args.book, state);
+  } catch (error) {
+    process.stderr.write(`knowledge-report: 追蹤條目檔無法讀取，改用主帳：${error.message}\n`);
+  }
+  const chapter = args.chapter === undefined
+    ? (isInt(state.last_committed_chapter) ? state.last_committed_chapter : state.last_chapter)
+    : args.chapter;
   if (!isInt(chapter) || chapter < 0) {
     process.stderr.write('knowledge-report: 無法判斷章號；請給 --chapter 或先建立 tracking state\n');
     return 1;
   }
-  const sources = overlayCharacterEntries(layout, state);
+  const sources = characterEntrySources(layout);
   const report = buildReport(state, chapter, sources);
   try {
     const schema = JSON.parse(fs.readFileSync(SCHEMA_PATH, 'utf8'));

@@ -2976,6 +2976,7 @@ module.exports = {
   draftTransaction,
   ledgerPayload,
   main,
+  overlayEntryFiles,
   planViews,
   renderSnapshotDocument,
   renderViews,
