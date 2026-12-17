@@ -46,6 +46,7 @@ const layoutLib = require('./layout.js');
 const { evaluateGrantCondition, grantConditionFields } = require('./grant-condition.js');
 const { isXTagId, mintXTag, XTAG_RE } = require('./x-tag.js');
 const { diffFrames, pointKey } = require('./sim-core.js');
+const jsonSchema = require('./json-schema.js');
 const triggerLog = require('./trigger_log.js');
 
 // 卷綱格子可選的觸發點座標；契約與 trigger-record schema 的 TriggerPoint 一致。
@@ -143,10 +144,6 @@ function isFile(target) {
 // knows how to read them.
 // ---------------------------------------------------------------------------
 
-function sameJson(left, right) {
-  return JSON.stringify(left) === JSON.stringify(right);
-}
-
 function isSchemaContext(value) {
   return isObject(value) && value.schemaContext === true && value.docs instanceof Map;
 }
@@ -212,169 +209,63 @@ function readSchemaFile(file) {
   }
 }
 
-/**
- * Resolve one $ref to { schema, doc }. A broken reference is reported as an
- * error at `where` instead of throwing, so validation keeps its location.
- */
-function resolveRefTarget(ref, context, doc, where, errors) {
-  if (typeof ref !== 'string' || ref === '') {
-    collect(errors, 'schema-ref', where, '不支援的 $ref：' + String(ref));
-    return null;
-  }
+/** Resolve a $ref against one root document and the registered documents. */
+function schemaAtRef(ref, root, refs) {
   const hash = ref.indexOf('#');
-  const uriPart = hash === -1 ? ref : ref.slice(0, hash);
+  const id = hash === -1 ? ref : ref.slice(0, hash);
   const pointer = hash === -1 ? '' : ref.slice(hash + 1);
-  let targetDoc = doc;
-  if (uriPart !== '') {
-    const base = isObject(doc) && typeof doc.$id === 'string' ? doc.$id : '';
-    const uri = schemaUri(base, uriPart);
-    let entry = context.docs.get(uriPart) || context.docs.get(uri);
-    if (!entry) {
-      const currentFile = isObject(doc) ? context.fileByDoc.get(doc) : null;
-      const file = currentFile
-        ? path.resolve(path.dirname(currentFile), uriPart)
-        : path.resolve(context.dir, uriPart);
-      if (isFile(file)) {
-        const loaded = readSchemaFile(file);
-        registerSchemaDoc(context, loaded, file);
-        entry = context.docs.get(uri) || (loaded ? { doc: loaded, file } : undefined);
-      }
-    }
-    if (!entry) {
-      collect(errors, 'schema-ref', where, '無法解析 $ref：' + ref);
-      return null;
-    }
-    targetDoc = entry.doc;
+  let node = id === '' ? root : refs[id];
+  for (const raw of pointer.split('/').filter(Boolean)) {
+    if (!isObject(node)) return undefined;
+    node = node[raw.replace(/~1/g, '/').replace(/~0/g, '~')];
   }
-  if (pointer === '' || pointer === '/') return { schema: targetDoc, doc: targetDoc };
-  if (!pointer.startsWith('/')) {
-    collect(errors, 'schema-ref', where, '不支援的 $ref：' + ref);
-    return null;
-  }
-  let node = targetDoc;
-  for (const raw of pointer.slice(1).split('/')) {
-    const key = raw.replace(/~1/g, '/').replace(/~0/g, '~');
-    if (!isObject(node) || !(key in node)) {
-      collect(errors, 'schema-ref', where, '無法解析 $ref：' + ref);
-      return null;
-    }
-    node = node[key];
-  }
-  return { schema: node, doc: targetDoc };
+  return node;
 }
 
-function hasSchemaType(value, type) {
-  if (Array.isArray(type)) return type.some((item) => hasSchemaType(value, item));
-  switch (type) {
-    case 'object': return isObject(value);
-    case 'array': return Array.isArray(value);
-    case 'string': return typeof value === 'string';
-    case 'integer': return isInt(value);
-    case 'number': return typeof value === 'number';
-    case 'boolean': return typeof value === 'boolean';
-    case 'null': return value === null;
-    default: return false;
-  }
-}
-
-/** The kind a oneOf branch is for, so a wrong-shaped doc reports its own errors. */
-function branchKind(schema, context, doc) {
+/** The kind a oneOf branch is for, so a wrong-shaped document reports its own errors. */
+function branchKind(schema, root, refs) {
   let node = schema;
-  let current = doc;
   const seen = new Set();
   while (isObject(node) && node.$ref !== undefined) {
     if (seen.has(node.$ref)) return undefined;
     seen.add(node.$ref);
-    const target = resolveRefTarget(node.$ref, context, current, '', []);
-    if (!target) return undefined;
-    node = target.schema;
-    current = target.doc;
+    node = schemaAtRef(node.$ref, root, refs);
   }
-  if (isObject(node) && isObject(node.properties) && isObject(node.properties.kind)) {
-    return node.properties.kind.const;
-  }
-  return undefined;
+  return isObject(node?.properties?.kind) ? node.properties.kind.const : undefined;
 }
 
 function checkSchema(value, schema, context, where, errors) {
   const ctx = isSchemaContext(context) ? context : createSchemaContext(context);
-  checkSchemaDoc(value, schema, ctx, ctx.root, where, errors);
-}
-
-function checkSchemaDoc(value, schema, context, doc, where, errors) {
-  if (!isObject(schema)) return;
-  if (schema.$ref !== undefined) {
-    const target = resolveRefTarget(schema.$ref, context, doc, where, errors);
-    if (target) checkSchemaDoc(value, target.schema, context, target.doc, where, errors);
+  const refs = {};
+  for (const entry of ctx.docs.values()) {
+    if (isObject(entry.doc) && typeof entry.doc.$id === 'string') refs[entry.doc.$id] = entry.doc;
   }
-  for (const sub of schema.allOf || []) {
-    checkSchemaDoc(value, sub, context, doc, where, errors);
+  let effective = schema;
+  if (Array.isArray(schema.oneOf) && isObject(value) && typeof value.kind === 'string') {
+    const branch = schema.oneOf.find((sub) => branchKind(sub, ctx.root, refs) === value.kind);
+    if (branch !== undefined) effective = branch;
   }
-  if (Array.isArray(schema.oneOf)) {
-    const branchErrors = schema.oneOf.map((sub) => {
-      const scratch = [];
-      checkSchemaDoc(value, sub, context, doc, where, scratch);
-      return scratch;
-    });
-    const matches = branchErrors.filter((scratch) => scratch.length === 0).length;
-    if (matches !== 1) {
-      collect(errors, 'schema', where, '必須剛好符合一種資料型別，實際符合 ' + matches + ' 種');
-      if (matches === 0 && isObject(value)) {
-        const index = schema.oneOf.findIndex((sub) => branchKind(sub, context, doc) === value.kind);
-        if (index !== -1) errors.push(...branchErrors[index]);
-      }
-    }
+  let messages;
+  try {
+    messages = jsonSchema.validate(effective, value, ctx.root, '$', refs);
+  } catch (error) {
+    collect(errors, 'schema-ref', where, error.message);
+    return;
   }
-  if (schema.const !== undefined && !sameJson(value, schema.const)) {
-    collect(errors, 'schema', where, '必須是 ' + JSON.stringify(schema.const));
-  }
-  if (Array.isArray(schema.enum) && !schema.enum.some((item) => sameJson(item, value))) {
-    collect(errors, 'schema', where, '必須是 ' + schema.enum.join('、') + ' 之一');
-  }
-  if (schema.type !== undefined) {
-    if (!hasSchemaType(value, schema.type)) {
-      collect(errors, 'schema', where, '型別必須是 ' + schema.type);
-      return;
+  for (const message of messages) {
+    const at = message.indexOf(': ');
+    const pointer = at === -1 ? '$' : message.slice(0, at);
+    let text = at === -1 ? message : message.slice(at + 2);
+    let locationPointer = pointer;
+    if (text.startsWith('缺少必填 ')) {
+      text = '缺少必填欄位：' + text.slice('缺少必填 '.length);
+    } else if (text === '不允許任何值') {
+      const parts = pointer.split('.');
+      text = '多餘欄位：' + parts.pop().replace(/\[\d+\]$/u, '');
+      locationPointer = parts.join('.');
     }
-  }
-  if (typeof value === 'string') {
-    if (isInt(schema.minLength) && value.length < schema.minLength) {
-      collect(errors, 'schema', where, '長度至少 ' + schema.minLength);
-    }
-    if (typeof schema.pattern === 'string' && !new RegExp(schema.pattern).test(value)) {
-      collect(errors, 'schema', where, '不符合格式 ' + schema.pattern);
-    }
-  }
-  if (typeof value === 'number') {
-    if (typeof schema.minimum === 'number' && value < schema.minimum) {
-      collect(errors, 'schema', where, '必須 >= ' + schema.minimum);
-    }
-    if (typeof schema.maximum === 'number' && value > schema.maximum) {
-      collect(errors, 'schema', where, '必須 <= ' + schema.maximum);
-    }
-  }
-  if (Array.isArray(value)) {
-    if (isInt(schema.minItems) && value.length < schema.minItems) {
-      collect(errors, 'schema', where, '至少需要 ' + schema.minItems + ' 筆');
-    }
-    if (schema.items !== undefined) {
-      value.forEach((item, index) => checkSchemaDoc(item, schema.items, context, doc, where + '[' + index + ']', errors));
-    }
-  }
-  if (isObject(value)) {
-    for (const key of schema.required || []) {
-      if (!(key in value)) collect(errors, 'schema', where, '缺少必填欄位：' + key);
-    }
-    const properties = isObject(schema.properties) ? schema.properties : {};
-    for (const [key, item] of Object.entries(value)) {
-      if (properties[key] !== undefined) {
-        checkSchemaDoc(item, properties[key], context, doc, where + '.' + key, errors);
-      } else if (schema.additionalProperties === false) {
-        collect(errors, 'schema', where, '多餘欄位：' + key);
-      } else if (isObject(schema.additionalProperties)) {
-        checkSchemaDoc(item, schema.additionalProperties, context, doc, where + '.' + key, errors);
-      }
-    }
+    const location = locationPointer === '$' ? where : where + locationPointer.slice(1);
+    collect(errors, 'schema', location, text);
   }
 }
 

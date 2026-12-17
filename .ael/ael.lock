@@ -10,7 +10,7 @@
     "invariant.book_artifacts_validate_or_fail": {
       "verifier_files": {
         "scripts/tests/json-schema.test.mjs": {
-          "content_hash": "aa389d973f0b59d26a8e29dca7fe59be5edc4f7743f36042e97433a11ab079e1"
+          "content_hash": "df7d10a1cab5f1dfb83227dd65f795793a73bfcf5e84160f43dcb580ab379b3b"
         }
       }
     },

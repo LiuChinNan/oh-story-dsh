@@ -61,6 +61,18 @@ describe("json-schema validator", () => {
     assert.equal(validate(choice, { a: "x", c: 1 }).length, 1);
   });
 
+  it("reports the branch a discriminated union names when nothing matches", () => {
+    const union = {
+      oneOf: [
+        { properties: { kind: { const: "a" }, a: { type: "string" } }, required: ["kind", "a"] },
+        { properties: { kind: { const: "b" }, b: { type: "integer" } }, required: ["kind", "b"] },
+      ],
+    };
+    const errors = validate(union, { kind: "b", b: "x" });
+    assert.ok(errors.some((item) => /oneOf/u.test(item)));
+    assert.ok(errors.some((item) => /\.b: 需要 integer/u.test(item)), errors.join("\n"));
+  });
+
   it("resolves external refs from a registry", () => {
     const core = { $id: "oh-story/core/v1", $defs: { Text: { type: "string", minLength: 2 } } };
     const schema = {

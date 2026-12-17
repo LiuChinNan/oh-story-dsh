@@ -125,7 +125,15 @@ function validate(schema, value, root = schema, path = '$', refs = {}) {
   }
   if (schema.oneOf !== undefined) {
     const matches = schema.oneOf.filter((option) => validate(option, value, root, path, refs).length === 0);
-    if (matches.length !== 1) errors.push(path + ': oneOf 命中 ' + matches.length + ' 個，應為 1');
+    if (matches.length !== 1) {
+      errors.push(path + ': oneOf 命中 ' + matches.length + ' 個，應為 1');
+      // A discriminated union should still report the branch the value names,
+      // instead of only "nothing matched".
+      if (matches.length === 0 && value !== null && typeof value === "object" && typeof value.kind === "string") {
+        const branch = schema.oneOf.find((option) => kindOf(option, root, refs) === value.kind);
+        if (branch !== undefined) errors.push(...validate(branch, value, root, path, refs));
+      }
+    }
   }
   if (schema.anyOf !== undefined && !schema.anyOf.some((option) => validate(option, value, root, path, refs).length === 0)) {
     errors.push(path + ': anyOf 沒有任何命中');
@@ -165,6 +173,21 @@ function validate(schema, value, root = schema, path = '$', refs = {}) {
     value.forEach((item, index) => errors.push(...validate(schema.items, item, root, path + '[' + index + ']', refs)));
   }
   return errors;
+}
+
+/** The `kind` a branch is for, following $refs so a wrong-shaped document reports its own errors. */
+function kindOf(schema, root, refs, seen = new Set()) {
+  if (schema === null || typeof schema !== "object") return undefined;
+  if (schema.$ref !== undefined) {
+    if (seen.has(schema.$ref)) return undefined;
+    seen.add(schema.$ref);
+    try {
+      return kindOf(resolveRef(schema.$ref, root, refs), root, refs, seen);
+    } catch {
+      return undefined;
+    }
+  }
+  return schema.properties?.kind?.const;
 }
 
 function assertValid(schema, value, label = 'document', root = schema, refs = {}) {
