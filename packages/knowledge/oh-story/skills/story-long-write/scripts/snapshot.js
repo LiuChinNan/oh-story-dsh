@@ -298,6 +298,7 @@ function projectCharacterSnapshot(state, options = {}) {
 
 /** Entry kinds with a Snapshot projection, and the core class their sections form. */
 const SUBJECT_CLASSES = {
+  'tracking-character': { subject: 'character', className: 'Character.Current' },
   'tracking-faction': { subject: 'faction', className: 'Faction.State' },
   'tracking-world': { subject: 'world', className: 'World.State' },
 }

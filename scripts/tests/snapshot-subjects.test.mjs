@@ -36,8 +36,28 @@ function faction() {
   };
 }
 
-function world() {
+function characterEntry() {
   return {
+    schema_version: 1,
+    kind: "tracking-character",
+    id: "林晚",
+    origin: "tracking-commit",
+    sections: {
+      identity: "劍客",
+      location: "書房",
+      goal: "找劍",
+      state: "清醒",
+      abilities_resources: [],
+      relationships: [],
+      beliefs: ["知道 A"],
+      open_threads: ["未結 C"],
+      header: { title: "林晚｜目前狀態", through_chapter: 5, state_revision: 2 },
+      notes: { text: "作者備註" },
+    },
+  };
+}
+
+function world() {  return {
     schema_version: 1,
     kind: "tracking-world",
     id: "main",
@@ -51,6 +71,18 @@ function world() {
 }
 
 describe("snapshot subjects", () => {
+  it("projects a character entry into Character.Current", () => {
+    const document = snapshot.projectSubjectSnapshot(characterEntry(), { volume: 1 });
+    assert.equal(document.subject, "character:林晚");
+    assert.equal(document.chapter, 5);
+    assert.equal(document.revision, 2);
+    assert.equal(document.state[0].class_name, "Character.Current");
+    assert.deepEqual(document.state[0].value.beliefs, ["知道 A"]);
+    assert.equal(document.state[0].value.header, undefined);
+    assert.equal(document.state[0].value.notes, undefined);
+    assert.deepEqual(check(document), []);
+  });
+
   it("projects a faction entry into Faction.State", () => {
     const document = snapshot.projectSubjectSnapshot(faction(), { volume: 1 });
     assert.equal(document.subject, "faction:kendo");
@@ -77,7 +109,7 @@ describe("snapshot subjects", () => {
   });
 
   it("refuses an unsupported document and a missing chapter", () => {
-    assert.throws(() => snapshot.projectSubjectSnapshot({ kind: "tracking-character", id: "a", sections: {} }, { volume: 1 }), /不支援/);
+    assert.throws(() => snapshot.projectSubjectSnapshot({ kind: "tracking-record", id: "a", sections: {} }, { volume: 1 }), /不支援/);
     const withoutHeader = faction();
     delete withoutHeader.sections.header;
     assert.throws(() => snapshot.projectSubjectSnapshot(withoutHeader, { volume: 1 }), /through_chapter/);

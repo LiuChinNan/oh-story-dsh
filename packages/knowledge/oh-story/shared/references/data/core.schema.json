@@ -3878,6 +3878,57 @@
         }
       }
     },
+    "Character.Current": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "角色在某一點的敘事狀態：身分、位置、目標、處境、能力資源、關係、已知資訊與未結事項；由 tracking-character 條目投影。",
+      "properties": {
+        "identity": {
+          "type": "string",
+          "description": "身分：名字、角色、年齡、出身與地位，是角色的根。"
+        },
+        "location": {
+          "type": "string",
+          "description": "事情發生的地點，也是角色目前的所在。"
+        },
+        "goal": {
+          "type": "string",
+          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。"
+        },
+        "state": {
+          "type": "string",
+          "description": "目前的狀態，隨事件更新而不是重寫。"
+        },
+        "abilities_resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "能力與資源合起來看，決定角色在壓力下能撐多久、能拿什麼去換。"
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "角色之間的關係摘要。"
+        },
+        "beliefs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "角色目前相信的事，和讀者相信的事分開記。"
+        },
+        "open_threads": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "還沒收的線，通常是伏筆、承諾或危機。"
+        }
+      }
+    },
     "Character.Body": {
       "type": "object",
       "additionalProperties": false,
