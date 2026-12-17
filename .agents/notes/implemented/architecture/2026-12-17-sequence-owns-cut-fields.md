@@ -7,7 +7,7 @@ Status: implemented
 領域描述有 `Outline-Vol%d-Cut`，但模型裡同時出現三個描述剪接的地方：
 
 - 卷綱沒有 Cut：`VolumeOutline.Cut` 只在 proposed 筆記裡被提出，卷綱現在只有 `sections.sequence_ids`。
-- `Sequence.Scene` 持有場景格的 `chapter`、`order`、`summary`、`beat_ids`、`scene_id`、`viewpoint_id`、`place_slug`、`time_span`、`snapshot_query`、`intimate_plan`、`rejection` 與 `storyboard` 投影。
+- `Sequence.Scene` 持有場景格的 `chapter`、`order`、`summary`、`beat_ids`、`scene_id`、`viewpoint_id`、`place_slug`、`time_span`、`snapshot_query`、`intimate_plan`、`rejection`、`triggers_before`、`triggers_after` 與 `storyboard` 投影。
 - `scene-plan.sections.cuts` 仍是 `array<string>`，沒有 id、沒有 order，也沒有任何程式讀它；只有 `outline_migrate.js` 把 Markdown 的「剪接／轉場」段落寫進去。
 - 分鏡的 `Storyboard` 另有鏡的 `cut_to`，那是剪接的原始事實。
 
@@ -30,7 +30,7 @@ Cut 不是 entity，是兩個鏡頭或兩個場景之間的邊；它沒有獨立
 - 既有書的 scene-plan JSON 若含 `cuts`，會因 `additionalProperties: false` 而驗證失敗；需要一次性把內容搬進 `notes.text`。這是刻意的契約縮小，不保留兼容欄位。
 - 轉場散文從結構化欄位變成備註，可讀性略降，但不再製造第二個權威。
 - `cut` 的語彙回到 Sequence 與 Storyboard 兩處，各有明確身分。
-- 生成出來的 skill 副本（`.gitignore` 列的 `migration-map.json`）由同步流程重建，不進版控。
+- 生成出來的 skill 副本（`.gitignore` 的 `skills/*/references/data/migration-map.json`）由同步流程重建，不進版控；shared 的正本才是被提交的來源。
 
 ## Verification
 

@@ -22435,42 +22435,47 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 357,
+            "line": 354,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 372,
+            "line": 369,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 387,
+            "line": 384,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 411,
+            "line": 408,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 513,
+            "line": 510,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 549,
+            "line": 546,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 747,
+            "line": 744,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 797,
+            "line": 794,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
+            "line": 823,
             "category": "data"
           },
           {
@@ -22480,32 +22485,27 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 829,
+            "line": 978,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 981,
+            "line": 1033,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 1036,
+            "line": 1054,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 1057,
+            "line": 1072,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 1075,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 1151,
+            "line": 1148,
             "category": "data"
           },
           {
@@ -22520,17 +22520,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/migration-map.json",
-            "line": 592,
+            "line": 589,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/migration-map.json",
-            "line": 623,
+            "line": 620,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/migration-map.json",
-            "line": 624,
+            "line": 621,
             "category": "data"
           },
           {
@@ -22790,17 +22790,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/migration-map.json",
-            "line": 592,
+            "line": 589,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/migration-map.json",
-            "line": 623,
+            "line": 620,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/migration-map.json",
-            "line": 624,
+            "line": 621,
             "category": "data"
           },
           {
@@ -23610,17 +23610,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/migration-map.json",
-            "line": 592,
+            "line": 589,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/migration-map.json",
-            "line": 623,
+            "line": 620,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/migration-map.json",
-            "line": 624,
+            "line": 621,
             "category": "data"
           },
           {
@@ -23970,7 +23970,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/scene-plan.schema.json",
-            "line": 96,
+            "line": 89,
             "category": "data"
           },
           {
@@ -39907,7 +39907,7 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 735,
+            "line": 732,
             "category": "data"
           },
           {
@@ -51491,22 +51491,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
+            "line": 525,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
             "line": 528,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 531,
+            "line": 838,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 841,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 1126,
+            "line": 1123,
             "category": "data"
           },
           {
@@ -54727,7 +54727,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 627,
+            "line": 624,
             "category": "data"
           },
           {
@@ -58125,7 +58125,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 486,
+            "line": 483,
             "category": "data"
           },
           {
@@ -59359,17 +59359,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 747,
+            "line": 744,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 791,
+            "line": 788,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 1045,
+            "line": 1042,
             "category": "data"
           },
           {
@@ -62600,12 +62600,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 546,
+            "line": 543,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 954,
+            "line": 951,
             "category": "data"
           },
           {
@@ -68308,22 +68308,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 477,
+            "line": 474,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 483,
+            "line": 480,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 552,
+            "line": 549,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 1054,
+            "line": 1051,
             "category": "data"
           },
           {
@@ -79340,12 +79340,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 540,
+            "line": 537,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 975,
+            "line": 972,
             "category": "data"
           },
           {
@@ -87993,7 +87993,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/field-glossary.json",
-            "line": 957,
+            "line": 954,
             "category": "data"
           },
           {
