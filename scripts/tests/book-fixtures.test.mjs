@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename } from "node:path";
 import { describe, it } from "node:test";
@@ -9,6 +9,8 @@ import {
   BASE_BOOK,
   readCheckpoint,
   scenarioEntryPath,
+  trackingInitDocument,
+  withAdoptableBook,
   withBookFixture,
 } from "./helpers/book-fixtures.mjs";
 
@@ -117,5 +119,26 @@ describe("withBookFixture 清理暫存目錄", () => {
     );
     assert.ok(captured);
     assert.ok(!existsSync(captured), "temp dir should be removed even when the callback throws");
+  });
+});
+
+describe("adoptable book", () => {
+  it("carries a minimal valid tracking init document", () => {
+    assert.deepEqual(Object.keys(trackingInitDocument()).sort(), [
+      "book_title", "character_snapshots", "context", "foreshadow", "last_chapter", "schema_version", "timeline_events",
+    ]);
+  });
+
+  it("builds a usable adopt book and removes it afterwards", () => {
+    let captured = null;
+    withAdoptableBook(({ book, record, transaction, chapterPath, newText }) => {
+      captured = book;
+      assert.equal(readFileSync(chapterPath, "utf8"), "舊的正文。\n");
+      assert.match(record.id, /^prop-/);
+      assert.equal(transaction.chapter, 1);
+      assert.equal(newText, "新的正文。\n");
+    });
+    assert.ok(captured);
+    assert.equal(existsSync(captured), false);
   });
 });

@@ -1,8 +1,14 @@
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { Buffer } from "node:buffer";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
+
+const require = createRequire(import.meta.url);
+const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
+const trackingCommit = require(join(repoRoot, "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js"));
+const proposals = require(join(repoRoot, "packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js"));
 
 /**
  * 從已 commit 的 demo 書派生單元測試用書本 fixture。
@@ -146,3 +152,53 @@ export async function withBookFixture(scenario, run) {
 }
 
 export const SCENARIOS = ["checkpoint", "legacy", "tampered", "missing-entry", "untrusted-extra"];
+
+/** Minimal valid tracking init input, shared by the tracking tests. */
+export function trackingInitDocument({
+  active = [],
+  snapshots = {},
+  position = { volume: "第一卷", volume_start_chapter: 1, story_time: "起點", scene: "開場" },
+} = {}) {
+  return {
+    schema_version: 1,
+    book_title: "測試書",
+    last_chapter: 0,
+    context: {
+      position,
+      long_term_constraints: [],
+      active_character_names: active,
+      continuity_risks: [],
+    },
+    character_snapshots: snapshots,
+    foreshadow: [],
+    timeline_events: [],
+  };
+}
+
+/**
+ * A book ready for the adopt flow: one chapter on disk, a committed tracking
+ * checkpoint, and a pending chapter proposal with its tracking transaction.
+ * `run` receives { book, record, transaction, chapterPath, newText } and the
+ * temp dir is removed afterwards.
+ */
+export function withAdoptableBook(run, { oldText = "舊的正文。\n", newText = "新的正文。\n", chapter = 1 } = {}) {
+  const book = mkdtempSync(join(tmpdir(), "adoptable-book-"));
+  try {
+    const chapterPath = join(book, "chapters", `第${String(chapter).padStart(3, "0")}章_開場.md`);
+    mkdirSync(dirname(chapterPath), { recursive: true });
+    writeFileSync(chapterPath, oldText, "utf8");
+    trackingCommit.initialize(book, trackingInitDocument());
+    const record = proposals.createProposal(book, {
+      node: "volume.chapter.write",
+      items: [{ item_id: "i1", target: `chapter:${chapter}`, op: "replace", after: newText }],
+    });
+    const { document } = trackingCommit.draftTransaction(book, chapter);
+    document.chapter_title = "開場";
+    document.delta.result = "主角入局";
+    document.context.position.story_time = "第一天";
+    document.context.position.scene = "書房";
+    return run({ book, record, transaction: document, chapterPath, newText });
+  } finally {
+    rmSync(book, { recursive: true, force: true });
+  }
+}
