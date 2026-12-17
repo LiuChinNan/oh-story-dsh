@@ -51,8 +51,8 @@ envelope 的工具，而本 fixture 不设相容桶。以下皆為逐字複製�
   `scripts/demo-fixtures/story/成年向示範/settings/characters/aya.json`（id `4e9947d99ad47376`）。
 - `settings/characters/mayo.json` ←
   `scripts/demo-fixtures/story/成年向示範/settings/characters/mayo.json`（id `099acc8cb0acc1e5`）。
-- `settings/factions/江戸氏一族.json` ←
-  `scripts/demo-fixtures/story/antqueen-world/settings/factions/江戸氏一族.json`（該文件的 `id` 就是 `江戸氏一族`）。
+- `settings/factions/edo-clan.json` ←
+  `scripts/demo-fixtures/story/antqueen-world/settings/factions/江戸氏一族.json`；內容沿用，`id` 改成 `mintXTag("factions.id", "edo-clan")` 的 x-tag（原檔的 `id` 是中文顯示名，違反 entity id 不變量），`identity.name` 仍是 `江戸氏一族`。
 - `settings/world/總綱.json` ←
   `scripts/demo-fixtures/story/antqueen-world/settings/world/總綱.json`（`id` 為 `總綱`）。
 - `tracking/personal/d14a0345d6a41c15.json` ←
@@ -70,14 +70,13 @@ envelope 的工具，而本 fixture 不设相容桶。以下皆為逐字複製�
   內容（場景摘要、地點 slug）沿用該 fixture，不是來源書資料。
 
 檔名規則：三份角色卡的檔名照卡內 `identity.slug`（`asakura-yuma`／`aya`／`mayo`）。
-派閥三份：`江戸氏一族.json` 照來源 fixture 的檔名原樣（那份 fixture 用顯示名當檔名，
-文件內沒有 slug 欄位）；`student-council.json` 與 `kendo-club.json` 是新寫的現行契約文件，
+派閥三份：`edo-clan.json` 的內容借自來源 fixture，但 `id` 改成 x-tag、檔名改成可讀 slug；`student-council.json` 與 `kendo-club.json` 是新寫的現行契約文件，
 檔名照文件內 slug，`id` 以 `mintXTag("factions.id", slug)` 配發並用 faction schema 驗證通過。
 世界一份 `總綱.json` 同樣照來源 fixture 的檔名。
 
 要留意的參照關係：
 
-- `settings/factions/江戸氏一族.json` 的 x-tag 參照指向江戸冴子（`9ae78adb3a2e5f91`）與江戸氏
+- `settings/factions/edo-clan.json` 的 x-tag 參照指向江戸冴子（`9ae78adb3a2e5f91`）與江戸氏
   （`6bebb5e7d27bc52a`）。江戸冴子在本 fixture 只有 `tracking/characters/` 的條目檔與視圖，
   沒有設定卡（她的設定卡在來源書是舊 bundle）。
 - 借來的綾／真昼兩卡屬於另一本書（`成年向示範`），與《蟻后的前夜》的劇情不相干，
@@ -122,7 +121,7 @@ envelope 的工具，而本 fixture 不设相容桶。以下皆為逐字複製�
 
 ## 大小
 
-71 個檔案，114,577 bytes（約 111.9 KiB，含本 README），在 150 KB 上限內（既有測試的门檻是 150 KiB）。
+73 個檔案，113,718 bytes（約 111.1 KiB，含本 README），在 150 KB 上限內（既有測試的门檻是 150 KiB）。
 最大三項：`outline/chapter-021.json` 19,791 B、第022 章正文 14,083 B、第021 章正文 11,976 B。
 本檔自計精確位元數會自我震盪，因此這裡只記量級；實測請跑下方指令。
 
