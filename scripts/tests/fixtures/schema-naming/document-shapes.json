@@ -1,0 +1,19 @@
+{
+  "own_identity": {
+    "$id": "oh-story/fixture/document/v1",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "id": { "$ref": "#/$defs/XTagId" },
+      "slug": { "$ref": "#/$defs/Slug" },
+      "parent_id": { "$ref": "#/$defs/XTagId" },
+      "owner_id": { "$ref": "oh-story/core/v1#/$defs/Ref" }
+    }
+  },
+  "expected": {
+    "id": "x-tag",
+    "slug": "slug",
+    "parent_id": "x-tag",
+    "owner_id": "ref"
+  }
+}

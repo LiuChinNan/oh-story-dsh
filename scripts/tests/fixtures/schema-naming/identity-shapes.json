@@ -1,0 +1,26 @@
+{
+  "$id": "oh-story/fixture/identity-shapes/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "holder_id": { "$ref": "oh-story/core/v1#/$defs/Ref" },
+    "place_id": { "$ref": "#/$defs/Slug" },
+    "pov_slug": { "$ref": "#/$defs/XTagId" },
+    "view_ref": { "$ref": "#/$defs/Slug" },
+    "concept_id": { "$ref": "#/$defs/Concept.XTagId" },
+    "id": { "$ref": "#/$defs/XTagId" },
+    "note_id": { "$ref": "oh-story/core/v1#/$defs/Identifier" },
+    "name": { "type": "string", "minLength": 1 },
+    "wrapped_slug": {
+      "description": "包在 allOf 裡的 slug",
+      "allOf": [{ "$ref": "#/$defs/Slug" }]
+    },
+    "ambiguous": {
+      "anyOf": [{ "$ref": "#/$defs/Slug" }, { "$ref": "#/$defs/XTagId" }]
+    },
+    "present_ids": {
+      "type": "array",
+      "items": { "$ref": "oh-story/core/v1#/$defs/Ref" }
+    }
+  }
+}

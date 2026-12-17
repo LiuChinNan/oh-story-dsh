@@ -1,0 +1,19 @@
+{
+  "$id": "oh-story/fixture/lists/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "present_ids": {
+      "type": "array",
+      "items": { "$ref": "oh-story/core/v1#/$defs/Ref" }
+    },
+    "place_ids": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Slug" }
+    },
+    "tags": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Concept.XTagId" }
+    }
+  }
+}

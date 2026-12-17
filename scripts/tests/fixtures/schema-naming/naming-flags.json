@@ -1,0 +1,12 @@
+{
+  "cases": [
+    { "case": "suffix promises an id but value is a slug", "name": "place_id", "identity": "slug", "flags": ["id_for_slug"] },
+    { "case": "suffix says slug but value is an x-tag", "name": "pov_slug", "identity": "x-tag", "flags": ["slug_for_x_tag"] },
+    { "case": "ref suffix holds a plain slug", "name": "view_ref", "identity": "slug", "flags": ["ref_for_identity"] },
+    { "case": "ref suffix holds a plain x-tag", "name": "view_ref", "identity": "x-tag", "flags": ["ref_for_identity"] },
+    { "case": "bare id holds an x-tag and needs a human read", "name": "id", "identity": "x-tag", "flags": ["bare_id_reference"] },
+    { "case": "clean: _id holding a logical ref", "name": "holder_id", "identity": "ref", "flags": [] },
+    { "case": "clean: _slug holding a slug", "name": "target_slug", "identity": "slug", "flags": [] },
+    { "case": "clean: _id holding an identifier", "name": "note_id", "identity": "identifier", "flags": [] }
+  ]
+}
