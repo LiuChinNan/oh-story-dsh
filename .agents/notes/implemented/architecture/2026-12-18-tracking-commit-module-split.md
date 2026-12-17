@@ -1,6 +1,6 @@
 # Agent Note: tracking_commit 的 module 拆分
 
-Status: proposed
+Status: implemented
 
 ## Problem
 
@@ -37,5 +37,7 @@ Status: proposed
 - 副本一致性：`tracking_commit.js` 在 `story-import`、`story-long-write`、`story-review` 三個 skill 各有一份副本，必須維持 byte-identical。新增三個檔後變成九份，任何一份漏同步就會出現「這個 skill 行為不一樣」。退出條件：照 `shared/manifest.json` 逐檔登記新模組，同步與校驗由 manifest 驱动的機制覆蓋，不留手工步驟。
 - 半搬的匯出：某個 export 只在原檔留一個再匯出殼、但實際實已被移走或改名時，consumer 會拿到 `undefined` 並在執行期才爆。收束條件是把 `module.exports` 成员清单当作契約，每切片逐條核對，且測試必須經過 `tracking_commit.js` 的公開面。
 - 純輔助的邊界是判斷：哪些 function 算「不碰檔案系統、不碰全域狀態」需要人工判定。搬錯方向（純函式反向 require 了 I/O 層）會讓 utils 層被污染，下一切片就搬不动了。處理方式：每切片開始前先確認该模組不 import 上层的檔案，發現反向依賴就放回上一輪未搬的清單，不硬搬。
+
+2026-12-18 完成：utils、io、model、state、views、transaction 六個模組已抽出，`tracking_commit.js` 只留初始化與 CLI composition root。
 
 來源：2026-12-18 的 tracking_commit 拆分討論。

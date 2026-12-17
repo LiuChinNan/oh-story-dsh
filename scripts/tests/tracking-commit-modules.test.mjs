@@ -16,6 +16,7 @@ const shared = resolve("packages/knowledge/oh-story/shared/scripts");
 const io = require(`${shared}/tracking-io.js`);
 const model = require(`${shared}/tracking-model.js`);
 const views = require(`${shared}/tracking-views.js`);
+const transaction = require(`${shared}/tracking-transaction.js`);
 const { TrackingError } = require(`${shared}/tracking-commit-utils.js`);
 
 const dirs = [];
@@ -54,6 +55,14 @@ describe("tracking views", () => {
   it("exports the four entry points the commit path uses", () => {
     for (const name of ["planViews", "renderViews", "renderSnapshotDocument", "syncViews"]) {
       assert.equal(typeof views[name], "function", name);
+    }
+  });
+});
+
+describe("tracking transaction", () => {
+  it("exports the write and check path", () => {
+    for (const name of ["normalizeTransaction", "mergeTransaction", "applyTransaction", "checkProject", "draftTransaction"]) {
+      assert.equal(typeof transaction[name], "function", name);
     }
   });
 });

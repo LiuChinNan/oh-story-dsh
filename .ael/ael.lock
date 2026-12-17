@@ -274,16 +274,16 @@
     },
     "operation.shared_craft_scripts::check_tracking_project": {
       "signatures": {
-        "packages::knowledge::oh-story::shared::scripts::tracking_commit::checkProject": {
-          "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
+        "packages::knowledge::oh-story::shared::scripts::tracking-transaction::checkProject": {
+          "file": "packages/knowledge/oh-story/shared/scripts/tracking-transaction.js",
           "signature_hash": "09ed6a9aa84be5f09d13937ca8fa40f403c05b09681c2c08024c12e1393d6df9"
         }
       }
     },
     "operation.shared_craft_scripts::commit_tracking_transaction": {
       "signatures": {
-        "packages::knowledge::oh-story::shared::scripts::tracking_commit::applyTransaction": {
-          "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
+        "packages::knowledge::oh-story::shared::scripts::tracking-transaction::applyTransaction": {
+          "file": "packages/knowledge/oh-story/shared/scripts/tracking-transaction.js",
           "signature_hash": "e3f4405670ff95e801788fd571f8cb0713a9b060789acb64a542d165456ec624"
         }
       }

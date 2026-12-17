@@ -1,0 +1,1279 @@
+'use strict';
+
+/**
+ * Tracking transaction: validates one chapter transaction, merges it into the
+ * state, applies it under the project lock and drafts/previews the result.
+ */
+
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const { performance } = require('node:perf_hooks');
+
+const wordcountCore = require('./wordcount_core.js');
+const triggerLog = require('./trigger_log.js');
+const { requireCondition, byteSize, charLen, cleanText, safeFileComponent, portableNameKey, jsonPayload, exists, atomicWriteText, writeIfChanged, trackingLayout, trackingRoot, pickIn, charactersDir, statePath, isPlainObject, _hooks } = require('./tracking-io.js');
+const { wordcountValue, asMapping, asList, asInt, addSoftWarning, requireKnownKeys, cleanStringList, deepClone, normalizeSnapshots, normalizeFactions, normalizeWorld, normalizeForeshadowChange, normalizeTimelineChange, validateContextInput, normalizeState, beginSoftWarnings, takeSoftWarnings } = require('./tracking-model.js');
+const { ledgerPayload, entryManifest, loadState, checkEntryManifest } = require('./tracking-state.js');
+const { renderViews } = require('./tracking-views.js');
+const { INPUT_SCHEMA_VERSION, VIEW_HARD_CAP_BYTES, DELTA_TARGET_BYTES, DELTA_MAX_BYTES, CONTEXT_TARGET_BYTES, CONTEXT_MAX_BYTES, SNAPSHOT_TARGET_BYTES, DRAFT_INLINE_SNAPSHOTS_MAX_BYTES, RETIRED_TRACKING_PATHS, RECOUNT_HINT, RECORD_SECTIONS, VIEW_LEGACY, TrackingError } = require('./tracking-commit-utils.js');
+
+
+function _normalizeTransaction(project, state, document, { allowGap = false } = {}) {
+  const root = asMapping(document, 'transaction');
+  requireKnownKeys(
+    root,
+    new Set([
+      'schema_version', 'mode', 'chapter', 'chapter_title', 'expected_state_revision',
+      'delta', 'context', 'character_snapshots', 'faction_snapshots', 'world_snapshots', 'wordcount',
+    ]),
+    'transaction'
+  );
+  requireCondition(root.schema_version === INPUT_SCHEMA_VERSION, `transaction schema_version is unsupported (expected schema_version=${INPUT_SCHEMA_VERSION})`);
+  const mode = cleanText(root.mode, 'mode', { maxBytes: 24 });
+  requireCondition(mode === 'append' || mode === 'revision', 'mode must be append or revision');
+  const chapter = asInt(root.chapter, 'chapter', { minimum: 1 });
+  const expectedRevision = asInt(root.expected_state_revision, 'expected_state_revision');
+  const wordcountInput = root.wordcount;
+  requireCondition(expectedRevision === state.state_revision, 'tracking state changed since this transaction was prepared');
+  const last = state.last_committed_chapter;
+  const skippedChapters = [];
+  if (mode === 'append') {
+    if (allowGap) {
+      if (chapter > last + 1) {
+        for (let gapCh = last + 1; gapCh < chapter; gapCh += 1) {
+          skippedChapters.push(gapCh);
+        }
+        const skippedRange = chapter - 1 > last + 1 ? `第${last + 1}-${chapter - 1}章` : `第${last + 1}章`;
+        addSoftWarning(
+          `跳章提交：当前最后提交章为第${last}章，本次直接提交第${chapter}章（跳过${skippedRange}，已记入 skipped_chapters）`
+        );
+      } else if (chapter <= last) {
+        const targetDelta = deltaPath(trackingRoot(project), chapter);
+        requireCondition(
+          chapter > state.imported_through_chapter && !exists(targetDelta),
+          `chapter ${chapter} is already committed; use mode=revision`
+        );
+        addSoftWarning(`补交跳过章节：当前最后提交章为第${last}章，本次补交第${chapter}章`);
+      }
+    } else {
+      requireCondition(
+        chapter === last + 1,
+        `append chapter must be ${last + 1}, got ${chapter}（如有意跳章提交，请加 --allow-gap）`
+      );
+    }
+  } else {
+    requireCondition(chapter <= last, `cannot revise unwritten chapter ${chapter}; last committed chapter is ${last}`);
+  }
+  const context = validateContextInput(root.context, { includeInitialFields: false });
+  const snapshots = normalizeSnapshots(root.character_snapshots ?? {});
+  const existingNames = new Map();
+  for (const name of Object.keys(state.characters)) {
+    existingNames.set(portableNameKey(name), name);
+  }
+  for (const name of Object.keys(snapshots)) {
+    const existing = existingNames.get(portableNameKey(name));
+    requireCondition(
+      existing === undefined || existing === name,
+      `character ${name} conflicts with existing character ${existing}`
+    );
+  }
+  const throughChapter = mode === 'append' ? Math.max(chapter, last) : last;
+  const factionSnapshots = normalizeFactions(root.faction_snapshots ?? {}, 'transaction.faction_snapshots');
+  const worldSnapshots = normalizeWorld(root.world_snapshots ?? {}, 'transaction.world_snapshots');
+  const delta = normalizeDelta(root.delta, {
+    throughChapter,
+    snapshots,
+    existingCoreNames: existingNames,
+  });
+  let wordcount = null;
+  if (wordcountInput !== undefined && wordcountInput !== null) {
+    wordcount = wordcountValue(wordcountCore.validateCurrentWordcountRecord, project, chapter, wordcountInput);
+  } else if (mode === 'revision' && Object.prototype.hasOwnProperty.call(state.wordcount_records, String(chapter))) {
+    const previous = state.wordcount_records[String(chapter)];
+    let drift;
+    try {
+      drift = wordcountCore.wordcountRecordDrift(project, chapter, previous);
+    } catch (err) {
+      if (err instanceof wordcountCore.WordcountError) {
+        throw new TrackingError(`第${chapter}章的字数记录无法核对（${err.message}）；${RECOUNT_HINT}`);
+      }
+      throw err;
+    }
+    if (drift.length) {
+      wordcount = recountRevisedChapter(project, chapter, previous, drift);
+    }
+  }
+  return {
+    mode,
+    chapter,
+    title: cleanText(root.chapter_title, 'chapter_title', { maxBytes: 240 }),
+    delta,
+    context,
+    snapshots,
+    factionSnapshots,
+    worldSnapshots,
+    wordcount,
+    skippedChapters,
+  };
+}
+
+
+function applyTransaction(project, document, options = {}) {
+  return withProjectWriteLock(project, () => applyTransactionLocked(project, document, options));
+}
+
+
+function applyTransactionLocked(project, document, { allowGap = false, warningsOut = null } = {}) {
+  const tracking = trackingRoot(project);
+  requireNoRetiredTrackingPaths(tracking);
+  const state = loadState(project);
+  const softWarnings = [];
+  const transaction = normalizeTransaction(project, state, document, { allowGap, warningsOut: softWarnings });
+  const nextState = mergeTransaction(state, transaction);
+  // 每次提交都把 checkpoint 對準當時凍結的觸發尾端；沒有日誌就是 0/0。
+  nextState.trigger_position = triggerLog.tailOf(project);
+  const filePath = deltaPath(tracking, transaction.chapter);
+  const previousRecord = transaction.mode === 'revision' ? parseChapterRecord(filePath) : null;
+  if (previousRecord !== null) {
+    const mergedRetired = [...previousRecord.retired];
+    for (const item of transaction.delta.retired_context_items) {
+      if (!mergedRetired.includes(item)) mergedRetired.push(item);
+    }
+    transaction.delta.retired_context_items = mergedRetired;
+  }
+  const coreNames = new Set([
+    ...Object.keys(nextState.characters),
+    ...transaction.delta.retired_characters,
+  ]);
+  const deltaPayload = renderDelta(transaction.chapter, transaction.title, transaction.delta, coreNames);
+  const views = renderViews(nextState);
+  const nextStatePayload = ledgerPayload(nextState, entryManifest(views));
+  if (transaction.mode === 'append' && exists(filePath)) {
+    requireCondition(
+      fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n') === deltaPayload,
+      `chapter delta ${transaction.chapter} already exists with different content`
+    );
+  }
+  writeIfChanged(filePath, deltaPayload);
+  writeViews(tracking, views);
+  _hooks.atomicWriteText(statePath(project), nextStatePayload);
+  for (const msg of softWarnings) emitWarning(msg, warningsOut);
+  warnSizes(views, deltaPayload, warningsOut);
+  warnEmptiedSnapshots(state.characters, transaction.snapshots, warningsOut);
+  if (previousRecord !== null) {
+    warnEmptiedRecord(transaction.chapter, previousRecord, transaction.delta, warningsOut);
+  }
+  return nextState;
+}
+
+
+function chapterRecordName(chapter) {
+  return `ch-${padChapter(chapter)}.md`;
+}
+
+
+function chapterWorkDir(project, chapter) {
+  const base = path.join(String(project), '.story', 'work');
+  const canonical = path.join(base, `ch-${padChapter(chapter)}`);
+  const legacy = path.join(base, `第${padChapter(chapter)}章`);
+  return exists(legacy) && !exists(canonical) ? legacy : canonical;
+}
+
+
+function checkProject(project, { strict = false, warningsOut = null, driftWarningsOut = null } = {}) {
+  const tracking = trackingRoot(project);
+  requireNoRetiredTrackingPaths(tracking);
+  const state = loadState(project);
+  const lastChapter = state.last_committed_chapter;
+  const requiredDeltaStart = state.imported_through_chapter + 1;
+  const skippedSet = new Set(state.skipped_chapters || []);
+  const driftWarnings = driftWarningsOut || [];
+  checkEntryManifest(project, state, driftWarnings);
+  for (let chapter = requiredDeltaStart; chapter <= lastChapter; chapter += 1) {
+    if (skippedSet.has(chapter)) continue;
+    if (!exists(deltaPath(tracking, chapter))) {
+      if (strict) {
+        throw new TrackingError(`chapter delta ${chapter} is missing`);
+      }
+      const message = `chapter delta ${chapter} is missing（可能为跳章提交或手工删除；请询问作者是否需要补交该章记录）`;
+      driftWarnings.push({
+        type: 'missing_delta',
+        chapter,
+        file: `records/${chapterRecordName(chapter)}`,
+        message,
+        prompt: '请询问作者：该章是否为有意跳章，或需要补交该章记录？',
+      });
+      emit(`WARNING: ${message}`, { error: true });
+    }
+  }
+  const lastSnapshotUpdateByChar = new Map();
+  for (const name of state.context.active_character_names) {
+    lastSnapshotUpdateByChar.set(name, state.imported_through_chapter);
+  }
+  const deltaDir = recordsDir(tracking);
+  if (isDir(deltaDir)) {
+    for (const name of fs.readdirSync(deltaDir).sort()) {
+      if (!/^(?:ch-\d+\.md|第.*章\.md)$/.test(name)) continue;
+      const fullPath = path.join(deltaDir, name);
+      const match = /^(?:ch-(\d+)\.md|第(\d+)章\.md)$/.exec(name);
+      requireCondition(match !== null, `chapter delta has an invalid filename: ${name}`);
+      const chapter = asInt(Number(match[1] || match[2]), `chapter delta ${name}`, { minimum: 1 });
+      requireCondition(
+        path.resolve(fullPath) === path.resolve(deltaPath(tracking, chapter)),
+        `chapter delta ${chapter} filename is not canonical`
+      );
+      requireCondition(chapter <= lastChapter, `chapter delta ${chapter} exceeds last_committed_chapter`);
+      const deltaBytes = fs.statSync(fullPath).size;
+      requireCondition(
+        deltaBytes <= VIEW_HARD_CAP_BYTES,
+        `chapter delta ${chapter} (${deltaBytes} bytes) exceeds hard cap of ${VIEW_HARD_CAP_BYTES} bytes`
+      );
+      if (deltaBytes > DELTA_MAX_BYTES) {
+        emitWarning(
+          `chapter delta ${chapter} is ${deltaBytes} bytes; recommended cap is <= ${DELTA_MAX_BYTES} bytes`,
+          warningsOut
+        );
+      }
+      const parsedRecord = parseChapterRecord(fullPath);
+      if (parsedRecord && parsedRecord.character_changes.length) {
+        for (const changeLine of parsedRecord.character_changes) {
+          const idx1 = changeLine.indexOf('｜');
+          if (idx1 <= 0) continue;
+          const idx2 = changeLine.indexOf('｜', idx1 + 1);
+          const charName = changeLine.slice(0, idx1);
+          const role = idx2 > idx1 ? changeLine.slice(idx1 + 1, idx2) : '';
+          if (role === '核心' && lastSnapshotUpdateByChar.has(charName)) {
+            lastSnapshotUpdateByChar.set(charName, Math.max(lastSnapshotUpdateByChar.get(charName), chapter));
+          }
+        }
+      }
+    }
+  }
+  for (const name of state.context.active_character_names) {
+    const lastUpdated = lastSnapshotUpdateByChar.get(name) ?? state.imported_through_chapter;
+    const staleChapters = new Set();
+    for (const ev of Object.values(state.timeline)) {
+      if (!ev || !Array.isArray(ev.characters) || !ev.characters.includes(name)) continue;
+      if (Number.isInteger(ev.first_recorded_chapter) && ev.first_recorded_chapter > lastUpdated) {
+        staleChapters.add(ev.first_recorded_chapter);
+      }
+      if (Number.isInteger(ev.updated_chapter) && ev.updated_chapter > lastUpdated) {
+        staleChapters.add(ev.updated_chapter);
+      }
+    }
+    if (staleChapters.size >= 2) {
+      const chaptersList = [...staleChapters].sort((a, b) => a - b).map((c) => `第${c}章`).join('、');
+      emitWarning(
+        `stale character snapshot: active character ${name} appeared in timeline_events across ${staleChapters.size} chapters (${chaptersList}) without a snapshot update（上次更新：第${lastUpdated}章）`,
+        warningsOut
+      );
+    }
+  }
+  const expectedViews = renderViews(state);
+  for (const [relative, expected] of Object.entries(expectedViews)) {
+    const filePath = resolveViewPath(tracking, relative);
+    if (!exists(filePath)) {
+      if (strict) {
+        throw new TrackingError(`derived view is missing: ${relative}`);
+      }
+      const message = `derived view is missing: ${relative}（请询问作者：是否按 _tracking-state.json 重建派生视图？）`;
+      driftWarnings.push({
+        type: 'missing_view',
+        file: relative,
+        message,
+        prompt: '请询问作者：按 _tracking-state.json 重建缺失视图，还是补充对应修订事务？',
+      });
+      emit(`WARNING: ${message}`, { error: true });
+      continue;
+    }
+    if (fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n') !== expected) {
+      if (strict) {
+        throw new TrackingError(`derived view differs from _tracking-state.json: ${relative}`);
+      }
+      const message =
+        `derived view differs from _tracking-state.json: ${relative}` +
+        '（检测到手工修改或未同步视图；请询问作者：要将手工改动吸回 _tracking-state.json，还是按 JSON 重建？）';
+      driftWarnings.push({
+        type: 'view_drift',
+        file: relative,
+        message,
+        prompt: '请询问作者：将手工改动吸回 _tracking-state.json（提交 mode=revision 事务），还是按 JSON 重建？',
+      });
+      emit(`WARNING: ${message}`, { error: true });
+    }
+  }
+  const expectedCharFiles = new Set(
+    Object.keys(expectedViews)
+      .filter((rel) => rel.startsWith('characters/') && rel.endsWith('.md'))
+      .map((rel) => path.basename(rel))
+  );
+  const charDir = charactersDir(tracking);
+  const actualCharFiles = new Set(isDir(charDir) ? fs.readdirSync(charDir).filter((n) => n.endsWith('.md')) : []);
+  const sameFiles =
+    actualCharFiles.size === expectedCharFiles.size &&
+    [...actualCharFiles].every((name) => expectedCharFiles.has(name));
+  if (!sameFiles) {
+    if (strict) {
+      throw new TrackingError('character snapshot files differ from tracking state');
+    }
+    const extraFiles = [...actualCharFiles].filter((name) => !expectedCharFiles.has(name)).sort();
+    const missingFiles = [...expectedCharFiles].filter((name) => !actualCharFiles.has(name)).sort();
+    const message =
+      'character snapshot files differ from tracking state' +
+      `（多余：${extraFiles.join('、') || '无'}；缺失：${missingFiles.join('、') || '无'}；` +
+      '请询问作者：要吸回手工改动还是按 _tracking-state.json 重建？）';
+    driftWarnings.push({
+      type: 'character_files_drift',
+      extra_files: extraFiles,
+      missing_files: missingFiles,
+      message,
+      prompt: '请询问作者：将手工新增/修改的角色视图吸回状态，还是按 _tracking-state.json 重建？',
+    });
+    emit(`WARNING: ${message}`, { error: true });
+  }
+  const proseDir = trackingLayout(project).dir('chapters');
+  if (isDir(proseDir) && isPlainObject(state.wordcount_records)) {
+    const recordedChapters = Object.keys(state.wordcount_records)
+      .map((k) => Number(k))
+      .filter((n) => Number.isInteger(n) && n >= 1)
+      .sort((a, b) => a - b);
+    for (const chapter of recordedChapters) {
+      const record = state.wordcount_records[String(chapter)];
+      if (!record || typeof record.body_md5 !== 'string' || !/^[0-9a-f]{32}$/.test(record.body_md5)) {
+        continue;
+      }
+      let bodyPath = null;
+      try {
+        bodyPath = wordcountCore.findChapterFile(proseDir, chapter, { outline: false });
+      } catch {
+        bodyPath = null;
+      }
+      if (!bodyPath || !exists(bodyPath)) continue;
+      let currentSha = null;
+      try {
+        currentSha = crypto.createHash('md5').update(fs.readFileSync(bodyPath)).digest('hex');
+      } catch {
+        continue;
+      }
+      if (currentSha !== record.body_md5) {
+        const relFile = trackingLayout(project).rel(bodyPath);
+        const message =
+          `第${chapter}章正文（${path.basename(bodyPath)}）的 body_md5 与已提交追踪记录不一致` +
+          `（记录 ${record.body_md5.slice(0, 12)}…，现为 ${currentSha.slice(0, 12)}…；` +
+          '提交后正文被修改，请用 storyctl.js chapter commit 以 mode=revision 重新计数并同步追踪）';
+        driftWarnings.push({
+          type: 'body_md5_drift',
+          chapter,
+          file: relFile,
+          recorded_md5: record.body_md5,
+          current_md5: currentSha,
+          message,
+          prompt: `请核对第${chapter}章正文改动并运行 storyctl.js chapter commit（mode=revision）重新计数并同步追踪。`,
+        });
+        emit(`WARNING: ${message}`, { error: true });
+      }
+    }
+  }
+  return state;
+}
+
+
+function checkpointRecord(change, chapter, previous, { keepFirstChapter = false } = {}) {
+  const current = {};
+  for (const [k, v] of Object.entries(change)) {
+    if (k !== 'action') current[k] = v;
+  }
+  current.updated_chapter = Math.max(previous ? previous.updated_chapter : chapter, chapter);
+  if (keepFirstChapter) {
+    current.first_recorded_chapter = previous ? previous.first_recorded_chapter : chapter;
+  }
+  return current;
+}
+
+
+function deltaPath(tracking, chapter) {
+  const dir = recordsDir(tracking);
+  const legacy = path.join(dir, `第${padChapter(chapter)}章.md`);
+  const canonical = path.join(dir, chapterRecordName(chapter));
+  return exists(legacy) && !exists(canonical) ? legacy : canonical;
+}
+
+
+function draftTransaction(project, chapter, { state = null, allowGap = false } = {}) {
+  const st = state || loadState(project);
+  const last = st.last_committed_chapter;
+  if (allowGap) {
+    requireCondition(chapter >= 1, `draft chapter must be >= 1`);
+  } else {
+    requireCondition(
+      chapter >= 1 && chapter <= last + 1,
+      `draft chapter must be between 1 and ${last + 1}（如有意跳章可加 --allow-gap）`
+    );
+  }
+  const mode =
+    chapter > last ||
+    (allowGap && chapter > st.imported_through_chapter && !exists(deltaPath(trackingRoot(project), chapter)))
+      ? 'append'
+      : 'revision';
+  let title = '';
+  const titleRe = new RegExp(`^#{1,4}\\s*第\\s*0*${chapter}\\s*章\\s*[：:]\\s*(.+?)\\s*$`, 'm');
+  try {
+    const { outline } = wordcountCore.readChapterOutline(project, chapter);
+    const match = titleRe.exec(outline);
+    if (match) title = match[1].trim();
+  } catch {
+    const outlineDir = trackingLayout(project).dir('outline');
+    if (isDir(outlineDir)) {
+      const outlineRe = /^(?:chapter-(\d{3})|[細细][綱纲]_第(\d+)章)/;
+      const candidates = fs
+        .readdirSync(outlineDir)
+        .filter((n) => {
+          const m = outlineRe.exec(n);
+          return m && Number(m[1] || m[2]) === chapter && n.endsWith('.md');
+        })
+        .sort();
+      for (const name of candidates) {
+        const match = titleRe.exec(fs.readFileSync(path.join(outlineDir, name), 'utf8'));
+        if (match) {
+          title = match[1].trim();
+          break;
+        }
+      }
+    }
+  }
+  const context = deepClone(st.context);
+  const previousPosition = { story_time: context.position.story_time, scene: context.position.scene };
+  let delta = {
+    result: '',
+    character_changes: [],
+    foreshadow_changes: [],
+    timeline_events: [],
+    constraints: [],
+    next_chapter_commitments: [],
+    retired_context_items: [],
+  };
+  let snapshotsPrefill = {};
+  let notes = [];
+  let prefilled = false;
+  if (mode === 'append') {
+    delta.retired_characters = [];
+    context.position.story_time = '';
+    context.position.scene = '';
+  } else {
+    const record = parseChapterRecord(deltaPath(trackingRoot(project), chapter));
+    if (record !== null) {
+      prefilled = true;
+      ({ delta, snapshots: snapshotsPrefill, notes } = recordPrefill(st, record));
+      title = title || record.title;
+      if (chapter === last) {
+        delta.next_chapter_commitments = [...st.context.next_chapter_commitments];
+      }
+    }
+  }
+  const document = {
+    schema_version: INPUT_SCHEMA_VERSION,
+    mode,
+    chapter,
+    chapter_title: title,
+    expected_state_revision: st.state_revision,
+    delta,
+    context: {
+      position: context.position,
+      long_term_constraints: context.long_term_constraints,
+      active_character_names: context.active_character_names,
+      continuity_risks: context.continuity_risks,
+    },
+    character_snapshots: snapshotsPrefill,
+  };
+  const snapshots = {};
+  for (const name of context.active_character_names) {
+    if (Object.prototype.hasOwnProperty.call(st.characters, name)) {
+      snapshots[name] = st.characters[name];
+    }
+  }
+  const extra = mode === 'revision' ? { notes, prefilled } : previousPosition;
+  return { document, snapshots, extra };
+}
+
+
+function emit(text, { error = false } = {}) {
+  const stream = error ? process.stderr : process.stdout;
+  stream.write(`${text}\n`);
+}
+
+
+function emitWarning(message, warningsOut = null) {
+  if (warningsOut && !warningsOut.includes(message)) {
+    warningsOut.push(message);
+  }
+  emit(`WARNING: ${message}`, { error: true });
+}
+
+
+function findRetiredTrackingPaths(tracking) {
+  const found = RETIRED_TRACKING_PATHS.filter((rel) => exists(path.join(tracking, rel)));
+  if (isDir(tracking)) {
+    const baselines = fs
+      .readdirSync(tracking)
+      .filter((name) => /^基线_截至第.*章\.md$/.test(name))
+      .sort();
+    found.push(...baselines);
+  }
+  return found;
+}
+
+
+function isDir(filePath) {
+  try {
+    return fs.statSync(filePath).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+
+function mergeTransaction(state, transaction) {
+  const nextState = deepClone(state);
+  const chapter = transaction.chapter;
+  if (transaction.mode === 'append') {
+    nextState.last_committed_chapter = Math.max(state.last_committed_chapter, chapter);
+  }
+  const mergedSkipped = new Set(state.skipped_chapters || []);
+  for (const gapCh of transaction.skippedChapters || []) {
+    mergedSkipped.add(gapCh);
+  }
+  mergedSkipped.delete(chapter);
+  if (mergedSkipped.size > 0) {
+    nextState.skipped_chapters = [...mergedSkipped].sort((a, b) => a - b);
+  } else {
+    delete nextState.skipped_chapters;
+  }
+  nextState.state_revision += 1;
+  Object.assign(nextState.characters, transaction.snapshots);
+  Object.assign(nextState.factions, transaction.factionSnapshots || {});
+  Object.assign(nextState.world, transaction.worldSnapshots || {});
+  if (transaction.wordcount !== null) {
+    nextState.wordcount_records[String(chapter)] = transaction.wordcount;
+  }
+
+  const nextContext = transaction.context;
+  const isRevision = transaction.mode === 'revision';
+  requireCondition(
+    !(isRevision && transaction.delta.retired_characters.length > 0),
+    'retired_characters must be committed in an append transaction, not a revision'
+  );
+  for (const name of transaction.delta.retired_characters) {
+    requireCondition(
+      Object.prototype.hasOwnProperty.call(nextState.characters, name),
+      `retired character ${name} has no current snapshot`
+    );
+    requireCondition(
+      !Object.prototype.hasOwnProperty.call(transaction.snapshots, name),
+      `character ${name} cannot be retired and updated in the same transaction`
+    );
+    requireCondition(
+      !nextContext.active_character_names.includes(name),
+      `retired character ${name} is still listed in context.active_character_names`
+    );
+    delete nextState.characters[name];
+  }
+
+  const previousItems = new Set([
+    ...state.context.long_term_constraints,
+    ...state.context.continuity_risks,
+  ]);
+  const kept = new Set([
+    ...nextContext.long_term_constraints,
+    ...nextContext.continuity_risks,
+  ]);
+  const dropped = [...previousItems].filter((item) => !kept.has(item)).sort();
+  const stillListed = [...new Set(transaction.delta.retired_context_items)].filter((item) => kept.has(item)).sort();
+  requireCondition(
+    stillListed.length === 0,
+    'delta.retired_context_items lists items that are still in context; remove them from context: ' +
+      stillListed.join('；')
+  );
+  const retiredSet = new Set(transaction.delta.retired_context_items);
+  const undeclared = dropped.filter((item) => !retiredSet.has(item)).sort();
+  requireCondition(
+    undeclared.length === 0,
+    'context items were dropped without being declared in delta.retired_context_items: ' +
+      undeclared.join('；') +
+      '（若要删改旧条目，请把原句原样放进 delta.retired_context_items；若无意改动，先跑 draft 继承当前 context）'
+  );
+  transaction.delta.retired_context_items = dropped;
+
+  for (const change of transaction.delta.foreshadow_changes) {
+    if (change.action === 'delete') {
+      delete nextState.foreshadow[change.id];
+    } else {
+      nextState.foreshadow[change.id] = checkpointRecord(change, chapter, nextState.foreshadow[change.id] || null);
+    }
+  }
+  for (const change of transaction.delta.timeline_events) {
+    if (change.action === 'delete') {
+      delete nextState.timeline[change.id];
+    } else {
+      nextState.timeline[change.id] = checkpointRecord(change, chapter, nextState.timeline[change.id] || null, {
+        keepFirstChapter: true,
+      });
+    }
+  }
+
+  const recentByChapter = new Map(state.context.recent_chapters.map((item) => [item.chapter, item]));
+  if (recentByChapter.has(chapter) || transaction.mode === 'append') {
+    recentByChapter.set(chapter, { chapter, summary: transaction.delta.result });
+  }
+  const recent = [...recentByChapter.values()].sort((a, b) => a.chapter - b.chapter).slice(-3);
+  const currentLast = nextState.last_committed_chapter;
+  const nextCommitments =
+    (transaction.mode === 'append' && chapter >= currentLast) || chapter === currentLast
+      ? transaction.delta.next_chapter_commitments
+      : state.context.next_chapter_commitments;
+  nextState.context = {
+    ...nextContext,
+    recent_chapters: recent,
+    next_chapter_commitments: nextCommitments,
+  };
+  return normalizeState(nextState);
+}
+
+
+function normalizeDelta(value, { throughChapter, snapshots, existingCoreNames }) {
+  const delta = asMapping(value, 'delta');
+  requireKnownKeys(
+    delta,
+    new Set([
+      'result', 'character_changes', 'foreshadow_changes', 'timeline_events', 'constraints',
+      'next_chapter_commitments', 'retired_context_items', 'retired_characters',
+    ]),
+    'delta'
+  );
+  const retiredCharacters = asList(delta.retired_characters ?? [], 'delta.retired_characters').map((name, idx) =>
+    safeFileComponent(name, `delta.retired_characters[${idx}]`)
+  );
+  const retiredKeys = retiredCharacters.map(portableNameKey);
+  requireCondition(
+    retiredKeys.length === new Set(retiredKeys).size,
+    'delta.retired_characters contains duplicate characters'
+  );
+  const retiring = new Set(retiredKeys);
+  const characterChanges = [];
+  const rawChanges = asList(delta.character_changes ?? [], 'delta.character_changes');
+  for (let index = 0; index < rawChanges.length; index += 1) {
+    const change = asMapping(rawChanges[index], `delta.character_changes[${index}]`);
+    requireKnownKeys(change, new Set(['name', 'change']), `delta.character_changes[${index}]`);
+    const name = safeFileComponent(change.name, `delta.character_changes[${index}].name`);
+    const existing = existingCoreNames.get(portableNameKey(name));
+    const isCore = Object.prototype.hasOwnProperty.call(snapshots, name) || existing !== undefined;
+    requireCondition(
+      !isCore || Object.prototype.hasOwnProperty.call(snapshots, name) || retiring.has(portableNameKey(name)),
+      `core character ${name} changed but has no current snapshot: 把 draft 输出 current_snapshots` +
+        `（或 snapshot_files 里的 ${name}.json）中「${name}」的快照整份改成本章结束时的状态，放进 character_snapshots`
+    );
+    characterChanges.push({
+      name,
+      change: cleanText(change.change, `delta.character_changes[${index}].change`, { maxBytes: 360 }),
+    });
+  }
+  const charKeys = characterChanges.map((item) => portableNameKey(item.name));
+  requireCondition(
+    charKeys.length === new Set(charKeys).size,
+    'delta.character_changes contains duplicate characters'
+  );
+  const foreshadowChanges = asList(delta.foreshadow_changes ?? [], 'delta.foreshadow_changes').map((raw, idx) =>
+    normalizeForeshadowChange(raw, `delta.foreshadow_changes[${idx}]`, { allowDelete: true, throughChapter })
+  );
+  const timelineEvents = asList(delta.timeline_events ?? [], 'delta.timeline_events').map((raw, idx) =>
+    normalizeTimelineChange(raw, `delta.timeline_events[${idx}]`, { allowDelete: true, throughChapter })
+  );
+  requireCondition(
+    new Set(foreshadowChanges.map((item) => item.id)).size === foreshadowChanges.length,
+    'delta.foreshadow_changes contains duplicate IDs'
+  );
+  requireCondition(
+    new Set(timelineEvents.map((item) => item.id)).size === timelineEvents.length,
+    'delta.timeline_events contains duplicate IDs'
+  );
+  const changedNames = new Set(characterChanges.map((item) => item.name));
+  requireCondition(
+    Object.keys(snapshots).every((name) => changedNames.has(name)),
+    'character_snapshots must contain exactly the core characters changed by this transaction'
+  );
+  return {
+    result: cleanText(delta.result, 'delta.result', { maxBytes: 480 }),
+    character_changes: characterChanges,
+    foreshadow_changes: foreshadowChanges,
+    timeline_events: timelineEvents,
+    constraints: cleanStringList(delta.constraints ?? [], 'delta.constraints', { maximum: 6 }),
+    next_chapter_commitments: cleanStringList(delta.next_chapter_commitments ?? [], 'delta.next_chapter_commitments', {
+      maximum: 5,
+    }),
+    retired_context_items: cleanStringList(delta.retired_context_items ?? [], 'delta.retired_context_items', {
+      maximum: 11,
+    }),
+    retired_characters: retiredCharacters,
+  };
+}
+
+
+function normalizeTransaction(project, state, document, { allowGap = false, warningsOut = null } = {}) {
+  beginSoftWarnings();
+  let transaction;
+  let warnings;
+  try {
+    transaction = _normalizeTransaction(project, state, document, { allowGap });
+  } finally {
+    warnings = takeSoftWarnings();
+  }
+  if (warningsOut) warningsOut.push(...warnings);
+  return transaction;
+}
+
+
+function padChapter(chapter) {
+  const s = String(chapter);
+  return s.padStart(Math.max(3, s.length), '0');
+}
+
+
+function parseChapterRecord(filePath) {
+  let text;
+  try {
+    ({ text } = wordcountCore.readUtf8Strict(filePath));
+  } catch {
+    return null;
+  }
+  const record = {
+    title: '',
+    result: '',
+    next_chapter_commitments: [],
+    character_changes: [],
+    foreshadow_changes: [],
+    timeline_events: [],
+    constraints: [],
+    retired: [],
+  };
+  let section = null;
+  let inCommitments = false;
+  for (const line of text.replace(/\r\n/g, '\n').split('\n')) {
+    const heading = /^# 第\d+章 · (.+)$/.exec(line);
+    if (heading && !record.title) {
+      record.title = heading[1].trim();
+      continue;
+    }
+    if (line.startsWith('## ')) {
+      section = RECORD_SECTIONS[line.slice(3).trim()] || null;
+      inCommitments = false;
+      continue;
+    }
+    if (inCommitments && line.startsWith('  - ')) {
+      record.next_chapter_commitments.push(line.slice(4));
+      continue;
+    }
+    inCommitments = false;
+    if (!line.startsWith('- ')) continue;
+    const item = line.slice(2);
+    if (section === null) {
+      if (item.startsWith('结果：')) {
+        record.result = item.slice('结果：'.length);
+      } else if (item.startsWith('下一章承诺：')) {
+        const value = item.slice('下一章承诺：'.length);
+        inCommitments = value === '';
+        record.next_chapter_commitments = value === '无' || value === '' ? [] : value.split('；');
+      }
+      continue;
+    }
+    if (item === '无' && section !== 'retired') continue;
+    record[section].push(item);
+  }
+  return record;
+}
+
+
+function prepareDraftSnapshots(project, chapter, allCharacters, activeNames) {
+  const snapshotsDir = path.join(chapterWorkDir(project, chapter), 'snapshots');
+  const expectedFiles = new Set(Object.keys(allCharacters).map((name) => `${name}.json`));
+  if (isDir(snapshotsDir)) {
+    for (const entry of fs.readdirSync(snapshotsDir)) {
+      if (entry.endsWith('.json') && !expectedFiles.has(entry)) {
+        fs.unlinkSync(path.join(snapshotsDir, entry));
+      }
+    }
+    if (Object.keys(allCharacters).length === 0) {
+      try {
+        fs.rmdirSync(snapshotsDir);
+      } catch {
+        // ignore
+      }
+    }
+  }
+  const snapshotFiles = {};
+  for (const [name, snap] of Object.entries(allCharacters)) {
+    const target = path.join(snapshotsDir, `${name}.json`);
+    writeIfChanged(target, jsonPayload(snap));
+    snapshotFiles[name] = target;
+  }
+  const inline = {};
+  const omitted = [];
+  let usedBytes = 2;
+  for (const name of [...new Set(activeNames)]) {
+    if (!Object.prototype.hasOwnProperty.call(allCharacters, name)) continue;
+    const entryBytes = byteSize(JSON.stringify({ [name]: allCharacters[name] }));
+    if (usedBytes + entryBytes <= DRAFT_INLINE_SNAPSHOTS_MAX_BYTES) {
+      inline[name] = allCharacters[name];
+      usedBytes += entryBytes;
+    } else {
+      omitted.push(name);
+    }
+  }
+  return { inline, snapshotFiles, omitted };
+}
+
+
+function rebuildStaleDraft(document, existing, append, currentCharacters = []) {
+  const items = (value) => (Array.isArray(value) ? value.filter((item) => typeof item === 'string') : []);
+  const norm = (item) => item.replace(/\|/g, '｜').trim().replace(/\s+/g, ' ');
+  const notes = [
+    `修订号已变：context 按当前状态重建，本章已填的 delta${append ? '、新增与退役的约束、结尾位置' : ''}已合并`,
+  ];
+  for (const key of ['delta', 'character_snapshots', 'faction_snapshots', 'world_snapshots']) {
+    if (isPlainObject(existing[key])) {
+      document[key] = existing[key];
+    }
+  }
+  if (existing.chapter_title) {
+    document.chapter_title = existing.chapter_title;
+  }
+  const oldContext = isPlainObject(existing.context) ? existing.context : {};
+  const delta = isPlainObject(document.delta) ? document.delta : {};
+  const context = document.context;
+  const retired = new Set(items(delta.retired_context_items).map(norm));
+  const leftOut = [];
+  for (const key of ['long_term_constraints', 'continuity_risks']) {
+    const current = new Set(context[key].map(norm));
+    const extra = [];
+    for (const item of items(oldContext[key])) {
+      const k = norm(item);
+      if (!current.has(k)) {
+        current.add(k);
+        extra.push(item);
+      }
+    }
+    if (append) {
+      context[key] = [...context[key].filter((item) => !retired.has(norm(item))), ...extra];
+    } else {
+      context[key] = context[key].filter((item) => !retired.has(norm(item)));
+      leftOut.push(...extra);
+    }
+  }
+  const snapshots = isPlainObject(document.character_snapshots) ? document.character_snapshots : {};
+  let names = context.active_character_names;
+  for (const name of items(oldContext.active_character_names)) {
+    if (names.includes(name)) continue;
+    if (append && Object.prototype.hasOwnProperty.call(snapshots, name)) {
+      names.push(name);
+    } else {
+      leftOut.push(`在场角色 ${name}`);
+    }
+  }
+  const retiredChars = new Set(items(delta.retired_characters));
+  names = names.filter((name) => !retiredChars.has(name));
+  context.active_character_names = names;
+  const known = new Set(currentCharacters);
+  for (const name of Object.keys(snapshots)) {
+    if (!known.has(name) && !names.includes(name)) {
+      delete snapshots[name];
+      leftOut.push(`角色快照 ${name}`);
+    }
+  }
+  if (leftOut.length) {
+    notes.push(
+      '草稿里有、当前状态没有的条目没有自动带回（可能已被别的提交退役），本章确实需要就加回：' + leftOut.join('；')
+    );
+  }
+  const oldPosition = isPlainObject(oldContext.position) ? oldContext.position : {};
+  const position = context.position;
+  if (append) {
+    for (const key of ['story_time', 'scene']) {
+      if (typeof oldPosition[key] === 'string' && oldPosition[key].trim()) {
+        position[key] = oldPosition[key];
+      }
+    }
+  }
+  const differs = [];
+  for (const key of ['volume', 'volume_start_chapter']) {
+    if (Object.prototype.hasOwnProperty.call(oldPosition, key) && oldPosition[key] !== position[key]) {
+      differs.push(`${key}：草稿写的是「${oldPosition[key]}」，当前状态是「${position[key]}」`);
+    }
+  }
+  if (differs.length) {
+    notes.push(`卷信息与当前状态不同，已取当前状态，本章确实换卷就改回（${differs.join('；')}）`);
+  }
+  const snapNames = Object.keys(snapshots);
+  if (snapNames.length) {
+    notes.push(`带过来的角色快照（${snapNames.join('、')}）可能被中间的提交改过，逐个对照 current_snapshots 或 snapshot_files 重核`);
+  }
+  return notes.join('；');
+}
+
+
+function recordPrefill(state, record) {
+  const notes = [];
+  const changes = [];
+  for (const line of record.character_changes) {
+    const idx1 = line.indexOf('｜');
+    if (idx1 < 0) continue;
+    const idx2 = line.indexOf('｜', idx1 + 1);
+    if (idx2 < 0) continue;
+    changes.push({ name: line.slice(0, idx1), change: line.slice(idx2 + 1) });
+  }
+  const snapshots = {};
+  for (const item of changes) {
+    if (Object.prototype.hasOwnProperty.call(state.characters, item.name)) {
+      snapshots[item.name] = deepClone(state.characters[item.name]);
+    }
+  }
+
+  const rows = (lines, current, label) => {
+    const prefilled = [];
+    for (const line of lines) {
+      const parts = line.split('｜');
+      const identifier = parts[0];
+      if (parts.length > 1 && parts[1] === '删除当前登记') {
+        if (Object.prototype.hasOwnProperty.call(current, identifier)) {
+          notes.push(`${label} ${identifier} 本章删过、后来又登记了，没有预填删除，确需删除自行加回`);
+        } else {
+          prefilled.push({ action: 'delete', id: identifier });
+        }
+      } else if (Object.prototype.hasOwnProperty.call(current, identifier)) {
+        const entry = { action: 'upsert' };
+        for (const [k, v] of Object.entries(current[identifier])) {
+          if (k !== 'updated_chapter' && k !== 'first_recorded_chapter') {
+            entry[k] = deepClone(v);
+          }
+        }
+        prefilled.push(entry);
+      } else {
+        notes.push(`${label} ${identifier} 已在后续章节删除，没有预填`);
+      }
+    }
+    return prefilled;
+  };
+
+  const delta = {
+    result: record.result,
+    character_changes: changes,
+    foreshadow_changes: rows(record.foreshadow_changes, state.foreshadow, '伏笔'),
+    timeline_events: rows(record.timeline_events, state.timeline, '时间线事件'),
+    constraints: [...record.constraints],
+    next_chapter_commitments: [...record.next_chapter_commitments],
+    retired_context_items: [],
+  };
+  return { delta, snapshots, notes };
+}
+
+
+function recordsDir(tracking) {
+  return pickIn(tracking, ['records', '逐章记录', '逐章記錄']);
+}
+
+
+function recountRevisedChapter(project, chapter, previous, drift) {
+  const resolutions = ['within_user_band'];
+  if (previous.resolution === 'accepted_current_length') {
+    resolutions.push('accepted_current_length');
+  }
+  for (const resolution of resolutions) {
+    try {
+      return wordcountCore.buildProjectWordcountRecord(project, chapter, {
+        resolution,
+        authorRange: previous.author_range ?? null,
+      });
+    } catch (err) {
+      if (err instanceof wordcountCore.WordcountError) continue;
+      throw err;
+    }
+  }
+  throw new TrackingError(`第${chapter}章${drift.join('和')}已改，字数出了作者范围；${RECOUNT_HINT}`);
+}
+
+
+function renderCommitments(commitments) {
+  if (commitments.some((item) => item.includes('；'))) {
+    return ['- 下一章承诺：', ...commitments.map((item) => `  - ${item}`)];
+  }
+  return [`- 下一章承诺：${commitments.join('；') || '无'}`];
+}
+
+
+function renderDelta(chapter, title, delta, coreNames) {
+  const lines = [
+    `# 第${padChapter(chapter)}章 · ${title}`,
+    `- 结果：${delta.result}`,
+    ...renderCommitments(delta.next_chapter_commitments),
+    '',
+    '## 角色变化',
+  ];
+  if (delta.character_changes.length) {
+    for (const item of delta.character_changes) {
+      lines.push(`- ${item.name}｜${coreNames.has(item.name) ? '核心' : '临时'}｜${item.change}`);
+    }
+  } else {
+    lines.push('- 无');
+  }
+  lines.push('', '## 伏笔变化');
+  if (delta.foreshadow_changes.length) {
+    for (const item of delta.foreshadow_changes) {
+      if (item.action === 'delete') {
+        lines.push(`- ${item.id}｜删除当前登记`);
+      } else {
+        const planned = item.planned_resolution_chapter ? `第${item.planned_resolution_chapter}章` : '未定';
+        lines.push(`- ${item.id}｜${item.status}｜${item.summary}｜回收${planned}`);
+      }
+    }
+  } else {
+    lines.push('- 无');
+  }
+  lines.push('', '## 时间与揭示');
+  if (delta.timeline_events.length) {
+    for (const item of delta.timeline_events) {
+      if (item.action === 'delete') {
+        lines.push(`- ${item.id}｜删除当前登记`);
+      } else {
+        lines.push(
+          `- ${item.id}｜${item.story_time}｜事实：${item.objective_fact}｜` +
+            `读者：${item.reader_belief}｜${item.reveal_status}`
+        );
+      }
+    }
+  } else {
+    lines.push('- 无');
+  }
+  lines.push('', '## 连贯性约束');
+  if (delta.constraints.length) {
+    for (const item of delta.constraints) lines.push(`- ${item}`);
+  } else {
+    lines.push('- 无');
+  }
+  const retired = [
+    ...(delta.retired_context_items || []),
+    ...(delta.retired_characters || []).map((name) => `角色状态：${name}`),
+  ];
+  if (retired.length) {
+    lines.push('', '## 本章退役登记');
+    for (const item of retired) lines.push(`- ${item}`);
+  }
+  const payload = `${lines.join('\n')}\n`;
+  const size = byteSize(payload);
+  if (size > VIEW_HARD_CAP_BYTES) {
+    const longest = lines
+      .filter((line) => line.startsWith('- '))
+      .sort((a, b) => charLen(b) - charLen(a))
+      .slice(0, 3);
+    const chars = charLen(payload);
+    const allowed = Math.floor((VIEW_HARD_CAP_BYTES * chars) / size);
+    const summary = longest
+      .map((line) => `${Array.from(line).slice(2, 18).join('')}…（${charLen(line) - 2} 字）`)
+      .join('；');
+    throw new TrackingError(
+      `chapter delta (${size} bytes) exceeds hard cap of ${VIEW_HARD_CAP_BYTES} bytes（逐章记录现 ${chars} 字，` +
+        `安全上限约 ${allowed} 字，至少压缩 ${chars - allowed} 字；最长几项：${summary}）`
+    );
+  }
+  return payload;
+}
+
+
+function requireNoRetiredTrackingPaths(tracking) {
+  const found = findRetiredTrackingPaths(tracking);
+  requireCondition(found.length === 0, `retired tracking files are not supported: ${found.join(', ')}`);
+}
+
+
+function resolveViewPath(tracking, relative) {
+  const direct = path.join(tracking, relative);
+  if (exists(direct)) return direct;
+  for (const legacy of VIEW_LEGACY[relative] || []) {
+    const candidate = path.join(tracking, legacy);
+    if (exists(candidate)) return candidate;
+  }
+  if (relative.startsWith('characters/')) {
+    const legacy = path.join(tracking, '角色状态', path.basename(relative));
+    if (exists(legacy)) return legacy;
+  }
+  return direct;
+}
+
+function sleepMs(ms) {
+  Atomics.wait(_SLEEP_ARR, 0, 0, ms);
+}
+
+
+function warnEmptiedRecord(chapter, previous, delta, warningsOut = null) {
+  const labels = {
+    character_changes: '角色变化',
+    foreshadow_changes: '伏笔变化',
+    timeline_events: '时间与揭示',
+    constraints: '连贯性约束',
+    next_chapter_commitments: '下一章承诺',
+  };
+  const emptied = [];
+  for (const [key, label] of Object.entries(labels)) {
+    if (previous[key] && previous[key].length && (!delta[key] || !delta[key].length)) {
+      emptied.push(`${label}（原有 ${previous[key].length} 项）`);
+    }
+  }
+  if (emptied.length) {
+    emitWarning(
+      `第${chapter}章修订把逐章记录的 ${emptied.join('、')}` +
+        ' 清空了；修订的 delta 是本章完整记录，不是只写改动。不是有意删除就用 draft 重新预填后再提交。',
+      warningsOut
+    );
+  }
+}
+
+
+function warnEmptiedSnapshots(previousCharacters, updatedSnapshots, warningsOut = null) {
+  const labels = {
+    abilities_resources: '能力与资源',
+    relationships: '关键关系',
+    beliefs: '已知信息',
+  };
+  for (const [name, updated] of Object.entries(updatedSnapshots)) {
+    const previous = previousCharacters[name];
+    if (!previous) continue;
+    const emptied = [];
+    for (const [key, label] of Object.entries(labels)) {
+      if (previous[key] && previous[key].length && (!updated[key] || !updated[key].length)) {
+        emptied.push(`${label}（原有 ${previous[key].length} 项）`);
+      }
+    }
+    if (emptied.length) {
+      emitWarning(
+        `角色快照「${name}」把 ${emptied.join('、')}` +
+          ' 清空成了空列表；character_snapshots 提交的是角色完整当前状态，不是只写本章新增。' +
+          '若非有意清空，请从 draft 的 snapshot_files 读回完整快照修改后重提。',
+        warningsOut
+      );
+    }
+  }
+}
+
+
+function warnSizes(views, deltaPayload = null, warningsOut = null) {
+  if (deltaPayload !== null) {
+    const deltaSize = byteSize(deltaPayload);
+    if (deltaSize > DELTA_MAX_BYTES) {
+      emitWarning(
+        `chapter delta is ${deltaSize} bytes; target is <= ${DELTA_TARGET_BYTES} bytes（约 682 字），recommended cap is <= ${DELTA_MAX_BYTES} bytes（约 1194 字，不影响本次提交，建议后续精简；多角色高潮章压缩顺序：先压已退场配角与已结算伏笔，保留在场核心变化）`,
+        warningsOut
+      );
+    } else if (deltaSize > DELTA_TARGET_BYTES) {
+      emitWarning(
+        `chapter delta is ${deltaSize} bytes; target is <= ${DELTA_TARGET_BYTES} bytes（约 682 字，软上限 ${DELTA_MAX_BYTES} 字节 / 约 1194 字；多角色高潮章压缩顺序：先压已退场配角与已结算伏笔，保留在场核心变化）`,
+        warningsOut
+      );
+    }
+  }
+  const contextSize = byteSize(views['context.md']);
+  if (contextSize > CONTEXT_MAX_BYTES) {
+    emitWarning(
+      `hot context is ${contextSize} bytes; recommended cap is <= ${CONTEXT_MAX_BYTES} bytes（不影响本次提交，建议精简活跃角色或状态行）`,
+      warningsOut
+    );
+  } else if (contextSize > CONTEXT_TARGET_BYTES) {
+    emitWarning(`hot context is ${contextSize} bytes; target is <= ${CONTEXT_TARGET_BYTES}`, warningsOut);
+  }
+  for (const [relative, payload] of Object.entries(views)) {
+    if (!relative.startsWith('characters/')) continue;
+    const size = byteSize(payload);
+    if (size > SNAPSHOT_TARGET_BYTES) {
+      const chars = charLen(payload);
+      const targetChars = Math.max(1, Math.floor((SNAPSHOT_TARGET_BYTES * chars) / size));
+      const stem = path.basename(relative, '.md');
+      emitWarning(
+        `character snapshot ${stem} is ${size} bytes; target is <= ${SNAPSHOT_TARGET_BYTES}` +
+          `（现 ${chars} 字，建议目标约 ${targetChars} 字；不影响本次提交，` +
+          '后续更新时可将已了结事项或已被新状态取代的旧阶段归并为当前值）',
+        warningsOut
+      );
+    }
+  }
+}
+
+
+function withProjectWriteLock(project, fn, { timeoutSeconds = 10.0 } = {}) {
+  const tracking = trackingRoot(project);
+  fs.mkdirSync(tracking, { recursive: true });
+  const lockPath = path.join(tracking, '.tracking-commit.lock');
+  const deadline = performance.now() + timeoutSeconds * 1000;
+  let fd = null;
+  while (fd === null) {
+    try {
+      fd = fs.openSync(lockPath, fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_WRONLY, 0o644);
+    } catch (err) {
+      if (err && err.code === 'EEXIST') {
+        if (performance.now() >= deadline) {
+          throw new TrackingError(
+            'tracking commit lock is busy or stale; retry, or remove tracking/.tracking-commit.lock after confirming no commit is running'
+          );
+        }
+        sleepMs(50);
+        continue;
+      }
+      throw err;
+    }
+  }
+  try {
+    fs.writeSync(fd, Buffer.from(`pid=${process.pid}\n`, 'ascii'));
+    fs.fsyncSync(fd);
+    return fn();
+  } finally {
+    try {
+      fs.closeSync(fd);
+    } catch {
+      // ignore
+    }
+    try {
+      fs.unlinkSync(lockPath);
+    } catch (err) {
+      if (!err || err.code !== 'ENOENT') {
+        // ignore
+      }
+    }
+  }
+}
+
+
+function writeViews(tracking, views) {
+  writeIfChanged(path.join(tracking, 'context.md'), views['context.md']);
+  for (const relative of Object.keys(views).filter((p) => p !== 'context.md').sort()) {
+    writeIfChanged(path.join(tracking, relative), views[relative]);
+  }
+  const expectedCharFiles = new Set(
+    Object.keys(views)
+      .filter((rel) => rel.startsWith('characters/'))
+      .map((rel) => path.basename(rel))
+  );
+  const charDir = charactersDir(tracking);
+  fs.mkdirSync(charDir, { recursive: true });
+  for (const name of fs.readdirSync(charDir)) {
+    if ((name.endsWith('.md') || name.endsWith('.json')) && !expectedCharFiles.has(name)) {
+      fs.unlinkSync(path.join(charDir, name));
+    }
+  }
+  for (const sub of ['foreshadow', 'timeline', 'factions', 'world']) {
+    const dirPath = path.join(tracking, sub);
+    fs.mkdirSync(dirPath, { recursive: true });
+    const expected = new Set(Object.keys(views)
+      .filter((relative) => relative.startsWith(`${sub}/`))
+      .map((relative) => path.basename(relative)));
+    for (const name of fs.readdirSync(dirPath)) {
+      if (name.endsWith('.json') && !expected.has(name)) fs.unlinkSync(path.join(dirPath, name));
+    }
+  }
+}
+
+module.exports = { _normalizeTransaction, applyTransaction, applyTransactionLocked, chapterRecordName, chapterWorkDir, checkProject, checkpointRecord, deltaPath, draftTransaction, emit, emitWarning, findRetiredTrackingPaths, isDir, mergeTransaction, normalizeDelta, normalizeTransaction, padChapter, parseChapterRecord, prepareDraftSnapshots, rebuildStaleDraft, recordPrefill, recordsDir, recountRevisedChapter, renderCommitments, renderDelta, requireNoRetiredTrackingPaths, resolveViewPath, sleepMs, warnEmptiedRecord, warnEmptiedSnapshots, warnSizes, withProjectWriteLock, writeViews };

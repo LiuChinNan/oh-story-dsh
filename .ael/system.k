@@ -851,11 +851,11 @@ impl.Bind(ref.component("shared_craft_scripts").operation("lint_book")) {
 }
 
 impl.Bind(ref.component("shared_craft_scripts").operation("commit_tracking_transaction")) {
-    code = [impl.symbol("applyTransaction", file = "packages/knowledge/oh-story/shared/scripts/tracking_commit.js")]
+    code = [impl.symbol("applyTransaction", file = "packages/knowledge/oh-story/shared/scripts/tracking-transaction.js")]
 }
 
 impl.Bind(ref.component("shared_craft_scripts").operation("check_tracking_project")) {
-    code = [impl.symbol("checkProject", file = "packages/knowledge/oh-story/shared/scripts/tracking_commit.js")]
+    code = [impl.symbol("checkProject", file = "packages/knowledge/oh-story/shared/scripts/tracking-transaction.js")]
 }
 
 impl.Bind(ref.component("shared_craft_scripts").operation("write_atomic")) {

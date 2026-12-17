@@ -402,6 +402,14 @@
         "story-long-write",
         "story-review"
       ]
+    },
+    {
+      "file": "scripts/tracking-transaction.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review"
+      ]
     }
   ]
 }
