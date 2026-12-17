@@ -716,6 +716,22 @@ describe("tracking views", () => {
     assert.equal(byTarget["tracking-event:E002"].value.objective_fact, "密信被燒");
     assert.equal(byTarget["tracking-promise:F002"].value.summary, "遺書");
   }));
+
+  it("projects faction and world entry files", () => withBook((book) => {
+    write(book, "tracking/_tracking-state.json", "{}\n");
+    write(book, "tracking/factions/kendo.json", JSON.stringify({
+      schema_version: 1, kind: "tracking-faction", id: "kendo", origin: "tracking-commit",
+      sections: { influence: 42, stance: ["對學生會：公開敵對"] },
+    }) + "\n");
+    write(book, "tracking/world/main.json", JSON.stringify({
+      schema_version: 1, kind: "tracking-world", id: "main", origin: "tracking-commit",
+      sections: { facts: [{ id: "W1", statement: "魔法存在", reveal_status: "已揭示" }] },
+    }) + "\n");
+
+    const byTarget = Object.fromEntries(proposals.trackingViews(book).map((entry) => [proposals.formatTarget(entry.target), entry]));
+    assert.equal(byTarget["tracking-faction:kendo"].value.influence, 42);
+    assert.equal(byTarget["tracking-world:main"].value.facts[0].id, "W1");
+  }));
 });
 
 describe("node decisions", () => {

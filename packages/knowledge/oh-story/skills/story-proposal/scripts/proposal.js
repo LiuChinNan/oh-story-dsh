@@ -883,8 +883,7 @@ function trackingViews(book, options = {}) {
 
 
   const snapshots = isObject(ledger.character_snapshots) ? ledger.character_snapshots
-    : isObject(ledger.characters) ? ledger.characters : {};
-  const entryFiles = characterEntryFiles(layout);
+    : isObject(ledger.characters) ? ledger.characters : {};  const entryFiles = characterEntryFiles(layout);
   const names = [...new Set([...Object.keys(snapshots), ...entryFiles.keys()])]
     .sort((left, right) => left.localeCompare(right));
   for (const name of names) {
@@ -926,6 +925,12 @@ function trackingViews(book, options = {}) {
       push('tracking-relation', name + '/' + numbered('R', index), { owner: name, summary: relation },
         'character_snapshots.' + name + '.relationships[' + index + ']');
     });
+  }
+
+  for (const [sub, kind] of [['factions', 'tracking-faction'], ['world', 'tracking-world']]) {
+    for (const [id, item] of trackingEntryFiles(layout, sub)) {
+      push(kind, id, item.sections, item.source);
+    }
   }
 
   const personalDir = path.join(layout.dir('tracking'), 'personal');
