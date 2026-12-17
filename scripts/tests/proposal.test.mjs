@@ -4,6 +4,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { execPath } from "node:process";
+import { spawnSync } from "node:child_process";
 import { describe, it } from "node:test";
 
 const require = createRequire(import.meta.url);
@@ -828,5 +830,13 @@ describe("cli", () => {
     assert.equal(proposals.main(["accept", "--book", book, "--id", id, "--all"]), 0);
     assert.equal(JSON.parse(readFileSync(join(book, "settings/synopsis.json"), "utf8")).sections.notes.text, "梗概\n");
     assert.equal(proposals.main(["nope"]), 2);
+  }));
+
+  it("emits a JSON envelope for views", () => withBook((book) => {
+    write(book, "tracking/_tracking-state.json", "{}\n");
+    const result = spawnSync(execPath, [join(scripts, "proposal.js"), "views", "--book", book, "--json"], { encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    const payload = JSON.parse(result.stdout);
+    assert.equal(payload.schema, "story-proposal/v1");
   }));
 });

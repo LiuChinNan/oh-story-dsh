@@ -956,7 +956,7 @@ function trackingViews(book, options = {}) {
 // ---------------------------------------------------------------------------
 
 function jsonLine(payload) {
-  assertSchema({ $ref: '#/$defs/Envelope' }, payload, 'proposal 輸出', RECORD_SCHEMA);
+  assertSchema({ $ref: '#/$defs/Proposal.ProposalEnvelope' }, payload, 'proposal 輸出', RECORD_SCHEMA);
   process.stdout.write(JSON.stringify(payload, null, 2) + '\n');
 }
 
