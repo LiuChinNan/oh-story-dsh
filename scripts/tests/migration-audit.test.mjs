@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -66,6 +66,9 @@ describe("migration audit", () => {
   it("ignores derived tracking views when the ledger owns them", () => withBook((book) => {
     mkdirSync(join(book, "tracking"), { recursive: true });
     copyFileSync(join(BOOK, "tracking/_tracking-state.json"), join(book, "tracking/_tracking-state.json"));
+    for (const sub of ["characters", "foreshadow", "timeline"]) {
+      cpSync(join(BOOK, "tracking", sub), join(book, "tracking", sub), { recursive: true });
+    }
     write(book, "tracking/foreshadow.md", "視圖\n");
     write(book, "tracking/records/ch-001.md", "記錄\n");
 

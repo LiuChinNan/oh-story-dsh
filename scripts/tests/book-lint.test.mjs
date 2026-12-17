@@ -161,14 +161,14 @@ describe("book-lint", () => {
     assert.ok(rulesOf(report).includes("J003"));
   }));
 
-  it("J004 reports a wrong collection type", () => withBook((book) => {
+  it("J001 reports the legacy living-state collection keys", () => withBook((book) => {
     cleanBook(book);
     writeJson(book, "tracking/_tracking-state.json", {
       schema_version: 4, book_title: "書", last_committed_chapter: 0, imported_through_chapter: 0,
       state_revision: 0, characters: [], foreshadow: {}, timeline: {},
       context: { position: { volume: "卷一", volume_start_chapter: 1, story_time: "日", scene: "場" }, long_term_constraints: [], active_character_names: [], continuity_risks: [] },
     });
-    assert.ok(rulesOf(runJson(book, ["--rules", "J004"]).report).includes("J004"));
+    assert.ok(rulesOf(runJson(book, ["--rules", "J001"]).report).includes("J001"));
   }));
 
   it("J005 reports an invalid config enum", () => withBook((book) => {

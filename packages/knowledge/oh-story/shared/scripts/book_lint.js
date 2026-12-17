@@ -448,7 +448,7 @@ const TRACKING_ROOT_REQUIRED = [
 ];
 // Living state may stay in the ledger (legacy) or live in per-entry files.
 const TRACKING_ROOT_ALLOWED = new Set([
-  ...TRACKING_ROOT_REQUIRED, 'characters', 'foreshadow', 'timeline', 'wordcount_records', 'skipped_chapters',
+  ...TRACKING_ROOT_REQUIRED, 'wordcount_records', 'skipped_chapters', 'manifest',
 ]);
 const CONTEXT_REQUIRED = ['position', 'long_term_constraints', 'active_character_names', 'continuity_risks'];
 const CONTEXT_ALLOWED = new Set([...CONTEXT_REQUIRED, 'recent_chapters', 'next_chapter_commitments']);
@@ -499,16 +499,6 @@ function checkTrackingState(root, statePath, findings) {
     }
   }
 
-  for (const key of ['characters', 'foreshadow', 'timeline']) {
-    const value = state[key];
-    if (value === undefined) continue;
-    if (!isPlainObject(value)) {
-      findings.add('J004', 'error', rel(root, statePath), `${key} 必須是物件`);
-      continue;
-    }
-    const bad = Object.entries(value).filter(([, item]) => !isPlainObject(item)).map(([name]) => name);
-    if (bad.length) findings.add('J004', 'error', rel(root, statePath), `${key} 的條目必須是物件：${bad.slice(0, 6).join('、')}`, { entries: bad });
-  }
   if (state.wordcount_records !== undefined && !isPlainObject(state.wordcount_records)) {
     findings.add('J004', 'error', rel(root, statePath), 'wordcount_records 必須是物件');
   }

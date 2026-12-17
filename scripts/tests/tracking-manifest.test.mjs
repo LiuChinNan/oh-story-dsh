@@ -83,12 +83,13 @@ describe("tracking checkpoint manifest", () => {
     assert.equal(trackingCommit.loadState(book).characters.新角色, undefined);
   }));
 
-  it("falls back to the origin marker when the checkpoint has no manifest", () => withBook((book) => {
+  it("refuses a checkpoint without a manifest but keeps the origin path for migration", () => withBook((book) => {
     trackingCommit.initialize(book, initDocument());
     const checkpoint = checkpointOf(book);
     delete checkpoint.manifest;
     writeCheckpoint(book, checkpoint);
-    assert.deepEqual(trackingCommit.loadState(book).characters.林晚.beliefs, ["知道 A"]);
+    assert.throws(() => trackingCommit.loadState(book), /no manifest/);
+    assert.deepEqual(trackingCommit.loadState(book, { allowLegacy: true }).characters.林晚.beliefs, ["知道 A"]);
   }));
 
   it("tolerates a missing committed file instead of failing the load", () => withBook((book) => {

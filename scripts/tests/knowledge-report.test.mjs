@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { execPath } from "node:process";
 import { spawnSync } from "node:child_process";
 import { describe, it } from "node:test";
@@ -11,6 +12,25 @@ const SCRIPT = resolve("packages/knowledge/oh-story/skills/story-long-write/scri
 function run(args, cwd) {
   return spawnSync(execPath, [SCRIPT, ...args], { cwd, encoding: "utf8" });
 }
+
+/** Commit the listed entry files in the checkpoint manifest, as the writer does. */
+function commitManifest(book, relatives, kindOf) {
+  const file = join(book, "tracking/_tracking-state.json");
+  const ledger = JSON.parse(readFileSync(file, "utf8"));
+  ledger.manifest = [...relatives].sort().map((relative) => {
+    const bytes = readFileSync(join(book, "tracking", relative));
+    return {
+      path: relative,
+      kind: kindOf(relative),
+      id: basename(relative, ".json"),
+      sha256: createHash("sha256").update(bytes).digest("hex"),
+    };
+  });
+  writeFileSync(file, JSON.stringify(ledger, null, 2) + "\n");
+}
+
+const entryKind = (relative) => relative.startsWith("characters/") ? "tracking-character"
+  : relative.startsWith("timeline/") ? "tracking-event" : "tracking-promise";
 
 function write(book, rel, text) {
   const file = join(book, rel);
@@ -97,6 +117,7 @@ describe("knowledge report", () => {
     write(book, "tracking/characters/配角.json", JSON.stringify({
       kind: "tracking-character", id: "配角", sections: { beliefs: ["舊遷移"] }
     }) + "\n");
+    commitManifest(book, ["characters/主角.json"], entryKind);
     const { status, report } = reportOf(book, ["--chapter", "3"]);
     assert.equal(status, 0);
     const byId = Object.fromEntries(report.character_knowledge.map((entry) => [entry.character, entry]));
@@ -138,6 +159,7 @@ describe("knowledge report", () => {
       },
     }) + "\n");
 
+    commitManifest(book, ["characters/主角.json", "timeline/T001.json"], entryKind);
     const { status, report } = reportOf(book, ["--chapter", "3"]);
     assert.equal(status, 0);
     assert.deepEqual(report.facts.map((item) => item.fact_id), ["T001"]);

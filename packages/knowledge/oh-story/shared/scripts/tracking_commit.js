@@ -1389,13 +1389,18 @@ function readTrustedEntry(dir, name, expectedSha256) {
  * exact files and digests it committed; without one, only files carrying
  * origin "tracking-commit" are trusted and legacy migration output is not.
  */
-function overlayEntryFiles(project, document) {
+function overlayEntryFiles(project, document, { allowLegacy = false } = {}) {
   const tracking = trackingRoot(project);
   const manifest = Array.isArray(document.manifest)
     ? new Map(document.manifest
       .filter((item) => item && typeof item.path === 'string')
       .map((item) => [item.path, item.sha256]))
     : null;
+  if (manifest === null && !allowLegacy) {
+    throw new TrackingError(
+      'tracking checkpoint has no manifest; run `tracking_commit.js sync-views --apply` to migrate the legacy ledger'
+    );
+  }
   const trusted = (dir, name, relative) => {
     if (manifest !== null && !manifest.has(relative)) return null;
     return readTrustedEntry(dir, name, manifest === null ? undefined : manifest.get(relative));
@@ -1453,11 +1458,16 @@ function overlayEntryFiles(project, document) {
   document.timeline = timeline;
 }
 
-function loadState(project) {
+function loadState(project, { allowLegacy = false } = {}) {
   const filePath = statePath(project);
   requireCondition(exists(filePath), 'tracking state is missing; run init first');
   const document = readJson(filePath);
-  overlayEntryFiles(project, document);
+  if (!Array.isArray(document.manifest) && !allowLegacy) {
+    throw new TrackingError(
+      'tracking checkpoint has no manifest; run `tracking_commit.js sync-views --apply` to migrate the legacy ledger'
+    );
+  }
+  overlayEntryFiles(project, document, { allowLegacy });
   return normalizeState(document);
 }
 
@@ -2036,7 +2046,7 @@ function planViews(tracking, views) {
 /** Rebuild derived views from the ledger; dry-run unless apply is true. */
 function syncViews(project, { apply = false } = {}) {
   const tracking = trackingRoot(project);
-  const state = loadState(project);
+  const state = loadState(project, { allowLegacy: true });
   const views = renderViews(state);
   const rows = planViews(tracking, views);
   if (apply) {
@@ -3052,6 +3062,7 @@ module.exports = {
   applyTransaction,
   checkProject,
   draftTransaction,
+  entryManifest,
   ledgerPayload,
   main,
   overlayEntryFiles,

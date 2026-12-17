@@ -39,21 +39,23 @@ describe("tracking checkpoint schema", () => {
     assert.deepEqual(check(positionOnly()), []);
   });
 
-  it("still passes a legacy ledger that carries characters, foreshadow and timeline", () => {
+  it("passes a checkpoint that carries the entry manifest", () => {
+    const document = positionOnly();
+    document.manifest = [{
+      path: "characters/林晚.json", kind: "tracking-character", id: "林晚", sha256: "a".repeat(64)
+    }];
+    assert.deepEqual(check(document), []);
+  });
+
+  it("rejects the legacy living-state maps now owned by entry files", () => {
     const legacy = positionOnly();
-    legacy.characters = {
-      林晚: {
-        identity: "劍客", location: "書房", goal: "找劍", state: "清醒",
-        abilities_resources: [], relationships: [], beliefs: ["知道 A"], open_threads: []
-      }
-    };
-    legacy.foreshadow = {
-      "p-1": { id: "p-1", summary: "斷劍的來歷", planted_chapter: 1, status: "pending", updated_chapter: 3 }
-    };
-    legacy.timeline = {
-      "e-1": { id: "e-1", story_time: "第一天", objective_fact: "劍斷了", first_recorded_chapter: 1, updated_chapter: 3 }
-    };
-    assert.deepEqual(check(legacy), []);
+    legacy.characters = { 林晚: { identity: "劍客", beliefs: ["知道 A"] } };
+    legacy.foreshadow = { "p-1": { id: "p-1", summary: "斷劍的來歷" } };
+    legacy.timeline = { "e-1": { id: "e-1", objective_fact: "劍斷了" } };
+    const errors = check(legacy);
+    assert.deepEqual(errors.map((error) => error.split(":")[0]).sort(), [
+      "$.characters", "$.foreshadow", "$.timeline"
+    ]);
   });
 
   it("fails a ledger without context", () => {

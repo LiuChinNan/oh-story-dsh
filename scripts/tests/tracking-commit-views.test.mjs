@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
@@ -13,6 +14,15 @@ const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/j
 const trackingProject = require(resolve("packages/knowledge/oh-story/skills/story-proposal/scripts/tracking_project.js"));
 
 const BOOK = resolve("scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网");
+
+/** A real book: the checkpoint plus every living-state entry it commits. */
+function copyTracking(book) {
+  mkdirSync(join(book, "tracking"), { recursive: true });
+  copyFileSync(join(BOOK, "tracking/_tracking-state.json"), join(book, "tracking/_tracking-state.json"));
+  for (const sub of ["characters", "foreshadow", "timeline"]) {
+    cpSync(join(BOOK, "tracking", sub), join(book, "tracking", sub), { recursive: true });
+  }
+}
 const CHARACTER_SCHEMA = JSON.parse(readFileSync(
   resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-character.schema.json"), "utf8"));
 const CORE_SCHEMA = JSON.parse(readFileSync(
@@ -63,28 +73,38 @@ describe("tracking commit views", () => {
     assert.deepEqual(offending, [], `holder_ids／hidden_from_ids 必須是 16 位十六進位 x-tag，找到：${offending.join(", ")}`);
   });
 
-  it("trusts only entry files the commit writer produced", () => {
+  it("trusts only entry files the checkpoint manifest committed", () => {
     const book = mkdtempSync(join(tmpdir(), "tracking-commit-"));
+    const checkpointPath = join(book, "tracking/_tracking-state.json");
     try {
-      mkdirSync(join(book, "tracking/characters"), { recursive: true });
-      copyFileSync(join(BOOK, "tracking/_tracking-state.json"), join(book, "tracking/_tracking-state.json"));
+      copyTracking(book);
+      const digest = (text) => createHash("sha256").update(text).digest("hex");
+      const commitDigest = (relative, text) => {
+        const checkpoint = JSON.parse(readFileSync(checkpointPath, "utf8"));
+        checkpoint.manifest.find((row) => row.path === relative).sha256 = digest(text);
+        writeFileSync(checkpointPath, JSON.stringify(checkpoint, null, 2) + "\n");
+      };
       const state = trackingCommit.loadState(book);
       const name = Object.keys(state.characters).sort()[0];
-      const snapshot = state.characters[name];
-      const document = JSON.parse(trackingCommit.renderViews(state)[`characters/${name}.json`]);
-      assert.equal(document.origin, "tracking-commit");
+      const relative = `characters/${name}.json`;
+      const entry = join(book, "tracking", relative);
+      const document = JSON.parse(trackingCommit.renderViews(state)[relative]);
       document.sections.beliefs = ["條目檔優先"];
-      const entry = join(book, "tracking/characters", `${name}.json`);
-      writeFileSync(entry, JSON.stringify(document, null, 2) + "\n");
+      const modified = JSON.stringify(document, null, 2) + "\n";
+      writeFileSync(entry, modified);
 
+      assert.equal(trackingCommit.loadState(book).characters[name], undefined);
+      commitDigest(relative, modified);
       assert.deepEqual(trackingCommit.loadState(book).characters[name].beliefs, ["條目檔優先"]);
 
       delete document.origin;
-      writeFileSync(entry, JSON.stringify(document, null, 2) + "\n");
-      assert.deepEqual(trackingCommit.loadState(book).characters[name].beliefs, snapshot.beliefs);
+      const withoutOrigin = JSON.stringify(document, null, 2) + "\n";
+      writeFileSync(entry, withoutOrigin);
+      commitDigest(relative, withoutOrigin);
+      assert.deepEqual(trackingCommit.loadState(book).characters[name].beliefs, ["條目檔優先"]);
 
-      document.origin = "tracking-commit";
       writeFileSync(entry, "{broken");
+      commitDigest(relative, "{broken");
       assert.throws(() => trackingCommit.loadState(book), /not valid JSON/);
     } finally {
       rmSync(book, { recursive: true, force: true });
@@ -95,7 +115,7 @@ describe("tracking commit views", () => {
     const book = mkdtempSync(join(tmpdir(), "tracking-commit-"));
     try {
       mkdirSync(join(book, "tracking"), { recursive: true });
-      copyFileSync(join(BOOK, "tracking/_tracking-state.json"), join(book, "tracking/_tracking-state.json"));
+      copyTracking(book);
       const state = trackingCommit.loadState(book);
       const views = trackingCommit.renderViews(state);
       for (const [relative, text] of Object.entries(views)) {
@@ -126,7 +146,7 @@ describe("tracking commit views", () => {
     const book = mkdtempSync(join(tmpdir(), "tracking-commit-"));
     try {
       mkdirSync(join(book, "tracking"), { recursive: true });
-      copyFileSync(join(BOOK, "tracking/_tracking-state.json"), join(book, "tracking/_tracking-state.json"));
+      copyTracking(book);
       const state = trackingCommit.loadState(book);
       const payload = JSON.parse(trackingCommit.ledgerPayload(state));
       assert.equal(payload.characters, undefined);
@@ -177,13 +197,7 @@ describe("tracking commit views", () => {
         wordcount_records: {}
       };
       writeFileSync(join(book, "tracking/_tracking-state.json"), JSON.stringify(ledger, null, 2) + "\n");
-      const state = trackingCommit.loadState(book);
-      for (const [relative, text] of Object.entries(trackingCommit.renderViews(state))) {
-        const file = join(book, "tracking", relative);
-        mkdirSync(dirname(file), { recursive: true });
-        writeFileSync(file, text);
-      }
-      writeFileSync(join(book, "tracking/_tracking-state.json"), trackingCommit.ledgerPayload(state));
+      trackingCommit.syncViews(book, { apply: true });
 
       trackingCommit.checkProject(book, { strict: true });
     } finally {
@@ -192,17 +206,16 @@ describe("tracking commit views", () => {
   });
 
   it("agrees with the migration projection byte for byte", () => {
-    // A book with only the ledger: no entry files may override the snapshot.
+    // The entry files are the living state; the migration projection must agree byte for byte.
     const book = mkdtempSync(join(tmpdir(), "tracking-commit-"));
     try {
       mkdirSync(join(book, "tracking"), { recursive: true });
-      copyFileSync(join(BOOK, "tracking/_tracking-state.json"), join(book, "tracking/_tracking-state.json"));
+      copyTracking(book);
       const state = trackingCommit.loadState(book);
       const views = trackingCommit.renderViews(state);
       const ledger = JSON.parse(readFileSync(join(book, "tracking/_tracking-state.json"), "utf8"));
-      const snapshots = ledger.character_snapshots ?? ledger.characters ?? {};
       for (const name of Object.keys(state.characters)) {
-        const projected = trackingProject.characterDocument(name, snapshots[name], ledger);
+        const projected = trackingProject.characterDocument(name, state.characters[name], ledger);
         const written = JSON.parse(views[`characters/${name}.json`]);
         delete projected.origin;
         delete written.origin;
@@ -217,7 +230,7 @@ describe("tracking commit views", () => {
     const book = mkdtempSync(join(tmpdir(), "tracking-commit-"));
     try {
       mkdirSync(join(book, "tracking"), { recursive: true });
-      copyFileSync(join(BOOK, "tracking/_tracking-state.json"), join(book, "tracking/_tracking-state.json"));
+      copyTracking(book);
       writeFileSync(join(book, "tracking/foreshadow.md"), "stale\n");
 
       const result = trackingCommit.syncViews(book);
@@ -237,7 +250,7 @@ describe("tracking commit views", () => {
     const book = mkdtempSync(join(tmpdir(), "tracking-commit-"));
     try {
       mkdirSync(join(book, "tracking"), { recursive: true });
-      copyFileSync(join(BOOK, "tracking/_tracking-state.json"), join(book, "tracking/_tracking-state.json"));
+      copyTracking(book);
       writeFileSync(join(book, "tracking/foreshadow.md"), "stale\n");
 
       const first = trackingCommit.syncViews(book, { apply: true });

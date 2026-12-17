@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -295,8 +295,12 @@ describe("tracking migrate", () => {
   it("leaves views owned by the tracking commit writer to that writer", () => withBook((book) => {
     mkdirSync(join(book, "tracking"), { recursive: true });
     copyFileSync(join(BOOK, "tracking/_tracking-state.json"), join(book, "tracking/_tracking-state.json"));
+    for (const sub of ["characters", "foreshadow", "timeline"]) {
+      cpSync(join(BOOK, "tracking", sub), join(book, "tracking", sub), { recursive: true });
+    }
     write(book, "tracking/foreshadow.md", "過期的視圖\n");
     write(book, "tracking/timeline/作者真相.md", "舊名的視圖\n");
+    rmSync(join(book, "tracking/timeline/作者真相.json"), { force: true });
     write(book, "tracking/records/ch-001.md", "# 第001章 · 開場\n- 結果：主角入局\n");
 
     const rows = tracking.migrateTracking(book, { apply: true });
