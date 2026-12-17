@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, it } from "node:test";
+import { copyFixtureBook } from "./helpers/book-fixtures.mjs";
 
 const require = createRequire(import.meta.url);
 const scripts = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts");
@@ -30,8 +31,6 @@ function withBook(run) {
     rmSync(book, { recursive: true, force: true });
   }
 }
-
-const BOOK = resolve("scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网");
 
 const SOURCES = {
   // 遷移現在一次做完，所以這些視圖必須全部映射得到段落；映射不到的會被拒絕。
@@ -293,11 +292,10 @@ describe("tracking migrate", () => {
   }));
 
   it("leaves views owned by the tracking commit writer to that writer", () => withBook((book) => {
-    mkdirSync(join(book, "tracking"), { recursive: true });
-    copyFileSync(join(BOOK, "tracking/_tracking-state.json"), join(book, "tracking/_tracking-state.json"));
-    for (const sub of ["characters", "foreshadow", "timeline"]) {
-      cpSync(join(BOOK, "tracking", sub), join(book, "tracking", sub), { recursive: true });
-    }
+    copyFixtureBook(book);
+    // demo 書自帶逐章記錄視圖；原測試的 fixture 沒有 records/。
+    // 先清掉副本帶來的記錄，讓本測試只寫自己要的那一章，斷言口徑不變。
+    rmSync(join(book, "tracking", "records"), { recursive: true, force: true });
     write(book, "tracking/foreshadow.md", "過期的視圖\n");
     write(book, "tracking/timeline/作者真相.md", "舊名的視圖\n");
     rmSync(join(book, "tracking/timeline/作者真相.json"), { force: true });

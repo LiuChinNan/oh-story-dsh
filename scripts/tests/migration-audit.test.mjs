@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
-import { copyFileSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, it } from "node:test";
+import { copyFixtureBook } from "./helpers/book-fixtures.mjs";
 
 const require = createRequire(import.meta.url);
 const scripts = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts");
 const auditScript = require(join(scripts, "migration_audit.js"));
-const BOOK = resolve("scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网");
 
 function makeBook() {
   return mkdtempSync(join(tmpdir(), "migration-audit-"));
@@ -64,11 +64,7 @@ describe("migration audit", () => {
   }));
 
   it("ignores derived tracking views when the ledger owns them", () => withBook((book) => {
-    mkdirSync(join(book, "tracking"), { recursive: true });
-    copyFileSync(join(BOOK, "tracking/_tracking-state.json"), join(book, "tracking/_tracking-state.json"));
-    for (const sub of ["characters", "foreshadow", "timeline"]) {
-      cpSync(join(BOOK, "tracking", sub), join(book, "tracking", sub), { recursive: true });
-    }
+    copyFixtureBook(book);
     write(book, "tracking/foreshadow.md", "視圖\n");
     write(book, "tracking/records/ch-001.md", "記錄\n");
 

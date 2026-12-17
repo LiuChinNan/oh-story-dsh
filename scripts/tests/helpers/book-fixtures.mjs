@@ -25,11 +25,11 @@ const BOOK_NAME = "蟻后的前夜";
  * 把 demo 書的 tracking/（一律）與 chapters/（僅當 chapters: true）複製進 target。
  * target 不存在會先建立；已存在的同名檔案會被覆蓋。
  */
-export function copyFixtureBook(target, { chapters = false } = {}) {
+export function copyFixtureBook(target, { chapters = false, book = BASE_BOOK } = {}) {
   mkdirSync(target, { recursive: true });
-  cpSync(join(BASE_BOOK, "tracking"), join(target, "tracking"), { recursive: true });
+  cpSync(join(book, "tracking"), join(target, "tracking"), { recursive: true });
   if (chapters) {
-    cpSync(join(BASE_BOOK, "chapters"), join(target, "chapters"), { recursive: true });
+    cpSync(join(book, "chapters"), join(target, "chapters"), { recursive: true });
   }
   return target;
 }
