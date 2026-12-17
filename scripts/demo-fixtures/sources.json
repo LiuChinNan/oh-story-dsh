@@ -31,6 +31,14 @@
       "sourcePath": "蟻后的前夜",
       "localPath": "story/antqueen-living-state",
       "trim": "合成的 living-state fixture：兩個角色、一個派閥（立場與祕密）、一個世界觀（兩條事實，一未揭示一已揭示）、一筆伏筆、一筆時間線、一章正文與一份個人狀態"
+    },
+    {
+      "kind": "story",
+      "repository": "../github.work.novel.antqueen_2029",
+      "commit": null,
+      "sourcePath": "蟻后的前夜",
+      "localPath": "story/antqueen-beat-triggers",
+      "trim": "合成的 beat／trigger fixture：帶觸發欄位的章卡與序列、固定 ordinal 的觸發日誌、beat map 與五段正文；不是正文刪節"
     }
   ]
 }

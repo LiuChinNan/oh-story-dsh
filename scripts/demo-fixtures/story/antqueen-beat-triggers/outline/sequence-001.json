@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "sequence",
+  "id": "seq-1",
+  "plot_event_ref": "plot-event:old-hall",
+  "parts": [{ "label": "setup", "summary": "兩人走到舊禮堂", "chapter_ids": [1] }],
+  "chapter_budget": 1,
+  "word_budget": 2000,
+  "scenes": [
+    {
+      "id": "scene-1",
+      "chapter": 1,
+      "order": 1,
+      "summary": "舊禮堂前",
+      "beat_ids": ["B1", "B2"],
+      "triggers_before": [{ "id": "s1", "event_slug": "evt-arrive" }],
+      "triggers_after": [{ "id": "s2", "event_slug": "evt-leave" }]
+    }
+  ]
+}
