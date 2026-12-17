@@ -86,7 +86,7 @@ describe("reverse-settings plan", () => {
     assert.deepEqual(term.chapters, [1, 2]);
     assert.ok(result.targets.some((item) => item.kind === "tracking" && item.name === "F001"));
     assert.ok(result.targets.some((item) => item.kind === "tracking" && item.name === "E001"));
-    assert.deepEqual(result.counts, { character: 1, term: 1, tracking: 2 });
+    assert.deepEqual(result.counts, { character: 1, faction: 0, term: 1, tracking: 2, world: 0 });
     assert.equal(existsSync(join(book, ".story")), false);
   }));
 

@@ -20,7 +20,7 @@
  * Draft entry shape: { target, kind, value, evidence }
  *   - target   book-relative .json path under settings/ or tracking/
  *              (tracking/_tracking-state.json is refused: it is the ledger)
- *   - kind     character | term | tracking | world | setting
+ *   - kind     character | faction | term | tracking | world | setting
  *   - value    JSON object merged key by key into the target document
  *   - evidence string or array of strings pointing back at the chapters
  *
@@ -48,7 +48,7 @@ const BACKUP_DIR = path.join('.story', 'work', 'reverse-backup');
 const DRAFTS_FILE = 'drafts.json';
 const APPLIED_FILE = 'applied.json';
 const RUN_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
-const KINDS = new Set(['character', 'term', 'tracking', 'world', 'setting']);
+const KINDS = new Set(['character', 'faction', 'term', 'tracking', 'world', 'setting']);
 const ALLOWED_TARGET_ROOTS = new Set(['settings', 'tracking']);
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const TERM_TARGET = 'settings/world/terms.json';
@@ -267,6 +267,34 @@ function plan(book, options = {}) {
     });
   }
 
+  // 派系與世界觀條目：settings 目錄的 .md 條目與 checkpoint 的活狀態取並集，
+  // 與角色迴圈同一規則（名稱少於 2 字跳過、正文出現過才列）。
+  const collectSubjectTargets = (stateMap, settingsKey, kind, targetDir) => {
+    const names = new Set();
+    if (isObject(state) && isObject(state[stateMap])) {
+      for (const id of Object.keys(state[stateMap])) names.add(id);
+    }
+    const dir = layout.dir(settingsKey);
+    if (isDir(dir)) {
+      for (const name of fs.readdirSync(dir).sort()) {
+        if (name.toLowerCase().endsWith('.md')) names.add(name.slice(0, -3));
+      }
+    }
+    for (const name of [...names].sort()) {
+      if (name.length < 2) continue;
+      const hits = texts.filter((chapter) => countOccurrences(chapter.text, name) > 0).map((chapter) => chapter.no);
+      if (!hits.length) continue;
+      targets.push({
+        kind,
+        target: targetDir + safeComponent(name) + '.json',
+        name,
+        chapters: hits,
+      });
+    }
+  };
+  collectSubjectTargets('factions', 'settings.factions', 'faction', 'settings/factions/');
+  collectSubjectTargets('world', 'settings.world', 'world', 'settings/world/');
+
   const knownTerms = knownTermNames(layout);
   for (const name of characterNames) knownTerms.add(name);
   const termHits = new Map();
@@ -299,7 +327,7 @@ function plan(book, options = {}) {
     }
   }
 
-  const counts = { character: 0, term: 0, tracking: 0 };
+  const counts = { character: 0, faction: 0, term: 0, tracking: 0, world: 0 };
   for (const item of targets) counts[item.kind] += 1;
   return {
     book: root,
@@ -731,7 +759,8 @@ function printPlan(result) {
   for (const item of result.targets) {
     process.stdout.write('- ' + item.kind + '  ' + item.target + '  ' + item.name + '（第' + item.chapters.join(',') + '章）\n');
   }
-  process.stdout.write('合計：角色 ' + result.counts.character + '、名詞 ' + result.counts.term + '、追蹤 ' + result.counts.tracking + '\n');
+  process.stdout.write('合計：角色 ' + result.counts.character + '、派閥 ' + result.counts.faction + '、世界觀 '
+    + result.counts.world + '、名詞 ' + result.counts.term + '、追蹤 ' + result.counts.tracking + '\n');
 }
 
 function printApply(report) {
