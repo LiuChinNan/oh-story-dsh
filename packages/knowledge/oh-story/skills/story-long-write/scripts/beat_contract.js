@@ -314,12 +314,38 @@ function beatFrames({ checkpointValues, records = [], chapterTriggers = {}, scen
   return { frames, stale: [...byKey.keys()].filter((key) => !used.has(key)).sort() };
 }
 
+/** Keep only the named paths (and their ancestors) from a values object. */
+function pickPaths(values, paths) {
+  if (!isObject(values)) throw new TypeError('values 必須是物件');
+  if (!Array.isArray(paths)) throw new TypeError('paths 必須是陣列');
+  const out = {};
+  for (const raw of paths) {
+    if (typeof raw !== 'string' || raw === '') continue;
+    const parts = raw.split('.').filter(Boolean);
+    let source = values;
+    let target = out;
+    for (let index = 0; index < parts.length; index += 1) {
+      const key = parts[index];
+      if (!isObject(source) || !Object.prototype.hasOwnProperty.call(source, key)) break;
+      if (index === parts.length - 1) {
+        target[key] = structuredClone(source[key]);
+      } else {
+        if (!isObject(target[key])) target[key] = {};
+        target = target[key];
+        source = source[key];
+      }
+    }
+  }
+  return out;
+}
+
 module.exports = {
   INTENT_KINDS,
   beatFrames,
   formatBeatSheet,
   framesOfTriggers,
   intentsOf,
+  pickPaths,
   preflightBeatMap,
   transactionDiffPaths,
   validateBeatMap,

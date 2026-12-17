@@ -475,24 +475,67 @@ function beatSheetSection(project, chapter) {
     return { error: `${mapPath} 不是合法 JSON（${err.message}），先修好節拍表再寫正文` };
   }
   const rawBeats = document && typeof document === 'object' && Array.isArray(document.beats) ? document.beats : [];
-  const rows = rawBeats
-    .filter((beat) => beat && typeof beat === 'object' && typeof beat.beat_id === 'string' && beat.beat_id.trim())
-    .map((beat) => ({
-      beat_id: beat.beat_id.trim(),
-      title: undefined,
-      before: undefined,
-      after: undefined,
-      intent: Array.isArray(beat.declared) ? beat.declared : [],
-      forbidden: Array.isArray(beat.forbidden) ? beat.forbidden : [],
-    }));
-  if (rows.length !== rawBeats.length) {
-    return { error: `${mapPath} 有 beat 缺少 beat_id 或不是物件，先補齊節拍表再寫正文` };
-  }
   let beatContract;
   try {
     beatContract = require('./beat_contract.js');
   } catch (err) {
     return { error: `載入 beat_contract.js 失敗（${err.message}）` };
+  }
+
+  // Frames are optional: they need a readable checkpoint and the frozen trigger log.
+  const frames = {};
+  let stale = 0;
+  let framed = 0;
+  let records = [];
+  try {
+    const outlineFile = path.join(bookLayout(project).dir('outline'), 'chapter-' + pad3(chapter) + '.json');
+    const card = isFile(outlineFile) ? JSON.parse(readText(outlineFile) ?? '{}') : {};
+    const sections = card && typeof card === 'object' && card.sections && typeof card.sections === 'object' ? card.sections : {};
+    const cardBeats = Array.isArray(sections.beats) ? sections.beats.filter((beat) => beat && typeof beat.id === 'string') : [];
+    records = require('./trigger_log.js').readTriggerLog(project, chapter);
+    const checkpoint = require('./tracking_commit.js').loadState(project);
+    const result = beatContract.beatFrames({
+      checkpointValues: checkpoint,
+      records,
+      chapterTriggers: {
+        triggers_before: Array.isArray(sections.triggers_before) ? sections.triggers_before : [],
+        triggers_after: Array.isArray(sections.triggers_after) ? sections.triggers_after : [],
+      },
+      scenes: [],
+      beats: cardBeats,
+    });
+    Object.assign(frames, result.frames);
+    stale = result.stale.length;
+  } catch {
+    // No checkpoint or no trigger log: the sheet keeps intents and forbidden facts only.
+  }
+
+  const rows = rawBeats
+    .filter((beat) => beat && typeof beat === 'object' && typeof beat.beat_id === 'string' && beat.beat_id.trim())
+    .map((beat) => {
+      const beatId = beat.beat_id.trim();
+      const frame = frames[beatId];
+      const intent = Array.isArray(beat.declared) ? beat.declared : [];
+      const forbidden = Array.isArray(beat.forbidden) ? beat.forbidden : [];
+      const paths = [
+        ...intent.map((item) => item && item.path).filter((item) => typeof item === 'string' && item !== ''),
+        ...records
+          .filter((record) => record.point && record.point.where === 'beat' && record.point.id === beatId)
+          .flatMap((record) => (Array.isArray(record.resolved) ? record.resolved.map((row) => row.path) : []))
+          .filter((item) => typeof item === 'string' && item !== ''),
+      ];
+      if (frame && paths.length) framed += 1;
+      return {
+        beat_id: beatId,
+        title: undefined,
+        before: frame && paths.length ? { values: beatContract.pickPaths(frame.before, paths) } : undefined,
+        after: frame && paths.length ? { values: beatContract.pickPaths(frame.after, paths) } : undefined,
+        intent,
+        forbidden,
+      };
+    });
+  if (rows.length !== rawBeats.length) {
+    return { error: `${mapPath} 有 beat 缺少 beat_id 或不是物件，先補齊節拍表再寫正文` };
   }
   let text;
   try {
@@ -500,7 +543,7 @@ function beatSheetSection(project, chapter) {
   } catch (err) {
     return { error: `${mapPath} 渲染節拍表失敗（${err.message}）` };
   }
-  return { text, beats: rows.length, chapter };
+  return { text, beats: rows.length, framed, stale, chapter };
 }
 
 function previousChapterTail(project, chapter) {
@@ -1750,7 +1793,7 @@ function build(project, chapter, report, options = {}) {
     errors.push(`節拍表異常：${beatSheet.error}`);
     report.push(`節拍意圖：錯誤（${beatSheet.error}）`);
   } else if (beatSheet) {
-    report.push(`節拍意圖：已注入 ${beatSheet.beats} 拍（beat map，只給宣告與禁區，不給模擬幀）`);
+    report.push(`節拍意圖：已注入 ${beatSheet.beats} 拍（含 ${beatSheet.framed} 拍的狀態前後框架${beatSheet.stale ? `；${beatSheet.stale} 筆觸發紀錄已不在目前大綱` : ''}）`);
   }
 
   const timelineAnchorRaw = recentTimelineAnchors(project);

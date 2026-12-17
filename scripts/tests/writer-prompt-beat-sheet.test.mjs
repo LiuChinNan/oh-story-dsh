@@ -7,6 +7,8 @@ import { describe, it } from "node:test";
 
 const require = createRequire(import.meta.url);
 const prompt = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js"));
+const trackingCommit = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js"));
+const triggerLog = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/trigger_log.js"));
 
 function write(book, rel, text) {
   const file = join(book, rel);
@@ -72,5 +74,54 @@ describe("writer prompt beat sheet section", () => {
       assert.equal(typeof section.error, "string");
       assert.match(section.error, /beat-map\.json/);
       assert.equal(section.text, undefined);
+    }));
+
+  it("renders before and after frames from the frozen trigger log", () =>
+    withBook((book) => {
+      trackingCommit.initialize(book, {
+        schema_version: 1,
+        book_title: "測試書",
+        last_chapter: 0,
+        context: {
+          position: { volume: "第一卷", volume_start_chapter: 1, story_time: "第一天", scene: "書房" },
+          long_term_constraints: [],
+          active_character_names: [],
+          continuity_risks: [],
+        },
+        character_snapshots: {
+          阿明: {
+            identity: "學生", location: "教室", goal: "告白", state: "清醒",
+            abilities_resources: [], relationships: [], beliefs: [], open_threads: [],
+          },
+        },
+        foreshadow: [],
+        timeline_events: [],
+      });
+      write(book, "outline/chapter-001.json", JSON.stringify({
+        schema_version: 1,
+        kind: "chapter-card",
+        id: "1",
+        sections: {
+          beats: [
+            { id: "b1", beat: "開場", triggers_after: [{ id: "t1", event_slug: "evt-injury" }] },
+            { id: "b2", beat: "收束" },
+          ],
+        },
+      }, null, 2) + "\n");
+      write(book, ".story/work/ch-001/beat-map.json", JSON.stringify(beatMap, null, 2) + "\n");
+      triggerLog.writeTriggerLog(book, 1, [{
+        point: { where: "beat", id: "b1" },
+        id: "t1",
+        ordinal: 1,
+        event_slug: "evt-injury",
+        resolved: [{ path: "characters.阿明.state", before: "清醒", after: "受傷" }],
+      }]);
+
+      const section = prompt.beatSheetSection(book, 1);
+      assert.equal(section.error, undefined);
+      assert.equal(section.framed, 1);
+      assert.equal(section.stale, 0);
+      assert.match(section.text, /進場：characters\.阿明\.state=清醒/);
+      assert.match(section.text, /出場：characters\.阿明\.state 清醒 → 受傷/);
     }));
 });
