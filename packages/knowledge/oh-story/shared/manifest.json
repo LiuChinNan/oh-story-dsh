@@ -209,6 +209,77 @@
         "story-long-write",
         "story-proposal"
       ]
+    },
+    {
+      "file": "scripts/aggregate-rank.js",
+      "consumers": [
+        "story-long-scan",
+        "story-short-scan"
+      ]
+    },
+    {
+      "file": "scripts/cdp-utils.js",
+      "consumers": [
+        "story-long-scan",
+        "story-short-scan"
+      ]
+    },
+    {
+      "file": "scripts/check-ai-patterns.js",
+      "consumers": [
+        "story-deslop",
+        "story-long-write",
+        "story-review",
+        "story-short-write"
+      ]
+    },
+    {
+      "file": "scripts/check-degeneration.js",
+      "consumers": [
+        "story-deslop",
+        "story-long-write",
+        "story-review",
+        "story-short-write"
+      ]
+    },
+    {
+      "file": "scripts/check-outline-contract.js",
+      "consumers": [
+        "story-import",
+        "story-long-write"
+      ]
+    },
+    {
+      "file": "scripts/check-outline-copy.js",
+      "consumers": [
+        "story-long-write",
+        "story-short-write"
+      ]
+    },
+    {
+      "file": "scripts/normalize-punctuation.js",
+      "consumers": [
+        "story-deslop",
+        "story-long-write",
+        "story-review",
+        "story-short-write"
+      ]
+    },
+    {
+      "file": "scripts/outline_view.js",
+      "consumers": [
+        "story-import",
+        "story-long-write"
+      ]
+    },
+    {
+      "file": "scripts/style-whitelist.js",
+      "consumers": [
+        "story-deslop",
+        "story-long-write",
+        "story-review",
+        "story-short-write"
+      ]
     }
   ]
 }

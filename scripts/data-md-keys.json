@@ -3337,14 +3337,14 @@
     "totals": {
       "keys": 1097,
       "definitions": 2191,
-      "references": 6413,
+      "references": 6576,
       "orphans": 167,
       "codeUsages": 146,
       "byCategory": {
         "skill": 994,
         "reference": 4253,
         "data": 1868,
-        "script": 1489,
+        "script": 1652,
         "other": 0
       }
     },
@@ -4948,6 +4948,11 @@
             "category": "reference"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 749,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/shared/scripts/book_lint.js",
             "line": 12,
             "category": "script"
@@ -4958,8 +4963,173 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/cdp-utils.js",
+            "line": 18,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/cdp-utils.js",
+            "line": 80,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/cdp-utils.js",
+            "line": 196,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 136,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 147,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 148,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 317,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 318,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 388,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 389,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 392,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 393,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 394,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 395,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 396,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1107,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1109,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1447,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1449,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1456,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1457,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1463,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1464,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1470,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1471,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1477,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1478,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1486,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1506,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1719,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1730,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1732,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/shared/scripts/layout.js",
             "line": 16,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/normalize-punctuation.js",
+            "line": 13,
             "category": "script"
           },
           {
@@ -5917,7 +6087,7 @@
           "skill": 6,
           "reference": 7,
           "data": 1,
-          "script": 186,
+          "script": 220,
           "other": 0
         },
         "orphanDefinition": false,
@@ -7121,6 +7291,21 @@
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
             "line": 4404,
             "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-contract.js",
+            "line": 282,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-contract.js",
+            "line": 306,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-contract.js",
+            "line": 307,
+            "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/decision.js",
@@ -10767,7 +10952,7 @@
           "skill": 1,
           "reference": 1,
           "data": 534,
-          "script": 220,
+          "script": 223,
           "other": 0
         },
         "orphanDefinition": false,
@@ -18622,6 +18807,26 @@
             "category": "reference"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-contract.js",
+            "line": 7,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-contract.js",
+            "line": 62,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-contract.js",
+            "line": 109,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-contract.js",
+            "line": 358,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/shared/scripts/wordcount_core.js",
             "line": 190,
             "category": "script"
@@ -19356,7 +19561,7 @@
           "skill": 28,
           "reference": 77,
           "data": 0,
-          "script": 45,
+          "script": 49,
           "other": 0
         },
         "orphanDefinition": false,
@@ -22534,6 +22739,66 @@
             "category": "data"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 288,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 637,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 638,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 2285,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-degeneration.js",
+            "line": 38,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-contract.js",
+            "line": 27,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-contract.js",
+            "line": 33,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-copy.js",
+            "line": 13,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-copy.js",
+            "line": 30,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-copy.js",
+            "line": 271,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/normalize-punctuation.js",
+            "line": 137,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/outline_view.js",
+            "line": 32,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/shared/scripts/sim-core.js",
             "line": 279,
             "category": "script"
@@ -25148,7 +25413,7 @@
           "skill": 19,
           "reference": 104,
           "data": 360,
-          "script": 93,
+          "script": 105,
           "other": 0
         },
         "orphanDefinition": false,
@@ -25682,6 +25947,11 @@
         ],
         "references": [
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/cdp-utils.js",
+            "line": 4,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/scripts/cdp-utils.js",
             "line": 4,
             "category": "script"
@@ -25696,7 +25966,7 @@
           "skill": 0,
           "reference": 1,
           "data": 0,
-          "script": 2,
+          "script": 3,
           "other": 0
         },
         "orphanDefinition": false,
@@ -31339,6 +31609,16 @@
             "category": "reference"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/cdp-utils.js",
+            "line": 7,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 312,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/browser-cdp/SKILL.md",
             "line": 10,
             "category": "skill"
@@ -31523,7 +31803,7 @@
           "skill": 8,
           "reference": 16,
           "data": 1,
-          "script": 13,
+          "script": 15,
           "other": 0
         },
         "orphanDefinition": false,
@@ -32263,6 +32543,11 @@
             "category": "data"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 2045,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/migration-map.json",
             "line": 425,
             "category": "data"
@@ -32342,7 +32627,7 @@
           "skill": 3,
           "reference": 8,
           "data": 3,
-          "script": 4,
+          "script": 5,
           "other": 0
         },
         "orphanDefinition": false,
@@ -34373,7 +34658,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/artifact-layout.md",
-            "line": 211,
+            "line": 212,
             "kind": "heading",
             "raw": "十、各 skill 的影響面",
             "path": "artifact-layout:專案目錄形狀與語言契約 > 各 skill 的影響面",
@@ -35184,6 +35469,21 @@
             "category": "reference"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/cdp-utils.js",
+            "line": 106,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/cdp-utils.js",
+            "line": 130,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/cdp-utils.js",
+            "line": 139,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/shared/scripts/decision.js",
             "line": 21,
             "category": "script"
@@ -35558,7 +35858,7 @@
           "skill": 21,
           "reference": 27,
           "data": 0,
-          "script": 35,
+          "script": 38,
           "other": 0
         },
         "orphanDefinition": false,
@@ -37006,7 +37306,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/artifact-layout.md",
-            "line": 207,
+            "line": 208,
             "kind": "field",
             "raw": "外掛層",
             "path": "artifact-layout:專案目錄形狀與語言契約 > 腳本接線現況 > 外掛層",
@@ -37905,6 +38205,91 @@
             "category": "reference"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 102,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 287,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 667,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-degeneration.js",
+            "line": 66,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-contract.js",
+            "line": 180,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-contract.js",
+            "line": 181,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-contract.js",
+            "line": 182,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-contract.js",
+            "line": 200,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-contract.js",
+            "line": 206,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-copy.js",
+            "line": 18,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-copy.js",
+            "line": 74,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-copy.js",
+            "line": 101,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-copy.js",
+            "line": 102,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-copy.js",
+            "line": 103,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-copy.js",
+            "line": 116,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-copy.js",
+            "line": 422,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/outline_view.js",
+            "line": 27,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
             "line": 3199,
             "category": "script"
@@ -38739,7 +39124,7 @@
           "skill": 26,
           "reference": 79,
           "data": 5,
-          "script": 69,
+          "script": 86,
           "other": 0
         },
         "orphanDefinition": false,
@@ -40127,12 +40512,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/artifact-layout.md",
-            "line": 219,
+            "line": 220,
             "category": "reference"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/artifact-layout.md",
-            "line": 220,
+            "line": 221,
             "category": "reference"
           },
           {
@@ -40529,7 +40914,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/artifact-layout.md",
-            "line": 209,
+            "line": 210,
             "kind": "field",
             "raw": "尚未接線",
             "path": "artifact-layout:專案目錄形狀與語言契約 > 腳本接線現況 > 尚未接線",
@@ -43585,6 +43970,56 @@
             "category": "data"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 5,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 6,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 15,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 16,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 18,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 41,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 471,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 766,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/cdp-utils.js",
+            "line": 2,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/cdp-utils.js",
+            "line": 106,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
             "line": 710,
             "category": "script"
@@ -44974,7 +45409,7 @@
           "skill": 93,
           "reference": 137,
           "data": 3,
-          "script": 49,
+          "script": 59,
           "other": 0
         },
         "orphanDefinition": false,
@@ -48244,6 +48679,11 @@
         ],
         "references": [
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-contract.js",
+            "line": 239,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/check-outline-contract.js",
             "line": 239,
             "category": "script"
@@ -48263,7 +48703,7 @@
           "skill": 1,
           "reference": 1,
           "data": 0,
-          "script": 2,
+          "script": 3,
           "other": 0
         },
         "orphanDefinition": false,
@@ -48680,6 +49120,31 @@
             "file": "packages/knowledge/oh-story/roles/story-director.md",
             "line": 53,
             "category": "reference"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/cdp-utils.js",
+            "line": 182,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 160,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-degeneration.js",
+            "line": 141,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-copy.js",
+            "line": 21,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-copy.js",
+            "line": 36,
+            "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/layout.js",
@@ -49686,7 +50151,7 @@
           "skill": 43,
           "reference": 116,
           "data": 0,
-          "script": 51,
+          "script": 56,
           "other": 0
         },
         "orphanDefinition": false,
@@ -54309,7 +54774,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/artifact-layout.md",
-            "line": 205,
+            "line": 206,
             "kind": "field",
             "raw": "文档层",
             "path": "artifact-layout:專案目錄形狀與語言契約 > 腳本接線現況 > 文档层",
@@ -58129,6 +58594,86 @@
             "category": "data"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 94,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 120,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 134,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 420,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 421,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 422,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 423,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 880,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 921,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1502,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1624,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1706,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1745,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 2087,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-degeneration.js",
+            "line": 72,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-contract.js",
+            "line": 181,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
             "line": 1740,
             "category": "script"
@@ -59193,7 +59738,7 @@
           "skill": 17,
           "reference": 104,
           "data": 23,
-          "script": 84,
+          "script": 100,
           "other": 0
         },
         "orphanDefinition": false,
@@ -71596,6 +72141,96 @@
             "category": "data"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 23,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 44,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 161,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 166,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 174,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 175,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 178,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 251,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 287,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 335,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 391,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 437,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1846,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1847,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1886,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 2214,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 2215,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 2216,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/asset-design-guide.md",
             "line": 56,
             "category": "reference"
@@ -73580,7 +74215,7 @@
           "skill": 36,
           "reference": 316,
           "data": 25,
-          "script": 80,
+          "script": 98,
           "other": 0
         },
         "orphanDefinition": false,
@@ -76150,6 +76785,31 @@
             "category": "reference"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 5,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 21,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 332,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-copy.js",
+            "line": 35,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-copy.js",
+            "line": 274,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
             "line": 2344,
             "category": "script"
@@ -76334,7 +76994,7 @@
           "skill": 0,
           "reference": 46,
           "data": 0,
-          "script": 22,
+          "script": 27,
           "other": 0
         },
         "orphanDefinition": false,
@@ -77042,6 +77702,26 @@
             "category": "reference"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/cdp-utils.js",
+            "line": 139,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 1492,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-degeneration.js",
+            "line": 77,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-contract.js",
+            "line": 239,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/asset-design-guide.md",
             "line": 15,
             "category": "reference"
@@ -77656,7 +78336,7 @@
           "skill": 15,
           "reference": 114,
           "data": 0,
-          "script": 16,
+          "script": 20,
           "other": 0
         },
         "orphanDefinition": false,
@@ -78371,6 +79051,11 @@
         ],
         "references": [
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-outline-copy.js",
+            "line": 34,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/browser-cdp/scripts/setup-cdp-chrome.js",
             "line": 25,
             "category": "script"
@@ -78400,7 +79085,7 @@
           "skill": 3,
           "reference": 0,
           "data": 0,
-          "script": 3,
+          "script": 4,
           "other": 0
         },
         "orphanDefinition": true,
@@ -84790,6 +85475,136 @@
             "category": "data"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 7,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 13,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 15,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 16,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 20,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 98,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 167,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 168,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 177,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 206,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 287,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 288,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 296,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 301,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 412,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 549,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 558,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 625,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 657,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 670,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 693,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/aggregate-rank.js",
+            "line": 707,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 121,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-ai-patterns.js",
+            "line": 175,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-degeneration.js",
+            "line": 39,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/check-degeneration.js",
+            "line": 484,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/shared/scripts/layout.js",
             "line": 62,
             "category": "script"
@@ -87339,7 +88154,7 @@
           "skill": 81,
           "reference": 286,
           "data": 6,
-          "script": 158,
+          "script": 184,
           "other": 0
         },
         "orphanDefinition": false,
@@ -87908,7 +88723,7 @@
         "definitions": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/artifact-layout.md",
-            "line": 224,
+            "line": 225,
             "kind": "heading",
             "raw": "十一、驗收",
             "path": "artifact-layout:專案目錄形狀與語言契約 > 驗收",
@@ -90524,7 +91339,7 @@
     "keys": 2191,
     "headings": 1966,
     "fields": 225,
-    "values": 10789,
+    "values": 10790,
     "typedValues": 2648,
     "emptySections": 5,
     "colon": {
@@ -90566,7 +91381,7 @@
     "valueClasses": {
       "literal": 2609,
       "template": 841,
-      "description": 7300,
+      "description": 7301,
       "example": 39
     },
     "types": {
@@ -119257,6 +120072,11 @@
             {
               "class": "description",
               "type": null,
+              "text": "`check-ai-patterns.js`、`check-degeneration.js`、`normalize-punctuation.js`、`style-whitelist.js`、`aggregate-rank.js`、`cdp-utils.js`、`outline_view.js`、`check-outline-contract.js`、`check-outline-copy.js` 的正本在 `shared/scripts/`，由 `shared/manifest.json` 散發到各 consumer；skill 内的副本是生成物，不進版控。"
+            },
+            {
+              "class": "description",
+              "type": null,
               "text": "每個 `scripts/` 目錄加 `package.json`（`\"type\": \"commonjs\"`），讓腳本在 repo 內可直接執行；部署後的專案本就不帶 `type: module`，行為不變。"
             },
             {
@@ -119278,7 +120098,7 @@
         },
         {
           "kind": "field",
-          "line": 205,
+          "line": 206,
           "raw": "文档层",
           "normalized": "文档层",
           "language": "zh",
@@ -119305,7 +120125,7 @@
         },
         {
           "kind": "field",
-          "line": 207,
+          "line": 208,
           "raw": "外掛層",
           "normalized": "外掛層",
           "language": "zh",
@@ -119332,7 +120152,7 @@
         },
         {
           "kind": "field",
-          "line": 209,
+          "line": 210,
           "raw": "尚未接線",
           "normalized": "尚未接線",
           "language": "zh",
@@ -119359,7 +120179,7 @@
         },
         {
           "kind": "heading",
-          "line": 211,
+          "line": 212,
           "raw": "十、各 skill 的影響面",
           "normalized": "各 skill 的影響面",
           "language": "mixed",
@@ -119432,7 +120252,7 @@
         },
         {
           "kind": "heading",
-          "line": 224,
+          "line": 225,
           "raw": "十一、驗收",
           "normalized": "驗收",
           "language": "zh",
@@ -144998,7 +145818,7 @@
             {
               "class": "template",
               "type": null,
-              "text": "`--json` 的輸出是 `{ \"schema\": \"story-proposal/v1\", ... }` 封套：`create`／`accept`／`reject` 帶 `proposal`，`list` 帶 `proposals`，`show` 帶 `proposal`，`context` 帶 `context`，`nodes` 帶 `nodes`，`retry` 帶 `retry`。輸入與輸出都經 `scripts/json-schema.js` 對 `references/data/*.schema.json` 驗證；失敗即非零退出，不寫檔。持久化欄位用 snake_case（`schema_version`、`item_id`、`before_md5`），與 `tracking/_tracking-state.json` 一致；`story-sim` 的 camelCase 是既有例外。"
+              "text": "`--json` 的輸出是 `{ \"schema\": \"story-proposal/v1\", ... }` 封套：`create`／`accept`／`reject` 帶 `proposal`，`list` 帶 `proposals`，`show` 帶 `proposal`，`context` 帶 `context`，`nodes` 帶 `nodes`，`retry` 帶 `retry`。輸入與輸出都經 `scripts/json-schema.js` 對 `references/data/*.schema.json` 驗證；失敗即非零退出，不寫檔。持久化欄位用 snake_case（`schema_version`、`item_id`、`before_md5`），與 `tracking/_tracking-state.json` 一致。"
             }
           ]
         },
@@ -145849,7 +146669,7 @@
             {
               "class": "description",
               "type": null,
-              "text": "持久化欄位用 snake_case：`schema_version`、`item_id`、`after_md5`、`created_at`。這與 `tracking/_tracking-state.json` 一致；`story-sim` 的 camelCase 是既有例外。"
+              "text": "持久化欄位用 snake_case：`schema_version`、`item_id`、`after_md5`、`created_at`。這與 `tracking/_tracking-state.json` 一致。"
             },
             {
               "class": "template",

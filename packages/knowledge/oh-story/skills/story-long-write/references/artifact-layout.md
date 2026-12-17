@@ -200,6 +200,7 @@ node {skill 根}/scripts/migrate-layout.js --project {書目錄} --apply    # �
 - story-review／story-import：`tracking_commit.js`、`wordcount_core.js`、`check-outline-contract.js`（import）、`build_outline_brief.js`（import）。
 - story-short-write：`check-phase2-contract.js`、`check-delivery-contract.js`、`check-outline-copy.js`、`slice-genre-pack.js`、`author_memory_commit.js`。
 - 四個 `check-ai-patterns.js` 副本：短篇判定改認 `manuscript.md`、`settings.md`、`sections.md` 與舊名並存。
+- `check-ai-patterns.js`、`check-degeneration.js`、`normalize-punctuation.js`、`style-whitelist.js`、`aggregate-rank.js`、`cdp-utils.js`、`outline_view.js`、`check-outline-contract.js`、`check-outline-copy.js` 的正本在 `shared/scripts/`，由 `shared/manifest.json` 散發到各 consumer；skill 内的副本是生成物，不進版控。
 - 每個 `scripts/` 目錄加 `package.json`（`"type": "commonjs"`），讓腳本在 repo 內可直接執行；部署後的專案本就不帶 `type: module`，行為不變。
 
 文档层：56 份 md 的路徑字面已改英文樹，story-setup 的 agent-references 鏡像與 deslop 共享副本同步並核過哈希。
