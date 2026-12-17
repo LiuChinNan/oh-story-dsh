@@ -110946,7 +110946,7 @@
             {
               "class": "description",
               "type": null,
-              "text": "派发默认第 2 档有限并行（作者问起按 author-facing 切换）：① 串行 `plan --next 1`；② 有限并行（默认）`plan --next 3` 同轮派 3 批共用轮前 `handoff_cache`；③ 不限顺序最多 12 并发（限流/超时上限减半，多书共用）。子代理不可用时先读 [stage2-extraction.md](stage2-extraction.md) 自写，再提交（`REUSE` 不传 `--range-sha256`）："
+              "text": "派发默认第 2 档有限并行（作者问起按 author-facing 切换）：① 串行 `plan --next 1`；② 有限并行（默认）`plan --next 3` 同轮派 3 批共用轮前 `handoff_cache`；③ 不限顺序最多 12 并发（限流/超时上限减半，多书共用）。子代理不可用时先读 [stage2-extraction.md](stage2-extraction.md) 自写，再提交（`REUSE` 不传 `--range-md5`）："
             }
           ]
         },

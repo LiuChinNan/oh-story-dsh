@@ -23,7 +23,7 @@ function commitManifest(book, relatives, kindOf) {
       path: relative,
       kind: kindOf(relative),
       id: basename(relative, ".json"),
-      sha256: createHash("sha256").update(bytes).digest("hex"),
+      md5: createHash("md5").update(bytes).digest("hex"),
     };
   });
   writeFileSync(file, JSON.stringify(ledger, null, 2) + "\n");

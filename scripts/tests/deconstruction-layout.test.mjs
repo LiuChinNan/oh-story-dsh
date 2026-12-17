@@ -36,8 +36,8 @@ function englishTree(root) {
   write(path.join(root, 'report.md'), '# 拆文报告\n共 1 章');
   write(path.join(root, 'style.md'), '# 文风');
   write(path.join(root, 'chapter_index.csv'), [
-    'chapter,title,start_line,end_line,char_count,source_locator,chapter_sha256,status',
-    '1,開局,1,2,10,原文.txt:1-2,' + '0'.repeat(64) + ',ok',
+    'chapter,title,start_line,end_line,char_count,source_locator,chapter_md5,status',
+    '1,開局,1,2,10,原文.txt:1-2,' + '0'.repeat(32) + ',ok',
   ].join('\n'));
 }
 
@@ -132,8 +132,8 @@ test('manage_analysis_run plans on a legacy tree too', () => {
   const root = tmpDir('planlegacy');
   legacyTree(root);
   write(path.join(root, 'chapter_index.csv'), [
-    'chapter,title,start_line,end_line,char_count,source_locator,chapter_sha256,status',
-    '1,開局,1,2,10,原文.txt:1-2,' + '0'.repeat(64) + ',ok',
+    'chapter,title,start_line,end_line,char_count,source_locator,chapter_md5,status',
+    '1,開局,1,2,10,原文.txt:1-2,' + '0'.repeat(32) + ',ok',
   ].join('\n'));
   write(path.join(root, '原文/原文.txt'), '第一章 雨夜。\n');
   const result = spawnSync(process.execPath, [path.join(analyzeScripts, 'manage_analysis_run.js'), 'plan', '--root', root], { encoding: 'utf8' });

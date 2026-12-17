@@ -14,7 +14,7 @@ const path = require("path");
 const PARSER_VERSION = "3";
 const CSV_COLUMNS = [
   "chapter", "source_chapter", "volume", "title", "start_line", "end_line",
-  "char_count", "source_locator", "status", "chapter_sha256", "source_sha256",
+  "char_count", "source_locator", "status", "chapter_md5", "source_md5",
   "parser_version",
 ];
 const MAX_HEADING_CHARS = 50;
@@ -51,8 +51,8 @@ const REBUILD_MISMATCH_MESSAGE =
   "重建章节表时发现，%s。照这样继续，已拆好的章节会和原文错开，所以章节表没有改。请选一种：" +
   "① 换回上次拆文时用的那份原文再继续（推荐）；② 换一个新目录，整本重新拆。";
 
-function sha256(data) {
-  return crypto.createHash("sha256").update(data).digest("hex");
+function md5(data) {
+  return crypto.createHash("md5").update(data).digest("hex");
 }
 
 function isFile(filePath) {
@@ -472,8 +472,8 @@ function buildBoundaries(text, locatorPath, sourceHash, foldPrologue = false, al
         char_count: charCount,
         source_locator: `${locatorPath}:L1-L${endLine}`,
         status: charCount ? "ok" : "empty",
-        chapter_sha256: sha256(Buffer.from(normalizedChapterText(lines, 1, endLine), "utf8")),
-        source_sha256: sourceHash,
+        chapter_md5: md5(Buffer.from(normalizedChapterText(lines, 1, endLine), "utf8")),
+        source_md5: sourceHash,
         parser_version: PARSER_VERSION,
       }], [], []];
     }
@@ -504,8 +504,8 @@ function buildBoundaries(text, locatorPath, sourceHash, foldPrologue = false, al
       char_count: charCount,
       source_locator: `${locatorPath}:L${startLine}-L${endLine}`,
       status: charCount ? "ok" : "empty",
-      chapter_sha256: sha256(Buffer.from(normalizedChapterText(lines, startLine, endLine), "utf8")),
-      source_sha256: sourceHash,
+      chapter_md5: md5(Buffer.from(normalizedChapterText(lines, startLine, endLine), "utf8")),
+      source_md5: sourceHash,
       parser_version: PARSER_VERSION,
     });
   }
@@ -681,10 +681,10 @@ function reusableIndex(filePath, sourceHash, locatorPath) {
       startLine !== null && startLine >= 1 &&
       endLine !== null && endLine >= startLine &&
       charCount !== null && charCount >= 0;
-    if (!validNumbers || !/^[0-9a-f]{64}$/.test(row.chapter_sha256 || "")) {
+    if (!validNumbers || !/^[0-9a-f]{32}$/.test(row.chapter_md5 || "")) {
       return null;
     }
-    if (row.source_sha256 !== sourceHash || row.parser_version !== PARSER_VERSION) {
+    if (row.source_md5 !== sourceHash || row.parser_version !== PARSER_VERSION) {
       return null;
     }
     if (row.status !== "ok" && row.status !== "empty") {
@@ -716,7 +716,7 @@ function indexWasFolded(oldRows, newRows, foldedRows = null) {
     !(isAsciiDigits(newFirst) && parseInt(newFirst, 10) >= 1);
   if (!headingShifted) return false;
   if (Array.isArray(foldedRows)) {
-    return foldedRows.length > 0 && oldRows[0].chapter_sha256 === foldedRows[0].chapter_sha256;
+    return foldedRows.length > 0 && oldRows[0].chapter_md5 === foldedRows[0].chapter_md5;
   }
   return true;
 }
@@ -744,7 +744,7 @@ function compareRebuild(oldRows, newRows) {
   const pending = [];
   for (let i = 0; i < newRows.length; i += 1) {
     const position = i + 1;
-    if (position > oldRows.length || oldRows[position - 1].chapter_sha256 !== newRows[i].chapter_sha256) {
+    if (position > oldRows.length || oldRows[position - 1].chapter_md5 !== newRows[i].chapter_md5) {
       pending.push(position);
     }
   }
@@ -844,7 +844,7 @@ function main(argv = process.argv.slice(2)) {
       throw new Error(`source_not_found:${args.source}`);
     }
     const raw = fs.readFileSync(args.source);
-    const sourceHash = sha256(raw);
+    const sourceHash = md5(raw);
     let locatorPath = (args.locatorPath || `原文/${path.basename(args.source)}`).replace(/\\/g, "/").trim();
     if (locatorPath.startsWith("./")) {
       locatorPath = locatorPath.slice(2);
@@ -923,7 +923,7 @@ function main(argv = process.argv.slice(2)) {
       empty_chapters: rows.filter((row) => row.status === "empty").length,
       pending_chapters: pending,
       unchanged_chapters: rows.length - pending.length,
-      source_sha256: sourceHash,
+      source_md5: sourceHash,
       parser_version: PARSER_VERSION,
       folded_into_first_chapter: folded,
       numbering_anomalies: anomalies,
@@ -940,7 +940,7 @@ function main(argv = process.argv.slice(2)) {
 module.exports = {
   PARSER_VERSION,
   CSV_COLUMNS,
-  sha256,
+  md5,
   isFile,
   existsPath,
   atomicWrite,

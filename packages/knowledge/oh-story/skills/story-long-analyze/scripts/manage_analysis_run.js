@@ -12,7 +12,7 @@
 const fs = require("fs");
 const path = require("path");
 const {
-  sha256,
+  md5,
   isFile,
   existsPath,
   atomicWrite,
@@ -156,7 +156,7 @@ function readIndex(root, indexArg = null) {
   } catch (err) {
     throw new RunError("chapter_index_unreadable", String(err.message || err));
   }
-  const required = ["chapter", "start_line", "end_line", "char_count", "source_locator", "chapter_sha256"];
+  const required = ["chapter", "start_line", "end_line", "char_count", "source_locator", "chapter_md5"];
   const fieldSet = new Set(parsed.fieldnames);
   const missing = required.filter((col) => !fieldSet.has(col)).sort();
   if (missing.length) {
@@ -175,8 +175,8 @@ function readIndex(root, indexArg = null) {
     row.start_line = startLine;
     row.end_line = endLine;
     row.char_count = charCount;
-    if (!/^[0-9a-f]{64}$/.test(String(row.chapter_sha256 || ""))) {
-      throw new RunError("chapter_index_invalid", "chapter_sha256 invalid");
+    if (!/^[0-9a-f]{32}$/.test(String(row.chapter_md5 || ""))) {
+      throw new RunError("chapter_index_invalid", "chapter_md5 invalid");
     }
     rows.push(row);
   }
@@ -188,7 +188,7 @@ function readIndex(root, indexArg = null) {
   return rows;
 }
 
-function rangeSha256(rows, start, end) {
+function rangeMd5(rows, start, end) {
   const selected = rows.filter((row) => row.chapter >= start && row.chapter <= end);
   if (selected.length !== end - start + 1) {
     throw new RunError("range_not_in_index", `${start}-${end}`);
@@ -198,8 +198,8 @@ function rangeSha256(rows, start, end) {
       throw new RunError("range_not_in_index", `${start}-${end}`);
     }
   }
-  const payload = "range-v1\n" + selected.map((row) => `${row.chapter}:${row.chapter_sha256}\n`).join("");
-  return sha256(Buffer.from(payload, "ascii"));
+  const payload = "range-v1\n" + selected.map((row) => `${row.chapter}:${row.chapter_md5}\n`).join("");
+  return md5(Buffer.from(payload, "ascii"));
 }
 
 function decodeProgress(raw) {
@@ -264,7 +264,7 @@ function loadState(progressPath) {
         start,
         end,
         input_kind: cells[2],
-        range_sha256: cells[3],
+        range_md5: cells[3],
         status: cells[4],
         parent: cells[5] === "-" ? "" : cells[5],
         cache: cells[6] === "-" ? "" : cells[6],
@@ -304,7 +304,7 @@ function renderState(state, newline, finalLine = true) {
   });
   for (const row of batches) {
     lines.push(
-      `| ${row.batch_id} | ${row.start}-${row.end} | ${row.input_kind} | ${row.range_sha256} | ${row.status} | ${row.parent || "-"} | ${row.cache || "-"} |`
+      `| ${row.batch_id} | ${row.start}-${row.end} | ${row.input_kind} | ${row.range_md5} | ${row.status} | ${row.parent || "-"} | ${row.cache || "-"} |`
     );
   }
   lines.push("", "### 阶段状态", "| 阶段 | 状态 | 产物 |", "|---|---|---|");
@@ -420,13 +420,13 @@ function completedBatch(root, row, rows) {
   if (metadata.batch_id !== row.batch_id || metadata.start !== row.start || metadata.end !== row.end) {
     return false;
   }
-  if (metadata.range_sha256 !== row.range_sha256) {
+  if (metadata.range_md5 !== row.range_md5) {
     return false;
   }
   if (row.input_kind === "raw-original") {
     if (!rows) return false;
     try {
-      return row.range_sha256 === rangeSha256(rows, row.start, row.end);
+      return row.range_md5 === rangeMd5(rows, row.start, row.end);
     } catch {
       return false;
     }
@@ -510,9 +510,9 @@ function addRecoverableCaches(root, state, rows) {
       const batchId = metadata.batch_id;
       const [inputKind, start, end] = parseBatchId(batchId);
       if (metadata.input_kind !== inputKind) continue;
-      const currentHash = metadata.range_sha256;
+      const currentHash = metadata.range_md5;
       if (inputKind === "raw-original") {
-        if (!rows || currentHash !== rangeSha256(rows, start, end)) continue;
+        if (!rows || currentHash !== rangeMd5(rows, start, end)) continue;
       }
       const records = parseModelOutput(metadata.model_output, start, end, inputKind, charMap);
       const missing = [];
@@ -539,7 +539,7 @@ function addRecoverableCaches(root, state, rows) {
         start,
         end,
         input_kind: inputKind,
-        range_sha256: currentHash,
+        range_md5: currentHash,
         status: "completed",
         parent: "",
         cache: relPosix(root, filePath),
@@ -698,7 +698,7 @@ function planCommand(args) {
     const prefix = item.input_kind === "raw-original" ? "RAW" : "REUSE";
     const batchId = `${prefix}-${item.start}-${item.end}`;
     const currentRangeHash =
-      item.input_kind === "raw-original" ? rangeSha256(indexRows, item.start, item.end) : "existing-results";
+      item.input_kind === "raw-original" ? rangeMd5(indexRows, item.start, item.end) : "existing-results";
     const prior = state.batches[batchId];
     if (prior && completedBatch(root, prior, indexRows)) {
       continue;
@@ -732,7 +732,7 @@ function planCommand(args) {
       batch_id: batchId,
       chapter_range: [item.start, item.end],
       input_kind: item.input_kind,
-      range_sha256: currentRangeHash,
+      range_md5: currentRangeHash,
       source_files: sources,
       cache: `_analysis_cache/批次-${batchId}.md`,
       chapter_chars: chapterChars,
@@ -977,7 +977,7 @@ function renderPlotPoint(point) {
 function renderSummary(chapter, fields, sourceKind, chapterHash, batchId) {
   const pointsBlock = fields["情节点"].map(renderPlotPoint).join("\n\n---\n\n");
   const text =
-    `<!-- story-long-analyze:projection runtime=single-state-v1 source=${sourceKind} chapter_sha256=${chapterHash} batch=${batchId} -->\n` +
+    `<!-- story-long-analyze:projection runtime=single-state-v1 source=${sourceKind} chapter_md5=${chapterHash} batch=${batchId} -->\n` +
     `## 第${chapter}章\n\n` +
     `**概要**：${fields["概要"]}\n\n` +
     `**关键事件**：\n1. ${fields["关键行动"]}\n\n` +
@@ -1000,7 +1000,7 @@ function renderCache(batchId, start, end, inputKind, rangeHash, sourceFiles, mod
     `- batch_id: ${batchId}\n` +
     `- chapters: ${start}-${end}\n` +
     `- input_kind: ${inputKind}\n` +
-    `- range_sha256: ${rangeHash}\n` +
+    `- range_md5: ${rangeHash}\n` +
     `- projection_schema: ${projectionSchema}\n` +
     `- source_files: ${JSON.stringify(Array.from(sourceFiles))}\n` +
     `${MODEL_START}\n` +
@@ -1016,7 +1016,7 @@ function parseCache(filePath) {
     throw new RunError("cache_incomplete", String(filePath));
   }
   const metadata = {};
-  for (const key of ["batch_id", "chapters", "input_kind", "range_sha256", "projection_schema"]) {
+  for (const key of ["batch_id", "chapters", "input_kind", "range_md5", "projection_schema"]) {
     const match = new RegExp(`^- ${key}:\\s*(.+)$`, "m").exec(text);
     if (!match) {
       throw new RunError("cache_invalid", `missing ${key}`);
@@ -1056,16 +1056,16 @@ function commitFromCache(root, metadata, cacheFile, indexRows) {
     if (!indexRows) {
       throw new RunError("chapter_index_required", batchId);
     }
-    currentHash = rangeSha256(indexRows, start, end);
-    if (metadata.range_sha256 !== currentHash) {
+    currentHash = rangeMd5(indexRows, start, end);
+    if (metadata.range_md5 !== currentHash) {
       throw new RunError("range_hash_mismatch", batchId);
     }
   } else {
-    currentHash = metadata.range_sha256;
+    currentHash = metadata.range_md5;
   }
   const records = parseModelOutput(metadata.model_output, start, end, inputKind, charsByChapter(indexRows));
   const hashes = {};
-  for (const row of indexRows || []) hashes[row.chapter] = row.chapter_sha256;
+  for (const row of indexRows || []) hashes[row.chapter] = row.chapter_md5;
   const created = [];
   const kept = [];
   const recordChapters = Object.keys(records).map((k) => parseInt(k, 10)).sort((a, b) => a - b);
@@ -1097,7 +1097,7 @@ function commitFromCache(root, metadata, cacheFile, indexRows) {
     start,
     end,
     input_kind: inputKind,
-    range_sha256: currentHash,
+    range_md5: currentHash,
     status: "completed",
     parent: "",
     cache: relPosix(root, cacheFile),
@@ -1129,11 +1129,11 @@ function commitCommand(args) {
       throw new RunError("batch_too_large", `${args.batchId} exceeds ${MAX_CHARS} characters`);
     }
   }
-  const currentHash = inputKind === "raw-original" ? rangeSha256(indexRows, start, end) : "existing-results";
-  if (inputKind === "raw-original" && !args.rangeSha256) {
+  const currentHash = inputKind === "raw-original" ? rangeMd5(indexRows, start, end) : "existing-results";
+  if (inputKind === "raw-original" && !args.rangeMd5) {
     throw new RunError("range_hash_required", "pass the value printed by plan");
   }
-  if (args.rangeSha256 && args.rangeSha256 !== currentHash) {
+  if (args.rangeMd5 && args.rangeMd5 !== currentHash) {
     throw new RunError("range_hash_mismatch", args.batchId);
   }
   const targetCache = cachePath(root, args.batchId);
@@ -1142,7 +1142,7 @@ function commitCommand(args) {
     if (isFile(targetCache)) {
       const oldData = fs.readFileSync(targetCache);
       const stem = path.basename(targetCache, path.extname(targetCache));
-      const history = path.join(root, "_analysis_cache", "legacy", `${stem}.${sha256(oldData).slice(0, 12)}.md`);
+      const history = path.join(root, "_analysis_cache", "legacy", `${stem}.${md5(oldData).slice(0, 12)}.md`);
       if (!existsPath(history)) {
         atomicWrite(history, oldData);
       }
@@ -1237,13 +1237,13 @@ function splitCommand(args) {
     throw new RunError("invalid_split_point", String(splitAt));
   }
   const [state] = loadState(path.join(root, "_progress.md"));
-  const parentHash = indexRows ? rangeSha256(indexRows, start, end) : "existing-results";
+  const parentHash = indexRows ? rangeMd5(indexRows, start, end) : "existing-results";
   state.batches[args.batchId] = {
     batch_id: args.batchId,
     start,
     end,
     input_kind: inputKind,
-    range_sha256: parentHash,
+    range_md5: parentHash,
     status: "superseded",
     parent: "",
     cache: "",
@@ -1252,7 +1252,7 @@ function splitCommand(args) {
   const children = [];
   for (const [childStart, childEnd] of [[start, splitAt], [splitAt + 1, end]]) {
     const childId = `${prefix}-${childStart}-${childEnd}`;
-    const childHash = indexRows ? rangeSha256(indexRows, childStart, childEnd) : "existing-results";
+    const childHash = indexRows ? rangeMd5(indexRows, childStart, childEnd) : "existing-results";
     const existing = state.batches[childId];
     if (!existing || (existing.status !== "completed" && existing.status !== "success")) {
       state.batches[childId] = {
@@ -1260,7 +1260,7 @@ function splitCommand(args) {
         start: childStart,
         end: childEnd,
         input_kind: inputKind,
-        range_sha256: childHash,
+        range_md5: childHash,
         status: "planned",
         parent: args.batchId,
         cache: "",
@@ -1334,7 +1334,7 @@ function markStageCommand(args) {
     if (isFile(reportPath)) {
       const reportData = fs.readFileSync(reportPath);
       if (existsPath(backupPath) && !fs.readFileSync(backupPath).equals(reportData)) {
-        selectedBackup = path.join(path.dirname(backupPath), `report.${sha256(reportData).slice(0, 12)}.md`);
+        selectedBackup = path.join(path.dirname(backupPath), `report.${md5(reportData).slice(0, 12)}.md`);
       }
       if (!existsPath(selectedBackup)) {
         atomicWrite(selectedBackup, reportData);
@@ -1802,7 +1802,7 @@ const SUBCOMMAND_HELP = {
     "usage: manage_analysis_run.js plan --root DIR [--index PATH] [--expected-chapters N] [--intent continue|enhance] [--next N] [--chapters A-B]\n\n" +
     "Compute remaining analysis batches without mutating state.\n",
   commit:
-    "usage: manage_analysis_run.js commit --root DIR --batch-id ID --input FILE [--range-sha256 SHA] [--source-file PATH ...]\n\n" +
+    "usage: manage_analysis_run.js commit --root DIR --batch-id ID --input FILE [--range-md5 SHA] [--source-file PATH ...]\n\n" +
     "Validate and atomically commit one extraction batch into chapter summaries and _progress.md.\n",
   split:
     "usage: manage_analysis_run.js split --root DIR --batch-id ID [--at CHAPTER]\n\n" +
@@ -1856,7 +1856,7 @@ function parseArgs(argv) {
     chapters: null,
     input: null,
     batchId: null,
-    rangeSha256: null,
+    rangeMd5: null,
     sourceFiles: [],
     at: null,
     stage: null,
@@ -1912,7 +1912,7 @@ function parseArgs(argv) {
       args.format = v;
     } else if (flag === "--input" && command === "commit") args.input = nextVal();
     else if (flag === "--batch-id" && (command === "commit" || command === "split" || command === "repair-progress")) args.batchId = nextVal();
-    else if (flag === "--range-sha256" && command === "commit") args.rangeSha256 = nextVal();
+    else if (flag === "--range-md5" && command === "commit") args.rangeMd5 = nextVal();
     else if (flag === "--source-file" && command === "commit") args.sourceFiles.push(nextVal());
     else if (flag === "--at" && command === "split") args.at = nextInt();
     else if (flag === "--stage" && command === "mark-stage") {

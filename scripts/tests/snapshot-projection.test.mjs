@@ -49,7 +49,7 @@ const fullState = () => ({
   ...minimalState(),
   species_slug: "human",
   through_chapter: 12,
-  profile_revision: "sha256:1f4a",
+  profile_revision: "md5:1f4a",
   life_state: "active",
   life_changed_at: { chapter: 12, story_time: "第三天夜裡" },
   abilities: { vigor: 12, insight: 14, named_skill: 8 },
@@ -184,7 +184,7 @@ describe("snapshot projection: the sections", () => {
       life_state: "active",
       life_changed_at: { chapter: 12, story_time: "第三天夜裡" },
       through_chapter: 12,
-      profile_revision: "sha256:1f4a",
+      profile_revision: "md5:1f4a",
     });
     // 每個被點名的純量欄位都要在這裡，缺一個就是丟值。
     for (const field of snapshot.SCALAR_FIELDS) assert.ok(field in state, "fixture 少了 " + field);

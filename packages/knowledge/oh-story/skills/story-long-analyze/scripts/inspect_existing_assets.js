@@ -25,7 +25,7 @@ const TOTAL_FALLBACK_RE = /总章数\s+(\d+)\s*章?/;
 const TABLE_CHAPTER_TOTAL_RE = /\|\s*章节数\s*\|\s*(\d+)\s*(?:章)?\s*\|/;
 const COVERAGE_TOTAL_RE = /(?:输入覆盖\s*[：:]\s*全文|精读覆盖\s*[：:]\s*第\s*1\s*[—–-]\s*)(\d+)\s*章/;
 const FINAL_RE = /(?:最终状态|当前状态)\s*[：:]\s*([a-z0-9_]+)/i;
-const SOURCE_HASH_RE = /(?:输入版本|SHA-256|source_sha256)\s*(?:[：:]|\|)\s*([0-9a-f]{64})/i;
+const SOURCE_HASH_RE = /(?:输入版本|MD5|source_md5)\s*(?:[：:]|\|)\s*([0-9a-f]{32})/i;
 const PROJECTION_RE = /<!--\s*story-long-analyze:projection\s+runtime=(?<runtime>[^\s]+)\s+source=(?<source>[^\s]+)(?:\s+[^>]*?)?\s*-->/;
 const STATE_START = "<!-- story-long-analyze:runtime-state:start -->";
 const STATE_END = "<!-- story-long-analyze:runtime-state:end -->";
@@ -143,7 +143,7 @@ function readIndexChapters(filePath) {
   try {
     const text = decodeUtf8Strict(fs.readFileSync(filePath));
     const { fieldnames, rows } = parseCsvRows(text);
-    const required = ["chapter", "char_count", "source_locator", "status", "source_sha256"];
+    const required = ["chapter", "char_count", "source_locator", "status", "source_md5"];
     const fieldSet = new Set(fieldnames);
     const missing = required.filter((col) => !fieldSet.has(col)).sort();
     if (missing.length) {
