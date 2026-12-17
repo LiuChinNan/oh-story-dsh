@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { resolve } from "node:path";
+import { describe, it } from "node:test";
+
+const require = createRequire(import.meta.url);
+const sim = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/sim-core.js"));
+
+describe("resolveTriggerOrder", () => {
+  it("orders chapter, scenes by order, beats by beat_ids, then chapter again", () => {
+    const rows = sim.resolveTriggerOrder({
+      chapter: { triggers_before: [{ id: "c1" }], triggers_after: [{ id: "c2" }] },
+      scenes: [
+        { id: "S2", order: 2, beat_ids: ["B3"], triggers_before: [{ id: "s2b" }], triggers_after: [{ id: "s2a" }] },
+        { id: "S1", order: 1, beat_ids: ["B2", "B1"], triggers_before: [{ id: "s1b" }], triggers_after: [{ id: "s1a" }] },
+      ],
+      beats: [
+        { id: "B1", triggers_after: [{ id: "b1" }] },
+        { id: "B2", triggers_after: [{ id: "b2" }] },
+        { id: "B3", triggers_after: [{ id: "b3" }] },
+      ],
+    });
+    assert.deepEqual(rows.map((row) => row.ordinal), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    assert.deepEqual(rows.map((row) => row.trigger.id), ["c1", "s1b", "b2", "b1", "s1a", "s2b", "b3", "s2a", "c2"]);
+    assert.deepEqual(rows[0].point, { where: "chapter-enter" });
+    assert.deepEqual(rows[2].point, { where: "beat", id: "B2" });
+  });
+
+  it("keeps beats no scene names, in beat-list order", () => {
+    const rows = sim.resolveTriggerOrder({
+      beats: [
+        { id: "B1", triggers_after: [{ id: "b1" }] },
+        { id: "B2", triggers_after: [{ id: "b2" }] },
+      ],
+    });
+    assert.deepEqual(rows.map((row) => row.trigger.id), ["b1", "b2"]);
+  });
+
+  it("refuses an unknown or doubly referenced beat", () => {
+    assert.throws(() => sim.resolveTriggerOrder({
+      scenes: [{ id: "S1", order: 1, beat_ids: ["missing"] }],
+      beats: [],
+    }), /不存在的 beat/);
+    assert.throws(() => sim.resolveTriggerOrder({
+      scenes: [
+        { id: "S1", order: 1, beat_ids: ["B1"] },
+        { id: "S2", order: 2, beat_ids: ["B1"] },
+      ],
+      beats: [{ id: "B1" }],
+    }), /多個 scene/);
+  });
+});
+
+describe("frames", () => {
+  it("folds in ordinal order and records what ran", () => {
+    const checkpoint = sim.createFrame({ subject: "character:林晚", chapter: 3, values: { trust: 0 } });
+    const rows = [
+      { ordinal: 2, point: { where: "beat", id: "B2" }, trigger: { delta: 5 } },
+      { ordinal: 1, point: { where: "chapter-enter" }, trigger: { delta: 2 } },
+    ];
+    const result = sim.foldFrame(checkpoint, rows, (frame, row) => ({
+      ...frame,
+      values: { ...frame.values, trust: frame.values.trust + row.trigger.delta },
+    }));
+    assert.equal(result.frame.values.trust, 7);
+    assert.deepEqual(result.applied.map((row) => row.ordinal), [1, 2]);
+    assert.equal(checkpoint.values.trust, 0, "the checkpoint must not be mutated");
+  });
+
+  it("diffs nested values and whole arrays", () => {
+    const before = sim.createFrame({ subject: "character:林晚", chapter: 1, values: { trust: 2, tags: ["a"], nested: { goal: "找劍" } } });
+    const after = sim.createFrame({ subject: "character:林晚", chapter: 2, values: { trust: 5, tags: ["a", "b"], nested: { goal: "找劍" } } });
+    assert.deepEqual(sim.diffFrames(before, after), [
+      { path: "tags", before: ["a"], after: ["a", "b"] },
+      { path: "trust", before: 2, after: 5 },
+    ]);
+  });
+
+  it("matches declared intents against the diff", () => {
+    const diff = [
+      { path: "knowledge.林晚", before: [], after: ["知道密信"] },
+      { path: "rank.global", before: 5, after: 3 },
+    ];
+    const result = sim.matchIntent(diff, [{ path: "knowledge" }, { path: "relation.周薄森" }]);
+    assert.deepEqual(result.matched, [{ path: "knowledge" }]);
+    assert.deepEqual(result.missing, [{ path: "relation.周薄森" }]);
+    assert.deepEqual(result.extra, [{ path: "rank.global", before: 5, after: 3 }]);
+  });
+});
