@@ -1,0 +1,221 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * beat_contract.js - the beat map: what a prose segment declares it changes.
+ *
+ * A beat map assigns every prose paragraph to exactly one beat and declares,
+ * per beat, the state changes the prose intends and the facts it must not
+ * touch. Validation is mechanical; comparing the declaration with the
+ * simulated frame is sim-core's diff plus matchIntent.
+ *
+ * It reads no file and prints nothing.
+ */
+
+const { diffFrames } = require('./sim-core.js');
+
+const INTENT_KINDS = [
+  'knowledge-create',
+  'knowledge-reveal',
+  'relation-change',
+  'rank-change',
+  'title-change',
+  'event-trigger',
+  'state-set',
+];
+
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isPositiveInt(value) {
+  return Number.isInteger(value) && value >= 1;
+}
+
+function text(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+/**
+ * Validate one beat map. `beatIds` limits the beats the outline knows, and
+ * `paragraphCount` makes exact coverage checkable.
+ * Returns { errors, warnings } and never throws on document shape.
+ */
+function validateBeatMap(document, { beatIds = null, paragraphCount = null } = {}) {
+  const errors = [];
+  const warnings = [];
+  if (!isObject(document)) return { errors: ['beat map 必須是物件'], warnings };
+  if (document.schema_version !== 1) errors.push('schema_version 必須是 1');
+  if (document.kind !== 'beat-map') errors.push('kind 必須是 beat-map');
+  if (!isPositiveInt(document.chapter)) errors.push('chapter 必須是從 1 起算的整數');
+  if (!Array.isArray(document.beats)) {
+    errors.push('beats 必須是陣列');
+    return { errors, warnings };
+  }
+
+  const knownBeats = beatIds === null ? null : new Set(beatIds);
+  const seenBeats = new Set();
+  const seenIntents = new Set();
+  let previousEnd = 0;
+  document.beats.forEach((entry, index) => {
+    const where = `beats[${index}]`;
+    if (!isObject(entry)) {
+      errors.push(`${where} 必須是物件`);
+      return;
+    }
+    const beatId = text(entry.beat_id);
+    if (!beatId) errors.push(`${where}.beat_id 必須是非空字串`);
+    else if (seenBeats.has(beatId)) errors.push(`${where}.beat_id 重複：${beatId}`);
+    else seenBeats.add(beatId);
+    if (knownBeats !== null && beatId && !knownBeats.has(beatId)) {
+      errors.push(`${where}.beat_id 不在本章的 beat 表：${beatId}`);
+    }
+
+    const range = entry.paragraphs;
+    if (!Array.isArray(range) || range.length !== 2 || !range.every(isPositiveInt)) {
+      errors.push(`${where}.paragraphs 必須是 [start, end] 兩個正整數`);
+    } else {
+      const [start, end] = range;
+      if (start > end) errors.push(`${where}.paragraphs 的 start 大於 end`);
+      if (start !== previousEnd + 1) {
+        errors.push(start <= previousEnd
+          ? `${where}.paragraphs 與前一個 beat 重疊或順序顛倒（前一段結束於 ${previousEnd}，這裡從 ${start} 開始）`
+          : `${where}.paragraphs 沒有涵蓋第 ${previousEnd + 1} 到 ${start - 1} 段`);
+      }
+      previousEnd = Math.max(previousEnd, end);
+    }
+
+    const declared = entry.declared ?? [];
+    if (!Array.isArray(declared)) {
+      errors.push(`${where}.declared 必須是陣列`);
+    } else {
+      declared.forEach((intent, intentIndex) => {
+        const at = `${where}.declared[${intentIndex}]`;
+        if (!isObject(intent)) {
+          errors.push(`${at} 必須是物件`);
+          return;
+        }
+        const id = text(intent.id);
+        if (!id) errors.push(`${at}.id 必須是非空字串`);
+        else if (seenIntents.has(id)) errors.push(`${at}.id 重複：${id}`);
+        else seenIntents.add(id);
+        if (!INTENT_KINDS.includes(intent.kind)) {
+          errors.push(`${at}.kind 不是已知的意圖種類：${String(intent.kind)}（可用：${INTENT_KINDS.join('、')}）`);
+        }
+        if (!text(intent.path)) errors.push(`${at}.path 必須是非空字串`);
+      });
+    }
+
+    const forbidden = entry.forbidden ?? [];
+    if (!Array.isArray(forbidden) || forbidden.some((item) => !text(item))) {
+      errors.push(`${where}.forbidden 必須是非空字串的陣列`);
+    }
+  });
+
+  if (paragraphCount !== null) {
+    if (!isPositiveInt(paragraphCount)) errors.push('paragraphCount 必須是正整數');
+    else if (previousEnd !== paragraphCount) {
+      errors.push(`beats 沒有涵蓋全部 ${paragraphCount} 段（最後涵蓋到第 ${previousEnd} 段）`);
+    }
+  }
+  return { errors, warnings };
+}
+
+/** Every declared intent, flattened with the beat that declares it. */
+function intentsOf(document) {
+  if (!isObject(document) || !Array.isArray(document.beats)) return [];
+  const rows = [];
+  for (const entry of document.beats) {
+    if (!isObject(entry) || !Array.isArray(entry.declared)) continue;
+    for (const intent of entry.declared) {
+      if (isObject(intent)) rows.push({ beat_id: entry.beat_id, ...intent });
+    }
+  }
+  return rows;
+}
+
+/**
+ * The state paths one tracking transaction will touch, so declared intents can
+ * be checked before anything is written. Coarse on purpose: a section, not a
+ * leaf. Paths match the keys of tracking_commit's normalized state.
+ */
+function transactionDiffPaths(document) {
+  if (!isObject(document)) throw new TypeError('transaction 必須是物件');
+  const paths = new Set();
+  for (const name of Object.keys(isObject(document.character_snapshots) ? document.character_snapshots : {})) {
+    paths.add('characters.' + name);
+  }
+  for (const name of Array.isArray(document.retired_characters) ? document.retired_characters : []) {
+    paths.add('characters.' + String(name));
+  }
+  for (const row of Array.isArray(document.foreshadow_changes) ? document.foreshadow_changes : []) {
+    if (isObject(row) && text(row.id)) paths.add('foreshadow.' + text(row.id));
+  }
+  for (const row of Array.isArray(document.timeline_events) ? document.timeline_events : []) {
+    if (isObject(row) && text(row.id)) paths.add('timeline.' + text(row.id));
+  }
+  if (isObject(document.context)) paths.add('context');
+  if (Array.isArray(document.retired_context_items) && document.retired_context_items.length) paths.add('context');
+  return [...paths].sort().map((path) => ({ path }));
+}
+
+function flatten(value, prefix, out) {
+  if (isObject(value)) {
+    for (const key of Object.keys(value).sort()) {
+      flatten(value[key], prefix === '' ? key : prefix + '.' + key, out);
+    }
+    return;
+  }
+  out.push([prefix, value]);
+}
+
+function show(value) {
+  if (value === undefined) return '（缺）';
+  if (typeof value === 'string') return value;
+  if (value === null || typeof value === 'number' || typeof value === 'boolean') return String(value);
+  return JSON.stringify(value);
+}
+
+/**
+ * Render the writer-facing beat sheet from the same frames the verifier uses.
+ * Each row: { beat_id, title?, before, after, intent, forbidden }.
+ */
+function formatBeatSheet(rows) {
+  if (!Array.isArray(rows)) throw new TypeError('rows 必須是陣列');
+  const blocks = [];
+  for (const row of rows) {
+    if (!isObject(row) || !text(row.beat_id)) throw new TypeError('每一列都要有 beat_id');
+    const title = text(row.title);
+    const lines = [title ? `【${row.beat_id}】${title}` : `【${row.beat_id}】`];
+    if (isObject(row.before) && isObject(row.before.values)) {
+      const flat = [];
+      flatten(row.before.values, '', flat);
+      if (flat.length) lines.push('  進場：' + flat.map(([path, value]) => `${path}=${show(value)}`).join('；'));
+    }
+    const intents = Array.isArray(row.intent) ? row.intent.filter(isObject) : [];
+    if (intents.length) {
+      lines.push('  這段要發生：');
+      for (const intent of intents) {
+        const subject = text(intent.subject) || text(intent.path);
+        lines.push(`    - ${intent.kind}：${subject}（${intent.path}）`);
+      }
+    }
+    if (isObject(row.before) && isObject(row.after)) {
+      const diff = diffFrames(row.before, row.after);
+      if (diff.length) {
+        lines.push('  出場：' + diff.map((item) => `${item.path} ${show(item.before)} → ${show(item.after)}`).join('；'));
+      }
+    }
+    const forbidden = Array.isArray(row.forbidden) ? row.forbidden.filter((item) => text(item)) : [];
+    if (forbidden.length) lines.push('  禁區：' + forbidden.join('；'));
+    blocks.push(lines.join('\n'));
+  }
+  return blocks.join('\n');
+}
+
+module.exports = {
+  INTENT_KINDS,
+  formatBeatSheet,
+  intentsOf,
+  transactionDiffPaths,
+  validateBeatMap,
+};

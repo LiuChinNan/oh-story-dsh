@@ -1,0 +1,126 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { resolve } from "node:path";
+import { describe, it } from "node:test";
+
+const require = createRequire(import.meta.url);
+const beat = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/beat_contract.js"));
+
+function valid(overrides = {}) {
+  return {
+    schema_version: 1,
+    kind: "beat-map",
+    chapter: 12,
+    beats: [
+      {
+        beat_id: "B1",
+        paragraphs: [1, 3],
+        declared: [{ id: "i1", kind: "knowledge-create", path: "knowledge.林晚", subject: "林晚" }],
+        forbidden: ["不得揭露 E013"],
+      },
+      {
+        beat_id: "B2",
+        paragraphs: [4, 6],
+        declared: [{ id: "i2", kind: "rank-change", path: "rank.global", subject: "江晨" }],
+      },
+    ],
+    ...overrides,
+  };
+}
+
+describe("beat map contract", () => {
+  it("accepts a complete, ordered map", () => {
+    const result = beat.validateBeatMap(valid(), { beatIds: ["B1", "B2"], paragraphCount: 6 });
+    assert.deepEqual(result.errors, []);
+  });
+
+  it("requires paragraphs to cover the prose exactly once and in order", () => {
+    const gap = valid({ beats: [{ beat_id: "B1", paragraphs: [1, 2], declared: [] }] });
+    assert.ok(beat.validateBeatMap(gap, { paragraphCount: 6 }).errors.some((error) => /沒有涵蓋/.test(error)));
+
+    const overlap = valid({
+      beats: [
+        { beat_id: "B1", paragraphs: [1, 4], declared: [] },
+        { beat_id: "B2", paragraphs: [4, 6], declared: [] },
+      ],
+    });
+    assert.ok(beat.validateBeatMap(overlap, { paragraphCount: 6 }).errors.some((error) => /重疊/.test(error)));
+
+    const reversed = valid({
+      beats: [
+        { beat_id: "B1", paragraphs: [4, 6], declared: [] },
+        { beat_id: "B2", paragraphs: [1, 3], declared: [] },
+      ],
+    });
+    assert.ok(beat.validateBeatMap(reversed, { paragraphCount: 6 }).errors.some((error) => /順序/.test(error)));
+  });
+
+  it("refuses unknown beats, duplicate intents and unknown intent kinds", () => {
+    assert.ok(beat.validateBeatMap(valid(), { beatIds: ["B1"] }).errors.some((error) => /B2/.test(error)));
+
+    const duplicate = valid();
+    duplicate.beats[1].declared[0].id = "i1";
+    assert.ok(beat.validateBeatMap(duplicate).errors.some((error) => /重複/.test(error)));
+
+    const unknown = valid();
+    unknown.beats[0].declared[0].kind = "made-up";
+    assert.ok(beat.validateBeatMap(unknown).errors.some((error) => /kind/.test(error)));
+  });
+
+  it("flattens declared intents with their beat", () => {
+    assert.deepEqual(beat.intentsOf(valid()), [
+      { beat_id: "B1", id: "i1", kind: "knowledge-create", path: "knowledge.林晚", subject: "林晚" },
+      { beat_id: "B2", id: "i2", kind: "rank-change", path: "rank.global", subject: "江晨" },
+    ]);
+  });
+
+  it("predicts the state paths a transaction will touch before it is written", () => {
+    const paths = beat.transactionDiffPaths({
+      character_snapshots: { 林晚: { beliefs: ["新知識"] } },
+      retired_characters: ["配角"],
+      foreshadow_changes: [{ id: "F001", summary: "密信" }],
+      timeline_events: [{ id: "E001", objective_fact: "失火" }],
+      context: { next_chapter_commitments: ["接住密信"] },
+    });
+    assert.deepEqual(paths.map((row) => row.path), [
+      "characters.林晚", "characters.配角", "context", "foreshadow.F001", "timeline.E001",
+    ]);
+  });
+
+  it("matches declared intents against the predicted paths", () => {
+    const diff = beat.transactionDiffPaths({
+      character_snapshots: { 林晚: {} },
+      timeline_events: [{ id: "E001" }],
+    });
+    const sim = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/sim-core.js"));
+    const result = sim.matchIntent(diff, [{ path: "characters.林晚" }, { path: "foreshadow.F001" }]);
+    assert.deepEqual(result.matched, [{ path: "characters.林晚" }]);
+    assert.deepEqual(result.missing, [{ path: "foreshadow.F001" }]);
+    assert.deepEqual(result.extra, [{ path: "timeline.E001" }]);
+  });
+});
+
+describe("beat sheet", () => {
+  it("renders entry, intent, exit diff and forbidden lines in order", () => {
+    const text = beat.formatBeatSheet([{
+      beat_id: "B1",
+      title: "軍報採訪之後",
+      before: { values: { trust: 55, rank: { global: 5 } } },
+      after: { values: { trust: 40, rank: { global: 3 } } },
+      intent: [{ id: "i1", kind: "rank-change", path: "rank.global", subject: "江晨" }],
+      forbidden: ["不得揭露 E013"],
+    }]);
+    assert.match(text, /^【B1】軍報採訪之後/m);
+    assert.match(text, /進場：rank\.global=5；trust=55/);
+    assert.match(text, /rank-change：江晨（rank\.global）/);
+    assert.match(text, /出場：rank\.global 5 → 3；trust 55 → 40/);
+    assert.match(text, /禁區：不得揭露 E013/);
+  });
+
+  it("omits empty sections and is deterministic", () => {
+    const frame = { beat_id: "B2", before: { values: { a: 1 } }, after: { values: { a: 1 } }, intent: [], forbidden: [] };
+    const first = beat.formatBeatSheet([frame]);
+    assert.equal(first, beat.formatBeatSheet([frame]));
+    assert.doesNotMatch(first, /這段要發生|出場|禁區/);
+  });
+});
