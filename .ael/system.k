@@ -838,7 +838,7 @@ impl.Bind(ref.component("creative_workbench").operation("load_workspace_snapshot
 impl.Bind(ref.component("story_skills").operation("simulate_story_state")) {
     code = [
         impl.symbol("applyPlan", file = "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js"),
-        impl.symbol("deriveSettings", file = "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js")
+        impl.symbol("deriveSettings", file = "packages/knowledge/oh-story/skills/story-long-write/scripts/person-state.js")
     ]
 }
 
@@ -1036,7 +1036,7 @@ ael.Invariant("state_is_a_rebuildable_projection") {
     scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
     title = "State is a projection"
     statement = "Personal state carries through_chapter and profile_revision; when the revision does not match the profile, it is rebuilt from the profile and the chapter-ordered deltas instead of patched."
-    description = "Implemented by story-sim.js profileRevision, deriveSettings and snapshotPerson; the snapshot CLI recomputes age_at_chapter and is_adult instead of storing them."
+    description = "Implemented by person-state.js profileRevision, deriveSettings and snapshotPerson; the snapshot CLI recomputes age_at_chapter and is_adult instead of storing them."
 }
 
 ael.Invariant("entity_ids_are_x_tags") {

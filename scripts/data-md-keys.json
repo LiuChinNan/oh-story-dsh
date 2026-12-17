@@ -5654,7 +5654,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 2240,
+            "line": 1186,
             "category": "script"
           },
           {
@@ -8404,12 +8404,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 79,
+            "line": 76,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 2852,
+            "line": 1798,
             "category": "script"
           },
           {
@@ -33250,7 +33250,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 2338,
+            "line": 1284,
             "category": "script"
           },
           {
@@ -57818,6 +57818,11 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/person-state.js",
+            "line": 678,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/reverse-settings.js",
             "line": 114,
             "category": "script"
@@ -57834,12 +57839,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 1244,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 2409,
+            "line": 1355,
             "category": "script"
           },
           {
@@ -65578,7 +65578,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 1652,
+            "line": 820,
             "category": "script"
           },
           {
@@ -76804,6 +76804,21 @@
             "category": "reference"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/person-state.js",
+            "line": 57,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/person-state.js",
+            "line": 368,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/person-state.js",
+            "line": 1064,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
             "line": 668,
             "category": "script"
@@ -76811,21 +76826,6 @@
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/snapshot.js",
             "line": 833,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 120,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 172,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 483,
             "category": "script"
           },
           {
@@ -84433,7 +84433,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 1105,
+            "line": 529,
             "category": "script"
           },
           {

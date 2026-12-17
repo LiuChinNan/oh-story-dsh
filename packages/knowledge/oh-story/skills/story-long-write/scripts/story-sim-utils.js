@@ -59,4 +59,23 @@ function collect(report, code, where, message) {
   report.push({ code, where, message });
 }
 
-module.exports = { ABILITY_NAMES, ADULT_MINIMUM_AGE, SimError, collect, isAdultTerm, isDir, isFile, isInt, isObject, readJson };
+
+/** The kind-specific identity of a dynamic trait entry. */
+function entryTarget(entry) {
+  if (!isObject(entry)) return undefined;
+  if (entry.kind === 'faction-role') return entry.target_id;
+  if (entry.kind === 'place') return entry.target_id;
+  if (entry.kind === 'aversion') return entry.target_id ?? entry.target_slug;
+  return entry.target_slug;
+}
+
+
+function formatReport(title, result) {
+  const lines = [title];
+  for (const item of result.errors) lines.push('  ERROR ' + item.where + ': ' + item.message);
+  for (const item of result.warnings) lines.push('  WARN  ' + item.where + ': ' + item.message);
+  lines.push('  result: ' + result.errors.length + ' error(s), ' + result.warnings.length + ' warning(s)');
+  return lines.join('\n');
+}
+
+module.exports = { ABILITY_NAMES, ADULT_MINIMUM_AGE, SimError, collect, entryTarget, formatReport, isAdultTerm, isDir, isFile, isInt, isObject, readJson };
