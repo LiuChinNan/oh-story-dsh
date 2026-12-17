@@ -137,6 +137,13 @@ end(N)      = fold 本章全部觸發
 5. 正文不得產生未申報的狀態變化；偏差必須有理由。
 6. 機率效果在歷史存已解析值；預覽另存 seed 與期望值。
 
+## Remaining goals
+
+- G1：`story-sim plan apply` 寫出觸發紀錄（point、ordinal、resolved diff），dry-run 不寫，重跑冪等。進行中。
+- G2：從章卡與正文草擬 beat map（段落範圍與 declared 意圖），不手寫。未開始。
+- G3：faction／world 的活狀態接進卷末體檢與反推設定。未開始。
+- G4：adopt 內重跑效果模擬；只在證明與預覽逐位元組相同後才可做，否則維持「驗證已提交效果」。未開始。
+
 ## Alternatives considered
 
 - 在每個觸發點都存快照：精確但檔數隨 beat 成長，且多數是無人讀的中間態。
