@@ -264,16 +264,68 @@ function projectCharacterSnapshot(state, options = {}) {
   }
 }
 
-// --- CLI -------------------------------------------------------------------------
+/** Entry kinds with a Snapshot projection, and the core class their sections form. */
+const SUBJECT_CLASSES = {
+  'tracking-faction': { subject: 'faction', className: 'Faction.State' },
+  'tracking-world': { subject: 'world', className: 'World.State' },
+}
 
+function subjectMetaOf(document) {
+  if (!isPlainObject(document)) return null
+  return SUBJECT_CLASSES[document.kind] ?? null
+}
+
+/** Living sections only: header and notes are view metadata, not state. */
+function livingSectionsOf(document) {
+  const sections = isPlainObject(document.sections) ? { ...document.sections } : {}
+  delete sections.header
+  delete sections.notes
+  return sections
+}
+
+/**
+ * Project a tracking-faction or tracking-world entry into the generic Snapshot.
+ * options: { volume: 1.., chapter?: ChapterNumber, revision?: 0.. }
+ * chapter/revision default to the entry header when it carries them.
+ */
+function projectSubjectSnapshot(document, options = {}) {
+  const meta = subjectMetaOf(document)
+  if (meta === null) {
+    throw new TypeError('不支援的文件種類：' + (document && document.kind ? String(document.kind) : describe(document)))
+  }
+  if (typeof document.id !== 'string' || document.id === '') {
+    throw new TypeError('document.id 必須是非空字串：沒有它就湊不出 subject。')
+  }
+  const header = isPlainObject(document.sections) && isPlainObject(document.sections.header)
+    ? document.sections.header
+    : {}
+  const volume = requirePositiveInteger(options.volume, 'options.volume')
+  const chapter = options.chapter === undefined
+    ? requirePositiveInteger(header.through_chapter, 'sections.header.through_chapter（options.chapter 沒給時要用它當 chapter）')
+    : requirePositiveInteger(options.chapter, 'options.chapter')
+  const revision = options.revision === undefined
+    ? (Number.isInteger(header.state_revision) && header.state_revision >= 0 ? header.state_revision : 0)
+    : requireRevision(options.revision, 'options.revision')
+  return {
+    schema_version: 1,
+    kind: 'snapshot',
+    subject: meta.subject + ':' + document.id,
+    volume,
+    chapter,
+    revision,
+    state: [entry(meta.className, livingSectionsOf(document))],
+  }
+}
+
+// --- CLI -------------------------------------------------------------------------
 const USAGE = [
   '用法：node snapshot.js project --file <state.json> --volume <N> [--chapter <N>] [--review <ledger.json>] [--json]',
   '',
-  'project：把一份角色狀態（core $defs.Character.State）投影成 Snapshot，只讀不寫檔。',
-  '  --file      角色狀態檔（通常是 tracking/personal/<slug>.json）（必填）',
+  'project：把一份狀態投影成 Snapshot，只讀不寫檔。角色狀態（core $defs.Character.State）、或 tracking-faction／tracking-world 條目檔。',
+  '  --file      狀態檔（tracking/personal/<slug>.json，或 tracking/factions|world/<id>.json）（必填）',
   '  --volume    這是第幾卷的邊界，從 1 起算（必填）',
   '  --chapter   快照截至第幾章；省略時用狀態裡的 through_chapter',
-  '  --review    review 主帳檔；省略且狀態有 review_id 時讀 .story/reviews/<id>.json',
+  '  --review    review 主帳檔（只適用角色狀態）；省略且狀態有 review_id 時讀 .story/reviews/<id>.json',
   '  --json      印出完整的 Snapshot；文字模式印出每個 class_name 的筆數',
   '結束碼：0 成功，1 讀取或輸入錯誤，2 參數錯誤。',
 ].join('\n')
@@ -367,7 +419,7 @@ function main(argv) {
 
   let state
   try {
-    state = readJsonFile(options.file, '角色狀態檔')
+    state = readJsonFile(options.file, '狀態檔')
   } catch (error) {
     process.stderr.write((error && error.message ? error.message : String(error)) + '\n')
     return 1
@@ -375,11 +427,20 @@ function main(argv) {
 
   let snapshot
   try {
-    snapshot = projectCharacterSnapshot(state, {
-      volume: integerFlag(options.volume, 'volume'),
-      chapter: options.chapter === undefined ? undefined : integerFlag(options.chapter, 'chapter'),
-      review: reviewFragmentOf(state, options),
-    })
+    const meta = subjectMetaOf(state)
+    if (meta === null) {
+      snapshot = projectCharacterSnapshot(state, {
+        volume: integerFlag(options.volume, 'volume'),
+        chapter: options.chapter === undefined ? undefined : integerFlag(options.chapter, 'chapter'),
+        review: reviewFragmentOf(state, options),
+      })
+    } else {
+      if (options.review !== undefined) throw new TypeError('--review 只適用於角色狀態')
+      snapshot = projectSubjectSnapshot(state, {
+        volume: integerFlag(options.volume, 'volume'),
+        chapter: options.chapter === undefined ? undefined : integerFlag(options.chapter, 'chapter'),
+      })
+    }
   } catch (error) {
     process.stderr.write((error && error.message ? error.message : String(error)) + '\n')
     return 1
@@ -403,4 +464,5 @@ module.exports = {
   SCALAR_FIELDS,
   parseArgs,
   projectCharacterSnapshot,
+  projectSubjectSnapshot,
 }

@@ -112,6 +112,7 @@
       "Faction",
       "Faction.Role",
       "Faction.StanceValue",
+      "Faction.State",
       "Faction.Title",
       "Norm",
       "Catalog.FactionsDocument"
@@ -127,7 +128,9 @@
       "Catalog.CalendarDocument",
       "Catalog.PlacesDocument",
       "Catalog.ItemsDocument",
-      "Catalog.SpeciesDocument"
+      "Catalog.SpeciesDocument",
+      "World.State",
+      "World.Fact"
     ],
     "simulation": [
       "Trait",

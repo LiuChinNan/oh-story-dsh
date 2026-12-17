@@ -3739,6 +3739,145 @@
         }
       }
     },
+    "Faction.State": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "派閥在某一點的生活狀態投影；靜態設定仍在 settings/factions，這裡只放會變的立場、影響力與資源。",
+      "properties": {
+        "stance": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "目前對其他派閥或角色的立場，一句一個對象。"
+        },
+        "influence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "目前影響力，0 到 100；只作排序與提示。"
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "目前可動用的資源。"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "目前的主張或爭議中的權利。"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "目前的成員與職位。"
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "與其他派閥的關係摘要。"
+        },
+        "open_threads": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "還沒收的線。"
+        },
+        "secrets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "派閥持有、尚未公開的事實。"
+        }
+      }
+    },
+    "World.State": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "世界觀在某一點的生活狀態投影；靜態設定仍在 settings/world。",
+      "properties": {
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/World.Fact"
+          },
+          "description": "世界觀的事實與讀者目前知道到哪裡。"
+        },
+        "institutions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "制度目前的有效狀態。"
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "地點目前的控制者或狀態。"
+        },
+        "costs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "目前有效的代價或限制。"
+        },
+        "open_threads": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "還沒收的線。"
+        }
+      }
+    },
+    "World.Fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "statement",
+        "reveal_status"
+      ],
+      "description": "世界觀的一條事實，以及讀者目前的認知程度。",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "事實的穩定 id。"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "description": "事實本身，一句話。"
+        },
+        "reveal_status": {
+          "enum": [
+            "未揭示",
+            "部分揭示",
+            "已揭示"
+          ],
+          "description": "讀者目前知道到哪裡。"
+        },
+        "reveal_chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "實際揭示的章號；未揭示時省略。"
+        }
+      }
+    },
     "Character.Body": {
       "type": "object",
       "additionalProperties": false,
