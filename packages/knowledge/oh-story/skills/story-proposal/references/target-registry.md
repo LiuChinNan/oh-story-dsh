@@ -42,6 +42,7 @@
 - `chapter:<章號>`：正文。
 - `tracking.state`、`tracking.context`、`tracking.foreshadow`（單例）。
 - `tracking.timeline:<id>`、`tracking.character:<名>`、`tracking.personal:<slug>`、`tracking.record:<章號>`。
+- `tracking-faction:<id>`、`tracking-world:<topic>`：派閥與世界觀的活狀態條目。
 
 媒體：
 

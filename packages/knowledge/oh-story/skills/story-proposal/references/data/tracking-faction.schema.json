@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/tracking-faction/v1",
+  "title": "tracking faction state view",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "kind": {
+      "const": "tracking-faction",
+      "description": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "派閥的穩定 id，與 settings/factions 的條目同一個身分。"
+    },
+    "origin": {
+      "type": "string",
+      "minLength": 1,
+      "description": "產生這份文件的工具；讀取端只信任 checkpoint manifest 登記的檔案。"
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stance": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "目前對其他派閥或角色的立場，一句一個對象。"
+        },
+        "influence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "目前影響力，0 到 100；只作排序與提示，不做勝負判定。"
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "目前可動用的資源，例如人力、資金、情報管道。"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "目前的主張或爭議中的權利，一條一個標的。"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "目前的成員與職位；角色本身的身分仍以 character 條目為準。"
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "與其他派閥的關係摘要；完整關係圖仍只在關係設定存一次。"
+        },
+        "open_threads": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "還沒收的線，通常是承諾、衝突或危機。"
+        },
+        "secrets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "派閥持有、尚未公開的事實。"
+        },
+        "header": {
+          "$ref": "oh-story/core/v1#/$defs/Tracking.Header",
+          "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。"
+        },
+        "notes": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "作者留下的備註，也是未對應內容的落腳處。",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "備註原文。"
+            }
+          }
+        }
+      },
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
+    }
+  },
+  "$defs": {},
+  "description": "派閥的活狀態條目：目前立場、影響力、資源、主張與成員，檔案在 tracking/factions/<slug>.json；靜態設定仍在 settings/factions，兩者用同一個 id 相認。"
+}

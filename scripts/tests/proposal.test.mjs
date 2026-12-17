@@ -579,7 +579,9 @@ describe("tracking targets", () => {
     const ENTRY_TARGETS = [
       ["tracking-event:E001", "tracking/timeline/E001.json"],
       ["tracking-promise:F001", "tracking/foreshadow/F001.json"],
-      ["tracking-character-state:lin_wan", "tracking/characters/lin_wan.json"]
+      ["tracking-character-state:lin_wan", "tracking/characters/lin_wan.json"],
+      ["tracking-faction:kendo", "tracking/factions/kendo.json"],
+      ["tracking-world:main", "tracking/world/main.json"]
     ];
     for (const [text, expected] of ENTRY_TARGETS) {
       const resolved = proposals.resolveTarget(book, proposals.parseTarget(text));

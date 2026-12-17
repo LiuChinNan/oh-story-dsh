@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/tracking-world/v1",
+  "title": "tracking world state view",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "kind": {
+      "const": "tracking-world",
+      "description": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "識別碼，在同一類物件中唯一且穩定；這裡就是世界主題的 id。"
+    },
+    "origin": {
+      "type": "string",
+      "minLength": 1,
+      "description": "產生這份文件的工具；讀取端只信任 tracking-commit 寫出的檔案。"
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "description": "世界觀的事實與讀者目前知道到哪裡。"
+        },
+        "institutions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "制度目前的有效狀態。"
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "地點目前的控制者或狀態。"
+        },
+        "costs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "目前有效的代價或限制。"
+        },
+        "open_threads": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "還沒收的線，通常是世界層級的危機、承諾或尚未揭曉的謎。"
+        },
+        "header": {
+          "$ref": "oh-story/core/v1#/$defs/Tracking.Header",
+          "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。"
+        },
+        "notes": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "作者留下的備註，也是未對應內容的落腳處。",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "備註原文。"
+            }
+          }
+        }
+      },
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
+    }
+  },
+  "$defs": {
+    "Fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "statement",
+        "reveal_status"
+      ],
+      "description": "一條世界觀事實：它本身是什麼，以及讀者目前被讓它暴露到什麼程度。",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "這條事實在本主題內唯一且穩定的 id，供後續章節引用與核對。"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "description": "事實的陳述，寫成可檢查的客觀句子而不是形容。"
+        },
+        "reveal_status": {
+          "type": "string",
+          "enum": [
+            "未揭示",
+            "部分揭示",
+            "已揭示"
+          ],
+          "description": "讀者對這條事實的認知進度：完全不知道、只知道一部分、或已經知道全部。"
+        },
+        "reveal_chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "事實實際揭曉給讀者的章號；未揭示時不填。"
+        }
+      }
+    }
+  },
+  "description": "世界觀的活狀態條目，檔案在 tracking/world/<topic>.json；靜態設定仍在 settings/world。"
+}

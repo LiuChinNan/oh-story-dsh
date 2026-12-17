@@ -49,6 +49,8 @@ const SUB_DIRS = Object.freeze({
   'settings.world': ['world', '世界觀', '世界观'],
   'tracking.records': ['records', '逐章記錄', '逐章记录'],
   'tracking.characters': ['characters', '角色狀態', '角色状态'],
+  'tracking.factions': ['factions', '勢力', '势力'],
+  'tracking.world': ['world', '世界觀', '世界观'],
   'tracking.timeline': ['timeline', '時間線', '时间线'],
   'story.outlineNotes': ['outline-notes', '排綱筆記', '排纲笔记'],
   'story.authorMemory': ['author-memory', '作者記憶', '作者记忆'],

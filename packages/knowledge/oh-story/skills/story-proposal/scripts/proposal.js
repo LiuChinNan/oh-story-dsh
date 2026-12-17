@@ -83,10 +83,10 @@ const NODES = {
   'volume.chapter.adopt': ['chapter'],
   'volume.autopilot': ['chapter'],
   'volume.checkup': ['volume-outline', 'tracking.state'],
-  'volume.settings-backfill': ['character', 'faction', 'world', 'tracking.character', 'tracking.state', 'tracking-event', 'tracking-knowledge', 'tracking-secret', 'tracking-promise', 'tracking-relation', 'tracking-character-state', 'tracking-open-thread'],
+  'volume.settings-backfill': ['character', 'faction', 'world', 'tracking.character', 'tracking.state', 'tracking-event', 'tracking-knowledge', 'tracking-secret', 'tracking-promise', 'tracking-relation', 'tracking-character-state', 'tracking-open-thread', 'tracking-faction', 'tracking-world'],
   'volume.next': ['volume-outline'],
   'closing.checkup': ['volume-outline', 'tracking.state'],
-  'closing.settings-final': ['character', 'faction', 'world', 'tracking.character', 'tracking.state', 'tracking-event', 'tracking-knowledge', 'tracking-secret', 'tracking-promise', 'tracking-relation', 'tracking-character-state', 'tracking-open-thread'],
+  'closing.settings-final': ['character', 'faction', 'world', 'tracking.character', 'tracking.state', 'tracking-event', 'tracking-knowledge', 'tracking-secret', 'tracking-promise', 'tracking-relation', 'tracking-character-state', 'tracking-open-thread', 'tracking-faction', 'tracking-world'],
   'closing.illustrate': ['illustration'],
   'closing.export': ['export.epub'],
   'closing.cover': ['cover'],
@@ -123,6 +123,8 @@ const KIND_SCHEMA_FILES = {
   'tracking-foreshadow': 'tracking-foreshadow.schema.json',
   'tracking-record': 'tracking-record.schema.json',
   'tracking-character': 'tracking-character.schema.json',
+  'tracking-faction': 'tracking-faction.schema.json',
+  'tracking-world': 'tracking-world.schema.json',
   'tracking-timeline': 'tracking-timeline.schema.json',
 };
 
