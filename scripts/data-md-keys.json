@@ -3337,14 +3337,14 @@
     "totals": {
       "keys": 1097,
       "definitions": 2191,
-      "references": 5634,
+      "references": 5638,
       "orphans": 167,
       "codeUsages": 146,
       "byCategory": {
         "skill": 994,
         "reference": 4253,
         "data": 928,
-        "script": 1650,
+        "script": 1654,
         "other": 0
       }
     },
@@ -5654,7 +5654,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 3044,
+            "line": 2240,
             "category": "script"
           },
           {
@@ -8198,6 +8198,61 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/catalog-validation.js",
+            "line": 46,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/catalog-validation.js",
+            "line": 51,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/catalog-validation.js",
+            "line": 78,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/catalog-validation.js",
+            "line": 644,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/catalog-validation.js",
+            "line": 731,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/catalog-validation.js",
+            "line": 755,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/catalog-validation.js",
+            "line": 758,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/catalog-validation.js",
+            "line": 759,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/catalog-validation.js",
+            "line": 863,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/catalog-validation.js",
+            "line": 884,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/catalog-validation.js",
+            "line": 885,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/check-outline-contract.js",
             "line": 282,
             "category": "script"
@@ -8344,52 +8399,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 88,
+            "line": 53,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 94,
+            "line": 79,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 99,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 125,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 674,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 771,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 794,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 797,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 798,
-            "category": "script"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 3656,
+            "line": 2852,
             "category": "script"
           },
           {
@@ -9172,7 +9192,7 @@
           "skill": 1,
           "reference": 1,
           "data": 180,
-          "script": 221,
+          "script": 225,
           "other": 0
         },
         "orphanDefinition": false,
@@ -33230,7 +33250,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 3142,
+            "line": 2338,
             "category": "script"
           },
           {
@@ -57814,12 +57834,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 2048,
+            "line": 1244,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 3213,
+            "line": 2409,
             "category": "script"
           },
           {
@@ -65558,7 +65578,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 2456,
+            "line": 1652,
             "category": "script"
           },
           {
@@ -76795,17 +76815,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 924,
+            "line": 120,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 976,
+            "line": 172,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 1287,
+            "line": 483,
             "category": "script"
           },
           {
@@ -84413,7 +84433,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 1909,
+            "line": 1105,
             "category": "script"
           },
           {
