@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-world",
+  "id": "校園",
+  "origin": "tracking-commit",
+  "sections": {
+    "facts": [
+      {
+        "id": "W001",
+        "statement": "校舍夜間封閉",
+        "reveal_status": "未揭示"
+      },
+      {
+        "id": "W002",
+        "statement": "地下有舊禮堂",
+        "reveal_status": "已揭示",
+        "reveal_chapter": 1
+      }
+    ],
+    "institutions": [
+      "學生會"
+    ],
+    "places": [
+      "舊禮堂"
+    ],
+    "open_threads": [
+      "封校原因"
+    ],
+    "header": {
+      "title": "校園｜当前状态",
+      "state_revision": 1,
+      "through_chapter": 1
+    }
+  }
+}

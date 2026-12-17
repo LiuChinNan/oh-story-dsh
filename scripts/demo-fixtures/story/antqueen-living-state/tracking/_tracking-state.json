@@ -1,0 +1,66 @@
+{
+  "book_title": "蟻后 living-state fixture",
+  "context": {
+    "active_character_names": [
+      "淺倉悠真"
+    ],
+    "continuity_risks": [],
+    "long_term_constraints": [],
+    "next_chapter_commitments": [],
+    "position": {
+      "scene": "舊禮堂前",
+      "story_time": "第一天夜",
+      "volume": "第一卷",
+      "volume_start_chapter": 1
+    },
+    "recent_chapters": [
+      {
+        "chapter": 1,
+        "summary": "兩人在校舍發現封閉的舊禮堂"
+      }
+    ]
+  },
+  "imported_through_chapter": 0,
+  "last_committed_chapter": 1,
+  "manifest": [
+    {
+      "id": "淺倉悠真",
+      "kind": "tracking-character",
+      "path": "characters/淺倉悠真.json",
+      "sha256": "635a3b8aa5856da03d69982be68d37f519c0e08ad546ed360b02860700993576"
+    },
+    {
+      "id": "白山実咲",
+      "kind": "tracking-character",
+      "path": "characters/白山実咲.json",
+      "sha256": "a07abecf2e9f34d615a4dce2c6ed67c6bd01a0f2f73f5c675074054b5eb662e1"
+    },
+    {
+      "id": "演劇社",
+      "kind": "tracking-faction",
+      "path": "factions/演劇社.json",
+      "sha256": "bf718c010a5ddf61f0c2175b4138240cd1d1a52fcfc61c77043f5a85feb8e1c6"
+    },
+    {
+      "id": "F001",
+      "kind": "tracking-promise",
+      "path": "foreshadow/F001.json",
+      "sha256": "956fb63ffa9e2da5552c5563a821580269e18b49f9e62f7290f2375ffdf1ab50"
+    },
+    {
+      "id": "E001",
+      "kind": "tracking-event",
+      "path": "timeline/E001.json",
+      "sha256": "0b5fad9bbac5e6da2309df9f41673fb846bb58effd36823f5d95835766e3c230"
+    },
+    {
+      "id": "校園",
+      "kind": "tracking-world",
+      "path": "world/校園.json",
+      "sha256": "f56f991892d422ddd3ae710f5ab5d1cde69a87a94b36be84f98561688a3fe45d"
+    }
+  ],
+  "schema_version": 4,
+  "state_revision": 1,
+  "wordcount_records": {}
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-character",
+  "id": "白山実咲",
+  "origin": "tracking-commit",
+  "sections": {
+    "identity": "高中生",
+    "location": "校舍",
+    "goal": "查明傳聞",
+    "state": "好奇",
+    "abilities_resources": [],
+    "relationships": [
+      "與淺倉悠真：同學"
+    ],
+    "beliefs": [],
+    "open_threads": [],
+    "header": {
+      "title": "白山実咲｜当前状态",
+      "state_revision": 1,
+      "through_chapter": 1
+    }
+  }
+}

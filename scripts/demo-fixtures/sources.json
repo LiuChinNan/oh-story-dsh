@@ -23,6 +23,14 @@
       "sourcePath": "蟻后的前夜",
       "localPath": "story/antqueen-checkpoint",
       "trim": "由同一來源的追蹤契約合成的最小 checkpoint：兩個角色、一筆伏筆、一筆時間線、一個派閥、一個世界觀條目、一章正文；不是正文刪節"
+    },
+    {
+      "kind": "story",
+      "repository": "../github.work.novel.antqueen_2029",
+      "commit": null,
+      "sourcePath": "蟻后的前夜",
+      "localPath": "story/antqueen-living-state",
+      "trim": "合成的 living-state fixture：兩個角色、一個派閥（立場與祕密）、一個世界觀（兩條事實，一未揭示一已揭示）、一筆伏筆、一筆時間線、一章正文與一份個人狀態"
     }
   ]
 }

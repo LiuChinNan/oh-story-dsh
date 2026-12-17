@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-character",
+  "id": "淺倉悠真",
+  "origin": "tracking-commit",
+  "sections": {
+    "identity": "高中生",
+    "location": "校舍",
+    "goal": "找到舊禮堂",
+    "state": "緊張",
+    "abilities_resources": [
+      "觀察力"
+    ],
+    "relationships": [
+      "與白山実咲：同學"
+    ],
+    "beliefs": [
+      "校舍夜間封閉"
+    ],
+    "open_threads": [
+      "舊禮堂的門"
+    ],
+    "header": {
+      "title": "淺倉悠真｜当前状态",
+      "state_revision": 1,
+      "through_chapter": 1
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "character_slug": "asakura-yuma",
+  "name": "淺倉悠真",
+  "age": 18,
+  "health": 100,
+  "stress": 30,
+  "dynamic_traits": [
+    { "kind": "skill", "target_slug": "japanese", "level": 1, "since_chapter": 0 },
+    { "kind": "skill", "target_slug": "martial", "level": 1, "since_chapter": 0 }
+  ],
+  "static_traits": [{ "trait_slug": "brave" }],
+  "relations": [],
+  "secrets": [],
+  "history": [],
+  "through_chapter": 7,
+  "profile_revision": "0123456789abcdef0123456789abcdef"
+}

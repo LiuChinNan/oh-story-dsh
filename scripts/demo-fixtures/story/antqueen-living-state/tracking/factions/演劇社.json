@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-faction",
+  "id": "演劇社",
+  "origin": "tracking-commit",
+  "sections": {
+    "stance": [
+      "對學生會：觀望"
+    ],
+    "influence": 20,
+    "resources": [
+      "舊舞台道具"
+    ],
+    "members": [
+      "character:淺倉悠真:社員"
+    ],
+    "open_threads": [
+      "公演經費"
+    ],
+    "secrets": [
+      "暗中借用舊禮堂"
+    ],
+    "header": {
+      "title": "演劇社｜当前状态",
+      "state_revision": 1,
+      "through_chapter": 1
+    }
+  }
+}

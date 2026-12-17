@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "F001",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "舊禮堂的門會打開",
+    "opened_at": {
+      "chapter": 1
+    },
+    "due": null,
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "高",
+    "updated_at": {
+      "chapter": 1
+    }
+  }
+}
