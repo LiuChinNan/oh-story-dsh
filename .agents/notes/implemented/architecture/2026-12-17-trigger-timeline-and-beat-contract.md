@@ -1,6 +1,6 @@
 # Agent Note: 觸發時間線與 beat 契約
 
-Status: proposed
+Status: Implemented
 
 ## Problem
 
@@ -16,7 +16,7 @@ Status: proposed
 
 還有一個前置問題：tracking 的定位本身未解決。主帳是 checkpoint 還是聚合根、內容條目檔是否為權威、`tracking-state.schema.json` 與寫入器矛盾、`origin` 信任模型、地址層仍指向主帳。觸發時間線建立在這層之上，若定位不先收斂，Frame 與 diff 都會建立在雙源上。相關審查見 `2026-12-14-tracking-entry-files.md` 與 `2026-12-12-proposal-ledger.md`。
 
-## Proposal
+## Decision
 
 ### Phase 0：tracking 定位
 
@@ -152,13 +152,20 @@ end(N)      = fold 本章全部觸發
 - beat-map 只由寫手宣告、不審查：宣告與正文的落差沒有第二個眼睛。
 - 意圖 diff 當硬性規格、完全不能偏離：會擋掉比大綱更好的寫法；改為警告加理由。
 
-## Risks
+## Consequences
 
 - Phase 0 範圍蔓延：它很容易變成整個 tracking 重寫；需以「accessor ＋ schema 拆分 ＋ 消費者收斂」為界，其餘另立任務。
 - 舊書同時有主帳內容與條目檔；若 accessor 的優先序或遷移不完整，會重演「靜默讀到空值」。
 - 章與序列重疊時，順序規則若沒寫進契約，兩個入口會算出不同歷史。
 - 意圖 diff 若語意太細，會變成列點式寫作；太粗則失去驗收價值。
 - `chapter adopt` 跨越正文、追蹤與提案三個儲存，失敗視窗雖有 journal，仍需冪等測試覆蓋中斷與重跑。
-- Faction／World 狀態尚未存在，世界事件的意圖在第一輪只能留在時間線，不能真的改世界狀態。
+- Faction／World 狀態已補上，story-sim 的 patch 可經 adopt 套用；效果種類仍以 influence 與清單欄位為限。
+
+## Verification
+
+- `pnpm test:scripts`：1074 pass、0 fail。
+- `node --test scripts/tests/sim-core.test.mjs scripts/tests/demo-fixture-beat-triggers.test.mjs scripts/tests/tracking-manifest.test.mjs`：32 pass、0 fail。
+- `ael check --depth`：0 errors、0 warnings。
+- `node scripts/sync-shared-assets.mjs --check`：exit 0。
 
 來源：`packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js`、`.../snapshot.js`、`.../tracking_commit.js`、`.../build_writer_prompt.js`、`.../knowledge_report.js`、`packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js`、`.../targets.js`、`.../references/data/snapshot.schema.json`、`.../chapter-card.schema.json`、`.../sequence.schema.json`、`.ael/system.k`、`.agents/notes/implemented/architecture/2026-12-14-tracking-entry-files.md`、`.agents/notes/implemented/feature/2026-12-12-proposal-ledger.md`。
