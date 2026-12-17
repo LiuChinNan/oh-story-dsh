@@ -1,0 +1,368 @@
+{
+  "book_title": "蟻后的前夜",
+  "context": {
+    "active_character_names": [
+      "淺倉悠真",
+      "白山実咲",
+      "赤城玲奈",
+      "江戸冴子",
+      "筑波班導",
+      "男死黨"
+    ],
+    "continuity_risks": [
+      "v0 只分解胸罩與內褲；第一條九小時、第二條七小時",
+      "掃具間門板掛鉤刮掉釦子，釦子掉進水溝",
+      "実咲帶了三天的打火機留在主角口袋",
+      "冴子台帳第一筆：淺倉悠真、四月十九日、掃具間"
+    ],
+    "long_term_constraints": [
+      "全員成年；R-18 動作者一律十八歲以上",
+      "唯一硬限制是不插入；手交、足交、素股、門口四項全開",
+      "女角不主動；所有接觸由環境擺位造成",
+      "幸運色狼：主角不主動伸手，位置替他把手放上去",
+      "一觸即絕：她的唇、乳頭、陰道口直接碰上他（生殖器＝大絕頂、手指＝小高潮），隔布不算",
+      "第 1 章不得出現金手指；首次觸發在第 2 章",
+      "願望會成真只有蟻后知道；主角二〇三四前不連結",
+      "校內沒有外套、毛巾、替代品；道具要有來源"
+    ],
+    "next_chapter_commitments": [
+      "卷一後段（第14章起）"
+    ],
+    "position": {
+      "scene": "車站前美容院",
+      "story_time": "二〇二九年五月下旬夜",
+      "volume": "第一卷",
+      "volume_start_chapter": 1
+    },
+    "recent_chapters": [
+      {
+        "chapter": 11,
+        "summary": "關東煮灑在褲子上，店員蹲著擦到最後手停在那裡，在櫃檯後面替他做完；她給了他一條毛巾綁腰。"
+      },
+      {
+        "chapter": 12,
+        "summary": "保健室量測，実咲要他站門口擋視線；她出來時裙腰被門把勾破，指尖擦到那處；登記表皮膚敏感度一欄空白。"
+      },
+      {
+        "chapter": 13,
+        "summary": "洗髮椅上乳頭擦過手背；吹風機的線絆住她的手腕，她在店裡替他做完。"
+      }
+    ]
+  },
+  "imported_through_chapter": 0,
+  "last_committed_chapter": 13,
+  "manifest": [
+    {
+      "id": "江戸冴子",
+      "kind": "tracking-character",
+      "md5": "cd8490cb22b73624e5a8dc92177f54dd",
+      "path": "characters/江戸冴子.json"
+    },
+    {
+      "id": "淺倉悠真",
+      "kind": "tracking-character",
+      "md5": "3b0e8cae0df24aa038c429ceec569f76",
+      "path": "characters/淺倉悠真.json"
+    },
+    {
+      "id": "男死黨",
+      "kind": "tracking-character",
+      "md5": "2c34fd2a8ec67bdc3d2ff1b3ed7d1b9e",
+      "path": "characters/男死黨.json"
+    },
+    {
+      "id": "白山実咲",
+      "kind": "tracking-character",
+      "md5": "446e3ee90d752676798160afe1f15d9e",
+      "path": "characters/白山実咲.json"
+    },
+    {
+      "id": "筑波班導",
+      "kind": "tracking-character",
+      "md5": "c3a13a62e401260318df22b65b6f1224",
+      "path": "characters/筑波班導.json"
+    },
+    {
+      "id": "赤城玲奈",
+      "kind": "tracking-character",
+      "md5": "4824f6c335466d1649de1f93f43d2f61",
+      "path": "characters/赤城玲奈.json"
+    },
+    {
+      "id": "F001",
+      "kind": "tracking-promise",
+      "md5": "9aa498a109841924053255e79672c735",
+      "path": "foreshadow/F001.json"
+    },
+    {
+      "id": "F002",
+      "kind": "tracking-promise",
+      "md5": "66442da1eb99fa84ef92b2631f8feba1",
+      "path": "foreshadow/F002.json"
+    },
+    {
+      "id": "F008",
+      "kind": "tracking-promise",
+      "md5": "67ec70be2f82de4ba475b335e9dcc65b",
+      "path": "foreshadow/F008.json"
+    },
+    {
+      "id": "F009",
+      "kind": "tracking-promise",
+      "md5": "dc01602196bee16c1d9068eb2b13e5fa",
+      "path": "foreshadow/F009.json"
+    },
+    {
+      "id": "F010",
+      "kind": "tracking-promise",
+      "md5": "1bfbc46c569f3f43471de16116a01273",
+      "path": "foreshadow/F010.json"
+    },
+    {
+      "id": "F011",
+      "kind": "tracking-promise",
+      "md5": "5609f185dd8b2ee5809ba37fc38dfeaf",
+      "path": "foreshadow/F011.json"
+    },
+    {
+      "id": "F012",
+      "kind": "tracking-promise",
+      "md5": "7db6ac6fe1ab0fe0823c6f9052e96433",
+      "path": "foreshadow/F012.json"
+    },
+    {
+      "id": "F013",
+      "kind": "tracking-promise",
+      "md5": "1944fc4b0f75e98511f20260565a4fc0",
+      "path": "foreshadow/F013.json"
+    },
+    {
+      "id": "F014",
+      "kind": "tracking-promise",
+      "md5": "d9fa09adc4dc10e9619eb07062ec9392",
+      "path": "foreshadow/F014.json"
+    },
+    {
+      "id": "F015",
+      "kind": "tracking-promise",
+      "md5": "26eff5991b8beae9d13449201c91a70c",
+      "path": "foreshadow/F015.json"
+    },
+    {
+      "id": "F016",
+      "kind": "tracking-promise",
+      "md5": "fe0ff1281166f37b8b408b075724e6b8",
+      "path": "foreshadow/F016.json"
+    },
+    {
+      "id": "F017",
+      "kind": "tracking-promise",
+      "md5": "2b64df78781d31ae41ccd4a7cb51bb4d",
+      "path": "foreshadow/F017.json"
+    },
+    {
+      "id": "E001",
+      "kind": "tracking-event",
+      "md5": "e7bb87041f7de12ead3eaca5f0a6101d",
+      "path": "timeline/E001.json"
+    },
+    {
+      "id": "E003",
+      "kind": "tracking-event",
+      "md5": "503d364b79d0edf537eeb92f4520d3be",
+      "path": "timeline/E003.json"
+    },
+    {
+      "id": "E009",
+      "kind": "tracking-event",
+      "md5": "57d8045ce9eae6fffefbc56a47be9fdb",
+      "path": "timeline/E009.json"
+    },
+    {
+      "id": "E010",
+      "kind": "tracking-event",
+      "md5": "c401ad846b07fa187f36679b7d417d6a",
+      "path": "timeline/E010.json"
+    },
+    {
+      "id": "E011",
+      "kind": "tracking-event",
+      "md5": "4d397c297316677008898bba244f8a5a",
+      "path": "timeline/E011.json"
+    },
+    {
+      "id": "E012",
+      "kind": "tracking-event",
+      "md5": "5051b4ac136a905543ffc317ff02dace",
+      "path": "timeline/E012.json"
+    },
+    {
+      "id": "E013",
+      "kind": "tracking-event",
+      "md5": "1ab8b361f88b83027aec0a915aa9ea9c",
+      "path": "timeline/E013.json"
+    },
+    {
+      "id": "E014",
+      "kind": "tracking-event",
+      "md5": "7184b5f8431cfb3f41770b4af3bf2b15",
+      "path": "timeline/E014.json"
+    },
+    {
+      "id": "E015",
+      "kind": "tracking-event",
+      "md5": "3342d401f032d27169537a8a86681617",
+      "path": "timeline/E015.json"
+    },
+    {
+      "id": "E016",
+      "kind": "tracking-event",
+      "md5": "be260616c1952fc1880463bb789566f8",
+      "path": "timeline/E016.json"
+    },
+    {
+      "id": "E017",
+      "kind": "tracking-event",
+      "md5": "3269091e25267097b03d7bc7592231b0",
+      "path": "timeline/E017.json"
+    },
+    {
+      "id": "E018",
+      "kind": "tracking-event",
+      "md5": "14b486679a323b78d98935e520da25b8",
+      "path": "timeline/E018.json"
+    },
+    {
+      "id": "E019",
+      "kind": "tracking-event",
+      "md5": "f595d3b61aa4b1c711b5d57219239731",
+      "path": "timeline/E019.json"
+    },
+    {
+      "id": "E020",
+      "kind": "tracking-event",
+      "md5": "98cb4b0e4c31a304273839ca87e9194d",
+      "path": "timeline/E020.json"
+    },
+    {
+      "id": "E021",
+      "kind": "tracking-event",
+      "md5": "f5344c252eb1296ce1e1e2ce53a6f4b5",
+      "path": "timeline/E021.json"
+    },
+    {
+      "id": "E022",
+      "kind": "tracking-event",
+      "md5": "47fcf8fbdfc2409384199f1c8cf3ae09",
+      "path": "timeline/E022.json"
+    }
+  ],
+  "schema_version": 4,
+  "state_revision": 27,
+  "wordcount_records": {
+    "1": {
+      "actual": 3474,
+      "body_md5": "6aa84c6db58e3993d2a1ecdb5c888c5f",
+      "metric": "visible_chars_v1",
+      "resolution": "accepted_current_length",
+      "status": "over",
+      "target": 3000
+    },
+    "2": {
+      "actual": 2530,
+      "body_md5": "574a73cf6f656a8ef389c77420620001",
+      "metric": "visible_chars_v1",
+      "resolution": "accepted_current_length",
+      "status": "under",
+      "target": 3000
+    },
+    "3": {
+      "actual": 4909,
+      "body_md5": "8bb2080664bf728b6db29b4b80aa5758",
+      "metric": "visible_chars_v1",
+      "resolution": "accepted_current_length",
+      "status": "over",
+      "target": 3000
+    },
+    "4": {
+      "actual": 2608,
+      "body_md5": "b106499257a48bbc40d88dfde1499fbe",
+      "metric": "visible_chars_v1",
+      "resolution": "within_user_band",
+      "status": "borderline",
+      "target": 3000
+    },
+    "5": {
+      "actual": 2553,
+      "body_md5": "793834eb0a12e1cb4a529964d3d43cef",
+      "metric": "visible_chars_v1",
+      "resolution": "within_user_band",
+      "status": "borderline",
+      "target": 3000
+    },
+    "6": {
+      "actual": 2563,
+      "body_md5": "cfa2a7c8a5f5255dd9dc5bf926f0065a",
+      "metric": "visible_chars_v1",
+      "resolution": "within_user_band",
+      "status": "borderline",
+      "target": 3000
+    },
+    "7": {
+      "actual": 2585,
+      "body_md5": "0f296bb85bcc34216ac43e22cc7e980b",
+      "metric": "visible_chars_v1",
+      "resolution": "within_user_band",
+      "status": "borderline",
+      "target": 3000
+    },
+    "8": {
+      "actual": 2556,
+      "body_md5": "5ac099ed94b4f025a79be4327c002a33",
+      "metric": "visible_chars_v1",
+      "resolution": "within_user_band",
+      "status": "borderline",
+      "target": 3000
+    },
+    "9": {
+      "actual": 2559,
+      "body_md5": "467b6ef4d94fd9b14a9d9c1d7d3c5437",
+      "metric": "visible_chars_v1",
+      "resolution": "within_user_band",
+      "status": "borderline",
+      "target": 3000
+    },
+    "10": {
+      "actual": 2551,
+      "body_md5": "0e51271eae1d7a348de5202442992bf9",
+      "metric": "visible_chars_v1",
+      "resolution": "within_user_band",
+      "status": "borderline",
+      "target": 3000
+    },
+    "11": {
+      "actual": 2559,
+      "body_md5": "c6dddd877f58c3e9a0e300b7947bb5f3",
+      "metric": "visible_chars_v1",
+      "resolution": "within_user_band",
+      "status": "borderline",
+      "target": 3000
+    },
+    "12": {
+      "actual": 2550,
+      "body_md5": "5767de43c102c512bffddda8313484c0",
+      "metric": "visible_chars_v1",
+      "resolution": "within_user_band",
+      "status": "borderline",
+      "target": 3000
+    },
+    "13": {
+      "actual": 2550,
+      "body_md5": "bc4c64dc9a0a75253ec16ba2d4118c09",
+      "metric": "visible_chars_v1",
+      "resolution": "within_user_band",
+      "status": "borderline",
+      "target": 3000
+    }
+  }
+}

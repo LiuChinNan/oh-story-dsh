@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "F010",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "連續兩個女角問他「有沒有看到」",
+    "opened_at": {
+      "chapter": 4
+    },
+    "due": null,
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "中",
+    "updated_at": {
+      "chapter": 4
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "F017",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "皮膚敏感度那一欄還不用填",
+    "opened_at": {
+      "chapter": 12
+    },
+    "due": null,
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "高",
+    "updated_at": {
+      "chapter": 12
+    }
+  }
+}

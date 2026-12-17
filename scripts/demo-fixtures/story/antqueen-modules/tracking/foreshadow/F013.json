@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "F013",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "兩件內衣藏在書包底層",
+    "opened_at": {
+      "chapter": 7
+    },
+    "due": null,
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "中",
+    "updated_at": {
+      "chapter": 7
+    }
+  }
+}

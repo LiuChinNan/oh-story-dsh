@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-event",
+  "id": "E018",
+  "origin": "tracking-commit",
+  "sections": {
+    "at": {
+      "chapter": 9,
+      "story_time": "四月末夜"
+    },
+    "participants": [
+      "character:淺倉悠真",
+      "character:筑波班導"
+    ],
+    "fact": "筑波在樓下靠在他身上，用手替他做完",
+    "reader": {
+      "reveal_status": "hidden",
+      "reveal_chapter": null,
+      "belief": "讀者知道師生界線被踩過一次"
+    },
+    "updated_at": {
+      "chapter": 9
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "kind": "sequence",
+  "id": "seq-021",
+  "plot_event_ref": "plot-event:E017",
+  "parts": [
+    {
+      "label": "走廊",
+      "summary": "実咲退回內衣，他追到走廊。",
+      "chapter_ids": [
+        21
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "seq-scene-021",
+      "chapter": 21,
+      "order": 1,
+      "summary": "紙袋掉地，兩個人蹲下去撿。",
+      "beat_ids": [
+        "beat-001"
+      ],
+      "scene_id": "s1",
+      "viewpoint_id": "character:asakura-yuma",
+      "place_slug": "school-corridor",
+      "storyboard": {
+        "storyboard_slug": "ch8-board",
+        "revision": 2
+      }
+    }
+  ],
+  "chapter_budget": 1,
+  "word_budget": 3000
+}

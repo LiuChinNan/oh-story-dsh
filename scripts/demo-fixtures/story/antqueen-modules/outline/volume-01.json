@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "volume-outline",
+  "id": "1",
+  "sections": {
+    "notes": {
+      "text": "status: draft\ntags: [source, outline, year-spec]\n[年表](../設定/world/背景與年表.md)｜[大綱](大綱.md)｜[Wiki約定](../設定/Wiki約定.md)\n- 現行版本：V64（更新：2026-12-15）\n- 效力依據：逐年卷綱，承接 大綱/大綱.md V3 卷一壓縮塊與 V3 存證節舊 V2 卷一五條細線；對位、口徑以 大綱.md V3 為準，角色弧線依 設定/characters/ 各檔，生理進度依 設定/world/病毒與改造.md，禁令依 設定/world/總綱.md 九節；哪一天哪個決定生效、效果幾個百分比依 設定/world/年月日.md。\n- 結構依據：三段式骨架（Target／Settings／Timeline）依 `.agents/skills/story-long-write/references/flow-opening-plan.md` 的 `template=卷纲`；Timeline 字段依 `.agents/skills/story-long-write/references/tracking-protocol.md` §四；日期時間字串照 AGENTS.md「日期時間格式」；骨架以外的卷一規格逐字保留在其後的補充節。章綱層已廢止，章次與章內節拍待章層重建時排定。\n- 卷次：卷一。\n- 西元年：西元二〇二九。\n- 主角年齡：主角十八歲。\n- 學段／職段：高三。\n\n[trimmed: 只保留卷一開頭記錄；全文見來源 卷綱_第01卷。]"
+    }
+  }
+}

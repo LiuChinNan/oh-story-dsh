@@ -18,9 +18,9 @@ Phase 3（done）：`Relation.target_character_slug` 改成 `target_character_id
 
 Phase 4（done）：`Character.Delta.character_slug` 與 replay changes 改成 `character_id`；replay 以 id 建索引，報告仍顯示 slug。舊 change 文件的 slug 值不再被讀取，需以名冊改寫成 id（不保留相容）。
 
-Phase 5：建立 `scripts/demo-fixtures/story/antqueen-modules/`：從來源書取一份 bounded 子集（`.story/config.json`、settings 的 JSON 子集、第 1 卷大綱與章卡、現行 tracking JSON、兩章正文），不含 `正文.old`、`追踪.old`、`.story/work`、`.story/proposals`、`outline/.old`。
+Phase 5（done）：建立 `scripts/demo-fixtures/story/antqueen-modules/`：從來源書以現行工具遷移並裁剪（58 檔、103,914 bytes），含 config、現行 settings、卷一綱、第 21 章章卡與序列、追蹤主帳與條目、個人狀態、兩章正文；不含 `正文.old`、`追踪.old`、`.story/work`、`.story/proposals`、`outline/.old`。來源沒有現行 JSON 形態的 settings／personal／sequence 借用既有 fixture，README 逐項記錄；派閥目前只有一份現行契約文件。
 
-Phase 6：每個 Phase 都有單元測試；最後跑 `pnpm test:scripts`、`pnpm test:schema-consistency` 與 `ael check --strict --depth`。
+Phase 6（done）：每個 Phase 都有單元測試；fixture 另有 `demo-fixture-modules.test.mjs` 守住模組齊全、150 KB 預算與 JSON 可解析。`pnpm test:scripts`、`pnpm test:schema-consistency` 與 `ael check --strict --depth` 全過。
 
 ## Alternatives considered
 

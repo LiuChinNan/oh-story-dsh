@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "kind": "character",
+  "id": "4e9947d99ad47376",
+  "sections": {
+    "identity": {
+      "name": "綾",
+      "slug": "aya",
+      "age": 26,
+      "gender": "female"
+    },
+    "adult": {
+      "adult_only": true,
+      "sensitivity": [
+        {
+          "id": "neck",
+          "level": 70,
+          "awareness": "known"
+        }
+      ],
+      "cues": [
+        {
+          "id": "c1",
+          "kind": "excitation",
+          "text": "雨聲與低語",
+          "awareness": "known"
+        },
+        {
+          "id": "c2",
+          "kind": "inhibition",
+          "text": "有人在場",
+          "awareness": "known"
+        }
+      ]
+    },
+    "notes": {
+      "text": "## identity.role\n\"protagonist\""
+    }
+  }
+}
