@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/beat-map/v1",
+  "title": "beat-map",
+  "description": "一頁節拍表：把一章的正文逐段指派給唯一的節拍，並逐節拍宣告這段正文打算造成的狀態變化與不許觸碰的事實。欄位契約與 story-long-write 的 beat_contract.js（validateBeatMap）一致；跨節拍的連續覆蓋與 id 唯一性由該執行期驗證器檢查，不在這裡判。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "chapter",
+    "beats"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "kind": {
+      "const": "beat-map",
+      "description": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "chapter": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "這張節拍表對應第幾章，章號從 1 起算。"
+    },
+    "beats": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Beat"
+      },
+      "description": "本章的節拍清單。段落是否逐段覆蓋、不重疊不遺漏，以及 beat_id 是否重複，由 beat_contract.js 的 validateBeatMap 檢查。"
+    }
+  },
+  "$defs": {
+    "Beat": {
+      "type": "object",
+      "description": "一個節拍：它管哪幾段正文、這段打算造成什麼變化、不許觸碰什麼。",
+      "additionalProperties": false,
+      "required": [
+        "beat_id",
+        "paragraphs"
+      ],
+      "properties": {
+        "beat_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "這個節拍的 id，非空且在本章內唯一；它必須出現在本章的節拍表（卷綱 Sequence 格子的 beat_ids）裡，由執行期核對。"
+        },
+        "paragraphs": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "這個節拍覆蓋的段落範圍 [start, end]，兩個從 1 起算的正整數，start 不大於 end；相鄰節拍必須首尾相接，由 beat_contract.js 檢查。"
+        },
+        "declared": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Intent"
+          },
+          "description": "這段正文打算造成的狀態變化宣告；省略等同於空清單。接受時會與本章事務將觸碰的狀態路徑對照（preflightBeatMap），不符要附偏離理由。"
+        },
+        "forbidden": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "這段正文不許觸碰的事實或話題，逐條寫成非空文字；省略即為無禁區。"
+        }
+      }
+    },
+    "Intent": {
+      "type": "object",
+      "description": "一筆意圖宣告：說服本文打算把哪條狀態路徑推向什麼方向，供接受前與模擬結果對照。",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "path"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "這條意圖的 id，非空且整張節拍表內唯一，由執行期核對。"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "knowledge-create",
+            "knowledge-reveal",
+            "relation-change",
+            "rank-change",
+            "title-change",
+            "event-trigger",
+            "state-set"
+          ],
+          "description": "意圖的種類，只收 beat_contract.js 匯出的 INTENT_KINDS：讓角色形成新認知、揭示既有認知、改變關係、改變位階、改變稱謂、觸發事件、設定狀態。"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "被觸碰的狀態路徑，非空；對齊 tracking_commit 正規化狀態的鍵，刻意取到節（section）而不是葉（leaf），例如 characters.某角色。"
+        },
+        "subject": {
+          "type": "string",
+          "description": "這條意圖的主體，供節拍表呈現時給人看；判斷不用它，判斷用 path。"
+        }
+      }
+    }
+  }
+}
