@@ -81,6 +81,7 @@
 - `tracking`：`skills/story-proposal/references/data/tracking.schema.json`
 - `tracking-character`：`skills/story-proposal/references/data/tracking-character.schema.json`
 - `tracking-character-state`：`skills/story-proposal/references/data/tracking-character-state.schema.json`
+- `tracking-checkpoint`：`skills/story-proposal/references/data/tracking-state.schema.json`
 - `tracking-context`：`skills/story-proposal/references/data/tracking-context.schema.json`
 - `tracking-event`：`skills/story-proposal/references/data/tracking-event.schema.json`
 - `tracking-foreshadow`：`skills/story-proposal/references/data/tracking-foreshadow.schema.json`
@@ -90,7 +91,6 @@
 - `tracking-record`：`skills/story-proposal/references/data/tracking-record.schema.json`
 - `tracking-relation`：`skills/story-proposal/references/data/tracking-relation.schema.json`
 - `tracking-secret`：`skills/story-proposal/references/data/tracking-secret.schema.json`
-- `tracking-state`：`skills/story-proposal/references/data/tracking-state.schema.json`
 - `tracking-timeline`：`skills/story-proposal/references/data/tracking-timeline.schema.json`
 - `visual-setting`：`skills/story-proposal/references/data/visual-setting.schema.json`
 - `volume-outline`：`skills/story-proposal/references/data/volume-outline.schema.json`
