@@ -139,7 +139,7 @@ describe("schema consistency", () => {
 
   it("keeps the ledger and its projection on the same Position field names", () => {
     const context = schemas.get("oh-story/tracking-context/v1").$defs["TrackingContext.Position"];
-    const state = schemas.get("oh-story/tracking-state/v1").$defs["TrackingState.Position"];
+    const state = schemas.get("oh-story/tracking-checkpoint/v1").$defs["TrackingState.Position"];
     assert.deepEqual(Object.keys(context.properties).sort(), Object.keys(state.properties).sort());
     // The ledger requires the chapter anchor; the projection may omit it, so they stay separate defs.
     assert.deepEqual(state.required, ["volume_start_chapter"]);

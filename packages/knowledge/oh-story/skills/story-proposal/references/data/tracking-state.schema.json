@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "oh-story/tracking-state/v1",
+  "$id": "oh-story/tracking-checkpoint/v1",
   "title": "tracking/_tracking-state.json",
-  "description": "External contract owned by tracking_commit.js (TRACKING_SCHEMA_VERSION = 4). The ledger is canonical; consumers must read last_committed_chapter, characters and timeline, not the init-input names last_chapter, character_snapshots and timeline_events.",
+  "description": "External contract owned by tracking_commit.js (TRACKING_SCHEMA_VERSION = 4). 主帳檔是 checkpoint：只保存位置（last_committed_chapter、imported_through_chapter）、修訂（state_revision）與帳簿（book_title、context、wordcount_records、skipped_chapters）。活的角色、伏筆與時間線狀態不在這裡：讀者一律經 tracking_commit.loadState 從條目檔（tracking/characters/*.json、tracking/foreshadow/*.json、tracking/timeline/*.json）讀取，本檔的 characters、foreshadow、timeline 只是 legacy init input。init input 用的是另一組名字：last_chapter、character_snapshots、timeline_events，它們不屬於本契約。",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,10 +11,7 @@
     "last_committed_chapter",
     "imported_through_chapter",
     "state_revision",
-    "context",
-    "characters",
-    "foreshadow",
-    "timeline"
+    "context"
   ],
   "properties": {
     "schema_version": {
@@ -49,21 +46,21 @@
       "additionalProperties": {
         "$ref": "#/$defs/TrackingState.CharacterSnapshot"
       },
-      "description": "一組角色或參與者，用在事件、場景或關係的兩端。"
+      "description": "legacy init input：只有在角色條目檔（tracking/characters/*.json）不存在時才被讀取一次。活的角色狀態由 tracking-character 條目檔擁有，寫入器 ledgerPayload() 不再序列化這個鍵。"
     },
     "foreshadow": {
       "type": "object",
       "additionalProperties": {
         "$ref": "oh-story/tracking/v1#/$defs/Tracking.ForeshadowEntry"
       },
-      "description": "對讀者立下的期待，埋下、推進、兌現或放棄都要有紀錄。"
+      "description": "legacy init input：只有在伏筆條目檔（tracking/foreshadow/*.json）不存在時才被讀取一次。活的伏筆由 tracking-promise 條目檔擁有，寫入器 ledgerPayload() 不再序列化這個鍵。"
     },
     "timeline": {
       "type": "object",
       "additionalProperties": {
         "$ref": "oh-story/tracking/v1#/$defs/Tracking.TimelineEntry"
       },
-      "description": "按故事時間排列的事件表，與章節順序分開。"
+      "description": "legacy init input：只有在時間線條目檔（tracking/timeline/*.json）不存在時才被讀取一次。活的時間線由 tracking-event 條目檔擁有，寫入器 ledgerPayload() 不再序列化這個鍵。"
     },
     "wordcount_records": {
       "type": "object",
