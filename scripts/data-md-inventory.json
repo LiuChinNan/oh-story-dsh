@@ -9,11 +9,11 @@
   },
   "totals": {
     "md": 197,
-    "data": 4,
-    "contract": 68,
+    "data": 0,
+    "contract": 72,
     "prose": 125,
-    "converted": 4,
-    "kept": 193
+    "converted": 0,
+    "kept": 197
   },
   "files": [
     {
@@ -802,7 +802,7 @@
     },
     {
       "path": "skills/story-proposal/SKILL.md",
-      "headings": 25,
+      "headings": 26,
       "maxDepth": 3,
       "classification": "contract",
       "disposition": "keep",
@@ -810,39 +810,35 @@
     },
     {
       "path": "skills/story-publish/references/fanqie-content-tags.md",
-      "headings": 13,
+      "headings": 17,
       "maxDepth": 3,
-      "classification": "data",
-      "disposition": "converted",
-      "reason": "data: 4 候选值 catalog(s); consumed as data by story-publish/scripts/check-publish-format.js#loadOptions",
-      "jsonPath": "skills/story-publish/references/fanqie-content-tags.json"
+      "classification": "contract",
+      "disposition": "keep",
+      "reason": "contract: option catalog read as Markdown by story-publish/scripts/check-publish-format.js"
     },
     {
       "path": "skills/story-publish/references/fanqie-reading-female.md",
-      "headings": 14,
+      "headings": 19,
       "maxDepth": 3,
-      "classification": "data",
-      "disposition": "converted",
-      "reason": "data: 4 候选值 catalog(s); consumed as data by story-publish/scripts/check-publish-format.js#loadOptions",
-      "jsonPath": "skills/story-publish/references/fanqie-reading-female.json"
+      "classification": "contract",
+      "disposition": "keep",
+      "reason": "contract: option catalog read as Markdown by story-publish/scripts/check-publish-format.js"
     },
     {
       "path": "skills/story-publish/references/fanqie-reading-male.md",
-      "headings": 13,
+      "headings": 17,
       "maxDepth": 3,
-      "classification": "data",
-      "disposition": "converted",
-      "reason": "data: 4 候选值 catalog(s); consumed as data by story-publish/scripts/check-publish-format.js#loadOptions",
-      "jsonPath": "skills/story-publish/references/fanqie-reading-male.json"
+      "classification": "contract",
+      "disposition": "keep",
+      "reason": "contract: option catalog read as Markdown by story-publish/scripts/check-publish-format.js"
     },
     {
       "path": "skills/story-publish/references/fanqie-short.md",
-      "headings": 20,
+      "headings": 28,
       "maxDepth": 3,
-      "classification": "data",
-      "disposition": "converted",
-      "reason": "data: 5 候选值 catalog(s); consumed as data by story-publish/scripts/check-publish-format.js#loadOptions",
-      "jsonPath": "skills/story-publish/references/fanqie-short.json"
+      "classification": "contract",
+      "disposition": "keep",
+      "reason": "contract: option catalog read as Markdown by story-publish/scripts/check-publish-format.js"
     },
     {
       "path": "skills/story-publish/references/fanqie.md",

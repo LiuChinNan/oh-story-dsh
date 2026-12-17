@@ -85,28 +85,6 @@ function validate(node, value, root = node, path = "$") {
   return errors;
 }
 
-function corruptFirstString(node) {
-  if (Array.isArray(node)) {
-    for (let index = 0; index < node.length; index += 1) {
-      if (typeof node[index] === "string") {
-        node[index] = 42;
-        return true;
-      }
-      if (corruptFirstString(node[index])) return true;
-    }
-    return false;
-  }
-  if (node !== null && typeof node === "object") {
-    for (const key of Object.keys(node)) {
-      if (typeof node[key] === "string") {
-        node[key] = 42;
-        return true;
-      }
-      if (corruptFirstString(node[key])) return true;
-    }
-  }
-  return false;
-}
 
 describe("Oh Story Markdown-to-JSON schema", () => {
   it("declares the shared node classes for JSON Schema 2020-12", () => {
@@ -152,20 +130,8 @@ describe("Oh Story Markdown-to-JSON schema", () => {
     assert.notDeepEqual(validate(schema, { md_meta: { key: 7 } }), []);
   });
 
-  it("accepts every converted data file", () => {
-    assert.ok(dataFiles.length > 0);
-    for (const entry of dataFiles) {
-      const data = JSON.parse(readFileSync(join(bundleRoot, entry.jsonPath), "utf8"));
-      assert.deepEqual(validate(schema, data), [], entry.path);
-    }
-  });
-
-  it("rejects a corrupted copy of every converted data file", () => {
-    for (const entry of dataFiles) {
-      const data = JSON.parse(readFileSync(join(bundleRoot, entry.jsonPath), "utf8"));
-      assert.ok(corruptFirstString(data), `${entry.path}: no string leaf to corrupt`);
-      assert.notDeepEqual(validate(schema, data), [], `${entry.path}: schema accepted a corrupted copy`);
-    }
+  it("has no Markdown data catalogs left to convert", () => {
+    assert.deepEqual(dataFiles, []);
   });
 
   it("accepts every parsed markdown tree, including every table", () => {
@@ -200,16 +166,19 @@ describe("Oh Story Markdown-to-JSON schema", () => {
 describe("publish reference option catalogs", () => {
   const publish = require(join(bundleRoot, "skills", "story-publish", "scripts", "check-publish-format.js"));
 
-  it("reads every converted catalog as candidate options", () => {
-    for (const entry of dataFiles) {
-      const name = entry.jsonPath.split("/").pop();
+  it("reads every Markdown catalog as candidate options", () => {
+    const names = readdirSync(join(bundleRoot, "skills", "story-publish", "references"))
+      .filter((name) => /^fanqie-.*\.md$/u.test(name));
+    assert.ok(names.length > 0);
+    for (const name of names) {
       const options = publish.loadOptions(name);
       assert.ok(options.size > 0, `${name}: no options`);
     }
   });
 
-  it("keeps the long-form spec in fanqie.md but no longer reads options from Markdown", () => {
+  it("keeps the long-form spec in fanqie.md and reads options from the platform catalogs", () => {
     assert.ok(publish.loadSpec("番茄小说", "长篇").basics.length > 0);
+    assert.ok(publish.loadOptions("fanqie-content-tags.md").size > 0);
     assert.throws(() => publish.loadOptions("fanqie.md"));
   });
 });

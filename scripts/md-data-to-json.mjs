@@ -377,6 +377,9 @@ export function classifyMarkdown(relPath, parsed) {
   if (posix.startsWith("skills/story-setup/references/agent-references/")) {
     return { classification: "contract", reason: "contract: pinned bundled reference enumerated and served as markdown by oh_story_bundled_reference" };
   }
+  if (posix.startsWith("skills/story-publish/references/fanqie-")) {
+    return { classification: "contract", reason: "contract: option catalog read as Markdown by story-publish/scripts/check-publish-format.js" };
+  }
   if (!parsed.ok) {
     return { classification: "prose", reason: `unparsable (${parsed.reason}); kept as markdown` };
   }
