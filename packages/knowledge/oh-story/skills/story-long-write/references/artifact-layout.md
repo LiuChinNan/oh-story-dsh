@@ -197,7 +197,8 @@ node {skill 根}/scripts/migrate-layout.js --project {書目錄} --apply    # �
 以下腳本已改走 `layout.js`，不再自帶中文目錄常量；`story-review` 與 `story-import` 的共用副本已與 `story-long-write` 對齊（同時帶上繁簡欄位別名）。
 
 - story-long-write：`tracking_commit.js`、`wordcount_core.js`、`storyctl.js`（經前兩者）、`build_writer_prompt.js`、`build_architect_brief.js`、`check-outline-copy.js`、`check-outline-contract.js`、`author_memory_commit.js`。
-- story-review／story-import：`tracking_commit.js`、`wordcount_core.js`、`check-outline-contract.js`（import）、`build_outline_brief.js`（import）。
+- story-review：`tracking_commit.js`、`wordcount_core.js`。
+- story-import：`tracking_commit.js`、`wordcount_core.js`、`check-outline-contract.js`、`build_outline_brief.js`。
 - story-short-write：`check-phase2-contract.js`、`check-delivery-contract.js`、`check-outline-copy.js`、`slice-genre-pack.js`、`author_memory_commit.js`。
 - 四個 `check-ai-patterns.js` 副本：短篇判定改認 `manuscript.md`、`settings.md`、`sections.md` 與舊名並存。
 - `check-ai-patterns.js`、`check-degeneration.js`、`normalize-punctuation.js`、`style-whitelist.js`、`aggregate-rank.js`、`cdp-utils.js`、`outline_view.js`、`check-outline-contract.js`、`check-outline-copy.js` 的正本在 `shared/scripts/`，由 `shared/manifest.json` 散發到各 consumer；skill 内的副本是生成物，不進版控。
