@@ -1690,11 +1690,11 @@ function validatePersonDir(dir, catalog) {
   const errors = [];
   const warnings = [];
   const files = fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
-  const slugs = new Set(files.map((name) => name.replace(/\.json$/, '')));
   const roster = readRoster(dir);
+  const documents = [];
   for (const name of files) {
     const file = path.join(dir, name);
-    const slug = name.replace(/\.json$/, '');
+    const stem = name.replace(/\.json$/, '');
     let state;
     try {
       state = readJson(file);
@@ -1702,16 +1702,23 @@ function validatePersonDir(dir, catalog) {
       collect(errors, 'parse', name, error.message);
       continue;
     }
+    if (!isXTagId(stem)) collect(errors, 'schema', name, '檔名必須是角色的 x-tag');
     const result = validatePersonState(state, catalog);
     errors.push(...result.errors.map((item) => ({ ...item, where: name + ':' + item.where })));
     warnings.push(...result.warnings.map((item) => ({ ...item, where: name + ':' + item.where })));
-    if (isObject(state) && state.character_slug !== slug) {
-      collect(errors, 'schema', name, 'character（' + state.character_slug + '）與檔名不一致');
-    }
-    if (roster && isObject(state)) {
-      const known = roster.has(state.name) || roster.has(slug);
+    if (isObject(state)) documents.push({ name, state });
+  }
+  const slugs = new Set();
+  for (const { name, state } of documents) {
+    if (typeof state.character_slug !== 'string') continue;
+    if (slugs.has(state.character_slug)) collect(errors, 'schema', name, '角色 slug 重複：' + state.character_slug);
+    slugs.add(state.character_slug);
+  }
+  for (const { name, state } of documents) {
+    if (roster) {
+      const known = roster.has(state.name) || roster.has(state.character_slug);
       if (!known) {
-        collect(warnings, 'roster-missing', name, '名冊沒有這個角色：' + (state.name || slug));
+        collect(warnings, 'roster-missing', name, '名冊沒有這個角色：' + (state.name || state.character_slug));
       }
     }
     for (const relation of Array.isArray(state.relations) ? state.relations : []) {
@@ -2333,17 +2340,40 @@ function loadPeople(dir, catalog) {
   return people;
 }
 
+/** Map each personal state's search slug to its file; the file name is the character x-tag. */
+function personalFileBySlug(dir) {
+  const files = new Map();
+  for (const name of fs.readdirSync(dir).filter((entry) => entry.endsWith('.json')).sort()) {
+    let state;
+    try {
+      state = readJson(path.join(dir, name));
+    } catch {
+      continue;
+    }
+    if (isObject(state) && typeof state.character_slug === 'string') files.set(state.character_slug, path.join(dir, name));
+  }
+  return files;
+}
+
 function clampValue(value, low, high) {
   return Math.max(low, Math.min(high, value));
 }
 
 function settingsSlug(settings, file) {
   const identity = (settings.sections || {}).identity || {};
-  const slug = identity.slug || settings.id;
-  if (typeof slug !== 'string' || !SLUG_RE.test(slug)) {
-    throw new SimError(path.basename(file) + ' 沒有可用的 slug：請在 identity.slug 指定小寫 slug');
+  const slug = identity.slug;
+  if (typeof slug === 'string' && SLUG_RE.test(slug)) return slug;
+  const stem = path.basename(file, '.json');
+  if (SLUG_RE.test(stem)) return stem;
+  throw new SimError(path.basename(file) + ' 沒有可用的 slug：請在 identity.slug 指定小寫 slug');
+}
+
+/** A character document's canonical identity: the x-tag its personal state file is named by. */
+function settingsId(settings, file) {
+  if (typeof settings.id !== 'string' || !isXTagId(settings.id)) {
+    throw new SimError(path.basename(file) + ' 的 id 必須是角色 x-tag');
   }
-  return slug;
+  return settings.id;
 }
 
 /** Build a fresh PersonState from one settings/characters document. */
@@ -2437,8 +2467,9 @@ function deriveSettings(settingsDir, statesDir, catalog) {
   for (const name of fs.readdirSync(settingsDir).filter((entry) => entry.endsWith('.json')).sort()) {
     const file = path.join(settingsDir, name);
     const settings = readJson(file);
+    const id = settingsId(settings, file);
     const slug = settingsSlug(settings, file);
-    const target = path.join(statesDir, slug + '.json');
+    const target = path.join(statesDir, id + '.json');
     const exists = isFile(target);
     const person = exists ? readJson(target) : personFromSettings(settings, slug);
     const changes = exists ? mergeSettingsIntoPerson(person, settings) : ['建立新檔案'];
@@ -2448,7 +2479,7 @@ function deriveSettings(settingsDir, statesDir, catalog) {
     if (report.errors.length) {
       throw new SimError(slug + ' 投影後不合法，未寫入：\n' + formatReport(slug, report));
     }
-    results.push({ slug, target, exists, changes, person });
+    results.push({ id, slug, target, exists, changes, person });
   }
   return results;
 }
@@ -3733,8 +3764,11 @@ function main(argv) {
         process.stdout.write('  沒有漂移\n');
       }
       if (!options.flags.write) return drift.length ? 1 : 0;
+      const filesBySlug = personalFileBySlug(statesDir);
       for (const [slug, draft] of result.drafts) {
-        fsSafe.writeAtomic(path.join(statesDir, slug + '.json'), JSON.stringify(draft, null, 2) + '\n');
+        const file = filesBySlug.get(slug);
+        if (file === undefined) throw new SimError('找不到角色狀態檔：' + slug);
+        fsSafe.writeAtomic(file, JSON.stringify(draft, null, 2) + '\n');
       }
       process.stdout.write('  已寫回 ' + result.drafts.size + ' 個角色\n');
       return 0;
@@ -3806,7 +3840,7 @@ function main(argv) {
       const results = deriveSettings(settingsDir, statesDir, catalog);
       let written = 0;
       for (const item of results) {
-        process.stdout.write('  ' + item.slug + '：' + (item.changes.length ? item.changes.join('、') : '無變更') + '\n');
+        process.stdout.write('  ' + item.slug + '（' + item.id + '）：' + (item.changes.length ? item.changes.join('、') : '無變更') + '\n');
         if (options.flags['dry-run'] || !item.changes.length) continue;
         if (!isDir(statesDir)) throw new SimError('角色狀態目錄不存在：' + statesDir);
         fsSafe.writeAtomic(item.target, JSON.stringify(item.person, null, 2) + '\n');

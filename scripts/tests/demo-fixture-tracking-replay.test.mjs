@@ -29,19 +29,19 @@ const skillsOf = (person) => Object.fromEntries(person.dynamic_traits.map((entry
 describe("demo fixture: full delta replay", () => {
   it("validates the profile, the base state and the delta log", () => {
     assert.deepEqual(validate(core.$defs["Character.Profile"], read("settings/characters/asakura-yuma.json")), []);
-    assert.deepEqual(validate(core.$defs["Character.State"], read("tracking/personal/asakura-yuma.json")), []);
+    assert.deepEqual(validate(core.$defs["Character.State"], read("tracking/personal/d14a0345d6a41c15.json")), []);
     assert.deepEqual(validate(core.$defs["Character.DeltaLog"], read("tracking/changes.json")), []);
   });
 
   it("replays only the deltas up to the chapter", () => {
-    const person = sim.snapshotPerson(read("tracking/personal/asakura-yuma.json"), read("tracking/changes.json"), 8, catalog);
+    const person = sim.snapshotPerson(read("tracking/personal/d14a0345d6a41c15.json"), read("tracking/changes.json"), 8, catalog);
     assert.deepEqual(skillsOf(person), { japanese: 2, martial: 1 });
     assert.equal(person.chapter, 8);
     assert.equal(person.is_adult, true);
   });
 
   it("a remove names the entry, not the first of its kind", () => {
-    const person = sim.snapshotPerson(read("tracking/personal/asakura-yuma.json"), read("tracking/changes.json"), 12, catalog);
+    const person = sim.snapshotPerson(read("tracking/personal/d14a0345d6a41c15.json"), read("tracking/changes.json"), 12, catalog);
     const skills = skillsOf(person);
     assert.equal(skills.martial, undefined, "被點名的 martial 要移除");
     assert.equal(skills.japanese, 2, "同 kind 的其他技能不能一起消失");
@@ -49,7 +49,7 @@ describe("demo fixture: full delta replay", () => {
   });
 
   it("keeps the base state unchanged and the projection repeatable", () => {
-    const base = read("tracking/personal/asakura-yuma.json");
+    const base = read("tracking/personal/d14a0345d6a41c15.json");
     const before = JSON.stringify(base);
     const first = sim.snapshotPerson(base, read("tracking/changes.json"), 12, catalog);
     const second = sim.snapshotPerson(base, read("tracking/changes.json"), 12, catalog);

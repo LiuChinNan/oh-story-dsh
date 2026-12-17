@@ -76,7 +76,7 @@ describe("story-lint catalog", () => {
 describe("story-lint book", () => {
   it("accepts a valid personal state and a valid plan", () => withBook((book) => {
     const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
-    writeJson(book, "tracking/personal/" + npc.character_slug + ".json", npc);
+    writeJson(book, "tracking/personal/0123456789abcdef.json", npc);
     seedValidPlan(book);
 
     const result = runLint(["--book", book, "--json"]);
@@ -90,7 +90,7 @@ describe("story-lint book", () => {
   it("flags an under-18 intimacy state as an error", () => withBook((book) => {
     const npc = sim.generateNpc(catalog, { seed: 3, age: 17 });
     npc.relations = [{ target_character_slug: "other-person", attitude: 10, intimacy: { intimacy_profile_slug: catalog.intimacy[0].id } }];
-    writeJson(book, "tracking/personal/" + npc.character_slug + ".json", npc);
+    writeJson(book, "tracking/personal/0123456789abcdef.json", npc);
 
     const result = runLint(["--book", book, "--json"]);
     assert.equal(result.status, 1);

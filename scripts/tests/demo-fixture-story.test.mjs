@@ -46,7 +46,7 @@ describe("demo fixture: the trimmed antqueen book", () => {
   it("projects a Snapshot with the embedded ledger and an Effects-typed history entry", () => {
     const result = spawnSync(
       process.execPath,
-      [CLI, "project", "--file", "tracking/personal/淺倉悠真.json", "--volume", "1", "--chapter", "8", "--json"],
+      [CLI, "project", "--file", "tracking/personal/d14a0345d6a41c15.json", "--volume", "1", "--chapter", "8", "--json"],
       { cwd: join(STORY, "antqueen-trimmed"), encoding: "utf8" }
     );
     assert.equal(result.status, 0, result.stderr);
@@ -58,7 +58,7 @@ describe("demo fixture: the trimmed antqueen book", () => {
     assert.deepEqual(history.value.applied_effects, { stress: 5, "ability:insight": 1 });
     assert.deepEqual(jsonSchema.validate(core.$defs.Effects, history.value.applied_effects, core, "$", refs), []);
 
-    const state = read("antqueen-trimmed", "tracking/personal/淺倉悠真.json");
+    const state = read("antqueen-trimmed", "tracking/personal/d14a0345d6a41c15.json");
     const ledger = read("antqueen-trimmed", `.story/reviews/${ledgerIdOf(state.review_id)}.json`);
     const review = snapshot.state.find((entry) => entry.class_name === "Review");
     assert.ok(review, "the ledger is embedded as a typed entry");

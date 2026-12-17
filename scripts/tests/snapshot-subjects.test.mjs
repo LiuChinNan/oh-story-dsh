@@ -182,7 +182,7 @@ describe("snapshot build", () => {
       const personal = join(book, "tracking/personal");
       mkdirSync(personal, { recursive: true });
       copyFileSync(
-        resolve("scripts/demo-fixtures/story/antqueen-tracking-replay/tracking/personal/asakura-yuma.json"),
+        resolve("scripts/demo-fixtures/story/antqueen-tracking-replay/tracking/personal/d14a0345d6a41c15.json"),
         join(personal, "asakura-yuma.json")
       );
       const rows = snapshot.buildSnapshots(book, { volume: 1, phase: "chapter-end", chapter: 7 });
@@ -204,7 +204,7 @@ describe("snapshot plan", () => {
       const personal = join(book, "tracking/personal");
       mkdirSync(personal, { recursive: true });
       copyFileSync(
-        resolve("scripts/demo-fixtures/story/antqueen-tracking-replay/tracking/personal/asakura-yuma.json"),
+        resolve("scripts/demo-fixtures/story/antqueen-tracking-replay/tracking/personal/d14a0345d6a41c15.json"),
         join(personal, "asakura-yuma.json")
       );
       const point = { volume: 1, phase: "chapter-end", chapter: 7 };

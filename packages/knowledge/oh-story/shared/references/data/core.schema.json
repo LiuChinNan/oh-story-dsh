@@ -1952,7 +1952,7 @@
     },
     "Character.State": {
       "type": "object",
-      "description": "一位書中角色的 CK3 式個人追蹤狀態，檔案放在 tracking/personal/<slug>.json；不回寫 _tracking-state.json 主帳。",
+      "description": "一位書中角色的 CK3 式個人追蹤狀態，檔案放在 tracking/personal/<x-tag>.json；檔名是角色 x-tag，文件內的 character_slug 是可讀的搜尋 handle；不回寫 _tracking-state.json 主帳。",
       "required": [
         "schema_version",
         "character_slug",
@@ -1974,7 +1974,7 @@
         },
         "character_slug": {
           "$ref": "#/$defs/Slug",
-          "description": "指向一個角色的邏輯參照，寫成角色 id 而不是名字或檔案路徑；個人狀態檔名必須與它一致。"
+          "description": "可讀的搜尋 handle，寫成小寫 slug；不是檔案身分。"
         },
         "name": {
           "type": "string",
@@ -3102,7 +3102,7 @@
         },
         "slug": {
           "$ref": "#/$defs/Slug",
-          "description": "追蹤用的穩定 slug；檔名不是小寫 slug 時必填，對應 tracking/personal/<slug>.json。"
+          "description": "追蹤用的穩定 slug；對應個人狀態檔內的可讀 handle。"
         },
         "species": {
           "$ref": "#/$defs/Character.Species",

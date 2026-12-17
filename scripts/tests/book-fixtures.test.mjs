@@ -162,7 +162,7 @@ describe("fixture registry", () => {
     let captured = null;
     withFixtureBook("antqueen-trimmed", (book) => {
       captured = book;
-      assert.ok(existsSync(join(book, "tracking/personal/淺倉悠真.json")));
+      assert.ok(existsSync(join(book, "tracking/personal/d14a0345d6a41c15.json")));
     });
     assert.ok(captured);
     assert.equal(existsSync(captured), false);

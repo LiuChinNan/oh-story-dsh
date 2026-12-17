@@ -35,7 +35,7 @@ describe("demo fixture: the trimmed simulation catalog", () => {
   });
 
   it("validates the character state and its catalog references", () => {
-    const state = read("tracking/personal/淺倉悠真.json");
+    const state = read("tracking/personal/d14a0345d6a41c15.json");
     assert.deepEqual(validate(core.$defs["Character.State"], state), []);
     const traitIds = new Set(read("catalog/traits.json").traits.map((trait) => trait.id));
     const skillIds = new Set(read("catalog/skills.json").skills.map((skill) => skill.id));

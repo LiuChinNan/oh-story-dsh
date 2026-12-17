@@ -45,7 +45,7 @@ function withBook(run) {
     // fixture 的 static_traits 用了 adult: 分組的 gaze-bonus；plan apply 的狀態驗證
     // 硬擋「成人術語不能當人格特質」。這裡只改 temp 副本（fixture 原檔不動），
     // 換成同一 catalog 的普通特質 tinker，讓 plan apply 能讀到角色狀態。
-    const personFile = join(book, "tracking", "personal", "淺倉悠真.json");
+    const personFile = join(book, "tracking", "personal", "d14a0345d6a41c15.json");
     const person = JSON.parse(readFileSync(personFile, "utf8"));
     person.static_traits = [{ trait_slug: "tinker" }];
     writeFileSync(personFile, JSON.stringify(person, null, 2) + "\n", "utf8");
