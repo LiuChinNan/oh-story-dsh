@@ -455,6 +455,54 @@ function recentTimelineAnchors(project) {
   return { text: body, count: picked.length };
 }
 
+/**
+ * 本章節拍表（.story/work/ch-NNN/beat-map.json）的意圖與禁區切片。
+ * 只渲染每拍宣告的 intent 與 forbidden，不編造 before/after 幀：
+ * 模擬對照（diff/matchIntent）是提案接受階段的職責，不在寫手 prompt 裡。
+ * 回傳 null＝沒有節拍表（靜默）；{ error }＝檔案在但讀不了或解析不了（不擲出）。
+ */
+function beatSheetSection(project, chapter) {
+  const mapPath = path.join(bookLayout(project).workChapter(chapter), 'beat-map.json');
+  if (!isFile(mapPath)) return null;
+  const raw = readText(mapPath);
+  if (raw === null) {
+    return { error: `${mapPath} 讀取失敗，先修復或刪掉它再寫正文` };
+  }
+  let document;
+  try {
+    document = JSON.parse(raw);
+  } catch (err) {
+    return { error: `${mapPath} 不是合法 JSON（${err.message}），先修好節拍表再寫正文` };
+  }
+  const rawBeats = document && typeof document === 'object' && Array.isArray(document.beats) ? document.beats : [];
+  const rows = rawBeats
+    .filter((beat) => beat && typeof beat === 'object' && typeof beat.beat_id === 'string' && beat.beat_id.trim())
+    .map((beat) => ({
+      beat_id: beat.beat_id.trim(),
+      title: undefined,
+      before: undefined,
+      after: undefined,
+      intent: Array.isArray(beat.declared) ? beat.declared : [],
+      forbidden: Array.isArray(beat.forbidden) ? beat.forbidden : [],
+    }));
+  if (rows.length !== rawBeats.length) {
+    return { error: `${mapPath} 有 beat 缺少 beat_id 或不是物件，先補齊節拍表再寫正文` };
+  }
+  let beatContract;
+  try {
+    beatContract = require('./beat_contract.js');
+  } catch (err) {
+    return { error: `載入 beat_contract.js 失敗（${err.message}）` };
+  }
+  let text;
+  try {
+    text = beatContract.formatBeatSheet(rows);
+  } catch (err) {
+    return { error: `${mapPath} 渲染節拍表失敗（${err.message}）` };
+  }
+  return { text, beats: rows.length, chapter };
+}
+
 function previousChapterTail(project, chapter) {
   const prev = findChapterFile(bookLayout(project).dir('chapters'), chapter - 1, '');
   const text = prev ? readText(prev) : null;
@@ -1697,6 +1745,14 @@ function build(project, chapter, report, options = {}) {
     report.push(`主对标避坑：已从「${benchGuardrailsName}」注入不建议模仿与写法要点`);
   }
 
+  const beatSheet = beatSheetSection(project, chapter);
+  if (beatSheet && beatSheet.error) {
+    errors.push(`節拍表異常：${beatSheet.error}`);
+    report.push(`節拍意圖：錯誤（${beatSheet.error}）`);
+  } else if (beatSheet) {
+    report.push(`節拍意圖：已注入 ${beatSheet.beats} 拍（beat map，只給宣告與禁區，不給模擬幀）`);
+  }
+
   const timelineAnchorRaw = recentTimelineAnchors(project);
   let timelineAnchor = null;
   if (timelineAnchorRaw && timelineAnchorRaw.error) {
@@ -1710,6 +1766,9 @@ function build(project, chapter, report, options = {}) {
   parts.push(
     `——— 本章意图（一句话）———\n${SLOT_MARK}`,
     `——— 作者本轮要求 ———\n${SLOT_MARK} 本轮字数范围、必发生、禁发生、停笔点与章尾要求；无写「无」。`,
+    ...(beatSheet && !beatSheet.error
+      ? [`——— 節拍意圖（beat map：每拍要發生的狀態變化與禁區）———\n${beatSheet.text}`]
+      : []),
     slotRecall,
     `——— 本章流派包 ———\n${genrePackLines}`,
     ...(genreProseTech
@@ -1938,4 +1997,4 @@ if (require.main === module) {
   process.exitCode = main();
 }
 
-module.exports = { build, genreLine, matchGenreCards, queryAuthorMemory, sliceGenrePack, extractGenreProseTechniques, main, recentTimelineAnchors };
+module.exports = { build, beatSheetSection, genreLine, matchGenreCards, queryAuthorMemory, sliceGenrePack, extractGenreProseTechniques, main, recentTimelineAnchors };
