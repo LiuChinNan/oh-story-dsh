@@ -1089,6 +1089,45 @@
       "pattern": "^[a-z0-9][a-z0-9-]*$",
       "description": "小寫英文、數字與連字號組成的穩定 id；角色或檔名的 slug，個人狀態檔的檔名必須與 character 一致，顯示名另外放在 name。"
     },
+    "Trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "event_slug"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "這個觸發在同一個容器內的穩定 id，供插入、關閉與重播定位。"
+        },
+        "event_slug": {
+          "type": "string",
+          "minLength": 1,
+          "description": "指向 story-sim event catalog 的事件 id；不是檔案路徑。"
+        },
+        "option_slug": {
+          "type": "string",
+          "minLength": 1,
+          "description": "事件需要選項時，指定要套用的那個選項。"
+        },
+        "cast_slugs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Slug"
+          },
+          "uniqueItems": true,
+          "description": "這次觸發的參與角色 slug；省略時沿用所在章節的 cast。"
+        },
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "關閉時保留觸發與作者的理由，但不參與排序與套用。"
+        }
+      },
+      "description": "一個事件觸發點：在章節、場景或 beat 的指定位置套用 story-sim 事件。空清單就是沒有觸發，欄位缺席等同空清單。"
+    },
     "Adult.Gate": {
       "type": "object",
       "description": "成年門檻：涉及親密、性慾或三圍的資料必須 adultOnly，且角色 age 至少 18（minAge）。",

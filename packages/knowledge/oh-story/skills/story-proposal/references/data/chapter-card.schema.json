@@ -43,6 +43,20 @@
           },
           "description": "按順序排列的轉變單位，合起來構成場景或章節的骨架。"
         },
+        "triggers_before": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Trigger"
+          },
+          "description": "進章時、任何場景之前要觸發的事件；預設空，缺席等同空清單。"
+        },
+        "triggers_after": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Trigger"
+          },
+          "description": "全章結束時要觸發的事件；預設空，缺席等同空清單。"
+        },
         "emotion": {
           "$ref": "#/$defs/ChapterCard.Emotion",
           "description": "角色或讀者在這一拍的情緒，是節奏的溫度計。"
@@ -165,6 +179,13 @@
         "is_turn": {
           "type": "boolean",
           "description": "局面反轉的那一刻：預期被推翻，或權力換手。"
+        },
+        "triggers_after": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Trigger"
+          },
+          "description": "這個 beat 之後、下一個 beat 之前要觸發的事件；預設空，缺席等同空清單。"
         }
       },
       "dependentRequired": {
