@@ -63,9 +63,27 @@ describe("writer prompt beat sheet section", () => {
       assert.doesNotMatch(section.text, /進場：|出場：/);
     }));
 
-  it("returns null when the chapter has no beat map", () =>
+  it("returns null when the chapter has no beat map and nothing to draft from", () =>
     withBook((book) => {
       assert.equal(prompt.beatSheetSection(book, 1), null);
+    }));
+
+  it("drafts a beat map from the chapter card and prose when none is stored", () =>
+    withBook((book) => {
+      write(book, "outline/chapter-001.json", JSON.stringify({
+        schema_version: 1,
+        kind: "chapter-card",
+        id: "1",
+        sections: { beats: [{ id: "b1", beat: "開場" }, { id: "b2", beat: "收束" }] },
+      }, null, 2) + "\n");
+      write(book, "chapters/第001章_起點.md", "第一段。\n\n第二段。\n\n第三段。\n");
+
+      const section = prompt.beatSheetSection(book, 1);
+      assert.notEqual(section, null);
+      assert.equal(section.drafted, true);
+      assert.equal(section.beats, 2);
+      assert.match(section.text, /【b1】/);
+      assert.match(section.text, /【b2】/);
     }));
 
   it("returns an error object instead of throwing on broken JSON", () =>

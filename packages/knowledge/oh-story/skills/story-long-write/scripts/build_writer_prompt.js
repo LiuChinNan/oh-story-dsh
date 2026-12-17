@@ -461,20 +461,13 @@ function recentTimelineAnchors(project) {
  * 模擬對照（diff/matchIntent）是提案接受階段的職責，不在寫手 prompt 裡。
  * 回傳 null＝沒有節拍表（靜默）；{ error }＝檔案在但讀不了或解析不了（不擲出）。
  */
+function countProseParagraphs(text) {
+  return String(text).replace(/\r\n/g, '\n').split(/\n\s*\n/).map((block) => block.trim()).filter(Boolean).length;
+}
+
 function beatSheetSection(project, chapter) {
-  const mapPath = path.join(bookLayout(project).workChapter(chapter), 'beat-map.json');
-  if (!isFile(mapPath)) return null;
-  const raw = readText(mapPath);
-  if (raw === null) {
-    return { error: `${mapPath} 讀取失敗，先修復或刪掉它再寫正文` };
-  }
-  let document;
-  try {
-    document = JSON.parse(raw);
-  } catch (err) {
-    return { error: `${mapPath} 不是合法 JSON（${err.message}），先修好節拍表再寫正文` };
-  }
-  const rawBeats = document && typeof document === 'object' && Array.isArray(document.beats) ? document.beats : [];
+  const layout = bookLayout(project);
+  const mapPath = path.join(layout.workChapter(chapter), 'beat-map.json');
   let beatContract;
   try {
     beatContract = require('./beat_contract.js');
@@ -482,16 +475,30 @@ function beatSheetSection(project, chapter) {
     return { error: `載入 beat_contract.js 失敗（${err.message}）` };
   }
 
-  // Frames are optional: they need a readable checkpoint and the frozen trigger log.
+  let document = null;
+  if (isFile(mapPath)) {
+    const raw = readText(mapPath);
+    if (raw === null) {
+      return { error: `${mapPath} 讀取失敗，先修復或刪掉它再寫正文` };
+    }
+    try {
+      document = JSON.parse(raw);
+    } catch (err) {
+      return { error: `${mapPath} 不是合法 JSON（${err.message}），先修好節拍表再寫正文` };
+    }
+  }
+
+  // Outline, checkpoint and the frozen trigger log also feed an auto-drafted map.
   const frames = {};
   let stale = 0;
   let framed = 0;
   let records = [];
+  let cardBeats = [];
   try {
-    const outlineFile = path.join(bookLayout(project).dir('outline'), 'chapter-' + pad3(chapter) + '.json');
+    const outlineFile = path.join(layout.dir('outline'), 'chapter-' + pad3(chapter) + '.json');
     const card = isFile(outlineFile) ? JSON.parse(readText(outlineFile) ?? '{}') : {};
     const sections = card && typeof card === 'object' && card.sections && typeof card.sections === 'object' ? card.sections : {};
-    const cardBeats = Array.isArray(sections.beats) ? sections.beats.filter((beat) => beat && typeof beat.id === 'string') : [];
+    cardBeats = Array.isArray(sections.beats) ? sections.beats.filter((beat) => beat && typeof beat.id === 'string') : [];
     records = require('./trigger_log.js').readTriggerLog(project, chapter);
     const checkpoint = require('./tracking_commit.js').loadState(project);
     const result = beatContract.beatFrames({
@@ -510,6 +517,27 @@ function beatSheetSection(project, chapter) {
     // No checkpoint or no trigger log: the sheet keeps intents and forbidden facts only.
   }
 
+  let drafted = false;
+  if (document === null) {
+    if (cardBeats.length === 0) return null;
+    const proseFile = findChapterFile(layout.dir('chapters'), chapter, '');
+    const prose = proseFile ? readText(proseFile) : null;
+    if (!prose) return null;
+    try {
+      document = beatContract.draftBeatMap({
+        chapter,
+        beats: cardBeats,
+        paragraphCount: countProseParagraphs(prose),
+        frames,
+        records,
+      });
+      drafted = true;
+    } catch (err) {
+      return { error: `草擬節拍表失敗（${err.message}）` };
+    }
+  }
+
+  const rawBeats = document && typeof document === 'object' && Array.isArray(document.beats) ? document.beats : [];
   const rows = rawBeats
     .filter((beat) => beat && typeof beat === 'object' && typeof beat.beat_id === 'string' && beat.beat_id.trim())
     .map((beat) => {
@@ -535,15 +563,15 @@ function beatSheetSection(project, chapter) {
       };
     });
   if (rows.length !== rawBeats.length) {
-    return { error: `${mapPath} 有 beat 缺少 beat_id 或不是物件，先補齊節拍表再寫正文` };
+    return { error: `節拍表有 beat 缺少 beat_id 或不是物件，先補齊再寫正文` };
   }
   let text;
   try {
     text = beatContract.formatBeatSheet(rows);
   } catch (err) {
-    return { error: `${mapPath} 渲染節拍表失敗（${err.message}）` };
+    return { error: `渲染節拍表失敗（${err.message}）` };
   }
-  return { text, beats: rows.length, framed, stale, chapter };
+  return { text, beats: rows.length, framed, stale, drafted, chapter };
 }
 
 function previousChapterTail(project, chapter) {
@@ -1793,7 +1821,7 @@ function build(project, chapter, report, options = {}) {
     errors.push(`節拍表異常：${beatSheet.error}`);
     report.push(`節拍意圖：錯誤（${beatSheet.error}）`);
   } else if (beatSheet) {
-    report.push(`節拍意圖：已注入 ${beatSheet.beats} 拍（含 ${beatSheet.framed} 拍的狀態前後框架${beatSheet.stale ? `；${beatSheet.stale} 筆觸發紀錄已不在目前大綱` : ''}）`);
+    report.push(`節拍意圖：已注入 ${beatSheet.beats} 拍${beatSheet.drafted ? '（由章卡與正文草擬）' : ''}（含 ${beatSheet.framed} 拍的狀態前後框架${beatSheet.stale ? `；${beatSheet.stale} 筆觸發紀錄已不在目前大綱` : ''}）`);
   }
 
   const timelineAnchorRaw = recentTimelineAnchors(project);

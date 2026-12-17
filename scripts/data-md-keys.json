@@ -8924,12 +8924,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 945,
+            "line": 973,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 951,
+            "line": 979,
             "category": "script"
           },
           {
@@ -19053,12 +19053,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1357,
+            "line": 1385,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1358,
+            "line": 1386,
             "category": "script"
           },
           {
@@ -19912,17 +19912,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1503,
+            "line": 1531,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1865,
+            "line": 1893,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1908,
+            "line": 1936,
             "category": "script"
           },
           {
@@ -22081,7 +22081,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1902,
+            "line": 1930,
             "category": "script"
           },
           {
@@ -27290,12 +27290,12 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1788,
+            "line": 1816,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1829,
+            "line": 1857,
             "category": "script"
           }
         ],
@@ -32720,7 +32720,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1503,
+            "line": 1531,
             "category": "script"
           }
         ],
@@ -38806,7 +38806,7 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1358,
+            "line": 1386,
             "category": "script"
           }
         ],
@@ -46657,12 +46657,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1503,
+            "line": 1531,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1856,
+            "line": 1884,
             "category": "script"
           },
           {
@@ -48978,12 +48978,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 958,
+            "line": 986,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1715,
+            "line": 1743,
             "category": "script"
           },
           {
@@ -49982,7 +49982,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 958,
+            "line": 986,
             "category": "script"
           },
           {
@@ -53879,12 +53879,12 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1132,
+            "line": 1160,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1134,
+            "line": 1162,
             "category": "script"
           },
           {
@@ -56147,12 +56147,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1875,
+            "line": 1903,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1876,
+            "line": 1904,
             "category": "script"
           },
           {
@@ -57701,12 +57701,12 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1132,
+            "line": 1160,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1713,
+            "line": 1741,
             "category": "script"
           },
           {
@@ -58500,7 +58500,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1876,
+            "line": 1904,
             "category": "script"
           },
           {
@@ -61589,17 +61589,17 @@
         "references": [
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1713,
+            "line": 1741,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1780,
+            "line": 1808,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1819,
+            "line": 1847,
             "category": "script"
           },
           {
@@ -62755,7 +62755,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1896,
+            "line": 1924,
             "category": "script"
           },
           {
@@ -69798,7 +69798,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1907,
+            "line": 1935,
             "category": "script"
           },
           {
@@ -70819,7 +70819,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1908,
+            "line": 1936,
             "category": "script"
           }
         ],
@@ -70996,7 +70996,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 682,
+            "line": 710,
             "category": "script"
           },
           {
@@ -72117,17 +72117,17 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 682,
+            "line": 710,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1457,
+            "line": 1485,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1510,
+            "line": 1538,
             "category": "script"
           },
           {
@@ -77133,12 +77133,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1553,
+            "line": 1581,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1908,
+            "line": 1936,
             "category": "script"
           },
           {
@@ -81472,12 +81472,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 680,
+            "line": 708,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 681,
+            "line": 709,
             "category": "script"
           },
           {
@@ -82205,7 +82205,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1908,
+            "line": 1936,
             "category": "script"
           },
           {
@@ -85841,42 +85841,42 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 648,
+            "line": 676,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1132,
+            "line": 1160,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1613,
+            "line": 1641,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1714,
+            "line": 1742,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1843,
+            "line": 1871,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1852,
+            "line": 1880,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1869,
+            "line": 1897,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js",
-            "line": 1896,
+            "line": 1924,
             "category": "script"
           },
           {
