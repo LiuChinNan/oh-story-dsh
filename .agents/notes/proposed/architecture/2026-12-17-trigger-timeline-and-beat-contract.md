@@ -80,7 +80,7 @@ TrackingCommitter（只寫）
 
 反證條件：若某個消費者真的需要只存在主帳、不存在條目檔的欄位，目標模型就不完整，必須先補 entry 契約而不是保留雙源。若 digest 驗證把作者合法的條目手改一律當成損壞，則需要先定義一個受控的手改寫入路徑。
 
-目前進度（2026-12-17）：Phase 0 部分落地。checkpoint schema 已拆分（`oh-story/tracking-checkpoint/v1`）；checkpoint 已帶條目 digest manifest；`knowledge_report`、`build_writer_prompt`、`tracking_project` 已改走條目檔；地址層已能讀物件形狀與條目檔，file-backed target 也改指條目檔。尚未落地：舊形狀移除、AEL 用詞改正。Phase 1 的純核心 `sim-core.js` 已落地（觸發排序、框架折疊、diff、意圖對照），尚未接入既有 CLI。
+目前進度（2026-12-17）：Phase 0 完成：checkpoint schema 已拆分（`oh-story/tracking-checkpoint/v1`）、checkpoint 帶條目 digest manifest、舊內容鍵已移除、`knowledge_report`／`build_writer_prompt`／`tracking_project` 已改走條目檔、地址層已讀物件形狀與條目檔，AEL 也已同步 checkpoint／條目檔的模型。Phase 1 的純核心 `sim-core.js` 已落地（觸發排序與固定 ordinal、框架折疊、diff、意圖對照）。Phase 2 的觸發欄位已進 chapter／beat／scene schema（預設空）。Phase 3 的 beat map 契約、意圖 preflight、beat sheet 渲染與 `proposal.js adopt`（正文、追蹤交易、提案決策的 journaled 單步）已落地；尚未接入寫手提示詞，也還沒有 Faction／World 的追蹤狀態。
 
 ### Phase 1：sim-core
 
