@@ -64,8 +64,33 @@ const CORE = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'core.schema.json'), 'utf8')
 );
 
-const CLASS_NAMES = {
-  staticTrait: 'Character.StaticTrait',
+/** The named points on the snapshot timeline. */
+const PHASES = ['volume-start', 'volume-end', 'chapter-start', 'chapter-entered', 'during', 'chapter-end']
+
+function requirePhase(value) {
+  if (!PHASES.includes(value)) {
+    throw new TypeError('phase 不是已知的點：' + describe(value) + '（可用：' + PHASES.join('、') + '）')
+  }
+  return value
+}
+
+function requirePointId(value, name) {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new TypeError('options.' + name + ' 必須是非空字串，收到：' + describe(value))
+  }
+  return value.trim()
+}
+
+/** Optional point fields, shared by every projection. */
+function pointFields(options) {
+  const fields = {}
+  if (options.phase !== undefined) fields.phase = requirePhase(options.phase)
+  if (options.sequence_id !== undefined) fields.sequence_id = requirePointId(options.sequence_id, 'sequence_id')
+  if (options.beat_id !== undefined) fields.beat_id = requirePointId(options.beat_id, 'beat_id')
+  return fields
+}
+
+const CLASS_NAMES = {  staticTrait: 'Character.StaticTrait',
   dynamicTrait: 'Character.DynamicTrait',
   relation: 'Relation.Edge',
   history: 'Character.HistoryEntry',
@@ -259,6 +284,7 @@ function projectCharacterSnapshot(state, options = {}) {
     subject: 'character:' + slug,
     volume,
     chapter,
+    ...pointFields(options),
     revision,
     state: entries,
   }
@@ -312,26 +338,78 @@ function projectSubjectSnapshot(document, options = {}) {
     subject: meta.subject + ':' + document.id,
     volume,
     chapter,
+    ...pointFields(options),
     revision,
     state: [entry(meta.className, livingSectionsOf(document))],
   }
 }
 
+/** One safe file component for a subject, sequence or beat id. */
+function safeSegment(value) {
+  const cleaned = String(value).replace(/[^A-Za-z0-9._-]+/gu, '-').replace(/^-+|-+$/gu, '')
+  return cleaned === '' ? 'x' : cleaned
+}
+
+/**
+ * Where a snapshot lives: a derived cache under .story/work/snapshots, keyed
+ * by subject and point. It is rebuildable and never hand-edited.
+ */
+function snapshotPath(project, snapshot) {
+  if (!isPlainObject(snapshot) || typeof snapshot.subject !== 'string' || snapshot.subject === '') {
+    throw new TypeError('snapshot.subject 必須是非空字串')
+  }
+  if (snapshot.phase === undefined) throw new TypeError('snapshot.phase 必須存在才能落盤')
+  requirePhase(snapshot.phase)
+  requirePositiveInteger(snapshot.volume, 'snapshot.volume')
+  requirePositiveInteger(snapshot.chapter, 'snapshot.chapter')
+  const subject = safeSegment(snapshot.subject.replace(':', '-'))
+  const stem = [
+    'v' + String(snapshot.volume).padStart(3, '0'),
+    snapshot.phase,
+    'ch' + String(snapshot.chapter).padStart(3, '0'),
+    snapshot.sequence_id === undefined ? null : 'seq-' + safeSegment(snapshot.sequence_id),
+    snapshot.beat_id === undefined ? null : 'beat-' + safeSegment(snapshot.beat_id),
+  ].filter((part) => part !== null).join('-')
+  return path.join(path.resolve(String(project)), '.story', 'work', 'snapshots', subject, stem + '.json')
+}
+
+/** Write a snapshot to its derived-cache path and return the file. */
+function writeSnapshot(project, snapshot) {
+  const file = snapshotPath(project, snapshot)
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  const temp = file + '.tmp-' + String(process.pid) + '-' + String(Date.now())
+  try {
+    fs.writeFileSync(temp, JSON.stringify(snapshot, null, 2) + '\n', 'utf8')
+    fs.renameSync(temp, file)
+  } catch (error) {
+    try {
+      fs.unlinkSync(temp)
+    } catch {
+      // Nothing to clean up.
+    }
+    throw error
+  }
+  return file
+}
+
 // --- CLI -------------------------------------------------------------------------
 const USAGE = [
-  '用法：node snapshot.js project --file <state.json> --volume <N> [--chapter <N>] [--review <ledger.json>] [--json]',
+  '用法：node snapshot.js project --file <state.json> --volume <N> [--chapter <N>] [--phase <point>] [--sequence <id>] [--beat <id>] [--review <ledger.json>] [--json]',
   '',
   'project：把一份狀態投影成 Snapshot，只讀不寫檔。角色狀態（core $defs.Character.State）、或 tracking-faction／tracking-world 條目檔。',
   '  --file      狀態檔（tracking/personal/<slug>.json，或 tracking/factions|world/<id>.json）（必填）',
   '  --volume    這是第幾卷的邊界，從 1 起算（必填）',
   '  --chapter   快照截至第幾章；省略時用狀態裡的 through_chapter',
+  '  --phase     volume-start／volume-end／chapter-start／chapter-entered／during／chapter-end；章首與進章後不同',
+  '  --sequence  序列 id（序列範圍的點才填）',
+  '  --beat      beat id（during 的點才填）',
   '  --review    review 主帳檔（只適用角色狀態）；省略且狀態有 review_id 時讀 .story/reviews/<id>.json',
   '  --json      印出完整的 Snapshot；文字模式印出每個 class_name 的筆數',
   '結束碼：0 成功，1 讀取或輸入錯誤，2 參數錯誤。',
 ].join('\n')
 
 const COMMANDS = ['project']
-const VALUE_FLAGS = ['file', 'volume', 'chapter', 'review']
+const VALUE_FLAGS = ['file', 'volume', 'chapter', 'review', 'phase', 'sequence', 'beat']
 
 /**
  * The Review fragment to embed, or undefined. Reads the ledger only in the CLI layer;
@@ -433,12 +511,18 @@ function main(argv) {
         volume: integerFlag(options.volume, 'volume'),
         chapter: options.chapter === undefined ? undefined : integerFlag(options.chapter, 'chapter'),
         review: reviewFragmentOf(state, options),
+        phase: options.phase,
+        sequence_id: options.sequence,
+        beat_id: options.beat,
       })
     } else {
       if (options.review !== undefined) throw new TypeError('--review 只適用於角色狀態')
       snapshot = projectSubjectSnapshot(state, {
         volume: integerFlag(options.volume, 'volume'),
         chapter: options.chapter === undefined ? undefined : integerFlag(options.chapter, 'chapter'),
+        phase: options.phase,
+        sequence_id: options.sequence,
+        beat_id: options.beat,
       })
     }
   } catch (error) {
@@ -461,8 +545,11 @@ if (require.main === module) process.exit(main(process.argv.slice(2)))
 
 module.exports = {
   CLASS_NAMES,
+  PHASES,
   SCALAR_FIELDS,
   parseArgs,
   projectCharacterSnapshot,
   projectSubjectSnapshot,
+  snapshotPath,
+  writeSnapshot,
 }

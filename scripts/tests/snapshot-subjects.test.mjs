@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
-import { resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { describe, it } from "node:test";
 
 const require = createRequire(import.meta.url);
@@ -77,5 +78,47 @@ describe("snapshot subjects", () => {
     const withoutHeader = faction();
     delete withoutHeader.sections.header;
     assert.throws(() => snapshot.projectSubjectSnapshot(withoutHeader, { volume: 1 }), /through_chapter/);
+  });
+
+  it("carries the point fields and validates them", () => {
+    const document = snapshot.projectSubjectSnapshot(faction(), {
+      volume: 1, phase: "during", sequence_id: "seq-1", beat_id: "B2",
+    });
+    assert.equal(document.phase, "during");
+    assert.equal(document.sequence_id, "seq-1");
+    assert.equal(document.beat_id, "B2");
+    assert.deepEqual(check(document), []);
+    assert.throws(() => snapshot.projectSubjectSnapshot(faction(), { volume: 1, phase: "midpoint" }), /phase/);
+  });
+});
+
+describe("snapshot storage", () => {
+  it("names the derived cache by subject and point", () => {
+    const document = snapshot.projectSubjectSnapshot(faction(), {
+      volume: 1, phase: "during", sequence_id: "seq-1", beat_id: "B2",
+    });
+    assert.equal(
+      snapshot.snapshotPath("/tmp/book", document),
+      "/tmp/book/.story/work/snapshots/faction-kendo/v001-during-ch012-seq-seq-1-beat-B2.json"
+    );
+    const start = snapshot.projectSubjectSnapshot(faction(), { volume: 1, phase: "chapter-start" });
+    const entered = snapshot.projectSubjectSnapshot(faction(), { volume: 1, phase: "chapter-entered" });
+    assert.notEqual(snapshot.snapshotPath("/tmp/book", start), snapshot.snapshotPath("/tmp/book", entered));
+  });
+
+  it("writes the snapshot and reads it back", () => {
+    const book = mkdtempSync(join(tmpdir(), "snapshot-store-"));
+    try {
+      const document = snapshot.projectSubjectSnapshot(faction(), { volume: 1, phase: "chapter-end" });
+      const file = snapshot.writeSnapshot(book, document);
+      assert.deepEqual(JSON.parse(readFileSync(file, "utf8")), document);
+    } finally {
+      rmSync(book, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses to store a snapshot without a phase", () => {
+    const document = snapshot.projectSubjectSnapshot(faction(), { volume: 1 });
+    assert.throws(() => snapshot.snapshotPath("/tmp/book", document), /phase/);
   });
 });

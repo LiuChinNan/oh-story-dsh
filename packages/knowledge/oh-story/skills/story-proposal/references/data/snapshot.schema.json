@@ -39,6 +39,27 @@
       "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
       "description": "快照截至第幾章：這一章之後的事不在這份快照裡。"
     },
+    "phase": {
+      "enum": [
+        "volume-start",
+        "volume-end",
+        "chapter-start",
+        "chapter-entered",
+        "during",
+        "chapter-end"
+      ],
+      "description": "快照落在時間線的哪一類點：卷界、章界、進章後、章內某點或章末。chapter-start 是章界（前一章末），chapter-entered 已套用進章觸發，兩者不同。"
+    },
+    "sequence_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "快照所屬的序列 id；只有序列範圍的點才填。"
+    },
+    "beat_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "快照所在的 beat id；只有 during 的點才填，順序以觸發紀錄的 ordinal 為準。"
+    },
     "story_date": {
       "$ref": "oh-story/core/v1#/$defs/StoryDate",
       "description": "該章的故事日期，精度照作者知道的那一級；不知道就不寫，不補。"
