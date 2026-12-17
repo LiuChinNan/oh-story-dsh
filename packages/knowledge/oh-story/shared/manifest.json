@@ -7,6 +7,7 @@
         "story",
         "story-assets",
         "story-bible",
+        "story-concept",
         "story-cover",
         "story-deslop",
         "story-illustrate",
@@ -21,237 +22,88 @@
         "story-setup",
         "story-short-analyze",
         "story-short-scan",
-        "story-short-write"
+        "story-short-write",
+        "story-world-builder"
       ]
     },
     {
       "file": "references/data/intimacy.module.schema.json",
       "consumers": [
-        "story",
-        "story-assets",
         "story-bible",
-        "story-cover",
-        "story-deslop",
-        "story-illustrate",
-        "story-image-prompts",
-        "story-import",
-        "story-long-analyze",
-        "story-long-scan",
         "story-long-write",
-        "story-proposal",
-        "story-publish",
-        "story-review",
-        "story-setup",
-        "story-short-analyze",
-        "story-short-scan",
-        "story-short-write"
+        "story-proposal"
       ]
     },
     {
       "file": "references/data/character.module.schema.json",
       "consumers": [
-        "story",
-        "story-assets",
         "story-bible",
-        "story-cover",
-        "story-deslop",
-        "story-illustrate",
-        "story-image-prompts",
-        "story-import",
-        "story-long-analyze",
-        "story-long-scan",
         "story-long-write",
-        "story-proposal",
-        "story-publish",
-        "story-review",
-        "story-setup",
-        "story-short-analyze",
-        "story-short-scan",
-        "story-short-write"
+        "story-proposal"
       ]
     },
     {
       "file": "references/data/narrative.module.schema.json",
       "consumers": [
-        "story",
-        "story-assets",
         "story-bible",
-        "story-cover",
-        "story-deslop",
-        "story-illustrate",
-        "story-image-prompts",
-        "story-import",
-        "story-long-analyze",
-        "story-long-scan",
         "story-long-write",
-        "story-proposal",
-        "story-publish",
-        "story-review",
-        "story-setup",
-        "story-short-analyze",
-        "story-short-scan",
-        "story-short-write"
+        "story-proposal"
       ]
     },
     {
       "file": "references/data/registry.module.schema.json",
       "consumers": [
-        "story",
-        "story-assets",
         "story-bible",
-        "story-cover",
-        "story-deslop",
-        "story-illustrate",
-        "story-image-prompts",
-        "story-import",
-        "story-long-analyze",
-        "story-long-scan",
         "story-long-write",
-        "story-proposal",
-        "story-publish",
-        "story-review",
-        "story-setup",
-        "story-short-analyze",
-        "story-short-scan",
-        "story-short-write"
+        "story-proposal"
       ]
     },
     {
       "file": "references/data/review.module.schema.json",
       "consumers": [
-        "story",
-        "story-assets",
         "story-bible",
-        "story-cover",
-        "story-deslop",
-        "story-illustrate",
-        "story-image-prompts",
-        "story-import",
-        "story-long-analyze",
-        "story-long-scan",
         "story-long-write",
-        "story-proposal",
-        "story-publish",
-        "story-review",
-        "story-setup",
-        "story-short-analyze",
-        "story-short-scan",
-        "story-short-write"
+        "story-proposal"
       ]
     },
     {
       "file": "references/data/rules.module.schema.json",
       "consumers": [
-        "story",
-        "story-assets",
         "story-bible",
-        "story-cover",
-        "story-deslop",
-        "story-illustrate",
-        "story-image-prompts",
-        "story-import",
-        "story-long-analyze",
-        "story-long-scan",
         "story-long-write",
-        "story-proposal",
-        "story-publish",
-        "story-review",
-        "story-setup",
-        "story-short-analyze",
-        "story-short-scan",
-        "story-short-write"
+        "story-proposal"
       ]
     },
     {
       "file": "references/data/simulation.module.schema.json",
       "consumers": [
-        "story",
-        "story-assets",
         "story-bible",
-        "story-cover",
-        "story-deslop",
-        "story-illustrate",
-        "story-image-prompts",
-        "story-import",
-        "story-long-analyze",
-        "story-long-scan",
         "story-long-write",
-        "story-proposal",
-        "story-publish",
-        "story-review",
-        "story-setup",
-        "story-short-analyze",
-        "story-short-scan",
-        "story-short-write"
+        "story-proposal"
       ]
     },
     {
       "file": "references/data/social.module.schema.json",
       "consumers": [
-        "story",
-        "story-assets",
         "story-bible",
-        "story-cover",
-        "story-deslop",
-        "story-illustrate",
-        "story-image-prompts",
-        "story-import",
-        "story-long-analyze",
-        "story-long-scan",
         "story-long-write",
-        "story-proposal",
-        "story-publish",
-        "story-review",
-        "story-setup",
-        "story-short-analyze",
-        "story-short-scan",
-        "story-short-write"
+        "story-proposal"
       ]
     },
     {
       "file": "references/data/tracking.module.schema.json",
       "consumers": [
-        "story",
-        "story-assets",
         "story-bible",
-        "story-cover",
-        "story-deslop",
-        "story-illustrate",
-        "story-image-prompts",
-        "story-import",
-        "story-long-analyze",
-        "story-long-scan",
         "story-long-write",
-        "story-proposal",
-        "story-publish",
-        "story-review",
-        "story-setup",
-        "story-short-analyze",
-        "story-short-scan",
-        "story-short-write"
+        "story-proposal"
       ]
     },
     {
       "file": "references/data/world.module.schema.json",
       "consumers": [
-        "story",
-        "story-assets",
         "story-bible",
-        "story-cover",
-        "story-deslop",
-        "story-illustrate",
-        "story-image-prompts",
-        "story-import",
-        "story-long-analyze",
-        "story-long-scan",
         "story-long-write",
-        "story-proposal",
-        "story-publish",
-        "story-review",
-        "story-setup",
-        "story-short-analyze",
-        "story-short-scan",
-        "story-short-write"
+        "story-proposal"
       ]
     },
     {
