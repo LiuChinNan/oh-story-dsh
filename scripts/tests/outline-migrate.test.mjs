@@ -155,7 +155,8 @@ describe("outline structure", () => {
     assert.deepEqual(plan.sections.scenes, [{ viewpoint_id: "character:林晚", want: "她在戲台找到信" }]);
     assert.deepEqual(plan.sections.reveal_order, ["先看到信", "再看到人"]);
     assert.equal(plan.sections.sound, "雨聲。");
-    assert.deepEqual(plan.sections.cuts, ["信的特寫切到臉"]);
+    assert.equal(plan.sections.cuts, undefined);
+    assert.equal(plan.sections.notes.text, "## 剪接\n- 信的特寫切到臉");
     for (const file of ["outline/outline.json", "outline/chapter-001.json", "outline/scene-plan-001.json"]) {
       assert.equal(JSON.parse(readFileSync(join(book, file), "utf8")).md_body, undefined, file);
     }

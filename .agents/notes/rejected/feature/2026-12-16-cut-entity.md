@@ -2,7 +2,7 @@
 
 相關：2026-12-16 的 B 決定把 Cut 併入 Sequence，Cut 不再是獨立型別；見 `.agents/notes/proposed/architecture/2026-12-16-schema-context-map.md`。
 
-Status: proposed
+Status: rejected
 
 ## Problem
 
@@ -45,3 +45,5 @@ R-18 的同意與警告住在章卡的 `scene` 屬性，`Intimacy.*` 在角色�
 `node --test scripts/tests/volume-outline-cut.test.mjs`：7 pass。另通過 `test:schemas`、`test:schema-consistency`、`test:json-schema`、`test:proposal`（42 pass）、`test:outline-migrate`（10 pass）、`pnpm lint` 與 `ael check --strict --depth`（0 errors）。
 
 來源：本次對話的領域模型討論（2026-12-16）。
+
+被 `.agents/notes/implemented/architecture/2026-12-17-sequence-owns-cut-fields.md` 取代：Cut 的欄位由 Sequence.Scene 持有，scene-plan 不再接受 cuts。

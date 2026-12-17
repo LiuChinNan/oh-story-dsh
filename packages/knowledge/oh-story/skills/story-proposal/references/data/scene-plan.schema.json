@@ -46,13 +46,6 @@
           "$ref": "oh-story/core/v1#/$defs/Text",
           "description": "聲音設計：環境音、音樂與靜默的用法。"
         },
-        "cuts": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "剪接點或轉場，決定讀者從哪一顆鏡頭跳到下一顆。"
-        },
         "notes": {
           "type": "object",
           "additionalProperties": false,

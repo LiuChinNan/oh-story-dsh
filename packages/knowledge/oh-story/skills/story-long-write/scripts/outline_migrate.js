@@ -668,9 +668,6 @@ function structureScenePlan(document, context) {
       if (order.length) sections.reveal_order = order;
     } else if (key === 'sound' && text) {
       sections.sound = text;
-    } else if (key === 'cuts') {
-      const cuts = bulletLines(section.lines);
-      if (cuts.length) sections.cuts = cuts;
     } else if (text) {
       remainder.push(section.heading === null ? text : '## ' + section.heading + '\n' + text);
     }

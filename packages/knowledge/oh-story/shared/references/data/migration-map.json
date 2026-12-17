@@ -577,10 +577,7 @@
         "reveal_order": "reveal_order",
         "聲音": "sound",
         "音效": "sound",
-        "sound": "sound",
-        "剪接": "cuts",
-        "轉場": "cuts",
-        "cuts": "cuts"
+        "sound": "sound"
       },
       "required": []
     }
