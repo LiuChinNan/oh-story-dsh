@@ -3337,14 +3337,14 @@
     "totals": {
       "keys": 1097,
       "definitions": 2191,
-      "references": 6404,
+      "references": 6413,
       "orphans": 167,
       "codeUsages": 146,
       "byCategory": {
         "skill": 994,
         "reference": 4253,
         "data": 1868,
-        "script": 1480,
+        "script": 1489,
         "other": 0
       }
     },
@@ -4963,6 +4963,11 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/trigger_log.js",
+            "line": 11,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-assets/scripts/layout.js",
             "line": 16,
             "category": "script"
@@ -5912,7 +5917,7 @@
           "skill": 6,
           "reference": 7,
           "data": 1,
-          "script": 185,
+          "script": 186,
           "other": 0
         },
         "orphanDefinition": false,
@@ -18617,6 +18622,11 @@
             "category": "reference"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/wordcount_core.js",
+            "line": 190,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-assets/scripts/check-assets.js",
             "line": 6,
             "category": "script"
@@ -19346,7 +19356,7 @@
           "skill": 28,
           "reference": 77,
           "data": 0,
-          "script": 44,
+          "script": 45,
           "other": 0
         },
         "orphanDefinition": false,
@@ -22524,6 +22534,11 @@
             "category": "data"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/sim-core.js",
+            "line": 279,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
             "line": 35,
             "category": "script"
@@ -22546,6 +22561,16 @@
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
             "line": 2897,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/trigger_log.js",
+            "line": 123,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/trigger_log.js",
+            "line": 245,
             "category": "script"
           },
           {
@@ -25123,7 +25148,7 @@
           "skill": 19,
           "reference": 104,
           "data": 360,
-          "script": 90,
+          "script": 93,
           "other": 0
         },
         "orphanDefinition": false,
@@ -59383,6 +59408,26 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/trigger_log.js",
+            "line": 61,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/trigger_log.js",
+            "line": 62,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/trigger_log.js",
+            "line": 92,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/trigger_log.js",
+            "line": 122,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
             "line": 254,
             "category": "data"
@@ -60917,7 +60962,7 @@
           "skill": 8,
           "reference": 13,
           "data": 258,
-          "script": 52,
+          "script": 56,
           "other": 0
         },
         "orphanDefinition": false,

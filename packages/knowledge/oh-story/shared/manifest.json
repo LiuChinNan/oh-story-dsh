@@ -179,6 +179,30 @@
       ]
     },
     {
+      "file": "scripts/wordcount_core.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review"
+      ]
+    },
+    {
+      "file": "scripts/trigger_log.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review"
+      ]
+    },
+    {
+      "file": "scripts/sim-core.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review"
+      ]
+    },
+    {
       "file": "scripts/x-tag.js",
       "consumers": [
         "story-bible",
