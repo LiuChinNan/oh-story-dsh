@@ -49,6 +49,7 @@ AI 的草稿一律先進提案，不直接覆寫書稿。作者決定接受或�
 2. 作者看提案：`list`、`show`。
 3. 全部接受：`accept --book {書} --id {id} --all`。
 4. 部分接受：`accept --book {書} --id {id} --items i1,i3 --reason "其餘退回的理由"`。未選的 item 轉為 rejected。
+4a. 採用並提交追蹤：`adopt --book {書} --id {id} --input {追蹤交易.json} [--beat-map {beat-map.json}] [--deviation "理由"] [--items i1]`。它寫入 chapter 提案的正文、呼叫 story-long-write 的 `tracking_commit.js` 提交該章交易，最後才把提案標成 accepted。journal 在 `.story/work/adopt/{id}.json`，中斷後重跑會略過已完成步驟。有 beat map 時先驗證段落覆蓋與宣告意圖；意圖與交易路徑不符時要給 `--deviation` 理由。
 5. 全部否決：`reject --book {書} --id {id} --reason "理由"`。
 6. 下一次 draft 前：`context --book {書} --node {node}` 或 `--target {kind:id}`，把輸出貼進提示詞的「已否決提案（不要重提）」區塊。
 7. 看某個 target 的段落狀態：`pool --book {書} --target {kind:id}`，每個 section 有 candidates、accepted_pool 與 current。`views` 列追蹤位址時，角色若有 `tracking/characters/{角色}.json` 會優先讀它，沒有才從主帳投影。
@@ -64,6 +65,7 @@ node proposal.js create  --book <dir> --input <提案.json>
 node proposal.js list    --book <dir> [--node <node>] [--target <kind:id>] [--status <status>] [--json]
 node proposal.js show    --book <dir> --id <id> [--json]
 node proposal.js accept  --book <dir> --id <id> [--all | --items i1,i2 --reason <text>]
+node proposal.js adopt   --book <dir> --id <id> --input <追蹤交易.json> [--beat-map <file>] [--deviation <text>] [--items i1]
 node proposal.js reject  --book <dir> --id <id> --reason <text>
 node proposal.js context --book <dir> [--node <node>] [--target <kind:id>] [--limit N]
 node proposal.js pool    --book <dir> --target <kind:id> [--json]

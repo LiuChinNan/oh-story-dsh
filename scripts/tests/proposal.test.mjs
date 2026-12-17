@@ -11,6 +11,7 @@ import { describe, it } from "node:test";
 const require = createRequire(import.meta.url);
 const scripts = resolve("packages/knowledge/oh-story/skills/story-proposal/scripts");
 const proposals = require(join(scripts, "proposal.js"));
+const trackingCommit = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js"));
 const { mintXTag } = require(join(scripts, "x-tag.js"));
 
 function makeBook() {
@@ -824,6 +825,74 @@ describe("materialize", () => {
 
     assert.throws(() => proposals.materialize(book, proposals.parseTarget("chapter:1")), /尚未支援物化/);
   }));
+});
+
+describe("adopt", () => {
+  function initDocument() {
+    return {
+      schema_version: 1,
+      book_title: "測試書",
+      last_chapter: 0,
+      context: {
+        position: { volume: "第一卷", volume_start_chapter: 1, story_time: "起點", scene: "開場" },
+        long_term_constraints: [],
+        active_character_names: [],
+        continuity_risks: [],
+      },
+      character_snapshots: {},
+      foreshadow: [],
+      timeline_events: [],
+    };
+  }
+
+  it("writes prose, commits tracking and decides the proposal in one journaled step", () => withBook((book) => {
+    const { record, transaction } = adoptBookInto(book);
+    const beatMap = {
+      schema_version: 1, kind: "beat-map", chapter: 1,
+      beats: [{ beat_id: "B1", paragraphs: [1, 1], declared: [{ id: "i1", kind: "state-set", path: "context" }] }],
+    };
+    const result = proposals.adoptProposal(book, record.id, { transaction, beatMap });
+    assert.equal(result.proposal_status, "accepted");
+    assert.equal(readFileSync(join(book, "chapters/第001章_開場.md"), "utf8"), "新的正文。\n");
+    const state = trackingCommit.loadState(book);
+    assert.equal(state.last_committed_chapter, 1);
+    const journal = JSON.parse(readFileSync(join(book, `.story/work/adopt/${record.id}.json`), "utf8"));
+    assert.equal(journal.status, "done");
+    assert.equal(journal.tracking.state_revision, state.state_revision);
+
+    proposals.adoptProposal(book, record.id, { transaction, beatMap });
+    assert.equal(trackingCommit.loadState(book).state_revision, state.state_revision);
+  }));
+
+  it("blocks an undeclared change until a deviation reason is given", () => withBook((book) => {
+    const { record, transaction } = adoptBookInto(book);
+    const beatMap = { schema_version: 1, kind: "beat-map", chapter: 1, beats: [{ beat_id: "B1", paragraphs: [1, 1], declared: [] }] };
+    assert.throws(
+      () => proposals.adoptProposal(book, record.id, { transaction, beatMap }),
+      /beat map 未通過/
+    );
+    assert.equal(readFileSync(join(book, "chapters/第001章_開場.md"), "utf8"), "舊的正文。\n");
+    assert.equal(trackingCommit.loadState(book).last_committed_chapter, 0);
+
+    proposals.adoptProposal(book, record.id, { transaction, beatMap, deviation: "作者同意多記位置" });
+    const journal = JSON.parse(readFileSync(join(book, `.story/work/adopt/${record.id}.json`), "utf8"));
+    assert.equal(journal.deviation, "作者同意多記位置");
+  }));
+
+  function adoptBookInto(book) {
+    write(book, "chapters/第001章_開場.md", "舊的正文。\n");
+    trackingCommit.initialize(book, initDocument());
+    const record = proposals.createProposal(book, {
+      node: "volume.chapter.write",
+      items: [{ item_id: "i1", target: "chapter:1", op: "replace", after: "新的正文。\n" }],
+    });
+    const { document } = trackingCommit.draftTransaction(book, 1);
+    document.chapter_title = "開場";
+    document.delta.result = "主角入局";
+    document.context.position.story_time = "第一天";
+    document.context.position.scene = "書房";
+    return { record, transaction: document };
+  }
 });
 
 describe("cli", () => {

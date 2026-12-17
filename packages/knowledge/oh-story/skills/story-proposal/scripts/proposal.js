@@ -952,6 +952,160 @@ function trackingViews(book, options = {}) {
 }
 
 // ---------------------------------------------------------------------------
+// Adopt: prose, tracking and the proposal decision in one journaled step.
+// ---------------------------------------------------------------------------
+
+/** A script from the sibling story skill; both ship in the same Oh Story bundle. */
+function siblingScript(skill, name) {
+  const file = path.resolve(__dirname, '..', '..', skill, 'scripts', name);
+  if (!isFile(file)) {
+    throw new ProposalError('找不到 ' + skill + '/scripts/' + name + '：' + file + '（這些技能必須一起部署）');
+  }
+  return require(file);
+}
+
+function adoptJournalPath(root, id) {
+  return path.join(root, '.story', 'work', 'adopt', id + '.json');
+}
+
+function readAdoptJournal(file) {
+  return isFile(file) ? readJsonObject(file, 'adopt journal') : null;
+}
+
+function writeAdoptJournal(file, journal) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fsSafe.writeAtomic(file, JSON.stringify(journal, null, 2) + '\n');
+}
+
+/** Beat ids of the chapter card, or null when the book has no card yet. */
+function chapterCardBeatIds(root, chapter) {
+  const layout = layoutModule.resolveBookLayout(root);
+  const file = path.join(layout.root, 'outline', 'chapter-' + String(chapter).padStart(3, '0') + '.json');
+  if (!isFile(file)) return null;
+  const document = readJsonObject(file, '章卡');
+  const beats = document?.sections?.beats;
+  if (!Array.isArray(beats)) return null;
+  return beats.map((beat) => beat?.id).filter((id) => typeof id === 'string' && id !== '');
+}
+
+/** Prose paragraphs as the beat map counts them: blank-line separated blocks. */
+function countProseParagraphs(text) {
+  return String(text).replace(/\r\n/g, '\n').split(/\n\s*\n/).map((block) => block.trim()).filter(Boolean).length;
+}
+
+/** One chapter item checked and resolved, without touching disk. */
+function planAdoptable(root, item) {
+  if (item.target.kind !== 'chapter') throw new ProposalError('adopt 只接受 chapter target：' + formatTarget(item.target));
+  if (item.op === 'delete') throw new ProposalError('adopt 不接受刪除正文：' + formatTarget(item.target));
+  if (typeof item.after !== 'string' || item.after === '') {
+    throw new ProposalError('adopt 需要 after 是正文文字：' + item.item_id);
+  }
+  const resolved = resolveTarget(root, item.target);
+  if (resolved.apply !== 'file') throw new ProposalError('adopt 只寫檔案型 target：' + formatTarget(item.target));
+  return { item, resolved, target: resolved.writePath };
+}
+
+/**
+ * Apply one chapter proposal and commit its tracking transaction.
+ *
+ * Order: validate, write prose, commit tracking, mark the proposal last. A
+ * journal under .story/work/adopt/ records each finished step with its hash or
+ * state revision, so an interrupted run resumes instead of repeating.
+ */
+function adoptProposal(book, id, { items, transaction, beatMap, deviation } = {}) {
+  const root = requireBook(book);
+  const { record, file } = findProposal(root, id);
+  if (record.proposal_status === 'accepted') return record;
+  if (!isObject(transaction)) throw new UsageError('adopt 需要一份追蹤交易（--input）');
+
+  const pending = record.items.filter((item) => item.item_status === 'pending');
+  const chosen = Array.isArray(items)
+    ? pending.filter((item) => items.includes(item.item_id))
+    : pending.filter((item) => item.target.kind === 'chapter');
+  if (chosen.length !== 1) throw new ProposalError('adopt 一次只接受一個 chapter item（找到 ' + chosen.length + ' 個）');
+  const plan = planAdoptable(root, chosen[0]);
+  const chapter = Number(plan.item.target.id);
+  if (transaction.chapter !== chapter) {
+    throw new ProposalError('追蹤交易章號 ' + String(transaction.chapter) + ' 與提案 ' + chapter + ' 不同');
+  }
+
+  const beatContract = beatMap === undefined ? null : siblingScript('story-long-write', 'beat_contract.js');
+  const preflight = beatContract === null ? null : beatContract.preflightBeatMap({
+    beatMap,
+    beatIds: chapterCardBeatIds(root, chapter),
+    paragraphCount: countProseParagraphs(plan.item.after),
+    transaction,
+    deviation,
+  });
+  if (preflight !== null && preflight.errors.length) {
+    throw new ProposalError('beat map 未通過：' + preflight.errors.join('；'));
+  }
+
+  const journalFile = adoptJournalPath(root, id);
+  const journal = readAdoptJournal(journalFile) ?? {
+    schema_version: 1,
+    kind: 'adopt-journal',
+    proposal_id: id,
+    chapter,
+    beat_map: beatMap ?? null,
+    deviation: preflight === null ? null : preflight.deviation,
+    prose: null,
+    tracking: null,
+    status: 'running',
+    updated_at: new Date().toISOString(),
+  };
+  if (journal.status === 'done') return record;
+  if (journal.chapter !== chapter) throw new ProposalError('adopt journal 的章號與提案不同：' + journalFile);
+
+  // 1. Prose. A journal entry with the same hash means a previous run wrote it.
+  const current = isFile(plan.target) ? sha256(fs.readFileSync(plan.target, 'utf8')) : null;
+  const proseSha = sha256(plan.item.after);
+  const proseDone = isObject(journal.prose) && current === journal.prose.sha256;
+  if (!proseDone) {
+    if (current !== plan.item.before_sha256) {
+      throw new ProposalError('正文已被修改，adopt 衝突：' + plan.resolved.writeRelative + '（請重新建立提案）');
+    }
+    journal.prose = { path: plan.resolved.writeRelative, sha256: proseSha, at: new Date().toISOString() };
+    writeAdoptJournal(journalFile, journal);
+    const backup = current === null ? null : fsSafe.backupDir(root, BACKUP_DIR);
+    if (backup !== null) fsSafe.backupTarget(backup, plan.resolved.writeRelative, plan.target);
+    fsSafe.writeAtomic(plan.target, plan.item.after);
+  }
+
+  // 2. Tracking. The checkpoint revision is the evidence that it committed.
+  const trackingCommit = siblingScript('story-long-write', 'tracking_commit.js');
+  const state = trackingCommit.loadState(root);
+  const alreadyApplied = isObject(journal.tracking) && state.state_revision >= journal.tracking.state_revision;
+  const recovered = journal.tracking === null
+    && Number.isInteger(transaction.expected_state_revision)
+    && state.state_revision > transaction.expected_state_revision
+    && state.last_committed_chapter >= chapter;
+  if (!alreadyApplied && !recovered) {
+    const next = trackingCommit.applyTransaction(root, transaction);
+    journal.tracking = { state_revision: next.state_revision, at: new Date().toISOString() };
+    writeAdoptJournal(journalFile, journal);
+  } else if (recovered) {
+    journal.tracking = { state_revision: state.state_revision, at: new Date().toISOString(), recovered: true };
+    writeAdoptJournal(journalFile, journal);
+  }
+
+  // 3. The proposal decision is last: it records the work, it is not the work.
+  const at = new Date().toISOString();
+  plan.item.item_status = 'accepted';
+  plan.item.accepted_at = at;
+  record.proposal_status = aggregateStatus(record.items);
+  const location = record.proposal_status === 'accepted' ? 'accepted' : record.proposal_status === 'rejected' ? 'rejected' : 'pending';
+  fs.unlinkSync(file);
+  assertSchema(RECORD_SCHEMA, record, '提案');
+  writeProposal(root, record, location);
+
+  journal.status = 'done';
+  journal.updated_at = at;
+  writeAdoptJournal(journalFile, journal);
+  return record;
+}
+
+// ---------------------------------------------------------------------------
 // CLI.
 // ---------------------------------------------------------------------------
 
@@ -966,6 +1120,7 @@ const USAGE = [
   '  node proposal.js list    --book <dir> [--node <node>] [--target <kind:id>] [--status <status>] [--json]',
   '  node proposal.js show    --book <dir> --id <id> [--json]',
   '  node proposal.js accept  --book <dir> --id <id> [--all | --items i1,i2 --reason <text>]',
+  '  node proposal.js adopt   --book <dir> --id <id> --input <追蹤交易.json> [--beat-map <file>] [--deviation <text>] [--items i1]',
   '  node proposal.js reject  --book <dir> --id <id> --reason <text>',
   '  node proposal.js context --book <dir> [--node <node>] [--target <kind:id>] [--limit N]',
   '  node proposal.js pool    --book <dir> --target <kind:id> [--json]',
@@ -1028,6 +1183,24 @@ function main(argv) {
       });
       if (options.json) jsonLine({ schema: PROPOSAL_SCHEMA, proposal: record });
       else process.stdout.write('已決定：' + record.id + '（' + record.proposal_status + '）\n');
+      return 0;
+    }
+    if (command === 'adopt') {
+      const items = typeof options.values.items === 'string'
+        ? options.values.items.split(',').map((item) => item.trim()).filter(Boolean)
+        : undefined;
+      const transaction = fsSafe.readJsonFile(path.resolve(requiredOption(options, 'input')), '追蹤交易', { ErrorClass: ProposalError });
+      const beatMap = options.values['beat-map'] === undefined
+        ? undefined
+        : fsSafe.readJsonFile(path.resolve(options.values['beat-map']), 'beat map', { ErrorClass: ProposalError });
+      const record = adoptProposal(requiredOption(options, 'book'), requiredOption(options, 'id'), {
+        items,
+        transaction,
+        beatMap,
+        deviation: options.values.deviation,
+      });
+      if (options.json) jsonLine({ schema: PROPOSAL_SCHEMA, proposal: record });
+      else process.stdout.write('已採用：' + record.id + '（' + record.proposal_status + '）\n');
       return 0;
     }
     if (command === 'reject') {
@@ -1129,6 +1302,7 @@ module.exports = {
   KIND_SCHEMAS,
   UsageError,
   acceptProposal,
+  adoptProposal,
   contextFor,
   createProposal,
   documentKind,
