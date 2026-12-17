@@ -47,6 +47,8 @@ const { evaluateGrantCondition, grantConditionFields } = require('./grant-condit
 const { isXTagId, mintXTag, XTAG_RE } = require('./x-tag.js');
 const { diffFrames, pointKey } = require('./sim-core.js');
 const jsonSchema = require('./json-schema.js');
+const { isInt, isObject } = require('./story-sim-utils.js');
+const { createRng, pick, randInt, shuffle } = require('./story-sim-random.js');
 const triggerLog = require('./trigger_log.js');
 
 // 卷綱格子可選的觸發點座標；契約與 trigger-record schema 的 TriggerPoint 一致。
@@ -109,14 +111,6 @@ class SimError extends Error {
 
 function readJson(file) {
   return fsSafe.readJsonFile(file, '檔案', { ErrorClass: SimError });
-}
-
-function isObject(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function isInt(value) {
-  return typeof value === 'number' && Number.isInteger(value);
 }
 
 function isDir(target) {
@@ -1659,34 +1653,6 @@ function classifyDocumentPath(file) {
 // ---------------------------------------------------------------------------
 // Seeded random helpers: deterministic NPC generation and volume planning.
 // ---------------------------------------------------------------------------
-
-function createRng(seed) {
-  let state = (seed >>> 0) || 1;
-  return function rng() {
-    state += 0x6d2b79f5;
-    let value = state;
-    value = Math.imul(value ^ (value >>> 15), value | 1);
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function randInt(rng, min, max) {
-  return min + Math.floor(rng() * (max - min + 1));
-}
-
-function pick(rng, items) {
-  return items[Math.floor(rng() * items.length)];
-}
-
-function shuffle(rng, items) {
-  const result = [...items];
-  for (let index = result.length - 1; index > 0; index -= 1) {
-    const other = Math.floor(rng() * (index + 1));
-    [result[index], result[other]] = [result[other], result[index]];
-  }
-  return result;
-}
 
 const NPC_SURNAMES = ['林', '沈', '顧', '蘇', '江', '陸', '白', '陳', '許', '周'];
 const NPC_GIVEN = ['妍', '舟', '澈', '寧', '曦', '遙', '嵐', '祈', '書', '棠', '衡', '雪'];
