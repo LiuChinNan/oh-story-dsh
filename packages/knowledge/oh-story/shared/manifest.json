@@ -261,6 +261,14 @@
       ]
     },
     {
+      "file": "scripts/tracking-commit-utils.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review"
+      ]
+    },
+    {
       "file": "scripts/wordcount_core.js",
       "consumers": [
         "story-import",
