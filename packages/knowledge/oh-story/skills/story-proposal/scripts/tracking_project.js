@@ -5,13 +5,18 @@
  * per-character JSON documents.
  *
  * First slice of the tracking entry-file migration: one character at a time.
- * The ledger stays the only authority and is never written here; the output is
- * a derived tracking-character document validated against its schema.
+ * The ledger is only read here, never written. Authority order: a trusted
+ * entry file (tracking/characters/<name>.json signed with
+ * origin: "tracking-commit" and carrying a sections object) is the authority;
+ * the ledger's character_snapshots / characters map is the fallback for books
+ * that have no entry files yet.
  *
  *   tracking/_tracking-state.json -> tracking/characters/<name>.json
+ *   tracking/characters/<name>.json (trusted) -> already authoritative
  *
  * Existing documents are never overwritten unless identical (unchanged) or
- * --force is given (update).
+ * --force is given (update), and a trusted entry file is never replaced by a
+ * ledger projection of itself: that row reports unchanged and skips the write.
  *
  * CLI:
  *   node tracking_project.js project --book <dir> --target tracking-character-state:<name> [--apply] [--force] [--json]
@@ -53,10 +58,12 @@ function requireBook(book) {
 }
 
 /** One safe file component: no separators, no traversal, no NUL. */
+function isSafeName(id) {
+  return typeof id === 'string' && id.trim() !== '' && id !== '.' && id !== '..' && !/[/\\\0]/u.test(id);
+}
+
 function safeName(id) {
-  if (typeof id !== 'string' || !id.trim() || id === '.' || id === '..' || /[/\\\0]/u.test(id)) {
-    throw new TrackingProjectError('target id 不是安全的檔名：' + String(id));
-  }
+  if (!isSafeName(id)) throw new TrackingProjectError('target id 不是安全的檔名：' + String(id));
   return id;
 }
 
@@ -135,12 +142,70 @@ function readLedger(root, layout) {
   return ledger;
 }
 
+/** The ledger's snapshot map, under either the init name or the stored name. */
+function ledgerSnapshots(ledger) {
+  if (isObject(ledger.character_snapshots)) return ledger.character_snapshots;
+  if (isObject(ledger.characters)) return ledger.characters;
+  return {};
+}
+
+/** The canonical character entry directory, the same one this tool writes. */
+function characterDir(root) {
+  return path.join(root, 'tracking', 'characters');
+}
+
+/**
+ * A trusted character entry file, or null when it is absent, unreadable or
+ * not signed by the commit writer. Only tracking_commit.js sets
+ * origin: "tracking-commit"; anything else (including this tool's own
+ * tracking-migrate output) is never treated as the authority.
+ */
+function readTrustedEntry(dir, name) {
+  const file = path.join(dir, name + '.json');
+  if (!isSafeName(name) || !isFile(file)) return null;
+  let entry;
+  try {
+    entry = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return null;
+  }
+  if (!isObject(entry) || entry.origin !== 'tracking-commit') return null;
+  if (!isObject(entry.sections)) return null;
+  return entry;
+}
+
+/** Characters that already have a trusted entry file. */
+function trustedEntryNames(dir) {
+  if (!isDir(dir)) return [];
+  return fs.readdirSync(dir)
+    .filter((fileName) => fileName.endsWith('.json'))
+    .map((fileName) => path.basename(fileName, '.json'))
+    .filter((name) => readTrustedEntry(dir, name) !== null);
+}
+
 /** Plan or apply one character's entry file. The ledger is only read. */
 function projectOne(root, layout, ledger, name, options = {}) {
-  const snapshots = isObject(ledger.character_snapshots) ? ledger.character_snapshots
-    : isObject(ledger.characters) ? ledger.characters : {};
+  const snapshots = ledgerSnapshots(ledger);
+  const canonicalDir = characterDir(root);
+  const layoutDir = layout.dir('tracking.characters');
+  if (path.resolve(layoutDir) !== path.resolve(canonicalDir) && isFile(path.join(layoutDir, name + '.json'))) {
+    throw new TrackingProjectError('舊目錄已有同名檔，先跑 migrate-layout：'
+      + layout.rel(path.join(layoutDir, name + '.json')));
+  }
+
+  const targetFile = path.join(canonicalDir, name + '.json');
+  const entry = readTrustedEntry(canonicalDir, name);
   const snapshot = snapshots[name];
-  if (!isObject(snapshot)) throw new TrackingProjectError('找不到角色快照：' + name);
+  if (!isObject(snapshot)) {
+    if (entry === null) throw new TrackingProjectError('找不到角色快照：' + name);
+    // 條目檔就是權威：這個檔案已經是它的現況，不由主帳投影覆寫，也不寫入。
+    return {
+      target: TARGET_KIND + ':' + name,
+      path: layout.rel(targetFile),
+      action: 'unchanged',
+      sections: Object.keys(entry.sections).length,
+    };
+  }
 
   const document = characterDocument(name, snapshot, ledger);
   try {
@@ -149,14 +214,6 @@ function projectOne(root, layout, ledger, name, options = {}) {
     throw new TrackingProjectError(error.message);
   }
 
-  const canonicalDir = path.join(root, 'tracking', 'characters');
-  const layoutDir = layout.dir('tracking.characters');
-  if (path.resolve(layoutDir) !== path.resolve(canonicalDir) && isFile(path.join(layoutDir, name + '.json'))) {
-    throw new TrackingProjectError('舊目錄已有同名檔，先跑 migrate-layout：'
-      + layout.rel(path.join(layoutDir, name + '.json')));
-  }
-
-  const targetFile = path.join(canonicalDir, name + '.json');
   const targetText = JSON.stringify(document, null, 2) + '\n';
   let action = 'create';
   if (isFile(targetFile)) {
@@ -179,11 +236,15 @@ function projectBookTracking(book, options = {}) {
   const root = requireBook(book);
   const layout = layoutModule.resolveBookLayout(root);
   const ledger = readLedger(root, layout);
-  const snapshots = isObject(ledger.character_snapshots) ? ledger.character_snapshots
-    : isObject(ledger.characters) ? ledger.characters : {};
   let names;
-  if (options.all === true) names = Object.keys(snapshots).sort((left, right) => left.localeCompare(right));
-  else names = [parseTarget(options.target).id];
+  if (options.all === true) {
+    // 名字集合是主帳快照與可信條目檔的聯集：分割後的主帳可能沒有任何快照。
+    const collected = new Set(Object.keys(ledgerSnapshots(ledger)));
+    for (const name of trustedEntryNames(characterDir(root))) collected.add(name);
+    names = [...collected].sort((left, right) => left.localeCompare(right));
+  } else {
+    names = [parseTarget(options.target).id];
+  }
   return names.map((name) => projectOne(root, layout, ledger, name, options));
 }
 

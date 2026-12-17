@@ -49,8 +49,48 @@ function withBook(run, ledger = LEDGER) {
   }
 }
 
+/** 分割後的 checkpoint 主帳：只有位置、修訂與帳簿，沒有角色快照。 */
+const CHECKPOINT = {
+  schema_version: 4,
+  book_title: "測試書",
+  last_committed_chapter: 5,
+  imported_through_chapter: 0,
+  state_revision: 9,
+  context: { position: { volume: "第一卷", volume_start_chapter: 1 } }
+};
+
+/** 由 tracking_commit.js 寫出的條目檔：origin 是信任標記。 */
+function entryText(name) {
+  return JSON.stringify({
+    schema_version: 1,
+    kind: "tracking-character",
+    id: name,
+    origin: "tracking-commit",
+    sections: {
+      identity: "劍客",
+      location: "渡口",
+      goal: "等一個人",
+      state: "警戒",
+      abilities_resources: ["快劍"],
+      relationships: ["與林晚舊識"],
+      beliefs: ["知道密信"],
+      open_threads: ["等的人未至"],
+      header: { title: name + "｜当前状态", state_revision: 9, through_chapter: 5 }
+    }
+  }, null, 2) + "\n";
+}
+
+function writeEntry(book, name, text = entryText(name)) {
+  const file = join(book, `tracking/characters/${name}.json`);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, text, "utf8");
+  return file;
+}
+
 const TARGET = "tracking-character-state:林晚";
 const TARGET_PATH = "tracking/characters/林晚.json";
+const ENTRY_ONLY = "tracking-character-state:江晨";
+const ENTRY_ONLY_PATH = "tracking/characters/江晨.json";
 
 function readTarget(book) {
   return readFileSync(join(book, TARGET_PATH), "utf8");
@@ -119,6 +159,53 @@ describe("tracking project", () => {
     writeFileSync(join(book, TARGET_PATH), "{\n  \"edited\": true\n}\n", "utf8");
     assert.equal(project.main(["project", "--book", book, "--all", "--strict"]), 1);
     assert.equal(project.main(["project", "--book", book, "--all"]), 0);
+  }));
+
+  it("treats a trusted entry file as the authority when the ledger is a checkpoint", () => withBook((book) => {
+    writeEntry(book, "江晨");
+
+    const rows = project.projectBookTracking(book, { all: true });
+    assert.deepEqual(rows.map((row) => row.target), [ENTRY_ONLY]);
+    assert.equal(rows[0].action, "unchanged");
+    assert.equal(rows[0].path, ENTRY_ONLY_PATH);
+    assert.equal(rows[0].sections, 9);
+
+    const before = readFileSync(join(book, ENTRY_ONLY_PATH), "utf8");
+    for (const options of [{ all: true, apply: true }, { all: true, apply: true, force: true }]) {
+      assert.equal(project.projectBookTracking(book, options)[0].action, "unchanged");
+      assert.equal(readFileSync(join(book, ENTRY_ONLY_PATH), "utf8"), before);
+    }
+  }, CHECKPOINT));
+
+  it("does not throw for one name that only exists in a trusted entry file", () => withBook((book) => {
+    writeEntry(book, "江晨");
+    const rows = project.projectBookTracking(book, { target: ENTRY_ONLY });
+    assert.deepEqual(rows, [{ target: ENTRY_ONLY, path: ENTRY_ONLY_PATH, action: "unchanged", sections: 9 }]);
+    assert.equal(project.main(["project", "--book", book, "--target", ENTRY_ONLY]), 0);
+  }, CHECKPOINT));
+
+  it("still ignores an entry file the commit writer did not sign", () => withBook((book) => {
+    const unsigned = JSON.parse(entryText("江晨"));
+    delete unsigned.origin;
+    writeEntry(book, "江晨", JSON.stringify(unsigned, null, 2) + "\n");
+    const wrongOrigin = JSON.parse(entryText("江晨"));
+    wrongOrigin.origin = "tracking-migrate";
+    writeEntry(book, "沈青", JSON.stringify(wrongOrigin, null, 2) + "\n");
+    const noSections = JSON.parse(entryText("紀霜"));
+    delete noSections.sections;
+    writeEntry(book, "紀霜", JSON.stringify(noSections, null, 2) + "\n");
+
+    assert.deepEqual(project.projectBookTracking(book, { all: true }), []);
+    assert.throws(() => project.projectBookTracking(book, { target: ENTRY_ONLY }), /找不到角色快照：江晨/);
+  }, CHECKPOINT));
+
+  it("unions ledger snapshots and trusted entry files for --all", () => withBook((book) => {
+    writeEntry(book, "江晨");
+    const rows = project.projectBookTracking(book, { all: true });
+    assert.deepEqual(rows.map((row) => [row.target, row.action]), [
+      [ENTRY_ONLY, "unchanged"],
+      [TARGET, "create"]
+    ]);
   }));
 
   it("refuses a missing character, missing ledger or unknown target", () => withBook((book) => {
