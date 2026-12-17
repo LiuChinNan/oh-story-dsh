@@ -11,7 +11,7 @@
  * It reads no file and prints nothing.
  */
 
-const { diffFrames } = require('./sim-core.js');
+const { diffFrames, matchIntent } = require('./sim-core.js');
 
 const INTENT_KINDS = [
   'knowledge-create',
@@ -212,10 +212,32 @@ function formatBeatSheet(rows) {
   return blocks.join('\n');
 }
 
+/**
+ * The adopt preflight: validate the map, then compare its declared intents
+ * with the paths the transaction will touch. A deviation reason is the only
+ * way to accept a mismatch, and it is returned with the report.
+ */
+function preflightBeatMap({ beatMap, beatIds = null, paragraphCount = null, transaction, deviation = null }) {
+  const { errors, warnings } = validateBeatMap(beatMap, { beatIds, paragraphCount });
+  let intent = null;
+  if (errors.length === 0) {
+    intent = matchIntent(transactionDiffPaths(transaction), intentsOf(beatMap));
+    const mismatched = intent.missing.length > 0 || intent.extra.length > 0;
+    if (mismatched && !text(deviation)) {
+      const parts = [];
+      if (intent.missing.length) parts.push('宣告了但交易沒有：' + intent.missing.map((row) => row.path).join('、'));
+      if (intent.extra.length) parts.push('交易有但沒有宣告：' + intent.extra.map((row) => row.path).join('、'));
+      errors.push('beat 意圖與交易不符（' + parts.join('；') + '）；要接受請填 deviation 理由');
+    }
+  }
+  return { errors, warnings, intent, deviation: text(deviation) || null };
+}
+
 module.exports = {
   INTENT_KINDS,
   formatBeatSheet,
   intentsOf,
+  preflightBeatMap,
   transactionDiffPaths,
   validateBeatMap,
 };

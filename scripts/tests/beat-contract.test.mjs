@@ -100,6 +100,50 @@ describe("beat map contract", () => {
   });
 });
 
+describe("adopt preflight", () => {
+  const map = (declared) => valid({
+    beats: [{ beat_id: "B1", paragraphs: [1, 3], declared }],
+  });
+
+  it("passes when every declared intent is in the transaction", () => {
+    const report = beat.preflightBeatMap({
+      beatMap: map([{ id: "i1", kind: "state-set", path: "characters.林晚" }]),
+      beatIds: ["B1"],
+      paragraphCount: 3,
+      transaction: { character_snapshots: { 林晚: {} } },
+    });
+    assert.deepEqual(report.errors, []);
+    assert.deepEqual(report.intent.extra, []);
+    assert.equal(report.deviation, null);
+  });
+
+  it("blocks an undeclared change until a deviation reason is given", () => {
+    const input = {
+      beatMap: map([{ id: "i1", kind: "state-set", path: "characters.林晚" }]),
+      beatIds: ["B1"],
+      paragraphCount: 3,
+      transaction: { character_snapshots: { 林晚: {} }, timeline_events: [{ id: "E001" }] },
+    };
+    const blocked = beat.preflightBeatMap(input);
+    assert.equal(blocked.errors.length, 1);
+    assert.match(blocked.errors[0], /timeline\.E001/);
+
+    const allowed = beat.preflightBeatMap({ ...input, deviation: "作者要求多記一筆事件" });
+    assert.deepEqual(allowed.errors, []);
+    assert.equal(allowed.deviation, "作者要求多記一筆事件");
+  });
+
+  it("reports a declared intent the transaction does not touch", () => {
+    const report = beat.preflightBeatMap({
+      beatMap: map([{ id: "i1", kind: "knowledge-reveal", path: "foreshadow.F001" }]),
+      beatIds: ["B1"],
+      paragraphCount: 3,
+      transaction: { character_snapshots: { 林晚: {} } },
+    });
+    assert.match(report.errors[0], /foreshadow\.F001/);
+  });
+});
+
 describe("beat sheet", () => {
   it("renders entry, intent, exit diff and forbidden lines in order", () => {
     const text = beat.formatBeatSheet([{
