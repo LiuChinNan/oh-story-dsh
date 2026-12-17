@@ -38,6 +38,7 @@ for (const file of walk(bundle).filter((name) => name.endsWith(".schema.json")).
     badIds.push({ file: relative(bundle, file), reason: "invalid JSON: " + error.message });
     continue;
   }
+  if (schema["x-fragment"] === true) continue; // module fragment, not a kind document
   const match = ID.exec(schema.$id ?? "");
   if (!match) {
     badIds.push({ file: relative(bundle, file), reason: "$id 不符 oh-story/<kind>/v1: " + JSON.stringify(schema.$id) });
