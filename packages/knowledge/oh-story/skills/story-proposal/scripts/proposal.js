@@ -777,8 +777,83 @@ function characterEntryFiles(layout) {
 }
 
 /**
- * Project the tracking ledger into the tracking-* address layer. Read-only:
- * the ledger stays the single structured authority.
+ * Ledger rows as id/value pairs: an array (init input) or an object map
+ * (committed ledger). Ids come from the row, or from position/key.
+ */
+function ledgerRows(value, prefix, sourceKey) {
+  const rows = new Map();
+  if (Array.isArray(value)) {
+    value.forEach((row, index) => {
+      if (!isObject(row)) return;
+      const id = typeof row.id === 'string' && row.id ? row.id : prefix + String(index + 1).padStart(3, '0');
+      rows.set(id, { value: row, source: sourceKey + '[' + index + ']' });
+    });
+  } else if (isObject(value)) {
+    for (const [id, row] of Object.entries(value)) {
+      if (!isObject(row)) continue;
+      rows.set(id, { value: row, source: sourceKey + '.' + id });
+    }
+  }
+  return rows;
+}
+
+/**
+ * Trusted entry files in one tracking directory. Only the commit writer's
+ * output is authority; a file without its origin marker is legacy and ignored.
+ */
+function trackingEntryFiles(layout, sub) {
+  const files = new Map();
+  const dir = path.join(layout.dir('tracking'), sub);
+  if (!isDir(dir)) return files;
+  for (const name of fs.readdirSync(dir).filter((file) => file.endsWith('.json')).sort()) {
+    const file = path.join(dir, name);
+    let entry;
+    try {
+      entry = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch (error) {
+      throw new ProposalError('追蹤條目不是合法 JSON：' + layout.rel(file) + '（' + error.message + '）');
+    }
+    if (!isObject(entry) || entry.origin !== 'tracking-commit' || !isObject(entry.sections)) continue;
+    files.set(path.basename(name, '.json'), { sections: entry.sections, source: layout.rel(file) });
+  }
+  return files;
+}
+
+const PROMISE_STATUS_BACK = { planted: '已埋', advanced: '已埋', paid: '已回收', abandoned: '放弃' };
+const REVEAL_STATUS_BACK = { hidden: '未揭示', partial: '部分揭示', revealed: '已揭示' };
+
+/** The ledger row a tracking-promise entry projects back to (same map as tracking_commit). */
+function promiseRowFromSections(id, sections) {
+  return {
+    id,
+    summary: sections.summary,
+    planted_chapter: sections.opened_at?.chapter,
+    planned_resolution_chapter: sections.due?.chapter ?? null,
+    status: sections.ledger_status ?? PROMISE_STATUS_BACK[sections.status] ?? '已埋',
+    importance: sections.importance ?? '中',
+    updated_chapter: sections.updated_at?.chapter ?? sections.opened_at?.chapter,
+  };
+}
+
+/** The ledger row a tracking-event entry projects back to (same map as tracking_commit). */
+function eventRowFromSections(id, sections) {
+  return {
+    id,
+    story_time: sections.at?.story_time ?? '',
+    objective_fact: sections.fact ?? '',
+    reader_belief: sections.reader?.belief ?? '',
+    reveal_status: REVEAL_STATUS_BACK[sections.reader?.reveal_status] ?? '未揭示',
+    reveal_chapter: sections.reader?.reveal_chapter ?? null,
+    characters: (sections.participants ?? []).map((ref) => String(ref).slice(String(ref).indexOf(':') + 1)),
+    first_recorded_chapter: sections.at?.chapter,
+    updated_chapter: sections.updated_at?.chapter ?? sections.at?.chapter,
+  };
+}
+
+/**
+ * Project the tracking state into the tracking-* address layer. Read-only:
+ * entry files are the living state, the ledger is the checkpoint and legacy
+ * fallback.
  */
 function trackingViews(book, options = {}) {
   const root = requireBook(book);
@@ -790,20 +865,20 @@ function trackingViews(book, options = {}) {
   const push = (kind, id, value, source) => entries.push({ target: { kind, id }, value, source });
   const numbered = (prefix, index) => prefix + String(index + 1).padStart(3, '0');
 
-  const events = Array.isArray(ledger.timeline_events) ? ledger.timeline_events
-    : Array.isArray(ledger.timeline) ? ledger.timeline : [];
-  events.forEach((event, index) => {
-    if (!isObject(event)) return;
-    const id = typeof event.id === 'string' && event.id ? event.id : numbered('E', index);
-    push('tracking-event', id, event, 'timeline_events[' + index + ']');
-  });
+  const events = Array.isArray(ledger.timeline_events)
+    ? ledgerRows(ledger.timeline_events, 'E', 'timeline_events')
+    : ledgerRows(ledger.timeline, 'E', 'timeline');
+  for (const [id, item] of trackingEntryFiles(layout, 'timeline')) {
+    events.set(id, { value: eventRowFromSections(id, item.sections), source: item.source });
+  }
+  for (const [id, item] of events) push('tracking-event', id, item.value, item.source);
 
-  const promises = Array.isArray(ledger.foreshadow) ? ledger.foreshadow : [];
-  promises.forEach((promise, index) => {
-    if (!isObject(promise)) return;
-    const id = typeof promise.id === 'string' && promise.id ? promise.id : numbered('F', index);
-    push('tracking-promise', id, promise, 'foreshadow[' + index + ']');
-  });
+  const promises = ledgerRows(ledger.foreshadow, 'F', 'foreshadow');
+  for (const [id, item] of trackingEntryFiles(layout, 'foreshadow')) {
+    promises.set(id, { value: promiseRowFromSections(id, item.sections), source: item.source });
+  }
+  for (const [id, item] of promises) push('tracking-promise', id, item.value, item.source);
+
 
   const snapshots = isObject(ledger.character_snapshots) ? ledger.character_snapshots
     : isObject(ledger.characters) ? ledger.characters : {};

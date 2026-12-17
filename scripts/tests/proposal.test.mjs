@@ -647,6 +647,59 @@ describe("tracking views", () => {
     assert.equal(byTarget["tracking-relation:林晚/R001"], undefined);
     assert.deepEqual(byTarget["tracking-character-state:林晚"].value.beliefs, ["新知識", "第二條"]);
   }));
+
+  it("reads object-shaped ledger maps and commit entry files for events and promises", () => withBook((book) => {
+    write(book, "tracking/_tracking-state.json", JSON.stringify({
+      timeline: {
+        E001: {
+          id: "E001", story_time: "第一天", objective_fact: "戲台失火", reader_belief: "讀者看到火",
+          reveal_status: "已揭示", reveal_chapter: 1, characters: ["林晚"],
+          first_recorded_chapter: 1, updated_chapter: 1,
+        },
+      },
+      foreshadow: {
+        F001: {
+          id: "F001", summary: "密信", status: "已埋", importance: "高",
+          planted_chapter: 1, planned_resolution_chapter: null, updated_chapter: 1,
+        },
+      },
+    }, null, 2) + "\n");
+    write(book, "tracking/timeline/E002.json", JSON.stringify({
+      schema_version: 1,
+      kind: "tracking-event",
+      id: "E002",
+      origin: "tracking-commit",
+      sections: {
+        at: { chapter: 2, story_time: "第二天" },
+        participants: ["character:林晚"],
+        fact: "密信被燒",
+        reader: { reveal_status: "hidden", reveal_chapter: null, belief: "讀者不知" },
+        updated_at: { chapter: 2 },
+      },
+    }, null, 2) + "\n");
+    write(book, "tracking/foreshadow/F002.json", JSON.stringify({
+      schema_version: 1,
+      kind: "tracking-promise",
+      id: "F002",
+      origin: "tracking-commit",
+      sections: {
+        summary: "遺書",
+        opened_at: { chapter: 2 },
+        due: null,
+        status: "planted",
+        ledger_status: "已埋",
+        importance: "中",
+        updated_at: { chapter: 2 },
+      },
+    }, null, 2) + "\n");
+
+    const views = proposals.trackingViews(book);
+    const byTarget = Object.fromEntries(views.map((entry) => [proposals.formatTarget(entry.target), entry]));
+    assert.equal(byTarget["tracking-event:E001"].value.objective_fact, "戲台失火");
+    assert.equal(byTarget["tracking-promise:F001"].value.summary, "密信");
+    assert.equal(byTarget["tracking-event:E002"].value.objective_fact, "密信被燒");
+    assert.equal(byTarget["tracking-promise:F002"].value.summary, "遺書");
+  }));
 });
 
 describe("node decisions", () => {
