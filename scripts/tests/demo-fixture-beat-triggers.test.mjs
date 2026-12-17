@@ -65,4 +65,24 @@ describe("antqueen-beat-triggers fixture", () => {
     assert.match(sheet, /relation-change：淺倉悠真（characters\.淺倉悠真\.trust）/);
     assert.match(sheet, /禁區：不得揭露 W001/);
   });
+
+  it("drafts the same paragraph split the fixture stores", () => {
+    const { frames } = beat.beatFrames({
+      checkpointValues: { characters: { 淺倉悠真: { trust: 0 } } },
+      records: log.records,
+      chapterTriggers: card.sections,
+      scenes: sequence.scenes,
+      beats: card.sections.beats,
+    });
+    const drafted = beat.draftBeatMap({
+      chapter: 1,
+      beats: card.sections.beats,
+      paragraphCount: 5,
+      frames,
+      records: log.records,
+    });
+    assert.deepEqual(drafted.beats.map((row) => row.paragraphs), beatMap.beats.map((row) => row.paragraphs));
+    assert.deepEqual(drafted.beats[0].declared.map((row) => row.path), ["characters.淺倉悠真.trust"]);
+    assert.deepEqual(beat.validateBeatMap(drafted, { beatIds: ["B1", "B2", "B3"], paragraphCount: 5 }).errors, []);
+  });
 });

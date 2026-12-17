@@ -253,3 +253,19 @@ describe("trigger commit preflight", () => {
     assert.match(report.errors[0], /characters\.林晚/);
   });
 });
+
+describe("beat map draft", () => {
+  it("splits paragraphs evenly and declares the resolved paths", () => {
+    const map = beat.draftBeatMap({
+      chapter: 1,
+      beats: [{ id: "B1" }, { id: "B2" }, { id: "B3" }],
+      paragraphCount: 5,
+      records: [{ point: { where: "beat", id: "B1" }, resolved: [{ path: "characters.林晚.trust" }] }],
+      frames: { B2: { before: { stress: 0 }, after: { stress: 5 } } },
+    });
+    assert.deepEqual(map.beats.map((row) => row.paragraphs), [[1, 2], [3, 4], [5, 5]]);
+    assert.deepEqual(map.beats[0].declared.map((row) => row.path), ["characters.林晚.trust"]);
+    assert.deepEqual(map.beats[1].declared.map((row) => row.path), ["stress"]);
+    assert.deepEqual(beat.validateBeatMap(map, { beatIds: ["B1", "B2", "B3"], paragraphCount: 5 }).errors, []);
+  });
+});

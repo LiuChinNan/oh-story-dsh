@@ -371,9 +371,51 @@ function preflightTriggerCommit({ transaction, records, deviation = null }) {
   return { errors, missing, extra, deviation: text(deviation) || null };
 }
 
+/**
+ * Draft a beat map from the outline: paragraphs are split evenly across the
+ * beats, and each beat declares the paths its trigger records resolved (or,
+ * without records, the frame diff). It is a starting point the writer edits,
+ * not a decision.
+ */
+function draftBeatMap({ chapter, beats = [], paragraphCount, frames = {}, records = [] } = {}) {
+  if (!Number.isInteger(chapter) || chapter < 1) throw new TypeError('chapter 必須是從 1 起算的整數');
+  if (!Array.isArray(beats) || beats.length === 0) throw new TypeError('beats 必須是非空陣列');
+  if (!Number.isInteger(paragraphCount) || paragraphCount < 1) throw new TypeError('paragraphCount 必須是正整數');
+  if (!isObject(frames)) throw new TypeError('frames 必須是物件');
+  if (!Array.isArray(records)) throw new TypeError('records 必須是陣列');
+
+  const base = Math.floor(paragraphCount / beats.length);
+  const remainder = paragraphCount % beats.length;
+  let cursor = 1;
+  let intentIndex = 0;
+  const rows = beats.map((beat, index) => {
+    const id = typeof beat === 'string' ? beat : beat?.id;
+    if (typeof id !== 'string' || id === '') throw new TypeError('每個 beat 都要有 id');
+    const size = base + (index < remainder ? 1 : 0);
+    const paragraphs = [cursor, cursor + size - 1];
+    cursor += size;
+
+    const fromRecords = new Set();
+    for (const record of records) {
+      if (!isObject(record) || !isObject(record.point)) continue;
+      if (record.point.where !== 'beat' || record.point.id !== id) continue;
+      for (const row of Array.isArray(record.resolved) ? record.resolved : []) {
+        if (isObject(row) && typeof row.path === 'string' && row.path !== '') fromRecords.add(row.path);
+      }
+    }
+    const paths = fromRecords.size > 0
+      ? fromRecords
+      : new Set(diffFrames({ values: frames[id]?.before ?? {} }, { values: frames[id]?.after ?? {} }).map((row) => row.path));
+    const declared = [...paths].sort().map((path) => ({ id: 'i' + String(++intentIndex), kind: 'state-set', path }));
+    return { beat_id: id, paragraphs, declared };
+  });
+  return { schema_version: 1, kind: 'beat-map', chapter, beats: rows };
+}
+
 module.exports = {
   INTENT_KINDS,
   beatFrames,
+  draftBeatMap,
   formatBeatSheet,
   framesOfTriggers,
   intentsOf,
