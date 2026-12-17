@@ -1036,8 +1036,12 @@ function adoptProposal(book, id, { items, transaction, beatMap, deviation } = {}
     throw new ProposalError('追蹤交易章號 ' + String(transaction.chapter) + ' 與提案 ' + chapter + ' 不同');
   }
 
-  const beatContract = beatMap === undefined ? null : siblingScript('story-long-write', 'beat_contract.js');
-  const preflight = beatContract === null ? null : beatContract.preflightBeatMap({
+  const triggerLog = siblingScript('story-long-write', 'trigger_log.js');
+  const records = triggerLog.readTriggerLog(root, chapter);
+  const beatContract = beatMap === undefined && records.length === 0
+    ? null
+    : siblingScript('story-long-write', 'beat_contract.js');
+  const preflight = beatContract === null || beatMap === undefined ? null : beatContract.preflightBeatMap({
     beatMap,
     beatIds: chapterCardBeatIds(root, chapter),
     paragraphCount: countProseParagraphs(plan.item.after),
@@ -1047,6 +1051,12 @@ function adoptProposal(book, id, { items, transaction, beatMap, deviation } = {}
   if (preflight !== null && preflight.errors.length) {
     throw new ProposalError('beat map 未通過：' + preflight.errors.join('；'));
   }
+  const triggerPreflight = beatContract === null || records.length === 0
+    ? null
+    : beatContract.preflightTriggerCommit({ transaction, records, deviation });
+  if (triggerPreflight !== null && triggerPreflight.errors.length) {
+    throw new ProposalError(triggerPreflight.errors.join('；'));
+  }
 
   const journalFile = adoptJournalPath(root, id);
   const journal = readAdoptJournal(journalFile) ?? {
@@ -1055,7 +1065,7 @@ function adoptProposal(book, id, { items, transaction, beatMap, deviation } = {}
     proposal_id: id,
     chapter,
     beat_map: beatMap ?? null,
-    deviation: preflight === null ? null : preflight.deviation,
+    deviation: preflight !== null ? preflight.deviation : (triggerPreflight === null ? null : triggerPreflight.deviation),
     prose: null,
     tracking: null,
     status: 'running',

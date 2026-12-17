@@ -222,8 +222,7 @@ function formatBeatSheet(rows) {
  * The adopt preflight: validate the map, then compare its declared intents
  * with the paths the transaction will touch. A deviation reason is the only
  * way to accept a mismatch, and it is returned with the report.
- */
-function preflightBeatMap({ beatMap, beatIds = null, paragraphCount = null, transaction, deviation = null }) {
+ */function preflightBeatMap({ beatMap, beatIds = null, paragraphCount = null, transaction, deviation = null }) {
   const { errors, warnings } = validateBeatMap(beatMap, { beatIds, paragraphCount });
   let intent = null;
   if (errors.length === 0) {
@@ -339,6 +338,39 @@ function pickPaths(values, paths) {
   return out;
 }
 
+/** Every state path the resolved trigger records touched, sorted. */
+function triggerPaths(records) {
+  if (!Array.isArray(records)) throw new TypeError('records 必須是陣列');
+  const paths = new Set();
+  for (const record of records) {
+    if (!isObject(record)) continue;
+    for (const row of Array.isArray(record.resolved) ? record.resolved : []) {
+      if (isObject(row) && typeof row.path === 'string' && row.path !== '') paths.add(row.path);
+    }
+  }
+  return [...paths].sort();
+}
+
+/**
+ * Compare what the trigger log recorded with what the transaction will commit.
+ * They must agree, otherwise the committed effects are a re-roll or a silent
+ * edit rather than the simulation the author saw.
+ */
+function preflightTriggerCommit({ transaction, records, deviation = null }) {
+  const recorded = triggerPaths(records).map((path) => ({ path }));
+  const result = matchIntent(transactionDiffPaths(transaction), recorded);
+  const missing = result.missing;
+  const extra = result.extra;
+  const errors = [];
+  if ((missing.length > 0 || extra.length > 0) && !text(deviation)) {
+    const parts = [];
+    if (missing.length) parts.push('觸發紀錄有但交易沒有：' + missing.map((row) => row.path).join('、'));
+    if (extra.length) parts.push('交易有但觸發紀錄沒有：' + extra.map((row) => row.path).join('、'));
+    errors.push('觸發效果與交易不符（' + parts.join('；') + '）；要接受請填 deviation 理由');
+  }
+  return { errors, missing, extra, deviation: text(deviation) || null };
+}
+
 module.exports = {
   INTENT_KINDS,
   beatFrames,
@@ -347,6 +379,8 @@ module.exports = {
   intentsOf,
   pickPaths,
   preflightBeatMap,
+  preflightTriggerCommit,
   transactionDiffPaths,
+  triggerPaths,
   validateBeatMap,
 };

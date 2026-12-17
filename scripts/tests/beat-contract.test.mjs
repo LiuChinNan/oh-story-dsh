@@ -222,3 +222,34 @@ describe("beat frames", () => {
     assert.deepEqual(result.stale, ["beat:B9:gone"]);
   });
 });
+
+describe("trigger commit preflight", () => {
+  const records = [{ resolved: [{ path: "context.position.story_time", after: "第一天" }] }];
+
+  it("passes when the transaction commits what the trigger log recorded", () => {
+    const report = beat.preflightTriggerCommit({
+      transaction: { context: { position: { story_time: "第一天" } } },
+      records,
+    });
+    assert.deepEqual(report.errors, []);
+  });
+
+  it("blocks an unrecorded transaction path until a deviation reason is given", () => {
+    const input = {
+      transaction: { context: { position: { story_time: "第一天" } }, timeline_events: [{ id: "E001" }] },
+      records,
+    };
+    const blocked = beat.preflightTriggerCommit(input);
+    assert.equal(blocked.errors.length, 1);
+    assert.match(blocked.errors[0], /timeline\.E001/);
+    assert.deepEqual(beat.preflightTriggerCommit({ ...input, deviation: "手動補記事件" }).errors, []);
+  });
+
+  it("blocks a recorded path the transaction does not commit", () => {
+    const report = beat.preflightTriggerCommit({
+      transaction: { context: {} },
+      records: [{ resolved: [{ path: "characters.林晚", after: {} }] }],
+    });
+    assert.match(report.errors[0], /characters\.林晚/);
+  });
+});

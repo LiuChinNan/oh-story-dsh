@@ -883,6 +883,30 @@ describe("adopt", () => {
     const journal = JSON.parse(readFileSync(join(book, `.story/work/adopt/${record.id}.json`), "utf8"));
     assert.equal(journal.deviation, "作者同意多記位置");
   }));
+
+  it("blocks committed trigger effects that the transaction does not carry", () => withAdoptableBook(({ book, record, transaction }) => {
+    write(book, "tracking/records/ch-001.triggers.json", JSON.stringify({
+      schema_version: 1,
+      kind: "trigger-log",
+      chapter: 1,
+      records: [{
+        point: { where: "beat", id: "B1" },
+        id: "t1",
+        ordinal: 1,
+        event_slug: "evt-mystery",
+        resolved: [{ path: "characters.無此人", after: {} }],
+      }],
+    }, null, 2) + "\n");
+
+    assert.throws(
+      () => proposals.adoptProposal(book, record.id, { transaction }),
+      /觸發效果與交易不符/
+    );
+    assert.equal(readFileSync(join(book, "chapters/第001章_開場.md"), "utf8"), "舊的正文。\n");
+    assert.equal(trackingCommit.loadState(book).last_committed_chapter, 0);
+
+    proposals.adoptProposal(book, record.id, { transaction, deviation: "手動補記" });
+  }));
 });
 
 describe("cli", () => {
