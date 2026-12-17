@@ -70,19 +70,10 @@ envelope 的工具，而本 fixture 不设相容桶。以下皆為逐字複製�
   內容（場景摘要、地點 slug）沿用該 fixture，不是來源書資料。
 
 檔名規則：三份角色卡的檔名照卡內 `identity.slug`（`asakura-yuma`／`aya`／`mayo`）。
-派閥與世界兩份照來源 fixture 的檔名原樣（`江戸氏一族.json`、`總綱.json`），因為那份 fixture
-就是用顯示名當檔名，且文件內沒有 slug 欄位；改檔名會讓檔名與文件 `id` 對不上。
-
-### 未湊齊的一項（要製作人決定）
-
-派閥只有一份。整個 repo 現存的現行契約派閥文件只有
-`antqueen-world/settings/factions/江戸氏一族.json` 一檔，所以「兩份現行契約派閥文件」無法從
-既有 fixture 湊齊。三條路，請製作人擇一：
-
-1. 就留一份派閥（現況）。
-2. 准我從來源書的舊 bundle（`settings/factions/白山氏一族.json`）手工寫出第二份現行契約派閥；
-   但那是手寫內容，不是工具產物。
-3. 指出我沒找到的第二份現行契約派閥 fixture。
+派閥三份：`江戸氏一族.json` 照來源 fixture 的檔名原樣（那份 fixture 用顯示名當檔名，
+文件內沒有 slug 欄位）；`student-council.json` 與 `kendo-club.json` 是新寫的現行契約文件，
+檔名照文件內 slug，`id` 以 `mintXTag("factions.id", slug)` 配發並用 faction schema 驗證通過。
+世界一份 `總綱.json` 同樣照來源 fixture 的檔名。
 
 要留意的參照關係：
 
@@ -109,8 +100,8 @@ envelope 的工具，而本 fixture 不设相容桶。以下皆為逐字複製�
 
 - `正文.old/`（13 章舊正文）：已被 `chapters/` 的第 021–026 章取代，且那些章沒有對應章卡。
 - `追踪.old/_旧追踪存档/`：同一帳本的更舊存檔，重複。
-- `tracking/records/`（13 個逐章記錄）：不是本次要求的模块，帶了會超過 150 KB；
-  因此主帳的 13 筆字數記錄在 fixture 內沒有對應 delta（見下方「已知的 lint 結果」）。
+- `tracking/records/` 沒有裁：主帳的第 1–13 章字數記錄需要對應 delta，否則 strict 檢查會失敗。
+  13 個記錄只有 8.6 KB，代價是 13 筆「逐章記錄沒有對應正文」的 X003 warning（見下）。
 - `.story/work/`（約 700 KB 草稿與 revision-backup）、`.story/proposals/`：非契約檔。
 - `outline/.old/`、`outline/卷綱_第02–11卷`、`outline.json`、`章綱_第01卷.json`（空物件 `{}`）：
   超出「一卷一卡一分場」的最小集。
@@ -131,7 +122,7 @@ envelope 的工具，而本 fixture 不设相容桶。以下皆為逐字複製�
 
 ## 大小
 
-58 個檔案，約 104 KB（101.3 KiB，含本 README），在 150 KB 上限內（既有測試的门檻是 150 KiB）。
+71 個檔案，114,577 bytes（約 111.9 KiB，含本 README），在 150 KB 上限內（既有測試的门檻是 150 KiB）。
 最大三項：`outline/chapter-021.json` 19,791 B、第022 章正文 14,083 B、第021 章正文 11,976 B。
 本檔自計精確位元數會自我震盪，因此這裡只記量級；實測請跑下方指令。
 
@@ -151,18 +142,13 @@ node --test scripts/tests/demo-fixture-modules.test.mjs
 find scripts/demo-fixtures/story/antqueen-modules -type f -exec stat -f '%z %N' {} + | awk '{s+=$1} END {print s}'
 ```
 
-- `book_lint` 的 `J007`（唯一 error）：這個 shared 版 book_lint 會去叫
-  `shared/scripts/tracking_commit.js`，而該檔在 repo 內 `require('./wordcount_core.js')` 找不到模組
-  （`MODULE_NOT_FOUND`）。既有 fixture `antqueen-living-state` 用同一指令也報 `J007`，
-  所以這是工具部署的既有缺口，不是本 fixture 的資料問題；`--project` 而非 `--book` 才是這個 CLI 的參數名。
+- `book_lint` 現在 0 error。`J007` 的根因是 shared 版的 `tracking_commit.js` 缺少三個同層依賴
+  （`wordcount_core.js`、`trigger_log.js`、`sim-core.js`）；它們已登記進 `shared/manifest.json` 並同步到各 consumer，
+  `tracking_commit.js check --project … --strict` 現在 exit 0。
 - `N008`（warning）：章號斷號（1–20 缺）。這是刻意只留兩章正文的結果。
-- `tracking_commit.js check`（不帶 `--strict`）只有 warning：
-  逐章 delta 缺失（`tracking/records/` 被裁，見上）、
-  `stale character snapshot`（淺倉悠真、白山実咲、江戸冴子、筑波班導四位：主帳的角色快照沒有章號，
-  而時間線事件分佈在第 1–13 章：這是來源主帳的原況，遷移工具照原值保留，未自行補快照）。
-  除此之外不再報缺檔或漂移：條目檔與派生視圖都與主帳一致。
-- `tracking_commit.js check --strict` 會把「chapter delta 1 is missing」報成 error，原因同上：
-  主帳保真（含第 1–13 章的歷史記錄）與「只帶兩章正文」在 150 KB 上限下不能同時成立，這裡選了保真主帳。
+- `X003`（13 筆 warning）：第 1–13 章有逐章記錄但沒有對應正文，因為正文只留第 21–22 章。
+  要消掉它就得帶回 13 章正文，會超過 150 KB；這裡選擇保留主帳需要的 delta。
+- `--project` 而非 `--book` 才是這個 CLI 的參數名。
 
 ## 未做的事
 
