@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/intimacy/v1",
+  "title": "intimacy",
+  "description": "R-18 詞彙的 module fragment：同意、強度、敏感度、事後照護與成人門檻。由 shared/manifest.json 散發，不是 kind 文件。",
+  "x-fragment": true,
+  "$defs": {
+    "Adult.Gate": {
+      "type": "object",
+      "description": "成年門檻：涉及親密、性慾或三圍的資料必須 adultOnly，且角色 age 至少 18（minAge）。",
+      "required": [
+        "adult_only"
+      ],
+      "properties": {
+        "adult_only": {
+          "const": true,
+          "description": "標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。"
+        },
+        "min_age": {
+          "const": 18,
+          "description": "可接受的最低年齡，成人向資料一律 18。"
+        }
+      },
+      "additionalProperties": true
+    },
+    "Intimacy.Axis": {
+      "type": "object",
+      "description": "性慾類型的四軸之一（感官、交換、禁忌、展演）；只描述心理傾向，不描述行為。",
+      "required": [
+        "id",
+        "name",
+        "description"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "識別碼，在同一類物件中唯一且穩定。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "給人或模型讀的說明，不是機器判定的欄位。"
+        }
+      }
+    },
+    "Intimacy.Profile": {
+      "type": "object",
+      "description": "性慾類型檔案（intimacy-profiles.json 的 profiles 項目）。",
+      "required": [
+        "id",
+        "name",
+        "desires"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "識別碼，在同一類物件中唯一且穩定。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示名，是人認得的名字，不是穩定 id。"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "給人或模型讀的說明，不是機器判定的欄位。"
+        },
+        "desires": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "角色的欲望清單，通常分表層想要與深層需要。"
+        }
+      }
+    },
+    "Intimacy.Layers": {
+      "type": "object",
+      "description": "三層個性：核心、反差、隱藏開關，值是軸向 id。",
+      "additionalProperties": false,
+      "properties": {
+        "core": {
+          "$ref": "oh-story/core/v1#/$defs/Identifier",
+          "description": "最中心、不可替代的那一層。"
+        },
+        "contrast": {
+          "$ref": "oh-story/core/v1#/$defs/Identifier",
+          "description": "刻意拉開的對照。"
+        },
+        "hidden": {
+          "$ref": "oh-story/core/v1#/$defs/Identifier",
+          "description": "刻意藏住的那一層。"
+        }
+      }
+    },
+    "Catalog.IntimacyDocument": {
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.Envelope"
+        },
+        {
+          "$ref": "#/$defs/Adult.Gate"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "intimacy-profiles",
+          "description": "物件的類別名，決定它適用哪一份 schema。"
+        },
+        "axes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Intimacy.Axis"
+          },
+          "description": "多個軸線，例如親密度的感官、交換、禁忌與展演四軸。"
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Intimacy.Profile"
+          },
+          "description": "多份設定檔，通常依 id 查詢。"
+        }
+      },
+      "required": [
+        "axes",
+        "profiles"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

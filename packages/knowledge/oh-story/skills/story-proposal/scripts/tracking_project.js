@@ -48,7 +48,8 @@ function loadSchema(name) {
 
 const CHARACTER_SCHEMA = loadSchema('tracking-character.schema.json');
 const CORE_SCHEMA = loadSchema('core.schema.json');
-const SCHEMA_REFS = { 'oh-story/core/v1': CORE_SCHEMA };
+const INTIMACY_SCHEMA = loadSchema('intimacy.schema.json');
+const SCHEMA_REFS = { 'oh-story/core/v1': CORE_SCHEMA, 'oh-story/intimacy/v1': INTIMACY_SCHEMA };
 
 function requireBook(book) {
   if (typeof book !== 'string' || !book.trim()) throw new UsageError('缺少 --book');

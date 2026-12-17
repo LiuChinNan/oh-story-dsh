@@ -51,8 +51,11 @@ const { fromReviewEntry, renderDecisionLine } = require('./decision.js');
 const CORE_SCHEMA = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'core.schema.json'), 'utf8')
 );
+const INTIMACY_SCHEMA = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'intimacy.schema.json'), 'utf8')
+);
 const DEFS = CORE_SCHEMA.$defs;
-const SCHEMA_REFS = { 'oh-story/core/v1': CORE_SCHEMA };
+const SCHEMA_REFS = { 'oh-story/core/v1': CORE_SCHEMA, 'oh-story/intimacy/v1': INTIMACY_SCHEMA };
 
 /** --to 的值 → 它追加到哪份清單、那一筆照哪個 $defs 驗。 */
 const LISTS = {

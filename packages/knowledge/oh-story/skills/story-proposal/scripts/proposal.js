@@ -50,10 +50,12 @@ const INPUT_SCHEMA = loadSchema('proposal-input.schema.json');
 const RECORD_SCHEMA = loadSchema('proposal.schema.json');
 const DOCUMENT_SCHEMA = loadSchema('document.schema.json');
 const CORE_SCHEMA = loadSchema('core.schema.json');
+const INTIMACY_SCHEMA = loadSchema('intimacy.schema.json');
 const KNOWLEDGE_SCHEMA = loadSchema('knowledge.schema.json');
 const TRACKING_SCHEMA = loadSchema('tracking.schema.json');
 const SCHEMA_REFS = {
   'oh-story/core/v1': CORE_SCHEMA,
+  'oh-story/intimacy/v1': INTIMACY_SCHEMA,
   'oh-story/knowledge/v1': KNOWLEDGE_SCHEMA,
   'oh-story/tracking/v1': TRACKING_SCHEMA
 };
@@ -148,11 +150,11 @@ function resolveSchemaRef(ref, root) {
   if (ref.startsWith('#/')) {
     node = root;
     pointer = ref.slice(2);
-  } else if (ref.startsWith('oh-story/core/v1#/')) {
-    node = CORE_SCHEMA;
-    pointer = ref.slice('oh-story/core/v1#/'.length);
   } else {
-    return undefined;
+    const match = /^(oh-story\/[a-z0-9-]+\/v1)#\/(.*)$/u.exec(ref);
+    if (match === null || SCHEMA_REFS[match[1]] === undefined) return undefined;
+    node = SCHEMA_REFS[match[1]];
+    pointer = match[2];
   }
   for (const raw of pointer.split('/')) {
     const part = raw.replace(/~1/gu, '/').replace(/~0/gu, '~');

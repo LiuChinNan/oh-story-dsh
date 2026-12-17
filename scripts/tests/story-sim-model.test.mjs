@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -7,6 +7,8 @@ import { join, resolve } from "node:path";
 import { execPath, pid } from "node:process";
 import { spawnSync } from "node:child_process";
 import { describe, it } from "node:test";
+
+import { definitionsOf } from "../schema-module-graph.mjs";
 
 const require = createRequire(import.meta.url);
 const scripts = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts");
@@ -179,7 +181,14 @@ describe("story-sim universal schema", () => {
       .sort();
     assert.deepEqual(intimacyDefs(catalog.schema), []);
     assert.deepEqual(intimacyDefs(characterStateSchema), []);
-    assert.deepEqual(intimacyDefs(universalSchema), [
+    assert.deepEqual(intimacyDefs(universalSchema), []);
+    const dataDir = resolve("packages/knowledge/oh-story/shared/references/data");
+    const documents = readdirSync(dataDir)
+      .filter((name) => name.endsWith(".schema.json"))
+      .map((name) => JSON.parse(readFileSync(join(dataDir, name), "utf8")));
+    const { defs, duplicates } = definitionsOf(documents);
+    assert.deepEqual(duplicates, []);
+    assert.deepEqual([...defs.keys()].filter((key) => /^intimacy/i.test(key) || key === "Catalog.IntimacyDocument").sort(), [
       "Catalog.IntimacyDocument",
       "Intimacy.Axis",
       "Intimacy.Layers",

@@ -67,6 +67,9 @@ const trackingCommit = require('./tracking_commit.js');
 const CORE = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'core.schema.json'), 'utf8')
 );
+const INTIMACY = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'intimacy.schema.json'), 'utf8')
+);
 
 /** The named points on the snapshot timeline. */
 const PHASES = [
@@ -680,7 +683,7 @@ function reviewFragmentOf(state, options) {
   }
   if (file === undefined) return undefined
   const ledger = readJsonFile(file, 'review 帳本')
-  const found = validate(CORE.$defs['Review.Document'], ledger, CORE, '$', { 'oh-story/core/v1': CORE })
+  const found = validate(CORE.$defs['Review.Document'], ledger, CORE, '$', { 'oh-story/core/v1': CORE, 'oh-story/intimacy/v1': INTIMACY })
   if (found.length > 0) throw new Error('review 帳本 ' + file + ' 不符合 Review.Document：' + found.join('；'))
   return { candidates: ledger.candidates, accepted: ledger.accepted, rejected: ledger.rejected }
 }

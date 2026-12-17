@@ -171,11 +171,18 @@ function createSchemaContext(root, options = {}) {
   return context;
 }
 
-/** A schema context for one data directory, with the shared core schema registered. */
+/** A schema context for one data directory, with every sibling module schema registered. */
 function createDataSchemaContext(root, file, dir = DEFAULT_DATA_DIR) {
   const context = createSchemaContext(root, { dir, file });
-  const coreFile = path.join(dir, '..', 'core.schema.json');
-  if (isFile(coreFile)) registerSchemaDoc(context, readSchemaFile(coreFile), coreFile);
+  const parentDir = path.join(dir, '..');
+  if (isDir(parentDir)) {
+    for (const name of fs.readdirSync(parentDir)) {
+      if (!name.endsWith('.schema.json')) continue;
+      const sibling = path.join(parentDir, name);
+      if (!isFile(sibling)) continue;
+      registerSchemaDoc(context, readSchemaFile(sibling), sibling);
+    }
+  }
   return context;
 }
 

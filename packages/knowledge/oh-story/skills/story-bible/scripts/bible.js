@@ -35,8 +35,9 @@ const BIBLE_SCHEMA = 'story-bible/v1';
 const INDEX_FILE = '_index.json';
 const OUTPUT_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'bible-output.schema.json'), 'utf8'));
 const CORE_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'core.schema.json'), 'utf8'));
+const INTIMACY_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'intimacy.schema.json'), 'utf8'));
 const BIBLE_DEFS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'bible.schema.json'), 'utf8'));
-const SCHEMA_REFS = { 'oh-story/core/v1': CORE_SCHEMA, 'oh-story/bible/v1': BIBLE_DEFS };
+const SCHEMA_REFS = { 'oh-story/core/v1': CORE_SCHEMA, 'oh-story/intimacy/v1': INTIMACY_SCHEMA, 'oh-story/bible/v1': BIBLE_DEFS };
 const INDEX_SCHEMA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'setting-index.schema.json'), 'utf8'));
 
 const GROUPS = [
