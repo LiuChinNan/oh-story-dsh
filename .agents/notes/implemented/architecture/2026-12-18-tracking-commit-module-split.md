@@ -40,4 +40,6 @@ Status: implemented
 
 2026-12-18 完成：utils、io、model、state、views、transaction 六個模組已抽出，`tracking_commit.js` 只留初始化與 CLI composition root。
 
+CLI 決策：`parseCliArgs` 與 `main` 不搬進 `cli.js`。它們的工作是解析參數、組裝模組與輸出，這個知識只屬於入口；再拆一層只會得到一個 pass-through。若某個命令開始有自己的狀態機或規則，再把那個命令抽成 use-case 模組，而不是把整個 CLI 搬走。
+
 來源：2026-12-18 的 tracking_commit 拆分討論。
