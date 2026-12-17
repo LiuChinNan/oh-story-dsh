@@ -2437,6 +2437,65 @@ function applyTransaction(project, document, options = {}) {
   return withProjectWriteLock(project, () => applyTransactionLocked(project, document, options));
 }
 
+/**
+ * Entry files on disk versus the checkpoint manifest: an uncommitted file, a
+ * changed digest or a missing committed file is drift, never silence.
+ */
+function checkEntryManifest(project, state, driftWarnings) {
+  if (!Array.isArray(state.manifest)) return;
+  const tracking = trackingRoot(project);
+  const layout = trackingLayout(project);
+  const expected = new Map(state.manifest.map((row) => [row.path, row.sha256]));
+  const seen = new Set();
+  const groups = [
+    [charactersDir(tracking), 'characters/'],
+    [path.join(tracking, 'foreshadow'), 'foreshadow/'],
+    [path.join(tracking, 'timeline'), 'timeline/'],
+    [layout.dir('tracking.factions'), 'factions/'],
+    [layout.dir('tracking.world'), 'world/'],
+  ];
+  for (const [dir, prefix] of groups) {
+    if (!dir) continue;
+    for (const name of entryNames(dir)) {
+      const relative = prefix + name;
+      seen.add(relative);
+      if (!expected.has(relative)) {
+        driftWarnings.push({
+          type: 'uncommitted_entry',
+          file: relative,
+          message: `條目檔不在 checkpoint manifest：${relative}`,
+          prompt: '請詢問作者：要提交這個條目，還是刪掉它？',
+        });
+        continue;
+      }
+      let digest;
+      try {
+        digest = sha256Hex(fs.readFileSync(path.join(tracking, relative)));
+      } catch {
+        continue;
+      }
+      if (digest !== expected.get(relative)) {
+        driftWarnings.push({
+          type: 'entry_digest_mismatch',
+          file: relative,
+          message: `條目檔與 checkpoint manifest 不符：${relative}`,
+          prompt: '請詢問作者：要重跑提交，還是還原這個檔案？',
+        });
+      }
+    }
+  }
+  for (const relative of expected.keys()) {
+    if (!seen.has(relative)) {
+      driftWarnings.push({
+        type: 'missing_entry',
+        file: relative,
+        message: `checkpoint manifest 登記的條目檔不存在：${relative}`,
+        prompt: '請詢問作者：要重建視圖，還是還原這個檔案？',
+      });
+    }
+  }
+}
+
 function checkProject(project, { strict = false, warningsOut = null, driftWarningsOut = null } = {}) {
   const tracking = trackingRoot(project);
   requireNoRetiredTrackingPaths(tracking);
@@ -2445,6 +2504,7 @@ function checkProject(project, { strict = false, warningsOut = null, driftWarnin
   const requiredDeltaStart = state.imported_through_chapter + 1;
   const skippedSet = new Set(state.skipped_chapters || []);
   const driftWarnings = driftWarningsOut || [];
+  checkEntryManifest(project, state, driftWarnings);
   for (let chapter = requiredDeltaStart; chapter <= lastChapter; chapter += 1) {
     if (skippedSet.has(chapter)) continue;
     if (!exists(deltaPath(tracking, chapter))) {

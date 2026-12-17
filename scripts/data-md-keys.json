@@ -3337,14 +3337,14 @@
     "totals": {
       "keys": 1097,
       "definitions": 2191,
-      "references": 6352,
+      "references": 6360,
       "orphans": 167,
       "codeUsages": 146,
       "byCategory": {
         "skill": 994,
         "reference": 4253,
         "data": 1848,
-        "script": 1448,
+        "script": 1456,
         "other": 0
       }
     },
@@ -22525,7 +22525,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 2822,
+            "line": 2882,
             "category": "script"
           },
           {
@@ -23230,7 +23230,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 2822,
+            "line": 2882,
             "category": "script"
           },
           {
@@ -23700,7 +23700,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 2822,
+            "line": 2882,
             "category": "script"
           },
           {
@@ -24145,7 +24145,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 2822,
+            "line": 2882,
             "category": "script"
           },
           {
@@ -37706,7 +37706,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
-            "line": 3124,
+            "line": 3184,
             "category": "script"
           },
           {
@@ -37866,7 +37866,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
-            "line": 3124,
+            "line": 3184,
             "category": "script"
           },
           {
@@ -38101,7 +38101,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
-            "line": 3124,
+            "line": 3184,
             "category": "script"
           },
           {
@@ -38271,7 +38271,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
-            "line": 3124,
+            "line": 3184,
             "category": "script"
           },
           {
@@ -59198,6 +59198,16 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
+            "line": 2482,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/scripts/tracking_commit.js",
+            "line": 2493,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
             "line": 254,
             "category": "data"
@@ -59703,6 +59713,16 @@
             "category": "script"
           },
           {
+            "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
+            "line": 2482,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-import/scripts/tracking_commit.js",
+            "line": 2493,
+            "category": "script"
+          },
+          {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
             "line": 254,
             "category": "data"
@@ -59970,6 +59990,16 @@
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
             "line": 709,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
+            "line": 2482,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js",
+            "line": 2493,
             "category": "script"
           },
           {
@@ -60310,6 +60340,16 @@
           {
             "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
             "line": 709,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
+            "line": 2482,
+            "category": "script"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-review/scripts/tracking_commit.js",
+            "line": 2493,
             "category": "script"
           },
           {
@@ -60657,7 +60697,7 @@
           "skill": 8,
           "reference": 13,
           "data": 258,
-          "script": 35,
+          "script": 43,
           "other": 0
         },
         "orphanDefinition": false,

@@ -97,4 +97,33 @@ describe("tracking checkpoint manifest", () => {
     const checkpoint = checkpointOf(book);
     assert.equal(checkpoint.manifest.some((row) => row.path === "characters/林晚.json"), false);
   }));
+
+  it("reports entry files the manifest does not commit", () => withBook((book) => {
+    trackingCommit.initialize(book, trackingInitDocument({ snapshots: LINWAN_SNAPSHOT, position: POSITION }));
+    writeFileSync(
+      join(book, "tracking/characters/新角色.json"),
+      JSON.stringify({ schema_version: 1, kind: "tracking-character", id: "新角色", origin: "tracking-commit", sections: {} }) + "\n"
+    );
+    const drift = [];
+    trackingCommit.checkProject(book, { driftWarningsOut: drift });
+    assert.deepEqual(drift.filter((row) => row.type === "uncommitted_entry").map((row) => row.file), ["characters/新角色.json"]);
+  }));
+
+  it("reports a changed digest and a missing committed entry", () => withBook((book) => {
+    trackingCommit.initialize(book, trackingInitDocument({ snapshots: LINWAN_SNAPSHOT, position: POSITION }));
+    const file = join(book, "tracking/characters/林晚.json");
+    const document = JSON.parse(readFileSync(file, "utf8"));
+    document.sections.beliefs = ["被手改的知識"];
+    writeFileSync(file, JSON.stringify(document, null, 2) + "\n");
+    rmSync(join(book, "tracking/foreshadow"), { recursive: true, force: true });
+
+    const drift = [];
+    trackingCommit.checkProject(book, { driftWarningsOut: drift });
+    assert.ok(drift.some((row) => row.type === "entry_digest_mismatch" && row.file === "characters/林晚.json"));
+
+    rmSync(file);
+    const missing = [];
+    trackingCommit.checkProject(book, { driftWarningsOut: missing });
+    assert.ok(missing.some((row) => row.type === "missing_entry" && row.file === "characters/林晚.json"));
+  }));
 });
