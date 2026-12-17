@@ -1595,7 +1595,7 @@
     },
     "Effects": {
       "type": "object",
-      "description": "一組效果，鍵是 stress、health、ability:<id>、skill:<id>、trait:<id>、relation:<slug>、event:<tag> 或 step:<scale>。",
+      "description": "一組效果，鍵是 stress、health、ability:<id>、skill:<id>、trait:<id>、relation:<slug>、event:<tag>、step:<scale>、faction:<id>.influence 或 world:<主題>.<段落>。",
       "additionalProperties": {
         "$ref": "#/$defs/Effect.Value"
       }
@@ -3600,13 +3600,16 @@
       }
     },
     "Effect.Value": {
-      "description": "一個效果值：整數是加減量，物件可帶機率與隨機幅度。",
+      "description": "一個效果值：整數是加減量，物件可帶機率與隨機幅度；世界觀段落是字串或 {op, value, chance?}。",
       "oneOf": [
         {
           "type": "integer"
         },
         {
           "$ref": "#/$defs/Effect.Chanced"
+        },
+        {
+          "$ref": "#/$defs/Effect.World"
         }
       ]
     },
@@ -4498,6 +4501,40 @@
           "description": "期限或預定完成的章；null 表示期限未知。"
         }
       }
+    },
+    "Effect.World": {
+      "description": "世界觀字串陣列段落的效果：字串是新增條目，物件帶 {op: add|remove, value, chance?}；只作用在已存在的主題上。",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value"
+          ],
+          "properties": {
+            "op": {
+              "enum": [
+                "add",
+                "remove"
+              ],
+              "description": "add 是新增（重複即跳過），remove 是移除既有條目。"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "要新增或移除的條目原文。"
+            },
+            "chance": {
+              "$ref": "#/$defs/Percent",
+              "description": "發生機率 0 到 100；沒有填代表必定發生。"
+            }
+          }
+        }
+      ]
     }
   }
 }

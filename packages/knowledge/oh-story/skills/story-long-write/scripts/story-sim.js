@@ -85,6 +85,9 @@ const EFFECT_PREFIXES = new Set(['trait', 'skill', 'relation']);
 const SCALAR_EFFECTS = new Set(['stress', 'health']);
 // 派系效果鍵：faction:<id>.influence。id 是追蹤條目用的派系鍵（也可與 catalog slug 相同）。
 const FACTION_EFFECT_FIELD = '.influence';
+// 世界觀效果鍵：world:<topic>.<field>。topic 是追蹤條目用的世界觀主題，
+// field 只能是字串陣列段落；facts 有結構、由作者手改，不在效果範圍。
+const WORLD_EFFECT_FIELDS = new Set(['institutions', 'places', 'costs', 'open_threads']);
 const CONDITION_KEYS = new Set([
   'traits_any', 'traits_all', 'traits_none', 'skills_min', 'state_min', 'state_max', 'tracking', 'chapter_min', 'age_min', 'expr',
 ]);
@@ -675,6 +678,36 @@ function readEffectValue(raw, where, errors) {
   return { chance: raw.chance, op, amount: raw.amount };
 }
 
+/**
+ * world:<topic>.<field> 的鍵與值形状：值是字串（新增條目）或
+ * {op: add|remove, value, chance?}；其他一律走未知效果／schema 錯誤路徑。
+ */
+function validateWorldEffect(raw, name, where, errors) {
+  const dot = typeof name === 'string' ? name.lastIndexOf('.') : -1;
+  const topic = dot > 0 ? name.slice(0, dot) : '';
+  const field = dot > 0 ? name.slice(dot + 1) : '';
+  if (!topic || !WORLD_EFFECT_FIELDS.has(field)) {
+    collect(errors, 'unknown-effect', where,
+      '世界觀效果只支援 world:<主題>.' + [...WORLD_EFFECT_FIELDS].join('|') + '：' + where.split('.').slice(-2).join('.'));
+    return;
+  }
+  if (typeof raw === 'string') {
+    if (!raw.trim()) collect(errors, 'schema', where, '世界觀效果的條目不能是空字串');
+    return;
+  }
+  if (!isObject(raw)) {
+    collect(errors, 'schema', where, '世界觀效果值必須是字串或 {op, value, chance?} 物件');
+    return;
+  }
+  const unknown = Object.keys(raw).filter((k) => k !== 'op' && k !== 'value' && k !== 'chance');
+  if (unknown.length) collect(errors, 'schema', where, '世界觀效果含不支援欄位：' + unknown.join('、'));
+  if (typeof raw.value !== 'string' || !raw.value.trim()) collect(errors, 'schema', where, '世界觀效果需要非空字串 value');
+  if (raw.op !== undefined && !['add', 'remove'].includes(raw.op)) collect(errors, 'schema', where, 'op 必須是 add 或 remove');
+  if (raw.chance !== undefined && (!isInt(raw.chance) || raw.chance < 0 || raw.chance > 100)) {
+    collect(errors, 'schema', where, 'chance 必須是 0..100 的整數');
+  }
+}
+
 function validateEffects(effects, catalog, where, errors) {
   if (effects === undefined) return;
   if (!isObject(effects)) {
@@ -682,8 +715,13 @@ function validateEffects(effects, catalog, where, errors) {
     return;
   }
   for (const [key, raw] of Object.entries(effects)) {
+    const split = splitEffectKey(key);
+    if (split.kind === 'world' && typeof split.name === 'string' && split.name) {
+      validateWorldEffect(raw, split.name, where + '.' + key, errors);
+      continue;
+    }
     if (readEffectValue(raw, where + '.' + key, errors) === null) continue;
-    const { kind, name } = splitEffectKey(key);
+    const { kind, name } = split;
     if (kind === 'step') {
       if (!name || !catalog.scaleById.has(name)) collect(errors, 'unknown-ref', where, '未知尺度：' + name);
     } else if (kind === 'ability') {
@@ -2430,10 +2468,11 @@ function rollEffect(raw, rng) {
  * values, stress, health and faction influence. Relations stay author-edited.
  * Nothing is written here.
  * `tracking`（選用的第四參數或 options 物件）是巨集狀態的唯讀快照
- * `{ factions, world }`（tracking_commit.loadState 的輸出形状）：派系效果只在其
- * id 已存在時作用，改的是草稿副本， callers 的物件不動。回傳的
- * `trackingPatch` 只含被碰到的段落（`{ faction_snapshots, world_snapshots }`），
- * 由呼叫者（卷末交接）決定要不要寫盤；story-sim 自己永不寫 tracking 檔。
+ * `{ factions, world }`（tracking_commit.loadState 的輸出形状）：派系與世界觀效果
+ * 只在 id／主題已存在時作用，改的是草稿副本， callers 的物件不動。回傳的
+ * `trackingPatch` 只含被碰到的段落（`{ faction_snapshots, world_snapshots }`；
+ * 世界觀只含被碰到的欄位），由呼叫者（卷末交接）決定要不要寫盤；
+ * story-sim 自己永不寫 tracking 檔。
  * Besides the drafts, each applied slot that carries a `point` also yields one
  * trigger record: the resolved effects that were really applied, diffed per cast
  * member against that member's state before the slot（派系效果則以
@@ -2454,9 +2493,13 @@ function applyPlan(plan, catalog, people, trackingInput = null) {
   const warnings = [];
   const applied = new Set();
   const records = [];
-  // 派系草稿：只在被碰到的 id 上複製段落，永不改呼叫者的 tracking 物件。
+  // 派系／世界觀草稿：只在被碰到的 id／主題上複製段落，永不改呼叫者的 tracking 物件。
   const factionDrafts = new Map();
-  const hasFactionEffect = (effects) => Object.keys(effects).some((key) => splitEffectKey(key).kind === 'faction');
+  const worldDrafts = new Map();
+  const hasTrackedSubjectEffect = (effects) => Object.keys(effects).some((key) => {
+    const kind = splitEffectKey(key).kind;
+    return kind === 'faction' || kind === 'world';
+  });
   for (const slot of plan.slots) {
     if (!slot.event_slug || slot.slot_status === 'empty' || slot.slot_status === 'applied') continue;
     const event = catalog.eventById.get(slot.event_slug);
@@ -2470,9 +2513,10 @@ function applyPlan(plan, catalog, people, trackingInput = null) {
     }
     const effects = option ? option.effects || {} : {};
     if (Object.keys(effects).length) applied.add(slot.index);
-    if (!cast.length && !hasFactionEffect(effects)) continue;
+    if (!cast.length && !hasTrackedSubjectEffect(effects)) continue;
     const slotRows = [];
     const factionRows = [];
+    const worldRows = new Map(); // topic.field -> { path, before, field }，before 是本格起始前的陣列
     // 派系效果一次一格（與演員無關）：只改草稿副本，缺狀態就警告跳過，不憑空生派系。
     for (const [key, raw] of Object.entries(effects)) {
       if (splitEffectKey(key).kind !== 'faction') continue;
@@ -2494,6 +2538,50 @@ function applyPlan(plan, catalog, people, trackingInput = null) {
       changes.push(where + '：influence ' + before + ' → ' + next);
       factionRows.push({ path: 'factions.' + factionId + FACTION_EFFECT_FIELD, before, after: next });
     }
+    // 世界觀效果一次一格：對字串陣列段落做 add（去重）或 remove；缺主題就警告跳過。
+    for (const [key, raw] of Object.entries(effects)) {
+      if (splitEffectKey(key).kind !== 'world') continue;
+      const target = key.slice('world:'.length);
+      const dot = target.lastIndexOf('.');
+      const topic = target.slice(0, dot);
+      const field = target.slice(dot + 1);
+      const where = 'slot ' + slot.index + ' world ' + topic;
+      const known = isObject(tracking) && isObject(tracking.world) ? tracking.world[topic] : undefined;
+      if (!isObject(known)) {
+        warnings.push(where + '：沒有可套用的世界觀狀態：' + topic);
+        continue;
+      }
+      const spec = typeof raw === 'string' ? { op: 'add', value: raw } : raw;
+      const chance = isInt(spec.chance) ? spec.chance : 100;
+      const rng = createRng((isInt(plan.seed) ? plan.seed : 1) + slot.index * 1009 + topic.length * 31 + field.length * 7);
+      if (chance < 100 && rng() * 100 >= chance) { changes.push(where + '：' + key + ' 機率未命中'); continue; }
+      const rowKey = topic + '.' + field;
+      if (!worldRows.has(rowKey)) {
+        const carried = worldDrafts.has(topic) && Array.isArray(worldDrafts.get(topic)[field])
+          ? worldDrafts.get(topic)[field]
+          : (Array.isArray(known[field]) ? known[field].filter((x) => typeof x === 'string') : []);
+        worldRows.set(rowKey, { path: 'world.' + rowKey, field, topic, before: [...carried] });
+      }
+      const row = worldRows.get(rowKey);
+      const current = worldDrafts.has(topic) && Array.isArray(worldDrafts.get(topic)[field])
+        ? worldDrafts.get(topic)[field]
+        : row.before;
+      if (spec.op === 'remove') {
+        const index = current.indexOf(spec.value);
+        if (index === -1) { warnings.push(where + '：要移除的條目不存在：' + spec.value); continue; }
+        const next = [...current.slice(0, index), ...current.slice(index + 1)];
+        if (!worldDrafts.has(topic)) worldDrafts.set(topic, {});
+        worldDrafts.get(topic)[field] = next;
+        row.changed = true;
+        changes.push(where + '：' + field + ' - ' + spec.value);
+      } else {
+        if (current.includes(spec.value)) { changes.push(where + '：' + field + ' 已有該條目，跳過'); continue; }
+        if (!worldDrafts.has(topic)) worldDrafts.set(topic, {});
+        worldDrafts.get(topic)[field] = [...current, spec.value];
+        row.changed = true;
+        changes.push(where + '：' + field + ' + ' + spec.value);
+      }
+    }
     for (const slug of cast) {
       if (!bySlug.has(slug)) throw new SimError('slot ' + slot.index + ' 的角色不存在：' + slug);
       if (!drafts.has(slug)) drafts.set(slug, structuredClone(bySlug.get(slug)));
@@ -2503,7 +2591,7 @@ function applyPlan(plan, catalog, people, trackingInput = null) {
       const rng = createRng((isInt(plan.seed) ? plan.seed : 1) + slot.index * 1009 + cast.indexOf(slug) * 7);
       for (const [key, raw] of Object.entries(effects)) {
         const { kind, name } = splitEffectKey(key);
-        if (kind === 'faction') continue; // 派系效果一次一格，已在演員迴圈外處理。
+        if (kind === 'faction' || kind === 'world') continue; // 派系／世界觀效果一次一格，已在演員迴圈外處理。
         const where = 'slot ' + slot.index + ' ' + slug;
         const roll = rollEffect(raw, rng);
         if (!roll) { changes.push(where + '：' + key + ' 機率未命中'); continue; }
@@ -2570,6 +2658,15 @@ function applyPlan(plan, catalog, people, trackingInput = null) {
       }
     }
     for (const row of factionRows) slotRows.push(row);
+    for (const row of worldRows.values()) {
+      if (!row.changed) continue;
+      const after = worldDrafts.has(row.topic) && Array.isArray(worldDrafts.get(row.topic)[row.field])
+        ? worldDrafts.get(row.topic)[row.field]
+        : row.before;
+      if (JSON.stringify(after) !== JSON.stringify(row.before)) {
+        slotRows.push({ path: row.path, before: row.before, after });
+      }
+    }
     if (isObject(slot.point) && POINT_WHERE.includes(slot.point.where) && slotRows.length) {
       const point = POINT_WITH_ID.has(slot.point.where)
         ? { where: slot.point.where, id: slot.point.id }
@@ -2588,10 +2685,12 @@ function applyPlan(plan, catalog, people, trackingInput = null) {
       throw new SimError(slug + ' 套用後不合法，未寫入：\n' + formatReport(slug, report));
     }
   }
-  // 交接用的 patch：只含被碰到的段落；world 在本切片恆為空。
+  // 交接用的 patch：只含被碰到的段落；世界觀只交被碰到的欄位。
   const factionSnapshots = {};
   for (const [factionId, section] of factionDrafts) factionSnapshots[factionId] = section;
-  const trackingPatch = { faction_snapshots: factionSnapshots, world_snapshots: {} };
+  const worldSnapshots = {};
+  for (const [topic, fields] of worldDrafts) worldSnapshots[topic] = fields;
+  const trackingPatch = { faction_snapshots: factionSnapshots, world_snapshots: worldSnapshots };
   return { drafts, changes, warnings, applied, records, trackingPatch };
 }
 

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-world",
+  "id": "校園",
+  "origin": "tracking-commit",
+  "sections": {
+    "institutions": [
+      "學生會"
+    ],
+    "open_threads": [
+      "社团申請表月底截止"
+    ],
+    "header": {
+      "title": "校園｜当前状态",
+      "state_revision": 1,
+      "through_chapter": 1
+    }
+  }
+}

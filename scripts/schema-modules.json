@@ -153,6 +153,7 @@
       "Effects",
       "Effect.Value",
       "Effect.Chanced",
+      "Effect.World",
       "Conditions",
       "Condition.Grant",
       "Condition.GrantAll",

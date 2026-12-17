@@ -37,6 +37,24 @@
           "outcome": "社內第一次有人公開表態。"
         }
       ]
+    },
+    {
+      "id": "evt-world-shift",
+      "name": "校園規則調整",
+      "tags": [
+        "school"
+      ],
+      "weight": 4,
+      "options": [
+        {
+          "id": "approve",
+          "name": "認可練習時段",
+          "effects": {
+            "world:校園.institutions": "話劇社"
+          },
+          "outcome": "學生會正式把話劇社的練習時段寫進校園規則。"
+        }
+      ]
     }
   ]
 }

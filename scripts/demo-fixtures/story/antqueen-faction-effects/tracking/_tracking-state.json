@@ -26,14 +26,20 @@
     {
       "id": "白山実咲",
       "kind": "tracking-character",
-      "path": "characters/白山実咲.json",
-      "md5": "6788e8e5a2bab5718a27ee0313cf6754"
+      "md5": "6788e8e5a2bab5718a27ee0313cf6754",
+      "path": "characters/白山実咲.json"
     },
     {
       "id": "演劇社",
       "kind": "tracking-faction",
-      "path": "factions/演劇社.json",
-      "md5": "d5975d20f697165b90f834527f2ed9a2"
+      "md5": "d5975d20f697165b90f834527f2ed9a2",
+      "path": "factions/演劇社.json"
+    },
+    {
+      "id": "校園",
+      "kind": "tracking-world",
+      "md5": "7a29a480ed5e4695c22874badf9e331e",
+      "path": "world/校園.json"
     }
   ],
   "schema_version": 4,

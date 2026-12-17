@@ -96,6 +96,39 @@ describe("story-sim faction effects hand off a patch", () => {
     assert.ok(envelope.records[0].resolved.some((r) => r.path === "factions.演劇社.influence"));
   }));
 
+  it("dry-run 的世界觀效果只交被碰到欄位的 patch，resolved 帶 world 陣列前後的值", () => withBook((book) => {
+    const planFile = join(book, "plan.json");
+    assert.equal(runSim(["plan", "init", "--out", planFile, "--seed", "6"], book).status, 0);
+    const edit = runSim(
+      ["plan", "edit", "--file", planFile, "--slot", "2", "--event", "evt-world-shift", "--chapter", "1",
+        "--month", "9", "--point", "beat:B2"],
+      book
+    );
+    assert.equal(edit.status, 0, edit.stderr);
+    const worldFile = join(book, "tracking", "world", "校園.json");
+    const worldBefore = readFileSync(worldFile, "utf8");
+
+    const dry = runSim(["plan", "apply", "--file", planFile, "--states", join(book, "tracking", "personal"),
+      "--dry-run", "--json"], book);
+    assert.equal(dry.status, 0, dry.stdout + dry.stderr);
+    const result = JSON.parse(dry.stdout);
+
+    // patch 只有被碰到主題的被碰到欄位；新增的條目在列。
+    assert.deepEqual(Object.keys(result.tracking_patch.world_snapshots), ["校園"]);
+    assert.deepEqual(Object.keys(result.tracking_patch.world_snapshots["校園"]), ["institutions"]);
+    assert.deepEqual(result.tracking_patch.world_snapshots["校園"].institutions, ["學生會", "話劇社"]);
+
+    // resolved 列的 path 是 world.<主題>.<欄位>，before/after 是陣列。
+    const rows = result.records.flatMap((record) => record.resolved.filter((r) => r.path.startsWith("world.")));
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].path, "world.校園.institutions");
+    assert.deepEqual(rows[0].before, ["學生會"]);
+    assert.deepEqual(rows[0].after, ["學生會", "話劇社"]);
+
+    // 只交 patch：世界觀條目檔逐字節不變。
+    assert.equal(readFileSync(worldFile, "utf8"), worldBefore);
+  }));
+
   it("tracking 缺席時只警告不憑空生派系；未知派系欄位走未知效果錯誤", () => {
     const sim = require(join(scripts, "story-sim.js"));
     const catalog = sim.loadCatalog();

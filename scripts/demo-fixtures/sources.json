@@ -46,7 +46,7 @@
       "commit": null,
       "sourcePath": "蟻后的前夜",
       "localPath": "story/antqueen-faction-effects",
-      "trim": "合成的派系效果 fixture：一個帶 influence 20 派系快照的 checkpoint、一份個人狀態、一個帶 faction:<id>.influence 效果的 overlay 事件、一章正文；不是正文刪節"
+      "trim": "合成的派系／世界觀效果 fixture：一個帶 influence 20 派系與校園世界觀快照的 checkpoint、一份個人狀態、帶 faction:<id>.influence 與 world:<topic>.<field> 效果的 overlay 事件、一章正文；不是正文刪節"
     }
   ]
 }
