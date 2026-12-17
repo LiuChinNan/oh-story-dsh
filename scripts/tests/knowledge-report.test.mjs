@@ -184,6 +184,22 @@ describe("knowledge report", () => {
     assert.equal(first.stdout, second.stdout);
   }));
 
+  it("includes world facts with their reveal status", () => withBook(state({
+    world: {
+      校園: {
+        facts: [
+          { id: "W1", statement: "校舍夜間封閉", reveal_status: "已揭示", reveal_chapter: 2 },
+          { id: "W2", statement: "地下的門", reveal_status: "未揭示" },
+        ],
+      },
+    },
+  }), (book) => {
+    const { report } = reportOf(book, ["--chapter", "3"]);
+    assert.ok(report.facts.some((item) => item.fact_id === "world:校園:W1"));
+    assert.ok(report.reader.known.some((item) => item.fact_id === "world:校園:W1"));
+    assert.ok(report.reader.hidden.some((item) => item.fact_id === "world:校園:W2"));
+  }));
+
   it("keeps malformed entries in unresolved instead of guessing", () => withBook(state({
     timeline: {
       T001: { objective_fact: "有劍", reveal_status: "已揭示", first_recorded_chapter: 1 },

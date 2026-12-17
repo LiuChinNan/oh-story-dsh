@@ -86,6 +86,39 @@ function buildReport(state, chapter, sources = {}) {
       reader_text: typeof raw.reader_belief === 'string' && raw.reader_belief.trim() ? raw.reader_belief.trim() : fact,
     });
   }
+  const world = isObject(state.world) ? state.world : {};
+  if (state.world !== undefined && !isObject(state.world)) {
+    unresolved.push({ at: 'world', reason: '不是物件', raw: textOf(state.world) });
+  }
+  for (const [topic, raw] of Object.entries(world)) {
+    if (!isObject(raw)) {
+      unresolved.push({ at: `world.${topic}`, reason: '不是物件', raw: textOf(raw) });
+      continue;
+    }
+    if (raw.facts !== undefined && !Array.isArray(raw.facts)) {
+      unresolved.push({ at: `world.${topic}.facts`, reason: '不是陣列', raw: textOf(raw.facts) });
+    }
+    (Array.isArray(raw.facts) ? raw.facts : []).forEach((fact, index) => {
+      const where = `world.${topic}.facts[${index}]`;
+      if (!isObject(fact)) {
+        unresolved.push({ at: where, reason: '不是物件', raw: textOf(fact) });
+        return;
+      }
+      const statement = typeof fact.statement === 'string' ? fact.statement.trim() : '';
+      if (!statement) {
+        unresolved.push({ at: where + '.statement', reason: '不是文字或為空', raw: textOf(fact.statement ?? '') });
+      }
+      rows.push({
+        fact_id: `world:${topic}:${typeof fact.id === 'string' && fact.id ? fact.id : index}`,
+        fact: statement,
+        story_time: null,
+        revealed_at: isInt(fact.reveal_chapter) ? fact.reveal_chapter : null,
+        characters: [],
+        reveal_status: typeof fact.reveal_status === 'string' ? fact.reveal_status : null,
+        reader_text: statement,
+      });
+    });
+  }
   rows.sort((left, right) => compare(left.fact_id, right.fact_id));
 
   const facts = rows.map(({ fact_id, fact, story_time, revealed_at, characters }) => ({
