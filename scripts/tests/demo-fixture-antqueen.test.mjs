@@ -6,6 +6,8 @@ import { describe, it } from "node:test";
 
 const require = createRequire(import.meta.url);
 const trackingCommit = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js"));
+const knowledgeReport = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/knowledge_report.js"));
+const proposals = require(resolve("packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js"));
 
 const BOOK = resolve("scripts/demo-fixtures/story/蟻后的前夜");
 
@@ -42,5 +44,20 @@ describe("蟻后的前夜 demo fixture", () => {
 
   it("passes the strict tracking check", () => {
     assert.doesNotThrow(() => trackingCommit.checkProject(BOOK, { strict: true }));
+  });
+
+  it("feeds the knowledge report and the proposal address layer", () => {
+    const state = trackingCommit.loadState(BOOK);
+    const report = knowledgeReport.buildReport(state, 13);
+    assert.equal(report.facts.length, 16);
+    assert.equal(report.character_knowledge.length, 6);
+
+    const counts = {};
+    for (const entry of proposals.trackingViews(BOOK)) {
+      counts[entry.target.kind] = (counts[entry.target.kind] ?? 0) + 1;
+    }
+    assert.equal(counts["tracking-event"], 16);
+    assert.equal(counts["tracking-promise"], 12);
+    assert.ok(counts["tracking-character-state"] >= 6);
   });
 });
