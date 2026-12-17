@@ -907,6 +907,30 @@ describe("adopt", () => {
 
     proposals.adoptProposal(book, record.id, { transaction, deviation: "手動補記" });
   }));
+
+  it("merges a story-sim tracking patch into the transaction", () => withAdoptableBook(({ book, record, transaction }) => {
+    proposals.adoptProposal(book, record.id, {
+      transaction,
+      patch: { faction_snapshots: { 演劇社: { influence: 30, stance: ["觀望"] } } },
+    });
+    const state = trackingCommit.loadState(book);
+    assert.equal(state.factions.演劇社.influence, 30);
+    const journal = JSON.parse(readFileSync(join(book, `.story/work/adopt/${record.id}.json`), "utf8"));
+    assert.deepEqual(journal.patch.faction_ids, ["演劇社"]);
+  }));
+
+  it("refuses a patch that disagrees with the transaction", () => withAdoptableBook(({ book, record, transaction }) => {
+    transaction.faction_snapshots = { 演劇社: { influence: 10 } };
+    assert.throws(
+      () => proposals.adoptProposal(book, record.id, {
+        transaction,
+        patch: { faction_snapshots: { 演劇社: { influence: 20 } } },
+      }),
+      /衝突/
+    );
+    assert.equal(readFileSync(join(book, "chapters/第001章_開場.md"), "utf8"), "舊的正文。\n");
+    assert.throws(() => proposals.mergeTrackingPatch(transaction, { notes: {} }), /不支援的鍵/);
+  }));
 });
 
 describe("cli", () => {

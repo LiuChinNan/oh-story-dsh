@@ -1013,17 +1013,45 @@ function planAdoptable(root, item) {
 }
 
 /**
+ * Merge a tracking patch (from story-sim plan apply) into a transaction.
+ * Same id with different content is a conflict, never a silent overwrite.
+ */
+function mergeTrackingPatch(transaction, patch) {
+  if (patch === undefined || patch === null) return transaction;
+  if (!isObject(patch)) throw new UsageError('tracking patch 必須是物件');
+  const allowed = ['faction_snapshots', 'world_snapshots'];
+  for (const key of Object.keys(patch)) {
+    if (!allowed.includes(key)) throw new ProposalError('tracking patch 有不支援的鍵：' + key);
+  }
+  const next = { ...transaction };
+  for (const key of allowed) {
+    if (patch[key] === undefined) continue;
+    if (!isObject(patch[key])) throw new ProposalError('tracking patch.' + key + ' 必須是物件');
+    const merged = { ...(isObject(next[key]) ? next[key] : {}) };
+    for (const [id, value] of Object.entries(patch[key])) {
+      if (merged[id] !== undefined && canonical(merged[id]) !== canonical(value)) {
+        throw new ProposalError('tracking patch 與交易衝突：' + key + '.' + id);
+      }
+      merged[id] = value;
+    }
+    next[key] = merged;
+  }
+  return next;
+}
+
+/**
  * Apply one chapter proposal and commit its tracking transaction.
  *
  * Order: validate, write prose, commit tracking, mark the proposal last. A
  * journal under .story/work/adopt/ records each finished step with its hash or
  * state revision, so an interrupted run resumes instead of repeating.
  */
-function adoptProposal(book, id, { items, transaction, beatMap, deviation } = {}) {
+function adoptProposal(book, id, { items, transaction: rawTransaction, beatMap, deviation, patch } = {}) {
   const root = requireBook(book);
   const { record, file } = findProposal(root, id);
   if (record.proposal_status === 'accepted') return record;
-  if (!isObject(transaction)) throw new UsageError('adopt 需要一份追蹤交易（--input）');
+  if (!isObject(rawTransaction)) throw new UsageError('adopt 需要一份追蹤交易（--input）');
+  const transaction = mergeTrackingPatch(rawTransaction, patch);
 
   const pending = record.items.filter((item) => item.item_status === 'pending');
   const chosen = Array.isArray(items)
@@ -1066,6 +1094,10 @@ function adoptProposal(book, id, { items, transaction, beatMap, deviation } = {}
     chapter,
     beat_map: beatMap ?? null,
     deviation: preflight !== null ? preflight.deviation : (triggerPreflight === null ? null : triggerPreflight.deviation),
+    patch: patch === undefined || patch === null ? null : {
+      faction_ids: Object.keys(isObject(patch.faction_snapshots) ? patch.faction_snapshots : {}),
+      world_ids: Object.keys(isObject(patch.world_snapshots) ? patch.world_snapshots : {}),
+    },
     prose: null,
     tracking: null,
     status: 'running',
@@ -1137,7 +1169,7 @@ const USAGE = [
   '  node proposal.js list    --book <dir> [--node <node>] [--target <kind:id>] [--status <status>] [--json]',
   '  node proposal.js show    --book <dir> --id <id> [--json]',
   '  node proposal.js accept  --book <dir> --id <id> [--all | --items i1,i2 --reason <text>]',
-  '  node proposal.js adopt   --book <dir> --id <id> --input <追蹤交易.json> [--beat-map <file>] [--deviation <text>] [--items i1]',
+  '  node proposal.js adopt   --book <dir> --id <id> --input <追蹤交易.json> [--beat-map <file>] [--patch <file>] [--deviation <text>] [--items i1]',
   '  node proposal.js reject  --book <dir> --id <id> --reason <text>',
   '  node proposal.js context --book <dir> [--node <node>] [--target <kind:id>] [--limit N]',
   '  node proposal.js pool    --book <dir> --target <kind:id> [--json]',
@@ -1210,11 +1242,15 @@ function main(argv) {
       const beatMap = options.values['beat-map'] === undefined
         ? undefined
         : fsSafe.readJsonFile(path.resolve(options.values['beat-map']), 'beat map', { ErrorClass: ProposalError });
+      const patch = options.values.patch === undefined
+        ? undefined
+        : fsSafe.readJsonFile(path.resolve(options.values.patch), 'tracking patch', { ErrorClass: ProposalError });
       const record = adoptProposal(requiredOption(options, 'book'), requiredOption(options, 'id'), {
         items,
         transaction,
         beatMap,
         deviation: options.values.deviation,
+        patch,
       });
       if (options.json) jsonLine({ schema: PROPOSAL_SCHEMA, proposal: record });
       else process.stdout.write('已採用：' + record.id + '（' + record.proposal_status + '）\n');
@@ -1329,6 +1365,7 @@ module.exports = {
   listProposals,
   main,
   materialize,
+  mergeTrackingPatch,
   nodeDecisions,
   parseTarget,
   poolFor,
