@@ -1,0 +1,68 @@
+{
+  "book_title": "蟻后 checkpoint fixture",
+  "context": {
+    "active_character_names": [
+      "淺倉悠真"
+    ],
+    "continuity_risks": [],
+    "long_term_constraints": [
+      "所有親密角色一律年滿十八歲"
+    ],
+    "next_chapter_commitments": [],
+    "position": {
+      "scene": "校舍中庭",
+      "story_time": "第一天放學後",
+      "volume": "第一卷",
+      "volume_start_chapter": 1
+    },
+    "recent_chapters": [
+      {
+        "chapter": 1,
+        "summary": "兩人在校舍相遇，願望的說法第一次被認真提起"
+      }
+    ]
+  },
+  "imported_through_chapter": 0,
+  "last_committed_chapter": 1,
+  "manifest": [
+    {
+      "id": "淺倉悠真",
+      "kind": "tracking-character",
+      "path": "characters/淺倉悠真.json",
+      "sha256": "2d7d428a53a111541f6eb76d78ddd75e5536ef2a1987402599d38d431541e0b9"
+    },
+    {
+      "id": "白山実咲",
+      "kind": "tracking-character",
+      "path": "characters/白山実咲.json",
+      "sha256": "81368e2194394680d7867e5f7e285322603d211ea5b2acc6bf49a00163325983"
+    },
+    {
+      "id": "演劇社",
+      "kind": "tracking-faction",
+      "path": "factions/演劇社.json",
+      "sha256": "56fbb07d0524edc31e48b0dc3f9e803dd17a785be693d1dccaf82b4a155d8649"
+    },
+    {
+      "id": "F001",
+      "kind": "tracking-promise",
+      "path": "foreshadow/F001.json",
+      "sha256": "f5c1a0278cc226d5d5f6dc2c99477bf71458d9dd8585ca6e9b37831cce3c82c4"
+    },
+    {
+      "id": "E001",
+      "kind": "tracking-event",
+      "path": "timeline/E001.json",
+      "sha256": "6dd3dd6bdcf210f1d8dede514e447472da5d9670160b2d4c224565df750daea0"
+    },
+    {
+      "id": "校園",
+      "kind": "tracking-world",
+      "path": "world/校園.json",
+      "sha256": "3f54550cbe124c3fd0dd4aeae967765b35b6c01c01d88d572ed3c49e0252acad"
+    }
+  ],
+  "schema_version": 4,
+  "state_revision": 1,
+  "wordcount_records": {}
+}

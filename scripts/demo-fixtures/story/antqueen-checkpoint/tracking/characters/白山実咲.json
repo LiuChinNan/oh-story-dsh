@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-character",
+  "id": "白山実咲",
+  "origin": "tracking-commit",
+  "sections": {
+    "identity": "話劇社臨時工讀生，十七歲",
+    "location": "校舍中庭",
+    "goal": "把社團繼續撐下去",
+    "state": "開始在意那個說法",
+    "abilities_resources": [
+      "會做道具"
+    ],
+    "relationships": [
+      "淺倉悠真：同班同學"
+    ],
+    "beliefs": [
+      "說不定願望真的會成真"
+    ],
+    "open_threads": [
+      "想查流星群的舊聞"
+    ],
+    "header": {
+      "title": "白山実咲｜当前状态",
+      "state_revision": 1,
+      "through_chapter": 1
+    }
+  }
+}

@@ -27,6 +27,8 @@ const STATE_MAP_BY_KIND = {
   "tracking-character": "characters",
   "tracking-promise": "foreshadow",
   "tracking-event": "timeline",
+  "tracking-faction": "factions",
+  "tracking-world": "world",
 };
 
 function manifestRowFor(book, relative) {
@@ -46,23 +48,24 @@ function subjectOf(book, relative) {
 }
 
 describe("book fixture kit derived from the demo book", () => {
-  it("checkpoint 場景原樣載入：第十三章與六名角色", async () => {
+  it("checkpoint 場景原樣載入：第一章與兩名角色", async () => {
     await withBookFixture("checkpoint", (book) => {
       assert.ok(existsSync(BASE_BOOK));
       const state = trackingCommit.loadState(book);
-      assert.equal(state.last_committed_chapter, 13);
-      assert.deepEqual(Object.keys(state.characters).sort(), ["男死黨", "淺倉悠真", "白山実咲", "筑波班導", "江戸冴子", "赤城玲奈"].sort());
-      assert.equal(Object.keys(state.characters).length, 6);
+      assert.equal(state.last_committed_chapter, 1);
+      assert.deepEqual(Object.keys(state.characters).sort(), ["白山実咲", "淺倉悠真"].sort());
+      assert.equal(Object.keys(state.factions).length, 1);
+      assert.equal(Object.keys(state.world).length, 1);
     });
   });
 
-  it("legacy 場景無 manifest 時拒絕，allowLegacy 依 origin 取回同樣六名角色", async () => {
+  it("legacy 場景無 manifest 時拒絕，allowLegacy 依 origin 取回同樣兩名角色", async () => {
     await withBookFixture("legacy", (book) => {
       assert.equal(readCheckpoint(book).manifest, undefined);
       assert.throws(() => trackingCommit.loadState(book), /no manifest/);
       const state = trackingCommit.loadState(book, { allowLegacy: true });
-      assert.equal(Object.keys(state.characters).length, 6);
-      assert.equal(state.last_committed_chapter, 13);
+      assert.equal(Object.keys(state.characters).length, 2);
+      assert.equal(state.last_committed_chapter, 1);
     });
   });
 
@@ -94,8 +97,8 @@ describe("book fixture kit derived from the demo book", () => {
     await withBookFixture("untrusted-extra", (book) => {
       const state = trackingCommit.loadState(book);
       assert.equal(state.characters.新角色, undefined);
-      // 原有六名角色不受影響。
-      assert.equal(Object.keys(state.characters).length, 6);
+      // 原有兩名角色不受影響。
+      assert.equal(Object.keys(state.characters).length, 2);
     });
   });
 });

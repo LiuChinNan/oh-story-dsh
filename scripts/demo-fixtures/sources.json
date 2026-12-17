@@ -15,6 +15,14 @@
       "sourcePath": "蟻后的前夜",
       "localPath": "story/蟻后的前夜",
       "trim": "第 1-13 章正文與對應的第 13 章追蹤狀態；第 21 章以後的新章、_旧追踪存档 與空的 outline/settings 不收"
+    },
+    {
+      "kind": "story",
+      "repository": "../github.work.novel.antqueen_2029",
+      "commit": null,
+      "sourcePath": "蟻后的前夜",
+      "localPath": "story/antqueen-checkpoint",
+      "trim": "由同一來源的追蹤契約合成的最小 checkpoint：兩個角色、一筆伏筆、一筆時間線、一個派閥、一個世界觀條目、一章正文；不是正文刪節"
     }
   ]
 }

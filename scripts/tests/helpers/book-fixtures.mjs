@@ -17,7 +17,7 @@ const proposals = require(join(repoRoot, "packages/knowledge/oh-story/skills/sto
  */
 
 // demo 書的絕對路徑：本檔在 scripts/tests/helpers/，demo 書在 scripts/demo-fixtures/story/ 下。
-export const BASE_BOOK = fileURLToPath(new URL("../../demo-fixtures/story/蟻后的前夜", import.meta.url));
+export const BASE_BOOK = fileURLToPath(new URL("../../demo-fixtures/story/antqueen-checkpoint", import.meta.url));
 
 const STORY_FIXTURES = fileURLToPath(new URL("../../demo-fixtures/story", import.meta.url));
 

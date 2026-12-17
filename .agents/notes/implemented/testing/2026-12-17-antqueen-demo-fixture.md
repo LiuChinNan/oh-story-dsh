@@ -36,3 +36,7 @@ Status: Implemented
 - `node --test scripts/tests/demo-fixture-antqueen.test.mjs`：4 pass。
 - `tracking_commit.js check --project scripts/demo-fixtures/story/蟻后的前夜 --strict`：exit 0，無 drift。
 - `loadState`：第 13 章、state_revision 27、6 角色、12 伏筆、16 事件、34 條 manifest。
+
+## Later addition
+
+`scripts/demo-fixtures/story/antqueen-checkpoint/` 是同一來源群組的最小 checkpoint（2 角色、1 伏筆、1 事件、1 派閥、1 世界觀、1 章），供 `scripts/tests/helpers/book-fixtures.mjs` 的情境套件使用；`蟻后的前夜/` 保留為遷移起點，不再被 kit 當基底。
