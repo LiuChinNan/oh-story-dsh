@@ -296,24 +296,33 @@ ael.State(ref.component("creative_workbench"), "session_workbench_memory") {
     statement = "Per-Session editor buffers, selected file, preview mode and unsaved edits, so switching files or receiving agent updates never discards an author's text."
 }
 
-ael.State(ref.component("shared_craft_scripts"), "tracking_ledger") {
+ael.State(ref.component("shared_craft_scripts"), "tracking_checkpoint") {
     form = "store"
     persistence = "disk"
     access = "owner_only"
     concurrency = "mutex"
-    consistency = "transactional: one commit updates the ledger and its derived views together while holding the project write lock"
-    title = "Tracking ledger"
-    statement = "The book's _tracking-state.json: chapter records, character snapshots, foreshadow and timeline events, and promise state, written only through tracking_commit.js."
+    consistency = "single commit point: entry files are written first, then the checkpoint carrying their manifest; a file whose digest does not match is not trusted"
+    title = "Tracking checkpoint"
+    statement = "The book's _tracking-state.json: position, state_revision, bookkeeping and the manifest of committed entry files, written only through tracking_commit.js."
+}
+
+ael.State(ref.component("shared_craft_scripts"), "tracking_entry_files") {
+    form = "store"
+    persistence = "disk"
+    access = "owner_only"
+    concurrency = "mutex"
+    title = "Tracking entry files"
+    statement = "The per-subject living state as JSON entry documents: tracking/characters/*.json, tracking/foreshadow/*.json and tracking/timeline/*.json, committed by tracking_commit.js and trusted through the checkpoint manifest."
 }
 
 ael.State(ref.component("shared_craft_scripts"), "tracking_views") {
     form = "cache"
     persistence = "disk"
     access = "owner_only"
-    derived_from = ref.component("shared_craft_scripts").state("tracking_ledger")
-    invalidation = "Regenerated from the ledger on every successful commit; hand edits are rejected because entry files are trusted only with the writer's provenance."
+    derived_from = ref.component("shared_craft_scripts").state("tracking_entry_files")
+    invalidation = "Regenerated from the entry files and checkpoint on every successful commit; hand edits are rejected."
     title = "Tracking views"
-    statement = "The human-readable context, per-chapter records, character cards, foreshadow list and timelines projected from the tracking ledger."
+    statement = "The human-readable context, per-chapter records, character cards, foreshadow list and timelines projected from the entry files and checkpoint."
 }
 
 # ---------------------------------------------------------------------------
@@ -375,7 +384,7 @@ ael.Invariant("tracking_views_script_owned") {
     category = "consistency"
     scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
     title = "Tracking views are script-owned"
-    statement = "Tracking views are derived from the ledger by tracking_commit.js and never hand-edited; an entry file without the commit writer's provenance is not trusted."
+    statement = "Tracking views and entry files are written by tracking_commit.js and never hand-edited; the checkpoint manifest names the committed entry files and digests, and a file whose bytes do not match is not trusted."
 }
 
 ael.Invariant("adult_characters_only") {
@@ -670,29 +679,29 @@ ael.Operation(ref.component("shared_craft_scripts"), "lint_book") {
 ael.Operation(ref.component("shared_craft_scripts"), "commit_tracking_transaction") {
     effects = ["io"]
     pre = ["The transaction is JSON matching INPUT_SCHEMA_VERSION and the project layout resolves."]
-    post = ["Under the project write lock, the ledger and every derived view are updated together, with atomic file replacement and a backup.", "A rejected transaction leaves the ledger unchanged; warnings are reported without silently dropping data."]
+    post = ["Under the project write lock, the entry files are written first and the checkpoint carrying their manifest last, with atomic file replacement and a backup.", "A rejected transaction leaves the checkpoint unchanged; warnings are reported without silently dropping data."]
     errors = {
         InvalidTransaction = "Schema, key, chapter order or foreshadow/timeline reference validation failed; nothing is written.",
         LockTimeout = "The project write lock was not acquired in time; the commit is refused.",
-        LedgerConflict = "The on-disk ledger changed during the transaction; it is re-read rather than overwritten."
+        LedgerConflict = "The on-disk checkpoint changed during the transaction; it is re-read rather than overwritten."
     }
-    writes = [ref.component("shared_craft_scripts").state("tracking_ledger"), ref.component("shared_craft_scripts").state("tracking_views")]
+    writes = [ref.component("shared_craft_scripts").state("tracking_checkpoint"), ref.component("shared_craft_scripts").state("tracking_entry_files"), ref.component("shared_craft_scripts").state("tracking_views")]
     preserves = [ref.invariant("tracking_views_script_owned"), ref.invariant("book_artifacts_validate_or_fail")]
     title = "Commit a tracking transaction"
-    statement = "Normalizes, validates and merges one chapter transaction into the tracking ledger, then regenerates every derived view."
+    statement = "Normalizes, validates and merges one chapter transaction into the tracking state, writes the entry files, then regenerates every derived view and commits the checkpoint manifest."
 }
 
 ael.Operation(ref.component("shared_craft_scripts"), "check_tracking_project") {
     effects = ["io"]
-    reads = [ref.component("shared_craft_scripts").state("tracking_ledger")]
-    post = ["The ledger, its entry files and the derived views are compared; drift and conflicts are reported with the offending path.", "Strict mode escalates the documented warnings only."]
+    reads = [ref.component("shared_craft_scripts").state("tracking_checkpoint")]
+    post = ["The checkpoint, its manifest, the entry files and the derived views are compared; drift and conflicts are reported with the offending path.", "Strict mode escalates the documented warnings only."]
     title = "Check tracking project"
-    statement = "Reads the ledger and views and reports structural or drift problems without modifying them."
+    statement = "Reads the checkpoint, entry files and views and reports structural or drift problems without modifying them."
 }
 
 ael.Operation(ref.component("shared_craft_scripts"), "write_atomic") {
     effects = ["io"]
-    post = ["Content is written to a temporary sibling, flushed, then renamed over the target, so a crash never leaves a half-written artifact.", "The tracking ledger gets its backup before replacement; ordinary files do not."]
+    post = ["Content is written to a temporary sibling, flushed, then renamed over the target, so a crash never leaves a half-written artifact.", "The tracking checkpoint gets its backup before replacement; ordinary files do not."]
     title = "Write a file atomically"
     statement = "The durability primitive for JSON book artifacts: temp file plus rename, with ledger backup."
 }
