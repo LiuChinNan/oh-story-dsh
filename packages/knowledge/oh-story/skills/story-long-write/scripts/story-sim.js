@@ -1528,9 +1528,9 @@ function validatePersonState(state, catalog) {
         collect(errors, 'schema', where + '.relations', '每一筆關係都必須是物件');
         continue;
       }
-      const target = relation.target_character_slug;
-      if (typeof target !== 'string' || !SLUG_RE.test(target)) {
-        collect(errors, 'schema', where + '.relations', 'target 必須是小寫 slug：' + target);
+      const target = relation.target_character_id;
+      if (typeof target !== 'string' || !isXTagId(target)) {
+        collect(errors, 'schema', where + '.relations', 'target 必須是角色 x-tag：' + target);
       } else if (targets.has(target)) {
         collect(errors, 'duplicate', where + '.relations', 'target 重複：' + target);
       } else {
@@ -1715,7 +1715,9 @@ function validatePersonDir(dir, catalog) {
     if (isObject(state)) documents.push({ name, state });
   }
   const slugs = new Set();
+  const ids = new Set();
   for (const { name, state } of documents) {
+    if (typeof state.character_id === 'string') ids.add(state.character_id);
     if (typeof state.character_slug !== 'string') continue;
     if (slugs.has(state.character_slug)) collect(errors, 'schema', name, '角色 slug 重複：' + state.character_slug);
     slugs.add(state.character_slug);
@@ -1728,8 +1730,8 @@ function validatePersonDir(dir, catalog) {
       }
     }
     for (const relation of Array.isArray(state.relations) ? state.relations : []) {
-      if (relation && typeof relation.target_character_slug === 'string' && !slugs.has(relation.target_character_slug)) {
-        collect(warnings, 'dangling-relation', name, '關係目標沒有對應的狀態檔：' + relation.target_character_slug);
+      if (relation && typeof relation.target_character_id === 'string' && !ids.has(relation.target_character_id)) {
+        collect(warnings, 'dangling-relation', name, '關係目標沒有對應的狀態檔：' + relation.target_character_id);
       }
     }
   }
@@ -3430,7 +3432,8 @@ function migratePersonStateShapes(document, changes = [], where = '$') {
     renameShapeField(entry, 'option', 'option_slug', changes, where + '.history[' + index + ']');
   }
   for (const [index, relation] of (Array.isArray(document.relations) ? document.relations : []).entries()) {
-    renameShapeField(relation, 'target', 'target_character_slug', changes, where + '.relations[' + index + ']');
+    renameShapeField(relation, 'target', 'target_character_id', changes, where + '.relations[' + index + ']');
+    renameShapeField(relation, 'target_character_slug', 'target_character_id', changes, where + '.relations[' + index + ']');
     renameShapeField(relation && relation.intimacy, 'intimacy_profile', 'intimacy_profile_slug', changes,
       where + '.relations[' + index + '].intimacy');
   }

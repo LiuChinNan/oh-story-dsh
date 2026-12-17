@@ -40,7 +40,7 @@ const minimalState = () => ({
   stress: 30,
   dynamic_traits: [{ kind: "skill", target_slug: "song-writing", level: 3 }],
   static_traits: [{ trait_slug: "stubborn" }],
-  relations: [{ target_character_slug: "zhou-wan", attitude: 40, kind: "mentor" }],
+  relations: [{ target_character_id: "2222222222222222", attitude: 40, kind: "mentor" }],
   secrets: ["她從未簽下那份調令"],
   history: [{ chapter: 3, note: "她第一次當眾唱歌" }],
 });
@@ -58,8 +58,8 @@ const fullState = () => ({
   sexual: { notes: "只在熟人面前放鬆" },
   wishes: [{ target_kind: "trait", target_slug: "compose" }],
   relations: [
-    { target_character_slug: "zhou-wan", attitude: 40, kind: "mentor" },
-    { target_character_slug: "lin-shi", attitude: -20, hooks: ["章尾的對質"] },
+    { target_character_id: "2222222222222222", attitude: 40, kind: "mentor" },
+    { target_character_id: "3333333333333333", attitude: -20, hooks: ["章尾的對質"] },
   ],
   static_traits: [{ trait_slug: "stubborn" }, { trait_slug: "thrifty" }],
   history: [{ chapter: 3, note: "她第一次當眾唱歌" }, { chapter: 12, event_slug: "v1-e4", option_slug: "sign" }],
@@ -113,7 +113,7 @@ describe("snapshot projection: the envelope", () => {
     const document = snapshot.projectCharacterSnapshot(fullState(), { volume: 2, chapter: 12, revision: 7 });
     assert.equal(document.schema_version, 1);
     assert.equal(document.kind, "snapshot");
-    assert.equal(document.subject, "character:gu-he");
+    assert.equal(document.subject, "character:0123456789abcdef");
     assert.equal(document.volume, 2);
     assert.equal(document.chapter, 12);
     assert.equal(document.revision, 7);
@@ -147,8 +147,8 @@ describe("snapshot projection: the sections", () => {
     const document = snapshot.projectCharacterSnapshot(fullState(), { volume: 1, chapter: 12 });
     const edges = entriesOf(document, "Relation.Edge");
     assert.equal(edges.length, 2, "兩筆關係就要兩條邊");
-    assert.deepEqual(edges[0].value, { id: "rel-0001", from: "character:gu-he", to: "character:zhou-wan", attitude: 40, kind: "mentor" });
-    assert.deepEqual(edges[1].value, { id: "rel-0002", from: "character:gu-he", to: "character:lin-shi", attitude: -20, hooks: ["章尾的對質"] });
+    assert.deepEqual(edges[0].value, { id: "rel-0001", from: "character:0123456789abcdef", to: "character:2222222222222222", attitude: 40, kind: "mentor" });
+    assert.deepEqual(edges[1].value, { id: "rel-0002", from: "character:0123456789abcdef", to: "character:3333333333333333", attitude: -20, hooks: ["章尾的對質"] });
     // Edge 契約要求的 id 由清單位置生成，兩端的角色 slug 才是這條邊的身分。
     assert.match(edges[1].value.id, /^rel-\d{4}$/u);
   });
@@ -285,12 +285,12 @@ describe("snapshot projection: bad input is refused, not guessed", () => {
     for (const value of [null, "x", [], 7]) assert.throws(() => snapshot.projectCharacterSnapshot(value, { volume: 1, chapter: 1 }), TypeError, JSON.stringify(value));
   });
 
-  it("refuses a state without character_slug", () => {
-    for (const slug of [undefined, "", 12]) {
+  it("refuses a state without character_id", () => {
+    for (const id of [undefined, "", 12]) {
       const state = { ...minimalState(), through_chapter: 4 };
-      if (slug === undefined) delete state.character_slug;
-      else state.character_slug = slug;
-      assert.throws(() => snapshot.projectCharacterSnapshot(state, { volume: 1 }), TypeError, JSON.stringify(slug));
+      if (id === undefined) delete state.character_id;
+      else state.character_id = id;
+      assert.throws(() => snapshot.projectCharacterSnapshot(state, { volume: 1 }), TypeError, JSON.stringify(id));
     }
   });
 
@@ -338,7 +338,7 @@ describe("snapshot CLI: project reads a state file and prints a Snapshot", () =>
     const dir = workspace({ "gu-he.json": minimalState() });
     const result = run(dir, ["project", "--file", "gu-he.json", "--volume", "1", "--chapter", "4"]);
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /^character:gu-he 第 1 卷 第 4 章邊界/u);
+    assert.match(result.stdout, /^character:0123456789abcdef 第 1 卷 第 4 章邊界/u);
     assert.match(result.stdout, /^ {2}Relation\.Edge 1 筆$/mu);
     assert.match(result.stdout, /^ {2}Character\.State 1 筆$/mu);
   });
@@ -375,10 +375,10 @@ describe("snapshot CLI: project reads a state file and prints a Snapshot", () =>
   it("exits 1 when the state file cannot be read or the input is refused", () => {
     const dir = workspace({});
     assert.equal(run(dir, ["project", "--file", "nope.json", "--volume", "1"]).status, 1);
-    const bad = workspace({ "bad.json": { schema_version: 1, name: "沒有 slug" } });
+    const bad = workspace({ "bad.json": { schema_version: 1, name: "沒有 id" } });
     const result = run(bad, ["project", "--file", "bad.json", "--volume", "1"]);
     assert.equal(result.status, 1);
-    assert.match(result.stderr, /character_slug/u);
+    assert.match(result.stderr, /character_id/u);
   });
 
   it("does not write any file: projecting is read-only", () => {

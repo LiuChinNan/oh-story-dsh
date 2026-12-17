@@ -14,7 +14,7 @@ Phase 1（done）：提案 target 的文件改寫 `tracking.personal:<x-tag>`；
 
 Phase 2（done）：`Character.State` 新增必填 `character_id`（XTagId）。檔名必須等於 `character_id`；`character_slug` 保留為可讀搜尋 handle，不是鍵。`derive` 依 settings id 寫檔，`replay --write` 寫回 draft 的 id 檔名。
 
-Phase 3：`Relation.target_character_slug` 改成 `target_character_id`（XTagId）；story-sim 的關係驗證與 snapshot 的 `from`／`to` 都改用 id。
+Phase 3（done）：`Relation.target_character_slug` 改成 `target_character_id`（XTagId）；story-sim 的關係驗證與 snapshot 的 `subject`／`from`／`to` 都改用 id。
 
 Phase 4：`Character.Delta.character_slug` 與 replay changes 改成 `character_id`；`migrate-keys` 轉換舊名。
 

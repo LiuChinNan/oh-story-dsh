@@ -187,7 +187,7 @@ describe("snapshot build", () => {
       );
       const rows = snapshot.buildSnapshots(book, { volume: 1, phase: "chapter-end", chapter: 7 });
       assert.equal(rows.length, 1);
-      assert.equal(rows[0].subject, "character:asakura-yuma");
+      assert.equal(rows[0].subject, "character:d14a0345d6a41c15");
       assert.ok(rows[0].path.endsWith("v001-chapter-end-ch007.json"));
       assert.ok(existsSync(rows[0].path));
     } finally {

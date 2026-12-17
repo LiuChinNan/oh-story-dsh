@@ -27,7 +27,7 @@
  * three are the only places this projection adds a key:
  *   - `relations[]` stores only the other end (`target_character_slug`). A
  *     `Relation.Edge` needs both ends and an id, so the edge gets
- *     `from = character:<這份狀態的 slug>`, `to = character:<target_character_slug>`
+ *     `from = character:<這份狀態的 id>`, `to = character:<target_character_id>`
  *     and an `id` derived from its position in the list (`rel-0001`). 其餘鍵逐字保留。
  *   - `secrets[]` are plain strings, while `Character.HoldingSecret` is an object whose
  *     required key is `fact_id`, so the string becomes `fact_id`.
@@ -195,23 +195,23 @@ function sectionList(state, section) {
 
 /**
  * State 只存關係的另一端，而 Relation.Edge 要有兩端與 id，所以兩端由這份狀態自己與
- * target_character_slug 湊出，id 用这一份清單裡的位置生成（`rel-0001`）。
- * 這條边的真正身分是兩個角色的 slug；id 只是 Edge 契約要求的穩定標籤。
+ * target_character_id 湊出，id 用这一份清單裡的位置生成（`rel-0001`）。
+ * 這條边的真正身分是兩個角色的 x-tag；id 只是 Edge 契約要求的穩定標籤。
  */
-function edgeOf(subjectSlug, relation, index) {
+function edgeOf(subjectId, relation, index) {
   const where = 'state.relations[' + String(index) + ']'
   requirePlainObject(relation, where)
-  const target = relation.target_character_slug
+  const target = relation.target_character_id
   if (typeof target !== 'string' || target === '') {
-    throw new TypeError(where + ' 缺少 target_character_slug：沒有另一端就畫不出這條邊。')
+    throw new TypeError(where + ' 缺少 target_character_id：沒有另一端就畫不出這條邊。')
   }
   const edge = {
     id: 'rel-' + String(index + 1).padStart(4, '0'),
-    from: 'character:' + subjectSlug,
+    from: 'character:' + subjectId,
     to: 'character:' + target,
   }
   for (const [key, value] of Object.entries(relation)) {
-    if (key === 'target_character_slug') continue
+    if (key === 'target_character_id') continue
     edge[key] = value
   }
   return edge
@@ -247,9 +247,9 @@ function scalarsOf(state) {
 function projectCharacterSnapshot(state, options = {}) {
   requirePlainObject(state, 'state')
   requirePlainObject(options, 'options')
-  const slug = state.character_slug
-  if (typeof slug !== 'string' || slug === '') {
-    throw new TypeError('state.character_slug 必須是非空字串：沒有它就湊不出 subject。')
+  const id = state.character_id
+  if (typeof id !== 'string' || id === '') {
+    throw new TypeError('state.character_id 必須是非空字串：沒有它就湊不出 subject。')
   }
   const volume = requirePositiveInteger(options.volume, 'options.volume')
   const chapter = options.chapter === undefined
@@ -262,7 +262,7 @@ function projectCharacterSnapshot(state, options = {}) {
     sectionList(state, section).forEach((item, index) => {
       const where = 'state.' + section + '[' + String(index) + ']'
       if (section === 'relations') {
-        entries.push(entry(className, edgeOf(slug, item, index)))
+        entries.push(entry(className, edgeOf(id, item, index)))
         return
       }
       if (section === 'secrets') {
@@ -289,7 +289,7 @@ function projectCharacterSnapshot(state, options = {}) {
   return {
     schema_version: 1,
     kind: 'snapshot',
-    subject: 'character:' + slug,
+    subject: 'character:' + id,
     volume,
     chapter,
     ...pointFields(options),

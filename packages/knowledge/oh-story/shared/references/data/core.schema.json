@@ -2031,7 +2031,7 @@
           "items": {
             "type": "object",
             "required": [
-              "target_character_slug",
+              "target_character_id",
               "attitude"
             ],
             "additionalProperties": false,
@@ -2086,9 +2086,9 @@
                 "$ref": "#/$defs/Relation.Intimacy",
                 "description": "這段關係裡的親密程度；成年人限定。"
               },
-              "target_character_slug": {
-                "$ref": "#/$defs/Slug",
-                "description": "關係指向的角色 slug，寫成邏輯身分而不是名字或路徑。"
+              "target_character_id": {
+                "$ref": "#/$defs/XTagId",
+                "description": "關係指向的角色 x-tag，寫成邏輯身分而不是名字或路徑。"
               }
             }
           },

@@ -220,7 +220,7 @@ describe("story-sim data model", () => {
 
   it("blocks an intimacy profile for a minor", () => {
     const npc = sim.generateNpc(catalog, { seed: 3, age: 17 });
-    npc.relations = [{ target_character_slug: "other-person", attitude: 10, intimacy: { intimacy_profile_slug: catalog.intimacy[0].id } }];
+    npc.relations = [{ target_character_id: "1111111111111111", attitude: 10, intimacy: { intimacy_profile_slug: catalog.intimacy[0].id } }];
     const report = sim.validatePersonState(npc, catalog);
     assert.ok(report.errors.some((item) => item.code === "adult-only"));
   });
@@ -362,7 +362,7 @@ describe("story-sim person state files", () => {
     const dir = mkdtempSync(join(tmpdir(), "story-sim-"));
     try {
       const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
-      npc.relations = [{ target_character_slug: "nobody-here", attitude: 10 }];
+      npc.relations = [{ target_character_id: "9999999999999999", attitude: 10 }];
       writeFileSync(join(dir, npc.character_id + ".json"), JSON.stringify(npc));
       const report = sim.validatePersonDir(dir, catalog);
       assert.deepEqual(report.errors, []);
@@ -620,7 +620,7 @@ describe("story-sim key migration", () => {
       name: "林晚",
       age: 20,
       history: [{ chapter: 1, event: "evt-a", option: "go" }, { chapter: 2, event_id: "evt-b" }],
-      relations: [{ target: "other-person", intimacy: { intimacy_profile: "soft" } }],
+      relations: [{ target: "1111111111111111", intimacy: { intimacy_profile: "soft" } }],
     };
     sim.migratePersonStateShapes(doc);
     assert.equal(doc.character_slug, "lin_wan");
@@ -628,7 +628,7 @@ describe("story-sim key migration", () => {
       { chapter: 1, event_slug: "evt-a", option_slug: "go" },
       { chapter: 2, event_slug: "evt-b" },
     ]);
-    assert.equal(doc.relations[0].target_character_slug, "other-person");
+    assert.equal(doc.relations[0].target_character_id, "1111111111111111");
     assert.deepEqual(doc.relations[0].intimacy, { intimacy_profile_slug: "soft" });
     assert.equal(sim.migratePersonStateShapes(doc).length, 0);
 
@@ -789,7 +789,7 @@ describe("story-sim CK3-style memory fields", () => {
   it("accepts an alliance relation and rejects a mismatched one", () => {
     const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
     npc.relations = [{
-      target_character_slug: "other-person",
+      target_character_id: "1111111111111111",
       attitude: 40,
       kind: "alliance",
       alliance: { kind: "marriage", acceptance: 80, obligations: ["mutual defense"], broken: false },
@@ -1888,7 +1888,7 @@ describe("story-sim relation intimacy", () => {
     const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
     const axis = catalog.intimacyAxisIds.values().next().value;
     npc.relations = [{
-      target_character_slug: "other-person",
+      target_character_id: "1111111111111111",
       attitude: 40,
       kind: "romance",
       intimacy: { intimacy_profile_slug: catalog.intimacy[0].id, level: 40, axes: { [axis]: 5 }, layers: { core: axis }, since_chapter: 0 },
@@ -1898,11 +1898,11 @@ describe("story-sim relation intimacy", () => {
 
   it("rejects an unknown axis or a minor", () => {
     const adult = sim.generateNpc(catalog, { seed: 7, age: 18 });
-    adult.relations = [{ target_character_slug: "other-person", attitude: 10, intimacy: { intimacy_profile_slug: catalog.intimacy[0].id, axes: { nope: 5 } } }];
+    adult.relations = [{ target_character_id: "1111111111111111", attitude: 10, intimacy: { intimacy_profile_slug: catalog.intimacy[0].id, axes: { nope: 5 } } }];
     assert.ok(sim.validatePersonState(adult, catalog).errors.some((item) => /未知軸向/.test(item.message)));
 
     const minor = sim.generateNpc(catalog, { seed: 7, age: 17 });
-    minor.relations = [{ target_character_slug: "other-person", attitude: 10, intimacy: { intimacy_profile_slug: catalog.intimacy[0].id } }];
+    minor.relations = [{ target_character_id: "1111111111111111", attitude: 10, intimacy: { intimacy_profile_slug: catalog.intimacy[0].id } }];
     assert.ok(sim.validatePersonState(minor, catalog).errors.some((item) => item.code === "adult-only"));
   });
 });

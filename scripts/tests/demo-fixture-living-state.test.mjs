@@ -44,7 +44,7 @@ describe("antqueen-living-state fixture", () => {
     withFixtureBook("antqueen-living-state", (book) => {
       const rows = snapshot.buildSnapshots(book, { volume: 1, phase: "chapter-end", chapter: 1 });
       const subjects = rows.map((row) => row.subject).sort();
-      assert.deepEqual(subjects, ["character:asakura-yuma", "faction:演劇社", "world:校園"]);
+      assert.deepEqual(subjects, ["character:d14a0345d6a41c15", "faction:演劇社", "world:校園"]);
     });
   });
 });
