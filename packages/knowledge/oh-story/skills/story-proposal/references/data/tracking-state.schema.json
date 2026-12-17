@@ -76,9 +76,49 @@
         "minimum": 1
       },
       "description": "被跳過的章，通常是空號或未寫。"
+    },
+    "manifest": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TrackingState.ManifestEntry"
+      },
+      "description": "這份 checkpoint 提交的條目檔清單與內容 digest。有 manifest 時，只有路徑在清單內且 digest 相符的條目檔才算已提交；沒有 manifest 的舊書才退回 origin 標記。"
     }
   },
   "$defs": {
+    "TrackingState.ManifestEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "kind",
+        "id",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "相對 tracking/ 的條目檔路徑，例如 characters/林晚.json。"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "條目的類別名，例如 tracking-character。"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "條目的穩定識別碼。"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "條目檔內容的 sha256，用來判斷檔案是否已被提交、是否被改動。"
+        }
+      },
+      "description": "checkpoint 對一個條目檔的承諾：路徑、身分與內容 digest。"
+    },
     "TrackingState.Context": {
       "type": "object",
       "additionalProperties": false,

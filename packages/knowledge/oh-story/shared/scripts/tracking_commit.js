@@ -303,11 +303,36 @@ function jsonPayload(document) {
 /**
  * The ledger keeps position and bookkeeping; living state lives in the
  * per-entry files written by writeViews. Omitting the content keys here is
- * what makes those files authoritative.
+ * what makes those files authoritative. `manifest` names the exact entry
+ * files this checkpoint committed, with their digests.
  */
-function ledgerPayload(state) {
+function ledgerPayload(state, manifest) {
   const { characters, foreshadow, timeline, ...rest } = state;
+  if (manifest !== undefined) rest.manifest = manifest;
   return jsonPayload(rest);
+}
+
+function sha256Hex(value) {
+  return crypto.createHash('sha256').update(value).digest('hex');
+}
+
+/**
+ * The entry files a checkpoint commits: one row per living-state JSON view,
+ * with the digest of the exact bytes on disk.
+ */
+function entryManifest(views) {
+  const rows = [];
+  for (const relative of Object.keys(views).sort()) {
+    if (!/^(?:characters|foreshadow|timeline)\/[^/]+\.json$/.test(relative)) continue;
+    const document = JSON.parse(views[relative]);
+    rows.push({
+      path: relative,
+      kind: String(document.kind),
+      id: String(document.id),
+      sha256: sha256Hex(views[relative]),
+    });
+  }
+  return rows;
 }
 
 function exists(filePath) {
@@ -1225,6 +1250,32 @@ function normalizeWordcountRecords(value, lastChapter) {
   return normalized;
 }
 
+function normalizeManifest(value) {
+  if (value === undefined) return undefined;
+  requireCondition(Array.isArray(value), 'tracking state.manifest must be an array');
+  const seen = new Set();
+  return value.map((raw, index) => {
+    const where = `tracking state.manifest[${index}]`;
+    const item = asMapping(raw, where);
+    requireKnownKeys(item, new Set(['path', 'kind', 'id', 'sha256']), where);
+    const relative = cleanText(item.path, `${where}.path`, { maxBytes: 240 });
+    requireCondition(
+      !relative.startsWith('/') && !relative.split('/').includes('..'),
+      `${where}.path must stay inside the tracking directory`
+    );
+    requireCondition(!seen.has(relative), `${where}.path is duplicated: ${relative}`);
+    seen.add(relative);
+    const digest = cleanText(item.sha256, `${where}.sha256`, { maxBytes: 64 });
+    requireCondition(/^[0-9a-f]{64}$/.test(digest), `${where}.sha256 must be a sha256 hex digest`);
+    return {
+      path: relative,
+      kind: cleanText(item.kind, `${where}.kind`, { maxBytes: 64 }),
+      id: cleanText(item.id, `${where}.id`, { maxBytes: 120 }),
+      sha256: digest,
+    };
+  }).sort((left, right) => left.path.localeCompare(right.path));
+}
+
 function normalizeState(document) {
   const root = asMapping(document, 'tracking state');
   requireKnownKeys(
@@ -1232,7 +1283,7 @@ function normalizeState(document) {
     new Set([
       'schema_version', 'book_title', 'last_committed_chapter', 'imported_through_chapter',
       'state_revision', 'context', 'characters', 'foreshadow', 'timeline', 'wordcount_records',
-      'skipped_chapters',
+      'skipped_chapters', 'manifest',
     ]),
     'tracking state'
   );
@@ -1296,6 +1347,8 @@ function normalizeState(document) {
   if (skippedChapters.length) {
     normalized.skipped_chapters = skippedChapters;
   }
+  const manifest = normalizeManifest(root.manifest);
+  if (manifest !== undefined) normalized.manifest = manifest;
   return normalized;
 }
 
@@ -1304,15 +1357,27 @@ function entryNames(dir) {
   return fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
 }
 
-/** Trusted entry file, or null for legacy output that has no origin marker. */
-function readTrustedEntry(dir, name) {
+/**
+ * Trusted entry file, or null. With a manifest digest the exact bytes must
+ * match; without one, only the commit writer's origin marker is trusted.
+ */
+function readTrustedEntry(dir, name, expectedSha256) {
+  let raw;
+  try {
+    raw = fs.readFileSync(path.join(dir, name));
+  } catch (error) {
+    if (error && error.code === 'ENOENT') return null;
+    throw new TrackingError(`unable to read entry ${name}: ${error.message}`);
+  }
+  if (expectedSha256 !== undefined && sha256Hex(raw) !== expectedSha256) return null;
   let entry;
   try {
-    entry = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+    entry = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw));
   } catch (error) {
     throw new TrackingError(`entry ${name} is not valid JSON: ${error.message}`);
   }
-  if (!entry || typeof entry !== 'object' || Array.isArray(entry) || entry.origin !== 'tracking-commit') return null;
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
+  if (expectedSha256 === undefined && entry.origin !== 'tracking-commit') return null;
   if (typeof entry.sections !== 'object' || entry.sections === null) {
     throw new TrackingError(`entry ${name} must carry a sections object`);
   }
@@ -1320,17 +1385,26 @@ function readTrustedEntry(dir, name) {
 }
 
 /**
- * Trusted entry files win over the ledger. Only the commit writer sets
- * origin "tracking-commit"; legacy migration output may hold renderer
- * placeholders such as "无" and is ignored.
+ * Trusted entry files win over the ledger. A checkpoint manifest names the
+ * exact files and digests it committed; without one, only files carrying
+ * origin "tracking-commit" are trusted and legacy migration output is not.
  */
 function overlayEntryFiles(project, document) {
   const tracking = trackingRoot(project);
+  const manifest = Array.isArray(document.manifest)
+    ? new Map(document.manifest
+      .filter((item) => item && typeof item.path === 'string')
+      .map((item) => [item.path, item.sha256]))
+    : null;
+  const trusted = (dir, name, relative) => {
+    if (manifest !== null && !manifest.has(relative)) return null;
+    return readTrustedEntry(dir, name, manifest === null ? undefined : manifest.get(relative));
+  };
 
   const characterDir = charactersDir(tracking);
   const characters = asMapping(document.characters ?? {}, 'tracking state.characters');
   for (const name of entryNames(characterDir)) {
-    const entry = readTrustedEntry(characterDir, name);
+    const entry = trusted(characterDir, name, 'characters/' + name);
     if (entry === null) continue;
     const sections = { ...entry.sections };
     delete sections.header;
@@ -1341,7 +1415,7 @@ function overlayEntryFiles(project, document) {
   const promiseDir = path.join(tracking, 'foreshadow');
   const foreshadow = asMapping(document.foreshadow ?? {}, 'tracking state.foreshadow');
   for (const name of entryNames(promiseDir)) {
-    const entry = readTrustedEntry(promiseDir, name);
+    const entry = trusted(promiseDir, name, 'foreshadow/' + name);
     if (entry === null) continue;
     const sections = entry.sections;
     const identifier = path.basename(name, '.json');
@@ -1360,7 +1434,7 @@ function overlayEntryFiles(project, document) {
   const timelineDir = path.join(tracking, 'timeline');
   const timeline = asMapping(document.timeline ?? {}, 'tracking state.timeline');
   for (const name of entryNames(timelineDir)) {
-    const entry = readTrustedEntry(timelineDir, name);
+    const entry = trusted(timelineDir, name, 'timeline/' + name);
     if (entry === null) continue;
     const sections = entry.sections;
     const identifier = path.basename(name, '.json');
@@ -1967,6 +2041,10 @@ function syncViews(project, { apply = false } = {}) {
   const rows = planViews(tracking, views);
   if (apply) {
     for (const row of rows) writeIfChanged(path.join(tracking, row.path), views[row.path]);
+    // The manifest must describe what is on disk after a successful sync.
+    const payload = ledgerPayload(state, entryManifest(views));
+    const current = exists(statePath(project)) ? fs.readFileSync(statePath(project), 'utf8') : null;
+    if (current !== payload) _hooks.atomicWriteText(statePath(project), payload);
   }
   return {
     apply,
@@ -2080,7 +2158,7 @@ function initializeLocked(project, document, { warningsOut = null } = {}) {
   const softWarnings = [];
   const state = normalizeInitialDocument(document, softWarnings);
   const views = renderViews(state);
-  const statePayload = ledgerPayload(state);
+  const statePayload = ledgerPayload(state, entryManifest(views));
   const archived = archiveRetiredTrackingPaths(tracking);
   for (const sub of ['records', 'characters', 'timeline']) {
     fs.mkdirSync(path.join(tracking, sub), { recursive: true });
@@ -2178,7 +2256,7 @@ function applyTransactionLocked(project, document, { allowGap = false, warningsO
   ]);
   const deltaPayload = renderDelta(transaction.chapter, transaction.title, transaction.delta, coreNames);
   const views = renderViews(nextState);
-  const nextStatePayload = ledgerPayload(nextState);
+  const nextStatePayload = ledgerPayload(nextState, entryManifest(views));
   if (transaction.mode === 'append' && exists(filePath)) {
     requireCondition(
       fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n') === deltaPayload,
