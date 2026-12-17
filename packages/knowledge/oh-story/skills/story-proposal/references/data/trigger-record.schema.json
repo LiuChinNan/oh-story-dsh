@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/trigger-record/v1",
+  "title": "trigger-record",
+  "description": "一筆已定案的觸發記錄：把某一章在某時刻解析出的觸發順序落盤保存。之後的大綱編輯不得重排歷史，所以要重排必須走修訂（revision）。由 story-long-write 的 trigger_log.js 讀寫，檔案是 tracking/records/ch-NNN.triggers.json 的 envelope，records 陣列的每一列就是這個物件。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "chapter",
+    "ordinal",
+    "point",
+    "event_slug"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "kind": {
+      "const": "trigger-record",
+      "description": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "觸發在自己的容器（章節、場景或 beat 的觸發清單）內的穩定 id，與 point 合成記錄鍵，用來在後續解析中認出同一筆歷史。"
+    },
+    "chapter": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "這一列屬於第幾章，章號從 1 起算。"
+    },
+    "ordinal": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "這一列在該章觸發時間線上的定案序號，從 1 起算；既有記錄的序號不再改動，重排只能走 mode=revision。",
+      "default": 1
+    },
+    "point": {
+      "$ref": "#/$defs/TriggerPoint",
+      "description": "這一列發生在時間線上的哪個位置。"
+    },
+    "event_slug": {
+      "type": "string",
+      "minLength": 1,
+      "description": "指向 story-sim event catalog 的事件 id；不是檔案路徑。"
+    },
+    "option_slug": {
+      "type": "string",
+      "minLength": 1,
+      "description": "事件需要選項時，指定要套用的那個選項。"
+    },
+    "cast_slugs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "description": "這次觸發的參與角色 slug，不重複；省略時沿用所在章節的 cast。"
+    },
+    "seed": {
+      "type": "integer",
+      "description": "這次觸發落盤時鎖定的隨機種子，讓重播得到同一結果。"
+    },
+    "recorded_at": {
+      "type": "string",
+      "description": "這一列定案落盤的時間戳（ISO 8601 字串），選填，只作審計。"
+    },
+    "resolved": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/StateDiffRow"
+      },
+      "description": "這次觸發實際造成的狀態變化清單（逐欄位的前值與後值）；省略等同於空清單。"
+    }
+  },
+  "$defs": {
+    "TriggerPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "where"
+      ],
+      "description": "觸發點的座標：先指出掛在哪種位置，需要容器時再帶那個容器的 id。",
+      "properties": {
+        "where": {
+          "type": "string",
+          "enum": [
+            "chapter-enter",
+            "scene-enter",
+            "beat",
+            "scene-leave",
+            "chapter-leave"
+          ],
+          "description": "觸發掛在時間線的哪種位置：進入本章、進入場景、beat 之後、離開場景、離開本章。"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "所指容器的 id（scene-enter 與 scene-leave 是場景 id，beat 是 beat id）；chapter-enter 與 chapter-leave 不需要它。"
+        }
+      },
+      "oneOf": [
+        {
+          "description": "第一種分支：chapter-enter 與 chapter-leave 掛在章的兩端，沒有容器，id 選填。",
+          "properties": {
+            "where": {
+              "enum": [
+                "chapter-enter",
+                "chapter-leave"
+              ]
+            }
+          }
+        },
+        {
+          "description": "第二種分支：scene-enter、beat 與 scene-leave 必須指明所指容器，id 必填（非空由 properties.id 把關）。",
+          "properties": {
+            "where": {
+              "enum": [
+                "scene-enter",
+                "beat",
+                "scene-leave"
+              ]
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      ]
+    },
+    "StateDiffRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "before",
+        "after"
+      ],
+      "description": "一條欄位級的狀態變化：與 sim-core.js 的 diffFrames 輸出同形。",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "被改變的狀態路徑，對齊 tracking_commit 正規化狀態的鍵，例如 characters.某角色.state。"
+        },
+        "before": {
+          "description": "變化前的值，任何 JSON 型別；缺席即為 null。"
+        },
+        "after": {
+          "description": "變化後的值，任何 JSON 型別；缺席即為 null。"
+        }
+      }
+    }
+  }
+}
