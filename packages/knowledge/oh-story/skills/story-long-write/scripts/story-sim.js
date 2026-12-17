@@ -54,6 +54,7 @@ const { bookCatalogDir, loadCatalog, mergeCatalogDocs, mergeCatalogItem, parsePa
 const { clampValue, deriveSettings, diffPerson, effectiveTraits, loadPeople, mergeSettingsIntoPerson, personFromSettings, personGrantFacts, personRank, previewChanges, profileRevision, reconcileBook, replayChanges, resolveSkill, resolveTrait, snapshotPerson, validatePersonDir, validatePersonState } = require('./person-state.js');
 const { SLOTS_PER_VOLUME, acceptSlot, applyPlan, buildBrief, editSlot, formatPlan, monthOrder, newVolumePlan, readPlan, regenPlan, rejectSlot, savePlanChecked, scoreCandidate, seedPlanEvents, validatePlan, writeTarget } = require('./volume-plan.js');
 const { LEGACY_FIELD_NAMES, migrateKeys, migrateLegacyKeys, migratePersonStateShapes, migrateSequenceShapes, migrateVolumePlanShapes } = require('./migration.js');
+const { classifyDocumentPath, registryEntries } = require('./documents.js');
 const { createRng, pick, randInt, shuffle } = require('./story-sim-random.js');
 const { generateNpc } = require('./npc-generator.js');
 const triggerLog = require('./trigger_log.js');
@@ -63,7 +64,6 @@ const triggerLog = require('./trigger_log.js');
 
 /** An item party is a Ref string; only a character or a faction can hold one. */
 
-const MANUSCRIPT_PATH_RE = /(^|\/)(chapters\/[^/]+\.md|manuscript\.md)$/;
 const EFFECT_PREFIXES = new Set(['trait', 'skill', 'relation']);
 // 派系效果鍵：faction:<id>.influence。id 是追蹤條目用的派系鍵（也可與 catalog slug 相同）。
 // 世界觀效果鍵：world:<topic>.<field>。topic 是追蹤條目用的世界觀主題，
@@ -79,18 +79,6 @@ const EFFECT_PREFIXES = new Set(['trait', 'skill', 'relation']);
 // ---------------------------------------------------------------------------
 
 
-/**
- * Classify one document path against the JSON/Markdown boundary:
- * 正文（chapters/*.md、manuscript.md）分類為 ManuscriptDocument，維持
- * Markdown；其餘 .json 是 JSON 文件；其他副檔名未知。
- */
-function classifyDocumentPath(file) {
-  const normalized = String(file).split(path.sep).join('/');
-  if (MANUSCRIPT_PATH_RE.test(normalized)) return 'ManuscriptDocument';
-  if (normalized.endsWith('.json')) return 'JsonDocument';
-  return null;
-}
-
 // ---------------------------------------------------------------------------
 // Seeded random helpers: deterministic NPC generation and volume planning.
 // ---------------------------------------------------------------------------
@@ -103,39 +91,6 @@ function classifyDocumentPath(file) {
 // ---------------------------------------------------------------------------
 
 
-
-/**
- * One registry row per catalog object: type, readable id, display name and an
- * MD5 fingerprint of type:id. The fingerprint is stable under a rename and is
- * used for lookup and collision checks, not as the primary id.
- */
-function registryEntries(catalog) {
-  const groups = [
-    ['trait', catalog.traits],
-    ['skill', catalog.skills],
-    ['faction', catalog.factions],
-    ['place', catalog.places],
-    ['event', catalog.events],
-    ['calendar-event', catalog.calendar],
-    ['decision', catalog.decisions],
-    ['desire', catalog.desires],
-    ['intimacy-profile', catalog.intimacy],
-  ];
-  const entries = [];
-  const byMd5 = new Map();
-  for (const [type, items] of groups) {
-    const names = new Set();
-    for (const item of items) {
-      const md5 = crypto.createHash('md5').update(type + ':' + item.id).digest('hex');
-      if (byMd5.has(md5)) throw new SimError('MD5 衝突：' + byMd5.get(md5) + ' 與 ' + type + ':' + item.id);
-      byMd5.set(md5, type + ':' + item.id);
-      if (names.has(item.name)) throw new SimError(type + ' 名稱重複：' + item.name);
-      names.add(item.name);
-      entries.push({ type, id: item.id, name: item.name, md5 });
-    }
-  }
-  return entries.sort((a, b) => a.type.localeCompare(b.type) || a.id.localeCompare(b.id));
-}
 
 
 function intOption(options, name, fallback) {
