@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, it } from "node:test";
+
+import { withTempBook } from "./helpers/book-fixtures.mjs";
 
 const require = createRequire(import.meta.url);
 const prompt = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js"));
@@ -15,14 +16,7 @@ function write(book, rel, value) {
   writeFileSync(file, JSON.stringify(value, null, 2) + "\n", "utf8");
 }
 
-function withBook(run) {
-  const book = mkdtempSync(join(tmpdir(), "writer-prompt-"));
-  try {
-    run(book);
-  } finally {
-    rmSync(book, { recursive: true, force: true });
-  }
-}
+const withBook = (run) => withTempBook("writer-prompt-timeline", run);
 
 describe("writer prompt timeline anchors", () => {
   it("reads timeline events from entry files when the ledger is a checkpoint", () => withBook((book) => {

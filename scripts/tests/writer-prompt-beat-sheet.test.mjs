@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, it } from "node:test";
 
-import { trackingInitDocument } from "./helpers/book-fixtures.mjs";
+import { withTempBook, trackingInitDocument } from "./helpers/book-fixtures.mjs";
 
 const require = createRequire(import.meta.url);
 const prompt = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/build_writer_prompt.js"));
@@ -18,14 +17,7 @@ function write(book, rel, text) {
   writeFileSync(file, text, "utf8");
 }
 
-function withBook(run) {
-  const book = mkdtempSync(join(tmpdir(), "writer-prompt-beat-sheet-"));
-  try {
-    run(book);
-  } finally {
-    rmSync(book, { recursive: true, force: true });
-  }
-}
+const withBook = (run) => withTempBook("writer-prompt-beat-sheet", run);
 
 const beatMap = {
   schema_version: 1,

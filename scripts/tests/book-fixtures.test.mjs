@@ -15,6 +15,7 @@ import {
   withAdoptableBook,
   withBookFixture,
   withFixtureBook,
+  withTempBook,
 } from "./helpers/book-fixtures.mjs";
 
 const require = createRequire(import.meta.url);
@@ -169,5 +170,17 @@ describe("fixture registry", () => {
 
   it("refuses an unknown fixture name", () => {
     assert.throws(() => fixtureBook("nope"), /unknown story fixture/);
+  });
+});
+
+describe("withTempBook", () => {
+  it("removes the directory after a throw", () => {
+    let captured = null;
+    assert.throws(() => withTempBook("temp-book", (book) => {
+      captured = book;
+      throw new Error("boom");
+    }), /boom/);
+    assert.ok(captured);
+    assert.equal(existsSync(captured), false);
   });
 });

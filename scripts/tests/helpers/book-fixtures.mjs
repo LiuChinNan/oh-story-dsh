@@ -47,6 +47,16 @@ export function withFixtureBook(name, run) {
   }
 }
 
+/** A temp book directory with guaranteed cleanup, on success and on throw. */
+export function withTempBook(prefix, run) {
+  const book = mkdtempSync(join(tmpdir(), `${String(prefix)}-`));
+  try {
+    return run(book);
+  } finally {
+    rmSync(book, { recursive: true, force: true });
+  }
+}
+
 const BOOK_NAME = "蟻后的前夜";
 
 /**
