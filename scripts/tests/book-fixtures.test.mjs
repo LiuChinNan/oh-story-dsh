@@ -1,0 +1,121 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import { basename } from "node:path";
+import { describe, it } from "node:test";
+import { fileURLToPath, URL } from "node:url";
+
+import {
+  BASE_BOOK,
+  readCheckpoint,
+  scenarioEntryPath,
+  withBookFixture,
+} from "./helpers/book-fixtures.mjs";
+
+const require = createRequire(import.meta.url);
+const trackingCommit = require(fileURLToPath(
+  new URL("../../packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js", import.meta.url)
+));
+
+// manifest kind 對應到底账在記憶體中的表。
+const STATE_MAP_BY_KIND = {
+  "tracking-character": "characters",
+  "tracking-promise": "foreshadow",
+  "tracking-event": "timeline",
+};
+
+function manifestRowFor(book, relative) {
+  const row = readCheckpoint(book).manifest.find((item) => item.path === relative);
+  assert.ok(row, `manifest should still list ${relative}`);
+  return row;
+}
+
+function subjectOf(book, relative) {
+  const row = manifestRowFor(book, relative);
+  const stateMap = STATE_MAP_BY_KIND[row.kind];
+  assert.ok(stateMap, `unknown manifest kind ${row.kind}`);
+  // 條目 id 就是檔名去副檔名；同時核對 manifest 登記的 id 一致。
+  const subject = basename(relative, ".json");
+  assert.equal(row.id, subject);
+  return { stateMap, subject };
+}
+
+describe("book fixture kit derived from the demo book", () => {
+  it("checkpoint 場景原樣載入：第十三章與六名角色", async () => {
+    await withBookFixture("checkpoint", (book) => {
+      assert.ok(existsSync(BASE_BOOK));
+      const state = trackingCommit.loadState(book);
+      assert.equal(state.last_committed_chapter, 13);
+      assert.deepEqual(Object.keys(state.characters).sort(), ["男死黨", "淺倉悠真", "白山実咲", "筑波班導", "江戸冴子", "赤城玲奈"].sort());
+      assert.equal(Object.keys(state.characters).length, 6);
+    });
+  });
+
+  it("legacy 場景無 manifest 時拒絕，allowLegacy 依 origin 取回同樣六名角色", async () => {
+    await withBookFixture("legacy", (book) => {
+      assert.equal(readCheckpoint(book).manifest, undefined);
+      assert.throws(() => trackingCommit.loadState(book), /no manifest/);
+      const state = trackingCommit.loadState(book, { allowLegacy: true });
+      assert.equal(Object.keys(state.characters).length, 6);
+      assert.equal(state.last_committed_chapter, 13);
+    });
+  });
+
+  it("tampered 場景一個位元組改動讓該條目被排除，載入仍成功", async () => {
+    await withBookFixture("tampered", (book) => {
+      const target = scenarioEntryPath(book);
+      const { stateMap, subject } = subjectOf(book, target);
+      const state = trackingCommit.loadState(book);
+      assert.equal(state[stateMap][subject], undefined, `${subject} should be dropped from ${stateMap}`);
+      // 其餘同類條目不受影響，證明只有摘要對不上的那一條被排除。
+      const remaining = Object.keys(state[stateMap]);
+      const listed = readCheckpoint(book).manifest
+        .filter((row) => STATE_MAP_BY_KIND[row.kind] === stateMap)
+        .map((row) => row.id);
+      assert.deepEqual(remaining.sort(), listed.filter((id) => id !== subject).sort());
+    });
+  });
+
+  it("missing-entry 場景缺檔不丟錯，該主體缺席", async () => {
+    await withBookFixture("missing-entry", (book) => {
+      const target = scenarioEntryPath(book);
+      const { stateMap, subject } = subjectOf(book, target);
+      const state = trackingCommit.loadState(book);
+      assert.equal(state[stateMap][subject], undefined, `${subject} should be absent from ${stateMap}`);
+    });
+  });
+
+  it("untrusted-extra 場景未被 manifest 登記的角色即使帶 origin 也不被採信", async () => {
+    await withBookFixture("untrusted-extra", (book) => {
+      const state = trackingCommit.loadState(book);
+      assert.equal(state.characters.新角色, undefined);
+      // 原有六名角色不受影響。
+      assert.equal(Object.keys(state.characters).length, 6);
+    });
+  });
+});
+
+describe("withBookFixture 清理暫存目錄", () => {
+  it("回調正常結束後刪除暫存目錄", async () => {
+    let captured = null;
+    await withBookFixture("checkpoint", (book) => {
+      captured = book;
+      assert.ok(existsSync(book));
+    });
+    assert.ok(captured);
+    assert.ok(!existsSync(captured), "temp dir should be removed after the callback returns");
+  });
+
+  it("回拋擲例外時同樣刪除暫存目錄並原樣傳播例外", async () => {
+    let captured = null;
+    await assert.rejects(
+      withBookFixture("checkpoint", (book) => {
+        captured = book;
+        throw new Error("fixture-callback-failed");
+      }),
+      /fixture-callback-failed/
+    );
+    assert.ok(captured);
+    assert.ok(!existsSync(captured), "temp dir should be removed even when the callback throws");
+  });
+});
