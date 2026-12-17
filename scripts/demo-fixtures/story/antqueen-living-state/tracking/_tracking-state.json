@@ -27,37 +27,37 @@
       "id": "淺倉悠真",
       "kind": "tracking-character",
       "path": "characters/淺倉悠真.json",
-      "sha256": "635a3b8aa5856da03d69982be68d37f519c0e08ad546ed360b02860700993576"
+      "md5": "ac53fb6afc4eb6d784a037c668c8a855"
     },
     {
       "id": "白山実咲",
       "kind": "tracking-character",
       "path": "characters/白山実咲.json",
-      "sha256": "a07abecf2e9f34d615a4dce2c6ed67c6bd01a0f2f73f5c675074054b5eb662e1"
+      "md5": "b8da6e3752df1f56cac7a95d0fe7db12"
     },
     {
       "id": "演劇社",
       "kind": "tracking-faction",
       "path": "factions/演劇社.json",
-      "sha256": "bf718c010a5ddf61f0c2175b4138240cd1d1a52fcfc61c77043f5a85feb8e1c6"
+      "md5": "954abf6b79c9cf059edaa3793a337d28"
     },
     {
       "id": "F001",
       "kind": "tracking-promise",
       "path": "foreshadow/F001.json",
-      "sha256": "956fb63ffa9e2da5552c5563a821580269e18b49f9e62f7290f2375ffdf1ab50"
+      "md5": "e6b38848ac684a365b066c3040d814fe"
     },
     {
       "id": "E001",
       "kind": "tracking-event",
       "path": "timeline/E001.json",
-      "sha256": "0b5fad9bbac5e6da2309df9f41673fb846bb58effd36823f5d95835766e3c230"
+      "md5": "f6924048aba9e47fa8da62b9157a307e"
     },
     {
       "id": "校園",
       "kind": "tracking-world",
       "path": "world/校園.json",
-      "sha256": "f56f991892d422ddd3ae710f5ab5d1cde69a87a94b36be84f98561688a3fe45d"
+      "md5": "8c6ec19ef3dc15d2cae47b3817eb8e79"
     }
   ],
   "schema_version": 4,

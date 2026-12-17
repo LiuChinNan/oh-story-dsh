@@ -32,8 +32,8 @@ const refs = {
   "oh-story/proposal/v1": proposalSchema,
 };
 const errorsOf = (schema, value, root = schema) => jsonSchema.validate(schema, value, root, "$", refs);
-const HASH_A = "a".repeat(64);
-const HASH_B = "b".repeat(64);
+const HASH_A = "a".repeat(32);
+const HASH_B = "b".repeat(32);
 const CONCEPT_ID = "0f1e2d3c4b5a6978";
 
 /**
@@ -97,9 +97,9 @@ const proposalItem = (itemId, target, after, itemStatus, rejection) => ({
   item_type: "change",
   parent_item_id: null,
   path_hint: "outline/volume-1.json",
-  before_sha256: HASH_A,
+  before_md5: HASH_A,
   after,
-  after_sha256: HASH_B,
+  after_md5: HASH_B,
   item_status: itemStatus,
   rejection: rejection ?? null,
 });

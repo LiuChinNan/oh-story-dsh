@@ -121,9 +121,9 @@
         "item_type",
         "parent_item_id",
         "path_hint",
-        "before_sha256",
+        "before_md5",
         "after",
-        "after_sha256",
+        "after_md5",
         "item_status",
         "rejection"
       ],
@@ -187,14 +187,14 @@
           ],
           "description": "給人或除錯看的路徑提示，不是身分。"
         },
-        "before_sha256": {
+        "before_md5": {
           "oneOf": [
             {
               "type": "null"
             },
             {
               "type": "string",
-              "pattern": "^[0-9a-f]{64}$"
+              "pattern": "^[0-9a-f]{32}$"
             }
           ],
           "description": "變更前內容的雜湊，若與現況不同就代表有人先改過。"
@@ -202,9 +202,9 @@
         "after": {
           "description": "提案的候選值：字串是原文，物件是結構化段落。"
         },
-        "after_sha256": {
+        "after_md5": {
           "type": "string",
-          "pattern": "^[0-9a-f]{64}$",
+          "pattern": "^[0-9a-f]{32}$",
           "description": "套用變更後內容的雜湊，用來證明提案真的寫入了什麼。"
         },
         "item_status": {

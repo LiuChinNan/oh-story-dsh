@@ -72,10 +72,10 @@ describe("tracking commit views", () => {
     const checkpointPath = join(book, "tracking/_tracking-state.json");
     try {
       copyFixtureBook(book, { book: BOOK });
-      const digest = (text) => createHash("sha256").update(text).digest("hex");
+      const digest = (text) => createHash("md5").update(text).digest("hex");
       const commitDigest = (relative, text) => {
         const checkpoint = JSON.parse(readFileSync(checkpointPath, "utf8"));
-        checkpoint.manifest.find((row) => row.path === relative).sha256 = digest(text);
+        checkpoint.manifest.find((row) => row.path === relative).md5 = digest(text);
         writeFileSync(checkpointPath, JSON.stringify(checkpoint, null, 2) + "\n");
       };
       const state = trackingCommit.loadState(book);

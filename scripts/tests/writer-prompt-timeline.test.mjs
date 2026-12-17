@@ -51,7 +51,7 @@ describe("writer prompt timeline anchors", () => {
         path: "timeline/E001.json",
         kind: "tracking-event",
         id: "E001",
-        sha256: createHash("sha256").update(entryText).digest("hex"),
+        md5: createHash("md5").update(entryText).digest("hex"),
       }],
     });
 

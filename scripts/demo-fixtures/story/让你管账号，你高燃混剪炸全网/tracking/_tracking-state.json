@@ -49,193 +49,193 @@
       "id": "吴伟",
       "kind": "tracking-character",
       "path": "characters/吴伟.json",
-      "sha256": "cdd5d7a9d747b37ceac5a70babfab8c83341c76f32908c2c15a46accfb2f7776"
+      "md5": "3c8ca7f598103e5ce7d7effc33abf099"
     },
     {
       "id": "周薄森",
       "kind": "tracking-character",
       "path": "characters/周薄森.json",
-      "sha256": "d7b8126bb64d16aa39c918e765a054cbe33ffa070a4de830ecf6df99a11c9e17"
+      "md5": "6b4e602e23ba689a09f66779589827e0"
     },
     {
       "id": "张耀祖",
       "kind": "tracking-character",
       "path": "characters/张耀祖.json",
-      "sha256": "e9b7ac97151138df1431ec593d22e24472f6c56dd7903d0ad4032e32586d8bb3"
+      "md5": "c96805ab57080dd20c83b0c3333b000d"
     },
     {
       "id": "江晨",
       "kind": "tracking-character",
       "path": "characters/江晨.json",
-      "sha256": "6d271c4aba8145f74f212b7731d89689907e177d89384678b2ac20cbb64939b7"
+      "md5": "ac153b5b08521bef251055c6e5cb3701"
     },
     {
       "id": "钟嘉嘉",
       "kind": "tracking-character",
       "path": "characters/钟嘉嘉.json",
-      "sha256": "ce2c09e6e5de832bb69aebc37bcd488c3a57b2756f7b560170f5bfb834231910"
+      "md5": "67efbda2da1ab77596d7b420385ada90"
     },
     {
       "id": "F003",
       "kind": "tracking-promise",
       "path": "foreshadow/F003.json",
-      "sha256": "4c3a9e89df1698a7a1b4cd9b7921c41072701f98622e03b9b79241bf7710623a"
+      "md5": "167f523868f7c8e8c2aed1cee44d0973"
     },
     {
       "id": "F014",
       "kind": "tracking-promise",
       "path": "foreshadow/F014.json",
-      "sha256": "fe87dc337106de55f463c24135b42b83561c29e603b8b92898816684ff7e07c1"
+      "md5": "a9f66aec69a103adf903afadc52c0ac9"
     },
     {
       "id": "F016",
       "kind": "tracking-promise",
       "path": "foreshadow/F016.json",
-      "sha256": "904e6bc8cddec7ca9bdbd7effe08f2b6ac8a2876d3a4b29438f8cab5fff94c88"
+      "md5": "ab8014e0dd027363e37722d362d19d18"
     },
     {
       "id": "F019",
       "kind": "tracking-promise",
       "path": "foreshadow/F019.json",
-      "sha256": "90c6fb8f48b73ecfce827b3e020ca4647d76692cd424126b8044e5a226eda329"
+      "md5": "25553e21384276fa1a51e3b34d2cecd8"
     },
     {
       "id": "F021",
       "kind": "tracking-promise",
       "path": "foreshadow/F021.json",
-      "sha256": "01457f4521826e2bcc7d6dd2a7c990618b263cf0536203bd3bb976c9d74f0789"
+      "md5": "c4ea8717fbfc8786397fe779b58d2e3a"
     },
     {
       "id": "F023",
       "kind": "tracking-promise",
       "path": "foreshadow/F023.json",
-      "sha256": "ba1c1e321614abad94cf115bd05d1a201a3000f62c5b741371a634a93ff573a5"
+      "md5": "fd6c1db2f0297f262a00490d0eb374a5"
     },
     {
       "id": "F024",
       "kind": "tracking-promise",
       "path": "foreshadow/F024.json",
-      "sha256": "341999b210a19e6d8b769d2166a12ea751fc7513a1a6fb4f20d54a23a3576e0f"
+      "md5": "72f603def50299c355f9539134875269"
     },
     {
       "id": "F027",
       "kind": "tracking-promise",
       "path": "foreshadow/F027.json",
-      "sha256": "393b7eb64646aa6fe1c48c70f1f222a8940a43d27ab7fdd6f7b3b4515e09335f"
+      "md5": "f730714cb5a0f7f6ee197fcf5a78cefe"
     },
     {
       "id": "F028",
       "kind": "tracking-promise",
       "path": "foreshadow/F028.json",
-      "sha256": "7cb86cb832d0f5956fe1fd6357cda1363e520aad6c42df1c8eb7a62d99c06cf3"
+      "md5": "bee4ac0474d923ecc2e385b4a790669e"
     },
     {
       "id": "F049",
       "kind": "tracking-promise",
       "path": "foreshadow/F049.json",
-      "sha256": "469b5856ecadad8c6f6349d5fd67b1e79a297493db6bc95482a0d5135ba0f729"
+      "md5": "2fc8208c71f1ee96550281dac77556f3"
     },
     {
       "id": "F050",
       "kind": "tracking-promise",
       "path": "foreshadow/F050.json",
-      "sha256": "0d7357fba13860ec61f54a308aff5a6616153c57f0e3e6829283403ba57762a0"
+      "md5": "eb78b7a2f1f44fe3738162c7efa44c04"
     },
     {
       "id": "F054",
       "kind": "tracking-promise",
       "path": "foreshadow/F054.json",
-      "sha256": "188e2d34cbb2c030ba0f9bf8d2ac007329244a2943818d42feb058b56f5085c6"
+      "md5": "0b121c45bdd8bdf762e16a3ae32c2e4a"
     },
     {
       "id": "F055",
       "kind": "tracking-promise",
       "path": "foreshadow/F055.json",
-      "sha256": "5bbb3bc8c54fcaad30d8752f5e783151ec7bde153883c314401781251d47fc9c"
+      "md5": "ab56affc20115a777e400d0f36b136ca"
     },
     {
       "id": "F056",
       "kind": "tracking-promise",
       "path": "foreshadow/F056.json",
-      "sha256": "d080b61061c215b045506bf872ff7ea8d430f923257e353fc23a14c4e9d14f14"
+      "md5": "4cd29f97792c496de4213a123ca33daa"
     },
     {
       "id": "E001",
       "kind": "tracking-event",
       "path": "timeline/E001.json",
-      "sha256": "18d5d9fd5376d8b7996ced54e757410971d343b3136ba922c28e560a6fda200f"
+      "md5": "1038bd34bbc42aa6b44940f5f73e8f31"
     },
     {
       "id": "E002",
       "kind": "tracking-event",
       "path": "timeline/E002.json",
-      "sha256": "a67a73e406c3531fea59661e71b2776c3c28fadd2af1861700a64c2c7f3dc000"
+      "md5": "c6c15e2ddb523f559d02b7d03f92609a"
     },
     {
       "id": "E003",
       "kind": "tracking-event",
       "path": "timeline/E003.json",
-      "sha256": "ecfb10e350b138374021ffb1bc9506ca2c277df48ff8a66e0102a24ae4d7f43f"
+      "md5": "a17c6a6963a709165dcb1f6207eff75e"
     },
     {
       "id": "E004",
       "kind": "tracking-event",
       "path": "timeline/E004.json",
-      "sha256": "f5498e9dae3cdd3a27e9ab79d9f10aa05643b1aaab3e604c806d65b2c2c9dc78"
+      "md5": "de88cf581cd17d5b2164e76e8e4e19ba"
     },
     {
       "id": "E005",
       "kind": "tracking-event",
       "path": "timeline/E005.json",
-      "sha256": "1ebcc0446a6238ecdc9ca67fa2e43fb23463e26050ee6172afdf13a35030b0fd"
+      "md5": "26f0fa3684a6beab0584728460dc39bc"
     },
     {
       "id": "E006",
       "kind": "tracking-event",
       "path": "timeline/E006.json",
-      "sha256": "fb823ada70ddb4863ecc42e7b48ae4a04ffadeac46f19c6454c6da5f83bc4e36"
+      "md5": "3527c2dd5cff48235382116b4945d214"
     },
     {
       "id": "E007",
       "kind": "tracking-event",
       "path": "timeline/E007.json",
-      "sha256": "9c3cc5f91e63d808a8a63b1652e87ca0fd4f271c112e675a788b34e32d4cf182"
+      "md5": "ed9e6672540bca5511a74bd7b4029a1c"
     },
     {
       "id": "E008",
       "kind": "tracking-event",
       "path": "timeline/E008.json",
-      "sha256": "5fabee363b6c9523400a420afa50048032cbb0f070ecae7373a3240122471e19"
+      "md5": "868cd1e97abf1de2d9b58abb39fefe35"
     },
     {
       "id": "E009",
       "kind": "tracking-event",
       "path": "timeline/E009.json",
-      "sha256": "289489c2bee83a71576c01c712bd4f12d7e7ff694b06dc088399d32b02626657"
+      "md5": "827fed0bfac89467267d247b6e30ffa3"
     },
     {
       "id": "E010",
       "kind": "tracking-event",
       "path": "timeline/E010.json",
-      "sha256": "50b3dcba0350bd12817712f18df3dd841f2daf87fddc40e7ecdd2f4c97995147"
+      "md5": "68ce7ff88342b215d6e7925b98e49a3a"
     },
     {
       "id": "E011",
       "kind": "tracking-event",
       "path": "timeline/E011.json",
-      "sha256": "5f534774dd2675bd3d603a9f72e241f0cb4728639a4742b84c6e080a8178a9b3"
+      "md5": "42ec6571cc04d85df76ea53b6458f8de"
     },
     {
       "id": "E012",
       "kind": "tracking-event",
       "path": "timeline/E012.json",
-      "sha256": "30868e83289f04230a8a053477f80b587e23f477ccdc4eabaf6a33bb7fb2ef5f"
+      "md5": "6120e0d77794928ecf2525ddced28989"
     },
     {
       "id": "E013",
       "kind": "tracking-event",
       "path": "timeline/E013.json",
-      "sha256": "ef1e9fe2528c69bafa0d2341d316378da52f3a67244575c5e91dbc98ede0774e"
+      "md5": "5c94e1ca5e3d81593b0180cd48c9c30f"
     }
   ],
   "schema_version": 4,

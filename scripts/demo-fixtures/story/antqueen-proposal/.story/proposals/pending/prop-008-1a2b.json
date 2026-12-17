@@ -12,29 +12,40 @@
   "items": [
     {
       "item_id": "i1",
-      "target": { "kind": "character", "id": "d14a0345d6a41c15" },
+      "target": {
+        "kind": "character",
+        "id": "d14a0345d6a41c15"
+      },
       "section": "sections.history",
       "op": "replace",
       "item_type": "change",
       "parent_item_id": null,
       "path_hint": "tracking/personal/淺倉悠真.json",
-      "before_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "after": { "chapter": 8, "note": "她收下便當，兩個人在走廊站起來。" },
-      "after_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "before_md5": null,
+      "after": {
+        "chapter": 8,
+        "note": "她收下便當，兩個人在走廊站起來。"
+      },
+      "after_md5": "09755587dd106aa1cedfed5dfb3a17c3",
       "item_status": "accepted",
       "rejection": null
     },
     {
       "item_id": "i2",
-      "target": { "kind": "chapter-card", "id": null },
+      "target": {
+        "kind": "chapter-card",
+        "id": null
+      },
       "section": "sections.beats",
       "op": "replace",
       "item_type": "change",
       "parent_item_id": null,
       "path_hint": "outline/chapter-008.json",
-      "before_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-      "after": { "summary": "多加一個走廊撿紙袋的節拍。" },
-      "after_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "before_md5": null,
+      "after": {
+        "summary": "多加一個走廊撿紙袋的節拍。"
+      },
+      "after_md5": "6862a24d25ba52b42a33c93916de045e",
       "item_status": "rejected",
       "rejection": {
         "reason": "走廊撿紙袋的節拍與前一章重複",

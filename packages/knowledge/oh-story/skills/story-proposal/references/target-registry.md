@@ -138,6 +138,6 @@ Item：`pending`、`accepted`、`rejected`。
 - 不支援物化：`chapter`（正文是 prose）、`tracking.*`（主帳只由 `tracking_commit.js` 寫）、`plot-event`（事件是卷綱的段落，透過 `volume-outline` 物化）、外部產物（`cover`、`export.epub`、`illustration`、`book`、`rules.project`）。
 
 ## 八、JSON 慣例
-- 持久化欄位用 snake_case：`schema_version`、`item_id`、`after_sha256`、`created_at`。這與 `tracking/_tracking-state.json` 一致；`story-sim` 的 camelCase 是既有例外。
+- 持久化欄位用 snake_case：`schema_version`、`item_id`、`after_md5`、`created_at`。這與 `tracking/_tracking-state.json` 一致；`story-sim` 的 camelCase 是既有例外。
 - CLI 的 `--json` 輸出用 `{ "schema": "story-proposal/v1", ... }` 封套。
 - 提案紀錄的 JSON Schema 在 `references/data/proposal.schema.json`（`$id: story-proposal/v1`，`additionalProperties: false`）。

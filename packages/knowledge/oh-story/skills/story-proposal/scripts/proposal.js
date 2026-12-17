@@ -188,13 +188,13 @@ const KIND_SECTIONS = Object.fromEntries(Object.keys(TARGETS)
 // Ledger storage.
 // ---------------------------------------------------------------------------
 
-function sha256(text) {
-  return crypto.createHash('sha256').update(text, 'utf8').digest('hex');
+function md5(text) {
+  return crypto.createHash('md5').update(text, 'utf8').digest('hex');
 }
 
 /** A string hashes as its own text; any other JSON value hashes canonically. */
 function contentHash(value) {
-  return sha256(typeof value === 'string' ? value : canonical(value));
+  return md5(typeof value === 'string' ? value : canonical(value));
 }
 
 function requireBook(book) {
@@ -366,11 +366,11 @@ function createProposal(book, input = {}) {
       }
     }
     const before = resolved.writePath !== null && fs.existsSync(resolved.writePath)
-      ? sha256(fs.readFileSync(resolved.writePath, 'utf8'))
+      ? md5(fs.readFileSync(resolved.writePath, 'utf8'))
       : null;
     const afterSha = contentHash(raw.after);
     const duplicate = rejected.find(({ item }) => formatTarget(item.target) === formatTarget(target)
-      && item.after_sha256 === afterSha);
+      && item.after_md5 === afterSha);
     if (duplicate) {
       throw new ProposalError('已否決的提案不要重提：' + formatTarget(target)
         + '（' + duplicate.record.id + '：' + (duplicate.item.rejection?.reason || '') + '）');
@@ -398,9 +398,9 @@ function createProposal(book, input = {}) {
       item_type: raw.item_type || 'change',
       parent_item_id: raw.parent_item_id === undefined ? null : raw.parent_item_id,
       path_hint: resolved.writeRelative,
-      before_sha256: before,
+      before_md5: before,
       after: raw.after,
-      after_sha256: afterSha,
+      after_md5: afterSha,
       item_status: 'pending',
       rejection: null,
       override,
@@ -556,8 +556,8 @@ function acceptProposal(book, id, options = {}) {
     const target = resolved.writePath;
     const exists = fs.existsSync(target);
     if (exists && !isFile(target)) throw new ProposalError('目標不是檔案：' + resolved.writeRelative);
-    const current = exists ? sha256(fs.readFileSync(target, 'utf8')) : null;
-    if (current !== item.before_sha256) {
+    const current = exists ? md5(fs.readFileSync(target, 'utf8')) : null;
+    if (current !== item.before_md5) {
       throw new ProposalError('目標已被修改，提案衝突：' + resolved.writeRelative + '（請重新建立提案）');
     }
     return { item, external: false, resolved, target, exists };
@@ -1075,14 +1075,14 @@ function adoptProposal(book, id, { items, transaction, beatMap, deviation } = {}
   if (journal.chapter !== chapter) throw new ProposalError('adopt journal 的章號與提案不同：' + journalFile);
 
   // 1. Prose. A journal entry with the same hash means a previous run wrote it.
-  const current = isFile(plan.target) ? sha256(fs.readFileSync(plan.target, 'utf8')) : null;
-  const proseSha = sha256(plan.item.after);
-  const proseDone = isObject(journal.prose) && current === journal.prose.sha256;
+  const current = isFile(plan.target) ? md5(fs.readFileSync(plan.target, 'utf8')) : null;
+  const proseSha = md5(plan.item.after);
+  const proseDone = isObject(journal.prose) && current === journal.prose.md5;
   if (!proseDone) {
-    if (current !== plan.item.before_sha256) {
+    if (current !== plan.item.before_md5) {
       throw new ProposalError('正文已被修改，adopt 衝突：' + plan.resolved.writeRelative + '（請重新建立提案）');
     }
-    journal.prose = { path: plan.resolved.writeRelative, sha256: proseSha, at: new Date().toISOString() };
+    journal.prose = { path: plan.resolved.writeRelative, md5: proseSha, at: new Date().toISOString() };
     writeAdoptJournal(journalFile, journal);
     const backup = current === null ? null : fsSafe.backupDir(root, BACKUP_DIR);
     if (backup !== null) fsSafe.backupTarget(backup, plan.resolved.writeRelative, plan.target);

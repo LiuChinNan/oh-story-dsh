@@ -144409,7 +144409,7 @@
             {
               "class": "description",
               "type": null,
-              "text": "手改派生视图默认 exit 0 报 `drift_warnings`（微调已提交正文后跑 `draft` 即自动生 `mode=revision`，仅覆盖已有草稿加 `--force`，再 commit 消 `body_sha256` 漂移），`--strict` exit 2。遇 `chapter delta N already exists` 删手写记录重跑。"
+              "text": "手改派生视图默认 exit 0 报 `drift_warnings`（微调已提交正文后跑 `draft` 即自动生 `mode=revision`，仅覆盖已有草稿加 `--force`，再 commit 消 `body_md5` 漂移），`--strict` exit 2。遇 `chapter delta N already exists` 删手写记录重跑。"
             },
             {
               "class": "template",
@@ -144828,7 +144828,7 @@
             {
               "class": "template",
               "type": null,
-              "text": "`--json` 的輸出是 `{ \"schema\": \"story-proposal/v1\", ... }` 封套：`create`／`accept`／`reject` 帶 `proposal`，`list` 帶 `proposals`，`show` 帶 `proposal`，`context` 帶 `context`，`nodes` 帶 `nodes`，`retry` 帶 `retry`。輸入與輸出都經 `scripts/json-schema.js` 對 `references/data/*.schema.json` 驗證；失敗即非零退出，不寫檔。持久化欄位用 snake_case（`schema_version`、`item_id`、`before_sha256`），與 `tracking/_tracking-state.json` 一致；`story-sim` 的 camelCase 是既有例外。"
+              "text": "`--json` 的輸出是 `{ \"schema\": \"story-proposal/v1\", ... }` 封套：`create`／`accept`／`reject` 帶 `proposal`，`list` 帶 `proposals`，`show` 帶 `proposal`，`context` 帶 `context`，`nodes` 帶 `nodes`，`retry` 帶 `retry`。輸入與輸出都經 `scripts/json-schema.js` 對 `references/data/*.schema.json` 驗證；失敗即非零退出，不寫檔。持久化欄位用 snake_case（`schema_version`、`item_id`、`before_md5`），與 `tracking/_tracking-state.json` 一致；`story-sim` 的 camelCase 是既有例外。"
             }
           ]
         },
@@ -145679,7 +145679,7 @@
             {
               "class": "description",
               "type": null,
-              "text": "持久化欄位用 snake_case：`schema_version`、`item_id`、`after_sha256`、`created_at`。這與 `tracking/_tracking-state.json` 一致；`story-sim` 的 camelCase 是既有例外。"
+              "text": "持久化欄位用 snake_case：`schema_version`、`item_id`、`after_md5`、`created_at`。這與 `tracking/_tracking-state.json` 一致；`story-sim` 的 camelCase 是既有例外。"
             },
             {
               "class": "template",

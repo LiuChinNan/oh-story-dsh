@@ -42,7 +42,7 @@ describe("tracking checkpoint schema", () => {
   it("passes a checkpoint that carries the entry manifest", () => {
     const document = positionOnly();
     document.manifest = [{
-      path: "characters/林晚.json", kind: "tracking-character", id: "林晚", sha256: "a".repeat(64)
+      path: "characters/林晚.json", kind: "tracking-character", id: "林晚", md5: "a".repeat(32)
     }];
     assert.deepEqual(check(document), []);
   });

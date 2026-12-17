@@ -45,7 +45,7 @@ describe("tracking checkpoint manifest", () => {
       const bytes = readFileSync(join(book, "tracking", row.path));
       assert.equal(row.kind, "tracking-character");
       assert.equal(row.id, "林晚");
-      assert.equal(row.sha256, createHash("sha256").update(bytes).digest("hex"));
+      assert.equal(row.md5, createHash("md5").update(bytes).digest("hex"));
     }
     assert.equal(checkpoint.characters, undefined);
     assert.deepEqual(trackingCommit.loadState(book).characters.林晚.beliefs, ["知道 A"]);

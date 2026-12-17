@@ -73,7 +73,7 @@ describe("story-sim faction effects hand off a patch", () => {
     const factionBefore = readFileSync(factionFile(book), "utf8");
     const digestBefore = trackingCommit
       .loadState(book)
-      .manifest.find((row) => row.path === "factions/演劇社.json").sha256;
+      .manifest.find((row) => row.path === "factions/演劇社.json").md5;
 
     const applied = runSim(["plan", "apply", "--file", planFile, "--states", statesDir], book);
     assert.equal(applied.status, 0, applied.stdout + applied.stderr);
@@ -86,7 +86,7 @@ describe("story-sim faction effects hand off a patch", () => {
     // 但派系活狀態只有 patch：條目檔與 checkpoint manifest 的摘要必須原封不動。
     assert.equal(readFileSync(factionFile(book), "utf8"), factionBefore);
     const after = trackingCommit.loadState(book);
-    const digestAfter = after.manifest.find((row) => row.path === "factions/演劇社.json").sha256;
+    const digestAfter = after.manifest.find((row) => row.path === "factions/演劇社.json").md5;
     assert.equal(digestAfter, digestBefore);
     assert.equal(after.factions["演劇社"].influence, 20, "influence 仍是被套用前的 20：story-sim 不寫 tracking");
 

@@ -321,8 +321,8 @@ function ledgerPayload(state, manifest) {
   return jsonPayload(rest);
 }
 
-function sha256Hex(value) {
-  return crypto.createHash('sha256').update(value).digest('hex');
+function md5Hex(value) {
+  return crypto.createHash('md5').update(value).digest('hex');
 }
 
 /**
@@ -338,7 +338,7 @@ function entryManifest(views) {
       path: relative,
       kind: String(document.kind),
       id: String(document.id),
-      sha256: sha256Hex(views[relative]),
+      md5: md5Hex(views[relative]),
     });
   }
   return rows;
@@ -1351,7 +1351,7 @@ function normalizeManifest(value) {
   return value.map((raw, index) => {
     const where = `tracking state.manifest[${index}]`;
     const item = asMapping(raw, where);
-    requireKnownKeys(item, new Set(['path', 'kind', 'id', 'sha256']), where);
+    requireKnownKeys(item, new Set(['path', 'kind', 'id', 'md5']), where);
     const relative = cleanText(item.path, `${where}.path`, { maxBytes: 240 });
     requireCondition(
       !relative.startsWith('/') && !relative.split('/').includes('..'),
@@ -1359,13 +1359,13 @@ function normalizeManifest(value) {
     );
     requireCondition(!seen.has(relative), `${where}.path is duplicated: ${relative}`);
     seen.add(relative);
-    const digest = cleanText(item.sha256, `${where}.sha256`, { maxBytes: 64 });
-    requireCondition(/^[0-9a-f]{64}$/.test(digest), `${where}.sha256 must be a sha256 hex digest`);
+    const digest = cleanText(item.md5, `${where}.md5`, { maxBytes: 64 });
+    requireCondition(/^[0-9a-f]{32}$/.test(digest), `${where}.md5 must be a md5 hex digest`);
     return {
       path: relative,
       kind: cleanText(item.kind, `${where}.kind`, { maxBytes: 64 }),
       id: cleanText(item.id, `${where}.id`, { maxBytes: 120 }),
-      sha256: digest,
+      md5: digest,
     };
   }).sort((left, right) => left.path.localeCompare(right.path));
 }
@@ -1459,7 +1459,7 @@ function entryNames(dir) {
  * Trusted entry file, or null. With a manifest digest the exact bytes must
  * match; without one, only the commit writer's origin marker is trusted.
  */
-function readTrustedEntry(dir, name, expectedSha256) {
+function readTrustedEntry(dir, name, expectedMd5) {
   let raw;
   try {
     raw = fs.readFileSync(path.join(dir, name));
@@ -1467,7 +1467,7 @@ function readTrustedEntry(dir, name, expectedSha256) {
     if (error && error.code === 'ENOENT') return null;
     throw new TrackingError(`unable to read entry ${name}: ${error.message}`);
   }
-  if (expectedSha256 !== undefined && sha256Hex(raw) !== expectedSha256) return null;
+  if (expectedMd5 !== undefined && md5Hex(raw) !== expectedMd5) return null;
   let entry;
   try {
     entry = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw));
@@ -1475,7 +1475,7 @@ function readTrustedEntry(dir, name, expectedSha256) {
     throw new TrackingError(`entry ${name} is not valid JSON: ${error.message}`);
   }
   if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
-  if (expectedSha256 === undefined && entry.origin !== 'tracking-commit') return null;
+  if (expectedMd5 === undefined && entry.origin !== 'tracking-commit') return null;
   if (typeof entry.sections !== 'object' || entry.sections === null) {
     throw new TrackingError(`entry ${name} must carry a sections object`);
   }
@@ -1492,7 +1492,7 @@ function overlayEntryFiles(project, document, { allowLegacy = false } = {}) {
   const manifest = Array.isArray(document.manifest)
     ? new Map(document.manifest
       .filter((item) => item && typeof item.path === 'string')
-      .map((item) => [item.path, item.sha256]))
+      .map((item) => [item.path, item.md5]))
     : null;
   if (manifest === null && !allowLegacy) {
     throw new TrackingError(
@@ -2443,7 +2443,7 @@ function checkEntryManifest(project, state, driftWarnings) {
   if (!Array.isArray(state.manifest)) return;
   const tracking = trackingRoot(project);
   const layout = trackingLayout(project);
-  const expected = new Map(state.manifest.map((row) => [row.path, row.sha256]));
+  const expected = new Map(state.manifest.map((row) => [row.path, row.md5]));
   const seen = new Set();
   const groups = [
     [charactersDir(tracking), 'characters/'],
@@ -2468,7 +2468,7 @@ function checkEntryManifest(project, state, driftWarnings) {
       }
       let digest;
       try {
-        digest = sha256Hex(fs.readFileSync(path.join(tracking, relative)));
+        digest = md5Hex(fs.readFileSync(path.join(tracking, relative)));
       } catch {
         continue;
       }
@@ -2653,7 +2653,7 @@ function checkProject(project, { strict = false, warningsOut = null, driftWarnin
       .sort((a, b) => a - b);
     for (const chapter of recordedChapters) {
       const record = state.wordcount_records[String(chapter)];
-      if (!record || typeof record.body_sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(record.body_sha256)) {
+      if (!record || typeof record.body_md5 !== 'string' || !/^[0-9a-f]{32}$/.test(record.body_md5)) {
         continue;
       }
       let bodyPath = null;
@@ -2665,22 +2665,22 @@ function checkProject(project, { strict = false, warningsOut = null, driftWarnin
       if (!bodyPath || !exists(bodyPath)) continue;
       let currentSha = null;
       try {
-        currentSha = crypto.createHash('sha256').update(fs.readFileSync(bodyPath)).digest('hex');
+        currentSha = crypto.createHash('md5').update(fs.readFileSync(bodyPath)).digest('hex');
       } catch {
         continue;
       }
-      if (currentSha !== record.body_sha256) {
+      if (currentSha !== record.body_md5) {
         const relFile = trackingLayout(project).rel(bodyPath);
         const message =
-          `第${chapter}章正文（${path.basename(bodyPath)}）的 body_sha256 与已提交追踪记录不一致` +
-          `（记录 ${record.body_sha256.slice(0, 12)}…，现为 ${currentSha.slice(0, 12)}…；` +
+          `第${chapter}章正文（${path.basename(bodyPath)}）的 body_md5 与已提交追踪记录不一致` +
+          `（记录 ${record.body_md5.slice(0, 12)}…，现为 ${currentSha.slice(0, 12)}…；` +
           '提交后正文被修改，请用 storyctl.js chapter commit 以 mode=revision 重新计数并同步追踪）';
         driftWarnings.push({
-          type: 'body_sha256_drift',
+          type: 'body_md5_drift',
           chapter,
           file: relFile,
-          recorded_sha256: record.body_sha256,
-          current_sha256: currentSha,
+          recorded_md5: record.body_md5,
+          current_md5: currentSha,
           message,
           prompt: `请核对第${chapter}章正文改动并运行 storyctl.js chapter commit（mode=revision）重新计数并同步追踪。`,
         });

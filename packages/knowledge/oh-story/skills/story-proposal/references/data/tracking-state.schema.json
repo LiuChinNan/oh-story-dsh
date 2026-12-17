@@ -72,7 +72,7 @@
         "path",
         "kind",
         "id",
-        "sha256"
+        "md5"
       ],
       "properties": {
         "path": {
@@ -90,10 +90,10 @@
           "minLength": 1,
           "description": "條目的穩定識別碼。"
         },
-        "sha256": {
+        "md5": {
           "type": "string",
-          "pattern": "^[0-9a-f]{64}$",
-          "description": "條目檔內容的 sha256，用來判斷檔案是否已被提交、是否被改動。"
+          "pattern": "^[0-9a-f]{32}$",
+          "description": "條目檔內容的 MD5，用來判斷檔案是否已被提交、是否被改動。"
         }
       },
       "description": "checkpoint 對一個條目檔的承諾：路徑、身分與內容 digest。"

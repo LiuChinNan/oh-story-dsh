@@ -71,6 +71,7 @@ oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh
 ## 資料與介面契約
 
 - 書內產物只有章節正文是 Markdown；其餘一律 JSON。新功能不得再新增 Markdown 書內格式。
+- 內容摘要一律用 MD5（32 位十六進位）：checkpoint manifest、提案 `before_md5`／`after_md5`、字數紀錄與 adopt journal 的欄位同名為 `md5`。不保留 SHA-256 相容；MD5 只用來偵測手改，不作竄改偵測。
 - envelope、命名、候選／接受／否決帳本、成人向模板、共用資產、skill I/O 與驗證工具的完整契約見 [`docs/DATA-CONTRACT.md`](docs/DATA-CONTRACT.md)。
 
 

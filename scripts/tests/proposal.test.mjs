@@ -99,8 +99,8 @@ describe("target resolution", () => {
   }));
 });
 
-function sha256(text) {
-  return createHash("sha256").update(text, "utf8").digest("hex");
+function md5(text) {
+  return createHash("md5").update(text, "utf8").digest("hex");
 }
 
 describe("proposal creation", () => {
@@ -118,8 +118,8 @@ describe("proposal creation", () => {
     assert.equal(record.proposal_status, "pending");
     assert.equal(record.items.length, 2);
     assert.deepEqual(record.items[0].target, { kind: "character", id: "林晚" });
-    assert.equal(record.items[0].before_sha256, sha256("舊內容\n"));
-    assert.equal(record.items[1].before_sha256, null);
+    assert.equal(record.items[0].before_md5, md5("舊內容\n"));
+    assert.equal(record.items[1].before_md5, null);
     assert.equal(record.items[1].path_hint, "settings/world/金手指.json");
     assert.ok(existsSync(join(book, ".story/proposals/pending", record.id + ".json")));
 

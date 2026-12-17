@@ -52,7 +52,7 @@ function bookLayout(project) {
 function hasStoryDirs(root) {
   return BOOK_DIR_NAMES.some((name) => _isDir(path.join(root, name)));
 }
-const _RECORD_FIELDS = new Set(['metric', 'target', 'actual', 'status', 'resolution', 'body_sha256']);
+const _RECORD_FIELDS = new Set(['metric', 'target', 'actual', 'status', 'resolution', 'body_md5']);
 
 class WordcountError extends Error {
   constructor(message) {
@@ -637,7 +637,7 @@ function buildProjectWordcountRecord(project, chapter, { resolution, authorRange
     actual: result.actual,
     status: result.status,
     resolution,
-    body_sha256: crypto.createHash('sha256').update(rawBytes).digest('hex'),
+    body_md5: crypto.createHash('md5').update(rawBytes).digest('hex'),
   };
   if (author !== null) {
     record.author_range = { ...author };
@@ -668,15 +668,15 @@ function normalizeWordcountRecord(value) {
   requireCondition(RESOLUTIONS.has(resolution), 'wordcount resolution is unsupported');
   const inUserBand = expected.status === 'internal_pass' || expected.status === 'borderline';
   requireCondition((resolution === 'within_user_band') === inUserBand, 'wordcount resolution does not match status');
-  const digest = value.body_sha256;
-  requireCondition(typeof digest === 'string' && /^[0-9a-f]{64}$/.test(digest), 'body_sha256 is invalid');
+  const digest = value.body_md5;
+  requireCondition(typeof digest === 'string' && /^[0-9a-f]{32}$/.test(digest), 'body_md5 is invalid');
   const out = {
     metric: value.metric,
     target: value.target,
     actual: value.actual,
     status: value.status,
     resolution: value.resolution,
-    body_sha256: value.body_sha256,
+    body_md5: value.body_md5,
   };
   if (Object.prototype.hasOwnProperty.call(value, 'author_range')) {
     out.author_range = value.author_range === null ? null : { ...author };
@@ -697,7 +697,7 @@ function wordcountRecordDrift(project, chapter, value) {
     throw new WordcountError(`unable to read chapter files: ${err.message}`);
   }
   const drift = [];
-  if (crypto.createHash('sha256').update(bodyBytes).digest('hex') !== record.body_sha256) {
+  if (crypto.createHash('md5').update(bodyBytes).digest('hex') !== record.body_md5) {
     drift.push('正文');
   }
   if (targetFromOutline(outline) !== record.target) {

@@ -754,7 +754,7 @@ function validateState(value, { store }) {
     );
     const digest = cleanText(mapping.digest, `state.applied_transactions.${transactionId}.digest`, { maxBytes: 64 });
     requireCondition(
-      /^[0-9a-f]{64}$/.test(digest),
+      /^[0-9a-f]{32}$/.test(digest),
       `state.applied_transactions.${transactionId}.digest is invalid`
     );
     const itemIds = cleanIdList(mapping.item_ids, `state.applied_transactions.${transactionId}.item_ids`);
@@ -944,7 +944,7 @@ function transactionStoreKind(transaction) {
 
 function transactionDigest(transaction) {
   const canonical = JSON.stringify(sortKeysDeep(transaction));
-  return crypto.createHash('sha256').update(canonical, 'utf8').digest('hex');
+  return crypto.createHash('md5').update(canonical, 'utf8').digest('hex');
 }
 
 function fingerprint(preference) {

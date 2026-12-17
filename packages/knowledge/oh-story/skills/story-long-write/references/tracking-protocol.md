@@ -47,7 +47,7 @@ node {skill 根}/scripts/storyctl.js chapter accept-current-length --project {�
 
 - **`chapter check`**：`ready`（exit 0）/ `review_required`（exit 0，有风格复核项）/ `needs_decision`（exit 0，字数出带，超字附净删区间）/ `blocked`（exit 1，退化或硬伤）/ `invalid`（exit 1）/ `tool_unavailable`（exit 3）。
 - **`chapter commit`**：有未确认 `review_required` 报 `REVIEW_ACK_REQUIRED`，改净或附 `--ack <id>:<理由>` / `--ack-all <理由>`；带外字数可 `--ack length:<理由>` 或走 `accept-current-length`（低于目标一半报 `BELOW_ACCEPT_FLOOR`，仅作者坚持加 `--force`）。
-- **`check` 漂移**：手改派生视图默认 exit 0 报 `drift_warnings`（微调已提交正文后跑 `draft` 即自动生 `mode=revision`，仅覆盖已有草稿加 `--force`，再 commit 消 `body_sha256` 漂移），`--strict` exit 2。遇 `chapter delta N already exists` 删手写记录重跑。
+- **`check` 漂移**：手改派生视图默认 exit 0 报 `drift_warnings`（微调已提交正文后跑 `draft` 即自动生 `mode=revision`，仅覆盖已有草稿加 `--force`，再 commit 消 `body_md5` 漂移），`--strict` exit 2。遇 `chapter delta N already exists` 删手写记录重跑。
 - **`knowledge_report`**：唯讀投影，回答「第 N 章時誰知道什麼」。它先讀 `_tracking-state.json` 這份 checkpoint，再經 `tracking_commit.js` 的 `overlayEntryFiles` 疊上 `tracking/characters/*.json` 與 `tracking/timeline/*.json` 的條目檔（條目檔是活狀態；條目檔讀不動時會警告並退回主帳）。`node {skill 根}/scripts/knowledge_report.js --book {书目录} [--chapter N] [--json]`；只讀，無法歸戶的條目列在 `unresolved`，不猜。設定層、世界觀與 `tracking-*.json` 文件尚未納入。
 
 ## 四、逐章事务 JSON 与约束
