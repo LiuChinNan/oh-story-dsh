@@ -47,7 +47,9 @@ const { evaluateGrantCondition, grantConditionFields } = require('./grant-condit
 const { isXTagId, mintXTag, XTAG_RE } = require('./x-tag.js');
 const { diffFrames, pointKey } = require('./sim-core.js');
 const jsonSchema = require('./json-schema.js');
-const { ABILITY_NAMES, ADULT_MINIMUM_AGE, SimError, isAdultTerm, isInt, isObject } = require('./story-sim-utils.js');
+const { ABILITY_NAMES, ADULT_MINIMUM_AGE, SimError, collect, isAdultTerm, isDir, isFile, isInt, isObject, readJson } = require('./story-sim-utils.js');
+const { CATALOG_FILES, DEFAULT_DATA_DIR, FACTION_EFFECT_FIELD, GRANT_FACT_HEADS, ID_RE, SLUG_RE } = require('./story-sim-constants.js');
+const { checkSchema, createDataSchemaContext, createSchemaContext } = require('./schema-context.js');
 const { createRng, pick, randInt, shuffle } = require('./story-sim-random.js');
 const { generateNpc } = require('./npc-generator.js');
 const triggerLog = require('./trigger_log.js');
@@ -56,25 +58,8 @@ const triggerLog = require('./trigger_log.js');
 const POINT_WHERE = ['chapter-enter', 'scene-enter', 'beat', 'scene-leave', 'chapter-leave'];
 const POINT_WITH_ID = new Set(['scene-enter', 'beat', 'scene-leave']);
 
-const DEFAULT_DATA_DIR = path.join(__dirname, '..', 'references', 'data', 'story-sim');
 const CATALOG_SCHEMA_FILE = 'catalog.schema.json';
-const CATALOG_FILES = {
-  traits: 'traits.json',
-  skills: 'skills.json',
-  events: 'events.json',
-  decisions: 'decisions.json',
-  desires: 'desires.json',
-  intimacy: 'intimacy-profiles.json',
-  calendar: 'calendar.json',
-  factions: 'factions.json',
-  places: 'places.json',
-  items: 'items.json',
-  species: 'species.json',
-  scales: 'scales.json',
-};
 
-const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
-const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
 /** An item party is a Ref string; only a character or a faction can hold one. */
 const PARTY_REF_RE = /^(character|faction):(.*)$/;
 
@@ -82,7 +67,6 @@ const MANUSCRIPT_PATH_RE = /(^|\/)(chapters\/[^/]+\.md|manuscript\.md)$/;
 const EFFECT_PREFIXES = new Set(['trait', 'skill', 'relation']);
 const SCALAR_EFFECTS = new Set(['stress', 'health']);
 // 派系效果鍵：faction:<id>.influence。id 是追蹤條目用的派系鍵（也可與 catalog slug 相同）。
-const FACTION_EFFECT_FIELD = '.influence';
 // 世界觀效果鍵：world:<topic>.<field>。topic 是追蹤條目用的世界觀主題，
 // field 只能是字串陣列段落；facts 有結構、由作者手改，不在效果範圍。
 const WORLD_EFFECT_FIELDS = new Set(['institutions', 'places', 'costs', 'open_threads']);
@@ -97,26 +81,6 @@ const PERSON_REQUIRED_FIELDS = [
 const REQUIREMENT_EXTRA_KEYS = new Set(['characters_min', 'relations_min']);
 const COST_KEYS = new Set(['chapter']);
 
-function readJson(file) {
-  return fsSafe.readJsonFile(file, '檔案', { ErrorClass: SimError });
-}
-
-function isDir(target) {
-  try {
-    return fs.statSync(target).isDirectory();
-  } catch {
-    return false;
-  }
-}
-
-function isFile(target) {
-  try {
-    return fs.statSync(target).isFile();
-  } catch {
-    return false;
-  }
-}
-
 // ---------------------------------------------------------------------------
 // Minimal JSON Schema check for the story-sim schemas. It supports exactly the
 // keywords those schemas use: $ref (local pointers and cross-file $id/relative
@@ -125,131 +89,6 @@ function isFile(target) {
 // maximum. The schemas stay the single source of truth; this evaluator only
 // knows how to read them.
 // ---------------------------------------------------------------------------
-
-function isSchemaContext(value) {
-  return isObject(value) && value.schemaContext === true && value.docs instanceof Map;
-}
-
-/** A resolution context: the root schema document plus every schema file seen so far. */
-function createSchemaContext(root, options = {}) {
-  const context = {
-    schemaContext: true,
-    root,
-    dir: options.dir || DEFAULT_DATA_DIR,
-    docs: new Map(),
-    fileByDoc: new Map(),
-  };
-  registerSchemaDoc(context, root, options.file);
-  if (isDir(context.dir)) {
-    for (const name of fs.readdirSync(context.dir)) {
-      if (!name.endsWith('.schema.json')) continue;
-      const file = path.join(context.dir, name);
-      registerSchemaDoc(context, readSchemaFile(file), file);
-    }
-  }
-  return context;
-}
-
-/** A schema context for one data directory, with every sibling module schema registered. */
-function createDataSchemaContext(root, file, dir = DEFAULT_DATA_DIR) {
-  const context = createSchemaContext(root, { dir, file });
-  const parentDir = path.join(dir, '..');
-  if (isDir(parentDir)) {
-    for (const name of fs.readdirSync(parentDir)) {
-      if (!name.endsWith('.schema.json')) continue;
-      const sibling = path.join(parentDir, name);
-      if (!isFile(sibling)) continue;
-      registerSchemaDoc(context, readSchemaFile(sibling), sibling);
-    }
-  }
-  return context;
-}
-
-function registerSchemaDoc(context, doc, file) {
-  if (!isObject(doc)) return;
-  const entry = { doc, file: typeof file === 'string' ? path.resolve(file) : null };
-  if (typeof doc.$id === 'string' && doc.$id !== '') context.docs.set(doc.$id, entry);
-  if (entry.file) {
-    context.docs.set(entry.file, entry);
-    context.fileByDoc.set(doc, entry.file);
-  }
-}
-
-/** Resolve a $ref base against the current document's $id, URL or relative path. */
-function schemaUri(base, ref) {
-  if (!base) return ref;
-  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(base)) return new URL(ref, base).href;
-  if (/^[a-z][a-z0-9+.-]*:/i.test(ref)) return ref;
-  return path.posix.normalize(path.posix.join(path.posix.dirname(base), ref));
-}
-
-function readSchemaFile(file) {
-  try {
-    return readJson(file);
-  } catch {
-    return null;
-  }
-}
-
-/** Resolve a $ref against one root document and the registered documents. */
-function schemaAtRef(ref, root, refs) {
-  const hash = ref.indexOf('#');
-  const id = hash === -1 ? ref : ref.slice(0, hash);
-  const pointer = hash === -1 ? '' : ref.slice(hash + 1);
-  let node = id === '' ? root : refs[id];
-  for (const raw of pointer.split('/').filter(Boolean)) {
-    if (!isObject(node)) return undefined;
-    node = node[raw.replace(/~1/g, '/').replace(/~0/g, '~')];
-  }
-  return node;
-}
-
-/** The kind a oneOf branch is for, so a wrong-shaped document reports its own errors. */
-function branchKind(schema, root, refs) {
-  let node = schema;
-  const seen = new Set();
-  while (isObject(node) && node.$ref !== undefined) {
-    if (seen.has(node.$ref)) return undefined;
-    seen.add(node.$ref);
-    node = schemaAtRef(node.$ref, root, refs);
-  }
-  return isObject(node?.properties?.kind) ? node.properties.kind.const : undefined;
-}
-
-function checkSchema(value, schema, context, where, errors) {
-  const ctx = isSchemaContext(context) ? context : createSchemaContext(context);
-  const refs = {};
-  for (const entry of ctx.docs.values()) {
-    if (isObject(entry.doc) && typeof entry.doc.$id === 'string') refs[entry.doc.$id] = entry.doc;
-  }
-  let effective = schema;
-  if (Array.isArray(schema.oneOf) && isObject(value) && typeof value.kind === 'string') {
-    const branch = schema.oneOf.find((sub) => branchKind(sub, ctx.root, refs) === value.kind);
-    if (branch !== undefined) effective = branch;
-  }
-  let messages;
-  try {
-    messages = jsonSchema.validate(effective, value, ctx.root, '$', refs);
-  } catch (error) {
-    collect(errors, 'schema-ref', where, error.message);
-    return;
-  }
-  for (const message of messages) {
-    const at = message.indexOf(': ');
-    const pointer = at === -1 ? '$' : message.slice(0, at);
-    let text = at === -1 ? message : message.slice(at + 2);
-    let locationPointer = pointer;
-    if (text.startsWith('缺少必填 ')) {
-      text = '缺少必填欄位：' + text.slice('缺少必填 '.length);
-    } else if (text === '不允許任何值') {
-      const parts = pointer.split('.');
-      text = '多餘欄位：' + parts.pop().replace(/\[\d+\]$/u, '');
-      locationPointer = parts.join('.');
-    }
-    const location = locationPointer === '$' ? where : where + locationPointer.slice(1);
-    collect(errors, 'schema', location, text);
-  }
-}
 
 /** Deep-merge one catalog item: the book wins per field, nested objects merge, arrays replace. */
 function mergeCatalogItem(base, extra) {
@@ -377,10 +216,6 @@ function loadCatalog(dataDir = DEFAULT_DATA_DIR, layers = []) {
   catalog.factionById = new Map(catalog.factions.map((item) => [item.id, item]));
   catalog.factionBySlug = new Map(catalog.factions.map((item) => [item.slug, item]));
   return catalog;
-}
-
-function collect(report, code, where, message) {
-  report.push({ code, where, message });
 }
 
 function checkUniqueIds(items, label, errors) {
@@ -969,7 +804,6 @@ function validateItems(catalog, errors) {
     }
   }
 }
-const GRANT_FACT_HEADS = new Set(['age', 'health', 'stress', 'species', 'skill', 'trait', 'faction-role']);
 
 /** Check every fact a condition reads against the catalog-backed vocabulary. */
 function validateConditionFacts(condition, catalog, where, errors) {
