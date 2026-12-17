@@ -171,7 +171,8 @@
       "Chapter.Recent",
       "Chapter.Ref",
       "Volume.Slot",
-      "Volume.Plan"
+      "Volume.Plan",
+      "Trigger"
     ],
     "tracking": [
       "Tracking.Header",

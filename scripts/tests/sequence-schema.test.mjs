@@ -161,7 +161,7 @@ describe("Sequence.Scene", () => {
     assert.deepEqual(Object.keys(sceneSchema.properties), [
       "id", "chapter", "order", "summary", "beat_ids", "scene_id",
       "viewpoint_id", "place_slug", "time_span", "snapshot_query", "intimate_plan",
-      "rejection", "storyboard",
+      "rejection", "storyboard", "triggers_before", "triggers_after",
     ]);
     for (const [name, prop] of Object.entries(sceneSchema.properties)) {
       assert.ok(typeof prop.description === "string" && prop.description.length > 0, name);
