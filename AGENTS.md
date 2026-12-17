@@ -17,23 +17,11 @@ oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh
 * 引入 AI native proposal from concept and accept, reject.
 * 從 R-18 帶進來，又精簡掉的表，都要留在現在的欄位，變成 attriubute 當 example enums 
 
-現有 11 個 module：
-- Fiction：character、social、world。
-- Narrative：narrative。
-- Simulation：simulation。
-- Intimacy：intimacy。
-- Tracking：tracking。
-- Review：review。
-- Shared：kernel、registry、rules。
+現有 11 個 module，module 與 context 清單見 [`docs/reference/schema-contexts.md`](docs/reference/schema-contexts.md)。
 
 ## Current State
 
-這不是一個有 SQL 資料庫與 HTTP API 的服務。它的基底是：DSH 主機與插件 UI、`story-*` skills、書內 Markdown 正文、其餘一律 JSON 的書內產物、JSON Schema 契約，以及跑在 host workspace 的 scripts。所以通用架構題裡的每個名詞要換算：
-
-- Database schema → 書內 JSON artifact schema 與 `core.schema.json` 的 `$defs`。
-- API design → skill 的 input/output JSON 封套與 CLI script 參數（如 `story-sim.js snapshot`）。
-- Caching → 可重建的 projection：`Character.State`、`Timeline`、`context.md`、知識報告。
-- Scaling bottleneck → 不是 QPS，而是 context window 與每章要讀多少檔案。
+這不是一個有 SQL 資料庫與 HTTP API 的服務；通用架構題裡的名詞換算（Database schema、API design、Caching、Scaling bottleneck）見 [`docs/reference/repo-map.md`](docs/reference/repo-map.md)。
 
 我不會為了套模板而憑空生出資料庫或 Web API；那會是另一套系統。
 
@@ -41,48 +29,15 @@ oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh
 
 ### 1. 架構摘要
 
-分層:
-
-1. **Host 層**：DSH Web 提供 agent、session、model、permission。這一層不屬於本 repo。
-2. **Plugin 層**：`packages/dsh-plugin`，只加 Skills、Roles、專案檔案協定與工作台 UI；邊界由 `pnpm dsh:boundary` 看守。
-3. **Skill 層**：`packages/knowledge/oh-story/skills/story-*`。每個 skill 是一個資料夾，含 `SKILL.md`、`references/`、可獨立執行的 scripts。
-4. **契約層**：`shared/references/data/core.schema.json`（142 個 `$defs`）加上各 skill 的 thin 文件 schema。這是全系統的型別權威。
-5. **執行層**：`shared/scripts/`（`tracking_commit.js`、`json-schema.js`、`adult.js`、`fs-safe.js`）與各 skill 的 script 副本。
-6. **資料層**：書目錄。章節正文是 Markdown；settings、tracking、catalog、candidate 都是 JSON。
-
-資料流:
-
-- **寫作**：作者需求 → skill → 大綱／章卡 → 正文 Markdown → 去 AI 味 → 落盤。
-- **追蹤**：章節事件 → `Character.Delta` 或 `Settings.LogEntry` → `tracking_commit.js` 原子寫入 → `_tracking-state.json` 主帳 → `context.md` 等固定視圖。
-- **模擬**：`catalog`（trait/skill/event/scale）＋ 角色 State → `story-sim` 解 effects → 更新 State 或排程。
-- **設定**：章節內容 → `ReverseSettings.Draft` → 候選 `Candidate.Document` → accept/reject → 正式 settings 與 `accepted_pool`；被否決的候選保留原文與理由，下次生成前注入。
-- **投影**：`Timeline` 由 settings log 聚合；`Character.State` 由 Profile 加 Delta 重播；`Snapshot-Vol%d-*` 是某個 subject 在卷邊界的 State。
-
-你要的類別清單對到哪裡:
-
-- World Setting → `world.schema.json` 的 `World.*`（只在 story-proposal 層，core 沒有 `World` root）。
-- Specics → `Species`（core）＋ `Catalog.SpeciesDocument`＋ `story-sim/species.json`。
-- Charactor → `Character.Profile`（canon）與 `Character.State`（投影）。
-- Faction → `Faction`＋`Faction.Role`／`StanceValue`／`Title`；`grants_traits` 是 trait 來源。
-- Items (Scene) → `Item` 與 `Place`。
-- Outline-Volume%d → `Volume.Plan`（12 格）與 `Volume.Slot`。
-- Outline-Vol%d-Beat → `ChapterCard.Beat`（proposal）；core 只有 `Beat.Rejection`。
-- Outline-Vol%d-Cut → **目前沒有對應 class**。
-- Outline-Vol%d-Chapter%d → `chapter-card` 與 `Chapter.Time`／`Chapter.Ref`。
-- Snapshot-Vol%d-World／Character／Faction → 只有 Character 有可重建的 State；World 與 Faction 快照沒有型別。
-
-
-
+分層、資料流與小說類別對照見 [`docs/reference/repo-map.md`](docs/reference/repo-map.md)；Host 與插件歸屬見 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
 
 ## 知识资产
 
-- `packages/knowledge/oh-story` 是本 repo 直接维护的 Oh Story 技能包（这套技能集的分叉正本就在这里），**没有上游同步**：改 `SKILL.md`、`references/`、`scripts/` 直接改这里。改完跑 `pnpm assets:index:story` 更新 `manifest.json` 登记（schemaVersion 3，只登记 skills、roles、`bundleVersion` 与 `agentsVersion`，不含逐文件哈希），`pnpm assets:check` 会核对登记与目录是否一致。
+- `packages/knowledge/oh-story` 是本 repo 直接维护的 Oh Story 技能包（这套技能集的分叉正本就在这里），**没有上游同步**；维护与登记指令见 `CONTRIBUTING.md`。
 
 ## 验证
 
-- 报告完成前运行 `pnpm verify`（lint、类型、资产完整性、DSH 边界、单测与构建）。单独检查可用 `pnpm lint`、`pnpm typecheck`、`pnpm assets:check`、`pnpm test`。
-- 发版前运行 `pnpm verify:release`（`verify` 加打包后原生 DSH Web 集成测试）。
-- `pnpm test:dsh:real` 与 `pnpm demo` 调用真实 DeepSeek，只在发布前观察 provider 兼容性或重做演示图时运行；缺凭据的 skipped 不算 passed。凭据只放环境变量或临时 Key 文件，不写入仓库。
+- 验证指令、分层与凭据规则见 `CONTRIBUTING.md`；发版证据见 `docs/VALIDATION.md`。
 
 ## AEL 架構規格
 
@@ -101,7 +56,7 @@ oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh
 
 ## 发布
 
-只按 [`docs/RELEASING.md`](docs/RELEASING.md) 发布：版本、安装示例与 `CHANGELOG.md` 先更新，经受保护的 PR 合入 `main` 且该提交的 main CI 四个 Job 全部通过后，才在该提交打与包版本一致的 `v<package-version>` Tag，由 `release.yml` 发布。不要移动 Tag、覆盖已发布资产，也不要绕过工作流手动发 npm。`CHANGELOG.md` 只记用户可见变更，正文中文。
+只按 [`docs/RELEASING.md`](docs/RELEASING.md) 发布。
 
 ## 决策笔记
 
@@ -116,14 +71,7 @@ oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh
 ## 資料與介面契約
 
 - 書內產物只有章節正文是 Markdown；其餘一律 JSON。新功能不得再新增 Markdown 書內格式。
-- 每份 JSON 文件重用 core envelope：`schema_version` 加獨立 `kind`（kebab-case），需要身分時加 `id`。一個 kind 一份 schema，段落用 `$defs` 拆開。
-- 重用既有 core 物件，不另造同義欄位：`target {kind, id}`、`item`、`rejection`、`finding`、`pool`、`document`。新 kind 先找可用物件，再擴充。
-- 命名：持久化 book artifact 用 snake_case；`kind` 值用 kebab-case；camelCase 只限既有 tool payload（`story-sim`、DSH API、`manifest.json`），例外必須以 `x-naming-exception` 寫進 schema。
-- 機器面輸入與輸出都要 schema 驗證；JSON 輸出帶 `{ "schema": "<skill>/v1", ... }` 封套。驗證失敗即非零退出，不寫檔、不印半成品。
-- 每個 kind 的每個段落都要支援 candidate → accept／reject → accepted_pool。被否決的候選保留原文與理由，下一次生成前注入；不得用覆寫清除否決記憶。
-- 共用腳本只有一個來源：`packages/knowledge/oh-story/shared/`，由 `shared/manifest.json` 登記 consumer；`pnpm assets:check:shared` 驗證。不要「複製給所有 skill」，只給 manifest 列出的 skill。
-- 不引入 novel-studio 的目錄版面、流程身分或 UI；只把功能以 OH Story 的 skill 與檔案契約重現。工作台之外的流程狀態落在書內檔案帳本，不新增專屬 UI。
-- 新增或改動資料契約時，先更新決策筆記與 schema，再改程式；測試至少覆蓋合法值、每個拒絕規則與冪等重跑。
+- envelope、命名、候選／接受／否決帳本、成人向模板、共用資產、skill I/O 與驗證工具的完整契約見 [`docs/DATA-CONTRACT.md`](docs/DATA-CONTRACT.md)。
 
 
 ## 思考紀律
@@ -154,6 +102,7 @@ Stick following `story-*` skill and it's reference file spec, especially `story-
 - 語言：一律台灣繁體中文，台灣用語與繁體字，不用簡體。
 - 排版：段落或條列，不用表格，不用 emoji。
 - 文件紀律：假設讀者是第一次接觸專案的工讀生，必須寫到能照表操課；遇缺漏主動推導或補齊上下文。
+- 文件同步：每次 commit 前檢視 `docs/reference/schema-contexts.md` 是否需要更新（module 歸屬、context 成員、邊界現況），改 schema 或 module 歸屬時必須同步；kind 清單改動時同步 `docs/reference/kinds.md`（由 `scripts/build-kind-inventory.mjs` 產生）；名詞換算、分層與類別對照改動時同步 `docs/reference/repo-map.md`。
 - 不明確的指示：停下來問；已推理者先提結論供製作人選擇。
 - 修改原則：只改與需求相關的段落；不順手格式化、不重排、不刪看似未用的內容。舊決策不留標記、直接移除（2026-12-02 製作人裁定：`LEGACY` / `DEPRECATED` / `DONE` 標記制廢除）。歷史存證一律改交 git 歷史（2026-12-06 製作人裁定：檔內變更日誌節廢除，版本化與非版本化檔案一律以 git 歷史與 commit 說明為操作日誌）；對版本化檔案的實質修改應緊接在既有 commit 之上進行，使被移出內容留在 git diff 可尋。
 - 搬運與編輯保真（2026-12-02 製作人裁定）：從破限 prompt 或任何來源搬運詞句，一律逐字逐句（words by words、sentences by sentences），只准追加連接語使邏輯順暢，不得刪除或改寫被搬運字句；編輯現有檔案同樣只增不刪，被移出本文的內容逐字存證於 git 歷史（修改前該檔的已 commit 版本與 diff 即存證）；搬運完成後做行級包含檢查（源行逐行在目標檔尋得蹤跡），未過不提交。搬運操作動詞集為 copy／split／move（2026-12-02 製作人補充）：可把源句切分與移位重組，切分後每個片段仍逐字保真，重組處以連接語銜接，不得刪除或改寫任何源字句。
@@ -176,7 +125,7 @@ Stick following `story-*` skill and it's reference file spec, especially `story-
 
 ## Git 硬門檻
 
-- 工作區紀律（2026-12-05 主上裁定）：本 repo 不用 `git worktree`。所有工作一律在 repo 根目錄 `/Users/cnliu/project_cn/github.work.novel.antqueen_2029` 的 `main` 上進行；不另建 worktree 工作區，不把設定、大綱或正文寫進 worktree，也不在 worktree 裡 commit。功能分支若要用，只能在根目錄 checkout 該分支，同一時刻只存在一個工作區。
+- 工作區紀律（2026-12-05 主上裁定）：本 repo 不用 `git worktree`。所有工作一律在 repo 根目錄 `/Users/cnliu/project_cn/github.work.dsh.oh-story-dsh` 的 `main` 上進行；不另建 worktree 工作區，不把設定、大綱或正文寫進 worktree，也不在 worktree 裡 commit。功能分支若要用，只能在根目錄 checkout 該分支，同一時刻只存在一個工作區。
 - 未獲明確同意，禁止 `git commit`（含 `--amend`）、push、PR、rebase、reset、clean、force push。
 - commit message 一律覆寫**同一個** `./git_commit_msg`；不要建立 `git_commit_msg.<slug>` 變體。
 - `.gitignore` 已建（2026-11-30）：忽略 `git_commit_msg`；`git_commit_msg` 本身已 untrack，工作區檔保留作 commit message 暫存。
@@ -244,9 +193,11 @@ Stick following `story-*` skill and it's reference file spec, especially `story-
 长篇先读 `{书名}/tracking/context.md`；短篇先读 `{书名}/settings.md` 和 `{书名}/sections.md`。
 <!-- oh-story:generic 结束 -->
 
+通用段模板：`packages/knowledge/oh-story/skills/story-setup/references/generic/AGENTS.md.tmpl`；合併腳本：`packages/knowledge/oh-story/skills/story-setup/scripts/merge-project-instructions.js`。
+
 ## 移植與 Story Sim 規格
 
-- 來源、vendor 參考與 TDD 清單見 `.agents/notes/proposed/architecture/2026-12-10-story-sim-port.md`。
+- 來源、vendor 參考與 TDD 清單見 `.agents/notes/implemented/architecture/2026-12-10-story-sim-port.md`。
 - 輕量原則：CK3 只作鍵名參考，不引入遊戲資料庫，不做回合模擬或勝負判定；數值只影響提示與排序。
 - 安全邊界：涉及親密的角色一律成年，由 linter 硬擋，不只靠提示詞。
 

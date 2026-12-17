@@ -20,7 +20,6 @@ export const ohStoryPlatformGlue = [
   "story/scripts/dashboard-server.mjs",
   "story-setup/references/antigravity/",
   "story-setup/references/codex/",
-  "story-setup/references/generic/",
   "story-setup/references/openclaw/",
   "story-setup/references/opencode/",
   "story-setup/references/reasonix/",
@@ -37,8 +36,6 @@ export const ohStoryPlatformGlue = [
   "story-setup/scripts/deploy-antigravity-skills.js",
   "story-setup/scripts/generate-antigravity-agents.mjs",
   "story-setup/scripts/merge-hooks.js",
-  // Oh Story 0.9.0+ merges managed blocks into host CLAUDE.md/AGENTS.md; DSH replaces deployment.
-  "story-setup/scripts/merge-project-instructions.js",
   "story-setup/scripts/copy-path-safety.js",
   "story-setup/UPGRADING.md"
 ] as const;

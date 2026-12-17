@@ -1,0 +1,48 @@
+# Repo Map：名詞換算、分層與類別對照
+
+> 讀者是第一次接觸本專案的開發者與 Agent。這份文件承接原本放在根 `AGENTS.md` 的架構細節，`AGENTS.md` 只留規則與指標。module 與 context 清單見 `docs/reference/schema-contexts.md`，kind 清單見 `docs/reference/kinds.md`。
+
+## 一、名詞換算
+
+這不是一個有 SQL 資料庫與 HTTP API 的服務。它的基底是：DSH 主機與插件 UI、`story-*` skills、書內 Markdown 正文、其餘一律 JSON 的書內產物、JSON Schema 契約，以及跑在 host workspace 的 scripts。所以通用架構題裡的每個名詞要換算：
+
+- Database schema → 書內 JSON artifact schema 與 `core.schema.json` 的 `$defs`。
+- API design → skill 的 input/output JSON 封套與 CLI script 參數（如 `story-sim.js snapshot`）。
+- Caching → 可重建的 projection：`Character.State`、`Timeline`、`context.md`、知識報告。
+- Scaling bottleneck → 不是 QPS，而是 context window 與每章要讀多少檔案。
+
+我不會為了套模板而憑空生出資料庫或 Web API；那會是另一套系統。
+
+## 二、架構摘要
+
+分層:
+
+1. **Host 層**：DSH Web 提供 agent、session、model、permission。這一層不屬於本 repo。
+2. **Plugin 層**：`packages/dsh-plugin`，只加 Skills、Roles、專案檔案協定與工作台 UI；邊界由 `pnpm dsh:boundary` 看守。
+3. **Skill 層**：`packages/knowledge/oh-story/skills/story-*`。每個 skill 是一個資料夾，含 `SKILL.md`、`references/`、可獨立執行的 scripts。
+4. **契約層**：`shared/references/data/core.schema.json`（143 個 `$defs`，歸屬見 `scripts/schema-modules.json`）加上各 skill 的 thin 文件 schema。這是全系統的型別權威。
+5. **執行層**：`shared/scripts/`（`tracking_commit.js`、`json-schema.js`、`fs-safe.js`、`book_lint.js`、`layout.js`、`x-tag.js`、`classify-change.mjs`、`decision.js`）與各 skill 的 script 副本；例如 `adult.js` 屬 `story-bible/scripts/`，不在 shared。
+6. **資料層**：書目錄。章節正文是 Markdown；settings、tracking、catalog、candidate 都是 JSON。
+
+資料流:
+
+- **寫作**：作者需求 → skill → 大綱／章卡 → 正文 Markdown → 去 AI 味 → 落盤。
+- **追蹤**：章節事件 → `Character.Delta` 或 `Settings.LogEntry` → `tracking_commit.js` 原子寫入 → `_tracking-state.json` 主帳 → `context.md` 等固定視圖。
+- **模擬**：`catalog`（trait/skill/event/scale）＋ 角色 State → `story-sim` 解 effects → 更新 State 或排程。
+- **設定**：章節內容 → `ReverseSettings.Draft` → 候選 `Candidate.Document` → accept/reject → 正式 settings 與 `accepted_pool`；被否決的候選保留原文與理由，下次生成前注入。
+- **投影**：`Timeline` 由 settings log 聚合；`Character.State` 由 Profile 加 Delta 重播；`Snapshot-Vol%d-*` 是某個 subject 在卷邊界的 State。
+
+## 三、小說類別對照
+
+你要的類別清單對到哪裡:
+
+- World Setting → `world.schema.json` 的 `World.*`（只在 story-proposal 層，core 沒有 `World` root）。
+- Specics → `Species`（core）＋ `Catalog.SpeciesDocument`＋ `story-sim/species.json`。
+- Charactor → `Character.Profile`（canon）與 `Character.State`（投影）。
+- Faction → `Faction`＋`Faction.Role`／`StanceValue`／`Title`；`grants_traits` 是 trait 來源。
+- Items (Scene) → `Item` 與 `Place`。
+- Outline-Volume%d → `Volume.Plan` 與 `Volume.Slot`；`Volume.Plan` 是事件排程，格數由排程決定，不寫死。
+- Outline-Vol%d-Beat → `ChapterCard.Beat`（proposal）；core 只有 `Beat.Rejection`。
+- Outline-Vol%d-Cut → `sequence`（`SequencePart`、`Sequence.Scene`）；2026-12-16 決定 Cut 併入 Sequence，`volume-outline` 以 `sequence_ids` 引用，不再有獨立 Cut 型別。
+- Outline-Vol%d-Chapter%d → `chapter-card` 與 `Chapter.Time`／`Chapter.Ref`。
+- Snapshot-Vol%d-World／Character／Faction → 同一個 `snapshot` 型別，差別只在 `subject`（`world:main`、`faction:<id>`、`character:<id>`）；目前只有 Character 有可重建的 `Character.State` 投影，World 與 Faction 的 `state` 由各自 schema 解釋。
