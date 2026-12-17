@@ -386,6 +386,14 @@
         "story-long-write",
         "story-review"
       ]
+    },
+    {
+      "file": "scripts/tracking-state.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review"
+      ]
     }
   ]
 }

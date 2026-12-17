@@ -18,8 +18,9 @@ const wordcountCore = require('./wordcount_core.js');
 const layoutCore = require('./layout.js');
 const triggerLog = require('./trigger_log.js');
 const { INPUT_SCHEMA_VERSION, TRACKING_SCHEMA_VERSION, VIEW_HARD_CAP_BYTES, DELTA_TARGET_BYTES, DELTA_MAX_BYTES, CONTEXT_TARGET_BYTES, CONTEXT_MAX_BYTES, SNAPSHOT_TARGET_BYTES, SNAPSHOT_MAX_BYTES, SNAPSHOT_ITEM_MAX_BYTES, DRAFT_INLINE_SNAPSHOTS_MAX_BYTES, ACTIVE_CHARACTER_MAX, CONTEXT_HEADINGS, FORESHADOW_STATUSES, FORESHADOW_IMPORTANCE, REVEAL_STATUSES, ACTION_ALIASES, FORESHADOW_ACTION_STATUS, FORESHADOW_KEY_ALIASES, TIMELINE_KEY_ALIASES, INVALID_FILE_CHARS, FORESHADOW_ID, SNAPSHOT_TEXT_FIELDS, SNAPSHOT_LIST_FIELDS, FACTION_SECTION_KEYS, WORLD_SECTION_KEYS, FACT_KEYS, NOTES_KEYS, FACT_REVEAL_STATUSES, EVENT_ID, WINDOWS_RESERVED_NAMES, RETIRED_TRACKING_PATHS, RETIRED_ARCHIVE_DIRS, RETIRED_ARCHIVE_DIR, RECOUNT_HINT, DRAFT_LIMITS, RECORD_SECTIONS, VIEW_LEGACY, MANAGED_EMPTY_SUBDIRS, PROMISE_STATUS, PROMISE_STATUS_BACK, REVEAL_STATUS, REVEAL_STATUS_BACK, TrackingError } = require('./tracking-commit-utils.js');
-const { requireCondition, byteSize, charLen, cleanText, safeFileComponent, portableNameKey, readJson, jsonPayload, md5Hex, exists, atomicWriteText, writeIfChanged, trackingLayout, trackingRoot, pickIn, charactersDir, statePath, isPlainObject, _hooks } = require('./tracking-io.js');
+const { requireCondition, byteSize, charLen, cleanText, safeFileComponent, portableNameKey, readJson, jsonPayload, exists, atomicWriteText, writeIfChanged, trackingLayout, trackingRoot, pickIn, charactersDir, statePath, isPlainObject, _hooks } = require('./tracking-io.js');
 const { wordcountValue, asMapping, asList, asInt, addSoftWarning, requireKnownKeys, cleanStringList, deepClone, normalizeSnapshot, normalizeSnapshots, normalizeFactions, normalizeWorld, normalizeForeshadowChange, normalizeTimelineChange, validateContextInput, normalizeState, beginSoftWarnings, takeSoftWarnings } = require('./tracking-model.js');
+const { ledgerPayload, entryManifest, overlayEntryFiles, loadState, checkEntryManifest, entryShapes } = require('./tracking-state.js');
 
 
 
@@ -39,37 +40,6 @@ function sleepMs(ms) {
 function emit(text, { error = false } = {}) {
   const stream = error ? process.stderr : process.stdout;
   stream.write(`${text}\n`);
-}
-
-/**
- * The ledger keeps position and bookkeeping; living state lives in the
- * per-entry files written by writeViews. Omitting the content keys here is
- * what makes those files authoritative. `manifest` names the exact entry
- * files this checkpoint committed, with their digests.
- */
-function ledgerPayload(state, manifest) {
-  const { characters, foreshadow, timeline, factions, world, ...rest } = state;
-  if (manifest !== undefined) rest.manifest = manifest;
-  return jsonPayload(rest);
-}
-
-/**
- * The entry files a checkpoint commits: one row per living-state JSON view,
- * with the digest of the exact bytes on disk.
- */
-function entryManifest(views) {
-  const rows = [];
-  for (const relative of Object.keys(views).sort()) {
-    if (!/^(?:characters|foreshadow|timeline|factions|world)\/[^/]+\.json$/.test(relative)) continue;
-    const document = JSON.parse(views[relative]);
-    rows.push({
-      path: relative,
-      kind: String(document.kind),
-      id: String(document.id),
-      md5: md5Hex(views[relative]),
-    });
-  }
-  return rows;
 }
 
 function isDir(filePath) {
@@ -561,141 +531,6 @@ function renderDelta(chapter, title, delta, coreNames) {
     );
   }
   return payload;
-}
-
-function entryNames(dir) {
-  if (!exists(dir)) return [];
-  return fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
-}
-
-/**
- * Trusted entry file, or null. With a manifest digest the exact bytes must
- * match; without one, only the commit writer's origin marker is trusted.
- */
-function readTrustedEntry(dir, name, expectedMd5) {
-  let raw;
-  try {
-    raw = fs.readFileSync(path.join(dir, name));
-  } catch (error) {
-    if (error && error.code === 'ENOENT') return null;
-    throw new TrackingError(`unable to read entry ${name}: ${error.message}`);
-  }
-  if (expectedMd5 !== undefined && md5Hex(raw) !== expectedMd5) return null;
-  let entry;
-  try {
-    entry = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw));
-  } catch (error) {
-    throw new TrackingError(`entry ${name} is not valid JSON: ${error.message}`);
-  }
-  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
-  if (expectedMd5 === undefined && entry.origin !== 'tracking-commit') return null;
-  if (typeof entry.sections !== 'object' || entry.sections === null) {
-    throw new TrackingError(`entry ${name} must carry a sections object`);
-  }
-  return entry;
-}
-
-/**
- * Trusted entry files win over the ledger. A checkpoint manifest names the
- * exact files and digests it committed; without one, only files carrying
- * origin "tracking-commit" are trusted and legacy migration output is not.
- */
-function overlayEntryFiles(project, document, { allowLegacy = false } = {}) {
-  const tracking = trackingRoot(project);
-  const manifest = Array.isArray(document.manifest)
-    ? new Map(document.manifest
-      .filter((item) => item && typeof item.path === 'string')
-      .map((item) => [item.path, item.md5]))
-    : null;
-  if (manifest === null && !allowLegacy) {
-    throw new TrackingError(
-      'tracking checkpoint has no manifest; run `tracking_commit.js sync-views --apply` to migrate the legacy ledger'
-    );
-  }
-  const trusted = (dir, name, relative) => {
-    if (manifest !== null && !manifest.has(relative)) return null;
-    return readTrustedEntry(dir, name, manifest === null ? undefined : manifest.get(relative));
-  };
-
-  const characterDir = charactersDir(tracking);
-  const characters = asMapping(document.characters ?? {}, 'tracking state.characters');
-  for (const name of entryNames(characterDir)) {
-    const entry = trusted(characterDir, name, 'characters/' + name);
-    if (entry === null) continue;
-    const sections = { ...entry.sections };
-    delete sections.header;
-    characters[path.basename(name, '.json')] = sections;
-  }
-  document.characters = characters;
-
-  const promiseDir = path.join(tracking, 'foreshadow');
-  const foreshadow = asMapping(document.foreshadow ?? {}, 'tracking state.foreshadow');
-  for (const name of entryNames(promiseDir)) {
-    const entry = trusted(promiseDir, name, 'foreshadow/' + name);
-    if (entry === null) continue;
-    const sections = entry.sections;
-    const identifier = path.basename(name, '.json');
-    foreshadow[identifier] = {
-      id: identifier,
-      summary: sections.summary,
-      planted_chapter: sections.opened_at?.chapter,
-      planned_resolution_chapter: sections.due?.chapter ?? null,
-      status: sections.ledger_status ?? PROMISE_STATUS_BACK[sections.status] ?? '已埋',
-      importance: sections.importance ?? '中',
-      updated_chapter: sections.updated_at?.chapter ?? sections.opened_at?.chapter,
-    };
-  }
-  document.foreshadow = foreshadow;
-
-  const timelineDir = path.join(tracking, 'timeline');
-  const timeline = asMapping(document.timeline ?? {}, 'tracking state.timeline');
-  for (const name of entryNames(timelineDir)) {
-    const entry = trusted(timelineDir, name, 'timeline/' + name);
-    if (entry === null) continue;
-    const sections = entry.sections;
-    const identifier = path.basename(name, '.json');
-    timeline[identifier] = {
-      id: identifier,
-      story_time: sections.at?.story_time ?? '',
-      objective_fact: sections.fact ?? '',
-      reader_belief: sections.reader?.belief ?? '',
-      reveal_status: REVEAL_STATUS_BACK[sections.reader?.reveal_status] ?? '未揭示',
-      reveal_chapter: sections.reader?.reveal_chapter ?? null,
-      characters: (sections.participants ?? []).map((ref) => String(ref).slice(String(ref).indexOf(':') + 1)),
-      first_recorded_chapter: sections.at?.chapter,
-      updated_chapter: sections.updated_at?.chapter ?? sections.at?.chapter,
-    };
-  }
-  document.timeline = timeline;
-
-  // 派系與世界的活狀態條目：受信任條目的 sections（去掉 header）整體取代該 id 的列。
-  const overlaySubjectDir = (dir, prefix, target, label) => {
-    for (const name of entryNames(dir)) {
-      const entry = trusted(dir, name, `${prefix}/${name}`);
-      if (entry === null) continue;
-      const sections = { ...entry.sections };
-      delete sections.header;
-      target[path.basename(name, '.json')] = sections;
-    }
-    document[label] = target;
-  };
-  const factionDir = trackingLayout(project).dir('tracking.factions');
-  overlaySubjectDir(factionDir, 'factions', asMapping(document.factions ?? {}, 'tracking state.factions'), 'factions');
-  const worldDir = trackingLayout(project).dir('tracking.world');
-  overlaySubjectDir(worldDir, 'world', asMapping(document.world ?? {}, 'tracking state.world'), 'world');
-}
-
-function loadState(project, { allowLegacy = false } = {}) {
-  const filePath = statePath(project);
-  requireCondition(exists(filePath), 'tracking state is missing; run init first');
-  const document = readJson(filePath);
-  if (!Array.isArray(document.manifest) && !allowLegacy) {
-    throw new TrackingError(
-      'tracking checkpoint has no manifest; run `tracking_commit.js sync-views --apply` to migrate the legacy ledger'
-    );
-  }
-  overlayEntryFiles(project, document, { allowLegacy });
-  return normalizeState(document);
 }
 
 function normalizeInitialDocument(document, warningsOut = null) {
@@ -1546,65 +1381,6 @@ function applyTransaction(project, document, options = {}) {
   return withProjectWriteLock(project, () => applyTransactionLocked(project, document, options));
 }
 
-/**
- * Entry files on disk versus the checkpoint manifest: an uncommitted file, a
- * changed digest or a missing committed file is drift, never silence.
- */
-function checkEntryManifest(project, state, driftWarnings) {
-  if (!Array.isArray(state.manifest)) return;
-  const tracking = trackingRoot(project);
-  const layout = trackingLayout(project);
-  const expected = new Map(state.manifest.map((row) => [row.path, row.md5]));
-  const seen = new Set();
-  const groups = [
-    [charactersDir(tracking), 'characters/'],
-    [path.join(tracking, 'foreshadow'), 'foreshadow/'],
-    [path.join(tracking, 'timeline'), 'timeline/'],
-    [layout.dir('tracking.factions'), 'factions/'],
-    [layout.dir('tracking.world'), 'world/'],
-  ];
-  for (const [dir, prefix] of groups) {
-    if (!dir) continue;
-    for (const name of entryNames(dir)) {
-      const relative = prefix + name;
-      seen.add(relative);
-      if (!expected.has(relative)) {
-        driftWarnings.push({
-          type: 'uncommitted_entry',
-          file: relative,
-          message: `條目檔不在 checkpoint manifest：${relative}`,
-          prompt: '請詢問作者：要提交這個條目，還是刪掉它？',
-        });
-        continue;
-      }
-      let digest;
-      try {
-        digest = md5Hex(fs.readFileSync(path.join(tracking, relative)));
-      } catch {
-        continue;
-      }
-      if (digest !== expected.get(relative)) {
-        driftWarnings.push({
-          type: 'entry_digest_mismatch',
-          file: relative,
-          message: `條目檔與 checkpoint manifest 不符：${relative}`,
-          prompt: '請詢問作者：要重跑提交，還是還原這個檔案？',
-        });
-      }
-    }
-  }
-  for (const relative of expected.keys()) {
-    if (!seen.has(relative)) {
-      driftWarnings.push({
-        type: 'missing_entry',
-        file: relative,
-        message: `checkpoint manifest 登記的條目檔不存在：${relative}`,
-        prompt: '請詢問作者：要重建視圖，還是還原這個檔案？',
-      });
-    }
-  }
-}
-
 function checkProject(project, { strict = false, warningsOut = null, driftWarningsOut = null } = {}) {
   const tracking = trackingRoot(project);
   requireNoRetiredTrackingPaths(tracking);
@@ -1855,37 +1631,6 @@ function recordPrefill(state, record) {
     retired_context_items: [],
   };
   return { delta, snapshots, notes };
-}
-
-function entryShapes(chapter) {
-  const snapshotShape = {};
-  for (const k of SNAPSHOT_TEXT_FIELDS) snapshotShape[k] = '一句话';
-  for (const k of SNAPSHOT_LIST_FIELDS) snapshotShape[k] = ['一条一句'];
-  return {
-    'delta.character_changes[]': { name: '角色名', change: '一句话：本章起了什么变化' },
-    'delta.foreshadow_changes[]': {
-      action: 'upsert（撤掉整条写 delete，只带 id）',
-      id: 'F007',
-      summary: '伏笔一句话',
-      planted_chapter: chapter,
-      planned_resolution_chapter: '计划回收章的整数，未定写 null',
-      status: FORESHADOW_STATUSES.join('|'),
-      importance: FORESHADOW_IMPORTANCE.join('|'),
-    },
-    'delta.timeline_events[]': {
-      action: 'upsert（撤掉整条写 delete，只带 id）',
-      id: 'E012',
-      story_time: '故事内时间',
-      objective_fact: '客观发生了什么',
-      reader_belief: '读者此刻知道/以为什么',
-      reveal_status: REVEAL_STATUSES.join('|'),
-      reveal_chapter: `已揭示或部分揭示时写揭示章的整数（不晚于 ${chapter}），未揭示写 null`,
-      characters: ['角色名'],
-    },
-    'delta.retired_characters': ['退场角色名（字符串数组；仅 append，且不可与本章 character_snapshots 同时更新同一角色）'],
-    'delta.retired_context_items': ['从 context 移除或改写的旧长期约束/旧连贯性风险原句（字符串数组）'],
-    'character_snapshots.{角色名}': snapshotShape,
-  };
 }
 
 function draftTransaction(project, chapter, { state = null, allowGap = false } = {}) {
