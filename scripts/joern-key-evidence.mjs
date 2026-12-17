@@ -91,9 +91,9 @@ function main() {
     for (const cpgFile of cpgFiles) literals.push(...runJoern(cpgFile));
   }
 
-  const register = JSON.parse(readFileSync(join(repoRoot, "scripts", "data-md-keys.json"), "utf8"));
+  const register = JSON.parse(readFileSync(join(repoRoot, "scripts", "md-key-aliases.json"), "utf8"));
   const byRaw = new Map();
-  for (const [name, raws] of Object.entries(register.normalization.aliases)) {
+  for (const [name, raws] of Object.entries(register.aliases)) {
     for (const raw of raws) byRaw.set(raw, name);
   }
 
@@ -105,7 +105,7 @@ function main() {
     const value = unquote(literal.code);
     const exact = byRaw.get(value.trim());
     const normalized = exact === undefined ? normalizeHeading(value) : undefined;
-    const name = exact ?? (register.normalization.aliases[normalized] === undefined ? undefined : normalized);
+    const name = exact ?? (register.aliases[normalized] === undefined ? undefined : normalized);
     if (name === undefined) continue;
     const match = exact === undefined ? "normalized" : "exact";
     const id = `${name}\t${literal.file}\t${String(literal.line)}\t${value}`;

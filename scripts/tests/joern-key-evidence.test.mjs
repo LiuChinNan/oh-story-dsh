@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { test } from "node:test";
 
 import { parseLiterals, toRepoPath, unquote } from "../joern-key-evidence.mjs";
+import { normalizeHeading } from "../md-data-to-json.mjs";
 
 test("toRepoPath maps CPG-relative paths to repo paths", () => {
   assert.equal(toRepoPath(""), "");
@@ -20,6 +23,17 @@ test("unquote strips one matching quote pair and unescapes it", () => {
   assert.equal(unquote("plain"), "plain");
   assert.equal(unquote('"'), '"');
   assert.equal(unquote('""'), "");
+});
+
+test("the alias table is normalized and every raw spelling maps back to its key", () => {
+  const table = JSON.parse(readFileSync(resolve("scripts/md-key-aliases.json"), "utf8"));
+  assert.equal(table.schemaVersion, 1);
+  assert.ok(Object.keys(table.aliases).length > 0);
+  for (const [name, raws] of Object.entries(table.aliases)) {
+    assert.equal(normalizeHeading(name), name, `key is not normalized: ${name}`);
+    assert.ok(Array.isArray(raws) && raws.length > 0, `no raw spellings: ${name}`);
+    for (const raw of raws) assert.equal(normalizeHeading(raw), name, `raw does not map back: ${raw}`);
+  }
 });
 
 test("parseLiterals keeps LIT lines and their tab-separated code", () => {

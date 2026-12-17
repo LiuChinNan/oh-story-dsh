@@ -34,7 +34,6 @@ import { fileURLToPath } from "node:url";
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const DEFAULT_ROOT = join(repoRoot, "packages/knowledge/oh-story");
 export const DEFAULT_INVENTORY = join(repoRoot, "scripts", "data-md-inventory.json");
-export const DEFAULT_KEY_INVENTORY = join(repoRoot, "scripts", "data-md-keys.json");
 export const SCHEMA_VERSION = 1;
 
 /** Reserved keys used for non-heading blocks so they can never collide with a heading. */
@@ -431,7 +430,6 @@ const SCALAR_PATTERNS = [
   ["null", /^null$/u],
   ["date", /^\d{4}-\d{2}-\d{2}$/u]
 ];
-const ANALYSIS_KEY_VALUE = /^([^：:\n]{1,16})[：:]\s*([^\n]+)$/u;
 
 export const KEY_LANGUAGES = ["zh", "en", "mixed", "none"];
 export const KEY_COLONS = ["none", "fullwidth", "halfwidth", "both"];
@@ -566,197 +564,6 @@ export function cellValue(text) {
   }
 }
 
-function valuesOfText(text) {
-  const trimmed = text.trim();
-  const keyed = ANALYSIS_KEY_VALUE.exec(trimmed);
-  if (keyed === null) return [trimmed];
-  if (keyed[1].trim() === ENUM_KEY) {
-    return keyed[2].replace(/。$/u, "").split("、").map((value) => value.trim()).filter((value) => value !== "");
-  }
-  if (/^[a-z][a-z0-9+.-]*$/iu.test(keyed[1].trim()) && keyed[2].startsWith("//")) return [trimmed];
-  return [keyed[2].trim()];
-}
-
-function analyzeHeadingBody(body) {
-  const shapes = new Set();
-  const values = [];
-  const tables = [];
-  let paragraph = [];
-  let tableLines = [];
-  let inFence = false;
-  const flush = () => {
-    if (paragraph.length === 0) return;
-    shapes.add(paragraph.length === 1 ? "single" : "multi");
-    recordValues(paragraph.join("\n"));
-    paragraph = [];
-  };
-  const recordValues = (text) => {
-    const keyed = ANALYSIS_KEY_VALUE.exec(text.trim());
-    const enumeration = keyed !== null && keyed[1].trim() === ENUM_KEY;
-    for (const value of valuesOfText(text)) values.push(classifyTypedValue(value, { enumeration }));
-  };
-  const flushTable = () => {
-    if (tableLines.length === 0) return;
-    const header = splitTableRow(tableLines[0]);
-    const separator = tableLines.length >= 2 && splitTableRow(tableLines[1]).every((cell) => TABLE_SEPARATOR.test(cell));
-    const rows = tableLines.slice(separator ? 2 : 1);
-    tables.push({ columns: header.length, rows: rows.length, separator });
-    for (const row of rows) for (const cell of splitTableRow(row)) values.push(classifyTypedValue(cell));
-    tableLines = [];
-  };
-  for (const line of body) {
-    const isTable = !inFence && /^\s*\|/u.test(line);
-    if (!isTable) flushTable();
-    if (/^\s{0,3}(`{3,}|~{3,})/u.test(line)) {
-      flush();
-      inFence = !inFence;
-      if (inFence) shapes.add("multi");
-      continue;
-    }
-    if (inFence) continue;
-    if (line.trim() === "") {
-      flush();
-      continue;
-    }
-    if (isTable) {
-      shapes.add("list");
-      tableLines.push(line);
-      continue;
-    }
-    if (/^\s*([-*+]|\d+\.)\s+/u.test(line)) {
-      flush();
-      shapes.add("list");
-      recordValues(line.replace(/^\s*([-*+]|\d+\.)\s+/u, ""));
-      continue;
-    }
-    paragraph.push(line);
-  }
-  flushTable();
-  flush();
-  return { shapes: [...shapes].sort(), values, tables };
-}
-
-/** A single paragraph line `key：value` (not a URL, clock time, or markdown block) is a field key. */
-function keyedParagraph(line) {
-  const match = ANALYSIS_KEY_VALUE.exec(line);
-  if (match === null) return null;
-  const key = match[1].trim();
-  const raw = match[2].trim();
-  if (/^[a-z][a-z0-9+.-]*$/iu.test(key) && raw.startsWith("//")) return null;
-  if (/^\d+$/u.test(key) && /^\d+$/u.test(raw)) return null;
-  return { key, raw };
-}
-
-function analyzeKeysForFile(text) {
-  const lines = text.replace(/^\uFEFF/u, "").replace(/\r\n?/g, "\n").split("\n");
-  const headings = [];
-  const fields = [];
-  const headingStack = [];
-  let inFence = false;
-  let paragraph = [];
-  const flushParagraph = () => {
-    if (paragraph.length === 1) {
-      const keyed = keyedParagraph(paragraph[0].text);
-      if (keyed !== null) {
-        fields.push({
-          index: paragraph[0].index,
-          line: paragraph[0].index + 1,
-          ...keyed,
-          text: paragraph[0].text,
-          ancestors: headingStack.map((heading) => normalizeHeading(heading.raw))
-        });
-      }
-    }
-    paragraph = [];
-  };
-  lines.forEach((line, index) => {
-    if (/^\s{0,3}(`{3,}|~{3,})/u.test(line)) {
-      flushParagraph();
-      inFence = !inFence;
-      return;
-    }
-    if (inFence) return;
-    const match = /^(#{1,6})\s+(.*)$/u.exec(line);
-    if (match !== null) {
-      flushParagraph();
-      const heading = { index, line: index + 1, level: match[1].length, raw: match[2].trim() };
-      headings.push(heading);
-      while (headingStack.length > 0 && headingStack[headingStack.length - 1].level >= heading.level) headingStack.pop();
-      headingStack.push(heading);
-      return;
-    }
-    if (line.trim() === "") {
-      flushParagraph();
-      return;
-    }
-    if (
-      /^\s*\|/u.test(line)
-      || /^\s*([-*+]|\d+\.)\s+/u.test(line)
-      || /^\s*>/.test(line)
-      || /^\s*(-{3,}|\*{3,}|_{3,})\s*$/u.test(line)
-    ) {
-      flushParagraph();
-      return;
-    }
-    paragraph.push({ index, text: line });
-  });
-  flushParagraph();
-
-  const headingPaths = [];
-  const pathStack = [];
-  for (const heading of headings) {
-    while (pathStack.length > 0 && pathStack[pathStack.length - 1].level >= heading.level) pathStack.pop();
-    headingPaths.push([...pathStack.map((item) => normalizeHeading(item.raw)), normalizeHeading(heading.raw)]);
-    pathStack.push(heading);
-  }
-
-  const summarize = (values) => ({
-    valueClasses: [...new Set(values.map((value) => value.class))].sort(),
-    types: [...new Set(values.flatMap((value) => value.type ?? []))].sort()
-  });
-
-  const headingEntries = headings.map((heading, position) => {
-    const end = position + 1 < headings.length ? headings[position + 1].index : lines.length;
-    const { shapes, values, tables } = analyzeHeadingBody(lines.slice(heading.index + 1, end));
-    if (position + 1 < headings.length && headings[position + 1].level > heading.level) shapes.push("child");
-    return {
-      key: {
-        kind: "heading",
-        line: heading.line,
-        raw: heading.raw,
-        normalized: normalizeHeading(heading.raw),
-        language: headingLanguage(heading.raw),
-        colon: headingColon(heading.raw),
-        path: headingPaths[position],
-        shapes: shapes.sort(),
-        ...summarize(values),
-        tables,
-        values
-      },
-      values
-    };
-  });
-  const fieldEntries = fields.map((field) => {
-    const values = valuesOfText(field.text).map((value) => classifyTypedValue(value));
-    return {
-      key: {
-        kind: "field",
-        line: field.line,
-        raw: field.key,
-        normalized: normalizeHeading(field.key),
-        language: headingLanguage(field.key),
-        colon: field.text.includes("：") ? "fullwidth" : "halfwidth",
-        path: [...field.ancestors, normalizeHeading(field.key)],
-        shapes: ["single"],
-        ...summarize(values),
-        values
-      },
-      values
-    };
-  });
-  return [...headingEntries, ...fieldEntries].sort((left, right) => left.key.line - right.key.line);
-}
-
 export const JOERN_CPGS = [
   "/private/var/folders/1f/fjy747j97c763w8x421q14y00000gp/T/joern-ohstory/packages-cpg.bin",
   "/private/var/folders/1f/fjy747j97c763w8x421q14y00000gp/T/joern-ohstory/scripts-cpg.bin"
@@ -769,27 +576,6 @@ export function traceCategory(relPath) {
   if (relPath.endsWith(".json")) return "data";
   if (/\.(?:c?js|mjs|tsx?|sh)$/u.test(relPath)) return "script";
   return "other";
-}
-
-/** Every searchable file of the bundle plus the repo scripts, with line offsets. */
-function traceCorpus(root) {
-  const paths = [];
-  for (const suffix of [".md", ".json", ".js", ".mjs", ".ts", ".sh"]) paths.push(...walkFiles(root, suffix));
-  for (const suffix of [".js", ".mjs", ".ts"]) paths.push(...walkFiles(join(repoRoot, "scripts"), suffix));
-  const seen = new Set();
-  const corpus = [];
-  for (const path of paths) {
-    const relPath = toPosix(relative(repoRoot, path));
-    // Test files quote keys as fixtures; they are not read/write sites of the data.
-    if (relPath.startsWith("scripts/tests/")) continue;
-    if (seen.has(relPath)) continue;
-    seen.add(relPath);
-    const text = readFileSync(path, "utf8");
-    const lineStarts = [0];
-    for (let index = 0; index < text.length; index += 1) if (text[index] === "\n") lineStarts.push(index + 1);
-    corpus.push({ file: relPath, category: traceCategory(relPath), text, lineStarts });
-  }
-  return corpus.sort((left, right) => left.file.localeCompare(right.file));
 }
 
 function lineOf(lineStarts, offset) {
@@ -877,133 +663,7 @@ export function buildKeyTrace(corpus, definitions, codeEvidence = {}) {
   return { keys, totals };
 }
 
-/** Joern code evidence, produced by scripts/joern-key-evidence.mjs when the CPGs are available. */
-function readJoernEvidence() {
-  const evidencePath = join(repoRoot, "scripts", "joern-key-evidence.json");
-  if (!existsSync(evidencePath)) return null;
-  return JSON.parse(readFileSync(evidencePath, "utf8"));
-}
-
 /** Build the key register, including the normalized-name mapping table and the totals. */
-export function buildKeyInventory(root) {
-  const files = [];
-  const aliases = new Map();
-  const definitions = new Map();
-  const totals = {
-    files: 0,
-    keys: 0,
-    headings: 0,
-    fields: 0,
-    values: 0,
-    typedValues: 0,
-    emptySections: 0,
-    colon: { none: 0, fullwidth: 0, halfwidth: 0, both: 0 },
-    language: { zh: 0, en: 0, mixed: 0, none: 0 },
-    shapes: { child: 0, list: 0, single: 0, multi: 0 },
-    shapeSets: {},
-    tables: 0,
-    tableRows: 0,
-    valueClasses: {},
-    types: {},
-    typeSets: {},
-    ambiguousValues: 0,
-    unknownValues: 0,
-    uniqueKeys: 0,
-    keysWithSeveralSpellings: 0
-  };
-  const count = (map, key) => {
-    map[key] = (map[key] ?? 0) + 1;
-  };
-  const rootPrefix = toPosix(relative(repoRoot, root));
-  for (const path of walkFiles(root, ".md")) {
-    const relPath = toPosix(relative(root, path));
-    const analyzed = analyzeKeysForFile(readFileSync(path, "utf8"));
-    files.push({
-      path: relPath,
-      keys: analyzed.map((entry) => entry.key)
-    });
-    totals.files += 1;
-    for (const { key, values } of analyzed) {
-      totals.keys += 1;
-      if (key.kind === "heading") totals.headings += 1;
-      else totals.fields += 1;
-      count(totals.colon, key.colon);
-      count(totals.language, key.language);
-      if (key.shapes.length === 0) totals.emptySections += 1;
-      for (const shape of key.shapes) count(totals.shapes, shape);
-      count(totals.shapeSets, key.shapes.join("+") || "none");
-      for (const table of key.tables ?? []) {
-        totals.tables += 1;
-        totals.tableRows += table.rows;
-      }
-      for (const value of values) {
-        totals.values += 1;
-        count(totals.valueClasses, value.class);
-        if (!Array.isArray(value.type)) continue; // description/enum/template carry no type
-        totals.typedValues += 1;
-        for (const type of value.type) count(totals.types, type);
-        count(totals.typeSets, value.type.join("+"));
-        if (value.type.length > 1) totals.ambiguousValues += 1;
-        if (value.type.length === 1 && value.type[0] === "unknown") totals.unknownValues += 1;
-      }
-      const spellings = aliases.get(key.normalized) ?? new Set();
-      spellings.add(key.raw);
-      aliases.set(key.normalized, spellings);
-      const definition = definitions.get(key.normalized) ?? { spellings: new Set(), sites: [] };
-      definition.spellings.add(key.raw);
-      definition.sites.push({
-        file: rootPrefix === "" ? relPath : `${rootPrefix}/${relPath}`,
-        line: key.line,
-        kind: key.kind,
-        raw: key.raw,
-        path: key.path.join(" > "),
-        valueClasses: key.valueClasses,
-        types: key.types
-      });
-      definitions.set(key.normalized, definition);
-    }
-  }
-  const mapping = {};
-  for (const name of [...aliases.keys()].sort()) {
-    const spellings = [...aliases.get(name)].sort();
-    mapping[name] = spellings;
-    if (spellings.length > 1) totals.keysWithSeveralSpellings += 1;
-  }
-  totals.uniqueKeys = Object.keys(mapping).length;
-  const joern = readJoernEvidence();
-  const trace = buildKeyTrace(traceCorpus(root), definitions, joern?.keys ?? {});
-  return {
-    schemaVersion: SCHEMA_VERSION,
-    generatedBy: "scripts/md-data-to-json.mjs --keys",
-    root: toPosix(relative(repoRoot, root)),
-    normalization: {
-      rules: [
-        "NFKC width folding, then strip markdown emphasis ( * _ ` ~ )",
-        "strip leading ordering markers repeatedly: 1. / 1.2 / （一） / 一、 / 第一章 / Step 2, then leading punctuation",
-        "strip trailing punctuation (： : 。 ， , 、 ； ; ！ ! ？ ?), collapse whitespace, lowercase latin",
-        "ordering numbers are treated as noise: two sections titled alike but numbered differently share one normalized name (their raw spellings stay listed)",
-        "traditional/simplified variants are not folded (no conversion dictionary in the repository); every raw spelling is listed in aliases"
-      ],
-      aliases: mapping
-    },
-    trace: {
-      method:
-        "literal substring search of every raw key spelling over the bundle (.md/.json/.js/.mjs/.ts/.sh) and scripts/ (.js/.mjs/.ts); a site is one file:line, categorized skill (SKILL.md), reference (other .md), data (.json), or script",
-      joern: {
-        evidence: joern === null ? null : "scripts/joern-key-evidence.json",
-        cpgFiles: JOERN_CPGS,
-        totals: joern === null ? null : joern.totals,
-        note:
-          "Joern reads code only: string literals from the CPGs are matched to registered keys and listed as codeUsages per key. It cannot read Markdown prose, so prose sites (definitions/references) are traced separately by literal grep and read line by line; the two kinds of evidence are kept apart"
-      },
-      totals: trace.totals,
-      keys: trace.keys
-    },
-    nodeClasses: NODE_CLASSES,
-    totals,
-    files
-  };
-}
 
 function inventoryEntries(root) {
   return walkFiles(root, ".md").map((path) => {
@@ -1155,19 +815,18 @@ function printSummary(inventory) {
 }
 
 function usage() {
-  process.stdout.write("Usage: node scripts/md-data-to-json.mjs [--write [--inventory-only]|--check|--keys|--json <file.md>] [--root <dir>]\n");
+  process.stdout.write("Usage: node scripts/md-data-to-json.mjs [--write [--inventory-only]|--check|--json <file.md>] [--root <dir>]\n");
 }
 
 function main(argv) {
   let root = DEFAULT_ROOT;
   let inventoryPath = DEFAULT_INVENTORY;
-  let keyInventoryPath = DEFAULT_KEY_INVENTORY;
   let mode = "summary";
   let inventoryOnly = false;
   let jsonFile;
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
-    if (argument === "--root" || argument === "--inventory" || argument === "--key-inventory" || argument === "--json") {
+    if (argument === "--root" || argument === "--inventory" || argument === "--json") {
       const value = argv[index + 1];
       if (value === undefined) {
         process.stderr.write(`${argument} needs a value\n`);
@@ -1176,7 +835,6 @@ function main(argv) {
       index += 1;
       if (argument === "--root") root = resolve(value);
       else if (argument === "--inventory") inventoryPath = resolve(value);
-      else if (argument === "--key-inventory") keyInventoryPath = resolve(value);
       else {
         jsonFile = resolve(value);
         mode = "json";
@@ -1187,8 +845,6 @@ function main(argv) {
       inventoryOnly = true;
     } else if (argument === "--check") {
       mode = "check";
-    } else if (argument === "--keys") {
-      mode = "keys";
     } else if (argument === "--help" || argument === "-h") {
       usage();
       return 0;
@@ -1199,29 +855,6 @@ function main(argv) {
     }
   }
 
-  if (mode === "keys") {
-    const keyInventory = buildKeyInventory(root);
-    writeFileSync(keyInventoryPath, `${JSON.stringify(keyInventory, null, 2)}\n`);
-    const totals = keyInventory.totals;
-    const trace = keyInventory.trace.totals;
-    process.stdout.write(
-      `Oh Story key inventory (${keyInventory.root})\n`
-      + `  files                ${String(totals.files)}\n`
-      + `  keys                 ${String(totals.keys)} (heading ${String(totals.headings)}, field ${String(totals.fields)})\n`
-      + `  unique normalized    ${String(totals.uniqueKeys)} (${String(totals.keysWithSeveralSpellings)} with several spellings)\n`
-      + `  values               ${String(totals.values)} (typed ${String(totals.typedValues)})\n`
-      + `  value classes        ${JSON.stringify(totals.valueClasses)}\n`
-      + `  colon                ${JSON.stringify(totals.colon)}\n`
-      + `  language             ${JSON.stringify(totals.language)}\n`
-      + `  shapes               ${JSON.stringify(totals.shapes)}\n`
-      + `  tables               ${String(totals.tables)} tables, ${String(totals.tableRows)} rows\n`
-      + `  types                ${JSON.stringify(totals.types)}\n`
-      + `  ambiguous values     ${String(totals.ambiguousValues)}\n`
-      + `  unknown values       ${String(totals.unknownValues)}\n`
-      + `  trace                ${String(trace.references)} references, ${String(trace.orphans)} orphan definitions, ${String(trace.codeUsages)} code usages\n`
-    );
-    return 0;
-  }
   if (mode === "json") {
     const parsed = parseMarkdown(readFileSync(jsonFile, "utf8"));
     if (!parsed.ok) {

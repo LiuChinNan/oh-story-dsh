@@ -135,7 +135,6 @@ describe("Oh Story Markdown-to-JSON schema", () => {
   });
 
   it("accepts every parsed markdown tree, including every table", () => {
-    const keys = JSON.parse(readFileSync(join(repoRoot, "scripts", "data-md-keys.json"), "utf8"));
     let tables = 0;
     let parsedFiles = 0;
     for (const path of walk(bundleRoot).filter((file) => file.endsWith(".md"))) {
@@ -158,8 +157,6 @@ describe("Oh Story Markdown-to-JSON schema", () => {
     }
     assert.ok(parsedFiles > 0);
     assert.ok(tables > 0);
-    // Same tables the key register counted: columns/rows and schema agree on the corpus.
-    assert.equal(tables, keys.totals.tables);
   });
 });
 
