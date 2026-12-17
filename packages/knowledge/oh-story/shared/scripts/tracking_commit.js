@@ -73,6 +73,15 @@ const INVALID_FILE_CHARS = /[<>:"/\\|?*\x00-\x1f]/;
 const FORESHADOW_ID = /^F\d{3,}$/;
 const SNAPSHOT_TEXT_FIELDS = ['identity', 'location', 'goal', 'state'];
 const SNAPSHOT_LIST_FIELDS = ['abilities_resources', 'relationships', 'beliefs', 'open_threads'];
+// 派系與世界條目的段落白名單；契約在 tracking-faction / tracking-world schema，
+// 這裡用手寫校驗（與 normalizeSnapshot 同風格），不載入 JSON Schema 檔。
+const FACTION_SECTION_KEYS = new Set([
+  'stance', 'influence', 'resources', 'claims', 'members', 'relations', 'open_threads', 'secrets', 'header', 'notes',
+]);
+const WORLD_SECTION_KEYS = new Set(['facts', 'institutions', 'places', 'costs', 'open_threads', 'header', 'notes']);
+const FACT_KEYS = new Set(['id', 'statement', 'reveal_status', 'reveal_chapter']);
+const NOTES_KEYS = new Set(['text']);
+const FACT_REVEAL_STATUSES = ['未揭示', '部分揭示', '已揭示'];
 const EVENT_ID = /^E\d{3,}$/;
 const WINDOWS_RESERVED_NAMES = new Set([
   'CON', 'PRN', 'AUX', 'NUL',
@@ -307,7 +316,7 @@ function jsonPayload(document) {
  * files this checkpoint committed, with their digests.
  */
 function ledgerPayload(state, manifest) {
-  const { characters, foreshadow, timeline, ...rest } = state;
+  const { characters, foreshadow, timeline, factions, world, ...rest } = state;
   if (manifest !== undefined) rest.manifest = manifest;
   return jsonPayload(rest);
 }
@@ -323,7 +332,7 @@ function sha256Hex(value) {
 function entryManifest(views) {
   const rows = [];
   for (const relative of Object.keys(views).sort()) {
-    if (!/^(?:characters|foreshadow|timeline)\/[^/]+\.json$/.test(relative)) continue;
+    if (!/^(?:characters|foreshadow|timeline|factions|world)\/[^/]+\.json$/.test(relative)) continue;
     const document = JSON.parse(views[relative]);
     rows.push({
       path: relative,
@@ -556,8 +565,8 @@ function requireNoRetiredTrackingPaths(tracking) {
 }
 
 const MANAGED_EMPTY_SUBDIRS = new Set([
-  'records', 'characters', 'timeline',
-  '逐章记录', '逐章記錄', '角色状态', '角色狀態', '时间线', '時間線',
+  'records', 'characters', 'timeline', 'factions', 'world',
+  '逐章记录', '逐章記錄', '角色状态', '角色狀態', '时间线', '時間線', '势力', '勢力', '世界观', '世界觀',
 ]);
 
 function findPreexistingTrackingEntries(tracking) {
@@ -678,6 +687,93 @@ function normalizeSnapshots(value, label = 'character_snapshots') {
     normalized[name] = normalizeSnapshot(rawSnapshot, `${label}.${name}`);
   }
   return normalized;
+}
+
+function requireStringArray(value, label) {
+  const values = asList(value, label);
+  values.forEach((item, index) => {
+    requireCondition(typeof item === 'string', `${label}[${index}] 必須是字串`);
+  });
+  return values;
+}
+
+function normalizeNotes(value, label) {
+  const notes = asMapping(value, label);
+  requireKnownKeys(notes, NOTES_KEYS, label);
+  if (notes.text !== undefined) {
+    requireCondition(typeof notes.text === 'string', `${label}.text 必須是字串`);
+  }
+  return notes;
+}
+
+/** 條目 id 即檔名：與角色名同樣的檔案安全與跨平台唯一規則。 */
+function normalizeSubjectMap(value, label, normalizeRow) {
+  const rows = asMapping(value, label);
+  const normalized = {};
+  const portableNames = new Set();
+  for (const [rawId, rawRow] of Object.entries(rows)) {
+    const identifier = safeFileComponent(rawId, `${label} id`);
+    const key = portableNameKey(identifier);
+    requireCondition(!portableNames.has(key), `${label} contains a cross-platform duplicate id ${identifier}`);
+    portableNames.add(key);
+    normalized[identifier] = normalizeRow(rawRow, `${label}.${identifier}`);
+  }
+  return normalized;
+}
+
+function normalizeFact(value, label) {
+  const fact = asMapping(value, label);
+  requireKnownKeys(fact, FACT_KEYS, label);
+  cleanText(fact.id, `${label}.id`, { maxBytes: 120 });
+  requireCondition(typeof fact.statement === 'string' && fact.statement.trim() !== '', `${label}.statement 必須是非空字串`);
+  requireCondition(
+    FACT_REVEAL_STATUSES.includes(fact.reveal_status),
+    `${label}.reveal_status must be one of (${FACT_REVEAL_STATUSES.map((s) => `'${s}'`).join(', ')})`
+  );
+  if (fact.reveal_chapter !== undefined && fact.reveal_chapter !== null) {
+    asChapter(fact.reveal_chapter, `${label}.reveal_chapter`);
+  }
+  return fact;
+}
+
+function normalizeFactionRow(value, label) {
+  const row = asMapping(value, label);
+  requireKnownKeys(row, FACTION_SECTION_KEYS, label);
+  if (row.stance !== undefined) {
+    requireCondition(typeof row.stance === 'string', `${label}.stance 必須是字串`);
+  }
+  if (row.influence !== undefined) {
+    requireCondition(Number.isInteger(row.influence), `${label}.influence 必須是整數`);
+    requireCondition(row.influence >= 0 && row.influence <= 100, `${label}.influence 必須在 0 到 100 之間`);
+  }
+  for (const key of ['resources', 'claims', 'members', 'relations', 'open_threads', 'secrets']) {
+    if (row[key] !== undefined) requireStringArray(row[key], `${label}.${key}`);
+  }
+  if (row.header !== undefined) asMapping(row.header, `${label}.header`);
+  if (row.notes !== undefined) normalizeNotes(row.notes, `${label}.notes`);
+  return row;
+}
+
+function normalizeWorldRow(value, label) {
+  const row = asMapping(value, label);
+  requireKnownKeys(row, WORLD_SECTION_KEYS, label);
+  for (const key of ['institutions', 'places', 'costs', 'open_threads']) {
+    if (row[key] !== undefined) requireStringArray(row[key], `${label}.${key}`);
+  }
+  if (row.facts !== undefined) {
+    asList(row.facts, `${label}.facts`).forEach((item, index) => normalizeFact(item, `${label}.facts[${index}]`));
+  }
+  if (row.header !== undefined) asMapping(row.header, `${label}.header`);
+  if (row.notes !== undefined) normalizeNotes(row.notes, `${label}.notes`);
+  return row;
+}
+
+function normalizeFactions(value, label) {
+  return normalizeSubjectMap(value, label, normalizeFactionRow);
+}
+
+function normalizeWorld(value, label) {
+  return normalizeSubjectMap(value, label, normalizeWorldRow);
 }
 
 function renderSnapshot(name, snapshot, throughChapter, revision) {
@@ -1282,7 +1378,7 @@ function normalizeState(document) {
     root,
     new Set([
       'schema_version', 'book_title', 'last_committed_chapter', 'imported_through_chapter',
-      'state_revision', 'context', 'characters', 'foreshadow', 'timeline', 'wordcount_records',
+      'state_revision', 'context', 'characters', 'foreshadow', 'timeline', 'factions', 'world', 'wordcount_records',
       'skipped_chapters', 'manifest',
     ]),
     'tracking state'
@@ -1326,6 +1422,8 @@ function normalizeState(document) {
   }
   const foreshadow = normalizeForeshadowState(root.foreshadow ?? {}, lastChapter);
   const timeline = normalizeTimelineState(root.timeline ?? {}, lastChapter);
+  const factions = normalizeFactions(root.factions ?? {}, 'tracking state.factions');
+  const world = normalizeWorld(root.world ?? {}, 'tracking state.world');
   if (lastChapter === 0) {
     requireCondition(Object.keys(foreshadow).length === 0, 'a chapter-0 project cannot have planted foreshadow facts');
     requireCondition(Object.keys(timeline).length === 0, 'a chapter-0 project cannot have established timeline facts');
@@ -1342,6 +1440,8 @@ function normalizeState(document) {
     characters,
     foreshadow,
     timeline,
+    factions,
+    world,
     wordcount_records: wordcountRecords,
   };
   if (skippedChapters.length) {
@@ -1456,6 +1556,22 @@ function overlayEntryFiles(project, document, { allowLegacy = false } = {}) {
     };
   }
   document.timeline = timeline;
+
+  // 派系與世界的活狀態條目：受信任條目的 sections（去掉 header）整體取代該 id 的列。
+  const overlaySubjectDir = (dir, prefix, target, label) => {
+    for (const name of entryNames(dir)) {
+      const entry = trusted(dir, name, `${prefix}/${name}`);
+      if (entry === null) continue;
+      const sections = { ...entry.sections };
+      delete sections.header;
+      target[path.basename(name, '.json')] = sections;
+    }
+    document[label] = target;
+  };
+  const factionDir = trackingLayout(project).dir('tracking.factions');
+  overlaySubjectDir(factionDir, 'factions', asMapping(document.factions ?? {}, 'tracking state.factions'), 'factions');
+  const worldDir = trackingLayout(project).dir('tracking.world');
+  overlaySubjectDir(worldDir, 'world', asMapping(document.world ?? {}, 'tracking state.world'), 'world');
 }
 
 function loadState(project, { allowLegacy = false } = {}) {
@@ -1694,7 +1810,7 @@ function _normalizeTransaction(project, state, document, { allowGap = false } = 
     root,
     new Set([
       'schema_version', 'mode', 'chapter', 'chapter_title', 'expected_state_revision',
-      'delta', 'context', 'character_snapshots', 'wordcount',
+      'delta', 'context', 'character_snapshots', 'faction_snapshots', 'world_snapshots', 'wordcount',
     ]),
     'transaction'
   );
@@ -1748,6 +1864,8 @@ function _normalizeTransaction(project, state, document, { allowGap = false } = 
     );
   }
   const throughChapter = mode === 'append' ? Math.max(chapter, last) : last;
+  const factionSnapshots = normalizeFactions(root.faction_snapshots ?? {}, 'transaction.faction_snapshots');
+  const worldSnapshots = normalizeWorld(root.world_snapshots ?? {}, 'transaction.world_snapshots');
   const delta = normalizeDelta(root.delta, {
     throughChapter,
     snapshots,
@@ -1778,6 +1896,8 @@ function _normalizeTransaction(project, state, document, { allowGap = false } = 
     delta,
     context,
     snapshots,
+    factionSnapshots,
+    worldSnapshots,
     wordcount,
     skippedChapters,
   };
@@ -1813,6 +1933,8 @@ function mergeTransaction(state, transaction) {
   }
   nextState.state_revision += 1;
   Object.assign(nextState.characters, transaction.snapshots);
+  Object.assign(nextState.factions, transaction.factionSnapshots || {});
+  Object.assign(nextState.world, transaction.worldSnapshots || {});
   if (transaction.wordcount !== null) {
     nextState.wordcount_records[String(chapter)] = transaction.wordcount;
   }
@@ -1929,6 +2051,26 @@ function renderSnapshotDocument(name, snapshot, state) {
   }, null, 2)}\n`;
 }
 
+/**
+ * 派系／世界條目的 JSON 視圖：與 renderSnapshotDocument 同一信封
+ * （schema_version 1、id、origin、sections 加 header），段落就是狀態列本身。
+ */
+function renderSubjectDocument(kind, identifier, row, state) {
+  const header = { title: `${identifier}｜当前状态` };
+  if (Number.isInteger(state.state_revision) && state.state_revision >= 0) header.state_revision = state.state_revision;
+  if (Number.isInteger(state.last_committed_chapter) && state.last_committed_chapter >= 1) {
+    header.through_chapter = state.last_committed_chapter;
+  }
+  const sections = { ...deepClone(row), header };
+  return `${JSON.stringify({
+    schema_version: 1,
+    kind,
+    id: identifier,
+    origin: 'tracking-commit',
+    sections,
+  }, null, 2)}\n`;
+}
+
 const PROMISE_STATUS = { 已埋: 'planted', 已回收: 'paid', 已过期: 'abandoned', 放弃: 'abandoned' };
 const PROMISE_STATUS_BACK = { planted: '已埋', advanced: '已埋', paid: '已回收', abandoned: '放弃' };
 const REVEAL_STATUS = { 未揭示: 'hidden', 部分揭示: 'partial', 已揭示: 'revealed' };
@@ -1995,6 +2137,12 @@ function renderViews(state) {
     views[`characters/${name}.md`] = renderSnapshot(name, snapshot, state.last_committed_chapter, revision);
     views[`characters/${name}.json`] = renderSnapshotDocument(name, snapshot, state);
   }
+  for (const [identifier, row] of Object.entries(state.factions ?? {})) {
+    views[`factions/${identifier}.json`] = renderSubjectDocument('tracking-faction', identifier, row, state);
+  }
+  for (const [identifier, row] of Object.entries(state.world ?? {})) {
+    views[`world/${identifier}.json`] = renderSubjectDocument('tracking-world', identifier, row, state);
+  }
   return views;
 }
 
@@ -2015,7 +2163,7 @@ function writeViews(tracking, views) {
       fs.unlinkSync(path.join(charDir, name));
     }
   }
-  for (const sub of ['foreshadow', 'timeline']) {
+  for (const sub of ['foreshadow', 'timeline', 'factions', 'world']) {
     const dirPath = path.join(tracking, sub);
     fs.mkdirSync(dirPath, { recursive: true });
     const expected = new Set(Object.keys(views)
@@ -2170,7 +2318,7 @@ function initializeLocked(project, document, { warningsOut = null } = {}) {
   const views = renderViews(state);
   const statePayload = ledgerPayload(state, entryManifest(views));
   const archived = archiveRetiredTrackingPaths(tracking);
-  for (const sub of ['records', 'characters', 'timeline']) {
+  for (const sub of ['records', 'characters', 'factions', 'world', 'timeline']) {
     fs.mkdirSync(path.join(tracking, sub), { recursive: true });
   }
   writeViews(tracking, views);
@@ -2673,7 +2821,7 @@ function rebuildStaleDraft(document, existing, append, currentCharacters = []) {
   const notes = [
     `修订号已变：context 按当前状态重建，本章已填的 delta${append ? '、新增与退役的约束、结尾位置' : ''}已合并`,
   ];
-  for (const key of ['delta', 'character_snapshots']) {
+  for (const key of ['delta', 'character_snapshots', 'faction_snapshots', 'world_snapshots']) {
     if (isPlainObject(existing[key])) {
       document[key] = existing[key];
     }
