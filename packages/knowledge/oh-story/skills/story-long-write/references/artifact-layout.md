@@ -49,13 +49,15 @@
 ├── chapters/                    # 正文層（章節檔名見第一節第 2 條）
 ├── benchmarks/{書名}/           # 對標層：從 deconstructions/ 複製來的章節、角色、劇情、設定、文風
 ├── tracking/                    # 追蹤層（寫作期才建）
-│   ├── _tracking-state.json     # 唯一結構化權威
+│   ├── _tracking-state.json     # checkpoint：位置、state_revision 與帳簿；活狀態在下列條目檔
 │   ├── context.md               # 七欄上下文
 │   ├── foreshadow.md            # 伏筆清單
+│   ├── foreshadow/{id}.json     # 伏筆條目檔（tracking-promise，活狀態）
 │   ├── records/ch-{NNN}.md      # 逐章記錄
-│   ├── characters/{名}.md       # 核心角色狀態卡
+│   ├── characters/{名}.md       # 核心角色狀態卡（可重讀的視圖）
+│   ├── characters/{名}.json     # 角色條目檔（tracking-character，活狀態）
 │   ├── personal/{slug}.json     # 角色個人狀態（story-sim，見 story-sim.md）
-│   └── timeline/                # 時間線
+│   └── timeline/                # 時間線：{id}.json 條目檔（活狀態）與 author-truth／reader-known 兩份視圖
 └── .story/                      # 書級狀態
     ├── config.json              # 本書設定（覆蓋工作區預設）
     ├── outline-notes/{段}.md    # 排綱筆記
@@ -64,6 +66,8 @@
     ├── candidates/              # 候選稿（candidate.js；AI 只寫 Suggested，定稿備份在 work/candidate-backup/）
     └── work/                    # 臨時：ch-{NNN}/、revision-backup/、deslop-backup/、outline/、import-log.md、import-source.md
 ```
+
+追蹤層的分工：`_tracking-state.json` 是 checkpoint，只存位置（`last_committed_chapter`、`imported_through_chapter`）、修訂（`state_revision`）與帳簿；角色、伏筆與時間線的活狀態在 `characters/`、`foreshadow/`、`timeline/` 底下的條目 JSON（帶 `origin: "tracking-commit"` 的才是提交器寫出的那份）。讀取端一律經 `scripts/tracking_commit.js` 的 `loadState()`：它讀 checkpoint，再疊上可信條目檔，條目檔優先、主帳只在對應條目檔缺失時當 fallback。`.md` 一律是可重讀的視圖，不是權威來源。
 
 短篇（單檔書）沒有分層目錄，三份文件平放在書名資料夾根：
 

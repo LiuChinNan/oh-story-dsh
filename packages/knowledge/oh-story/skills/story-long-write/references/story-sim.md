@@ -13,7 +13,8 @@
 - 資料模型：`{skill 根}/references/data/story-sim/`（traits、skills、events、decisions、desires、intimacy-profiles、calendar、factions、places、species、items、scales、character-state.schema.json）。
 - 角色狀態：`tracking/personal/<slug>.json`，一個角色一份。
 - 卷綱：作者指定的 JSON 檔，建議 `outline/volume-{NNN}.events.json`。
-- `tracking/_tracking-state.json` 仍是主帳；個人狀態只單向讀主帳，不回寫。`check-state` 在目錄模式會讀上層主帳的名冊（`character_snapshots`、`active_character_names`）：名冊沒列到的角色只給 warning，不改任何檔案。
+- 名冊有兩個來源，取聯集：`tracking/characters/*.json` 角色條目檔（`story-sim.js` 的 `readRoster()` 列出該目錄所有 `.json` 的檔名），加上 `tracking/_tracking-state.json` 這份 checkpoint 的 `context.active_character_names`。角色活狀態在條目檔，不在主帳：提交後主帳只留位置與帳簿，`character_snapshots` 是舊版初始化輸入（init input），新寫出的主帳不再帶角色快照（`characters` 為字串陣列的舊形仍會被認）。
+- 個人狀態只單向讀這些來源，不回寫。`check-state` 在目錄模式用的就是上面那份名冊：名冊沒列到的角色只給 warning，不改任何檔案。
 
 ## 命令
 
