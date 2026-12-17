@@ -537,7 +537,7 @@ function absorbCardLine(line, sections) {
   } else if (key === 'emotion_end') {
     if (value) sections.emotion = { ...(sections.emotion ?? {}), end: value };
   } else if (key === 'foreshadow_hold') {
-    if (value) (sections.foreshadow ??= []).push({ action: 'hold', note: value });
+    if (value) (sections.foreshadow ??= []).push({ move: 'hold', note: value });
   } else if (key === 'stop_point') {
     if (value) sections.stop_point = value;
   } else if (key === 'stage') {
@@ -586,13 +586,13 @@ function structureChapterCard(document) {
     } else if (key === 'emotion_end' && text) {
       sections.emotion = { ...(sections.emotion ?? {}), end: text };
     } else if (key === 'foreshadow_hold' && text) {
-      (sections.foreshadow ??= []).push({ action: 'hold', note: text });
+      (sections.foreshadow ??= []).push({ move: 'hold', note: text });
     } else if (key === 'foreshadow') {
       const moves = [];
       for (const line of bulletLines(section.lines)) {
         const match = /^([A-Za-z]\d+)\s*[：: ]\s*(.+)$/u.exec(line);
         const action = match === null ? null : { 埋: 'plant', 推進: 'advance', 回收: 'payoff', 放棄: 'abandon' }[match[2].trim()[0]];
-        if (match && action) moves.push({ promise_id: match[1], action, note: match[2].trim() });
+        if (match && action) moves.push({ promise_id: match[1], move: action, note: match[2].trim() });
         else remainder.push(line);
       }
       if (moves.length) sections.foreshadow = moves;

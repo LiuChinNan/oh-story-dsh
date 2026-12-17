@@ -147,7 +147,7 @@ describe("outline structure", () => {
     assert.equal(card.sections.goal, "拿到密信。");
     assert.deepEqual(card.sections.beats, [{ beat: "發現密信", is_turn: false }, { beat: "被追", is_turn: true }]);
     assert.deepEqual(card.sections.emotion, { start: "不安" });
-    assert.deepEqual(card.sections.foreshadow, [{ promise_id: "F001", action: "plant", note: "埋" }]);
+    assert.deepEqual(card.sections.foreshadow, [{ promise_id: "F001", move: "plant", note: "埋" }]);
     assert.deepEqual(card.sections.word_range, { min: 2000, max: 2500 });
     assert.equal(card.sections.stop_point, "門外有人。");
 

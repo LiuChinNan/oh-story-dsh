@@ -58,7 +58,7 @@
     "word_basis": "visible_chars_v1",
     "foreshadow": [
       {
-        "action": "hold",
+        "move": "hold",
         "note": "100万粉丝任务的完成结果，以及后续视频的传播与官方反馈；本章只立任务。"
       }
     ],

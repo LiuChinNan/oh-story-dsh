@@ -31,6 +31,7 @@ Status: Implemented
 
 - 新增裸 `id` 站點會讓 `test:scripts` 失敗，直到有人更新清單並說明它是自己的身分還是引用。
 - 後綴寫反（例如把 `character_id` 改成 `character_slug` 卻仍存 x-tag）會立刻失敗。
+- `ChapterCard.ForeshadowMove.action` 已改名 `move`（2026-12-17）；`BibleOutput` 的兩個 `action` 與 `state` 是下一批。
 - 這不是完整保證：`entries`、`source`、`action` 仍靠人工判讀，`id_for_slug` 也看不出「這個 slug 其實指向一個實體」。
 
 ## Verification
