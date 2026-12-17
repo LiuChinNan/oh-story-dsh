@@ -363,7 +363,7 @@ describe("story-sim person state files", () => {
     try {
       const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
       npc.relations = [{ target_character_slug: "nobody-here", attitude: 10 }];
-      writeFileSync(join(dir, "0123456789abcdef.json"), JSON.stringify(npc));
+      writeFileSync(join(dir, npc.character_id + ".json"), JSON.stringify(npc));
       const report = sim.validatePersonDir(dir, catalog);
       assert.deepEqual(report.errors, []);
       assert.ok(report.warnings.some((item) => item.code === "dangling-relation"));
@@ -430,7 +430,7 @@ describe("story-sim personal roster boundary", () => {
     const { root, personal } = makeBook({ character_snapshots: { 別的角色: {} } });
     try {
       const npc = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero", name: "主角" });
-      writeFileSync(join(personal, "0123456789abcdef.json"), JSON.stringify(npc));
+      writeFileSync(join(personal, npc.character_id + ".json"), JSON.stringify(npc));
       const report = sim.validatePersonDir(personal, catalog);
       assert.deepEqual(report.errors, []);
       assert.ok(report.warnings.some((item) => item.code === "roster-missing"));
@@ -447,8 +447,8 @@ describe("story-sim personal roster boundary", () => {
     try {
       const first = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero", name: "主角" });
       const second = sim.generateNpc(catalog, { seed: 8, age: 18, slug: "side", name: "配角" });
-      writeFileSync(join(personal, "0123456789abcdef.json"), JSON.stringify(first));
-      writeFileSync(join(personal, "fedcba9876543210.json"), JSON.stringify(second));
+      writeFileSync(join(personal, first.character_id + ".json"), JSON.stringify(first));
+      writeFileSync(join(personal, second.character_id + ".json"), JSON.stringify(second));
       const report = sim.validatePersonDir(personal, catalog);
       assert.deepEqual(report.warnings.filter((item) => item.code === "roster-missing"), []);
     } finally {
@@ -463,7 +463,7 @@ describe("story-sim personal roster boundary", () => {
       writeFileSync(join(root, "tracking", "characters", "主角.json"),
         JSON.stringify({ kind: "tracking-character", id: "主角", sections: {} }));
       const npc = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero", name: "主角" });
-      writeFileSync(join(personal, "0123456789abcdef.json"), JSON.stringify(npc));
+      writeFileSync(join(personal, npc.character_id + ".json"), JSON.stringify(npc));
       const report = sim.validatePersonDir(personal, catalog);
       assert.deepEqual(report.warnings.filter((item) => item.code === "roster-missing"), []);
     } finally {
@@ -475,7 +475,7 @@ describe("story-sim personal roster boundary", () => {
     const dir = mkdtempSync(join(tmpdir(), "story-sim-roster-"));
     try {
       const npc = sim.generateNpc(catalog, { seed: 7, age: 18 });
-      writeFileSync(join(dir, "0123456789abcdef.json"), JSON.stringify(npc));
+      writeFileSync(join(dir, npc.character_id + ".json"), JSON.stringify(npc));
       const report = sim.validatePersonDir(dir, catalog);
       assert.deepEqual(report.warnings.filter((item) => item.code === "roster-missing"), []);
     } finally {
@@ -1408,6 +1408,7 @@ describe("story-sim project settings", () => {
     try {
       const existing = sim.generateNpc(catalog, { seed: 7, age: 20, slug: "lin-wan", name: "林晚" });
       existing.review_id = "review:0123456789abcdef";
+      existing.character_id = "0123456789abcdef";
       writeFileSync(join(states, "0123456789abcdef.json"), JSON.stringify(existing, null, 2));
       writeFileSync(join(settings, "lin-wan.json"), JSON.stringify(settingsDoc(), null, 2));
 
@@ -1431,6 +1432,7 @@ describe("story-sim project settings", () => {
       const existing = sim.generateNpc(catalog, { seed: 7, age: 20, slug: "lin-wan", name: "林晚" });
       existing.static_traits = [{ trait_slug: "brave" }];
       existing.dynamic_traits = [{ kind: "skill", target_slug: "japanese", level: 2, since_chapter: 3 }];
+      existing.character_id = "0123456789abcdef";
       existing.wishes = [{ target_kind: "skill", target_slug: "japanese", level: 2 }];
       writeFileSync(join(states, "0123456789abcdef.json"), JSON.stringify(existing, null, 2));
       writeFileSync(join(settings, "lin-wan.json"), JSON.stringify(settingsDoc(), null, 2));
@@ -1453,6 +1455,7 @@ describe("story-sim project settings", () => {
       doc.sections.psyche.dynamic_traits[0].level = 3;
       const existing = sim.generateNpc(catalog, { seed: 7, age: 20, slug: "lin-wan", name: "林晚" });
       existing.dynamic_traits = [{ kind: "skill", target_slug: "japanese", level: 1, since_chapter: 0 }];
+      existing.character_id = "0123456789abcdef";
       writeFileSync(join(states, "0123456789abcdef.json"), JSON.stringify(existing, null, 2));
       writeFileSync(join(settings, "lin-wan.json"), JSON.stringify(doc, null, 2));
 
@@ -2044,7 +2047,7 @@ describe("story-sim fetish trait", () => {
       mkdirSync(records, { recursive: true });
       const npc = sim.generateNpc(catalog, { seed: 7, age: 18, slug: "hero", name: "主角" });
       npc.dynamic_traits = [];
-      writeFileSync(join(personal, "0123456789abcdef.json"), JSON.stringify(npc));
+      writeFileSync(join(personal, npc.character_id + ".json"), JSON.stringify(npc));
       writeFileSync(join(records, "ch-001.md"), "```changes\n" + JSON.stringify({
         changes: [{ character_slug: "hero", state_action: "add", entry: { kind: "fetish", target_slug: "bondage", intensity: 40 } }],
       }) + "\n```\n");

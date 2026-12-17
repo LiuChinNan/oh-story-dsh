@@ -17,7 +17,7 @@
  * relative path.
  *
  * A person state is one character's persistent tracking record, stored at
- * tracking/personal/<slug>.json. The model is language-neutral: ids are
+ * tracking/personal/<x-tag>.json. The model is language-neutral: ids are
  * English snake case, display names may be any language.
  *
  * validate/check-state/catalog only read. npc and plan init/regen/edit write
@@ -44,7 +44,7 @@ const path = require('node:path');
 const fsSafe = require('./fs-safe.js');
 const layoutLib = require('./layout.js');
 const { evaluateGrantCondition, grantConditionFields } = require('./grant-condition.js');
-const { isXTagId, XTAG_RE } = require('./x-tag.js');
+const { isXTagId, mintXTag, XTAG_RE } = require('./x-tag.js');
 const { diffFrames, pointKey } = require('./sim-core.js');
 const triggerLog = require('./trigger_log.js');
 
@@ -93,7 +93,7 @@ const CONDITION_KEYS = new Set([
 ]);
 const STATE_FIELDS = new Set(['stress', 'health']);
 const PERSON_REQUIRED_FIELDS = [
-  'schema_version', 'character_slug', 'name', 'age', 'dynamic_traits', 'static_traits',
+  'schema_version', 'character_id', 'character_slug', 'name', 'age', 'dynamic_traits', 'static_traits',
   'health', 'stress', 'relations', 'secrets', 'history',
 ];
 const REQUIREMENT_EXTRA_KEYS = new Set(['characters_min', 'relations_min']);
@@ -1237,6 +1237,9 @@ function validatePersonState(state, catalog) {
     if (state[field] === undefined) collect(errors, 'schema', where, '缺少必填欄位：' + field);
   }
   if (state.schema_version !== 1) collect(errors, 'schema', where, 'schema_version 必須是 1');
+  if (typeof state.character_id !== 'string' || !isXTagId(state.character_id)) {
+    collect(errors, 'schema', where, 'character_id 必須是角色 x-tag');
+  }
   if (typeof state.character_slug !== 'string' || !SLUG_RE.test(state.character_slug)) {
     collect(errors, 'schema', where, 'character 必須是小寫 slug');
   }
@@ -1703,6 +1706,9 @@ function validatePersonDir(dir, catalog) {
       continue;
     }
     if (!isXTagId(stem)) collect(errors, 'schema', name, '檔名必須是角色的 x-tag');
+    if (isObject(state) && state.character_id !== stem) {
+      collect(errors, 'schema', name, 'character_id（' + state.character_id + '）與檔名不一致');
+    }
     const result = validatePersonState(state, catalog);
     errors.push(...result.errors.map((item) => ({ ...item, where: name + ':' + item.where })));
     warnings.push(...result.warnings.map((item) => ({ ...item, where: name + ':' + item.where })));
@@ -1872,6 +1878,7 @@ function generateNpc(catalog, options = {}) {
 
   const state = {
     schema_version: 1,
+    character_id: mintXTag('characters.id', slug),
     character_slug: slug,
     name,
     age,
@@ -2340,21 +2347,6 @@ function loadPeople(dir, catalog) {
   return people;
 }
 
-/** Map each personal state's search slug to its file; the file name is the character x-tag. */
-function personalFileBySlug(dir) {
-  const files = new Map();
-  for (const name of fs.readdirSync(dir).filter((entry) => entry.endsWith('.json')).sort()) {
-    let state;
-    try {
-      state = readJson(path.join(dir, name));
-    } catch {
-      continue;
-    }
-    if (isObject(state) && typeof state.character_slug === 'string') files.set(state.character_slug, path.join(dir, name));
-  }
-  return files;
-}
-
 function clampValue(value, low, high) {
   return Math.max(low, Math.min(high, value));
 }
@@ -2384,6 +2376,7 @@ function personFromSettings(settings, slug) {
   const body = sections.body || {};
   const state = {
     schema_version: 1,
+    character_id: settings.id,
     character_slug: slug,
     name: identity.name,
     age: isInt(identity.age) ? identity.age : 0,
@@ -2446,7 +2439,7 @@ function mergeSettingsIntoPerson(person, settings) {
 }
 
 /**
- * Project settings/characters/*.json into tracking/personal/<slug>.json.
+ * Project settings/characters/*.json into tracking/personal/<x-tag>.json.
  * Existing files are merged upward only; nothing is written here.
  */
 /** Stable MD5 of a Profile document: keys sorted, UTF-8. */
@@ -3764,11 +3757,11 @@ function main(argv) {
         process.stdout.write('  沒有漂移\n');
       }
       if (!options.flags.write) return drift.length ? 1 : 0;
-      const filesBySlug = personalFileBySlug(statesDir);
       for (const [slug, draft] of result.drafts) {
-        const file = filesBySlug.get(slug);
-        if (file === undefined) throw new SimError('找不到角色狀態檔：' + slug);
-        fsSafe.writeAtomic(file, JSON.stringify(draft, null, 2) + '\n');
+        if (typeof draft.character_id !== 'string' || !isXTagId(draft.character_id)) {
+          throw new SimError('找不到角色狀態檔：' + slug);
+        }
+        fsSafe.writeAtomic(path.join(statesDir, draft.character_id + '.json'), JSON.stringify(draft, null, 2) + '\n');
       }
       process.stdout.write('  已寫回 ' + result.drafts.size + ' 個角色\n');
       return 0;

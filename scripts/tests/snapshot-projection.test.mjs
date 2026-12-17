@@ -32,6 +32,7 @@ const classNames = (document) => document.state.map((item) => item.class_name);
 /** 最小合法的 Character.State：只放 schema 的 required 段落。 */
 const minimalState = () => ({
   schema_version: 1,
+  character_id: "0123456789abcdef",
   character_slug: "gu-he",
   name: "顧和",
   age: 28,

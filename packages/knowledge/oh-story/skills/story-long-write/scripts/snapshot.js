@@ -653,7 +653,7 @@ const USAGE = [
   '  --beat      beat id；during 必填，其餘不得給',
   '',
   'project：把一份狀態投影成 Snapshot，只讀不寫檔。角色狀態（core $defs.Character.State）、或 tracking-faction／tracking-world 條目檔。',
-  '  --file      狀態檔（tracking/personal/<slug>.json，或 tracking/factions|world/<id>.json）（必填）',
+  '  --file      狀態檔（tracking/personal/<x-tag>.json，或 tracking/factions|world/<id>.json）（必填）',
   '  --volume    這是第幾卷的邊界，從 1 起算（必填）',
   '  --chapter   快照截至第幾章；省略時用狀態裡的 through_chapter',
   '  --phase     volume-start／volume-end／chapter-start／chapter-entered／during／chapter-end；章首與進章後不同',

@@ -5479,7 +5479,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 3469,
+            "line": 3462,
             "category": "script"
           },
           {
@@ -7054,12 +7054,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -7069,52 +7064,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -7264,12 +7264,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -7279,52 +7274,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -7399,12 +7399,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -7414,52 +7409,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -7649,12 +7649,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -7664,52 +7659,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -7784,12 +7784,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -7799,52 +7794,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -7919,12 +7919,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -7934,52 +7929,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -8054,12 +8054,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -8069,52 +8064,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -8189,12 +8189,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -8204,52 +8199,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -8359,12 +8359,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -8374,52 +8369,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -8494,12 +8494,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -8509,52 +8504,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -8639,12 +8639,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -8654,52 +8649,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -9154,7 +9154,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 4081,
+            "line": 4074,
             "category": "script"
           },
           {
@@ -9324,12 +9324,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -9339,52 +9334,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -9549,12 +9549,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -9564,52 +9559,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -9684,12 +9684,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -9699,52 +9694,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -9839,12 +9839,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -9854,52 +9849,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -9974,12 +9974,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -9989,52 +9984,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -10109,12 +10109,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -10124,52 +10119,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -10244,12 +10244,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -10259,52 +10254,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -10614,12 +10614,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 2358,
-            "category": "data"
-          },
-          {
-            "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 2376,
+            "line": 2363,
             "category": "data"
           },
           {
@@ -10629,52 +10624,57 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 2413,
+            "line": 2386,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 2425,
+            "line": 2418,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 2427,
+            "line": 2430,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 2691,
+            "line": 2432,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 2870,
+            "line": 2696,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 2884,
+            "line": 2875,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 3637,
+            "line": 2889,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 3991,
+            "line": 3642,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 4304,
+            "line": 3996,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 4399,
+            "line": 4309,
+            "category": "data"
+          },
+          {
+            "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
+            "line": 4404,
             "category": "data"
           },
           {
@@ -22375,22 +22375,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -22635,22 +22635,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -22735,22 +22735,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -22855,22 +22855,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -22935,22 +22935,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -23060,22 +23060,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -23135,22 +23135,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -23220,22 +23220,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -23365,22 +23365,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -23450,22 +23450,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -23550,22 +23550,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -23905,22 +23905,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -24115,22 +24115,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -24200,22 +24200,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -24390,22 +24390,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -24525,22 +24525,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -24795,22 +24795,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -24900,22 +24900,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -25080,22 +25080,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 2188,
+            "line": 2193,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 2362,
+            "line": 2367,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 2479,
+            "line": 2484,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 3887,
+            "line": 3892,
             "category": "data"
           },
           {
@@ -35385,7 +35385,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 3567,
+            "line": 3560,
             "category": "script"
           },
           {
@@ -59294,32 +59294,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -59409,32 +59409,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -59479,32 +59479,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -59604,32 +59604,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -59664,32 +59664,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -59724,32 +59724,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -59784,32 +59784,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -59844,32 +59844,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -59944,32 +59944,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -60004,32 +60004,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -60079,32 +60079,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -60174,12 +60174,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 2475,
+            "line": 2468,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 3638,
+            "line": 3631,
             "category": "script"
           },
           {
@@ -60249,32 +60249,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -60439,32 +60439,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -60499,32 +60499,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -60609,32 +60609,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -60684,32 +60684,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -60744,32 +60744,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -60804,32 +60804,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -60874,32 +60874,32 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 1977,
+            "line": 1982,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 2301,
+            "line": 2306,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 2464,
+            "line": 2469,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 2581,
+            "line": 2586,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 2687,
+            "line": 2692,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 3398,
+            "line": 3403,
             "category": "data"
           },
           {
@@ -62550,7 +62550,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           },
           {
@@ -62620,12 +62620,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           },
           {
@@ -62635,7 +62635,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           },
           {
@@ -62645,7 +62645,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           },
           {
@@ -62675,12 +62675,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           },
           {
@@ -62700,7 +62700,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           },
           {
@@ -62715,12 +62715,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           },
           {
@@ -62775,7 +62775,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           },
           {
@@ -62920,7 +62920,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           },
           {
@@ -62940,7 +62940,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           },
           {
@@ -62955,7 +62955,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           },
           {
@@ -63045,7 +63045,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           },
           {
@@ -63075,12 +63075,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           },
           {
@@ -63120,7 +63120,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           },
           {
@@ -63155,7 +63155,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 2670,
+            "line": 2675,
             "category": "data"
           }
         ],
@@ -68248,12 +68248,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -68293,12 +68293,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -68308,12 +68308,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -68328,12 +68328,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -68343,12 +68343,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -68358,12 +68358,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -68373,12 +68373,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -68388,12 +68388,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -68403,12 +68403,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -68418,12 +68418,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -68433,12 +68433,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -68458,7 +68458,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 2883,
+            "line": 2876,
             "category": "script"
           },
           {
@@ -68468,12 +68468,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -68503,12 +68503,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -68518,12 +68518,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -68533,12 +68533,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -68548,12 +68548,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -68563,12 +68563,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -68578,12 +68578,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -68603,12 +68603,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 3707,
+            "line": 3712,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 4080,
+            "line": 4085,
             "category": "data"
           },
           {
@@ -79275,22 +79275,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -79355,22 +79355,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -79445,22 +79445,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -79540,22 +79540,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -79620,22 +79620,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -79700,22 +79700,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -79780,22 +79780,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -79860,22 +79860,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -79940,22 +79940,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -80020,22 +80020,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -80110,22 +80110,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -80180,12 +80180,12 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 1260,
+            "line": 1263,
             "category": "script"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 1571,
+            "line": 1574,
             "category": "script"
           },
           {
@@ -80270,22 +80270,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -80510,22 +80510,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -80590,22 +80590,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -80675,22 +80675,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -80755,22 +80755,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -80835,22 +80835,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -80915,22 +80915,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -81005,22 +81005,22 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 2603,
+            "line": 2608,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 2640,
+            "line": 2645,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 3043,
+            "line": 3048,
             "category": "data"
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 3340,
+            "line": 3345,
             "category": "data"
           },
           {
@@ -87943,7 +87943,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/shared/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -87968,7 +87968,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-assets/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -87983,7 +87983,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-bible/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -88038,7 +88038,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-cover/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -88053,7 +88053,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-deslop/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -88068,7 +88068,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-illustrate/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -88083,7 +88083,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-image-prompts/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -88098,7 +88098,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-import/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -88118,7 +88118,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-analyze/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -88133,7 +88133,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-scan/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -88148,7 +88148,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -88193,7 +88193,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js",
-            "line": 2322,
+            "line": 2329,
             "category": "script"
           },
           {
@@ -88218,7 +88218,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -88273,7 +88273,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-publish/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -88288,7 +88288,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-review/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -88308,7 +88308,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-setup/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -88323,7 +88323,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-analyze/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -88338,7 +88338,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-scan/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -88353,7 +88353,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story-short-write/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -88388,7 +88388,7 @@
           },
           {
             "file": "packages/knowledge/oh-story/skills/story/references/data/core.schema.json",
-            "line": 3235,
+            "line": 3240,
             "category": "data"
           },
           {
@@ -92013,7 +92013,7 @@
             {
               "class": "template",
               "type": null,
-              "text": "主会话再把初值写进 `tracking/personal/<slug>.json`，并用 `story-sim.js check-state` 验证。"
+              "text": "主会话再把初值写进 `tracking/personal/<x-tag>.json`，并用 `story-sim.js check-state` 验证。"
             },
             {
               "class": "literal",
@@ -116607,7 +116607,7 @@
             {
               "class": "template",
               "type": null,
-              "text": "定角色个性／技能／欲望／性欲类型、生成 NPC、排卷纲事件或查好感关系时，读 `references/story-sim.md`，数据走 `node {skill 根}/scripts/story-sim.js`。个人状态在 `tracking/personal/<slug>.json`，主账仍是 `tracking/_tracking-state.json`，只单向读取、不回写；未满 18 岁的角色不得有三围、性欲类型或成人事件，由 linter 硬挡。"
+              "text": "定角色个性／技能／欲望／性欲类型、生成 NPC、排卷纲事件或查好感关系时，读 `references/story-sim.md`，数据走 `node {skill 根}/scripts/story-sim.js`。个人状态在 `tracking/personal/<x-tag>.json`，主账仍是 `tracking/_tracking-state.json`，只单向读取、不回写；未满 18 岁的角色不得有三围、性欲类型或成人事件，由 linter 硬挡。"
             },
             {
               "class": "template",
@@ -117097,7 +117097,7 @@
             {
               "class": "template",
               "type": null,
-              "text": "`tracking/personal/<slug>.json` 由 `story-sim.js` 读写，`tracking/_tracking-state.json` 仍是唯一结构化权威（见 `references/story-sim.md`）。"
+              "text": "`tracking/personal/<x-tag>.json` 由 `story-sim.js` 读写，`tracking/_tracking-state.json` 仍是唯一结构化权威（见 `references/story-sim.md`）。"
             },
             {
               "class": "description",
@@ -143595,7 +143595,7 @@
             {
               "class": "template",
               "type": null,
-              "text": "`tracking/personal/<slug>.json`，一個角色一份。"
+              "text": "`tracking/personal/<x-tag>.json`，一個角色一份。"
             },
             {
               "class": "template",
@@ -143667,7 +143667,7 @@
             {
               "class": "template",
               "type": null,
-              "text": "`settings/characters/<id>.json` 是作者設定，`tracking/personal/<slug>.json` 是目前狀態。`derive` 把設定投影成狀態："
+              "text": "`settings/characters/<id>.json` 是作者設定，`tracking/personal/<x-tag>.json` 是目前狀態。`derive` 把設定投影成狀態："
             },
             {
               "class": "description",
@@ -144321,7 +144321,7 @@
             {
               "class": "template",
               "type": null,
-              "text": "`reconcile` 從逐章記錄的機器可讀變更重建角色狀態，再與 `tracking/personal/<slug>.json` 比對；只報漂移，不改檔。"
+              "text": "`reconcile` 從逐章記錄的機器可讀變更重建角色狀態，再與 `tracking/personal/<x-tag>.json` 比對；只報漂移，不改檔。"
             },
             {
               "class": "template",
@@ -145252,7 +145252,7 @@
             {
               "class": "template",
               "type": null,
-              "text": "`tracking.timeline:<id>`、`tracking.character:<名>`、`tracking.personal:<slug>`、`tracking.record:<章號>`。"
+              "text": "`tracking.timeline:<id>`、`tracking.character:<名>`、`tracking.personal:<x-tag>`、`tracking.record:<章號>`。"
             },
             {
               "class": "template",

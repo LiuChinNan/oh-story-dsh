@@ -1955,6 +1955,7 @@
       "description": "一位書中角色的 CK3 式個人追蹤狀態，檔案放在 tracking/personal/<x-tag>.json；檔名是角色 x-tag，文件內的 character_slug 是可讀的搜尋 handle；不回寫 _tracking-state.json 主帳。",
       "required": [
         "schema_version",
+        "character_id",
         "character_slug",
         "name",
         "age",
@@ -1971,6 +1972,10 @@
         "schema_version": {
           "$ref": "#/$defs/Catalog.SchemaVersion",
           "description": "資料契約的版本，讀取端據此判斷相容。"
+        },
+        "character_id": {
+          "$ref": "#/$defs/XTagId",
+          "description": "角色的實體身分；personal 檔名必須等於它。"
         },
         "character_slug": {
           "$ref": "#/$defs/Slug",

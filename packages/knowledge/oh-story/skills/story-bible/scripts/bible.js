@@ -318,7 +318,7 @@ function writeIndex(book) {
   return { path: layoutModule.resolveBookLayout(root).rel(file), changed: before !== text };
 }
 
-/** Parsed tracking/personal/<slug>.json, when that file exists. */
+/** Parsed tracking/personal/<x-tag>.json, when that file exists. */
 function personalState(root, slug) {
   try {
     const tracking = layoutModule.resolveBookLayout(root).dir('tracking');

@@ -11,7 +11,7 @@
 ## 檔案位置
 
 - 資料模型：`{skill 根}/references/data/story-sim/`（traits、skills、events、decisions、desires、intimacy-profiles、calendar、factions、places、species、items、scales、character-state.schema.json）。
-- 角色狀態：`tracking/personal/<slug>.json`，一個角色一份。
+- 角色狀態：`tracking/personal/<x-tag>.json`，一個角色一份。
 - 卷綱：作者指定的 JSON 檔，建議 `outline/volume-{NNN}.events.json`。
 - 名冊有兩個來源，取聯集：`tracking/characters/*.json` 角色條目檔（`story-sim.js` 的 `readRoster()` 列出該目錄所有 `.json` 的檔名），加上 `tracking/_tracking-state.json` 這份 checkpoint 的 `context.active_character_names`。角色活狀態在條目檔，不在主帳：提交後主帳只留位置與帳簿，`character_snapshots` 是舊版初始化輸入（init input），新寫出的主帳不再帶角色快照（`characters` 為字串陣列的舊形仍會被認）。
 - 個人狀態只單向讀這些來源，不回寫。`check-state` 在目錄模式用的就是上面那份名冊：名冊沒列到的角色只給 warning，不改任何檔案。
@@ -25,21 +25,21 @@ node {skill 根}/scripts/story-sim.js catalog
 node {skill 根}/scripts/story-sim.js registry [--json]
 node {skill 根}/scripts/story-sim.js effective --states tracking/personal
 node {skill 根}/scripts/story-sim.js derive --settings settings/characters --states tracking/personal --dry-run
-node {skill 根}/scripts/story-sim.js npc --seed 7 --age 18 --faction kendo --out tracking/personal/npc-7.json
+node {skill 根}/scripts/story-sim.js npc --seed 7 --age 18 --faction kendo --out tracking/personal/0123456789abcdef.json
 node {skill 根}/scripts/story-sim.js plan init --out outline/volume-001.events.json --volume 1 --start-month 9 --events evt-quiet-respite,cal-study-trip
 node {skill 根}/scripts/story-sim.js plan regen --file outline/volume-001.events.json --keep 1,3,5 --states tracking/personal --start-month 9
 node {skill 根}/scripts/story-sim.js plan edit --file outline/volume-001.events.json --slot 6 --event cal-school-festival
 node {skill 根}/scripts/story-sim.js plan show --file outline/volume-001.events.json
 node {skill 根}/scripts/story-sim.js replay --states tracking/personal --changes changes.json
 node {skill 根}/scripts/story-sim.js reconcile --book {書目錄} --strict
-node {skill 根}/scripts/snapshot.js project --file tracking/personal/{slug}.json --volume 1 [--chapter N] [--review .story/reviews/{id}.json] --json
+node {skill 根}/scripts/snapshot.js project --file tracking/personal/{x-tag}.json --volume 1 [--chapter N] [--review .story/reviews/{id}.json] --json
 ```
 
 `snapshot.js project` 只讀不寫：把一份角色狀態投影成卷邊界的通用 Snapshot（subject、volume、chapter、revision 加帶型別的條目），給 `Snapshot-Vol%d-Character` 這類讀模型用。它不回寫追蹤主帳。狀態有 `review_id: review:<id>` 時，它會讀 `.story/reviews/<id>.json`，把帳本內嵌成一條 `Review` 唯讀副本；`--review` 可覆寫路徑。帳本不存在或不符合 `Review.Document` 時退出 1，不寫半成品。
 
 ## 從設定投影角色狀態
 
-`settings/characters/<id>.json` 是作者設定，`tracking/personal/<slug>.json` 是目前狀態。`derive` 把設定投影成狀態：
+`settings/characters/<id>.json` 是作者設定，`tracking/personal/<x-tag>.json` 是目前狀態。`derive` 把設定投影成狀態：
 
 - 角色檔不存在時，用設定的 `identity`、`psyche.static_traits`、`psyche.dynamic_traits`、`psyche.wishes` 建一份新檔。
 - 已存在時只往上合併：補缺少的特質、技能與渴望；技能等級只升不降。
@@ -164,7 +164,7 @@ node {skill 根}/scripts/snapshot.js project --file tracking/personal/{slug}.jso
 
 ## 對帳（reconcile）
 
-`reconcile` 從逐章記錄的機器可讀變更重建角色狀態，再與 `tracking/personal/<slug>.json` 比對；只報漂移，不改檔。
+`reconcile` 從逐章記錄的機器可讀變更重建角色狀態，再與 `tracking/personal/<x-tag>.json` 比對；只報漂移，不改檔。
 
 - 在 `tracking/records/ch-{NNN}.md` 放一個 `changes` 圍欄區塊：
 

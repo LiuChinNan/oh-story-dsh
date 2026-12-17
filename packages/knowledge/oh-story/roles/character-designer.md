@@ -101,7 +101,7 @@ maxTurns: 25
 { "static_traits": [{ "id": "brave" }, { "id": "proud", "awareness": "denied", "visibility": "secret" }], "dynamic_traits": [{ "kind": "skill", "id": "martial", "level": 2, "since_chapter": 0 }, { "kind": "faction-role", "id": "literature", "role": "member", "visibility": "secret", "since_chapter": 0 }, { "kind": "student", "id": "academy", "stage": "high-school", "year": 2 }], "wishes": [{ "target_kind": "skill", "id": "japanese", "level": 2, "why": "想读懂那封信", "priority": 80 }] }
 ```
 
-主会话再把初值写进 `tracking/personal/<slug>.json`，并用 `story-sim.js check-state` 验证。
+主会话再把初值写进 `tracking/personal/<x-tag>.json`，并用 `story-sim.js check-state` 验证。
 
 ---
 

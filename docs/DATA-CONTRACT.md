@@ -75,7 +75,7 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 
 完整 kind 清單與 schema 位置見 `docs/reference/kinds.md`（由 `scripts/build-kind-inventory.mjs` 產生，`pnpm docs:kinds:check` 防漂移）。
 
-追蹤補充層：`tracking/personal/<slug>.json` 是 story-sim 的 `Character.State`（角色個人狀態），一個角色一份。它只單向讀 `_tracking-state.json` 的名冊（`character_snapshots`、`active_character_names`），不回寫主帳；目錄模式的名冊缺角色只報 warning，不改檔案。story-sim 的 catalog（特質、技能、事件、派閥、場景等）是 skill 資產資料，不是書內產物。
+追蹤補充層：`tracking/personal/<x-tag>.json` 是 story-sim 的 `Character.State`（角色個人狀態），一個角色一份。它只單向讀 `_tracking-state.json` 的名冊（`character_snapshots`、`active_character_names`），不回寫主帳；目錄模式的名冊缺角色只報 warning，不改檔案。story-sim 的 catalog（特質、技能、事件、派閥、場景等）是 skill 資產資料，不是書內產物。
 
 ## 六、候選、接受與否決
 

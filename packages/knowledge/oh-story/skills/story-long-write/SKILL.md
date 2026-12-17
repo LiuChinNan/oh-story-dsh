@@ -35,7 +35,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 - **22 份流派包（按书只读命中 1 份）**：男频 `references/genre-styles/都市脑洞系统.md`、`references/genre-styles/都市日常神豪.md`、`references/genre-styles/都市高武异能.md`、`references/genre-styles/传统玄幻仙侠.md`、`references/genre-styles/玄幻脑洞反套路.md`、`references/genre-styles/历史架空权谋.md`、`references/genre-styles/末世规则科幻.md`、`references/genre-styles/悬疑灵异.md`、`references/genre-styles/西幻游戏同人.md`、`references/genre-styles/动漫男频衍生.md`、`references/genre-styles/官场商战职场.md`、`references/genre-styles/男频年代乡村.md`；女频与双男主 `references/genre-styles/现言脑洞快穿.md`、`references/genre-styles/豪门虐恋追妻.md`、`references/genre-styles/古言宅斗重生.md`、`references/genre-styles/幻想言情仙侠.md`、`references/genre-styles/女频年代军婚.md`、`references/genre-styles/年代种田经商.md`、`references/genre-styles/女频末世天灾囤货.md`、`references/genre-styles/青春甜宠文娱.md`、`references/genre-styles/双男主.md`；兜底 `references/genre-styles/通用长篇.md`。
 - **R-18 男性向扩展**：题材定位声明男性向 R-18 尺度（男凝向）的书，立项、排纲、写作、审查与去味全程加读 `references/r18-male-gaze.md`（尺度分级、男凝三轴、亲密场工法、禁忌引擎、防疲劳三闸与卖座结构；尺度问题上它优先于通用默认值与去味词表）；流派包改读男凝包 `references/genre-styles/` 下 `R18男凝通用.md`、`R18男凝禁忌危险.md`（按亚类型命中 1 份，未命中用 `R18男凝通用.md` 兜底，不与全龄包混读）；只声明 R-18 的女性向／腐向书不加载本扩展，只适用 deslop 的 R-18 豁免；未声明不读。
-- **角色个人状态与事件排程**：定角色个性／技能／欲望／性欲类型、生成 NPC、排卷纲事件或查好感关系时，读 `references/story-sim.md`，数据走 `node {skill 根}/scripts/story-sim.js`。个人状态在 `tracking/personal/<slug>.json`，主账仍是 `tracking/_tracking-state.json`，只单向读取、不回写；未满 18 岁的角色不得有三围、性欲类型或成人事件，由 linter 硬挡。
+- **角色个人状态与事件排程**：定角色个性／技能／欲望／性欲类型、生成 NPC、排卷纲事件或查好感关系时，读 `references/story-sim.md`，数据走 `node {skill 根}/scripts/story-sim.js`。个人状态在 `tracking/personal/<x-tag>.json`，主账仍是 `tracking/_tracking-state.json`，只单向读取、不回写；未满 18 岁的角色不得有三围、性欲类型或成人事件，由 linter 硬挡。
 - 派 `story-architect` 时主会话读对应流程手册与 `agent-calls.md`；派 `narrative-writer` 时由它按自身读取表读，不得用临时 prompt 替代。写正文/改稿前读本书 `settings/style.md`；按正文语言命中 `references/locale-{en|zh-cn|zh-tw}.md` 的 1 份（未明示时取 spec_language；该语言份未建立时回报缺失，不套用他语言），内容为专用字、全形标点、引号与破折号形状、量词与繁简转换；本书文风对引号另有裁决时从其裁决，但同一稿不得两套混用。
 - **记下本轮约束**：重读请求、细纲与卷纲，原样记下字数范围、必发生、禁发生、时间锚与停笔点；参考文件不覆盖既定事实，作者字数范围写入细纲「字数范围」。
 - **纲完整性闸门（进卷纲、细纲、写正文任一步前先查）**：逐级核对上一级模板要求的章节是否已写全——卷纲段落清单见 `references/flow-opening-plan.md` 卷纲模板，细纲段落清单见 `references/flow-outline.md` 细纲白话模板，该书的章纲层若建档且非空也照其模板核对（层不存在或已清空只报告「该层未启用」，不算失败，交作者定）。缺段时停下，用白话列出缺哪几段，问「纲还没写全，要继续吗？」；只有作者明确同意才继续，agent 不得自行判定缺段可忽略。各层段落是否齐全以模板区块为单一真相源，卷纲另跑 `outline_view.js --check --strict` 核对作用域标注。
@@ -92,7 +92,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 - `{skill 根}` 为本 skill 目录。
 - **卷纲严禁整读**：一律走 `node {skill 根}/scripts/outline_view.js --chapter {章号} {卷纲路径}`（或 `--unit`/`--contract`/`--toc`）。
 - **追踪统一走事务脚本**：读写走 `node {skill 根}/scripts/tracking_commit.js` 与 `storyctl.js`，主数据在 `tracking/_tracking-state.json`，派生视图自动生成不手改（见 `references/tracking-protocol.md`）。
-- **个人状态不回写主账**：`tracking/personal/<slug>.json` 由 `story-sim.js` 读写，`tracking/_tracking-state.json` 仍是唯一结构化权威（见 `references/story-sim.md`）。
+- **个人状态不回写主账**：`tracking/personal/<x-tag>.json` 由 `story-sim.js` 读写，`tracking/_tracking-state.json` 仍是唯一结构化权威（见 `references/story-sim.md`）。
 - **新增物三级**（排纲、正文、处置共用；只看下章需不需要知道它存在过）：
   - **直接写**：微连接、路人、器物、地名细部、一次性对话、现场细节；不申报。
   - **补上并记下**：具名配角、势力、复用地点属性、能力形态、规矩、刻度、新伏笔、新关系或承诺、留给主角的物件；排纲先落档再引用，正文照写并逐条进申报表（无写 `0`；末行「本章没写成的」），主会话核对入追踪；新伏笔按本卷伏笔表顺号追加（不算改卷纲）。
