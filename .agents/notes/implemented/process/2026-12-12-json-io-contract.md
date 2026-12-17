@@ -1,6 +1,6 @@
 # Agent Note: Skill 的機器 I/O 一律 JSON 加 schema 驗證
 
-Status: Proposed
+Status: implemented
 
 ## Problem
 
@@ -44,5 +44,7 @@ Status: Proposed
 - frontmatter 仍不是 JSON；它由 `book-lint` 的 F 組規則負責，不在本契約。
 - 既有 script 在遷移前仍是舊格式；呼叫端要同時容忍兩種形狀。
 - 共用驗證器是另一份副本，靠 `assets:check:shared` 保證一致。
+
+2026-12-17 對帳：清單上的 kind 都已是 JSON，`docs/DATA-CONTRACT.md` 是現在的契約正本。`skill-io-envelope.test.mjs` 以具名例外釘住四個薄文件（`story-concept` 與 `story-world-builder` 的 input 與 output）：它們刻意收窄 `args` 與 `artifacts`，改 `$ref` 反而會放寬契約，所以不強制收斂。`story-sim` 的 camelCase 已全部改成 snake_case，文件中的舊例外敘述同步移除。
 
 來源：本次工作區變更；`shared/scripts/json-schema.js`、`story-proposal` 與 `story-bible` 的 schema 與測試。

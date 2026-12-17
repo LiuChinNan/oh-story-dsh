@@ -81,7 +81,7 @@ node review.js list   --review .story/reviews/<id>.json [--json]
 
 退出碼：0 成功；1 無效、衝突或找不到；2 用法錯誤。
 
-`--json` 的輸出是 `{ "schema": "story-proposal/v1", ... }` 封套：`create`／`accept`／`reject` 帶 `proposal`，`list` 帶 `proposals`，`show` 帶 `proposal`，`context` 帶 `context`，`nodes` 帶 `nodes`，`retry` 帶 `retry`。輸入與輸出都經 `scripts/json-schema.js` 對 `references/data/*.schema.json` 驗證；失敗即非零退出，不寫檔。持久化欄位用 snake_case（`schema_version`、`item_id`、`before_md5`），與 `tracking/_tracking-state.json` 一致；`story-sim` 的 camelCase 是既有例外。
+`--json` 的輸出是 `{ "schema": "story-proposal/v1", ... }` 封套：`create`／`accept`／`reject` 帶 `proposal`，`list` 帶 `proposals`，`show` 帶 `proposal`，`context` 帶 `context`，`nodes` 帶 `nodes`，`retry` 帶 `retry`。輸入與輸出都經 `scripts/json-schema.js` 對 `references/data/*.schema.json` 驗證；失敗即非零退出，不寫檔。持久化欄位用 snake_case（`schema_version`、`item_id`、`before_md5`），與 `tracking/_tracking-state.json` 一致。
 
 ## 檔案
 
