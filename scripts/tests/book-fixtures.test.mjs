@@ -1,17 +1,20 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { basename } from "node:path";
+import { basename, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath, URL } from "node:url";
 
 import {
   BASE_BOOK,
+  fixtureBook,
+  fixtureBookNames,
   readCheckpoint,
   scenarioEntryPath,
   trackingInitDocument,
   withAdoptableBook,
   withBookFixture,
+  withFixtureBook,
 } from "./helpers/book-fixtures.mjs";
 
 const require = createRequire(import.meta.url);
@@ -140,5 +143,28 @@ describe("adoptable book", () => {
     });
     assert.ok(captured);
     assert.equal(existsSync(captured), false);
+  });
+});
+
+describe("fixture registry", () => {
+  it("lists every story fixture directory on disk", () => {
+    const names = fixtureBookNames();
+    for (const expected of ["antqueen-trimmed", "蟻后的前夜", "让你管账号，你高燃混剪炸全网"]) {
+      assert.ok(names.includes(expected), expected);
+    }
+  });
+
+  it("copies a named fixture and cleans it up", () => {
+    let captured = null;
+    withFixtureBook("antqueen-trimmed", (book) => {
+      captured = book;
+      assert.ok(existsSync(join(book, "tracking/personal/淺倉悠真.json")));
+    });
+    assert.ok(captured);
+    assert.equal(existsSync(captured), false);
+  });
+
+  it("refuses an unknown fixture name", () => {
+    assert.throws(() => fixtureBook("nope"), /unknown story fixture/);
   });
 });

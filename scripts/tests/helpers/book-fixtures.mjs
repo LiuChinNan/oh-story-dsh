@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { Buffer } from "node:buffer";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -18,6 +18,34 @@ const proposals = require(join(repoRoot, "packages/knowledge/oh-story/skills/sto
 
 // demo 書的絕對路徑：本檔在 scripts/tests/helpers/，demo 書在 scripts/demo-fixtures/story/ 下。
 export const BASE_BOOK = fileURLToPath(new URL("../../demo-fixtures/story/蟻后的前夜", import.meta.url));
+
+const STORY_FIXTURES = fileURLToPath(new URL("../../demo-fixtures/story", import.meta.url));
+
+/** Every story fixture on disk, by directory name; nothing to keep in sync by hand. */
+export function fixtureBookNames() {
+  return readdirSync(STORY_FIXTURES, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+}
+
+/** Resolve one named story fixture, refusing a name that is not a directory. */
+export function fixtureBook(name) {
+  const dir = join(STORY_FIXTURES, String(name));
+  if (!existsSync(dir)) throw new Error(`unknown story fixture: ${String(name)}`);
+  return dir;
+}
+
+/** Copy a whole named fixture into a temp dir, run against it and remove it. */
+export function withFixtureBook(name, run) {
+  const book = mkdtempSync(join(tmpdir(), "story-fixture-"));
+  try {
+    cpSync(fixtureBook(name), book, { recursive: true });
+    return run(book);
+  } finally {
+    rmSync(book, { recursive: true, force: true });
+  }
+}
 
 const BOOK_NAME = "蟻后的前夜";
 
