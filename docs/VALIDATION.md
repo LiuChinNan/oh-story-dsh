@@ -333,23 +333,18 @@ The deterministic packaged Role path is part of every release gate. Paid real-pr
 
 | Area | Evidence |
 | --- | --- |
-| Capability catalog | Native DSH Session exposes 14 Oh Story Skills, 12 Drama Skills, 5 NovelToGame Skills, and the 2 user-invocable video Skills (`video-recap` and `video-reference`), all verified to resolve from `@oh-story/dsh/lib/` |
-| Upstream integrity | Four `manifest.json` checks verify pinned commits, catalogs, per-file SHA-256 hashes, excluded scrapers and standalone dashboards, all 7 scripted-Skill Drama selftests (bytecode-free), the five `EP001` demo documents, NovelToGame's 5-Skill example-free bundle, and `video-recap` + `video-reference` parity |
+| Capability catalog | Native DSH Session exposes the Oh Story Skills enumerated in `packages/knowledge/oh-story/manifest.json` (currently 21), the smoke comparing the live catalog against that registry, all verified to resolve from `@oh-story/dsh/lib/` |
+| Upstream integrity | `assets:check` keeps the first-party Oh Story registry self-consistent: the manifest Skill and Role lists match the directories on disk, the declared bundle version matches `skills/story/VERSION`, `agents_version` matches `story-long-write`, and no workspace or platform glue creeps back in; `assets:check:shared` verifies shared assets against their source |
 | Plugin boundary | Recursive source and bundle checks confirm all `@deepseek-ai/*` imports remain inside `@oh-story/dsh` |
-| Workspace safety | Unit tests cover Host/`Origin`/Fetch Metadata checks, `welcomeGuide` config endpoints, and media allowlists; packaged Chrome verifies traversal rejection, session-scoped reads, HTTP byte ranges, atomic CAS writes, and generated-game CSP script blocking |
+| Workspace safety | Unit tests cover Host/`Origin`/Fetch Metadata checks, `welcomeGuide` config endpoints, media allowlists and byte-range media serving; packaged Chrome verifies traversal rejection, session-scoped reads, and atomic CAS writes |
 | Editor concurrency | Versioned `GET`/`PUT` rejects stale saves; Chrome edits, saves, re-reads, resolves conflicts, and restores a real workspace file |
 | File following | Tests cover DSH Step location data, nested running calls, streamed write/edit previews, pre-dispatch calls, creative path classification, periodic live workspace refreshes, and workbench switching |
 | Markdown & JSONL | Component tests cover tables, task lists, fenced code, hidden HTML comments outside code, inert raw HTML, safe external links, and line-indexed JSONL summaries with per-line parse isolation |
 | Workbench & tab controls | Unit and Chrome tests cover creative-project detection, blank-Session `WelcomeGuide` dismissal (`cordis.patch.yml` `welcomeGuide: false`) and `Plugins → @oh-story/dsh` re-enablement, collapsing back to stock DSH per workspace, and hiding/restoring individual workbench tabs per workspace across Sessions and reloads |
 | Composer stability | Browser checks run `scrollIntoView()` and verify dynamic Composer clearance across wide, medium, and 500 px compact layouts |
-| Dual workbench | Native smoke switches `小说` / `短剧`, opens all five creator-first document types, and exercises Markdown preview and source editing |
-| Game Studio | Native smoke verifies Preview-left / Chat-right layout, isolated loopback-alias `localStorage` save/load across two workspace games (`smoke-game` and `smoke-game-alt`), explicit `载入新版本`, state preservation across tab/Chat/workbench switches, fullscreen focus return, 500×900 `制作 / 对话` switching, creative canvas editing, and the absence of any parallel QA tab |
-| Video Studio | Unit and smoke tests cover project discovery, high-volume directory exclusions, segmented narration and preserved original-audio projection, validated source-range jumps, source/edited/final switching, explicit new-version loading, CAS narration edits, and host runtime preflight |
-| Short-drama production | Unit and Chrome tests cover five-document parsing, `EP001` ↔ `EP002` episode isolation, infinite-canvas pan/zoom/fit/keyboard movement, cross-episode media reuse, prepare-only `/short-drama-produce` dispatch, Queue removal and active-Turn cancellation, `dispatched_unknown` handling, mixed still/video `/short-drama-edit` composition, and 500 px layout bounds |
-| Media adapters | Unit tests pin the five bundled adapters against upstream `provider_adapters.py` and `builtin-providers.md`, verify `seedance`/`minimax-h3` default `reference_audio` admission versus explicit `reference_roles` on custom configs, and confirm preflight endpoints expose variable presence only |
-| Agent production intents | Packaged smoke executes `oh_story_production` in a live DSH turn, renders its compact tool card, and replays semantic target focus without granting cosmetic canvas control |
+| Single workbench | Native smoke asserts the workbench exposes exactly the single `小说` tab, opens chapter text, outline and character-settings previews and the tracking-state editor, and exercises Markdown preview and source editing |
 | Roles and hooks | Real Cordis Fiber contract tests and packaged DSH runs verify `oh_story_role` dual-shape child activation, `oh_story_bundled_reference` allowlist reads and shadow rejection, outline pre-write guards, `chapter-extractor` write fencing, and Tracking reminders |
-| Package contents | Build and tarball checks confirm all four knowledge sets, CommonJS checker compatibility, metadata, and license are packed while excluding tests, upstream examples, scrapers, and standalone dashboards |
+| Package contents | Build and tarball checks confirm the Oh Story knowledge set, the static `lib/workbench.css`, CommonJS checker compatibility, metadata, and license are packed while excluding plugin source, tests, compiled Python caches, and stray files |
 
 `pnpm verify` discovers all `*.test.ts`, `*.test.tsx`, and `*.contract.test.ts(x)` files automatically rather than relying on hardcoded test counts.
 
@@ -364,24 +359,20 @@ The deterministic packaged Role path is part of every release gate. Paid real-pr
 
 ## Native DSH Web audit
 
-`pnpm test:dsh` sets up an isolated DSH home and profile, packs `@oh-story/dsh`, installs the tarball via `dsh plugin --profile web add`, and launches official DSH Web against a local Anthropic-Messages-compatible fixture server (redirecting DSH's first-use Documents folder into the temp root so nothing touches the real home directory). It stages the pinned Oh Story (`让你管账号，你高燃混剪炸全网`) and Drama Skills (`让你管账号`) sample workspaces alongside two test workspace games (`smoke-game` and `smoke-game-alt`) and a `smoke-recap` video project. The Chrome suite verifies:
+`pnpm test:dsh` sets up an isolated DSH home and profile, packs `@oh-story/dsh`, installs the tarball via `dsh plugin --profile web add`, and launches official DSH Web against a local Anthropic-Messages-compatible fixture server (redirecting DSH's first-use Documents folder into the temp root so nothing touches the real home directory). It stages the pinned Oh Story (`让你管账号，你高燃混剪炸全网`) sample workspace from `scripts/demo-fixtures/story/` alongside a plain Session workspace. The Chrome suite verifies:
 
-- 14 Oh Story Skills, 12 Drama Skills, 5 NovelToGame Skills, and the 2 user-invocable video Skills (`video-recap` and `video-reference`), all loaded from the installed plugin bundle;
+- the Oh Story Skills enumerated in `packages/knowledge/oh-story/manifest.json` (currently 21), all loaded from the installed plugin bundle;
 - Session-scoped workspace reads, a 20-writer atomic CAS race, stale-write rejection, and path-traversal rejection;
-- allowlisted media discovery, read-only byte-range streaming, and media traversal rejection through the active Agent `FileSystem`, using two 941×1672 keyframes and a 5-second 704×1280 seekable MP4;
-- malformed project metadata isolation without breaking workspace loading;
+- media path-traversal rejection (a `403` for a `../secret.png` path on the media route);
 - Browser module loading and official UI slot registrations (`shell.overlay`, `plugins.bundle.config`, `tool.call.toolview`);
 - streamed `write` tool following in the file tree and editor across DSH's pre-dispatch window, disk reconciliation, human-draft conflict protection, and Chat file-link navigation;
 - end-to-end `oh_story_role` execution (`narrative-writer` child reading a pinned `story-setup` reference via `oh_story_bundled_reference` and returning to the parent Session);
 - first-launch `WelcomeGuide` rendering on blank default-workspace Sessions, 500 px viewport containment, persistent dismissal into `profiles/web/cordis.patch.yml` (`welcomeGuide: false`), re-enabling from `Plugins → @oh-story/dsh`, and automatic retirement once a conversation starts;
-- per-workspace **Workbench settings** tab hiding, last-tab protection, Session A/B/A sharing, reload persistence, workspace isolation, and **Show all** restoration, alongside collapsing and reopening the whole workbench;
-- `小说` / `短剧` switching, recursive directory trees, five-document exclusivity, and safe Markdown preview (including hidden HTML comments outside code);
-- `游戏` live iframe input, CSP inline-script blocking, loopback-alias `localStorage` save/restore, explicit new-build loading, runtime preservation across tab/Chat/workbench switches, 500×900 `制作 / 对话` switching, creative canvas keyboard movement, and no QA tab;
-- `视频` empty-state runtime preflight, source/edited/final switching, segmented narration navigation, and explicit new-version loading;
-- two isolated short-drama episodes (`EP001` ↔ `EP002`), infinite-canvas pan/zoom/fit and node dragging, cross-episode media-library reference picking, prepare-only `/short-drama-produce` dispatch, Queue removal and active-Turn cancellation, late partial-batch backfill, `oh_story_production` focus replay, and mixed still/video `/short-drama-edit` assembly;
+- the **Workbench settings** dialog with last-tab protection, a disabled **Show all** while every tab is visible, 500 px containment, Escape/focus return, and the single `小说` tab, alongside collapsing and reopening the whole workbench;
+- `小说` recursive directory trees, rendering previews of the chapter text, outline and character-settings files, the tracking-state editor, and safe Markdown preview (including hidden HTML comments outside code);
 - desktop and 500 px three-column geometry, fixed Composer positioning during long-reply scrolling, and bottom-anchor clearance.
 
-Setting `OH_STORY_GAME_E2E_DIR` or `OH_STORY_DRAMA_E2E_DIR` writes fresh browser screenshots during the run. `pnpm demo` (with `pnpm demo:{story,drama,game,video}` filters) records the four README showcase animations from official DSH Web using `DEEPSEEK_API_KEY` and `ffmpeg`, or from local fixtures when `OH_STORY_DEMO_MOCK=1` is set; credentials stay process-only and are redacted from logs.
+Setting `OH_STORY_DEMO_FRAMES_DIR` writes fresh browser screenshots during the run. `pnpm demo` (with the `pnpm demo:story` filter) records the README showcase animation from official DSH Web using `DEEPSEEK_API_KEY` and `ffmpeg`, or from local fixtures when `OH_STORY_DEMO_MOCK=1` is set; credentials stay process-only and are redacted from logs.
 
 ## Real DeepSeek observation
 
