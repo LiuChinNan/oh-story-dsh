@@ -74,10 +74,6 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 
 追蹤 address 文件的 `sections.status` 是刻意多型：欄位名相同，enum 由 `kind` 決定（事件、未結事項、承諾、秘密各有生命週期）。通用程式可以統一讀取，讀者只需看該 kind 的 schema。
 
-完整 kind 清單與 schema 位置見 `docs/reference/kinds.md`（由 `scripts/build-kind-inventory.mjs` 產生，`pnpm docs:kinds:check` 防漂移）。
-
-追蹤補充層：`tracking/personal/<x-tag>.json` 是 story-sim 的 `Character.State`（角色個人狀態），一個角色一份。它只單向讀 `_tracking-state.json` 的名冊（`character_snapshots`、`active_character_names`），不回寫主帳；目錄模式的名冊缺角色只報 warning，不改檔案。story-sim 的 catalog（特質、技能、事件、派閥、場景等）是 skill 資產資料，不是書內產物。
-
 ## 六、候選、接受與否決
 
 每個 kind 的每個段落都可以走：
@@ -158,3 +154,21 @@ pnpm verify                                                          # 全部門
 ```
 
 `migration_audit` 會列出：沒有 JSON 兄弟的 Markdown、必要段落為空的文件、以及 body 餘量；未交代的 body 會讓它退出 1。
+
+## 五之一、知識層：真相、角色認知、讀者展示
+
+知識層只有三個責任，程式與 schema 都照這個分：
+
+- 真相：`tracking-fact`（`oh-story/tracking-fact/v1`）一條事實一份文件。`fact_id` 是穩定身分，`statement` 是命題，`truth` 是 `true`／`false`／`unknown`，`subject_id` 說事實關於誰（`character:`、`faction:`、`place:`），`secret` 標刻意藏著，`reader` 只存讀者這一層的展示（`reveal_state`、`reveal_chapter`、`method`）。
+- 角色認知：`tracking-knowledge` 的 belief 邊，主鍵是 `(holder_id, fact_id)`。它帶 `belief_state`（`unaware`、`suspects`、`partial`、`believes_true`、`believes_false`、`knows`）、`learned_from`、`learned_at`、`confidence`、`evidence_refs`。它指向事實，不複製事實；沒有邊就是 `unaware`。
+- 投影：`reveal` 不是儲存。`author` 恆為真相（作者永遠看得到），`character` 由 belief 邊是否存在與其狀態決定，`reader` 只取自事實。讀者是全局受眾，所以 `reader` 只有一份，不隨持有者複製。
+
+刻意不存：讀者實際相信什麼。作者能維護的是展示、隱藏與更正；相不相信是文字的效果。
+
+相鄰層的分工：`tracking-event.participants` 是事件在場的人，`known_by` 才是知道的人，報告不把前者當後者。`Sequence.Scene` 的 `viewpoint_id`、`shows_fact_ids`、`withholds_fact_ids` 是講述的計畫；`sequence_view.js` 把它與事實、belief 對帳，落差可以轉成提案，走 accept／reject，已決定的落差不再重提。
+
+舊格式的一次性遷移：`knowledge_migrate.js` 讀已刪除的 secret 持有者名單、`personal.secrets`、`holding_knowledge`、`world.reveal` 與舊快照的 `Character.HoldingSecret`，建出事實與 belief 邊，並更新 checkpoint manifest。遷移規則見 `.agents/notes/implemented/architecture/2026-12-19-tracking-secret-holder-migration.md`。
+
+完整 kind 清單與 schema 位置見 `docs/reference/kinds.md`（由 `scripts/build-kind-inventory.mjs` 產生，`pnpm docs:kinds:check` 防漂移）。
+
+追蹤補充層：`tracking/personal/<x-tag>.json` 是 story-sim 的 `Character.State`（角色個人狀態），一個角色一份。它只單向讀 `_tracking-state.json` 的名冊（`character_snapshots`、`active_character_names`），不回寫主帳；目錄模式的名冊缺角色只報 warning，不改檔案。story-sim 的 catalog（特質、技能、事件、派閥、場景等）是 skill 資產資料，不是書內產物。
