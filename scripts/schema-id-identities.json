@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "description": "每一個沒有 $ref 的 id 欄位的 identity 決策；XTagId／Slug 由 $ref 表達，不在此表。",
+  "sites": {
+    "social.module#$.$defs.Relation.Edge.id": {
+      "identity": "identifier",
+      "reason": "領域代碼（^rel-\\d{4}$），由產生端決定形狀；不是 x-tag 也不是詞彙 slug。"
+    },
+    "social.module#$.$defs.Relation.Document.id": {
+      "identity": "nullable-identifier",
+      "reason": "識別碼可為 null：沒有特定目標時省略，不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "bible-output#$.$defs.BibleOutput.MigrateRow.id": {
+      "identity": "identifier",
+      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+    },
+    "beat-map#$.$defs.Intent.id": {
+      "identity": "identifier",
+      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+    },
+    "book-outline#$.id": {
+      "identity": "nullable-identifier",
+      "reason": "識別碼可為 null：沒有特定目標時省略，不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "book-outline#$.$defs.BookOutline.LineEntry.id": {
+      "identity": "identifier",
+      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+    },
+    "candidate#$.id": {
+      "identity": "identifier",
+      "reason": "領域代碼（^c-[a-z0-9]+-[0-9a-f]+$），由產生端決定形狀；不是 x-tag 也不是詞彙 slug。"
+    },
+    "chapter-card#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "chapter-card#$.$defs.ChapterCard.Beat.id": {
+      "identity": "identifier",
+      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+    },
+    "document#$.id": {
+      "identity": "nullable-identifier",
+      "reason": "識別碼可為 null：沒有特定目標時省略，不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "faction#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "faction#$.$defs.Faction.Goal.id": {
+      "identity": "identifier",
+      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+    },
+    "image-prompt-set#$.id": {
+      "identity": "nullable-identifier",
+      "reason": "識別碼可為 null：沒有特定目標時省略，不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "image-prompt-set#$.$defs.ImagePromptSet.Prompt.id": {
+      "identity": "identifier",
+      "reason": "領域代碼（^IMG-[0-9]+(_v[0-9]+)?$），由產生端決定形狀；不是 x-tag 也不是詞彙 slug。"
+    },
+    "premise#$.id": {
+      "identity": "nullable-identifier",
+      "reason": "識別碼可為 null：沒有特定目標時省略，不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "premise#$.$defs.Premise.SellingPoint.id": {
+      "identity": "identifier",
+      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+    },
+    "proposal#$.id": {
+      "identity": "identifier",
+      "reason": "領域代碼（^prop-[a-z0-9]+-[0-9a-f]+$），由產生端決定形狀；不是 x-tag 也不是詞彙 slug。"
+    },
+    "proposal#$.$defs.Proposal.Target.id": {
+      "identity": "nullable-identifier",
+      "reason": "識別碼可為 null：沒有特定目標時省略，不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "prose-style#$.id": {
+      "identity": "nullable-identifier",
+      "reason": "識別碼可為 null：沒有特定目標時省略，不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "scene-plan#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "scene-plan#$.$defs.ScenePlan.Scene.id": {
+      "identity": "identifier",
+      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+    },
+    "synopsis#$.id": {
+      "identity": "nullable-identifier",
+      "reason": "識別碼可為 null：沒有特定目標時省略，不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "synopsis#$.$defs.Synopsis.ArcUnit.id": {
+      "identity": "identifier",
+      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+    },
+    "tracking-character-state#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "tracking-character#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "tracking-context#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "tracking-event#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "tracking-faction#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "tracking-foreshadow#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "tracking-knowledge#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "tracking-open-thread#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "tracking-promise#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "tracking-record#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "tracking-relation#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "tracking-secret#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "tracking-checkpoint#$.$defs.TrackingState.ManifestEntry.id": {
+      "identity": "identifier",
+      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+    },
+    "tracking-timeline#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "tracking-world#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "tracking#$.$defs.Tracking.ForeshadowEntry.id": {
+      "identity": "identifier",
+      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+    },
+    "tracking#$.$defs.Tracking.TimelineEntry.id": {
+      "identity": "identifier",
+      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+    },
+    "trigger-record#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "trigger-record#$.$defs.TriggerPoint.id": {
+      "identity": "identifier",
+      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+    },
+    "visual-setting#$.id": {
+      "identity": "nullable-identifier",
+      "reason": "識別碼可為 null：沒有特定目標時省略，不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "visual-setting#$.$defs.VisualSetting.VisualEntry.id": {
+      "identity": "identifier",
+      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+    },
+    "volume-outline#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "world#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+    },
+    "world#$.$defs.World.Law.id": {
+      "identity": "identifier",
+      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+    },
+    "world#$.$defs.World.Mechanic.id": {
+      "identity": "identifier",
+      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+    },
+    "world#$.$defs.World.AdultPlace.id": {
+      "identity": "identifier",
+      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+    },
+    "world#$.$defs.World.AdultInstitution.id": {
+      "identity": "identifier",
+      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+    }
+  }
+}
