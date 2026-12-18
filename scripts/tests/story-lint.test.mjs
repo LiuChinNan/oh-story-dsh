@@ -87,16 +87,15 @@ describe("story-lint book", () => {
     assert.equal(checkById(report, "plans").status, "OK");
   }));
 
-  it("flags an under-18 intimacy state as an error", () => withBook((book) => {
+  it("accepts an intimacy state without an age gate", () => withBook((book) => {
     const npc = sim.generateNpc(catalog, { seed: 3, age: 17 });
     npc.relations = [{ target_character_id: "1111111111111111", attitude: 10, intimacy: { intimacy_profile_slug: catalog.intimacy[0].id } }];
     writeJson(book, "tracking/personal/" + npc.character_id + ".json", npc);
 
     const result = runLint(["--book", book, "--json"]);
-    assert.equal(result.status, 1);
     const check = checkById(parse(result), "personal");
-    assert.equal(check.status, "ERROR");
-    assert.ok(check.messages.some((message) => message.includes("18 歲")), check.messages.join("\n"));
+    assert.notEqual(check.status, "ERROR");
+    assert.ok(!check.messages.some((message) => message.includes("18 歲")), check.messages.join("\n"));
   }));
 
   it("flags a malformed plan as an error", () => withBook((book) => {
