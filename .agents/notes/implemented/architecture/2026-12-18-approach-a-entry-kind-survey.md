@@ -15,7 +15,7 @@ demo fixture 的 `tracking/` 子目錄實測為：`personal`、`records`、`time
 - `records`：整棵 fixture 只有 `ch-001.triggers.json`，其 `kind` 是 `trigger-log`，不是 `tracking-record`。沒有任何以章號為 id 的 record entry 檔。
 - `secrets`、`knowledge`、`open-thread`：沒有 entry 目錄。`tracking-secret` 只出現在 `classify-change.mjs` 的變更分類表。
 
-因此，對 repo 能證明的 entry kind，approach A 已覆蓋完畢。若真實書裡有 `tracking-record` entry，它的 external id 是章號（`ch-001.json`、`id: "1"`），不是 slug；那是一個需要製作人決定的例外，預設建議保留章號，因為章號是穩定且人類可讀的座標，且全庫沒有任何 `chapters` x-tag 的鑄造點。
+因此，對 repo 能證明的 entry kind，approach A 已覆蓋完畢。2026-12-18 製作人批准：`tracking-record` 的 external id 保留章號（`ch-001.json`、`id: "1"`），因為它是穩定、可讀、全域唯一的座標。這是 approach A 的單一已批准例外；不鑄造 `chapters` x-tag。身份 ledger 的 `tracking-record#$.id` 條目記錄了這個批准。
 
 ## Alternatives considered
 

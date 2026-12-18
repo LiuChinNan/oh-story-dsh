@@ -112,7 +112,7 @@
     },
     "tracking-record#$.id": {
       "identity": "identifier",
-      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+      "reason": "2026-12-18 製作人批准：章號是 record 的 external id，因為它是穩定、可讀、全域唯一的座標；這是單一已批准的例外，不鑄造 chapter x-tag。"
     },
     "tracking-relation#$.id": {
       "identity": "identifier",
