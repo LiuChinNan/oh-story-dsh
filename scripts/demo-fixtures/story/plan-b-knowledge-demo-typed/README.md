@@ -16,7 +16,7 @@
 - `tracking/knowledge/B001..B008.json`：正常的 belief 邊。
 - `tracking/knowledge/B009.json`：缺 `holder_id`，故意壞掉。
 - `tracking/knowledge/B010.json`：指向不存在的事實 `F999`，故意懸空。
-- `tracking/secret/S001.json`：舊式秘密帳本，持有者與 belief 用同一種 Ref（`character:黑川`）。
+- `tracking/secret/S001.json`：秘密帳本只留 `fact_id` 與處置狀態；持有者與被隱瞞者是 belief 邊，不在這裡重複。
 - `tracking/personal/3f9a1c2b7d4e5f60.json`：個人狀態，`secrets` 說「她其實已經讀過遺囑」，但 belief 帳本沒有明里對 F005 的邊。
 - `tracking/characters/{明里,黑川,白石}.json`：角色條目，刻意不含任何知識欄位。
 

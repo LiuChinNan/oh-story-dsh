@@ -1,0 +1,36 @@
+# Agent Note: 秘密帳本不再存持有者，遷移規則是 belief 邊
+
+Status: Implemented
+
+## Problem
+
+`tracking-secret.sections` 繼承 core 的 `Fact` 片段，因此同時有 `fact_id`、`holder_ids`、`hidden_from_ids`；同一條「誰知道」的關係也存在于 `tracking-knowledge` 的 belief 邊與 `Fact.secret`。三份表示会在同一本書裡漂移，且 secret 的持有者與 belief 的 holder 是兩種身分寫法。
+
+## Decision
+
+- `tracking-secret.sections` 不再 allOf core `Fact`。只留 `fact_id`、`notes`、`stakes`、`status`、`revealed_at_chapter`。
+- 持有者與被隱瞞者由 `tracking-knowledge` 的 belief 邊表示：持有者是有效 belief，被隱瞞者是沒有 belief（或 `believes_false`）。
+
+一次性遷移（舊書匯入時）：
+
+- 每一條 `holder_ids` 的值 `H`：若沒有 `(holder_id=H, fact_id=F)` 的 belief，建立一條 `belief_state: knows`、`learned_from: assumed`、`evidence_refs` 指向原 secret 文件的 belief 邊。
+- `hidden_from_ids` 不建立邊；沒有邊就是 unaware。若該人已有 `believes_false`，保留原狀態。
+- 遷移後刪掉 `holder_ids`、`hidden_from_ids` 兩個鍵。
+
+`Character.HoldingSecret.hidden_from_ids` 尚未刪除；它現在是 `Ref`，但仍是同一關係的第二份表示，下一步再處理。
+
+## Alternatives considered
+
+- 保留 holder 名單並讓 belief 引用它：那是第二份真相。
+- 把 hidden_from 轉成 `unaware` 的 belief：邊的缺席已經表示 unaware，多存只會增加噪音。
+
+## Consequences
+
+- 秘密只剩「哪個事實、什麼風險、處置狀態」；誰知道由 belief 回答。
+- 舊書需要一次性遷移，否則舊 secret 的持有者會消失。
+- 沒有 migration-map 的改名項，因為這是型別與語意的刪除，不是欄位改名。
+
+## Verification
+
+- `node --test scripts/tests/proposal-*.test.mjs scripts/tests/classify-change.test.mjs scripts/tests/knowledge-schema.test.mjs scripts/tests/knowledge-report.test.mjs scripts/tests/tracking-commit-views.test.mjs`：79 tests、0 fail。
+- `node scripts/check-oh-story-schemas.mjs packages/knowledge/oh-story`：schema lint OK。

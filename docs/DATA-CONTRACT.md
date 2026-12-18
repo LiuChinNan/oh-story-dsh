@@ -101,7 +101,7 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 - 術語：不另建 kind；成人術語是 story-sim trait catalog 的一員，`group` 以 `adult:` 開頭，`name` 是日文顯示名，`id` 是穩定英文鍵。
 - 章節：`chapter-card` 的 `beats[].term_id`／`sensation` 記術語與感官，`sections.scene`（`IntimateRecord`）記同意、高潮（`orgasm`）、事後照護與警告；`cast` 就是參與者，不另存第二份名單。計畫層的提示在 `Sequence.Scene.intimate_plan`，不與記錄混用。
 
-可見性分兩級：每個 trait 都有一個粗粒度的 `visibility`（public／secret）；只有重要事實才進 `tracking-knowledge`／`tracking-secret` 的 n-m 名單（`holder_ids`／`hidden_from_ids`，值是 `<kind>:<id>` 的 Ref）。不要再加行內的 `visible_to` 或 `secret_traits` 陣列，那會是第三份表示。
+可見性分兩級：每個 trait 都有一個粗粒度的 `visibility`（public／secret）；只有重要事實才進 `tracking-knowledge` 的 belief 邊與 `tracking-secret` 的事實引用（`tracking-secret` 不再存持有者名單，`holder_ids`／`hidden_from_ids` 由 belief 邊取代）。不要再加行內的 `visible_to` 或 `secret_traits` 陣列，那會是第三份表示。
 
 硬門檻只有一層：書級 `adult_profile.adult_only: true`。所有涉及親密的角色都是成年虛構角色；角色層與場景層不再重複年齡檢查，也不產生 `adult-minor`／`adult-age-mismatch`。
 
