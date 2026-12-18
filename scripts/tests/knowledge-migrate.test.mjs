@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
@@ -20,7 +21,7 @@ function read(book, rel) {
 
 function oldBook() {
   const book = mkdtempSync(join(tmpdir(), "knowledge-migrate-"));
-  write(book, "tracking/_tracking-state.json", { schema_version: 4, book_title: "舊書", last_committed_chapter: 3, manifest: [], context: { active_character_names: ["akari"] } });
+  write(book, "tracking/_tracking-state.json", { schema_version: 4, book_title: "舊書", last_committed_chapter: 3, context: { active_character_names: ["akari"] }, manifest: [{ path: "characters/akari.json", kind: "tracking-character", id: "akari", md5: "0".repeat(32) }] });
   write(book, "tracking/secret/S001.json", {
     schema_version: 1, kind: "tracking-secret", id: "S001",
     sections: { fact_id: "F1", holder_ids: ["akari"], hidden_from_ids: ["yuma"], notes: { text: "館長已死" } },
@@ -65,13 +66,16 @@ describe("knowledge migrate", () => {
       assert.deepEqual(readdirSync(join(book, "tracking")).sort(), ["_tracking-state.json", "characters", "personal", "secret", "snapshots"]);
 
       const applied = migrate.migrate(book, { apply: true });
-      assert.equal(applied.removed.length, 5);
+      assert.equal(applied.removed.length, 6);
       assert.deepEqual(beliefMap(book), { "character:akari": ["F1", "F900", "F901"] });
       assert.equal(read(book, "tracking/secret/S001.json").sections.holder_ids, undefined);
       assert.equal(read(book, "tracking/personal/aaaa.json").secrets, undefined);
       assert.equal(read(book, "tracking/characters/akari.json").sections.holding_knowledge, undefined);
       assert.equal(read(book, "settings/world/總綱.json").sections.reveal, undefined);
       assert.deepEqual(read(book, "tracking/snapshots/vol-01.json").entries.map((entry) => entry.class_name), ["Character.Wish"]);
+      const manifest = read(book, "tracking/_tracking-state.json").manifest;
+      const actual = createHash("md5").update(readFileSync(join(book, "tracking/characters/akari.json"))).digest("hex");
+      assert.equal(manifest.find((item) => item.path === "characters/akari.json").md5, actual);
 
       const again = migrate.migrate(book, { apply: true });
       assert.equal(again.beliefs.length, 0);

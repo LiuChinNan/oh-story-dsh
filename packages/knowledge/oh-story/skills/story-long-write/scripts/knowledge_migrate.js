@@ -25,6 +25,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const layoutLib = require('./layout.js');
 
 function isObject(value) {
@@ -62,6 +63,7 @@ function migrate(book, { apply = false } = {}) {
   const layout = layoutLib.resolveBookLayout(book);
   const tracking = layout.dirs.tracking;
   const created = { facts: [], beliefs: [], skipped: [], removed: [], errors: [] };
+  const changedEntries = [];
 
   const facts = new Map();
   const factUsed = new Set();
@@ -176,6 +178,7 @@ function migrate(book, { apply = false } = {}) {
       delete sections.holding_knowledge;
       writeJson(doc.file, doc.value);
       created.removed.push({ at: `characters/${doc.name}`, fields: ['holding_knowledge'] });
+      changedEntries.push(`characters/${doc.name}`);
     }
   }
 
@@ -239,6 +242,25 @@ function migrate(book, { apply = false } = {}) {
       else doc.value = kept;
       writeJson(doc.file, doc.value);
       created.removed.push({ at: `snapshots/${doc.name}`, fields: ['Character.HoldingSecret'] });
+    }
+  }
+
+  // Rewritten entry files are only trusted when the checkpoint manifest digest
+  // matches their bytes; refresh it instead of silently falling back to the ledger.
+  if (apply && changedEntries.length) {
+    const stateFile = path.join(tracking, '_tracking-state.json');
+    try {
+      const ledger = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+      if (Array.isArray(ledger.manifest)) {
+        for (const item of ledger.manifest) {
+          if (!item || !changedEntries.includes(item.path)) continue;
+          item.md5 = crypto.createHash('md5').update(fs.readFileSync(path.join(tracking, item.path))).digest('hex');
+        }
+        writeJson(stateFile, ledger);
+        created.removed.push({ at: '_tracking-state.json', fields: ['manifest md5 更新'] });
+      }
+    } catch (error) {
+      created.errors.push({ at: '_tracking-state.json', reason: error.message });
     }
   }
 
