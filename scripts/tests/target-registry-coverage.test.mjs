@@ -33,6 +33,8 @@ for (const line of sectionsBlock.split("\n")) {
   docSections[match[1]] = [...match[2].matchAll(/`([a-z0-9_-]+)`/g)].map((item) => item[1]);
 }
 
+const targets = require(resolve("packages/knowledge/oh-story/skills/story-proposal/scripts/targets.js"));
+
 describe("target registry mirrors the executable registry", () => {
   it("lists exactly the target kinds the code knows", () => {
     assert.deepEqual([...docKinds].sort(), [...proposal.TARGET_KINDS].sort());
@@ -47,5 +49,19 @@ describe("target registry mirrors the executable registry", () => {
       }
     }
     assert.deepEqual(drift, []);
+  });
+
+  it("names every kind whose accepted value is written somewhere else", () => {
+    const elsewhere = Object.entries(targets.TARGETS)
+      .filter(([, entry]) => (entry.tracking === true ? "tracking" : entry.apply ?? "file") !== "file")
+      .map(([kind]) => kind);
+    assert.ok(elsewhere.length >= 6, `expected the executable registry to mark at least 6 kinds as written elsewhere, got ${String(elsewhere.length)}`);
+    const materializeBlock = between("## 七、物化", "## 八、JSON 慣例");
+    const line = materializeBlock.split("\n").find((candidate) => candidate.trim().startsWith("- 不支援物化："));
+    assert.ok(line !== undefined, "target-registry.md must keep the 不支援物化 line");
+    const named = [...line.matchAll(/`([^`]+)`/g)].map((match) => match[1]);
+    const covered = (kind) => named.some((token) => (token.endsWith(".*") ? kind.startsWith(token.slice(0, -2)) : token === kind));
+    const missing = elsewhere.filter((kind) => !covered(kind));
+    assert.deepEqual(missing, [], "target-registry.md hides kinds that materialize never writes");
   });
 });

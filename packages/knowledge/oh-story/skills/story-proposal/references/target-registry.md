@@ -180,7 +180,7 @@ Item：`pending`、`accepted`、`rejected`。
 - `body`：沒有 section 的整份文件候選被接受時放這裡。
 - Schema：`references/data/document.schema.json`。
 - 舊的 `.md` 條目不會被刪除；它是只讀遺產，JSON 是新的寫入目標。
-- 不支援物化：`chapter`（正文是 prose）、`tracking.*`（主帳只由 `tracking_commit.js` 寫）、`plot-event`（事件是卷綱的段落，透過 `volume-outline` 物化）、外部產物（`cover`、`export.epub`、`illustration`、`book`、`rules.project`）。
+- 不支援物化：`chapter`（正文是 prose）、`tracking.*`（主帳只由 `tracking_commit.js` 寫）、`plot-event`（事件是卷綱的段落，透過 `volume-outline` 物化）、外部產物（`sequence`：場景落差是審查發現，不是 tracking 的活狀態，accept 只記決定、不寫檔；`cover`、`export.epub`、`illustration`、`book`、`rules.project`）。這些 kind 的 target 仍可用來提案與接受，只是接受時不落檔：`targets.js` 把它們標成 `apply: "external"`（`tracking.*` 是 `tracking: true`），`proposal-accept.js` 對外部型別只回 `external: true`，`adopt` 則只寫檔案型 target。
 
 ## 八、JSON 慣例
 - 持久化欄位用 snake_case：`schema_version`、`item_id`、`after_md5`、`created_at`。這與 `tracking/_tracking-state.json` 一致。

@@ -34,6 +34,7 @@ Status: Implemented
 - `.agents/notes/proposed/architecture/2026-12-16-schema-context-map.md` 加了 2026-12-19 的覆核段：module 是十一個不是九或十個，`core` 只剩不分域型別，尚未實作的 BookTime 與共用 Delta 仍是 proposed。
 - `scripts/tests/holder-ref-identity.test.mjs` 的 unused-var（HEAD 遺留，`eslint . --max-warnings=0` 因此紅，`pnpm verify` 與 CI quality gate 一併變紅）已刪除該死常數；該檔三項測試在刪前後都過。
 - `target-registry-coverage.test.mjs` 在 HEAD 就是紅的：文件鏡像少了 `sequence` 這個 target kind、`world` 段落列了已不存在於 `KIND_SECTIONS` 的 `reveal`、`tracking-secret` 少了 `fact_id`／`notes`。以程式為準修文件後轉綠；`sequence` 在 `TARGET_KINDS` 但不在 `KIND_SECTIONS`，所以它只能整份文件提案（`section: null`），這是代碼現況，不是文件漏寫。
+- 同一條鏡像測試再加第三條斷言：`targets.js` 標成 `apply: "external"` 或 `tracking: true` 的 kind，必須全部出現在文件的「不支援物化」那一行。它點名的漏寫就是 `sequence`（場景落差是審查發現，accept 只記決定、不寫檔，見 `targets.js` 的註解與 `proposal-accept.js` 的 `external: true` 分支）；文件補上後通過，把 `sequence` 拿掉就又紅。
 
 ## Verification
 
