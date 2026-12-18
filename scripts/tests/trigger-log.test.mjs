@@ -26,7 +26,7 @@ const trig = (id, eventSlug, extra = {}) => ({ id, event_slug: eventSlug, ...ext
 
 // 時間線：chapter-enter t1 → scene-enter s1 t2 → chapter-leave t3。
 const scenes = [{ id: "s1", order: 1, beat_ids: ["b1"], triggers_before: [trig("t2", "evt-meet", { option_slug: "opt-x", cast_slugs: ["a-ming"], seed: 7 })] }];
-const beats = [{ id: "b1" }];
+const beats = [{ serial_id: "b1" }];
 const baseChapter = {
   triggers_before: [trig("t1", "evt-open")],
   triggers_after: [trig("t3", "evt-close", { resolved: [{ path: "characters.阿明.state", before: "平靜", after: "警覺" }] })],

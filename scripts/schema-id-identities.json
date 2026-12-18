@@ -34,10 +34,6 @@
       "identity": "identifier",
       "reason": "2026-12-18 製作人批准：章號是 chapter 文件的 external id（穩定、可讀、全域唯一的座標），與 tracking-record 同一個已批准的例外；不鑄造 chapter x-tag。"
     },
-    "chapter-card#$.$defs.ChapterCard.Beat.id": {
-      "identity": "identifier",
-      "reason": "製作人指定為 required x-tag；尚未遷移，因為 beat id 被 Sequence.Scene.beat_ids 與 sim 事件跨文件引用，需要先建 mint 規則。"
-    },
     "document#$.id": {
       "identity": "nullable-identifier",
       "reason": "識別碼可為 null：沒有特定目標時省略，不是 entity 的 x-tag 也不是詞彙 slug。"

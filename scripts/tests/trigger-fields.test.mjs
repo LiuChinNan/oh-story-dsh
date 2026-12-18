@@ -39,12 +39,12 @@ describe("trigger fields", () => {
       triggers_before: [{ id: "t1", event_slug: "evt-ambush" }],
       triggers_after: [],
       beats: [{
-        id: "B1",
+        serial_id: "B1",
         beat: "開場",
         triggers_after: [{ id: "t2", event_slug: "evt-news", option_slug: "a", cast_slugs: ["lin-wan"] }],
       }],
     })), []);
-    assert.deepEqual(validate(CHAPTER_CARD, chapterCard({ beats: [{ id: "B1", beat: "開場" }] })), []);
+    assert.deepEqual(validate(CHAPTER_CARD, chapterCard({ beats: [{ serial_id: "B1", beat: "開場" }] })), []);
     assert.deepEqual(validate(SEQUENCE, sequence([{ id: "sc1", chapter: 1, order: 1, summary: "進場" }])), []);
     assert.deepEqual(validate(SEQUENCE, sequence([{
       id: "sc1",
@@ -63,7 +63,7 @@ describe("trigger fields", () => {
     assert.ok(missingEvent.some((error) => /event_slug/.test(error)), missingEvent.join("；"));
 
     const wrongSlot = validate(CHAPTER_CARD, chapterCard({
-      beats: [{ id: "B1", beat: "開場", triggers_before: [{ id: "t1", event_slug: "evt-ambush" }] }],
+      beats: [{ serial_id: "B1", beat: "開場", triggers_before: [{ id: "t1", event_slug: "evt-ambush" }] }],
     }));
     assert.ok(wrongSlot.some((error) => /triggers_before/.test(error)), wrongSlot.join("；"));
 
@@ -79,8 +79,8 @@ describe("trigger fields", () => {
       triggers_before: [{ id: "c1", event_slug: "evt-open" }],
       triggers_after: [{ id: "c2", event_slug: "evt-close" }],
       beats: [
-        { id: "B1", beat: "第一拍", triggers_after: [{ id: "b1", event_slug: "evt-turn" }] },
-        { id: "B2", beat: "第二拍" },
+        { serial_id: "B1", beat: "第一拍", triggers_after: [{ id: "b1", event_slug: "evt-turn" }] },
+        { serial_id: "B2", beat: "第二拍" },
       ],
     });
     const seq = sequence([{

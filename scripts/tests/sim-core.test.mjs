@@ -16,9 +16,9 @@ describe("resolveTriggerOrder", () => {
         { id: "S1", order: 1, beat_ids: ["B2", "B1"], triggers_before: [{ id: "s1b" }], triggers_after: [{ id: "s1a" }] },
       ],
       beats: [
-        { id: "B1", triggers_after: [{ id: "b1" }] },
-        { id: "B2", triggers_after: [{ id: "b2" }] },
-        { id: "B3", triggers_after: [{ id: "b3" }] },
+        { serial_id: "B1", triggers_after: [{ id: "b1" }] },
+        { serial_id: "B2", triggers_after: [{ id: "b2" }] },
+        { serial_id: "B3", triggers_after: [{ id: "b3" }] },
       ],
     });
     assert.deepEqual(rows.map((row) => row.ordinal), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
@@ -30,8 +30,8 @@ describe("resolveTriggerOrder", () => {
   it("keeps beats no scene names, in beat-list order", () => {
     const rows = sim.resolveTriggerOrder({
       beats: [
-        { id: "B1", triggers_after: [{ id: "b1" }] },
-        { id: "B2", triggers_after: [{ id: "b2" }] },
+        { serial_id: "B1", triggers_after: [{ id: "b1" }] },
+        { serial_id: "B2", triggers_after: [{ id: "b2" }] },
       ],
     });
     assert.deepEqual(rows.map((row) => row.trigger.id), ["b1", "b2"]);
@@ -54,7 +54,7 @@ describe("resolveTriggerOrder", () => {
         { id: "S1", order: 1, beat_ids: ["B1"] },
         { id: "S2", order: 2, beat_ids: ["B1"] },
       ],
-      beats: [{ id: "B1" }],
+      beats: [{ serial_id: "B1" }],
     }), /多個 scene/);
   });
 });

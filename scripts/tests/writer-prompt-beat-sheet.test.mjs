@@ -66,7 +66,7 @@ describe("writer prompt beat sheet section", () => {
         schema_version: 1,
         kind: "chapter-card",
         id: "1",
-        sections: { beats: [{ id: "b1", beat: "開場" }, { id: "b2", beat: "收束" }] },
+        sections: { beats: [{ serial_id: "b1", beat: "開場" }, { serial_id: "b2", beat: "收束" }] },
       }, null, 2) + "\n");
       write(book, "chapters/第001章_起點.md", "第一段。\n\n第二段。\n\n第三段。\n");
 
@@ -104,8 +104,8 @@ describe("writer prompt beat sheet section", () => {
         id: "1",
         sections: {
           beats: [
-            { id: "b1", beat: "開場", triggers_after: [{ id: "t1", event_slug: "evt-injury" }] },
-            { id: "b2", beat: "收束" },
+            { serial_id: "b1", beat: "開場", triggers_after: [{ id: "t1", event_slug: "evt-injury" }] },
+            { serial_id: "b2", beat: "收束" },
           ],
         },
       }, null, 2) + "\n");

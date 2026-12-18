@@ -197,7 +197,7 @@ describe("beat frames", () => {
       checkpointValues: { trust: 0 },
       chapterTriggers: { triggers_before: [{ id: "c1" }], triggers_after: [{ id: "c2" }] },
       scenes: [{ id: "S1", order: 1, beat_ids: ["B1", "B2"], triggers_before: [{ id: "s1" }], triggers_after: [{ id: "s2" }] }],
-      beats: [{ id: "B1", triggers_after: [{ id: "b1" }] }, { id: "B2" }],
+      beats: [{ serial_id: "B1", triggers_after: [{ id: "b1" }] }, { serial_id: "B2" }],
       records: [
         record({ where: "chapter-enter" }, "c1", "trust", 1),
         record({ where: "scene-enter", id: "S1" }, "s1", "trust", 2),
@@ -215,7 +215,7 @@ describe("beat frames", () => {
     const result = beat.beatFrames({
       checkpointValues: { trust: 0 },
       scenes: [{ id: "S1", order: 1, beat_ids: ["B1"] }],
-      beats: [{ id: "B1" }],
+      beats: [{ serial_id: "B1" }],
       records: [record({ where: "beat", id: "B9" }, "gone", "trust", 9)],
     });
     assert.deepEqual(result.frames.B1, { before: { trust: 0 }, after: { trust: 0 } });
@@ -258,7 +258,7 @@ describe("beat map draft", () => {
   it("splits paragraphs evenly and declares the resolved paths", () => {
     const map = beat.draftBeatMap({
       chapter: 1,
-      beats: [{ id: "B1" }, { id: "B2" }, { id: "B3" }],
+      beats: [{ serial_id: "B1" }, { serial_id: "B2" }, { serial_id: "B3" }],
       paragraphCount: 5,
       records: [{ point: { where: "beat", id: "B1" }, resolved: [{ path: "characters.林晚.trust" }] }],
       frames: { B2: { before: { stress: 0 }, after: { stress: 5 } } },

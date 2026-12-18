@@ -85,7 +85,7 @@ function beatSheetSection(project, chapter) {
     const outlineFile = path.join(layout.dir('outline'), 'chapter-' + pad3(chapter) + '.json');
     const card = isFile(outlineFile) ? JSON.parse(readText(outlineFile) ?? '{}') : {};
     const sections = card && typeof card === 'object' && card.sections && typeof card.sections === 'object' ? card.sections : {};
-    cardBeats = Array.isArray(sections.beats) ? sections.beats.filter((beat) => beat && typeof beat.id === 'string') : [];
+    cardBeats = Array.isArray(sections.beats) ? sections.beats.filter((beat) => beat && typeof beat.serial_id === 'string') : [];
     records = require('./trigger_log.js').readTriggerLog(project, chapter);
     const checkpoint = require('./tracking_commit.js').loadState(project);
     const result = beatContract.beatFrames({

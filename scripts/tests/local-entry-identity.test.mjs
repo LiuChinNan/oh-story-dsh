@@ -18,3 +18,12 @@ describe("world sub-entry identity", () => {
     }
   });
 });
+
+describe("serial id naming", () => {
+  it("names the chapter-card beat serial id serial_id, not id", () => {
+    const card = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json"), "utf8"));
+    const beat = card.$defs["ChapterCard.Beat"];
+    assert.equal(beat.properties.id, undefined);
+    assert.equal(beat.properties.serial_id.type, "string");
+  });
+});

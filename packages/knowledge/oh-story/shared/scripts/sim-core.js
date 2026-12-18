@@ -54,11 +54,11 @@ function resolveTriggerOrder({ chapter = {}, scenes = [], beats = [] } = {}) {
 
   const beatById = new Map();
   for (const beat of beats) {
-    if (!isObject(beat) || typeof beat.id !== 'string' || beat.id === '') {
+    if (!isObject(beat) || typeof beat.serial_id !== 'string' || beat.serial_id === '') {
       throw new TypeError('每個 beat 都要有非空 id');
     }
-    if (beatById.has(beat.id)) throw new TypeError('beat id 重複：' + beat.id);
-    beatById.set(beat.id, beat);
+    if (beatById.has(beat.serial_id)) throw new TypeError('beat serial_id 重複：' + beat.serial_id);
+    beatById.set(beat.serial_id, beat);
   }
   const seenScenes = new Set();
   for (const scene of scenes) {
@@ -104,9 +104,9 @@ function resolveTriggerOrder({ chapter = {}, scenes = [], beats = [] } = {}) {
   }
   // Beats no scene names still belong to the chapter; keep their list order.
   for (const beat of beats) {
-    if (usedBeats.has(beat.id)) continue;
+    if (usedBeats.has(beat.serial_id)) continue;
     for (const trigger of activeTriggers(beat.triggers_after, 'beat.triggers_after')) {
-      push({ where: 'beat', id: beat.id }, trigger);
+      push({ where: 'beat', id: beat.serial_id }, trigger);
     }
   }
 

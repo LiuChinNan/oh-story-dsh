@@ -304,10 +304,10 @@ function beatFrames({ checkpointValues, records = [], chapterTriggers = {}, scen
   }
   const inScene = new Set(scenes.flatMap((scene) => listOf(scene.beat_ids, 'scene.beat_ids')));
   for (const beat of beats) {
-    if (inScene.has(beat.id)) continue;
+    if (inScene.has(beat.serial_id)) continue;
     const before = structuredClone(values);
-    applyRows(rows.filter((row) => row.point.where === 'beat' && row.point.id === beat.id));
-    frames[beat.id] = { before, after: structuredClone(values) };
+    applyRows(rows.filter((row) => row.point.where === 'beat' && row.point.id === beat.serial_id));
+    frames[beat.serial_id] = { before, after: structuredClone(values) };
   }
   applyRows(rows.filter((row) => row.point.where === 'chapter-leave'));
   return { frames, stale: [...byKey.keys()].filter((key) => !used.has(key)).sort() };
@@ -389,8 +389,8 @@ function draftBeatMap({ chapter, beats = [], paragraphCount, frames = {}, record
   let cursor = 1;
   let intentIndex = 0;
   const rows = beats.map((beat, index) => {
-    const id = typeof beat === 'string' ? beat : beat?.id;
-    if (typeof id !== 'string' || id === '') throw new TypeError('每個 beat 都要有 id');
+    const id = typeof beat === 'string' ? beat : beat?.serial_id;
+    if (typeof id !== 'string' || id === '') throw new TypeError('每個 beat 都要有 serial_id');
     const size = base + (index < remainder ? 1 : 0);
     const paragraphs = [cursor, cursor + size - 1];
     cursor += size;

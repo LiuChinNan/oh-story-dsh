@@ -153,14 +153,14 @@
         "beat"
       ],
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "識別碼，在同一類物件中唯一且穩定。"
-        },
         "beat": {
           "type": "string",
           "minLength": 1,
           "description": "故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。"
+        },
+        "serial_id": {
+          "type": "string",
+          "description": "節拍的序列 id；在同一章卡內唯一且穩定，引用端以 serial_id 指名。"
         },
         "reveal": {
           "type": "string",
