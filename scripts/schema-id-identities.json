@@ -36,7 +36,7 @@
     },
     "chapter-card#$.$defs.ChapterCard.Beat.id": {
       "identity": "identifier",
-      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+      "reason": "章卡內的節拍鍵，只在該章卡內定位，非跨領域身分。"
     },
     "document#$.id": {
       "identity": "nullable-identifier",
@@ -160,19 +160,19 @@
     },
     "world#$.$defs.World.Law.id": {
       "identity": "identifier",
-      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+      "reason": "區段內條目鍵，只在其父文件內被引用，非跨領域身分；依「跨領域 id 才是 x-tag」保留 Identifier。若之後被其他文件引用，再鑄 x-tag。"
     },
     "world#$.$defs.World.Mechanic.id": {
       "identity": "identifier",
-      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+      "reason": "區段內條目鍵，只在其父文件內被引用，非跨領域身分；依「跨領域 id 才是 x-tag」保留 Identifier。若之後被其他文件引用，再鑄 x-tag。"
     },
     "world#$.$defs.World.AdultPlace.id": {
       "identity": "identifier",
-      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+      "reason": "區段內條目鍵，只在其父文件內被引用，非跨領域身分；依「跨領域 id 才是 x-tag」保留 Identifier。若之後被其他文件引用，再鑄 x-tag。"
     },
     "world#$.$defs.World.AdultInstitution.id": {
       "identity": "identifier",
-      "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"
+      "reason": "區段內條目鍵，只在其父文件內被引用，非跨領域身分；依「跨領域 id 才是 x-tag」保留 Identifier。若之後被其他文件引用，再鑄 x-tag。"
     }
   }
 }
