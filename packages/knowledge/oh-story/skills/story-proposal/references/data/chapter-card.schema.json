@@ -162,6 +162,10 @@
           "type": "string",
           "description": "節拍的序列 id；在同一章卡內唯一且穩定，引用端以 serial_id 指名。"
         },
+        "viewpoint_id": {
+          "$ref": "oh-story/core/v1#/$defs/CharacterRef",
+          "description": "這一拍從誰的眼睛說，決定讀者跟著誰知道。它指向角色，與場景的 viewpoint_id 是同一個概念。"
+        },
         "reveal": {
           "$ref": "#/$defs/ChapterCard.RevealMove",
           "description": "揭示：哪個事實、給哪個受眾、在什麼時候、用什麼方式知道。"
@@ -229,6 +233,10 @@
             "public"
           ],
           "description": "這次揭示給誰；與 Knowledge.RevealAudience 同一組值。"
+        },
+        "holder_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "這次揭示改變哪個持有者的 belief，例如 character:<id> 或 faction:<id>；audience 是 reader／public 時省略。它與 fact_id 合起來就是 belief 的主鍵。"
         },
         "at_chapter": {
           "$ref": "oh-story/core/v1#/$defs/ChapterNumber",

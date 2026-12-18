@@ -121,7 +121,7 @@
             <p class="class-desc">語意 context；3 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
             <dl>
             <div class="field">
-              <dt><code>character</code><span class="type">36 $defs</span></dt>
+              <dt><code>character</code><span class="type">34 $defs</span></dt>
             </div>
             <div class="field">
               <dt><code>social</code><span class="type">11 $defs</span></dt>
@@ -1686,6 +1686,7 @@
   class ChapterCardBeat {
     +string beat
     +string serial_id
+    +CharacterRef viewpoint_id
     +ChapterCardRevealMove reveal
     +string term_id
     +string sensation
@@ -1718,6 +1719,7 @@
   class ChapterCardRevealMove {
     +Ref fact_id
     +enum_reader_characters_public_ audience
+    +Ref holder_id
     +ChapterNumber at_chapter
     +string method
   }
@@ -1782,6 +1784,10 @@
             <div class="field">
               <dt><code>serial_id</code><span class="type">string</span></dt>
               <dd>節拍的序列 id；在同一章卡內唯一且穩定，引用端以 serial_id 指名。</dd>
+            </div>
+            <div class="field">
+              <dt><code>viewpoint_id</code><span class="type">CharacterRef</span></dt>
+              <dd>這一場從誰的眼睛看，決定讀者知道什麼。</dd>
             </div>
             <div class="field">
               <dt><code>reveal</code><span class="type">ChapterCardRevealMove</span></dt>
@@ -1900,6 +1906,10 @@
             <div class="field">
               <dt><code>audience</code><span class="type">enum(reader|characters|public)</span></dt>
               <dd>這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。</dd>
+            </div>
+            <div class="field">
+              <dt><code>holder_id</code><span class="type">Ref</span></dt>
+              <dd>相信或持有某件事的主體 id，例如 character:&lt;id&gt; 或 faction:&lt;id&gt;；勢力也能持有認知。</dd>
             </div>
             <div class="field">
               <dt><code>at_chapter</code><span class="type">ChapterNumber</span></dt>

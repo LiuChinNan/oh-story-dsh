@@ -34,5 +34,7 @@ describe("serial id naming", () => {
     assert.equal(move.properties.fact_id.$ref, "oh-story/core/v1#/$defs/Ref");
     assert.deepEqual(move.properties.audience.enum, ["reader", "characters", "public"]);
     assert.ok(move.required.includes("at_chapter"));
+    assert.equal(card.$defs["ChapterCard.Beat"].properties.viewpoint_id.$ref, "oh-story/core/v1#/$defs/CharacterRef");
+    assert.equal(move.properties.holder_id.$ref, "oh-story/core/v1#/$defs/Ref");
   });
 });
