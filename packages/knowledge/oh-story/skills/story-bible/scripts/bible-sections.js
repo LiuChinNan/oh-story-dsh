@@ -536,7 +536,7 @@ function structureImagePromptSet(document) {
     if (key === 'entries') {
       for (const line of bulletLines(section.lines)) {
         const match = /^(IMG-\d+(?:_v\d+)?)\s*[：:]\s*(.+)$/u.exec(line);
-        if (match) (sections.entries ??= []).push({ id: match[1], prompt: match[2].trim() });
+        if (match) (sections.entries ??= []).push({ serial_id: match[1], prompt: match[2].trim() });
         else notes.push(line);
       }
     } else if (key === 'style' && text) {

@@ -643,7 +643,7 @@ describe("structure singletons", () => {
     assert.deepEqual(visual.sections.places, [{ id: "戲台", name: "戲台", description: "木造，靠河" }]);
 
     const prompts = JSON.parse(readFileSync(join(book, "settings/visual-prompts.json"), "utf8"));
-    assert.deepEqual(prompts.sections.entries, [{ id: "IMG-0001", prompt: "林晚站在戲台中央，逆光" }]);
+    assert.deepEqual(prompts.sections.entries, [{ serial_id: "IMG-0001", prompt: "林晚站在戲台中央，逆光" }]);
     assert.deepEqual(prompts.sections.style, { summary: "寫實電影感" });
 
     const jsonSchema = require(join(scripts, "json-schema.js"));

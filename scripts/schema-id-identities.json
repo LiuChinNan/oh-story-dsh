@@ -46,10 +46,6 @@
       "identity": "nullable-identifier",
       "reason": "可為 null 的信封或選填 id：沒有目標時就是 null；不是 entity 的 x-tag，也不是詞彙 slug。"
     },
-    "image-prompt-set#$.$defs.ImagePromptSet.Prompt.id": {
-      "identity": "identifier",
-      "reason": "媒體序號（IMG-NNNN）；依命名規格序列 id 應稱 serial_id，改名要連引用端一起做，尚未遷移。"
-    },
     "premise#$.id": {
       "identity": "nullable-identifier",
       "reason": "可為 null 的信封或選填 id：沒有目標時就是 null；不是 entity 的 x-tag，也不是詞彙 slug。"
