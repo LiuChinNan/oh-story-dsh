@@ -83,8 +83,6 @@
       "Character.Outfit",
       "Character.HistoryEntry",
       "Character.HoldingResource",
-      "Character.HoldingKnowledge",
-      "Character.HoldingSecret",
       "Character.HoldingItem",
       "Character.State",
       "Character.Init",
