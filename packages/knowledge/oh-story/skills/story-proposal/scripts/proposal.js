@@ -27,6 +27,7 @@ const fsSafe = require('./fs-safe.js');
 const jsonSchema = require('./json-schema.js');
 const { KIND_SCHEMAS, KIND_SCHEMA_FILES, loadSchema, assertSchema, documentKind, sectionsFor } = require('./proposal-schema.js');
 const { md5, contentHash, requireBook, newProposalId, readProposalFile, listProposalFiles, writeProposal, findProposal, showProposal, listProposals, rejectedMemory, excerptOf, ITEM_ID_RE, PROPOSALS_DIR, RECORD_SCHEMA, rejectedEntries } = require('./proposal-ledger.js');
+const { documentId, keepReadableSlug, aggregateStatus, acceptProposal, BACKUP_DIR } = require('./proposal-accept.js');
 const layoutModule = require('./layout.js');
 const {
   ProposalError, UsageError, canonical, isDir, isFile, isObject, parseArgs, requiredOption
@@ -36,9 +37,7 @@ const { OPS, TARGETS, TARGET_KINDS, formatTarget, parseTarget, resolveTarget } =
 const { mintXTag } = require('./x-tag.js');
 
 // 與 core.schema.json 的 Slug 一致：只有這樣才配得上 identity.slug，否則可讀代稱留在檔名。
-const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
 
-const BACKUP_DIR = path.join('.story', 'work', 'proposal-backup');
 const SCHEMA_VERSION = 2;
 const PROPOSAL_SCHEMA = 'story-proposal/v1';
 
@@ -254,124 +253,6 @@ function contextFor(book, options = {}) {
 // ---------------------------------------------------------------------------
 // Accept.
 // ---------------------------------------------------------------------------
-
-function normalizedContent(target, op, after, exists) {
-  if (op === 'delete') return '';
-  if (typeof after !== 'string') return JSON.stringify(after, null, 2) + '\n';
-  if (op === 'append' && exists) return fs.readFileSync(target, 'utf8') + after;
-  if (target.toLowerCase().endsWith('.json')) return JSON.stringify(JSON.parse(after), null, 2) + '\n';
-  return after;
-}
-
-/** 角色文件的 id 一律是 x-tag；可讀 slug 由 identity.slug 或檔名承擔。 */
-function documentId(kind, slug) {
-  return kind === 'character' ? mintXTag('characters.id', slug) : slug;
-}
-
-/** 已有 identity 段落卻沒有 slug 時，把可讀 slug 補回去；不是合法 slug 就交給檔名。 */
-function keepReadableSlug(document, slug) {
-  if (typeof slug !== 'string' || !SLUG_RE.test(slug)) return;
-  const identity = document.sections !== null && typeof document.sections === 'object' ? document.sections.identity : undefined;
-  if (identity !== null && typeof identity === 'object' && identity.slug === undefined) identity.slug = slug;
-}
-
-/** Merge one accepted section into the kind's JSON document, creating the envelope when absent. */
-function mergeDocument(resolved, item) {
-  const file = resolved.documentPath;
-  let document;
-  if (isFile(file)) {
-    try {
-      document = JSON.parse(fs.readFileSync(file, 'utf8'));
-    } catch (error) {
-      throw new ProposalError('文件不是合法 JSON：' + resolved.documentRelative + '（' + error.message + '）');
-    }
-  } else {
-    const kind = documentKind(item.target.kind);
-    document = { schema_version: 1, kind, id: documentId(kind, item.target.id) };
-  }
-  if (!isObject(document)) throw new ProposalError('文件必須是 JSON 物件：' + resolved.documentRelative);
-  if (item.section === null) {
-    throw new ProposalError('提案必須指定段落，不能只改正文：' + resolved.documentRelative);
-  }
-  {
-    if (!isObject(document.sections)) document.sections = {};
-    document.sections[item.section] = item.after;
-  }
-  if (document.kind === 'character') keepReadableSlug(document, item.target.id);
-  return JSON.stringify(document, null, 2) + '\n';
-}
-
-function aggregateStatus(items) {
-  const statuses = new Set(items.map((item) => item.item_status));
-  if (statuses.has('pending')) return statuses.has('accepted') ? 'partial' : 'pending';
-  if (statuses.size === 1) return statuses.has('accepted') ? 'accepted' : 'rejected';
-  return 'partial';
-}
-
-function acceptProposal(book, id, options = {}) {
-  const root = requireBook(book);
-  const { record, file } = findProposal(root, id);
-  if (record.proposal_status === 'accepted') throw new ProposalError('提案已接受：' + id);
-  const all = options.all === true;
-  const selected = Array.isArray(options.items) ? options.items : null;
-  if (all ? selected !== null : selected === null) throw new UsageError('accept 需要 --all 或 --items 其中一個');
-  const pending = record.items.filter((item) => item.item_status === 'pending');
-  const chosen = all ? pending : pending.filter((item) => selected.includes(item.item_id));
-  if (!all && chosen.length !== selected.length) throw new ProposalError('--items 含不存在或已決定的 item');
-  if (chosen.length === 0) throw new ProposalError('沒有可接受的 item：' + id);
-  const rest = pending.filter((item) => !chosen.includes(item));
-  const reason = typeof options.reason === 'string' ? options.reason.trim() : '';
-  if (rest.length > 0 && !reason) throw new ProposalError('部分接受時，未選的 item 需要 --reason');
-
-  // Validate every chosen item before writing anything.
-  const plans = chosen.map((item) => {
-    const resolved = resolveTarget(root, item.target);
-    if (resolved.apply === 'tracking') {
-      throw new ProposalError('tracking target 只能由 tracking_commit.js 寫入：' + formatTarget(item.target));
-    }
-    if (resolved.apply === 'external') return { item, external: true };
-    const target = resolved.writePath;
-    const exists = fs.existsSync(target);
-    if (exists && !isFile(target)) throw new ProposalError('目標不是檔案：' + resolved.writeRelative);
-    const current = exists ? md5(fs.readFileSync(target, 'utf8')) : null;
-    if (current !== item.before_md5) {
-      throw new ProposalError('目標已被修改，提案衝突：' + resolved.writeRelative + '（請重新建立提案）');
-    }
-    return { item, external: false, resolved, target, exists };
-  });
-
-  const at = new Date().toISOString();
-  const backup = plans.some((plan) => !plan.external && plan.exists) ? fsSafe.backupDir(root, BACKUP_DIR) : null;
-  for (const plan of plans) {
-    if (plan.external) {
-      plan.item.item_status = 'accepted';
-      plan.item.accepted_at = at;
-      continue;
-    }
-    const { item, resolved, target, exists } = plan;
-    if (exists) fsSafe.backupTarget(backup, resolved.writeRelative, target);
-    if (item.op === 'delete') {
-      if (exists) fs.unlinkSync(target);
-    } else if (resolved.documentPath !== null) {
-      fsSafe.writeAtomic(target, mergeDocument(resolved, item));
-    } else {
-      fsSafe.writeAtomic(target, normalizedContent(target, item.op, item.after, exists));
-    }
-    item.item_status = 'accepted';
-    item.accepted_at = at;
-  }
-  for (const item of rest) {
-    item.item_status = 'rejected';
-    item.rejection = { reason, at };
-  }
-
-  record.proposal_status = aggregateStatus(record.items);
-  const location = record.proposal_status === 'accepted' ? 'accepted' : record.proposal_status === 'rejected' ? 'rejected' : 'pending';
-  fs.unlinkSync(file);
-  assertSchema(RECORD_SCHEMA, record, '提案');
-  writeProposal(root, record, location);
-  return record;
-}
 
 // ---------------------------------------------------------------------------
 // Node decisions.
