@@ -70,4 +70,5 @@ packages/knowledge/oh-story/skills/*/scripts/trigger_log.js
 packages/knowledge/oh-story/skills/*/scripts/wordcount_core.js
 packages/knowledge/oh-story/skills/*/scripts/wordcount-utils.js
 packages/knowledge/oh-story/skills/*/scripts/wordcount-evaluate.js
+packages/knowledge/oh-story/skills/*/scripts/wordcount-record.js
 packages/knowledge/oh-story/skills/*/scripts/x-tag.js

@@ -529,6 +529,14 @@
         "story-long-write",
         "story-review"
       ]
+    },
+    {
+      "file": "scripts/wordcount-record.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review"
+      ]
     }
   ]
 }
