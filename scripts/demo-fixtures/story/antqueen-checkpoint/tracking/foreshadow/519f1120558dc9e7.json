@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "519f1120558dc9e7",
+  "slug": "F001",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "願望會成真",
+    "opened_at": {
+      "chapter": 1
+    },
+    "due": null,
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "高",
+    "updated_at": {
+      "chapter": 1
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "18a7cb3c59876f4b",
+  "slug": "F056",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "专业级钢琴演奏能力已经获得，尚未在公开作品或表演中落地",
+    "opened_at": {
+      "chapter": 20
+    },
+    "due": null,
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "高",
+    "updated_at": {
+      "chapter": 20
+    }
+  }
+}

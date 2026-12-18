@@ -114,10 +114,6 @@
       "identity": "identifier",
       "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
     },
-    "tracking-promise#$.id": {
-      "identity": "identifier",
-      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
-    },
     "tracking-record#$.id": {
       "identity": "identifier",
       "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"

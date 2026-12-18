@@ -153,11 +153,12 @@ function renderForeshadow(rows, revision) {
 
 
 /** The JSON twin of one foreshadow row: its exact ledger values plus an address. */
-function renderPromiseDocument(identifier, row) {
+function renderPromiseDocument(identifier, row, identity = null) {
   return `${JSON.stringify({
     schema_version: 1,
     kind: 'tracking-promise',
-    id: identifier,
+    id: identity?.id ?? identifier,
+    ...(identity === null ? {} : { slug: identity.slug }),
     origin: 'tracking-commit',
     sections: {
       summary: row.summary,
@@ -324,7 +325,7 @@ function renderViews(state) {
   views['timeline/author-truth.md'] = author;
   views['timeline/reader-known.md'] = reader;
   for (const [identifier, row] of Object.entries(state.foreshadow)) {
-    views[`foreshadow/${identifier}.json`] = renderPromiseDocument(identifier, row);
+    views[`foreshadow/${mintXTag('promises.id', identifier)}.json`] = renderPromiseDocument(identifier, row, { id: mintXTag('promises.id', identifier), slug: identifier });
   }
   for (const [identifier, event] of Object.entries(state.timeline)) {
     views[`timeline/${identifier}.json`] = renderEventDocument(identifier, event);

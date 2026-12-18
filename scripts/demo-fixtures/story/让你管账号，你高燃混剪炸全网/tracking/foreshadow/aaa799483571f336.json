@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "aaa799483571f336",
+  "slug": "F023",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "首长授意亮剑亮肌肉，宏观战略宣传线仍会影响江晨的任务",
+    "opened_at": {
+      "chapter": 9
+    },
+    "due": null,
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "中",
+    "updated_at": {
+      "chapter": 20
+    }
+  }
+}

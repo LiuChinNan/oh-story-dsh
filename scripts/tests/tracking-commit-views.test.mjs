@@ -123,11 +123,22 @@ describe("tracking commit views", () => {
 
       const promiseSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-promise.schema.json"), "utf8"));
       const eventSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/tracking-event.schema.json"), "utf8"));
+      const viewFor = (prefix, id) => Object.entries(views).find(([key, text]) => {
+        if (!key.startsWith(prefix)) return false;
+        try {
+          return JSON.parse(text).slug === id;
+        } catch {
+          return false;
+        }
+      })?.[1];
+      const viewRefs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": CORE_SCHEMA };
       for (const id of Object.keys(state.foreshadow)) {
-        assert.deepEqual(jsonSchema.validate(promiseSchema, JSON.parse(views[`foreshadow/${id}.json`]), promiseSchema, "$", { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": CORE_SCHEMA }), [], id);
+        const text = viewFor("foreshadow/", id);
+        assert.ok(text, id);
+        assert.deepEqual(jsonSchema.validate(promiseSchema, JSON.parse(text), promiseSchema, "$", viewRefs), [], id);
       }
       for (const id of Object.keys(state.timeline)) {
-        assert.deepEqual(jsonSchema.validate(eventSchema, JSON.parse(views[`timeline/${id}.json`]), eventSchema, "$", { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": CORE_SCHEMA }), [], id);
+        assert.deepEqual(jsonSchema.validate(eventSchema, JSON.parse(views[`timeline/${id}.json`]), eventSchema, "$", viewRefs), [], id);
       }
 
       const reloaded = trackingCommit.loadState(book);

@@ -124,7 +124,11 @@ function overlayEntryFiles(project, document, { allowLegacy = false } = {}) {
     const entry = trusted(promiseDir, name, 'foreshadow/' + name);
     if (entry === null) continue;
     const sections = entry.sections;
-    const identifier = path.basename(name, '.json');
+    const stem = path.basename(name, '.json');
+    const identifier = typeof entry.slug === 'string' && entry.slug !== '' ? entry.slug : stem;
+    if (typeof entry.slug === 'string' && entry.slug !== '' && entry.id !== stem) {
+      throw new TrackingError(`foreshadow entry ${name} 的 id 與檔名不一致：${String(entry.id)}`);
+    }
     foreshadow[identifier] = {
       id: identifier,
       summary: sections.summary,

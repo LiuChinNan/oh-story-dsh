@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "e0dee35e78d09a12",
+  "slug": "F014",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "军队正式表彰仍在路上，江晨尚未拿到完整嘉奖",
+    "opened_at": {
+      "chapter": 6
+    },
+    "due": null,
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "中",
+    "updated_at": {
+      "chapter": 20
+    }
+  }
+}

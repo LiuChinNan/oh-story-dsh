@@ -96,7 +96,7 @@
     "invariant.tracking_views_script_owned": {
       "verifier_files": {
         "scripts/tests/tracking-commit-views.test.mjs": {
-          "content_hash": "2a7f0b9b08a30e00758c0e5a5f9cf281e5408300e8ffb0b3bfce00e21f7a6dd0"
+          "content_hash": "296898c0cb966b4d28bc611cfe14c3f10d08bab032b07ed744b4d482c1ca0a22"
         }
       }
     },
