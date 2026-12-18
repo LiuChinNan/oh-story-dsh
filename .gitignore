@@ -38,6 +38,7 @@ packages/knowledge/oh-story/skills/*/references/data/migration-map.json
 packages/knowledge/oh-story/skills/*/references/data/skill-io.schema.json
 packages/knowledge/oh-story/skills/*/scripts/aggregate-rank.js
 packages/knowledge/oh-story/skills/*/scripts/book_lint.js
+packages/knowledge/oh-story/skills/*/scripts/book-lint-utils.js
 packages/knowledge/oh-story/skills/*/scripts/cdp-utils.js
 packages/knowledge/oh-story/skills/*/scripts/check-ai-patterns.js
 packages/knowledge/oh-story/skills/*/scripts/check-degeneration.js

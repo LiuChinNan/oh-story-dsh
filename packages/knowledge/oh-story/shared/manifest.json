@@ -459,6 +459,15 @@
         "story-long-write",
         "story-short-write"
       ]
+    },
+    {
+      "file": "scripts/book-lint-utils.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review",
+        "story-short-write"
+      ]
     }
   ]
 }
