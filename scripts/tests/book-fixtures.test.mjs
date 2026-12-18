@@ -42,9 +42,15 @@ function subjectOf(book, relative) {
   const row = manifestRowFor(book, relative);
   const stateMap = STATE_MAP_BY_KIND[row.kind];
   assert.ok(stateMap, `unknown manifest kind ${row.kind}`);
-  // 條目 id 就是檔名去副檔名；同時核對 manifest 登記的 id 一致。
-  const subject = basename(relative, ".json");
-  assert.equal(row.id, subject);
+  // 主帳 key 是 slug；檔名與 manifest 記的是 x-tag 身分。
+  let entry = null;
+  try {
+    entry = JSON.parse(readFileSync(join(book, "tracking", relative), "utf8"));
+  } catch {
+    // The missing-entry scenario deliberately removes the file; its x-tag name is the only handle left.
+  }
+  const subject = typeof entry?.slug === "string" && entry.slug !== "" ? entry.slug : basename(relative, ".json");
+  if (entry?.id !== undefined) assert.equal(row.id, entry.id);
   return { stateMap, subject };
 }
 
@@ -80,7 +86,10 @@ describe("book fixture kit derived from the demo book", () => {
       const remaining = Object.keys(state[stateMap]);
       const listed = readCheckpoint(book).manifest
         .filter((row) => STATE_MAP_BY_KIND[row.kind] === stateMap)
-        .map((row) => row.id);
+        .map((row) => {
+          const entry = JSON.parse(readFileSync(join(book, "tracking", row.path), "utf8"));
+          return entry.slug ?? row.id;
+        });
       assert.deepEqual(remaining.sort(), listed.filter((id) => id !== subject).sort());
     });
   });

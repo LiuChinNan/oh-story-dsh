@@ -1,7 +1,8 @@
 {
   "schema_version": 1,
   "kind": "tracking-character",
-  "id": "筑波班導",
+  "id": "61c21acd7dd22d3d",
+  "slug": "筑波班導",
   "origin": "tracking-commit",
   "sections": {
     "identity": "班導，二十七歲已婚",
@@ -12,9 +13,7 @@
     "relationships": [
       "與淺倉的那一晚不算"
     ],
-    "beliefs": [
-      "自己做了什麼"
-    ],
+    "beliefs": [],
     "open_threads": [
       "丈夫排不到病房"
     ],

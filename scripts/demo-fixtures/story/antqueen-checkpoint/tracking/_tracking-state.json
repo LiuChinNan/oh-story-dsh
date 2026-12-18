@@ -26,16 +26,16 @@
   "last_committed_chapter": 1,
   "manifest": [
     {
-      "id": "淺倉悠真",
+      "id": "4a230e02c58f020c",
       "kind": "tracking-character",
-      "md5": "047523df8eb9c4545c315def8b380a07",
-      "path": "characters/淺倉悠真.json"
+      "md5": "9425c26fc025b19ebe3d8845ae92aa88",
+      "path": "characters/4a230e02c58f020c.json"
     },
     {
-      "id": "白山実咲",
+      "id": "d14a0345d6a41c15",
       "kind": "tracking-character",
-      "md5": "7ccb455b1ace662872f6925cf7cf9636",
-      "path": "characters/白山実咲.json"
+      "md5": "b36a021b6a2cbb3b20d99f5f66f2700b",
+      "path": "characters/d14a0345d6a41c15.json"
     },
     {
       "id": "b8c2579a1cd4e781",

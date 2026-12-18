@@ -53,40 +53,40 @@
   "last_committed_chapter": 13,
   "manifest": [
     {
-      "id": "江戸冴子",
+      "id": "117e77c79cfce958",
       "kind": "tracking-character",
-      "md5": "cd8490cb22b73624e5a8dc92177f54dd",
-      "path": "characters/江戸冴子.json"
+      "md5": "2bcb8d731c854d4a088fcd46164f56d6",
+      "path": "characters/117e77c79cfce958.json"
     },
     {
-      "id": "淺倉悠真",
+      "id": "25a02572d2f8f224",
       "kind": "tracking-character",
-      "md5": "3b0e8cae0df24aa038c429ceec569f76",
-      "path": "characters/淺倉悠真.json"
+      "md5": "8ff91cecee4ec5b9333b5aa2c5203d0d",
+      "path": "characters/25a02572d2f8f224.json"
     },
     {
-      "id": "男死黨",
+      "id": "4a230e02c58f020c",
       "kind": "tracking-character",
-      "md5": "2c34fd2a8ec67bdc3d2ff1b3ed7d1b9e",
-      "path": "characters/男死黨.json"
+      "md5": "c1348a4ca91d74df7c67f60b9dc0d20e",
+      "path": "characters/4a230e02c58f020c.json"
     },
     {
-      "id": "白山実咲",
+      "id": "61c21acd7dd22d3d",
       "kind": "tracking-character",
-      "md5": "446e3ee90d752676798160afe1f15d9e",
-      "path": "characters/白山実咲.json"
+      "md5": "9f140444c443175a4800196c6f0c902c",
+      "path": "characters/61c21acd7dd22d3d.json"
     },
     {
-      "id": "筑波班導",
+      "id": "d14a0345d6a41c15",
       "kind": "tracking-character",
-      "md5": "c3a13a62e401260318df22b65b6f1224",
-      "path": "characters/筑波班導.json"
+      "md5": "6bab4164649e961583e1dfbfe8ebbacd",
+      "path": "characters/d14a0345d6a41c15.json"
     },
     {
-      "id": "赤城玲奈",
+      "id": "dc1e490473e4b6e5",
       "kind": "tracking-character",
-      "md5": "4824f6c335466d1649de1f93f43d2f61",
-      "path": "characters/赤城玲奈.json"
+      "md5": "b4667a6295c8815bbedee59cc289c574",
+      "path": "characters/dc1e490473e4b6e5.json"
     },
     {
       "id": "F001",

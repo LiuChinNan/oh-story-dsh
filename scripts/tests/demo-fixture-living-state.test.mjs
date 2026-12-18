@@ -33,9 +33,12 @@ describe("antqueen-living-state fixture", () => {
   });
 
   it("projects the tracking-character entry into a Snapshot", () => {
-    const entry = JSON.parse(readFileSync(join(BOOK, "tracking/characters/淺倉悠真.json"), "utf8"));
+    const trackingCommit = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js"));
+    const { mintXTag } = require(resolve("packages/knowledge/oh-story/shared/scripts/x-tag.js"));
+    const row = trackingCommit.loadState(BOOK).manifest.find((item) => item.kind === "tracking-character" && item.id === mintXTag("characters.id", "淺倉悠真"));
+    const entry = JSON.parse(readFileSync(join(BOOK, "tracking", row.path), "utf8"));
     const document = snapshot.projectSubjectSnapshot(entry, { volume: 1, phase: "chapter-end" });
-    assert.equal(document.subject, "character:淺倉悠真");
+    assert.equal(document.subject, "character:" + row.id);
     assert.equal(document.state[0].class_name, "Character.Current");
     assert.deepEqual(document.state[0].value.beliefs, ["校舍夜間封閉"]);
   });

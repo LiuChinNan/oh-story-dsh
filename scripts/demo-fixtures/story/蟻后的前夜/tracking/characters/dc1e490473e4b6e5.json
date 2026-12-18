@@ -1,19 +1,20 @@
 {
   "schema_version": 1,
   "kind": "tracking-character",
-  "id": "男死黨",
+  "id": "dc1e490473e4b6e5",
+  "slug": "赤城玲奈",
   "origin": "tracking-commit",
   "sections": {
-    "identity": "同屆，十八歲",
+    "identity": "排球隊王牌，十八歲",
     "location": "東京都內",
-    "goal": "證明男人還有用",
-    "state": "對照線起跑",
+    "goal": "不必再等人來救",
+    "state": "覺得無罩丟臉",
     "abilities_resources": [],
     "relationships": [],
     "beliefs": [],
     "open_threads": [],
     "header": {
-      "title": "男死黨｜当前状态",
+      "title": "赤城玲奈｜当前状态",
       "state_revision": 27,
       "through_chapter": 13
     }

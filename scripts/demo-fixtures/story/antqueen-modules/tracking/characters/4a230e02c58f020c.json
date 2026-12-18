@@ -1,19 +1,20 @@
 {
   "schema_version": 1,
   "kind": "tracking-character",
-  "id": "男死黨",
+  "id": "4a230e02c58f020c",
+  "slug": "白山実咲",
   "origin": "tracking-commit",
   "sections": {
-    "identity": "同屆，十八歲",
+    "identity": "高三圖書委員，十八歲",
     "location": "東京都內",
-    "goal": "證明男人還有用",
-    "state": "對照線起跑",
+    "goal": "量完就走",
+    "state": "裙腰破了，別針別著",
     "abilities_resources": [],
     "relationships": [],
     "beliefs": [],
     "open_threads": [],
     "header": {
-      "title": "男死黨｜当前状态",
+      "title": "白山実咲｜当前状态",
       "state_revision": 27,
       "through_chapter": 13
     }

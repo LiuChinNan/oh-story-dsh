@@ -7,6 +7,7 @@ import { describe, it } from "node:test";
 import { copyFixtureBook } from "./helpers/book-fixtures.mjs";
 
 const require = createRequire(import.meta.url);
+const { mintXTag } = require(resolve("packages/knowledge/oh-story/shared/scripts/x-tag.js"));
 const scripts = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts");
 const tracking = require(join(scripts, "tracking_migrate.js"));
 const schemasRoot = resolve("packages/knowledge/oh-story/skills/story-proposal");
@@ -55,7 +56,7 @@ const DOCUMENTS = {
   "tracking-context": { file: "tracking/context.json", schema: "tracking-context.schema.json", id: "context" },
   "tracking-foreshadow": { file: "tracking/foreshadow.json", schema: "tracking-foreshadow.schema.json", id: "foreshadow" },
   "tracking-record": { file: "tracking/records/ch-001.json", schema: "tracking-record.schema.json", id: "1" },
-  "tracking-character": { file: "tracking/characters/林晚.json", schema: "tracking-character.schema.json", id: "林晚" },
+  "tracking-character": { file: `tracking/characters/${mintXTag("characters.id", "林晚")}.json`, schema: "tracking-character.schema.json", id: mintXTag("characters.id", "林晚"), slug: "林晚" },
   "tracking-timeline": { file: "tracking/timeline/作者真相.json", schema: "tracking-timeline.schema.json", id: "作者真相" },
 };
 
@@ -91,7 +92,7 @@ describe("tracking structure", () => {
     const rows = tracking.structureTracking(book, { targets: ["tracking-character:林晚"], apply: true });
     assert.equal(rows[0].action, "unchanged");
 
-    const document = JSON.parse(readFileSync(join(book, "tracking/characters/林晚.json"), "utf8"));
+    const document = JSON.parse(readFileSync(join(book, `tracking/characters/${mintXTag("characters.id", "林晚")}.json`), "utf8"));
     assert.equal(document.md_body, undefined);
     assert.equal(document.sections.identity, "剧团继承人");
     assert.equal(document.sections.location, "戏台");
@@ -112,7 +113,7 @@ describe("tracking structure", () => {
 
   it("structures a JSON document still carrying md_body from the old two-pass output", () => withBook((book) => {
     // 舊兩段式留下的 JSON：md_body 還在。structure 指令仍要能把段落拆出來。
-    write(book, "tracking/characters/江晨.json", JSON.stringify({
+    write(book, `tracking/characters/${mintXTag("characters.id", "江晨")}.json`, JSON.stringify({
       schema_version: 1,
       kind: "tracking-character",
       id: "江晨",
@@ -122,7 +123,7 @@ describe("tracking structure", () => {
 
     const rows = tracking.structureTracking(book, { targets: ["tracking-character:江晨"], apply: true });
     assert.deepEqual(rows.map((row) => row.action), ["structured"]);
-    const document = JSON.parse(readFileSync(join(book, "tracking/characters/江晨.json"), "utf8"));
+    const document = JSON.parse(readFileSync(join(book, "tracking", `characters/${mintXTag("characters.id", "江晨")}.json`), "utf8"));
     assert.equal(document.md_body, undefined);
     assert.equal(document.sections.location, "後台");
   }));
@@ -237,12 +238,14 @@ describe("tracking migrate", () => {
       const document = JSON.parse(readFileSync(join(book, spec.file), "utf8"));
       assert.equal(document.kind, kind);
       assert.equal(document.id, spec.id);
+      if (spec.slug !== undefined) assert.equal(document.slug, spec.slug);
       // 一次做完：不寫 md_body，段落已經在同一份 JSON 裡。
       assert.equal(document.md_body, undefined, kind);
       assert.ok(Object.keys(document.sections ?? {}).length >= 1, kind);
       const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", spec.schema), "utf8"));
       assert.deepEqual(jsonSchema.validate(schema, document, undefined, "$", refs), [], kind);
-      assert.equal(readFileSync(join(book, spec.file.replace(/\.json$/u, ".md")), "utf8"), SOURCES[spec.file.replace(/\.json$/u, ".md")]);
+      const mdFile = kind === "tracking-character" ? "tracking/characters/林晚.md" : spec.file.replace(/\.json$/u, ".md");
+      assert.equal(readFileSync(join(book, mdFile), "utf8"), SOURCES[mdFile]);
     }
 
     assert.ok(tracking.migrateTracking(book).every((row) => row.action === "unchanged"));

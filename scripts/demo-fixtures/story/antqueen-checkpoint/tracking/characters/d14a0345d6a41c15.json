@@ -1,24 +1,25 @@
 {
   "schema_version": 1,
   "kind": "tracking-character",
-  "id": "淺倉悠真",
+  "id": "d14a0345d6a41c15",
+  "slug": "淺倉悠真",
   "origin": "tracking-commit",
   "sections": {
-    "identity": "高中生",
+    "identity": "話劇社社員，十七歲",
     "location": "校舍",
-    "goal": "找到舊禮堂",
-    "state": "緊張",
+    "goal": "寫出一個沒人願看的戲",
+    "state": "對願望半信半疑",
     "abilities_resources": [
-      "觀察力"
+      "會寫台本"
     ],
     "relationships": [
-      "與白山実咲：同學"
+      "白山実咲：同班同學"
     ],
     "beliefs": [
-      "校舍夜間封閉"
+      "流星群不過是天文現象"
     ],
     "open_threads": [
-      "舊禮堂的門"
+      "戲的第二幕還沒寫"
     ],
     "header": {
       "title": "淺倉悠真｜当前状态",

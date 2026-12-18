@@ -154,4 +154,5 @@ const BARE_ID_SITES = [
   "faction#id",
   "tracking-faction#id",
   "tracking-world#id",
+  "tracking-character#id",
 ];

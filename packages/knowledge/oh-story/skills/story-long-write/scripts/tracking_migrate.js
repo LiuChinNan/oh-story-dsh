@@ -30,6 +30,7 @@ const path = require('node:path');
 
 const fsSafe = require('./fs-safe.js');
 const layoutModule = require('./layout.js');
+const { mintXTag } = require('./x-tag.js');
 
 const SCHEMA = 'story-tracking-migrate/v1';
 
@@ -71,6 +72,11 @@ function requireBook(book) {
 }
 
 /** The kind and logical id of one tracking view, or undefined when it is not a known view. */
+const X_TAG_RE = /^[0-9a-f]{16}$/u;
+function characterFileId(id) {
+  return X_TAG_RE.test(String(id)) ? String(id) : mintXTag('characters.id', String(id));
+}
+
 function matchView(relative) {
   const parts = relative.split('/');
   if (parts[0] !== 'tracking') return undefined;
@@ -121,8 +127,9 @@ function migrateTracking(book, options = {}) {
       const match = matchView(relative);
       if (!match) continue;
       if (owned && match.kind !== 'tracking-record') continue;
-      const target = full.slice(0, -3) + '.json';
-      let document = { schema_version: 1, kind: match.kind, id: match.id, md_body: fs.readFileSync(full, 'utf8'), sections: {} };
+      const targetId = match.kind === 'tracking-character' ? characterFileId(match.id) : match.id;
+      const target = match.kind === 'tracking-character' ? path.join(path.dirname(full), targetId + '.json') : full.slice(0, -3) + '.json';
+      let document = { schema_version: 1, kind: match.kind, id: targetId, ...(match.kind === 'tracking-character' ? { slug: match.id } : {}), md_body: fs.readFileSync(full, 'utf8'), sections: {} };
       const structurer = TRACKING_STRUCTURERS[match.kind];
       if (structurer !== undefined) {
         // 一次做完：段落直接在記憶體裡從原始 Markdown 拆出。
@@ -562,7 +569,7 @@ function viewPath(layout, kind, id) {
   if (kind === 'tracking-context') return path.join(layout.dir('tracking'), 'context.json');
   if (kind === 'tracking-foreshadow') return path.join(layout.dir('tracking'), 'foreshadow.json');
   if (kind === 'tracking-record') return findRecordJson(layout, id);
-  if (kind === 'tracking-character') return path.join(layout.dir('tracking.characters'), id + '.json');
+  if (kind === 'tracking-character') return path.join(layout.dir('tracking.characters'), characterFileId(id) + '.json');
   if (kind === 'tracking-timeline') return path.join(layout.dir('tracking.timeline'), id + '.json');
   return null;
 }

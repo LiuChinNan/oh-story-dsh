@@ -10,6 +10,7 @@ import { describe, it } from "node:test";
 import { copyFixtureBook } from "./helpers/book-fixtures.mjs";
 
 const require = createRequire(import.meta.url);
+const { mintXTag } = require(resolve("packages/knowledge/oh-story/shared/scripts/x-tag.js"));
 const scripts = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts");
 const trackingCommit = require(join(scripts, "tracking_commit.js"));
 const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/json-schema.js"));
@@ -28,9 +29,10 @@ describe("tracking commit views", () => {
     const views = trackingCommit.renderViews(state);
     for (const name of Object.keys(state.characters)) {
       assert.ok(views[`characters/${name}.md`], name);
-      const document = JSON.parse(views[`characters/${name}.json`]);
+      const document = JSON.parse(views[`characters/${mintXTag("characters.id", name)}.json`]);
       assert.equal(document.kind, "tracking-character");
-      assert.equal(document.id, name);
+      assert.equal(document.id, mintXTag("characters.id", name));
+      assert.equal(document.slug, name);
       assert.deepEqual(document.sections.beliefs, state.characters[name].beliefs);
       assert.deepEqual(document.sections.open_threads, state.characters[name].open_threads);
       assert.equal(document.sections.header.through_chapter, state.last_committed_chapter);
@@ -80,7 +82,7 @@ describe("tracking commit views", () => {
       };
       const state = trackingCommit.loadState(book);
       const name = Object.keys(state.characters).sort()[0];
-      const relative = `characters/${name}.json`;
+      const relative = `characters/${mintXTag("characters.id", name)}.json`;
       const entry = join(book, "tracking", relative);
       const document = JSON.parse(trackingCommit.renderViews(state)[relative]);
       document.sections.beliefs = ["條目檔優先"];
@@ -210,7 +212,7 @@ describe("tracking commit views", () => {
       const ledger = JSON.parse(readFileSync(join(book, "tracking/_tracking-state.json"), "utf8"));
       for (const name of Object.keys(state.characters)) {
         const projected = trackingProject.characterDocument(name, state.characters[name], ledger);
-        const written = JSON.parse(views[`characters/${name}.json`]);
+        const written = JSON.parse(views[`characters/${mintXTag("characters.id", name)}.json`]);
         delete projected.origin;
         delete written.origin;
         assert.deepEqual(projected, written, name);

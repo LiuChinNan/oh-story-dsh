@@ -46,196 +46,196 @@
   "last_committed_chapter": 20,
   "manifest": [
     {
-      "id": "吴伟",
+      "id": "1633107e88dc5469",
       "kind": "tracking-character",
-      "path": "characters/吴伟.json",
-      "md5": "3c8ca7f598103e5ce7d7effc33abf099"
+      "md5": "d5c3b986f8ff49490c81b4e8614c7ca4",
+      "path": "characters/1633107e88dc5469.json"
     },
     {
-      "id": "周薄森",
+      "id": "9925e169d13143a4",
       "kind": "tracking-character",
-      "path": "characters/周薄森.json",
-      "md5": "6b4e602e23ba689a09f66779589827e0"
+      "md5": "7715612b3822a4489221f1e2ab27ed65",
+      "path": "characters/9925e169d13143a4.json"
     },
     {
-      "id": "张耀祖",
+      "id": "a6dac6032a5b1a23",
       "kind": "tracking-character",
-      "path": "characters/张耀祖.json",
-      "md5": "c96805ab57080dd20c83b0c3333b000d"
+      "md5": "87ad91aa5345301784946038b8a64200",
+      "path": "characters/a6dac6032a5b1a23.json"
     },
     {
-      "id": "江晨",
+      "id": "c7ec0132f407829e",
       "kind": "tracking-character",
-      "path": "characters/江晨.json",
-      "md5": "ac153b5b08521bef251055c6e5cb3701"
+      "md5": "3abfd5ab177d0279d5046e5cb31f8b53",
+      "path": "characters/c7ec0132f407829e.json"
     },
     {
-      "id": "钟嘉嘉",
+      "id": "f6e986588154240d",
       "kind": "tracking-character",
-      "path": "characters/钟嘉嘉.json",
-      "md5": "67efbda2da1ab77596d7b420385ada90"
+      "md5": "b15b6eb5948b4a6475d8fdd046c973d0",
+      "path": "characters/f6e986588154240d.json"
     },
     {
       "id": "F003",
       "kind": "tracking-promise",
-      "path": "foreshadow/F003.json",
-      "md5": "167f523868f7c8e8c2aed1cee44d0973"
+      "md5": "167f523868f7c8e8c2aed1cee44d0973",
+      "path": "foreshadow/F003.json"
     },
     {
       "id": "F014",
       "kind": "tracking-promise",
-      "path": "foreshadow/F014.json",
-      "md5": "a9f66aec69a103adf903afadc52c0ac9"
+      "md5": "a9f66aec69a103adf903afadc52c0ac9",
+      "path": "foreshadow/F014.json"
     },
     {
       "id": "F016",
       "kind": "tracking-promise",
-      "path": "foreshadow/F016.json",
-      "md5": "ab8014e0dd027363e37722d362d19d18"
+      "md5": "ab8014e0dd027363e37722d362d19d18",
+      "path": "foreshadow/F016.json"
     },
     {
       "id": "F019",
       "kind": "tracking-promise",
-      "path": "foreshadow/F019.json",
-      "md5": "25553e21384276fa1a51e3b34d2cecd8"
+      "md5": "25553e21384276fa1a51e3b34d2cecd8",
+      "path": "foreshadow/F019.json"
     },
     {
       "id": "F021",
       "kind": "tracking-promise",
-      "path": "foreshadow/F021.json",
-      "md5": "c4ea8717fbfc8786397fe779b58d2e3a"
+      "md5": "c4ea8717fbfc8786397fe779b58d2e3a",
+      "path": "foreshadow/F021.json"
     },
     {
       "id": "F023",
       "kind": "tracking-promise",
-      "path": "foreshadow/F023.json",
-      "md5": "fd6c1db2f0297f262a00490d0eb374a5"
+      "md5": "fd6c1db2f0297f262a00490d0eb374a5",
+      "path": "foreshadow/F023.json"
     },
     {
       "id": "F024",
       "kind": "tracking-promise",
-      "path": "foreshadow/F024.json",
-      "md5": "72f603def50299c355f9539134875269"
+      "md5": "72f603def50299c355f9539134875269",
+      "path": "foreshadow/F024.json"
     },
     {
       "id": "F027",
       "kind": "tracking-promise",
-      "path": "foreshadow/F027.json",
-      "md5": "f730714cb5a0f7f6ee197fcf5a78cefe"
+      "md5": "f730714cb5a0f7f6ee197fcf5a78cefe",
+      "path": "foreshadow/F027.json"
     },
     {
       "id": "F028",
       "kind": "tracking-promise",
-      "path": "foreshadow/F028.json",
-      "md5": "bee4ac0474d923ecc2e385b4a790669e"
+      "md5": "bee4ac0474d923ecc2e385b4a790669e",
+      "path": "foreshadow/F028.json"
     },
     {
       "id": "F049",
       "kind": "tracking-promise",
-      "path": "foreshadow/F049.json",
-      "md5": "2fc8208c71f1ee96550281dac77556f3"
+      "md5": "2fc8208c71f1ee96550281dac77556f3",
+      "path": "foreshadow/F049.json"
     },
     {
       "id": "F050",
       "kind": "tracking-promise",
-      "path": "foreshadow/F050.json",
-      "md5": "eb78b7a2f1f44fe3738162c7efa44c04"
+      "md5": "eb78b7a2f1f44fe3738162c7efa44c04",
+      "path": "foreshadow/F050.json"
     },
     {
       "id": "F054",
       "kind": "tracking-promise",
-      "path": "foreshadow/F054.json",
-      "md5": "0b121c45bdd8bdf762e16a3ae32c2e4a"
+      "md5": "0b121c45bdd8bdf762e16a3ae32c2e4a",
+      "path": "foreshadow/F054.json"
     },
     {
       "id": "F055",
       "kind": "tracking-promise",
-      "path": "foreshadow/F055.json",
-      "md5": "ab56affc20115a777e400d0f36b136ca"
+      "md5": "ab56affc20115a777e400d0f36b136ca",
+      "path": "foreshadow/F055.json"
     },
     {
       "id": "F056",
       "kind": "tracking-promise",
-      "path": "foreshadow/F056.json",
-      "md5": "4cd29f97792c496de4213a123ca33daa"
+      "md5": "4cd29f97792c496de4213a123ca33daa",
+      "path": "foreshadow/F056.json"
     },
     {
       "id": "E001",
       "kind": "tracking-event",
-      "path": "timeline/E001.json",
-      "md5": "1038bd34bbc42aa6b44940f5f73e8f31"
+      "md5": "1038bd34bbc42aa6b44940f5f73e8f31",
+      "path": "timeline/E001.json"
     },
     {
       "id": "E002",
       "kind": "tracking-event",
-      "path": "timeline/E002.json",
-      "md5": "c6c15e2ddb523f559d02b7d03f92609a"
+      "md5": "c6c15e2ddb523f559d02b7d03f92609a",
+      "path": "timeline/E002.json"
     },
     {
       "id": "E003",
       "kind": "tracking-event",
-      "path": "timeline/E003.json",
-      "md5": "a17c6a6963a709165dcb1f6207eff75e"
+      "md5": "a17c6a6963a709165dcb1f6207eff75e",
+      "path": "timeline/E003.json"
     },
     {
       "id": "E004",
       "kind": "tracking-event",
-      "path": "timeline/E004.json",
-      "md5": "de88cf581cd17d5b2164e76e8e4e19ba"
+      "md5": "de88cf581cd17d5b2164e76e8e4e19ba",
+      "path": "timeline/E004.json"
     },
     {
       "id": "E005",
       "kind": "tracking-event",
-      "path": "timeline/E005.json",
-      "md5": "26f0fa3684a6beab0584728460dc39bc"
+      "md5": "26f0fa3684a6beab0584728460dc39bc",
+      "path": "timeline/E005.json"
     },
     {
       "id": "E006",
       "kind": "tracking-event",
-      "path": "timeline/E006.json",
-      "md5": "3527c2dd5cff48235382116b4945d214"
+      "md5": "3527c2dd5cff48235382116b4945d214",
+      "path": "timeline/E006.json"
     },
     {
       "id": "E007",
       "kind": "tracking-event",
-      "path": "timeline/E007.json",
-      "md5": "ed9e6672540bca5511a74bd7b4029a1c"
+      "md5": "ed9e6672540bca5511a74bd7b4029a1c",
+      "path": "timeline/E007.json"
     },
     {
       "id": "E008",
       "kind": "tracking-event",
-      "path": "timeline/E008.json",
-      "md5": "868cd1e97abf1de2d9b58abb39fefe35"
+      "md5": "868cd1e97abf1de2d9b58abb39fefe35",
+      "path": "timeline/E008.json"
     },
     {
       "id": "E009",
       "kind": "tracking-event",
-      "path": "timeline/E009.json",
-      "md5": "827fed0bfac89467267d247b6e30ffa3"
+      "md5": "827fed0bfac89467267d247b6e30ffa3",
+      "path": "timeline/E009.json"
     },
     {
       "id": "E010",
       "kind": "tracking-event",
-      "path": "timeline/E010.json",
-      "md5": "68ce7ff88342b215d6e7925b98e49a3a"
+      "md5": "68ce7ff88342b215d6e7925b98e49a3a",
+      "path": "timeline/E010.json"
     },
     {
       "id": "E011",
       "kind": "tracking-event",
-      "path": "timeline/E011.json",
-      "md5": "42ec6571cc04d85df76ea53b6458f8de"
+      "md5": "42ec6571cc04d85df76ea53b6458f8de",
+      "path": "timeline/E011.json"
     },
     {
       "id": "E012",
       "kind": "tracking-event",
-      "path": "timeline/E012.json",
-      "md5": "6120e0d77794928ecf2525ddced28989"
+      "md5": "6120e0d77794928ecf2525ddced28989",
+      "path": "timeline/E012.json"
     },
     {
       "id": "E013",
       "kind": "tracking-event",
-      "path": "timeline/E013.json",
-      "md5": "5c94e1ca5e3d81593b0180cd48c9c30f"
+      "md5": "5c94e1ca5e3d81593b0180cd48c9c30f",
+      "path": "timeline/E013.json"
     }
   ],
   "schema_version": 4,

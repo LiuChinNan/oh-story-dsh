@@ -6,6 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { describe, it } from "node:test";
 
 const require = createRequire(import.meta.url);
+const { mintXTag } = require(resolve("packages/knowledge/oh-story/shared/scripts/x-tag.js"));
 const scripts = resolve("packages/knowledge/oh-story/skills/story-proposal/scripts");
 const project = require(join(scripts, "tracking_project.js"));
 const jsonSchema = require(join(scripts, "json-schema.js"));
@@ -64,7 +65,8 @@ function entryText(name) {
   return JSON.stringify({
     schema_version: 1,
     kind: "tracking-character",
-    id: name,
+    id: mintXTag("characters.id", name),
+    slug: name,
     origin: "tracking-commit",
     sections: {
       identity: "劍客",
@@ -81,16 +83,16 @@ function entryText(name) {
 }
 
 function writeEntry(book, name, text = entryText(name)) {
-  const file = join(book, `tracking/characters/${name}.json`);
+  const file = join(book, "tracking", `characters/${mintXTag("characters.id", name)}.json`);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, text, "utf8");
   return file;
 }
 
 const TARGET = "tracking-character-state:林晚";
-const TARGET_PATH = "tracking/characters/林晚.json";
+const TARGET_PATH = `tracking/characters/${mintXTag("characters.id", "林晚")}.json`;
 const ENTRY_ONLY = "tracking-character-state:江晨";
-const ENTRY_ONLY_PATH = "tracking/characters/江晨.json";
+const ENTRY_ONLY_PATH = `tracking/characters/${mintXTag("characters.id", "江晨")}.json`;
 
 function readTarget(book) {
   return readFileSync(join(book, TARGET_PATH), "utf8");
@@ -111,7 +113,8 @@ describe("tracking project", () => {
     project.projectBookTracking(book, { target: TARGET, apply: true });
     const document = JSON.parse(readTarget(book));
     assert.equal(document.kind, "tracking-character");
-    assert.equal(document.id, "林晚");
+    assert.equal(document.id, mintXTag("characters.id", "林晚"));
+    assert.equal(document.slug, "林晚");
     assert.equal(document.sections.identity, "林家家主");
     assert.deepEqual(document.sections.beliefs, ["知道密信"]);
     assert.equal(document.sections.header.state_revision, 3);
@@ -225,7 +228,8 @@ describe("tracking project", () => {
 
   it("runs from the CLI", () => withBook((book) => {
     assert.equal(project.main(["project", "--book", book, "--target", TARGET, "--apply", "--json"]), 0);
-    assert.equal(JSON.parse(readTarget(book)).id, "林晚");
+    assert.equal(JSON.parse(readTarget(book)).id, mintXTag("characters.id", "林晚"));
+    assert.equal(JSON.parse(readTarget(book)).slug, "林晚");
     assert.equal(project.main(["project", "--book", book]), 2);
     assert.equal(project.main(["nope"]), 2);
   }));

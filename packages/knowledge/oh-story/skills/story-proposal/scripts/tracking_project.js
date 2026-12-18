@@ -31,6 +31,7 @@ const fsSafe = require('./fs-safe.js');
 const jsonSchema = require('./json-schema.js');
 const layoutModule = require('./layout.js');
 const { UsageError, isDir, isFile, isObject, parseArgs, requiredOption } = require('./support.js');
+const { mintXTag } = require('./x-tag.js');
 
 const SCHEMA = 'story-tracking-project/v1';
 const TARGET_KIND = 'tracking-character-state';
@@ -114,7 +115,8 @@ function characterDocument(name, snapshot, ledger) {
   return {
     schema_version: 1,
     kind: 'tracking-character',
-    id: name,
+    id: mintXTag('characters.id', name),
+    slug: name,
     origin: 'tracking-migrate',
     sections: {
       identity: textOf(snapshot.identity),
@@ -155,6 +157,11 @@ function characterDir(root) {
   return path.join(root, 'tracking', 'characters');
 }
 
+/** The x-tag file name of one character entry. */
+function characterEntryName(name) {
+  return mintXTag('characters.id', name) + '.json';
+}
+
 /**
  * A trusted character entry file, or null when it is absent, unreadable or
  * not signed by the commit writer. Only tracking_commit.js sets
@@ -162,17 +169,21 @@ function characterDir(root) {
  * tracking-migrate output) is never treated as the authority.
  */
 function readTrustedEntry(dir, name) {
-  const file = path.join(dir, name + '.json');
-  if (!isSafeName(name) || !isFile(file)) return null;
-  let entry;
-  try {
-    entry = JSON.parse(fs.readFileSync(file, 'utf8'));
-  } catch {
-    return null;
+  if (!isSafeName(name)) return null;
+  for (const fileName of [characterEntryName(name), name + '.json']) {
+    const file = path.join(dir, fileName);
+    if (!isFile(file)) continue;
+    let entry;
+    try {
+      entry = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch {
+      continue;
+    }
+    if (!isObject(entry) || entry.origin !== 'tracking-commit') continue;
+    if (!isObject(entry.sections)) continue;
+    return entry;
   }
-  if (!isObject(entry) || entry.origin !== 'tracking-commit') return null;
-  if (!isObject(entry.sections)) return null;
-  return entry;
+  return null;
 }
 
 /** Characters that already have a trusted entry file. */
@@ -180,8 +191,15 @@ function trustedEntryNames(dir) {
   if (!isDir(dir)) return [];
   return fs.readdirSync(dir)
     .filter((fileName) => fileName.endsWith('.json'))
-    .map((fileName) => path.basename(fileName, '.json'))
-    .filter((name) => readTrustedEntry(dir, name) !== null);
+    .map((fileName) => {
+      try {
+        const entry = JSON.parse(fs.readFileSync(path.join(dir, fileName), 'utf8'));
+        return typeof entry.slug === 'string' && entry.slug !== '' ? entry.slug : path.basename(fileName, '.json');
+      } catch {
+        return null;
+      }
+    })
+    .filter((name) => name !== null && readTrustedEntry(dir, name) !== null);
 }
 
 /** Plan or apply one character's entry file. The ledger is only read. */
@@ -194,7 +212,7 @@ function projectOne(root, layout, ledger, name, options = {}) {
       + layout.rel(path.join(layoutDir, name + '.json')));
   }
 
-  const targetFile = path.join(canonicalDir, name + '.json');
+  const targetFile = path.join(canonicalDir, characterEntryName(name));
   const entry = readTrustedEntry(canonicalDir, name);
   const snapshot = snapshots[name];
   if (!isObject(snapshot)) {

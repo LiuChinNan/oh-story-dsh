@@ -1,23 +1,22 @@
 {
   "schema_version": 1,
   "kind": "tracking-character",
-  "id": "淺倉悠真",
+  "id": "4a230e02c58f020c",
+  "slug": "白山実咲",
   "origin": "tracking-commit",
   "sections": {
-    "identity": "高三學生，十八歲",
+    "identity": "高三圖書委員，十八歲",
     "location": "東京都內",
-    "goal": "剪頭髮",
-    "state": "後頸一片濕，錢包只剩幾枚硬幣",
+    "goal": "量完就走",
+    "state": "裙腰破了，別針別著",
     "abilities_resources": [],
-    "relationships": [
-      "美容師（路人）"
-    ],
+    "relationships": [],
     "beliefs": [
-      "後頸的衣服變薄了"
+      "皮膚敏感度那一欄"
     ],
     "open_threads": [],
     "header": {
-      "title": "淺倉悠真｜当前状态",
+      "title": "白山実咲｜当前状态",
       "state_revision": 27,
       "through_chapter": 13
     }

@@ -1,21 +1,20 @@
 {
   "schema_version": 1,
   "kind": "tracking-character",
-  "id": "白山実咲",
+  "id": "25a02572d2f8f224",
+  "slug": "江戸冴子",
   "origin": "tracking-commit",
   "sections": {
-    "identity": "高三圖書委員，十八歲",
+    "identity": "學生會長，十八歲",
     "location": "東京都內",
-    "goal": "量完就走",
-    "state": "裙腰破了，別針別著",
+    "goal": "把表格寫得下去",
+    "state": "要求校方寫說明，把淺倉列進義工名單",
     "abilities_resources": [],
     "relationships": [],
-    "beliefs": [
-      "皮膚敏感度那一欄"
-    ],
+    "beliefs": [],
     "open_threads": [],
     "header": {
-      "title": "白山実咲｜当前状态",
+      "title": "江戸冴子｜当前状态",
       "state_revision": 27,
       "through_chapter": 13
     }

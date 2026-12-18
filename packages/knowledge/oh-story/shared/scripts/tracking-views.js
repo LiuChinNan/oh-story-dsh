@@ -223,7 +223,7 @@ function renderSnapshot(name, snapshot, throughChapter, revision) {
  * tracking-character document per character, the shape the entry-file
  * migration consumes. Sections mirror the rendered view exactly.
  */
-function renderSnapshotDocument(name, snapshot, state) {
+function renderSnapshotDocument(name, snapshot, state, identity = null) {
   const header = { title: `${name}｜当前状态` };
   if (Number.isInteger(state.state_revision) && state.state_revision >= 0) header.state_revision = state.state_revision;
   if (Number.isInteger(state.last_committed_chapter) && state.last_committed_chapter >= 1) {
@@ -232,7 +232,8 @@ function renderSnapshotDocument(name, snapshot, state) {
   return `${JSON.stringify({
     schema_version: 1,
     kind: 'tracking-character',
-    id: name,
+    id: identity?.id ?? name,
+    ...(identity === null ? {} : { slug: identity.slug }),
     origin: 'tracking-commit',
     sections: {
       identity: snapshot.identity,
@@ -330,7 +331,7 @@ function renderViews(state) {
   }
   for (const [name, snapshot] of Object.entries(state.characters)) {
     views[`characters/${name}.md`] = renderSnapshot(name, snapshot, state.last_committed_chapter, revision);
-    views[`characters/${name}.json`] = renderSnapshotDocument(name, snapshot, state);
+    views[`characters/${mintXTag('characters.id', name)}.json`] = renderSnapshotDocument(name, snapshot, state, { id: mintXTag('characters.id', name), slug: name });
   }
   for (const [identifier, row] of Object.entries(state.factions ?? {})) {
     views[`factions/${mintXTag('factions.id', identifier)}.json`] = renderSubjectDocument('tracking-faction', identifier, row, state, { id: mintXTag('factions.id', identifier), slug: identifier });
