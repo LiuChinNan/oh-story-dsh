@@ -20,6 +20,8 @@ Status: implemented
 
 `author_memory_commit.js` 只留 commands 與 CLI。
 
+2026-12-18 修正：七個支援模組改為 shared 單一來源（`shared/scripts/author-memory-*.js`），`shared/manifest.json` 的 consumer 是 `story-long-write` 與 `story-short-write`，build 時安裝回兩個 skill。只有兩份 `author_memory_commit.js` 主檔維持刻意副本，以保留各自演化；`AGENTS.md` 的例外因此只套用在主檔。
+
 CLI 決策：`parseCliArgs` 與 `main` 留在 `author_memory_commit.js`。它們的工作是解析參數、呼叫 command 與輸出；再拆一層 `cli.js` 只會得到 pass-through。若單一 command 長出自己的狀態機或規則，再抽那個 command 成 use-case 模組，而不是搬整個入口。
 
 ## Alternatives considered

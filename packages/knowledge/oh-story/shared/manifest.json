@@ -410,6 +410,55 @@
         "story-long-write",
         "story-review"
       ]
+    },
+    {
+      "file": "scripts/author-memory-contract.js",
+      "consumers": [
+        "story-long-write",
+        "story-short-write"
+      ]
+    },
+    {
+      "file": "scripts/author-memory-utils.js",
+      "consumers": [
+        "story-long-write",
+        "story-short-write"
+      ]
+    },
+    {
+      "file": "scripts/author-memory-model.js",
+      "consumers": [
+        "story-long-write",
+        "story-short-write"
+      ]
+    },
+    {
+      "file": "scripts/author-memory-stores.js",
+      "consumers": [
+        "story-long-write",
+        "story-short-write"
+      ]
+    },
+    {
+      "file": "scripts/author-memory-routing.js",
+      "consumers": [
+        "story-long-write",
+        "story-short-write"
+      ]
+    },
+    {
+      "file": "scripts/author-memory-transactions.js",
+      "consumers": [
+        "story-long-write",
+        "story-short-write"
+      ]
+    },
+    {
+      "file": "scripts/author-memory-views.js",
+      "consumers": [
+        "story-long-write",
+        "story-short-write"
+      ]
     }
   ]
 }
