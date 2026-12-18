@@ -20,7 +20,7 @@
 1. **Host 層**：DSH Web 提供 agent、session、model、permission。這一層不屬於本 repo。
 2. **Plugin 層**：`packages/dsh-plugin`，只加 Skills、Roles、專案檔案協定與工作台 UI；邊界由 `pnpm dsh:boundary` 看守。
 3. **Skill 層**：`packages/knowledge/oh-story/skills/story-*`。每個 skill 是一個資料夾，含 `SKILL.md`、`references/`、可獨立執行的 scripts。
-4. **契約層**：`shared/references/data/core.schema.json`（`$defs` 歸屬見 `scripts/schema-modules.json`，由 `pnpm check:modules` 驗證）加上各 skill 的 thin 文件 schema。這是全系統的型別權威。
+4. **契約層**：`shared/references/data/core.schema.json`（不分域的共用型別）＋ 十份 `*.module.schema.json`（帶領域 scope 的型別；`$defs` 歸屬見 `scripts/schema-modules.json`，由 `pnpm check:modules` 驗證），加上各 skill 的 thin 文件 schema（kind 檔只描述文件段落，用 `$ref` 指向 core 與 module）。這是全系統的型別權威；誰拥有哪個 `$defs` 只由歸屬表決定。
 5. **執行層**：`shared/scripts/`（`tracking_commit.js`、`json-schema.js`、`fs-safe.js`、`book_lint.js`、`layout.js`、`x-tag.js`、`classify-change.mjs`、`decision.js`、`sim-core.js`、`trigger_log.js`、`wordcount_core.js`）與各 skill 的 script 副本；例如 `adult.js` 屬 `story-bible/scripts/`，不在 shared。
 6. **資料層**：書目錄。章節正文是 Markdown；settings、tracking、catalog、candidate 都是 JSON。
 
@@ -36,13 +36,13 @@
 
 你要的類別清單對到哪裡:
 
-- World Setting → `world.schema.json` 的 `World.*`（只在 story-proposal 層，core 沒有 `World` root）。
-- Specics → `Species`（core）＋ `Catalog.SpeciesDocument`＋ `story-sim/species.json`。
-- Charactor → `Character.Profile`（canon）與 `Character.State`（投影）。
-- Faction → `Faction`＋`Faction.Role`／`StanceValue`／`Title`；`grants_traits` 是 trait 來源。
-- Items (Scene) → `Item` 與 `Place`。
-- Outline-Volume%d → `Volume.Plan` 與 `Volume.Slot`；`Volume.Plan` 是事件排程，格數由排程決定，不寫死。
-- Outline-Vol%d-Beat → `ChapterCard.Beat`（proposal）；core 只有 `Beat.Rejection`。
-- Outline-Vol%d-Cut → `sequence`（`SequencePart`、`Sequence.Scene`）；2026-12-16 決定 Cut 併入 Sequence，`volume-outline` 以 `sequence_ids` 引用，不再有獨立 Cut 型別。
-- Outline-Vol%d-Chapter%d → `chapter-card` 與 `Chapter.Time`／`Chapter.Ref`。
-- Snapshot-Vol%d-World／Character／Faction → 同一個 `snapshot` 型別，差別只在 `subject`（`world:main`、`faction:<id>`、`character:<id>`）；目前只有 Character 有可重建的 `Character.State` 投影，World 與 Faction 的 `state` 由各自 schema 解釋。
+- World Setting → 世界文件是 story-proposal 層的 `world` kind（`world.schema.json` 的 `World.Law`、`World.Cost`、`World.Mechanic`、`World.DramaticRole`、`World.Adult*`）；共用片段 `World.Fact`／`World.State` 在 `world.module.schema.json`。core 沒有 `World` root。
+- Specics → `Species` 與 `Catalog.SpeciesDocument`（都在 `world.module.schema.json`，不在 core）＋ story-sim 的詞彙表 `story-long-write/references/data/story-sim/species.json`。
+- Charactor → `Character.Profile`（canon）與 `Character.State`（投影），兩者在 `character.module.schema.json`。
+- Faction → `Faction`＋`Faction.Role`／`StanceValue`／`Title`（`social.module.schema.json`）；`grants_traits` 是 trait 來源。
+- Items (Scene) → `Item` 與 `Place`（`world.module.schema.json`）。
+- Outline-Volume%d → `Volume.Plan` 與 `Volume.Slot`（`narrative.module.schema.json`）；`Volume.Plan` 是事件排程，格數由排程決定，不寫死。
+- Outline-Vol%d-Beat → `ChapterCard.Beat`（story-proposal 層的 `chapter-card`）；core 沒有 beat 型別，只有 `Beat.Rejection` 在 `narrative.module.schema.json`。
+- Outline-Vol%d-Cut → `sequence`（`SequencePart`、`Sequence.Scene`，story-proposal 層的 `sequence`）；2026-12-16 決定 Cut 併入 Sequence，`volume-outline` 以 `sequence_ids` 引用，不再有獨立 Cut 型別。
+- Outline-Vol%d-Chapter%d → `chapter-card` 與 `Chapter.Time`（core）／`Chapter.Ref`（`narrative.module.schema.json`）。
+- Snapshot-Vol%d-World／Character／Faction → 同一個 `snapshot` 型別（`snapshot.schema.json` 的 `Snapshot.StateEntry`），差別只在 `subject`（`world:main`、`faction:<id>`、`character:<id>`）；目前只有 Character 有可重建的 `Character.State` 投影，World 與 Faction 的 `state` 由各自 schema 解釋。

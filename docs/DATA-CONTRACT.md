@@ -45,18 +45,35 @@
 
 Envelope 例外：`tracking-state`（`tracking/_tracking-state.json`）是外部主帳契約，root 只有 `schema_version` 與既定鍵，沒有 `kind`；讀寫以 `tracking_commit.js` 的驗證為準。
 
-## 四、Core 物件
+## 四、Core 與 module 的分工
 
-共用定義在 `oh-story/core/v1`（來源 `shared/references/data/core.schema.json`）：
+不分域的共用定義在 `oh-story/core/v1`（來源 `shared/references/data/core.schema.json`）。下面按用途列出常見的 `$defs`，完整清單以該檔為準：
 
-- 例如 `Text`、`Identifier`、`Target`、`Ref`、`Notes`、`Awareness`、`Visibility`，以及帶 scope 的 `Character.*`、`Relation.*`、`Intimacy.*`、`Condition.*`、`Catalog.*`、`Volume.*`、`Sim.*`；完整清單以 schema 為準。
-
-另有兩個領域共用 schema：
-
-- `oh-story/tracking/v1`（`tracking.schema.json`）：`ForeshadowEntry`、`TimelineEntry`。
-- `oh-story/bible/v1`（`bible.schema.json`）：`Entry`、`Counts`。
-
+- 身分與引用：`Text`、`Identifier`、`XTagId`、`Slug`、`Ref`、`CharacterRef`、`PartyRef`、`SettingsLogId`。
+- 共用段落與標記：`Notes`、`Awareness`、`Visibility`、`Logline`、`Question`、`Finding`、`Rejection`、`Fact`、`Known`、`Dramatic`、`Abilities`、`Attribute.Score`。
+- 時間與日期：`IsoDate`、`StoryDate`、`Period`、`TimeSpan`、`Month`、`MonthDay`。
+- 目錄信封：`Catalog.Envelope`、`Catalog.SchemaVersion`（各領域自己的目錄文件型別在該領域的 module schema）。
 - 數值界線只有一份：core 的具名純量（`Age`、`ChapterNumber`、`ChapterMark`、`Percent`、`Severity`、`Attitude`、`HeightCm`、`BodyCm`、`Month`、`MonthDay`、`Attribute.Score`）。schema 用 `$ref` 指向它，不重寫 `minimum`／`maximum`。
+
+帶領域 scope 的型別不在 core，在擁有它的 module schema（源頭都在 `shared/references/data/`，由 `shared/manifest.json` 分發給登記過的 skill 副本）。逐檔實際內容：
+
+- `character.module.schema.json`：`Character.*`（`Character.Profile`、`Character.State`、`Character.Delta`、`Character.Sexual`、`Character.Wish` 等），加上下屬目錄用的 `*Entry` 片段（`AversionEntry`、`ClaimEntry`、`ConditionEntry`、`FactionRoleEntry`、`FetishEntry`、`JobEntry`、`PlaceEntry`、`RegionEntry`、`SkillEntry`、`StudentEntry`）。
+- `social.module.schema.json`：`Faction`、`Faction.Role`、`Faction.State`、`Faction.StanceValue`、`Faction.Title`、`Norm`、`Relation.Document`、`Relation.Edge`、`Relation.Intimacy`、`Relation.Kind`、`Catalog.FactionsDocument`。
+- `world.module.schema.json`：`Place`、`Item`、`Species`、`Terrain`、`Senses`、`Calendar.Event`、`Month.Window`、`World.Fact`、`World.State`，以及四份世界目錄（`Catalog.SpeciesDocument`、`Catalog.ItemsDocument`、`Catalog.PlacesDocument`、`Catalog.CalendarDocument`）。
+- `narrative.module.schema.json`：`Volume.Plan`、`Volume.Slot`、`Chapter.Ref`、`Chapter.Recent`、`Beat.Rejection`、`Promise.Thread`、`Thread`、`Trigger`。
+- `rules.module.schema.json`：`Condition.Grant`、`Condition.GrantAll`、`Condition.GrantAny`、`Condition.GrantNot`、`Condition.Predicate`、`Conditions`、`Effect.Chanced`、`Effect.Value`、`Effect.World`、`Effects`、`State.Targets`。
+- `simulation.module.schema.json`：`Trait`、`Skill`、`Skill.Level`、`Desire`、`Decision`、`Scale`、`Sim.Event`、`Sim.EventOption`，加上六份詞彙目錄（`Catalog.TraitsDocument`、`Catalog.SkillsDocument`、`Catalog.DesiresDocument`、`Catalog.DecisionsDocument`、`Catalog.ScalesDocument`、`Catalog.EventsDocument`）。
+- `intimacy.module.schema.json`：`Adult.Gate`、`Intimacy.Axis`、`Intimacy.Layers`、`Intimacy.Profile`、`Catalog.IntimacyDocument`。
+- `tracking.module.schema.json`：`Tracking.Header`、`Settings.Log`、`Settings.LogEntry`、`Timeline`、`Timeline.Item`。
+- `review.module.schema.json`：`Candidate.Document`、`Candidate.Accepted`、`Candidate.Rejected`、`Candidate.Metadata`、`ReverseSettings.Draft`、`ReverseSettings.Entry`、`Review`、`Review.Document`。
+- `registry.module.schema.json`：只有 `Catalog.Document`，所有目錄文件的基類。
+
+哪個 `$defs` 由哪個 module 擁有，只由 `scripts/schema-modules.json` 決定；`pnpm check:modules` 檢查每個定義恰好一個 owner、模組圖沒有環（見第三節與 `docs/reference/schema-contexts.md`）。書內 kind 檔（例如 `world`、`character`、`chapter-card`、`sequence`、`snapshot`）在擁有它的 skill 的 `references/data/` 裡，只描述該文件的段落，並用 `$ref` 指向上面這些 module 與 core。
+
+另有兩份由擁有該 kind 的 skill 分發的領域 schema：
+
+- `oh-story/tracking/v1`（`skills/story-proposal/references/data/tracking.schema.json`）：`Tracking.ForeshadowEntry`、`Tracking.TimelineEntry`。
+- `oh-story/bible/v1`（`skills/story-bible/references/data/bible.schema.json`）：`Bible.BibleEntry`、`Bible.Counts`。
 
 Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-schema.js` 支援以 `$id` 註冊的跨檔 `$ref`。
 

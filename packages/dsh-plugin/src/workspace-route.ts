@@ -189,7 +189,7 @@ async function fetchJsonBody(request: Request, maxBytes: number): Promise<Record
 
 export function assertCreativePath(path: string, kind: "text" | "media"): void {
   if (kind === "text" ? !editableCreativePath(path) : !MEDIA_TYPES.has(pathExtension(path))) {
-    throw new WorkspaceHttpError(415, kind === "text" ? "工作台不支持编辑该文件类型。" : "目标不是受支持的短剧媒体文件。");
+    throw new WorkspaceHttpError(415, kind === "text" ? "工作台不支持编辑该文件类型。" : "目标不是受支持的媒体文件。");
   }
   if (!safeRelativePath(path) || !isCreativeRootPath(path)) {
     throw new WorkspaceHttpError(403, "文件路径不在创作工作台中。");

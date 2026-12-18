@@ -44,7 +44,7 @@
           "content_hash": "e8ec7143d7f4c700cb51e5877ec834a7adf6eff35e479ee681c4e0a8a8dff803"
         },
         "packages/dsh-plugin/tests/workspace-route.test.ts": {
-          "content_hash": "7eccaf1959fa6e7741fcd9bc0806dcc6ff31ebf9c1f62bcd917bcf69eae9e2d6"
+          "content_hash": "4bf1719c1d3268fd5d61d9fb8c60aa457c11fda06c78748209d38c888134687c"
         }
       }
     },

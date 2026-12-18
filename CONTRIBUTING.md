@@ -4,7 +4,7 @@
 
 - Node.js 24+
 - pnpm 11.7+
-- Python 3（上游 Drama Skills 自测需要；可用 `DRAMA_PYTHON` 指定解释器）
+- Python 3（Oh Story 的拆文与设定扫描脚本需要，例如 `story-long-analyze/scripts/render_relation_chart.py`）
 - Chrome（仅原生 DSH Web 集成测试需要）
 
 ```bash
@@ -52,7 +52,7 @@ Oh Story 这套技能集的分叉正本就是本 repo，改技能直接改 `pack
 1. 更新版本号、安装示例与 `CHANGELOG.md`。
 2. 运行 `pnpm verify:release`。
 3. 需要验证官方 DeepSeek 接口兼容性时，运行 `pnpm test:dsh:real`，确认实测通过（因缺凭据跳过的不能算通过）、示例项目摘要未变且日志中未泄露凭据；这项观察不替代第 2 步的发布门禁。
-4. 需要重录 README 演示图时，运行 `DEEPSEEK_API_KEY=... pnpm demo`（需安装 `ffmpeg`），通过真实 DeepSeek 会话重新生成并核对四张动图。设置 `OH_STORY_DEMO_MOCK=1` 可用本地固定样例出图调试，但不能当作真实模型运行记录。
+4. 需要重录 README 演示图时，运行 `DEEPSEEK_API_KEY=... pnpm demo`（需安装 `ffmpeg`），通过真实 DeepSeek 会话重新生成并核对 `docs/images/story-workbench-demo.gif`。设置 `OH_STORY_DEMO_MOCK=1` 可用本地固定样例出图调试，但不能当作真实模型运行记录。
 5. 运行 `pnpm pack:release` 并检查生成的 tarball。
 6. 按 [`docs/RELEASING.md`](docs/RELEASING.md) 在已通过 CI 的提交上打与包版本一致的 Tag，由发布工作流完成正式发布。
 

@@ -61,6 +61,12 @@
 
 - **只保留小说工作台**：移除短剧、互动游戏与视频解说的界面、浏览器路由、生产工具与相关测试，`@oh-story/dsh` 现在只提供 Oh Story 小说工作台与 Oh Story 技能集。工作台页卡只剩「小说」，`/api/oh-story/*` 只保留 `config`、`workspace`、`file`、`media` 与 `workbench.css`；游戏预览、短剧预检与视频预检路由，以及对应的画布、文稿与生产工具一并删除。`pnpm test:dsh` 的 smoke 与真实模型验证同步只保留小说流程。
 
+### Fixed
+
+- **介面不再指向已移除的工作台**：「工作台設定」的模型與 API 說明原本要作者去看短劇或視頻工作台的「製作詳情」（那個介面已不存在），改為指明封面（`story-cover`）與插圖（`story-illustrate`）這類 Oh Story 技能自己的提示；不可預覽媒體的錯誤訊息由「目標不是受支持的短劇媒體文件」改為「目標不是受支持的媒體文件」。
+- **README 的 Node.js 下限更正**：三份 README 的常見問題原寫「需 Node.js 18+」，與插件 `engines.node`（`>=24.0.0`）和宿主实际需求不符，統一改為 Node.js 24+（並註明 DSH `0.2.2-rc.5` 本身要求 24.9+）。新增 `scripts/tests/docs-facts.test.mjs`，把四份 README 的版本號、技能／角色數與 Node 下限對照 `package.json` 與 `manifest.json`，低于 `engines.node` 的宣言會失敗。
+- **契約文件不再把 module 型別寫成 core**：`docs/DATA-CONTRACT.md` 第四節原本說 core 帶有 `Target`、`Character.*`、`Relation.*`、`Intimacy.*`、`Condition.*`、`Volume.*`、`Sim.*` 等型別（那些已在 2026-12-15 的 schema 分層搬到各 `*.module.schema.json`，core 也沒有 `Target`），現按 module 逐檔列出真正的歸屬；`docs/reference/repo-map.md` 的類別對照同步（`Species`、`Beat.Rejection`、`Chapter.Ref` 的歸屬檔）。新增 `scripts/tests/data-contract-type-ownership.test.mjs`，把文件點名的型別對照該節所寫的 schema 檔，写錯歸屬即失敗。
+
 ## [0.1.29] - 2026-11-28
 
 本版本收窄 DeepSeek Harness 宿主兼容范围至 `0.2.2-rc.5` 与 `0.2.3-alpha.x`（移除 `<0.2.2-rc.5` 兼容层）；仍停留在 DSH `0.2.0-rc.2` 或 `0.2.1` 的环境请固定插件 `0.1.28` 或升级 DSH。既有小说、短剧、游戏与视频项目无需迁移。

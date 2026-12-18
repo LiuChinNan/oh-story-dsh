@@ -105,6 +105,13 @@ describe("workbench settings form", () => {
     expect(allVisibleMarkup).toContain('<button type="button" disabled="">显示全部</button>');
   });
 
+  it("describes media provider setup through the Oh Story skills, never the removed workbenches", () => {
+    const markup = renderToStaticMarkup(<WorkbenchSettingsForm modes={["story"]} onChange={vi.fn()} />);
+    expect(markup).toContain("图片、视频、配音与配乐使用各制作工具的供应商配置");
+    expect(markup).not.toContain("短剧");
+    expect(markup).not.toContain("视频工作台");
+  });
+
   it("wraps dialog children in .oh-workbench-settings-body and ignores clicks inside the dialog rect", () => {
     const markup = renderToStaticMarkup(<WorkbenchSettingsPanel modes={["story"]} onChange={vi.fn()} onClose={vi.fn()} />);
     expect(markup).toContain('<div class="oh-workbench-settings-body">');

@@ -98,7 +98,7 @@ The workbench runs inside official DSH Web, keeping native DSH chat, model switc
 
 ![Novel workbench](docs/images/story-workbench-demo.gif)
 
-File tree, Markdown editor, and native Chat work side by side: the editor follows live as the agent writes character sheets, outlines, or chapters, clicking any file path in Chat opens it, and unsaved manual edits are protected from concurrent writes. Covers topic planning, chart scanning, book deconstruction, serialized long- and short-form drafting, review, de-AI-flavor polish, platform listing copy, and cover prompts.
+File tree, Markdown editor, and native Chat work side by side: the editor follows live as the agent writes character sheets, outlines, or chapters, clicking any file path in Chat opens it, and unsaved manual edits are protected from concurrent writes. Opening a book lands on the **workbench overview**: where this book stands and what comes next (opening interview → outline → chapter outlines → per-chapter write, de-AI-flavor polish, review, revise, adopt → volume checkup), with Full, Fast, and Turbo presets that switch steps off; a rejected proposal gates the step it belongs to. Covers topic planning, chart scanning, book deconstruction, serialized long- and short-form drafting, review, de-AI-flavor polish, platform listing copy, and cover prompts.
 
 ### Shared principles
 
@@ -164,7 +164,7 @@ If `plugin add` reports `pnpm not found on PATH`, run the full command under [In
 
 ### Does it run on Windows, macOS, and Linux?
 
-Yes — CI runs type, asset, unit, and build checks across macOS, Windows, and Linux on every commit. Novel analysis and tracking need Python 3 and Node.js 18+.
+Yes — CI runs type, asset, unit, and build checks across macOS, Windows, and Linux on every commit. Novel analysis and tracking need Python 3 and Node.js 24+ (DeepSeek Harness `0.2.2-rc.5` itself needs 24.9+).
 
 ### What do I do after upgrading?
 

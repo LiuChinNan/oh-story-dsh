@@ -41,6 +41,7 @@
 - `volume-outline`。
 - `plot-event`。
 - `chapter-card`。
+- `sequence`。
 - `scene-plan`。
 
 正文與追蹤：
@@ -134,7 +135,7 @@ Item：`pending`、`accepted`、`rejected`。
 - `relationship-map`：`nodes`、`edges`、`notes`。
 - `character`：`identity`、`dramaturgy`、`psyche`、`voice`、`relations`、`notes`、`body`、`sexual`、`outfit`、`init`、`review_id`。
 - `faction`：`logline`、`identity`、`goals`、`norms`、`stance`、`hierarchy`、`succession`、`claims`、`notes`。
-- `world`：`logline`、`laws`、`cost`、`reveal`、`dramatic_role`、`notes`、`mechanics`、`norms`、`legality`、`institutions`、`places`、`review_id`。
+- `world`：`logline`、`laws`、`cost`、`dramatic_role`、`notes`、`mechanics`、`norms`、`legality`、`institutions`、`places`、`review_id`。
 - `visual-setting`：`characters`、`costumes`、`places`、`props`、`voices`、`locks`、`notes`。
 - `image-prompt-set`：`entries`、`style`、`notes`。
 - `book-outline`：`summary`、`volumes`、`threads`、`notes`、`rhythm`、`lines`、`title`。
@@ -148,7 +149,7 @@ Item：`pending`、`accepted`、`rejected`。
 - `tracking.record`：`title`、`result`、`next_chapter_commitments`、`character_changes`、`foreshadow_changes`、`timeline_events`、`constraints`、`retired`、`notes`。
 - `tracking-event`：`at`、`participants`、`fact`、`reader`、`status`、`notes`、`updated_at`。
 - `tracking-knowledge`：`holder_id`、`statement`、`confidence`、`evidence_refs`、`learned_at`、`learned_from`、`belief_state`。
-- `tracking-secret`：`stakes`、`status`、`revealed_at_chapter`。
+- `tracking-secret`：`fact_id`、`notes`、`stakes`、`status`、`revealed_at_chapter`。
 - `tracking-promise`：`status`、`importance`、`notes`、`updated_at`、`ledger_status`。
 - `tracking-relation`：`from`、`to`、`before`、`after`、`reason`、`chapter`。
 - `tracking-character-state`：`location`、`goal`、`state`、`health`、`stress`、`resources`、`abilities`、`last_seen`。

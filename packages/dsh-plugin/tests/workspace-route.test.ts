@@ -286,6 +286,20 @@ describe("workspace route security, media, scanning, and preflight", () => {
     expect(fs.readBytes).not.toHaveBeenCalled();
   });
 
+  it("rejects a non-media path on the media route with a workbench-neutral message", async () => {
+    const root = await mkdtemp(join(tmpdir(), "oh-story-route-media-415-"));
+    tempDirs.push(root);
+    await mkdir(join(root, "正文"));
+    await writeFile(join(root, "正文", "第001章.md"), "# 第一章\n");
+
+    const harness = createHarness(root, makeLocalFs(root));
+    const res = await harness.invokeApi("GET", `/api/oh-story/media?sessionId=sess-1&path=${encodeURIComponent("正文/第001章.md")}`);
+    expect(res.status).toBe(415);
+    const body = JSON.parse(res.body.toString("utf8")) as { error: string };
+    expect(body.error).toBe("目标不是受支持的媒体文件。");
+    expect(body.error).not.toContain("短剧");
+  });
+
   it("skips node_modules, avoids symlink cycles, and discovers v0.11.0 story directories and multi-book workspaces", async () => {
     const root = await mkdtemp(join(tmpdir(), "oh-story-route-scan-"));
     tempDirs.push(root);

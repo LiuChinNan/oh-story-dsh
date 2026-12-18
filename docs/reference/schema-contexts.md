@@ -36,7 +36,7 @@ Review 與 shared 是支援性 context，不屬於任何一個家族：
 - review：review
 - shared：kernel, registry, rules
 
-一個 module 只屬一個 context，邊界就是 module 邊界。world 只持世界設定實體：Place、Terrain、Senses、Species、Item、Calendar.Event、Month.Window 與四份世界目錄文件。rules 是套用效果與條件的共同文法，由角色歷史、事件選項與世界條件共用，因此掛在 shared context；simulation 只能引用它，不能反過來依賴 simulation。追蹤記錄（Tracking.Header、Timeline、Settings.Log、Domain.Document）在 tracking；卷、章與分鏡段落（Volume.Plan、Volume.Slot、Chapter.Ref、Thread）在 narrative；候選與反向設定帳本（Candidate.Document、ReverseSettings.Draft）在 review。
+一個 module 只屬一個 context，邊界就是 module 邊界。world 只持世界設定實體：`Place`、`Terrain`、`Senses`、`Species`、`Item`、`Calendar.Event`、`Month.Window`、世界片段 `World.Fact`／`World.State`，與四份世界目錄文件（`Catalog.SpeciesDocument`、`Catalog.ItemsDocument`、`Catalog.PlacesDocument`、`Catalog.CalendarDocument`）。rules 是套用效果與條件的共同文法，由角色歷史、事件選項與世界條件共用，因此掛在 shared context；simulation 只能引用它，不能反過來依賴 simulation。追蹤記錄（`Tracking.Header`、`Timeline`、`Timeline.Item`、`Settings.Log`、`Settings.LogEntry`）在 tracking（`Domain.Document` 已在 2026-12-17 當作死類型刪除，不要再引用）；卷、章與分鏡段落（`Volume.Plan`、`Volume.Slot`、`Chapter.Ref`、`Thread`）在 narrative；候選與反向設定帳本（`Candidate.Document`、`ReverseSettings.Draft`）在 review。
 
 ## 四、邊界現況
 

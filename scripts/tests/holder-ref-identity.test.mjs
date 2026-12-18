@@ -15,7 +15,6 @@ function load(dir, name) {
 }
 
 const CORE = load(SHARED, "core.schema.json");
-const CHARACTER = load(SHARED, "character.module.schema.json");
 const REPORT = load(WRITE, "knowledge-report.schema.json");
 const REFS = { "oh-story/core/v1": CORE };
 
