@@ -21,6 +21,7 @@ const { INPUT_SCHEMA_VERSION, STATE_SCHEMA_VERSION, STATE_MAX_BYTES, VIEW_HARD_C
 const { atomicWriteText, exists, isPlainObject, jsonPayload, readJson, requireCondition, requireKnownKeys, sortKeysDeep } = require('./author-memory-utils.js');
 const { asInt, asList, asMapping, choice, cleanIdList, cleanText, deepClone, idNumber, isDir, isFile, isItemId, normalizeEvidence, normalizeItem, normalizeScope, optionalText, renderJournal, renderProfile, renderViews, scopeFitsStore, scopeLabel, sleepMs, storeCaption, utf8Bytes, validateState, writeIfChanged, writeSnapshot } = require('./author-memory-model.js');
 const { withStoreWriteLock, Store, realOrResolve, authorMemoryRoot, bookLevelDir, projectStore, peekBookName, enclosingWorkspace, sameDirectory, isSingleRoot, bookMemoryRoot, soleLegacyBookName, bookStore, relocateMisplacedBookState, resolveTargetStore, emptyState } = require('./author-memory-stores.js');
+const { idStore, operationStoreKind, scopeStoreKind, storeKindLabel, transactionStoreKind } = require('./author-memory-routing.js');
 
 
 
@@ -28,10 +29,6 @@ const { withStoreWriteLock, Store, realOrResolve, authorMemoryRoot, bookLevelDir
 
 
 
-
-function idStore(itemId) {
-  return itemId.startsWith(STORE_PREFIX.book) ? 'book' : 'project';
-}
 
 function emit(document, { error = false } = {}) {
   const payload = `${JSON.stringify(sortKeysDeep(document))}\n`;
@@ -167,45 +164,6 @@ function normalizeRecordEvent(value) {
 // ---------------------------------------------------------------------------
 // Routing
 // ---------------------------------------------------------------------------
-
-function scopeStoreKind(scope) {
-  return scope.level === 'book' ? 'book' : 'project';
-}
-
-function storeKindLabel(kind) {
-  return kind === 'book' ? '书级（BP）' : '项目级（AP）';
-}
-
-function operationStoreKind(operation, label) {
-  const action = operation.action;
-  if (action === 'forget') {
-    return idStore(operation.item_id);
-  }
-  const preference = operation.preference;
-  const kind = scopeStoreKind(preference.scope);
-  if (action === 'remember') {
-    return kind;
-  }
-  for (const oldId of operation.old_ids) {
-    requireCondition(
-      idStore(oldId) === kind,
-      `${label} replace 不能跨 store：${oldId} 在${storeKindLabel(idStore(oldId))}，新条目范围属于${storeKindLabel(kind)}；` +
-        '跨 store 改版拆成 forget＋remember，存量 book 条目先 migrate'
-    );
-  }
-  return kind;
-}
-
-function transactionStoreKind(transaction) {
-  const kinds = new Set(
-    transaction.operations.map((op, index) => operationStoreKind(op, `transaction.operations[${index}]`))
-  );
-  requireCondition(
-    kinds.size === 1,
-    '一份事务只能写一个 store：项目级（global/genre/workflow 范围或 AP 编号）与书级（book 范围或 BP 编号）的操作要分开提交'
-  );
-  return [...kinds][0];
-}
 
 // ---------------------------------------------------------------------------
 // Transactions
