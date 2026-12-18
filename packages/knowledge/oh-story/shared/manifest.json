@@ -468,6 +468,14 @@
         "story-review",
         "story-short-write"
       ]
+    },
+    {
+      "file": "scripts/wordcount-utils.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review"
+      ]
     }
   ]
 }

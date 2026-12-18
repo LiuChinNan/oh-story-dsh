@@ -63,4 +63,5 @@ packages/knowledge/oh-story/skills/*/scripts/author-memory-*.js
 packages/knowledge/oh-story/skills/*/scripts/tracking-transaction.js
 packages/knowledge/oh-story/skills/*/scripts/trigger_log.js
 packages/knowledge/oh-story/skills/*/scripts/wordcount_core.js
+packages/knowledge/oh-story/skills/*/scripts/wordcount-utils.js
 packages/knowledge/oh-story/skills/*/scripts/x-tag.js
