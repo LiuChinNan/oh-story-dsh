@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F005",
+  "sections": {
+    "fact_id": "F005",
+    "statement": "遺囑上的死亡日期是第三天",
+    "truth": "true",
+    "subject_id": "object:遺囑",
+    "secret": false,
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 3,
+      "method": "document"
+    },
+    "evidence_refs": [
+      "chapter:3"
+    ]
+  }
+}

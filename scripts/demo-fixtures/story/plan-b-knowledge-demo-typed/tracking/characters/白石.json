@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-character",
+  "id": "白石",
+  "origin": "tracking-commit",
+  "sections": {
+    "identity": "老館員",
+    "location": "廚房",
+    "goal": "守住地下室",
+    "state": "疲累",
+    "abilities_resources": [
+      "第二把鑰匙"
+    ],
+    "relationships": [],
+    "open_threads": [],
+    "header": {
+      "title": "白石｜目前狀態",
+      "state_revision": 3,
+      "through_chapter": 3
+    }
+  }
+}

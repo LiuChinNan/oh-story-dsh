@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F002",
+  "sections": {
+    "fact_id": "F002",
+    "statement": "第三天夜現身的是冬吾",
+    "truth": "true",
+    "subject_id": "character:冬吾",
+    "secret": true,
+    "reader": { "reveal_state": "revealed", "reveal_chapter": 3, "method": "confession" },
+    "evidence_refs": ["chapter:2", "chapter:3"]
+  }
+}

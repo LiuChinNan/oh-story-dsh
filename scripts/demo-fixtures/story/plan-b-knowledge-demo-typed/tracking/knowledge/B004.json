@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-knowledge",
+  "id": "B004",
+  "sections": {
+    "holder_id": "character:黑川",
+    "fact_id": "F002",
+    "belief_state": "knows",
+    "learned_from": "witness",
+    "learned_at": {
+      "chapter": 2,
+      "story_time": "第二天夜"
+    },
+    "confidence": 100,
+    "evidence_refs": [
+      "chapter:2"
+    ]
+  }
+}

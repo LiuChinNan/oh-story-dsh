@@ -17,6 +17,7 @@ function load(dir, name) {
 const CORE = load(SHARED, "core.schema.json");
 const KNOWLEDGE = load(SHARED, "knowledge.schema.json");
 const TRACKING_KNOWLEDGE = load(PROPOSAL, "tracking-knowledge.schema.json");
+const TRACKING_FACT = load(PROPOSAL, "tracking-fact.schema.json");
 const REFS = {
   "oh-story/core/v1": CORE,
   "oh-story/knowledge/v1": KNOWLEDGE
@@ -31,6 +32,14 @@ function check(name, value, refs = REFS) {
 
 function tracking(value) {
   return jsonSchema.validate(TRACKING_KNOWLEDGE, value, TRACKING_KNOWLEDGE, "$", REFS);
+}
+
+function fact(value) {
+  return jsonSchema.validate(TRACKING_FACT, value, TRACKING_FACT, "$", REFS);
+}
+
+function factDocument(sections) {
+  return { schema_version: 1, kind: "tracking-fact", id: sections.fact_id ?? "F001", sections };
 }
 
 function knowledgeDocument(sections) {
@@ -137,6 +146,41 @@ describe("knowledge/v1 Knowledge.Reveal", () => {
 
   it("rejects an audience outside reader, characters and public", () => {
     assert.equal(check("Knowledge.Reveal", { fact_id: "F1", audience: "world", at_chapter: 2 }).length, 1);
+  });
+});
+
+describe("tracking-fact is the truth layer", () => {
+  it("accepts a fact with a subject and a reader reveal", () => {
+    assert.deepEqual(fact(factDocument({
+      fact_id: "F001",
+      statement: "館長已死",
+      truth: "true",
+      subject_id: "character:館長",
+      secret: true,
+      reader: { reveal_state: "revealed", reveal_chapter: 3, method: "document" }
+    })), []);
+  });
+
+  it("rejects a fact without a statement", () => {
+    const errors = fact(factDocument({ fact_id: "F001", truth: "true" }));
+    assert.ok(errors.some((error) => /缺少必填 statement/.test(error)));
+  });
+
+  it("rejects a reader state outside hidden, partial and revealed", () => {
+    const errors = fact(factDocument({
+      fact_id: "F001", statement: "x", truth: "true",
+      reader: { reveal_state: "known" }
+    }));
+    assert.equal(errors.length, 1);
+    assert.match(errors[0], /reveal_state/);
+  });
+
+  it("rejects a subject that is not a Ref", () => {
+    const errors = fact(factDocument({
+      fact_id: "F001", statement: "x", truth: "true", subject_id: "館長"
+    }));
+    assert.equal(errors.length, 1);
+    assert.match(errors[0], /subject_id/);
   });
 });
 

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-world",
+  "id": "鏡館",
+  "origin": "tracking-commit",
+  "sections": {
+    "facts": [
+      {
+        "id": "W001",
+        "statement": "館內夜間封閉",
+        "reveal_status": "已揭示",
+        "reveal_chapter": 2
+      },
+      {
+        "id": "W002",
+        "statement": "地下室有第二把鑰匙",
+        "reveal_status": "未揭示"
+      },
+      {
+        "id": "W003",
+        "statement": "鏡後有密室",
+        "reveal_status": "已揭示",
+        "reveal_chapter": 3
+      }
+    ],
+    "institutions": [
+      "黑川家"
+    ],
+    "places": [
+      "鏡之間",
+      "地下室"
+    ],
+    "open_threads": [
+      "第二把鑰匙在誰手上"
+    ],
+    "header": {
+      "title": "鏡館｜目前狀態",
+      "state_revision": 3,
+      "through_chapter": 3
+    }
+  }
+}

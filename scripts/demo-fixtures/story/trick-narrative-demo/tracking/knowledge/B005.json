@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-knowledge",
+  "id": "B005",
+  "sections": {
+    "holder_id": "character:冬吾",
+    "fact_id": "F003",
+    "belief_state": "believes_false",
+    "learned_from": "witness",
+    "learned_at": { "chapter": 2, "story_time": "第三天夜" },
+    "confidence": 100,
+    "evidence_refs": ["chapter:2"]
+  }
+}

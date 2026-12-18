@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/tracking-fact/v1",
+  "title": "tracking fact address document",
+  "description": "真相層的一份事實文件：命題只存一次，角色的認知以 tracking-knowledge 的 belief 邊指向它，讀者的揭露狀態只存一份在 reader。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "sections"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "kind": {
+      "const": "tracking-fact",
+      "description": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "文件位址，同一類物件中唯一；事實本身的身分是 sections.fact_id。"
+    },
+    "sections": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "oh-story/knowledge/v1#/$defs/Knowledge.Fact"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
+    }
+  },
+  "$defs": {}
+}

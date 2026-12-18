@@ -161,6 +161,20 @@
             }
           }
         },
+        "shows_fact_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Ref"
+          },
+          "description": "這一格讓讀者看到的事實 id（fact:<id>）。這是作者對講述的意圖，與 Fact.reader 的已發生展示分開；投影時要對帳，不能互相取代。"
+        },
+        "withholds_fact_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Ref"
+          },
+          "description": "這一格刻意不讓讀者看到的事實 id。它與 shows 是同一組決定的兩半；若事實已經在 Fact.reader 揭露，投影要報衝突。"
+        },
         "intimate_plan": {
           "$ref": "oh-story/chapter-card/v1#/$defs/ChapterCard.IntimatePlan",
           "description": "這一格的成人向計畫提示；寫出來的記錄留在章卡的 sections.scene（ChapterCard.IntimateRecord），兩層欄位不重疊。"

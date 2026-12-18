@@ -1,0 +1,157 @@
+{
+  "schema_version": 4,
+  "book_title": "鏡匣",
+  "last_committed_chapter": 3,
+  "imported_through_chapter": 0,
+  "state_revision": 3,
+  "trigger_position": {
+    "chapter": 3,
+    "ordinal": 0
+  },
+  "context": {
+    "position": {
+      "volume": "第一卷",
+      "volume_start_chapter": 1,
+      "story_time": "第三天夜",
+      "scene": "鏡之間"
+    },
+    "long_term_constraints": [
+      "第3章前不能讓讀者確認館長死亡"
+    ],
+    "active_character_names": [
+      "明里",
+      "黑川",
+      "白石"
+    ],
+    "continuity_risks": [
+      "明里對地下室的認知在 timeline、characters、knowledge 三處不一致"
+    ],
+    "recent_chapters": [
+      {
+        "chapter": 1,
+        "summary": "明里住進封館的鏡館"
+      },
+      {
+        "chapter": 2,
+        "summary": "地下室的門被發現上鎖"
+      },
+      {
+        "chapter": 3,
+        "summary": "鏡後找到遺囑"
+      }
+    ],
+    "next_chapter_commitments": [
+      "第4章明里必須自己打開地下室"
+    ]
+  },
+  "characters": {
+    "明里": {
+      "identity": "見習編輯",
+      "location": "鏡之間",
+      "goal": "整理遺稿",
+      "state": "不安",
+      "abilities_resources": [],
+      "relationships": [
+        "與黑川：雇主關係"
+      ],
+      "beliefs": [
+        "舊值：館長只是失蹤"
+      ],
+      "open_threads": [
+        "鏡後的遺囑"
+      ]
+    },
+    "黑川": {
+      "identity": "館長養子",
+      "location": "書房",
+      "goal": "隱瞞父親的死",
+      "state": "警戒",
+      "abilities_resources": [],
+      "relationships": [
+        "與明里：雇主關係"
+      ],
+      "beliefs": [
+        "館長已死",
+        "明里不該知道地下室的鑰匙"
+      ],
+      "open_threads": [
+        "遺囑"
+      ]
+    },
+    "白石": {
+      "identity": "老館員",
+      "location": "廚房",
+      "goal": "守住地下室",
+      "state": "疲累",
+      "abilities_resources": [],
+      "relationships": [],
+      "beliefs": [
+        "地下室有第二把鑰匙",
+        42
+      ],
+      "open_threads": []
+    }
+  },
+  "factions": {},
+  "world": {},
+  "timeline": {
+    "E004": {
+      "story_time": "第三天夜",
+      "reveal_status": "部分揭示",
+      "first_recorded_chapter": 3
+    },
+    "E005": "不是物件"
+  },
+  "foreshadow": {},
+  "wordcount_records": {},
+  "manifest": [
+    {
+      "path": "characters/明里.json",
+      "kind": "tracking-character",
+      "id": "明里",
+      "md5": "5d2febe258c2846760a65a9ed77d7372"
+    },
+    {
+      "path": "characters/黑川.json",
+      "kind": "tracking-character",
+      "id": "黑川",
+      "md5": "8c66a368a484173dcd138a886d7c71d0"
+    },
+    {
+      "path": "factions/鏡館.json",
+      "kind": "tracking-faction",
+      "id": "鏡館",
+      "md5": "e63cca76da7903bda15be2b1cb443e24"
+    },
+    {
+      "path": "foreshadow/P001.json",
+      "kind": "tracking-promise",
+      "id": "P001",
+      "md5": "f1c0c92c5c25ea703b8e8868dac0dd87"
+    },
+    {
+      "path": "timeline/E001.json",
+      "kind": "tracking-event",
+      "id": "E001",
+      "md5": "761d35eca21dea7e828d463ee9ef0951"
+    },
+    {
+      "path": "timeline/E002.json",
+      "kind": "tracking-event",
+      "id": "E002",
+      "md5": "7cbe244f3ccdd287c758110be71c4d9c"
+    },
+    {
+      "path": "timeline/E003.json",
+      "kind": "tracking-event",
+      "id": "E003",
+      "md5": "5c5c80ac53f4b047c2f3d9cd7dac3090"
+    },
+    {
+      "path": "world/鏡館.json",
+      "kind": "tracking-world",
+      "id": "鏡館",
+      "md5": "98ea0fe6c66ad669e9af025982c00579"
+    }
+  ]
+}

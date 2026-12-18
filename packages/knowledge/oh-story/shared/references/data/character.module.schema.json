@@ -691,9 +691,9 @@
         "hidden_from_ids": {
           "type": "array",
           "items": {
-            "$ref": "oh-story/core/v1#/$defs/XTagId"
+            "$ref": "oh-story/core/v1#/$defs/Ref"
           },
-          "description": "被隱瞞對象的 x-tag。"
+          "description": "被隱瞞對象的邏輯身分，例如 character:<id> 或 faction:<id>。"
         }
       }
     },

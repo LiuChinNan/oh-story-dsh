@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F008",
+  "sections": {
+    "fact_id": "F008",
+    "statement": "第三天夜的來客用右手拿手杖",
+    "truth": "true",
+    "subject_id": "character:冬吾",
+    "secret": false,
+    "reader": { "reveal_state": "revealed", "reveal_chapter": 2, "method": "witness" },
+    "evidence_refs": ["chapter:2", "chapter:3"]
+  }
+}

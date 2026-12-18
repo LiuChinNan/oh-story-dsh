@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-event",
+  "id": "E001",
+  "origin": "tracking-commit",
+  "sections": {
+    "at": {
+      "chapter": 1,
+      "story_time": "第一天夜"
+    },
+    "participants": [
+      "character:明里",
+      "character:黑川"
+    ],
+    "fact": "館長失蹤，鏡館封館",
+    "reader": {
+      "reveal_status": "revealed",
+      "reveal_chapter": 1,
+      "belief": "讀者看到封館與失蹤公告"
+    },
+    "updated_at": {
+      "chapter": 1
+    }
+  }
+}

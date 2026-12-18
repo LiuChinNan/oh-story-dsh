@@ -33,6 +33,39 @@
       ],
       "description": "這次揭露是給誰的：讀者、場內角色，或故事世界裡的眾人。"
     },
+    "Knowledge.ReaderReveal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reveal_state"
+      ],
+      "description": "讀者這一層的揭露狀態。讀者是全局受眾，所以只存一份在 Fact 上，不隨持有者複製。",
+      "properties": {
+        "reveal_state": {
+          "enum": [
+            "hidden",
+            "partial",
+            "revealed"
+          ],
+          "description": "讀者目前知道多少：完全不知道、知道一部分，或已完整揭露。"
+        },
+        "reveal_chapter": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "揭露發生的章號；未揭露時為 null。"
+        },
+        "method": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "揭露的方式，例如目睹、轉述、文件或推理。"
+        }
+      }
+    },
     "Knowledge.Fact": {
       "type": "object",
       "additionalProperties": false,
@@ -68,6 +101,21 @@
         "secret": {
           "type": "boolean",
           "description": "是否是刻意藏著的事實；真正的持有者名單仍由 Belief 推導。"
+        },
+        "subject_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "這個事實關於誰或什麼，例如 character:<id>、faction:<id>、place:<slug>；與持有者分開。"
+        },
+        "reader": {
+          "$ref": "#/$defs/Knowledge.ReaderReveal",
+          "description": "讀者這一層的揭露狀態；讀者是全局受眾，只存一份。"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Ref"
+          },
+          "description": "支持這個事實的章節或文件。"
         }
       }
     },

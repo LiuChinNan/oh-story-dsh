@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-faction",
+  "id": "鏡館",
+  "origin": "tracking-commit",
+  "sections": {
+    "stance": [
+      "對黑川：服從",
+      "對明里：觀察"
+    ],
+    "influence": 30,
+    "resources": [
+      "遺稿",
+      "地下室",
+      "第二把鑰匙"
+    ],
+    "members": [
+      "character:黑川:養子",
+      "character:白石:老館員"
+    ],
+    "open_threads": [
+      "遺囑揭曉後誰繼承"
+    ],
+    "secrets": [
+      "館長遺囑在鏡後"
+    ],
+    "header": {
+      "title": "鏡館｜目前狀態",
+      "state_revision": 3,
+      "through_chapter": 3
+    }
+  }
+}

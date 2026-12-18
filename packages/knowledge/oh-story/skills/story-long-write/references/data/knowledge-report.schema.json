@@ -12,6 +12,8 @@
     "facts",
     "character_knowledge",
     "faction_knowledge",
+    "beliefs",
+    "conflicts",
     "reader",
     "unresolved"
   ],
@@ -60,6 +62,20 @@
         "$ref": "#/$defs/KnowledgeReport.FactionKnowledge"
       },
       "description": "每個派閥目前的立場與持有的祕密。"
+    },
+    "beliefs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/KnowledgeReport.BeliefEdge"
+      },
+      "description": "型別化的認知邊：持有者、目標事實、認知程度與來源，附 author／character／reader 三欄。"
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/KnowledgeReport.Conflict"
+      },
+      "description": "來源之間的矛盾，保留兩邊說法，不替作者選邊。"
     }
   },
   "$defs": {
@@ -71,7 +87,7 @@
         "fact",
         "story_time",
         "revealed_at",
-        "characters"
+        "participants"
       ],
       "properties": {
         "fact_id": {
@@ -96,12 +112,35 @@
           ],
           "description": "對讀者揭示的章號；未揭示時為 null。"
         },
-        "characters": {
+        "participants": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "事件涉及的角色名。"
+          "description": "事件記錄的參與者：在場的人物名字，不是知道這個事實的人。世界觀事實與事實目錄的條目沒有參與者，這裡就是空。"
+        },
+        "truth": {
+          "enum": [
+            "true",
+            "false",
+            "unknown"
+          ],
+          "description": "事實目錄給的真假；只有目錄與 timeline 對上時才有。"
+        },
+        "catalog_statement": {
+          "type": "string",
+          "description": "事實目錄的命題原文，用來對照 timeline 的 objective_fact。"
+        },
+        "reader_known": {
+          "type": "boolean",
+          "description": "事實目錄認為讀者在該章是否已知。"
+        },
+        "known_by": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "在該章已知道此事的持有者 id，來自認知邊；本檔唯一回答「誰知道」的欄位，參與者不算在內。"
         }
       }
     },
@@ -207,6 +246,111 @@
             "type": "string"
           },
           "description": "派閥持有、尚未公開的事實。"
+        }
+      }
+    },
+    "KnowledgeReport.BeliefEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "holder_id",
+        "fact_id",
+        "belief_state",
+        "learned_from",
+        "learned_at_chapter",
+        "confidence",
+        "reveal"
+      ],
+      "properties": {
+        "holder_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "持有者，例如 character:<id> 或 faction:<id>；壞資料時為 null。"
+        },
+        "fact_id": {
+          "type": "string",
+          "description": "指向的事實 id。"
+        },
+        "belief_state": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "認知程度，取自 knowledge/v1 的 BeliefState。"
+        },
+        "learned_from": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "認知來源，取自 knowledge/v1 的 BeliefSource。"
+        },
+        "learned_at_chapter": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "學到的章號；未記載時為 null。"
+        },
+        "confidence": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "確信程度 0 到 100；未記載時為 null。"
+        },
+        "reveal": {
+          "$ref": "#/$defs/KnowledgeReport.Reveal",
+          "description": "同一個事實對作者、角色與讀者的揭露三欄。"
+        }
+      }
+    },
+    "KnowledgeReport.Reveal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "author",
+        "character",
+        "reader"
+      ],
+      "description": "同一個事實對三種受眾的揭露：作者永遠是真相，角色與讀者各自獨立。",
+      "properties": {
+        "author": {
+          "const": true,
+          "description": "常數：作者看得到真相，所以不落盤。"
+        },
+        "character": {
+          "type": "boolean",
+          "description": "這位持有者在該章是否已有認知。"
+        },
+        "reader": {
+          "type": "boolean",
+          "description": "讀者在該章是否已知；取自事實目錄，不隨持有者複製。"
+        }
+      }
+    },
+    "KnowledgeReport.Conflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "at",
+        "detail"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "衝突類別，例如 reader_reveal_mismatch、timeline_character_without_belief、holder_has_two_models。"
+        },
+        "at": {
+          "type": "string",
+          "description": "衝突的來源位置。"
+        },
+        "detail": {
+          "type": "string",
+          "description": "兩邊各自說了什麼。"
         }
       }
     },

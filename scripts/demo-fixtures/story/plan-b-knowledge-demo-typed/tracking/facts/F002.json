@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F002",
+  "sections": {
+    "fact_id": "F002",
+    "statement": "地下室有第二把鑰匙",
+    "truth": "true",
+    "subject_id": "item:地下室鑰匙",
+    "secret": true,
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    },
+    "evidence_refs": [
+      "chapter:2"
+    ]
+  }
+}

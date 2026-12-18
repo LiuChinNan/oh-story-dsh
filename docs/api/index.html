@@ -236,8 +236,8 @@
   class Fact {
     +string fact_id
     +Notes notes
-    +XTagId[] holder_ids
-    +XTagId[] hidden_from_ids
+    +Ref[] holder_ids
+    +Ref[] hidden_from_ids
   }
   class Finding {
     +string rule
@@ -398,12 +398,12 @@
               <dd>作者留下的備註，也是未對應內容的落腳處。</dd>
             </div>
             <div class="field">
-              <dt><code>holder_ids</code><span class="type">XTagId[]</span></dt>
-              <dd>知道這個事實的角色的 x-tag。</dd>
+              <dt><code>holder_ids</code><span class="type">Ref[]</span></dt>
+              <dd>知道這個事實的持有者，用 &lt;kind&gt;:&lt;id&gt; 的邏輯引用，例如 character:&lt;id&gt; 或 faction:&lt;id&gt;；與 Knowledge.Belief.holder_id 同一種寫法，不寫顯示名或檔名。</dd>
             </div>
             <div class="field">
-              <dt><code>hidden_from_ids</code><span class="type">XTagId[]</span></dt>
-              <dd>被隱瞞的角色的 x-tag。</dd>
+              <dt><code>hidden_from_ids</code><span class="type">Ref[]</span></dt>
+              <dd>被隱瞞的對象，一律用 &lt;kind&gt;:&lt;id&gt; 的邏輯引用，例如 character:&lt;id&gt; 或 faction:&lt;id&gt;；與 holder_ids 同一種寫法。</dd>
             </div>
             </dl>
           </article>
@@ -812,7 +812,7 @@
     +object sections
   }
   class WorldAdultInstitution {
-    +string id
+    +XTagId id
     +string name
     +string notes
     +string type
@@ -823,7 +823,7 @@
     +enum_banned_regulated_allowed_ prostitution
   }
   class WorldAdultPlace {
-    +string id
+    +XTagId id
     +string name
     +enum_public_semi_private_private_ privacy
     +integer capacity
@@ -840,7 +840,7 @@
     +string payoff
   }
   class WorldLaw {
-    +string id
+    +XTagId id
     +string statement
     +string scope
     +string active_from
@@ -849,7 +849,7 @@
     +string[] effects
   }
   class WorldMechanic {
-    +string id
+    +XTagId id
     +string heading
     +string text
   }
@@ -896,7 +896,7 @@
             <p class="class-desc">帶有規則與權力的組織。</p>
             <dl>
             <div class="field">
-              <dt><code>id</code><span class="type">string</span></dt>
+              <dt><code>id</code><span class="type">XTagId</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
             </div>
             <div class="field">
@@ -936,7 +936,7 @@
             <p class="class-desc">一個可用於親密場景的場所。</p>
             <dl>
             <div class="field">
-              <dt><code>id</code><span class="type">string</span></dt>
+              <dt><code>id</code><span class="type">XTagId</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
             </div>
             <div class="field">
@@ -998,7 +998,7 @@
 
             <dl>
             <div class="field">
-              <dt><code>id</code><span class="type">string</span></dt>
+              <dt><code>id</code><span class="type">XTagId</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
             </div>
             <div class="field">
@@ -1032,7 +1032,7 @@
 
             <dl>
             <div class="field">
-              <dt><code>id</code><span class="type">string</span></dt>
+              <dt><code>id</code><span class="type">XTagId</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
             </div>
             <div class="field">
@@ -1708,8 +1708,8 @@
     +string model
   }
   class ChapterCardBeat {
-    +string id
     +string beat
+    +string serial_id
     +string reveal
     +string term_id
     +string sensation
@@ -1793,12 +1793,12 @@
 
             <dl>
             <div class="field">
-              <dt><code>id</code><span class="type">string</span></dt>
-              <dd>識別碼，在同一類物件中唯一且穩定。</dd>
-            </div>
-            <div class="field">
               <dt><code>beat</code><span class="type">string</span></dt>
               <dd>故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。</dd>
+            </div>
+            <div class="field">
+              <dt><code>serial_id</code><span class="type">string</span></dt>
+              <dd>節拍的序列 id；在同一章卡內唯一且穩定，引用端以 serial_id 指名。</dd>
             </div>
             <div class="field">
               <dt><code>reveal</code><span class="type">string</span></dt>

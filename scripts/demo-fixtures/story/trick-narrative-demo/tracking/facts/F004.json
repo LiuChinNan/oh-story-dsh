@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F004",
+  "sections": {
+    "fact_id": "F004",
+    "statement": "館長的遺體在鏡後",
+    "truth": "true",
+    "subject_id": "place:鏡之間",
+    "secret": true,
+    "reader": { "reveal_state": "revealed", "reveal_chapter": 3, "method": "witness" },
+    "evidence_refs": ["chapter:3"]
+  }
+}

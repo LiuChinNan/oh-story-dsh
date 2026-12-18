@@ -90,6 +90,10 @@
       "identity": "identifier",
       "reason": "文件自己的身分（kind 文件的 id）；不是跨領域 entity id，也不是詞彙 slug。"
     },
+    "tracking-fact#$.id": {
+      "identity": "identifier",
+      "reason": "文件自己的身分（kind 文件的 id）；事實身分在 sections.fact_id，兩者必須一致；不是跨領域 entity id，也不是詞彙 slug。"
+    },
     "tracking-foreshadow#$.id": {
       "identity": "identifier",
       "reason": "文件自己的身分（kind 文件的 id）；不是跨領域 entity id，也不是詞彙 slug。"

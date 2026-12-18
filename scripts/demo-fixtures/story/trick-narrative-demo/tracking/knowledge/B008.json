@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-knowledge",
+  "id": "B008",
+  "sections": {
+    "holder_id": "character:千鶴",
+    "fact_id": "F007",
+    "belief_state": "knows",
+    "learned_from": "witness",
+    "learned_at": { "chapter": 1, "story_time": "第一天夜" },
+    "confidence": 90,
+    "evidence_refs": ["chapter:1"]
+  }
+}

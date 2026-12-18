@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F001",
+  "sections": {
+    "fact_id": "F001",
+    "statement": "館長在第二天夜已死",
+    "truth": "true",
+    "subject_id": "character:館長",
+    "secret": true,
+    "reader": { "reveal_state": "revealed", "reveal_chapter": 3, "method": "document" },
+    "evidence_refs": ["chapter:3"]
+  }
+}

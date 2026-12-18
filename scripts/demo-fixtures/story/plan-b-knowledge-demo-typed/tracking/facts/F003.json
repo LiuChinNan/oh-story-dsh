@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F003",
+  "sections": {
+    "fact_id": "F003",
+    "statement": "鏡子會吞人",
+    "truth": "false",
+    "subject_id": "place:鏡之間",
+    "secret": false,
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 1,
+      "method": "heard"
+    },
+    "evidence_refs": [
+      "chapter:2"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F003",
+  "sections": {
+    "fact_id": "F003",
+    "statement": "第三天夜現身的是館長",
+    "truth": "false",
+    "subject_id": "character:館長",
+    "secret": false,
+    "reader": { "reveal_state": "revealed", "reveal_chapter": 2, "method": "witness" },
+    "evidence_refs": ["chapter:2"]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F006",
+  "sections": {
+    "fact_id": "F006",
+    "statement": "地下室的鑰匙只有一把",
+    "truth": "false",
+    "subject_id": "item:地下室鑰匙",
+    "secret": false,
+    "reader": { "reveal_state": "revealed", "reveal_chapter": 1, "method": "told" },
+    "evidence_refs": ["chapter:1"]
+  }
+}

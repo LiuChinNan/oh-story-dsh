@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F007",
+  "sections": {
+    "fact_id": "F007",
+    "statement": "館長是左撇子",
+    "truth": "true",
+    "subject_id": "character:館長",
+    "secret": false,
+    "reader": { "reveal_state": "revealed", "reveal_chapter": 1, "method": "told" },
+    "evidence_refs": ["chapter:1", "chapter:3"]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-knowledge",
+  "id": "B007",
+  "sections": {
+    "holder_id": "character:白石",
+    "fact_id": "F001",
+    "belief_state": "suspects",
+    "learned_from": "deduced",
+    "learned_at": {
+      "chapter": 3,
+      "story_time": "第三天夜"
+    },
+    "confidence": 50,
+    "evidence_refs": [
+      "chapter:3"
+    ]
+  }
+}

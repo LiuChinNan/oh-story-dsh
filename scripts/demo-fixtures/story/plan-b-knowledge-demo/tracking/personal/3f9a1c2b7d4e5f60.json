@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "character_id": "3f9a1c2b7d4e5f60",
+  "character_slug": "akari",
+  "name": "明里",
+  "age": 24,
+  "health": 90,
+  "stress": 45,
+  "dynamic_traits": [
+    { "kind": "skill", "target_slug": "editing", "level": 2, "since_chapter": 0 }
+  ],
+  "static_traits": [{ "trait_slug": "cautious" }],
+  "relations": [],
+  "secrets": ["她其實已經讀過遺囑"],
+  "history": [
+    { "chapter": 3, "note": "在鏡後讀到遺囑，沒有告訴黑川" }
+  ],
+  "through_chapter": 3,
+  "profile_revision": "0123456789abcdef0123456789abcdef"
+}

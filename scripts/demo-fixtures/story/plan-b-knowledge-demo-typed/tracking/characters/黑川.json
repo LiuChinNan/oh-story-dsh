@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-character",
+  "id": "黑川",
+  "origin": "tracking-commit",
+  "sections": {
+    "identity": "館長養子",
+    "location": "書房",
+    "goal": "隱瞞父親的死",
+    "state": "警戒",
+    "abilities_resources": [
+      "遺產處理權"
+    ],
+    "relationships": [
+      "與明里：雇主關係"
+    ],
+    "open_threads": [
+      "遺囑"
+    ],
+    "header": {
+      "title": "黑川｜目前狀態",
+      "state_revision": 3,
+      "through_chapter": 3
+    }
+  }
+}

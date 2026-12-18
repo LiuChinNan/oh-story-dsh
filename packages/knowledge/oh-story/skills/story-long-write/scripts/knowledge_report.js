@@ -22,6 +22,7 @@ const path = require('node:path');
 const layoutLib = require('./layout.js');
 const jsonSchema = require('./json-schema.js');
 const trackingCommit = require('./tracking_commit.js');
+const { md5Hex } = require('./tracking-io.js');
 
 const SCHEMA_PATH = path.join(__dirname, '..', 'references', 'data', 'knowledge-report.schema.json');
 const SCHEMA_NAME = 'knowledge-report/v1';
@@ -51,8 +52,11 @@ function textOf(value) {
  * Build the report from one tracking state document. Malformed entries go to
  * `unresolved` with their raw value; nothing is inferred.
  */
-function buildReport(state, chapter, sources = {}) {
+function buildReport(state, chapter, sources = {}, typed = {}) {
   const unresolved = [];
+  for (const item of Array.isArray(typed.unresolved) ? typed.unresolved : []) unresolved.push(item);
+  const typedFacts = Array.isArray(typed.facts) ? typed.facts : [];
+  const typedBeliefs = Array.isArray(typed.beliefs) ? typed.beliefs : [];
   const timeline = isObject(state.timeline) ? state.timeline : {};
   if (state.timeline !== undefined && !isObject(state.timeline)) {
     unresolved.push({ at: 'timeline', reason: '不是物件', raw: textOf(state.timeline) });
@@ -70,9 +74,12 @@ function buildReport(state, chapter, sources = {}) {
     if (!fact) {
       unresolved.push({ at: `timeline.${key}.objective_fact`, reason: '不是文字或為空', raw: textOf(raw.objective_fact ?? '') });
     }
-    let characters = [];
+    // The ledger's timeline field is named `characters`, but it lists the people
+    // present at the event. The report calls it what it is: participants. Who
+    // knows the fact is only ever `known_by`, from the belief edges.
+    let participants = [];
     if (Array.isArray(raw.characters)) {
-      characters = raw.characters.filter((item) => typeof item === 'string');
+      participants = raw.characters.filter((item) => typeof item === 'string');
     } else if (raw.characters !== undefined) {
       unresolved.push({ at: `timeline.${key}.characters`, reason: '不是陣列', raw: textOf(raw.characters) });
     }
@@ -81,7 +88,7 @@ function buildReport(state, chapter, sources = {}) {
       fact,
       story_time: typeof raw.story_time === 'string' ? raw.story_time : null,
       revealed_at: isInt(raw.reveal_chapter) ? raw.reveal_chapter : null,
-      characters,
+      participants,
       reveal_status: typeof raw.reveal_status === 'string' ? raw.reveal_status : null,
       reader_text: typeof raw.reader_belief === 'string' && raw.reader_belief.trim() ? raw.reader_belief.trim() : fact,
     });
@@ -113,17 +120,65 @@ function buildReport(state, chapter, sources = {}) {
         fact: statement,
         story_time: null,
         revealed_at: isInt(fact.reveal_chapter) ? fact.reveal_chapter : null,
-        characters: [],
+        participants: [],
         reveal_status: typeof fact.reveal_status === 'string' ? fact.reveal_status : null,
         reader_text: statement,
       });
     });
   }
+  // Typed knowledge layer: the fact catalog carries truth and the reader
+  // reveal; belief edges carry who is aware. Both are live sources, so the
+  // report reconciles them with the timeline instead of picking a winner.
+  const catalogById = new Map(typedFacts.map((fact) => [fact.fact_id, fact]));
+  const knownByFact = new Map();
+  for (const edge of typedBeliefs) {
+    if (!edge.holder_id || !BELIEF_AWARE.has(edge.belief_state)) continue;
+    if (!knownByFact.has(edge.fact_id)) knownByFact.set(edge.fact_id, new Set());
+    knownByFact.get(edge.fact_id).add(edge.holder_id);
+  }
+  for (const row of rows) {
+    const catalog = catalogById.get(row.fact_id);
+    if (catalog) {
+      row.truth = catalog.truth;
+      row.catalog_statement = catalog.statement;
+      row.reader_known = catalog.readerKnown;
+    }
+    const knownBy = knownByFact.get(row.fact_id);
+    if (catalog) row.known_by = [...(knownBy ?? [])].sort();
+    else if (knownBy) row.known_by = [...knownBy].sort();
+  }
+  for (const catalog of typedFacts) {
+    if (rows.some((row) => row.fact_id === catalog.fact_id)) continue;
+    rows.push({
+      fact_id: catalog.fact_id,
+      fact: catalog.statement,
+      story_time: null,
+      revealed_at: catalog.readerAt,
+      participants: [],
+      reveal_status: null,
+      reader_text: catalog.statement,
+      truth: catalog.truth,
+      catalog_statement: catalog.statement,
+      reader_known: catalog.readerKnown,
+      known_by: [...(knownByFact.get(catalog.fact_id) ?? [])].sort(),
+    });
+  }
   rows.sort((left, right) => compare(left.fact_id, right.fact_id));
 
-  const facts = rows.map(({ fact_id, fact, story_time, revealed_at, characters }) => ({
-    fact_id, fact, story_time, revealed_at, characters,
-  }));
+  const facts = rows.map((row) => {
+    const item = {
+      fact_id: row.fact_id,
+      fact: row.fact,
+      story_time: row.story_time,
+      revealed_at: row.revealed_at,
+      participants: row.participants,
+    };
+    if (row.truth !== undefined) item.truth = row.truth;
+    if (row.catalog_statement !== undefined) item.catalog_statement = row.catalog_statement;
+    if (row.reader_known !== undefined) item.reader_known = row.reader_known;
+    if (row.known_by !== undefined) item.known_by = row.known_by;
+    return item;
+  });
 
   const known = [];
   const hidden = [];
@@ -183,6 +238,69 @@ function buildReport(state, chapter, sources = {}) {
     factionKnowledge.push({ faction: name, stance: list('stance'), secrets: list('secrets') });
   }
   factionKnowledge.sort((left, right) => compare(left.faction, right.faction));
+
+  const timelineKnown = (row) => (row.revealed_at !== null ? row.revealed_at <= chapter : row.reveal_status === '已揭示');
+
+  const beliefs = typedBeliefs
+    .filter((edge) => edge.holder_id && (catalogById.has(edge.fact_id) || rows.some((row) => row.fact_id === edge.fact_id)))
+    .map((edge) => {
+      const catalog = catalogById.get(edge.fact_id);
+      const row = catalog ? null : rows.find((item) => item.fact_id === edge.fact_id);
+      return {
+        holder_id: edge.holder_id,
+        fact_id: edge.fact_id,
+        belief_state: edge.belief_state,
+        learned_from: edge.learned_from,
+        learned_at_chapter: edge.learned_at_chapter,
+        confidence: edge.confidence,
+        reveal: {
+          // author 是常數：作者永遠看得到真相，所以不落盤。
+          author: true,
+          character: BELIEF_AWARE.has(edge.belief_state),
+          reader: catalog ? catalog.readerKnown : row ? timelineKnown(row) : false,
+        },
+      };
+    }).sort((left, right) => compare(left.holder_id ?? '', right.holder_id ?? '') || compare(left.fact_id, right.fact_id));
+
+  const conflicts = [];
+  for (const row of rows) {
+    const catalog = catalogById.get(row.fact_id);
+    if (!catalog) continue;
+    if (row.reveal_status !== null) {
+      const timelineKnown = row.revealed_at !== null ? row.revealed_at <= chapter : row.reveal_status === '已揭示';
+      if (timelineKnown !== catalog.readerKnown) {
+        conflicts.push({
+          kind: 'reader_reveal_mismatch',
+          at: `timeline.${row.fact_id} vs facts.${row.fact_id}`,
+          detail: `timeline 說${timelineKnown ? '已' : '未'}揭示，fact 說${catalog.readerKnown ? '已' : '未'}揭示`,
+        });
+      }
+    }
+    // A participant is someone present at the event, not someone who knows the
+    // fact. This only reports the gap between the two sources; it never turns a
+    // participant into a knower. `known_by` stays the only answer to who knows.
+    for (const name of row.participants) {
+      const holder = `character:${name}`;
+      if (typedBeliefs.some((edge) => edge.fact_id === row.fact_id && edge.holder_id === holder)) continue;
+      conflicts.push({
+        kind: 'timeline_character_without_belief',
+        at: `timeline.${row.fact_id}.characters`,
+        detail: `${holder} 出現在事件，但沒有對應的 belief 邊`,
+      });
+    }
+  }
+  for (const entry of characterKnowledge) {
+    if (!entry.beliefs.length) continue;
+    if (typedBeliefs.some((edge) => edge.holder_id === `character:${entry.character}`)) {
+      conflicts.push({
+        kind: 'holder_has_two_models',
+        at: `characters.${entry.character}`,
+        detail: '同時有自由文字 beliefs 與 typed belief 邊',
+      });
+    }
+  }
+  conflicts.sort((left, right) => compare(left.at, right.at) || compare(left.kind, right.kind));
+
   unresolved.sort((left, right) => compare(left.at, right.at) || compare(left.reason, right.reason));
 
   return {
@@ -192,6 +310,8 @@ function buildReport(state, chapter, sources = {}) {
     facts,
     character_knowledge: characterKnowledge,
     faction_knowledge: factionKnowledge,
+    beliefs,
+    conflicts,
     reader: { known, hidden },
     unresolved,
   };
@@ -200,9 +320,11 @@ function buildReport(state, chapter, sources = {}) {
 /**
  * Trusted character entry files, as display sources. The living state itself
  * comes from tracking_commit.loadState; this only reports where it came from.
- * Only files the commit writer produced carry origin "tracking-commit".
+ * The checkpoint manifest names the exact bytes the commit wrote, so an entry
+ * file whose digest no longer matches is not what the report read: it gets no
+ * path. Only without a manifest does the commit writer's origin marker stand in.
  */
-function characterEntrySources(layout) {
+function characterEntrySources(layout, manifest) {
   const sources = {};
   const tracking = layout.dirs.tracking;
   if (!tracking) return sources;
@@ -213,18 +335,152 @@ function characterEntrySources(layout) {
   } catch {
     return sources;
   }
+  const committed = Array.isArray(manifest)
+    ? new Map(manifest
+      .filter((row) => row && typeof row.path === 'string')
+      .map((row) => [row.path, row.md5]))
+    : null;
   for (const name of names) {
     const id = path.basename(name, '.json');
-    let entry;
+    const relative = `characters/${name}`;
+    if (committed !== null && !committed.has(relative)) continue;
+    let raw;
     try {
-      entry = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+      raw = fs.readFileSync(path.join(dir, name));
     } catch {
       continue;
     }
-    if (!isObject(entry) || entry.origin !== 'tracking-commit' || !isObject(entry.sections)) continue;
-    sources[id] = `characters/${name}`;
+    if (committed !== null && md5Hex(raw) !== committed.get(relative)) continue;
+    let entry;
+    try {
+      entry = JSON.parse(raw.toString('utf8'));
+    } catch {
+      continue;
+    }
+    if (!isObject(entry) || !isObject(entry.sections)) continue;
+    if (committed === null && entry.origin !== 'tracking-commit') continue;
+    sources[id] = relative;
   }
   return sources;
+}
+
+/** A holder counts as aware when the belief state is anything but plain unaware. */
+const BELIEF_AWARE = new Set(['knows', 'suspects', 'partial', 'believes_true', 'believes_false']);
+
+/** Read a directory of address documents; unreadable entries are kept, not skipped. */
+function readAddressDocuments(tracking, name, unresolved) {
+  let names;
+  try {
+    names = fs.readdirSync(path.join(tracking, name)).filter((entry) => entry.endsWith('.json')).sort();
+  } catch {
+    return [];
+  }
+  const documents = [];
+  for (const file of names) {
+    const at = `${name}/${file}`;
+    let document;
+    try {
+      document = JSON.parse(fs.readFileSync(path.join(tracking, name, file), 'utf8'));
+    } catch (error) {
+      unresolved.push({ at, reason: '不是合法 JSON', raw: error.message });
+      continue;
+    }
+    if (!isObject(document)) {
+      unresolved.push({ at, reason: '不是物件', raw: textOf(document) });
+      continue;
+    }
+    documents.push({ document, at });
+  }
+  return documents;
+}
+
+/**
+ * Normalize the typed knowledge layer: facts (truth and reader reveal) and
+ * belief edges (holder, target, state, provenance). Edges learned after the
+ * queried chapter are not yet knowledge at that chapter.
+ */
+function normalizeTypedKnowledge(tracking, chapter, unresolved) {
+  const facts = [];
+  const byId = new Map();
+  for (const { document, at } of readAddressDocuments(tracking, 'facts', unresolved)) {
+    const sections = isObject(document.sections) ? document.sections : null;
+    if (!sections) {
+      unresolved.push({ at: `${at}.sections`, reason: '不是物件', raw: textOf(document.sections) });
+      continue;
+    }
+    const factId = typeof sections.fact_id === 'string' && sections.fact_id
+      ? sections.fact_id
+      : typeof document.id === 'string' ? document.id : '';
+    if (!factId) {
+      unresolved.push({ at: `${at}.fact_id`, reason: '缺少事實 id', raw: textOf(sections.fact_id ?? '') });
+      continue;
+    }
+    const statement = typeof sections.statement === 'string' ? sections.statement.trim() : '';
+    if (!statement) unresolved.push({ at: `${at}.statement`, reason: '不是文字或為空', raw: textOf(sections.statement ?? '') });
+    const TRUTHS = ['true', 'false', 'unknown'];
+    if (sections.truth !== undefined && !TRUTHS.includes(sections.truth)) {
+      unresolved.push({ at: `${at}.truth`, reason: '不是 true、false 或 unknown', raw: textOf(sections.truth) });
+    }
+    const truth = TRUTHS.includes(sections.truth) ? sections.truth : 'unknown';
+    const reader = isObject(sections.reader) ? sections.reader : {};
+    const READER_STATES = ['hidden', 'partial', 'revealed'];
+    if (reader.reveal_state !== undefined && !READER_STATES.includes(reader.reveal_state)) {
+      unresolved.push({ at: `${at}.reader.reveal_state`, reason: '不是 hidden、partial 或 revealed', raw: textOf(reader.reveal_state) });
+    }
+    if (reader.reveal_chapter !== undefined && reader.reveal_chapter !== null && !isInt(reader.reveal_chapter)) {
+      unresolved.push({ at: `${at}.reader.reveal_chapter`, reason: '不是整數或 null', raw: textOf(reader.reveal_chapter) });
+    }
+    const readerAt = isInt(reader.reveal_chapter) ? reader.reveal_chapter : null;
+    const readerKnown = readerAt !== null ? readerAt <= chapter : reader.reveal_state === 'revealed';
+    if (byId.has(factId)) {
+      unresolved.push({ at, reason: `重複事實 ${factId}`, raw: factId });
+      continue;
+    }
+    const fact = { fact_id: factId, statement, truth, readerKnown, readerAt, at };
+    byId.set(factId, fact);
+    facts.push(fact);
+  }
+
+  const beliefs = [];
+  for (const { document, at } of readAddressDocuments(tracking, 'knowledge', unresolved)) {
+    const sections = isObject(document.sections) ? document.sections : null;
+    if (!sections) {
+      unresolved.push({ at: `${at}.sections`, reason: '不是物件', raw: textOf(document.sections) });
+      continue;
+    }
+    const holder = typeof sections.holder_id === 'string' ? sections.holder_id : '';
+    const factId = typeof sections.fact_id === 'string' ? sections.fact_id : '';
+    if (!holder) unresolved.push({ at: `${at}.holder_id`, reason: '缺少持有者', raw: textOf(sections.holder_id ?? '') });
+    if (!factId) {
+      unresolved.push({ at: `${at}.fact_id`, reason: '缺少事實 id', raw: textOf(sections.fact_id ?? '') });
+      continue;
+    }
+    if (!byId.has(factId)) unresolved.push({ at: `${at}.fact_id`, reason: `指向不存在的事實 ${factId}`, raw: factId });
+    const BELIEF_STATES = ['unaware', 'suspects', 'partial', 'believes_true', 'believes_false', 'knows'];
+    if (sections.belief_state !== undefined && !BELIEF_STATES.includes(sections.belief_state)) {
+      unresolved.push({ at: `${at}.belief_state`, reason: '不在 BeliefState 的封閉集合', raw: textOf(sections.belief_state) });
+    }
+    if (sections.confidence !== undefined && !(isInt(sections.confidence) && sections.confidence >= 0 && sections.confidence <= 100)) {
+      unresolved.push({ at: `${at}.confidence`, reason: '不是 0 到 100 的整數', raw: textOf(sections.confidence) });
+    }
+    if (isObject(sections.learned_at) && sections.learned_at.chapter !== undefined && !isInt(sections.learned_at.chapter)) {
+      unresolved.push({ at: `${at}.learned_at.chapter`, reason: '不是整數', raw: textOf(sections.learned_at.chapter) });
+    }
+    const learnedAt = isObject(sections.learned_at) && isInt(sections.learned_at.chapter)
+      ? sections.learned_at.chapter
+      : null;
+    if (learnedAt !== null && learnedAt > chapter) continue;
+    beliefs.push({
+      holder_id: holder || null,
+      fact_id: factId,
+      belief_state: BELIEF_STATES.includes(sections.belief_state) ? sections.belief_state : null,
+      learned_from: typeof sections.learned_from === 'string' ? sections.learned_from : null,
+      learned_at_chapter: learnedAt,
+      confidence: isInt(sections.confidence) ? sections.confidence : null,
+      at,
+    });
+  }
+  return { facts, beliefs };
 }
 
 function formatText(report) {
@@ -232,12 +488,19 @@ function formatText(report) {
   lines.push(`  事實 ${report.facts.length} 筆`);
   for (const item of report.facts) {
     const reveal = item.revealed_at === null ? '未揭示' : `第${item.revealed_at}章揭示`;
-    lines.push(`  ${item.fact_id} ${item.story_time ?? '—'} ${item.fact}（${reveal}）`);
+    const truth = item.truth === undefined ? '' : `真相 ${item.truth}，`;
+    const knownBy = item.known_by && item.known_by.length ? `，知道：${item.known_by.join('、')}` : '';
+    lines.push(`  ${item.fact_id} ${item.story_time ?? '—'} ${item.fact}（${truth}${reveal}${knownBy}）`);
   }
   lines.push(`  讀者已知 ${report.reader.known.length} 筆，未知 ${report.reader.hidden.length} 筆`);
   for (const character of report.character_knowledge) {
-    lines.push(`  ${character.character} 知道 ${character.beliefs.length} 項`);
+    if (!character.beliefs.length) continue;
+    lines.push(`  ${character.character} 自由文字 belief ${character.beliefs.length} 項`);
   }
+  for (const edge of report.beliefs) {
+    lines.push(`  belief ${edge.holder_id} → ${edge.fact_id} ${edge.belief_state ?? '未記'}（author:truth character:${edge.reveal.character} reader:${edge.reveal.reader}）`);
+  }
+  for (const conflict of report.conflicts) lines.push(`  衝突 ${conflict.kind} ${conflict.at}：${conflict.detail}`);
   for (const item of report.unresolved) lines.push(`  未歸戶 ${item.at} ${item.reason}：${item.raw}`);
   return `${lines.join('\n')}\n`;
 }
@@ -312,8 +575,11 @@ function main(argv = process.argv.slice(2)) {
     process.stderr.write('knowledge-report: 無法判斷章號；請給 --chapter 或先建立 tracking state\n');
     return 1;
   }
-  const sources = characterEntrySources(layout);
-  const report = buildReport(state, chapter, sources);
+  const sources = characterEntrySources(layout, state.manifest);
+  const typedUnresolved = [];
+  const typed = normalizeTypedKnowledge(layout.dirs.tracking, chapter, typedUnresolved);
+  typed.unresolved = typedUnresolved;
+  const report = buildReport(state, chapter, sources, typed);
   try {
     const schema = JSON.parse(fs.readFileSync(SCHEMA_PATH, 'utf8'));
     jsonSchema.compile(schema, SCHEMA_NAME)(report);

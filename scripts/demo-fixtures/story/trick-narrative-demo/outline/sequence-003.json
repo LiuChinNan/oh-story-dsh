@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "kind": "sequence",
+  "id": "seq-003",
+  "plot_event_ref": "plot-event:E003",
+  "parts": [
+    {
+      "label": "鏡後",
+      "summary": "沙耶在鏡之間對照手杖、遺體與袖扣，冬吾在門口承認假扮。",
+      "chapter_ids": [3]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "seq-scene-003-1",
+      "chapter": 3,
+      "order": 1,
+      "summary": "沙耶想起左手與右手，也想起千鶴口袋裡的第二把鑰匙。",
+      "beat_ids": ["beat-008"],
+      "viewpoint_id": "character:沙耶",
+      "place_slug": "mirror-room",
+      "shows_fact_ids": ["fact:F007", "fact:F008"],
+      "withholds_fact_ids": ["fact:F005"]
+    },
+    {
+      "id": "seq-scene-003-2",
+      "chapter": 3,
+      "order": 2,
+      "summary": "鏡後遺體，袖扣與來客相同。",
+      "beat_ids": ["beat-009"],
+      "viewpoint_id": "character:沙耶",
+      "place_slug": "mirror-room",
+      "shows_fact_ids": ["fact:F001", "fact:F004"],
+      "withholds_fact_ids": []
+    },
+    {
+      "id": "seq-scene-003-3",
+      "chapter": 3,
+      "order": 3,
+      "summary": "冬吾在門口承認第三天夜回來的是他。",
+      "beat_ids": ["beat-010"],
+      "viewpoint_id": "character:冬吾",
+      "place_slug": "mirror-room",
+      "shows_fact_ids": ["fact:F002"],
+      "withholds_fact_ids": []
+    }
+  ],
+  "chapter_budget": 1,
+  "word_budget": 1200
+}
