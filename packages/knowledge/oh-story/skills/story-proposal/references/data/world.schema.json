@@ -99,11 +99,12 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "statement"
+        "statement",
+        "id"
       ],
       "properties": {
         "id": {
-          "type": "string",
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
           "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "statement": {
@@ -199,11 +200,12 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "heading"
+        "heading",
+        "id"
       ],
       "properties": {
         "id": {
-          "type": "string",
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
           "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "heading": {
@@ -258,8 +260,7 @@
       "description": "一個可用於親密場景的場所。",
       "properties": {
         "id": {
-          "type": "string",
-          "minLength": 1,
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
           "description": "場所的穩定 id。"
         },
         "name": {
@@ -299,8 +300,7 @@
       "description": "帶有規則與權力的組織。",
       "properties": {
         "id": {
-          "type": "string",
-          "minLength": 1,
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
           "description": "制度的穩定 id。"
         },
         "name": {

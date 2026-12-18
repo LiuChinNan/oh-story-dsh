@@ -46,14 +46,14 @@ describe("adult template: world settings", () => {
     assert.deepEqual(errorsOf(world, worldWith({
       legality: { nudity: "restricted", public_sex: "banned", prostitution: "regulated" },
       norms: [{ id: "silence", statement: "在公共場所保持沉默", cost: "被側目" }],
-      places: [{ id: "dressing-room", name: "更衣室", privacy: "semi_private", capacity: 4, features: ["鎖", "鏡子"] }],
-      institutions: [{ id: "academy", name: "學園", type: "academy", notes: "有宿舍與教職員" }],
+      places: [{ id: "1234567890abcdef", name: "更衣室", privacy: "semi_private", capacity: 4, features: ["鎖", "鏡子"] }],
+      institutions: [{ id: "fedcba0987654321", name: "學園", type: "academy", notes: "有宿舍與教職員" }],
     })), []);
   });
 
   it("rejects a consent age below 18 and an unknown privacy", () => {
     assert.ok(errorsOf(world, worldWith({ legality: { public_sex: "sometimes" } })).length > 0);
-    assert.ok(errorsOf(world, worldWith({ places: [{ id: "x", name: "X", privacy: "secret" }] })).length > 0);
+    assert.ok(errorsOf(world, worldWith({ places: [{ id: "1234567890abcdef", name: "X", privacy: "secret" }] })).length > 0);
   });
 
   it("rejects unknown keys", () => {

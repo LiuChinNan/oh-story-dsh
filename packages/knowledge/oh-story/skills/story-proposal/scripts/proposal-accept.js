@@ -46,6 +46,23 @@ function keepReadableSlug(document, slug) {
 
 
 /** Merge one accepted section into the kind's JSON document, creating the envelope when absent. */
+/** Nested world entries are x-tag addressed; mint a missing id from its position. */
+function ensureWorldEntryIds(document) {
+  const sections = document.sections ?? {};
+  const mint = (key, prefix, list) => {
+    if (!Array.isArray(list)) return;
+    list.forEach((entry, index) => {
+      if (entry && typeof entry === 'object' && entry.id === undefined) {
+        entry.id = mintXTag(key, document.id + ':' + prefix + '-' + (index + 1));
+      }
+    });
+  };
+  mint('world.laws.id', 'law', sections.laws);
+  mint('world.mechanics.id', 'mechanic', sections.mechanics);
+  mint('world.adult_places.id', 'adult-place', sections.adult_places);
+  mint('world.adult_institutions.id', 'adult-institution', sections.adult_institutions);
+}
+
 function mergeDocument(resolved, item) {
   const file = resolved.documentPath;
   let document;
@@ -68,6 +85,7 @@ function mergeDocument(resolved, item) {
     document.sections[item.section] = item.after;
   }
   if (document.kind === 'character') keepReadableSlug(document, item.target.id);
+  if (document.kind === 'world') ensureWorldEntryIds(document);
   return JSON.stringify(document, null, 2) + '\n';
 }
 

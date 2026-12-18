@@ -158,4 +158,8 @@ const BARE_ID_SITES = [
   "tracking-promise#id",
   "tracking-event#id",
   "world#id",
+  "world#$defs.World.AdultInstitution.id",
+  "world#$defs.World.AdultPlace.id",
+  "world#$defs.World.Law.id",
+  "world#$defs.World.Mechanic.id",
 ];

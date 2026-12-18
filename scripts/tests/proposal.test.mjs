@@ -372,7 +372,10 @@ describe("accept", () => {
     assert.equal(result.proposal_status, "accepted");
     assert.deepEqual(JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8")).sections.psyche, { summary: "新設定" });
     assert.equal(readFileSync(join(book, "settings/characters/林晚.md"), "utf8"), "舊\n");
-    assert.deepEqual(JSON.parse(readFileSync(join(book, "settings/world/金手指.json"), "utf8")).sections.laws, [{ statement: "一次只能用一次" }]);
+    const materializedWorld = JSON.parse(readFileSync(join(book, "settings/world/金手指.json"), "utf8"));
+    assert.equal(materializedWorld.sections.laws.length, 1);
+    assert.equal(materializedWorld.sections.laws[0].statement, "一次只能用一次");
+    assert.match(materializedWorld.sections.laws[0].id, /^[0-9a-f]{16}$/u);
     assert.equal(proposals.showProposal(book, record.id).location, "accepted");
     assert.ok(existsSync(join(book, ".story/work/proposal-backup")));
   }));

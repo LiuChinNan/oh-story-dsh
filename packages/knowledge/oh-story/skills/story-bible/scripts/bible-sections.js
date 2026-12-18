@@ -278,7 +278,7 @@ function structureWorld(document) {
   const sections = {};
   const notes = [];
   let law = null;
-  const ensureLaw = () => (law ??= { id: document.id, statement: '', effects: [] });
+  const ensureLaw = () => (law ??= { id: mintXTag('world.laws.id', document.id + ':law-' + ((sections.laws?.length ?? 0) + 1)), statement: '', effects: [] });
   for (const section of splitMarkdownSections(document.md_body)) {
     const key = section.heading === null ? null : sectionKey('world', section.heading);
     const text = sectionText(section);
@@ -286,7 +286,7 @@ function structureWorld(document) {
     if (key === 'logline') {
       sections.logline = { text: firstLine(text) || text };
     } else if (key === 'laws') {
-      const laws = (list.length ? list : [text]).filter(Boolean).map((statement) => ({ statement }));
+      const laws = (list.length ? list : [text]).filter(Boolean).map((statement, index) => ({ id: mintXTag('world.laws.id', document.id + ':law-' + (index + 1)), statement }));
       if (laws.length) sections.laws = laws;
     } else if (key === 'law_statement') {
       if (text) ensureLaw().statement = text;
@@ -303,7 +303,7 @@ function structureWorld(document) {
     } else if (key === 'dramatic_role') {
       sections.dramatic_role = { function: text };
     } else if (key === 'mechanics') {
-      if (text) (sections.mechanics ??= []).push({ heading: section.heading ?? '', text });
+      if (text) (sections.mechanics ??= []).push({ id: mintXTag('world.mechanics.id', document.id + ':mechanic-' + ((sections.mechanics?.length ?? 0) + 1)), heading: section.heading ?? '', text });
     } else if (key === 'notes') {
       notes.push('## 備註\n' + text);
     } else {

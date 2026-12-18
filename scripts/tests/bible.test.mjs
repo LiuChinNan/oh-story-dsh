@@ -376,7 +376,8 @@ describe("structure", () => {
     assert.deepEqual(faction.sections.stance, { reason: "敵對" });
 
     const world = JSON.parse(readFileSync(join(book, "settings/world/蜘蛛魔法.json"), "utf8"));
-    assert.deepEqual(world.sections.laws, [{ statement: "需獻血" }, { statement: "日光下失效" }]);
+    assert.deepEqual(world.sections.laws.map((law) => law.statement), ["需獻血", "日光下失效"]);
+    assert.ok(world.sections.laws.every((law) => /^[0-9a-f]{16}$/u.test(law.id)));
     assert.deepEqual(world.sections.cost, { price: "會失憶" });
     assert.deepEqual(world.sections.reveal, { method: "第3章" });
     assert.deepEqual(world.sections.dramatic_role, { function: "主角的底牌" });

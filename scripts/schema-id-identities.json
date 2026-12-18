@@ -36,7 +36,7 @@
     },
     "chapter-card#$.$defs.ChapterCard.Beat.id": {
       "identity": "identifier",
-      "reason": "章卡內的節拍鍵，只在該章卡內定位，非跨領域身分。"
+      "reason": "製作人指定為 required x-tag；尚未遷移，因為 beat id 被 Sequence.Scene.beat_ids 與 sim 事件跨文件引用，需要先建 mint 規則。"
     },
     "document#$.id": {
       "identity": "nullable-identifier",
@@ -157,22 +157,6 @@
     "volume-outline#$.id": {
       "identity": "identifier",
       "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
-    },
-    "world#$.$defs.World.Law.id": {
-      "identity": "identifier",
-      "reason": "區段內條目鍵，只在其父文件內被引用，非跨領域身分；依「跨領域 id 才是 x-tag」保留 Identifier。若之後被其他文件引用，再鑄 x-tag。"
-    },
-    "world#$.$defs.World.Mechanic.id": {
-      "identity": "identifier",
-      "reason": "區段內條目鍵，只在其父文件內被引用，非跨領域身分；依「跨領域 id 才是 x-tag」保留 Identifier。若之後被其他文件引用，再鑄 x-tag。"
-    },
-    "world#$.$defs.World.AdultPlace.id": {
-      "identity": "identifier",
-      "reason": "區段內條目鍵，只在其父文件內被引用，非跨領域身分；依「跨領域 id 才是 x-tag」保留 Identifier。若之後被其他文件引用，再鑄 x-tag。"
-    },
-    "world#$.$defs.World.AdultInstitution.id": {
-      "identity": "identifier",
-      "reason": "區段內條目鍵，只在其父文件內被引用，非跨領域身分；依「跨領域 id 才是 x-tag」保留 Identifier。若之後被其他文件引用，再鑄 x-tag。"
     }
   }
 }
