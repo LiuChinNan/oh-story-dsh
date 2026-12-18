@@ -503,6 +503,15 @@
         "story-review",
         "story-short-write"
       ]
+    },
+    {
+      "file": "scripts/book-lint-rules-f.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review",
+        "story-short-write"
+      ]
     }
   ]
 }

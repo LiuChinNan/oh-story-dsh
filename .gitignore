@@ -42,6 +42,7 @@ packages/knowledge/oh-story/skills/*/scripts/book-lint-utils.js
 packages/knowledge/oh-story/skills/*/scripts/book-lint-report.js
 packages/knowledge/oh-story/skills/*/scripts/book-lint-rules-n.js
 packages/knowledge/oh-story/skills/*/scripts/book-lint-rules-j.js
+packages/knowledge/oh-story/skills/*/scripts/book-lint-rules-f.js
 packages/knowledge/oh-story/skills/*/scripts/cdp-utils.js
 packages/knowledge/oh-story/skills/*/scripts/check-ai-patterns.js
 packages/knowledge/oh-story/skills/*/scripts/check-degeneration.js
