@@ -22,7 +22,7 @@ Status: Implemented
 - README、ARCHITECTURE、VALIDATION、CHANGELOG 與 package 描述已同步為 oh-story-only。
 - `docs/images/` 的舊工作台截圖與 `CONTRIBUTING.md` 的四工作台說明已在 2026-12-19 收尾：五張已移除工作台的示意圖（`drama-canvas-workbench.png`、`drama-workbench-demo.gif`、`game-studio-compact.png`、`game-workbench-demo.gif`、`video-workbench-demo.gif`）刪除；`game-creative-canvas.png`、`game-creative-workbench.png`、`game-studio-jin-ping-mei.png`、`video-narrative-canvas.png`、`video-narrative-workbench.png` 留下，因為 `.agents/notes/` 的歷史決策笔记仍引用它們，刪掉會斷掉笔记的證據連結。`AGENTS.md` 沒有四工作台殘留。
 - 同一輪把殘留的舊工作台字樣與過期數字清掉：`workbench-settings-panel.tsx` 的模型／API 說明不再指向已不存在的短劇與視頻工作台「製作詳情」，改指 `story-cover`／`story-illustrate`；`workspace-route.ts` 的媒體錯誤訊息不再寫「短劇媒體文件」；`DESIGN.md` 按當前單一工作台重寫（含流程總覽、流程預設、提案門檻、無障礙與窄屏的實際行為，逐條指向源碼）；README 三份的 `Node.js 18+` 改成與 `engines.node` 一致的 24；`CONTRIBUTING.md` 的 Python 理由不再寫「上游 Drama Skills 自測」，演示圖由「四張動圖」改為實際的一張。三份 README 與插件 README 另補上「打開書先看到工作台總覽」的說明，因為那是現行的第一屏，原本完全沒有文件提到它。
-- 介面文案仍有一處舊工作台字樣：`workbench-settings-panel.tsx` 的「隐藏不删除项目，也不影响 Skills 或制作任务」中的「制作任务」屬於已移除的製作流程；它沒有測試綁定，留待製作人決定措辭。另一處待製作人決定：`story-overview.tsx` 與 `story-flow-preset.ts` 的界面標籤用繁體（「工作台總覽」「流程預設」），同一工作台的其餘界面用簡體（「显示的页卡」「小说」），兩種寫法同時出現在一個面板裡。
+- 介面語言與最後一句舊詞由製作人在 2026-12-19 裁定：作者可見的界面文案一律簡體，`workbench-settings-panel.tsx` 的「不影响 Skills 或制作任务」改為「不影响 Skills 或写作流程」。決定、範圍（哪些字串算界面文案、哪些雙拼別名是資料不能轉）與它的 verifier 記在 `.agents/notes/implemented/feature/2026-12-19-workbench-copy-simplified-only.md`。
 
 ### 這輪加的防漂 verifier
 

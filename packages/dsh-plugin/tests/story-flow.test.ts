@@ -327,21 +327,21 @@ describe("validateFlowState", () => {
     expect(errors.some((error) => error.includes("settings.characters"))).toBe(true);
     expect(errors.some((error) => error.includes("settings.drafts"))).toBe(true);
     expect(errors.some((error) => error.includes("volume.chapterOutlines"))).toBe(true);
-    expect(errors.some((error) => error.includes("第 1 章：動作順序錯誤"))).toBe(true);
+    expect(errors.some((error) => error.includes("第 1 章：动作顺序错误"))).toBe(true);
   });
 
   it("reports chapters that start before the previous one is adopted", () => {
     const errors = validateFlowState(ready({
       volume: volume({ chapters: [chapter(1, ["write"]), chapter(2, [])] })
     }));
-    expect(errors).toContain("第 1 章尚未採用，不能開始第 2 章");
+    expect(errors).toContain("第 1 章尚未采用，不能开始第 2 章");
   });
 
   it("reports duplicate chapter numbers", () => {
     const errors = validateFlowState(ready({
       volume: volume({ chapters: [chapter(1, ADOPTED), chapter(1, [])] })
     }));
-    expect(errors).toContain("章號 1 重複");
+    expect(errors).toContain("章号 1 重复");
   });
 
   it("accepts a clean in-progress state", () => {
@@ -452,7 +452,7 @@ describe("chapter action sequence", () => {
     expect(unreported).toEqual([]);
 
     expect(validateFlowState(ready({ volume: plannedVolume({ chapters: [chapter(1, ["write", "review"])] }) })))
-      .toContain("第 1 章：動作順序錯誤（第 2 個應為 deslop，實際 review）");
+      .toContain("第 1 章：动作顺序错误（第 2 个应为 deslop，实际 review）");
   });
 });
 
@@ -484,8 +484,8 @@ describe("volume checkup and planned chapters", () => {
     const errors = validateFlowState(ready({
       volume: plannedVolume({ chapters: [chapter(1, ADOPTED)], checkupDone: true })
     }));
-    expect(errors).toContain("卷末體檢已完成，但仍有章節尚未採用");
-    expect(errors).toContain("卷末體檢已完成，但章節數少於規劃的章綱數");
+    expect(errors).toContain("卷末体检已完成，但仍有章节尚未采用");
+    expect(errors).toContain("卷末体检已完成，但章节数少于规划的章纲数");
   });
 });
 
@@ -606,13 +606,13 @@ describe("validateFlowState invalid inputs", () => {
     expect(errors.some((error) => error.includes("volume.number"))).toBe(true);
 
     expect(validateFlowState(state({ settings: { characters: 1.5, factions: 0, worldview: 0, drafts: 0 } })))
-      .toEqual(["settings.characters 必須是非負整數（目前 1.5）"]);
+      .toEqual(["settings.characters 必须是非负整数（目前 1.5）"]);
   });
 
   it("reports unknown step ids passed as disabled", () => {
     expect(validateFlowState(state(), { disabled: ["book.interview"] })).toEqual([]);
     expect(validateFlowState(state(), { disabled: ["book.nope", "volume.chapter.write"] }))
-      .toEqual(["未知的停用步驟 book.nope"]);
+      .toEqual(["未知的停用步骤 book.nope"]);
   });
 
   it("reports every duplicate chapter record", () => {
@@ -621,7 +621,7 @@ describe("validateFlowState invalid inputs", () => {
         chapters: [chapter(1, ADOPTED), chapter(1, []), chapter(2, ADOPTED), chapter(2, [])]
       })
     }));
-    expect(errors.filter((error) => error.includes("重複"))).toEqual(["章號 1 重複", "章號 2 重複"]);
+    expect(errors.filter((error) => error.includes("重复"))).toEqual(["章号 1 重复", "章号 2 重复"]);
   });
 
   it("resolves every declared step dependency and reports a typo", () => {
@@ -629,7 +629,7 @@ describe("validateFlowState invalid inputs", () => {
     expect(stepDependencies()).toEqual(expect.arrayContaining(["book.settings-gate", "volume.outline"]));
     expect(findUnknownDependencies(["a", "b"], ["a", "typo", "typo"])).toEqual(["typo"]);
     // The registry self-check feeds validateFlowState, so a typo cannot pass silently.
-    expect(validateFlowState(state()).filter((error) => error.includes("未知的步驟依賴"))).toEqual([]);
+    expect(validateFlowState(state()).filter((error) => error.includes("未知的步骤依赖"))).toEqual([]);
   });
 
   it("registers after() dependencies at module load, so a bad id is reported from an empty state", async () => {

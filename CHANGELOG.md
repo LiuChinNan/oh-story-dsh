@@ -57,12 +57,15 @@
 - **Oh Story 改本仓第一方维护**：取消上游同步（删除 `assets:sync:story` 与上游一致性检查），`manifest.json` 改为 `schemaVersion` 3 的登记表（skills、roles、版本、`agents_version`，不含逐文件哈希），改由 `pnpm assets:index:story` 重写、`check-oh-story-index` 核对；插件只打包 Oh Story 一套知识资产。
 - **知识资产守卫**：`scripts/knowledge-assets.ts` 新增 `ohStoryLocalSkills`，`pnpm assets:sync:story` 在会删除本地维护技能时拒绝执行；`check-upstream-parity` 由写死的 14 个改为对照 manifest，并在不一致时逐条列出差异路径。
 
+- **介面文案只用一種寫法（簡體）**：工作台原本在同一個面板裡混用兩種寫法——「工作台總覽」「流程預設」「渦輪」「開書訪談」是繁體，「显示的页卡」「小说」「状态追踪」是簡體，作者螢幕上的詞與文件裡的詞對不上。現在作者可見的文字一律簡體：`story-flow.ts` 的 15 條步驟 label 與 `validateFlowState()` 的錯誤訊息（會渲染在「状态需要核对」區）、`story-overview.tsx` 的全部標籤與 `aria-label`、`story-flow-preset.ts` 的預設名稱與說明、`index.tsx` 的页卡標籤與追蹤解析提示；只換異體字，不換詞、不改句式。書內檔案的繁體拼法不變（`creative-paths.ts` 的雙拼別名表、`story-flow-state.ts` 的 `卷綱_`／`細綱_` 正則），那是用來匹配作者既有檔案的資料；一本書正文與設定檔的語言仍由該書 `.story/config.json` 的 `spec_language` 決定。新增 `scripts/tests/ui-copy-script-consistency.test.mjs`：在註解與正規式之外，插件源碼出現繁體異體字即失敗並給出該寫的簡體字。決定、範圍與被否決的替代方案見 `.agents/notes/implemented/feature/2026-12-19-workbench-copy-simplified-only.md`。
+
 ### Removed
 
 - **只保留小说工作台**：移除短剧、互动游戏与视频解说的界面、浏览器路由、生产工具与相关测试，`@oh-story/dsh` 现在只提供 Oh Story 小说工作台与 Oh Story 技能集。工作台页卡只剩「小说」，`/api/oh-story/*` 只保留 `config`、`workspace`、`file`、`media` 与 `workbench.css`；游戏预览、短剧预检与视频预检路由，以及对应的画布、文稿与生产工具一并删除。`pnpm test:dsh` 的 smoke 与真实模型验证同步只保留小说流程。
 
 ### Fixed
 
+- **「工作台設定」不再提已移除的製作流程**：說明文字原寫「隐藏不删除项目，也不影响 Skills 或制作任务」，「制作任务」是 2026-12-10 已移除的概念；改為「也不影响 Skills 或写作流程」，說的是這個產品實際會繼續跑的兩件事。該句此前沒有測試綁定，所以留到今天；現在由 `tests/workbench-settings.test.tsx` 釘住，同時要求該面板不得再出現「制作任务」。
 - **介面不再指向已移除的工作台**：「工作台設定」的模型與 API 說明原本要作者去看短劇或視頻工作台的「製作詳情」（那個介面已不存在），改為指明封面（`story-cover`）與插圖（`story-illustrate`）這類 Oh Story 技能自己的提示；不可預覽媒體的錯誤訊息由「目標不是受支持的短劇媒體文件」改為「目標不是受支持的媒體文件」。
 - **README 的 Node.js 下限更正**：三份 README 的常見問題原寫「需 Node.js 18+」，與插件 `engines.node`（`>=24.0.0`）和宿主实际需求不符，統一改為 Node.js 24+（並註明 DSH `0.2.2-rc.5` 本身要求 24.9+）。新增 `scripts/tests/docs-facts.test.mjs`，把四份 README 的版本號、技能／角色數與 Node 下限對照 `package.json` 與 `manifest.json`，低于 `engines.node` 的宣言會失敗。
 - **契約文件不再把 module 型別寫成 core**：`docs/DATA-CONTRACT.md` 第四節原本說 core 帶有 `Target`、`Character.*`、`Relation.*`、`Intimacy.*`、`Condition.*`、`Volume.*`、`Sim.*` 等型別（那些已在 2026-12-15 的 schema 分層搬到各 `*.module.schema.json`，core 也沒有 `Target`），現按 module 逐檔列出真正的歸屬；`docs/reference/repo-map.md` 的類別對照同步（`Species`、`Beat.Rejection`、`Chapter.Ref` 的歸屬檔）。新增 `scripts/tests/data-contract-type-ownership.test.mjs`，把文件點名的型別對照該節所寫的 schema 檔，写錯歸屬即失敗。

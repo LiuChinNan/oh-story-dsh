@@ -98,6 +98,10 @@ describe("workbench settings form", () => {
     expect(markup).toContain("至少保留一个页卡");
     expect(markup).toContain("显示全部");
     expect(markup).toContain("不删除项目");
+    // 「制作任务」 was the removed production pipeline; the panel must describe what
+    // actually keeps running: the Skills and the novel writing flow.
+    expect(markup).toContain("也不影响 Skills 或写作流程");
+    expect(markup).not.toContain("制作任务");
     expect(markup).toContain("DSH");
     expect(markup).not.toContain('type="password"');
 

@@ -32,19 +32,19 @@ export const FLOW_PRESETS: readonly FlowPreset[] = [
   {
     id: "full",
     label: "完整",
-    description: "每章寫、去 AI 味、審查、修訂、採用。",
+    description: "每章写、去 AI 味、审查、修订、采用。",
     disabled: []
   },
   {
     id: "fast",
     label: "快速",
-    description: "跳過去 AI 味，保留審查與修訂。",
+    description: "跳过去 AI 味，保留审查与修订。",
     disabled: ["volume.chapter.deslop"]
   },
   {
     id: "turbo",
-    label: "渦輪",
-    description: "只寫正文；其餘章節動作停用，章節保持開啟。",
+    label: "涡轮",
+    description: "只写正文；其余章节动作停用，章节保持开启。",
     disabled: [
       "volume.chapter.deslop",
       "volume.chapter.review",
@@ -54,8 +54,8 @@ export const FLOW_PRESETS: readonly FlowPreset[] = [
   },
   {
     id: "custom",
-    label: "自訂",
-    description: "逐項開關步驟；由作者自己決定。",
+    label: "自定义",
+    description: "逐项开关步骤；由作者自己决定。",
     disabled: []
   }
 ];

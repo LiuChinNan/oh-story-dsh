@@ -101,11 +101,11 @@ export interface SettingsState {
  * both derive from it.
  */
 export const CHAPTER_ACTIONS = [
-  { id: "write", label: "寫" },
+  { id: "write", label: "写" },
   { id: "deslop", label: "去 AI 味" },
-  { id: "review", label: "審查" },
-  { id: "revise", label: "修訂" },
-  { id: "adopt", label: "採用" }
+  { id: "review", label: "审查" },
+  { id: "revise", label: "修订" },
+  { id: "adopt", label: "采用" }
 ] as const;
 
 export type ChapterActionId = (typeof CHAPTER_ACTIONS)[number]["id"];
@@ -237,7 +237,7 @@ const BOOK_STEPS: FlowStep[] = [
   {
     id: "book.interview",
     tier: "book",
-    label: "開書訪談",
+    label: "开书访谈",
     action: "interview",
     requires: () => true,
     done: (state) => state.book.interviewDone
@@ -253,7 +253,7 @@ const BOOK_STEPS: FlowStep[] = [
   {
     id: "book.outline",
     tier: "book",
-    label: "全書大綱",
+    label: "全书大纲",
     action: "book-outline",
     requires: after("book.core", (state) => state.book.coreDone),
     done: (state) => state.book.outlineDone
@@ -261,7 +261,7 @@ const BOOK_STEPS: FlowStep[] = [
   {
     id: "book.first-volume-outline",
     tier: "book",
-    label: "第一卷卷綱",
+    label: "第一卷卷纲",
     action: "first-volume-outline",
     requires: after("book.outline", (state) => state.book.outlineDone),
     done: (state) => state.book.firstVolumeOutlineDone
@@ -269,7 +269,7 @@ const BOOK_STEPS: FlowStep[] = [
   {
     id: "book.first-ten-chapter-outlines",
     tier: "book",
-    label: "前 10 章章綱",
+    label: "前 10 章章纲",
     action: "first-ten-chapter-outlines",
     requires: after("book.first-volume-outline", (state) => state.book.firstVolumeOutlineDone),
     done: (state) => state.book.firstTenChapterOutlinesDone
@@ -277,7 +277,7 @@ const BOOK_STEPS: FlowStep[] = [
   {
     id: "book.settings-gate",
     tier: "book",
-    label: "初始設定門檻",
+    label: "初始设定门槛",
     action: "settings-gate",
     requires: after("book.first-ten-chapter-outlines", (state) => state.book.firstTenChapterOutlinesDone),
     done: settingsGateMet
@@ -299,7 +299,7 @@ const VOLUME_STEPS: FlowStep[] = [
   {
     id: "volume.outline",
     tier: "volume",
-    label: `排 ${String(MIN_VOLUME_CHAPTER_OUTLINES)}–${String(MAX_VOLUME_CHAPTER_OUTLINES)} 章章綱`,
+    label: `排 ${String(MIN_VOLUME_CHAPTER_OUTLINES)}–${String(MAX_VOLUME_CHAPTER_OUTLINES)} 章章纲`,
     action: "plan-volume-outline",
     requires: all(
       after("book.first-ten-chapter-outlines", (state) => state.book.firstTenChapterOutlinesDone),
@@ -311,7 +311,7 @@ const VOLUME_STEPS: FlowStep[] = [
   {
     id: "volume.checkup",
     tier: "volume",
-    label: "卷末體檢",
+    label: "卷末体检",
     action: "volume-checkup",
     requires: (state, options) => CHECKUP_GATES(state, options),
     done: (state) => state.volume.checkupDone
@@ -319,7 +319,7 @@ const VOLUME_STEPS: FlowStep[] = [
   {
     id: "volume.settings-backfill",
     tier: "volume",
-    label: "從正文反推設定",
+    label: "从正文反推设定",
     action: "settings-backfill",
     requires: after("volume.checkup", (state) => state.volume.checkupDone),
     done: (state) => state.volume.settingsBackfillDone
@@ -344,7 +344,7 @@ const CLOSING_STEPS: FlowStep[] = [
   {
     id: "closing.finish",
     tier: "closing",
-    label: "完結收尾",
+    label: "完结收尾",
     action: "finish",
     // Stub for a later step: it only opens once the book tier is settled.
     requires: (state, options) => bookComplete(state, options),
@@ -488,10 +488,10 @@ export function tierProgress(state: FlowProjectState, options: FlowOptions = {})
  */
 export function validateFlowState(state: FlowProjectState, options: FlowOptions = {}): string[] {
   const errors: string[] = [];
-  for (const id of unknownStepDependencies()) errors.push(`未知的步驟依賴 ${id}`);
+  for (const id of unknownStepDependencies()) errors.push(`未知的步骤依赖 ${id}`);
   const checkCount = (field: string, value: number): void => {
     if (!Number.isInteger(value) || value < 0) {
-      errors.push(`${field} 必須是非負整數（目前 ${String(value)}）`);
+      errors.push(`${field} 必须是非负整数（目前 ${String(value)}）`);
     }
   };
 
@@ -501,55 +501,55 @@ export function validateFlowState(state: FlowProjectState, options: FlowOptions 
   checkCount("settings.drafts", state.settings.drafts);
   checkCount("volume.chapterOutlines", state.volume.chapterOutlines);
   if (!Number.isInteger(state.volume.number) || state.volume.number < 1) {
-    errors.push(`volume.number 必須是正整數（目前 ${String(state.volume.number)}）`);
+    errors.push(`volume.number 必须是正整数（目前 ${String(state.volume.number)}）`);
   }
 
   const knownStepIds = new Set(STORY_FLOW_STEPS.map((step) => step.id));
   for (const stepId of options.disabled ?? []) {
-    if (!knownStepIds.has(stepId)) errors.push(`未知的停用步驟 ${stepId}`);
+    if (!knownStepIds.has(stepId)) errors.push(`未知的停用步骤 ${stepId}`);
   }
 
   const actionIds = CHAPTER_ACTIONS.map((action) => action.id);
   const chapterNumbers = new Set<number>();
   state.volume.chapters.forEach((chapter, chapterIndex) => {
     if (!Number.isInteger(chapter.number) || chapter.number < 1) {
-      errors.push(`章號必須是正整數（目前 ${String(chapter.number)}）`);
+      errors.push(`章号必须是正整数（目前 ${String(chapter.number)}）`);
     }
-    if (chapterNumbers.has(chapter.number)) errors.push(`章號 ${chapter.number} 重複`);
+    if (chapterNumbers.has(chapter.number)) errors.push(`章号 ${chapter.number} 重复`);
     chapterNumbers.add(chapter.number);
 
     const previous = state.volume.chapters[chapterIndex - 1];
     if (previous) {
       if (chapter.number <= previous.number) {
-        errors.push(`章號必須遞增（第 ${previous.number} 章之後是第 ${chapter.number} 章）`);
+        errors.push(`章号必须递增（第 ${previous.number} 章之后是第 ${chapter.number} 章）`);
       }
       if (!previous.actions.includes("adopt")) {
-        errors.push(`第 ${previous.number} 章尚未採用，不能開始第 ${chapter.number} 章`);
+        errors.push(`第 ${previous.number} 章尚未采用，不能开始第 ${chapter.number} 章`);
       }
     }
 
     const seenActions = new Set<string>();
     chapter.actions.forEach((action, actionIndex) => {
-      if (seenActions.has(action)) errors.push(`第 ${chapter.number} 章：動作 ${action} 重複`);
+      if (seenActions.has(action)) errors.push(`第 ${chapter.number} 章：动作 ${action} 重复`);
       seenActions.add(action);
       const expected = actionIds[actionIndex];
       if (!actionIds.includes(action)) {
-        errors.push(`第 ${chapter.number} 章：未知動作 ${action}`);
+        errors.push(`第 ${chapter.number} 章：未知动作 ${action}`);
       } else if (action !== expected) {
-        errors.push(`第 ${chapter.number} 章：動作順序錯誤（第 ${actionIndex + 1} 個應為 ${expected}，實際 ${action}）`);
+        errors.push(`第 ${chapter.number} 章：动作顺序错误（第 ${actionIndex + 1} 个应为 ${expected}，实际 ${action}）`);
       }
     });
   });
 
   if (state.volume.checkupDone && currentChapter(state) !== undefined) {
-    errors.push("卷末體檢已完成，但仍有章節尚未採用");
+    errors.push("卷末体检已完成，但仍有章节尚未采用");
   }
   if (state.volume.checkupDone && !isDisabled(options, "volume.outline")
       && state.volume.chapters.length < state.volume.chapterOutlines) {
-    errors.push("卷末體檢已完成，但章節數少於規劃的章綱數");
+    errors.push("卷末体检已完成，但章节数少于规划的章纲数");
   }
   if (state.volume.nextStarted && !state.volume.settingsBackfillDone) {
-    errors.push("已開始下一卷，但尚未從正文反推設定");
+    errors.push("已开始下一卷，但尚未从正文反推设定");
   }
   return errors;
 }

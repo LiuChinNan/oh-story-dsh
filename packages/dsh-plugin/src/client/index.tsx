@@ -952,7 +952,7 @@ function CreativeWorkbench({
     updateFlowChecks(chapter === undefined ? toggleStepCheck(flowChecks, stepId) : toggleChapterCheck(flowChecks, stepId, chapter));
   };
   const flowTrackingError = trackingText !== undefined && tracking === undefined
-    ? "狀態追蹤檔案無法解析；章節進度按 0 計算。"
+    ? "状态追踪文件无法解析；章节进度按 0 计算。"
     : undefined;
 
   const selectedLabel = selected ?? `在当前工作区中选择${workbenchLabel(workbench)}文件`;
@@ -1024,7 +1024,7 @@ function CreativeWorkbench({
       </div>
       {workspace !== undefined && <div className="oh-story-workbench-nav"><WorkbenchModeTabs className="oh-story-mode-tabs" current={workbench} modes={workbenchModes} onSelect={selectWorkbench} /><WorkbenchSettingsButton onClick={() => { setSettingsOpen(true); }} /></div>}
       <button type="button" className="oh-story-overview-link" aria-current={storyView === "overview" ? "page" : undefined} onClick={() => { setStoryView("overview"); }}>
-        <span aria-hidden>▤</span> 總覽
+        <span aria-hidden>▤</span> 总览
       </button>
       {error !== undefined && <div className="oh-story-error" role="alert"><span>{error}</span><button type="button" onClick={refreshCreative}>重试</button></div>}
       {workspace?.metadataErrors.map((message) => <div className="oh-story-warning" key={message}>{message}</div>)}
@@ -1086,7 +1086,7 @@ function CreativeWorkbench({
           <button type="button" onClick={() => { applyWorkbenchPreference("closed"); }} title="收起创作工作台" aria-label="收起创作工作台">×</button>
         </div>}
         {storyView === "overview"
-          ? <span className="oh-story-editor-path"><b className="oh-story-editor-filename">工作台總覽</b></span>
+          ? <span className="oh-story-editor-path"><b className="oh-story-editor-filename">工作台总览</b></span>
           : <span className="oh-story-editor-path" title={selected}>
               <span>{selectedDirname !== undefined && <em className="oh-story-editor-breadcrumb">{selectedDirname}</em>}<b className="oh-story-editor-filename">{selectedBasename}</b></span>
               <strong>{selectedBasename}</strong>

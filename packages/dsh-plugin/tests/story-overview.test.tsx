@@ -43,10 +43,10 @@ function render(settings: FlowSettings = { preset: "full", disabled: [] }, state
 describe("StoryOverview", () => {
   it("renders the tier summary and the registry's next step", () => {
     const markup = render();
-    expect(markup).toContain('aria-label="工作台總覽"');
+    expect(markup).toContain('aria-label="工作台总览"');
     expect(markup).toContain("测试书 · 第一卷");
-    expect(markup).toContain("下一步：全書大綱");
-    expect(markup).toContain("開書");
+    expect(markup).toContain("下一步：全书大纲");
+    expect(markup).toContain("开书");
     expect(markup).toContain("本卷");
     expect(markup).toContain("收尾");
     expect(markup.match(/<progress/gu)).toHaveLength(3);
@@ -59,7 +59,7 @@ describe("StoryOverview", () => {
     expect(markup.match(/type="checkbox"/gu)).toHaveLength(STORY_FLOW_STEPS.length);
     expect(markup.match(/checked=""/gu)).toHaveLength(STORY_FLOW_STEPS.length);
     for (const step of STORY_FLOW_STEPS) expect(markup).toContain(step.label);
-    for (const label of ["完整", "快速", "渦輪", "自訂"]) expect(markup).toContain(label);
+    for (const label of ["完整", "快速", "涡轮", "自定义"]) expect(markup).toContain(label);
   });
 
   it("unchecks exactly the steps a preset disables", () => {
@@ -73,9 +73,9 @@ describe("StoryOverview", () => {
 
   it("offers a manual mark for the open chapter and none for a finished step", () => {
     const markup = render();
-    expect(markup).toContain("標記第 1 章完成");
+    expect(markup).toContain("标记第 1 章完成");
     // A finished row ends at its status: no manual button is rendered for it.
-    expect(markup).toContain('<span>開書訪談</span></label><span class="oh-story-overview-step-status">完成</span></li>');
+    expect(markup).toContain('<span>开书访谈</span></label><span class="oh-story-overview-step-status">完成</span></li>');
   });
 
   it("shows a short story its own boundary instead of the long flow", () => {
@@ -91,13 +91,13 @@ describe("StoryOverview", () => {
       onRunStep={vi.fn()}
     />);
     expect(markup).toContain("短篇作品使用三份根文件");
-    expect(markup).not.toContain("流程預設");
+    expect(markup).not.toContain("流程预设");
   });
 
   it("surfaces an unreadable Tracking file and validator problems", () => {
     const markup = renderToStaticMarkup(<StoryOverview
       bookTitle="测试书"
-      trackingError="狀態追蹤檔案無法解析；章節進度按 0 計算。"
+      trackingError="状态追踪文件无法解析；章节进度按 0 计算。"
       state={{ ...STATE, volume: { ...STATE.volume, chapters: [{ number: 2, actions: ["write"] }, { number: 5, actions: ["write"] }] } }}
       settings={{ preset: "full", disabled: [] }}
       checks={EMPTY_FLOW_CHECKS}
@@ -106,9 +106,9 @@ describe("StoryOverview", () => {
       onManualToggle={vi.fn()}
       onRunStep={vi.fn()}
     />);
-    expect(markup).toContain("狀態追蹤檔案無法解析");
-    expect(markup).toContain("狀態需要核對");
-    expect(markup).toContain("第 2 章尚未採用");
+    expect(markup).toContain("状态追踪文件无法解析");
+    expect(markup).toContain("状态需要核对");
+    expect(markup).toContain("第 2 章尚未采用");
   });
 });
 
@@ -128,9 +128,9 @@ describe("proposal decisions", () => {
   it("marks a rejected proposal as blocked and offers to handle it", () => {
     const markup = render(undefined, STATE, [rejected]);
     expect(markup).toContain('data-status="blocked"');
-    expect(markup).toContain("提案被否決");
-    expect(markup).toContain("卡在：全書大綱");
-    expect(markup).toContain("處理提案");
+    expect(markup).toContain("提案被否决");
+    expect(markup).toContain("卡在：全书大纲");
+    expect(markup).toContain("处理提案");
     expect(markup).toContain("prop-1");
     expect(markup).toContain("太籠統");
   });
@@ -138,8 +138,8 @@ describe("proposal decisions", () => {
   it("shows a pending proposal without blocking the step", () => {
     const markup = render(undefined, STATE, [pending]);
     expect(markup).toContain('data-status="review"');
-    expect(markup).toContain("提案待決");
-    expect(markup).toContain("下一步：全書大綱");
+    expect(markup).toContain("提案待决");
+    expect(markup).toContain("下一步：全书大纲");
     expect(markup).not.toContain("卡在：");
   });
 });

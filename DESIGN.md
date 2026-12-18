@@ -107,6 +107,8 @@ Oh Story 以 DSH 内置工作台的形式出现，直接复用 DSH 的主题、�
 
 模型与 API 的归属要说清：对话模型与 Key 在 DSH 设置里管理；生图与配音等走各工具的环境变量，不会复用对话模型。设置面板本身不存密钥，也不改 DSH 配置。
 
+作者可见的文字只用一种写法：简体中文，与本文、README 和模型提示一致（2026-12-19 制作人裁定；见 `.agents/notes/implemented/feature/2026-12-19-workbench-copy-simplified-only.md`）。同一个面板不得同时出现「工作台总览」与「显示的页卡」。书内文件的繁体拼法是数据，留在 `creative-paths.ts` 的别名表与文件名正则里，不放进界面文案；一本书正文与设定档的语言仍由该书 `.story/config.json` 的 `spec_language` 决定。`scripts/tests/ui-copy-script-consistency.test.mjs` 检查这件事。
+
 ## Implementation constraints
 
 基于 React 18 与 React 19 的 DSH 官方 Browser 插槽实现，复用 Session Store、原生会话与既有媒体路由；不加第三方运行时依赖，不改固定上游知识资产。写入只走 DSH 的 `FileSystem` 与沙箱策略，与原生工具行为一致；媒体预览只读、扩展名白名单，本地文件用 HTTP 字节区间，非本地后端用 DSH 的受限字节 API（256 MiB 上限）。

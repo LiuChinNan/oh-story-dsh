@@ -15,7 +15,7 @@ export function WorkbenchSettingsForm({ modes, onChange }: SettingsProps) {
   return <>
     <fieldset>
       <legend>显示的页卡</legend>
-      <p>只保留常用的工作台。隐藏不删除项目，也不影响 Skills 或制作任务。</p>
+      <p>只保留常用的工作台。隐藏不删除项目，也不影响 Skills 或写作流程。</p>
       <div className="oh-workbench-settings-options">{WORKBENCH_MODES.map((mode) => <label key={mode}>
         <input type="checkbox" checked={modes.includes(mode)} disabled={modes.length === 1 && modes.includes(mode)} onChange={(event) => {
           onChange(visibleWorkbenchModes(event.target.checked ? [...modes, mode] : modes.filter((item) => item !== mode)));

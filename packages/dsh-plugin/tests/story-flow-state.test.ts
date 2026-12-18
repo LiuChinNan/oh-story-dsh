@@ -188,7 +188,7 @@ describe("deriveFlowProjectState", () => {
     const files = [file("chapters/第002章_b.md"), file("chapters/第005章_e.md")];
     const state = deriveFlowProjectState({ files, bookRoot: "" });
     expect(state.volume.chapters.map((chapter) => chapter.number)).toEqual([2, 5]);
-    expect(validateFlowState(state)).toContain("第 2 章尚未採用，不能開始第 5 章");
+    expect(validateFlowState(state)).toContain("第 2 章尚未采用，不能开始第 5 章");
   });
 
   it("accepts explicit checks for steps the disk cannot prove", () => {
