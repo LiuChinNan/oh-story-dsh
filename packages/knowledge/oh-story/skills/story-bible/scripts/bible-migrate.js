@@ -28,7 +28,7 @@ const SINGLETONS = [
 
 function migrateOne(layout, source, target, kind, id, options) {
   // 角色文件的 id 一律是 x-tag；其他 kind 照原本的 id。清單與報告仍用可讀 id。
-  const documentId = kind === 'character' ? mintXTag('characters.id', id) : kind === 'faction' ? mintXTag('factions.id', id) : id;
+  const documentId = kind === 'character' ? mintXTag('characters.id', id) : kind === 'faction' ? mintXTag('factions.id', id) : kind === 'world' ? mintXTag('world.id', id) : id;
   let document = { schema_version: 1, kind, id: documentId, md_body: fs.readFileSync(source, 'utf8'), sections: {} };
   const structure = STRUCTURE_BY_KIND[kind];
   if (structure !== undefined) {

@@ -25,7 +25,7 @@ function characterWith(adult) {
 }
 
 function worldWith(adult) {
-  return { schema_version: 1, kind: "world", id: "w", sections: { ...adult } };
+  return { schema_version: 1, kind: "world", id: "1234567890abcdef", sections: { ...adult } };
 }
 
 describe("adult template: character sexual section", () => {

@@ -434,7 +434,7 @@ describe("review ledger", () => {
     assert.ok(!bible.checkBible(book).some((finding) => finding.rule.startsWith("review-")));
   }));
 
-  it("a world document with a Chinese id gets a slug-shaped ledger id", () => withBook((book) => {
+  it("a world document with a Chinese handle gets an x-tag id and a slug-shaped ledger id", () => withBook((book) => {
     write(book, "settings/world/世界觀.md", "## 一句話\n血統決定一切。\n");
     bible.migrateSettings(book, { apply: true });
 
@@ -446,7 +446,7 @@ describe("review ledger", () => {
     assert.ok(existsSync(ledgerFile));
     const ledger = JSON.parse(readFileSync(ledgerFile, "utf8"));
     assert.equal(ledger.id, ledgerId);
-    assert.equal(ledger.subject, "world:世界觀");
+    assert.equal(ledger.subject, "world:" + mintXTag("world.id", "世界觀"));
 
     const jsonSchema = require(join(scripts, "json-schema.js"));
     const core = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8"));

@@ -20,7 +20,7 @@ describe("proposal accept", () => {
 
   it("mints an x-tag for a character and keeps a readable slug otherwise", () => {
     assert.match(accept.documentId("character", "林晚"), /^[0-9a-f]{16}$/u);
-    assert.equal(accept.documentId("world", "main"), "main");
+    assert.match(accept.documentId("world", "main"), /^[0-9a-f]{16}$/u);
   });
 
   it("exports the accept path", () => {

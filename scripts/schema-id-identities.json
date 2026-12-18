@@ -158,10 +158,6 @@
       "identity": "identifier",
       "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
     },
-    "world#$.id": {
-      "identity": "identifier",
-      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
-    },
     "world#$.$defs.World.Law.id": {
       "identity": "identifier",
       "reason": "父物件內的穩定鍵；不是全域 entity，也不是詞彙欄位。"

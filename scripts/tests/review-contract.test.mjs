@@ -68,7 +68,7 @@ const listArgs = (extra = []) => ["list", "--review", LEDGER_FILE, ...extra];
 const WORLD = () => ({
   schema_version: 1,
   kind: "world",
-  id: "w1",
+  id: "1234567890abcdef",
   sections: { logline: { text: "一座把沉默當貨幣的城市。" }, notes: { text: "作者備註。" } },
 });
 const SCENE_DOC = () => ({

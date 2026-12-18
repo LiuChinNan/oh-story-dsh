@@ -808,7 +808,7 @@
   class World {
     +literal schema_version
     +literal kind
-    +string id
+    +XTagId id
     +object sections
   }
   class WorldAdultInstitution {
@@ -882,7 +882,7 @@
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
             </div>
             <div class="field">
-              <dt><code>id</code><span class="type">string</span></dt>
+              <dt><code>id</code><span class="type">XTagId</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
             </div>
             <div class="field">
@@ -2055,7 +2055,8 @@
   class TrackingEvent {
     +literal schema_version
     +literal kind
-    +string id
+    +XTagId id
+    +Identifier slug
     +object sections
     +string origin
   }
@@ -2081,8 +2082,12 @@
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
             </div>
             <div class="field">
-              <dt><code>id</code><span class="type">string</span></dt>
+              <dt><code>id</code><span class="type">XTagId</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>slug</code><span class="type">Identifier</span></dt>
+              <dd>穩定的小寫識別字，用來對應檔名或追蹤身分。</dd>
             </div>
             <div class="field">
               <dt><code>sections</code><span class="type">object</span></dt>
@@ -2126,7 +2131,8 @@
   class TrackingCharacter {
     +literal schema_version
     +literal kind
-    +string id
+    +XTagId id
+    +Identifier slug
     +string origin
     +object sections
   }</pre></div>
@@ -2146,8 +2152,12 @@
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
             </div>
             <div class="field">
-              <dt><code>id</code><span class="type">string</span></dt>
+              <dt><code>id</code><span class="type">XTagId</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+            </div>
+            <div class="field">
+              <dt><code>slug</code><span class="type">Identifier</span></dt>
+              <dd>穩定的小寫識別字，用來對應檔名或追蹤身分。</dd>
             </div>
             <div class="field">
               <dt><code>origin</code><span class="type">string</span></dt>

@@ -32,6 +32,7 @@ function normalizedContent(target, op, after, exists) {
 function documentId(kind, slug) {
   if (kind === 'character') return mintXTag('characters.id', slug);
   if (kind === 'faction') return mintXTag('factions.id', slug);
+  if (kind === 'world') return mintXTag('world.id', slug);
   return slug;
 }
 
