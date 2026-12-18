@@ -14,6 +14,7 @@ const { escapeRegExp, isDir, isFile, pad3, readText, stripHtmlComments, substant
 const { benchmarkSearchRoots, bookLayout, extractBenchmarkGuardrails, extractBenchmarkPlotRecall, findBenchmarkStyleFile, findPrimaryBenchmarkDir, findWorkspace, ownNames, scoreSliceForGenre, premisePath } = require('./writer-prompt-benchmark.js');
 const { collectProseSlices, extractGenreProseTechniques, extractProseSlices } = require('./writer-prompt-genre.js');
 const { authorDecided, genreLine, learnHeadingForm, queryAuthorMemory } = require('./writer-prompt-memory.js');
+const sequenceView = require('./sequence_view.js');
 
 const OUTLINE_MUST = {
   目标情绪: ['目标情绪', '这一章要让读者感到什么'],
@@ -27,6 +28,15 @@ const TAIL_CHARS = 400;
 const TIMELINE_ANCHOR_MAX_EVENTS = 5;
 const TIMELINE_ANCHOR_MAX_CHARS = 180;
 const TIMELINE_ANCHOR_MIN_FACT_CHARS = 6;
+const SCENE_GAP_MAX_ITEMS = 8;
+const SCENE_GAP_MAX_CHARS = 320;
+const SCENE_GAP_LABELS = Object.freeze({
+  planned_but_not_revealed: '場景想給但讀者還沒看到',
+  shown_but_viewpoint_unaware: '場景給出但視角不知道',
+  viewpoint_misled: '視角相信了假事實',
+  viewpoint_denies_truth: '視角否定真事實',
+  withheld_but_already_revealed: '場景想藏但讀者已看過',
+});
 const STATE_SECTIONS = ['当前位置', '长期约束', '核心角色状态', '活跃伏笔', '近三章速记', '下一章承诺', '连贯性风险'];
 const SLOT_MARK = '［主会话填］';
 const WORK_ROOT = ['.story', 'work'];
@@ -537,6 +547,13 @@ function build(project, chapter, report, options = {}) {
     report.push(`近期时间锚点：已注入 ${timelineAnchor.count} 条（≤${TIMELINE_ANCHOR_MAX_CHARS} 字，防相对时间跨日漂移）`);
   }
 
+  const sceneGaps = sceneGapSection(project, chapter);
+  if (sceneGaps && sceneGaps.error) {
+    report.push(`场景落差：无法读取（${sceneGaps.error}）`);
+  } else if (sceneGaps) {
+    report.push(`场景落差：已注入 ${sceneGaps.count}/${sceneGaps.total} 条（作者层，防诡计写漏）`);
+  }
+
   parts.push(
     `——— 本章意图（一句话）———\n${SLOT_MARK}`,
     `——— 作者本轮要求 ———\n${SLOT_MARK} 本轮字数范围、必发生、禁发生、停笔点与章尾要求；无写「无」。`,
@@ -563,6 +580,11 @@ function build(project, chapter, report, options = {}) {
     ...(timelineAnchor
       ? [
           `——— 近期时间锚点（相对时间如「昨晚/昨天」须对照此表与当前故事时间）———\n${timelineAnchor.text}`,
+        ]
+      : []),
+    ...(sceneGaps && !sceneGaps.error
+      ? [
+          `——— 場景落差（作者層：用來安排誤導、反諷與公平線索，不可寫進正文）———\n${sceneGaps.text}`,
         ]
       : []),
     `——— 本节速记 ———\n${SLOT_MARK} 筛自 \`tracking/context.md\`：在场角色状态、下章承诺、连贯性风险、活跃伏笔（只给禁令，不下放作者侧真相）、本章相关卷级禁忌、久别角色是否补读快照。`,
@@ -931,6 +953,41 @@ function previousChapterTail(project, chapter) {
 }
 
 
+/**
+ * Scene-level gaps between what the sequence plans to show and what the
+ * tracking state says the reader and the viewpoint know. Author layer only:
+ * it steers misdirection, it is not prose material.
+ */
+function sceneGapSection(project, chapter) {
+  let view;
+  try {
+    view = sequenceView.projectBook(project, chapter);
+  } catch (error) {
+    return { error: error.message };
+  }
+  const seen = new Set();
+  const items = [];
+  for (const scene of view.scenes) {
+    for (const gap of scene.gaps) {
+      const key = `${gap.kind}:${gap.fact_id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      items.push({ kind: gap.kind, fact_id: gap.fact_id, scene_id: scene.scene_id });
+    }
+  }
+  if (!items.length) return null;
+  const lines = [];
+  let used = 0;
+  for (const item of items) {
+    if (lines.length >= SCENE_GAP_MAX_ITEMS) break;
+    const line = `${SCENE_GAP_LABELS[item.kind] ?? item.kind}：${item.fact_id}（${item.scene_id ?? '?'}）`;
+    if (used + line.length > SCENE_GAP_MAX_CHARS) break;
+    lines.push(line);
+    used += line.length + 1;
+  }
+  return { text: lines.join('\n'), count: lines.length, total: items.length };
+}
+
 function recentTimelineAnchors(project) {
   const stateFile = path.join(bookLayout(project).dir('tracking'), '_tracking-state.json');
   if (!isFile(stateFile)) return null;
@@ -1046,4 +1103,4 @@ function unitIdFrom(field) {
   return match ? match[1] || match[0] : null;
 }
 
-module.exports = { beatSheetSection, benchmarkRegistry, build, chapterWorkDir, countProseParagraphs, detectChannelAffinity, extractAny, extractChapterSlice, extractField, extractStateSections, extractTitle, extractUnitBlock, findChapterFile, findOutlineFile, genreChannelTier, hasCustomStyle, matchGenreCards, outlineGaps, previousChapterTail, recentTimelineAnchors, unitIdFrom, OUTLINE_MUST, PLACEHOLDER_RE, UNIT_FIELD_NAMES, ENGINE_FIELD_NAMES, TEMPO_FIELD_NAMES, TAIL_CHARS, TIMELINE_ANCHOR_MAX_EVENTS, TIMELINE_ANCHOR_MAX_CHARS, TIMELINE_ANCHOR_MIN_FACT_CHARS, STATE_SECTIONS, SLOT_MARK, WORK_ROOT, MISSED_SHOWN, GENRE_CARD_DIR, FALLBACK_CARD, RANGE_OUTLINE_RE, BL_GENRE_CARDS, DUAL_CHANNEL_GENRE_CARDS, FEMALE_GENRE_CARDS, MALE_GENRE_CARDS, STRICT_BL_ALIAS_RE, BG_CHANNEL_CUE_RE, CHANNEL_EXCLUSIVE_FALLBACK_BLOCK_RE, UMBRELLA_ALIASES };
+module.exports = { beatSheetSection, benchmarkRegistry, build, chapterWorkDir, countProseParagraphs, detectChannelAffinity, extractAny, extractChapterSlice, extractField, extractStateSections, extractTitle, extractUnitBlock, findChapterFile, findOutlineFile, genreChannelTier, hasCustomStyle, matchGenreCards, outlineGaps, previousChapterTail, recentTimelineAnchors, sceneGapSection, unitIdFrom, OUTLINE_MUST, PLACEHOLDER_RE, UNIT_FIELD_NAMES, ENGINE_FIELD_NAMES, TEMPO_FIELD_NAMES, TAIL_CHARS, TIMELINE_ANCHOR_MAX_EVENTS, TIMELINE_ANCHOR_MAX_CHARS, TIMELINE_ANCHOR_MIN_FACT_CHARS, STATE_SECTIONS, SLOT_MARK, WORK_ROOT, MISSED_SHOWN, GENRE_CARD_DIR, FALLBACK_CARD, RANGE_OUTLINE_RE, BL_GENRE_CARDS, DUAL_CHANNEL_GENRE_CARDS, FEMALE_GENRE_CARDS, MALE_GENRE_CARDS, STRICT_BL_ALIAS_RE, BG_CHANNEL_CUE_RE, CHANNEL_EXCLUSIVE_FALLBACK_BLOCK_RE, UMBRELLA_ALIASES };

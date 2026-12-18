@@ -272,6 +272,36 @@ function parseArgs(argv) {
   return args;
 }
 
+/**
+ * Project one book chapter. Throws when the book or its checkpoint cannot be
+ * read; the CLI turns that into exit 1, the writer prompt catches it.
+ */
+function projectBook(book, chapterArg) {
+  const layout = layoutLib.resolveBookLayout(book);
+  const statePath = path.join(layout.dirs.tracking, '_tracking-state.json');
+  let state;
+  try {
+    state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+  } catch (error) {
+    throw new Error(`讀不到 tracking state ${statePath}：${error.message}`);
+  }
+  if (!isObject(state)) throw new Error(`tracking state 必須是物件：${statePath}`);
+  const chapter = chapterArg === undefined
+    ? (isInt(state.last_committed_chapter) ? state.last_committed_chapter : null)
+    : chapterArg;
+  if (!isInt(chapter) || chapter < 0) {
+    throw new Error('無法判斷章號；請給 --chapter 或先建立 tracking state');
+  }
+  const readUnresolved = [];
+  const facts = loadFacts(layout.dirs.tracking, readUnresolved);
+  const beliefs = loadBeliefs(layout.dirs.tracking, readUnresolved);
+  const scenes = loadScenes(layout.dirs.outline, readUnresolved);
+  const view = buildView({ state, facts, beliefs, scenes, chapter });
+  view.unresolved = [...readUnresolved, ...view.unresolved]
+    .sort((left, right) => String(left.at).localeCompare(String(right.at)));
+  return view;
+}
+
 function main(argv = process.argv.slice(2)) {
   let args;
   try {
@@ -288,33 +318,13 @@ function main(argv = process.argv.slice(2)) {
     process.stderr.write('sequence-view: 缺少 --book\n');
     return 2;
   }
-  let layout;
+  let view;
   try {
-    layout = layoutLib.resolveBookLayout(args.book);
+    view = projectBook(args.book, args.chapter);
   } catch (error) {
     process.stderr.write(`sequence-view: ${error.message}\n`);
     return 1;
   }
-  const statePath = path.join(layout.dirs.tracking, '_tracking-state.json');
-  const state = readJsonFile(statePath, '_tracking-state.json', []) ?? null;
-  if (!isObject(state)) {
-    process.stderr.write(`sequence-view: 讀不到 tracking state ${statePath}\n`);
-    return 1;
-  }
-  const chapter = args.chapter === undefined
-    ? (isInt(state.last_committed_chapter) ? state.last_committed_chapter : null)
-    : args.chapter;
-  if (!isInt(chapter) || chapter < 0) {
-    process.stderr.write('sequence-view: 無法判斷章號；請給 --chapter 或先建立 tracking state\n');
-    return 1;
-  }
-  const readUnresolved = [];
-  const facts = loadFacts(layout.dirs.tracking, readUnresolved);
-  const beliefs = loadBeliefs(layout.dirs.tracking, readUnresolved);
-  const scenes = loadScenes(layout.dirs.outline, readUnresolved);
-  const view = buildView({ state, facts, beliefs, scenes, chapter });
-  view.unresolved = [...readUnresolved, ...view.unresolved]
-    .sort((left, right) => String(left.at).localeCompare(String(right.at)));
   process.stdout.write(args.json ? `${JSON.stringify(view, null, 2)}\n` : formatText(view));
   return 0;
 }
@@ -323,4 +333,4 @@ if (require.main === module) {
   process.exitCode = main();
 }
 
-module.exports = { SCHEMA_NAME, buildView, formatText, main, parseArgs };
+module.exports = { SCHEMA_NAME, buildView, formatText, main, parseArgs, projectBook };
