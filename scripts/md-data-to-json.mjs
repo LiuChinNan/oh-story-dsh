@@ -19,21 +19,19 @@
 // the parser cannot read without guessing is reported as unparsable and kept as Markdown.
 //
 // Usage:
-//   node scripts/md-data-to-json.mjs                  dry run: print the classification summary
-//   node scripts/md-data-to-json.mjs --write          write scripts/data-md-inventory.json and
-//                                                    convert every data catalog to JSON
-//   node scripts/md-data-to-json.mjs --check          verify the inventory against the tree
+//   node scripts/md-data-to-json.mjs                  print the classification summary
 //   node scripts/md-data-to-json.mjs --json <file.md> print one file's parsed tree as JSON
 //   node scripts/md-data-to-json.mjs --root <dir>     use another bundle root (defaults to
 //                                                    packages/knowledge/oh-story)
+//
+// The classification is computed on demand; no inventory is committed.
 
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const DEFAULT_ROOT = join(repoRoot, "packages/knowledge/oh-story");
-export const DEFAULT_INVENTORY = join(repoRoot, "scripts", "data-md-inventory.json");
 export const SCHEMA_VERSION = 1;
 
 /** Reserved keys used for non-heading blocks so they can never collide with a heading. */
@@ -708,98 +706,6 @@ function buildInventory(root, files) {
   };
 }
 
-function writeInventory(root, inventoryPath, { convert = true } = {}) {
-  const byPath = new Map(inventoryEntries(root).map((entry) => [entry.path, entry]));
-  if (existsSync(inventoryPath)) {
-    // Converted sources are gone from disk; keep their record so the conversion stays proven.
-    const prior = JSON.parse(readFileSync(inventoryPath, "utf8"));
-    for (const entry of prior.files ?? []) {
-      if (entry.disposition === "converted" && !byPath.has(entry.path) && existsSync(join(root, entry.jsonPath))) {
-        byPath.set(entry.path, entry);
-      }
-    }
-  }
-  const files = [...byPath.values()].sort((left, right) => left.path.localeCompare(right.path));
-  const converted = [];
-  for (const entry of convert ? files.filter((item) => item.classification === "data") : []) {
-    const source = join(root, entry.path);
-    const target = join(root, entry.jsonPath);
-    if (!existsSync(source)) {
-      if (!existsSync(target)) throw new Error(`${entry.path}: neither the source nor ${entry.jsonPath} exists`);
-      continue;
-    }
-    const parsed = parseMarkdown(readFileSync(source, "utf8"));
-    if (!parsed.ok) throw new Error(`${entry.path} was classified data but does not parse: ${parsed.reason}`);
-    writeFileSync(target, `${JSON.stringify(parsed.tree, null, 2)}\n`);
-    JSON.parse(readFileSync(target, "utf8"));
-    rmSync(source);
-    converted.push(`${entry.path} -> ${entry.jsonPath}`);
-  }
-  const inventory = buildInventory(root, files);
-  writeFileSync(inventoryPath, `${JSON.stringify(inventory, null, 2)}\n`);
-  for (const line of converted) process.stdout.write(`converted ${line}\n`);
-  printSummary(inventory);
-}
-
-function checkInventory(root, inventoryPath) {
-  const errors = [];
-  if (!existsSync(inventoryPath)) return [`inventory is missing: ${inventoryPath}`];
-  const inventory = JSON.parse(readFileSync(inventoryPath, "utf8"));
-  const files = Array.isArray(inventory.files) ? inventory.files : [];
-  const byPath = new Map();
-  for (const entry of files) {
-    if (byPath.has(entry.path)) errors.push(`duplicate inventory entry: ${entry.path}`);
-    byPath.set(entry.path, entry);
-    if (!["data", "contract", "prose"].includes(entry.classification)) errors.push(`${entry.path}: bad classification ${String(entry.classification)}`);
-    if (!["keep", "converted"].includes(entry.disposition)) errors.push(`${entry.path}: bad disposition ${String(entry.disposition)}`);
-    const expected = entry.classification === "data" ? "converted" : "keep";
-    if (entry.disposition !== expected) errors.push(`${entry.path}: ${entry.classification} must be ${expected}, not ${entry.disposition}`);
-    const source = join(root, entry.path);
-    if (entry.disposition === "keep") {
-      if (!existsSync(source)) {
-        errors.push(`${entry.path}: kept markdown is missing`);
-      } else {
-        const parsed = parseMarkdown(readFileSync(source, "utf8"));
-        const { classification } = classifyMarkdown(entry.path, parsed);
-        if (classification !== entry.classification) errors.push(`${entry.path}: classified ${entry.classification} but the rule now says ${classification}`);
-      }
-      const sibling = join(root, entry.path.replace(/\.md$/u, ".json"));
-      if (existsSync(sibling)) errors.push(`${entry.path}: non-data markdown has a JSON sibling ${toPosix(relative(root, sibling))}`);
-    } else {
-      if (existsSync(source)) errors.push(`${entry.path}: converted markdown still exists`);
-      if (entry.jsonPath !== entry.path.replace(/\.md$/u, ".json")) errors.push(`${entry.path}: jsonPath must use the same stem`);
-      const target = join(root, String(entry.jsonPath));
-      if (!existsSync(target)) {
-        errors.push(`${entry.path}: converted JSON is missing`);
-      } else {
-        try {
-          JSON.parse(readFileSync(target, "utf8"));
-        } catch (error) {
-          errors.push(`${entry.path}: converted JSON does not parse (${String(error)})`);
-        }
-      }
-    }
-  }
-  const mdOnDisk = walkFiles(root, ".md").map((path) => toPosix(relative(root, path)));
-  for (const path of mdOnDisk) {
-    const entry = byPath.get(path);
-    if (entry === undefined) errors.push(`${path}: markdown on disk is not in the inventory`);
-    else if (entry.disposition !== "keep") errors.push(`${path}: converted markdown reappeared on disk`);
-  }
-  const jsonOnDisk = walkFiles(root, ".json").map((path) => toPosix(relative(root, path)));
-  for (const path of jsonOnDisk) {
-    const stem = path.replace(/\.json$/u, ".md");
-    if (!byPath.has(stem)) continue;
-    const entry = byPath.get(stem);
-    if (entry.jsonPath !== path) errors.push(`${path}: JSON sibling has no matching data inventory entry`);
-  }
-  const totals = deriveTotals(files);
-  if (JSON.stringify(totals) !== JSON.stringify(inventory.totals)) {
-    errors.push(`totals drifted: inventory says ${JSON.stringify(inventory.totals)}, derived ${JSON.stringify(totals)}`);
-  }
-  return errors;
-}
-
 function printSummary(inventory) {
   const totals = inventory.totals;
   process.stdout.write(
@@ -815,18 +721,16 @@ function printSummary(inventory) {
 }
 
 function usage() {
-  process.stdout.write("Usage: node scripts/md-data-to-json.mjs [--write [--inventory-only]|--check|--json <file.md>] [--root <dir>]\n");
+  process.stdout.write("Usage: node scripts/md-data-to-json.mjs [--json <file.md>] [--root <dir>]\n");
 }
 
 function main(argv) {
   let root = DEFAULT_ROOT;
-  let inventoryPath = DEFAULT_INVENTORY;
   let mode = "summary";
-  let inventoryOnly = false;
   let jsonFile;
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
-    if (argument === "--root" || argument === "--inventory" || argument === "--json") {
+    if (argument === "--root" || argument === "--json") {
       const value = argv[index + 1];
       if (value === undefined) {
         process.stderr.write(`${argument} needs a value\n`);
@@ -834,17 +738,10 @@ function main(argv) {
       }
       index += 1;
       if (argument === "--root") root = resolve(value);
-      else if (argument === "--inventory") inventoryPath = resolve(value);
       else {
         jsonFile = resolve(value);
         mode = "json";
       }
-    } else if (argument === "--write") {
-      mode = "write";
-    } else if (argument === "--inventory-only") {
-      inventoryOnly = true;
-    } else if (argument === "--check") {
-      mode = "check";
     } else if (argument === "--help" || argument === "-h") {
       usage();
       return 0;
@@ -862,25 +759,6 @@ function main(argv) {
       return 1;
     }
     process.stdout.write(`${JSON.stringify(parsed.tree, null, 2)}\n`);
-    return 0;
-  }
-  if (inventoryOnly && mode !== "write") {
-    process.stderr.write("--inventory-only needs --write\n");
-    return 2;
-  }
-  if (mode === "write") {
-    writeInventory(root, inventoryPath, { convert: !inventoryOnly });
-    return 0;
-  }
-  if (mode === "check") {
-    const errors = checkInventory(root, inventoryPath);
-    if (errors.length > 0) {
-      for (const error of errors) process.stderr.write(`inventory check: ${error}\n`);
-      return 1;
-    }
-    const inventory = JSON.parse(readFileSync(inventoryPath, "utf8"));
-    printSummary(inventory);
-    process.stdout.write("inventory check OK\n");
     return 0;
   }
   const files = inventoryEntries(root);

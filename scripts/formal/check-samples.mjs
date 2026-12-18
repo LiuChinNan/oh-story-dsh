@@ -14,15 +14,25 @@
 // Usage: node scripts/formal/check-samples.mjs
 
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { parseMarkdown } from "../md-data-to-json.mjs";
+import { classifyMarkdown, parseMarkdown } from "../md-data-to-json.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const bundleRoot = join(repoRoot, "packages/knowledge/oh-story");
-const inventory = JSON.parse(readFileSync(join(repoRoot, "scripts/data-md-inventory.json"), "utf8"));
+function walkMarkdown(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? walkMarkdown(join(dir, entry.name)) : entry.name.endsWith(".md") ? [join(dir, entry.name)] : []
+  );
+}
+
+/** Data catalogs are the Markdown files the classifier still marks as data, computed from the tree. */
+const converted = walkMarkdown(bundleRoot).map((file) => {
+  const rel = relative(bundleRoot, file).split("\\").join("/");
+  return { path: rel, jsonPath: rel.replace(/\.md$/u, ".json"), ...classifyMarkdown(rel, parseMarkdown(readFileSync(file, "utf8"))) };
+}).filter((entry) => entry.classification === "data");
 
 function git(args) {
   return execFileSync("git", args, { cwd: repoRoot, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
@@ -137,7 +147,6 @@ function countNodes(node) {
 }
 
 let failures = 0;
-const converted = inventory.files.filter((entry) => entry.classification === "data");
 for (const entry of converted) {
   const jsonText = readFileSync(join(bundleRoot, entry.jsonPath), "utf8");
   const jsonTree = JSON.parse(jsonText);

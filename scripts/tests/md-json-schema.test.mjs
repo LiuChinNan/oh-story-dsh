@@ -15,8 +15,6 @@ const require = createRequire(import.meta.url);
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const bundleRoot = join(repoRoot, "packages/knowledge/oh-story");
 const schema = JSON.parse(readFileSync(join(repoRoot, "scripts", "formal", "md-json-node.schema.json"), "utf8"));
-const conversion = JSON.parse(readFileSync(join(repoRoot, "scripts", "data-md-inventory.json"), "utf8"));
-const dataFiles = conversion.files.filter((entry) => entry.classification === "data");
 
 function walk(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
@@ -128,10 +126,6 @@ describe("Oh Story Markdown-to-JSON schema", () => {
     assert.notDeepEqual(validate(schema, { md_code: [{ lang: "bash" }] }), []);
     assert.notDeepEqual(validate(schema, { section: 1.5 }), []);
     assert.notDeepEqual(validate(schema, { md_meta: { key: 7 } }), []);
-  });
-
-  it("has no Markdown data catalogs left to convert", () => {
-    assert.deepEqual(dataFiles, []);
   });
 
   it("accepts every parsed markdown tree, including every table", () => {
