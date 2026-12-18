@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { describe, it } from "node:test";
+
+const require = createRequire(import.meta.url);
+const migrate = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/knowledge_migrate.js"));
+
+function write(book, rel, value) {
+  const file = join(book, rel);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify(value, null, 2) + "\n", "utf8");
+}
+
+function read(book, rel) {
+  return JSON.parse(readFileSync(join(book, rel), "utf8"));
+}
+
+function oldBook() {
+  const book = mkdtempSync(join(tmpdir(), "knowledge-migrate-"));
+  write(book, "tracking/_tracking-state.json", { schema_version: 4, book_title: "舊書", last_committed_chapter: 3, manifest: [] });
+  write(book, "tracking/secret/S001.json", {
+    schema_version: 1, kind: "tracking-secret", id: "S001",
+    sections: { fact_id: "F1", holder_ids: ["akari"], hidden_from_ids: ["yuma"], notes: { text: "館長已死" } },
+  });
+  write(book, "tracking/personal/aaaa.json", { character_slug: "akari", name: "明里", secrets: ["她讀過遺囑"] });
+  write(book, "tracking/characters/akari.json", {
+    schema_version: 1, kind: "tracking-character", id: "akari", origin: "tracking-commit",
+    sections: { holding_knowledge: [{ fact_id: "F1", confidence: 80, learned_at_chapter: 2 }] },
+  });
+  return book;
+}
+
+function beliefMap(book) {
+  const map = {};
+  for (const name of readdirSync(join(book, "tracking/knowledge"))) {
+    const doc = read(book, `tracking/knowledge/${name}`);
+    (map[doc.sections.holder_id] ??= []).push(doc.sections.fact_id);
+  }
+  for (const key of Object.keys(map)) map[key].sort();
+  return map;
+}
+
+describe("knowledge migrate", () => {
+  it("dry-runs without writing, then converts old holder lists into belief edges", () => {
+    const book = oldBook();
+    try {
+      const dry = migrate.migrate(book, { apply: false });
+      assert.equal(dry.facts.length, 2);
+      assert.equal(dry.beliefs.length, 2);
+      assert.equal(dry.skipped.length, 1);
+      assert.deepEqual(readdirSync(join(book, "tracking")).sort(), ["_tracking-state.json", "characters", "personal", "secret"]);
+
+      const applied = migrate.migrate(book, { apply: true });
+      assert.equal(applied.removed.length, 3);
+      assert.deepEqual(beliefMap(book), { "character:akari": ["F1", "F900"] });
+      assert.equal(read(book, "tracking/secret/S001.json").sections.holder_ids, undefined);
+      assert.equal(read(book, "tracking/personal/aaaa.json").secrets, undefined);
+      assert.equal(read(book, "tracking/characters/akari.json").sections.holding_knowledge, undefined);
+
+      const again = migrate.migrate(book, { apply: true });
+      assert.equal(again.beliefs.length, 0);
+      assert.deepEqual(beliefMap(book), { "character:akari": ["F1", "F900"] });
+    } finally {
+      rmSync(book, { recursive: true, force: true });
+    }
+  });
+});

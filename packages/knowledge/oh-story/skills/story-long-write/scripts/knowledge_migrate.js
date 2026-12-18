@@ -1,0 +1,241 @@
+#!/usr/bin/env node
+'use strict';
+
+/**
+ * knowledge_migrate.js - one-time migration of the retired knowledge fields
+ * into the typed knowledge layer.
+ *
+ * Old sources:
+ *   tracking/secret/*.json      sections.holder_ids[] / hidden_from_ids[]
+ *   tracking/personal/*.json    secrets[] (plain strings)
+ *   tracking/characters/*.json  sections.holding_knowledge[]
+ *
+ * New documents:
+ *   tracking/facts/<id>.json       tracking-fact (truth layer)
+ *   tracking/knowledge/<id>.json   tracking-knowledge (belief edges)
+ *
+ * Dry run by default; --apply writes the new documents and removes the old
+ * fields. hidden_from_ids creates no edge: absence already means unaware.
+ *
+ * CLI:
+ *   node knowledge_migrate.js --book <bookDir> [--apply] [--json]
+ *
+ * Exit codes: 0 ok, 1 unreadable book, 2 usage error.
+ */
+
+const fs = require('node:fs');
+const path = require('node:path');
+const layoutLib = require('./layout.js');
+
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function readDir(dir) {
+  let names;
+  try {
+    names = fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
+  } catch {
+    return [];
+  }
+  return names.map((name) => {
+    const file = path.join(dir, name);
+    try {
+      return { file, name, value: JSON.parse(fs.readFileSync(file, 'utf8')) };
+    } catch (error) {
+      return { file, name, error: error.message };
+    }
+  });
+}
+
+function writeJson(file, value) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n', 'utf8');
+}
+
+function refHolder(id) {
+  const text = String(id ?? '');
+  return /^(character|faction|audience):/.test(text) ? text : `character:${text}`;
+}
+
+function migrate(book, { apply = false } = {}) {
+  const layout = layoutLib.resolveBookLayout(book);
+  const tracking = layout.dirs.tracking;
+  const created = { facts: [], beliefs: [], skipped: [], removed: [], errors: [] };
+
+  const facts = new Map();
+  const factUsed = new Set();
+  for (const doc of readDir(path.join(tracking, 'facts'))) {
+    if (doc.error) { created.errors.push({ at: `facts/${doc.name}`, reason: doc.error }); continue; }
+    const id = doc.value?.sections?.fact_id ?? doc.value?.id;
+    if (typeof id === 'string') { facts.set(id, doc.value); factUsed.add(id); }
+  }
+  const beliefUsed = new Set();
+  const beliefKeys = new Set();
+  for (const doc of readDir(path.join(tracking, 'knowledge'))) {
+    if (doc.error) { created.errors.push({ at: `knowledge/${doc.name}`, reason: doc.error }); continue; }
+    const sections = doc.value?.sections ?? {};
+    if (typeof doc.value?.id === 'string') beliefUsed.add(doc.value.id);
+    if (sections.holder_id && sections.fact_id) beliefKeys.add(`${sections.holder_id}|${sections.fact_id}`);
+  }
+
+  const nextId = (prefix, used) => {
+    let n = 900;
+    while (used.has(`${prefix}${n}`)) n += 1;
+    const id = `${prefix}${n}`;
+    used.add(id);
+    return id;
+  };
+
+  const ensureFact = (factId, statement) => {
+    if (factId && facts.has(factId)) return factId;
+    const id = factId || nextId('F', factUsed);
+    const document = {
+      schema_version: 1,
+      kind: 'tracking-fact',
+      id,
+      sections: {
+        fact_id: id,
+        statement: typeof statement === 'string' && statement.trim() ? statement.trim() : id,
+        truth: 'unknown',
+        reader: { reveal_state: 'hidden', reveal_chapter: null, method: null },
+      },
+    };
+    if (apply) writeJson(path.join(tracking, 'facts', `${id}.json`), document);
+    facts.set(id, document);
+    factUsed.add(id);
+    created.facts.push({ fact_id: id, statement: document.sections.statement });
+    return id;
+  };
+
+  const ensureBelief = (holderId, factId, extra = {}) => {
+    const key = `${holderId}|${factId}`;
+    if (beliefKeys.has(key)) {
+      created.skipped.push({ holder_id: holderId, fact_id: factId, reason: '已有 belief 邊' });
+      return null;
+    }
+    const id = nextId('B', beliefUsed);
+    const sections = {
+      holder_id: holderId,
+      fact_id: factId,
+      belief_state: extra.belief_state ?? 'knows',
+      learned_from: extra.learned_from ?? 'assumed',
+      learned_at: { chapter: Number.isInteger(extra.chapter) ? extra.chapter : 1 },
+    };
+    if (Number.isInteger(extra.confidence)) sections.confidence = extra.confidence;
+    if (apply) writeJson(path.join(tracking, 'knowledge', `${id}.json`), { schema_version: 1, kind: 'tracking-knowledge', id, sections });
+    beliefKeys.add(key);
+    beliefUsed.add(id);
+    created.beliefs.push({ id, holder_id: holderId, fact_id: factId, belief_state: sections.belief_state });
+    return id;
+  };
+
+  for (const doc of readDir(path.join(tracking, 'secret'))) {
+    if (doc.error) { created.errors.push({ at: `secret/${doc.name}`, reason: doc.error }); continue; }
+    const sections = doc.value?.sections ?? {};
+    const factId = ensureFact(typeof sections.fact_id === 'string' ? sections.fact_id : null, sections.notes?.text);
+    for (const holder of Array.isArray(sections.holder_ids) ? sections.holder_ids : []) ensureBelief(refHolder(holder), factId);
+    if (apply && (sections.holder_ids !== undefined || sections.hidden_from_ids !== undefined)) {
+      delete sections.holder_ids;
+      delete sections.hidden_from_ids;
+      writeJson(doc.file, doc.value);
+      created.removed.push({ at: `secret/${doc.name}`, fields: ['holder_ids', 'hidden_from_ids'] });
+    }
+  }
+
+  for (const doc of readDir(path.join(tracking, 'personal'))) {
+    if (doc.error) { created.errors.push({ at: `personal/${doc.name}`, reason: doc.error }); continue; }
+    const value = doc.value ?? {};
+    const holder = refHolder(value.character_slug ?? value.name);
+    for (const secret of Array.isArray(value.secrets) ? value.secrets : []) {
+      if (typeof secret !== 'string' || !secret.trim()) continue;
+      const factId = ensureFact(null, secret);
+      ensureBelief(holder, factId, { belief_state: 'believes_true' });
+    }
+    if (apply && value.secrets !== undefined) {
+      delete value.secrets;
+      writeJson(doc.file, value);
+      created.removed.push({ at: `personal/${doc.name}`, fields: ['secrets'] });
+    }
+  }
+
+  for (const doc of readDir(path.join(tracking, 'characters'))) {
+    if (doc.error) { created.errors.push({ at: `characters/${doc.name}`, reason: doc.error }); continue; }
+    const sections = doc.value?.sections ?? {};
+    const holder = refHolder(doc.value.slug ?? doc.value.id);
+    for (const item of Array.isArray(sections.holding_knowledge) ? sections.holding_knowledge : []) {
+      if (!isObject(item) || typeof item.fact_id !== 'string') continue;
+      const factId = ensureFact(item.fact_id, item.fact_id);
+      ensureBelief(holder, factId, {
+        belief_state: 'knows',
+        chapter: item.learned_at_chapter,
+        confidence: item.confidence,
+      });
+    }
+    if (apply && sections.holding_knowledge !== undefined) {
+      delete sections.holding_knowledge;
+      writeJson(doc.file, doc.value);
+      created.removed.push({ at: `characters/${doc.name}`, fields: ['holding_knowledge'] });
+    }
+  }
+
+  return { book, applied: apply, ...created };
+}
+
+function formatText(result) {
+  const lines = [`knowledge-migrate ${result.book}${result.applied ? '（已套用）' : '（乾跑）'}`];
+  lines.push(`  事實 ${result.facts.length} 筆，belief 邊 ${result.beliefs.length} 條，跳過 ${result.skipped.length} 條`);
+  for (const item of result.facts) lines.push(`  fact ${item.fact_id} ${item.statement}`);
+  for (const item of result.beliefs) lines.push(`  belief ${item.holder_id} → ${item.fact_id} ${item.belief_state}`);
+  for (const item of result.skipped) lines.push(`  跳過 ${item.holder_id} → ${item.fact_id}：${item.reason}`);
+  for (const item of result.removed) lines.push(`  移除 ${item.at}：${item.fields.join('、')}`);
+  for (const item of result.errors) lines.push(`  錯誤 ${item.at}：${item.reason}`);
+  return lines.join('\n') + '\n';
+}
+
+function parseArgs(argv) {
+  const args = { book: null, apply: false, json: false, help: false };
+  for (let index = 0; index < argv.length; index += 1) {
+    const token = argv[index];
+    if (token === '--book' || token.startsWith('--book=')) {
+      args.book = token.includes('=') ? token.slice(token.indexOf('=') + 1) : argv[++index];
+    } else if (token === '--apply') args.apply = true;
+    else if (token === '--json') args.json = true;
+    else if (token === '-h' || token === '--help') args.help = true;
+    else throw new Error(`無法辨識的參數：${token}`);
+  }
+  return args;
+}
+
+function main(argv = process.argv.slice(2)) {
+  let args;
+  try {
+    args = parseArgs(argv);
+  } catch (error) {
+    process.stderr.write(`knowledge-migrate: ${error.message}\n`);
+    return 2;
+  }
+  if (args.help) {
+    process.stdout.write('usage: node knowledge_migrate.js --book <bookDir> [--apply] [--json]\n');
+    return 0;
+  }
+  if (!args.book) {
+    process.stderr.write('knowledge-migrate: 缺少 --book\n');
+    return 2;
+  }
+  let result;
+  try {
+    result = migrate(args.book, { apply: args.apply });
+  } catch (error) {
+    process.stderr.write(`knowledge-migrate: ${error.message}\n`);
+    return 1;
+  }
+  process.stdout.write(args.json ? `${JSON.stringify(result, null, 2)}\n` : formatText(result));
+  return 0;
+}
+
+if (require.main === module) {
+  process.exitCode = main();
+}
+
+module.exports = { migrate, formatText, main, parseArgs };

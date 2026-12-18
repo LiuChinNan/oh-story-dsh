@@ -51,6 +51,8 @@ Status: Implemented
 - `personal.secrets[]`：每一條純文字先建 `tracking-fact`（`statement` 等於原文、`truth: unknown`、`subject_id` 指向該角色），再建 `believes_true` 的 belief 邊。
 - 舊快照與舊個人狀態的這兩個欄位在讀取時忽略，不做相容層。
 
+可執行的遷移：`packages/oh-story/.../story-long-write/scripts/knowledge_migrate.js`（預設乾跑，`--apply` 才寫入並移除舊欄位）。它讀 `tracking/secret`、`tracking/personal`、`tracking/characters` 的舊欄位，建立缺少的 `tracking-fact` 與 `tracking-knowledge`，同一 `(holder, fact)` 不重複建邊，並可重複執行。
+
 ## Alternatives considered
 
 - 保留 holder 名單並讓 belief 引用它：那是第二份真相。
