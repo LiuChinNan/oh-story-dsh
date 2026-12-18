@@ -537,6 +537,14 @@
         "story-long-write",
         "story-review"
       ]
+    },
+    {
+      "file": "scripts/wordcount-project.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review"
+      ]
     }
   ]
 }
