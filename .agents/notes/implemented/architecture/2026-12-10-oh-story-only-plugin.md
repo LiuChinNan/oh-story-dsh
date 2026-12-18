@@ -35,6 +35,7 @@ Status: Implemented
 - `scripts/tests/holder-ref-identity.test.mjs` 的 unused-var（HEAD 遺留，`eslint . --max-warnings=0` 因此紅，`pnpm verify` 與 CI quality gate 一併變紅）已刪除該死常數；該檔三項測試在刪前後都過。
 - `target-registry-coverage.test.mjs` 在 HEAD 就是紅的：文件鏡像少了 `sequence` 這個 target kind、`world` 段落列了已不存在於 `KIND_SECTIONS` 的 `reveal`、`tracking-secret` 少了 `fact_id`／`notes`。以程式為準修文件後轉綠；`sequence` 在 `TARGET_KINDS` 但不在 `KIND_SECTIONS`，所以它只能整份文件提案（`section: null`），這是代碼現況，不是文件漏寫。
 - 同一條鏡像測試再加第三條斷言：`targets.js` 標成 `apply: "external"` 或 `tracking: true` 的 kind，必須全部出現在文件的「不支援物化」那一行。它點名的漏寫就是 `sequence`（場景落差是審查發現，accept 只記決定、不寫檔，見 `targets.js` 的註解與 `proposal-accept.js` 的 `external: true` 分支）；文件補上後通過，把 `sequence` 拿掉就又紅。
+- `scripts/tests/target-registry-paths.test.mjs` 是同一面鏡子的下半部：文件第七節把每個 kind 的輸出路徑寫成字面模式（`settings/characters/{id}.json`、`outline/volume-{NN}.json`），權威其實是 `targets.js` 每個 kind 的 `document()`／`path()`。該測試用 `resolveBookLayout()` 對一個暫定書根構造真實相對路徑（16 個 `apply` 解析為 `file` 的 kind；`tracking: true` 16 個、`apply: "external"` 6 個不在內，合計 38），再要求該節以目錄＋檔名模式覆蓋它（`{id}` 是一段路徑、`{NN}`／`{NNN}` 是數字）。它同时核对「文件形狀」條目：`{ schema_version, kind, id, sections }` 四欄都要在，且不得聲稱 `body`。red 抓到三條實際漏寫與一個虛構欄位：`.story/config.json`（`book.config`）、`outline/volume-03.md`（`plot-event` 走 `path()`）、`chapters/第003章.md`（`chapter`）沒有被該節覆蓋，而 `body` 在任何寫檔程式與 `document.schema.json` 都不存在（`materialize` 對整份候選直接報「提案必須指定段落，不能只改正文」）。文件以程式為準修正後轉綠，`target-registry-coverage.test.mjs` 三項仍綠。
 
 ## Verification
 
