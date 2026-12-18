@@ -40,7 +40,7 @@
       ],
       "properties": {
         "id": {
-          "type": "string",
+          "$ref": "oh-story/core/v1#/$defs/Identifier",
           "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "promise": {
@@ -306,8 +306,7 @@
       ],
       "properties": {
         "id": {
-          "type": "string",
-          "minLength": 1,
+          "$ref": "oh-story/core/v1#/$defs/Slug",
           "description": "這個觸發在同一個容器內的穩定 id，供插入、關閉與重播定位。"
         },
         "event_slug": {

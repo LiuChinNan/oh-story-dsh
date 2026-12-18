@@ -163,8 +163,7 @@
       ],
       "properties": {
         "id": {
-          "type": "string",
-          "minLength": 1,
+          "$ref": "oh-story/core/v1#/$defs/Slug",
           "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "question": {

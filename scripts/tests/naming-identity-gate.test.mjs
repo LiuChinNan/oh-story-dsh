@@ -144,4 +144,10 @@ const BARE_ID_SITES = [
   // 巢狀物件自己的 id。
   "sequence#$defs.Sequence.Scene.id",
   "storyboard#$defs.Storyboard.Scene.id",
+  // Scoped collection keys inside one parent document: readable Slugs, not global entities.
+  "character.module#$defs.Character.CueEntry.id",
+  "character.module#$defs.Character.SenseEntry.id",
+  "core#$defs.Question.id",
+  "narrative.module#$defs.Trigger.id",
+  "social.module#$defs.Norm.id",
 ];

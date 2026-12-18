@@ -373,8 +373,7 @@
       "description": "一條社會規範及其代價；派閥與世界共用同一個型別。",
       "properties": {
         "id": {
-          "type": "string",
-          "minLength": 1,
+          "$ref": "oh-story/core/v1#/$defs/Slug",
           "description": "規範的穩定 id。"
         },
         "statement": {

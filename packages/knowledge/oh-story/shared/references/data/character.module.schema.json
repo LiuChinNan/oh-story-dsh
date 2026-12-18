@@ -1131,8 +1131,7 @@
       ],
       "properties": {
         "id": {
-          "type": "string",
-          "minLength": 1,
+          "$ref": "oh-story/core/v1#/$defs/Slug",
           "description": "部位或刺激來源的 id，例如 neck。"
         },
         "level": {
@@ -1155,8 +1154,7 @@
       ],
       "properties": {
         "id": {
-          "type": "string",
-          "minLength": 1,
+          "$ref": "oh-story/core/v1#/$defs/Slug",
           "description": "線索的穩定 id，讓 knowledge 或 secret 可以指向它。"
         },
         "kind": {

@@ -438,8 +438,7 @@
       "description": "世界觀的一條事實，以及讀者目前的認知程度。",
       "properties": {
         "id": {
-          "type": "string",
-          "minLength": 1,
+          "$ref": "oh-story/core/v1#/$defs/Identifier",
           "description": "事實的穩定 id。"
         },
         "statement": {
