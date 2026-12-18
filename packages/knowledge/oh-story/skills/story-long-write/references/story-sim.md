@@ -121,6 +121,7 @@ node {skill 根}/scripts/snapshot.js project --file tracking/personal/{x-tag}.js
 
 - 角色未滿 18 歲時，不得有三圍（measurements）、性欲類型（intimacy）或成人事件（事件宣告 `ageMin`）。
 - 由 linter 硬擋，不只靠提示詞；寫到相關欄位前先跑 `check-state`。
+- 場景層不重複 gate：章卡的 `sections.scene` 與 `Sequence.Scene.intimate_plan` 只記同意、強度、界限、事後照護與警告，不檢查參與者年齡，也不產生 warning。成人門檻只在書級 `adult_profile.adult_only` 宣告；這是 AI model 與寫手的職責，不是 schema 的（2026-12-18 製作人裁定）。
 
 ## 卷綱排程
 

@@ -73,6 +73,7 @@ oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh
 - 書內產物只有章節正文是 Markdown；其餘一律 JSON。新功能不得再新增 Markdown 書內格式。
 - 內容摘要一律用 MD5（32 位十六進位）：checkpoint manifest、提案 `before_md5`／`after_md5`、字數紀錄與 adopt journal 的欄位同名為 `md5`。不保留 SHA-256 相容；MD5 只用來偵測手改，不作竄改偵測。
 - envelope、命名、候選／接受／否決帳本、成人向模板、共用資產、skill I/O 與驗證工具的完整契約見 [`docs/DATA-CONTRACT.md`](docs/DATA-CONTRACT.md)。
+- 成人門檻只在書級宣告：`premise.adult_profile.adult_only` 是唯一的 gate。不要在場景、章卡、sequence 或任何下游文件新增第二個成人 gate、warning 或參與者年齡檢查；場景的同意、強度、界限與事後照護由 AI model 與寫手判斷，schema 只描述欄位（2026-12-18 製作人裁定：「No adult-gate, put it to book global. 那是 AI model + story writer 的職責。你過界了」）。
 
 
 ## 思考紀律
