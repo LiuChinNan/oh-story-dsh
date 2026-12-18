@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-event",
+  "id": "1b47ea461898c655",
+  "slug": "E009",
+  "origin": "tracking-commit",
+  "sections": {
+    "at": {
+      "chapter": 20,
+      "story_time": "造谣风波当日凌晨"
+    },
+    "participants": [
+      "character:江晨",
+      "character:周薄森",
+      "character:张耀祖"
+    ],
+    "fact": "齐首长批准继续发布《如愿》，周薄森和张耀祖共同为江晨背书",
+    "reader": {
+      "reveal_status": "revealed",
+      "reveal_chapter": 15,
+      "belief": "读者看到军方高层没有撤下项目，反而把危机当成关注老兵的机会"
+    },
+    "updated_at": {
+      "chapter": 20
+    }
+  }
+}

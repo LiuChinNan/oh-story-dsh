@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-event",
+  "id": "3453ef48c291a6e5",
+  "slug": "E001",
+  "origin": "tracking-commit",
+  "sections": {
+    "at": {
+      "chapter": 1,
+      "story_time": "第一天"
+    },
+    "participants": [
+      "character:淺倉悠真",
+      "character:白山実咲"
+    ],
+    "fact": "兩人在校舍相遇",
+    "reader": {
+      "reveal_status": "revealed",
+      "reveal_chapter": 1,
+      "belief": "讀者看到相遇"
+    },
+    "updated_at": {
+      "chapter": 1
+    }
+  }
+}

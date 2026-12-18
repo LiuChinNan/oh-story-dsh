@@ -57,7 +57,6 @@ const DOCUMENTS = {
   "tracking-foreshadow": { file: "tracking/foreshadow.json", schema: "tracking-foreshadow.schema.json", id: "foreshadow" },
   "tracking-record": { file: "tracking/records/ch-001.json", schema: "tracking-record.schema.json", id: "1" },
   "tracking-character": { file: `tracking/characters/${mintXTag("characters.id", "林晚")}.json`, schema: "tracking-character.schema.json", id: mintXTag("characters.id", "林晚"), slug: "林晚" },
-  "tracking-timeline": { file: "tracking/timeline/作者真相.json", schema: "tracking-timeline.schema.json", id: "作者真相" },
 };
 
 describe("tracking structure", () => {
@@ -165,9 +164,9 @@ describe("tracking structure passes", () => {
     ].join("\n"));
     tracking.migrateTracking(book, { apply: true });
 
-    const targets = ["tracking-context:context", "tracking-foreshadow:foreshadow", "tracking-record:1", "tracking-timeline:作者真相"];
+    const targets = ["tracking-context:context", "tracking-foreshadow:foreshadow", "tracking-record:1"];
     // 遷移已經一次做完，這裡是冪等的 no-op。
-    assert.deepEqual(tracking.structureTracking(book, { targets, apply: true }).map((row) => row.action), ["unchanged", "unchanged", "unchanged", "unchanged"]);
+    assert.deepEqual(tracking.structureTracking(book, { targets, apply: true }).map((row) => row.action), ["unchanged", "unchanged", "unchanged"]);
 
     const context = JSON.parse(readFileSync(join(book, "tracking/context.json"), "utf8"));
     assert.equal(context.md_body, undefined);
@@ -195,18 +194,11 @@ describe("tracking structure passes", () => {
     assert.equal(record.sections.timeline_events.length, 1);
     assert.deepEqual(record.sections.constraints, ["戲台不能重建"]);
 
-    const timeline = JSON.parse(readFileSync(join(book, "tracking/timeline/作者真相.json"), "utf8"));
-    assert.equal(timeline.md_body, undefined);
-    assert.equal(timeline.sections.entries.E001.first_recorded_chapter, 3);
-    assert.equal(timeline.sections.entries.E001.reveal_chapter, 5);
-    assert.equal(timeline.sections.entries.E001.updated_chapter, 5);
-    assert.equal(timeline.sections.entries.E001.reveal_status, "已揭示");
 
     const files = {
       "tracking-context": { file: "tracking/context.json", schema: "tracking-context.schema.json" },
       "tracking-foreshadow": { file: "tracking/foreshadow.json", schema: "tracking-foreshadow.schema.json" },
       "tracking-record": { file: "tracking/records/ch-001.json", schema: "tracking-record.schema.json" },
-      "tracking-timeline": { file: "tracking/timeline/作者真相.json", schema: "tracking-timeline.schema.json" },
     };
     const core = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "core.schema.json"), "utf8"));
     const trackingDefs = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "tracking.schema.json"), "utf8"));
@@ -225,7 +217,7 @@ describe("tracking migrate", () => {
     for (const [rel, text] of Object.entries(SOURCES)) write(book, rel, text);
 
     const dry = tracking.migrateTracking(book);
-    assert.equal(dry.length, 5);
+    assert.equal(dry.length, 4);
     assert.ok(dry.every((row) => row.action === "create"));
     assert.equal(existsSync(join(book, "tracking/context.json")), false);
 

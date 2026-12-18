@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-event",
+  "id": "b826eff21d4f28aa",
+  "slug": "E005",
+  "origin": "tracking-commit",
+  "sections": {
+    "at": {
+      "chapter": 20,
+      "story_time": "实弹训练两天后"
+    },
+    "participants": [
+      "character:江晨",
+      "character:周薄森",
+      "character:张耀祖"
+    ],
+    "fact": "文工团高层否决专业重拍版，决定继续采用江晨手机拍摄的原版",
+    "reader": {
+      "reveal_status": "revealed",
+      "reveal_chapter": 10,
+      "belief": "读者已看到周薄森指出专业版缺了灵魂，张耀祖当场拍板用回原版"
+    },
+    "updated_at": {
+      "chapter": 20
+    }
+  }
+}

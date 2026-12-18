@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-event",
+  "id": "72de76b1f0ac379c",
+  "slug": "E013",
+  "origin": "tracking-commit",
+  "sections": {
+    "at": {
+      "chapter": 20,
+      "story_time": "第十章看片会后"
+    },
+    "participants": [
+      "character:江晨",
+      "character:钟嘉嘉"
+    ],
+    "fact": "军方培养江晨另有尚未公开的后续安排",
+    "reader": {
+      "reveal_status": "hidden",
+      "reveal_chapter": null,
+      "belief": "读者只知道钟嘉嘉说江晨只猜对了一半，不知道具体安排"
+    },
+    "updated_at": {
+      "chapter": 20
+    }
+  }
+}

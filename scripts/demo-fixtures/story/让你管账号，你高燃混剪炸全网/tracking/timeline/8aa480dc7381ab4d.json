@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-event",
+  "id": "8aa480dc7381ab4d",
+  "slug": "E002",
+  "origin": "tracking-commit",
+  "sections": {
+    "at": {
+      "chapter": 20,
+      "story_time": "报到后的第一个凌晨"
+    },
+    "participants": [
+      "character:江晨"
+    ],
+    "fact": "江晨完成《诸君，且听龙吟》剪辑并用新注册账号发布手机原版",
+    "reader": {
+      "reveal_status": "revealed",
+      "reveal_chapter": 2,
+      "belief": "读者看到江晨用训练场素材和《中国军魂》做出第一条军宣视频并发布"
+    },
+    "updated_at": {
+      "chapter": 20
+    }
+  }
+}

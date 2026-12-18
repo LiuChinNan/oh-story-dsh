@@ -104,11 +104,12 @@ function renderContext(state) {
 
 
 /** The JSON twin of one timeline event: its exact ledger values plus an address. */
-function renderEventDocument(identifier, event) {
+function renderEventDocument(identifier, event, identity = null) {
   return `${JSON.stringify({
     schema_version: 1,
     kind: 'tracking-event',
-    id: identifier,
+    id: identity?.id ?? identifier,
+    ...(identity === null ? {} : { slug: identity.slug }),
     origin: 'tracking-commit',
     sections: {
       at: { chapter: event.first_recorded_chapter, story_time: event.story_time },
@@ -328,7 +329,7 @@ function renderViews(state) {
     views[`foreshadow/${mintXTag('promises.id', identifier)}.json`] = renderPromiseDocument(identifier, row, { id: mintXTag('promises.id', identifier), slug: identifier });
   }
   for (const [identifier, event] of Object.entries(state.timeline)) {
-    views[`timeline/${identifier}.json`] = renderEventDocument(identifier, event);
+    views[`timeline/${mintXTag('timeline.id', identifier)}.json`] = renderEventDocument(identifier, event, { id: mintXTag('timeline.id', identifier), slug: identifier });
   }
   for (const [name, snapshot] of Object.entries(state.characters)) {
     views[`characters/${name}.md`] = renderSnapshot(name, snapshot, state.last_committed_chapter, revision);

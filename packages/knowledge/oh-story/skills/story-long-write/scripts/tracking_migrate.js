@@ -90,7 +90,6 @@ function matchView(relative) {
     return match ? { kind: 'tracking-record', id: String(Number(match[1] ?? match[2])) } : undefined;
   }
   if (parts.length === 3 && parts[1] === 'characters') return { kind: 'tracking-character', id: stem };
-  if (parts.length === 3 && parts[1] === 'timeline') return { kind: 'tracking-timeline', id: stem };
   return undefined;
 }
 

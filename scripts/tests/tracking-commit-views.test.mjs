@@ -138,7 +138,9 @@ describe("tracking commit views", () => {
         assert.deepEqual(jsonSchema.validate(promiseSchema, JSON.parse(text), promiseSchema, "$", viewRefs), [], id);
       }
       for (const id of Object.keys(state.timeline)) {
-        assert.deepEqual(jsonSchema.validate(eventSchema, JSON.parse(views[`timeline/${id}.json`]), eventSchema, "$", viewRefs), [], id);
+        const eventText = viewFor("timeline/", id);
+        assert.ok(eventText, id);
+        assert.deepEqual(jsonSchema.validate(eventSchema, JSON.parse(eventText), eventSchema, "$", viewRefs), [], id);
       }
 
       const reloaded = trackingCommit.loadState(book);

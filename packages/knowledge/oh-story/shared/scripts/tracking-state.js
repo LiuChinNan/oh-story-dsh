@@ -147,7 +147,11 @@ function overlayEntryFiles(project, document, { allowLegacy = false } = {}) {
     const entry = trusted(timelineDir, name, 'timeline/' + name);
     if (entry === null) continue;
     const sections = entry.sections;
-    const identifier = path.basename(name, '.json');
+    const stem = path.basename(name, '.json');
+    const identifier = typeof entry.slug === 'string' && entry.slug !== '' ? entry.slug : stem;
+    if (typeof entry.slug === 'string' && entry.slug !== '' && entry.id !== stem) {
+      throw new TrackingError(`timeline entry ${name} 的 id 與檔名不一致：${String(entry.id)}`);
+    }
     timeline[identifier] = {
       id: identifier,
       story_time: sections.at?.story_time ?? '',
