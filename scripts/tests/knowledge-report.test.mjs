@@ -299,6 +299,26 @@ describe("knowledge report", () => {
     assert.ok(report.reader.hidden.some((item) => item.fact_id === "world:校園:W2"));
   }));
 
+  it("reconciles a world fact that names its canonical fact", () => withBook(state({
+    world: {
+      校園: {
+        facts: [
+          { id: "W1", fact_id: "T001", statement: "主角得到劍", reveal_status: "已揭示", reveal_chapter: 1 },
+          { id: "W2", fact_id: "F999", statement: "不存在的指涉", reveal_status: "未揭示" }
+        ]
+      }
+    },
+  }), (book) => {
+    write(book, "tracking/facts/T001.json", JSON.stringify(factDocument({
+      fact_id: "T001", statement: "主角得到劍", truth: "true",
+      reader: { reveal_state: "hidden", reveal_chapter: null },
+    })) + "\n");
+    const { report } = reportOf(book, ["--chapter", "3"]);
+    assert.ok(report.conflicts.some((item) => item.kind === "reader_reveal_mismatch" && item.at === "world.T001 vs facts.T001"));
+    assert.ok(report.unresolved.some((item) => item.at === "world.校園.facts[1].fact_id"));
+    assert.ok(!report.facts.some((item) => item.fact_id.startsWith("world:")));
+  }));
+
   it("keeps malformed entries in unresolved instead of guessing", () => withBook(state({
     timeline: {
       T001: { objective_fact: "有劍", reveal_status: "已揭示", first_recorded_chapter: 1 },

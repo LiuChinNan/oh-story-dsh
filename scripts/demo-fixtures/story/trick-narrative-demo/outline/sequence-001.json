@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "kind": "sequence",
+  "id": "seq-001",
+  "plot_event_ref": "plot-event:E001",
+  "parts": [
+    {
+      "label": "封館",
+      "summary": "沙耶入住，千鶴說地下室只有一把鑰匙，館長的手杖靠在門邊。",
+      "chapter_ids": [1]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "seq-scene-001-1",
+      "chapter": 1,
+      "order": 1,
+      "summary": "千鶴交代鑰匙；沙耶看見手杖，聽說館長是左撇子。",
+      "beat_ids": ["beat-001"],
+      "viewpoint_id": "character:沙耶",
+      "place_slug": "mirror-room",
+      "shows_fact_ids": ["fact:F006", "fact:F007"],
+      "withholds_fact_ids": ["fact:F005"]
+    }
+  ],
+  "chapter_budget": 1,
+  "word_budget": 1200
+}

@@ -133,7 +133,15 @@ sequence-view 雙生館 第3章
 
 第 2 場的兩個落差就是詭計本身：讀者已經看到館長死了、遺體在鏡後，視角沙耶還沒有這兩條 belief。它不是錯誤，是 dramatic irony；投影只標出來，不替作者決定。
 
-投影的 gap 種類：`planned_but_not_revealed`（場景想給，但 `Fact.reader` 還沒揭露）、`shown_but_viewpoint_unaware`（讀者或場景知道，視角不知道）、`viewpoint_deceived`（視角相信的是相反版本）、`withheld_but_already_revealed`（場景想藏，但讀者已經看過）。
+投影的 gap 種類：`planned_but_not_revealed`（場景想給，但 `Fact.reader` 還沒揭露）、`shown_but_viewpoint_unaware`（讀者或場景知道，視角不知道）、`viewpoint_misled`（視角把假事實當真），`viewpoint_denies_truth`（視角否定真事實）、`withheld_but_already_revealed`（場景想藏，但讀者已經看過）。
+
+三章的落差連起來就是詭計弧：
+
+```text
+第1章：viewpoint_misled F006（千鶴說只有一把鑰匙，沙耶相信）
+第2章：viewpoint_misled F003（沙耶相信現身的是館長）
+第3章：shown_but_viewpoint_unaware F001、F004（讀者已看到死亡與遺體，沙耶還沒有 belief）
+```
 
 已知限制：投影以章為單位，同一章內的事件順序無法分辨；若同一章先藏後給，會出現 `withheld_but_already_revealed` 的假陽性。
 

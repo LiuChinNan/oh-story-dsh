@@ -97,6 +97,7 @@ function buildReport(state, chapter, sources = {}, typed = {}) {
   if (state.world !== undefined && !isObject(state.world)) {
     unresolved.push({ at: 'world', reason: '不是物件', raw: textOf(state.world) });
   }
+  const worldLinks = [];
   for (const [topic, raw] of Object.entries(world)) {
     if (!isObject(raw)) {
       unresolved.push({ at: `world.${topic}`, reason: '不是物件', raw: textOf(raw) });
@@ -114,6 +115,17 @@ function buildReport(state, chapter, sources = {}, typed = {}) {
       const statement = typeof fact.statement === 'string' ? fact.statement.trim() : '';
       if (!statement) {
         unresolved.push({ at: where + '.statement', reason: '不是文字或為空', raw: textOf(fact.statement ?? '') });
+      }
+      // A world fact that names its canonical Fact is reconciled with it,
+      // not projected as a second row with its own reader state.
+      if (typeof fact.fact_id === 'string' && fact.fact_id) {
+        worldLinks.push({
+          fact_id: fact.fact_id,
+          at: where + '.fact_id',
+          revealed_at: isInt(fact.reveal_chapter) ? fact.reveal_chapter : null,
+          reveal_status: typeof fact.reveal_status === 'string' ? fact.reveal_status : null,
+        });
+        return;
       }
       rows.push({
         fact_id: `world:${topic}:${typeof fact.id === 'string' && fact.id ? fact.id : index}`,
@@ -286,6 +298,21 @@ function buildReport(state, chapter, sources = {}, typed = {}) {
         kind: 'timeline_character_without_belief',
         at: `timeline.${row.fact_id}.characters`,
         detail: `${holder} 出現在事件，但沒有對應的 belief 邊`,
+      });
+    }
+  }
+  for (const link of worldLinks) {
+    const catalog = catalogById.get(link.fact_id);
+    if (!catalog) {
+      unresolved.push({ at: link.at, reason: `指向不存在的事實 ${link.fact_id}`, raw: link.fact_id });
+      continue;
+    }
+    const worldKnown = link.revealed_at !== null ? link.revealed_at <= chapter : link.reveal_status === '已揭示';
+    if (worldKnown !== catalog.readerKnown) {
+      conflicts.push({
+        kind: 'reader_reveal_mismatch',
+        at: `world.${link.fact_id} vs facts.${link.fact_id}`,
+        detail: `world 說${worldKnown ? '已' : '未'}揭示，fact 說${catalog.readerKnown ? '已' : '未'}揭示`,
       });
     }
   }

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "kind": "sequence",
+  "id": "seq-002",
+  "plot_event_ref": "plot-event:E002",
+  "parts": [
+    {
+      "label": "來客",
+      "summary": "「館長」在第三天夜現身，沙耶看見他用右手拿手杖。",
+      "chapter_ids": [2]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "seq-scene-002-1",
+      "chapter": 2,
+      "order": 1,
+      "summary": "來客站在玄關鏡前；沙耶相信那是館長。",
+      "beat_ids": ["beat-002"],
+      "viewpoint_id": "character:沙耶",
+      "place_slug": "mirror-room",
+      "shows_fact_ids": ["fact:F003", "fact:F008"],
+      "withholds_fact_ids": ["fact:F002"]
+    }
+  ],
+  "chapter_budget": 1,
+  "word_budget": 1200
+}

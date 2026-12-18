@@ -441,6 +441,10 @@
           "$ref": "oh-story/core/v1#/$defs/Identifier",
           "description": "事實的穩定 id。"
         },
+        "fact_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "指向真相層 Fact 的邏輯身分（fact:<id>）；有它時，讀者揭露以 Fact 為準，這條只留世界觀的在地說法。"
+        },
         "statement": {
           "type": "string",
           "minLength": 1,

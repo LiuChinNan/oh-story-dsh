@@ -205,8 +205,10 @@ function buildView({ state, facts, beliefs, scenes, chapter }) {
       if (!entry.reader_revealed) row.gaps.push({ kind: 'planned_but_not_revealed', fact_id: factId });
       if (!belief || !AWARE.has(belief.belief_state)) {
         row.gaps.push({ kind: 'shown_but_viewpoint_unaware', fact_id: factId });
-      } else if (belief.belief_state === 'believes_false') {
-        row.gaps.push({ kind: 'viewpoint_deceived', fact_id: factId });
+      } else if (entry.truth === 'false' && ['knows', 'believes_true', 'partial'].includes(belief.belief_state)) {
+        row.gaps.push({ kind: 'viewpoint_misled', fact_id: factId });
+      } else if (entry.truth === 'true' && belief.belief_state === 'believes_false') {
+        row.gaps.push({ kind: 'viewpoint_denies_truth', fact_id: factId });
       }
     }
     for (const factId of factIdsOf(scene.withholds_fact_ids)) {

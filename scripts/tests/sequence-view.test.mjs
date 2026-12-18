@@ -49,6 +49,13 @@ describe("sequence view", () => {
     assert.deepEqual(third.gaps, []);
   });
 
+  it("marks the viewpoint as misled when a shown fact is false", () => {
+    const first = run(DEMO, 1);
+    assert.deepEqual(first.scenes[0].gaps.map((gap) => `${gap.kind}:${gap.fact_id}`), ["viewpoint_misled:F006"]);
+    const second = run(DEMO, 2);
+    assert.deepEqual(second.scenes[0].gaps.map((gap) => `${gap.kind}:${gap.fact_id}`), ["viewpoint_misled:F003"]);
+  });
+
   it("reports plan and tracking disagreements without guessing", () => {
     const book = mkdtempSync(join(tmpdir(), "sequence-view-"));
     try {
@@ -74,7 +81,7 @@ describe("sequence view", () => {
       assert.deepEqual(view.scenes.map((scene) => scene.scene_id), ["s1", "s3"]);
       const gaps = view.scenes[0].gaps.map((gap) => gap.kind);
       assert.ok(gaps.includes("planned_but_not_revealed"));
-      assert.ok(gaps.includes("viewpoint_deceived"));
+      assert.ok(gaps.includes("viewpoint_denies_truth"));
       assert.ok(gaps.includes("withheld_but_already_revealed"));
       assert.ok(view.unresolved.some((item) => item.reason.includes("F999")));
     } finally {

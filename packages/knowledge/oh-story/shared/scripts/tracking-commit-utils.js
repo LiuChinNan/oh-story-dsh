@@ -86,7 +86,7 @@ const FACTION_SECTION_KEYS = new Set([
 
 const WORLD_SECTION_KEYS = new Set(['facts', 'institutions', 'places', 'costs', 'open_threads', 'header', 'notes']);
 
-const FACT_KEYS = new Set(['id', 'statement', 'reveal_status', 'reveal_chapter']);
+const FACT_KEYS = new Set(['id', 'fact_id', 'statement', 'reveal_status', 'reveal_chapter']);
 
 const NOTES_KEYS = new Set(['text']);
 
