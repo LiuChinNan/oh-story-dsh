@@ -37,22 +37,6 @@ describe("holder references use one Ref form", () => {
     assert.equal(errors.length, 1);
     assert.match(errors[0], /holder_ids/);
   });
-
-  it("accepts a Ref in Character.HoldingSecret.hidden_from_ids", () => {
-    assert.deepEqual(check(CHARACTER.$defs, "Character.HoldingSecret", {
-      fact_id: "F001",
-      hidden_from_ids: ["character:aya"],
-    }), []);
-  });
-
-  it("rejects a bare x-tag in Character.HoldingSecret.hidden_from_ids", () => {
-    const errors = check(CHARACTER.$defs, "Character.HoldingSecret", {
-      fact_id: "F001",
-      hidden_from_ids: ["0123456789abcdef"],
-    });
-    assert.equal(errors.length, 1);
-    assert.match(errors[0], /hidden_from_ids/);
-  });
 });
 
 describe("knowledge report names participants apart from knowers", () => {

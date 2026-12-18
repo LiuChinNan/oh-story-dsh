@@ -155,15 +155,6 @@ describe("snapshot projection: the sections", () => {
     assert.match(edges[1].value.id, /^rel-\d{4}$/u);
   });
 
-  it("wraps a plain secret into Character.HoldingSecret.fact_id", () => {
-    const document = snapshot.projectCharacterSnapshot(fullState(), { volume: 1, chapter: 12 });
-    const secrets = entriesOf(document, "Character.HoldingSecret");
-    assert.deepEqual(secrets.map((item) => item.value.fact_id), ["她從未簽下那份調令", "錄音檔其實是她拍的"]);
-    // State 的 secrets 是字串，而那個 class 的必填欄位就是 fact_id：值放到那裡，不另造文字。
-    const character = jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data"))["oh-story/module/character/v1"];
-    assert.deepEqual(character.$defs["Character.HoldingSecret"].required, ["fact_id"]);
-  });
-
   it("emits the single-object sections exactly once, verbatim", () => {
     const state = fullState();
     const document = snapshot.projectCharacterSnapshot(state, { volume: 1, chapter: 12 });
@@ -212,7 +203,7 @@ describe("snapshot projection: the sections", () => {
     const document = snapshot.projectCharacterSnapshot(state, { volume: 1, chapter: 4 });
     assert.deepEqual(classNames(document), ["Character.HistoryEntry", "Character.State"]);
     // 沒有 body／sexual／abilities 時也不該出現那三條。
-    for (const absent of ["Character.Body", "Character.Sexual", "Abilities", "Character.StaticTrait", "Character.DynamicTrait", "Relation.Edge", "Character.HoldingSecret", "Character.Wish"]) {
+    for (const absent of ["Character.Body", "Character.Sexual", "Abilities", "Character.StaticTrait", "Character.DynamicTrait", "Relation.Edge", "Character.Wish"]) {
       assert.deepEqual(entriesOf(document, absent), [], absent);
     }
     assert.deepEqual(validateSnapshot(document), []);
@@ -233,7 +224,6 @@ describe("snapshot projection: the whole document is a legal Snapshot", () => {
       "Relation.Edge", "Relation.Edge",
       "Character.HistoryEntry", "Character.HistoryEntry",
       "Character.Wish",
-      "Character.HoldingSecret", "Character.HoldingSecret",
       "Abilities", "Character.Body", "Character.Sexual",
       "Character.State",
     ]);
@@ -316,11 +306,9 @@ describe("snapshot projection: bad input is refused, not guessed", () => {
     assert.throws(() => snapshot.projectCharacterSnapshot(state, { volume: 1, revision: 1.5 }), TypeError);
   });
 
-  it("names the place of a relation or secret it cannot project", () => {
+  it("names the place of a relation or history it cannot project", () => {
     const noTarget = { ...minimalState(), through_chapter: 4, relations: [{ attitude: 10 }] };
     assert.throws(() => snapshot.projectCharacterSnapshot(noTarget, { volume: 1 }), /state\.relations\[0\]/u);
-    const badSecret = { ...minimalState(), through_chapter: 4, secrets: [7] };
-    assert.throws(() => snapshot.projectCharacterSnapshot(badSecret, { volume: 1 }), /state\.secrets\[0\]/u);
     const badHistory = { ...minimalState(), through_chapter: 4, history: ["第三章"] };
     assert.throws(() => snapshot.projectCharacterSnapshot(badHistory, { volume: 1 }), /state\.history\[0\]/u);
   });

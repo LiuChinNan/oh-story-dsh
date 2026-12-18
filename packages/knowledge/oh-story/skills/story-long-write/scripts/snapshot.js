@@ -17,20 +17,17 @@
  *   relations[]       -> Relation.Edge           （需要補形狀，見下）
  *   history[]         -> Character.HistoryEntry  （逐字）
  *   wishes[]          -> Character.Wish          （逐字）
- *   secrets[]         -> Character.HoldingSecret （需要補形狀，見下）
  *   abilities         -> Abilities               （一條，逐字）
  *   body              -> Character.Body          （一條，逐字）
  *   sexual            -> Character.Sexual        （一條，逐字）
  *   純量段落           -> Character.State         （合成一條，只放有值的鍵）
  *
  * Three sections carry a narrower shape than the class their entry names, and those
- * three are the only places this projection adds a key:
+ * two are the only places this projection adds a key:
  *   - `relations[]` stores only the other end (`target_character_slug`). A
  *     `Relation.Edge` needs both ends and an id, so the edge gets
  *     `from = character:<這份狀態的 id>`, `to = character:<target_character_id>`
  *     and an `id` derived from its position in the list (`rel-0001`). 其餘鍵逐字保留。
- *   - `secrets[]` are plain strings, while `Character.HoldingSecret` is an object whose
- *     required key is `fact_id`, so the string becomes `fact_id`.
  *   - `history[]` is copied verbatim on purpose: core's `Character.HistoryEntry` names
  *     the event `event_id`, while a State history entry records `event_slug`. Keeping
  *     the source key is the honest choice; renaming it would claim a different id type.
@@ -104,7 +101,6 @@ const CLASS_NAMES = {  staticTrait: 'Character.StaticTrait',
   relation: 'Relation.Edge',
   history: 'Character.HistoryEntry',
   wish: 'Character.Wish',
-  secret: 'Character.HoldingSecret',
   abilities: 'Abilities',
   body: 'Character.Body',
   sexual: 'Character.Sexual',
@@ -132,7 +128,6 @@ const LIST_SECTIONS = [
   ['relations', CLASS_NAMES.relation],
   ['history', CLASS_NAMES.history],
   ['wishes', CLASS_NAMES.wish],
-  ['secrets', CLASS_NAMES.secret],
 ]
 /** State 裡是單一物件的段落，各產生一條。 */
 const OBJECT_SECTIONS = [
@@ -223,14 +218,6 @@ function edgeOf(subjectId, relation, index) {
   return edge
 }
 
-/** State 的 secrets 是字串；Character.HoldingSecret 要的是物件，必填欄位就是 fact_id。 */
-function secretOf(secret, index) {
-  const where = 'state.secrets[' + String(index) + ']'
-  if (typeof secret === 'string' && secret !== '') return { fact_id: secret }
-  if (isPlainObject(secret) && typeof secret.fact_id === 'string' && secret.fact_id !== '') return secret
-  throw new TypeError(where + ' 必須是一段秘密文字，或已經帶 fact_id 的物件，收到：' + describe(secret))
-}
-
 function objectSection(value, section) {
   if (value === undefined || value === null) return null
   return requirePlainObject(value, 'state.' + section)
@@ -269,10 +256,6 @@ function projectCharacterSnapshot(state, options = {}) {
       const where = 'state.' + section + '[' + String(index) + ']'
       if (section === 'relations') {
         entries.push(entry(className, edgeOf(id, item, index)))
-        return
-      }
-      if (section === 'secrets') {
-        entries.push(entry(className, secretOf(item, index)))
         return
       }
       // 這些段落的每一筆本來就是那個 class 的形狀，逐字放進去。

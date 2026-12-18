@@ -29,6 +29,18 @@ Status: Implemented
 - `characters_at_chapter` 對每個相關角色建立 `learned_from: assumed`、`learned_at.chapter` 等於該章、`belief_state: knows` 的 belief 邊。
 - `method` 併入對應的 `Reveal.method` 或 belief 的 `evidence_refs`。
 
+## 追加：Character.HoldingSecret 刪除
+
+角色快照的 `Character.HoldingSecret`（`fact_id`、`stakes`、`hidden_from_ids`）與 `tracking-secret` 是同一件事的兩份表示。已從 `character.module.schema.json` 刪除，`snapshot.js` 不再把 State 的 `secrets[]` 投影成它。
+
+一次性遷移：
+
+- `state.secrets[]` 的每一條：若它是純文字，先建一條 `tracking-fact`（`statement` 等於該文字、`truth: unknown`、`subject_id` 指向該角色），再建 `belief_state: believes_true`、`learned_from: assumed` 的 belief 邊。
+- `hidden_from_ids` 不建邊；沒有邊就是 unaware，已有 `believes_false` 則保留。
+- 快照不再輸出這個 class；舊快照在讀取時忽略該段，不做相容層。
+
+剩下尚未刪除的重複：`Character.HoldingKnowledge` 與 `personal.secrets`。
+
 ## Alternatives considered
 
 - 保留 holder 名單並讓 belief 引用它：那是第二份真相。

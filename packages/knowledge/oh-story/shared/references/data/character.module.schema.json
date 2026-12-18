@@ -670,33 +670,6 @@
         }
       }
     },
-    "Character.HoldingSecret": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "fact_id"
-      ],
-      "description": "角色握有、且對某些人隱瞞的事。",
-      "properties": {
-        "fact_id": {
-          "type": "string",
-          "minLength": 1,
-          "description": "事實 id。"
-        },
-        "stakes": {
-          "type": "string",
-          "minLength": 1,
-          "description": "曝光會失去什麼。"
-        },
-        "hidden_from_ids": {
-          "type": "array",
-          "items": {
-            "$ref": "oh-story/core/v1#/$defs/Ref"
-          },
-          "description": "被隱瞞對象的邏輯身分，例如 character:<id> 或 faction:<id>。"
-        }
-      }
-    },
     "Character.HoldingItem": {
       "type": "object",
       "additionalProperties": false,
@@ -1010,13 +983,6 @@
             "$ref": "oh-story/module/character/v1#/$defs/Character.HoldingKnowledge"
           },
           "description": "知道的事。"
-        },
-        "holding_secret": {
-          "type": "array",
-          "items": {
-            "$ref": "oh-story/module/character/v1#/$defs/Character.HoldingSecret"
-          },
-          "description": "握有的秘密。"
         },
         "holding_items": {
           "type": "array",
