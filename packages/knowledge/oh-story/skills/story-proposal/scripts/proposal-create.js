@@ -25,6 +25,7 @@ const NODES = {
   'opening.settings': ['character', 'faction', 'world'],
   'opening.rules': ['rules.project'],
   'volume.chapter-outlines': ['chapter-card'],
+  'volume.sequence-plan': ['sequence'],
   'volume.chapter.write': ['chapter'],
   'volume.chapter.deslop': ['chapter'],
   'volume.chapter.review': ['chapter'],

@@ -145,7 +145,13 @@ sequence-view 雙生館 第3章
 
 已知限制：投影以章為單位，同一章內的事件順序無法分辨；若同一章先藏後給，會出現 `withheld_but_already_revealed` 的假陽性。
 
-`--json` 另外輸出 `review_items`：每一條 gap 有穩定 `item_id`（場景、種類、事實）、`severity`（`error` 是計畫與追蹤矛盾、`warning` 是需確認、`info` 是可能故意的詭計或反諷）、`suggested_action` 與 `item_status: suggested`。它們目前只是建議，還沒有接進提案的 accept／reject。
+`--json` 另外輸出 `review_items`：每一條 gap 有穩定 `item_id`（場景、種類、事實）、`severity`（`error` 是計畫與追蹤矛盾、`warning` 是需確認、`info` 是可能故意的詭計或反諷）、`suggested_action` 與 `item_status: suggested`。`--proposal` 把尚未決定的 gap 轉成提案輸入，交給 `proposal.js create`，之後用 `proposal.js accept`／`reject` 決定；已接受或已否決的 gap 不會再被提出。
+
+```text
+node packages/knowledge/oh-story/skills/story-long-write/scripts/sequence_view.js --book <書目錄> --chapter 2 --proposal > /tmp/proposal-input.json
+node packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js create --book <書目錄> --input /tmp/proposal-input.json
+node packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js reject --book <書目錄> --id <提案 id> --reason "故意的詭計"
+```
 
 ## 這份 fixture 證明模型能表達什麼
 

@@ -244,6 +244,7 @@ function buildView({ state, facts, beliefs, scenes, chapter }) {
         kind: gap.kind,
         fact_id: gap.fact_id,
         scene_id: scene.scene_id,
+        sequence_id: scene.sequence_id,
         severity: REVIEW_SEVERITY[gap.kind] ?? 'info',
         suggested_action: REVIEW_ACTIONS[gap.kind] ?? '檢視這條落差',
         item_status: 'suggested',
@@ -279,8 +280,59 @@ function formatText(view) {
   return `${lines.join('\n')}\n`;
 }
 
+/** Item ids already decided in the proposal ledger, accepted or rejected. */
+function decidedGapIds(book) {
+  const decided = new Set();
+  for (const status of ['accepted', 'rejected']) {
+    const dir = path.join(book, '.story', 'proposals', status);
+    let names;
+    try {
+      names = fs.readdirSync(dir).filter((name) => name.endsWith('.json'));
+    } catch {
+      continue;
+    }
+    for (const name of names) {
+      let record;
+      try {
+        record = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+      } catch {
+        continue;
+      }
+      for (const item of Array.isArray(record.items) ? record.items : []) {
+        if (item && typeof item.item_id === 'string' && item.item_status !== 'pending') decided.add(item.item_id);
+      }
+    }
+  }
+  return decided;
+}
+
+/** Proposal input that turns undecided scene gaps into findings for accept/reject. */
+function proposalInput(view, book) {
+  const decided = decidedGapIds(book);
+  const items = view.review_items
+    .filter((review) => !decided.has(String(review.item_id).replace(/[^A-Za-z0-9._-]/g, '-')))
+    .map((review) => {
+      const sequence = /(\d+)$/.exec(String(review.sequence_id ?? ''));
+      return {
+        item_id: String(review.item_id).replace(/[^A-Za-z0-9._-]/g, '-'),
+        target: `sequence:${sequence ? sequence[1] : view.chapter}`,
+        op: 'append',
+        item_type: 'finding',
+        after: {
+          gap_id: review.item_id,
+          kind: review.kind,
+          fact_id: review.fact_id,
+          scene_id: review.scene_id,
+          severity: review.severity,
+          suggested_action: review.suggested_action,
+        },
+      };
+    });
+  return { node: 'volume.sequence-plan', items };
+}
+
 function parseArgs(argv) {
-  const args = { book: null, chapter: undefined, json: false, help: false };
+  const args = { book: null, chapter: undefined, json: false, proposal: false, help: false };
   for (let index = 0; index < argv.length; index += 1) {
     const token = argv[index];
     const readValue = () => {
@@ -295,6 +347,7 @@ function parseArgs(argv) {
       if (!/^\d+$/.test(raw)) throw new Error(`--chapter 需要非負整數：${raw}`);
       args.chapter = Number(raw);
     } else if (token === '--json') args.json = true;
+    else if (token === '--proposal') args.proposal = true;
     else if (token === '-h' || token === '--help') args.help = true;
     else throw new Error(`無法辨識的參數：${token}`);
   }
@@ -354,6 +407,11 @@ function main(argv = process.argv.slice(2)) {
     process.stderr.write(`sequence-view: ${error.message}\n`);
     return 1;
   }
+  if (args.proposal) {
+    const input = proposalInput(view, args.book);
+    if (input.items.length) process.stdout.write(`${JSON.stringify(input, null, 2)}\n`);
+    return 0;
+  }
   process.stdout.write(args.json ? `${JSON.stringify(view, null, 2)}\n` : formatText(view));
   return 0;
 }
@@ -362,4 +420,4 @@ if (require.main === module) {
   process.exitCode = main();
 }
 
-module.exports = { SCHEMA_NAME, buildView, formatText, main, parseArgs, projectBook };
+module.exports = { SCHEMA_NAME, buildView, formatText, main, parseArgs, projectBook, proposalInput };
