@@ -30,6 +30,7 @@ const { mintXTag } = require('./x-tag.js');
 const fsSafe = require('./fs-safe.js');
 const jsonSchema = require('./json-schema.js');
 const layoutModule = require('./layout.js');
+const { BibleError, UsageError, isDir, isFile, isObject, requireBook, unquote, aliasList } = require('./bible-utils.js');
 
 const BIBLE_SCHEMA = 'story-bible/v1';
 const INDEX_FILE = '_index.json';
@@ -49,62 +50,6 @@ const GROUPS = [
 // Only suffixes that name a place at a bigger scale; not 走廊/要塞, which can be different places.
 const LOOSE_SUFFIXES = ['星系', '星域', '星區', '市', '家'];
 const PUNCT_RE = /[\s・·•\-—－_()（）「」『』＝]/gu;
-const ALIAS_SPLIT_RE = /[、,，/／]/u;
-
-class BibleError extends Error {
-  constructor(message) {
-    super(message);
-    this.name = 'BibleError';
-  }
-}
-
-class UsageError extends BibleError {
-  constructor(message) {
-    super(message);
-    this.name = 'UsageError';
-  }
-}
-
-function isDir(target) {
-  try {
-    return fs.statSync(target).isDirectory();
-  } catch {
-    return false;
-  }
-}
-
-function isFile(target) {
-  try {
-    return fs.statSync(target).isFile();
-  } catch {
-    return false;
-  }
-}
-
-function isObject(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function requireBook(book) {
-  if (typeof book !== 'string' || !book.trim()) throw new UsageError('缺少 --book');
-  const root = path.resolve(book);
-  if (!isDir(root)) throw new BibleError('書目錄不存在：' + root);
-  return root;
-}
-
-function unquote(value) {
-  const text = String(value).trim();
-  if (text.length >= 2 && ((text.startsWith('"') && text.endsWith('"')) || (text.startsWith("'") && text.endsWith("'")))) {
-    return text.slice(1, -1);
-  }
-  return text;
-}
-
-function aliasList(value) {
-  if (Array.isArray(value)) return value.map((item) => unquote(item)).filter(Boolean);
-  if (typeof value !== 'string') return [];
-  return value.split(ALIAS_SPLIT_RE).map((item) => unquote(item)).filter(Boolean);
-}
 
 /** A deliberately small YAML subset: `key: value`, inline arrays, quoted strings. */
 function parseFrontmatter(text) {
