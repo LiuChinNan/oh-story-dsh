@@ -179,6 +179,69 @@ function migrate(book, { apply = false } = {}) {
     }
   }
 
+  let state = {};
+  try {
+    state = JSON.parse(fs.readFileSync(path.join(tracking, '_tracking-state.json'), 'utf8'));
+  } catch {
+    state = {};
+  }
+
+  // Retired World.RevealTiming: reader_at_chapter -> Fact.reader,
+  // characters_at_chapter -> one belief per active character, method -> reader.method.
+  for (const entry of readDir(path.join(layout.root, 'settings', 'world'))) {
+    if (entry.error) { created.errors.push({ at: `settings/world/${entry.name}`, reason: entry.error }); continue; }
+    const sections = entry.value?.sections ?? {};
+    const reveal = isObject(sections.reveal) ? sections.reveal : null;
+    if (!reveal) continue;
+    const factId = ensureFact(null, typeof sections.logline === 'string' ? sections.logline : `世界觀 ${entry.value.id} 的揭示`);
+    const reader = { reveal_state: Number.isInteger(reveal.reader_at_chapter) ? 'revealed' : 'hidden' };
+    if (Number.isInteger(reveal.reader_at_chapter)) reader.reveal_chapter = reveal.reader_at_chapter;
+    if (typeof reveal.method === 'string') reader.method = reveal.method;
+    const fact = facts.get(factId);
+    fact.sections.reader = { ...(fact.sections.reader ?? {}), ...reader };
+    if (apply) writeJson(path.join(tracking, 'facts', `${factId}.json`), fact);
+    if (Number.isInteger(reveal.characters_at_chapter)) {
+      for (const name of Array.isArray(state.context?.active_character_names) ? state.context.active_character_names : []) {
+        ensureBelief(refHolder(name), factId, { belief_state: 'knows', chapter: reveal.characters_at_chapter });
+      }
+    }
+    if (apply) {
+      delete sections.reveal;
+      writeJson(entry.file, entry.value);
+      created.removed.push({ at: `settings/world/${entry.name}`, fields: ['reveal'] });
+    }
+  }
+
+  // Retired Character.HoldingSecret entries in volume-boundary snapshots.
+  for (const doc of readDir(path.join(tracking, 'snapshots'))) {
+    if (doc.error) { created.errors.push({ at: `snapshots/${doc.name}`, reason: doc.error }); continue; }
+    const entries = Array.isArray(doc.value?.entries) ? doc.value.entries : Array.isArray(doc.value) ? doc.value : [];
+    let changed = false;
+    const kept = entries.filter((entry) => {
+      if (entry?.class_name !== 'Character.HoldingSecret') return true;
+      const factId = entry.value?.fact_id;
+      const holder = entry.value?.holder_id ?? doc.value?.character_id ?? doc.value?.subject_id;
+      if (typeof factId !== 'string' || !factId) {
+        created.errors.push({ at: `snapshots/${doc.name}`, reason: 'HoldingSecret 缺 fact_id' });
+        return true;
+      }
+      if (!holder) {
+        created.errors.push({ at: `snapshots/${doc.name}`, reason: `HoldingSecret ${factId} 沒有持有者，不猜` });
+        return true;
+      }
+      ensureFact(factId, factId);
+      ensureBelief(refHolder(holder), factId, { belief_state: 'believes_true' });
+      changed = true;
+      return false;
+    });
+    if (apply && changed) {
+      if (Array.isArray(doc.value?.entries)) doc.value.entries = kept;
+      else doc.value = kept;
+      writeJson(doc.file, doc.value);
+      created.removed.push({ at: `snapshots/${doc.name}`, fields: ['Character.HoldingSecret'] });
+    }
+  }
+
   return { book, applied: apply, ...created };
 }
 
