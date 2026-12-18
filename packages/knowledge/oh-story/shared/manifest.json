@@ -512,6 +512,15 @@
         "story-review",
         "story-short-write"
       ]
+    },
+    {
+      "file": "scripts/book-lint-rules-x.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review",
+        "story-short-write"
+      ]
     }
   ]
 }
