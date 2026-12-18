@@ -19,6 +19,16 @@ Status: Implemented
 
 `Character.HoldingSecret.hidden_from_ids` 尚未刪除；它現在是 `Ref`，但仍是同一關係的第二份表示，下一步再處理。
 
+## 追加：world.reveal 也刪除
+
+`world.sections.reveal`（`World.RevealTiming`：`reader_at_chapter`、`characters_at_chapter`、`method`）是同一組揭露的第三份表示。已從 `world.schema.json` 刪除，連 `$defs.World.RevealTiming` 一起。
+
+一次性遷移：
+
+- `reader_at_chapter` 併入該世界設定對應事實的 `Fact.reader`（沒有事實就先建一條 `tracking-fact`，`subject_id` 指向世界實體）。
+- `characters_at_chapter` 對每個相關角色建立 `learned_from: assumed`、`learned_at.chapter` 等於該章、`belief_state: knows` 的 belief 邊。
+- `method` 併入對應的 `Reveal.method` 或 belief 的 `evidence_refs`。
+
 ## Alternatives considered
 
 - 保留 holder 名單並讓 belief 引用它：那是第二份真相。

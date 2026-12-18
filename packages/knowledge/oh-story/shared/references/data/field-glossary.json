@@ -181,9 +181,6 @@
     "characters": {
       "zh": "一組角色或參與者，用在事件、場景或關係的兩端。"
     },
-    "characters_at_chapter": {
-      "zh": "角色得知某件事的章，與讀者的 reveal 分開記。"
-    },
     "characters_min": {
       "zh": "一個場景或條件最少要有幾個角色才成立。"
     },
@@ -857,9 +854,6 @@
     },
     "reader": {
       "zh": "讀者目前知道或相信的事，與角色的 knowledge 分開。"
-    },
-    "reader_at_chapter": {
-      "zh": "讀者得知某件事的章，用來控制揭露先後。"
     },
     "reader_belief": {
       "zh": "讀者截至目前的認知，可以是不完整或錯誤的。"

@@ -42,10 +42,6 @@
           "$ref": "#/$defs/World.Cost",
           "description": "使用某個手段要付的代價，常由不是得利者的人承擔。"
         },
-        "reveal": {
-          "$ref": "#/$defs/World.RevealTiming",
-          "description": "揭示：誰在什麼時候知道，以及用什麼方式知道。"
-        },
         "dramatic_role": {
           "$ref": "#/$defs/World.DramaticRole",
           "description": "這個設定在戲裡實際做什麼，而不是它設定上有多酷。"
@@ -152,26 +148,6 @@
         "limit": {
           "type": "string",
           "description": "不能超過的上限，是硬界線而不是建議。"
-        }
-      }
-    },
-    "World.RevealTiming": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "reader_at_chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "讀者得知某件事的章，用來控制揭露先後。"
-        },
-        "characters_at_chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "角色得知某件事的章，與讀者的 reveal 分開記。"
-        },
-        "method": {
-          "type": "string",
-          "description": "達成某個效果所用的方法，與效果分開記。"
         }
       }
     },

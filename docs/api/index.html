@@ -799,7 +799,7 @@
       </section>
       <section class="card" id="world">
         <div class="card-head">
-          <h3>World <span class="count">9 classes · 8 edges</span></h3>
+          <h3>World <span class="count">8 classes · 7 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>世界觀不是背景，是壓在角色身上的規則。規則、代價、揭示時機與戲劇作用要分開。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：設世界機制、決定讀者何時知道、安排代價。</p>
         </div>
@@ -853,21 +853,15 @@
     +string heading
     +string text
   }
-  class WorldRevealTiming {
-    +integer reader_at_chapter
-    +integer characters_at_chapter
-    +string method
-  }
   World *-- WorldAdultInstitution
   World *-- WorldAdultLegality
   World *-- WorldAdultPlace
   World *-- WorldCost
   World *-- WorldDramaticRole
   World *-- WorldLaw
-  World *-- WorldMechanic
-  World *-- WorldRevealTiming</pre></div>
+  World *-- WorldMechanic</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>9 個類別 · 8 條組成</span></summary>
+        <summary>類別與欄位說明 <span>8 個類別 · 7 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>World</h4>
@@ -1042,24 +1036,6 @@
             <div class="field">
               <dt><code>text</code><span class="type">string</span></dt>
               <dd>文字內容本身，與它的位置或標籤分開。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>WorldRevealTiming</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>reader_at_chapter</code><span class="type">integer</span></dt>
-              <dd>讀者得知某件事的章，用來控制揭露先後。</dd>
-            </div>
-            <div class="field">
-              <dt><code>characters_at_chapter</code><span class="type">integer</span></dt>
-              <dd>角色得知某件事的章，與讀者的 reveal 分開記。</dd>
-            </div>
-            <div class="field">
-              <dt><code>method</code><span class="type">string</span></dt>
-              <dd>達成某個效果所用的方法，與效果分開記。</dd>
             </div>
             </dl>
           </article>
