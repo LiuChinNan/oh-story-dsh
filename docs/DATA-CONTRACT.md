@@ -122,7 +122,7 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 
 逐欄位說明與所有 enum 見 `docs/reference/adult-template.md`（由 `scripts/build-adult-template-doc.mjs` 從 schema 產生，`pnpm docs:adult:check` 防漂移）。
 
-設計理由與完整模板見 `.agents/notes/proposed/architecture/2026-12-13-r18-japanese-novel-template.md`。
+設計理由與完整模板見 `.agents/notes/implemented/architecture/2026-12-13-r18-japanese-novel-template.md`（該決定已實作，筆記在 `implemented/`）。
 
 ## 八、舊名相容
 

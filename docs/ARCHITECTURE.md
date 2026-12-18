@@ -13,6 +13,89 @@
 | Novel craft and specialist personas | Oh Story Skills and Roles maintained in this repository |
 | Creative file tree, editor, Markdown/JSONL preview, and file following | `@oh-story/dsh` Browser contribution |
 
+## Runtime shape
+
+One plugin process, one browser bundle, and the workspace files. Nothing in this repository runs an agent, a session store, or a model client.
+
+```mermaid
+flowchart LR
+  subgraph DSH["DeepSeek Harness (not this repo)"]
+    agent["Agent loop, provider, model"]
+    session["Session, history, presets, permissions"]
+    fs["DSH FileSystem + sandbox policy"]
+    ui["Native Chat, Composer, Trajectory"]
+  end
+
+  subgraph host["@oh-story/dsh Host entry (src/index.ts)"]
+    sk["Skill provider (skill-provider.ts)"]
+    role["oh_story_role + tool guard (role-tool.ts)"]
+    ref["oh_story_bundled_reference (reference-tool.ts)"]
+    hooks["tools/pre-execute, tools/post-execute (native-hooks.ts)"]
+    api["/api/oh-story/* via connection.fetch.register (workspace-route.ts)"]
+  end
+
+  subgraph browser["@oh-story/dsh Browser entry (src/client/index.tsx)"]
+    slots["conversation.hero.frame, shell.overlay, plugins.bundle.config, tool.call.toolview"]
+    wb["Workbench: file tree, editor, Markdown/JSONL preview, flow overview"]
+  end
+
+  knowledge["packages/knowledge/oh-story: 21 Skills, 8 Roles, shared scripts and schemas"]
+  book["Author workspace files: chapters/*.md plus JSON for settings, outline, tracking, .story"]
+
+  sk -->|registers| knowledge
+  role -->|loads pinned Role text| knowledge
+  ref -->|serves pinned craft references| knowledge
+  agent -->|reads and writes| book
+  hooks -->|gates prose and Track checks| book
+  api -->|reads, atomic versioned writes| fs
+  fs --> book
+  slots -->|renders inside| ui
+  wb -->|HTTP, same session| api
+  session --> agent
+  session --> ui
+```
+
+The two paths that matter most:
+
+```mermaid
+sequenceDiagram
+  participant A as Author in the workbench
+  participant R as /api/oh-story/file (workspace-route.ts)
+  participant F as DSH FileSystem + sandbox
+  A->>R: GET workspace, then GET file (path, session)
+  R->>R: Host, Origin, and Fetch Metadata checks
+  R->>F: resolve the active Agent's filesystem
+  F-->>R: bytes + opaque version
+  R-->>A: content, version
+  A->>R: POST file (content, baseVersion)
+  R->>R: assertCreativePath (relative, no dot segment, inside creative root)
+  R->>F: replaceIfVersion(baseVersion)
+  alt version matches
+    F-->>R: written, new version
+    R-->>A: 200 with the new version
+  else stale base
+    F-->>R: rejected
+    R-->>A: 412; the editor keeps the human buffer and asks
+  end
+```
+
+```mermaid
+sequenceDiagram
+  participant G as Agent tool call (write, edit, apply_patch, oh_story_role)
+  participant T as chat.timeline / runningCalls
+  participant W as Workbench
+  participant R as /api/oh-story/workspace
+  G->>T: streamed arguments (args-preparing onward)
+  T-->>W: pending mutation
+  W->>W: preview only from complete arguments over the last disk snapshot
+  loop every few seconds while the Session runs
+    R-->>W: fresh listing so Role-child and script writes appear
+  end
+  G->>G: tool settles
+  W->>R: re-read the file
+  R-->>W: settled bytes + version
+```
+
 ## Host entry
 
 The Host entry registers five contributions in the current Cordis context:

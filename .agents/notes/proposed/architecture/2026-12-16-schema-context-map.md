@@ -25,6 +25,8 @@ Status: proposed
 
 同日刪除三個死類型：`Story.Document`、`Manuscript.Document`、`Domain.Document`。core 從 147 降到 144 個 `$defs`；`registry` module（原 `document`）只剩 `Catalog.Document`，`tracking` module 不再有 `Domain.Document`。`document` 已改名 `registry`，因為它是一個 union 註冊表，不是 domain。同日把 `Effects`、`Conditions` 等規則文法從 simulation 與 kernel 抽出成 `rules` module，歸 `shared` context；`character -> simulation` 因此消失，改成 `character -> rules`。`Json.Document` 也刪除了：量測顯示它沒有 schema 或程式引用，只剩定義本身。
 
+2026-12-19 覆核（本節的計數是當時快照，現在的權威是 `scripts/schema-modules.json`）：module 是十一個（kernel、registry、character、social、world、rules、simulation、intimacy、narrative、tracking、review），不是上文的九個或十個；`core.schema.json` 只剩不分域的共用型別與具名純量，帶 scope 的型別全在十份 `*.module.schema.json`，逐檔清單見 `docs/DATA-CONTRACT.md` 第四節。`pnpm check:modules`（12 項）已隨 `scripts/tests/` 進入 `pnpm verify` 的 `test:scripts`。本輪另加 `scripts/tests/data-contract-type-ownership.test.mjs`：文件點名的型別必須由它自己寫明的 schema 檔定義，把 `Species` 或 `Beat.Rejection` 寫回 core 會直接失敗。本笔记其餘尚未實作的提議（BookTime、共用的 Delta 契約）仍屬 proposed，沒有因為這次覆核而變更結論。
+
 通過之後的第二步才是搬遷。2026-12-16 的結論：`Markdown.*` 直接移除，不另立 `$id`，因為 `scripts/formal/md-json-node.schema.json` 已經是受測試的轉換權威，另存一份只會製造第二個權威。`Intimacy.*` 留在 core：它是 `Character.Profile` 這個所有 consumer 都會收到的 aspect 語彙，搬出去只會迫使每個 skill 多帶一個檔案。
 
 分群的單位是語彙，不是 aggregate root。CK3 的 trait／skill／event 與 R-18 的 intimacy 都是掛在宿主上的 aspect：`Trait`、`Skill`、`Sim.Event`、`Intimacy.Profile` 是 catalog 裡的定義（有身分，是 reference entity），`Character.StaticTrait`、`SkillEntry`、`Intimacy.State`、`ChapterCard.IntimateScene` 是被組合進 `Character.Profile`、`Character.State` 或 Cut 的值（沒有獨立生命週期）。因此 `simulation` 與 `intimacy` 是 aspect 語彙的 owner，不是 root aggregate；`Faction.grants_traits` 是 trait 的來源，套用後的副本仍在角色身上。真正的缺口是 `Cut`：目前只有章卡層的 `ChapterCard.IntimateScene`，沒有可被 R-18 aspect 附著的 Cut entity。
