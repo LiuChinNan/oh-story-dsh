@@ -1,0 +1,1049 @@
+'use strict';
+
+/**
+ * Writer prompt assembly: chapter and outline extraction, benchmark and genre
+ * matching, and the build() that turns them into the writer prompt.
+ */
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const trackingCommit = require('./tracking_commit.js');
+const { CHAPTER_UNIT_FIELDS, UNIT_FIELD_NAMES: UNIT_CARD_FIELDS, chapterUnitInVolume, isUnitCard, parse: parseVolume } = require('./outline_view.js');
+const { escapeRegExp, isDir, isFile, pad3, readText, stripHtmlComments, substantive, truncateChars } = require('./writer-prompt-utils.js');
+const { benchmarkSearchRoots, bookLayout, extractBenchmarkGuardrails, extractBenchmarkPlotRecall, findBenchmarkStyleFile, findPrimaryBenchmarkDir, findWorkspace, ownNames, scoreSliceForGenre, premisePath } = require('./writer-prompt-benchmark.js');
+const { collectProseSlices, extractGenreProseTechniques, extractProseSlices } = require('./writer-prompt-genre.js');
+const { authorDecided, genreLine, learnHeadingForm, queryAuthorMemory } = require('./writer-prompt-memory.js');
+
+const OUTLINE_MUST = {
+  目标情绪: ['目标情绪', '这一章要让读者感到什么'],
+  '主角目标/关键选择': ['主角目标/关键选择', '主角目标／关键选择', '主角这一章想要什么，做了什么选择'],
+};
+const PLACEHOLDER_RE = /^[{｛].*[}｝]$|^\[?待补充\]?$|^(?:无|待定|todo|TODO|…+|\.{3,})$/;
+const UNIT_FIELD_NAMES = [...CHAPTER_UNIT_FIELDS, '单元ID／位置', '所属剧情段', '单元ID'];
+const ENGINE_FIELD_NAMES = UNIT_CARD_FIELDS['单元情绪引擎'];
+const TEMPO_FIELD_NAMES = [...UNIT_CARD_FIELDS['单元节拍/章功能分配'], '单元节拍'];
+const TAIL_CHARS = 400;
+const TIMELINE_ANCHOR_MAX_EVENTS = 5;
+const TIMELINE_ANCHOR_MAX_CHARS = 180;
+const TIMELINE_ANCHOR_MIN_FACT_CHARS = 6;
+const STATE_SECTIONS = ['当前位置', '长期约束', '核心角色状态', '活跃伏笔', '近三章速记', '下一章承诺', '连贯性风险'];
+const SLOT_MARK = '［主会话填］';
+const WORK_ROOT = ['.story', 'work'];
+const MISSED_SHOWN = 8;
+const GENRE_CARD_DIR = path.resolve(__dirname, '..', 'references', 'genre-styles');
+const FALLBACK_CARD = path.join(GENRE_CARD_DIR, '通用长篇.md');
+const RANGE_OUTLINE_RE = /^(?:chapter-0*(\d+)-0*(\d+)|[細细][綱纲]_第(\d+)[-–—~～至到]第?(\d+)章.*)\.md$/;
+const BL_GENRE_CARDS = new Set(['双男主.md']);
+const DUAL_CHANNEL_GENRE_CARDS = new Set(['悬疑灵异.md']);
+const FEMALE_GENRE_CARDS = new Set([
+  '幻想言情仙侠.md', '古言宅斗重生.md', '豪门虐恋追妻.md',
+  '现言脑洞快穿.md', '年代种田经商.md', '青春甜宠文娱.md',
+  '女频年代军婚.md', '女频末世天灾囤货.md',
+]);
+const MALE_GENRE_CARDS = new Set([
+  '传统玄幻仙侠.md', '玄幻脑洞反套路.md', '都市高武异能.md', '都市脑洞系统.md',
+  '都市日常神豪.md', '历史架空权谋.md', '动漫男频衍生.md', '官场商战职场.md', '男频年代乡村.md',
+  '末世规则科幻.md', '西幻游戏同人.md',
+]);
+const STRICT_BL_ALIAS_RE = /双男主|耽美|^(?:bl|abo)$/i;
+const BG_CHANNEL_CUE_RE = /言情|女频|现言|古言|男频|男女/;
+const CHANNEL_EXCLUSIVE_FALLBACK_BLOCK_RE = /年代|军婚|随军|天灾囤货|空间囤货|末世|玄幻|仙侠|宅斗|宫斗|豪门|总裁|虐恋|追妻/;
+const UMBRELLA_ALIASES = new Set(['幻想言情', '现代言情', '古代言情']);
+
+
+function beatSheetSection(project, chapter) {
+  const layout = bookLayout(project);
+  const mapPath = path.join(layout.workChapter(chapter), 'beat-map.json');
+  let beatContract;
+  try {
+    beatContract = require('./beat_contract.js');
+  } catch (err) {
+    return { error: `載入 beat_contract.js 失敗（${err.message}）` };
+  }
+
+  let document = null;
+  if (isFile(mapPath)) {
+    const raw = readText(mapPath);
+    if (raw === null) {
+      return { error: `${mapPath} 讀取失敗，先修復或刪掉它再寫正文` };
+    }
+    try {
+      document = JSON.parse(raw);
+    } catch (err) {
+      return { error: `${mapPath} 不是合法 JSON（${err.message}），先修好節拍表再寫正文` };
+    }
+  }
+
+  // Outline, checkpoint and the frozen trigger log also feed an auto-drafted map.
+  const frames = {};
+  let stale = 0;
+  let framed = 0;
+  let records = [];
+  let cardBeats = [];
+  try {
+    const outlineFile = path.join(layout.dir('outline'), 'chapter-' + pad3(chapter) + '.json');
+    const card = isFile(outlineFile) ? JSON.parse(readText(outlineFile) ?? '{}') : {};
+    const sections = card && typeof card === 'object' && card.sections && typeof card.sections === 'object' ? card.sections : {};
+    cardBeats = Array.isArray(sections.beats) ? sections.beats.filter((beat) => beat && typeof beat.id === 'string') : [];
+    records = require('./trigger_log.js').readTriggerLog(project, chapter);
+    const checkpoint = require('./tracking_commit.js').loadState(project);
+    const result = beatContract.beatFrames({
+      checkpointValues: checkpoint,
+      records,
+      chapterTriggers: {
+        triggers_before: Array.isArray(sections.triggers_before) ? sections.triggers_before : [],
+        triggers_after: Array.isArray(sections.triggers_after) ? sections.triggers_after : [],
+      },
+      scenes: [],
+      beats: cardBeats,
+    });
+    Object.assign(frames, result.frames);
+    stale = result.stale.length;
+  } catch {
+    // No checkpoint or no trigger log: the sheet keeps intents and forbidden facts only.
+  }
+
+  let drafted = false;
+  if (document === null) {
+    if (cardBeats.length === 0) return null;
+    const proseFile = findChapterFile(layout.dir('chapters'), chapter, '');
+    const prose = proseFile ? readText(proseFile) : null;
+    if (!prose) return null;
+    try {
+      document = beatContract.draftBeatMap({
+        chapter,
+        beats: cardBeats,
+        paragraphCount: countProseParagraphs(prose),
+        frames,
+        records,
+      });
+      drafted = true;
+    } catch (err) {
+      return { error: `草擬節拍表失敗（${err.message}）` };
+    }
+  }
+
+  const rawBeats = document && typeof document === 'object' && Array.isArray(document.beats) ? document.beats : [];
+  const rows = rawBeats
+    .filter((beat) => beat && typeof beat === 'object' && typeof beat.beat_id === 'string' && beat.beat_id.trim())
+    .map((beat) => {
+      const beatId = beat.beat_id.trim();
+      const frame = frames[beatId];
+      const intent = Array.isArray(beat.declared) ? beat.declared : [];
+      const forbidden = Array.isArray(beat.forbidden) ? beat.forbidden : [];
+      const paths = [
+        ...intent.map((item) => item && item.path).filter((item) => typeof item === 'string' && item !== ''),
+        ...records
+          .filter((record) => record.point && record.point.where === 'beat' && record.point.id === beatId)
+          .flatMap((record) => (Array.isArray(record.resolved) ? record.resolved.map((row) => row.path) : []))
+          .filter((item) => typeof item === 'string' && item !== ''),
+      ];
+      if (frame && paths.length) framed += 1;
+      return {
+        beat_id: beatId,
+        title: undefined,
+        before: frame && paths.length ? { values: beatContract.pickPaths(frame.before, paths) } : undefined,
+        after: frame && paths.length ? { values: beatContract.pickPaths(frame.after, paths) } : undefined,
+        intent,
+        forbidden,
+      };
+    });
+  if (rows.length !== rawBeats.length) {
+    return { error: `節拍表有 beat 缺少 beat_id 或不是物件，先補齊再寫正文` };
+  }
+  let text;
+  try {
+    text = beatContract.formatBeatSheet(rows);
+  } catch (err) {
+    return { error: `渲染節拍表失敗（${err.message}）` };
+  }
+  return { text, beats: rows.length, framed, stale, drafted, chapter };
+}
+
+
+function benchmarkRegistry(project) {
+  const text = stripHtmlComments(readText(premisePath(project)));
+  const values = [];
+  for (const label of ['主对标书', '对标']) {
+    const re = new RegExp(`^[ \\t>]*(?:[-*+][ \\t]*)?\\**${label}\\**[ \\t]*[：:][ \\t]*(.*)$`, 'gm');
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      const v = m[1].trim();
+      if (v && !v.startsWith('{') && !v.startsWith('｛')) {
+        values.push(v);
+      }
+    }
+  }
+  if (values.some((v) => /^(无|不对标|都不用|没有)/.test(v))) {
+    return 'none';
+  }
+  const secMatch = /^##[ \t]*对标登记[^\n]*\n([\s\S]*?)(?=^##[ \t]|$(?![\r\n]))/m.exec(text);
+  const rows = [];
+  if (secMatch) {
+    for (const line of secMatch[1].split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith('|')) continue;
+      const cells = trimmed.replace(/^\|+|\|+$/g, '').split('|').map((c) => c.trim());
+      if (
+        cells.length &&
+        cells[0] &&
+        cells[0] !== '书名' &&
+        !/^[-:\s]+$/.test(cells[0]) &&
+        !cells[0].startsWith('{')
+      ) {
+        rows.push(cells[0]);
+      }
+    }
+  }
+  return values.length || rows.length ? 'registered' : 'missing';
+}
+
+
+function build(project, chapter, report, options = {}) {
+  const allowGap = Boolean(options && options.allowGap);
+  const errors = [];
+  const outlineDir = bookLayout(project).dir('outline');
+  const outlineHit = findOutlineFile(outlineDir, chapter);
+  if (outlineHit === null) {
+    return { prompt: null, errors: [`必在块缺失：${outlineDir} 下没有第 ${chapter} 章细纲`] };
+  }
+  const outlineFile = outlineHit.file;
+  const rawOutlineText = readText(outlineFile);
+  if (!rawOutlineText || !rawOutlineText.trim()) {
+    return { prompt: null, errors: [`必在块缺失：${outlineFile} 为空`] };
+  }
+  let outlineText = rawOutlineText;
+  if (outlineHit.fromRangeFile) {
+    const slice = extractChapterSlice(rawOutlineText, chapter);
+    if (slice === null) {
+      return { prompt: null, errors: [`必在块缺失：范围细纲 ${outlineFile} 中未找到第 ${chapter} 章小节`] };
+    }
+    outlineText = slice;
+  }
+
+  const title = extractTitle(outlineText, chapter);
+  if (!title) {
+    return { prompt: null, errors: [`细纲缺章名：${outlineFile}，需要 ### 第 N 章：章名`] };
+  }
+  if (title.includes('/') || title.includes('\\')) {
+    return { prompt: null, errors: ['章名不能包含路径分隔符'] };
+  }
+
+  const parts = [
+    `本次任务：写第 ${chapter} 章，全章一次写完。开始前先按「参考文件体系」逐行独立判定命中并读取，命中即必读，未命中不预加载；交付摘要里报出读了哪几个。`,
+    `项目目录：${project}`,
+    `章节：第 ${chapter} 章`,
+    `最终输出路径：${path.join(bookLayout(project).dir('chapters'), `第${pad3(chapter)}章_${title}.md`)}`,
+  ];
+  const { headingLine, how } = learnHeadingForm(project, chapter, title);
+  if (headingLine) {
+    parts.push(`标题行（逐字照抄，勿按通用规则推导）：${headingLine}`);
+    report.push(`标题行：${headingLine}　${how}`);
+  } else {
+    report.push(`标题行：未注入——${how}`);
+  }
+  parts.push(`细纲文件（动笔前完整读到 EOF）：${outlineFile}`);
+
+  const stateFile = bookLayout(project).path('context');
+  const stateText = readText(stateFile);
+  if (!stateText) {
+    errors.push(`必在块缺失：读不到 ${stateFile}`);
+  } else {
+    const sections = extractStateSections(stateText);
+    const missing = STATE_SECTIONS.filter((s) => !Object.prototype.hasOwnProperty.call(sections, s));
+    if (missing.length) {
+      errors.push(`必在块缺失：${stateFile} 缺栏目 ${missing.join('、')}（先用 tracking_commit.js 修派生视图）`);
+    } else {
+      report.push('续写状态：七栏已校验，主会话按本章需要筛选到「本节速记」');
+    }
+  }
+
+  const styleFile = bookLayout(project).path('style');
+  const customStyle = hasCustomStyle(readText(styleFile));
+  const registry = benchmarkRegistry(project);
+  const mine = ownNames(project);
+  let hasBooks = false;
+  for (const base of benchmarkSearchRoots(project)) {
+    if (!isDir(base)) continue;
+    for (const entry of fs.readdirSync(base)) {
+      if (isDir(path.join(base, entry)) && !mine.has(entry)) {
+        hasBooks = true;
+        break;
+      }
+    }
+    if (hasBooks) break;
+  }
+  const matchedCards = matchGenreCards(project);
+  const primaryGenreName =
+    matchedCards.length && matchedCards[0][1] === 'high' && path.basename(matchedCards[0][0]) !== '通用长篇.md'
+      ? path.basename(matchedCards[0][0], '.md')
+      : null;
+  const noBenchmark = registry === 'none' || (registry === 'missing' && !hasBooks);
+  if (customStyle) {
+    parts.push(`文风：读 ${styleFile} 全文（本书文风；表达与通用写法冲突时按它写，不覆盖细纲事实与信息边界）`);
+    report.push('文风：本书有 settings/style.md，已给路径');
+  } else if (noBenchmark) {
+    if (primaryGenreName) {
+      parts.push(`文风：本书没有 settings/style.md，也不对标——按作者这次的要求和本书流派包（${primaryGenreName}）语感写`);
+    } else {
+      parts.push('文风：本书没有 settings/style.md，也不对标——按作者这次的要求和通用写法写');
+    }
+    report.push(`文风：无文风文件、无对标${registry === 'none' ? '（作者登记了不对标）' : ''}`);
+  } else {
+    parts.push(`——— 文风 ———\n${SLOT_MARK} 本书没有 settings/style.md：按 benchmark-recall.md 取主对标文风，填路径与要点`);
+    report.push('文风：无文风文件、有对标——主对标文风归主会话填');
+  }
+
+  if (chapter > 1) {
+    const { prev: prevFile, tail } = previousChapterTail(project, chapter);
+    if (prevFile === null || !tail) {
+      if (allowGap) {
+        report.push(`上一章结尾：未找到第 ${chapter - 1} 章正文（已启用 --allow-gap，跳过前章尾部注入）`);
+      } else {
+        errors.push(`必在块缺失：找不到或读不到第 ${chapter - 1} 章正文（如有意跳章写作且前章未落盘，可传 --allow-gap；提交时同样配合 --allow-gap）`);
+      }
+    } else {
+      parts.push(`——— 上一章结尾（承接用，不重写；不给全章路径）———\n${tail}`);
+      report.push(`上一章结尾：${path.basename(prevFile)} 末 ${Array.from(tail).length} 字（按整行回退）`);
+    }
+  }
+
+  const unitField = extractAny(outlineText, UNIT_FIELD_NAMES);
+  const volumeFiles = isDir(outlineDir)
+    ? fs
+        .readdirSync(outlineDir)
+        .filter((n) => /^卷纲_.*\.md$/.test(n))
+        .sort()
+        .map((n) => path.join(outlineDir, n))
+    : [];
+  const volumes = volumeFiles.map((v) => readText(v) || '');
+  const candidates = [unitField ? unitIdFrom(unitField) : null, ...volumes.map((t) => chapterUnitInVolume(t, chapter))];
+  let unitId = null;
+  let unitBlock = null;
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    const block = volumes.map((t) => extractUnitBlock(t, candidate)).find(Boolean) || null;
+    if (block) {
+      unitId = candidate;
+      unitBlock = block;
+      break;
+    }
+  }
+
+  const gaps = outlineGaps(outlineText);
+  if (gaps.length) {
+    report.push(
+      `细纲两行：缺 ${gaps.join('、')}——不拒写：按卷纲本段剧情补出这两行写回细纲、汇报里说「补了这两行」，再重跑本脚本；卷纲里也没有本章内容就停下问作者`
+    );
+  } else {
+    report.push('细纲两行：目标情绪、主角目标/关键选择都有');
+  }
+
+  const targetEmotion = extractAny(outlineText, OUTLINE_MUST['目标情绪']);
+  const legacyCardPath = path.join(bookLayout(project).dir('settings'), '题材正文提示卡.md');
+  const cardText = readText(legacyCardPath);
+  const hasLegacyCard = substantive(cardText);
+  const engine = extractAny(unitBlock || '', ENGINE_FIELD_NAMES);
+  const tempo = extractAny(unitBlock || '', TEMPO_FIELD_NAMES);
+  const needs = {
+    目标情绪: targetEmotion,
+    这段让读者图什么: engine,
+    这段怎么排: tempo,
+  };
+  const why = Object.entries(needs)
+    .filter(([, value]) => !substantive(value))
+    .map(([name]) => `${name}缺有效内容`);
+  if (!matchedCards.length && !hasLegacyCard) {
+    why.unshift('流派包缺失');
+  }
+  if (!customStyle && !noBenchmark) {
+    why.push('custom_style=false');
+  }
+
+  const primaryBench = !noBenchmark ? findPrimaryBenchmarkDir(project) : null;
+  const outlineToneHint = [
+    targetEmotion || '',
+    extractAny(outlineText, ['核心事件']) || '',
+    extractAny(outlineText, ['章首钩子', '章首']) || '',
+    extractAny(outlineText, ['爽点', '本章回报']) || '',
+    chapter === 1 ? '开篇钩子' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const benchPlotRecall = primaryBench ? extractBenchmarkPlotRecall(primaryBench.dir, chapter, outlineToneHint) : null;
+
+  let slotRecall;
+  if (!why.length) {
+    const lines = [
+      'selected_emotion_module：降档（来源：细纲「目标情绪」＋本段剧情「这段让读者图什么」）',
+      `  细纲目标情绪：${targetEmotion}`,
+      ...(engine ? [`  这段让读者图什么：${engine}`] : []),
+      'rhythm_reference：降档（来源：本段剧情「这段怎么排」）',
+      ...(tempo ? [`  ${tempo}`] : []),
+      ...(benchPlotRecall
+        ? [
+            `主对标参考结构（「${primaryBench.name}」，只借情绪链与功能位，严禁照搬专名/台词/桥段）：`,
+            benchPlotRecall.text,
+          ]
+        : []),
+    ];
+    slotRecall = `——— 情绪与节奏召回 ———\n${lines.join('\n')}`;
+    report.push(
+      `召回降档：成立，${noBenchmark && !customStyle ? '无对标，' : '文风、'}流派包、目标情绪和剧情段 ${unitId} 情绪/节拍均可用`
+    );
+  } else {
+    slotRecall = `——— 情绪与节奏召回 ———\n${SLOT_MARK} 降档不成立（${why.join('、')}），按 benchmark-recall.md 走全量召回后填此槽${
+      benchPlotRecall
+        ? `\n（已从主对标「${primaryBench.name}」预抽候选参考，只借情绪链与功能位、严禁照搬专名/桥段）：\n${benchPlotRecall.text}`
+        : ''
+    }`;
+    report.push(`召回降档：不成立（${why.join('、')}）—— 全量召回归主会话`);
+  }
+  if (benchPlotRecall) {
+    report.push(`主对标结构参考：已从「${primaryBench.name}」自动匹配 ${benchPlotRecall.tags.join(' + ')}`);
+  }
+
+  const { workspace: wsRoot } = findWorkspace(project);
+  const isDeployedPack = (base) => {
+    const deployedRel = `agent-references/genre-styles/${base}`;
+    const skillRel = path.join('skills', 'story-setup', 'references', 'agent-references', 'genre-styles', base);
+    return [
+      path.join(wsRoot, '.claude', skillRel),
+      path.join(wsRoot, '.agents', skillRel),
+      path.join(wsRoot, '.codex', skillRel),
+      path.join(wsRoot, '.zcode', skillRel),
+      path.join(wsRoot, skillRel),
+      path.join(wsRoot, '.claude', deployedRel),
+      path.join(wsRoot, '.agents', deployedRel),
+      path.join(wsRoot, '.codex', deployedRel),
+      path.join(wsRoot, '.opencode', deployedRel),
+      path.join(wsRoot, deployedRel),
+    ].some((p) => isFile(p));
+  };
+  let genreProseTech = null;
+  let genreProseTechName = null;
+  if (matchedCards.length) {
+    const primaryCard = matchedCards[0][0];
+    const primaryRaw = readText(primaryCard);
+    const tech = primaryRaw ? extractGenreProseTechniques(primaryRaw) : null;
+    if (tech) {
+      genreProseTech = tech;
+      genreProseTechName = path.basename(primaryCard, '.md');
+    }
+  }
+
+  const genrePackLines = matchedCards.length
+    ? matchedCards
+        .map(
+          ([card, level], i) => {
+            const base = path.basename(card);
+            const deployed = isDeployedPack(base);
+            const sectionHint =
+              i === 0
+                ? (genreProseTech ? '（仅读 4. 正文技巧 与 5. 案例片段；已注入下方）' : '（写正文只看正文技巧与案例片段）')
+                : '（主读主流派包，辅包仅跨题材冲突时按需对照 4–5 节）';
+            const undeployedHint = deployed ? '' : '（未部署环境若读不到此相对路径，按主会话核对报告里的本机路径或直接依下方已注入正文技巧与案例片段执行）';
+            return `${i === 0 ? '主' : '辅'}流派包：agent-references/genre-styles/${base}（置信度 ${level}）${sectionHint}${undeployedHint}`;
+          }
+        )
+        .join('\n')
+    : `${SLOT_MARK} 未匹配到流派包，请检查 agent-references/genre-styles/`;
+
+  const sliceGenreHint = [genreLine(project), authorDecided(project).decided || ''].filter(Boolean).join(' ');
+  let proseSliceText = null;
+  let proseSliceSource = null;
+  let benchGuardrailsText = null;
+  let benchGuardrailsName = null;
+  const bench = !noBenchmark ? findBenchmarkStyleFile(project) : null;
+  if (primaryBench) {
+    const bStyleRaw = bench ? readText(bench.file) : '';
+    const guardrails = extractBenchmarkGuardrails(primaryBench.dir, bStyleRaw);
+    if (guardrails) {
+      benchGuardrailsText = guardrails;
+      benchGuardrailsName = primaryBench.name;
+    }
+  }
+  if (customStyle) {
+    const ownSlices = extractProseSlices(readText(styleFile), chapter, 2, sliceGenreHint, {
+      allowUnheadedFence: !bench,
+    });
+    if (ownSlices) {
+      proseSliceText = ownSlices;
+      proseSliceSource = `本书文风（${styleFile}）原文锚点`;
+    }
+  }
+  if (!proseSliceText && bench) {
+    const benchSlices = extractProseSlices(readText(bench.file), chapter, 2, sliceGenreHint, {
+      toneHint: outlineToneHint,
+    });
+    if (benchSlices) {
+      proseSliceText = benchSlices;
+      proseSliceSource = `主对标「${bench.name}」文风原文锚点（${bench.file}）`;
+    }
+  }
+  if (!proseSliceText && matchedCards.length) {
+    const primaryCard = matchedCards[0][0];
+    const primarySlices = collectProseSlices(readText(primaryCard));
+    const secondaryCard = matchedCards.length > 1 ? matchedCards[1][0] : null;
+    const secondarySlices = secondaryCard ? collectProseSlices(readText(secondaryCard)) : [];
+    if (primarySlices.length && secondarySlices.length && sliceGenreHint) {
+      const bestPrim = primarySlices
+        .map((s) => ({ s, score: scoreSliceForGenre(s.title, s.body, sliceGenreHint) }))
+        .sort((a, b) => b.score - a.score);
+      const bestSec = secondarySlices
+        .map((s) => ({ s, score: scoreSliceForGenre(s.title, s.body, sliceGenreHint) }))
+        .sort((a, b) => b.score - a.score);
+      if (bestSec[0].score > (bestPrim[1] ? bestPrim[1].score : -1)) {
+        proseSliceText = [bestPrim[0].s, bestSec[0].s].map((s) => `【${s.title}】\n${s.body}`).join('\n\n');
+        proseSliceSource = `主流派包「${path.basename(primaryCard, '.md')}」＋辅流派包「${path.basename(secondaryCard, '.md')}」子类匹配切片`;
+      }
+    }
+    if (!proseSliceText) {
+      const packSlices = extractProseSlices(readText(primaryCard), chapter, 2, sliceGenreHint);
+      if (packSlices) {
+        proseSliceText = packSlices;
+        proseSliceSource = `流派包「${path.basename(primaryCard, '.md')}」内置原文切片`;
+      }
+    }
+  }
+  if (genreProseTech) {
+    report.push(`流派正文技巧：已注入「${genreProseTechName}」4. 正文技巧（跳过 1–3 节大纲设计）`);
+  }
+  if (proseSliceText) {
+    report.push(`语感锚点：已注入（来源：${proseSliceSource}，召回降档亦必传）`);
+  } else {
+    report.push('语感锚点：未抽到可用原文切片（请按 benchmark-recall.md 手动补 1-2 段 200-300 字原文锚点）');
+  }
+  if (benchGuardrailsText) {
+    report.push(`主对标避坑：已从「${benchGuardrailsName}」注入不建议模仿与写法要点`);
+  }
+
+  const beatSheet = beatSheetSection(project, chapter);
+  if (beatSheet && beatSheet.error) {
+    errors.push(`節拍表異常：${beatSheet.error}`);
+    report.push(`節拍意圖：錯誤（${beatSheet.error}）`);
+  } else if (beatSheet) {
+    report.push(`節拍意圖：已注入 ${beatSheet.beats} 拍${beatSheet.drafted ? '（由章卡與正文草擬）' : ''}（含 ${beatSheet.framed} 拍的狀態前後框架${beatSheet.stale ? `；${beatSheet.stale} 筆觸發紀錄已不在目前大綱` : ''}）`);
+  }
+
+  const timelineAnchorRaw = recentTimelineAnchors(project);
+  let timelineAnchor = null;
+  if (timelineAnchorRaw && timelineAnchorRaw.error) {
+    errors.push(`追踪状态异常：${timelineAnchorRaw.error}`);
+    report.push(`追踪状态：错误（${timelineAnchorRaw.error}）`);
+  } else if (timelineAnchorRaw) {
+    timelineAnchor = timelineAnchorRaw;
+    report.push(`近期时间锚点：已注入 ${timelineAnchor.count} 条（≤${TIMELINE_ANCHOR_MAX_CHARS} 字，防相对时间跨日漂移）`);
+  }
+
+  parts.push(
+    `——— 本章意图（一句话）———\n${SLOT_MARK}`,
+    `——— 作者本轮要求 ———\n${SLOT_MARK} 本轮字数范围、必发生、禁发生、停笔点与章尾要求；无写「无」。`,
+    ...(beatSheet && !beatSheet.error
+      ? [`——— 節拍意圖（beat map：每拍要發生的狀態變化與禁區）———\n${beatSheet.text}`]
+      : []),
+    slotRecall,
+    `——— 本章流派包 ———\n${genrePackLines}`,
+    ...(genreProseTech
+      ? [
+          `——— 流派正文技巧（${genreProseTechName} · 4. 正文技巧）———\n${genreProseTech}`,
+        ]
+      : []),
+    ...(proseSliceText
+      ? [
+          `——— 语感锚点切片（只学口语连接、句长断行与对话推进感，严禁照抄人名/台词/桥段）———\n${proseSliceText}`,
+        ]
+      : []),
+    ...(benchGuardrailsText
+      ? [
+          `——— 主对标「${benchGuardrailsName}」避坑与写法要点（只学节奏与招式，绝不照抄专名/桥段）———\n${benchGuardrailsText}`,
+        ]
+      : []),
+    ...(timelineAnchor
+      ? [
+          `——— 近期时间锚点（相对时间如「昨晚/昨天」须对照此表与当前故事时间）———\n${timelineAnchor.text}`,
+        ]
+      : []),
+    `——— 本节速记 ———\n${SLOT_MARK} 筛自 \`tracking/context.md\`：在场角色状态、下章承诺、连贯性风险、活跃伏笔（只给禁令，不下放作者侧真相）、本章相关卷级禁忌、久别角色是否补读快照。`,
+    `——— 涉及角色 ———\n${SLOT_MARK} 列出本章要读的角色卡（本节速记已给全状态者不列）。`
+  );
+
+  if (matchedCards.length) {
+    const named = matchedCards
+      .map(([card, level], i) => `${i === 0 ? '主' : '辅'}题材 ${card}（置信度 ${level}）`)
+      .join('；');
+    const howCard = matchedCards[0][0] === FALLBACK_CARD ? '（流派无匹配，使用通用长篇兜底包）' : '';
+    report.push(`流派包：已匹配 ${named}${howCard}`);
+  } else {
+    report.push('流派包：流派包目录缺失——重跑 /story-setup 或重装本 skill');
+  }
+  if (hasLegacyCard) {
+    parts.push(
+      `——— 兼容旧版题材正文提示卡（可选补充）———\n本书已有 ${legacyCardPath}，可按需作补充校准；与本章流派包冲突时以作者本轮要求和本书 settings/style.md 为准。`
+    );
+  }
+  parts.push(
+    `——— 必读设定 ———\n${SLOT_MARK} 直接写出本章用到的设定原句（细纲显式引用 + 隐含术语/程序/数字锚）；无写「无」。`
+  );
+
+  const { decided, cut } = authorDecided(project);
+  if (decided) {
+    const note = cut
+      ? `\n（超过 ${AUTHOR_DECIDED_CHARS} 字已截断，其余见 ${premisePath(project)}「作者已定」，动笔前读完）`
+      : '';
+    parts.push(
+      `——— 作者已定（本书的决定，高于作者记忆，与细纲冲突以细纲为准并在交付摘要里说明）———\n${decided}${note}`
+    );
+    report.push(`作者已定：已注入${cut ? '（超长截断，写手需回原文读完）' : ''}`);
+  } else {
+    report.push('作者已定：题材定位里没有或为空，未注入');
+  }
+
+  const { lines: memLines, missed, skipped, error: memoryError } = queryAuthorMemory(project);
+  let memoryBlock;
+  if (memoryError) {
+    memoryBlock = `${SLOT_MARK} 组装脚本查询作者记忆失败（${memoryError}），按 author-memory.md 手动 query prose_style + story_design 后填入；无写「无」`;
+    report.push(`作者记忆：脚本查询失败——${memoryError}，归主会话手动查询；手查有没带上的，章末照模板用原话说`);
+  } else {
+    memoryBlock = memLines.length ? memLines.join('\n') : '无';
+    report.push(
+      memLines.length || missed.length ? `作者记忆：已注入 ${memLines.length} 条` : '作者记忆：无相关 active 条目'
+    );
+  }
+  if (missed.length) {
+    const shown = missed
+      .slice(0, MISSED_SHOWN)
+      .map(([itemId, summary]) => `「${summary || itemId}」`)
+      .join('');
+    const more = missed.length > MISSED_SHOWN ? '等' : '';
+    report.push(
+      `作者记忆：装不下、这章没带上 ${missed.length} 条（${missed.map(([i]) => i).join('、')}），章末汇报原样说这句——` +
+        `你记下的写作习惯这章有 ${missed.length} 条没带上：${shown}${more}；说「整理作者记忆」可以合并相近的、调低不常用的。`
+    );
+  }
+  if (Object.keys(skipped).length && !memoryError) {
+    const named = Object.entries(skipped)
+      .map(([k, v]) => `${k === 'genre' ? '题材' : '流程'}：${v.join('、')}`)
+      .join('；');
+    memoryBlock += `\n${SLOT_MARK} 另有限定范围的作者记忆未代查（${named}）：适用则带 --genre／--workflow 补查后填入`;
+    report.push(`作者记忆：限定范围未代查（${named}），归主会话判断是否适用`);
+  }
+  parts.push(
+    `——— 作者偏好（作者记下的写作习惯，低优先级倾向，不逐条追求命中）———\n${memoryBlock}`,
+    '——— 写作硬底线 ———\n' +
+      '1. 叙述保人物内心盘算与口语因果连接（1–3 句自然段与短孤句/短对白错落呼吸），禁一行一句的均匀碎短句、纯动作碎句、连刷「因为/毕竟/所以」解释句及旁白人设标签。\n' +
+      '2. 短对话直接交锋，严禁每句台词捆绑端杯、摸袖口、看表盘等道具微动作。\n' +
+      '3. 只留改局势或露破绽的关键道具和证物，删没用的材质/服饰/天气光影/声效摆设；反派须按私心反咬设阻，禁走过场；道具经手、时间账目与物理/行业常识须前后自洽。',
+    '检查分工：写手负责编排、内容覆盖和格式自检；主会话质量阶段负责语义去味及最终文件扫描，写手不重复整轮去味。',
+    '本次照你的铁律 1-8 与被调用协议执行（细纲边界、正文形状、新增物三级、交付三附件均以你的定义为准）。',
+    `字数目标按细纲执行；整章一次写完，直接写到最终输出路径（临时文件只放 ${chapterWorkDir(project, chapter)}，不写 /tmp）；不拆逐点配额、不自测字数。`
+  );
+
+  if (errors.length) {
+    return { prompt: null, errors };
+  }
+  return { prompt: `${parts.join('\n\n')}\n`, errors: [] };
+}
+
+
+function chapterWorkDir(project, chapter) {
+  const s = String(chapter);
+  const padded = s.padStart(Math.max(3, s.length), '0');
+  return path.join(project, ...WORK_ROOT, `第${padded}章`);
+}
+
+
+/**
+ * 本章節拍表（.story/work/ch-NNN/beat-map.json）的意圖與禁區切片。
+ * 只渲染每拍宣告的 intent 與 forbidden，不編造 before/after 幀：
+ * 模擬對照（diff/matchIntent）是提案接受階段的職責，不在寫手 prompt 裡。
+ * 回傳 null＝沒有節拍表（靜默）；{ error }＝檔案在但讀不了或解析不了（不擲出）。
+ */
+function countProseParagraphs(text) {
+  return String(text).replace(/\r\n/g, '\n').split(/\n\s*\n/).map((block) => block.trim()).filter(Boolean).length;
+}
+
+
+function detectChannelAffinity(profileText, rawGenre) {
+  const readerMatch = /^[ \t]*[-*+]?[ \t]*\**(?:目标读者|频道)\**[ \t]*[：:](.*)$/m.exec(profileText || '');
+  const readerText = readerMatch && !readerMatch[1].includes('{') ? readerMatch[1] : '';
+  const readerFemale = /女频|女生/.test(readerText);
+  const readerMale = /男频|男生/.test(readerText);
+  if (readerFemale && !readerMale) return 'female';
+  if (readerMale && !readerFemale) return 'male';
+  const raw = rawGenre || '';
+  const rawFemale = /女频|幻想言情|军婚|随军|天灾囤货|空间囤货/.test(raw);
+  const rawMale = /男频|传统玄幻/.test(raw);
+  if (rawFemale && !rawMale) return 'female';
+  if (rawMale && !rawFemale) return 'male';
+  return 'neutral';
+}
+
+
+function extractAny(text, names) {
+  for (const name of names) {
+    const value = extractField(text, name);
+    if (value !== null) return value;
+  }
+  return null;
+}
+
+
+function extractChapterSlice(text, chapter) {
+  const lines = text.split(/\r?\n/);
+  const targetRe = new RegExp(`^#{2,3}\\s*第\\s*0*${chapter}\\s*章(?:[：:\\s]|$)`);
+  const anyChapterRe = /^#{2,3}\s*第\s*\d+\s*章(?:[：:\s]|$)/;
+  const start = lines.findIndex((line) => targetRe.test(line));
+  if (start === -1) return null;
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i += 1) {
+    if (anyChapterRe.test(lines[i])) {
+      end = i;
+      break;
+    }
+  }
+  return lines.slice(start, end).join('\n');
+}
+
+
+function extractField(outlineText, field) {
+  const lines = outlineText.split(/\r?\n/);
+  const pattern = new RegExp(`^([ \\t]*)[-*+]\\s+\\*{0,2}${escapeRegExp(field)}\\*{0,2}[ \\t]*[：:][ \\t]*(.*)$`);
+  for (let index = 0; index < lines.length; index += 1) {
+    const match = pattern.exec(lines[index]);
+    if (!match) continue;
+    const values = [match[2]];
+    for (const following of lines.slice(index + 1)) {
+      const bullet = /^([ \t]*)[-*+]\s/.exec(following);
+      if (/^#{1,6}\s/.test(following) || (bullet && bullet[1].length <= match[1].length)) {
+        break;
+      }
+      values.push(following);
+    }
+    return values.join('\n').trim();
+  }
+  return null;
+}
+
+
+function extractStateSections(stateText) {
+  const found = {};
+  for (const sec of STATE_SECTIONS) {
+    const re = new RegExp(`^##\\s*${escapeRegExp(sec)}\\s*$([\\s\\S]*?)(?=^##\\s|$(?![\\r\\n]))`, 'm');
+    const match = re.exec(stateText);
+    if (match && match[1].trim()) {
+      found[sec] = match[1].trim();
+    }
+  }
+  return found;
+}
+
+
+function extractTitle(outlineText, chapter) {
+  const match = new RegExp(`^#{1,4}\\s*第\\s*0*${chapter}\\s*章\\s*[：:]\\s*(.+?)\\s*$`, 'm').exec(outlineText);
+  return match ? match[1].trim() : null;
+}
+
+
+function extractUnitBlock(volumeText, unitId) {
+  const { lines, sections } = parseVolume(volumeText);
+  for (const sec of sections) {
+    if (sec.unit !== unitId || !isUnitCard(sec) || sec.status === '已退役') continue;
+    const nextSame = sections.find((o) => o.start > sec.start && o.level <= sec.level);
+    const end = nextSame ? nextSame.start : lines.length;
+    return lines.slice(sec.start, end).join('\n').trim();
+  }
+  return null;
+}
+
+
+function findChapterFile(directory, chapter, prefix) {
+  if (!isDir(directory)) return null;
+  const pattern = new RegExp(`^${escapeRegExp(prefix)}第0*${chapter}章.*\\.md$`);
+  for (const name of fs.readdirSync(directory).sort()) {
+    const full = path.join(directory, name);
+    if (isFile(full) && pattern.test(name) && !name.includes('_原稿_')) {
+      return full;
+    }
+  }
+  return null;
+}
+
+
+function findOutlineFile(outlineDir, chapter) {
+  if (!isDir(outlineDir)) return null;
+  const names = fs.readdirSync(outlineDir).sort();
+  const singleMatchers = [
+    new RegExp(`^chapter-0*${chapter}\\.md$`, 'i'),
+    new RegExp(`^[細细][綱纲]_第0*${chapter}章.*\\.md$`),
+  ];
+  for (const name of names) {
+    const full = path.join(outlineDir, name);
+    if (!isFile(full) || name.includes('_原稿_')) continue;
+    if (singleMatchers.some((pattern) => pattern.test(name))) {
+      return { file: full, fromRangeFile: false };
+    }
+  }
+  for (const name of names) {
+    const full = path.join(outlineDir, name);
+    if (!isFile(full) || name.includes('_原稿_')) continue;
+    const match = RANGE_OUTLINE_RE.exec(name);
+    if (!match) continue;
+    const start = Number(match[1] || match[3]);
+    const end = Number(match[2] || match[4]);
+    if (Number.isInteger(start) && Number.isInteger(end) && start <= chapter && chapter <= end) {
+      return { file: full, fromRangeFile: true };
+    }
+  }
+  return null;
+}
+
+
+function genreChannelTier(cardBasename, affinity, isStrictBl = false) {
+  if (BL_GENRE_CARDS.has(cardBasename)) {
+    if (isStrictBl) return 0;
+    if (affinity === 'female' || affinity === 'male') return 3;
+    return 2;
+  }
+  if (affinity === 'female') {
+    if (DUAL_CHANNEL_GENRE_CARDS.has(cardBasename) || FEMALE_GENRE_CARDS.has(cardBasename)) return 1;
+    if (MALE_GENRE_CARDS.has(cardBasename)) return 3;
+    return 2;
+  }
+  if (affinity === 'male') {
+    if (DUAL_CHANNEL_GENRE_CARDS.has(cardBasename) || MALE_GENRE_CARDS.has(cardBasename)) return 1;
+    if (FEMALE_GENRE_CARDS.has(cardBasename)) return 3;
+    return 2;
+  }
+  return 2;
+}
+
+
+function hasCustomStyle(text) {
+  return substantive(stripHtmlComments(text));
+}
+
+
+function matchGenreCards(project) {
+  const profileText = stripHtmlComments(readText(premisePath(project)));
+  const raw = genreLine(project).toLowerCase();
+  const affinity = detectChannelAffinity(profileText, raw);
+  const hasBgCue = affinity === 'female' || affinity === 'male' || BG_CHANNEL_CUE_RE.test(raw);
+  const fallback = isFile(FALLBACK_CARD) ? [[FALLBACK_CARD, 'low']] : [];
+  if (!raw || !isDir(GENRE_CARD_DIR)) return fallback;
+  const rank = { high: 0, medium: 1, low: 2 };
+  const spans = [];
+  const cards = fs
+    .readdirSync(GENRE_CARD_DIR)
+    .filter((n) => n.endsWith('.md'))
+    .sort()
+    .map((n) => path.join(GENRE_CARD_DIR, n));
+  for (const card of cards) {
+    const head = (readText(card) || '').split('---');
+    const meta = head.length > 2 ? head[1] : '';
+    if (/^fallback:\s*true\s*$/m.test(meta)) continue;
+    const genre = /^genre:\s*(.+)$/m.exec(meta);
+    const aliases = /^aliases:\s*\[(.*)\]/m.exec(meta);
+    const confidence = /^confidence:\s*(\w+)/m.exec(meta);
+    const level = confidence ? confidence[1] : 'low';
+    const baseName = genre ? genre[1].trim() : path.basename(card, '.md');
+    const aliasList = aliases
+      ? aliases[1].split(',').map((a) => a.trim().replace(/^['"]|['"]$/g, ''))
+      : [];
+    const cardBase = path.basename(card);
+    const isBlCard = BL_GENRE_CARDS.has(cardBase);
+    const names = new Set([baseName, ...aliasList].filter(Boolean).map((n) => n.toLowerCase()));
+    for (const name of names) {
+      if (isBlCard && name === '纯爱' && hasBgCue) continue;
+      const isStrictBl = isBlCard && (STRICT_BL_ALIAS_RE.test(name) || (name === '纯爱' && !hasBgCue));
+      let pos = 0;
+      while (pos <= raw.length) {
+        const idx = raw.indexOf(name, pos);
+        if (idx < 0) break;
+        spans.push([idx, idx + name.length, card, level, UMBRELLA_ALIASES.has(name) ? 1 : 0, isStrictBl]);
+        pos = idx + name.length || idx + 1;
+      }
+    }
+  }
+  const best = new Map();
+  const compareKey = (a, b) => {
+    for (let i = 0; i < 5; i += 1) {
+      if (a[i] !== b[i]) return a[i] - b[i];
+    }
+    return a[5] < b[5] ? -1 : a[5] > b[5] ? 1 : 0;
+  };
+  for (const [start, end, card, level, isUmbrella, isStrictBl] of spans) {
+    const dominated = spans.some(([s, e, c]) => c !== card && s <= start && end <= e && e - s > end - start);
+    if (dominated) continue;
+    const base = path.basename(card);
+    const key = [genreChannelTier(base, affinity, isStrictBl), isUmbrella, start, -(end - start), rank[level] ?? 2, base];
+    if (!best.has(card) || compareKey(key, best.get(card)[0]) < 0) {
+      best.set(card, [key, level]);
+    }
+  }
+  const hits = [...best.entries()]
+    .map(([card, [key, level]]) => ({ key, card, level }))
+    .sort((a, b) => compareKey(a.key, b.key));
+  const rawExplicitOpposite =
+    (affinity === 'female' && /男频|传统玄幻/.test(raw)) ||
+    (affinity === 'male' && /女频|言情/.test(raw));
+  let filtered = hits.length && affinity !== 'neutral' && !rawExplicitOpposite
+    ? hits.filter((h) => h.key[0] < 3)
+    : hits;
+  if (!filtered.length && hits.length && !CHANNEL_EXCLUSIVE_FALLBACK_BLOCK_RE.test(raw)) {
+    const fallbackCandidate = hits.find((h) => !BL_GENRE_CARDS.has(path.basename(h.card)));
+    if (fallbackCandidate) filtered = [fallbackCandidate];
+  }
+  if (filtered.length > 1 && BL_GENRE_CARDS.has(path.basename(filtered[0].card))) {
+    filtered = [filtered[0], ...filtered.slice(1).filter((h) => !FEMALE_GENRE_CARDS.has(path.basename(h.card)))];
+  }
+  return filtered.length ? filtered.slice(0, 2).map((h) => [h.card, h.level]) : fallback;
+}
+
+
+function outlineGaps(outlineText) {
+  const missing = [];
+  for (const [name, labels] of Object.entries(OUTLINE_MUST)) {
+    const raw = (extractAny(outlineText, labels) || '').replace(/\*\*/g, '');
+    const cleaned = raw.replace(/\s+/g, ' ').trim();
+    if (!cleaned || PLACEHOLDER_RE.test(cleaned)) {
+      missing.push(name);
+    }
+  }
+  return missing;
+}
+
+
+function previousChapterTail(project, chapter) {
+  const prev = findChapterFile(bookLayout(project).dir('chapters'), chapter - 1, '');
+  const text = prev ? readText(prev) : null;
+  if (!text) return { prev, tail: null };
+  const nonEmpty = text.replace(/\s+$/, '').split(/\r?\n/).filter((ln) => ln.trim());
+  const picked = [];
+  let total = 0;
+  for (let i = nonEmpty.length - 1; i >= 0; i -= 1) {
+    picked.push(nonEmpty[i]);
+    total += Array.from(nonEmpty[i]).length;
+    if (total >= TAIL_CHARS) break;
+  }
+  return { prev, tail: picked.reverse().join('\n') };
+}
+
+
+function recentTimelineAnchors(project) {
+  const stateFile = path.join(bookLayout(project).dir('tracking'), '_tracking-state.json');
+  if (!isFile(stateFile)) return null;
+  const raw = readText(stateFile);
+  if (!raw) return { error: 'tracking/_tracking-state.json 为空或不可读，请先修复或重新 /story-import，不能带着损毁状态继续写正文' };
+  let state;
+  try {
+    state = JSON.parse(raw);
+  } catch (err) {
+    return { error: `tracking/_tracking-state.json 无法解析（${err.message}），请先修复或重新 /story-import，不能带着损毁状态继续写正文` };
+  }
+  if (!state || typeof state !== 'object' || Array.isArray(state)) {
+    return { error: 'tracking/_tracking-state.json 顶层不是合法对象，请先修复或重新 /story-import' };
+  }
+  // 活狀態在條目檔；主帳只是 checkpoint。讀不到條目檔時保留主帳舊形狀。
+  try {
+    trackingCommit.overlayEntryFiles(project, state);
+  } catch {
+    // ignore: legacy ledger content is still below
+  }
+  let events = [];
+  if (state.timeline && typeof state.timeline === 'object' && !Array.isArray(state.timeline)) {
+    events = Object.values(state.timeline);
+  } else if (Array.isArray(state.timeline_events)) {
+    events = state.timeline_events;
+  }
+  const valid = events
+    .filter((ev) => ev && typeof ev === 'object' && typeof ev.story_time === 'string' && ev.story_time.trim())
+    .map((ev) => {
+      const ch = Number.isInteger(ev.reveal_chapter) && ev.reveal_chapter >= 1
+        ? ev.reveal_chapter
+        : Number.isInteger(ev.first_recorded_chapter) && ev.first_recorded_chapter >= 1
+          ? ev.first_recorded_chapter
+          : Number.isInteger(ev.updated_chapter)
+            ? ev.updated_chapter
+            : 0;
+      const id = typeof ev.id === 'string' ? ev.id.trim() : '';
+      const storyTime = ev.story_time.trim().replace(/\s+/g, ' ');
+      const unrevealed = ev.reveal_status === '未揭示';
+      const rawFact = unrevealed
+        ? (typeof ev.reader_belief === 'string' ? ev.reader_belief : '')
+        : (typeof ev.objective_fact === 'string' && ev.objective_fact.trim()
+            ? ev.objective_fact
+            : (typeof ev.reader_belief === 'string' ? ev.reader_belief : ''));
+      return { id, ch, unrevealed, storyTime, fact: rawFact.trim().replace(/\s+/g, ' ') };
+    })
+    .sort((a, b) => (a.ch !== b.ch ? a.ch - b.ch : a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  if (!valid.length) return null;
+
+  const recent = valid.slice(-TIMELINE_ANCHOR_MAX_EVENTS);
+  const posTime =
+    state.context &&
+    state.context.position &&
+    typeof state.context.position.story_time === 'string'
+      ? state.context.position.story_time.trim().replace(/\s+/g, ' ')
+      : '';
+  const lastCh = Number.isInteger(state.last_committed_chapter) ? state.last_committed_chapter : 0;
+  const headerPrefix = posTime
+    ? `当前(${lastCh > 0 ? `第${lastCh}章末` : '起点'})：${truncateChars(posTime, 24)}`
+    : '';
+
+  const picked = [];
+  let used = Array.from(headerPrefix).length;
+  for (let i = recent.length - 1; i >= 0; i -= 1) {
+    const ev = recent[i];
+    const chLabel = ev.unrevealed ? '未揭·' : ev.ch > 0 ? `第${ev.ch}章揭·` : '';
+    const baseTag = `${ev.id ? `${ev.id}` : ''}(${chLabel}${truncateChars(ev.storyTime, 22)})`;
+    const sepLen = picked.length > 0 ? 1 : 0;
+    const baseLen = Array.from(baseTag).length;
+    if (ev.fact) {
+      const fullFact = truncateChars(ev.fact, 22);
+      const withFact = `${baseTag}${fullFact}`;
+      const withFactLen = Array.from(withFact).length;
+      const availForFact = TIMELINE_ANCHOR_MAX_CHARS - used - sepLen - baseLen;
+      if (used + sepLen + withFactLen <= TIMELINE_ANCHOR_MAX_CHARS) {
+        picked.push(withFact);
+        used += sepLen + withFactLen;
+      } else if (availForFact >= TIMELINE_ANCHOR_MIN_FACT_CHARS) {
+        const fitted = `${baseTag}${truncateChars(ev.fact, availForFact)}`;
+        picked.push(fitted);
+        used += sepLen + Array.from(fitted).length;
+      } else if (picked.length === 0) {
+        const budget = Math.max(8, TIMELINE_ANCHOR_MAX_CHARS - used - sepLen);
+        picked.push(truncateChars(withFact, budget));
+        used = TIMELINE_ANCHOR_MAX_CHARS;
+        break;
+      } else {
+        break;
+      }
+    } else if (used + sepLen + baseLen <= TIMELINE_ANCHOR_MAX_CHARS) {
+      picked.push(baseTag);
+      used += sepLen + baseLen;
+    } else if (picked.length === 0) {
+      const budget = Math.max(8, TIMELINE_ANCHOR_MAX_CHARS - used - sepLen);
+      picked.push(truncateChars(baseTag, budget));
+      used = TIMELINE_ANCHOR_MAX_CHARS;
+      break;
+    } else {
+      break;
+    }
+  }
+  picked.reverse();
+  const body = headerPrefix ? `${headerPrefix}\n${picked.join('；')}` : picked.join('；');
+  return { text: body, count: picked.length };
+}
+
+
+function unitIdFrom(field) {
+  const match =
+    /[A-Za-z]+\d+(?:-\d+)+/.exec(field) ||
+    /^([A-Za-z0-9-]+)/.exec(field) ||
+    /(第[一二三四五六七八九十百\d]+段)/.exec(field);
+  return match ? match[1] || match[0] : null;
+}
+
+module.exports = { beatSheetSection, benchmarkRegistry, build, chapterWorkDir, countProseParagraphs, detectChannelAffinity, extractAny, extractChapterSlice, extractField, extractStateSections, extractTitle, extractUnitBlock, findChapterFile, findOutlineFile, genreChannelTier, hasCustomStyle, matchGenreCards, outlineGaps, previousChapterTail, recentTimelineAnchors, unitIdFrom, OUTLINE_MUST, PLACEHOLDER_RE, UNIT_FIELD_NAMES, ENGINE_FIELD_NAMES, TEMPO_FIELD_NAMES, TAIL_CHARS, TIMELINE_ANCHOR_MAX_EVENTS, TIMELINE_ANCHOR_MAX_CHARS, TIMELINE_ANCHOR_MIN_FACT_CHARS, STATE_SECTIONS, SLOT_MARK, WORK_ROOT, MISSED_SHOWN, GENRE_CARD_DIR, FALLBACK_CARD, RANGE_OUTLINE_RE, BL_GENRE_CARDS, DUAL_CHANNEL_GENRE_CARDS, FEMALE_GENRE_CARDS, MALE_GENRE_CARDS, STRICT_BL_ALIAS_RE, BG_CHANNEL_CUE_RE, CHANNEL_EXCLUSIVE_FALLBACK_BLOCK_RE, UMBRELLA_ALIASES };
