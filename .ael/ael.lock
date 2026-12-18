@@ -3,7 +3,7 @@
     "invariant.adult_characters_only": {
       "verifier_files": {
         "scripts/tests/adult-contract.test.mjs": {
-          "content_hash": "79d7e0facd4c1d32b80be1b6e5bd39fbad2326a413740ca7308ec9bad1b767ec"
+          "content_hash": "8db8c014e9502fa137f6ba1b401a0143d12683d91fc61ef5334c4dcebdde57e8"
         }
       }
     },
