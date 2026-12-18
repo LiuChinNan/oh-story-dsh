@@ -1691,7 +1691,7 @@
       </section>
       <section class="card" id="chapter-card">
         <div class="card-head">
-          <h3>Chapter card <span class="count">8 classes · 6 edges</span></h3>
+          <h3>Chapter card <span class="count">9 classes · 7 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>章綱是單章的戲。目標、beat、情緒、伏筆與停筆點決定這一章推進什麼。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：寫章前先確認這一章的轉變與鉤子。</p>
         </div>
@@ -1710,7 +1710,7 @@
   class ChapterCardBeat {
     +string beat
     +string serial_id
-    +string reveal
+    +ChapterCardRevealMove reveal
     +string term_id
     +string sensation
     +boolean is_turn
@@ -1739,6 +1739,12 @@
     +string narrative_function
     +string direction
   }
+  class ChapterCardRevealMove {
+    +Ref fact_id
+    +enum_reader_characters_public_ audience
+    +ChapterNumber at_chapter
+    +string method
+  }
   class ChapterCardWordRange {
     +integer min
     +integer max
@@ -1748,9 +1754,10 @@
   ChapterCard *-- ChapterCardForeshadowMove
   ChapterCard *-- ChapterCardIntimateRecord
   ChapterCard *-- ChapterCardWordRange
+  ChapterCardBeat *-- ChapterCardRevealMove
   ChapterCardIntimateRecord *-- ChapterCardAdultConsent</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>8 個類別 · 6 條組成</span></summary>
+        <summary>類別與欄位說明 <span>9 個類別 · 7 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>ChapterCard</h4>
@@ -1801,7 +1808,7 @@
               <dd>節拍的序列 id；在同一章卡內唯一且穩定，引用端以 serial_id 指名。</dd>
             </div>
             <div class="field">
-              <dt><code>reveal</code><span class="type">string</span></dt>
+              <dt><code>reveal</code><span class="type">ChapterCardRevealMove</span></dt>
               <dd>揭示：誰在什麼時候知道，以及用什麼方式知道。</dd>
             </div>
             <div class="field">
@@ -1903,6 +1910,28 @@
             <div class="field">
               <dt><code>direction</code><span class="type">string</span></dt>
               <dd>這一卷或這本書要走的方向，是排綱與選事件的判準。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>ChapterCardRevealMove</h4>
+            <p class="class-desc">一次揭示的計畫：指向真相層的事實，分開記受眾與章號；它是計畫，不是事實本身。</p>
+            <dl>
+            <div class="field">
+              <dt><code>fact_id</code><span class="type">Ref</span></dt>
+              <dd>事實的穩定 id，讓知識、秘密與事件互相指向。</dd>
+            </div>
+            <div class="field">
+              <dt><code>audience</code><span class="type">enum(reader|characters|public)</span></dt>
+              <dd>這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。</dd>
+            </div>
+            <div class="field">
+              <dt><code>at_chapter</code><span class="type">ChapterNumber</span></dt>
+              <dd>計畫在哪一章揭示。</dd>
+            </div>
+            <div class="field">
+              <dt><code>method</code><span class="type">string</span></dt>
+              <dd>達成某個效果所用的方法，與效果分開記。</dd>
             </div>
             </dl>
           </article>

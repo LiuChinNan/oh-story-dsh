@@ -163,8 +163,8 @@
           "description": "節拍的序列 id；在同一章卡內唯一且穩定，引用端以 serial_id 指名。"
         },
         "reveal": {
-          "type": "string",
-          "description": "揭示：誰在什麼時候知道，以及用什麼方式知道。"
+          "$ref": "#/$defs/ChapterCard.RevealMove",
+          "description": "揭示：哪個事實、給哪個受眾、在什麼時候、用什麼方式知道。"
         },
         "term_id": {
           "type": "string",
@@ -205,6 +205,39 @@
         "end": {
           "type": "string",
           "description": "範圍或場景的結束位置，含頭含尾。"
+        }
+      }
+    },
+    "ChapterCard.RevealMove": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fact_id",
+        "audience",
+        "at_chapter"
+      ],
+      "description": "一次揭示的計畫：指向真相層的事實，分開記受眾與章號；它是計畫，不是事實本身。",
+      "properties": {
+        "fact_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "被揭示的事實，例如 fact:F001。"
+        },
+        "audience": {
+          "enum": [
+            "reader",
+            "characters",
+            "public"
+          ],
+          "description": "這次揭示給誰；與 Knowledge.RevealAudience 同一組值。"
+        },
+        "at_chapter": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+          "description": "計畫在哪一章揭示。"
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "description": "揭示方式，例如目睹、轉述、文件或推理。"
         }
       }
     },
