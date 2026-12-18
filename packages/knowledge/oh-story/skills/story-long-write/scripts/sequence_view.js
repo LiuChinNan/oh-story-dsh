@@ -29,6 +29,20 @@ const layoutLib = require('./layout.js');
 
 const SCHEMA_NAME = 'sequence-view/v1';
 const AWARE = new Set(['knows', 'suspects', 'partial', 'believes_true', 'believes_false']);
+const REVIEW_SEVERITY = Object.freeze({
+  withheld_but_already_revealed: 'error',
+  planned_but_not_revealed: 'warning',
+  viewpoint_denies_truth: 'warning',
+  shown_but_viewpoint_unaware: 'info',
+  viewpoint_misled: 'info',
+});
+const REVIEW_ACTIONS = Object.freeze({
+  withheld_but_already_revealed: '讀者已經看過，改寫 withholds 或調整 Fact.reader 的揭露章',
+  planned_but_not_revealed: '場景想給但事實還沒揭露，補 Fact.reader 或改場景',
+  viewpoint_denies_truth: '視角否定真事實，確認是有意的誤導還是漏寫 belief',
+  shown_but_viewpoint_unaware: '確認是 dramatic irony 還是漏寫視角的 belief',
+  viewpoint_misled: '確認是故意的詭計還是視角不該相信',
+});
 
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -222,11 +236,26 @@ function buildView({ state, facts, beliefs, scenes, chapter }) {
   rows.sort((left, right) => left.chapter - right.chapter
     || left.order - right.order
     || String(left.scene_id).localeCompare(String(right.scene_id)));
+  const reviewItems = [];
+  for (const scene of rows) {
+    for (const gap of scene.gaps) {
+      reviewItems.push({
+        item_id: `${scene.scene_id ?? scene.sequence_id}:${gap.kind}:${gap.fact_id}`,
+        kind: gap.kind,
+        fact_id: gap.fact_id,
+        scene_id: scene.scene_id,
+        severity: REVIEW_SEVERITY[gap.kind] ?? 'info',
+        suggested_action: REVIEW_ACTIONS[gap.kind] ?? '檢視這條落差',
+        item_status: 'suggested',
+      });
+    }
+  }
   return {
     schema: SCHEMA_NAME,
     book_title: typeof state.book_title === 'string' && state.book_title ? state.book_title : '（未命名）',
     chapter,
     scenes: rows,
+    review_items: reviewItems,
     unresolved: unresolved.sort((left, right) => String(left.at).localeCompare(String(right.at))),
   };
 }

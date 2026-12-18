@@ -145,6 +145,8 @@ sequence-view 雙生館 第3章
 
 已知限制：投影以章為單位，同一章內的事件順序無法分辨；若同一章先藏後給，會出現 `withheld_but_already_revealed` 的假陽性。
 
+`--json` 另外輸出 `review_items`：每一條 gap 有穩定 `item_id`（場景、種類、事實）、`severity`（`error` 是計畫與追蹤矛盾、`warning` 是需確認、`info` 是可能故意的詭計或反諷）、`suggested_action` 與 `item_status: suggested`。它們目前只是建議，還沒有接進提案的 accept／reject。
+
 ## 這份 fixture 證明模型能表達什麼
 
 - 同一個事實的三種受眾可以不一致。第 2 章 F003 是 `{author: true, character: true, reader: true}` 但 `truth: false`；F002 是 `{author: true, character: true, reader: false}` 且 `truth: true`。詭計就是這兩個 triple 的差。

@@ -54,6 +54,8 @@ describe("sequence view", () => {
     assert.deepEqual(first.scenes[0].gaps.map((gap) => `${gap.kind}:${gap.fact_id}`), ["viewpoint_misled:F006"]);
     const second = run(DEMO, 2);
     assert.deepEqual(second.scenes[0].gaps.map((gap) => `${gap.kind}:${gap.fact_id}`), ["viewpoint_misled:F003"]);
+    assert.deepEqual(second.review_items.map((item) => item.item_id), ["seq-scene-002-1:viewpoint_misled:F003"]);
+    assert.equal(second.review_items[0].severity, "info");
   });
 
   it("reports plan and tracking disagreements without guessing", () => {
@@ -83,6 +85,8 @@ describe("sequence view", () => {
       assert.ok(gaps.includes("planned_but_not_revealed"));
       assert.ok(gaps.includes("viewpoint_denies_truth"));
       assert.ok(gaps.includes("withheld_but_already_revealed"));
+      assert.ok(view.review_items.some((item) => item.kind === "planned_but_not_revealed" && item.severity === "warning"));
+      assert.ok(view.review_items.some((item) => item.kind === "withheld_but_already_revealed" && item.severity === "error"));
       assert.ok(view.unresolved.some((item) => item.reason.includes("F999")));
     } finally {
       rmSync(book, { recursive: true, force: true });
