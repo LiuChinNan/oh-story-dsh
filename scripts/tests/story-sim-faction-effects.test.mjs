@@ -108,7 +108,7 @@ describe("story-sim faction effects hand off a patch", () => {
       book
     );
     assert.equal(edit.status, 0, edit.stderr);
-    const worldFile = join(book, "tracking", "world", "校園.json");
+    const worldFile = join(book, "tracking", trackingCommit.loadState(book).manifest.find((row) => row.kind === "tracking-world").path);
     const worldBefore = readFileSync(worldFile, "utf8");
 
     const dry = runSim(["plan", "apply", "--file", planFile, "--states", join(book, "tracking", "personal"),

@@ -56,10 +56,10 @@
       "path": "timeline/E001.json"
     },
     {
-      "id": "校園",
+      "id": "0939a8d2b594c0f7",
       "kind": "tracking-world",
-      "md5": "7a9df531fcf5c44a13a99a4e61b91eff",
-      "path": "world/校園.json"
+      "md5": "815e743507a61b8aad68a2cde3f253c1",
+      "path": "world/0939a8d2b594c0f7.json"
     }
   ],
   "schema_version": 4,

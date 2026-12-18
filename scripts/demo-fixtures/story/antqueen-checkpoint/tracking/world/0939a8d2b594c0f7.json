@@ -1,14 +1,22 @@
 {
   "schema_version": 1,
   "kind": "tracking-world",
-  "id": "校園",
+  "id": "0939a8d2b594c0f7",
+  "slug": "校園",
   "origin": "tracking-commit",
   "sections": {
+    "facts": [
+      {
+        "id": "W001",
+        "statement": "校舍夜間封閉",
+        "reveal_status": "未揭示"
+      }
+    ],
     "institutions": [
       "學生會"
     ],
     "open_threads": [
-      "社团申請表月底截止"
+      "封校原因"
     ],
     "header": {
       "title": "校園｜当前状态",

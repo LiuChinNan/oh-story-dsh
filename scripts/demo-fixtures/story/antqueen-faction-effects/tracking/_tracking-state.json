@@ -36,10 +36,10 @@
       "path": "factions/b8c2579a1cd4e781.json"
     },
     {
-      "id": "校園",
+      "id": "0939a8d2b594c0f7",
       "kind": "tracking-world",
-      "md5": "7a29a480ed5e4695c22874badf9e331e",
-      "path": "world/校園.json"
+      "md5": "8ba1b146bc8e213800da131d01379677",
+      "path": "world/0939a8d2b594c0f7.json"
     }
   ],
   "schema_version": 4,

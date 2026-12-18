@@ -69,7 +69,7 @@ describe("faction and world living state", () => {
     commitWithSubjects(book);
 
     const factionFile = join(book, "tracking", checkpointOf(book).manifest.find((row) => row.kind === "tracking-faction").path);
-    const worldFile = join(book, "tracking", "world", "河川.json");
+    const worldFile = join(book, "tracking", checkpointOf(book).manifest.find((row) => row.kind === "tracking-world").path);
     assert.ok(existsSync(factionFile));
     assert.ok(existsSync(worldFile));
     const factionEntry = JSON.parse(readFileSync(factionFile, "utf8"));
@@ -85,9 +85,8 @@ describe("faction and world living state", () => {
     assert.equal(checkpoint.world, undefined);
 
     // manifest 點名兩個條目與摘要。
-    const listed = Object.fromEntries(checkpoint.manifest.map((row) => [row.path, row.kind]));
     assert.ok(checkpoint.manifest.some((row) => row.kind === "tracking-faction"));
-    assert.equal(listed["world/河川.json"], "tracking-world");
+    assert.ok(checkpoint.manifest.some((row) => row.kind === "tracking-world"));
 
     // loadState 從條目檔取回同樣的段落（不含 header）。
     const state = trackingCommit.loadState(book);

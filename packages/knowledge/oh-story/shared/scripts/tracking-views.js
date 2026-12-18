@@ -336,7 +336,7 @@ function renderViews(state) {
     views[`factions/${mintXTag('factions.id', identifier)}.json`] = renderSubjectDocument('tracking-faction', identifier, row, state, { id: mintXTag('factions.id', identifier), slug: identifier });
   }
   for (const [identifier, row] of Object.entries(state.world ?? {})) {
-    views[`world/${identifier}.json`] = renderSubjectDocument('tracking-world', identifier, row, state);
+    views[`world/${mintXTag('world.id', identifier)}.json`] = renderSubjectDocument('tracking-world', identifier, row, state, { id: mintXTag('world.id', identifier), slug: identifier });
   }
   return views;
 }

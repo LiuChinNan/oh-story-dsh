@@ -8,7 +8,8 @@
     "schema_version",
     "kind",
     "id",
-    "sections"
+    "sections",
+    "slug"
   ],
   "properties": {
     "schema_version": {
@@ -20,9 +21,12 @@
       "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "id": {
-      "type": "string",
-      "minLength": 1,
-      "description": "識別碼，在同一類物件中唯一且穩定；這裡就是世界主題的 id。"
+      "$ref": "oh-story/core/v1#/$defs/XTagId",
+      "description": "世界的 x-tag 身分；entry 檔名等於它。"
+    },
+    "slug": {
+      "$ref": "oh-story/core/v1#/$defs/Slug",
+      "description": "可讀 handle；主帳以它為鍵，顯示也用它。"
     },
     "origin": {
       "type": "string",

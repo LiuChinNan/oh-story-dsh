@@ -16,7 +16,8 @@ const errorsOf = (document) => jsonSchema.validate(schema, document, schema, "$"
 const full = {
   schema_version: 1,
   kind: "tracking-world",
-  id: "world-river",
+  id: "0939a8d2b594c0f7",
+  slug: "world-river",
   origin: "tracking-commit",
   sections: {
     facts: [
@@ -35,7 +36,8 @@ const full = {
 const minimal = {
   schema_version: 1,
   kind: "tracking-world",
-  id: "world-river",
+  id: "0939a8d2b594c0f7",
+  slug: "world-river",
   sections: {},
 };
 
@@ -46,7 +48,7 @@ describe("tracking-world schema", () => {
     assert.equal(schema.title, "tracking world state view");
     assert.equal(schema.properties.kind.const, "tracking-world");
     assert.equal(schema.properties.schema_version.const, 1);
-    assert.deepEqual(schema.required, ["schema_version", "kind", "id", "sections"]);
+    assert.deepEqual(schema.required, ["schema_version", "kind", "id", "sections", "slug"]);
     assert.equal(schema.additionalProperties, false);
   });
 
