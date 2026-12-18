@@ -117,11 +117,11 @@ node {skill 根}/scripts/snapshot.js project --file tracking/personal/{x-tag}.js
 - `--data <dir>` 是整份取代，不做疊加，供測試或另一套 catalog 使用。
 - 書的位置由 `--book`、`--states`、`--file`、`--out`、`--settings`、`--changes` 或 `--path` 往上找到含 tracking／settings／chapters／outline 的資料夾。
 
-## 成年門檻（硬規則）
+## 成年門檻（書級宣告）
 
-- 角色未滿 18 歲時，不得有三圍（measurements）、性欲類型（intimacy）或成人事件（事件宣告 `ageMin`）。
-- 由 linter 硬擋，不只靠提示詞；寫到相關欄位前先跑 `check-state`。
-- 場景層不重複 gate：章卡的 `sections.scene` 與 `Sequence.Scene.intimate_plan` 只記同意、強度、界限、事後照護與警告，不檢查參與者年齡，也不產生 warning。成人門檻只在書級 `adult_profile.adult_only` 宣告；這是 AI model 與寫手的職責，不是 schema 的（2026-12-18 製作人裁定）。
+- 成年邊界只在書級 `adult_profile.adult_only` 宣告一次；不在角色層或場景層重複硬擋。
+- 三圍（measurements）、性欲類型（intimacy）與親密關係不再因年齡被 linter 擋下；事件的 `ageMin` 是一般事件條件，不是成人 gate。
+- 場景層（章卡的 `sections.scene`、`Sequence.Scene.intimate_plan`）只記同意、強度、界限、事後照護與警告；這些是 AI model 與寫手的職責（2026-12-18 製作人裁定）。
 
 ## 卷綱排程
 

@@ -202,7 +202,7 @@ Stick following `story-*` skill and it's reference file spec, especially `story-
 
 - 來源、vendor 參考與 TDD 清單見 `.agents/notes/implemented/architecture/2026-12-10-story-sim-port.md`。
 - 輕量原則：CK3 只作鍵名參考，不引入遊戲資料庫，不做回合模擬或勝負判定；數值只影響提示與排序。
-- 安全邊界：涉及親密的角色一律成年，由 linter 硬擋，不只靠提示詞。
+- 安全邊界：涉及親密的角色一律成年；成年邊界只在書級 `adult_profile.adult_only` 宣告一次，不在角色層或場景層重複硬擋。
 
 - Vendor projects:
   - Upsteam repo: `../github.ai.novel.dsh.oh-story-dsh`

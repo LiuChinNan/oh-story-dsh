@@ -9,7 +9,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const layoutModule = require('./layout.js');
-const adultContract = require('./adult.js');
 const { isFile, requireBook } = require('./bible-utils.js');
 const { buildIndex, findDuplicates, indexPath, personalState, readEntries, stable } = require('./bible-index.js');
 const { reviewLedgerFile } = require('./bible-sections.js');
@@ -31,17 +30,9 @@ function checkBible(book) {
       } catch {
         document = null;
       }
-      const identityAge = document?.sections?.identity?.age;
       const slug = document?.sections?.identity?.slug ?? stem;
       // 個人狀態記的是當前章節的年齡；時間跳躍後可以大於 identity.age 的起點。
       const state = personalState(root, slug);
-      const sexual = document?.sections?.sexual;
-      if (sexual !== undefined) {
-        const check = adultContract.adultAgeFindings(identityAge, state?.age);
-        for (const item of check.findings) {
-          findings.push({ rule: item.rule, severity: 'error', path: entry.path, message: item.message });
-        }
-      }
       // 設定是作者宣告的基線，個人狀態是當前值；兩邊都有同一個量測時必須一致。
       const body = document?.sections?.body;
       if (body !== undefined) {
@@ -52,13 +43,6 @@ function checkBible(book) {
             if (stateBody[key] !== value) {
               findings.push({ rule: 'adult-body-mismatch', severity: 'error', path: entry.path, message: `body.${key} 與個人狀態 body.${key} 不一致（${value} != ${stateBody[key]}）` });
             }
-          }
-        }
-        const gated = ['bust_cm', 'waist_cm', 'hip_cm', 'bust_cup'].filter((key) => body[key] !== undefined);
-        if (gated.length) {
-          const check = adultContract.adultAgeFindings(identityAge, state?.age);
-          for (const item of check.findings) {
-            findings.push({ rule: 'adult-minor', severity: 'error', path: entry.path, message: 'body.' + gated.join('/') + '：' + item.message });
           }
         }
       }

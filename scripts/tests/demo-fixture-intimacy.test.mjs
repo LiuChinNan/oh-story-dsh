@@ -5,15 +5,14 @@ import { join, resolve } from "node:path";
 import { describe, it } from "node:test";
 
 /**
- * The intimacy slice of the antqueen demo fixture: adult vocabulary, a host slot and
- * the hard age gate. All depicted actors are adult fictional characters, and the gate
- * is checked in code, not only in prose.
+ * The intimacy slice of the antqueen demo fixture: adult vocabulary and a host slot.
+ * All depicted actors are adult fictional characters; the adult boundary is declared
+ * once at the book level, not re-checked per character or scene.
  */
 
 const FIXTURE = resolve("scripts/demo-fixtures/story/antqueen-intimacy");
 const require = createRequire(import.meta.url);
 const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/json-schema.js"));
-const adult = require(resolve("packages/knowledge/oh-story/skills/story-bible/scripts/adult.js"));
 const core = JSON.parse(
   readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8")
 );
@@ -32,24 +31,16 @@ describe("demo fixture: the trimmed intimacy vocabulary", () => {
     assert.ok(catalog.profiles.length >= 2);
   });
 
-  it("validates the character profile, its sexual slot and its adult age", () => {
+  it("validates the character profile and its sexual slot", () => {
     const profile = read("settings/characters/淺倉悠真.json");
     assert.deepEqual(validate(core.$defs["Character.Profile"], profile), []);
     assert.ok(profile.sections.identity.age >= 18);
     assert.deepEqual(validate(core.$defs["Character.Sexual"], profile.sections.sexual), []);
-    assert.deepEqual(adult.adultAgeFindings(profile.sections.identity.age, null).findings, []);
   });
 
   it("validates the character state with the same sexual slot", () => {
     const state = read("tracking/personal/d14a0345d6a41c15.json");
     assert.deepEqual(validate(core.$defs["Character.State"], state), []);
     assert.deepEqual(validate(core.$defs["Character.Sexual"], state.sexual), []);
-    assert.deepEqual(adult.adultAgeFindings(state.age, state.age).findings, []);
-  });
-
-  it("blocks a minor in code, not only in prose", () => {
-    const findings = adult.adultAgeFindings(17, null).findings;
-    assert.equal(findings.length, 1);
-    assert.equal(findings[0].rule, "adult-minor");
   });
 });

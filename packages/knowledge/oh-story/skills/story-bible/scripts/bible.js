@@ -25,7 +25,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const adultContract = require('./adult.js');
 const { mintXTag } = require('./x-tag.js');
 const fsSafe = require('./fs-safe.js');
 const jsonSchema = require('./json-schema.js');

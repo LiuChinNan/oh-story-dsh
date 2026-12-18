@@ -285,7 +285,7 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 200,
-      "description": "角色年齡，0 到 200；成人向內容以 18 歲為硬門檻。"
+      "description": "角色年齡，0 到 200；成人向內容由書級 adult 宣告界定，不在角色層重複門檻。"
     },
     "ChapterNumber": {
       "type": "integer",

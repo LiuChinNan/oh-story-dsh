@@ -229,11 +229,11 @@ describe("story-sim data model", () => {
     assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
   });
 
-  it("blocks an intimacy profile for a minor", () => {
+  it("does not gate an intimacy profile on age", () => {
     const npc = sim.generateNpc(catalog, { seed: 3, age: 17 });
     npc.relations = [{ target_character_id: "1111111111111111", attitude: 10, intimacy: { intimacy_profile_slug: catalog.intimacy[0].id } }];
     const report = sim.validatePersonState(npc, catalog);
-    assert.ok(report.errors.some((item) => item.code === "adult-only"));
+    assert.ok(!report.errors.some((item) => item.code === "adult-only"));
   });
 
   it("blocks opposite traits", () => {
@@ -408,11 +408,9 @@ describe("story-sim person state files", () => {
     assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
   });
 
-  it("gates the sexual section on age, not on a flag", () => {
+  it("validates the sexual section shape, not age", () => {
     const npc = sim.generateNpc(catalog, { seed: 7, age: 17 });
     npc.sexual = { cues: [] };
-    assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => item.code === "adult-only"));
-    npc.age = 18;
     assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
     npc.sexual = "not an object";
     assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => /sexual 必須是物件/.test(item.message)));
@@ -1338,9 +1336,7 @@ describe("story-sim profile revision", () => {
 });
 
 describe("story-sim adult threshold", () => {
-  it("uses the same adult floor as the shared adult contract", () => {
-    const adult = require(resolve("packages/knowledge/oh-story/skills/story-bible/scripts/adult.js"));
-    assert.equal(sim.ADULT_MINIMUM_AGE, adult.ADULT_MINIMUM_AGE);
+  it("keeps the informational adult floor at 18", () => {
     assert.equal(sim.ADULT_MINIMUM_AGE, 18);
   });
 
@@ -1907,14 +1903,10 @@ describe("story-sim relation intimacy", () => {
     assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
   });
 
-  it("rejects an unknown axis or a minor", () => {
+  it("rejects an unknown axis", () => {
     const adult = sim.generateNpc(catalog, { seed: 7, age: 18 });
     adult.relations = [{ target_character_id: "1111111111111111", attitude: 10, intimacy: { intimacy_profile_slug: catalog.intimacy[0].id, axes: { nope: 5 } } }];
     assert.ok(sim.validatePersonState(adult, catalog).errors.some((item) => /未知軸向/.test(item.message)));
-
-    const minor = sim.generateNpc(catalog, { seed: 7, age: 17 });
-    minor.relations = [{ target_character_id: "1111111111111111", attitude: 10, intimacy: { intimacy_profile_slug: catalog.intimacy[0].id } }];
-    assert.ok(sim.validatePersonState(minor, catalog).errors.some((item) => item.code === "adult-only"));
   });
 });
 

@@ -96,14 +96,14 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 ## 七、成人向模板
 
 - 書級：`premise.adult_profile`，含 `content_rating`、`audience`、`warnings`、`consent_model`，以及唯一的門檻 `adult_only`。語言沿用書的 `spec_language`，不另存一份。
-- 角色：`character.sexual`，沒有 `adult_only` 旗標；年齡由 `identity.age` 與個人狀態 `age` 在讀取時交叉驗證（時間跳躍後 state 可大於起點），未滿 18 歲直接報錯。`sexual` 段落含 `sensitivity`、`cues`、`intimacy_profile_slug`、`notes`，身體在 `body`，全書共用的硬界線記在 `adult_profile.limits`；敏感度與線索每項都記 `awareness`；誰知道是 n-m，記在 `tracking-knowledge`／`tracking-secret`，`fact_id` 用 `sensitivity:<x-tag>/<part>` 或 `cue:<x-tag>/<id>` 定址；跨檔引用一律用 x-tag id，不用檔名或顯示名，逐章經驗記在 `tracking/personal` 的 `history`；`fetish` 走 `dynamic_traits` 的 `fetish` kind。
+- 角色：`character.sexual`，沒有 `adult_only` 旗標，也不在角色層重複年齡門檻；成年邊界由書級 `adult_profile.adult_only` 宣告一次。`sexual` 段落含 `sensitivity`、`cues`、`intimacy_profile_slug`、`notes`，身體在 `body`，全書共用的硬界線記在 `adult_profile.limits`；敏感度與線索每項都記 `awareness`；誰知道是 n-m，記在 `tracking-knowledge`／`tracking-secret`，`fact_id` 用 `sensitivity:<x-tag>/<part>` 或 `cue:<x-tag>/<id>` 定址；跨檔引用一律用 x-tag id，不用檔名或顯示名，逐章經驗記在 `tracking/personal` 的 `history`；`fetish` 走 `dynamic_traits` 的 `fetish` kind。
 - 世界：`world.adult`，含 `legality`、`norms`、`places`、`institutions`；同意年齡不由世界設定調低，工具固定以 18 歲為硬門檻。
 - 術語：不另建 kind；成人術語是 story-sim trait catalog 的一員，`group` 以 `adult:` 開頭，`name` 是日文顯示名，`id` 是穩定英文鍵。
 - 章節：`chapter-card` 的 `beats[].term_id`／`sensation` 記術語與感官，`sections.scene`（`IntimateRecord`）記同意、高潮（`orgasm`）、事後照護與警告；`cast` 就是參與者，不另存第二份名單。計畫層的提示在 `Sequence.Scene.intimate_plan`，不與記錄混用。
 
 可見性分兩級：每個 trait 都有一個粗粒度的 `visibility`（public／secret）；只有重要事實才進 `tracking-knowledge`／`tracking-secret` 的 n-m 名單（`holder_ids`／`hidden_from_ids`）。不要再加行內的 `visible_to` 或 `secret_traits` 陣列，那會是第三份表示。
 
-硬門檻有兩層：書級 `adult_profile.adult_only: true`，以及 `story-bible check` 與 `story-sim` 的 `adult-minor`／`adult-age-mismatch`（年齡取個人狀態，其次 identity，必須 >= 18）。所有涉及親密的角色都是成年虛構角色。
+硬門檻只有一層：書級 `adult_profile.adult_only: true`。所有涉及親密的角色都是成年虛構角色；角色層與場景層不再重複年齡檢查，也不產生 `adult-minor`／`adult-age-mismatch`。
 
 場景層不設 gate：成人門檻只在書級 `adult_profile.adult_only` 宣告（2026-12-18 製作人裁定）。
 

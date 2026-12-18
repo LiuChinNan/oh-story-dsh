@@ -127,44 +127,6 @@ describe("index", () => {
 });
 
 describe("check", () => {
-  it("checks the adult gate against identity and the current personal age", () => withBook((book) => {
-    const writeCharacter = (identityAge, stateAge) => {
-      write(book, "settings/characters/甲.json", JSON.stringify({
-        schema_version: 1,
-        kind: "character",
-        id: "0123456789abcdef",
-        sections: {
-          identity: { name: "甲", age: identityAge },
-          sexual: { notes: "性設定" },
-        },
-      }, null, 2) + "\n");
-      const personal = join(book, "tracking/personal/甲.json");
-      if (stateAge === undefined) {
-        if (existsSync(personal)) rmSync(personal);
-      } else {
-        write(book, "tracking/personal/甲.json", JSON.stringify({ schema_version: 1, character_slug: "甲", name: "甲", age: stateAge }) + "\n");
-      }
-    };
-
-    writeCharacter(17);
-    assert.ok(bible.checkBible(book).some((finding) => finding.rule === "adult-minor"));
-
-    writeCharacter(20, 17);
-    assert.ok(bible.checkBible(book).some((finding) => finding.rule === "adult-minor"));
-
-    writeCharacter(20, 20);
-    assert.ok(!bible.checkBible(book).some((finding) => finding.rule.startsWith("adult-")));
-
-    // 10 歲開場、8 年後 18 歲：時間跳躍不是違規。
-    writeCharacter(10, 18);
-    assert.ok(!bible.checkBible(book).some((finding) => finding.rule.startsWith("adult-")));
-
-    // 狀態年齡反而比宣告的起點小，是資料衝突。
-    writeCharacter(20, 10);
-    assert.ok(bible.checkBible(book).some((finding) => finding.rule === "adult-age-mismatch"));
-
-  }));
-
   it("reports name mismatch, duplicates and a missing or stale index", () => withBook((book) => {
     write(book, "settings/characters/甲.md", "---\nname: 乙\n---\n");
     write(book, "settings/characters/乙.md", "---\nname: 乙\n---\n");

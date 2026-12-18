@@ -80,13 +80,3 @@
 
 - Schema：`oh-story/core/v1`（`packages/knowledge/oh-story/shared/references/data/core.schema.json`）
 - 路徑：`$defs.FetishEntry`
-- 說明：性癖修飾：指向術語表的一個詞，強度可隨章節改變。
-
-- `kind`（必填）：const "fetish"
-  - 說明：種類固定是 fetish。
-- `intensity`（必填）：$ref #/$defs/Percent
-  - 型別：#/$defs/Percent：性癖強度，0 到 100，只影響提示與排序。
-    - 說明：0 到 100 的整數，只影響提示與排序。
-- `target_slug`（必填）：$ref #/$defs/Slug
-  - 型別：#/$defs/Slug：術語表中的詞 id，英文 snake_case。
-    - 說明：小寫英文、數字與連字號組成的穩定 id；角色或檔名的 slug，個人狀態檔的檔名必須與 character 一致，顯示名另外放在 name。

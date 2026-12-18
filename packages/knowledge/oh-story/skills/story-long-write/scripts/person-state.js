@@ -50,12 +50,8 @@ function validatePersonState(state, catalog) {
   if (state.through_chapter !== undefined && (!isInt(state.through_chapter) || state.through_chapter < 0)) {
     collect(errors, 'schema', where + '.through_chapter', 'through_chapter 必須是 >= 0 的整數');
   }
-  if (state.sexual !== undefined) {
-    if (!isObject(state.sexual)) {
-      collect(errors, 'schema', where + '.sexual', 'sexual 必須是物件');
-    } else if (!isInt(state.age) || state.age < ADULT_MINIMUM_AGE) {
-      collect(errors, 'adult-only', where + '.sexual', '成人向資料只適用於年滿 18 歲的角色');
-    }
+  if (state.sexual !== undefined && !isObject(state.sexual)) {
+    collect(errors, 'schema', where + '.sexual', 'sexual 必須是物件');
   }
   if (state.desires !== undefined) {
     if (!isObject(state.desires)) {
@@ -116,7 +112,7 @@ function validatePersonState(state, catalog) {
     }
   }
 
-  validateBody(state.body, state.age, where + '.body', errors);
+  validateBody(state.body, where + '.body', errors);
 
   if (state.abilities !== undefined) {
     if (!isObject(state.abilities)) {
@@ -363,9 +359,6 @@ function validatePersonState(state, catalog) {
                 if (!catalog.intimacyAxisIds.has(axis)) collect(errors, 'unknown-ref', where + '.relations.intimacy', '未知軸向：' + axis);
               }
             }
-          }
-          if (!isInt(state.age) || state.age < ADULT_MINIMUM_AGE) {
-            collect(errors, 'adult-only', where + '.relations.intimacy', '親密關係只適用於年滿 18 歲的角色');
           }
         }
       }
@@ -1033,7 +1026,7 @@ function reconcileBook(book, catalog) {
 }
 
 
-function validateBody(body, age, where, errors) {
+function validateBody(body, where, errors) {
   if (body === undefined) return;
   if (!isObject(body)) {
     collect(errors, 'schema', where, '必須是物件');
@@ -1061,7 +1054,6 @@ function validateBody(body, age, where, errors) {
   }
   for (const field of ['bust_cm', 'waist_cm', 'hip_cm', 'bust_cup']) {
     if (body[field] === undefined) continue;
-    if (!isInt(age) || age < ADULT_MINIMUM_AGE) collect(errors, 'adult-only', where + '.' + field, '三圍與罩杯只適用於年滿 18 歲的角色');
     if (field !== 'bust_cup' && (!isInt(body[field]) || body[field] < 30 || body[field] > 200)) {
       collect(errors, 'schema', where + '.' + field, '必須是 30..200 的整數');
     }

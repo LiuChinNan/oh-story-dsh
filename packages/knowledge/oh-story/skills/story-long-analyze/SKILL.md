@@ -94,7 +94,7 @@ node "{story-long-analyze skill 根}/scripts/inspect_existing_assets.js" --root 
 2. 在专案目录跑 `node {story-long-write skill 根}/scripts/story-sim.js replay --states tracking/personal --changes <file>`；它按章节顺序重播，比对手上状态并列出 `DRIFT`。
 3. 有漂移时先回报是哪些章节与字段不一致；修正章节或变更清单后重跑，不要直接 `--write`。
 4. 需要改正文或设定时走 `story-proposal` 提案，作者 accept 后才套用；纯分析报告不必提案。
-5. 成年门槛、schema 与重复条目由 replay 与 `story-lint.js` 硬挡。
+5. schema 与重复条目由 replay 与 `story-lint.js` 硬挡；成年邊界只在書級 adult 宣告，不在分析或角色層重複檢查。
 
 ## 各阶段要点与状态
 

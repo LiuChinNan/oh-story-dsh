@@ -453,20 +453,20 @@
         },
         "bust_cm": {
           "$ref": "oh-story/core/v1#/$defs/BodyCm",
-          "description": "胸圍公分；只限年滿 18 歲的角色。"
+          "description": "胸圍公分。"
         },
         "waist_cm": {
           "$ref": "oh-story/core/v1#/$defs/BodyCm",
-          "description": "腰圍公分；只限年滿 18 歲的角色。"
+          "description": "腰圍公分。"
         },
         "hip_cm": {
           "$ref": "oh-story/core/v1#/$defs/BodyCm",
-          "description": "臀圍公分；只限年滿 18 歲的角色。"
+          "description": "臀圍公分。"
         },
         "bust_cup": {
           "type": "string",
           "minLength": 1,
-          "description": "罩杯；只限年滿 18 歲的角色，有效值由 scales.json 決定。"
+          "description": "罩杯；有效值由 scales.json 決定。"
         }
       }
     },

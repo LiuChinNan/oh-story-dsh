@@ -392,7 +392,7 @@ ael.Invariant("adult_characters_only") {
     category = "safety"
     scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
     title = "R-18 actors are adults"
-    statement = "R-18 gating treats every depicted actor as an adult fictional character and blocks a current age under 18, with the personal age winning over world or time-skip defaults."
+    statement = "An R-18 book declares its adults-only boundary once at the book level (premise.adult_profile.adult_only); no character-level or scene-level gate re-validates it."
 }
 
 ael.Invariant("shared_script_copies_match_manifest") {
@@ -716,10 +716,10 @@ ael.Operation(ref.component("shared_craft_scripts"), "validate_json_schema") {
 
 ael.Operation(ref.component("story_skills"), "check_adult_gate") {
     effects = { forbids = ["io"] }
-    post = ["The personal age wins over world defaults, a time skip may advance but never rewind age, and any current age under ADULT_MINIMUM_AGE blocks."]
+    post = ["Normalizes the book-level adult declaration to one adult_only field; it resolves no ages and blocks no character or scene."]
     preserves = [ref.invariant("adult_characters_only")]
-    title = "Check the adult gate"
-    statement = "Pure age gate for R-18 content: resolves each actor's current age and returns findings for underage or malformed entries."
+    title = "Normalize the book adult declaration"
+    statement = "Pure normalizer for the book-level adult profile: accepts the current and legacy shapes and returns { adult_only }."
 }
 
 ael.Operation(ref.component("knowledge_tooling"), "check_knowledge_registry") {
