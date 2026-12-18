@@ -1,6 +1,6 @@
 # Agent Note: manage_analysis_run 的 module 拆分
 
-Status: proposed
+Status: implemented
 
 ## Problem
 
@@ -27,6 +27,8 @@ Status: proposed
 - 先拆 `build_writer_prompt.js`：拒絕作為第一步。它沒有明顯的狀態邊界，主要是大量小抽取與一個 450 行的 `build()`；要先確認 `build()` 的段落邊界，成本比 state／commands 高。
 - 先拆 `author_memory_commit.js`：拒絕。它有兩份刻意副本，任何拆分都要成對維護，應等 single-source 的兩個候選處理完。
 - 不拆，只補測試：拒絕。這三個檔是目前最大的維護風險，且 manage_analysis_run 已有測試網可當安全網。
+
+2026-12-18 完成：state、parse、plan、commands、metrics 五個模組已抽出；`manage_analysis_run.js` 只留 `parseArgs`、`main`、`printHelp` 作為 CLI composition root。
 
 ## Risks
 
