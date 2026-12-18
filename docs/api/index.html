@@ -587,7 +587,7 @@
   class Faction {
     +literal schema_version
     +literal kind
-    +string id
+    +XTagId id
     +object sections
   }
   class FactionClaim {
@@ -649,7 +649,7 @@
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
             </div>
             <div class="field">
-              <dt><code>id</code><span class="type">string</span></dt>
+              <dt><code>id</code><span class="type">XTagId</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
             </div>
             <div class="field">

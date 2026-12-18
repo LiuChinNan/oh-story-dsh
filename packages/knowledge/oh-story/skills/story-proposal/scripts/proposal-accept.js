@@ -30,7 +30,9 @@ function normalizedContent(target, op, after, exists) {
 
 /** 角色文件的 id 一律是 x-tag；可讀 slug 由 identity.slug 或檔名承擔。 */
 function documentId(kind, slug) {
-  return kind === 'character' ? mintXTag('characters.id', slug) : slug;
+  if (kind === 'character') return mintXTag('characters.id', slug);
+  if (kind === 'faction') return mintXTag('factions.id', slug);
+  return slug;
 }
 
 

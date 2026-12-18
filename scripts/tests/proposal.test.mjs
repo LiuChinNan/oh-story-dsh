@@ -515,13 +515,16 @@ describe("faction documents", () => {
     assert.equal(pool.sections.succession.accepted_pool.length, 0);
 
     proposals.materialize(book, proposals.parseTarget("faction:house_baenre"), { apply: true });
-    const document = JSON.parse(readFileSync(join(book, "settings/factions/house_baenre.json"), "utf8"));
+    const factionDir = join(book, "settings/factions");
+    const [factionFile] = readdirSync(factionDir);
+    const document = JSON.parse(readFileSync(join(factionDir, factionFile), "utf8"));
+    assert.match(document.id, /^[0-9a-f]{16}$/u);
     assert.equal(document.kind, "faction");
     assert.deepEqual(document.sections.identity, { name: "巴恩爾家", form: "house", rank_id: "matron_mother" });
     assert.equal(document.sections.succession, undefined);
 
     const factionSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/faction.schema.json"), "utf8"));
-    assert.deepEqual(require(join(scripts, "json-schema.js")).validate(factionSchema, document), []);
+    assert.deepEqual(jsonSchema.validate(factionSchema, document, factionSchema, "$", jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data"))), []);
   }));
 });
 

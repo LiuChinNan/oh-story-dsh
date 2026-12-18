@@ -150,4 +150,6 @@ const BARE_ID_SITES = [
   "core#$defs.Question.id",
   "narrative.module#$defs.Trigger.id",
   "social.module#$defs.Norm.id",
+  // 設定文件的根身分：faction 已是 x-tag 實體。
+  "faction#id",
 ];
