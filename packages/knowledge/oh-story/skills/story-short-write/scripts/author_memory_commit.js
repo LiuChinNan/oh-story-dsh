@@ -18,6 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { performance } = require('node:perf_hooks');
 const { INPUT_SCHEMA_VERSION, STATE_SCHEMA_VERSION, STATE_MAX_BYTES, VIEW_HARD_CAP_BYTES, PROFILE_MAX_BYTES, JOURNAL_MAX_BYTES, QUERY_MAX_BYTES, ASSERTION_MAX_BYTES, LEGACY_ASSERTION_MAX_BYTES, QUERY_COMBOS, KINDS, KIND_TITLES, SCOPE_LEVELS, STATUSES, LEGACY_LIVE_STATUSES, LEGACY_PENDING_VIEW, CONFIDENCE_LEVELS, IMPORTANCE_LEVELS, SOURCES, WRITE_SOURCES, RANK, STORE_PREFIX, ID_PREFIXES, SINGLE_ROOT_BOOK_DIR, MEMORY_DIR_NAMES, BOOK_LEVEL_NAMES, MIGRATE_PREFIX, NO_CANDIDATES, SCOPE_RANK, AuthorMemoryError } = require('./author-memory-contract.js');
+const { atomicWriteText, exists, isPlainObject, jsonPayload, readJson, requireCondition, requireKnownKeys, sortKeysDeep } = require('./author-memory-utils.js');
 
 const _SLEEP_ARR = new Int32Array(new SharedArrayBuffer(4));
 
@@ -30,16 +31,6 @@ function sleepMs(ms) {
 
 
 
-
-function requireCondition(condition, message) {
-  if (!condition) {
-    throw new AuthorMemoryError(message);
-  }
-}
-
-function isPlainObject(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
 
 function asMapping(value, label) {
   requireCondition(isPlainObject(value), `${label} must be a JSON object`);
@@ -55,11 +46,6 @@ function asInt(value, label, { minimum = 0 } = {}) {
   requireCondition(Number.isInteger(value), `${label} must be an integer`);
   requireCondition(value >= minimum, `${label} must be >= ${minimum}`);
   return value;
-}
-
-function requireKnownKeys(mapping, allowed, label) {
-  const unknown = Object.keys(mapping).filter((k) => !allowed.has(k)).sort();
-  requireCondition(unknown.length === 0, `${label} contains unsupported fields: ${unknown.join(', ')}`);
 }
 
 function utf8Bytes(str) {
@@ -118,20 +104,6 @@ function cleanIdList(value, label, { maximum = 32 } = {}) {
   return result;
 }
 
-function sortKeysDeep(value) {
-  if (Array.isArray(value)) {
-    return value.map(sortKeysDeep);
-  }
-  if (isPlainObject(value)) {
-    const out = {};
-    for (const key of Object.keys(value).sort()) {
-      out[key] = sortKeysDeep(value[key]);
-    }
-    return out;
-  }
-  return value;
-}
-
 function deepClone(value) {
   return JSON.parse(JSON.stringify(value));
 }
@@ -140,19 +112,6 @@ function emit(document, { error = false } = {}) {
   const payload = `${JSON.stringify(sortKeysDeep(document))}\n`;
   const stream = error ? process.stderr : process.stdout;
   stream.write(payload);
-}
-
-function jsonPayload(document) {
-  return `${JSON.stringify(sortKeysDeep(document), null, 2)}\n`;
-}
-
-function exists(filePath) {
-  try {
-    fs.statSync(filePath);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 function isFile(filePath) {
@@ -168,77 +127,6 @@ function isDir(filePath) {
     return fs.statSync(filePath).isDirectory();
   } catch {
     return false;
-  }
-}
-
-function readJson(filePath) {
-  try {
-    const st = fs.statSync(filePath);
-    requireCondition(st.size <= STATE_MAX_BYTES, `${filePath} exceeds ${STATE_MAX_BYTES} bytes`);
-    const raw = fs.readFileSync(filePath);
-    const text = new TextDecoder('utf-8', { fatal: true }).decode(raw);
-    return JSON.parse(text);
-  } catch (err) {
-    if (err instanceof AuthorMemoryError) throw err;
-    throw new AuthorMemoryError(`unable to read JSON ${filePath}: ${err.message}`);
-  }
-}
-
-function atomicWriteText(filePath, payload) {
-  const dir = path.dirname(filePath);
-  fs.mkdirSync(dir, { recursive: true });
-  let mode = 0o644;
-  try {
-    mode = fs.statSync(filePath).mode & 0o777;
-  } catch {
-    mode = 0o644;
-  }
-  const base = path.basename(filePath);
-  let tmpPath = null;
-  let fd = null;
-  for (let attempt = 0; attempt < 32; attempt += 1) {
-    const suffix = crypto.randomBytes(6).toString('hex');
-    const candidate = path.join(dir, `.${base}.${suffix}.tmp`);
-    try {
-      fd = fs.openSync(candidate, fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_WRONLY, 0o600);
-      tmpPath = candidate;
-      break;
-    } catch (err) {
-      if (err && err.code === 'EEXIST') continue;
-      throw err;
-    }
-  }
-  if (fd === null || tmpPath === null) {
-    throw new AuthorMemoryError(`unable to create temporary file for ${filePath}`);
-  }
-  try {
-    const normalized = payload.replace(/\r\n/g, '\n');
-    fs.writeSync(fd, Buffer.from(normalized, 'utf8'));
-    fs.fsyncSync(fd);
-    fs.closeSync(fd);
-    fd = null;
-    try {
-      fs.chmodSync(tmpPath, mode);
-    } catch {
-      // Ignore chmod issues on filesystems without POSIX mode support
-    }
-    fs.renameSync(tmpPath, filePath);
-    tmpPath = null;
-  } finally {
-    if (fd !== null) {
-      try {
-        fs.closeSync(fd);
-      } catch {
-        // ignore
-      }
-    }
-    if (tmpPath !== null) {
-      try {
-        fs.rmSync(tmpPath, { force: true });
-      } catch {
-        // ignore
-      }
-    }
   }
 }
 
