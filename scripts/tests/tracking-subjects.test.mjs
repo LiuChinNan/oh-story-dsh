@@ -68,7 +68,7 @@ describe("faction and world living state", () => {
   it("an append transaction with faction and world snapshots commits entry files", () => withBook((book) => {
     commitWithSubjects(book);
 
-    const factionFile = join(book, "tracking", "factions", "鐵嶽會.json");
+    const factionFile = join(book, "tracking", checkpointOf(book).manifest.find((row) => row.kind === "tracking-faction").path);
     const worldFile = join(book, "tracking", "world", "河川.json");
     assert.ok(existsSync(factionFile));
     assert.ok(existsSync(worldFile));
@@ -86,7 +86,7 @@ describe("faction and world living state", () => {
 
     // manifest 點名兩個條目與摘要。
     const listed = Object.fromEntries(checkpoint.manifest.map((row) => [row.path, row.kind]));
-    assert.equal(listed["factions/鐵嶽會.json"], "tracking-faction");
+    assert.ok(checkpoint.manifest.some((row) => row.kind === "tracking-faction"));
     assert.equal(listed["world/河川.json"], "tracking-world");
 
     // loadState 從條目檔取回同樣的段落（不含 header）。
@@ -100,7 +100,7 @@ describe("faction and world living state", () => {
 
   it("tampering one entry file without the manifest drops only that subject", () => withBook((book) => {
     commitWithSubjects(book);
-    const factionFile = join(book, "tracking", "factions", "鐵嶽會.json");
+    const factionFile = join(book, "tracking", checkpointOf(book).manifest.find((row) => row.kind === "tracking-faction").path);
     const entry = JSON.parse(readFileSync(factionFile, "utf8"));
     entry.sections.stance = "被手改的立場";
     writeFileSync(factionFile, JSON.stringify(entry, null, 2) + "\n", "utf8");

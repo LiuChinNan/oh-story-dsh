@@ -106,10 +106,6 @@
       "identity": "identifier",
       "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
     },
-    "tracking-faction#$.id": {
-      "identity": "identifier",
-      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
-    },
     "tracking-foreshadow#$.id": {
       "identity": "identifier",
       "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"

@@ -8,6 +8,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+const { mintXTag } = require('./x-tag.js');
+
 const { requireCondition, byteSize, charLen, exists, atomicWriteText, writeIfChanged, trackingRoot, statePath, _hooks } = require('./tracking-io.js');
 const { ledgerPayload, entryManifest, loadState } = require('./tracking-state.js');
 const { deepClone } = require('./tracking-model.js');
@@ -251,7 +253,7 @@ function renderSnapshotDocument(name, snapshot, state) {
  * 派系／世界條目的 JSON 視圖：與 renderSnapshotDocument 同一信封
  * （schema_version 1、id、origin、sections 加 header），段落就是狀態列本身。
  */
-function renderSubjectDocument(kind, identifier, row, state) {
+function renderSubjectDocument(kind, identifier, row, state, identity = null) {
   const header = { title: `${identifier}｜当前状态` };
   if (Number.isInteger(state.state_revision) && state.state_revision >= 0) header.state_revision = state.state_revision;
   if (Number.isInteger(state.last_committed_chapter) && state.last_committed_chapter >= 1) {
@@ -261,7 +263,8 @@ function renderSubjectDocument(kind, identifier, row, state) {
   return `${JSON.stringify({
     schema_version: 1,
     kind,
-    id: identifier,
+    id: identity?.id ?? identifier,
+    ...(identity === null ? {} : { slug: identity.slug }),
     origin: 'tracking-commit',
     sections,
   }, null, 2)}\n`;
@@ -330,7 +333,7 @@ function renderViews(state) {
     views[`characters/${name}.json`] = renderSnapshotDocument(name, snapshot, state);
   }
   for (const [identifier, row] of Object.entries(state.factions ?? {})) {
-    views[`factions/${identifier}.json`] = renderSubjectDocument('tracking-faction', identifier, row, state);
+    views[`factions/${mintXTag('factions.id', identifier)}.json`] = renderSubjectDocument('tracking-faction', identifier, row, state, { id: mintXTag('factions.id', identifier), slug: identifier });
   }
   for (const [identifier, row] of Object.entries(state.world ?? {})) {
     views[`world/${identifier}.json`] = renderSubjectDocument('tracking-world', identifier, row, state);

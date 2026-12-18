@@ -8,6 +8,7 @@
     "schema_version",
     "kind",
     "id",
+    "slug",
     "sections"
   ],
   "properties": {
@@ -20,9 +21,12 @@
       "description": "物件的類別名，決定它適用哪一份 schema。"
     },
     "id": {
-      "type": "string",
-      "minLength": 1,
-      "description": "派閥的穩定 id，與 settings/factions 的條目同一個身分。"
+      "$ref": "oh-story/core/v1#/$defs/XTagId",
+      "description": "派閥的 x-tag 身分，與 settings/factions 的條目同一個身分；entry 檔名等於它。"
+    },
+    "slug": {
+      "$ref": "oh-story/core/v1#/$defs/Slug",
+      "description": "可讀 handle；主帳以它為鍵，顯示也用它。"
     },
     "origin": {
       "type": "string",

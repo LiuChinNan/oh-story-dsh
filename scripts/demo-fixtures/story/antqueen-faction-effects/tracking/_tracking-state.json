@@ -30,10 +30,10 @@
       "path": "characters/白山実咲.json"
     },
     {
-      "id": "演劇社",
+      "id": "b8c2579a1cd4e781",
       "kind": "tracking-faction",
-      "md5": "d5975d20f697165b90f834527f2ed9a2",
-      "path": "factions/演劇社.json"
+      "md5": "74b687c7025cc1c75837bc02a049e2e1",
+      "path": "factions/b8c2579a1cd4e781.json"
     },
     {
       "id": "校園",

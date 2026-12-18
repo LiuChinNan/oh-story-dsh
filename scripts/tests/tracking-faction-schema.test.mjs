@@ -18,7 +18,8 @@ function full() {
   return {
     schema_version: 1,
     kind: "tracking-faction",
-    id: "kendo",
+    id: "1a4e0cd7e603be79",
+    slug: "kendo",
     origin: "tracking-commit",
     sections: {
       stance: ["對學生會：公開敵對"],
@@ -41,7 +42,7 @@ describe("tracking faction schema", () => {
   });
 
   it("passes a minimal envelope with empty sections", () => {
-    assert.deepEqual(check({ schema_version: 1, kind: "tracking-faction", id: "kendo", sections: {} }), []);
+    assert.deepEqual(check({ schema_version: 1, kind: "tracking-faction", id: "1a4e0cd7e603be79", slug: "kendo", sections: {} }), []);
   });
 
   it("requires the sections object", () => {

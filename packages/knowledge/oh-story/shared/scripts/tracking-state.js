@@ -160,7 +160,12 @@ function overlayEntryFiles(project, document, { allowLegacy = false } = {}) {
       if (entry === null) continue;
       const sections = { ...entry.sections };
       delete sections.header;
-      target[path.basename(name, '.json')] = sections;
+      const stem = path.basename(name, '.json');
+      const key = typeof entry.slug === 'string' && entry.slug !== '' ? entry.slug : stem;
+      if (typeof entry.slug === 'string' && entry.slug !== '' && entry.id !== stem) {
+        throw new TrackingError(`${prefix} entry ${name} 的 id 與檔名不一致：${String(entry.id)}`);
+      }
+      target[key] = sections;
     }
     document[label] = target;
   };
