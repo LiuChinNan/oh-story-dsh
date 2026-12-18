@@ -32,7 +32,7 @@
     },
     "chapter-card#$.id": {
       "identity": "identifier",
-      "reason": "文件自己的檔名身分；不是 entity 的 x-tag 也不是詞彙 slug。"
+      "reason": "2026-12-18 製作人批准：章號是 chapter 文件的 external id（穩定、可讀、全域唯一的座標），與 tracking-record 同一個已批准的例外；不鑄造 chapter x-tag。"
     },
     "chapter-card#$.$defs.ChapterCard.Beat.id": {
       "identity": "identifier",
