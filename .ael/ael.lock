@@ -290,8 +290,8 @@
     },
     "operation.shared_craft_scripts::lint_book": {
       "signatures": {
-        "packages::knowledge::oh-story::shared::scripts::book_lint::main": {
-          "file": "packages/knowledge/oh-story/shared/scripts/book_lint.js",
+        "packages::knowledge::oh-story::shared::scripts::book-lint-cli::main": {
+          "file": "packages/knowledge/oh-story/shared/scripts/book-lint-cli.js",
           "signature_hash": "53b572ee00c309526f200bdd3432385994563516ceceeca409188cef03332475"
         }
       }

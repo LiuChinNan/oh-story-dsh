@@ -847,7 +847,7 @@ impl.Bind(ref.component("shared_craft_scripts").operation("resolve_book_layout")
 }
 
 impl.Bind(ref.component("shared_craft_scripts").operation("lint_book")) {
-    code = [impl.symbol("main", file = "packages/knowledge/oh-story/shared/scripts/book_lint.js")]
+    code = [impl.symbol("main", file = "packages/knowledge/oh-story/shared/scripts/book-lint-cli.js")]
 }
 
 impl.Bind(ref.component("shared_craft_scripts").operation("commit_tracking_transaction")) {
