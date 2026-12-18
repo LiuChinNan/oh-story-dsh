@@ -387,8 +387,6 @@ function validatePersonState(state, catalog) {
     collect(errors, 'schema', where, 'relations 必須是陣列');
   }
 
-  if (!Array.isArray(state.secrets)) collect(errors, 'schema', where, 'secrets 必須是陣列');
-
   if (Array.isArray(state.history)) {
     for (const entry of state.history) {
       if (!isObject(entry)) {
@@ -586,7 +584,6 @@ function personFromSettings(settings, slug) {
     health: 100,
     stress: 0,
     relations: [],
-    secrets: [],
     history: [],
   };
   if (Array.isArray(body.marks) && body.marks.length) {

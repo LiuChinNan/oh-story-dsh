@@ -112,7 +112,6 @@ function generateNpc(catalog, options = {}) {
     stress: randInt(rng, 0, 40),
     body,
     relations: [],
-    secrets: [],
     history: [],
   };
   return state;

@@ -1299,13 +1299,11 @@ describe("story-sim beat workflow", () => {
     }];
     withGear.init = {
       holding_resource: [{ id: "coin", name: "金幣", amount: 3 }],
-      holding_knowledge: [{ fact_id: "f1" }, { fact_id: "f2" }],
-      holding_secret: [{ fact_id: "f3" }],
       holding_items: [{ item_id: "i1" }, { item_id: "i2" }, { item_id: "i3" }, { item_id: "i4" }],
     };
     const brief = sim.buildBrief(sim.newVolumePlan({ chapters: 12 }), catalog, [withGear]);
     assert.match(brief, /^ {2}穿著：夏季制服（上學）／西裝外套、領結$/m);
-    assert.match(brief, /^ {2}持有：資源 1、知識 2、秘密 1、道具 4$/m);
+    assert.match(brief, /^ {2}持有：資源 1、道具 4$/m);
     const plain = sim.generateNpc(catalog, { seed: 8, age: 18, slug: "extra", name: "路人" });
     const plainBrief = sim.buildBrief(sim.newVolumePlan({ chapters: 12 }), catalog, [plain]);
     assert.doesNotMatch(plainBrief, /穿著：/);

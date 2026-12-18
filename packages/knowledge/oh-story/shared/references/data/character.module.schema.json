@@ -647,29 +647,6 @@
         }
       }
     },
-    "Character.HoldingKnowledge": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "fact_id"
-      ],
-      "description": "角色知道的一件事。",
-      "properties": {
-        "fact_id": {
-          "type": "string",
-          "minLength": 1,
-          "description": "事實 id。"
-        },
-        "confidence": {
-          "$ref": "oh-story/core/v1#/$defs/Percent",
-          "description": "確信程度。"
-        },
-        "learned_at_chapter": {
-          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
-          "description": "得知的章號。"
-        }
-      }
-    },
     "Character.HoldingItem": {
       "type": "object",
       "additionalProperties": false,
@@ -707,7 +684,6 @@
         "health",
         "stress",
         "relations",
-        "secrets",
         "history"
       ],
       "additionalProperties": false,
@@ -836,13 +812,6 @@
             }
           },
           "description": "角色之間的關係清單，應指向關係圖的 edge id。"
-        },
-        "secrets": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "多個秘密，通常每個有持有者與被隱瞞者。"
         },
         "health": {
           "$ref": "oh-story/core/v1#/$defs/Percent",
@@ -976,13 +945,6 @@
             "$ref": "oh-story/module/character/v1#/$defs/Character.HoldingResource"
           },
           "description": "持有的資源。"
-        },
-        "holding_knowledge": {
-          "type": "array",
-          "items": {
-            "$ref": "oh-story/module/character/v1#/$defs/Character.HoldingKnowledge"
-          },
-          "description": "知道的事。"
         },
         "holding_items": {
           "type": "array",

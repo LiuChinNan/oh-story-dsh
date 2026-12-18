@@ -778,8 +778,6 @@ function buildBrief(plan, catalog, people) {
     const countHeld = (base, state) => (Array.isArray(state) ? state : Array.isArray(base) ? base : []).length;
     const holdings = [
       ['資源', init.holding_resource, person.holding_resource],
-      ['知識', init.holding_knowledge, person.holding_knowledge],
-      ['秘密', init.holding_secret, person.holding_secret],
       ['道具', init.holding_items, person.holding_items],
     ].map(([label, base, state]) => [label, countHeld(base, state)])
       .filter((pair) => pair[1] > 0);

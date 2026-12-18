@@ -41,6 +41,16 @@ Status: Implemented
 
 剩下尚未刪除的重複：`Character.HoldingKnowledge` 與 `personal.secrets`。
 
+## 追加：Character.HoldingKnowledge 與 personal.secrets
+
+兩者也已刪除：`character.module.schema.json` 不再有 `Character.HoldingKnowledge`、`holding_knowledge`，`Character.State` 不再有 `secrets`；`story-sim` 的必填欄位、NPC 產生器、個人狀態驗證與 volume-plan 的持有摘要同步移除。
+
+一次性遷移：
+
+- `holding_knowledge[]`：每一條轉成 belief 邊，`belief_state: knows`、`learned_from: assumed`、`learned_at.chapter` 取 `learned_at_chapter`、`confidence` 照抄。
+- `personal.secrets[]`：每一條純文字先建 `tracking-fact`（`statement` 等於原文、`truth: unknown`、`subject_id` 指向該角色），再建 `believes_true` 的 belief 邊。
+- 舊快照與舊個人狀態的這兩個欄位在讀取時忽略，不做相容層。
+
 ## Alternatives considered
 
 - 保留 holder 名單並讓 belief 引用它：那是第二份真相。

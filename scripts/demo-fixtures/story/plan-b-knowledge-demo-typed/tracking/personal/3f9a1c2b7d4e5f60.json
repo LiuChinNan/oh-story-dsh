@@ -11,7 +11,6 @@
   ],
   "static_traits": [{ "trait_slug": "cautious" }],
   "relations": [],
-  "secrets": ["她其實已經讀過遺囑"],
   "history": [
     { "chapter": 3, "note": "在鏡後讀到遺囑，沒有告訴黑川" }
   ],

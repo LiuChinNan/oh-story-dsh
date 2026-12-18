@@ -26,7 +26,7 @@ const GRANT_FACT_HEADS = new Set(['age', 'health', 'stress', 'species', 'skill',
 
 const PERSON_REQUIRED_FIELDS = [
   'schema_version', 'character_id', 'character_slug', 'name', 'age', 'dynamic_traits', 'static_traits',
-  'health', 'stress', 'relations', 'secrets', 'history',
+  'health', 'stress', 'relations', 'history',
 ];
 
 const DYNAMIC_TRAIT_KINDS = new Set(['skill', 'condition', 'job', 'faction-role', 'student', 'region', 'place', 'claim', 'aversion', 'fetish']);
