@@ -105,7 +105,7 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 
 硬門檻有兩層：書級 `adult_profile.adult_only: true`，以及 `story-bible check` 與 `story-sim` 的 `adult-minor`／`adult-age-mismatch`（年齡取個人狀態，其次 identity，必須 >= 18）。所有涉及親密的角色都是成年虛構角色。
 
-場景層不設 gate：`chapter-card` 的 `sections.scene`（`IntimateRecord`）與 `Sequence.Scene.intimate_plan` 只描述同意、強度、界限、事後照護與警告，不再檢查參與者年齡，也不產生 warning。成人門檻只在書級 `adult_profile.adult_only` 宣告；角色層的 `adult-minor`／`adult-age-mismatch` 是書級宣告之下的身分驗證，不是場景的第二個 gate。場景的同意、強度、界限與事後照護是 AI model 與寫手的職責（2026-12-18 製作人裁定）。
+場景層不設 gate：成人門檻只在書級 `adult_profile.adult_only` 宣告（2026-12-18 製作人裁定）。
 
 逐欄位說明與所有 enum 見 `docs/reference/adult-template.md`（由 `scripts/build-adult-template-doc.mjs` 從 schema 產生，`pnpm docs:adult:check` 防漂移）。
 
