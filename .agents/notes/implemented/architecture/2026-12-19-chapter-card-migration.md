@@ -76,3 +76,5 @@ Status: Proposed
 - `chapter-card`：刪除。
 
 待確認：`review_id` 與 `notes` 要掛在切點，還是跟審核帳本一起留在 tracking？其餘映射若無反對，下一批就照它切。
+
+來源：`e55ef60`（章級欄位分流）、`01efcd4`（移除章卡 target）、`4cf691e`（刪除 chapter-card kind）。成人記錄 `Intimacy.Record` 的文件落點仍待製作人決定。
