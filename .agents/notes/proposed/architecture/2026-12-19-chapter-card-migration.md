@@ -64,3 +64,15 @@ Status: Proposed
 - 5a 完成（`ddb6ad4`）：`Beat.Intent`、`Beat.declared`、`Beat.forbidden` 進 narrative 片段。
 - 5b 進行中：執行期由 fixer 改成「Sequence beat 加正文 span」，刪 `beat-map`；schema 與文件由協調者收尾。
 - 若 5b 無法一次切完 adopt 與 writer prompt，5c 接著做，不留雙來源。
+
+## Field destinations (proposal for batch 6)
+
+章卡剩下的欄位依「通用容器優先」分派，不新增文件：
+
+- `ChapterCut`（每章一份）：`display_name`（原 `title`）、`word_range`、`word_basis`、`stop_point`、`hook`、`stage`、`notes`、`review_id`、`cast`、`storyboard`、`status`。
+- `Sequence.Scene`（每格）：`summary`、`emotion`、`core_events`、`foreshadow`、`triggers_before`、`triggers_after`；`goal` 併入 `Dramatic.want`；`beats` 由 `Sequence.beats` 承接。
+- `Sequence` 根：`beats`、`timeline`、`scenes`。
+- `tracking`：`intimate` 記錄、字數 `md5`。
+- `chapter-card`：刪除。
+
+待確認：`review_id` 與 `notes` 要掛在切點，還是跟審核帳本一起留在 tracking？其餘映射若無反對，下一批就照它切。
