@@ -176,6 +176,7 @@
       "Thread",
       "Promise.Thread",
       "Beat",
+      "Beat.Intent",
       "Beat.Rejection",
       "Beat.RevealMove",
       "Chapter.Recent",

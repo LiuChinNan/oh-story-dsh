@@ -57,6 +57,18 @@ describe("Sequence beats", () => {
     assert.ok(errorsOfBeat({}).length > 0);
   });
 
+  it("carries declared intents and forbidden facts", () => {
+    assert.equal(beatSchema.properties.declared.items.$ref, "#/$defs/Beat.Intent");
+    assert.deepEqual(errorsOfBeat({
+      beat: "她推開門",
+      declared: [{ id: "i1", kind: "state-set", path: "characters.aya" }],
+      forbidden: ["死亡"],
+    }), []);
+    assert.ok(errorsOfBeat({ beat: "x", declared: [{ id: "i1", kind: "nope", path: "p" }] }).length > 0);
+    assert.ok(errorsOfBeat({ beat: "x", declared: [{ id: "i1", kind: "state-set", path: "" }] }).length > 0);
+    assert.ok(errorsOfBeat({ beat: "x", forbidden: [""] }).length > 0);
+  });
+
   it("resolves every $ref it inherited, including reveal", () => {
     const revealed = { beat: "她發現信", reveal: { fact_id: "fact:F001", audience: "reader", at_chapter: 1 } };
     assert.deepEqual(errorsOfBeat(revealed), []);

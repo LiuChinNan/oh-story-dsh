@@ -76,7 +76,7 @@
 - `beat`（必填）：string, minLength 1
   - 說明：故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。
 - `serial_id`（選填）：string
-  - 說明：節拍的序列 id；在同一章卡內唯一且穩定，引用端以 serial_id 指名。
+  - 說明：節拍的序列 id；在同一細綱內唯一且穩定，引用端以 serial_id 指名。
 - `viewpoint_id`（選填）：$ref oh-story/core/v1#/$defs/CharacterRef
   - 說明：這一拍從誰的眼睛說，決定讀者跟著誰知道。它指向角色，與場景的 viewpoint_id 是同一個概念。
 - `reveal`（選填）：$ref #/$defs/Beat.RevealMove
@@ -102,6 +102,10 @@
   - 說明：這個 beat 之後、下一個 beat 之前要觸發的事件；預設空，缺席等同空清單。
 - `parent_id`（選填）：string, minLength 1
   - 說明：母 beat 的 id；子 beat 用它表達兩層結構，母 beat 不因抽換子 beat 而改變。
+- `declared`（選填）：array, items $ref #/$defs/Beat.Intent
+  - 說明：這一拍打算造成的狀態變化；接受前與本章事務的狀態路徑對照，不符要附偏離理由。
+- `forbidden`（選填）：array, items string, minLength 1
+  - 說明：這一拍不許觸碰的事實或話題，逐條非空文字；省略即無禁區。
 
 ## 動態修飾：core.$defs.FetishEntry
 

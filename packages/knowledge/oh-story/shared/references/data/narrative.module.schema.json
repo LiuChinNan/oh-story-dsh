@@ -68,7 +68,7 @@
         },
         "serial_id": {
           "type": "string",
-          "description": "節拍的序列 id；在同一章卡內唯一且穩定，引用端以 serial_id 指名。"
+          "description": "節拍的序列 id；在同一細綱內唯一且穩定，引用端以 serial_id 指名。"
         },
         "viewpoint_id": {
           "$ref": "oh-story/core/v1#/$defs/CharacterRef",
@@ -103,12 +103,66 @@
           "type": "string",
           "minLength": 1,
           "description": "母 beat 的 id；子 beat 用它表達兩層結構，母 beat 不因抽換子 beat 而改變。"
+        },
+        "declared": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Beat.Intent"
+          },
+          "description": "這一拍打算造成的狀態變化；接受前與本章事務的狀態路徑對照，不符要附偏離理由。"
+        },
+        "forbidden": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "這一拍不許觸碰的事實或話題，逐條非空文字；省略即無禁區。"
         }
       },
       "dependentRequired": {
         "sensation": [
           "term_id"
         ]
+      }
+    },
+    "Beat.Intent": {
+      "type": "object",
+      "description": "一筆意圖宣告：這一拍打算把哪條狀態路徑推向什麼方向，供接受前與模擬結果對照。",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "path"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "這條意圖的 id，非空且在整份細綱內唯一。"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "knowledge-create",
+            "knowledge-reveal",
+            "relation-change",
+            "rank-change",
+            "title-change",
+            "event-trigger",
+            "state-set"
+          ],
+          "description": "意圖的種類：讓角色形成新認知、揭示既有認知、改變關係、改變位階、改變稱謂、觸發事件、設定狀態。"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "被觸碰的狀態路徑，對齊 tracking 正規化狀態的鍵，取到節而不是葉，例如 characters.某角色。"
+        },
+        "subject": {
+          "type": "string",
+          "description": "這條意圖的主體，供呈現時給人看；判斷不用它，判斷用 path。"
+        }
       }
     },
     "Beat.Rejection": {
