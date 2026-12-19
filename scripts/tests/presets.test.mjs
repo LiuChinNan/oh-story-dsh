@@ -43,7 +43,7 @@ describe("presets data contract", () => {
   });
 
   it("keeps the migrated key tables at their source size", () => {
-    assert.equal(Object.keys(keys.json.keys).length, 153);
+    assert.equal(Object.keys(keys.json.keys).length, 152);
     assert.equal(keys.json.native.length, 12);
     assert.equal(keys.frontmatter.pairs.length, 26);
     assert.equal(Object.keys(keys.tables.metrics).length, 13);

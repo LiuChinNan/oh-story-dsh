@@ -144,7 +144,7 @@ Item：`pending`、`accepted`、`rejected`。
 - `tracking.foreshadow`：`entries`、`header`、`notes`。
 - `tracking.timeline`：`entries`、`header`、`notes`。
 - `tracking.character`：`identity`、`location`、`goal`、`state`、`abilities_resources`、`relationships`、`beliefs`、`open_threads`、`header`、`notes`。
-- `tracking.record`：`title`、`result`、`next_chapter_commitments`、`character_changes`、`foreshadow_changes`、`timeline_events`、`constraints`、`retired`、`notes`。
+- `tracking.record`：`title`、`result`、`next_chapter_commitments`、`character_changes`、`foreshadow_changes`、`timeline_events`、`intimate`、`constraints`、`retired`、`notes`。
 - `tracking-event`：`at`、`participants`、`fact`、`reader`、`status`、`notes`、`updated_at`。
 - `tracking-knowledge`：`holder_id`、`statement`、`confidence`、`evidence_refs`、`learned_at`、`learned_from`、`belief_state`。
 - `tracking-secret`：`fact_id`、`notes`、`stakes`、`status`、`revealed_at_chapter`。

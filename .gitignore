@@ -75,3 +75,6 @@ packages/knowledge/oh-story/skills/*/scripts/wordcount-evaluate.js
 packages/knowledge/oh-story/skills/*/scripts/wordcount-record.js
 packages/knowledge/oh-story/skills/*/scripts/wordcount-project.js
 packages/knowledge/oh-story/skills/*/scripts/x-tag.js
+
+# Joern CPG working copies (scripts/joern-key-evidence.mjs).
+/workspace/
