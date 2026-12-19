@@ -87,6 +87,8 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 
 ## 五、Kind 家族
 
+本節是家族的概念圖，不是清單：逐檔完整的 kind 與其 schema 位置由 `pnpm docs:kinds` 產生在 `docs/reference/kinds.md`，那裡才是權威；本節只說明家族的邊界與判斷線索。
+
 - 設定：`character`、`faction`、`world`、`premise`、`synopsis`、`prose-style`、`relationship-map`、`visual-setting`、`image-prompt-set`。
 - 索引：`setting-index`。
 - 大綱：`book-outline`、`volume-outline`、`sequence`、`chapter-cuts`、`storyboard`、`scene-plan`。
