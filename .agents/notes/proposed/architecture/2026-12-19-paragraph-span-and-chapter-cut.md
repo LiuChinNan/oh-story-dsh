@@ -31,6 +31,15 @@ Status: Proposed
 - 切點表只帶 `revision`；`md5` 只存在提案帳，避免兩份摘要漂移。
 - 成人記錄：tracking 章記錄的 `intimate` attribute。
 
+2026-12-19 切點表四題定案：
+
+- `status` 放切點表，值域 `draft`／`approved`／`rejected`；不設 `written`，已寫由 tracking 推得並與切點表對帳。tracking 繼承切點的 status，不另存一份。
+- beat 與 cut 共用同一個 `Status` 片段（`draft`／`approved`／`rejected`），不各自定義 enum。
+- 正文路徑是 `cut_id` 目錄（例如 `chapters/cut-001/`），顯示名放切點表或 metadata，不進檔名。
+- 覆蓋缺口在草稿期寬容（未分派的 beat 列警告）；章號任何時候連續；某章 `approved` 前必須關閉它宣稱範圍的缺口。
+- `cut_id` 是 slug，鑄造一次、永不重用；加 pattern 與唯一性檢查。
+- 規劃細綱與把細綱寫成正文概念上是兩個 skill，但目前同屬 `story-long-write`；先不動，只把切點表歸規劃側、span 契約歸寫作側。
+
 ## Alternatives considered
 
 - 方案 A：保留薄章卡，只留切點與已寫狀態。改動小，但仍是第二個家。
