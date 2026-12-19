@@ -19,7 +19,7 @@ Status: Proposed
 - 正文的話語順序自由，倒敘合法；驗證器只驗映射完備，不驗順序。
 - 章是細綱的動態切法，切點表把 beat 分到章；重切時「搬移段落」與「改寫正文」是兩個動作，分開留 journal。
 - `sections.cast` 由 storyboard 各場 `present_ids` 按場序去重自動填；`x-pov` 必須是 cast 的子集；人工 review 只處理例外（場外聲音、回憶角色），補了要寫理由。
-- 方向 B：刪除章卡，切點表兼任章記錄，成人記錄移到 tracking。
+- 方向 B：刪除章卡；切點表只留結構（切點、beat 集合、正文路徑、`status`），已寫內容事實（字數 `md5`、成人記錄）落 tracking。成人記錄是章記錄的 `intimate` attribute，不是新容器。
 
 待定（見 Open questions）。
 
