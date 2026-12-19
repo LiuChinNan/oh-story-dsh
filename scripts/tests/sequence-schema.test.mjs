@@ -159,7 +159,7 @@ describe("Sequence.Scene", () => {
 
   it("carries every field the cut used to have", () => {
     assert.deepEqual(Object.keys(sceneSchema.properties), [
-      "id", "chapter", "order", "summary", "emotion", "beat_ids", "scene_id",
+      "id", "chapter", "order", "summary", "emotion", "core_events", "beat_ids", "scene_id",
       "viewpoint_id", "place_slug", "present_ids", "time_span", "snapshot_query",
       "shows_fact_ids", "withholds_fact_ids", "intimate_plan",
       "rejection", "storyboard", "triggers_before", "triggers_after",

@@ -142,6 +142,13 @@
             }
           }
         },
+        "core_events": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "這一格必須發生的關鍵事件，是骨架，不是所有細節。"
+        },
         "beat_ids": {
           "type": "array",
           "items": {
