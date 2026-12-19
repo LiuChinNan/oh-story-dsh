@@ -680,6 +680,7 @@ function writeReviewLedger(layout, linked) {
     kind: 'review',
     id: linked.id,
     subject: linked.subject,
+    raw_inputs: [],
     candidates: [],
     accepted: [],
     rejected: [],

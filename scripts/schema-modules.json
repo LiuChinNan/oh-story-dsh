@@ -199,6 +199,8 @@
       "Candidate.Metadata",
       "Candidate.Accepted",
       "Candidate.Rejected",
+      "RawInput",
+      "Timestamp",
       "ReverseSettings.Entry",
       "ReverseSettings.Draft",
       "Review"

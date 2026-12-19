@@ -3,12 +3,13 @@
   "kind": "review",
   "id": "c0fa7da76cddd32b",
   "subject": "character:d14a0345d6a41c15",
+  "raw_inputs": [],
   "candidates": [],
   "accepted": [],
   "rejected": [
     {
       "id": "cut-corridor-pickup",
-      "target": "outline/volume-001#chapter-008",
+      "target": "outline.chapter:8",
       "rejected_at": "2026-12-17T00:00:00Z",
       "reason": "走廊撿紙袋的節拍與前一章重複",
       "content": {

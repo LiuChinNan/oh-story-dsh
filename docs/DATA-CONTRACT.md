@@ -43,7 +43,7 @@
 - 序列或流水號身分一律命名 `serial_id`，不用裸 `id`；例如 beat 的 `Beat.serial_id`。引用序列 id 的欄位用 `serial_ids`。
 - x-tag 由 `x-tag.js` 的 `mintXTag(keyPath, slug)` 產生：種子是 `<JSON key path>$<slug>`，取 MD5 前 16 位小寫十六進位；撞號時以 `#2`、`#3` 重鑄。同一個 key path 與 slug 永遠得到同一個 id。
 
-歷史例外：`story-sim` 曾用 camelCase 並以 `x-naming-exception` 豁免。現已全部改成 snake_case，`$` 前綴的 Markdown bridge 鍵也改成 `md_*`。目前沒有整份檔的 `x-naming-exception`；只有三條具範圍的 `x-naming-allow`（L004）：`review.module.schema.json` 中 `Candidate.Accepted`／`Candidate.Rejected` 的 `content`，`snapshot.schema.json` 中 `Snapshot.StateEntry` 的 `value`，以及 `rules.module.schema.json` 中 `Effect.World` 的 `value`，各自寫明範圍與退出條件。
+歷史例外：`story-sim` 曾用 camelCase 並以 `x-naming-exception` 豁免。現已全部改成 snake_case，`$` 前綴的 Markdown bridge 鍵也改成 `md_*`。目前沒有整份檔的 `x-naming-exception`；只有三條具範圍的 `x-naming-allow`（L004）：`review.module.schema.json` 中 `Candidate.Metadata`／`Candidate.Accepted`／`Candidate.Rejected` 的 `content`，`snapshot.schema.json` 中 `Snapshot.StateEntry` 的 `value`，以及 `rules.module.schema.json` 中 `Effect.World` 的 `value`，各自寫明範圍與退出條件。
 
 Envelope 例外：`tracking-state`（`tracking/_tracking-state.json`）是外部主帳契約，root 只有 `schema_version` 與既定鍵，沒有 `kind`；讀寫以 `tracking_commit.js` 的驗證為準。
 
@@ -67,7 +67,7 @@ Envelope 例外：`tracking-state`（`tracking/_tracking-state.json`）是外部
 - `simulation.module.schema.json`：`Trait`、`Skill`、`Skill.Level`、`Desire`、`Decision`、`Scale`、`Sim.Event`、`Sim.EventOption`，加上六份詞彙目錄（`Catalog.TraitsDocument`、`Catalog.SkillsDocument`、`Catalog.DesiresDocument`、`Catalog.DecisionsDocument`、`Catalog.ScalesDocument`、`Catalog.EventsDocument`）。
 - `intimacy.module.schema.json`：`Adult.Gate`、`Intimacy.Axis`、`Intimacy.Consent`、`Intimacy.Layers`、`Intimacy.Plan`、`Intimacy.Profile`、`Intimacy.Record`、`Catalog.IntimacyDocument`。
 - `tracking.module.schema.json`：`Tracking.Header`、`Settings.Log`、`Settings.LogEntry`、`Timeline`、`Timeline.Item`。
-- `review.module.schema.json`：`Candidate.Document`、`Candidate.Accepted`、`Candidate.Rejected`、`Candidate.Metadata`、`ReverseSettings.Draft`、`ReverseSettings.Entry`、`Review`、`Review.Document`。
+- `review.module.schema.json`：`Candidate.Document`、`Candidate.Accepted`、`Candidate.Rejected`、`Candidate.Metadata`、`RawInput`、`Timestamp`、`ReverseSettings.Draft`、`ReverseSettings.Entry`、`Review`、`Review.Document`。
 - `registry.module.schema.json`：只有 `Catalog.Document`，所有目錄文件的基類。
 
 哪個 `$defs` 由哪個 module 擁有，只由 `scripts/schema-modules.json` 決定；`pnpm check:modules` 檢查每個定義恰好一個 owner、模組圖沒有環（見第三節與 `docs/reference/schema-contexts.md`）。書內 kind 檔（例如 `world`、`character`、`sequence`、`snapshot`）在擁有它的 skill 的 `references/data/` 裡，只描述該文件的段落，並用 `$ref` 指向上面這些 module 與 core。跨 skill 共用的 kind 檔（`chapter-cuts`）登記在 `shared/manifest.json`，正本在 `shared/references/data/`，副本由 shared 分發。
@@ -116,7 +116,7 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 
 審核帳本（`Review.Document`）是獨立主帳，存在 `.story/reviews/<id>.json`。設定文件以 `review_id: review:<id>` 指向它，不內嵌整本帳。`Snapshot` 在卷邊界把帳本片段內嵌成一條 `Review` 唯讀副本；副本不是寫入權威，寫入仍只發生在主帳。
 
-審核帳本是一個獨立的 `Review.Document`：`candidates`、`accepted`、`rejected`。同一個 id 不得跨三份清單重複；AI 的唯一寫入點是 `review.js append`，`accepted` 只有作者能編輯或撤回。設定文件只存 `review_id`，不內嵌整本帳。
+審核帳本是一個獨立的 `Review.Document`：`raw_inputs`、`candidates`、`accepted`、`rejected`。`raw_inputs` 存作者原話（逐字、只追加），候選以 `from_raw_input_ids` 指回它；同一個 id 不得跨四份清單重複。AI 的唯一寫入點是 `review.js append`，`accepted` 只有作者能編輯或撤回。設定文件只存 `review_id`，不內嵌整本帳。
 
 ## 七、成人向模板
 

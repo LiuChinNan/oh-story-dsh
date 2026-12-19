@@ -95,6 +95,7 @@ const emptyLedger = (overrides = {}) => ({
   kind: "review",
   id: LEDGER_ID,
   subject: SUBJECT,
+  raw_inputs: [],
   candidates: [],
   accepted: [],
   rejected: [],
@@ -123,7 +124,7 @@ describe("Review.Document is the ledger file", () => {
   });
 
   it("Review.Document requires the envelope and the subject, and is not the bare fragment", () => {
-    for (const key of ["schema_version", "kind", "id", "subject"]) {
+    for (const key of ["schema_version", "kind", "id", "subject", "raw_inputs"]) {
       assert.ok(missing("Review.Document", fullLedger(), key).some((item) => new RegExp(key).test(item)), key + " 缺了該被擋下");
     }
     assert.ok(validate("Review.Document", { ...fullLedger(), kind: "review-ledger" }).some((item) => /kind/.test(item)));
@@ -144,7 +145,7 @@ describe("Review.Document is the ledger file", () => {
     }
     assert.deepEqual(jsonSchema.validate(reviewModule.$defs["Candidate.Accepted"], ACCEPTED, reviewModule, "$", refs), []);
     assert.deepEqual(jsonSchema.validate(reviewModule.$defs["Candidate.Rejected"], REJECTED, reviewModule, "$", refs), []);
-    assert.deepEqual(reviewModule.$defs["Candidate.Accepted"].properties.target.$ref, "oh-story/core/v1#/$defs/Identifier");
+    assert.deepEqual(reviewModule.$defs["Candidate.Accepted"].properties.target.$ref, "oh-story/core/v1#/$defs/Ref");
     // 否決要留住原文與理由：那是下一次生成的輸入。
     for (const key of ["reason", "content", "rejected_at"]) {
       assert.ok(missing("Candidate.Rejected", REJECTED, key).some((item) => new RegExp(key).test(item)), key + " 缺了該被擋下");
@@ -239,6 +240,28 @@ describe("review CLI: append only", () => {
     assert.deepEqual(jsonSchema.validate(reviewModule.$defs["Review.Document"], ledger, core, "$", refs), [], "追加後的帳本要是有效的 Review.Document");
   });
 
+  it("appends the author's raw words and a candidate that cites them", () => {
+    const raw = { id: "raw-1", at: "2026-12-20T00:00:00Z", text: "露乳是敬意的表現，不是羞辱。", source: "雜項_發想.md 行 36" };
+    const citing = { ...CANDIDATE, id: "cite-raw", from_raw_input_ids: ["raw-1"], reason: "作者原話的直接推論" };
+    const dir = withLedger({ "raw.json": raw, "cite.json": citing });
+    assert.equal(run(dir, appendArgs("raw.json", "raw-input")).status, 0);
+    assert.equal(run(dir, appendArgs("cite.json", "candidate")).status, 0);
+    const ledger = readFrom(dir, LEDGER_FILE);
+    assert.deepEqual(ledger.raw_inputs, [raw]);
+    assert.deepEqual(ledger.candidates, [citing]);
+    assert.deepEqual(jsonSchema.validate(reviewModule.$defs["Review.Document"], ledger, core, "$", refs), []);
+  });
+
+  it("refuses a raw input without text or with an unknown key", () => {
+    const dir = withLedger({
+      "no-text.json": { id: "raw-2", at: "2026-12-20T00:00:00Z" },
+      "extra.json": { id: "raw-3", at: "2026-12-20T00:00:00Z", text: "原文", mood: "calm" },
+    });
+    assert.equal(run(dir, appendArgs("no-text.json", "raw-input")).status, 1);
+    assert.equal(run(dir, appendArgs("extra.json", "raw-input")).status, 1);
+    assert.deepEqual(readFrom(dir, LEDGER_FILE).raw_inputs, []);
+  });
+
   it("keeps every entry already in the file and only adds one", () => {
     const dir = withLedger({ "item-c.json": CANDIDATE, "item-a.json": ACCEPTED, "item-r.json": REJECTED });
     assert.equal(run(dir, appendArgs("item-a.json", "accepted")).status, 0);
@@ -251,14 +274,14 @@ describe("review CLI: append only", () => {
       id: LEDGER_ID,
       to: "candidate",
       appended: 1,
-      counts: { candidate: 1, accepted: 1, rejected: 1 },
+      counts: { candidate: 1, accepted: 1, rejected: 1, "raw-input": 0 },
     });
     const after = readFrom(dir, LEDGER_FILE);
     assert.deepEqual(after.accepted, before.accepted);
     assert.deepEqual(after.rejected, before.rejected);
     assert.deepEqual(after.candidates, [CANDIDATE]);
     // 帳本的身分段落也沒被改寫。
-    for (const key of ["schema_version", "kind", "id", "subject"]) {
+    for (const key of ["schema_version", "kind", "id", "subject", "raw_inputs"]) {
       assert.deepEqual(after[key], before[key], key);
     }
   });

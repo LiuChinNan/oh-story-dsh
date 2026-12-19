@@ -122,6 +122,7 @@ const BARE_ID_SITES = [
   "review.module#$defs.Candidate.Accepted.id",
   "review.module#$defs.Candidate.Metadata.id",
   "review.module#$defs.Candidate.Rejected.id",
+  "review.module#$defs.RawInput.id",
   "character.module#$defs.Character.Garment.id",
   "character.module#$defs.Character.HoldingResource.id",
   "character.module#$defs.Character.Outfit.id",

@@ -63,15 +63,18 @@ const LISTS = {
   candidate: { list: 'candidates', def: 'Candidate.Metadata' },
   accepted: { list: 'accepted', def: 'Candidate.Accepted' },
   rejected: { list: 'rejected', def: 'Candidate.Rejected' },
+  'raw-input': { list: 'raw_inputs', def: 'RawInput' },
 };
 const TARGETS = Object.keys(LISTS);
+/** 只有這三份清單是決策；raw_inputs 是作者原話，不進 Decision 視圖。 */
+const DECISION_LISTS = ['candidate', 'accepted', 'rejected'];
 
 /** Usage errors exit 2; anything else is a read, schema or refusal error and exits 1. */
 class UsageError extends Error {}
 
 const USAGE = [
   '用法：node review.js create --review <帳本.json> --id <slug> --subject <ref> [--json]',
-  '用法：node review.js append --review <帳本.json> --item <item.json> --to candidate|accepted|rejected [--reason <text>] [--json]',
+  '用法：node review.js append --review <帳本.json> --item <item.json> --to candidate|accepted|rejected|raw-input [--reason <text>] [--json]',
   '用法：node review.js list --review <帳本.json> [--json]',
   '',
   '帳本是獨立主帳，一個帳本一個檔案，位置是 .story/reviews/<id>.json；',
@@ -80,9 +83,9 @@ const USAGE = [
   '  --review    要寫或要讀的帳本檔（必填，檔名必須是 <id>.json）',
   '  --id        帳本的穩定 id（slug，必填）',
   '  --subject   帳本屬於誰，例如 world:w1、character:<x-tag>（必填）',
-  'append：把一筆條目追加到帳本的三份清單之一；只追加，不改寫也不刪除既有條目。',
+  'append：把一筆條目追加到帳本的清單之一；只追加，不改寫也不刪除既有條目。',
   '  --item      一筆條目的 JSON 檔（必填）',
-  '  --to        candidate（candidates）／accepted（accepted）／rejected（rejected）（必填）',
+  '  --to        candidate（candidates）／accepted（accepted）／rejected（rejected）／raw-input（raw_inputs）（必填）',
   '  --reason    只給 --to rejected 用：沒有時條目自帶 reason，有時以這個值補進條目',
   '  --json      印出更新後三份清單的計數，而不是文字結果',
   'list：讀帳本，把三份清單的每一筆轉成同一種 Decision 視圖，只讀不寫。',
@@ -208,6 +211,7 @@ function createLedger(id, subject) {
     kind: 'review',
     id,
     subject,
+    raw_inputs: [],
     candidates: [],
     accepted: [],
     rejected: [],
@@ -228,7 +232,7 @@ function appendReview(ledger, item, target) {
   }
   const existing = findEntry(ledger, item.id);
   if (existing !== null) {
-    throw new Error('這份帳本已經有 id「' + item.id + '」：它在 ' + existing + '。三份清單共用一個 id 空間，只追加不重複；要改或撤回請作者自己編輯。');
+    throw new Error('這份帳本已經有 id「' + item.id + '」：它在 ' + existing + '。帳本清單共用一個 id 空間，只追加不重複；要改或撤回請作者自己編輯。');
   }
   errorsAgainst(entry.def, item, 'item');
   const lists = listsOf(ledger);
@@ -280,7 +284,8 @@ function checkFileName(reviewFile, id) {
 function decisionViews(ledger) {
   const lists = listsOf(ledger);
   const views = [];
-  for (const { list } of Object.values(LISTS)) {
+  for (const target of DECISION_LISTS) {
+    const { list } = LISTS[target];
     lists[list].forEach((entry, index) => {
       try {
         views.push(fromReviewEntry({ list, entry }));

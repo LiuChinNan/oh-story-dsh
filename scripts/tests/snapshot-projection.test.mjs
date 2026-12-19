@@ -248,7 +248,7 @@ describe("snapshot projection: the review ledger is embedded", () => {
   it("CLI reads .story/reviews/<id>.json when the state has review_id", () => {
     const dir = workspace({
       "gu-he.json": stateWithReview(),
-      ".story/reviews/gu-he.json": { schema_version: 1, kind: "review", id: "gu-he", subject: "character:gu-he", ...REVIEW },
+      ".story/reviews/gu-he.json": { schema_version: 1, kind: "review", id: "gu-he", subject: "character:gu-he", raw_inputs: [], ...REVIEW },
     });
     const result = run(dir, ["project", "--file", "gu-he.json", "--volume", "1", "--chapter", "4", "--json"]);
     assert.equal(result.status, 0, result.stderr);
@@ -258,7 +258,7 @@ describe("snapshot projection: the review ledger is embedded", () => {
   it("CLI --review overrides the path derived from review_id", () => {
     const dir = workspace({
       "gu-he.json": stateWithReview(),
-      "other.json": { schema_version: 1, kind: "review", id: "other", subject: "character:gu-he", ...REVIEW },
+      "other.json": { schema_version: 1, kind: "review", id: "other", subject: "character:gu-he", raw_inputs: [], ...REVIEW },
     });
     const result = run(dir, ["project", "--file", "gu-he.json", "--volume", "1", "--chapter", "4", "--review", "other.json", "--json"]);
     assert.equal(result.status, 0, result.stderr);

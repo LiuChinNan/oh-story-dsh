@@ -5,6 +5,48 @@
   "description": "Oh Story review module fragment. Distributed by shared/manifest.json; not a kind document.",
   "x-fragment": true,
   "$defs": {
+    "Timestamp": {
+      "type": "string",
+      "minLength": 1,
+      "description": "事件發生的時刻，用 ISO-8601 字串（例如 2026-12-16T00:00:00Z）；格式由寫入端保持一致，契約只要求可讀的非空字串。"
+    },
+    "RawInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "at",
+        "text"
+      ],
+      "description": "作者的原話：逐字保留，只追加，不改寫也不刪除。候選以 from_raw_input_ids 指回它，生成前的 context 讀它。",
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "原話的穩定 id；與候選、已接受、已否決共用同一個 id 空間。"
+        },
+        "at": {
+          "$ref": "oh-story/module/review/v1#/$defs/Timestamp",
+          "description": "作者說這句話的時刻。"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "作者原話，逐字保留；不改寫、不摘要。"
+        },
+        "source": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "description": "來源指標，例如發想檔名加行號；只記位置，不代替原文。"
+        }
+      }
+    },
     "Review.Document": {
       "type": "object",
       "description": "獨立審核主帳：一個帳本一個檔案，放在 .story/reviews/<id>.json。文件只追加，不覆寫已接受的條目；設定文件以 review_id 指向它，Snapshot 在卷邊界把片段內嵌成唯讀副本。",
@@ -18,11 +60,19 @@
         "kind",
         "id",
         "subject",
+        "raw_inputs",
         "candidates",
         "accepted",
         "rejected"
       ],
       "properties": {
+        "raw_inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/review/v1#/$defs/RawInput"
+          },
+          "description": "作者的原話，逐條保留；候選、已接受與已否決都從這裡長出來。只追加，不改寫。"
+        },
         "schema_version": {
           "const": 1,
           "description": "資料契約的版本，讀取端據此判斷相容。"
@@ -43,26 +93,20 @@
       "unevaluatedProperties": false
     },
     "Candidate.Document": {
-      "description": ".story/candidates/<target-slug>/<id>.json：候選稿；content 是候選文件全文，套用前不動目標。",
+      "description": ".story/candidates/<target-slug>/<id>.json：候選稿；content 是候選文件全文，套用前不動目標。外層另有 schema_version 與 kind，等 aggregate 缺口拆開後再收斂。",
       "allOf": [
         {
           "$ref": "oh-story/module/review/v1#/$defs/Candidate.Metadata"
         }
       ],
-      "properties": {
-        "text": {
-          "type": "string",
-          "description": "文字內容本身，與它的位置或標籤分開。"
-        }
-      },
       "required": [
-        "text"
+        "content"
       ],
       "additionalProperties": true
     },
     "Candidate.Metadata": {
       "type": "object",
-      "description": "候選稿的中繼資料（不含 content）。",
+      "description": "候選稿的中繼資料與內容本體；候選檔與帳本裡的 candidates 用同一個型別。",
       "required": [
         "id",
         "target",
@@ -75,13 +119,11 @@
           "description": "識別碼，在同一類物件中唯一且穩定。"
         },
         "target": {
-          "type": "string",
-          "minLength": 1,
+          "$ref": "oh-story/core/v1#/$defs/Ref",
           "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。"
         },
         "created_at": {
-          "type": "string",
-          "minLength": 1,
+          "$ref": "oh-story/module/review/v1#/$defs/Timestamp",
           "description": "資料第一次被建立的時間，之後不因修改而變。"
         },
         "source": {
@@ -95,6 +137,23 @@
             }
           ],
           "description": "資料或事件的來源，可以是檔案、章節或外部工具。"
+        },
+        "content": {
+          "description": "候選的內容本體；形狀由 target 的段落 schema 決定，這裡不另設一套型別。"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "AI 為什麼提這個候選；作者否決時另記 rejected 的理由。"
+        },
+        "from_raw_input_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "這個候選是從哪些作者原話長出來的；生成前的 context 靠它把原話與提案接起來。"
         }
       },
       "additionalProperties": true
@@ -115,12 +174,11 @@
           "description": "條目的穩定 id；candidates／accepted／rejected 三份清單共用同一個 id 空間，所以同一 id 只能出現一次。"
         },
         "target": {
-          "$ref": "oh-story/core/v1#/$defs/Identifier",
+          "$ref": "oh-story/core/v1#/$defs/Ref",
           "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。"
         },
         "accepted_at": {
-          "type": "string",
-          "minLength": 1,
+          "$ref": "oh-story/module/review/v1#/$defs/Timestamp",
           "description": "作者接受這條的時刻。"
         },
         "content": {
@@ -145,12 +203,11 @@
           "description": "條目的穩定 id；三份清單共用同一個 id 空間。"
         },
         "target": {
-          "$ref": "oh-story/core/v1#/$defs/Identifier",
+          "$ref": "oh-story/core/v1#/$defs/Ref",
           "description": "變更或檢查的對象，寫成邏輯身分而不是路徑。"
         },
         "rejected_at": {
-          "type": "string",
-          "minLength": 1,
+          "$ref": "oh-story/module/review/v1#/$defs/Timestamp",
           "description": "作者否決這條的時刻。"
         },
         "reason": {
@@ -250,13 +307,18 @@
       "x-fragment": true,
       "type": "object",
       "description": "候選／接受／否決三段帳本片段。三份清單共用一個 id 空間，只追加不改寫；已接受的內容只有作者能改或撤回，AI 要新增只能追加新的條目。它嵌在 Review.Document 裡，也在 Snapshot 裡當唯讀副本。",
+      "required": [
+        "candidates",
+        "accepted",
+        "rejected"
+      ],
       "properties": {
         "candidates": {
           "type": "array",
           "items": {
             "$ref": "oh-story/module/review/v1#/$defs/Candidate.Metadata"
           },
-          "description": "等作者表態的候選，只記中繼資料；內容本體在 .story/candidates 的候選檔裡，套用前不動目標。"
+          "description": "等作者表態的候選；內容本體在 content，候選檔只是它的檔案形式，套用前不動目標。"
         },
         "accepted": {
           "type": "array",
@@ -276,6 +338,6 @@
     }
   },
   "x-naming-allow": {
-    "L004": "範圍：只用於 $defs.Candidate.Accepted 與 $defs.Candidate.Rejected 的 content 兩欄。理由：那兩欄留的是已定格的內容本體，形狀由該文件自己的段落 schema 決定，這裡沒有可命名的型別，命名成 body 或 document 都會跟既有段落欄位相撞。退出條件：若契約改成按段落寫入（逐段具名），或能找到不與既有欄位衝突的具名寫法，就移除這條允許。"
+    "L004": "範圍：只用於 $defs.Candidate.Metadata、$defs.Candidate.Accepted 與 $defs.Candidate.Rejected 的 content 三欄。理由：那三欄留的是候選或已定格的內容本體，形狀由該文件自己的段落 schema 決定，這裡沒有可命名的型別，命名成 body 或 document 都會跟既有段落欄位相撞。退出條件：若契約改成按段落寫入（逐段具名），或能找到不與既有欄位衝突的具名寫法，就移除這條允許。"
   }
 }
