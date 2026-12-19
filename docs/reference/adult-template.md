@@ -68,10 +68,10 @@
 - `direction`（選填）：string, minLength 1
   - 說明：給寫手的提示：要強調什麼、避免什麼；不驗證。
 
-## 章節層：chapter-card.beats[]
+## 章節層：narrative Beat
 
-- Schema：`oh-story/chapter-card/v1`（`packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json`）
-- 路徑：`$defs.ChapterCard.Beat`
+- Schema：`oh-story/module/narrative/v1`（`packages/knowledge/oh-story/shared/references/data/narrative.module.schema.json`）
+- 路徑：`$defs.Beat`
 
 - `beat`（必填）：string, minLength 1
   - 說明：故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。
@@ -79,8 +79,8 @@
   - 說明：節拍的序列 id；在同一章卡內唯一且穩定，引用端以 serial_id 指名。
 - `viewpoint_id`（選填）：$ref oh-story/core/v1#/$defs/CharacterRef
   - 說明：這一拍從誰的眼睛說，決定讀者跟著誰知道。它指向角色，與場景的 viewpoint_id 是同一個概念。
-- `reveal`（選填）：$ref #/$defs/ChapterCard.RevealMove
-  - 型別：#/$defs/ChapterCard.RevealMove：揭示：哪個事實、給哪個受眾、在什麼時候、用什麼方式知道。
+- `reveal`（選填）：$ref #/$defs/Beat.RevealMove
+  - 型別：#/$defs/Beat.RevealMove：揭示：哪個事實、給哪個受眾、在什麼時候、用什麼方式知道。
     - 說明：一次揭示的計畫：指向真相層的事實，分開記受眾與章號；它是計畫，不是事實本身。
     - `fact_id`（必填）：$ref oh-story/core/v1#/$defs/Ref
       - 說明：被揭示的事實，例如 fact:F001。
@@ -100,6 +100,8 @@
   - 說明：局面反轉的那一刻：預期被推翻，或權力換手。
 - `triggers_after`（選填）：array, items $ref oh-story/module/narrative/v1#/$defs/Trigger
   - 說明：這個 beat 之後、下一個 beat 之前要觸發的事件；預設空，缺席等同空清單。
+- `parent_id`（選填）：string, minLength 1
+  - 說明：母 beat 的 id；子 beat 用它表達兩層結構，母 beat 不因抽換子 beat 而改變。
 
 ## 動態修飾：core.$defs.FetishEntry
 

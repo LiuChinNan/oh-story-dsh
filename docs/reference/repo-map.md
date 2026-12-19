@@ -42,7 +42,7 @@
 - Faction → `Faction`＋`Faction.Role`／`StanceValue`／`Title`（`social.module.schema.json`）；`grants_traits` 是 trait 來源。
 - Items (Scene) → `Item` 與 `Place`（`world.module.schema.json`）。
 - Outline-Volume%d → `Volume.Plan` 與 `Volume.Slot`（`narrative.module.schema.json`）；`Volume.Plan` 是事件排程，格數由排程決定，不寫死。
-- Outline-Vol%d-Beat → `ChapterCard.Beat`（story-proposal 層的 `chapter-card`）；core 沒有 beat 型別，只有 `Beat.Rejection` 在 `narrative.module.schema.json`。
+- Outline-Vol%d-Beat → `Beat`（`narrative.module.schema.json` 的共用片段）；core 沒有 beat 型別，只有 `Beat.Rejection` 也在 `narrative.module.schema.json`。
 - Outline-Vol%d-Cut → `sequence`（`SequencePart`、`Sequence.Scene`，story-proposal 層的 `sequence`）；2026-12-16 決定 Cut 併入 Sequence，`volume-outline` 以 `sequence_ids` 引用，不再有獨立 Cut 型別。
 - Outline-Vol%d-Chapter%d → `chapter-card` 與 `Chapter.Time`（core）／`Chapter.Ref`（`narrative.module.schema.json`）。
 - Snapshot-Vol%d-World／Character／Faction → 同一個 `snapshot` 型別（`snapshot.schema.json` 的 `Snapshot.StateEntry`），差別只在 `subject`（`world:main`、`faction:<id>`、`character:<id>`）；目前只有 Character 有可重建的 `Character.State` 投影，World 與 Faction 的 `state` 由各自 schema 解釋。

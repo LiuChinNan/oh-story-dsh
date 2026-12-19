@@ -46,6 +46,20 @@
       },
       "description": "這一串的場景格，按 order 排序。它是分鏡（Storyboard）的投影：原始事實在分鏡那一側，這裡可以重複來源的欄位，但每一格都要帶 storyboard 版本戳記，且值不手改。"
     },
+    "beats": {
+      "type": "array",
+      "items": {
+        "$ref": "oh-story/module/narrative/v1#/$defs/Beat"
+      },
+      "description": "細綱的 beat 清單；母 beat 與子 beat 用 parent_id 串成兩層。"
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Sequence.TimelineGroup"
+      },
+      "description": "按故事時間排列的 beat 分段；與正文的話語順序分開。"
+    },
     "chapter_budget": {
       "type": "integer",
       "minimum": 1,
@@ -232,6 +246,31 @@
         ]
       },
       "unevaluatedProperties": false
+    },
+    "Sequence.TimelineGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "span",
+        "beat_ids"
+      ],
+      "description": "一段故事時間與落在其中的 beat；正文的話語順序可以自由倒敘，這裡只記時間。",
+      "properties": {
+        "span": {
+          "$ref": "oh-story/core/v1#/$defs/TimeSpan",
+          "description": "這一段的故事時間，含頭含尾。"
+        },
+        "beat_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "落在這一段時間的 beat id，按故事序。"
+        }
+      }
     }
   }
 }

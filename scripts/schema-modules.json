@@ -174,7 +174,9 @@
     "narrative": [
       "Thread",
       "Promise.Thread",
+      "Beat",
       "Beat.Rejection",
+      "Beat.RevealMove",
       "Chapter.Recent",
       "Chapter.Ref",
       "Volume.Slot",

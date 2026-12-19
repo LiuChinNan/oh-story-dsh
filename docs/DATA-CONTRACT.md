@@ -40,7 +40,7 @@
 - 複數欄位（`*_ids`、`*_slugs`、`*_refs`）的元素遵守同一條規則，不因為是陣列就放寬。
 - 同一個概念在每份文件要用同一種身分表示。做不到時，用概念限定欄位名（例如 `plot_event_ref`、`history_event_slug`），不要讓同一個名字在不同文件承載不同身分。
 - 裸 `id` 只表示「所在物件自己的身分」，不表示指向別的物件。指向別的物件時一律加目標名。
-- 序列或流水號身分一律命名 `serial_id`，不用裸 `id`；例如章卡的 `ChapterCard.Beat.serial_id`。引用序列 id 的欄位用 `serial_ids`。
+- 序列或流水號身分一律命名 `serial_id`，不用裸 `id`；例如 beat 的 `Beat.serial_id`。引用序列 id 的欄位用 `serial_ids`。
 - x-tag 由 `x-tag.js` 的 `mintXTag(keyPath, slug)` 產生：種子是 `<JSON key path>$<slug>`，取 MD5 前 16 位小寫十六進位；撞號時以 `#2`、`#3` 重鑄。同一個 key path 與 slug 永遠得到同一個 id。
 
 歷史例外：`story-sim` 曾用 camelCase 並以 `x-naming-exception` 豁免。現已全部改成 snake_case，`$` 前綴的 Markdown bridge 鍵也改成 `md_*`。目前沒有整份檔的 `x-naming-exception`；只有兩條具範圍的 `x-naming-allow`（L004）：core `Candidate.Accepted`／`Candidate.Rejected` 的 `content`，以及 `Snapshot.StateEntry` 的 `value`，各自寫明範圍與退出條件。

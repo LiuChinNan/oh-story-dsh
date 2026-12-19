@@ -136,7 +136,7 @@
             <p class="class-desc">語意 context；1 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
             <dl>
             <div class="field">
-              <dt><code>narrative</code><span class="type">8 $defs</span></dt>
+              <dt><code>narrative</code><span class="type">10 $defs</span></dt>
             </div>
             </dl>
           </article>
@@ -1667,7 +1667,7 @@
       </section>
       <section class="card" id="chapter-card">
         <div class="card-head">
-          <h3>Chapter card <span class="count">6 classes · 5 edges</span></h3>
+          <h3>Chapter card <span class="count">4 classes · 3 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>章綱是單章的戲。目標、beat、情緒、伏筆與停筆點決定這一章推進什麼。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：寫章前先確認這一章的轉變與鉤子。</p>
         </div>
@@ -1679,16 +1679,6 @@
     +string id
     +object sections
   }
-  class ChapterCardBeat {
-    +string beat
-    +string serial_id
-    +CharacterRef viewpoint_id
-    +ChapterCardRevealMove reveal
-    +string term_id
-    +string sensation
-    +boolean is_turn
-    +Trigger[] triggers_after
-  }
   class ChapterCardEmotion {
     +string start
     +string end
@@ -1698,24 +1688,15 @@
     +enum_plant_advance_payoff_…_ move
     +string note
   }
-  class ChapterCardRevealMove {
-    +Ref fact_id
-    +enum_reader_characters_public_ audience
-    +Ref holder_id
-    +ChapterNumber at_chapter
-    +string method
-  }
   class ChapterCardWordRange {
     +integer min
     +integer max
   }
-  ChapterCard *-- ChapterCardBeat
   ChapterCard *-- ChapterCardEmotion
   ChapterCard *-- ChapterCardForeshadowMove
-  ChapterCard *-- ChapterCardWordRange
-  ChapterCardBeat *-- ChapterCardRevealMove</pre></div>
+  ChapterCard *-- ChapterCardWordRange</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>6 個類別 · 5 條組成</span></summary>
+        <summary>類別與欄位說明 <span>4 個類別 · 3 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>ChapterCard</h4>
@@ -1736,44 +1717,6 @@
             <div class="field">
               <dt><code>sections</code><span class="type">object</span></dt>
               <dd>一份文件的所有段落，每個可分別接受或否決。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>ChapterCardBeat</h4>
-
-            <dl>
-            <div class="field">
-              <dt><code>beat</code><span class="type">string</span></dt>
-              <dd>故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。</dd>
-            </div>
-            <div class="field">
-              <dt><code>serial_id</code><span class="type">string</span></dt>
-              <dd>節拍的序列 id；在同一章卡內唯一且穩定，引用端以 serial_id 指名。</dd>
-            </div>
-            <div class="field">
-              <dt><code>viewpoint_id</code><span class="type">CharacterRef</span></dt>
-              <dd>這一場從誰的眼睛看，決定讀者知道什麼。</dd>
-            </div>
-            <div class="field">
-              <dt><code>reveal</code><span class="type">ChapterCardRevealMove</span></dt>
-              <dd>揭示：誰在什麼時候知道，以及用什麼方式知道。</dd>
-            </div>
-            <div class="field">
-              <dt><code>term_id</code><span class="type">string</span></dt>
-              <dd>術語表中的 id，讓稱呼與設定指向同一個詞。</dd>
-            </div>
-            <div class="field">
-              <dt><code>sensation</code><span class="type">string</span></dt>
-              <dd>感官描寫：觸覺、聲音、氣味、溫度，而不是抽象情緒。</dd>
-            </div>
-            <div class="field">
-              <dt><code>is_turn</code><span class="type">boolean</span></dt>
-              <dd>局面反轉的那一刻：預期被推翻，或權力換手。</dd>
-            </div>
-            <div class="field">
-              <dt><code>triggers_after</code><span class="type">Trigger[]</span></dt>
-              <dd>這個 beat 之後、下一個 beat 之前要觸發的事件；預設空，缺席等同空清單。</dd>
             </div>
             </dl>
           </article>
@@ -1806,32 +1749,6 @@
             <div class="field">
               <dt><code>note</code><span class="type">string</span></dt>
               <dd>補充說明，不影響結構但會影響解讀。</dd>
-            </div>
-            </dl>
-          </article>
-          <article class="class">
-            <h4>ChapterCardRevealMove</h4>
-            <p class="class-desc">一次揭示的計畫：指向真相層的事實，分開記受眾與章號；它是計畫，不是事實本身。</p>
-            <dl>
-            <div class="field">
-              <dt><code>fact_id</code><span class="type">Ref</span></dt>
-              <dd>事實的穩定 id，讓知識、秘密與事件互相指向。</dd>
-            </div>
-            <div class="field">
-              <dt><code>audience</code><span class="type">enum(reader|characters|public)</span></dt>
-              <dd>這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。</dd>
-            </div>
-            <div class="field">
-              <dt><code>holder_id</code><span class="type">Ref</span></dt>
-              <dd>相信或持有某件事的主體 id，例如 character:&lt;id&gt; 或 faction:&lt;id&gt;；勢力也能持有認知。</dd>
-            </div>
-            <div class="field">
-              <dt><code>at_chapter</code><span class="type">ChapterNumber</span></dt>
-              <dd>計畫在哪一章揭示。</dd>
-            </div>
-            <div class="field">
-              <dt><code>method</code><span class="type">string</span></dt>
-              <dd>達成某個效果所用的方法，與效果分開記。</dd>
             </div>
             </dl>
           </article>

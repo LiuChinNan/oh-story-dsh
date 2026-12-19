@@ -39,7 +39,7 @@
         "beats": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/ChapterCard.Beat"
+            "$ref": "oh-story/module/narrative/v1#/$defs/Beat"
           },
           "description": "按順序排列的轉變單位，合起來構成場景或章節的骨架。"
         },
@@ -146,58 +146,6 @@
     }
   },
   "$defs": {
-    "ChapterCard.Beat": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "beat"
-      ],
-      "properties": {
-        "beat": {
-          "type": "string",
-          "minLength": 1,
-          "description": "故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。"
-        },
-        "serial_id": {
-          "type": "string",
-          "description": "節拍的序列 id；在同一章卡內唯一且穩定，引用端以 serial_id 指名。"
-        },
-        "viewpoint_id": {
-          "$ref": "oh-story/core/v1#/$defs/CharacterRef",
-          "description": "這一拍從誰的眼睛說，決定讀者跟著誰知道。它指向角色，與場景的 viewpoint_id 是同一個概念。"
-        },
-        "reveal": {
-          "$ref": "#/$defs/ChapterCard.RevealMove",
-          "description": "揭示：哪個事實、給哪個受眾、在什麼時候、用什麼方式知道。"
-        },
-        "term_id": {
-          "type": "string",
-          "minLength": 1,
-          "description": "指向 adult-terms 的術語 id。"
-        },
-        "sensation": {
-          "type": "string",
-          "minLength": 1,
-          "description": "感官描寫的關鍵詞，不是完整句子。"
-        },
-        "is_turn": {
-          "type": "boolean",
-          "description": "局面反轉的那一刻：預期被推翻，或權力換手。"
-        },
-        "triggers_after": {
-          "type": "array",
-          "items": {
-            "$ref": "oh-story/module/narrative/v1#/$defs/Trigger"
-          },
-          "description": "這個 beat 之後、下一個 beat 之前要觸發的事件；預設空，缺席等同空清單。"
-        }
-      },
-      "dependentRequired": {
-        "sensation": [
-          "term_id"
-        ]
-      }
-    },
     "ChapterCard.Emotion": {
       "type": "object",
       "additionalProperties": false,
@@ -209,43 +157,6 @@
         "end": {
           "type": "string",
           "description": "範圍或場景的結束位置，含頭含尾。"
-        }
-      }
-    },
-    "ChapterCard.RevealMove": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "fact_id",
-        "audience",
-        "at_chapter"
-      ],
-      "description": "一次揭示的計畫：指向真相層的事實，分開記受眾與章號；它是計畫，不是事實本身。",
-      "properties": {
-        "fact_id": {
-          "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "被揭示的事實，例如 fact:F001。"
-        },
-        "audience": {
-          "enum": [
-            "reader",
-            "characters",
-            "public"
-          ],
-          "description": "這次揭示給誰；與 Knowledge.RevealAudience 同一組值。"
-        },
-        "holder_id": {
-          "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "這次揭示改變哪個持有者的 belief，例如 character:<id> 或 faction:<id>；audience 是 reader／public 時省略。它與 fact_id 合起來就是 belief 的主鍵。"
-        },
-        "at_chapter": {
-          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
-          "description": "計畫在哪一章揭示。"
-        },
-        "method": {
-          "type": "string",
-          "minLength": 1,
-          "description": "揭示方式，例如目睹、轉述、文件或推理。"
         }
       }
     },

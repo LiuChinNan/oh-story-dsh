@@ -22,7 +22,7 @@ const SOURCES = [
   { title: "角色層：character.sections.sexual", file: join(dataDir, "character.schema.json"), pointer: ["properties", "sections", "properties", "sexual"] },
   { title: "世界層：world.sections.norms", file: join(dataDir, "world.schema.json"), pointer: ["properties", "sections", "properties", "norms"] },
   { title: "章節層：Intimacy.Record", file: join(sharedDir, "intimacy.module.schema.json"), pointer: ["$defs", "Intimacy.Record"] },
-  { title: "章節層：chapter-card.beats[]", file: join(dataDir, "chapter-card.schema.json"), pointer: ["$defs", "ChapterCard.Beat"] },
+  { title: "章節層：narrative Beat", file: join(sharedDir, "narrative.module.schema.json"), pointer: ["$defs", "Beat"] },
   { title: "動態修飾：core.$defs.FetishEntry", file: join(sharedDir, "core.schema.json"), pointer: ["$defs", "FetishEntry"] },
 ];
 
