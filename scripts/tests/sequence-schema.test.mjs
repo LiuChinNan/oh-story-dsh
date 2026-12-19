@@ -145,7 +145,7 @@ describe("Sequence.Scene", () => {
   const sceneSchema = schema.$defs["Sequence.Scene"];
   const storyboard = { storyboard_slug: "v1-s2-tk-01", revision: 3 };
   const base = { id: "v1-s2-c1", chapter: 1, order: 1, summary: "開場的第一次碰撞。" };
-  const sceneRefs = { ...refs, "oh-story/chapter-card/v1": read("packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json") };
+  const sceneRefs = { ...refs, "oh-story/module/intimacy/v1": read("packages/knowledge/oh-story/shared/references/data/intimacy.module.schema.json") };
   const errorsOfScene = (document) => jsonSchema.validate(sceneSchema, document, schema, "$", sceneRefs);
 
   it("is the item of the optional scenes section", () => {
@@ -274,7 +274,7 @@ describe("Sequence.Scene", () => {
 
 describe("Sequence.Scene time and snapshot query", () => {
   const scene = schema.$defs["Sequence.Scene"];
-  const sceneRefs = { ...refs, "oh-story/chapter-card/v1": read("packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json") };
+  const sceneRefs = { ...refs, "oh-story/module/intimacy/v1": read("packages/knowledge/oh-story/shared/references/data/intimacy.module.schema.json") };
   const base = { id: "v1-s2-c1", chapter: 1, order: 1, summary: "開場的第一次碰撞。" };
   const errorsOfScene = (document) => jsonSchema.validate(scene, document, schema, "$", sceneRefs);
   const sceneProperties = scene.properties;

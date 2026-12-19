@@ -126,10 +126,13 @@ describe("adult template: chapter card", () => {
   });
 
   it("points the card at the record layer and the scene at the plan layer", () => {
-    assert.equal(card.properties.sections.properties.intimate.$ref, "#/$defs/ChapterCard.IntimateRecord");
+    const intimacy = load("intimacy.module.schema.json");
+    assert.equal(card.properties.sections.properties.intimate.$ref, "oh-story/module/intimacy/v1#/$defs/Intimacy.Record");
     assert.equal(card.$defs["ChapterCard.IntimateNote"], undefined);
-    const recordFields = Object.keys(card.$defs["ChapterCard.IntimateRecord"].properties);
-    const planFields = Object.keys(card.$defs["ChapterCard.IntimatePlan"].properties);
+    assert.equal(card.$defs["ChapterCard.IntimateRecord"], undefined);
+    assert.equal(card.$defs["ChapterCard.IntimatePlan"], undefined);
+    const recordFields = Object.keys(intimacy.$defs["Intimacy.Record"].properties);
+    const planFields = Object.keys(intimacy.$defs["Intimacy.Plan"].properties);
     assert.deepEqual(recordFields, ["consent", "warnings", "orgasm", "aftercare", "narrative_function", "direction"]);
     assert.deepEqual(planFields, ["phase", "tags", "depiction", "note"]);
     // 十個欄位全留，但兩邊不重疊。
@@ -138,7 +141,7 @@ describe("adult template: chapter card", () => {
     const sequence = load("sequence.schema.json");
     assert.equal(
       sequence.$defs["Sequence.Scene"].properties.intimate_plan.$ref,
-      "oh-story/chapter-card/v1#/$defs/ChapterCard.IntimatePlan",
+      "oh-story/module/intimacy/v1#/$defs/Intimacy.Plan",
     );
     const volume = load("volume-outline.schema.json");
     assert.equal(volume.$defs["VolumeOutline.Cut"], undefined);

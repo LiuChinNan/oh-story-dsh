@@ -166,6 +166,9 @@
       "Intimacy.Axis",
       "Intimacy.Profile",
       "Intimacy.Layers",
+      "Intimacy.Consent",
+      "Intimacy.Plan",
+      "Intimacy.Record",
       "Catalog.IntimacyDocument"
     ],
     "narrative": [

@@ -101,6 +101,115 @@
         }
       }
     },
+    "Intimacy.Consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model"
+      ],
+      "description": "同意狀態；小說可以寫模糊或非自願，但必須標記而不是默認。",
+      "properties": {
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "description": "文本中的同意證據或作者註記。"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "description": "同意模型，例如 negotiated、dubious、nonconsent_fiction；值是例子，不是封閉清單。"
+        }
+      }
+    },
+    "Intimacy.Plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "成人向的計畫層：給 Cut 與 Sequence 的 AI 提示，只寫這一拍要什麼，不寫還沒發生的事。欄位與記錄層分開，兩邊不重疊；寫出來的結果留在 Intimacy.Record。",
+      "properties": {
+        "phase": {
+          "type": "string",
+          "minLength": 1,
+          "description": "四拍中的哪一拍，例如 tease、escalation、orgasm、afterglow；值是例子，不是封閉清單。"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "內容標籤，例如 first_time、exhibitionism、restraint；由 adult-terms catalog 解釋。"
+        },
+        "depiction": {
+          "type": "string",
+          "minLength": 1,
+          "description": "呈現方式，例如 shown、implied、off_screen；值是例子，不是封閉清單。"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "給寫手的一句話方向：要強調什麼、避開什麼。"
+        }
+      }
+    },
+    "Intimacy.Record": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "成人向的記錄層：這一章實際寫到的內容，同意、警告、高潮、事後照護、敘事功能與給寫手的回看提示。計畫用的相位、標籤與呈現方式不在這裡，那些是 Intimacy.Plan。",
+      "properties": {
+        "consent": {
+          "$ref": "#/$defs/Intimacy.Consent",
+          "description": "同意狀態與證據。"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "要提醒讀者的內容警告。"
+        },
+        "orgasm": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "性高潮的記錄：誰、幾次、之後發生什麼。",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "次數，用來核對而不是當成內容。"
+            },
+            "character_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "涉及的角色 id。"
+            },
+            "aftermath": {
+              "type": "string",
+              "minLength": 1,
+              "description": "高潮之後的第一個動作或畫面。"
+            }
+          }
+        },
+        "aftercare": {
+          "type": "string",
+          "minLength": 1,
+          "description": "事後照護：角色在場景後做了什麼，讓情緒落地。"
+        },
+        "narrative_function": {
+          "type": "string",
+          "minLength": 1,
+          "description": "這場親密在故事裡的功能，例如權力翻轉或信任建立。"
+        },
+        "direction": {
+          "type": "string",
+          "minLength": 1,
+          "description": "給寫手的提示：要強調什麼、避免什麼；不驗證。"
+        }
+      }
+    },
     "Catalog.IntimacyDocument": {
       "allOf": [
         {

@@ -38,37 +38,35 @@
 - 說明：社會規範，派閥與世界共用同一個型別。
 
 
-## 章節層：chapter-card.sections.intimate
+## 章節層：Intimacy.Record
 
-- Schema：`oh-story/chapter-card/v1`（`packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json`）
-- 路徑：`properties.sections.properties.intimate`
-- 說明：這一章實際寫到的成人向記錄；形狀由 ChapterCard.IntimateRecord 定義。要給下一段的計畫用 Sequence.Scene.intimate_plan。
+- Schema：`oh-story/module/intimacy/v1`（`packages/knowledge/oh-story/shared/references/data/intimacy.module.schema.json`）
+- 路徑：`$defs.Intimacy.Record`
+- 說明：成人向的記錄層：這一章實際寫到的內容，同意、警告、高潮、事後照護、敘事功能與給寫手的回看提示。計畫用的相位、標籤與呈現方式不在這裡，那些是 Intimacy.Plan。
 
-- 型別：#/$defs/ChapterCard.IntimateRecord：這一章實際寫到的成人向記錄；形狀由 ChapterCard.IntimateRecord 定義。要給下一段的計畫用 Sequence.Scene.intimate_plan。
-  - 說明：成人向的記錄層：章卡上這一章實際寫到的內容，同意、警告、高潮、事後照護、敘事功能與給寫手的回看提示。計畫用的相位、標籤與呈現方式不在這裡，那些是 ChapterCard.IntimatePlan。
-  - `consent`（選填）：$ref #/$defs/ChapterCard.AdultConsent
-    - 型別：#/$defs/ChapterCard.AdultConsent：同意狀態與證據。
-      - 說明：同意狀態；小說可以寫模糊或非自願，但必須標記而不是默認。
-      - `evidence`（選填）：string, minLength 1
-        - 說明：文本中的同意證據或作者註記。
-      - `model`（必填）：string, minLength 1
-        - 說明：同意模型，例如 negotiated、dubious、nonconsent_fiction；值是例子，不是封閉清單。
-  - `warnings`（選填）：array, items string, minLength 1
-    - 說明：要提醒讀者的內容警告。
-  - `orgasm`（選填）：object
-    - 說明：性高潮的記錄：誰、幾次、之後發生什麼。
-    - `count`（選填）：integer, minimum 0
-      - 說明：次數，用來核對而不是當成內容。
-    - `character_ids`（選填）：array, items string, minLength 1
-      - 說明：涉及的角色 id。
-    - `aftermath`（選填）：string, minLength 1
-      - 說明：高潮之後的第一個動作或畫面。
-  - `aftercare`（選填）：string, minLength 1
-    - 說明：事後照護：角色在場景後做了什麼，讓情緒落地。
-  - `narrative_function`（選填）：string, minLength 1
-    - 說明：這場親密在故事裡的功能，例如權力翻轉或信任建立。
-  - `direction`（選填）：string, minLength 1
-    - 說明：給寫手的提示：要強調什麼、避免什麼；不驗證。
+- `consent`（選填）：$ref #/$defs/Intimacy.Consent
+  - 型別：#/$defs/Intimacy.Consent：同意狀態與證據。
+    - 說明：同意狀態；小說可以寫模糊或非自願，但必須標記而不是默認。
+    - `evidence`（選填）：string, minLength 1
+      - 說明：文本中的同意證據或作者註記。
+    - `model`（必填）：string, minLength 1
+      - 說明：同意模型，例如 negotiated、dubious、nonconsent_fiction；值是例子，不是封閉清單。
+- `warnings`（選填）：array, items string, minLength 1
+  - 說明：要提醒讀者的內容警告。
+- `orgasm`（選填）：object
+  - 說明：性高潮的記錄：誰、幾次、之後發生什麼。
+  - `count`（選填）：integer, minimum 0
+    - 說明：次數，用來核對而不是當成內容。
+  - `character_ids`（選填）：array, items string, minLength 1
+    - 說明：涉及的角色 id。
+  - `aftermath`（選填）：string, minLength 1
+    - 說明：高潮之後的第一個動作或畫面。
+- `aftercare`（選填）：string, minLength 1
+  - 說明：事後照護：角色在場景後做了什麼，讓情緒落地。
+- `narrative_function`（選填）：string, minLength 1
+  - 說明：這場親密在故事裡的功能，例如權力翻轉或信任建立。
+- `direction`（選填）：string, minLength 1
+  - 說明：給寫手的提示：要強調什麼、避免什麼；不驗證。
 
 ## 章節層：chapter-card.beats[]
 

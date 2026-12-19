@@ -176,8 +176,8 @@
           "description": "這一格刻意不讓讀者看到的事實 id。它與 shows 是同一組決定的兩半；若事實已經在 Fact.reader 揭露，投影要報衝突。"
         },
         "intimate_plan": {
-          "$ref": "oh-story/chapter-card/v1#/$defs/ChapterCard.IntimatePlan",
-          "description": "這一格的成人向計畫提示；寫出來的記錄留在章卡的 sections.intimate（ChapterCard.IntimateRecord），兩層欄位不重疊。"
+          "$ref": "oh-story/module/intimacy/v1#/$defs/Intimacy.Plan",
+          "description": "這一格的成人向計畫提示；寫出來的記錄留在章卡的 sections.intimate（Intimacy.Record），兩層欄位不重疊。"
         },
         "rejection": {
           "$ref": "oh-story/core/v1#/$defs/Rejection",

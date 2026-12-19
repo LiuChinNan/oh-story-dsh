@@ -21,7 +21,7 @@ const SOURCES = [
   { title: "書籍層：premise.sections.adult_profile", file: join(dataDir, "premise.schema.json"), pointer: ["properties", "sections", "properties", "adult_profile"] },
   { title: "角色層：character.sections.sexual", file: join(dataDir, "character.schema.json"), pointer: ["properties", "sections", "properties", "sexual"] },
   { title: "世界層：world.sections.norms", file: join(dataDir, "world.schema.json"), pointer: ["properties", "sections", "properties", "norms"] },
-  { title: "章節層：chapter-card.sections.intimate", file: join(dataDir, "chapter-card.schema.json"), pointer: ["properties", "sections", "properties", "intimate"] },
+  { title: "章節層：Intimacy.Record", file: join(sharedDir, "intimacy.module.schema.json"), pointer: ["$defs", "Intimacy.Record"] },
   { title: "章節層：chapter-card.beats[]", file: join(dataDir, "chapter-card.schema.json"), pointer: ["$defs", "ChapterCard.Beat"] },
   { title: "動態修飾：core.$defs.FetishEntry", file: join(sharedDir, "core.schema.json"), pointer: ["$defs", "FetishEntry"] },
 ];
