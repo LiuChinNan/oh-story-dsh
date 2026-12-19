@@ -9,7 +9,9 @@ import { describe, it } from "node:test";
  */
 const require = createRequire(import.meta.url);
 const layout = require("../../packages/knowledge/oh-story/shared/scripts/layout.js");
-const paths = await import("../../packages/dsh-plugin/src/creative-paths.ts");
+// creative-paths 是 TypeScript；註冊 tsx 的 require hook，讓 plain node --test 也能載入。
+require("tsx/cjs");
+const paths = require("../../packages/dsh-plugin/src/creative-paths.ts");
 
 const HIDDEN = /^\./u;
 
