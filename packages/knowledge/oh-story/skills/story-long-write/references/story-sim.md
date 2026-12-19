@@ -121,7 +121,7 @@ node {skill 根}/scripts/snapshot.js project --file tracking/personal/{x-tag}.js
 
 - 成年邊界只在書級 `adult_profile.adult_only` 宣告一次；不在角色層或場景層重複硬擋。
 - 三圍（measurements）、性欲類型（intimacy）與親密關係不再因年齡被 linter 擋下；事件的 `ageMin` 是一般事件條件，不是成人 gate。
-- 場景層（章卡的 `sections.scene`、`Sequence.Scene.intimate_plan`）只記同意、強度、界限、事後照護與警告；這些是 AI model 與寫手的職責（2026-12-18 製作人裁定）。
+- 場景層（章卡的 `sections.intimate`、`Sequence.Scene.intimate_plan`）只記同意、強度、界限、事後照護與警告；這些是 AI model 與寫手的職責（2026-12-18 製作人裁定）。
 
 ## 卷綱排程
 

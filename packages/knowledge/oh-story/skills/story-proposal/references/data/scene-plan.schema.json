@@ -87,10 +87,6 @@
         "exit": {
           "type": "string",
           "description": "角色離開場景的方式或位置，決定下一場怎麼接。"
-        },
-        "want": {
-          "type": "string",
-          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。"
         }
       },
       "allOf": [

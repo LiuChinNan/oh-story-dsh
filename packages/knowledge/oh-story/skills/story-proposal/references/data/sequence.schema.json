@@ -177,7 +177,7 @@
         },
         "intimate_plan": {
           "$ref": "oh-story/chapter-card/v1#/$defs/ChapterCard.IntimatePlan",
-          "description": "這一格的成人向計畫提示；寫出來的記錄留在章卡的 sections.scene（ChapterCard.IntimateRecord），兩層欄位不重疊。"
+          "description": "這一格的成人向計畫提示；寫出來的記錄留在章卡的 sections.intimate（ChapterCard.IntimateRecord），兩層欄位不重疊。"
         },
         "rejection": {
           "$ref": "oh-story/core/v1#/$defs/Rejection",

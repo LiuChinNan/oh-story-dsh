@@ -38,10 +38,10 @@
 - 說明：社會規範，派閥與世界共用同一個型別。
 
 
-## 章節層：chapter-card.sections.scene
+## 章節層：chapter-card.sections.intimate
 
 - Schema：`oh-story/chapter-card/v1`（`packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json`）
-- 路徑：`properties.sections.properties.scene`
+- 路徑：`properties.sections.properties.intimate`
 - 說明：這一章實際寫到的成人向記錄；形狀由 ChapterCard.IntimateRecord 定義。要給下一段的計畫用 Sequence.Scene.intimate_plan。
 
 - 型別：#/$defs/ChapterCard.IntimateRecord：這一章實際寫到的成人向記錄；形狀由 ChapterCard.IntimateRecord 定義。要給下一段的計畫用 Sequence.Scene.intimate_plan。

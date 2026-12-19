@@ -106,7 +106,7 @@
           "$ref": "oh-story/core/v1#/$defs/Text",
           "description": "顯示用的標題，人可以換，但 id 不跟著換。"
         },
-        "scene": {
+        "intimate": {
           "$ref": "#/$defs/ChapterCard.IntimateRecord",
           "description": "這一章實際寫到的成人向記錄；形狀由 ChapterCard.IntimateRecord 定義。要給下一段的計畫用 Sequence.Scene.intimate_plan。"
         },

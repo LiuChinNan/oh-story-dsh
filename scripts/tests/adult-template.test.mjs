@@ -67,7 +67,7 @@ describe("adult template: chapter card", () => {
     schema_version: 1,
     kind: "chapter-card",
     id: "1",
-    sections: { summary: "雨夜的更衣室", beats, scene: adult },
+    sections: { summary: "雨夜的更衣室", beats, intimate: adult },
   });
 
   it("accepts adult annotations on the card and one beat", () => {
@@ -100,7 +100,7 @@ describe("adult template: chapter card", () => {
   });
 
   it("points the card at the record layer and the scene at the plan layer", () => {
-    assert.equal(card.properties.sections.properties.scene.$ref, "#/$defs/ChapterCard.IntimateRecord");
+    assert.equal(card.properties.sections.properties.intimate.$ref, "#/$defs/ChapterCard.IntimateRecord");
     assert.equal(card.$defs["ChapterCard.IntimateNote"], undefined);
     const recordFields = Object.keys(card.$defs["ChapterCard.IntimateRecord"].properties);
     const planFields = Object.keys(card.$defs["ChapterCard.IntimatePlan"].properties);

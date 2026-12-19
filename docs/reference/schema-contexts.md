@@ -16,7 +16,7 @@
 - fiction：世界設定。角色、物種、派閥、地點、道具，故事裡「有什麼」。
 - narrative：戲劇編劇與分鏡。卷計畫、章卡、分場、節拍，事情「怎麼發生」。
 - simulation：CK3 式的特質、技能、事件詞彙與其效果。只借 CK3 的資料形狀，不引入遊戲引擎。
-- intimacy：R-18 詞彙。同意、強度、敏感度、事後照護與成人門檻，是有硬界線的獨立家族。`Adult.Gate` 是書級宣告，不是場景層的 gate；場景記錄（`chapter-card` 的 `sections.scene`、`Sequence.Scene.intimate_plan`）不重複年齡檢查，也不產生 warning。
+- intimacy：R-18 詞彙。同意、強度、敏感度、事後照護與成人門檻，是有硬界線的獨立家族。`Adult.Gate` 是書級宣告，不是場景層的 gate；場景記錄（`chapter-card` 的 `sections.intimate`、`Sequence.Scene.intimate_plan`）不重複年齡檢查，也不產生 warning。
 - tracking：狀態、變化（delta）與投影。`Character.State`、Timeline、`context.md` 這類可重建視圖，不是第二份帳本。
 
 Review 與 shared 是支援性 context，不屬於任何一個家族：

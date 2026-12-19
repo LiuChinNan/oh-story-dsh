@@ -28,15 +28,15 @@
     "beats": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/Beat"
+        "$ref": "#/$defs/BeatRange"
       },
       "description": "本章的節拍清單。段落是否逐段覆蓋、不重疊不遺漏，以及 beat_id 是否重複，由 beat_contract.js 的 validateBeatMap 檢查。"
     }
   },
   "$defs": {
-    "Beat": {
+    "BeatRange": {
       "type": "object",
-      "description": "一個節拍：它管哪幾段正文、這段打算造成什麼變化、不許觸碰什麼。",
+      "description": "一個節拍的段落區間契約：它管哪幾段正文、這段打算造成什麼變化、不許觸碰什麼。",
       "additionalProperties": false,
       "required": [
         "beat_id",
