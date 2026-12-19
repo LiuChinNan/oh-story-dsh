@@ -91,6 +91,7 @@ const USAGE = [
   '  --item      一筆條目的 JSON 檔（必填）',
   '  --to        candidate（candidates）／accepted（accepted）／rejected（rejected）／raw-input（raw_inputs）（必填）',
   '  --reason    只給 --to rejected 用：沒有時條目自帶 reason，有時以這個值補進條目',
+  '  accepted／rejected 條目可用 candidate_slug 指回 candidates 的 id；一個候選最多一個決定，重複或 target 不同都拒絕。',
   '  --json      印出更新後三份清單的計數，而不是文字結果',
   'list：讀帳本，把三份決策清單的每一筆轉成同一種 Decision 視圖，只讀不寫。',
   '  --json      印出 Decision 陣列；文字模式一行一筆 `<outcome> <subject> <reason 或 ->`',
@@ -232,6 +233,29 @@ function createLedger(id, subject) {
 }
 
 /**
+ * A decision may settle one candidate: the candidate must exist, carry the same
+ * target, and have no other decision yet. An entry without candidate_slug is an
+ * author-written decision and is left alone.
+ */
+function candidateProblems(lists, item) {
+  const problems = [];
+  if (item.candidate_slug === undefined) return problems;
+  const candidate = lists.candidates.find((entry) => entry !== null && entry.id === item.candidate_slug);
+  if (!candidate) {
+    problems.push('candidate_slug 指不到 candidates 裡的條目：' + item.candidate_slug);
+    return problems;
+  }
+  if (candidate.target !== item.target) {
+    problems.push('candidate_slug ' + item.candidate_slug + ' 的 target 是 ' + candidate.target + '，與這一筆的 ' + item.target + ' 不同');
+  }
+  for (const list of ['accepted', 'rejected']) {
+    const at = lists[list].findIndex((entry) => entry !== null && entry.candidate_slug === item.candidate_slug);
+    if (at >= 0) problems.push('candidate_slug ' + item.candidate_slug + ' 已經有決定：' + list + '[' + at + ']');
+  }
+  return problems;
+}
+
+/**
  * Return a new ledger with one entry appended to the chosen list.
  * The ledger given is never modified, so a refusal costs nothing.
  */
@@ -249,6 +273,10 @@ function appendReview(ledger, item, target) {
   }
   errorsAgainst(entry.def, item, 'item');
   const lists = listsOf(ledger);
+  if (entry.list === 'accepted' || entry.list === 'rejected') {
+    const problems = candidateProblems(lists, item);
+    if (problems.length > 0) throw new Error(problems.join('；'));
+  }
   const next = { ...ledger, [entry.list]: [...lists[entry.list], item] };
   // Check the ledger that is about to be written, never a half-written file.
   errorsAgainst('Review.Document', next, '追加後的帳本');
@@ -396,6 +424,18 @@ function checkLedger(ledger) {
       if (!rawIds.has(ref)) errors.push('candidates[' + index + '].from_raw_input_ids 指向不存在的原話：' + ref);
     }
   });
+  const decided = new Map();
+  for (const list of ['accepted', 'rejected']) {
+    lists[list].forEach((entry, index) => {
+      if (entry === null || typeof entry !== 'object' || entry.candidate_slug === undefined) return;
+      const where = list + '[' + index + ']';
+      const candidate = lists.candidates.find((item) => item !== null && item.id === entry.candidate_slug);
+      if (!candidate) errors.push(where + '.candidate_slug 指不到 candidates 裡的條目：' + entry.candidate_slug);
+      else if (candidate.target !== entry.target) errors.push(where + '.candidate_slug 的 target 與候選不同：' + candidate.target + ' != ' + entry.target);
+      if (decided.has(entry.candidate_slug)) errors.push('candidate_slug ' + entry.candidate_slug + ' 被重複決定：' + decided.get(entry.candidate_slug) + ' 與 ' + where);
+      else decided.set(entry.candidate_slug, where);
+    });
+  }
   return { ok: errors.length === 0, errors, counts: countsOf(ledger) };
 }
 

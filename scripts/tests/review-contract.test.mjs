@@ -505,3 +505,59 @@ describe("review CLI: context and check", () => {
     assert.ok(JSON.parse(dangling.stdout).errors.some((line) => /from_raw_input_ids/u.test(line)));
   });
 });
+
+describe("review CLI: a decision settles a candidate", () => {
+  const DECISION = {
+    id: "dec-silence",
+    target: CANDIDATE.target,
+    accepted_at: "2026-12-16T03:00:00Z",
+    candidate_slug: CANDIDATE.id,
+    content: { statement: "沉默法通過。" },
+  };
+
+  it("accept keeps the candidate and appends a decision that points at it", () => {
+    const dir = withLedger({ "item-c.json": CANDIDATE, "item-d.json": DECISION });
+    assert.equal(run(dir, appendArgs("item-c.json", "candidate")).status, 0);
+    const accepted = run(dir, appendArgs("item-d.json", "accepted"));
+    assert.equal(accepted.status, 0, accepted.stderr);
+    const ledger = readFrom(dir, LEDGER_FILE);
+    assert.equal(ledger.candidates.length, 1, "候選不被搬走或改寫");
+    assert.equal(ledger.accepted[0].candidate_slug, CANDIDATE.id);
+    assert.equal(run(dir, ["check", "--review", LEDGER_FILE]).status, 0);
+  });
+
+  it("refuses a second decision for the same candidate", () => {
+    const dir = withLedger({
+      "item-c.json": CANDIDATE,
+      "item-d.json": DECISION,
+      "item-r.json": { ...REJECTED, id: "dec-2", candidate_slug: CANDIDATE.id, target: CANDIDATE.target },
+    });
+    assert.equal(run(dir, appendArgs("item-c.json", "candidate")).status, 0);
+    assert.equal(run(dir, appendArgs("item-d.json", "accepted")).status, 0);
+    const again = run(dir, appendArgs("item-r.json", "rejected"));
+    assert.equal(again.status, 1);
+    assert.match(again.stderr, /已經有決定/u);
+  });
+
+  it("refuses a decision whose target differs from its candidate", () => {
+    const dir = withLedger({ "item-c.json": CANDIDATE, "item-d.json": { ...DECISION, target: "world:w1#other" } });
+    assert.equal(run(dir, appendArgs("item-c.json", "candidate")).status, 0);
+    assert.equal(run(dir, appendArgs("item-d.json", "accepted")).status, 1);
+  });
+
+  it("check flags a hand-edited duplicate or dangling decision", () => {
+    const dir = workspace({
+      [LEDGER_FILE]: emptyLedger({
+        candidates: [CANDIDATE],
+        accepted: [DECISION],
+        rejected: [{ ...REJECTED, id: "dec-2", candidate_slug: CANDIDATE.id, target: CANDIDATE.target }],
+      }),
+    });
+    const report = JSON.parse(run(dir, ["check", "--review", LEDGER_FILE, "--json"]).stdout);
+    assert.ok(report.errors.some((line) => /被重複決定/u.test(line)));
+
+    writeFileSync(join(dir, LEDGER_FILE), JSON.stringify(emptyLedger({ accepted: [{ ...DECISION, candidate_slug: "ghost" }] }), null, 2));
+    const dangling = JSON.parse(run(dir, ["check", "--review", LEDGER_FILE, "--json"]).stdout);
+    assert.ok(dangling.errors.some((line) => /candidate_slug 指不到/u.test(line)));
+  });
+});

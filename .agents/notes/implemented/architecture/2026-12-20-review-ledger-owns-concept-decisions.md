@@ -12,7 +12,7 @@ Review.Document 是唯一決策帳本，concept 的時間軸是它的投影。
 
 - 作者原話進 `Review.Document.raw_inputs`（`RawInput { id, at, text, source? }`），逐字、只追加。
 - 候選進 `candidates`，以 `from_raw_input_ids` 指回原話；`reason` 記 AI 為什麼提；`content` 是內容本體。
-- 接受與否決沿用同一 id 進 `accepted`／`rejected`；`rejected` 保留原文與理由。
+- 接受與否決不沿用候選的 id：決定用自己的 id，另以 `candidate_slug` 指回候選；候選留在 `candidates` 當歷史，一個候選最多一個決定，重複決定是錯誤，不是覆寫。
 - 概念檔只留語意中繼資料（`id`、`topic`、`name`、`type`、`subtype`、`status`）與 `review_id`。`settings-compile` 從帳本投影 accepted／candidate／rejected，概念檔若仍帶 phase 清單直接拒絕。
 - `review.js append --to raw-input|candidate|accepted|rejected` 是 AI 的唯一寫入路徑；`accepted` 只有作者能編輯或撤回。
 - `review.js context` 組生成前 context（較早原話、這次原話、已接受、已否決），`review.js check` 驗證 schema 之外的兩條不變量：四份清單 id 唯一、候選的原話引用可解析。
@@ -38,7 +38,7 @@ Review.Document 是唯一決策帳本，concept 的時間軸是它的投影。
 
 ## Verification
 
-- `pnpm test:scripts`：1353 pass，0 fail。
+- `pnpm test:scripts`：1357 pass，0 fail。
 - `pnpm test:ael`：78 entities，0 errors，0 warnings，350/350 symbols covered。
 - `node scripts/sync-shared-assets.mjs --check`：exit 0。
 - `antqueen-chronicle` fixture：`settings-compile.js check --book .` 輸出 `OK (1 concepts, 5 entries)`，與遷移前的編年史逐位元組相同（check 以 JSON 字串比對磁碟現值）。
