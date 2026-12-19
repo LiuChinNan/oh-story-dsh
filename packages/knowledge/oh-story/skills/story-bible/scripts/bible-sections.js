@@ -14,7 +14,7 @@ const reviewLedger = require('./review-ledger.js');
 const { mintXTag } = require('./x-tag.js');
 const { BibleError, UsageError, isFile, isObject, requireBook } = require('./bible-utils.js');
 const { SCHEMA_REFS } = require('./bible-schema.js');
-const { firstLine } = require('./bible-index.js');
+const { firstLine, parseFrontmatter } = require('./bible-index.js');
 
 const REVIEW_LINKED_KINDS = ['character', 'world', 'faction', 'premise', 'synopsis', 'prose-style', 'visual-setting', 'image-prompt-set'];
 const MIGRATION_MAP = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'migration-map.json'), 'utf8'));
@@ -139,10 +139,25 @@ function assignField(sections, target, value) {
 
 function structureCharacter(document) {
   if (typeof document.md_body !== 'string' || !document.md_body.trim()) return document;
+  // Frontmatter 是身分，不是正文：先取出契約有的欄位，再從 body 拆段落。
+  let mdBody = document.md_body;
+  const identity = {};
+  if (mdBody.startsWith('---')) {
+    const parsed = parseFrontmatter(mdBody);
+    mdBody = parsed.body;
+    for (const key of ['name', 'origin', 'slug', 'species', 'gender']) {
+      const value = parsed.data[key];
+      if (typeof value === 'string' && value.trim()) identity[key] = value.trim();
+    }
+    if (parsed.data.age !== undefined && String(parsed.data.age).trim() !== '') {
+      const age = Number(parsed.data.age);
+      identity.age = Number.isFinite(age) ? age : String(parsed.data.age).trim();
+    }
+  }
   const sections = {};
   const fieldMap = MIGRATION_MAP.settings?.character?.fields ?? {};
   const notes = [];
-  for (const section of splitMarkdownSections(document.md_body)) {
+  for (const section of splitMarkdownSections(mdBody)) {
     const key = section.heading === null ? null : sectionKey('character', section.heading);
     const text = sectionText(section);
     if (key === 'appearance') {
@@ -197,6 +212,7 @@ function structureCharacter(document) {
       if (rest.length) notes.push((section.heading === null ? '' : '## ' + section.heading + '\n') + rest.join('\n'));
     }
   }
+  if (Object.keys(identity).length > 0) sections.identity = { ...identity, ...(sections.identity ?? {}) };
   if (sections.identity !== undefined && sections.identity.name === undefined) sections.identity.name = sections.identity.slug ?? document.id;
   if (notes.length) sections.notes = { text: notes.join('\n\n').trim() };
   const next = { ...document, sections };

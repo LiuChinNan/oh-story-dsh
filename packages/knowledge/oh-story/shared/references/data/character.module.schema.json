@@ -21,6 +21,15 @@
           "$ref": "oh-story/core/v1#/$defs/Age",
           "description": "角色在故事當下的年齡，成人向內容以它作為成年判斷。"
         },
+        "gender": {
+          "enum": [
+            "female",
+            "male",
+            "nonbinary",
+            "unknown"
+          ],
+          "description": "角色的性別認同，與身體描述分開；不知道就寫 unknown，不猜。"
+        },
         "origin": {
           "type": "string",
           "description": "來源、出身或產生方式。"

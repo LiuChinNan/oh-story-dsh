@@ -173,7 +173,8 @@ describe("migrate", () => {
     assert.equal(document.kind, "character");
     assert.equal(document.id, mintXTag("characters.id", "林晚"));
     assert.equal(document.md_body, undefined);
-    assert.deepEqual(document.sections.notes, { text: "---\nname: 林晚\n---\n主角" });
+    assert.deepEqual(document.sections.notes, { text: "主角" });
+    assert.deepEqual(document.sections.identity, { name: "林晚" });
     assert.equal(readFileSync(join(book, "settings/characters/林晚.md"), "utf8"), source);
 
     const schemaFile = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/character.schema.json");
@@ -379,6 +380,16 @@ describe("review ledger", () => {
     assert.match(ref, /^review:[0-9a-f]{16}$/u);
     return ref.slice("review:".length);
   };
+
+  it("maps character frontmatter into identity instead of notes", () => withBook((book) => {
+    write(book, "settings/characters/林晚.md", "---\nname: 林晚\nage: 21\ngender: female\n---\n主角\n");
+    bible.migrateSettings(book, { apply: true });
+    const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
+    assert.equal(document.sections.identity.name, "林晚");
+    assert.equal(document.sections.identity.age, 21);
+    assert.equal(document.sections.identity.gender, "female");
+    assert.equal(document.sections.notes.text.includes("gender:"), false, "frontmatter 不進 notes");
+  }));
 
   it("a character document gets a minted ledger ref and its empty ledger", () => withBook((book) => {
     write(book, "settings/characters/林晚.md", "---\nname: 林晚\n---\n主角\n");

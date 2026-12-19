@@ -25,12 +25,6 @@ function writeJson(book, relative, value) {
   return file;
 }
 
-function writeText(book, relative, text) {
-  const file = join(book, relative);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, text, "utf8");
-}
-
 function concept(over = {}) {
   const id = over.id ?? "0123456789abcdef";
   return {
@@ -206,17 +200,26 @@ describe("settings-compile compile", () => {
       current_proposal: [],
       rejected_items: [],
     });
-    writeText(book, "settings/characters/林晚.md", "---\nname: 林晚\ngender: female\nage: 21\n---\n");
+    writeJson(book, "settings/characters/林晚.json", {
+      schema_version: 1, kind: "character", id: target,
+      sections: { identity: { name: "林晚", age: 21, gender: "female" } },
+    });
     compile.compile(book);
     const read = () => JSON.parse(readFileSync(join(book, "settings/world/chronicle/YEAR_MON_DATE.json"), "utf8"))
       .entries.find((entry) => entry.text === "得到特質");
     assert.deepEqual(read().apply, { target_kind: "character", target_id: target, trait });
 
-    writeText(book, "settings/characters/林晚.md", "---\nname: 林晚\ngender: male\nage: 21\n---\n");
+    writeJson(book, "settings/characters/林晚.json", {
+      schema_version: 1, kind: "character", id: target,
+      sections: { identity: { name: "林晚", age: 21, gender: "male" } },
+    });
     compile.compile(book);
     assert.equal(read().apply, null);
 
-    writeText(book, "settings/characters/林晚.md", "---\nname: 林晚\ngender: female\nage: 18\n---\n");
+    writeJson(book, "settings/characters/林晚.json", {
+      schema_version: 1, kind: "character", id: target,
+      sections: { identity: { name: "林晚", age: 18, gender: "female" } },
+    });
     compile.compile(book);
     assert.equal(read().apply, null);
   }));

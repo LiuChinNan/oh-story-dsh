@@ -105,7 +105,7 @@ node {skill 根}/scripts/snapshot.js project --file tracking/personal/{x-tag}.js
 
 - species／faction 的 `grant_conditions`：可用 `age`、`health`、`stress`、`species`、`skill:<id>`、`trait:<id>`、`faction-role:<id>`。
 - 事件／決策的 `conditions.expr`：同一組 fact，並會與具名條件一起檢查；事件寫進角色 `history` 時會實際評估。
-- 概念 `apply.when`：在設定編譯時評估，可用 `class`、`name`、`status`、`type`、`subtype`，以及角色 frontmatter 的 `age`、`gender`、`role`。`gender` 只從角色設定檔讀，不進個人狀態。
+- 概念 `apply.when`：在設定編譯時評估，可用 `class`、`name`、`status`、`type`、`subtype`，以及角色文件 `identity` 的 `age`、`gender`、`species`、`origin`、`slug`。`gender` 只從角色設定文件讀，不進個人狀態。
 
 ## 每書 catalog
 

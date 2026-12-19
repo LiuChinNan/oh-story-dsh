@@ -49,7 +49,6 @@ const path = require('node:path');
 const fsSafe = require('./fs-safe.js');
 const jsonSchema = require('./json-schema.js');
 const layoutLib = require('./layout.js');
-const { parseFrontmatter } = require('./book_lint.js');
 const { evaluateGrantCondition, grantConditionFields } = require('./grant-condition.js');
 const { isXTagId } = require('./x-tag.js');
 
@@ -373,46 +372,32 @@ function stripSort(entry) {
   return rest;
 }
 
-const APPLY_FACT_NAMES = new Set(['topic', 'name', 'status', 'type', 'subtype', 'age', 'gender', 'role']);
+const APPLY_FACT_NAMES = new Set(['topic', 'name', 'status', 'type', 'subtype', 'age', 'gender', 'species', 'origin', 'slug']);
 
-function markdownFiles(dir) {
-  const out = [];
-  if (!fs.existsSync(dir)) return out;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...markdownFiles(full));
-    else if (entry.name.endsWith('.md')) out.push(full);
-  }
-  return out.sort();
-}
-
-function listValue(raw) {
-  const text = String(raw).trim();
-  if (!text.startsWith('[') || !text.endsWith(']')) return text ? [text] : [];
-  return text.slice(1, -1).split(',').map((item) => item.trim()).filter(Boolean);
-}
-
-/** Facts from one character file's flat frontmatter; age stays an integer. */
-function frontmatterFacts(file) {
-  const parsed = parseFrontmatter(fs.readFileSync(file, 'utf8'));
-  const facts = {};
-  for (const { key, value } of parsed.pairs) {
-    if (value === '') continue;
-    if (key === 'age' && /^-?\d+$/.test(value)) facts.age = Number(value);
-    else facts[key] = value;
-  }
-  return facts;
-}
-
-/** Character facts indexed by display name and alias, for a conditional apply. */
+/**
+ * Facts from the character documents, indexed by display name, for a conditional
+ * apply. The JSON document is the contract; only identity fields that exist there
+ * become facts. A document without identity is skipped, not guessed.
+ */
 function characterFacts(book) {
   const byName = new Map();
   const dir = layoutLib.resolveBookLayout(book).dir('settings.characters');
-  for (const file of markdownFiles(dir)) {
-    const facts = frontmatterFacts(file);
-    const aliases = facts.aliases ? listValue(facts.aliases) : [];
-    delete facts.aliases;
-    for (const name of [facts.name, ...aliases].filter(Boolean)) byName.set(name, facts);
+  if (!fs.existsSync(dir)) return byName;
+  const names = fs.readdirSync(dir).filter((entry) => entry.endsWith('.json')).sort();
+  for (const name of names) {
+    let document;
+    try {
+      document = fsSafe.readJsonFile(path.join(dir, name), '角色文件', { ErrorClass: SettingsCompileError });
+    } catch (error) {
+      throw new SettingsCompileError(error.message);
+    }
+    const identity = isObject(document) && isObject(document.sections) ? document.sections.identity : undefined;
+    if (!isObject(identity) || typeof identity.name !== 'string' || identity.name === '') continue;
+    const facts = {};
+    for (const key of ['age', 'gender', 'species', 'origin', 'slug']) {
+      if (identity[key] !== undefined) facts[key] = identity[key];
+    }
+    byName.set(identity.name, facts);
   }
   return byName;
 }
