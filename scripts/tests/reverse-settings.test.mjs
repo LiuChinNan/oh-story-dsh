@@ -60,8 +60,8 @@ function seedBook(book) {
   write(book, "settings/characters/林晚.md", "# 林晚\n");
   writeJson(book, "tracking/_tracking-state.json", {
     characters: { 林晚: {} },
-    foreshadow: { F001: { planted_chapter: 1, updated_chapter: 2, status: "已埋" } },
-    timeline: { E001: { first_recorded_chapter: 2, updated_chapter: 2 } },
+    foreshadow: { F001: { opened_at_chapter: 1, updated_at_chapter: 2, status: "已埋" } },
+    timeline: { E001: { first_recorded_at_chapter: 2, updated_at_chapter: 2 } },
   });
 }
 

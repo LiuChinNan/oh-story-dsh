@@ -255,11 +255,11 @@ function checkProject(project, { strict = false, warningsOut = null, driftWarnin
     const staleChapters = new Set();
     for (const ev of Object.values(state.timeline)) {
       if (!ev || !Array.isArray(ev.characters) || !ev.characters.includes(name)) continue;
-      if (Number.isInteger(ev.first_recorded_chapter) && ev.first_recorded_chapter > lastUpdated) {
-        staleChapters.add(ev.first_recorded_chapter);
+      if (Number.isInteger(ev.first_recorded_at_chapter) && ev.first_recorded_at_chapter > lastUpdated) {
+        staleChapters.add(ev.first_recorded_at_chapter);
       }
-      if (Number.isInteger(ev.updated_chapter) && ev.updated_chapter > lastUpdated) {
-        staleChapters.add(ev.updated_chapter);
+      if (Number.isInteger(ev.updated_at_chapter) && ev.updated_at_chapter > lastUpdated) {
+        staleChapters.add(ev.updated_at_chapter);
       }
     }
     if (staleChapters.size >= 2) {
@@ -384,9 +384,9 @@ function checkpointRecord(change, chapter, previous, { keepFirstChapter = false 
   for (const [k, v] of Object.entries(change)) {
     if (k !== 'action') current[k] = v;
   }
-  current.updated_chapter = Math.max(previous ? previous.updated_chapter : chapter, chapter);
+  current.updated_at_chapter = Math.max(previous ? previous.updated_at_chapter : chapter, chapter);
   if (keepFirstChapter) {
-    current.first_recorded_chapter = previous ? previous.first_recorded_chapter : chapter;
+    current.first_recorded_at_chapter = previous ? previous.first_recorded_at_chapter : chapter;
   }
   return current;
 }
@@ -950,7 +950,7 @@ function recordPrefill(state, record) {
       } else if (Object.prototype.hasOwnProperty.call(current, identifier)) {
         const entry = { action: 'upsert' };
         for (const [k, v] of Object.entries(current[identifier])) {
-          if (k !== 'updated_chapter' && k !== 'first_recorded_chapter') {
+          if (k !== 'updated_at_chapter' && k !== 'first_recorded_at_chapter') {
             entry[k] = deepClone(v);
           }
         }
@@ -1029,7 +1029,7 @@ function renderDelta(chapter, title, delta, coreNames) {
       if (item.action === 'delete') {
         lines.push(`- ${item.id}｜删除当前登记`);
       } else {
-        const planned = item.planned_resolution_chapter ? `第${item.planned_resolution_chapter}章` : '未定';
+        const planned = item.planned_at_chapter ? `第${item.planned_at_chapter}章` : '未定';
         lines.push(`- ${item.id}｜${item.status}｜${item.summary}｜回收${planned}`);
       }
     }

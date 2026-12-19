@@ -667,13 +667,13 @@ describe("tracking views", () => {
         E001: {
           id: "E001", story_time: "第一天", objective_fact: "戲台失火", reader_belief: "讀者看到火",
           reveal_status: "已揭示", reveal_chapter: 1, characters: ["林晚"],
-          first_recorded_chapter: 1, updated_chapter: 1,
+          first_recorded_at_chapter: 1, updated_at_chapter: 1,
         },
       },
       foreshadow: {
         F001: {
           id: "F001", summary: "密信", status: "已埋", importance: "高",
-          planted_chapter: 1, planned_resolution_chapter: null, updated_chapter: 1,
+          opened_at_chapter: 1, planned_at_chapter: null, updated_at_chapter: 1,
         },
       },
     }, null, 2) + "\n");

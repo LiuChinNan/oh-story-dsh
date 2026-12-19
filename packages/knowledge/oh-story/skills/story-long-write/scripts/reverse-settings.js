@@ -319,11 +319,11 @@ function plan(book, options = {}) {
     };
     for (const [id, row] of Object.entries(isObject(state.foreshadow) ? state.foreshadow : {})) {
       if (!isObject(row)) continue;
-      pushFact(id, [row.planted_chapter, row.planned_resolution_chapter, row.updated_chapter]);
+      pushFact(id, [row.opened_at_chapter, row.planned_at_chapter, row.updated_at_chapter]);
     }
     for (const [id, row] of Object.entries(isObject(state.timeline) ? state.timeline : {})) {
       if (!isObject(row)) continue;
-      pushFact(id, [row.first_recorded_chapter, row.reveal_chapter, row.updated_chapter]);
+      pushFact(id, [row.first_recorded_at_chapter, row.reveal_chapter, row.updated_at_chapter]);
     }
   }
 

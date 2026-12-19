@@ -22,14 +22,14 @@ function activeForeshadowLines(rows) {
   candidates.sort((a, b) => {
     const imp = importance[a.importance] - importance[b.importance];
     if (imp !== 0) return imp;
-    const pa = a.planned_resolution_chapter || 1e12;
-    const pb = b.planned_resolution_chapter || 1e12;
+    const pa = a.planned_at_chapter || 1e12;
+    const pb = b.planned_at_chapter || 1e12;
     if (pa !== pb) return pa - pb;
     return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
   });
   return candidates.slice(0, 8).map((row) => {
-    const planned = row.planned_resolution_chapter ? `第${row.planned_resolution_chapter}章` : '回收章未定';
-    return `${row.id}｜${row.summary}｜埋第${row.planted_chapter}章｜${planned}｜${row.importance}`;
+    const planned = row.planned_at_chapter ? `第${row.planned_at_chapter}章` : '回收章未定';
+    return `${row.id}｜${row.summary}｜埋第${row.opened_at_chapter}章｜${planned}｜${row.importance}`;
   });
 }
 
@@ -112,7 +112,7 @@ function renderEventDocument(identifier, event, identity = null) {
     ...(identity === null ? {} : { slug: identity.slug }),
     origin: 'tracking-commit',
     sections: {
-      at: { chapter: event.first_recorded_chapter, story_time: event.story_time },
+      at: { chapter: event.first_recorded_at_chapter, story_time: event.story_time },
       participants: (event.characters || []).map((name) => `character:${name}`),
       fact: event.objective_fact,
       reader: {
@@ -120,7 +120,7 @@ function renderEventDocument(identifier, event, identity = null) {
         reveal_chapter: event.reveal_chapter,
         belief: event.reader_belief,
       },
-      updated_at: { chapter: event.updated_chapter },
+      updated_at: { chapter: event.updated_at_chapter },
     },
   }, null, 2)}\n`;
 }
@@ -137,10 +137,10 @@ function renderForeshadow(rows, revision) {
   ];
   for (const identifier of Object.keys(rows).sort()) {
     const row = rows[identifier];
-    const planned = row.planned_resolution_chapter ? `第${row.planned_resolution_chapter}章` : '—';
+    const planned = row.planned_at_chapter ? `第${row.planned_at_chapter}章` : '—';
     lines.push(
-      `| ${identifier} | ${row.summary} | 第${row.planted_chapter}章 | ${planned} | ` +
-        `${row.status} | ${row.importance} | 第${row.updated_chapter}章 |`
+      `| ${identifier} | ${row.summary} | 第${row.opened_at_chapter}章 | ${planned} | ` +
+        `${row.status} | ${row.importance} | 第${row.updated_at_chapter}章 |`
     );
   }
   const payload = `${lines.join('\n')}\n`;
@@ -163,14 +163,14 @@ function renderPromiseDocument(identifier, row, identity = null) {
     origin: 'tracking-commit',
     sections: {
       summary: row.summary,
-      opened_at: { chapter: row.planted_chapter },
-      due: row.planned_resolution_chapter === null || row.planned_resolution_chapter === undefined
+      opened_at: { chapter: row.opened_at_chapter },
+      due: row.planned_at_chapter === null || row.planned_at_chapter === undefined
         ? null
-        : { chapter: row.planned_resolution_chapter },
+        : { chapter: row.planned_at_chapter },
       status: PROMISE_STATUS[row.status] ?? 'planted',
       ledger_status: row.status,
       importance: row.importance,
-      updated_at: { chapter: row.updated_chapter },
+      updated_at: { chapter: row.updated_at_chapter },
     },
   }, null, 2)}\n`;
 }
@@ -297,10 +297,10 @@ function renderTimelineViews(events, revision) {
     const characters = (event.characters || []).join('、');
     const objective = event.objective_fact + (characters ? `（涉及：${characters}）` : '');
     authorLines.push(
-      `| ${identifier} | 第${event.first_recorded_chapter}章 | ${event.story_time} | ${objective} | ` +
+      `| ${identifier} | 第${event.first_recorded_at_chapter}章 | ${event.story_time} | ${objective} | ` +
         `${event.reader_belief} | ${event.reveal_status} | ${reveal} |`
     );
-    readerLines.push(`| ${identifier} | ${event.reader_belief} | 第${event.updated_chapter}章 |`);
+    readerLines.push(`| ${identifier} | ${event.reader_belief} | 第${event.updated_at_chapter}章 |`);
   }
   const author = `${authorLines.join('\n')}\n`;
   const reader = `${readerLines.join('\n')}\n`;

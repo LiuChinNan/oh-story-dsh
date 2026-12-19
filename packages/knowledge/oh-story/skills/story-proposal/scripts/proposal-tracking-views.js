@@ -130,11 +130,11 @@ function promiseRowFromSections(id, sections) {
   return {
     id,
     summary: sections.summary,
-    planted_chapter: sections.opened_at?.chapter,
-    planned_resolution_chapter: sections.due?.chapter ?? null,
+    opened_at_chapter: sections.opened_at?.chapter,
+    planned_at_chapter: sections.due?.chapter ?? null,
     status: sections.ledger_status ?? PROMISE_STATUS_BACK[sections.status] ?? '已埋',
     importance: sections.importance ?? '中',
-    updated_chapter: sections.updated_at?.chapter ?? sections.opened_at?.chapter,
+    updated_at_chapter: sections.updated_at?.chapter ?? sections.opened_at?.chapter,
   };
 }
 
@@ -149,8 +149,8 @@ function eventRowFromSections(id, sections) {
     reveal_status: REVEAL_STATUS_BACK[sections.reader?.reveal_status] ?? '未揭示',
     reveal_chapter: sections.reader?.reveal_chapter ?? null,
     characters: (sections.participants ?? []).map((ref) => String(ref).slice(String(ref).indexOf(':') + 1)),
-    first_recorded_chapter: sections.at?.chapter,
-    updated_chapter: sections.updated_at?.chapter ?? sections.at?.chapter,
+    first_recorded_at_chapter: sections.at?.chapter,
+    updated_at_chapter: sections.updated_at?.chapter ?? sections.at?.chapter,
   };
 }
 

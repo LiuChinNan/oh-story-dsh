@@ -70,7 +70,7 @@ Status: Proposed
 - 決定（2026-12-19，製作人）：promise 與 open-thread 不合併，維持兩個 kind，繼續共用 `Thread`。共用欄位名已一致：`summary`、`opened_at`、`due`、`status`。
 - 決定（2026-12-19，製作人）：兩個 status enum 不合併。對照：`planted`↔`open`、`paid`↔`closed`、`abandoned`↔`dropped`；`advanced` 是 promise 專有的推進態。先各自保留，補齊 open-thread 的 status 生產者再談。對照表已寫進 `Thread` 的 description。
 - 已補資料：`proposal-tracking-views` 投影 open-thread 時帶 `status: "open"`，因為列出的本來就是還沒收的線。
-- 未完成：主帳列的欄位名仍是舊名（`planted_chapter`、`planned_resolution_chapter`、`updated_chapter`），與 `Thread` 的 `opened_at`、`due`、`updated_at` 不一致，`promiseRowFromSections` 因此在兩套名字間轉換。這是主帳格式遷移，另案處理。
+- 已統一（2026-12-19）：主帳的章號欄位一律用 `_at_chapter` 後綴（`opened_at_chapter`、`planned_at_chapter`、`updated_at_chapter`、`first_recorded_at_chapter`），依 AGENTS.md 的帳本欄位命名規則。舊名只留在 `FORESHADOW_KEY_ALIASES` 的遷移別名裡，另外參考文件、presets、測試與 fixture 都同步成新名。
 
 ## 對抗性審查：character 與 character-state 不應合併
 

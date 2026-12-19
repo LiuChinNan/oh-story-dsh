@@ -402,7 +402,7 @@
     "findings": {
       "zh": "檢查或審查找到的問題，每筆有代碼、位置與說明。"
     },
-    "first_recorded_chapter": {
+    "first_recorded_at_chapter": {
       "zh": "這件事第一次被記下的章，不等於它發生的章。"
     },
     "flaws": {
@@ -770,10 +770,10 @@
     "planned_at": {
       "zh": "預定發生的章或時間，與實際發生分開記。"
     },
-    "planned_resolution_chapter": {
+    "planned_at_chapter": {
       "zh": "伏筆預計回收的章，沒定就寫 null。"
     },
-    "planted_chapter": {
+    "opened_at_chapter": {
       "zh": "伏筆被埋下的章號。"
     },
     "plot": {
@@ -1187,7 +1187,7 @@
     "type": {
       "zh": "型別名，決定資料怎麼解釋。"
     },
-    "updated_chapter": {
+    "updated_at_chapter": {
       "zh": "最近一次更新的章，用來判斷資料新舊。"
     },
     "viewpoint_id": {

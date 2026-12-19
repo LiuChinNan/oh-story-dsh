@@ -8,7 +8,7 @@ Phase 4 完整读取本文件。截止章、残稿决定与卷划分取自导入
 
 1. **截止章 `last_chapter`**：填最后完整章 `N`（写入 `imported_through_chapter=N`），第 1..N 章不伪造日更记录，续写从 N+1 起；末章残稿时快照/伏笔/时间线均截至残稿前完整章，残稿决定入 `continuity_risks`。
 2. **核心角色快照 `character_snapshots`**：只为主角、反派、核心配角建独立快照（临时路人不建），截至第 N 章归并为当前值：`identity`、`location`、`goal`、`state`、`abilities_resources`、`relationships`、`knowledge`（本人已知，禁混作者真相）、`open_threads`（有正文证据的未结事项）。
-3. **伏笔 `foreshadow`**：仅提取有正文证据的伏笔，每 ID 一行：`id`（`F001`）、`status`（`已埋/已回收/已过期/放弃`）、`importance`（`高/中/低`）、`planted_chapter ≤ N`。
+3. **伏笔 `foreshadow`**：仅提取有正文证据的伏笔，每 ID 一行：`id`（`F001`）、`status`（`已埋/已回收/已过期/放弃`）、`importance`（`高/中/低`）、`opened_at_chapter ≤ N`。
 4. **时间线 `timeline_events`**：明确日期直记，推断标 `[推断]`，无参照写「时间未明」；同记 `objective_fact` 与 `reader_knowledge`，`reveal_status` 取 `未揭示`（`reveal_chapter: null`）/`部分揭示`/`已揭示`（禁把未来揭示写既成事实）。
 5. **续写状态卡 `context`**：填 `position`、`long_term_constraints`、`active_character_names`、`continuity_risks`、`recent_chapters`（≤3 章升序）、`next_chapter_commitments`，由脚本生成固定 7 栏 `tracking/context.md`。
 6. **执行**：事务写 `{书目录}/.story/work/init.json`（不写 `/tmp` 或书根），Node 18+ 运行：
@@ -31,7 +31,7 @@ node {story-import skill 根}/scripts/tracking_commit.js check --project {书目
     "recent_chapters": [{"chapter": 10, "summary": "{近章摘要}"}], "next_chapter_commitments": ["{下章承诺}"]
   },
   "character_snapshots": {"{主角}": {"identity": "", "location": "", "goal": "", "state": "", "abilities_resources": [], "relationships": [], "knowledge": [], "open_threads": []}},
-  "foreshadow": [{"id": "F001", "summary": "", "planted_chapter": 10, "planned_resolution_chapter": null, "status": "已埋", "importance": "中"}],
+  "foreshadow": [{"id": "F001", "summary": "", "opened_at_chapter": 10, "planned_at_chapter": null, "status": "已埋", "importance": "中"}],
   "timeline_events": [{"id": "E001", "story_time": "", "objective_fact": "", "reader_knowledge": "", "reveal_status": "已揭示", "reveal_chapter": 10, "characters": ["{主角}"]}]
 }
 ```

@@ -249,7 +249,7 @@ function normalizeForeshadowChange(value, label, { allowDelete, throughChapter }
   const row = withAliases(asMapping(value, label), FORESHADOW_KEY_ALIASES);
   requireKnownKeys(
     row,
-    new Set(['action', 'id', 'summary', 'planted_chapter', 'planned_resolution_chapter', 'status', 'importance']),
+    new Set(['action', 'id', 'summary', 'opened_at_chapter', 'planned_at_chapter', 'status', 'importance']),
     label
   );
   const rawAction = row.action !== undefined ? row.action : 'upsert';
@@ -272,16 +272,16 @@ function normalizeForeshadowChange(value, label, { allowDelete, throughChapter }
         '不是这个意思就把 action 改成 upsert 并写实际状态'
     );
   }
-  const plantedChapter = asChapter(row.planted_chapter, `${label}.planted_chapter`);
-  requireCondition(plantedChapter <= throughChapter, `${label}.planted_chapter cannot be in the future`);
-  const plannedRaw = row.planned_resolution_chapter;
+  const plantedChapter = asChapter(row.opened_at_chapter, `${label}.opened_at_chapter`);
+  requireCondition(plantedChapter <= throughChapter, `${label}.opened_at_chapter cannot be in the future`);
+  const plannedRaw = row.planned_at_chapter;
   const plannedChapter =
     plannedRaw === undefined || plannedRaw === null || plannedRaw === ''
       ? null
-      : asChapter(plannedRaw, `${label}.planned_resolution_chapter`);
+      : asChapter(plannedRaw, `${label}.planned_at_chapter`);
   requireCondition(
     plannedChapter === null || plannedChapter >= plantedChapter,
-    `${label}.planned_resolution_chapter cannot precede planted_chapter`
+    `${label}.planned_at_chapter cannot precede opened_at_chapter`
   );
   const status = cleanText(row.status, `${label}.status`, { maxBytes: 24 });
   const importance = cleanText(row.importance, `${label}.importance`, { maxBytes: 12 });
@@ -297,8 +297,8 @@ function normalizeForeshadowChange(value, label, { allowDelete, throughChapter }
     action,
     id: identifier,
     summary: cleanText(row.summary, `${label}.summary`, { maxBytes: 360 }),
-    planted_chapter: plantedChapter,
-    planned_resolution_chapter: plannedChapter,
+    opened_at_chapter: plantedChapter,
+    planned_at_chapter: plannedChapter,
     status,
     importance,
   };
@@ -313,22 +313,22 @@ function normalizeForeshadowState(value, lastChapter) {
     const row = asMapping(rawRow, `tracking state.foreshadow.${identifier}`);
     requireKnownKeys(
       row,
-      new Set(['id', 'summary', 'planted_chapter', 'planned_resolution_chapter', 'status', 'importance', 'updated_chapter']),
+      new Set(['id', 'summary', 'opened_at_chapter', 'planned_at_chapter', 'status', 'importance', 'updated_at_chapter']),
       `tracking state.foreshadow.${identifier}`
     );
     requireCondition(row.id === identifier, `tracking state.foreshadow.${identifier}.id does not match its key`);
     const payload = { action: 'upsert' };
     for (const [k, v] of Object.entries(row)) {
-      if (k !== 'updated_chapter') payload[k] = v;
+      if (k !== 'updated_at_chapter') payload[k] = v;
     }
     const change = normalizeForeshadowChange(payload, `tracking state.foreshadow.${identifier}`, {
       allowDelete: false,
       throughChapter: lastChapter,
     });
     delete change.action;
-    const updated = asInt(row.updated_chapter, `tracking state.foreshadow.${identifier}.updated_chapter`, { minimum: 1 });
+    const updated = asInt(row.updated_at_chapter, `tracking state.foreshadow.${identifier}.updated_at_chapter`, { minimum: 1 });
     requireCondition(updated <= lastChapter, `foreshadow ${identifier} updates after current chapter`);
-    change.updated_chapter = updated;
+    change.updated_at_chapter = updated;
     normalized[identifier] = change;
   }
   return normalized;
@@ -390,26 +390,26 @@ function normalizeTimelineState(value, lastChapter) {
       event,
       new Set([
         'id', 'story_time', 'objective_fact', 'reader_belief', 'reveal_status', 'reveal_chapter',
-        'characters', 'first_recorded_chapter', 'updated_chapter',
+        'characters', 'first_recorded_at_chapter', 'updated_at_chapter',
       ]),
       `tracking state.timeline.${identifier}`
     );
     requireCondition(event.id === identifier, `tracking state.timeline.${identifier}.id does not match its key`);
     const payload = { action: 'upsert' };
     for (const [k, v] of Object.entries(event)) {
-      if (k !== 'first_recorded_chapter' && k !== 'updated_chapter') payload[k] = v;
+      if (k !== 'first_recorded_at_chapter' && k !== 'updated_at_chapter') payload[k] = v;
     }
     const change = normalizeTimelineChange(payload, `tracking state.timeline.${identifier}`, {
       allowDelete: false,
       throughChapter: lastChapter,
     });
     delete change.action;
-    const first = asInt(event.first_recorded_chapter, `tracking state.timeline.${identifier}.first_recorded_chapter`, { minimum: 1 });
-    const updated = asInt(event.updated_chapter, `tracking state.timeline.${identifier}.updated_chapter`, { minimum: 1 });
+    const first = asInt(event.first_recorded_at_chapter, `tracking state.timeline.${identifier}.first_recorded_at_chapter`, { minimum: 1 });
+    const updated = asInt(event.updated_at_chapter, `tracking state.timeline.${identifier}.updated_at_chapter`, { minimum: 1 });
     requireCondition(first <= lastChapter, `timeline event ${identifier} starts after current chapter`);
     requireCondition(updated <= lastChapter, `timeline event ${identifier} updates after current chapter`);
-    change.first_recorded_chapter = first;
-    change.updated_chapter = updated;
+    change.first_recorded_at_chapter = first;
+    change.updated_at_chapter = updated;
     normalized[identifier] = change;
   }
   return normalized;

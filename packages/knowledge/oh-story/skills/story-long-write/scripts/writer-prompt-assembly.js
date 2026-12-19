@@ -1010,10 +1010,10 @@ function recentTimelineAnchors(project) {
     .map((ev) => {
       const ch = Number.isInteger(ev.reveal_chapter) && ev.reveal_chapter >= 1
         ? ev.reveal_chapter
-        : Number.isInteger(ev.first_recorded_chapter) && ev.first_recorded_chapter >= 1
-          ? ev.first_recorded_chapter
-          : Number.isInteger(ev.updated_chapter)
-            ? ev.updated_chapter
+        : Number.isInteger(ev.first_recorded_at_chapter) && ev.first_recorded_at_chapter >= 1
+          ? ev.first_recorded_at_chapter
+          : Number.isInteger(ev.updated_at_chapter)
+            ? ev.updated_at_chapter
             : 0;
       const id = typeof ev.id === 'string' ? ev.id.trim() : '';
       const storyTime = ev.story_time.trim().replace(/\s+/g, ' ');

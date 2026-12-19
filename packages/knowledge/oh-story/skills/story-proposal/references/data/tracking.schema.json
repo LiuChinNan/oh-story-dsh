@@ -9,7 +9,7 @@
       "required": [
         "id",
         "summary",
-        "updated_chapter"
+        "updated_at_chapter"
       ],
       "properties": {
         "id": {
@@ -22,12 +22,12 @@
           "minLength": 1,
           "description": "短摘述，是可重讀的壓縮，不是原文。"
         },
-        "planted_chapter": {
+        "opened_at_chapter": {
           "type": "integer",
           "minimum": 1,
           "description": "伏筆被埋下的章號。"
         },
-        "planned_resolution_chapter": {
+        "planned_at_chapter": {
           "type": [
             "integer",
             "null"
@@ -43,7 +43,7 @@
           "type": "string",
           "description": "重要度，決定資源要先花在哪裡。"
         },
-        "updated_chapter": {
+        "updated_at_chapter": {
           "type": "integer",
           "minimum": 1,
           "description": "最近一次更新的章，用來判斷資料新舊。"
@@ -55,8 +55,8 @@
       "additionalProperties": false,
       "required": [
         "id",
-        "first_recorded_chapter",
-        "updated_chapter"
+        "first_recorded_at_chapter",
+        "updated_at_chapter"
       ],
       "properties": {
         "id": {
@@ -99,12 +99,12 @@
           },
           "description": "一組角色或參與者，用在事件、場景或關係的兩端。"
         },
-        "first_recorded_chapter": {
+        "first_recorded_at_chapter": {
           "type": "integer",
           "minimum": 1,
           "description": "這件事第一次被記下的章，不等於它發生的章。"
         },
-        "updated_chapter": {
+        "updated_at_chapter": {
           "type": "integer",
           "minimum": 1,
           "description": "最近一次更新的章，用來判斷資料新舊。"

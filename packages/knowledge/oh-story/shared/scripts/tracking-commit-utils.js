@@ -55,13 +55,15 @@ const FORESHADOW_ACTION_STATUS = {
 };
 
 const FORESHADOW_KEY_ALIASES = {
-  planned_chapter: 'planned_resolution_chapter',
-  planned_payoff_chapter: 'planned_resolution_chapter',
-  payoff_chapter: 'planned_resolution_chapter',
-  resolution_chapter: 'planned_resolution_chapter',
-  resolve_chapter: 'planned_resolution_chapter',
-  plant_chapter: 'planted_chapter',
-  planted: 'planted_chapter',
+  planned_resolution_chapter: 'planned_at_chapter',
+  planted_chapter: 'opened_at_chapter',
+  planned_chapter: 'planned_at_chapter',
+  planned_payoff_chapter: 'planned_at_chapter',
+  payoff_chapter: 'planned_at_chapter',
+  resolution_chapter: 'planned_at_chapter',
+  resolve_chapter: 'planned_at_chapter',
+  plant_chapter: 'opened_at_chapter',
+  planted: 'opened_at_chapter',
   description: 'summary',
   content: 'summary',
 };

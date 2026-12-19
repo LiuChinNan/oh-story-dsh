@@ -181,8 +181,8 @@ describe("tracking structure passes", () => {
     const foreshadow = JSON.parse(readFileSync(join(book, "tracking/foreshadow.json"), "utf8"));
     assert.equal(foreshadow.md_body, undefined);
     assert.deepEqual(foreshadow.sections.entries.F001, {
-      id: "F001", summary: "密信", planted_chapter: 3, planned_resolution_chapter: 12,
-      status: "已埋", importance: "高", updated_chapter: 5,
+      id: "F001", summary: "密信", opened_at_chapter: 3, planned_at_chapter: 12,
+      status: "已埋", importance: "高", updated_at_chapter: 5,
     });
 
     const record = JSON.parse(readFileSync(join(book, "tracking/records/ch-001.json"), "utf8"));

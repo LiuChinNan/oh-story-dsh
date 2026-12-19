@@ -568,15 +568,15 @@
         "ID": "id",
         "內容": "summary",
         "内容": "summary",
-        "埋設章": "planted_chapter",
-        "埋设章": "planted_chapter",
-        "計劃回收章": "planned_resolution_chapter",
-        "计划回收章": "planned_resolution_chapter",
+        "埋設章": "opened_at_chapter",
+        "埋设章": "opened_at_chapter",
+        "計劃回收章": "planned_at_chapter",
+        "计划回收章": "planned_at_chapter",
         "狀態": "status",
         "状态": "status",
         "重要度": "importance",
-        "最近變更章": "updated_chapter",
-        "最近变更章": "updated_chapter"
+        "最近變更章": "updated_at_chapter",
+        "最近变更章": "updated_at_chapter"
       },
       "sections": [
         "entries"
@@ -622,8 +622,8 @@
     "tracking-timeline": {
       "columns": {
         "ID": "id",
-        "首次登記章": "first_recorded_chapter",
-        "首次登记章": "first_recorded_chapter",
+        "首次登記章": "first_recorded_at_chapter",
+        "首次登记章": "first_recorded_at_chapter",
         "故事時間": "story_time",
         "故事时间": "story_time",
         "客觀事實": "objective_fact",
@@ -634,8 +634,8 @@
         "揭示状态": "reveal_status",
         "實際揭示章": "reveal_chapter",
         "实际揭示章": "reveal_chapter",
-        "認知截至章": "updated_chapter",
-        "认知截至章": "updated_chapter"
+        "認知截至章": "updated_at_chapter",
+        "认知截至章": "updated_at_chapter"
       },
       "sections": [
         "entries"

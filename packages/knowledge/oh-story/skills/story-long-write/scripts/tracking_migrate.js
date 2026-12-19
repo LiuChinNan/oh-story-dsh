@@ -395,8 +395,8 @@ function structureTrackingForeshadow(document) {
         const field = header[index];
         if (field) raw[field] = cell;
       });
-      const planted = chapterNumber(raw.planted_chapter);
-      const updated = chapterNumber(raw.updated_chapter);
+      const planted = chapterNumber(raw.opened_at_chapter);
+      const updated = chapterNumber(raw.updated_at_chapter);
       if (!raw.id || !raw.summary || planted === null || updated === null) {
         remainder.push(row.join(' ｜ '));
         continue;
@@ -404,11 +404,11 @@ function structureTrackingForeshadow(document) {
       entries[raw.id] = {
         id: raw.id,
         summary: raw.summary,
-        planted_chapter: planted,
-        planned_resolution_chapter: chapterNumber(raw.planned_resolution_chapter),
+        opened_at_chapter: planted,
+        planned_at_chapter: chapterNumber(raw.planned_at_chapter),
         status: raw.status ?? '',
         importance: raw.importance ?? '',
-        updated_chapter: updated,
+        updated_at_chapter: updated,
       };
     }
   }
@@ -481,8 +481,8 @@ function structureTrackingTimeline(document) {
         objective_fact: '',
         reader_belief: match[2].trim(),
         characters: [],
-        first_recorded_chapter: chapter,
-        updated_chapter: chapter,
+        first_recorded_at_chapter: chapter,
+        updated_at_chapter: chapter,
       };
     }
     return true;
@@ -506,8 +506,8 @@ function structureTrackingTimeline(document) {
         const field = header[index];
         if (field) raw[field] = cell;
       });
-      const first = chapterNumber(raw.first_recorded_chapter) ?? chapterNumber(raw.updated_chapter) ?? chapterNumber(raw.reveal_chapter);
-      const updated = chapterNumber(raw.updated_chapter) ?? chapterNumber(raw.reveal_chapter) ?? first;
+      const first = chapterNumber(raw.first_recorded_at_chapter) ?? chapterNumber(raw.updated_at_chapter) ?? chapterNumber(raw.reveal_chapter);
+      const updated = chapterNumber(raw.updated_at_chapter) ?? chapterNumber(raw.reveal_chapter) ?? first;
       if (!raw.id || first === null || updated === null) {
         remainder.push(row.join(' ｜ '));
         continue;
@@ -518,8 +518,8 @@ function structureTrackingTimeline(document) {
         objective_fact: raw.objective_fact ?? '',
         reader_belief: raw.reader_belief ?? '',
         characters: [],
-        first_recorded_chapter: first,
-        updated_chapter: updated,
+        first_recorded_at_chapter: first,
+        updated_at_chapter: updated,
       };
       if (['未揭示', '部分揭示', '已揭示'].includes(raw.reveal_status)) entry.reveal_status = raw.reveal_status;
       const reveal = chapterNumber(raw.reveal_chapter);

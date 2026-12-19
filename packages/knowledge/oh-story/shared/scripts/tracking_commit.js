@@ -233,7 +233,7 @@ function _normalizeInitialDocument(document) {
     });
     requireCondition(!Object.prototype.hasOwnProperty.call(foreshadow, row.id), `duplicate foreshadow ID ${row.id}`);
     delete row.action;
-    row.updated_chapter = Math.max(1, lastChapter);
+    row.updated_at_chapter = Math.max(1, lastChapter);
     foreshadow[row.id] = row;
   }
   const timeline = {};
@@ -245,8 +245,8 @@ function _normalizeInitialDocument(document) {
     });
     requireCondition(!Object.prototype.hasOwnProperty.call(timeline, event.id), `duplicate timeline event ID ${event.id}`);
     delete event.action;
-    event.first_recorded_chapter = Math.max(1, lastChapter);
-    event.updated_chapter = Math.max(1, lastChapter);
+    event.first_recorded_at_chapter = Math.max(1, lastChapter);
+    event.updated_at_chapter = Math.max(1, lastChapter);
     timeline[event.id] = event;
   }
   return {

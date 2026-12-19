@@ -67,12 +67,12 @@ function state(overrides = {}) {
       T001: {
         story_time: "第一天", objective_fact: "主角得到劍", reader_belief: "讀者看到劍",
         reveal_status: "已揭示", reveal_chapter: 1, characters: ["主角"],
-        first_recorded_chapter: 1, updated_chapter: 1,
+        first_recorded_at_chapter: 1, updated_at_chapter: 1,
       },
       T002: {
         story_time: "第三天", objective_fact: "配角藏起信", reader_belief: "讀者還不知道",
         reveal_status: "未揭示", reveal_chapter: null, characters: ["配角"],
-        first_recorded_chapter: 3, updated_chapter: 3,
+        first_recorded_at_chapter: 3, updated_at_chapter: 3,
       },
     },
     ...overrides,
@@ -321,9 +321,9 @@ describe("knowledge report", () => {
 
   it("keeps malformed entries in unresolved instead of guessing", () => withBook(state({
     timeline: {
-      T001: { objective_fact: "有劍", reveal_status: "已揭示", first_recorded_chapter: 1 },
+      T001: { objective_fact: "有劍", reveal_status: "已揭示", first_recorded_at_chapter: 1 },
       T002: "不是物件",
-      T003: { story_time: "第二天", reveal_status: "未揭示", first_recorded_chapter: 2 },
+      T003: { story_time: "第二天", reveal_status: "未揭示", first_recorded_at_chapter: 2 },
     },
     characters: {
       主角: { beliefs: ["知道 A", 42], open_threads: [] },

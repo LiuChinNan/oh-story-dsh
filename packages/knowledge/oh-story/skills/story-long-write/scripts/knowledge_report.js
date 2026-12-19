@@ -68,7 +68,7 @@ function buildReport(state, chapter, sources = {}, typed = {}) {
       unresolved.push({ at: `timeline.${key}`, reason: '不是物件', raw: textOf(raw) });
       continue;
     }
-    const first = isInt(raw.first_recorded_chapter) ? raw.first_recorded_chapter : null;
+    const first = isInt(raw.first_recorded_at_chapter) ? raw.first_recorded_at_chapter : null;
     if (first !== null && first > chapter) continue;
     const fact = typeof raw.objective_fact === 'string' ? raw.objective_fact.trim() : '';
     if (!fact) {
