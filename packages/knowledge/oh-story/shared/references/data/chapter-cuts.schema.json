@@ -82,6 +82,51 @@
           "$ref": "oh-story/core/v1#/$defs/StoryboardStamp",
           "description": "這一章投影自哪份分鏡與哪個版本；本章各場的戳記必須一致。"
         },
+        "word_range": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "這一章的目標字數範圍，含下限與上限。",
+          "properties": {
+            "min": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "允許的最小值，含邊界。"
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "允許的最大值，含邊界。"
+            }
+          }
+        },
+        "word_basis": {
+          "type": "string",
+          "minLength": 1,
+          "description": "字數的口徑，例如可見字元或包含標點。"
+        },
+        "stop_point": {
+          "type": "string",
+          "minLength": 1,
+          "description": "停筆點：這一章寫到哪裡收，避免拖進下一章。"
+        },
+        "hook": {
+          "type": "string",
+          "minLength": 1,
+          "description": "章首或章尾留下的問題，讓讀者想再翻一頁。"
+        },
+        "stage": {
+          "type": "string",
+          "minLength": 1,
+          "description": "階段或位置，例如開篇、發展、高潮與收束。"
+        },
+        "notes": {
+          "$ref": "oh-story/core/v1#/$defs/Notes",
+          "description": "作者留下的備註，也是未對應內容的落腳處。"
+        },
+        "review_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "指向獨立審核主帳的邏輯身分，寫成 review:<id>。"
+        },
         "display_name": {
           "type": "string",
           "minLength": 1,

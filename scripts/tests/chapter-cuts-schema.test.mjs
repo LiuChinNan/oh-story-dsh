@@ -59,6 +59,22 @@ describe("chapter-cuts schema", () => {
     assert.ok(errorsOf(document({ cuts: [cut({ md5: "deadbeef" })] })).length > 0);
   });
 
+  it("carries the chapter-level planning attributes on the cut", () => {
+    const row = cut({
+      word_range: { min: 2000, max: 3000 },
+      word_basis: "可見字元",
+      stop_point: "停在門關上",
+      hook: "誰在門後",
+      stage: "發展",
+      notes: { text: "下一章換景" },
+      review_id: "review:r1",
+    });
+    assert.deepEqual(errorsOf(document({ cuts: [row] })), []);
+    assert.ok(errorsOf(document({ cuts: [cut({ word_range: { min: -1 } })] })).length > 0);
+    assert.ok(errorsOf(document({ cuts: [cut({ review_id: "not a ref" })] })).length > 0);
+    assert.ok(errorsOf(document({ cuts: [cut({ hook: "" })] })).length > 0);
+  });
+
   it("shares one Status fragment with the rest of the schemas", () => {
     assert.deepEqual(core.$defs.Status.enum, ["draft", "approved", "rejected"]);
     assert.equal(schema.$defs.ChapterCut.properties.status.$ref, "oh-story/core/v1#/$defs/Status");
