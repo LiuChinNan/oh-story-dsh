@@ -40,7 +40,6 @@
 - `book-outline`（單例）。
 - `volume-outline`。
 - `plot-event`。
-- `chapter-card`。
 - `sequence`。
 - `scene-plan`。
 
@@ -140,7 +139,6 @@ Item：`pending`、`accepted`、`rejected`。
 - `image-prompt-set`：`entries`、`style`、`notes`。
 - `book-outline`：`summary`、`volumes`、`threads`、`notes`、`rhythm`、`lines`、`title`。
 - `volume-outline`：`chapter_range`、`intent`、`emotional_arc`、`chapter_list`、`event_plan`、`event_slots`、`promises`、`word_target`、`progress`、`key_points`、`payoff_cycles`、`chapter_pressure`、`foreshadow_payoffs`、`next_volume_plan`、`balance`、`character_arcs`、`arc_directions`、`notes`、`sequence_ids`。
-- `chapter-card`：`summary`、`goal`、`beats`、`triggers_before`、`triggers_after`、`emotion`、`foreshadow`、`core_events`、`intimate`、`storyboard`。
 - `scene-plan`：`scenes`、`reveal_order`、`sound`、`notes`、`review_id`。
 - `tracking.context`：`position`、`long_term_constraints`、`active_character_names`、`continuity_risks`、`recent_chapters`、`next_chapter_commitments`、`active_promises`、`character_states`、`header`、`notes`。
 - `tracking.foreshadow`：`entries`、`header`、`notes`。

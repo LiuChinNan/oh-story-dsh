@@ -30,7 +30,6 @@ const fileKinds = Object.entries(TARGETS)
 // Numeric ids use 3; string ids use realistic slugs. plot-event ids are <卷號>/<slot>.
 const SAMPLE_IDS = {
   "volume-outline": "3",
-  "chapter-card": "3",
   "scene-plan": "3",
   chapter: "3",
   "plot-event": "3/evt-1",

@@ -34,7 +34,6 @@ const KIND_SCHEMA_FILES = {
   'image-prompt-set': 'image-prompt-set.schema.json',
   'volume-outline': 'volume-outline.schema.json',
   'book-outline': 'book-outline.schema.json',
-  'chapter-card': 'chapter-card.schema.json',
   'scene-plan': 'scene-plan.schema.json',
   'tracking-event': 'tracking-event.schema.json',
   'tracking-knowledge': 'tracking-knowledge.schema.json',

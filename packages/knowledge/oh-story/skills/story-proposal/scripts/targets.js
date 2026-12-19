@@ -98,11 +98,6 @@ const TARGETS = {
       return layout.path('volume', Number(volume));
     },
   },
-  'chapter-card': {
-    numeric: true,
-    path: (layout, id) => layout.path('chapterOutline', Number(id)),
-    document: (layout, id) => path.join(layout.root, 'outline', 'chapter-' + pad(Number(id), 3) + '.json'),
-  },
   sequence: {
     numeric: true,
     // 場景落差是審查發現，不是 tracking 的活狀態；accept 只記決定，不寫檔。

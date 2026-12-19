@@ -85,7 +85,6 @@ describe("target resolution", () => {
     write(book, "tracking/_tracking-state.json", "{}\n");
 
     assert.equal(proposals.resolveTarget(book, proposals.parseTarget("volume-outline:2")).relative, "outline/volume-02.md");
-    assert.equal(proposals.resolveTarget(book, proposals.parseTarget("chapter-card:7")).relative, "outline/chapter-007.md");
     assert.equal(proposals.resolveTarget(book, proposals.parseTarget("chapter:3")).relative, "chapters/第003章_標題.md");
 
     const tracking = proposals.resolveTarget(book, proposals.parseTarget("tracking.state"));
@@ -536,7 +535,6 @@ describe("structured kinds", () => {
     assert.ok(proposals.sectionsFor("world").includes("laws"));
     assert.ok(proposals.sectionsFor("synopsis").includes("arc"));
     assert.ok(proposals.sectionsFor("book-outline").includes("volumes"));
-    assert.ok(proposals.sectionsFor("chapter-card").includes("beats"));
     assert.ok(proposals.sectionsFor("scene-plan").includes("scenes"));
     assert.ok(proposals.sectionsFor("prose-style").includes("voice"));
     assert.ok(proposals.sectionsFor("relationship-map").includes("edges"));
@@ -545,23 +543,6 @@ describe("structured kinds", () => {
     assert.ok(proposals.sectionsFor("tracking-knowledge").includes("learned_from"));
     assert.ok(proposals.sectionsFor("tracking-knowledge").includes("holder_id"));
   });
-
-  it("materializes a chapter card with core refs", () => withBook((book) => {
-    const record = proposals.createProposal(book, {
-      node: "opening.chapter-outlines",
-      items: [{ item_id: "i1", target: "chapter-card:3", section: "beats", op: "create", after: [{ beat: "發現密信", is_turn: true }] }],
-    });
-    proposals.acceptProposal(book, record.id, { all: true });
-    proposals.materialize(book, proposals.parseTarget("chapter-card:3"), { apply: true });
-    const document = JSON.parse(readFileSync(join(book, "outline/chapter-003.json"), "utf8"));
-    assert.equal(document.kind, "chapter-card");
-    assert.deepEqual(document.sections.beats, [{ beat: "發現密信", is_turn: true }]);
-
-    const cardSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json"), "utf8"));
-    const coreSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/core.schema.json"), "utf8"));
-    const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": coreSchema };
-    assert.deepEqual(require(join(scripts, "json-schema.js")).validate(cardSchema, document, cardSchema, "$", refs), []);
-  }));
 
   it("materializes a premise with structured sections", () => withBook((book) => {
     const record = proposals.createProposal(book, {
