@@ -19,6 +19,7 @@ __pycache__/
 
 # Generated per-skill copies of shared assets (source: packages/knowledge/oh-story/shared).
 packages/knowledge/oh-story/skills/*/references/data/core.schema.json
+packages/knowledge/oh-story/skills/*/references/data/chapter-cuts.schema.json
 packages/knowledge/oh-story/skills/*/references/data/intimacy.module.schema.json
 packages/knowledge/oh-story/skills/*/references/data/character.module.schema.json
 packages/knowledge/oh-story/skills/*/references/data/narrative.module.schema.json

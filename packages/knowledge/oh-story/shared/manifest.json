@@ -27,6 +27,14 @@
       ]
     },
     {
+      "file": "references/data/chapter-cuts.schema.json",
+      "consumers": [
+        "story-bible",
+        "story-long-write",
+        "story-proposal"
+      ]
+    },
+    {
       "file": "references/data/intimacy.module.schema.json",
       "consumers": [
         "story-bible",

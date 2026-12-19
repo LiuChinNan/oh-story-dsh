@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/chapter-cuts/v1",
+  "title": "chapter cuts",
+  "description": "細綱的切點表：把 root beat 分到章。章號只是顯示順序，cut_id 才是身分；重切只改這張表，不改細綱。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "revision",
+    "cuts"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "kind": {
+      "const": "chapter-cuts",
+      "description": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "識別碼；單例文件可省略或為 null。"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "切點集合的版本；每次作者接受重切就加一。內容指紋在提案帳，不在這裡。"
+    },
+    "cuts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ChapterCut"
+      },
+      "description": "依顯示章號排列的切點清單。"
+    }
+  },
+  "$defs": {
+    "ChapterCut": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "一刀：把一批 root beat 分給一章。cut_id 穩定，chapter 只是顯示順序。",
+      "required": [
+        "cut_id",
+        "chapter",
+        "beat_ids",
+        "status"
+      ],
+      "properties": {
+        "cut_id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "這一刀的穩定身分，鑄造一次、永不重用；正文與提案指它，不指章號。"
+        },
+        "chapter": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+          "description": "顯示章號，重切後重算；不是身分。"
+        },
+        "beat_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "這一章的 root beat id；每個 root beat 最多一個主章。"
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "顯示用章名，不進檔名。"
+        },
+        "prose_path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "正文檔相對路徑，例如 chapters/<cut_id>/；尚未寫時為 null。"
+        },
+        "status": {
+          "$ref": "oh-story/core/v1#/$defs/Status",
+          "description": "這一刀的狀態；written 由 tracking 推得，不另存。"
+        }
+      }
+    }
+  }
+}

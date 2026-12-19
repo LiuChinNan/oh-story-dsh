@@ -30,7 +30,7 @@
 - 持久化欄位：`snake_case`。
 - `kind` 值：`kebab-case`。
 - JSON Schema 的 `$defs`：`PascalCase`，可帶一個 scope，寫成 `<Scope>.<Local>`（例如 `Character.Profile`、`Faction.Title`）。scope 是擁有該概念的領域或文件 kind，local 是概念本身；同一個概念只有一個全名。
-- 新的共享概念只有在「只依賴 kernel、且被三個以上模組使用」時才進 kernel；否則成立具名共享模組（例如 review），不要為了讓 kernel 是 sink 而把東西塞進 kernel。模組歸屬登記在 `scripts/schema-modules.json`（那是 schema 模組歸屬表，不是 DDD 的 bounded context），由 `pnpm check:modules` 檢查每個 `$defs` 恰好一個 owner，`node --test scripts/tests/module-edges.test.mjs` 檢查 kernel 沒有外向邊、模組圖沒有環。
+- 新的共享概念只有在「只依賴 kernel、且被二個以上模組使用」時才進 kernel；否則成立具名共享模組（例如 review），不要為了讓 kernel 是 sink 而把東西塞進 kernel。模組歸屬登記在 `scripts/schema-modules.json`（那是 schema 模組歸屬表，不是 DDD 的 bounded context），由 `pnpm check:modules` 檢查每個 `$defs` 恰好一個 owner，`node --test scripts/tests/module-edges.test.mjs` 檢查 kernel 沒有外向邊、模組圖沒有環。
 - 通用容器優先：新概念先找最合適的既有通用容器，做成它的一個 attribute；放不下才新增容器。判斷順序是 attribute > 既有 `$defs` 片段 > 新 `$defs` 容器 > 新文件。先問「這是哪個既有物件的責任」，不要先開新類別；要新增容器，必須在決策筆記說明為什麼既有的都放不下。這是寬鬆 OO A/D 的第一原則。
 - 拆分但可組合：一個概念一個小片段（`$defs`），文件只做薄組合（`$ref`／`allOf`），不寫巨型 schema。片段索引維護在 `docs/reference/schema-contexts.md`，讓人不必記住全部。
 - 一個概念一個詞；同義詞不算命名。
