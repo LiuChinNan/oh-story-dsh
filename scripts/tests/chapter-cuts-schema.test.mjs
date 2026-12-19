@@ -40,8 +40,8 @@ describe("chapter-cuts schema", () => {
     assert.deepEqual(errorsOf(document({ cuts: [cut({ cut_slug: "cut-002", chapter: 12 })] })), []);
   });
 
-  it("requires at least one unique beat and keeps it a rooted list", () => {
-    assert.ok(errorsOf(document({ cuts: [cut({ beat_ids: [] })] })).length > 0);
+  it("keeps beat_ids a unique rooted list, and allows none before beats exist", () => {
+    assert.deepEqual(errorsOf(document({ cuts: [cut({ beat_ids: [] })] })), []);
     assert.equal(schema.$defs.ChapterCut.properties.beat_ids.uniqueItems, true);
     assert.ok(errorsOf(document({ cuts: [cut({ beat_ids: [""] })] })).length > 0);
     assert.deepEqual(errorsOf(document({ cuts: [cut({ beat_ids: ["beat-01", "beat-02"] })] })), []);
