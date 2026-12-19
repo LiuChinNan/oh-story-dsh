@@ -9,9 +9,8 @@
  * `.story/reviews/<id>.json`。一個帳本一個檔案，這份工具只寫那個檔案，
  * 不碰採用者的文件；要把 `review_id` 放進設定文件，是寫那份文件時的事。
  * 兩條作者定的規則決定這個工具能做什麼：
- *   - 三份清單只追加。已接受的內容只有作者可以編輯或撤回，工具不改寫、不刪除。
- *   - 一個 id 只能出现在三份清單之一。這同时擋住把 accepted 的條目「搬」到
- *     rejected：那是改寫，要作者動手。
+ *   - 四份清單（raw_inputs、candidates、accepted、rejected）只追加。已接受的內容只有作者可以編輯或撤回，工具不改寫、不刪除。
+ *   - 一個 id 只能出現在帳本的四份清單之一。這同時擋住把 accepted 的條目「搬」到 rejected：那是改寫，要作者動手。
  *
  * The library part reads no file and writes none. Only the CLI does file IO, and it
  * writes back only after every check passed, so a refused entry leaves the ledger
@@ -118,7 +117,7 @@ const USAGE = [
   'pool：每個 target 的候選、已接受池與已否決，只讀不寫。',
   '  --target    只看某個 target（完整的 Ref 字串，例如 world:w1#laws）',
   '',
-  '同一個 id 已在三份清單任何一個裡時拒絕並退出 1，檔案不變；',
+  '同一個 id 已在帳本任何清單裡時拒絕並退出 1，檔案不變；',
   '已接受的條目要改成否決或撤回，是作者編輯那份 accepted，這個工具不做。',
   '結束碼：0 成功，1 讀取、驗證、重複或檔案已存在被拒（不動檔案），2 參數錯誤。',
 ].join('\n');

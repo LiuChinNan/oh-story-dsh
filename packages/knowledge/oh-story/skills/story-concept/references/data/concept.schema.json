@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "oh-story/concept/v1",
   "title": "concept document",
-  "description": "一個子概念的概念檔：x-tag 身分、分類詞、名稱，以及 accepted／candidate／rejected 三個 phase 清單。",
+  "description": "一個子概念的概念檔：x-tag 身分、分類詞、名稱、語意中繼資料，以及指向 Review 帳本的 review_id；候選與 phase 只在帳本裡。",
   "type": "object",
   "additionalProperties": false,
   "required": [

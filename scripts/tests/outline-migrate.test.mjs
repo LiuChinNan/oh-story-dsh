@@ -330,4 +330,16 @@ describe("outline migrate", () => {
     assert.equal(second.md_body, undefined);
     assert.equal(second.sections.chapter_range, "第 11–20 章");
   }));
+
+  it("does not create a ledger for a document it refused to write", () => withBook((book) => {
+    write(book, "outline/volume-01.md", "## 章節範圍\n第 1–10 章\n");
+    outline.migrateOutline(book, { apply: true });
+    const document = JSON.parse(readFileSync(join(book, "outline/volume-01.json"), "utf8"));
+    const ledgerFile = join(book, ".story/reviews/" + document.sections.review_id.slice("review:".length) + ".json");
+    rmSync(ledgerFile);
+
+    write(book, "outline/volume-01.md", "## 章節範圍\n第 11–20 章\n");
+    assert.equal(outline.migrateOutline(book, { apply: true })[0].action, "conflict");
+    assert.equal(existsSync(ledgerFile), false, "沒寫文件就不該建帳本");
+  }));
 });

@@ -166,7 +166,7 @@ function migrateOutline(book, options = {}) {
     if (options.apply === true && (action === 'create' || action === 'update')) {
       fsSafe.writeAtomic(target, targetText);
     }
-    if (options.apply === true && linked !== null) {
+    if (options.apply === true && linked !== null && action !== 'conflict') {
       reviewLedger.writeReviewLedger(layout, linked, SCHEMA_REFS, OutlineMigrateError);
     }
     rows.push({
