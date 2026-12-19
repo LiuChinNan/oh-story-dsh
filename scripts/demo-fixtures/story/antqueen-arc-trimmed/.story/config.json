@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "kind": "book-config",
+  "layout": "en",
+  "spec_language": "zh-TW",
+  "spec_file_names": "zh-TW"
+}
