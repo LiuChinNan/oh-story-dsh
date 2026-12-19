@@ -20,8 +20,8 @@
     - 說明：要提醒讀者的內容警告，例如尺度、暴力或敏感題材。
   - `limits`（選填）：array, items string
     - 說明：全書共用的硬界線，越過就不是同一個故事；不再每個角色各存一份。
-  - `consent_model`（選填）：enum: negotiated | dubious | nonconsent_fiction
-    - 說明：整本書預設的同意模型，用來讓讀者知道會遇到哪種敘事。
+  - `consent_model`（選填）：string, minLength 1
+    - 說明：整本書預設的同意模型，用來讓讀者知道會遇到哪種敘事；例如 negotiated、dubious、nonconsent_fiction，值是例子，不是封閉清單。
   - `adult_only`（必填）：const true
     - 說明：宣告場景中所有人都成年；這不是建議，而是必要條件。
 

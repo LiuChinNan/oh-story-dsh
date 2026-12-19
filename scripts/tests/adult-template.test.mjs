@@ -14,6 +14,7 @@ const errorsOf = (schema, document) => jsonSchema.validate(schema, document, sch
 
 const character = load("character.schema.json");
 const world = load("world.schema.json");
+const premise = load("premise.schema.json");
 
 function characterWith(adult) {
   return {
@@ -65,6 +66,24 @@ describe("adult template: world settings", () => {
 
   it("rejects unknown keys", () => {
     assert.ok(errorsOf(world, worldWith({ legality: { murder: "allowed" } })).length > 0);
+  });
+});
+
+describe("adult template: premise consent model", () => {
+  const document = (consent_model) => ({
+    schema_version: 1,
+    kind: "premise",
+    id: "0123456789abcdef",
+    sections: { adult_profile: { consent_model, content_rating: "r18", adult_only: true } },
+  });
+
+  it("accepts an author-defined consent model, not just the three examples", () => {
+    assert.deepEqual(errorsOf(premise, document("ongoing")), []);
+    assert.deepEqual(errorsOf(premise, document("negotiated")), []);
+  });
+
+  it("rejects an empty consent model", () => {
+    assert.ok(errorsOf(premise, document("")).length > 0);
   });
 });
 

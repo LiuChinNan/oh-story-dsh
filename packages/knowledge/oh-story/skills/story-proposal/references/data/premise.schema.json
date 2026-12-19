@@ -170,12 +170,9 @@
           "description": "全書共用的硬界線，越過就不是同一個故事；不再每個角色各存一份。"
         },
         "consent_model": {
-          "enum": [
-            "negotiated",
-            "dubious",
-            "nonconsent_fiction"
-          ],
-          "description": "整本書預設的同意模型，用來讓讀者知道會遇到哪種敘事。"
+          "type": "string",
+          "minLength": 1,
+          "description": "整本書預設的同意模型，用來讓讀者知道會遇到哪種敘事；例如 negotiated、dubious、nonconsent_fiction，值是例子，不是封閉清單。"
         },
         "adult_only": {
           "const": true,

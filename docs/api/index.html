@@ -1084,7 +1084,7 @@
     +PremiseAudience audience
     +string[] warnings
     +string[] limits
-    +enum_negotiated_dubious_nonconsent_fiction_ consent_model
+    +string consent_model
     +literal adult_only
   }
   class PremiseBenchmark {
@@ -1151,8 +1151,8 @@
               <dd>全書共用的硬界線，越過就不是同一個故事；記在 premise 的 adult_profile，不每個角色各存一份。</dd>
             </div>
             <div class="field">
-              <dt><code>consent_model</code><span class="type">enum(negotiated|dubious|nonconsent_fiction)</span></dt>
-              <dd>整本書預設的同意模型，用來讓讀者知道會遇到哪種敘事。</dd>
+              <dt><code>consent_model</code><span class="type">string</span></dt>
+              <dd>整本書預設的同意模型，用來讓讀者知道會遇到哪種敘事；例如 negotiated、dubious、nonconsent_fiction，值是例子，不是封閉清單。</dd>
             </div>
             <div class="field">
               <dt><code>adult_only</code><span class="type">literal</span></dt>

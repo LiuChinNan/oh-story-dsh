@@ -215,12 +215,7 @@
       "zh": "場景中的同意狀態，小說可以寫模糊或非自願，但必須標記而不是默認。"
     },
     "consent_model": {
-      "zh": "整本書預設的同意模型，用來讓讀者知道會遇到哪種敘事。",
-      "enum": [
-        "negotiated",
-        "dubious",
-        "nonconsent_fiction"
-      ]
+      "zh": "整本書預設的同意模型，用來讓讀者知道會遇到哪種敘事；例如 negotiated、dubious、nonconsent_fiction，值是例子，不是封閉清單。"
     },
     "constraints": {
       "zh": "這一章新增或仍然有效的連貫性限制，下一章不能違反。"
