@@ -608,3 +608,32 @@ describe("review CLI: decide writes the decision for a candidate", () => {
     assert.equal(run(dir, decideArgs(["--decision", "accept", "--id", "dec-3", "--reason", "x"])).status, 2, "accept 不收 reason");
   });
 });
+
+describe("review CLI: pool projects the accepted value per target", () => {
+  const SECOND = { id: "coin-law-2", target: "world:w1#laws", accepted_at: "2026-12-16T02:00:00Z", content: { statement: "第二版。" } };
+  const OTHER = { id: "heir-law", target: "world:w1#heirs", accepted_at: "2026-12-16T03:00:00Z", content: { statement: "繼承法。" } };
+
+  it("groups by target and current is the last accepted", () => {
+    const dir = workspace({ [LEDGER_FILE]: emptyLedger({ candidates: [CANDIDATE], accepted: [ACCEPTED, SECOND, OTHER], rejected: [REJECTED] }) });
+    const result = run(dir, ["pool", "--review", LEDGER_FILE, "--json"]);
+    assert.equal(result.status, 0, result.stderr);
+    const pool = JSON.parse(result.stdout).targets;
+    assert.deepEqual(Object.keys(pool), ["world:w1#laws", "world:w1#heirs"]);
+    assert.equal(pool["world:w1#laws"].accepted_pool.length, 2);
+    assert.deepEqual(pool["world:w1#laws"].current, SECOND.content);
+    assert.equal(pool["world:w1#laws"].candidates.length, 1);
+    assert.equal(pool["world:w1#laws"].rejected.length, 1);
+    assert.deepEqual(pool["world:w1#heirs"].current, OTHER.content);
+  });
+
+  it("filters one target and prints the empty case", () => {
+    const dir = workspace({ [LEDGER_FILE]: emptyLedger({ accepted: [ACCEPTED, OTHER] }) });
+    const one = JSON.parse(run(dir, ["pool", "--review", LEDGER_FILE, "--target", ACCEPTED.target, "--json"]).stdout).targets;
+    assert.deepEqual(Object.keys(one), [ACCEPTED.target]);
+    const none = JSON.parse(run(dir, ["pool", "--review", LEDGER_FILE, "--target", "world:ghost", "--json"]).stdout).targets;
+    assert.deepEqual(none, {});
+    const empty = run(workspace({ [LEDGER_FILE]: emptyLedger() }), ["pool", "--review", LEDGER_FILE]);
+    assert.equal(empty.status, 0);
+    assert.match(empty.stdout, /沒有條目/u);
+  });
+});

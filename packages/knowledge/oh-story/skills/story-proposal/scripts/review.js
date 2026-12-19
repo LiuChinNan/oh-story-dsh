@@ -27,6 +27,7 @@
  *   node review.js context --review <ledger.json> [--raw-input <id>] [--limit <n>] [--json]
  *   node review.js check   --review <ledger.json> [--json]
  *   node review.js decide  --review <ledger.json> --candidate <slug> --id <slug> --decision accept|reject [--reason <text>] [--json]
+ *   node review.js pool    --review <ledger.json> [--target <ref>] [--json]
  *
  * `<ledger.json>` is the ledger file itself, normally `.story/reviews/<id>.json`;
  * its file name must be `<id>.json`.
@@ -41,6 +42,8 @@
  *   contextOf(ledger, {rawInput, limit})   -> 生成前 context：原話、已接受、已否決
  *   checkLedger(ledger)                   -> {ok, errors, counts}：id 唯一、原話引用可解析
  *   decideLedger(ledger, {candidate, id, decision, reason, at}) -> {ledger, item}：接受或否決一個候選
+ *   poolOf(ledger, {target})             -> {targets}：每個 target 的候選、已接受池、已否決與 current
+ *   formatPool(pool)                     -> pool 文字模式的 Markdown
  *   renderDecisionLine(view)               -> list 文字模式的一行（由 decision.js 提供）
  *   formatContext(context)                 -> context 文字模式的 Markdown
  *   TARGETS                                -> the --to values this tool accepts
@@ -85,6 +88,7 @@ const USAGE = [
   '用法：node review.js context --review <帳本.json> [--raw-input <id>] [--limit <n>] [--json]',
   '用法：node review.js check --review <帳本.json> [--json]',
   '用法：node review.js decide --review <帳本.json> --candidate <slug> --id <slug> --decision accept|reject [--reason <text>] [--json]',
+  '用法：node review.js pool --review <帳本.json> [--target <ref>] [--json]',
   '',
   '帳本是獨立主帳，一個帳本一個檔案，位置是 .story/reviews/<id>.json；',
   'world／scene-plan／角色文件只在 sections.review_id 放 review:<id> 指向它，這個工具不寫那些文件。',
@@ -111,14 +115,16 @@ const USAGE = [
   '  --id        這一筆決定的 id（必填，不可與帳本任何條目重複）',
   '  --decision  accept 或 reject（必填）',
   '  --reason    reject 必填；accept 不接受 reason',
+  'pool：每個 target 的候選、已接受池與已否決，只讀不寫。',
+  '  --target    只看某個 target（完整的 Ref 字串，例如 world:w1#laws）',
   '',
   '同一個 id 已在三份清單任何一個裡時拒絕並退出 1，檔案不變；',
   '已接受的條目要改成否決或撤回，是作者編輯那份 accepted，這個工具不做。',
   '結束碼：0 成功，1 讀取、驗證、重複或檔案已存在被拒（不動檔案），2 參數錯誤。',
 ].join('\n');
 
-const COMMANDS = ['create', 'append', 'list', 'context', 'check', 'decide'];
-const VALUE_FLAGS = ['review', 'id', 'subject', 'item', 'to', 'reason', 'raw-input', 'limit', 'candidate', 'decision'];
+const COMMANDS = ['create', 'append', 'list', 'context', 'check', 'decide', 'pool'];
+const VALUE_FLAGS = ['review', 'id', 'subject', 'item', 'to', 'reason', 'raw-input', 'limit', 'candidate', 'decision', 'target'];
 const REQUIRED_FLAGS = {
   create: ['review', 'id', 'subject'],
   append: ['review', 'item', 'to'],
@@ -126,6 +132,7 @@ const REQUIRED_FLAGS = {
   context: ['review'],
   check: ['review'],
   decide: ['review', 'candidate', 'id', 'decision'],
+  pool: ['review'],
 };
 const ALLOWED_FLAGS = {
   create: ['review', 'id', 'subject'],
@@ -134,6 +141,7 @@ const ALLOWED_FLAGS = {
   context: ['review', 'raw-input', 'limit'],
   check: ['review'],
   decide: ['review', 'candidate', 'id', 'decision', 'reason'],
+  pool: ['review', 'target'],
 };
 
 /** Read the flags. A bad flag or a missing value is a usage error. */
@@ -476,8 +484,55 @@ function decideLedger(ledger, options = {}) {
   return { ledger: appendReview(ledger, item, options.decision === 'accept' ? 'accepted' : 'rejected'), item };
 }
 
-/** create writes a fresh ledger and never replaces one that already exists. */
-function createFromFiles(options) {
+/**
+ * The accepted pool per target: candidates, accepted values in order, rejections
+ * and the current value (the last accepted one). It is a read model; it writes
+ * nothing and does not replace any ledger list.
+ */
+function poolOf(ledger, options = {}) {
+  const lists = listsOf(ledger);
+  const targets = {};
+  const bucket = (target) => {
+    if (!targets[target]) targets[target] = { candidates: [], accepted_pool: [], rejected: [], current: null };
+    return targets[target];
+  };
+  for (const entry of lists.candidates) {
+    if (entry !== null && typeof entry === 'object') bucket(entry.target).candidates.push(entry);
+  }
+  for (const entry of lists.accepted) {
+    if (entry !== null && typeof entry === 'object') bucket(entry.target).accepted_pool.push(entry);
+  }
+  for (const entry of lists.rejected) {
+    if (entry !== null && typeof entry === 'object') bucket(entry.target).rejected.push(entry);
+  }
+  for (const section of Object.values(targets)) section.current = section.accepted_pool.at(-1)?.content ?? null;
+  if (options.target !== undefined) {
+    return { targets: targets[options.target] === undefined ? {} : { [options.target]: targets[options.target] } };
+  }
+  return { targets };
+}
+
+function formatPool(pool) {
+  const targets = Object.entries(pool.targets);
+  if (targets.length === 0) return '（沒有條目）\n';
+  const lines = [];
+  for (const [target, section] of targets) {
+    lines.push('## ' + target);
+    lines.push('- current: ' + (section.current === null ? '（無）' : oneLine(section.current)));
+    lines.push('- accepted: ' + (section.accepted_pool.length === 0
+      ? '（無）'
+      : section.accepted_pool.map((entry) => '[' + entry.id + '] ' + oneLine(entry.content)).join(' | ')));
+    lines.push('- rejected: ' + (section.rejected.length === 0
+      ? '（無）'
+      : section.rejected.map((entry) => '[' + entry.id + '] ' + oneLine(entry.reason) + '；' + oneLine(entry.content)).join(' | ')));
+    lines.push('- candidates: ' + (section.candidates.length === 0
+      ? '（無）'
+      : section.candidates.map((entry) => '[' + entry.id + ']').join(' | ')));
+  }
+  return lines.join('\n') + '\n';
+}
+
+/** create writes a fresh ledger and never replaces one that already exists. */function createFromFiles(options) {
   checkFileName(options.review, options.id);
   const ledger = createLedger(options.id, options.subject);
   errorsAgainst('Review.Document', ledger, '新建的帳本');
@@ -569,6 +624,17 @@ function main(argv) {
     }
   }
 
+  if (options.command === 'pool') {
+    try {
+      const pool = poolOf(readLedger(options), { target: options.target });
+      process.stdout.write(options.json ? JSON.stringify(pool) + '\n' : formatPool(pool));
+      return 0;
+    } catch (error) {
+      process.stderr.write((error && error.message ? error.message : String(error)) + '\n');
+      return 1;
+    }
+  }
+
   try {
     if (options.command === 'create') {
       const { ledger } = createFromFiles(options);
@@ -621,5 +687,7 @@ module.exports = {
   formatContext,
   checkLedger,
   decideLedger,
+  poolOf,
+  formatPool,
   renderDecisionLine,
 };
