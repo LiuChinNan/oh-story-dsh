@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
  * Nested world entries are x-tag addressed. The beat id is also
  * specified as an x-tag but is still pending because it is referenced across
  * documents; its ledger entry records that state. Beat now lives in the shared
- * narrative fragment, not in chapter-card.
+ * narrative fragment, and Sequence is its container.
  */
 
 const world = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/world.schema.json"), "utf8"));

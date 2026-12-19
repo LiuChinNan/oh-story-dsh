@@ -6,7 +6,6 @@
  * Every outline Markdown file becomes one JSON document next to it:
  *   outline/outline.md          -> outline/outline.json          (book-outline, id null)
  *   outline/volume-01.md        -> outline/volume-01.json        (volume-outline, id "1")
- *   outline/chapter-001.md      -> outline/chapter-001.json      (chapter-card, id "1")
  *   outline/storyboard-001.md   -> outline/scene-plan-001.json   (scene-plan, id "1")
  *
  * 場景計畫（scene-plan）有自己的輸出檔名，不借用分鏡（storyboard）的名字：分鏡是
@@ -14,14 +13,14 @@
  * `.md` 名字仍然是讀取來源，但寫出的 JSON 一律是 scene-plan-{NNN}.json；旧的
  * outline/storyboard-001.json（scene-plan）不做相容讀取，也不自動遷移。
  *
+ * 一章的規劃不在大綱 Markdown 裡：章級欄位（寫多長、在哪裡收筆、誰出場）是 `outline/chapter-cuts.json`
+ * 那一刀的欄位，由分鏡投影（project_storyboard.js）寫；節拍在正本（`outline/sequence-*.json`）。
+ * 所以 `chapter-*.md` 沒有另一份 JSON 可以包，這個腳本不遷移它。
+ *
  * The Markdown body is preserved verbatim in `body`; sections stay empty
  * until a structure pass runs. The .md file is never changed or deleted.
  * An existing JSON file is never overwritten unless it is identical
  * (unchanged) or --force is given (update).
- *
- * 章卡的章級規劃欄位（章名、字數範圍與口徑、停筆點、鉤子、階段、備註、審核、出場名單）不留在
- * 章卡：遷移把它們寫進 `outline/chapter-cuts.json` 裡那一章的切點列（`cut-NNN`）。只有章卡真的被
- * 遷移或結構化時才會動那份表；表已存在就合併同一章那一列，`revision`、`cut_slug` 與 `status` 沿用現值。
  *
  * CLI:
  *   node outline_migrate.js migrate --book <dir> [--apply] [--force] [--json]
@@ -95,11 +94,6 @@ const KINDS = [
     file: (number) => 'volume-' + pad(number, 2),
   },
   {
-    kind: 'chapter-card',
-    patterns: [/^chapter-(\d{1,4})\.md$/u, /^細綱_第(\d{1,4})章\.md$/u, /^细纲_第(\d{1,4})章\.md$/u],
-    file: (number) => 'chapter-' + pad(number, 3),
-  },
-  {
     kind: 'scene-plan',
     // 舊 `.md` 檔名照舊讀（那些書裡的分鏡草稿就是這樣檔名），但寫出的 JSON 用自己的名字。
     patterns: [/^storyboard-(\d{1,4})\.md$/u, /^分鏡_第(\d{1,4})章\.md$/u, /^分镜_第(\d{1,4})章\.md$/u],
@@ -140,12 +134,9 @@ function migrateOutline(book, options = {}) {
     const target = path.join(dir, match.file + '.json');
     let document = { schema_version: 1, kind: match.kind, id: match.id, md_body: fs.readFileSync(source, 'utf8'), sections: {} };
     const structure = OUTLINE_STRUCTURERS[match.kind];
-    let chapterCut = null;
     if (structure !== undefined) {
       // 一次做完：段落直接在記憶體裡從原始 Markdown 拆出，拆不到的收進 sections.notes，不落地 md_body。
       document = structure(document, context);
-      // 章卡的切點欄位不寫進章卡：它們屬那一章的切點列，另一檔。
-      if (match.kind === 'chapter-card') chapterCut = takeChapterCut(document);
       // 防禦性不變量：結構函式都該把拆不到的收進 notes，所以 md_body 不該還有東西。
       const remainder = typeof document.md_body === 'string' ? document.md_body : '';
       if (remainder.trim() !== '') {
@@ -158,23 +149,16 @@ function migrateOutline(book, options = {}) {
     let action = 'create';
     if (isFile(target)) action = fs.readFileSync(target, 'utf8') === targetText ? 'unchanged' : 'conflict';
     if (action === 'conflict' && options.force === true) action = 'update';
-    const writes = action === 'create' || action === 'update';
-    if (options.apply === true && writes) {
+    if (options.apply === true && (action === 'create' || action === 'update')) {
       fsSafe.writeAtomic(target, targetText);
     }
-    const row = {
+    rows.push({
       kind: match.kind,
       id: match.id,
       from: layout.rel(source),
       to: layout.rel(target),
       action,
-    };
-    // 只有章卡真的被遷移時才動切點表；其他 kind 沒有章級欄位可搬。
-    if (match.kind === 'chapter-card' && writes) {
-      const cuts = writeChapterCuts(layout, Number(match.id), chapterCut, document.sections?.beats, options);
-      if (!cuts.skipped) row.cutFile = cuts.path;
-    }
-    rows.push(row);
+    });
   }
   return rows;
 }
@@ -223,116 +207,6 @@ function splitMarkdownSections(body) {
 
 function sectionText(section) {
   return section.lines.join('\n').trim();
-}
-
-/**
- * 章卡與切點的分界。這一章要寫多長、寫到哪裡收、留什麼鉤子、誰出場、章名與備註，都是「這一章的視圖」，
- * 也就是 outline/chapter-cuts.json 裡那一刀的欄位；章卡只留這一章的敘事結構（目標、節拍、情緒、伏筆、
- * 關鍵事件、成人向記錄與分鏡戳記）。兩組欄位名在这里列一次：解析照舊寫進 sections，輸出前照它分邊。
- */
-const CUT_LEVEL_FIELDS = Object.freeze(['title', 'word_range', 'word_basis', 'stop_point', 'hook', 'stage', 'notes', 'review_id', 'cast']);
-const CARD_LEVEL_FIELDS = Object.freeze(['summary', 'goal', 'beats', 'triggers_before', 'triggers_after', 'emotion', 'foreshadow', 'core_events', 'intimate', 'storyboard']);
-/** 章名在切點表叫 display_name：顯示用名字從來不是身分（cut_slug 才是）。 */
-const CUT_RENAMED = Object.freeze({ title: 'display_name' });
-/** 切點一列的欄位順序；合併既有列時也照這個順序輸出，重跑不會換序。 */
-const CUT_ROW_ORDER = Object.freeze(['cut_slug', 'chapter', 'beat_ids', 'status', 'display_name', 'prose_path', 'storyboard', 'cast', 'word_range', 'word_basis', 'stop_point', 'hook', 'stage', 'notes', 'review_id']);
-const CUTS_FILE = 'chapter-cuts.json';
-/** structureChapterCard 把分出來的切點欄位暫存在這個鍵上；寫章卡前一律由 takeChapterCut 取走。 */
-const CUT_KEY = 'chapter_cut';
-
-/**
- * Split a chapter-card `sections` object into what stays on the card and what belongs to the
- * chapter's cut. Only the two field sets above decide the side; anything else (a hand-written key)
- * stays on the card, because inventing a cut field here would be a second contract.
- */
-function splitCardSections(sections) {
-  const card = {};
-  const cut = {};
-  for (const [key, value] of Object.entries(sections ?? {})) {
-    const side = CUT_LEVEL_FIELDS.includes(key) ? cut : card;
-    side[CUT_RENAMED[key] ?? key] = value;
-  }
-  return { card, cut };
-}
-
-/** Move the cut-level fields off a chapter-card document; the split part rides in CUT_KEY. */
-function splitOffCardCut(document) {
-  const { card, cut } = splitCardSections(document.sections);
-  const next = { ...document, sections: card };
-  if (Object.keys(cut).length > 0) next[CUT_KEY] = cut;
-  return next;
-}
-
-/** Take the split-out cut off a structured chapter-card document, so it never lands in the card JSON. */
-function takeChapterCut(document) {
-  const cut = document[CUT_KEY];
-  delete document[CUT_KEY];
-  return isObject(cut) && Object.keys(cut).length > 0 ? cut : null;
-}
-
-/**
- * The chapter's root beat ids. A card migrated from Markdown carries no beat id, so the id is minted
- * from the beat's order in the chapter (`beat-01`, …); a card that already carries `serial_id` keeps
- * it, because those ids are what the 正本 and the cut table already point at.
- * 注意：鑄出来的 id 是以單一章為範圍的，兩章都從 beat-01 開始會跨章同名。切點表的契約是「每個 root
- * beat 最多一個主章」，所以真正的 id 要由細綱（正本）那側決定；這裡只做遷移用的佔位。
- */
-function cutBeatIds(beats) {
-  const ids = [];
-  for (const [index, beat] of (Array.isArray(beats) ? beats : []).entries()) {
-    const id = isObject(beat) && typeof beat.serial_id === 'string' ? beat.serial_id.trim() : '';
-    const minted = id !== '' ? id : 'beat-' + pad(index + 1, 2);
-    if (!ids.includes(minted)) ids.push(minted);
-  }
-  return ids;
-}
-
-/**
- * Merge this chapter's cut row into outline/chapter-cuts.json: the file's `revision` and each row's
- * `cut_slug` and `status` are already-written decisions, so they stay; only the fields this migration
- * owns are set. Rows stay ordered by chapter. A chapter with nothing to move and no row of its own
- * writes nothing at all: an empty cut row would be a row no reader asked for. Without apply nothing
- * is written.
- */
-function writeChapterCuts(layout, chapter, cut, beats, options = {}) {
-  const file = path.join(layout.dir('outline'), CUTS_FILE);
-  let existing = null;
-  if (isFile(file)) {
-    try {
-      existing = JSON.parse(fs.readFileSync(file, 'utf8'));
-    } catch (error) {
-      throw new OutlineMigrateError('切點表不是合法 JSON：' + layout.rel(file) + '（' + error.message + '）');
-    }
-  }
-  const rows = (isObject(existing) && Array.isArray(existing.cuts) ? existing.cuts : []).filter(isObject);
-  const at = rows.findIndex((row) => Number(row.chapter) === chapter);
-  const beatIds = cutBeatIds(beats);
-  const rel = layout.rel(file);
-  if (at < 0 && Object.keys(cut ?? {}).length === 0 && beatIds.length === 0) {
-    return { path: rel, changed: false, skipped: true };
-  }
-  const merged = at < 0 ? { cut_slug: 'cut-' + pad(chapter, 3), chapter, status: 'draft' } : { ...rows[at] };
-  for (const [key, value] of Object.entries(cut ?? {})) merged[key] = value;
-  merged.chapter = chapter;
-  merged.beat_ids = beatIds;
-  const row = {};
-  for (const key of CUT_ROW_ORDER) if (merged[key] !== undefined) row[key] = merged[key];
-  for (const [key, value] of Object.entries(merged)) if (row[key] === undefined) row[key] = value;
-  if (at < 0) rows.push(row);
-  else rows[at] = row;
-  rows.sort((left, right) => Number(left.chapter) - Number(right.chapter));
-
-  const document = {};
-  document.schema_version = 1;
-  document.kind = 'chapter-cuts';
-  if (isObject(existing) && existing.id !== undefined) document.id = existing.id;
-  document.revision = isObject(existing) && Number.isInteger(existing.revision) ? existing.revision : 0;
-  document.cuts = rows;
-
-  const text = JSON.stringify(document, null, 2) + '\n';
-  const changed = !isFile(file) || fs.readFileSync(file, 'utf8') !== text;
-  if (options.apply === true && changed) fsSafe.writeAtomic(file, text);
-  return { path: rel, changed, row };
 }
 
 /** Put text that maps to no section into sections.notes; the raw Markdown body never stays on disk. */
@@ -541,26 +415,6 @@ function bulletLines(lines) {
   return lines.map((line) => /^\s*[-*]\s*(.+)$/u.exec(line)?.[1].trim()).filter(Boolean);
 }
 
-/**
- * cast 是角色清單，不是自由文字：每一筆都是 core 的 `CharacterRef`（`character:<id>`，id 段與
- * `Ref` 相同，所以真實書裡的中文條目名照樣合格），
- * 與場景計畫的 viewpoint_id、分鏡場景的 present_ids 用同一種邏輯身分，兩邊的名單才能比對。
- * 來源已經帶前綴時不重複加，所以重跑不會變成 character:character:。
- */
-function characterRef(name) {
-  const value = String(name).trim();
-  if (!value) return null;
-  return value.startsWith('character:') ? value : 'character:' + value;
-}
-
-function characterRefs(names) {
-  return names.map(characterRef).filter(Boolean);
-}
-
-function firstLine(text) {
-  return text.split(/\r?\n/u).find((line) => line.trim())?.trim() ?? '';
-}
-
 function characterNames(layout) {
   const dir = layout.dir('settings.characters');
   if (!isDir(dir)) return new Set();
@@ -570,8 +424,6 @@ function characterNames(layout) {
 }
 
 const BOOK_ALIASES = aliasesFor(MIGRATION_MAP.outline?.['book-outline']);
-
-const CARD_ALIASES = aliasesFor(MIGRATION_MAP.outline?.['chapter-card']);
 
 const SCENE_ALIASES = aliasesFor(MIGRATION_MAP.outline?.['scene-plan']);
 
@@ -649,132 +501,6 @@ function structureBookOutline(document) {
   return keepAsNotes(next, remainder.join('\n\n').trim());
 }
 
-function absorbCardLine(line, sections) {
-  const top = /^- ([^：:]+)：\s*(.*)$/u.exec(line);
-  if (top === null) return false;
-  const key = aliasedKey(CARD_ALIASES, top[1]);
-  const value = top[2].trim();
-  if (key === 'goal') {
-    if (value) sections.goal = value;
-  } else if (key === 'emotion_start') {
-    if (value) sections.emotion = { ...(sections.emotion ?? {}), start: value };
-  } else if (key === 'emotion_end') {
-    if (value) sections.emotion = { ...(sections.emotion ?? {}), end: value };
-  } else if (key === 'foreshadow_hold') {
-    if (value) (sections.foreshadow ??= []).push({ move: 'hold', note: value });
-  } else if (key === 'stop_point') {
-    if (value) sections.stop_point = value;
-  } else if (key === 'stage') {
-    if (value) sections.stage = value;
-  } else if (key === 'word_basis') {
-    if (value) sections.word_basis = value;
-  } else if (key === 'cast') {
-    if (value) sections.cast = [...(sections.cast ?? []), ...characterRefs(value.split(/[、,，]/u))];
-  } else if (key === 'word_range') {
-    const range = /(\d+)\s*[-–~到]\s*(\d+)/u.exec(value);
-    const single = /(\d+)/u.exec(value);
-    if (range) sections.word_range = { min: Number(range[1]), max: Number(range[2]) };
-    else if (single) sections.word_range = { min: Number(single[1]), max: Number(single[1]) };
-  } else {
-    return false;
-  }
-  return true;
-}
-
-/**
- * Structure one chapter outline Markdown into a chapter-card. The card keeps its own narrative
- * structure; the chapter-level planning fields are split off onto the cut (see CUT_LEVEL_FIELDS),
- * and travel in `chapter_cut` for the caller to merge into outline/chapter-cuts.json.
- */
-function structureChapterCard(document) {
-  if (typeof document.md_body !== 'string' || !document.md_body.trim()) return splitOffCardCut(document);
-  const sections = { ...(document.sections ?? {}) };
-  const remainder = [];
-  for (const section of splitMarkdownSections(document.md_body)) {
-    const chapterTitle = section.heading === null ? null : /^第\s*\d+\s*章\s*[：:]\s*(.+)$/u.exec(section.heading);
-    if (chapterTitle) {
-      sections.title = chapterTitle[1].trim();
-      continue;
-    }
-    const key = section.heading === null ? null : aliasedKey(CARD_ALIASES, section.heading);
-    const text = sectionText(section);
-    if (key === 'summary' && text) {
-      sections.summary = text;
-    } else if (key === 'goal' && text) {
-      sections.goal = text;
-    } else if (key === 'beats') {
-      const beats = bulletLines(section.lines).map((line) => {
-        const is_turn = /[\[（(]轉[\]）)]/u.test(line);
-        return { beat: line.replace(/[\[（(]轉[\]）)]/u, '').trim(), is_turn };
-      }).filter((beat) => beat.beat);
-      if (beats.length) (sections.beats ??= []).push(...beats);
-    } else if (key === 'emotion' && text) {
-      sections.emotion = { ...(sections.emotion ?? {}), start: firstLine(text) };
-    } else if (key === 'emotion_start' && text) {
-      sections.emotion = { ...(sections.emotion ?? {}), start: text };
-    } else if (key === 'emotion_end' && text) {
-      sections.emotion = { ...(sections.emotion ?? {}), end: text };
-    } else if (key === 'foreshadow_hold' && text) {
-      (sections.foreshadow ??= []).push({ move: 'hold', note: text });
-    } else if (key === 'foreshadow') {
-      const moves = [];
-      for (const line of bulletLines(section.lines)) {
-        const match = /^([A-Za-z]\d+)\s*[：: ]\s*(.+)$/u.exec(line);
-        const action = match === null ? null : { 埋: 'plant', 推進: 'advance', 回收: 'payoff', 放棄: 'abandon' }[match[2].trim()[0]];
-        if (match && action) moves.push({ promise_id: match[1], move: action, note: match[2].trim() });
-        else remainder.push(line);
-      }
-      if (moves.length) sections.foreshadow = moves;
-    } else if (key === 'word_range' && text) {
-      const range = /(\d+)\s*[-–~到]\s*(\d+)/u.exec(text);
-      const single = /(\d+)/u.exec(text);
-      if (range) sections.word_range = { min: Number(range[1]), max: Number(range[2]) };
-      else if (single) sections.word_range = { min: Number(single[1]), max: Number(single[1]) };
-      else remainder.push('## ' + section.heading + '\n' + text);
-    } else if (key === 'stop_point' && text) {
-      sections.stop_point = text;
-    } else if (key === 'hook' && text) {
-      sections.hook = text;
-    } else if (key === 'stage' && text) {
-      sections.stage = text;
-    } else if (key === 'word_basis' && text) {
-      sections.word_basis = text;
-    } else if (key === 'core_events') {
-      const events = bulletLines(section.lines);
-      sections.core_events = events.length ? events : (text ? [text] : []);
-    } else if (key === 'cast') {
-      const cast = characterRefs(bulletLines(section.lines));
-      if (cast.length) sections.cast = [...(sections.cast ?? []), ...cast];
-      else if (text) sections.cast = [...(sections.cast ?? []), ...characterRefs(text.split(/[、,，]/u))];
-    } else if (text) {
-      remainder.push(section.heading === null ? text : '## ' + section.heading + '\n' + text);
-    }
-  }
-  const leftover = [];
-  let collecting = null;
-  for (const line of remainder.flatMap((entry) => entry.split('\n'))) {
-    const top = /^- ([^：:]+)：\s*(.*)$/u.exec(line);
-    if (top) {
-      collecting = null;
-      if (aliasedKey(CARD_ALIASES, top[1]) === 'core_events') {
-        if (top[2].trim()) (sections.core_events ??= []).push(top[2].trim());
-        collecting = 'core_events';
-        continue;
-      }
-      if (absorbCardLine(line, sections)) continue;
-    }
-    const indented = /^\s+-\s*(.+)$/u.exec(line);
-    if (collecting === 'core_events' && indented) {
-      (sections.core_events ??= []).push(indented[1].trim());
-      continue;
-    }
-    if (line.trim()) leftover.push(line);
-  }
-  const next = { ...document, sections };
-  // notes 是切點的欄位：keepAsNotes 先收進 sections.notes，再由分邊交給切點那一列。
-  return splitOffCardCut(keepAsNotes(next, leftover.join('\n\n').trim()));
-}
-
 function structureScenePlan(document, context) {
   if (typeof document.md_body !== 'string' || !document.md_body.trim()) return document;
   const sections = { ...(document.sections ?? {}) };
@@ -809,14 +535,12 @@ function structureScenePlan(document, context) {
 const OUTLINE_FILES = {
   'book-outline': { singleton: true, file: () => 'outline.json' },
   'volume-outline': { file: (id) => 'volume-' + pad(Number(id), 2) + '.json' },
-  'chapter-card': { file: (id) => 'chapter-' + pad(Number(id), 3) + '.json' },
   'scene-plan': { file: (id) => 'scene-plan-' + pad(Number(id), 3) + '.json' },
 };
 
 const OUTLINE_STRUCTURERS = {
   'book-outline': structureBookOutline,
   'volume-outline': structureVolume,
-  'chapter-card': structureChapterCard,
   'scene-plan': structureScenePlan,
 };
 
@@ -854,16 +578,10 @@ function structureOutline(book, options = {}) {
       continue;
     }
     const structured = OUTLINE_STRUCTURERS[kind](document, context);
-    const chapterCut = kind === 'chapter-card' ? takeChapterCut(structured) : null;
     const text = JSON.stringify(structured, null, 2) + '\n';
     const changed = fs.readFileSync(file, 'utf8') !== text;
     if (options.apply === true && changed) fsSafe.writeAtomic(file, text);
     const row = { target, action: changed ? 'structured' : 'unchanged', path: layout.rel(file) };
-    // 章卡被結構化，章級欄位就搬到那一章的切點列；沒有別的道理讓它留在章卡。
-    if (kind === 'chapter-card' && changed) {
-      const cuts = writeChapterCuts(layout, Number(id), chapterCut, structured.sections?.beats, options);
-      if (!cuts.skipped) row.cutFile = cuts.path;
-    }
     rows.push(row);
   }
   return rows;
@@ -909,11 +627,6 @@ const USAGE = [
   '  node outline_migrate.js structure --book <dir> --target <kind:id> [--apply] [--json]',
 ].join('\n');
 
-/** A migrated chapter card also moves its chapter-level fields onto that chapter's cut row. */
-function cutNote(row) {
-  return row.cutFile ? '  切點表：' + row.cutFile : '';
-}
-
 function main(argv) {
   const options = parseArgs(argv);
   if (options.help) {
@@ -937,7 +650,7 @@ function main(argv) {
         process.stdout.write('（沒有可遷移的大綱 Markdown）\n');
       } else {
         for (const row of rows) {
-          process.stdout.write(row.action + '  ' + row.kind + (row.id === null ? '' : ':' + row.id) + '  ' + row.to + cutNote(row) + '\n');
+          process.stdout.write(row.action + '  ' + row.kind + (row.id === null ? '' : ':' + row.id) + '  ' + row.to + '\n');
         }
       }
       return 0;
@@ -950,7 +663,7 @@ function main(argv) {
       if (options.json) {
         process.stdout.write(JSON.stringify({ schema: SCHEMA, rows }, null, 2) + '\n');
       } else {
-        for (const row of rows) process.stdout.write(row.action + '  ' + row.target + (row.path ? '  ' + row.path : '') + cutNote(row) + '\n');
+        for (const row of rows) process.stdout.write(row.action + '  ' + row.target + (row.path ? '  ' + row.path : '') + '\n');
       }
       return 0;
     }
@@ -967,8 +680,6 @@ if (require.main === module) {
 }
 
 module.exports = {
-  CARD_LEVEL_FIELDS,
-  CUT_LEVEL_FIELDS,
   KINDS,
   OutlineMigrateError,
   SCHEMA,
@@ -976,7 +687,5 @@ module.exports = {
   main,
   matchKind,
   migrateOutline,
-  splitCardSections,
-  structureChapterCard,
   structureOutline,
 };

@@ -14,7 +14,6 @@ const LIMIT_BYTES = 150 * 1024;
 const REQUIRED = [
   ".story/config.json",
   "outline/volume-01.json",
-  "outline/chapter-021.json",
   "outline/sequence-021.json",
   "tracking/_tracking-state.json",
 ];

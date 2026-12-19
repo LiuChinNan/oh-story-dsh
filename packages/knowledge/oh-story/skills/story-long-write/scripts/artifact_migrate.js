@@ -8,7 +8,7 @@
  * Steps run in this order and only inside this skill's deployment:
  *   layout    migrate-layout.js    rename legacy directory spellings
  *   settings  settings-compile.js  check in dry-run, compile on apply
- *   outline   outline_migrate.js   chapter-card and scene-plan JSON
+ *   outline   outline_migrate.js   book/volume outline and scene-plan JSON
  *   tracking  tracking_migrate.js  tracking-* JSON
  *
  * --force is never passed: a conflict is reported and left untouched.

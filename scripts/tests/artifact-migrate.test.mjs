@@ -127,7 +127,7 @@ describe("artifact migrate orchestration", () => {
   }));
 
   it("runs the real outline migration once and then reports no planned rows", () => withBook((book) => {
-    write(book, "outline/chapter-001.md", "# 细纲（第 1 章）\n\n### 第1章：開場\n- 核心事件：主角出場\n");
+    write(book, "outline/volume-01.md", "## 章節範圍\n第 1–10 章\n");
     const first = spawnSync(execPath, [SCRIPT, "--book", book, "--only", "outline", "--skip-audit", "--json"], { encoding: "utf8" });
     assert.equal(first.status, 0, first.stderr);
     assert.equal(JSON.parse(first.stdout).steps[0].planned, 1);
@@ -135,12 +135,12 @@ describe("artifact migrate orchestration", () => {
 
     const apply = spawnSync(execPath, [SCRIPT, "--book", book, "--only", "outline", "--apply", "--skip-audit", "--json"], { encoding: "utf8" });
     assert.equal(apply.status, 0, apply.stderr);
-    const written = readFileSync(join(book, "outline/chapter-001.json"), "utf8");
+    const written = readFileSync(join(book, "outline/volume-01.json"), "utf8");
     const rerun = spawnSync(execPath, [SCRIPT, "--book", book, "--only", "outline", "--apply", "--skip-audit", "--json"], { encoding: "utf8" });
     assert.equal(rerun.status, 0, rerun.stderr);
     assert.equal(JSON.parse(rerun.stdout).steps[0].planned, 0);
     assert.equal(JSON.parse(rerun.stdout).steps[0].conflicts, 0);
-    assert.equal(readFileSync(join(book, "outline/chapter-001.json"), "utf8"), written);
+    assert.equal(readFileSync(join(book, "outline/volume-01.json"), "utf8"), written);
   }));
 
   it("rejects an unknown step and a missing book", () => withBook((book) => {

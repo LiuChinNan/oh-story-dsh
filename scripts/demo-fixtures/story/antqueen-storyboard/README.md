@@ -8,4 +8,4 @@
 - `outline/sequence-001.json`：分鏡投影格，帶 `present_ids` 與 `storyboard` 戳記。
 - `outline/chapter-cuts.json`：第 8 章的切點，`cast` 與 `storyboard` 由 Sequence 投影。
 
-驗證：`node --test scripts/tests/demo-fixture-storyboard.test.mjs`。測試會跑 `check-storyboard-projection.js`，確認章卡與分鏡同版，並在版本被改舊時要求檢查器報錯。
+驗證：`node --test scripts/tests/demo-fixture-storyboard.test.mjs`。測試會跑 `check-storyboard-projection.js`，確認切點列與分鏡同版，並在版本被改舊時要求檢查器報錯。

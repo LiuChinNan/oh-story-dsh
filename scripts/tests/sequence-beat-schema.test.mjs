@@ -17,14 +17,12 @@ const dataDir = resolve("packages/knowledge/oh-story/skills/story-proposal/refer
 const load = (dir, name) => JSON.parse(readFileSync(resolve(dir, name), "utf8"));
 
 const sequence = load(dataDir, "sequence.schema.json");
-const card = load(dataDir, "chapter-card.schema.json");
 const core = load(sharedDir, "core.schema.json");
 const narrative = load(sharedDir, "narrative.module.schema.json");
 const refs = {
   ...jsonSchema.loadSchemaDirectory(sharedDir),
   "oh-story/core/v1": core,
   "oh-story/sequence/v1": sequence,
-  "oh-story/chapter-card/v1": card,
 };
 
 const beatSchema = narrative.$defs.Beat;
@@ -36,8 +34,6 @@ describe("Sequence beats", () => {
   it("composes the shared narrative Beat instead of defining its own", () => {
     assert.equal(sequence.properties.beats.type, "array");
     assert.equal(sequence.properties.beats.items.$ref, "oh-story/module/narrative/v1#/$defs/Beat");
-    assert.equal(card.properties.sections.properties.beats.items.$ref, "oh-story/module/narrative/v1#/$defs/Beat");
-    assert.equal(card.$defs["ChapterCard.Beat"], undefined);
   });
 
   it("keeps the existing beat fields and adds parent_id", () => {

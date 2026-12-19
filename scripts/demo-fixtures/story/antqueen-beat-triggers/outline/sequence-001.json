@@ -13,8 +13,8 @@
       "order": 1,
       "summary": "舊禮堂前",
       "beat_ids": ["B1", "B2"],
-      "triggers_before": [{ "id": "s1", "event_slug": "evt-arrive" }],
-      "triggers_after": [{ "id": "s2", "event_slug": "evt-leave" }]
+      "triggers_before": [{ "id": "c1", "event_slug": "evt-open" }, { "id": "s1", "event_slug": "evt-arrive" }],
+      "triggers_after": [{ "id": "s2", "event_slug": "evt-leave" }, { "id": "c2", "event_slug": "evt-close" }]
     }
   ],
   "beats": [

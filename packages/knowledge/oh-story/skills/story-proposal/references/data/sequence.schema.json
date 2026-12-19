@@ -24,7 +24,7 @@
     },
     "id": {
       "$ref": "oh-story/core/v1#/$defs/Slug",
-      "description": "這條細綱的穩定 id，章卡與分鏡用同一個 id 回指它。"
+      "description": "這條細綱的穩定 id，切點表與分鏡用同一個 id 回指它。"
     },
     "plot_event_ref": {
       "$ref": "oh-story/core/v1#/$defs/Ref",
@@ -155,7 +155,7 @@
             "type": "string",
             "minLength": 1
           },
-          "description": "這一格實現的章卡 beat id；跨檔引用用 id，不用標題。"
+          "description": "這一格實現的 root beat id；跨檔引用用 id，不用標題。"
         },
         "scene_id": {
           "type": "string",
@@ -221,7 +221,7 @@
         },
         "intimate_plan": {
           "$ref": "oh-story/module/intimacy/v1#/$defs/Intimacy.Plan",
-          "description": "這一格的成人向計畫提示；寫出來的記錄留在章卡的 sections.intimate（Intimacy.Record），兩層欄位不重疊。"
+          "description": "這一格的成人向計畫提示；寫出來的記錄是 Intimacy.Record 片段，兩層欄位不重疊。"
         },
         "rejection": {
           "$ref": "oh-story/core/v1#/$defs/Rejection",

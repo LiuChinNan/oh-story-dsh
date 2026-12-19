@@ -86,59 +86,42 @@ describe("adult template: premise consent model", () => {
     assert.ok(errorsOf(premise, document("")).length > 0);
   });
 });
-
-describe("adult template: chapter card", () => {
-  const card = load("chapter-card.schema.json");
-  const cardWith = (adult, beats = [{ beat: "她把燈調暗" }]) => ({
+describe("adult template: intimacy layers", () => {
+  const sequence = load("sequence.schema.json");
+  const sequenceWith = (beats) => ({
     schema_version: 1,
-    kind: "chapter-card",
-    id: "1",
-    sections: { summary: "雨夜的更衣室", beats, intimate: adult },
+    kind: "sequence",
+    id: "seq-1",
+    plot_event_ref: "plot-event:first-meeting",
+    parts: [{ label: "setup", summary: "建立局面" }],
+    chapter_budget: 1,
+    word_budget: 1200,
+    scenes: [{ id: "sc1", chapter: 1, order: 1, summary: "更衣室" }],
+    beats,
   });
 
-  it("accepts adult annotations on the card and one beat", () => {
-    assert.deepEqual(errorsOf(card, cardWith(
-      { consent: { model: "negotiated", evidence: "口頭確認，可隨時停" }, orgasm: { character_ids: ["aya"], count: 1, aftermath: "額頭抵著肩" }, aftercare: "披上外套", warnings: ["explicit_sexual_content"] },
-      [{ beat: "她靠近", term_id: "kiss", sensation: "唇、齒、呼吸" }],
-    )), []);
+  it("accepts adult annotations on a beat", () => {
+    assert.deepEqual(errorsOf(sequence, sequenceWith([
+      { beat: "她把燈調暗" },
+      { beat: "她靠近", term_id: "kiss", sensation: "唇、齒、呼吸" },
+    ])), []);
   });
 
-  it("keeps an author-defined consent model", () => {
-    assert.deepEqual(errorsOf(card, cardWith({ consent: { model: "ongoing" } })), []);
+  it("rejects a beat annotation without a term", () => {
+    assert.ok(errorsOf(sequence, sequenceWith([{ beat: "她靠近", sensation: "呼吸" }])).length > 0);
   });
 
-  it("accepts the rest of the record layer", () => {
-    assert.deepEqual(errorsOf(card, cardWith({
-      narrative_function: "信任建立",
-      direction: "只寫手的動作，不寫全貌",
-    })), []);
-  });
-
-  it("keeps plan-only fields out of the record: phase belongs to intimate_plan", () => {
-    for (const plan_field of [
-      { phase: "tease" },
-      { tags: ["first_time"] },
-      { depiction: "implied" },
-      { note: "只寫手和呼吸。" },
-    ]) {
-      assert.ok(errorsOf(card, cardWith(plan_field)).length > 0, JSON.stringify(plan_field));
-    }
-  });
-
-  it("points the card at the record layer and the scene at the plan layer", () => {
+  it("keeps the record layer and the plan layer as two separate fragments", () => {
     const intimacy = load("intimacy.module.schema.json");
-    assert.equal(card.properties.sections.properties.intimate.$ref, "oh-story/module/intimacy/v1#/$defs/Intimacy.Record");
-    assert.equal(card.$defs["ChapterCard.IntimateNote"], undefined);
-    assert.equal(card.$defs["ChapterCard.IntimateRecord"], undefined);
-    assert.equal(card.$defs["ChapterCard.IntimatePlan"], undefined);
     const recordFields = Object.keys(intimacy.$defs["Intimacy.Record"].properties);
     const planFields = Object.keys(intimacy.$defs["Intimacy.Plan"].properties);
     assert.deepEqual(recordFields, ["consent", "warnings", "orgasm", "aftercare", "narrative_function", "direction"]);
     assert.deepEqual(planFields, ["phase", "tags", "depiction", "note"]);
     // 十個欄位全留，但兩邊不重疊。
     assert.deepEqual(recordFields.filter((name) => planFields.includes(name)), []);
+    // 沒有第三種「親密面向」片段：兩層之外不另立欄位。
+    assert.equal(intimacy.$defs["Intimacy.Note"], undefined);
     // 計畫層挂在 Sequence 的場景格上：卷綱不再有 Cut，也沒有親密面向。
-    const sequence = load("sequence.schema.json");
     assert.equal(
       sequence.$defs["Sequence.Scene"].properties.intimate_plan.$ref,
       "oh-story/module/intimacy/v1#/$defs/Intimacy.Plan",
@@ -146,13 +129,5 @@ describe("adult template: chapter card", () => {
     const volume = load("volume-outline.schema.json");
     assert.equal(volume.$defs["VolumeOutline.Cut"], undefined);
     assert.equal(JSON.stringify(volume).includes("IntimatePlan"), false);
-  });
-
-  it("rejects a beat annotation without a term", () => {
-    assert.ok(errorsOf(card, cardWith(undefined, [{ beat: "她靠近", sensation: "呼吸" }])).length > 0);
-  });
-
-  it("rejects a second participant list: cast comes from the card", () => {
-    assert.ok(errorsOf(card, cardWith({ who: [{ character_id: "aya", actor_age: 26 }] })).length > 0);
   });
 });

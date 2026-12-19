@@ -29,7 +29,7 @@
     },
     "id": {
       "$ref": "oh-story/core/v1#/$defs/Slug",
-      "description": "分鏡的穩定 id；章卡記住它與 revision。"
+      "description": "分鏡的穩定 id；切點列記住它與 revision。"
     },
     "chapter": {
       "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
@@ -58,7 +58,7 @@
     "revision": {
       "type": "integer",
       "minimum": 0,
-      "description": "分鏡修訂版號；章卡記住寫作時的版號，不符就是過期。"
+      "description": "分鏡修訂版號；切點列記住寫作時的版號，不符就是過期。"
     },
     "scenes": {
       "type": "array",

@@ -33,14 +33,14 @@
     {
       "item_id": "i2",
       "target": {
-        "kind": "chapter-card",
-        "id": null
+        "kind": "sequence",
+        "id": "seq-8"
       },
-      "section": "sections.beats",
+      "section": "beats",
       "op": "replace",
       "item_type": "change",
       "parent_item_id": null,
-      "path_hint": "outline/chapter-008.json",
+      "path_hint": "outline/sequence-008.json",
       "before_md5": null,
       "after": {
         "summary": "多加一個走廊撿紙袋的節拍。"

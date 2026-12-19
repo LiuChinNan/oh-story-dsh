@@ -77,13 +77,13 @@
 - `opening.core`：`synopsis`。
 - `opening.book-outline`：`book-outline`。
 - `opening.volume-outline`：`volume-outline`。
-- `opening.chapter-outlines`：`chapter-card`。
+- `opening.chapter-outlines`：`sequence`。
 - `opening.settings`：`character`、`faction`、`world`。
 - `opening.rules`：`rules.project`。
 
 ② 卷層：
 
-- `volume.chapter-outlines`：`chapter-card`。
+- `volume.chapter-outlines`：`sequence`。
 - `volume.chapter.write`、`volume.chapter.deslop`、`volume.chapter.review`、`volume.chapter.revise`、`volume.chapter.adopt`：`chapter`。
 - `volume.autopilot`：`chapter`。
 - `volume.checkup`：`volume-outline`、`tracking.state`。

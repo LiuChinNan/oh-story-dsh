@@ -38,7 +38,7 @@
       "commit": null,
       "sourcePath": "蟻后的前夜",
       "localPath": "story/antqueen-beat-triggers",
-      "trim": "合成的 beat／trigger fixture：帶觸發欄位的章卡與序列、固定 ordinal 的觸發日誌、Sequence beats 的 declared／forbidden 與五段帶 span 的正文；不是正文刪節"
+      "trim": "合成的 beat／trigger fixture：帶觸發欄位的序列與場景、固定 ordinal 的觸發日誌、Sequence beats 的 declared／forbidden 與五段帶 span 的正文；不是正文刪節"
     },
     {
       "kind": "story",
@@ -54,7 +54,7 @@
       "commit": null,
       "sourcePath": "蟻后的前夜",
       "localPath": "story/antqueen-modules",
-      "trim": "整合模組測試用最小書：現行 JSON 契約的 config、角色／派閥／世界觀設定、卷一綱、第 21 章章卡與序列、追蹤主帳與條目、個人狀態、兩章正文；不含 work／proposals／舊存檔／重複的 .md，來源沒有現行 JSON 形態的段落借用既有 fixture"
+      "trim": "整合模組測試用最小書：現行 JSON 契約的 config、角色／派閥／世界觀設定、卷一綱、第 21 章的細綱正本、追蹤主帳與條目、個人狀態、兩章正文；不含 work／proposals／舊存檔／重複的 .md，來源沒有現行 JSON 形態的段落借用既有 fixture"
     }
   ]
 }

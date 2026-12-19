@@ -12,7 +12,6 @@ const schema = read("packages/knowledge/oh-story/skills/story-proposal/reference
 const refs = {
   ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")),
   "oh-story/core/v1": read("packages/knowledge/oh-story/shared/references/data/core.schema.json"),
-  "oh-story/chapter-card/v1": read("packages/knowledge/oh-story/skills/story-proposal/references/data/chapter-card.schema.json"),
 };
 
 const errorsOf = (document) => jsonSchema.validate(schema, document, schema, "$", refs);

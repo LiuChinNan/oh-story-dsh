@@ -3,7 +3,7 @@
   "kind": "trigger-log",
   "chapter": 1,
   "records": [
-    { "point": { "where": "chapter-enter" }, "id": "c1", "ordinal": 1, "event_slug": "evt-open", "resolved": [{ "path": "characters.淺倉悠真.trust", "before": 0, "after": 1 }] },
+    { "point": { "where": "scene-enter", "id": "scene-1" }, "id": "c1", "ordinal": 1, "event_slug": "evt-open", "resolved": [{ "path": "characters.淺倉悠真.trust", "before": 0, "after": 1 }] },
     { "point": { "where": "scene-enter", "id": "scene-1" }, "id": "s1", "ordinal": 2, "event_slug": "evt-arrive", "resolved": [{ "path": "characters.淺倉悠真.trust", "before": 1, "after": 2 }] },
     { "point": { "where": "beat", "id": "B1" }, "id": "t1", "ordinal": 3, "event_slug": "evt-meet", "resolved": [{ "path": "characters.淺倉悠真.trust", "before": 2, "after": 3 }] },
     { "point": { "where": "scene-leave", "id": "scene-1" }, "id": "s2", "ordinal": 4, "event_slug": "evt-leave", "resolved": [{ "path": "characters.淺倉悠真.trust", "before": 3, "after": 4 }] }

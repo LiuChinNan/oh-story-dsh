@@ -123,7 +123,6 @@ const DIAGRAMS = [
   ["Setting index", "settings", "skills/story-bible/references/data/setting-index.schema.json"],
   ["Book outline", "outline", "skills/story-proposal/references/data/book-outline.schema.json"],
   ["Volume outline", "outline", "skills/story-proposal/references/data/volume-outline.schema.json"],
-  ["Chapter card", "outline", "skills/story-proposal/references/data/chapter-card.schema.json"],
   ["Scene plan", "outline", "skills/story-proposal/references/data/scene-plan.schema.json"],
   ["Knowledge", "tracking", "skills/story-proposal/references/data/tracking-knowledge.schema.json"],
   ["Event", "tracking", "skills/story-proposal/references/data/tracking-event.schema.json"],

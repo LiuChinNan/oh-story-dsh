@@ -17,22 +17,19 @@ const CORE = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared
 const REFS = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": CORE };
 const read = (relative) => JSON.parse(readFileSync(join(BOOK, relative), "utf8"));
 
-const card = read("outline/chapter-001.json");
 const sequence = read("outline/sequence-001.json");
 const log = read("tracking/records/ch-001.triggers.json");
 const readText = (relative) => readFileSync(join(BOOK, relative), "utf8");
 const prose = readText("chapters/第001章_起點.md");
 
 describe("antqueen-beat-triggers fixture", () => {
-  it("validates the chapter card and the sequence with its beats and trigger slots", () => {
-    const chapterSchema = JSON.parse(readFileSync(join(DATA, "chapter-card.schema.json"), "utf8"));
+  it("validates the sequence with its beats and trigger slots", () => {
     const sequenceSchema = JSON.parse(readFileSync(join(DATA, "sequence.schema.json"), "utf8"));
-    assert.deepEqual(jsonSchema.validate(chapterSchema, card, chapterSchema, "$", REFS), []);
     assert.deepEqual(jsonSchema.validate(sequenceSchema, sequence, sequenceSchema, "$", REFS), []);
   });
 
-  it("resolves one ordered timeline across chapter, scene and beats", () => {
-    const rows = sim.resolveTriggerOrder({ chapter: card.sections, scenes: sequence.scenes, beats: sequence.beats });
+  it("resolves one ordered timeline across the scene and its beats", () => {
+    const rows = sim.resolveTriggerOrder({ scenes: sequence.scenes, beats: sequence.beats });
     assert.deepEqual(rows.map((row) => row.trigger.id), ["c1", "s1", "t1", "s2", "c2"]);
     assert.deepEqual(rows.map((row) => row.ordinal), [1, 2, 3, 4, 5]);
   });
@@ -41,7 +38,6 @@ describe("antqueen-beat-triggers fixture", () => {
     const { frames, stale } = beat.beatFrames({
       checkpointValues: { characters: { 淺倉悠真: { trust: 0 } } },
       records: log.records,
-      chapterTriggers: card.sections,
       scenes: sequence.scenes,
       beats: sequence.beats,
     });

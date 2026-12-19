@@ -4,7 +4,7 @@
 上游 commit：無（直接從來源書的工作副本建立，不綁 commit）
 
 本 fixture 的目的只有一個：用最少的檔案讓每個模块都有一份可讀的真實資料
-（書設定、角色／派閥／世界設定、卷綱、章卡、分場、追蹤主帳與角色條目、
+（書設定、角色／派閥／世界設定、卷綱、細綱正本、分場、追蹤主帳與角色條目、
 個人狀態、伏筆、時間線、兩章正文）。書內產物除章節正文外一律 JSON，
 本 fixture 不设 `sections.legacy` 這類向後相容桶。
 
@@ -27,13 +27,7 @@
 4. 設定層（角色、派閥、世界）不放來源的舊 bundle，也不設相容桶：來源只有舊 bundle 形狀的設定
    JSON，本 repo 沒有把舊設定 bundle 轉成現行 envelope 的工具，因此設定一律逐字取既有 fixture
    的現行契約文件，出處逐檔見下方「借自既有 fixture」。
-5. 章卡 `outline/chapter-021.json`：來源的章卡在
-   `outline/細綱_第021-026章_….json`（195,655 B，單檔就爆預算）裡的「第 21 章」子樹。
-   段落對照取自 `packages/knowledge/oh-story/shared/references/data/migration-map.json`
-   的 `outline.chapter-card.headings`（`情节安排→beats`、`人物关系和出场顺序→cast`、
-   `结尾设定和钩子→hook`），沒有對應的（這章怎麼走、分场、情节细化）依該檔 `body` 的規定留在
-   `sections.body`；`sections.summary` 取該卡 `$list` 第一行。內容逐字來自來源，未自創。
-6. 卷綱 `outline/volume-01.json`：`outline_migrate.js` 寫出的文件（123,874 B）只留前 10 行開頭記錄，
+5. 卷綱 `outline/volume-01.json`：`outline_migrate.js` 寫出的文件（123,874 B）只留前 10 行開頭記錄，
    並在文末標明是截取；其餘卷綱、`outline.json`（92,099 B）不帶。
 
 ## 借自既有 fixture 的檔案（來源沒有現行契約形态的設定與分場／個人狀態 JSON）
@@ -86,7 +80,7 @@ envelope 的工具，而本 fixture 不设相容桶。以下皆為逐字複製�
 
 - `.story/config.json`：逐字複製來源，只把 `spec_language`、`spec_file_names` 由 `zh-TW` 改為 `en`
   （因為本 fixture 的樹與檔名採英文形態；未改 `layout`）。
-- `outline/`：`volume-01.json`（截取）、`chapter-021.json`。
+- `outline/`：`volume-01.json`（截取）；`sequence-021.json` 是第 21 章的細綱正本，出處見上方「借自既有 fixture」。
 - `chapters/`：第021、022 章正文，逐字複製，未去味、未改字。
 - `tracking/_tracking-state.json`：遷移後的主帳（含全部 6 位核心角色名冊、17 條伏筆、
   16 條時間線事件、13 筆字數記錄與 manifest），未再裁剪帳本內容。
@@ -97,13 +91,13 @@ envelope 的工具，而本 fixture 不设相容桶。以下皆為逐字複製�
 
 ## 裁掉
 
-- `正文.old/`（13 章舊正文）：已被 `chapters/` 的第 021–026 章取代，且那些章沒有對應章卡。
+- `正文.old/`（13 章舊正文）：已被 `chapters/` 的第 021–026 章取代，且那些章沒有對應的細綱正本。
 - `追踪.old/_旧追踪存档/`：同一帳本的更舊存檔，重複。
 - `tracking/records/` 沒有裁：主帳的第 1–13 章字數記錄需要對應 delta，否則 strict 檢查會失敗。
   13 個記錄只有 8.6 KB，代價是 13 筆「逐章記錄沒有對應正文」的 X003 warning（見下）。
 - `.story/work/`（約 700 KB 草稿與 revision-backup）、`.story/proposals/`：非契約檔。
 - `outline/.old/`、`outline/卷綱_第02–11卷`、`outline.json`、`章綱_第01卷.json`（空物件 `{}`）：
-  超出「一卷一卡一分場」的最小集。
+  超出「一卷一正本一分場」的最小集。
 - 來源書 `settings/`、`outline/` 的全部檔案（含舊 bundle 的 `.json` 與其 `.md` 雙生檔）：
   來源設定是舊 bundle 形狀，不進本 fixture；設定層改用既有 fixture 的現行契約文件。
   需要留意的是，這使 `tracking/characters/` 裡的角色（江戸冴子、白山実咲、筑波班導、男死黨、
@@ -121,8 +115,8 @@ envelope 的工具，而本 fixture 不设相容桶。以下皆為逐字複製�
 
 ## 大小
 
-73 個檔案，113,718 bytes（約 111.1 KiB，含本 README），在 150 KB 上限內（既有測試的门檻是 150 KiB）。
-最大三項：`outline/chapter-021.json` 19,791 B、第022 章正文 14,083 B、第021 章正文 11,976 B。
+72 個檔案，約 95,000 bytes（約 93 KiB，含本 README），在 150 KB 上限內（既有測試的门檻是 150 KiB）。
+最大三項：第022 章正文 14,083 B、第021 章正文 11,976 B、`tracking/_tracking-state.json` 11,054 B。
 本檔自計精確位元數會自我震盪，因此這裡只記量級；實測請跑下方指令。
 
 ## 已知的 lint 結果（不視為本 fixture 的缺陷）

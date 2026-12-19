@@ -70,7 +70,7 @@ Envelope 例外：`tracking-state`（`tracking/_tracking-state.json`）是外部
 - `review.module.schema.json`：`Candidate.Document`、`Candidate.Accepted`、`Candidate.Rejected`、`Candidate.Metadata`、`ReverseSettings.Draft`、`ReverseSettings.Entry`、`Review`、`Review.Document`。
 - `registry.module.schema.json`：只有 `Catalog.Document`，所有目錄文件的基類。
 
-哪個 `$defs` 由哪個 module 擁有，只由 `scripts/schema-modules.json` 決定；`pnpm check:modules` 檢查每個定義恰好一個 owner、模組圖沒有環（見第三節與 `docs/reference/schema-contexts.md`）。書內 kind 檔（例如 `world`、`character`、`chapter-card`、`sequence`、`snapshot`）在擁有它的 skill 的 `references/data/` 裡，只描述該文件的段落，並用 `$ref` 指向上面這些 module 與 core。
+哪個 `$defs` 由哪個 module 擁有，只由 `scripts/schema-modules.json` 決定；`pnpm check:modules` 檢查每個定義恰好一個 owner、模組圖沒有環（見第三節與 `docs/reference/schema-contexts.md`）。書內 kind 檔（例如 `world`、`character`、`sequence`、`chapter-cuts`、`snapshot`）在擁有它的 skill 的 `references/data/` 裡，只描述該文件的段落，並用 `$ref` 指向上面這些 module 與 core。
 
 另有兩份由擁有該 kind 的 skill 分發的領域 schema：
 
@@ -83,7 +83,7 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 
 - 設定：`character`、`faction`、`world`、`premise`、`synopsis`、`prose-style`、`relationship-map`、`visual-setting`、`image-prompt-set`。
 - 索引：`setting-index`。
-- 大綱：`book-outline`、`volume-outline`、`sequence`、`storyboard`、`chapter-card`、`scene-plan`。
+- 大綱：`book-outline`、`volume-outline`、`sequence`、`chapter-cuts`、`storyboard`、`scene-plan`。
 - 追蹤：`tracking-checkpoint`（外部主帳 `_tracking-state.json`）、`tracking-context`、`tracking-foreshadow`、`tracking-record`、`tracking-character`、`tracking-timeline`、`tracking-event`、`tracking-fact`（真相層：命題、真假、關於誰、讀者揭露）、`tracking-knowledge`（認知邊：持有者指向事實）、`tracking-secret`、`tracking-promise`、`tracking-relation`、`tracking-character-state`、`tracking-open-thread`。
 - 編年史：`topic-chronicle`（每個分類詞一份）、`chronicle`（年月日生效簿）、`chronicle-projection`（日期範圍投影）。
 - 書級狀態：`book-config`、`candidate`、`settings-log`、`proposal`、`snapshot`。
@@ -116,7 +116,7 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 - 角色：`character.sexual`，沒有 `adult_only` 旗標，也不在角色層重複年齡門檻；成年邊界由書級 `adult_profile.adult_only` 宣告一次。`sexual` 段落含 `sensitivity`、`cues`、`intimacy_profile_slug`、`notes`，身體在 `body`，全書共用的硬界線記在 `adult_profile.limits`；敏感度與線索每項都記 `awareness`；誰知道是 n-m，記在 `tracking-knowledge`／`tracking-secret`，`fact_id` 用 `sensitivity:<x-tag>/<part>` 或 `cue:<x-tag>/<id>` 定址；跨檔引用一律用 x-tag id，不用檔名或顯示名，逐章經驗記在 `tracking/personal` 的 `history`；`fetish` 走 `dynamic_traits` 的 `fetish` kind。
 - 世界：`world.adult`，含 `legality`、`norms`、`places`、`institutions`；同意年齡不由世界設定調低，工具固定以 18 歲為硬門檻。派閥與世界共用 `Norm`，它的 `scope`（global／faction）自己說明適用範圍，`enforced_by` 記執行者，`maturity`（general／adult）讓成人規範可被過濾，不再由所在文件推斷。
 - 術語：不另建 kind；成人術語是 story-sim trait catalog 的一員，`group` 以 `adult:` 開頭，`name` 是日文顯示名，`id` 是穩定英文鍵。
-- 章節：`chapter-card` 的 `beats[].term_id`／`sensation` 記術語與感官，`sections.intimate`（`IntimateRecord`）記同意、高潮（`orgasm`）、事後照護與警告；`cast` 就是參與者，不另存第二份名單。計畫層的提示在 `Sequence.Scene.intimate_plan`，不與記錄混用。
+- 節拍與場景：術語與感官記在正本（`sequence`）的 `beats[].term_id`／`sensation`；成人向的計畫層提示在 `Sequence.Scene.intimate_plan`，不與記錄混用。這一章誰出場只有切點表（`chapter-cuts`）那一列的 `cast` 一份，不另存第二份名單。記錄層 `Intimacy.Record`（同意、高潮（`orgasm`）、事後照護與警告）仍是 intimacy module 的片段，但它原本挂在章卡上；章卡已移除（計畫見 `.agents/notes/proposed/architecture/2026-12-19-chapter-card-migration.md`），它目前沒有文件承接，落點由製作人決定。
 
 可見性分兩級：每個 trait 都有一個粗粒度的 `visibility`（public／secret）；只有重要事實才進 `tracking-knowledge` 的 belief 邊與 `tracking-secret` 的事實引用（`tracking-secret` 不再存持有者名單，`holder_ids`／`hidden_from_ids` 由 belief 邊取代）。不要再加行內的 `visible_to` 或 `secret_traits` 陣列，那會是第三份表示。
 

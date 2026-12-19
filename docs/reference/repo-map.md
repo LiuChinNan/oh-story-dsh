@@ -26,7 +26,7 @@
 
 資料流:
 
-- **寫作**：作者需求 → skill → 大綱／章卡 → 正文 Markdown → 去 AI 味 → 落盤。
+- **寫作**：作者需求 → skill → 大綱／細綱正本與切點表 → 正文 Markdown → 去 AI 味 → 落盤。
 - **追蹤**：章節事件 → `Character.Delta` 或 `Settings.LogEntry` → `tracking_commit.js` 原子寫入 → `_tracking-state.json` 主帳 → `context.md` 等固定視圖。
 - **模擬**：`catalog`（trait/skill/event/scale）＋ 角色 State → `story-sim` 解 effects → 更新 State 或排程。
 - **設定**：章節內容 → `ReverseSettings.Draft` → 候選 `Candidate.Document` → accept/reject → 正式 settings 與 `accepted_pool`；被否決的候選保留原文與理由，下次生成前注入。
@@ -44,5 +44,5 @@
 - Outline-Volume%d → `Volume.Plan` 與 `Volume.Slot`（`narrative.module.schema.json`）；`Volume.Plan` 是事件排程，格數由排程決定，不寫死。
 - Outline-Vol%d-Beat → `Beat`（`narrative.module.schema.json` 的共用片段）；core 沒有 beat 型別，只有 `Beat.Rejection` 也在 `narrative.module.schema.json`。
 - Outline-Vol%d-Cut → `sequence`（`SequencePart`、`Sequence.Scene`，story-proposal 層的 `sequence`）；2026-12-16 決定 Cut 併入 Sequence，`volume-outline` 以 `sequence_ids` 引用，不再有獨立 Cut 型別。
-- Outline-Vol%d-Chapter%d → `chapter-card` 與 `Chapter.Time`（core）／`Chapter.Ref`（`narrative.module.schema.json`）。
+- Outline-Vol%d-Chapter%d → 一章不是獨立 kind：那一章的規劃在 `chapter-cuts` 那一列（`chapter-cuts.schema.json`），場景與節拍在 `sequence` 的 `Sequence.Scene`／`Beat`；時間與章的引用是 `Chapter.Time`（core）／`Chapter.Ref`（`narrative.module.schema.json`）。2026-12-19 決定 `chapter-card` 刪除，不保留舊 kind。
 - Snapshot-Vol%d-World／Character／Faction → 同一個 `snapshot` 型別（`snapshot.schema.json` 的 `Snapshot.StateEntry`），差別只在 `subject`（`world:main`、`faction:<id>`、`character:<id>`）；目前只有 Character 有可重建的 `Character.State` 投影，World 與 Faction 的 `state` 由各自 schema 解釋。

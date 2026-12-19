@@ -669,7 +669,7 @@ describe("story-sim key migration", () => {
     assert.equal(sim.migrateSequenceShapes(doc).length, 0);
 
     // 別種文件不因同名的 key 被改寫。
-    const other = { kind: "chapter-card", sections: { event_id: "keep-me" } };
+    const other = { kind: "volume-outline", sections: { event_id: "keep-me" } };
     assert.equal(sim.migrateSequenceShapes(other).length, 0);
     assert.equal(other.sections.event_id, "keep-me");
 
