@@ -150,6 +150,30 @@ describe("settings-compile compile", () => {
     assert.throws(() => compile.compile(book), /只留中繼資料/);
   }));
 
+  it("a candidate that was accepted compiles once, not twice", () => withBook((book) => {
+    const document = seedConcept(book, "settings/world/concept/事件_0000_晋升.json", {
+      id: "aaaabbbbccccdddd",
+      topic: "事件",
+      name: "晋升",
+      accepted_items: [],
+      current_proposal: [{ active_from: "2030-01", active_until: "2030-02", effects: [{ text: "只該出現一次" }] }],
+      rejected_items: [],
+    });
+    const ledgerFile = join(book, ".story/reviews", document.review_id.slice("review:".length) + ".json");
+    const ledger = JSON.parse(readFileSync(ledgerFile, "utf8"));
+    ledger.accepted.push({
+      id: "acc-9",
+      target: ledger.subject,
+      accepted_at: "2026-12-20T00:00:00Z",
+      candidate_slug: ledger.candidates[0].id,
+      content: ledger.candidates[0].content,
+    });
+    writeFileSync(ledgerFile, JSON.stringify(ledger, null, 2) + "\n");
+
+    const result = compile.compile(book);
+    assert.equal(result.entries, 1, "已決定的候選不該再以 candidate 身分編譯一次");
+  }));
+
   it("applies an effect only when its condition holds", () => withBook((book) => {
     const source = "0123456789abcdef";
     const target = "fedcba9876543210";

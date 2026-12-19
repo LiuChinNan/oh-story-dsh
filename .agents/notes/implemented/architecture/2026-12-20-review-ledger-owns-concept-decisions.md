@@ -13,7 +13,7 @@ Review.Document 是唯一決策帳本，concept 的時間軸是它的投影。
 - 作者原話進 `Review.Document.raw_inputs`（`RawInput { id, at, text, source? }`），逐字、只追加。
 - 候選進 `candidates`，以 `from_raw_input_ids` 指回原話；`reason` 記 AI 為什麼提；`content` 是內容本體。
 - 接受與否決不沿用候選的 id：決定用自己的 id，另以 `candidate_slug` 指回候選；候選留在 `candidates` 當歷史，一個候選最多一個決定，重複決定是錯誤，不是覆寫。`review.js decide` 是這條路的唯一寫入：它從候選複製 target 與 content，候選不動。
-- 概念檔只留語意中繼資料（`id`、`topic`、`name`、`type`、`subtype`、`status`）與 `review_id`。`settings-compile` 從帳本投影 accepted／candidate／rejected，概念檔若仍帶 phase 清單直接拒絕。
+- 概念檔只留語意中繼資料（`id`、`topic`、`name`、`type`、`subtype`、`status`）與 `review_id`。`settings-compile` 從帳本投影 accepted／candidate／rejected，概念檔若仍帶 phase 清單直接拒絕。已決定的候選不再以 candidate 身分編譯：投影排除被 accepted／rejected 的 `candidate_slug`，否則同一個 effect 會進編年史兩次。
 - `review.js append --to raw-input|candidate|accepted|rejected` 是 AI 的唯一寫入路徑；`accepted` 只有作者能編輯或撤回。
 - `review.js context` 組生成前 context（較早原話、這次原話、已接受、已否決），`review.js check` 驗證 schema 之外的兩條不變量：四份清單 id 唯一、候選的原話引用可解析，`review.js pool` 投影每個 target 的候選、已接受池、已否決與 current（最後一個 accepted）。
 - Review 的採用者從 world、scene-plan、Character.Profile 擴到 faction、premise、synopsis、prose-style、visual-setting、image-prompt-set，以及大綱（book-outline 與 volume-outline，由 `outline_migrate.js` 接線）。鑄帳本 id、建帳與核對的單一實作是 `shared/scripts/review-ledger.js`，bible 與 outline 都走它。
@@ -40,7 +40,7 @@ Review.Document 是唯一決策帳本，concept 的時間軸是它的投影。
 
 ## Verification
 
-- `pnpm test:scripts`：1362 pass，0 fail。
+- `pnpm test:scripts`：1363 pass，0 fail。
 - `pnpm test:ael`：78 entities，0 errors，0 warnings，350/350 symbols covered。
 - `node scripts/sync-shared-assets.mjs --check`：exit 0。
 - `antqueen-chronicle` fixture：`settings-compile.js check --book .` 輸出 `OK (1 concepts, 5 entries)`，與遷移前的編年史逐位元組相同（check 以 JSON 字串比對磁碟現值）。

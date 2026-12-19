@@ -250,22 +250,33 @@ function readConceptReview(book, concept, file) {
 /** Project the Review ledger into the three phase groups compile understands. */
 function phasesFromReview(ledger, file) {
   const groups = { accepted: 'accepted', candidate: 'candidates', rejected: 'rejected' };
+  // A candidate that already has a decision is history, not a pending proposal: it
+  // must not compile again as a candidate when its accepted copy is also present.
+  const decided = new Set();
+  for (const list of ['accepted', 'rejected']) {
+    for (const entry of Array.isArray(ledger[list]) ? ledger[list] : []) {
+      if (entry !== null && typeof entry === 'object' && typeof entry.candidate_slug === 'string') decided.add(entry.candidate_slug);
+    }
+  }
   const phases = {};
   const seen = new Map();
   for (const [key, list] of Object.entries(groups)) {
     const entries = ledger[list];
     if (!Array.isArray(entries)) throw new SettingsCompileError(file + ' 的 Review 帳本缺少 ' + list + ' 陣列');
-    phases[key] = entries.map((entry, index) => {
-      const label = file + ' review.' + list + '[' + index + ']';
-      if (!isObject(entry)) throw new SettingsCompileError(label + ' 必須是物件');
-      if (typeof entry.id !== 'string' || !entry.id) throw new SettingsCompileError(label + ' 缺少 id');
-      if (seen.has(entry.id)) {
-        throw new SettingsCompileError(file + ' 的 Review 帳本 id 重複：' + entry.id + ' 同時在 ' + seen.get(entry.id) + ' 與 ' + list);
-      }
-      seen.set(entry.id, list);
-      if (entry.content === undefined) throw new SettingsCompileError(label + ' 缺少 content');
-      return parsePhase(entry.content, label + '.content');
-    });
+    phases[key] = entries
+      .map((entry, index) => {
+        const label = file + ' review.' + list + '[' + index + ']';
+        if (!isObject(entry)) throw new SettingsCompileError(label + ' 必須是物件');
+        if (typeof entry.id !== 'string' || !entry.id) throw new SettingsCompileError(label + ' 缺少 id');
+        if (seen.has(entry.id)) {
+          throw new SettingsCompileError(file + ' 的 Review 帳本 id 重複：' + entry.id + ' 同時在 ' + seen.get(entry.id) + ' 與 ' + list);
+        }
+        seen.set(entry.id, list);
+        if (entry.content === undefined) throw new SettingsCompileError(label + ' 缺少 content');
+        return { id: entry.id, phase: parsePhase(entry.content, label + '.content') };
+      })
+      .filter((item) => key !== 'candidate' || !decided.has(item.id))
+      .map((item) => item.phase);
   }
   return phases;
 }
