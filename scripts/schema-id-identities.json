@@ -30,6 +30,10 @@
       "identity": "identifier",
       "reason": "2026-12-18 製作人批准：章號是 chapter 文件的 external id（穩定、可讀、全域唯一的座標），是已批准的例外；不鑄造 chapter x-tag。"
     },
+    "chapter-cuts#$.id": {
+      "identity": "nullable-identifier",
+      "reason": "可為 null 的信封或選填 id：沒有目標時就是 null；不是 entity 的 x-tag，也不是詞彙 slug。"
+    },
     "document#$.id": {
       "identity": "nullable-identifier",
       "reason": "可為 null 的信封或選填 id：沒有目標時就是 null；不是 entity 的 x-tag，也不是詞彙 slug。"
@@ -41,6 +45,10 @@
     "image-prompt-set#$.id": {
       "identity": "nullable-identifier",
       "reason": "可為 null 的信封或選填 id：沒有目標時就是 null；不是 entity 的 x-tag，也不是詞彙 slug。"
+    },
+    "narrative.module#$.$defs.Beat.Intent.id": {
+      "identity": "identifier",
+      "reason": "父文件內的區段鍵；只在該文件內定位，非跨領域身分。"
     },
     "premise#$.id": {
       "identity": "nullable-identifier",
