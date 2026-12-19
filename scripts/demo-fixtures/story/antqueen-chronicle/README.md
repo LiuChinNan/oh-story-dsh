@@ -17,9 +17,9 @@
 
 ## 腳本產生（不手改）的檔案
 
-- `settings/world/母權社會.json`：分類編年史（`kind: topic-chronicle`，一個分類詞一份），條目由兩個 accepted phase 展平、依故事日期排序。
-- `settings/world/YEAR_MON_DATE.json`：全書編年史（`kind: chronicle`，固定檔名），混合同書所有概念的條目；本 fixture 只有母權社會一個概念，故內容與分類檔的 entries 相同。
-- `settings/world/projection.json`：卷綱投影（`kind: chronicle-projection`，`range: 2034–2039`），是給卷綱引用的獨立 JSON；本 fixture 全部 5 條都落在範圍內。
+- `settings/world/chronicle/母權社會.json`：分類編年史（`kind: topic-chronicle`，一個分類詞一份），條目由兩個 accepted phase 展平、依故事日期排序。
+- `settings/world/chronicle/YEAR_MON_DATE.json`：全書編年史（`kind: chronicle`，固定檔名），混合同書所有概念的條目；本 fixture 只有母權社會一個概念，故內容與分類檔的 entries 相同。
+- `outline/volume-01.chronicle.json`：卷綱投影（`kind: chronicle-projection`，`range: 2034–2039`），是給卷綱引用的獨立 JSON；本 fixture 全部 5 條都落在範圍內。
 
 本範例證成：已接受 phase 會展平進編年史（5 條 entries），rejected phase 只留在 Review 帳本、不進編年史；投影按時間窗重疊過濾。
 
@@ -29,10 +29,10 @@
 
 ```sh
 node <repo>/packages/knowledge/oh-story/skills/story-long-write/scripts/settings-compile.js compile --book .
-node <repo>/packages/knowledge/oh-story/skills/story-long-write/scripts/settings-compile.js project --book . --from 2034 --to 2039 --out settings/world/projection.json
+node <repo>/packages/knowledge/oh-story/skills/story-long-write/scripts/settings-compile.js project --book . --from 2034 --to 2039 --out outline/volume-01.chronicle.json
 ```
 
-第一條應輸出 `compiled 1 class file(s), 5 entries -> .../settings/world/YEAR_MON_DATE.json`；第二條的範圍 2034–2039 覆蓋兩個已接受 phase，應輸出 `projected 5 entries -> .../settings/world/projection.json`。兩條都 exit 0，冪等重跑結果不變。
+第一條應輸出 `compiled 1 class file(s), 5 entries -> .../settings/world/chronicle/YEAR_MON_DATE.json`；第二條的範圍 2034–2039 覆蓋兩個已接受 phase，應輸出 `projected 5 entries -> .../outline/volume-01.chronicle.json`。兩條都 exit 0，冪等重跑結果不變。
 
 再用 `json-schema.js` 驗證（概念檔對 `story-concept/references/data/concept.schema.json`；Review 帳本對 `review.module.schema.json` 的 `$defs Review.Document`；分類編年史的 entries 對 `chronicle.schema.json` 的 `$defs Chronicle.Entry`，文件級對 `topic-chronicle.schema.json`；全書編年史對 `chronicle.schema.json`；投影對 `chronicle-projection.schema.json`；core 以 `oh-story/core/v1`、chronicle 以 `oh-story/chronicle/v1` 作為外部 `$ref`）：
 
@@ -50,15 +50,15 @@ const report = (label, schema, value) => {
 };
 const conceptSchema = load("<repo>/packages/knowledge/oh-story/skills/story-concept/references/data/concept.schema.json");
 report("concept 母權社會_0000_氏族制度.json -> concept.schema.json", conceptSchema, load("settings/world/concept/母權社會_0000_氏族制度.json"));
-const topicDoc = load("settings/world/母權社會.json");
+const topicDoc = load("settings/world/chronicle/母權社會.json");
 const entryDef = chronicleSchema.$defs["Chronicle.Entry"];
 const entryErrors = topicDoc.entries.flatMap((entry, i) => jsonSchema.validate(entryDef, entry, chronicleSchema, "$.entries[" + i + "]", refs));
 console.log(entryErrors.length === 0 ? "PASS 分類編年史 母權社會.json 的 entries -> chronicle.schema.json $defs Chronicle.Entry（" + topicDoc.entries.length + " 條）" : "FAIL entries\n" + entryErrors.join("\n"));
 const topicSchema = load("<repo>/packages/knowledge/oh-story/skills/story-long-write/references/data/topic-chronicle.schema.json");
 report("分類編年史 母權社會.json -> topic-chronicle.schema.json（文件級契約）", topicSchema, topicDoc);
-report("全書編年史 YEAR_MON_DATE.json -> chronicle.schema.json", chronicleSchema, load("settings/world/YEAR_MON_DATE.json"));
+report("全書編年史 YEAR_MON_DATE.json -> chronicle.schema.json", chronicleSchema, load("settings/world/chronicle/YEAR_MON_DATE.json"));
 const projectionSchema = load("<repo>/packages/knowledge/oh-story/skills/story-long-write/references/data/chronicle-projection.schema.json");
-report("投影 projection.json -> chronicle-projection.schema.json", projectionSchema, load("settings/world/projection.json"));
+report("投影 projection.json -> chronicle-projection.schema.json", projectionSchema, load("outline/volume-01.chronicle.json"));
 '
 ```
 

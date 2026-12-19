@@ -18,6 +18,7 @@ Review.Document 是唯一決策帳本，concept 的時間軸是它的投影。
 - `review.js context` 組生成前 context（較早原話、這次原話、已接受、已否決），`review.js check` 驗證 schema 之外的兩條不變量：四份清單 id 唯一、候選的原話引用可解析，`review.js pool` 投影每個 target 的候選、已接受池、已否決與 current（最後一個 accepted）。
 - Review 的採用者從 world、scene-plan、Character.Profile 擴到 faction、premise、synopsis、prose-style、visual-setting、image-prompt-set，以及大綱（book-outline 與 volume-outline，由 `outline_migrate.js` 接線）。鑄帳本 id、建帳與核對的單一實作是 `shared/scripts/review-ledger.js`，bible 與 outline 都走它。文件被拒絕寫入（conflict）時不建帳本。
 - `.story/candidates` 的檔案形式歸 `oh-story/candidate/v1`（`candidate.schema.json`），review module 只留帳本條目 `Candidate`；`Candidate.Document` 不再重複定義，候選檔的 `text` 也維持原名字。
+- 編年史是投影，住自己的目錄：分類檔在 `settings/<category>/chronicle/<topic>.json`，全書檔在 `settings/world/chronicle/YEAR_MON_DATE.json`。`settings/world/<id>.json` 是作者的世界文件，兩者不得共用路徑。
 - `decision.js` 只剩審核帳本的 Decision 視圖；概念與提案的舊 adapter 隨各自的呼叫者移除。
 
 另一個方案 B 是兩本帳分工：Review 管提案決策，Concept 管時間軸，以 `phase_id`／`origin_candidate_id` 對帳。B 保留兩個聚合邊界（subject 對 topic），但要維護對帳驗證器，且作者手改 concept 時仍有第二個寫入者。

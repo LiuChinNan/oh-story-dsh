@@ -10,9 +10,11 @@
  * candidates, accepted and rejected entries; compile projects accepted + candidate
  * entries, flattens every effect, sorts by story date then input order, and writes
  * one class chronicle per CLASS:
- *   {book}/settings/world/{CLASS}.json
+ *   {book}/settings/{category}/chronicle/{CLASS}.json
  * It also writes the full chronicle:
- *   {book}/settings/world/YEAR_MON_DATE.json
+ *   {book}/settings/world/chronicle/YEAR_MON_DATE.json
+ * The chronicle lives in its own `chronicle/` directory: `settings/world/<id>.json`
+ * is the authored world document, and a derived read model must not share its path.
  *
  * project filters the full chronicle by a date range into a standalone JSON
  * that an Outline-Volume file can reference.
@@ -475,12 +477,12 @@ function chronicleDoc(entries) {
 
 function outputPaths(book) {
   return {
-    chronicle: path.join(book, 'settings', 'world', CHRONICLE_BASENAME + '.json'),
+    chronicle: path.join(book, 'settings', 'world', 'chronicle', CHRONICLE_BASENAME + '.json'),
   };
 }
 
 function classPath(book, item) {
-  return path.join(book, 'settings', item.category, item.topic + '.json');
+  return path.join(book, 'settings', item.category, 'chronicle', item.topic + '.json');
 }
 
 /** Write class chronicles and the full chronicle. */

@@ -129,13 +129,13 @@ describe("settings-compile compile", () => {
     assert.equal(result.written.length, 2);
     assert.equal(result.entries, 3);
 
-    const social = JSON.parse(readFileSync(join(book, "settings/world/母權社會.json"), "utf8"));
+    const social = JSON.parse(readFileSync(join(book, "settings/world/chronicle/母權社會.json"), "utf8"));
     assert.equal(social.kind, "topic-chronicle");
     assert.deepEqual(social.entries.map((entry) => entry.active_from), ["2029-04-17", "2029-05"]);
     assert.equal(social.entries.some((entry) => entry.text === "不要這個"), false);
     assert.deepEqual(social.entries[0].apply, { target_kind: "character", target_id: "fedcba9876543210", trait: "0011223344556677" });
 
-    const chronicle = JSON.parse(readFileSync(join(book, "settings/world/YEAR_MON_DATE.json"), "utf8"));
+    const chronicle = JSON.parse(readFileSync(join(book, "settings/world/chronicle/YEAR_MON_DATE.json"), "utf8"));
     assert.equal(chronicle.kind, "chronicle");
     assert.deepEqual(chronicle.entries.map((entry) => entry.active_from), ["2029-04-01", "2029-04-17", "2029-05"]);
     assert.equal(existsSync(join(book, ".story/settings-log")), false);
@@ -208,7 +208,7 @@ describe("settings-compile compile", () => {
     });
     writeText(book, "settings/characters/林晚.md", "---\nname: 林晚\ngender: female\nage: 21\n---\n");
     compile.compile(book);
-    const read = () => JSON.parse(readFileSync(join(book, "settings/world/YEAR_MON_DATE.json"), "utf8"))
+    const read = () => JSON.parse(readFileSync(join(book, "settings/world/chronicle/YEAR_MON_DATE.json"), "utf8"))
       .entries.find((entry) => entry.text === "得到特質");
     assert.deepEqual(read().apply, { target_kind: "character", target_id: target, trait });
 

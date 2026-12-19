@@ -45,18 +45,18 @@ after(() => {
 describe("demo fixture: the trimmed chronicle", () => {
   it("validates the concept and both compiled chronicles", () => {
     assert.deepEqual(validate(conceptSchema, read("settings/world/concept/母權社會_0000_氏族制度.json")), []);
-    const topic = read("settings/world/母權社會.json");
+    const topic = read("settings/world/chronicle/母權社會.json");
     assert.deepEqual(validate(topicSchema, topic), []);
     for (const entry of topic.entries) assert.deepEqual(validate(chronicleSchema.$defs["Chronicle.Entry"], entry), []);
-    assert.deepEqual(validate(chronicleSchema, read("settings/world/YEAR_MON_DATE.json")), []);
+    assert.deepEqual(validate(chronicleSchema, read("settings/world/chronicle/YEAR_MON_DATE.json")), []);
   });
 
   it("validates the projection over the recorded range", () => {
-    const projection = read("settings/world/projection.json");
+    const projection = read("outline/volume-01.chronicle.json");
     assert.deepEqual(validate(projectionSchema, projection), []);
     assert.equal(projection.range.active_from, "2034");
     assert.equal(projection.range.active_until, "2039");
-    const full = new Set(read("settings/world/YEAR_MON_DATE.json").entries.map((entry) => entry.effect_id ?? entry.text));
+    const full = new Set(read("settings/world/chronicle/YEAR_MON_DATE.json").entries.map((entry) => entry.effect_id ?? entry.text));
     for (const entry of projection.entries) assert.ok(full.has(entry.effect_id ?? entry.text));
   });
 
@@ -68,11 +68,11 @@ describe("demo fixture: the trimmed chronicle", () => {
     assert.equal(compile.status, 0, compile.stderr);
     const project = spawnSync(
       process.execPath,
-      [COMPILE, "project", "--book", ".", "--from", "2034", "--to", "2039", "--out", "settings/world/projection.json"],
+      [COMPILE, "project", "--book", ".", "--from", "2034", "--to", "2039", "--out", "outline/volume-01.chronicle.json"],
       { cwd: dir, encoding: "utf8" }
     );
     assert.equal(project.status, 0, project.stderr);
-    for (const file of ["settings/world/母權社會.json", "settings/world/YEAR_MON_DATE.json", "settings/world/projection.json"]) {
+    for (const file of ["settings/world/chronicle/母權社會.json", "settings/world/chronicle/YEAR_MON_DATE.json", "outline/volume-01.chronicle.json"]) {
       assert.equal(readFileSync(join(dir, file), "utf8"), readFileSync(join(FIXTURE, file), "utf8"), file);
     }
   });
