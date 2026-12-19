@@ -1,6 +1,6 @@
 # Agent Note: 刪除 chapter-card 與 beat-map 的遷移計畫
 
-Status: Proposed
+Status: Implemented
 
 相關：`2026-12-19-paragraph-span-and-chapter-cut.md`（span 與切點模型）、`2026-12-19-json-as-hint-layers.md`（硬層／軟層）、`2026-12-19-detailed-outline-pipeline.md`（beat → shot → merge）。
 
@@ -75,6 +75,6 @@ Status: Proposed
 - `tracking`：`intimate` 記錄、字數 `md5`。
 - `chapter-card`：刪除。
 
-待確認：`review_id` 與 `notes` 要掛在切點，還是跟審核帳本一起留在 tracking？其餘映射若無反對，下一批就照它切。
+`review_id` 與 `notes` 已定：掛在 `ChapterCut`，不放 tracking。其餘映射照提案切。
 
 來源：`e55ef60`（章級欄位分流）、`01efcd4`（移除章卡 target）、`4cf691e`（刪除 chapter-card kind）。成人記錄 `Intimacy.Record` 的文件落點仍待製作人決定。
