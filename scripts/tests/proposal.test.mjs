@@ -622,6 +622,7 @@ describe("tracking views", () => {
     assert.equal(byTarget["tracking-character-state:林晚"].value.beliefs[0], "知道密信");
     assert.equal(byTarget["tracking-knowledge:林晚/K001"].value.statement, "知道密信");
     assert.equal(byTarget["tracking-open-thread:林晚/T001"].value.summary, "找兇手");
+    assert.equal(byTarget["tracking-open-thread:林晚/T001"].value.status, "open");
     assert.equal(byTarget["tracking-secret:lin_wan/S001"].value, "她簽過放棄書");
     const edge = byTarget["tracking-relation:lin_wan/personal-R001"].value;
     assert.equal(edge.kind, "alliance");

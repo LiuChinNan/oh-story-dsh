@@ -8,7 +8,7 @@
     "Thread": {
       "x-fragment": true,
       "type": "object",
-      "description": "一條線索的共用欄位；承諾與未結事項共用，之後再擴充狀態與時間。",
+      "description": "一條線索的共用欄位；承諾與未結事項共用。狀態詞彙不共用：promise 是 planted／advanced／paid／abandoned，open-thread 是 open／closed／dropped；對照為 planted↔open、paid↔closed、abandoned↔dropped，advanced 是 promise 專有的推進態。",
       "properties": {
         "summary": {
           "type": "string",

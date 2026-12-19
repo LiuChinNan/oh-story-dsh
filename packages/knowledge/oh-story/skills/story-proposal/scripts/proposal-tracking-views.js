@@ -204,7 +204,7 @@ function trackingViews(book, options = {}) {
           source + '.beliefs[' + index + ']');
       });
       (Array.isArray(sections.open_threads) ? sections.open_threads : []).forEach((thread, index) => {
-        push('tracking-open-thread', name + '/' + numbered('T', index), { owner: name, summary: thread },
+        push('tracking-open-thread', name + '/' + numbered('T', index), { owner: name, summary: thread, status: 'open' },
           source + '.open_threads[' + index + ']');
       });
       continue;
@@ -217,7 +217,7 @@ function trackingViews(book, options = {}) {
         'character_snapshots.' + name + '.beliefs[' + index + ']');
     });
     (Array.isArray(snapshot.open_threads) ? snapshot.open_threads : []).forEach((thread, index) => {
-      push('tracking-open-thread', name + '/' + numbered('T', index), { owner: name, summary: thread },
+      push('tracking-open-thread', name + '/' + numbered('T', index), { owner: name, summary: thread, status: 'open' },
         'character_snapshots.' + name + '.open_threads[' + index + ']');
     });
   }
