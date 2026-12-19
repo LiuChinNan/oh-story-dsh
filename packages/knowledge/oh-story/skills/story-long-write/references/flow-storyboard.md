@@ -87,6 +87,8 @@
 
 投影后再跑 `node {skill 根}/scripts/check-storyboard-projection.js --book {书} --chapter {N}`：它比对分镜（`outline/storyboard-{NNN}.json`）的 `id` 与 `revision` 和章卡（`outline/chapter-{NNN}.json`）里 `sections.storyboard` 的戳记。它报 id 或 revision 不符，就是细纲比它的分镜旧：回分镜改，再按新分镜重新投影，不直接改细纲；改完再跑一次，清零才交下去。要一次核整本书就不带 `--chapter`（只带 `--book {书}`），它扫出所有有分镜或有章卡的章。它也比对章卡的 `sections.cast` 与各场 `present_ids`：少一个或多一个都阻挡，只有顺序不同则列提醒，不改结束码。
 
+投影本身可重跑：`node {skill 根}/scripts/project-storyboard.js --book {书} --chapter {N} [--write]` 只写章卡的 `sections.storyboard` 戳记与 `sections.cast`，不建立章卡；不加 `--write` 是试算，加了才落盘，同一份分镜重跑不会改动位元组。
+
 ## 五、镜头纪律（正文阶段）
 
 **镜头思维可以用，镜头术语不能写。**
