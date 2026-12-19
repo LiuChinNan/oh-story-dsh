@@ -72,6 +72,12 @@ Envelope 例外：`tracking-state`（`tracking/_tracking-state.json`）是外部
 
 哪個 `$defs` 由哪個 module 擁有，只由 `scripts/schema-modules.json` 決定；`pnpm check:modules` 檢查每個定義恰好一個 owner、模組圖沒有環（見第三節與 `docs/reference/schema-contexts.md`）。書內 kind 檔（例如 `world`、`character`、`sequence`、`snapshot`）在擁有它的 skill 的 `references/data/` 裡，只描述該文件的段落，並用 `$ref` 指向上面這些 module 與 core。跨 skill 共用的 kind 檔（`chapter-cuts`）登記在 `shared/manifest.json`，正本在 `shared/references/data/`，副本由 shared 分發。
 
+`shared/references/data/` 還有三份不屬於任何 module 的共用檔，同樣登記在 `shared/manifest.json`，副本由 `pnpm assets:check:shared` 驗證一致。前兩份只有片段、沒有 root；第三份是一份書內文件的正本。
+
+- `oh-story/knowledge/v1`（`shared/references/data/knowledge.schema.json`）：知識層的共用片段（`Knowledge.Fact`、`Knowledge.Belief`、`Knowledge.BeliefState`、`Knowledge.BeliefSource`、`Knowledge.Reveal`、`Knowledge.ReaderReveal`、`Knowledge.RevealAudience`），由 `tracking-fact` 與 `tracking-knowledge` 用 `$ref` 取用；該檔自己不是一份書內文件。
+- `oh-story/skill-io/v1`（`shared/references/data/skill-io.schema.json`）：所有 `<skill>-input`／`<skill>-output` 薄文件共用的封套片段（`InputCommon`、`OutputCommon`），各薄文件用 `allOf` 指向它；`schema_version`、`kind` 與 `required` 仍留在各薄文件的 top-level，工具才能逐檔看到 kind。
+- `oh-story/chapter-cuts/v1`（`shared/references/data/chapter-cuts.schema.json`）：切點表這份書內文件的正本，root 只有 `schema_version`、`kind`、`id`、`revision`、`cuts`，每一列的型別是該檔的 `ChapterCut`；副本登記給 story-bible、story-long-write、story-proposal 三個 skill。
+
 另有兩份由擁有該 kind 的 skill 分發的領域 schema：
 
 - `oh-story/tracking/v1`（`skills/story-proposal/references/data/tracking.schema.json`）：`Tracking.ForeshadowEntry`、`Tracking.TimelineEntry`。
