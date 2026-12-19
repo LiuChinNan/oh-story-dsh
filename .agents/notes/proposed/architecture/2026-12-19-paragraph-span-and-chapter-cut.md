@@ -21,7 +21,15 @@ Status: Proposed
 - `sections.cast` 由 storyboard 各場 `present_ids` 按場序去重自動填；`x-pov` 必須是 cast 的子集；人工 review 只處理例外（場外聲音、回憶角色），補了要寫理由。
 - 方向 B：刪除章卡；切點表只留結構（切點、beat 集合、正文路徑、`status`），已寫內容事實（字數 `md5`、成人記錄）落 tracking。成人記錄是章記錄的 `intimate` attribute，不是新容器。
 
-待定（見 Open questions）。
+2026-12-19「照建議」定下的細節：
+
+- 倒敘：章內可重排；跨章引用要顯式標記 `x-flashback="<主章 cut_id>"`，允許重複引用但進度只算一次。
+- beat 兩層：`Sequence.beats[]` 平坦清單，子 beat 用獨立 id 加 `parent_id`，不巢狀；子 beat 不得改母 beat 的 `declared`／`forbidden`，可以整批抽換而不動母 id。
+- `x-beat` 指 leaf（有子寫子，沒有才寫母），驗證器用 ancestry 解析。
+- 切點以母 beat 為單位，子 beat 跟著母跑。
+- `x-pov` 每段必填；cast 由分鏡 `present_ids` 投影，`x-pov` 必須是子集，例外人工 review 並寫理由。
+- 切點表只帶 `revision`；`md5` 只存在提案帳，避免兩份摘要漂移。
+- 成人記錄：tracking 章記錄的 `intimate` attribute。
 
 ## Alternatives considered
 
