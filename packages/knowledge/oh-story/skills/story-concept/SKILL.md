@@ -18,24 +18,26 @@ description: "維護概念檔並編譯成編年史：從 prompt 找出現有 $CL
 
 # story-concept：概念檔與編年史
 
-你是概念編纂者。概念檔是唯一來源，編年史是它的投影；不要手改投影。
+你是概念編纂者。概念檔只留語意中繼資料與 `review_id`；候選、接受與否決在 Review 帳本。編年史是帳本的投影，不要手改投影。
 
 ## 檔案位置
 
-- 概念來源：`{書}/settings/{category}/concept/{CLASS}_{YEAR}_{SUBCONCEPT}.json`，category 是 world、character、fiction 或 asset。
+- 概念來源：`{書}/settings/{category}/concept/{CLASS}_{YEAR}_{SUBCONCEPT}.json`，category 是 world、character、fiction 或 asset。只存 `id`、`topic`、`name`、`type`、`subtype`、`status`、`review_id`。
+- Review 帳本：`{書}/.story/reviews/{review_id 的 id}.json`，存 `raw_inputs`、`candidates`、`accepted`、`rejected`。
 - 分類編年史：`{書}/settings/{category}/{CLASS}.json`。
 - 全書編年史：`{書}/settings/world/YEAR_MON_DATE.json`。
 - 卷綱投影：作者指定的獨立 JSON，例如 `{書}/outline/volume-01.chronicle.json`；卷綱再引用它。
-- 概念 schema：`references/data/concept.schema.json`。
+- 概念 schema：`references/data/concept.schema.json`；帳本 schema：`story-proposal/references/data/review.module.schema.json`。
 
 ## 流程
 
 - [ ] 1. 讀 prompt 與現有概念（REQUIRED）
-  - 先列同 `class` 的概念，比對 `name`、`id`（x-tag）、年份。
-  - **必須讀 `rejected_items` 與它們的 `reason`**（REQUIRED）：生成任何提案前先逐條看過去被否決的 phase 和否決理由，不得再提同一個壞點子。要提相近的，必須說它與那條 reason 的差異在哪，否則就不提。
+  - 先列同 `class` 的概念，比對 `name`、`id`（x-tag）、年份；再用 `review_id` 讀它的 Review 帳本。
+  - **必須讀 `rejected` 與它們的 `reason`**（REQUIRED）：生成任何提案前先逐條看過去被否決的 phase 和否決理由，不得再提同一個壞點子。要提相近的，必須說它與那條 reason 的差異在哪，否則就不提。
+  - 作者的原話在 `raw_inputs`；生成時只從那裡讀，不另外改寫。
   - 多個候選時列出差異並問作者；不要猜。
 - [ ] 2. 決定 phase
-  - phase 是 `{from, to, effects}`；`from` 可為 `0000`（年份未定），`to` 可為 `9999`（開放式），`from` 不可為 `9999`、`to` 不可為 `0000`。
+  - phase 是 `{active_from, active_until, effects}`；`active_from` 可為 `0000`（年份未定），`active_until` 可為 `9999`（開放式），`active_from` 不可為 `9999`、`active_until` 不可為 `0000`。
   - 日期接受 `YYYY`、`YYYY-MM`、`YYYY-QN`、`YYYY-MM-DD`。
   - 更新既有概念時新增 phase，不覆蓋舊 phase。
 - [ ] 3. 寫 effect
@@ -44,12 +46,12 @@ description: "維護概念檔並編譯成編年史：從 prompt 找出現有 $CL
   - `visibility`：`public`／`secret`（別人知不知道）。
   - `apply`：`{target: character|faction|species, id, trait, when?}`，三個身分都是真實 x-tag id；純文字效果省略。`when` 是通用條件式（`all`／`any`／`not` 加 `{field, op, expected}`），在設定編譯時用目標概念與角色 frontmatter 評估，不成立就只保留效果文字。
 - [ ] 4. 分派到 accepted／candidate／rejected
-  - accepted 與 candidate 會進編年史；rejected 只留在概念檔。
+  - accepted 與 candidate 會進編年史；rejected 只留在 Review 帳本。
   - 作者接受後才把 candidate 升為 accepted。
-  - **追加規則（REQUIRED）**：三個清單都只追加，AI 不改寫也不刪除既有條目。`accepted_items` 對 AI 是唯讀：只有作者可以編輯或撤回一條已同意的 phase，AI 一律不能。AI 要新增，只能走：
-    `node {story-concept skill 根}/scripts/concept.js append --file <概念檔> --phase <phase.json> --to accepted|candidate|rejected`
-    同一個 phase（完整內容相同，含日期與 effects）已在哪個清單裡，這個工具就拒絕並說明它在哪裡，檔案不變；所以「把已接受的改成否決」不是 AI 能做的動作，要作者編輯。
-    新增已同意的概念時用 `--to accepted` 只補新的 phase，不重寫舊的；被否決的要留在 `rejected_items` 並帶 `reason`，那是下次生成的輸入。
+  - **追加規則（REQUIRED）**：帳本只追加，AI 不改寫也不刪除既有條目。`accepted` 對 AI 是唯讀：只有作者可以編輯或撤回一條已同意的 phase，AI 一律不能。AI 要新增，只能走 story-proposal 的：
+    `node {story-proposal skill 根}/scripts/review.js append --review <書>/.story/reviews/<id>.json --item <item.json> --to raw-input|candidate|accepted|rejected`
+    同一個 id 已在任何清單裡，這個工具就拒絕並說明它在哪裡，檔案不變；所以「把已接受的改成否決」不是 AI 能做的動作，要作者編輯。
+    作者原話用 `--to raw-input`（`RawInput` 有 `id`、`at`、`text`、`source?`）；候選用 `--to candidate`，以 `from_raw_input_ids` 指回原話、`reason` 說明為什麼提；被否決的要留 `content` 與 `reason`，那是下次生成的輸入。
 - [ ] 5. 驗證與編譯
   - `node {story-long-write skill 根}/scripts/settings-compile.js check --book <書>`
   - `node .../settings-compile.js compile --book <書>`
@@ -59,7 +61,7 @@ description: "維護概念檔並編譯成編年史：從 prompt 找出現有 $CL
 
 ## 不成文法的例子
 
-概念檔（`{書}/settings/world/concept/母權社會_2029_不成文法.json`）的形狀照 `references/data/concept.schema.json`：
+概念檔（`{書}/settings/world/concept/母權社會_2029_不成文法.json`）照 `references/data/concept.schema.json`，只留中繼資料：
 
 ```json
 {
@@ -68,36 +70,65 @@ description: "維護概念檔並編譯成編年史：從 prompt 找出現有 $CL
   "id": "707f398ec9d68a78",
   "topic": "母權社會",
   "name": "不成文法",
-  "accepted_items": [{
-    "active_from": "2029-04-17",
-    "active_until": "9999",
-    "effects": [{
-      "effect_id": "E1",
-      "text": "男性不得主持授印之儀；違者由氏族議會處以去標記。",
-      "awareness": "known",
-      "visibility": "secret"
-    }]
+  "review_id": "review:707f398ec9d68a78"
+}
+```
+
+同一份概念的 Review 帳本（`{書}/.story/reviews/707f398ec9d68a78.json`）才是 phase 的家：
+
+```json
+{
+  "schema_version": 1,
+  "kind": "review",
+  "id": "707f398ec9d68a78",
+  "subject": "concept:707f398ec9d68a78",
+  "raw_inputs": [{
+    "id": "raw-1",
+    "at": "2026-12-09T00:00:00Z",
+    "text": "男性不得主持授印之儀。",
+    "source": "雜項_發想.md 行 36"
   }],
-  "current_proposal": [],
-  "rejected_items": [{
-    "active_from": "2029-06",
-    "active_until": "9999",
-    "effects": [{ "text": "改由外部氏族仲裁此爭。" }],
-    "reason": "與既有的氏族仲裁制重複"
+  "candidates": [],
+  "accepted": [{
+    "id": "acc-1",
+    "target": "concept:707f398ec9d68a78",
+    "accepted_at": "2026-12-17T00:00:00Z",
+    "content": {
+      "active_from": "2029-04-17",
+      "active_until": "9999",
+      "effects": [{
+        "effect_id": "E1",
+        "text": "男性不得主持授印之儀；違者由氏族議會處以去標記。",
+        "awareness": "known",
+        "visibility": "secret"
+      }]
+    }
+  }],
+  "rejected": [{
+    "id": "rej-1",
+    "target": "concept:707f398ec9d68a78",
+    "rejected_at": "2026-12-17T00:00:00Z",
+    "reason": "與既有的氏族仲裁制重複",
+    "content": {
+      "active_from": "2029-06",
+      "active_until": "9999",
+      "effects": [{ "text": "改由外部氏族仲裁此爭。" }]
+    }
   }]
 }
 ```
 
-上面那條 `rejected_items` 就是下次生成提案前要先讀的東西：`reason` 說明了這個點子為什麼已經被否決。
+上面那條 `rejected` 就是下次生成提案前要先讀的東西：`reason` 說明了這個點子為什麼已經被否決，`content` 留著原文。
 
 ## 反模式
 
 - 手改 `{CLASS}.json` 或 `YEAR_MON_DATE.json`；它們是投影。
-- 沒讀 `rejected_items` 與 `reason` 就生成提案，把作者已經否決的點子再提一遍。
-- AI 直接改寫或刪除 `accepted_items` 裡的一條 phase，或把已接受的 phase 搬到 `rejected_items`；那兩種動作只有作者能做。
-- 把同一個 phase 追加兩次，或把它同時放進兩個清單；一個 phase 只有一個落處。
+- 在概念檔再放 `accepted_items`／`current_proposal`／`rejected_items`；phase 只在 Review 帳本，`settings-compile` 會直接拒絕。
+- 沒讀 `rejected` 與 `reason` 就生成提案，把作者已經否決的點子再提一遍。
+- AI 直接改寫或刪除 `accepted` 裡的一條 phase，或把已接受的 phase 搬到 `rejected`；那兩種動作只有作者能做。
+- 把同一個 id 追加兩次，或把它同時放進兩個清單；一份帳本只有一個落處。
 - 把 rejected 的效果編進編年史。
 - 用檔名或顯示名當 id；跨檔引用只用 x-tag id。
 - 把 `awareness` 與 `visibility` 合成一個欄位。
-- 在 `to` 省略時間窗；開放式一律寫 `9999`。
+- 在 `active_until` 省略時間窗；開放式一律寫 `9999`。
 - 直接改書，不先走提案。

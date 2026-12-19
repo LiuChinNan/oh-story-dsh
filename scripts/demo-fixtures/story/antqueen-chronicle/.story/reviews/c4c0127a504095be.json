@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "kind": "review",
+  "id": "c4c0127a504095be",
+  "subject": "concept:c4c0127a504095be",
+  "raw_inputs": [
+    {
+      "id": "raw-1",
+      "at": "2026-11-30T03:37:32Z",
+      "text": "v1 <x-tag id=\"c5a3ba119aea1de1\" type=\"name\" subtype=\"placeholder\">失勢的 G 階母主</x-tag>：她要的是重新爬回去，所以她會出賣任何人。（出處：雜項_發想_20261130-033732.md 十五節，行 197）",
+      "source": "雜項_發想_20261130-033732.md 十五節，行 197"
+    },
+    {
+      "id": "raw-2",
+      "at": "2026-11-30T03:37:32Z",
+      "text": "v1 分家的女<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>：她要的是被承認，不是被安排，所以白山氏、江戸氏、赤城氏三源流為她分裂。（出處：雜項_發想_20261130-033732.md 十五節，行 198）",
+      "source": "雜項_發想_20261130-033732.md 十五節，行 198"
+    },
+    {
+      "id": "raw-3",
+      "at": "2026-11-30T03:37:32Z",
+      "text": "v1 <x-tag id=\"05a7ca5ccd05ac77\" type=\"name\" subtype=\"placeholder\">男性法律學者（備位）</x-tag>：<x-tag id=\"7da857e033ba652d\" type=\"term\" subtype=\"institution\">借權之制</x-tag>法律戰與繼承戰可用。（出處：雜項_發想_20261130-033732.md 十五節，行 199）",
+      "source": "雜項_發想_20261130-033732.md 十五節，行 199"
+    },
+    {
+      "id": "raw-4",
+      "at": "2026-11-30T03:37:32Z",
+      "text": "v1 <x-tag id=\"5f72cf85b48437c5\" type=\"name\" subtype=\"placeholder\">男性企業家</x-tag>：他要的是影響力，不是權力，所以他活得比多數男人好。（出處：雜項_發想_20261130-033732.md 十五節，行 200）",
+      "source": "雜項_發想_20261130-033732.md 十五節，行 200"
+    },
+    {
+      "id": "raw-5",
+      "at": "2026-12-09T00:00:00Z",
+      "text": "不行，四個是同一個概念。就是要借  D&D 的黑暗精靈女性氏族的運作方式。（2026-12-09）",
+      "source": "概念檔「發想原文」節作者註（2026-12-09）"
+    }
+  ],
+  "candidates": [],
+  "accepted": [
+    {
+      "id": "acc-1",
+      "target": "concept:c4c0127a504095be",
+      "accepted_at": "2026-12-17T00:00:00Z",
+      "content": {
+        "active_from": "2034",
+        "active_until": "2038",
+        "effects": [
+          {
+            "text": "氏族取代公司與政府。"
+          },
+          {
+            "effect_id": "E1",
+            "text": "<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>位階受先天<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>適性、<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>規模與效忠品質三要素影響；G 階須同時具備先天適性與家臣團支持，不能靠血統繼承。[KNOWN]"
+          },
+          {
+            "effect_id": "E2",
+            "text": "家臣團倒戈可使政治力量立即衰退，身體位階不會立即改變；正式降階要等年末的<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>。[KNOWN]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "acc-2",
+      "target": "concept:c4c0127a504095be",
+      "accepted_at": "2026-12-17T00:00:00Z",
+      "content": {
+        "active_from": "2039",
+        "active_until": "9999",
+        "effects": [
+          {
+            "text": "女權氏族社會完成；貞操觀逆轉；乳汁成為階級憑證。"
+          },
+          {
+            "text": "男性不能行<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>，因此不能建立女性<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>體系；此規則不可被主角的神聖身分打破。"
+          }
+        ]
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "id": "rej-1",
+      "target": "concept:c4c0127a504095be",
+      "rejected_at": "2026-12-17T00:00:00Z",
+      "reason": "不行，四個是同一個概念。就是要借  D&D 的黑暗精靈女性氏族的運作方式。（2026-12-09）",
+      "content": {
+        "active_from": "0000",
+        "active_until": "9999",
+        "effects": [
+          {
+            "text": "v1 <x-tag id=\"c5a3ba119aea1de1\" type=\"name\" subtype=\"placeholder\">失勢的 G 階母主</x-tag>：她要的是重新爬回去，所以她會出賣任何人。（出處：雜項_發想_20261130-033732.md 十五節，行 197）"
+          },
+          {
+            "text": "v1 分家的女<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>：她要的是被承認，不是被安排，所以白山氏、江戸氏、赤城氏三源流為她分裂。（出處：雜項_發想_20261130-033732.md 十五節，行 198）"
+          },
+          {
+            "text": "v1 <x-tag id=\"05a7ca5ccd05ac77\" type=\"name\" subtype=\"placeholder\">男性法律學者（備位）</x-tag>：<x-tag id=\"7da857e033ba652d\" type=\"term\" subtype=\"institution\">借權之制</x-tag>法律戰與繼承戰可用。（出處：雜項_發想_20261130-033732.md 十五節，行 199）"
+          },
+          {
+            "text": "v1 <x-tag id=\"5f72cf85b48437c5\" type=\"name\" subtype=\"placeholder\">男性企業家</x-tag>：他要的是影響力，不是權力，所以他活得比多數男人好。（出處：雜項_發想_20261130-033732.md 十五節，行 200）"
+          }
+        ]
+      }
+    }
+  ]
+}

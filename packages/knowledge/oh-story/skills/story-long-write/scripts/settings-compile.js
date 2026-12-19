@@ -6,9 +6,10 @@
  * A concept file is the source of truth:
  *   {book}/settings/{category}/concept/{CLASS}_{YEAR}_{SUBCONCEPT}.json
  *
- * Each concept has accepted_items, current_proposal and rejected_items phases. Compile
- * reads accepted_items + current_proposal only, flattens every effect, sorts by story date then
- * input order, and writes one class chronicle per CLASS:
+ * Each concept points at a Review ledger (review_id). The ledger holds raw_inputs,
+ * candidates, accepted and rejected entries; compile projects accepted + candidate
+ * entries, flattens every effect, sorts by story date then input order, and writes
+ * one class chronicle per CLASS:
  *   {book}/settings/world/{CLASS}.json
  * It also writes the full chronicle:
  *   {book}/settings/world/YEAR_MON_DATE.json
@@ -18,11 +19,13 @@
  *
  * Concept document:
  *   { schema_version, kind: "concept", id, topic, name, type?, subtype?, status?,
- *     user_prompts?: [string], accepted_items: [Phase], current_proposal: [Phase],
- *     rejected_items: [Phase] }
- * Legacy names (source_refs, accepted, candidate, rejected) are read, never written.
+ *     review_id: "review:<id>" }
+ * The three phase groups are not stored in the concept file: they are projected
+ * from the Review ledger at .story/reviews/<id>.json (raw_inputs, candidates,
+ * accepted, rejected). The ledger is the decision source; the concept file keeps
+ * metadata only. A concept file that still carries phase lists is refused.
  * Phase:
- *   { from, to, effects: [Effect] }
+ *   { active_from, active_until, effects: [Effect] }
  * Effect:
  *   { effect_id?, text, awareness?, visibility?, apply?: { target_kind, target_id, trait } }
  *
@@ -217,7 +220,57 @@ function parsePhase(raw, label) {
   };
 }
 
-function parseConcept(raw, file) {
+/**
+ * Read the Review ledger a concept points at. Path: .story/reviews/<id>.json.
+ * The ledger is the decision source; the concept file keeps only metadata.
+ */
+function readConceptReview(book, concept, file) {
+  const ref = concept.review_id;
+  if (typeof ref !== 'string' || !ref.startsWith('review:')) {
+    throw new SettingsCompileError(file + ' review_id 必須是 review:<id>：' + String(ref));
+  }
+  const ledgerId = ref.slice('review:'.length);
+  if (!ledgerId) throw new SettingsCompileError(file + ' review_id 缺少帳本 id');
+  const dir = layoutLib.resolveBookLayout(book).dir('story.reviews');
+  const ledgerFile = path.join(dir, ledgerId + '.json');
+  if (!fs.existsSync(ledgerFile)) throw new SettingsCompileError(file + ' 指向的 Review 帳本不存在：' + ledgerFile);
+  const ledger = fsSafe.readJsonFile(ledgerFile, 'review 帳本', { ErrorClass: SettingsCompileError });
+  if (!isObject(ledger) || ledger.kind !== 'review' || ledger.schema_version !== 1) {
+    throw new SettingsCompileError(file + ' 的 Review 帳本格式不正確：' + ledgerFile);
+  }
+  if (ledger.id !== ledgerId) {
+    throw new SettingsCompileError(file + ' 的 Review 帳本 id 不符：' + ledger.id + ' != ' + ledgerId);
+  }
+  if (ledger.subject !== 'concept:' + concept.id) {
+    throw new SettingsCompileError(file + ' 的 Review 帳本 subject 必須是 concept:' + concept.id + '：' + String(ledger.subject));
+  }
+  return ledger;
+}
+
+/** Project the Review ledger into the three phase groups compile understands. */
+function phasesFromReview(ledger, file) {
+  const groups = { accepted: 'accepted', candidate: 'candidates', rejected: 'rejected' };
+  const phases = {};
+  const seen = new Map();
+  for (const [key, list] of Object.entries(groups)) {
+    const entries = ledger[list];
+    if (!Array.isArray(entries)) throw new SettingsCompileError(file + ' 的 Review 帳本缺少 ' + list + ' 陣列');
+    phases[key] = entries.map((entry, index) => {
+      const label = file + ' review.' + list + '[' + index + ']';
+      if (!isObject(entry)) throw new SettingsCompileError(label + ' 必須是物件');
+      if (typeof entry.id !== 'string' || !entry.id) throw new SettingsCompileError(label + ' 缺少 id');
+      if (seen.has(entry.id)) {
+        throw new SettingsCompileError(file + ' 的 Review 帳本 id 重複：' + entry.id + ' 同時在 ' + seen.get(entry.id) + ' 與 ' + list);
+      }
+      seen.set(entry.id, list);
+      if (entry.content === undefined) throw new SettingsCompileError(label + ' 缺少 content');
+      return parsePhase(entry.content, label + '.content');
+    });
+  }
+  return phases;
+}
+
+function parseConcept(raw, file, book) {
   if (!isObject(raw)) throw new SettingsCompileError(file + ' 必須是 JSON 物件');
   if (raw.schema_version !== 1) throw new SettingsCompileError(file + ' schema_version 必須是 1');
   if (raw.kind !== 'concept') throw new SettingsCompileError(file + ' kind 必須是 concept');
@@ -225,22 +278,13 @@ function parseConcept(raw, file) {
   const conceptTopic = requireText(raw.topic, file + ' topic');
   if (!CLASS_RE.test(conceptTopic)) throw new SettingsCompileError(file + ' topic 不可含路徑分隔符');
   const name = requireText(raw.name, file + ' name');
-  const phases = {};
-  // 新名優先；舊書的 accepted／candidate／rejected／source_refs 只讀相容。
-  const groups = { accepted: 'accepted_items', candidate: 'current_proposal', rejected: 'rejected_items' };
-  for (const [key, name] of Object.entries(groups)) {
-    const value = raw[name] ?? raw[key];
-    if (!Array.isArray(value)) throw new SettingsCompileError(file + ' 缺少 ' + name + ' 陣列');
-    phases[key] = value.map((phase, index) => parsePhase(phase, file + ' ' + name + '[' + index + ']'));
-  }
-  let sourceRefs;
-  const prompts = raw.user_prompts ?? raw.source_refs;
-  if (prompts !== undefined) {
-    if (!Array.isArray(prompts) || prompts.some((ref) => typeof ref !== 'string' || !ref.trim())) {
-      throw new SettingsCompileError(file + ' user_prompts 必須是非空字串的陣列');
+  for (const legacy of ['accepted_items', 'current_proposal', 'rejected_items', 'accepted', 'candidate', 'rejected']) {
+    if (raw[legacy] !== undefined) {
+      throw new SettingsCompileError(file + ' 仍有 ' + legacy + '：概念檔只留中繼資料，phase 移到 Review 帳本');
     }
-    sourceRefs = [...prompts];
   }
+  const ledger = readConceptReview(book, raw, file);
+  const phases = phasesFromReview(ledger, file);
   return {
     file,
     schema_version: 1,
@@ -251,7 +295,6 @@ function parseConcept(raw, file) {
     type: raw.type,
     subtype: raw.subtype,
     status: raw.status,
-    source_refs: sourceRefs,
     accepted: phases.accepted,
     candidate: phases.candidate,
     rejected: phases.rejected,
@@ -275,7 +318,7 @@ function readConcepts(book, category) {
     } catch (error) {
       throw new SettingsCompileError(error.message);
     }
-    concepts.push(parseConcept(raw, name));
+    concepts.push(parseConcept(raw, name, book));
   }
   return { dir, concepts };
 }

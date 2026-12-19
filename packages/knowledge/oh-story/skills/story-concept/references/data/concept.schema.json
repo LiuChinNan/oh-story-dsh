@@ -11,9 +11,7 @@
     "id",
     "topic",
     "name",
-    "accepted_items",
-    "current_proposal",
-    "rejected_items"
+    "review_id"
   ],
   "properties": {
     "schema_version": {
@@ -48,58 +46,10 @@
       "minLength": 1,
       "description": "概念子類型，例如 institution、ritual。"
     },
-    "user_prompts": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "minLength": 1
-      },
-      "description": "來源發想檔與定位，例如檔名加行號。"
-    },
-    "raw_inputs": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "source",
-          "text"
-        ],
-        "properties": {
-          "source": {
-            "type": "string",
-            "minLength": 1,
-            "description": "來源發想檔與定位，例如檔名加行號。"
-          },
-          "text": {
-            "type": "string",
-            "minLength": 1,
-            "description": "作者原話，逐字保留，不改寫。"
-          }
-        }
-      },
-      "description": "作者的原話，逐條保留；user_prompts 記來源指標，這裡記內容。"
-    },
-    "accepted_items": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/Concept.Phase"
-      },
-      "description": "已接受、會進編年史的 phase。"
-    },
-    "rejected_items": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/Concept.Phase"
-      },
-      "description": "已否決的 phase；只留在概念檔，不進編年史。"
-    },
-    "current_proposal": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/Concept.Phase"
-      },
-      "description": "候選、也會進編年史但標為候選的 phase。"
+    "review_id": {
+      "type": "string",
+      "pattern": "^review:[^\\s/\\\\]+$",
+      "description": "這個概念的 Review 帳本：review:<帳本 id>，帳本在 .story/reviews/<id>.json。phase 只在帳本裡，概念檔不另存。"
     },
     "status": {
       "enum": [
@@ -150,7 +100,7 @@
         "reason": {
           "type": "string",
           "minLength": 1,
-          "description": "被否決的理由，只在 rejected_items 使用。"
+          "description": "被否決的理由，只在 Review 的 rejected 條目使用。"
         }
       }
     },

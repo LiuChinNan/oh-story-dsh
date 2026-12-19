@@ -4,16 +4,16 @@
 
 ## 檔案來源
 
-- `settings/world/concept/母權社會_0000_氏族制度.json`：概念檔（`kind: concept`，x-tag id `c4c0127a504095be`），內容取自實際書目錄 `github.work.novel.antqueen_2029/wiki-root/raw/蟻后的前夜/設定/world/concept/母權社會_0000_氏族制度.json`（V1，2026-12-09，status draft），時間窗取自同目錄 `world/總綱.md`（V8）的第八節「社會制度三段」與第十一節「時間軸錨點」。
+- `settings/world/concept/母權社會_0000_氏族制度.json`：概念檔（`kind: concept`，x-tag id `c4c0127a504095be`）只留語意中繼資料與 `review_id`；`accepted`／`candidate`／`rejected` 三個 phase 群在 `.story/reviews/c4c0127a504095be.json`（`Review.Document`）。內容取自實際書目錄 `github.work.novel.antqueen_2029/wiki-root/raw/蟻后的前夜/設定/world/concept/母權社會_0000_氏族制度.json`（V1，2026-12-09，status draft），時間窗取自同目錄 `world/總綱.md`（V8）的第八節「社會制度三段」與第十一節「時間軸錨點」。
 
 裁剪與轉換規則（所有被引用的原話含 x-tag 標記一律逐字保留，不改寫）：
 
-- `raw_inputs`／`user_prompts`：原檔「發想原文」節的五行（四條 v1 角色構想加作者否決註）逐字保留，來源指標放 `user_prompts`。
-- `accepted_items`：原檔沒有 phase（「生效時間：未定」），fixture 依總綱 §八 的權威分期把「效果 Reviewed／Suggested」內容排入兩個已接受時間窗：
+- `raw_inputs`：原檔「發想原文」節的五行（四條 v1 角色構想加作者否決註）逐字保留在 Review 帳本的 `raw_inputs`，`source` 記來源指標，`at` 取自來源檔名或註記日期。
+- `accepted`：原檔沒有 phase（「生效時間：未定」），fixture 依總綱 §八 的權威分期把「效果 Reviewed／Suggested」內容排入兩個已接受時間窗：
   - 2034–2038（後五年）：總綱逐字片段「氏族取代公司與政府。」，加原檔 `效果 Suggested` 的 E1、E2 兩條（「E1」「E2」標籤移入 `effect_id`，正文逐字保留，含 `[KNOWN]` 標記）。
   - 2039–9999（元年起，開放式）：總綱逐字片段「女權氏族社會完成；貞操觀逆轉；乳汁成為階級憑證。」，加總綱 §九 禁令九逐字片段（男性不能行授印之儀，因此不能建立女性家臣團體系）。
-- `rejected_items`：保留一條 phase（0000–9999），四條 effect 就是上面四條 v1 角色構想的逐字原文，`reason` 逐字引用作者否決語「不行，四個是同一個概念。就是要借  D&D 的黑暗精靈女性氏族的運作方式。（2026-12-09）」。
-- `current_proposal`：留空。原檔的「生效/失效」未定欄與「x-tag tags line」產生節未保留（概念契約以 phase 表達時間窗）。
+- `rejected`：保留一條 phase（0000–9999），四條 effect 就是上面四條 v1 角色構想的逐字原文，條目的 `reason` 逐字引用作者否決語「不行，四個是同一個概念。就是要借  D&D 的黑暗精靈女性氏族的運作方式。（2026-12-09）」。
+- `candidates`：留空。原檔的「生效/失效」未定欄與「x-tag tags line」產生節未保留（概念契約以 phase 表達時間窗）。
 
 ## 腳本產生（不手改）的檔案
 
@@ -21,7 +21,7 @@
 - `settings/world/YEAR_MON_DATE.json`：全書編年史（`kind: chronicle`，固定檔名），混合同書所有概念的條目；本 fixture 只有母權社會一個概念，故內容與分類檔的 entries 相同。
 - `settings/world/projection.json`：卷綱投影（`kind: chronicle-projection`，`range: 2034–2039`），是給卷綱引用的獨立 JSON；本 fixture 全部 5 條都落在範圍內。
 
-本範例證成：已接受 phase 會展平進編年史（5 條 entries），rejected phase 只留在概念檔、不進編年史；投影按時間窗重疊過濾。
+本範例證成：已接受 phase 會展平進編年史（5 條 entries），rejected phase 只留在 Review 帳本、不進編年史；投影按時間窗重疊過濾。
 
 ## 如何驗證
 
@@ -34,7 +34,7 @@ node <repo>/packages/knowledge/oh-story/skills/story-long-write/scripts/settings
 
 第一條應輸出 `compiled 1 class file(s), 5 entries -> .../settings/world/YEAR_MON_DATE.json`；第二條的範圍 2034–2039 覆蓋兩個已接受 phase，應輸出 `projected 5 entries -> .../settings/world/projection.json`。兩條都 exit 0，冪等重跑結果不變。
 
-再用 `json-schema.js` 驗證（概念檔對 `story-concept/references/data/concept.schema.json`；分類編年史的 entries 對 `chronicle.schema.json` 的 `$defs Chronicle.Entry`，文件級對 `topic-chronicle.schema.json`；全書編年史對 `chronicle.schema.json`；投影對 `chronicle-projection.schema.json`；core 以 `oh-story/core/v1`、chronicle 以 `oh-story/chronicle/v1` 作為外部 `$ref`）：
+再用 `json-schema.js` 驗證（概念檔對 `story-concept/references/data/concept.schema.json`；Review 帳本對 `review.module.schema.json` 的 `$defs Review.Document`；分類編年史的 entries 對 `chronicle.schema.json` 的 `$defs Chronicle.Entry`，文件級對 `topic-chronicle.schema.json`；全書編年史對 `chronicle.schema.json`；投影對 `chronicle-projection.schema.json`；core 以 `oh-story/core/v1`、chronicle 以 `oh-story/chronicle/v1` 作為外部 `$ref`）：
 
 ```sh
 node -e '

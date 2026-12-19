@@ -18,10 +18,7 @@
  * untouched, byte for byte. `create` refuses an existing file instead of overwriting
  * it; `list` only reads and never writes anything back.
  *
- * `list` prints the ledger through the shared Decision view (`decision.js`) — the
- * same six-field shape `concept.js list` prints for a concept file. Both tools
- * answer「這一筆准了、否了、還是還沒表態」in one vocabulary, so the two ledgers
- * can be read together and compared entry by entry.
+ * `list` prints the ledger through the shared Decision view (`decision.js`).
  *
  * CLI:
  *   node review.js create --review <ledger.json> --id <slug> --subject <ref> [--json]

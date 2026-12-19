@@ -32,12 +32,14 @@ function writeText(book, relative, text) {
 }
 
 function concept(over = {}) {
+  const id = over.id ?? "0123456789abcdef";
   return {
     schema_version: 1,
     kind: "concept",
-    id: "0123456789abcdef",
+    id,
     topic: "母權社會",
     name: "氏族制度",
+    review_id: "review:" + id,
     accepted_items: [{
       active_from: "2029-04-17",
       active_until: "9999",
@@ -50,21 +52,57 @@ function concept(over = {}) {
       }],
     }],
     current_proposal: [{ active_from: "2029-05", active_until: "2029-06", effects: [{ text: "候選效果" }] }],
-    rejected_items: [{ active_from: "2029-01", active_until: "2029-02", effects: [{ text: "不要這個" }] }],
+    rejected_items: [{ active_from: "2029-01", active_until: "2029-02", effects: [{ text: "不要這個" }], reason: "與既有設定重複" }],
     ...over,
   };
 }
 
+/** The Review ledger for one concept: the phases are the decision source, not the concept file. */
+function ledgerOf(document) {
+  const id = document.review_id.slice("review:".length);
+  const target = "concept:" + document.id;
+  const at = "2026-12-20T00:00:00Z";
+  const phase = (entry) => {
+    const { reason, ...content } = entry;
+    return content;
+  };
+  return {
+    schema_version: 1,
+    kind: "review",
+    id,
+    subject: target,
+    raw_inputs: [],
+    candidates: document.current_proposal.map((entry, index) => ({
+      id: "cand-" + index, target, created_at: at, source: null, content: phase(entry),
+    })),
+    accepted: document.accepted_items.map((entry, index) => ({
+      id: "acc-" + index, target, accepted_at: at, content: phase(entry),
+    })),
+    rejected: document.rejected_items.map((entry, index) => ({
+      id: "rej-" + index, target, rejected_at: at, reason: entry.reason ?? "不要", content: phase(entry),
+    })),
+  };
+}
+
+/** Write the concept metadata and its Review ledger; the concept file never holds phases. */
+function seedConcept(book, relative, over = {}) {
+  const document = concept(over);
+  const { accepted_items, current_proposal, rejected_items, ...metadata } = document;
+  writeJson(book, relative, metadata);
+  writeJson(book, ".story/reviews/" + metadata.review_id.slice("review:".length) + ".json", ledgerOf(document));
+  return document;
+}
+
 function seed(book) {
-  writeJson(book, "settings/world/concept/母權社會_0000_氏族制度.json", concept());
-  writeJson(book, "settings/world/concept/蟻后教_0000_赤備眾.json", concept({
+  seedConcept(book, "settings/world/concept/母權社會_0000_氏族制度.json");
+  seedConcept(book, "settings/world/concept/蟻后教_0000_赤備眾.json", {
     id: "fedcba9876543210",
     topic: "蟻后教",
     name: "赤備眾",
     accepted_items: [{ active_from: "2029-04-01", active_until: "2029-12-31", effects: [{ text: "赤備眾成立。" }] }],
     current_proposal: [],
     rejected_items: [],
-  }));
+  });
 }
 
 describe("settings-compile dates", () => {
@@ -103,24 +141,20 @@ describe("settings-compile compile", () => {
     assert.equal(existsSync(join(book, ".story/settings-log")), false);
   }));
 
-  it("reads a legacy concept that still uses the old field names", () => withBook((book) => {
+  it("refuses a concept file that still carries phase lists", () => withBook((book) => {
     writeJson(book, "settings/world/concept/母權社會_0000_氏族制度.json", {
       schema_version: 1, kind: "concept", id: "0123456789abcdef", topic: "母權社會", name: "氏族制度",
-      source_refs: ["舊稿"],
-      accepted: [{ active_from: "2029-04-17", active_until: "9999", effects: [{ text: "舊名效果" }] }],
-      candidate: [], rejected: [],
+      review_id: "review:0123456789abcdef",
+      accepted_items: [{ active_from: "2029-04-17", active_until: "9999", effects: [{ text: "舊位置的效果" }] }],
     });
-    const result = compile.compile(book);
-    assert.equal(result.entries, 1);
-    const social = JSON.parse(readFileSync(join(book, "settings/world/母權社會.json"), "utf8"));
-    assert.equal(social.entries[0].text, "舊名效果");
+    assert.throws(() => compile.compile(book), /只留中繼資料/);
   }));
 
   it("applies an effect only when its condition holds", () => withBook((book) => {
     const source = "0123456789abcdef";
     const target = "fedcba9876543210";
     const trait = "0011223344556677";
-    writeJson(book, "settings/world/concept/事件_0000_條件效果.json", concept({
+    seedConcept(book, "settings/world/concept/事件_0000_條件效果.json", {
       id: source,
       topic: "事件",
       name: "條件效果",
@@ -139,15 +173,15 @@ describe("settings-compile compile", () => {
       }],
       current_proposal: [],
       rejected_items: [],
-    }));
-    writeJson(book, "settings/world/concept/角色_0000_林晚.json", concept({
+    });
+    seedConcept(book, "settings/world/concept/角色_0000_林晚.json", {
       id: target,
       topic: "角色",
       name: "林晚",
       accepted_items: [],
       current_proposal: [],
       rejected_items: [],
-    }));
+    });
     writeText(book, "settings/characters/林晚.md", "---\nname: 林晚\ngender: female\nage: 21\n---\n");
     compile.compile(book);
     const read = () => JSON.parse(readFileSync(join(book, "settings/world/YEAR_MON_DATE.json"), "utf8"))
@@ -164,7 +198,7 @@ describe("settings-compile compile", () => {
   }));
 
   it("rejects an unknown fact in an apply condition", () => withBook((book) => {
-    writeJson(book, "settings/world/concept/事件_0000_條件效果.json", concept({
+    seedConcept(book, "settings/world/concept/事件_0000_條件效果.json", {
       accepted_items: [{
         active_from: "2029-04-01",
         active_until: "9999",
@@ -172,15 +206,15 @@ describe("settings-compile compile", () => {
       }],
       current_proposal: [],
       rejected_items: [],
-    }));
-    writeJson(book, "settings/world/concept/角色_0000_林晚.json", concept({
+    });
+    seedConcept(book, "settings/world/concept/角色_0000_林晚.json", {
       id: "fedcba9876543210",
       topic: "角色",
       name: "林晚",
       accepted_items: [],
       current_proposal: [],
       rejected_items: [],
-    }));
+    });
     const report = compile.check(book);
     assert.ok(report.errors.some((line) => /未知 fact height/.test(line)));
   }));
@@ -215,9 +249,9 @@ describe("settings-compile check", () => {
   it("flags stale output", () => withBook((book) => {
     seed(book);
     compile.compile(book);
-    writeJson(book, "settings/world/concept/母權社會_0000_氏族制度.json", concept({
+    seedConcept(book, "settings/world/concept/母權社會_0000_氏族制度.json", {
       accepted_items: [{ active_from: "2029-07", active_until: "9999", effects: [{ text: "改過的效果" }] }],
-    }));
+    });
     const report = compile.check(book);
     assert.equal(report.ok, false);
     assert.ok(report.errors.some((line) => /與磁碟不一致/.test(line)));
@@ -225,21 +259,21 @@ describe("settings-compile check", () => {
 
   it("flags a duplicate x-tag id and a dangling apply id", () => withBook((book) => {
     seed(book);
-    writeJson(book, "settings/world/concept/重複_0000_同名.json", concept({ id: "fedcba9876543210" }));
+    seedConcept(book, "settings/world/concept/重複_0000_同名.json", { id: "fedcba9876543210" });
     const report = compile.check(book);
     assert.ok(report.errors.some((line) => /x-tag id 重複/.test(line)));
   }));
 
   it("flags an apply id that no concept defines", () => withBook((book) => {
-    writeJson(book, "settings/world/concept/母權社會_0000_氏族制度.json", concept());
+    seedConcept(book, "settings/world/concept/母權社會_0000_氏族制度.json");
     const report = compile.check(book);
     assert.ok(report.errors.some((line) => /apply\.target_id 找不到/.test(line)));
   }));
 
   it("rejects a phase whose from is later than to", () => withBook((book) => {
-    writeJson(book, "settings/world/concept/壞_0000_範圍.json", concept({
+    seedConcept(book, "settings/world/concept/壞_0000_範圍.json", {
       accepted_items: [{ active_from: "2029-12", active_until: "2029-01", effects: [{ text: "反向" }] }],
-    }));
+    });
     assert.throws(() => compile.check(book), /active_from 晚於 active_until/);
   }));
 });

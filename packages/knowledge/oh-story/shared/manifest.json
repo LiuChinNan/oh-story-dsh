@@ -223,8 +223,7 @@
     {
       "file": "scripts/decision.js",
       "consumers": [
-        "story-proposal",
-        "story-concept"
+        "story-proposal"
       ]
     },
     {
@@ -232,8 +231,7 @@
       "consumers": [
         "story-long-write",
         "story-proposal",
-        "story-bible",
-        "story-concept"
+        "story-bible"
       ]
     },
     {
@@ -241,8 +239,7 @@
       "consumers": [
         "story-bible",
         "story-long-write",
-        "story-proposal",
-        "story-concept"
+        "story-proposal"
       ]
     },
     {
