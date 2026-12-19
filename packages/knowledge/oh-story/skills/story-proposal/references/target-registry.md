@@ -135,8 +135,8 @@ Item：`pending`、`accepted`、`rejected`。
 - `character`：`identity`、`dramaturgy`、`psyche`、`voice`、`relations`、`notes`、`body`、`sexual`、`outfit`、`init`、`review_id`。
 - `faction`：`logline`、`identity`、`goals`、`norms`、`stance`、`hierarchy`、`succession`、`claims`、`notes`、`review_id`。
 - `world`：`logline`、`laws`、`cost`、`dramatic_role`、`notes`、`mechanics`、`norms`、`legality`、`institutions`、`places`、`review_id`。
-- `visual-setting`：`characters`、`costumes`、`places`、`props`、`voices`、`locks`、`notes`。
-- `image-prompt-set`：`entries`、`style`、`notes`。
+- `visual-setting`：`characters`、`costumes`、`places`、`props`、`voices`、`locks`、`notes`、`review_id`。
+- `image-prompt-set`：`entries`、`style`、`notes`、`review_id`。
 - `book-outline`：`summary`、`volumes`、`threads`、`notes`、`rhythm`、`lines`、`title`。
 - `volume-outline`：`chapter_range`、`intent`、`emotional_arc`、`chapter_list`、`event_plan`、`event_slots`、`promises`、`word_target`、`progress`、`key_points`、`payoff_cycles`、`chapter_pressure`、`foreshadow_payoffs`、`next_volume_plan`、`balance`、`character_arcs`、`arc_directions`、`notes`、`sequence_ids`。
 - `scene-plan`：`scenes`、`reveal_order`、`sound`、`notes`、`review_id`。

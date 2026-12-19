@@ -16,7 +16,7 @@ const { BibleError, UsageError, isFile, isObject, requireBook } = require('./bib
 const { SCHEMA_REFS } = require('./bible-schema.js');
 const { firstLine } = require('./bible-index.js');
 
-const REVIEW_LINKED_KINDS = ['character', 'world', 'faction', 'premise', 'synopsis', 'prose-style'];
+const REVIEW_LINKED_KINDS = ['character', 'world', 'faction', 'premise', 'synopsis', 'prose-style', 'visual-setting', 'image-prompt-set'];
 const MIGRATION_MAP = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'migration-map.json'), 'utf8'));
 const SECTION_ALIASES = Object.fromEntries(Object.entries(MIGRATION_MAP.settings ?? {}).map(([kind, spec]) => {
   const aliases = {};

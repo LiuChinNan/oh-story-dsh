@@ -28,6 +28,8 @@ const faction = read("packages/knowledge/oh-story/skills/story-proposal/referenc
 const premise = read("packages/knowledge/oh-story/skills/story-proposal/references/data/premise.schema.json");
 const synopsis = read("packages/knowledge/oh-story/skills/story-proposal/references/data/synopsis.schema.json");
 const proseStyle = read("packages/knowledge/oh-story/skills/story-proposal/references/data/prose-style.schema.json");
+const visualSetting = read("packages/knowledge/oh-story/skills/story-proposal/references/data/visual-setting.schema.json");
+const imagePromptSet = read("packages/knowledge/oh-story/skills/story-proposal/references/data/image-prompt-set.schema.json");
 const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
 
 const reviewModule = refs["oh-story/module/review/v1"];
@@ -96,6 +98,8 @@ const FACTION_DOC = () => ({
 const PREMISE_DOC = () => ({ schema_version: 1, kind: "premise", id: "1111111111111111", sections: { notes: { text: "備註。" } } });
 const SYNOPSIS_DOC = () => ({ schema_version: 1, kind: "synopsis", id: "2222222222222222", sections: { notes: { text: "備註。" } } });
 const PROSE_STYLE_DOC = () => ({ schema_version: 1, kind: "prose-style", id: "3333333333333333", sections: { notes: { text: "備註。" } } });
+const VISUAL_SETTING_DOC = () => ({ schema_version: 1, kind: "visual-setting", id: "4444444444444444", sections: { notes: { text: "備註。" } } });
+const IMAGE_PROMPT_SET_DOC = () => ({ schema_version: 1, kind: "image-prompt-set", id: "5555555555555555", sections: { notes: { text: "備註。" } } });
 
 // --- 帳本條目 ---
 const CANDIDATE = { id: "silence-law", target: "world:w1#laws", created_at: "2026-12-16T00:00:00Z", source: "prompt/01.md", content: { statement: "沉默法草案。" } };
@@ -169,8 +173,8 @@ describe("Review.Document is the ledger file", () => {
 });
 
 describe("adopters point at the ledger instead of embedding it", () => {
-  it("world, scene-plan, faction, premise, synopsis and prose-style carry sections.review_id as a Ref naming the ledger file", () => {
-    for (const [label, schema] of [["world", world], ["scene-plan", scenePlan], ["faction", faction], ["premise", premise], ["synopsis", synopsis], ["prose-style", proseStyle]]) {
+  it("world, scene-plan, faction, premise, synopsis, prose-style, visual-setting and image-prompt-set carry sections.review_id as a Ref naming the ledger file", () => {
+    for (const [label, schema] of [["world", world], ["scene-plan", scenePlan], ["faction", faction], ["premise", premise], ["synopsis", synopsis], ["prose-style", proseStyle], ["visual-setting", visualSetting], ["image-prompt-set", imagePromptSet]]) {
       const sections = schema.properties.sections.properties;
       assert.equal(sections.review, undefined, label + " 不該再有內嵌的 sections.review");
       assert.equal(sections.review_id.$ref, "oh-story/core/v1#/$defs/Ref", label);
@@ -190,7 +194,7 @@ describe("adopters point at the ledger instead of embedding it", () => {
 
   it("every adopter stays valid with and without review_id", () => {
     const withRef = (document) => ({ ...document, sections: { ...document.sections, review_id: REVIEW_REF } });
-    for (const [label, schema, document] of [["world", world, WORLD()], ["scene-plan", scenePlan, SCENE_DOC()], ["character", character, CHARACTER_DOC()], ["faction", faction, FACTION_DOC()], ["premise", premise, PREMISE_DOC()], ["synopsis", synopsis, SYNOPSIS_DOC()], ["prose-style", proseStyle, PROSE_STYLE_DOC()]]) {
+    for (const [label, schema, document] of [["world", world, WORLD()], ["scene-plan", scenePlan, SCENE_DOC()], ["character", character, CHARACTER_DOC()], ["faction", faction, FACTION_DOC()], ["premise", premise, PREMISE_DOC()], ["synopsis", synopsis, SYNOPSIS_DOC()], ["prose-style", proseStyle, PROSE_STYLE_DOC()], ["visual-setting", visualSetting, VISUAL_SETTING_DOC()], ["image-prompt-set", imagePromptSet, IMAGE_PROMPT_SET_DOC()]]) {
       assert.deepEqual(jsonSchema.validate(schema, document, schema, "$", refs), [], label + " 沒有帳本也要有效");
       assert.deepEqual(jsonSchema.validate(schema, withRef(document), schema, "$", refs), [], label + " 指向帳本後也要有效");
     }
