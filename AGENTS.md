@@ -109,7 +109,8 @@ Stick following `story-*` skill and it's reference file spec, especially `story-
 - 文件紀律：假設讀者是第一次接觸專案的工讀生，必須寫到能照表操課；遇缺漏主動推導或補齊上下文。
 - 文件同步：每次 commit 前檢視 `docs/reference/schema-contexts.md` 是否需要更新（module 歸屬、context 成員、邊界現況），改 schema 或 module 歸屬時必須同步；kind 清單改動時同步 `docs/reference/kinds.md`（由 `scripts/build-kind-inventory.mjs` 產生）；名詞換算、分層與類別對照改動時同步 `docs/reference/repo-map.md`。
 - Joern 掃描：修改前先掃描（`node scripts/joern-key-evidence.mjs`；Joern 或 CPG 不在時用既有 LIT dump 加 `--literals`）。每次 commit 後檢視 `scripts/joern-key-evidence.json` 與 `scripts/md-key-aliases.json` 是否需要更新，有改動就同步提交，不留過期證據。指令與 CPG 產生方式見 `scripts/joern-key-evidence.mjs` 檔頭。
-- 有待確認的時候，先提供 proposal 再問我（取代「停下來問我」）：已推理的先給結論與理由；proposal 要寫清要確認的事實、每個選項、各自代價與建議，然後才問。不要只丟一個問題，也不要在 proposal 之前先問「可以開始嗎」。只有會改動 repo、或不可逆的行動，才先確認再做。
+- 有待確認的時候，先提供 proposal 再問我：已推理的先給結論與理由；proposal 要寫清要確認的事實、每個選項、各自代價與建議，然後才問。這條只管「有待確認」的情況，其餘仍照自動繼續。不要只丟一個問題，也不要在 proposal 之前先問「可以開始嗎」。只有會改動 repo、或不可逆的行動才先確認；禁止宣告要做卻停下：說「直接做」就要在同一回合做完，做不到就改成先給 proposal。
+<!-- rule:confirm-first scope="uncertain-only" precedence="auto-continue" forbid="announce-then-stop,ask-before-proposal" -->
 - 修改原則：只改與需求相關的段落；不順手格式化、不重排、不刪看似未用的內容。舊決策不留標記、直接移除（2026-12-02 製作人裁定：`LEGACY` / `DEPRECATED` / `DONE` 標記制廢除）。歷史存證一律改交 git 歷史（2026-12-06 製作人裁定：檔內變更日誌節廢除，版本化與非版本化檔案一律以 git 歷史與 commit 說明為操作日誌）；對版本化檔案的實質修改應緊接在既有 commit 之上進行，使被移出內容留在 git diff 可尋。
 - 搬運與編輯保真（2026-12-02 製作人裁定）：從破限 prompt 或任何來源搬運詞句，一律逐字逐句（words by words、sentences by sentences），只准追加連接語使邏輯順暢，不得刪除或改寫被搬運字句；編輯現有檔案同樣只增不刪，被移出本文的內容逐字存證於 git 歷史（修改前該檔的已 commit 版本與 diff 即存證）；搬運完成後做行級包含檢查（源行逐行在目標檔尋得蹤跡），未過不提交。搬運操作動詞集為 copy／split／move（2026-12-02 製作人補充）：可把源句切分與移位重組，切分後每個片段仍逐字保真，重組處以連接語銜接，不得刪除或改寫任何源字句。
 - 平行工單的寫入範圍必須互不相交；同一檔案的多次編輯一律串行，避免互相覆寫。
