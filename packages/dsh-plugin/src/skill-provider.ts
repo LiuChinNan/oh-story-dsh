@@ -105,9 +105,9 @@ const DSH_NATIVE_SKILLS: Readonly<Partial<Record<string, string>>> = {
 当前书：项目根有 .active-book 且指向项目内存在的目录就是它（DSH 常见的单书布局里，
 工作区根本身就是书目录）；否则从工作区根往下最多 ${String(MAX_BOOK_PREFIX_DEPTH)} 层找，跳过以 . 开头的目录、
 node_modules、${directoryAliases("deconstructions", "/")}、${directoryAliases("benchmarks", "/")}，含 ${directoryAliases("tracking", "/")}、${directoryAliases("chapters", "/")}、${directoryAliases("outline", "/")} 子目录或 ${fileAliases("manuscript")} 文件、含
-${directoryAliases("settings", "/")} 下的 ${SETTINGS_PREMISE_FILES.join("/")}、或同时有 ${fileAliases("settings")} 与 ${fileAliases("sections")} 的目录都算书。找到多本又没有
+${directoryAliases("settings", "/")} 下的 ${SETTINGS_PREMISE_FILES.join("/")}、或同时有 ${fileAliases("settings")} 与 ${fileAliases("sections")}（或 ${fileAliases("characters")}）的目录都算书。找到多本又没有
 .active-book 时问作者是哪本，选定后把相对路径写进项目根 .active-book。篇幅：有 ${directoryAliases("chapters", "/")}
-或 ${directoryAliases("settings", "/")} 子目录的是长篇，有 ${fileAliases("manuscript")} 或 ${fileAliases("settings")} 文件的是短篇。审稿和封面按同一规则找书。
+或 ${directoryAliases("settings", "/")} 子目录的是长篇，有 ${fileAliases("manuscript")}、${fileAliases("settings")} 或 ${fileAliases("characters")} 文件的是短篇。审稿和封面按同一规则找书。
 
 只说 /story、看不出意图时，不贴路由表，给四个白话选项：「开一本长篇或接着写」→
 story-long-write；「写一篇短篇」→ story-short-write；「把一章改得不那么 AI」→
@@ -121,7 +121,7 @@ Agent 过程通过右侧动态栏或官方 Chat 查看。禁止启动独立 Dash
 
 1. 检查现有正文、设定、大纲和追踪文件，已有内容绝不覆盖。
 2. 根据用户声明与现有结构判断长篇/短篇：有 ${directoryAliases("chapters", "/")} 或 ${directoryAliases("settings", "/")} 子目录的是长篇，有 ${fileAliases("manuscript")}
-   或 ${fileAliases("settings")} 文件的是短篇；无法可靠判断时请求确认。
+   或 ${fileAliases("settings")} 或 ${fileAliases("characters")} 文件的是短篇；无法可靠判断时请求确认。
 3. 长篇按需建立 正文/、设定/、大纲/。设定层的档名一律照 artifact-layout.md：premise.md、synopsis.md、relationships.md、style.md（选配）、visual-assets.md（选配，视觉设定；顶部两行「- 制作形态：」与「- 时代背景：」由开书定方向时写入，条目交 story-assets）。初始化、开书、大纲和细纲阶段都不建 追踪/，
    也不写 追踪/_tracking-state.json：追踪在第一章正文动笔前，由 story-long-write
    单章流程用它的 scripts/tracking_commit.js init 初始化（事务 JSON 放书目录

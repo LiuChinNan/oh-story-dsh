@@ -41,7 +41,8 @@ export interface ShortFileMetadata {
 export const SHORT_FILE_METADATA: Readonly<Record<ShortStoryFileFamily, ShortFileMetadata>> = {
   manuscript: { label: "小说正文", order: 0 },
   sections: { label: "大纲规划", order: 1 },
-  settings: { label: "小说设定", order: 2 }
+  settings: { label: "小说设定", order: 2 },
+  characters: { label: "角色表", order: 3 }
 };
 
 /** Story workbench group order, derived from the metadata tables. */
