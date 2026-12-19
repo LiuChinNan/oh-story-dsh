@@ -137,8 +137,8 @@ Item：`pending`、`accepted`、`rejected`。
 - `world`：`logline`、`laws`、`cost`、`dramatic_role`、`notes`、`mechanics`、`norms`、`legality`、`institutions`、`places`、`review_id`。
 - `visual-setting`：`characters`、`costumes`、`places`、`props`、`voices`、`locks`、`notes`、`review_id`。
 - `image-prompt-set`：`entries`、`style`、`notes`、`review_id`。
-- `book-outline`：`summary`、`volumes`、`threads`、`notes`、`rhythm`、`lines`、`title`。
-- `volume-outline`：`chapter_range`、`intent`、`emotional_arc`、`chapter_list`、`event_plan`、`event_slots`、`promises`、`word_target`、`progress`、`key_points`、`payoff_cycles`、`chapter_pressure`、`foreshadow_payoffs`、`next_volume_plan`、`balance`、`character_arcs`、`arc_directions`、`notes`、`sequence_ids`。
+- `book-outline`：`summary`、`volumes`、`threads`、`notes`、`rhythm`、`lines`、`title`、`review_id`。
+- `volume-outline`：`chapter_range`、`intent`、`emotional_arc`、`chapter_list`、`event_plan`、`event_slots`、`promises`、`word_target`、`progress`、`key_points`、`payoff_cycles`、`chapter_pressure`、`foreshadow_payoffs`、`next_volume_plan`、`balance`、`character_arcs`、`arc_directions`、`notes`、`sequence_ids`、`review_id`。
 - `scene-plan`：`scenes`、`reveal_order`、`sound`、`notes`、`review_id`。
 - `tracking.context`：`position`、`long_term_constraints`、`active_character_names`、`continuity_risks`、`recent_chapters`、`next_chapter_commitments`、`active_promises`、`character_states`、`header`、`notes`。
 - `tracking.foreshadow`：`entries`、`header`、`notes`。

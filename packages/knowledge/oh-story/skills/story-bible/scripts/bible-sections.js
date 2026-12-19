@@ -9,8 +9,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const layoutModule = require('./layout.js');
-const jsonSchema = require('./json-schema.js');
 const fsSafe = require('./fs-safe.js');
+const reviewLedger = require('./review-ledger.js');
 const { mintXTag } = require('./x-tag.js');
 const { BibleError, UsageError, isFile, isObject, requireBook } = require('./bible-utils.js');
 const { SCHEMA_REFS } = require('./bible-schema.js');
@@ -617,76 +617,37 @@ function structureSettings(book, options = {}) {
 
 /** 帳本必須是 Review.Document；不合格的檔只報錯，絕不改寫。 */
 function assertReviewLedger(ledger, rel) {
-  const schema = SCHEMA_REFS['oh-story/module/review/v1'];
-  try {
-    jsonSchema.assertValid(schema.$defs['Review.Document'], ledger, 'review 帳本 ' + rel, schema, SCHEMA_REFS);
-  } catch (error) {
-    throw new BibleError('review 帳本不符合 Review.Document：' + rel + '（' + error.message + '）');
-  }
+  return reviewLedger.assertReviewLedger(ledger, rel, SCHEMA_REFS, BibleError);
 }
 
 
 /** 在文件上放 sections.review_id = review:<帳本 id>；不帶該欄位的 kind 回傳 null。 */
 function attachReviewRef(document) {
-  if (!REVIEW_LINKED_KINDS.includes(document.kind)) return null;
-  if (typeof document.id !== 'string' || document.id === '') return null;
-  const linked = { id: mintLedgerId(document.kind, document.id), subject: document.kind + ':' + document.id };
-  document.sections = { ...(document.sections ?? {}), review_id: 'review:' + linked.id };
-  return linked;
+  return reviewLedger.attachReviewRef(document, { kinds: REVIEW_LINKED_KINDS });
 }
 
 
-/**
- * 帳本 id 一律另鑄 x-tag，不沿用設定文件的 id：world 文件的 id 可能是中文檔名，
- * 而 Review.Document.id 是 Slug。mintXTag 的輸出是 16 位小寫十六進位，必然合於 Slug。
- * subject 仍指向文件本身（<kind>:<document.id>），檔名與 review_id 用鑄出的帳本 id。
- */
+/** 帳本 id 一律另鑄 x-tag，不沿用設定文件的 id。 */
 function mintLedgerId(kind, documentId) {
-  return mintXTag('reviews.id', kind + ':' + documentId);
+  return reviewLedger.mintLedgerId(kind, documentId);
 }
 
 
 /** 設定文件的審核帳本：以鑄出的帳本 id 為檔名，位置是 .story/reviews/<id>.json。 */
 function reviewLedgerFile(layout, ledgerId) {
-  return path.join(layout.dir('story.reviews'), ledgerId + '.json');
+  return reviewLedger.reviewLedgerFile(layout, ledgerId);
 }
 
 
-/** 已存在的帳本先驗證、再核對它指向同一份文件；三份清單是作者的決定，只核對、不改寫。 */
+/** 已存在的帳本先驗證、再核對它指向同一份文件。 */
 function verifyReviewLedger(layout, linked) {
-  const file = reviewLedgerFile(layout, linked.id);
-  if (!isFile(file)) return;
-  let ledger;
-  try {
-    ledger = JSON.parse(fs.readFileSync(file, 'utf8'));
-  } catch {
-    throw new BibleError('review 帳本不是合法 JSON：' + layout.rel(file));
-  }
-  const rel = layout.rel(file);
-  assertReviewLedger(ledger, rel);
-  if (ledger.id !== linked.id || ledger.subject !== linked.subject) {
-    throw new BibleError('review 帳本與設定文件不符，拒絕繼續：' + rel
-      + ' 應為 id「' + linked.id + '」subject「' + linked.subject + '」');
-  }
+  return reviewLedger.verifyReviewLedger(layout, linked, SCHEMA_REFS, BibleError);
 }
 
 
-/** 缺的帳本先驗證再寫入，內容是空的 core $defs.Review.Document；已存在的從不改寫。冪等。 */
+/** 缺的帳本先驗證再寫入；已存在的從不改寫。冪等。 */
 function writeReviewLedger(layout, linked) {
-  const file = reviewLedgerFile(layout, linked.id);
-  if (isFile(file)) return;
-  const ledger = {
-    schema_version: 1,
-    kind: 'review',
-    id: linked.id,
-    subject: linked.subject,
-    raw_inputs: [],
-    candidates: [],
-    accepted: [],
-    rejected: [],
-  };
-  assertReviewLedger(ledger, layout.rel(file));
-  fsSafe.writeAtomic(file, JSON.stringify(ledger, null, 2) + '\n');
+  return reviewLedger.writeReviewLedger(layout, linked, SCHEMA_REFS, BibleError);
 }
 
 module.exports = { headingKey, sectionKey, splitMarkdownSections, sectionText, parseArcLines, parseFourStates, assignField, structureCharacter, bulletLines, tableRows, lookup, structureFaction, structureWorld, structurePremise, structureProseStyle, structureRelationshipMap, structureSynopsis, structureVisualSetting, structureImagePromptSet, structureDocument, structureSettings, assertReviewLedger, attachReviewRef, mintLedgerId, reviewLedgerFile, verifyReviewLedger, writeReviewLedger, MIGRATION_MAP, REVIEW_LINKED_KINDS, SECTION_ALIASES, STRUCTURE_BY_KIND };

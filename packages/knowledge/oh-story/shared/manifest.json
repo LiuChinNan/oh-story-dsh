@@ -227,6 +227,13 @@
       ]
     },
     {
+      "file": "scripts/review-ledger.js",
+      "consumers": [
+        "story-bible",
+        "story-long-write"
+      ]
+    },
+    {
       "file": "scripts/fs-safe.js",
       "consumers": [
         "story-long-write",

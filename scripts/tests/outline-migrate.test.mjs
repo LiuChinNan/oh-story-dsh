@@ -148,6 +148,10 @@ describe("outline structure", () => {
     assert.deepEqual(bookOutline.sections.volumes[1], { number: 2, title: "承", premise: "反派現身", chapter_range: "11-20" });
     assert.deepEqual(bookOutline.sections.threads, [{ id: "P01", promise: "母親的手稿", payoff: "第20章" }]);
     assert.equal(bookOutline.sections.notes.text, "作者手記。");
+    // 大綱也接審核帳本：文件只存 ref，帳本是獨立檔案。
+    assert.match(bookOutline.sections.review_id, /^review:[0-9a-f]{16}$/u);
+    const bookLedger = JSON.parse(readFileSync(join(book, ".story/reviews/" + bookOutline.sections.review_id.slice("review:".length) + ".json"), "utf8"));
+    assert.equal(bookLedger.subject, "book-outline:main");
 
     const plan = JSON.parse(readFileSync(join(book, "outline/scene-plan-001.json"), "utf8"));
     assert.deepEqual(plan.sections.scenes, [{ viewpoint_id: "character:林晚", want: "她在戲台找到信" }]);
@@ -184,6 +188,9 @@ describe("outline structure", () => {
 
     const document = JSON.parse(readFileSync(join(book, "outline/volume-01.json"), "utf8"));
     assert.deepEqual(document.sections.character_arcs[0].stages[1], { stage: "成長", state: "學會承擔", chapters: "第 2–5 章" });
+    assert.match(document.sections.review_id, /^review:[0-9a-f]{16}$/u);
+    const ledger = JSON.parse(readFileSync(join(book, ".story/reviews/" + document.sections.review_id.slice("review:".length) + ".json"), "utf8"));
+    assert.equal(ledger.subject, "volume-outline:1");
     assert.equal(document.sections.character_arcs[0].character_id, null);
     assert.deepEqual(document.sections.arc_directions, ["從工具人到創作者，林晚改變。"]);
   }));

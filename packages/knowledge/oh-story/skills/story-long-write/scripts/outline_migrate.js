@@ -33,8 +33,20 @@ const path = require('node:path');
 
 const fsSafe = require('./fs-safe.js');
 const layoutModule = require('./layout.js');
+const jsonSchema = require('./json-schema.js');
+const reviewLedger = require('./review-ledger.js');
 
 const SCHEMA = 'story-outline-migrate/v1';
+const DATA_DIR = path.join(__dirname, '..', 'references', 'data');
+const CORE_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'core.schema.json'), 'utf8'));
+const REVIEW_SCHEMA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'review.module.schema.json'), 'utf8'));
+const SCHEMA_REFS = {
+  ...jsonSchema.loadSchemaDirectory(DATA_DIR),
+  'oh-story/core/v1': CORE_SCHEMA,
+  'oh-story/module/review/v1': REVIEW_SCHEMA,
+};
+/** 只有這兩種大綱接審核帳本；場景計畫另有自己的流程。 */
+const REVIEW_KINDS = ['book-outline', 'volume-outline'];
 
 class OutlineMigrateError extends Error {
   constructor(message) {
@@ -145,12 +157,17 @@ function migrateOutline(book, options = {}) {
       }
       delete document.md_body;
     }
+    const linked = reviewLedger.attachReviewRef(document, { kinds: REVIEW_KINDS, identity: document.id ?? 'main' });
+    if (linked !== null) reviewLedger.verifyReviewLedger(layout, linked, SCHEMA_REFS, OutlineMigrateError);
     const targetText = JSON.stringify(document, null, 2) + '\n';
     let action = 'create';
     if (isFile(target)) action = fs.readFileSync(target, 'utf8') === targetText ? 'unchanged' : 'conflict';
     if (action === 'conflict' && options.force === true) action = 'update';
     if (options.apply === true && (action === 'create' || action === 'update')) {
       fsSafe.writeAtomic(target, targetText);
+    }
+    if (options.apply === true && linked !== null) {
+      reviewLedger.writeReviewLedger(layout, linked, SCHEMA_REFS, OutlineMigrateError);
     }
     rows.push({
       kind: match.kind,

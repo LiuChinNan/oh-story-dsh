@@ -16,7 +16,7 @@ Review.Document 是唯一決策帳本，concept 的時間軸是它的投影。
 - 概念檔只留語意中繼資料（`id`、`topic`、`name`、`type`、`subtype`、`status`）與 `review_id`。`settings-compile` 從帳本投影 accepted／candidate／rejected，概念檔若仍帶 phase 清單直接拒絕。
 - `review.js append --to raw-input|candidate|accepted|rejected` 是 AI 的唯一寫入路徑；`accepted` 只有作者能編輯或撤回。
 - `review.js context` 組生成前 context（較早原話、這次原話、已接受、已否決），`review.js check` 驗證 schema 之外的兩條不變量：四份清單 id 唯一、候選的原話引用可解析，`review.js pool` 投影每個 target 的候選、已接受池、已否決與 current（最後一個 accepted）。
-- Review 的採用者從 world、scene-plan、Character.Profile 擴到 faction、premise、synopsis、prose-style、visual-setting 與 image-prompt-set：`bible.js` 為這些設定文件鑄帳本 id 並在 `sections.review_id` 連結它。
+- Review 的採用者從 world、scene-plan、Character.Profile 擴到 faction、premise、synopsis、prose-style、visual-setting、image-prompt-set，以及大綱（book-outline 與 volume-outline，由 `outline_migrate.js` 接線）。鑄帳本 id、建帳與核對的單一實作是 `shared/scripts/review-ledger.js`，bible 與 outline 都走它。
 - `.story/candidates` 的檔案形式歸 `oh-story/candidate/v1`（`candidate.schema.json`），review module 只留帳本條目 `Candidate`；`Candidate.Document` 不再重複定義，候選檔的 `text` 也維持原名字。
 - `decision.js` 只剩審核帳本的 Decision 視圖；概念與提案的舊 adapter 隨各自的呼叫者移除。
 

@@ -117,6 +117,10 @@
           },
           "description": "弧線的方向說明，指出角色最後變成誰、或拒絕變成誰。"
         },
+        "review_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "指向獨立審核主帳的邏輯身分，寫成 review:<id>；帳本是另一份文件，放在 .story/reviews/<id>.json，用 review.js create/append 寫它。"
+        },
         "notes": {
           "type": "object",
           "additionalProperties": false,
