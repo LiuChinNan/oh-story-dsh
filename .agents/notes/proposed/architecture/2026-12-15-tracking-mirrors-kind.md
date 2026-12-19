@@ -17,7 +17,13 @@ Status: Proposed
 
 ## Proposal
 
-規則：每一對 `tracking-XXX` 與 `XXX`，凡是 `XXX` 已經定義的概念，`tracking-XXX` 一律 `$ref` 同一個 `$defs`，不得複製。`tracking` 專有的帳本欄位可以保留，但必須用 `recorded_` 或 `_at_chapter` 後綴，讓它一看就知道不是 `XXX` 的欄位。
+規則（2026-12-19 決定採角色化組合，approach B）：每個 `tracking-XXX` 必須宣告角色（`state`、`view`、`change`、`log`），並以 `$ref` 引用 `XXX` 已定義的概念，不得複製欄位形狀。角色決定信封，概念本身共用。`tracking` 專有的帳本欄位可以保留，但必須用 `recorded_` 或 `_at_chapter` 後綴。
+
+三個判斷問題，決定某一對要走「合併」（字面同型）還是「角色化」：
+
+1. 同一交易邊界嗎？寫入其中一個，另一個必須在同一筆交易跟著變，就是同一個 aggregate，合併或改名。
+2. 有消費端拿其中一個去驗證另一個嗎？例如從 State 投影出 View 再用 View 的 schema 驗證，就是兩個角色，不合併。
+3. 差異是形狀還是職責？形狀差異（同名不同型）就改成 `$ref`；職責差異（帳本、投影、變更、日誌）就用角色命名區分，並把共用概念 `$ref` 綁回去。
 
 ### character
 
@@ -25,10 +31,11 @@ Status: Proposed
 - `tracking-character` 專有：`current_location`、`current_goal`、`current_condition`、`current_abilities`、`current_beliefs`、`open_threads`、`header`。
 - 刪掉 `relationships` 與 `state`：前者併入 `relations`，後者是 `current_condition`。
 
-### knowledge
+### knowledge（已落地 BeliefCore 共用）
 
-- `knowledge.Belief` 就是 `tracking-knowledge.sections` 的型別：`holder_id`、`fact_id`、`statement`、`belief_state`、`confidence`、`evidence_refs`、`learned_at`、`learned_from`。
-- `tracking-knowledge` 只加 `notes` 與 `header`。
+- `knowledge.BeliefCore` 是認知的欄位契約：`holder_id`、`fact_id`、`learned_at`、`learned_from`、`confidence`、`evidence_refs`、`belief_state`。它是 mixin，故意不封閉物件，所以 `Knowledge.Belief` 與 `tracking-knowledge.sections` 都能 `allOf` 它而不互相重抄形狀。
+- `Knowledge.Belief` 加上 `required` 與 `unevaluatedProperties: false`；`tracking-knowledge.sections` 加上 `Fact`、`statement` 與 `unevaluatedProperties: false`。
+- 在分支裡宣告任何封閉關鍵字（`additionalProperties` 或 `unevaluatedProperties`）都會讓外層的封閉失效，因此 mixin 只能用 `x-fragment` 標記自己是片段，不能帶封閉。
 - `Reveal` 與 `FactEvent` 留在 `knowledge`，不下放到追蹤文件。
 
 ### relation
@@ -39,7 +46,7 @@ Status: Proposed
 
 ### timeline
 
-- `tracking-timeline.sections.entries` 改名 `timeline_items`，項目型別是 core 的 `TimelineItem`。
+- `tracking-timeline.sections.entries` 的項目是帶 id 的事件帳本列（`story_time`、`objective_fact`、`reader_belief`、`characters`、`first_recorded_chapter`、`updated_chapter`、`reveal_status`），與 `Timeline.Item`（聚合 settings log 的 `date`、`domain`、`event`、`effect`、`refs`）不是同一個概念。照 B 的原則不合併，只把角色（`log`）寫清楚。
 - `header` 保留。
 
 ### state、context、record

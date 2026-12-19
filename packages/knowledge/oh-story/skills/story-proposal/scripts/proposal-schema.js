@@ -102,10 +102,23 @@ function resolveSchemaRef(ref, root) {
 
 
 /** The declared sections of a kind, following $ref and allOf through a composed document. */
+// sections 可以組合：自己的 properties 加上 allOf 各分支（含 $ref）的 properties。
+// 只看頂層 properties 會漏掉被組合進來的段落，例如 tracking-knowledge 的 belief 欄位。
+function mergeSectionProperties(node, root, seen = new Set()) {
+  if (node === null || typeof node !== 'object' || seen.has(node)) return {};
+  seen.add(node);
+  const merged = { ...(node.properties ?? {}) };
+  for (const sub of node.allOf ?? []) {
+    const resolved = sub.$ref === undefined ? sub : resolveSchemaRef(sub.$ref, root);
+    Object.assign(merged, mergeSectionProperties(resolved, root, seen));
+  }
+  return merged;
+}
+
 function sectionsOf(schema, root = schema, seen = new Set()) {
   if (schema === null || typeof schema !== 'object' || seen.has(schema)) return undefined;
   seen.add(schema);
-  if (schema.properties?.sections?.properties !== undefined) return schema.properties.sections.properties;
+  if (schema.properties?.sections !== undefined) return mergeSectionProperties(schema.properties.sections, root);
   const referenced = schema.$ref === undefined ? undefined : sectionsOf(resolveSchemaRef(schema.$ref, root), root, seen);
   if (referenced !== undefined) return referenced;
   for (const sub of schema.allOf ?? []) {

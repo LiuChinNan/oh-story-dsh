@@ -119,15 +119,10 @@
         }
       }
     },
-    "Knowledge.Belief": {
+    "Knowledge.BeliefCore": {
       "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "holder_id",
-        "fact_id",
-        "belief_state"
-      ],
-      "description": "一個角色或勢力對一個事實的認知；它指向 Fact，不複製 Fact。",
+      "x-fragment": true,
+      "description": "一份認知的欄位契約：持有者、事實、認知程度與來源。它是 mixin，不是文件：故意不封閉物件，讓 Belief 與 tracking-knowledge 各自加上自己的欄位與封閉規則，而不是各自重抄一份形狀。",
       "properties": {
         "holder_id": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
@@ -162,6 +157,20 @@
           "description": "認知程度；布林無法表達懷疑或相信錯的版本。"
         }
       }
+    },
+    "Knowledge.Belief": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Knowledge.BeliefCore"
+        }
+      ],
+      "required": [
+        "holder_id",
+        "fact_id",
+        "belief_state"
+      ],
+      "unevaluatedProperties": false,
+      "description": "一個角色或勢力對一個事實的認知；它指向 Fact，不複製 Fact。"
     },
     "Knowledge.Reveal": {
       "type": "object",

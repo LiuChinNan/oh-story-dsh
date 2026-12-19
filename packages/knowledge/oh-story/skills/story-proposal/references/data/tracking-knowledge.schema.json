@@ -29,40 +29,16 @@
       "allOf": [
         {
           "$ref": "oh-story/core/v1#/$defs/Fact"
+        },
+        {
+          "$ref": "oh-story/knowledge/v1#/$defs/Knowledge.BeliefCore"
         }
       ],
       "properties": {
-        "holder_id": {
-          "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "相信這件事的持有者，例如 character:<id> 或 faction:<id>；勢力也能持有認知。"
-        },
         "statement": {
           "type": "string",
           "minLength": 1,
           "description": "認知的命題原文；有穩定 id 時改用 fact_id 指向共用事實。"
-        },
-        "confidence": {
-          "$ref": "oh-story/core/v1#/$defs/Percent",
-          "description": "持有者對此認知有多確定，0 到 100。"
-        },
-        "evidence_refs": {
-          "type": "array",
-          "items": {
-            "$ref": "oh-story/core/v1#/$defs/Ref"
-          },
-          "description": "支持這個認知的章節或文件。"
-        },
-        "learned_at": {
-          "$ref": "oh-story/core/v1#/$defs/Chapter.Time",
-          "description": "角色得知某件事的時間點，通常包含章與故事時間。"
-        },
-        "learned_from": {
-          "$ref": "oh-story/knowledge/v1#/$defs/Knowledge.BeliefSource",
-          "description": "認知從哪裡來：目睹、被告知、文件、推理、被騙或自行假設。"
-        },
-        "belief_state": {
-          "$ref": "oh-story/knowledge/v1#/$defs/Knowledge.BeliefState",
-          "description": "認知程度；比 belief 布林更能表達懷疑與相信錯的版本。"
         }
       },
       "unevaluatedProperties": false,

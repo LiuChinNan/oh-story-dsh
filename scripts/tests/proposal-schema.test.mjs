@@ -21,6 +21,13 @@ describe("proposal schema", () => {
     assert.ok(schema.sectionsFor("synopsis").includes("arc"));
   });
 
+  it("follows allOf when the sections schema is composed", () => {
+    const knowledge = schema.sectionsFor("tracking-knowledge");
+    assert.ok(knowledge.includes("learned_from"), "belief field from allOf");
+    assert.ok(knowledge.includes("fact_id"), "fact field from allOf");
+    assert.ok(knowledge.includes("statement"), "tracking-only field declared directly");
+  });
+
   it("passes a valid value and refuses an invalid one with ProposalError", () => {
     const doc = { type: "object", required: ["a"], properties: { a: { type: "string" } } };
     assert.doesNotThrow(() => schema.assertSchema(doc, { a: "x" }, "doc"));

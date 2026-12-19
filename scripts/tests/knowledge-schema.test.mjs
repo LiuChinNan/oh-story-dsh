@@ -212,4 +212,28 @@ describe("tracking-knowledge uses the shared vocabulary", () => {
     const value = knowledgeDocument({ belief_state: "knows", confidence: 90 });
     assert.deepEqual(tracking(value), tracking(value));
   });
+
+  it("accepts every field of the shared BeliefCore in both documents", () => {
+    const shared = {
+      holder_id: "character:lin-wan",
+      fact_id: "F1",
+      belief_state: "knows",
+      learned_at: { chapter: 2 },
+      learned_from: "witness",
+      confidence: 60,
+      evidence_refs: ["chapter:2"]
+    };
+    assert.deepEqual(check("Knowledge.Belief", shared), []);
+    assert.deepEqual(tracking(knowledgeDocument(shared)), []);
+  });
+
+  it("stays closed: Knowledge.Belief rejects a tracking-only section", () => {
+    const errors = check("Knowledge.Belief", {
+      holder_id: "character:lin-wan",
+      fact_id: "F1",
+      belief_state: "knows",
+      statement: "只屬於追蹤文件"
+    });
+    assert.ok(errors.length > 0);
+  });
 });
