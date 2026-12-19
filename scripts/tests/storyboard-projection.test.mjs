@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import process from "node:process";
 import { after, describe, it } from "node:test";
+/* global structuredClone */
 
 /**
  * 分鏡是源，正本（Sequence）是它的場景，切點（chapter-cuts）是那一章的視角，所以正本與切點都不能
