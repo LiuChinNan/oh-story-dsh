@@ -4,7 +4,7 @@
   "revision": 0,
   "cuts": [
     {
-      "cut_id": "cut-001",
+      "cut_slug": "cut-001",
       "chapter": 8,
       "beat_ids": ["beat-001"],
       "display_name": "教室走廊",

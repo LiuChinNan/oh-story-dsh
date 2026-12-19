@@ -212,7 +212,7 @@ describe("character reference type", () => {
 
   it("types every character-only field as CharacterRef, and nothing else", () => {
     const roleFields = [
-      ["oh-story/chapter-card/v1", (s) => s.properties.sections.properties.cast.items],
+      ["oh-story/chapter-cuts/v1", (s) => s.$defs["ChapterCut"].properties.cast.items],
       ["oh-story/storyboard/v1", (s) => s.$defs["Storyboard.Scene"].properties.present_ids.items],
       ["oh-story/storyboard/v1", (s) => s.$defs["Storyboard.Scene"].properties.viewpoint_id],
       ["oh-story/sequence/v1", (s) => s.$defs["Sequence.Scene"].properties.viewpoint_id],

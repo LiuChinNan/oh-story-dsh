@@ -19,6 +19,11 @@ const refs = {
 };
 
 const errorsOf = (document) => jsonSchema.validate(card, document, card, "$", refs);
+const cuts = JSON.parse(readFileSync(
+  resolve("packages/knowledge/oh-story/shared/references/data/chapter-cuts.schema.json"),
+  "utf8"
+));
+const errorsOfCut = (document) => jsonSchema.validate(cuts, document, cuts, "$", refs);
 const withStoryboard = (storyboard) => ({
   schema_version: 1,
   kind: "chapter-card",
@@ -49,18 +54,23 @@ describe("chapter card storyboard reference", () => {
   });
 });
 
-const withCast = (cast) => ({ schema_version: 1, kind: "chapter-card", id: "1", sections: { cast } });
+const withCast = (cast) => ({
+  schema_version: 1,
+  kind: "chapter-cuts",
+  revision: 0,
+  cuts: [{ cut_slug: "cut-001", chapter: 1, beat_ids: ["beat-01"], status: "draft", cast }],
+});
 
-describe("chapter card cast names characters by reference", () => {
+describe("chapter cut cast names characters by reference", () => {
   it("accepts character refs, and an empty list is still allowed", () => {
-    assert.deepEqual(errorsOf(withCast([])), []);
-    assert.deepEqual(errorsOf(withCast(["character:aya"])), []);
-    assert.deepEqual(errorsOf(withCast(["character:aya", "character:mayo"])), []);
+    assert.deepEqual(errorsOfCut(withCast([])), []);
+    assert.deepEqual(errorsOfCut(withCast(["character:aya"])), []);
+    assert.deepEqual(errorsOfCut(withCast(["character:aya", "character:mayo"])), []);
   });
 
   it("rejects a bare name, so the card and the storyboard can be compared", () => {
     for (const cast of [["aya"], ["aya", "character:mayo"], [""], ["character:"], ["character:aya a"], [null]]) {
-      assert.ok(errorsOf(withCast(cast)).length > 0, JSON.stringify(cast));
+      assert.ok(errorsOfCut(withCast(cast)).length > 0, JSON.stringify(cast));
     }
   });
 
@@ -70,7 +80,7 @@ describe("chapter card cast names characters by reference", () => {
       "utf8"
     ));
     assert.equal(
-      card.properties.sections.properties.cast.items.$ref,
+      cuts.$defs.ChapterCut.properties.cast.items.$ref,
       storyboard.$defs["Storyboard.Scene"].properties.present_ids.items.$ref,
       "cast 與 present_ids 必須是同一种身分型別，兩邊的名單才能比對",
     );
@@ -81,10 +91,10 @@ const CHARACTER_REF = "oh-story/core/v1#/$defs/CharacterRef";
 const OK_REFS = ["character:aya", "character:lin-wan", "character:江晨", "character:Upper", "character:aya-2"];
 const BAD_REFS = ["character:", "character:Bad Slug", "place:aya", "aya", "Character:aya"];
 
-describe("chapter card cast names characters by the named type", () => {
+describe("chapter cut cast names characters by the named type", () => {
   it("points at core CharacterRef, not the general Ref", () => {
     const core = refs["oh-story/core/v1"];
-    assert.equal(card.properties.sections.properties.cast.items.$ref, CHARACTER_REF);
+    assert.equal(cuts.$defs.ChapterCut.properties.cast.items.$ref, CHARACTER_REF);
     // 具名型別本身要有可檢查的 pattern，不能只寫在 description 裡。
     assert.equal(core.$defs.CharacterRef.type, "string");
     assert.equal(core.$defs.CharacterRef.pattern, "^character:[^\\s/\\\\]+$");
@@ -92,13 +102,13 @@ describe("chapter card cast names characters by the named type", () => {
 
   it("accepts character: followed by any Ref id, including a Chinese entry name", () => {
     for (const value of OK_REFS) {
-      assert.deepEqual(errorsOf(withCast([value])), [], value);
+      assert.deepEqual(errorsOfCut(withCast([value])), [], value);
     }
   });
 
   it("rejects an empty id, a space, another kind and a bare name", () => {
     for (const value of BAD_REFS) {
-      assert.ok(errorsOf(withCast([value])).length > 0, value);
+      assert.ok(errorsOfCut(withCast([value])).length > 0, value);
     }
   });
 

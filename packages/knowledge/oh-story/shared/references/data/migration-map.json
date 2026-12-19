@@ -545,10 +545,7 @@
       "undecided": {
         "goal": "章綱文件沒有「本章目標」段落",
         "emotion": "情緒曲線需要作者提供",
-        "foreshadow": "伏筆動作需要作者標記",
-        "word_range": "字數範圍不在章綱",
-        "stop_point": "停筆點由作者定",
-        "notes": "章綱沒有備註段落；未對應內容留在 body"
+        "foreshadow": "伏筆動作需要作者標記"
       },
       "sections": [
         "summary",
@@ -556,16 +553,42 @@
         "beats",
         "emotion",
         "foreshadow",
+        "core_events"
+      ],
+      "body": "未對應的說明留在 body。章名標題與上面搬走的章級欄位都由遷移寫進該章的切點列（outline/chapter-cuts.json）。"
+    },
+    "chapter-cuts": {
+      "headings": {},
+      "required": [
+        "cut_slug",
+        "chapter",
+        "beat_ids",
+        "status"
+      ],
+      "undecided": {
+        "word_range": "字數範圍不在章綱",
+        "stop_point": "停筆點由作者定",
+        "notes": "章綱沒有備註段落；未對應內容留在 body",
+        "beat_ids": "章卡的節拍沒有 id，按章內順序鑄成 beat-01…；章卡已帶 serial_id 時沿用，不重新定義",
+        "status": "遷移只寫 draft；approved／rejected 由作者決定",
+        "prose_path": "正文路徑由正文流程決定，遷移不猜"
+      },
+      "sections": [
+        "cut_slug",
+        "chapter",
+        "beat_ids",
+        "status",
+        "display_name",
+        "cast",
         "word_range",
+        "word_basis",
         "stop_point",
         "hook",
-        "cast",
-        "core_events",
         "stage",
-        "word_basis",
-        "notes"
+        "notes",
+        "review_id"
       ],
-      "body": "章名標題與未對應的說明留在 body；章綱沒有固定欄位承接它們。"
+      "body": "這一欄位組合沒有 Markdown 來源：它是章卡遷移把章級段落搬到這裡的結果，表檔不存在時由遷移建立。"
     },
     "scene-plan": {
       "headings": {

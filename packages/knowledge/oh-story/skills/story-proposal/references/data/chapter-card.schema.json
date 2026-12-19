@@ -68,43 +68,12 @@
           },
           "description": "對讀者立下的期待，埋下、推進、兌現或放棄都要有紀錄。"
         },
-        "cast": {
-          "type": "array",
-          "items": {
-            "$ref": "oh-story/core/v1#/$defs/CharacterRef"
-          },
-          "description": "這一章真正出場、且會影響場面的角色，寫成 character:<id>，id 是角色條目名；名單之外的人只是路人。"
-        },
-        "word_range": {
-          "$ref": "#/$defs/ChapterCard.WordRange",
-          "description": "可接受的章節字數範圍，含下限與上限。"
-        },
-        "stop_point": {
-          "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "停筆點：這一章寫到哪裡收，避免拖進下一章。"
-        },
-        "hook": {
-          "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "章首或章尾留下的問題，讓讀者想再翻一頁。"
-        },
         "core_events": {
           "type": "array",
           "items": {
             "type": "string"
           },
           "description": "本章必須發生的關鍵事件，是章綱的骨，不是所有細節。"
-        },
-        "stage": {
-          "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "階段或位置，例如開篇、發展、高潮與收束。"
-        },
-        "word_basis": {
-          "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "字數的口徑，例如可見字元或包含標點。"
-        },
-        "title": {
-          "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "顯示用的標題，人可以換，但 id 不跟著換。"
         },
         "intimate": {
           "$ref": "oh-story/module/intimacy/v1#/$defs/Intimacy.Record",
@@ -129,20 +98,9 @@
               "description": "寫作時的分鏡修訂版號；與分鏡檔的 revision 不符就是過期。"
             }
           }
-        },
-        "notes": {
-          "type": "object",
-          "additionalProperties": false,
-          "description": "作者留下的備註，也是未對應內容的落腳處。",
-          "properties": {
-            "text": {
-              "type": "string",
-              "description": "備註原文。"
-            }
-          }
         }
       },
-      "description": "一份文件的所有段落，每個可分別接受或否決。"
+      "description": "一份文件的所有段落，每個可分別接受或否決。章級的規劃欄位（章名、字數範圍與口徑、停筆點、鉤子、階段、備註、審核、出場角色）是那一章切點的欄位，在 outline/chapter-cuts.json，不在這裡。"
     }
   },
   "$defs": {
@@ -184,22 +142,6 @@
         "note": {
           "type": "string",
           "description": "補充說明，不影響結構但會影響解讀。"
-        }
-      }
-    },
-    "ChapterCard.WordRange": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "min": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "允許的最小值，含邊界。"
-        },
-        "max": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "允許的最大值，含邊界。"
         }
       }
     }

@@ -10,7 +10,7 @@
  * Beats are a two-level tree: a child carries `parent_id`, so `x-beat` names a leaf and ancestry
  * resolves it to its root. A 切點 (cut) assigns ROOT beats to a chapter, so the current chapter's
  * beat set is `cuts[].beat_ids` for `chapter`. A paragraph that cites another chapter's beat is
- * a 倒敘 and must say which cut it came from: `x-flashback="<主章 cut_id>"`.
+ * a 倒敘 and must say which cut it came from: `x-flashback="<主章 cut_slug>"`.
  *
  * Validation is mechanical mapping completeness, not narrative order: a chapter may cite its beats
  * in any order, and one beat may be cited by several paragraphs (progress counts once).
@@ -200,7 +200,7 @@ function validateSpans(input) {
       errors.push(`${at}：beat「${beatId}」不屬於任何切點，x-flashback「${row.span.flashback}」無從對照`)
       continue
     }
-    const homeId = text(home.cut_id)
+    const homeId = text(home.cut_slug)
     if (row.span.flashback !== homeId) errors.push(`${at}：x-flashback「${row.span.flashback}」與主章「${homeId}」不符`)
   }
 

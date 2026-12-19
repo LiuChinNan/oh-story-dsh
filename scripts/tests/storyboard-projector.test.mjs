@@ -52,7 +52,7 @@ const sequence = (scenes, over = {}) => ({
 });
 const scene = (over = {}) => ({ id: "v1-s1", chapter: 1, order: 1, summary: "相遇", scene_id: "s1", ...over });
 const cuts = (rows) => ({ schema_version: 1, kind: "chapter-cuts", revision: 0, cuts: rows });
-const cut = (over = {}) => ({ cut_id: "cut-001", chapter: 1, beat_ids: ["beat-01"], status: "draft", ...over });
+const cut = (over = {}) => ({ cut_slug: "cut-001", chapter: 1, beat_ids: ["beat-01"], status: "draft", ...over });
 
 const roots = [];
 function book(files = {}) {

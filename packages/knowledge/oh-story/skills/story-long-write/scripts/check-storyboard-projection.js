@@ -205,7 +205,7 @@ function check(layout, chapter, options = {}) {
 
   // 5. the cut is the same chapter view only when it names the same 分鏡 at the same revision.
   if (cut !== undefined && hasBoard && hasId && hasRevision) {
-    compare(`切點「${String(cut.cut_id ?? '')}」`, stampOf(cut))
+    compare(`切點「${String(cut.cut_slug ?? '')}」`, stampOf(cut))
   }
 
   // 5b. a stamp that points at a 分鏡 file that is not here is a pointer into nothing.
@@ -222,18 +222,18 @@ function check(layout, chapter, options = {}) {
     const inCast = new Set(cast)
     for (const name of cast) {
       if (inRoster.has(name)) continue
-      errors.push(`${cutsRel} 的切點「${String(cut.cut_id ?? '')}」cast 有「${name}」，但 ${sequenceRel} 各場的 present_ids 都沒有他：這一章他沒有出場，要嘛從 cast 刪掉，要嘛在分鏡裡讓他出場`)
+      errors.push(`${cutsRel} 的切點「${String(cut.cut_slug ?? '')}」cast 有「${name}」，但 ${sequenceRel} 各場的 present_ids 都沒有他：這一章他沒有出場，要嘛從 cast 刪掉，要嘛在分鏡裡讓他出場`)
     }
     for (const name of roster.order) {
       if (inCast.has(name)) continue
-      errors.push(`${sequenceRel} 的 ${roster.where.get(name)} 有「${name}」，但 ${cutsRel} 的切點「${String(cut.cut_id ?? '')}」cast 沒有他：把他補進 cast，或從那場的人名單裡刪掉`)
+      errors.push(`${sequenceRel} 的 ${roster.where.get(name)} 有「${name}」，但 ${cutsRel} 的切點「${String(cut.cut_slug ?? '')}」cast 沒有他：把他補進 cast，或從那場的人名單裡刪掉`)
     }
     // 同一批人、只有順序不同：那是「出场顺序＝各場 present_ids 按場序去重」被違反。
     // 只提醒，不進 errors，也不影響 ok 與結束碼（--strict 的意義照舊只有第 7 條）。
     const sameOrder = cast.length === roster.order.length && cast.every((name, index) => roster.order[index] === name)
     const samePeople = new Set(cast).size === cast.length && cast.length === roster.order.length && cast.every((name) => inRoster.has(name))
     if (!sameOrder && samePeople) {
-      warnings.push(`${cutsRel} 的切點「${String(cut.cut_id ?? '')}」cast 順序是 ${cast.join('、')}，${sequenceRel} 各場 present_ids 第一次出現的順序是 ${roster.order.join('、')}：人是一樣的人，順序按場序去重才对，照分鏡重排 cast`)
+      warnings.push(`${cutsRel} 的切點「${String(cut.cut_slug ?? '')}」cast 順序是 ${cast.join('、')}，${sequenceRel} 各場 present_ids 第一次出現的順序是 ${roster.order.join('、')}：人是一樣的人，順序按場序去重才对，照分鏡重排 cast`)
     }
   }
 

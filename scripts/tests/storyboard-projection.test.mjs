@@ -105,7 +105,7 @@ function sequence(cells, over = {}) {
 }
 function cut(over = {}) {
   return {
-    cut_id: "cut-001",
+    cut_slug: "cut-001",
     chapter: 1,
     beat_ids: ["beat-001"],
     status: "draft",
@@ -236,7 +236,7 @@ describe("story-long-write check-storyboard-projection", () => {
     assert.deepEqual(report.errors, ["第 1 章有 Sequence.Scene 但 chapter-cuts.json 沒有對應切點"]);
     const cutless = book({
       ...projected(),
-      "chapter-cuts.json": cuts([cut({ chapter: 2, cut_id: "cut-002", cast: ["character:gu-he"] })]),
+      "chapter-cuts.json": cuts([cut({ chapter: 2, cut_slug: "cut-002", cast: ["character:gu-he"] })]),
     });
     assert.deepEqual(checkOf(cutless, 1).errors, ["第 1 章有 Sequence.Scene 但 chapter-cuts.json 沒有對應切點"]);
     assert.equal(run(cutless, ["--chapter", "1"]).status, 1);
@@ -268,7 +268,7 @@ describe("story-long-write check-storyboard-projection", () => {
       ...projected(),
       "chapter-cuts.json": cuts([
         cut({ cast: ["character:gu-he"], storyboard: STAMP() }),
-        cut({ cut_id: "cut-003", chapter: 3, beat_ids: ["beat-009"], cast: [], storyboard: STAMP() }),
+        cut({ cut_slug: "cut-003", chapter: 3, beat_ids: ["beat-009"], cast: [], storyboard: STAMP() }),
       ]),
     });
     const layout = layoutModule.resolveBookLayout(root);
@@ -512,12 +512,12 @@ describe("story-long-write check-storyboard-projection roster", () => {
     assert.equal(run(skip, ["--chapter", "1"]).status, 0);
     // 讀取端自己也要能區分「沒有」與「空的」，並把場序去重當成唯一名單來源。
     assert.deepEqual(checker.castOf(cut({ cast: [] })), []);
-    assert.deepEqual(checker.castOf({ cut_id: "x" }), []);
+    assert.deepEqual(checker.castOf({ cut_slug: "x" }), []);
     assert.equal(checker.rosterOf([]), null);
     assert.deepEqual(checker.rosterOf(rosterCells([[CAST_A], [CAST_B, CAST_A]])).order, [CAST_A, CAST_B]);
     assert.deepEqual(checker.rosterOf([cell("seq-scene-001", 1, 1, "s1", [CAST_A])]).where.get(CAST_A), "scenes[seq-scene-001].present_ids");
     assert.equal(checker.stampOf(cut({ storyboard: undefined })), null);
-    assert.deepEqual(checker.stampOf({ cut_id: "x", storyboard: {} }), { storyboard_slug: null, revision: null });
+    assert.deepEqual(checker.stampOf({ cut_slug: "x", storyboard: {} }), { storyboard_slug: null, revision: null });
     assert.deepEqual(checker.chapterScenes(sequence([cell("a", 2, 1, "s1", [CAST_A])]), 1), []);
   });
 });

@@ -31,6 +31,14 @@ function withBook(run) {
   }
 }
 
+// 以 schema 判定产出：章卡与切点表都要各自合格，迁移才算没把字段搬到没人认的地方。
+function validateAgainst(kind, value) {
+  const core = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "core.schema.json"), "utf8"));
+  const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
+  const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", kind + ".schema.json"), "utf8"));
+  return jsonSchema.validate(schema, value, undefined, "$", refs);
+}
+
 // 遷移現在一次做完，所以這些 Markdown 必須全部映射得到段落；映射不到的文件會被拒絕。
 const SOURCES = {
   "outline/outline.md": "## 摘要\n全書總綱。\n",
@@ -109,6 +117,96 @@ describe("outline structure", () => {
     assert.equal(next.md_body, undefined);
   }));
 
+  it("moves a legacy chapter card's planning fields onto its cut row", () => withBook((book) => {
+    // 舊產物：章卡還帶著章級欄位。structure 把它們搬到那一章的切點列，章卡只留敘事結構。
+    const cardFile = write(book, "outline/chapter-001.json", JSON.stringify({
+      schema_version: 1,
+      kind: "chapter-card",
+      id: "1",
+      sections: {
+        summary: "拿到密信。",
+        goal: "保住密信不被搜走",
+        beats: [{ beat: "發現密信", serial_id: "B1" }, { beat: "被追", serial_id: "B2" }],
+        title: "密信",
+        word_range: { min: 2000, max: 2500 },
+        word_basis: "可見字元",
+        stop_point: "門外有人。",
+        hook: "信裡寫了什麼",
+        stage: "開篇",
+        notes: { text: "作者手記。" },
+        cast: ["character:林晚"],
+      },
+    }, null, 2) + "\n");
+
+    const rows = outline.structureOutline(book, { targets: ["chapter-card:1"], apply: true });
+    assert.deepEqual(rows.map((row) => row.action), ["structured"]);
+    assert.equal(rows[0].cutFile, "outline/chapter-cuts.json");
+
+    const card = JSON.parse(readFileSync(cardFile, "utf8"));
+    assert.deepEqual(Object.keys(card.sections).sort(), ["beats", "goal", "summary"]);
+    // 分邊用的暫存鍵不外溢：章卡檔裡只有章卡的文件形狀。
+    assert.equal(card.chapter_cut, undefined);
+    assert.deepEqual(validateAgainst("chapter-card", card), []);
+
+    const cuts = JSON.parse(readFileSync(join(book, "outline/chapter-cuts.json"), "utf8"));
+    assert.deepEqual(cuts.cuts, [{
+      cut_slug: "cut-001",
+      chapter: 1,
+      // 章卡已帶 serial_id 就沿用：那些 id 是正本與切點表已经在指的東西。
+      beat_ids: ["B1", "B2"],
+      status: "draft",
+      display_name: "密信",
+      cast: ["character:林晚"],
+      word_range: { min: 2000, max: 2500 },
+      word_basis: "可見字元",
+      stop_point: "門外有人。",
+      hook: "信裡寫了什麼",
+      stage: "開篇",
+      notes: { text: "作者手記。" },
+    }]);
+    assert.deepEqual(validateAgainst("chapter-cuts", cuts), []);
+
+    // 冪等：章卡與切點表都不再變動，也不会生出第二列。
+    assert.deepEqual(outline.structureOutline(book, { targets: ["chapter-card:1"], apply: true }).map((row) => row.action), ["unchanged"]);
+    assert.deepEqual(outline.structureOutline(book, { targets: ["chapter-card:1"] }).map((row) => row.action), ["unchanged"]);
+    const again = JSON.parse(readFileSync(join(book, "outline/chapter-cuts.json"), "utf8"));
+    assert.deepEqual(again, cuts);
+  }));
+
+  it("keeps an existing cut row's identity, status and revision when its chapter is migrated again", () => withBook((book) => {
+    write(book, "outline/chapter-cuts.json", JSON.stringify({
+      schema_version: 1,
+      kind: "chapter-cuts",
+      id: "cuts",
+      revision: 4,
+      cuts: [
+        { cut_slug: "cut-009", chapter: 9, beat_ids: ["beat-01"], status: "approved", display_name: "第九章" },
+        { cut_slug: "cut-001", chapter: 1, beat_ids: ["beat-01"], status: "approved", prose_path: "chapters/第001章.md" },
+      ],
+    }, null, 2) + "\n");
+    write(book, "outline/chapter-001.md", [
+      "## 本章目標", "拿到密信。",
+      "## 節拍", "- 發現密信",
+      "## 停筆點", "門外有人。", "",
+    ].join("\n"));
+
+    outline.migrateOutline(book, { apply: true });
+    const cuts = JSON.parse(readFileSync(join(book, "outline/chapter-cuts.json"), "utf8"));
+    // 表的版本與工作流程狀態都是作者的決定，遷移不動它們。
+    assert.equal(cuts.revision, 4);
+    assert.equal(cuts.id, "cuts");
+    assert.deepEqual(cuts.cuts.map((row) => row.chapter), [1, 9]);
+    assert.equal(cuts.cuts.length, 2);
+    const first = cuts.cuts[0];
+    assert.equal(first.cut_slug, "cut-001");
+    assert.equal(first.status, "approved");
+    // 別的工具寫的欄位留著，遷移只換自己那幾欄。
+    assert.equal(first.prose_path, "chapters/第001章.md");
+    assert.deepEqual(first.beat_ids, ["beat-01"]);
+    assert.equal(first.stop_point, "門外有人。");
+    assert.deepEqual(validateAgainst("chapter-cuts", cuts), []);
+  }));
+
   it("structures book outline, chapter card and scene plan", () => withBook((book) => {
     write(book, "settings/characters/林晚.md", "林晚\n");
     write(book, "outline/outline.md", [
@@ -118,6 +216,7 @@ describe("outline structure", () => {
       "## 備註", "作者手記。", "",
     ].join("\n"));
     write(book, "outline/chapter-001.md", [
+      "# 第 1 章：密信",
       "## 本章目標", "拿到密信。",
       "## 節拍", "- 發現密信", "- 被追（轉）",
       "## 情緒", "不安",
@@ -131,7 +230,7 @@ describe("outline structure", () => {
       "## 聲音", "雨聲。",
       "## 剪接", "- 信的特寫切到臉", "",
     ].join("\n"));
-    outline.migrateOutline(book, { apply: true });
+    const migrated = outline.migrateOutline(book, { apply: true });
 
     // 遷移已經一次做完，structure 指令對既有 JSON 是冪等的 no-op。
     const rows = outline.structureOutline(book, { targets: ["book-outline", "chapter-card:1", "scene-plan:1"], apply: true });
@@ -148,8 +247,27 @@ describe("outline structure", () => {
     assert.deepEqual(card.sections.beats, [{ beat: "發現密信", is_turn: false }, { beat: "被追", is_turn: true }]);
     assert.deepEqual(card.sections.emotion, { start: "不安" });
     assert.deepEqual(card.sections.foreshadow, [{ promise_id: "F001", move: "plant", note: "埋" }]);
-    assert.deepEqual(card.sections.word_range, { min: 2000, max: 2500 });
-    assert.equal(card.sections.stop_point, "門外有人。");
+    // 章級的規劃欄位不留在章卡：章名、字數、停筆點都是那一章切點列的欄位。
+    for (const moved of ["title", "display_name", "word_range", "word_basis", "stop_point", "hook", "stage", "notes", "cast"]) {
+      assert.equal(card.sections[moved], undefined, moved);
+    }
+
+    const cuts = JSON.parse(readFileSync(join(book, "outline/chapter-cuts.json"), "utf8"));
+    assert.equal(cuts.kind, "chapter-cuts");
+    assert.equal(cuts.schema_version, 1);
+    assert.equal(cuts.revision, 0);
+    // 章卡的節拍沒有 id，切點表按章內順序鑄 beat-01、beat-02；章名成了 display_name。
+    assert.deepEqual(cuts.cuts, [{
+      cut_slug: "cut-001",
+      chapter: 1,
+      beat_ids: ["beat-01", "beat-02"],
+      status: "draft",
+      display_name: "密信",
+      word_range: { min: 2000, max: 2500 },
+      stop_point: "門外有人。",
+    }]);
+    const chapterRow = migrated.find((row) => row.kind === "chapter-card");
+    assert.equal(chapterRow.cutFile, "outline/chapter-cuts.json");
 
     const plan = JSON.parse(readFileSync(join(book, "outline/scene-plan-001.json"), "utf8"));
     assert.deepEqual(plan.sections.scenes, [{ viewpoint_id: "character:林晚", want: "她在戲台找到信" }]);
@@ -163,7 +281,7 @@ describe("outline structure", () => {
 
     const core = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "core.schema.json"), "utf8"));
     const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
-    for (const [kind, file] of [["book-outline", "outline/outline.json"], ["chapter-card", "outline/chapter-001.json"], ["scene-plan", "outline/scene-plan-001.json"]]) {
+    for (const [kind, file] of [["book-outline", "outline/outline.json"], ["chapter-card", "outline/chapter-001.json"], ["chapter-cuts", "outline/chapter-cuts.json"], ["scene-plan", "outline/scene-plan-001.json"]]) {
       const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", kind + ".schema.json"), "utf8"));
       assert.deepEqual(jsonSchema.validate(schema, JSON.parse(readFileSync(join(book, file), "utf8")), undefined, "$", refs), [], kind);
     }
@@ -244,6 +362,8 @@ describe("outline migrate", () => {
 
     assert.equal(readFileSync(join(book, "outline/volume-01.md"), "utf8"), SOURCES["outline/volume-01.md"]);
     assert.ok(outline.migrateOutline(book).every((row) => row.action === "unchanged"));
+    // 那一章只有本章目標：沒有章級欄位也沒有節拍可搬，所以不生出切點表。
+    assert.equal(existsSync(join(book, "outline/chapter-cuts.json")), false);
   }));
 
   it("keeps text that maps to no section in sections.notes without aborting the batch", () => withBook((book) => {
@@ -277,11 +397,16 @@ describe("outline migrate", () => {
 
     const rows = outline.migrateOutline(book, { apply: true });
     assert.deepEqual(rows.map((row) => row.action), ["create"]);
+    // notes 是切點的欄位：章卡裡不再有它，未對應的說明跟著那一章的切點列走。
     const card = JSON.parse(readFileSync(join(book, "outline/chapter-001.json"), "utf8"));
     assert.equal(card.md_body, undefined);
-    assert.match(card.sections.notes.text, /^## 細綱（第 1 章）/u);
-    assert.ok(card.sections.notes.text.includes("- 場景： rehearsal room"));
-    assert.ok(card.sections.notes.text.includes("- 目的： 站穩位置"));
+    assert.equal(card.sections.notes, undefined);
+    const cuts = JSON.parse(readFileSync(join(book, "outline/chapter-cuts.json"), "utf8"));
+    assert.equal(cuts.cuts.length, 1);
+    assert.equal(cuts.cuts[0].cut_slug, "cut-001");
+    assert.match(cuts.cuts[0].notes.text, /^## 細綱（第 1 章）/u);
+    assert.ok(cuts.cuts[0].notes.text.includes("- 場景： rehearsal room"));
+    assert.ok(cuts.cuts[0].notes.text.includes("- 目的： 站穩位置"));
   }));
 
   it("migrates a cast heading into character references", () => withBook((book) => {
@@ -294,7 +419,10 @@ describe("outline migrate", () => {
 
     assert.deepEqual(outline.migrateOutline(book, { apply: true }).map((row) => row.action), ["create"]);
     const card = JSON.parse(readFileSync(join(book, "outline/chapter-001.json"), "utf8"));
-    assert.deepEqual(card.sections.cast, ["character:江晨", "character:周薄森"]);
+    // cast 是那一章切點的欄位：章卡裡不再有它，名字的寫法不變。
+    assert.equal(card.sections.cast, undefined);
+    const cuts = JSON.parse(readFileSync(join(book, "outline/chapter-cuts.json"), "utf8"));
+    assert.deepEqual(cuts.cuts[0].cast, ["character:江晨", "character:周薄森"]);
 
     const core = JSON.parse(readFileSync(join(resolve("packages/knowledge/oh-story"), "shared", "references", "data", "core.schema.json"), "utf8"));
     const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "chapter-card.schema.json"), "utf8"));
@@ -352,4 +480,58 @@ describe("outline migrate", () => {
     assert.equal(second.md_body, undefined);
     assert.equal(second.sections.chapter_range, "第 11–20 章");
   }));
+});
+
+/**
+ * 章卡與切點表的欄位分界。寫在這一節是为了讓兩份欄位清單是被斷言的契約，
+ * 而不是只存在註解裡的說明；搬到切點那側的只有清單裡那幾欄，其他欄位留在章卡。
+ */
+describe("chapter card and cut field split", () => {
+  it("keeps the card fields on the card and moves the cut fields, renaming only the title", () => {
+    const { card, cut } = outline.splitCardSections({
+      summary: "概括",
+      goal: "目標",
+      beats: [],
+      triggers_before: [],
+      triggers_after: [],
+      emotion: { start: "不安" },
+      foreshadow: [],
+      core_events: [],
+      intimate: {},
+      storyboard: { storyboard_slug: "ch1-board", revision: 1 },
+      title: "章名",
+      word_range: { min: 2000, max: 2500 },
+      word_basis: "可見字元",
+      stop_point: "門外有人。",
+      hook: "信裡寫了什麼",
+      stage: "開篇",
+      notes: { text: "手記" },
+      review_id: "review:abc123",
+      cast: ["character:林晚"],
+    });
+    assert.deepEqual(Object.keys(card).sort(), [...outline.CARD_LEVEL_FIELDS].sort());
+    assert.deepEqual(Object.keys(cut).sort(), ["cast", "display_name", "hook", "notes", "review_id", "stage", "stop_point", "word_basis", "word_range"]);
+    assert.equal(cut.display_name, "章名");
+    assert.equal(cut.title, undefined);
+    // 章級欄位清單就是上面那些名字；兩份清單相加就是解析可能产出的全部欄位。
+    assert.deepEqual([...outline.CUT_LEVEL_FIELDS].sort(), ["cast", "hook", "notes", "review_id", "stage", "stop_point", "title", "word_basis", "word_range"].sort());
+  });
+
+  it("leaves a key that is in neither list on the card", () => {
+    // 在這裡憑空新增一個切點欄位，等於另立一份契約；所以未列名的欄位留在原處。
+    const { card, cut } = outline.splitCardSections({ hand_written: "作者自己加的欄位" });
+    assert.deepEqual(card, { hand_written: "作者自己加的欄位" });
+    assert.deepEqual(cut, {});
+  });
+
+  it("carries the split part aside, so the card document never holds it", () => {
+    const structured = outline.structureChapterCard({
+      schema_version: 1,
+      kind: "chapter-card",
+      id: "1",
+      sections: { summary: "概括", stop_point: "門外有人。" },
+    });
+    assert.deepEqual(structured.sections, { summary: "概括" });
+    assert.deepEqual(structured.chapter_cut, { stop_point: "門外有人。" });
+  });
 });

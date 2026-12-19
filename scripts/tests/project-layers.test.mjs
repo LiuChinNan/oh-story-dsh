@@ -55,7 +55,7 @@ const sequence = (scenes) => ({
 });
 const scene = (over = {}) => ({ id: "v1-s1", chapter: 1, order: 1, summary: "相遇", scene_id: "s1", ...over });
 const cuts = (rows) => ({ schema_version: 1, kind: "chapter-cuts", revision: 0, cuts: rows });
-const cut = (over = {}) => ({ cut_id: "cut-001", chapter: 1, beat_ids: ["beat-01"], status: "draft", ...over });
+const cut = (over = {}) => ({ cut_slug: "cut-001", chapter: 1, beat_ids: ["beat-01"], status: "draft", ...over });
 
 describe("projectSequence", () => {
   it("copies present_ids and the stamp from the matching storyboard scene", () => {
@@ -82,7 +82,7 @@ describe("projectCuts", () => {
   ]), board()).sequence;
 
   it("unions present_ids in scene order and de-duplicates", () => {
-    const result = PROJECT.projectCuts(cuts([cut(), cut({ cut_id: "cut-002", chapter: 2 })]), projected());
+    const result = PROJECT.projectCuts(cuts([cut(), cut({ cut_slug: "cut-002", chapter: 2 })]), projected());
     assert.deepEqual(result.cuts.cuts[0].cast, [A, B, C]);
     assert.deepEqual(result.cuts.cuts[1].cast, [A, B]);
     assert.deepEqual(result.cuts.cuts[0].storyboard, { storyboard_slug: "ch1-board", revision: 2 });

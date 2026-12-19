@@ -10,7 +10,7 @@ import { after, describe, it } from "node:test";
 /**
  * 段落 span 契約：每段恰好一個最外層 span，包覆整段，帶 x-beat 與 x-pov。
  * beat 是兩層樹（parent_id），切點只指派 root beat；x-beat 指 leaf，驗證器用
- * ancestry 解析。跨章引用要 x-flashback 指回主章 cut_id。
+ * ancestry 解析。跨章引用要 x-flashback 指回主章 cut_slug。
  */
 
 const require = createRequire(import.meta.url);
@@ -29,8 +29,8 @@ const beats = [
   { id: "beat-04" },
 ];
 const cuts = [
-  { cut_id: "cut-001", chapter: 1, beat_ids: ["beat-01"] },
-  { cut_id: "cut-002", chapter: 2, beat_ids: ["beat-04"] },
+  { cut_slug: "cut-001", chapter: 1, beat_ids: ["beat-01"] },
+  { cut_slug: "cut-002", chapter: 2, beat_ids: ["beat-04"] },
 ];
 const validate = (prose, over = {}) => contract.validateSpans({ prose, beats, cuts, cast: [POV], chapter: 1, ...over });
 
@@ -135,7 +135,7 @@ describe("validateSpans", () => {
     const result = contract.validateSpans({
       prose: proseOf(span('x-beat="a" x-pov="character:aya"')),
       beats: cyclic,
-      cuts: [{ cut_id: "cut-001", chapter: 1, beat_ids: ["a"] }],
+      cuts: [{ cut_slug: "cut-001", chapter: 1, beat_ids: ["a"] }],
       cast: [POV],
       chapter: 1,
     });

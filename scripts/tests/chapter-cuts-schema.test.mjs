@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { describe, it } from "node:test";
 
 /**
- * chapter-cuts 是細綱的切點表：cut_id 是身分，chapter 只是顯示順序。
+ * chapter-cuts 是細綱的切點表：cut_slug 是身分，chapter 只是顯示順序。
  * 這裡只驗 schema 形狀；「beat 存在於細綱、每個 root 最多一個主章、章號連續」
  * 是 runtime 不變量，schema 判不到。
  */
@@ -18,7 +18,7 @@ const core = JSON.parse(readFileSync(resolve(dataDir, "core.schema.json"), "utf8
 const refs = { ...jsonSchema.loadSchemaDirectory(dataDir), "oh-story/core/v1": core };
 const errorsOf = (document) => jsonSchema.validate(schema, document, schema, "$", refs);
 
-const cut = (over = {}) => ({ cut_id: "cut-001", chapter: 1, beat_ids: ["beat-01"], status: "draft", ...over });
+const cut = (over = {}) => ({ cut_slug: "cut-001", chapter: 1, beat_ids: ["beat-01"], status: "draft", ...over });
 const document = (over = {}) => ({ schema_version: 1, kind: "chapter-cuts", revision: 0, cuts: [cut()], ...over });
 
 describe("chapter-cuts schema", () => {
@@ -33,11 +33,11 @@ describe("chapter-cuts schema", () => {
     assert.ok(errorsOf(document({ cuts: [cut({ status: "written" })] })).length > 0);
   });
 
-  it("types cut_id as a slug and chapter as a positive chapter number", () => {
-    assert.ok(errorsOf(document({ cuts: [cut({ cut_id: "Cut-001" })] })).length > 0);
-    assert.ok(errorsOf(document({ cuts: [cut({ cut_id: "cut 001" })] })).length > 0);
+  it("types cut_slug as a slug and chapter as a positive chapter number", () => {
+    assert.ok(errorsOf(document({ cuts: [cut({ cut_slug: "Cut-001" })] })).length > 0);
+    assert.ok(errorsOf(document({ cuts: [cut({ cut_slug: "cut 001" })] })).length > 0);
     assert.ok(errorsOf(document({ cuts: [cut({ chapter: 0 })] })).length > 0);
-    assert.deepEqual(errorsOf(document({ cuts: [cut({ cut_id: "cut-002", chapter: 12 })] })), []);
+    assert.deepEqual(errorsOf(document({ cuts: [cut({ cut_slug: "cut-002", chapter: 12 })] })), []);
   });
 
   it("requires at least one unique beat and keeps it a rooted list", () => {

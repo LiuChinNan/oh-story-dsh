@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "oh-story/chapter-cuts/v1",
   "title": "chapter cuts",
-  "description": "細綱的切點表：把 root beat 分到章。章號只是顯示順序，cut_id 才是身分；重切只改這張表，不改細綱。",
+  "description": "細綱的切點表：把 root beat 分到章。章號只是顯示順序，cut_slug 才是身分；重切只改這張表，不改細綱。",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -44,15 +44,15 @@
     "ChapterCut": {
       "type": "object",
       "additionalProperties": false,
-      "description": "一刀：把一批 root beat 分給一章。cut_id 穩定，chapter 只是顯示順序。",
+      "description": "一刀：把一批 root beat 分給一章。cut_slug 穩定，chapter 只是顯示順序。",
       "required": [
-        "cut_id",
+        "cut_slug",
         "chapter",
         "beat_ids",
         "status"
       ],
       "properties": {
-        "cut_id": {
+        "cut_slug": {
           "$ref": "oh-story/core/v1#/$defs/Slug",
           "description": "這一刀的穩定身分，鑄造一次、永不重用；正文與提案指它，不指章號。"
         },
@@ -137,7 +137,7 @@
             "string",
             "null"
           ],
-          "description": "正文檔相對路徑，例如 chapters/<cut_id>/；尚未寫時為 null。"
+          "description": "正文檔相對路徑，例如 chapters/<cut_slug>/；尚未寫時為 null。"
         },
         "status": {
           "$ref": "oh-story/core/v1#/$defs/Status",
