@@ -38,11 +38,21 @@ Status: Proposed
 - 在分支裡宣告任何封閉關鍵字（`additionalProperties` 或 `unevaluatedProperties`）都會讓外層的封閉失效，因此 mixin 只能用 `x-fragment` 標記自己是片段，不能帶封閉。
 - `Reveal` 與 `FactEvent` 留在 `knowledge`，不下放到追蹤文件。
 
-### relation
+### relation（對抗性審查：不是變更紀錄）
 
-- core 的 `RelationEdge` 是關係本身；`tracking-relation` 是它的變更紀錄。
-- 新 `RelationChange`：`relation`（`RelationEdge`）、`before`、`after`、`reason`、`recorded_at_chapter`。
-- `from`、`to` 沿用 `RelationEdge` 的欄位，不另寫 `from_id`、`to_id`。
+實際資料推翻「`tracking-relation` 是 `RelationEdge` 的變更紀錄」這個前提：
+
+- `proposal-tracking-views.js` 從角色視圖的 `sections.relationships`（字串）推出 `{ owner, summary }`，從個人狀態檔的 `relations` 原樣推出物件（測試用 `{ to: "jiang_chen", kind: "ally" }`）。同一個 kind 裝了兩種東西：自由文本摘要與結構化的邊，都不是 before／after 的變更列。
+- `RelationEdge` 需要 `id`（`^rel-\d{4}$`）、`from`、`to`；個人關係物件只有 `to`、`kind`。
+- 現行 `tracking-relation.schema.json` 的 `from`／`to`／`before`／`after`／`reason`／`chapter` 連生產者自己的輸出都接不住：`owner`、`summary`、`kind` 都會被 `additionalProperties: false` 拒絕。這是接線錯，不是命名問題。
+- 因此不新增 `RelationChange`：它的欄位（`before`、`after`、`reason`、`recorded_at_chapter`）沒有任何來源資料支持，寫下去就是發明結構。
+
+兩個選項：
+
+- 選項 1（推薦，職責分離）：`tracking-relation` 只裝結構化邊，`sections` 以 `RelationEdge` 為基準（`from` 由擁有者補上，`id` 可選或由 slug 加序號推導）；角色視圖的自由文本關係移到 `notes` 或獨立的 note kind，不再冒充邊。
+- 選項 2（最小改動）：保留兩種形狀，`sections` 用 `oneOf` 分別描述 `{ owner, summary }` 與個人關係物件。代價是一個 kind 兩種語意，違反 B 的「一個概念一個型別」。
+
+建議選項 1。待製作人決定：角色視圖的字串關係要落到 `notes`，還是獨立 kind。
 
 ### timeline
 
