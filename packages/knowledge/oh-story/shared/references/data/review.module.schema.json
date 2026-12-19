@@ -99,9 +99,6 @@
           "$ref": "oh-story/module/review/v1#/$defs/Candidate.Metadata"
         }
       ],
-      "required": [
-        "content"
-      ],
       "additionalProperties": true
     },
     "Candidate.Metadata": {
@@ -111,7 +108,8 @@
         "id",
         "target",
         "created_at",
-        "source"
+        "source",
+        "content"
       ],
       "properties": {
         "id": {

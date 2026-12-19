@@ -21,9 +21,11 @@
  * `list` prints the ledger through the shared Decision view (`decision.js`).
  *
  * CLI:
- *   node review.js create --review <ledger.json> --id <slug> --subject <ref> [--json]
- *   node review.js append --review <ledger.json> --item <item.json> --to candidate|accepted|rejected [--reason <text>] [--json]
- *   node review.js list --review <ledger.json> [--json]
+ *   node review.js create  --review <ledger.json> --id <slug> --subject <ref> [--json]
+ *   node review.js append  --review <ledger.json> --item <item.json> --to candidate|accepted|rejected|raw-input [--reason <text>] [--json]
+ *   node review.js list    --review <ledger.json> [--json]
+ *   node review.js context --review <ledger.json> [--raw-input <id>] [--limit <n>] [--json]
+ *   node review.js check   --review <ledger.json> [--json]
  *
  * `<ledger.json>` is the ledger file itself, normally `.story/reviews/<id>.json`;
  * its file name must be `<id>.json`.
@@ -34,8 +36,11 @@
  *   createLedger(id, subject)              -> an empty Review.Document
  *   appendReview(ledger, item, target)     -> a new ledger with the entry appended
  *   findEntry(ledger, id)                  -> "<list>[<index>]" when that id is already there, else null
- *   decisionViews(ledger)                  -> 三份清單每一筆的 Decision 視圖，順序是 candidates→accepted→rejected
- *   renderDecisionLine(view)               -> list 文字模式的一行（由 decision.js 提供，兩個工具同一種輸出）
+ *   decisionViews(ledger)                  -> 三份決策清單每一筆的 Decision 視圖，順序是 candidates→accepted→rejected
+ *   contextOf(ledger, {rawInput, limit})   -> 生成前 context：原話、已接受、已否決
+ *   checkLedger(ledger)                   -> {ok, errors, counts}：id 唯一、原話引用可解析
+ *   renderDecisionLine(view)               -> list 文字模式的一行（由 decision.js 提供）
+ *   formatContext(context)                 -> context 文字模式的 Markdown
  *   TARGETS                                -> the --to values this tool accepts
  */
 
@@ -73,6 +78,8 @@ const USAGE = [
   '用法：node review.js create --review <帳本.json> --id <slug> --subject <ref> [--json]',
   '用法：node review.js append --review <帳本.json> --item <item.json> --to candidate|accepted|rejected|raw-input [--reason <text>] [--json]',
   '用法：node review.js list --review <帳本.json> [--json]',
+  '用法：node review.js context --review <帳本.json> [--raw-input <id>] [--limit <n>] [--json]',
+  '用法：node review.js check --review <帳本.json> [--json]',
   '',
   '帳本是獨立主帳，一個帳本一個檔案，位置是 .story/reviews/<id>.json；',
   'world／scene-plan／角色文件只在 sections.review_id 放 review:<id> 指向它，這個工具不寫那些文件。',
@@ -85,26 +92,35 @@ const USAGE = [
   '  --to        candidate（candidates）／accepted（accepted）／rejected（rejected）／raw-input（raw_inputs）（必填）',
   '  --reason    只給 --to rejected 用：沒有時條目自帶 reason，有時以這個值補進條目',
   '  --json      印出更新後三份清單的計數，而不是文字結果',
-  'list：讀帳本，把三份清單的每一筆轉成同一種 Decision 視圖，只讀不寫。',
+  'list：讀帳本，把三份決策清單的每一筆轉成同一種 Decision 視圖，只讀不寫。',
   '  --json      印出 Decision 陣列；文字模式一行一筆 `<outcome> <subject> <reason 或 ->`',
   '              帳本是空的就輸出空陣列（不報錯）',
+  'context：生成前的 context，只讀不寫：較早的原話、這次的原話、已接受、已否決（不要重提）。',
+  '  --raw-input 指定哪一條是「這次的原話」；省略時取最新一條',
+  '  --limit     每份歷史清單最多幾條，預設 20；取最新的一段',
+  '  --json      印出結構化 context，而不是 Markdown',
+  'check：驗證帳本（schema、四份清單的 id 唯一、候選的原話引用可解析），只讀不寫。',
   '',
   '同一個 id 已在三份清單任何一個裡時拒絕並退出 1，檔案不變；',
   '已接受的條目要改成否決或撤回，是作者編輯那份 accepted，這個工具不做。',
   '結束碼：0 成功，1 讀取、驗證、重複或檔案已存在被拒（不動檔案），2 參數錯誤。',
 ].join('\n');
 
-const COMMANDS = ['create', 'append', 'list'];
-const VALUE_FLAGS = ['review', 'id', 'subject', 'item', 'to', 'reason'];
+const COMMANDS = ['create', 'append', 'list', 'context', 'check'];
+const VALUE_FLAGS = ['review', 'id', 'subject', 'item', 'to', 'reason', 'raw-input', 'limit'];
 const REQUIRED_FLAGS = {
   create: ['review', 'id', 'subject'],
   append: ['review', 'item', 'to'],
   list: ['review'],
+  context: ['review'],
+  check: ['review'],
 };
 const ALLOWED_FLAGS = {
   create: ['review', 'id', 'subject'],
   append: ['review', 'item', 'to', 'reason'],
   list: ['review'],
+  context: ['review', 'raw-input', 'limit'],
+  check: ['review'],
 };
 
 /** Read the flags. A bad flag or a missing value is a usage error. */
@@ -294,6 +310,95 @@ function decisionViews(ledger) {
   return views;
 }
 
+/** The newest N entries: history lists grow forever, and generation needs the latest direction. */
+function tail(list, limit) {
+  return list.length <= limit ? list : list.slice(list.length - limit);
+}
+
+function positiveLimit(value) {
+  if (value === undefined) return 20;
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < 1) throw new UsageError('--limit 必須是正整數：' + String(value));
+  return number;
+}
+
+/**
+ * The generation context: older author words, the current one, accepted values and
+ * the rejection memory. It reads the ledger and writes nothing.
+ */
+function contextOf(ledger, options = {}) {
+  const lists = listsOf(ledger);
+  const limit = positiveLimit(options.limit);
+  let current = null;
+  if (lists.raw_inputs.length > 0) {
+    const wanted = options.rawInput;
+    current = wanted === undefined
+      ? lists.raw_inputs[lists.raw_inputs.length - 1]
+      : lists.raw_inputs.find((entry) => entry !== null && entry.id === wanted);
+    if (!current) throw new Error('找不到 raw input：' + String(wanted));
+  }
+  return {
+    subject: ledger.subject,
+    raw_inputs: { previous: tail(lists.raw_inputs.filter((entry) => entry !== current), limit), current },
+    accepted: tail(lists.accepted, limit),
+    rejected: tail(lists.rejected, limit),
+  };
+}
+
+/** One short line for a value that may be a string or a document. */
+function oneLine(value) {
+  if (typeof value === 'string') return value.replace(/\s+/gu, ' ').trim();
+  return JSON.stringify(value);
+}
+
+function formatContext(context) {
+  const lines = ['## 作者原話（較早）'];
+  if (context.raw_inputs.previous.length === 0) lines.push('（無）');
+  for (const entry of context.raw_inputs.previous) lines.push('- [' + entry.id + '] ' + oneLine(entry.text));
+  lines.push('', '## 這次的原話');
+  if (context.raw_inputs.current === null) lines.push('（無）');
+  else lines.push('- [' + context.raw_inputs.current.id + '] ' + oneLine(context.raw_inputs.current.text));
+  lines.push('', '## 已接受');
+  if (context.accepted.length === 0) lines.push('（無）');
+  for (const entry of context.accepted) lines.push('- [' + entry.id + '] ' + entry.target + '：' + oneLine(entry.content));
+  lines.push('', '## 已否決（不要重提）');
+  if (context.rejected.length === 0) lines.push('（無）');
+  for (const entry of context.rejected) {
+    lines.push('- [' + entry.id + '] ' + entry.target + '：' + oneLine(entry.reason) + '；原文：' + oneLine(entry.content));
+  }
+  return lines.join('\n') + '\n';
+}
+
+/**
+ * Validate the ledger and the invariants JSON Schema cannot express: one id space
+ * across the four lists, and every candidate's raw-input reference resolves.
+ */
+function checkLedger(ledger) {
+  const errors = [];
+  try {
+    errorsAgainst('Review.Document', ledger, '帳本');
+  } catch (error) {
+    errors.push(error.message);
+  }
+  const lists = listsOf(ledger);
+  const seen = new Map();
+  for (const { list } of Object.values(LISTS)) {
+    lists[list].forEach((entry, index) => {
+      if (entry === null || typeof entry !== 'object' || typeof entry.id !== 'string') return;
+      const where = list + '[' + index + ']';
+      if (seen.has(entry.id)) errors.push('id 重複：' + entry.id + ' 同時在 ' + seen.get(entry.id) + ' 與 ' + where);
+      else seen.set(entry.id, where);
+    });
+  }
+  const rawIds = new Set(lists.raw_inputs.map((entry) => entry?.id));
+  lists.candidates.forEach((entry, index) => {
+    for (const ref of entry?.from_raw_input_ids ?? []) {
+      if (!rawIds.has(ref)) errors.push('candidates[' + index + '].from_raw_input_ids 指向不存在的原話：' + ref);
+    }
+  });
+  return { ok: errors.length === 0, errors, counts: countsOf(ledger) };
+}
+
 /** create writes a fresh ledger and never replaces one that already exists. */
 function createFromFiles(options) {
   checkFileName(options.review, options.id);
@@ -331,6 +436,29 @@ function main(argv) {
       if (views.length > 0) process.stdout.write(views.map(renderDecisionLine).join('\n') + '\n');
       return 0;
     } catch (error) {
+      process.stderr.write((error && error.message ? error.message : String(error)) + '\n');
+      return 1;
+    }
+  }
+
+  if (options.command === 'context' || options.command === 'check') {
+    try {
+      if (options.command === 'context') {
+        const context = contextOf(readLedger(options), { rawInput: options['raw-input'], limit: options.limit });
+        process.stdout.write(options.json ? JSON.stringify(context) + '\n' : formatContext(context));
+        return 0;
+      }
+      const report = checkLedger(readLedger(options));
+      if (options.json) {
+        process.stdout.write(JSON.stringify(report) + '\n');
+      } else {
+        const total = Object.values(report.counts).reduce((sum, count) => sum + count, 0);
+        process.stdout.write('review check ' + (report.ok ? 'OK' : 'FAILED') + ' (' + total + ' entries)\n');
+        for (const error of report.errors) process.stdout.write('  ' + error + '\n');
+      }
+      return report.ok ? 0 : 1;
+    } catch (error) {
+      if (error instanceof UsageError) return usageFailure([error.message]);
       process.stderr.write((error && error.message ? error.message : String(error)) + '\n');
       return 1;
     }
@@ -384,5 +512,8 @@ module.exports = {
   appendReview,
   findEntry,
   decisionViews,
+  contextOf,
+  formatContext,
+  checkLedger,
   renderDecisionLine,
 };

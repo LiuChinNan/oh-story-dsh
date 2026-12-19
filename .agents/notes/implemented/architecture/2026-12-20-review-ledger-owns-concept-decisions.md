@@ -15,6 +15,7 @@ Review.Document 是唯一決策帳本，concept 的時間軸是它的投影。
 - 接受與否決沿用同一 id 進 `accepted`／`rejected`；`rejected` 保留原文與理由。
 - 概念檔只留語意中繼資料（`id`、`topic`、`name`、`type`、`subtype`、`status`）與 `review_id`。`settings-compile` 從帳本投影 accepted／candidate／rejected，概念檔若仍帶 phase 清單直接拒絕。
 - `review.js append --to raw-input|candidate|accepted|rejected` 是 AI 的唯一寫入路徑；`accepted` 只有作者能編輯或撤回。
+- `review.js context` 組生成前 context（較早原話、這次原話、已接受、已否決），`review.js check` 驗證 schema 之外的兩條不變量：四份清單 id 唯一、候選的原話引用可解析。
 - `decision.js` 只剩審核帳本的 Decision 視圖；概念與提案的舊 adapter 隨各自的呼叫者移除。
 
 另一個方案 B 是兩本帳分工：Review 管提案決策，Concept 管時間軸，以 `phase_id`／`origin_candidate_id` 對帳。B 保留兩個聚合邊界（subject 對 topic），但要維護對帳驗證器，且作者手改 concept 時仍有第二個寫入者。
@@ -37,7 +38,7 @@ Review.Document 是唯一決策帳本，concept 的時間軸是它的投影。
 
 ## Verification
 
-- `pnpm test:scripts`：1350 pass，0 fail。
+- `pnpm test:scripts`：1353 pass，0 fail。
 - `pnpm test:ael`：78 entities，0 errors，0 warnings，350/350 symbols covered。
 - `node scripts/sync-shared-assets.mjs --check`：exit 0。
 - `antqueen-chronicle` fixture：`settings-compile.js check --book .` 輸出 `OK (1 concepts, 5 entries)`，與遷移前的編年史逐位元組相同（check 以 JSON 字串比對磁碟現值）。

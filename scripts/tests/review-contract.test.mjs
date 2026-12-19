@@ -85,7 +85,7 @@ const CHARACTER_DOC = () => ({
 });
 
 // --- 帳本條目 ---
-const CANDIDATE = { id: "silence-law", target: "world:w1#laws", created_at: "2026-12-16T00:00:00Z", source: "prompt/01.md" };
+const CANDIDATE = { id: "silence-law", target: "world:w1#laws", created_at: "2026-12-16T00:00:00Z", source: "prompt/01.md", content: { statement: "沉默法草案。" } };
 const ACCEPTED = { id: "coin-law", target: "world:w1#laws", accepted_at: "2026-12-16T01:00:00Z", content: { statement: "沉默可以抵債。" } };
 const REJECTED = { id: "mute-trade", target: "world:w1#laws", rejected_at: "2026-12-16T02:00:00Z", reason: "與現行的沉默法重複", content: { statement: "一切以硬幣計價。" } };
 
@@ -395,7 +395,7 @@ describe("list reads the ledger as Decision views", () => {
     for (const view of views) assert.deepEqual(Object.keys(view), VIEW_KEYS);
     assert.deepEqual(views[0], {
       subject: CANDIDATE.target, outcome: "pending", reason: null, at: CANDIDATE.created_at,
-      content: null, extra: { id: CANDIDATE.id, source: CANDIDATE.source },
+      content: CANDIDATE.content, extra: { id: CANDIDATE.id, source: CANDIDATE.source },
     });
     assert.deepEqual(views[1], {
       subject: ACCEPTED.target, outcome: "accepted", reason: null, at: ACCEPTED.accepted_at,
@@ -447,5 +447,61 @@ describe("list reads the ledger as Decision views", () => {
       assert.equal(result.status, 2, extra.join(" "));
       assert.match(result.stderr, /用法：node review\.js/u);
     }
+  });
+});
+
+describe("review CLI: context and check", () => {
+  const RAW_OLD = { id: "raw-1", at: "2026-12-15T00:00:00Z", text: "舊方向", source: null };
+  const RAW_NEW = { id: "raw-2", at: "2026-12-16T00:00:00Z", text: "新方向", source: "chat" };
+  const ledger = () => emptyLedger({
+    raw_inputs: [RAW_OLD, RAW_NEW],
+    candidates: [{ ...CANDIDATE, from_raw_input_ids: ["raw-2"] }],
+    accepted: [ACCEPTED],
+    rejected: [REJECTED],
+  });
+
+  it("splits the author's words into previous and current, and includes accepted and rejected", () => {
+    const dir = workspace({ [LEDGER_FILE]: ledger() });
+    const json = run(dir, ["context", "--review", LEDGER_FILE, "--json"]);
+    assert.equal(json.status, 0, json.stderr);
+    const context = JSON.parse(json.stdout);
+    assert.deepEqual(context.raw_inputs.previous.map((entry) => entry.id), ["raw-1"]);
+    assert.equal(context.raw_inputs.current.id, "raw-2");
+    assert.equal(context.accepted.length, 1);
+    assert.equal(context.rejected.length, 1);
+    const text = run(dir, ["context", "--review", LEDGER_FILE]);
+    assert.equal(text.status, 0, text.stderr);
+    assert.match(text.stdout, /不要重提/u);
+    assert.match(text.stdout, /與現行的沉默法重複/u);
+  });
+
+  it("selects a named raw input and caps history with --limit", () => {
+    const dir = workspace({ [LEDGER_FILE]: ledger() });
+    const named = JSON.parse(run(dir, ["context", "--review", LEDGER_FILE, "--raw-input", "raw-1", "--json"]).stdout);
+    assert.equal(named.raw_inputs.current.id, "raw-1");
+    assert.deepEqual(named.raw_inputs.previous.map((entry) => entry.id), ["raw-2"]);
+    const capped = JSON.parse(run(dir, ["context", "--review", LEDGER_FILE, "--limit", "1", "--json"]).stdout);
+    assert.equal(capped.raw_inputs.previous.length, 1);
+    assert.equal(run(dir, ["context", "--review", LEDGER_FILE, "--raw-input", "nope"]).status, 1);
+    assert.equal(run(dir, ["context", "--review", LEDGER_FILE, "--limit", "0"]).status, 2);
+  });
+
+  it("check passes a well-formed ledger and names what is broken", () => {
+    const dir = workspace({ [LEDGER_FILE]: ledger() });
+    const ok = run(dir, ["check", "--review", LEDGER_FILE, "--json"]);
+    assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+    assert.equal(JSON.parse(ok.stdout).ok, true);
+
+    // 同一個 id 跨清單：手改檔案時 append 的防線不會跑。
+    writeFileSync(join(dir, LEDGER_FILE), JSON.stringify(emptyLedger({ accepted: [ACCEPTED], rejected: [{ ...REJECTED, id: ACCEPTED.id }] }), null, 2));
+    const duplicate = run(dir, ["check", "--review", LEDGER_FILE, "--json"]);
+    assert.equal(duplicate.status, 1);
+    assert.ok(JSON.parse(duplicate.stdout).errors.some((line) => /id 重複/u.test(line)));
+
+    // 候選指回不存在的原話。
+    writeFileSync(join(dir, LEDGER_FILE), JSON.stringify(emptyLedger({ candidates: [{ ...CANDIDATE, from_raw_input_ids: ["ghost"] }] }), null, 2));
+    const dangling = run(dir, ["check", "--review", LEDGER_FILE, "--json"]);
+    assert.equal(dangling.status, 1);
+    assert.ok(JSON.parse(dangling.stdout).errors.some((line) => /from_raw_input_ids/u.test(line)));
   });
 });

@@ -68,7 +68,7 @@ const fullState = () => ({
 
 /** 一份合法的 Review 片段；內容是什麼不重要，重要的是原樣內嵌、不增不減。 */
 const REVIEW = {
-  candidates: [{ id: "c1", target: "character:gu-he", created_at: "2026-12-17", source: null }],
+  candidates: [{ id: "c1", target: "character:gu-he", created_at: "2026-12-17", source: null, content: { note: "候選" } }],
   accepted: [{ id: "a1", target: "character:gu-he", accepted_at: "2026-12-17", content: { note: "接受" } }],
   rejected: [{ id: "r1", target: "character:gu-he", rejected_at: "2026-12-17", reason: "不要", content: { note: "否決" } }],
 };

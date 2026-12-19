@@ -34,7 +34,7 @@ description: "維護概念檔並編譯成編年史：從 prompt 找出現有 $CL
 - [ ] 1. 讀 prompt 與現有概念（REQUIRED）
   - 先列同 `class` 的概念，比對 `name`、`id`（x-tag）、年份；再用 `review_id` 讀它的 Review 帳本。
   - **必須讀 `rejected` 與它們的 `reason`**（REQUIRED）：生成任何提案前先逐條看過去被否決的 phase 和否決理由，不得再提同一個壞點子。要提相近的，必須說它與那條 reason 的差異在哪，否則就不提。
-  - 作者的原話在 `raw_inputs`；生成時只從那裡讀，不另外改寫。
+  - 作者的原話在 `raw_inputs`；生成時只從那裡讀，不另外改寫。用 `review.js context --review <帳本>` 一次取回較早的原話、這次的原話、已接受與已否決；`--raw-input <id>` 指定這次是哪一條。
   - 多個候選時列出差異並問作者；不要猜。
 - [ ] 2. 決定 phase
   - phase 是 `{active_from, active_until, effects}`；`active_from` 可為 `0000`（年份未定），`active_until` 可為 `9999`（開放式），`active_from` 不可為 `9999`、`active_until` 不可為 `0000`。
@@ -53,6 +53,7 @@ description: "維護概念檔並編譯成編年史：從 prompt 找出現有 $CL
     同一個 id 已在任何清單裡，這個工具就拒絕並說明它在哪裡，檔案不變；所以「把已接受的改成否決」不是 AI 能做的動作，要作者編輯。
     作者原話用 `--to raw-input`（`RawInput` 有 `id`、`at`、`text`、`source?`）；候選用 `--to candidate`，以 `from_raw_input_ids` 指回原話、`reason` 說明為什麼提；被否決的要留 `content` 與 `reason`，那是下次生成的輸入。
 - [ ] 5. 驗證與編譯
+  - `node {story-proposal skill 根}/scripts/review.js check --review <書>/.story/reviews/<id>.json`
   - `node {story-long-write skill 根}/scripts/settings-compile.js check --book <書>`
   - `node .../settings-compile.js compile --book <書>`
 - [ ] 6. 投影給卷綱
