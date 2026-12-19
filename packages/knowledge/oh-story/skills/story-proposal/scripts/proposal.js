@@ -164,7 +164,7 @@ const USAGE = [
   '  node proposal.js list    --book <dir> [--node <node>] [--target <kind:id>] [--status <status>] [--json]',
   '  node proposal.js show    --book <dir> --id <id> [--json]',
   '  node proposal.js accept  --book <dir> --id <id> [--all | --items i1,i2 --reason <text>]',
-  '  node proposal.js adopt   --book <dir> --id <id> --input <追蹤交易.json> [--beat-map <file>] [--patch <file>] [--deviation <text>] [--items i1]',
+  '  node proposal.js adopt   --book <dir> --id <id> --input <追蹤交易.json> [--patch <file>] [--deviation <text>] [--items i1]',
   '  node proposal.js reject  --book <dir> --id <id> --reason <text>',
   '  node proposal.js context --book <dir> [--node <node>] [--target <kind:id>] [--limit N]',
   '  node proposal.js pool    --book <dir> --target <kind:id> [--json]',
@@ -234,16 +234,12 @@ function main(argv) {
         ? options.values.items.split(',').map((item) => item.trim()).filter(Boolean)
         : undefined;
       const transaction = fsSafe.readJsonFile(path.resolve(requiredOption(options, 'input')), '追蹤交易', { ErrorClass: ProposalError });
-      const beatMap = options.values['beat-map'] === undefined
-        ? undefined
-        : fsSafe.readJsonFile(path.resolve(options.values['beat-map']), 'beat map', { ErrorClass: ProposalError });
       const patch = options.values.patch === undefined
         ? undefined
         : fsSafe.readJsonFile(path.resolve(options.values.patch), 'tracking patch', { ErrorClass: ProposalError });
       const record = adoptProposal(requiredOption(options, 'book'), requiredOption(options, 'id'), {
         items,
         transaction,
-        beatMap,
         deviation: options.values.deviation,
         patch,
       });

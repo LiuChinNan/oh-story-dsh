@@ -34,24 +34,6 @@ function writeAdoptJournal(file, journal) {
 }
 
 
-/** Beat ids of the chapter card, or null when the book has no card yet. */
-function chapterCardBeatIds(root, chapter) {
-  const layout = layoutModule.resolveBookLayout(root);
-  const file = path.join(layout.root, 'outline', 'chapter-' + String(chapter).padStart(3, '0') + '.json');
-  if (!isFile(file)) return null;
-  const document = readJsonObject(file, '章卡');
-  const beats = document?.sections?.beats;
-  if (!Array.isArray(beats)) return null;
-  return beats.map((beat) => beat?.id).filter((id) => typeof id === 'string' && id !== '');
-}
-
-
-/** Prose paragraphs as the beat map counts them: blank-line separated blocks. */
-function countProseParagraphs(text) {
-  return String(text).replace(/\r\n/g, '\n').split(/\n\s*\n/).map((block) => block.trim()).filter(Boolean).length;
-}
-
-
 /** One chapter item checked and resolved, without touching disk. */
 function planAdoptable(root, item) {
   if (item.target.kind !== 'chapter') throw new ProposalError('adopt 只接受 chapter target：' + formatTarget(item.target));
@@ -96,11 +78,12 @@ function mergeTrackingPatch(transaction, patch) {
 /**
  * Apply one chapter proposal and commit its tracking transaction.
  *
- * Order: validate, write prose, commit tracking, mark the proposal last. A
+ * Order: check the beat sheet (the 正本's beats against the prose's spans and the
+ * transaction), write prose, commit tracking, mark the proposal last. A
  * journal under .story/work/adopt/ records each finished step with its hash or
  * state revision, so an interrupted run resumes instead of repeating.
  */
-function adoptProposal(book, id, { items, transaction: rawTransaction, beatMap, deviation, patch } = {}) {
+function adoptProposal(book, id, { items, transaction: rawTransaction, deviation, patch } = {}) {
   const root = requireBook(book);
   const { record, file } = findProposal(root, id);
   if (record.proposal_status === 'accepted') return record;
@@ -120,18 +103,25 @@ function adoptProposal(book, id, { items, transaction: rawTransaction, beatMap, 
 
   const triggerLog = siblingScript('story-long-write', 'trigger_log.js');
   const records = triggerLog.readTriggerLog(root, chapter);
-  const beatContract = beatMap === undefined && records.length === 0
+  // The beat sheet is not a file: the beats and their declarations are the 正本's `beats`, and the
+  // prose's `<span x-beat>` says which paragraph serves which beat (beat_contract.js,
+  // span_contract.js). A 正本 without beats has no sheet to compare, exactly as a chapter that has
+  // never been laid out to beats.
+  const layout = layoutModule.resolveBookLayout(root);
+  const sequencePath = layout.sequenceFile(chapter);
+  const sequence = sequencePath === null ? null : readJsonObject(sequencePath, '正本');
+  const hasBeats = sequence !== null && Array.isArray(sequence.beats) && sequence.beats.length > 0;
+  const beatContract = !hasBeats && records.length === 0
     ? null
     : siblingScript('story-long-write', 'beat_contract.js');
-  const preflight = beatContract === null || beatMap === undefined ? null : beatContract.preflightBeatMap({
-    beatMap,
-    beatIds: chapterCardBeatIds(root, chapter),
-    paragraphCount: countProseParagraphs(plan.item.after),
+  const preflight = beatContract === null || !hasBeats ? null : beatContract.preflightBeatSheet({
+    sequence,
+    prose: plan.item.after,
     transaction,
     deviation,
   });
   if (preflight !== null && preflight.errors.length) {
-    throw new ProposalError('beat map 未通過：' + preflight.errors.join('；'));
+    throw new ProposalError('節拍表未通過：' + preflight.errors.join('；'));
   }
   const triggerPreflight = beatContract === null || records.length === 0
     ? null
@@ -146,7 +136,7 @@ function adoptProposal(book, id, { items, transaction: rawTransaction, beatMap, 
     kind: 'adopt-journal',
     proposal_id: id,
     chapter,
-    beat_map: beatMap ?? null,
+    beat_sheet: sequencePath === null ? null : layout.rel(sequencePath),
     deviation: preflight !== null ? preflight.deviation : (triggerPreflight === null ? null : triggerPreflight.deviation),
     patch: patch === undefined || patch === null ? null : {
       faction_ids: Object.keys(isObject(patch.faction_snapshots) ? patch.faction_snapshots : {}),
@@ -218,4 +208,4 @@ function siblingScript(skill, name) {
   return require(file);
 }
 
-module.exports = { adoptJournalPath, readAdoptJournal, writeAdoptJournal, chapterCardBeatIds, countProseParagraphs, planAdoptable, mergeTrackingPatch, adoptProposal, siblingScript };
+module.exports = { adoptJournalPath, readAdoptJournal, writeAdoptJournal, planAdoptable, mergeTrackingPatch, adoptProposal, siblingScript };

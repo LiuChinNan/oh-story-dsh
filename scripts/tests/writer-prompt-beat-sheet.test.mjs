@@ -11,6 +11,12 @@ const prompt = require(resolve("packages/knowledge/oh-story/skills/story-long-wr
 const trackingCommit = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js"));
 const triggerLog = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/trigger_log.js"));
 
+/**
+ * 寫手 prompt 的節拍意圖段落：節拍在正本（`outline/sequence-*.json` 的 `beats`），
+ * 段落對應哪一拍在正文的 `<span x-beat>`。這裡驗的是它從這兩邊取出每拍的 declared
+ * 與 forbidden，並套上已凍結的觸發幀，不再讀任何 beat map 檔案。
+ */
+
 function write(book, rel, text) {
   const file = join(book, rel);
   mkdirSync(dirname(file), { recursive: true });
@@ -19,35 +25,46 @@ function write(book, rel, text) {
 
 const withBook = (run) => withTempBook("writer-prompt-beat-sheet", run);
 
-const beatMap = {
-  schema_version: 1,
-  kind: "beat-map",
-  chapter: 1,
-  beats: [
-    {
-      beat_id: "b1",
-      paragraphs: [1, 3],
-      declared: [
-        { id: "i1", kind: "state-set", path: "characters.阿明.state", subject: "阿明" },
-      ],
-      forbidden: ["不許揭露火場真相"],
-    },
-    { beat_id: "b2", paragraphs: [4, 6] },
-  ],
-};
+const SPAN = (beatId) => `<span x-beat="${beatId}" x-pov="character:阿明">正文一段。</span>`;
+
+function sequenceDoc(overrides = {}) {
+  return {
+    schema_version: 1,
+    kind: "sequence",
+    id: "seq-001",
+    plot_event_ref: "plot-event:E001",
+    parts: [{ label: "第一段", summary: "開場", chapter_ids: [1] }],
+    chapter_budget: 1,
+    word_budget: 2000,
+    scenes: [{ id: "scene-001", chapter: 1, order: 1, summary: "開場", beat_ids: ["b1", "b2"] }],
+    beats: [
+      {
+        serial_id: "b1",
+        beat: "開場",
+        declared: [{ id: "i1", kind: "state-set", path: "characters.阿明.state", subject: "阿明" }],
+        forbidden: ["不許揭露火場真相"],
+      },
+      { serial_id: "b2", beat: "收束" },
+    ],
+    ...overrides,
+  };
+}
+const writeSequence = (book, overrides = {}) =>
+  write(book, "outline/sequence-001.json", JSON.stringify(sequenceDoc(overrides), null, 2) + "\n");
 
 describe("writer prompt beat sheet section", () => {
   it("renders declared intents and forbidden facts for each beat", () =>
     withBook((book) => {
-      write(book, ".story/work/ch-001/beat-map.json", JSON.stringify(beatMap, null, 2) + "\n");
+      writeSequence(book);
       const section = prompt.beatSheetSection(book, 1);
       assert.notEqual(section, null);
       assert.equal(section.error, undefined);
       assert.equal(section.beats, 2);
       assert.equal(section.chapter, 1);
+      assert.equal(section.sequence, "outline/sequence-001.json");
       // 兩個節拍都在，b2 是空宣告，只留節拍名。
-      assert.match(section.text, /【b1】/);
-      assert.match(section.text, /【b2】/);
+      assert.match(section.text, /【b1】開場/);
+      assert.match(section.text, /【b2】收束/);
       // 意圖行與禁區行來自 formatBeatSheet，不編造 before/after 幀。
       assert.match(section.text, /這段要發生：/);
       assert.match(section.text, /state-set：阿明（characters\.阿明\.state）/);
@@ -55,37 +72,51 @@ describe("writer prompt beat sheet section", () => {
       assert.doesNotMatch(section.text, /進場：|出場：/);
     }));
 
-  it("returns null when the chapter has no beat map and nothing to draft from", () =>
+  it("returns null when the chapter has no 正本", () =>
     withBook((book) => {
       assert.equal(prompt.beatSheetSection(book, 1), null);
     }));
 
-  it("drafts a beat map from the chapter card and prose when none is stored", () =>
+  it("returns null when the 正本 declares no beats for the chapter", () =>
     withBook((book) => {
-      write(book, "outline/chapter-001.json", JSON.stringify({
-        schema_version: 1,
-        kind: "chapter-card",
-        id: "1",
-        sections: { beats: [{ serial_id: "b1", beat: "開場" }, { serial_id: "b2", beat: "收束" }] },
+      write(book, "outline/sequence-001.json", JSON.stringify({
+        ...sequenceDoc(),
+        scenes: [{ id: "scene-001", chapter: 1, order: 1, summary: "開場" }],
+        beats: [],
       }, null, 2) + "\n");
-      write(book, "chapters/第001章_起點.md", "第一段。\n\n第二段。\n\n第三段。\n");
+      assert.equal(prompt.beatSheetSection(book, 1), null);
+    }));
 
+  it("adds the beats the prose spans cite, even when no scene names them", () =>
+    withBook((book) => {
+      // 場景只標了 b2；正文寫到 b1，那一拍的意圖與禁區也要出現在寫手眼前。
+      writeSequence(book, {
+        scenes: [{ id: "scene-001", chapter: 1, order: 1, summary: "開場", beat_ids: ["b2"] }],
+      });
+      write(book, "chapters/第001章_起點.md", [SPAN("b2"), SPAN("b1")].join("\n\n") + "\n");
       const section = prompt.beatSheetSection(book, 1);
-      assert.notEqual(section, null);
-      assert.equal(section.drafted, true);
+      assert.equal(section.error, undefined);
       assert.equal(section.beats, 2);
       assert.match(section.text, /【b1】/);
       assert.match(section.text, /【b2】/);
     }));
 
-  it("returns an error object instead of throwing on broken JSON", () =>
+  it("ignores an x-beat the 正本 does not declare: the preflight is what blocks it", () =>
     withBook((book) => {
-      write(book, ".story/work/ch-001/beat-map.json", '{ "beats": [ , ] }\n');
+      writeSequence(book);
+      write(book, "chapters/第001章_起點.md", [SPAN("b2"), SPAN("b9")].join("\n\n") + "\n");
       const section = prompt.beatSheetSection(book, 1);
-      assert.notEqual(section, null);
-      assert.equal(typeof section.error, "string");
-      assert.match(section.error, /beat-map\.json/);
-      assert.equal(section.text, undefined);
+      assert.equal(section.error, undefined);
+      assert.equal(section.beats, 2);
+      assert.doesNotMatch(section.text, /【b9】/);
+    }));
+
+  it("treats a 正本 that is not readable JSON as no 正本 at all", () =>
+    withBook((book) => {
+      // layout.js 的正本解析器略過讀不出 JSON 的檔案：它不會回一條錯誤，所以這裡也不會。
+      // 要點名這種檔案的是守衛（check-storyboard-projection.js 的讀取錯誤），不是寫手 prompt。
+      write(book, "outline/sequence-001.json", '{ "beats": [ , ] }\n');
+      assert.equal(prompt.beatSheetSection(book, 1), null);
     }));
 
   it("renders before and after frames from the frozen trigger log", () =>
@@ -98,18 +129,18 @@ describe("writer prompt beat sheet section", () => {
           },
         },
       }));
-      write(book, "outline/chapter-001.json", JSON.stringify({
-        schema_version: 1,
-        kind: "chapter-card",
-        id: "1",
-        sections: {
-          beats: [
-            { serial_id: "b1", beat: "開場", triggers_after: [{ id: "t1", event_slug: "evt-injury" }] },
-            { serial_id: "b2", beat: "收束" },
-          ],
-        },
-      }, null, 2) + "\n");
-      write(book, ".story/work/ch-001/beat-map.json", JSON.stringify(beatMap, null, 2) + "\n");
+      writeSequence(book, {
+        beats: [
+          {
+            serial_id: "b1",
+            beat: "開場",
+            triggers_after: [{ id: "t1", event_slug: "evt-injury" }],
+            declared: [{ id: "i1", kind: "state-set", path: "characters.阿明.state", subject: "阿明" }],
+            forbidden: ["不許揭露火場真相"],
+          },
+          { serial_id: "b2", beat: "收束" },
+        ],
+      });
       triggerLog.writeTriggerLog(book, 1, [{
         point: { where: "beat", id: "b1" },
         id: "t1",

@@ -1,16 +1,22 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * beat_contract.js - the beat map: what a prose segment declares it changes.
+ * beat_contract.js - the beat sheet: what a beat declares it changes.
  *
- * A beat map assigns every prose paragraph to exactly one beat and declares,
- * per beat, the state changes the prose intends and the facts it must not
- * touch. Validation is mechanical; comparing the declaration with the
- * simulated frame is sim-core's diff plus matchIntent.
+ * A beat sheet is not a document. The beats and their declarations live in the 正本 (Sequence):
+ * `beats[].declared` and `beats[].forbidden` are fields of the shared Beat fragment
+ * (oh-story/module/narrative/v1). Which paragraph serves which beat is the prose markup: each
+ * paragraph's `<span x-beat="…">`, read by span_contract.js. There are no paragraph ranges here and
+ * no beat-map file; the two halves are the Sequence and the spans, and this module only checks that
+ * they agree.
+ *
+ * Validation is mechanical. Comparing a declaration with the simulated frame is sim-core's diff plus
+ * matchIntent, in preflightBeatSheet.
  *
  * It reads no file and prints nothing.
  */
 
+const { parseSpans } = require('./span_contract.js');
 const { applyDiff, diffFrames, matchIntent, pointKey, resolveTriggerOrder } = require('./sim-core.js');
 
 const INTENT_KINDS = [
@@ -27,10 +33,6 @@ function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function isPositiveInt(value) {
-  return Number.isInteger(value) && value >= 1;
-}
-
 function listOf(value, where) {
   if (value === undefined || value === null) return [];
   if (!Array.isArray(value)) throw new TypeError(where + ' 必須是陣列');
@@ -42,55 +44,42 @@ function text(value) {
 }
 
 /**
- * Validate one beat map. `beatIds` limits the beats the outline knows, and
- * `paragraphCount` makes exact coverage checkable.
- * Returns { errors, warnings } and never throws on document shape.
+ * A beat's identity in a 正本: `serial_id`, the field the shared Beat fragment uses. `id` is
+ * accepted too, so a caller that already renamed it keeps working with one rule, not two.
  */
-function validateBeatMap(document, { beatIds = null, paragraphCount = null } = {}) {
+function beatIdOf(beat) {
+  if (!isObject(beat)) return text(beat);
+  return text(beat.serial_id) !== '' ? text(beat.serial_id) : text(beat.id);
+}
+
+/**
+ * Validate one chapter's beat sheet: the prose's `<span x-beat>` markup against the beats the 正本
+ * declares. Returns { errors, warnings } and never throws on document shape; every rule here is
+ * blocking, so `warnings` stays empty for now. A 正本 that declares no beats has no sheet to check,
+ * and the prose markup is then not this contract's business (span_contract.js owns it on its own).
+ */
+function validateBeatSheet({ sequence, prose } = {}) {
   const errors = [];
   const warnings = [];
-  if (!isObject(document)) return { errors: ['beat map 必須是物件'], warnings };
-  if (document.schema_version !== 1) errors.push('schema_version 必須是 1');
-  if (document.kind !== 'beat-map') errors.push('kind 必須是 beat-map');
-  if (!isPositiveInt(document.chapter)) errors.push('chapter 必須是從 1 起算的整數');
-  if (!Array.isArray(document.beats)) {
-    errors.push('beats 必須是陣列');
-    return { errors, warnings };
+  if (!isObject(sequence)) return { errors: ['正本（Sequence）必須是物件'], warnings };
+  if (sequence.beats !== undefined && !Array.isArray(sequence.beats)) {
+    return { errors: ['sequence.beats 必須是陣列'], warnings };
   }
 
-  const knownBeats = beatIds === null ? null : new Set(beatIds);
-  const seenBeats = new Set();
+  const known = new Set();
   const seenIntents = new Set();
-  let previousEnd = 0;
-  document.beats.forEach((entry, index) => {
+  sequence.beats.forEach((beat, index) => {
     const where = `beats[${index}]`;
-    if (!isObject(entry)) {
+    if (!isObject(beat)) {
       errors.push(`${where} 必須是物件`);
       return;
     }
-    const beatId = text(entry.beat_id);
-    if (!beatId) errors.push(`${where}.beat_id 必須是非空字串`);
-    else if (seenBeats.has(beatId)) errors.push(`${where}.beat_id 重複：${beatId}`);
-    else seenBeats.add(beatId);
-    if (knownBeats !== null && beatId && !knownBeats.has(beatId)) {
-      errors.push(`${where}.beat_id 不在本章的 beat 表：${beatId}`);
-    }
+    const beatId = beatIdOf(beat);
+    if (!beatId) errors.push(`${where}.serial_id 必須是非空字串`);
+    else if (known.has(beatId)) errors.push(`${where}.serial_id 重複：${beatId}`);
+    else known.add(beatId);
 
-    const range = entry.paragraphs;
-    if (!Array.isArray(range) || range.length !== 2 || !range.every(isPositiveInt)) {
-      errors.push(`${where}.paragraphs 必須是 [start, end] 兩個正整數`);
-    } else {
-      const [start, end] = range;
-      if (start > end) errors.push(`${where}.paragraphs 的 start 大於 end`);
-      if (start !== previousEnd + 1) {
-        errors.push(start <= previousEnd
-          ? `${where}.paragraphs 與前一個 beat 重疊或順序顛倒（前一段結束於 ${previousEnd}，這裡從 ${start} 開始）`
-          : `${where}.paragraphs 沒有涵蓋第 ${previousEnd + 1} 到 ${start - 1} 段`);
-      }
-      previousEnd = Math.max(previousEnd, end);
-    }
-
-    const declared = entry.declared ?? [];
+    const declared = beat.declared ?? [];
     if (!Array.isArray(declared)) {
       errors.push(`${where}.declared 必須是陣列`);
     } else {
@@ -111,29 +100,44 @@ function validateBeatMap(document, { beatIds = null, paragraphCount = null } = {
       });
     }
 
-    const forbidden = entry.forbidden ?? [];
+    const forbidden = beat.forbidden ?? [];
     if (!Array.isArray(forbidden) || forbidden.some((item) => !text(item))) {
       errors.push(`${where}.forbidden 必須是非空字串的陣列`);
     }
   });
 
-  if (paragraphCount !== null) {
-    if (!isPositiveInt(paragraphCount)) errors.push('paragraphCount 必須是正整數');
-    else if (previousEnd !== paragraphCount) {
-      errors.push(`beats 沒有涵蓋全部 ${paragraphCount} 段（最後涵蓋到第 ${previousEnd} 段）`);
+  if (known.size === 0) return { errors, warnings };
+  for (const row of parseSpans(prose)) {
+    const at = `第 ${String(row.index)} 段`;
+    if (row.error !== null) {
+      errors.push(`${at}：${row.error}`);
+      continue;
+    }
+    const beatId = row.span.beat;
+    if (beatId === null) {
+      errors.push(`${at}：x-beat 必填（段落要標明它寫的是哪一拍）`);
+      continue;
+    }
+    if (!known.has(beatId)) {
+      errors.push(`${at}：x-beat「${beatId}」不在正本的 beats：先把它寫進細綱，或改掉段落上的標記`);
     }
   }
   return { errors, warnings };
 }
 
-/** Every declared intent, flattened with the beat that declares it. */
-function intentsOf(document) {
-  if (!isObject(document) || !Array.isArray(document.beats)) return [];
+/**
+ * Every declared intent of a 正本, flattened with the beat that declares it. Accepts the Sequence
+ * document or its beats array, so a caller that already holds the beats does not rebuild one.
+ */
+function intentsOf(sequence) {
+  const beats = Array.isArray(sequence)
+    ? sequence
+    : isObject(sequence) && Array.isArray(sequence.beats) ? sequence.beats : [];
   const rows = [];
-  for (const entry of document.beats) {
+  for (const entry of beats) {
     if (!isObject(entry) || !Array.isArray(entry.declared)) continue;
     for (const intent of entry.declared) {
-      if (isObject(intent)) rows.push({ beat_id: entry.beat_id, ...intent });
+      if (isObject(intent)) rows.push({ beat_id: beatIdOf(entry), ...intent });
     }
   }
   return rows;
@@ -219,14 +223,15 @@ function formatBeatSheet(rows) {
 }
 
 /**
- * The adopt preflight: validate the map, then compare its declared intents
- * with the paths the transaction will touch. A deviation reason is the only
+ * The adopt preflight: validate the beat sheet, then compare the beats' declared
+ * intents with the paths the transaction will touch. A deviation reason is the only
  * way to accept a mismatch, and it is returned with the report.
- */function preflightBeatMap({ beatMap, beatIds = null, paragraphCount = null, transaction, deviation = null }) {
-  const { errors, warnings } = validateBeatMap(beatMap, { beatIds, paragraphCount });
+ */
+function preflightBeatSheet({ sequence, prose, transaction, deviation = null }) {
+  const { errors, warnings } = validateBeatSheet({ sequence, prose });
   let intent = null;
   if (errors.length === 0) {
-    intent = matchIntent(transactionDiffPaths(transaction), intentsOf(beatMap));
+    intent = matchIntent(transactionDiffPaths(transaction), intentsOf(sequence));
     const mismatched = intent.missing.length > 0 || intent.extra.length > 0;
     if (mismatched && !text(deviation)) {
       const parts = [];
@@ -372,57 +377,39 @@ function preflightTriggerCommit({ transaction, records, deviation = null }) {
 }
 
 /**
- * Draft a beat map from the outline: paragraphs are split evenly across the
- * beats, and each beat declares the paths its trigger records resolved (or,
- * without records, the frame diff). It is a starting point the writer edits,
- * not a decision.
+ * Normalize a 正本's beats into beat-sheet rows: the identity, the beat line as its title, the
+ * declared intents and the forbidden facts, in the 正本's own order. There are no paragraph ranges
+ * to draft: which paragraph serves which beat is the prose markup (span_contract.js).
  */
-function draftBeatMap({ chapter, beats = [], paragraphCount, frames = {}, records = [] } = {}) {
-  if (!Number.isInteger(chapter) || chapter < 1) throw new TypeError('chapter 必須是從 1 起算的整數');
-  if (!Array.isArray(beats) || beats.length === 0) throw new TypeError('beats 必須是非空陣列');
-  if (!Number.isInteger(paragraphCount) || paragraphCount < 1) throw new TypeError('paragraphCount 必須是正整數');
-  if (!isObject(frames)) throw new TypeError('frames 必須是物件');
-  if (!Array.isArray(records)) throw new TypeError('records 必須是陣列');
-
-  const base = Math.floor(paragraphCount / beats.length);
-  const remainder = paragraphCount % beats.length;
-  let cursor = 1;
-  let intentIndex = 0;
-  const rows = beats.map((beat, index) => {
-    const id = typeof beat === 'string' ? beat : beat?.serial_id;
-    if (typeof id !== 'string' || id === '') throw new TypeError('每個 beat 都要有 serial_id');
-    const size = base + (index < remainder ? 1 : 0);
-    const paragraphs = [cursor, cursor + size - 1];
-    cursor += size;
-
-    const fromRecords = new Set();
-    for (const record of records) {
-      if (!isObject(record) || !isObject(record.point)) continue;
-      if (record.point.where !== 'beat' || record.point.id !== id) continue;
-      for (const row of Array.isArray(record.resolved) ? record.resolved : []) {
-        if (isObject(row) && typeof row.path === 'string' && row.path !== '') fromRecords.add(row.path);
-      }
-    }
-    const paths = fromRecords.size > 0
-      ? fromRecords
-      : new Set(diffFrames({ values: frames[id]?.before ?? {} }, { values: frames[id]?.after ?? {} }).map((row) => row.path));
-    const declared = [...paths].sort().map((path) => ({ id: 'i' + String(++intentIndex), kind: 'state-set', path }));
-    return { beat_id: id, paragraphs, declared };
+function draftBeatSheet({ beats = [] } = {}) {
+  if (!Array.isArray(beats)) throw new TypeError('beats 必須是陣列');
+  const rows = beats.map((beat) => {
+    const id = beatIdOf(beat);
+    if (id === '') throw new TypeError('每個 beat 都要有 serial_id');
+    return {
+      beat_id: id,
+      title: isObject(beat) ? text(beat.beat) : '',
+      declared: isObject(beat) && Array.isArray(beat.declared) ? beat.declared.filter(isObject) : [],
+      forbidden: isObject(beat) && Array.isArray(beat.forbidden)
+        ? beat.forbidden.filter((item) => text(item) !== '')
+        : [],
+    };
   });
-  return { schema_version: 1, kind: 'beat-map', chapter, beats: rows };
+  return { beats: rows };
 }
 
 module.exports = {
   INTENT_KINDS,
   beatFrames,
-  draftBeatMap,
+  beatIdOf,
+  draftBeatSheet,
   formatBeatSheet,
   framesOfTriggers,
   intentsOf,
   pickPaths,
-  preflightBeatMap,
+  preflightBeatSheet,
   preflightTriggerCommit,
   transactionDiffPaths,
   triggerPaths,
-  validateBeatMap,
+  validateBeatSheet,
 };

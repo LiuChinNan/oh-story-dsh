@@ -855,16 +855,8 @@ describe("materialize", () => {
 });
 
 describe("adopt", () => {
-  const beatMap = (declared) => ({
-    schema_version: 1,
-    kind: "beat-map",
-    chapter: 1,
-    beats: [{ beat_id: "B1", paragraphs: [1, 1], declared }],
-  });
-
   it("writes prose, commits tracking and decides the proposal in one journaled step", () => withAdoptableBook(({ book, record, transaction }) => {
-    const map = beatMap([{ id: "i1", kind: "state-set", path: "context" }]);
-    const result = proposals.adoptProposal(book, record.id, { transaction, beatMap: map });
+    const result = proposals.adoptProposal(book, record.id, { transaction });
     assert.equal(result.proposal_status, "accepted");
     assert.equal(readFileSync(join(book, "chapters/第001章_開場.md"), "utf8"), "新的正文。\n");
     const state = trackingCommit.loadState(book);
@@ -873,23 +865,35 @@ describe("adopt", () => {
     assert.equal(journal.status, "done");
     assert.equal(journal.tracking.state_revision, state.state_revision);
 
-    proposals.adoptProposal(book, record.id, { transaction, beatMap: map });
+    proposals.adoptProposal(book, record.id, { transaction });
     assert.equal(trackingCommit.loadState(book).state_revision, state.state_revision);
   }));
 
   it("blocks an undeclared change until a deviation reason is given", () => withAdoptableBook(({ book, record, transaction }) => {
-    const map = beatMap([]);
+    mkdirSync(join(book, "outline"), { recursive: true });
+    writeFileSync(join(book, "outline/sequence-001.json"), JSON.stringify({
+      schema_version: 1,
+      kind: "sequence",
+      id: "seq-001",
+      plot_event_ref: "plot-event:E001",
+      parts: [{ label: "開場", summary: "入局" }],
+      beats: [{ serial_id: "B1", beat: "她走進書房" }],
+      scenes: [{ id: "v1-s1", chapter: 1, order: 1, summary: "入局", scene_id: "s1" }],
+      chapter_budget: 1,
+      word_budget: 1000,
+    }, null, 2) + "\n");
+
     assert.throws(
-      () => proposals.adoptProposal(book, record.id, { transaction, beatMap: map }),
-      /beat map 未通過/
+      () => proposals.adoptProposal(book, record.id, { transaction }),
+      /節拍表未通過/
     );
     assert.equal(readFileSync(join(book, "chapters/第001章_開場.md"), "utf8"), "舊的正文。\n");
     assert.equal(trackingCommit.loadState(book).last_committed_chapter, 0);
 
-    proposals.adoptProposal(book, record.id, { transaction, beatMap: map, deviation: "作者同意多記位置" });
+    proposals.adoptProposal(book, record.id, { transaction, deviation: "作者同意多記位置" });
     const journal = JSON.parse(readFileSync(join(book, `.story/work/adopt/${record.id}.json`), "utf8"));
     assert.equal(journal.deviation, "作者同意多記位置");
-  }));
+  }, { newText: '<span x-beat="B1" x-pov="character:甲">新的正文。</span>\n' }));
 
   it("blocks committed trigger effects that the transaction does not carry", () => withAdoptableBook(({ book, record, transaction }) => {
     write(book, "tracking/records/ch-001.triggers.json", JSON.stringify({

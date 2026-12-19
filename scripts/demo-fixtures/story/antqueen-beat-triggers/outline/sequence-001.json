@@ -16,5 +16,18 @@
       "triggers_before": [{ "id": "s1", "event_slug": "evt-arrive" }],
       "triggers_after": [{ "id": "s2", "event_slug": "evt-leave" }]
     }
+  ],
+  "beats": [
+    {
+      "serial_id": "B1",
+      "beat": "聽見門內的動靜",
+      "triggers_after": [{ "id": "t1", "event_slug": "evt-meet" }],
+      "declared": [
+        { "id": "i1", "kind": "relation-change", "path": "characters.淺倉悠真.trust", "subject": "淺倉悠真" }
+      ],
+      "forbidden": ["不得揭露 W001"]
+    },
+    { "serial_id": "B2", "beat": "決定推門" },
+    { "serial_id": "B3", "beat": "門後的代價" }
   ]
 }

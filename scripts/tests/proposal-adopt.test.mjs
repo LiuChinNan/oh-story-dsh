@@ -9,11 +9,6 @@ const adopt = require(`${scripts}/proposal-adopt.js`);
 const { ProposalError } = require(`${scripts}/support.js`);
 
 describe("proposal adopt", () => {
-  it("counts prose paragraphs", () => {
-    assert.equal(adopt.countProseParagraphs("a\n\nb\n\nc"), 3);
-    assert.equal(adopt.countProseParagraphs(""), 0);
-  });
-
   it("names the adopt journal under the book's work tree", () => {
     assert.equal(adopt.adoptJournalPath("/tmp/book", "p1"), "/tmp/book/.story/work/adopt/p1.json");
   });

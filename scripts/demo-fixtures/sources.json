@@ -38,7 +38,7 @@
       "commit": null,
       "sourcePath": "蟻后的前夜",
       "localPath": "story/antqueen-beat-triggers",
-      "trim": "合成的 beat／trigger fixture：帶觸發欄位的章卡與序列、固定 ordinal 的觸發日誌、beat map 與五段正文；不是正文刪節"
+      "trim": "合成的 beat／trigger fixture：帶觸發欄位的章卡與序列、固定 ordinal 的觸發日誌、Sequence beats 的 declared／forbidden 與五段帶 span 的正文；不是正文刪節"
     },
     {
       "kind": "story",

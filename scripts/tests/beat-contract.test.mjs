@@ -6,21 +6,37 @@ import { describe, it } from "node:test";
 const require = createRequire(import.meta.url);
 const beat = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/beat_contract.js"));
 
-function valid(overrides = {}) {
+/**
+ * 節拍表不是檔案：節拍在正本（Sequence）的 `beats`（declared／forbidden 是 Beat 的欄位），
+ * 段落對應哪一拍在正文的 `<span x-beat>`。所以這裡的 fixture 是一份正本加一段帶標記的正文，
+ * 沒有一份 beat map，也沒有段落範圍。
+ */
+
+const POV = "character:林晚";
+const span = (attributes, text) => `<span ${attributes}>${text}</span>`;
+const proseOf = (...paragraphs) => paragraphs.join("\n\n") + "\n";
+const spanned = (...beatIds) => proseOf(...beatIds.map((id) => span(`x-beat="${id}" x-pov="${POV}"`, "正文一段。")));
+
+function sequence(overrides = {}) {
   return {
     schema_version: 1,
-    kind: "beat-map",
-    chapter: 12,
+    kind: "sequence",
+    id: "seq-001",
+    plot_event_ref: "plot-event:E013",
+    parts: [{ label: "第一段", summary: "開場", chapter_ids: [12] }],
+    chapter_budget: 1,
+    word_budget: 2000,
+    scenes: [{ id: "scene-1", chapter: 12, order: 1, summary: "開場", beat_ids: ["B1", "B2"] }],
     beats: [
       {
-        beat_id: "B1",
-        paragraphs: [1, 3],
+        serial_id: "B1",
+        beat: "軍報採訪之後",
         declared: [{ id: "i1", kind: "knowledge-create", path: "knowledge.林晚", subject: "林晚" }],
         forbidden: ["不得揭露 E013"],
       },
       {
-        beat_id: "B2",
-        paragraphs: [4, 6],
+        serial_id: "B2",
+        beat: "名次落地",
         declared: [{ id: "i2", kind: "rank-change", path: "rank.global", subject: "江晨" }],
       },
     ],
@@ -28,50 +44,111 @@ function valid(overrides = {}) {
   };
 }
 
-describe("beat map contract", () => {
-  it("accepts a complete, ordered map", () => {
-    const result = beat.validateBeatMap(valid(), { beatIds: ["B1", "B2"], paragraphCount: 6 });
+describe("beat sheet contract", () => {
+  it("accepts spans that name the 正本's beats", () => {
+    const result = beat.validateBeatSheet({ sequence: sequence(), prose: spanned("B1", "B1", "B2") });
+    assert.deepEqual(result.errors, []);
+    assert.deepEqual(result.warnings, []);
+  });
+
+  it("blocks a paragraph that carries no span", () => {
+    const prose = proseOf(span(`x-beat="B1" x-pov="${POV}"`, "有標記。"), "沒有標記的一段。");
+    const result = beat.validateBeatSheet({ sequence: sequence(), prose });
+    assert.deepEqual(result.errors, ["第 2 段：段落沒有 span 包覆"]);
+  });
+
+  it("blocks a span that does not say which beat it serves", () => {
+    const prose = proseOf(span(`x-pov="${POV}"`, "沒寫 x-beat。"));
+    const result = beat.validateBeatSheet({ sequence: sequence(), prose });
+    assert.deepEqual(result.errors, ["第 1 段：x-beat 必填（段落要標明它寫的是哪一拍）"]);
+  });
+
+  it("blocks an x-beat the 正本 does not declare, and names it", () => {
+    const result = beat.validateBeatSheet({ sequence: sequence(), prose: spanned("B1", "B9") });
+    assert.equal(result.errors.length, 1);
+    assert.match(result.errors[0], /第 2 段/u);
+    assert.match(result.errors[0], /x-beat「B9」不在正本的 beats/u);
+  });
+
+  it("does not judge x-pov here: the span contract owns the viewpoint", () => {
+    const prose = proseOf(span('x-beat="B1"', "沒有 x-pov。"));
+    assert.deepEqual(beat.validateBeatSheet({ sequence: sequence(), prose }).errors, []);
+  });
+
+  it("requires every beat to have an identity, once", () => {
+    const missing = beat.validateBeatSheet({
+      sequence: sequence({ beats: [{ beat: "無 id" }] }),
+      prose: "",
+    });
+    assert.ok(missing.errors.some((error) => /beats\[0\]\.serial_id 必須是非空字串/u.test(error)));
+
+    const duplicate = beat.validateBeatSheet({
+      sequence: sequence({ beats: [{ serial_id: "B1", beat: "一" }, { serial_id: "B1", beat: "二" }] }),
+      prose: "",
+    });
+    assert.ok(duplicate.errors.some((error) => /beats\[1\]\.serial_id 重複：B1/u.test(error)));
+  });
+
+  it("rejects an intent that is incomplete, repeated, or not a known kind", () => {
+    const bad = beat.validateBeatSheet({
+      sequence: sequence({
+        beats: [
+          { serial_id: "B1", beat: "一", declared: [{ id: "i1", kind: "mind-change", path: "knowledge.林晚" }] },
+          { serial_id: "B2", beat: "二", declared: [{ id: "i1", kind: "state-set", path: "  " }] },
+        ],
+      }),
+      prose: "",
+    });
+    assert.ok(bad.errors.some((error) => /declared\[0\]\.kind 不是已知的意圖種類：mind-change/u.test(error)));
+    assert.ok(bad.errors.some((error) => /可用：knowledge-create/u.test(error)));
+    // 同一個 intent id 在兩拍重複，也是缺陷：id 是整份細綱唯一的。
+    assert.ok(bad.errors.some((error) => /beats\[1\]\.declared\[0\]\.id 重複：i1/u.test(error)));
+    assert.ok(bad.errors.some((error) => /path 必須是非空字串/u.test(error)));
+  });
+
+  it("rejects a forbidden list that is not a list of facts", () => {
+    const result = beat.validateBeatSheet({
+      sequence: sequence({ beats: [{ serial_id: "B1", beat: "一", forbidden: ["不得揭露 E013", "  "], }] }),
+      prose: "",
+    });
+    assert.deepEqual(result.errors, ["beats[0].forbidden 必須是非空字串的陣列"]);
+  });
+
+  it("has nothing to check when the 正本 declares no beats", () => {
+    // 沒有節拍的正本沒有節拍表；段落要不要標記，是 span 契約自己對有節拍的章的規則。
+    const result = beat.validateBeatSheet({ sequence: sequence({ beats: [] }), prose: "沒有標記的一段。" });
     assert.deepEqual(result.errors, []);
   });
 
-  it("requires paragraphs to cover the prose exactly once and in order", () => {
-    const gap = valid({ beats: [{ beat_id: "B1", paragraphs: [1, 2], declared: [] }] });
-    assert.ok(beat.validateBeatMap(gap, { paragraphCount: 6 }).errors.some((error) => /沒有涵蓋/.test(error)));
-
-    const overlap = valid({
-      beats: [
-        { beat_id: "B1", paragraphs: [1, 4], declared: [] },
-        { beat_id: "B2", paragraphs: [4, 6], declared: [] },
-      ],
-    });
-    assert.ok(beat.validateBeatMap(overlap, { paragraphCount: 6 }).errors.some((error) => /重疊/.test(error)));
-
-    const reversed = valid({
-      beats: [
-        { beat_id: "B1", paragraphs: [4, 6], declared: [] },
-        { beat_id: "B2", paragraphs: [1, 3], declared: [] },
-      ],
-    });
-    assert.ok(beat.validateBeatMap(reversed, { paragraphCount: 6 }).errors.some((error) => /順序/.test(error)));
-  });
-
-  it("refuses unknown beats, duplicate intents and unknown intent kinds", () => {
-    assert.ok(beat.validateBeatMap(valid(), { beatIds: ["B1"] }).errors.some((error) => /B2/.test(error)));
-
-    const duplicate = valid();
-    duplicate.beats[1].declared[0].id = "i1";
-    assert.ok(beat.validateBeatMap(duplicate).errors.some((error) => /重複/.test(error)));
-
-    const unknown = valid();
-    unknown.beats[0].declared[0].kind = "made-up";
-    assert.ok(beat.validateBeatMap(unknown).errors.some((error) => /kind/.test(error)));
+  it("reports a sheet whose halves are not documents", () => {
+    assert.deepEqual(beat.validateBeatSheet({}).errors, ["正本（Sequence）必須是物件"]);
+    assert.deepEqual(beat.validateBeatSheet({ sequence: { beats: "B1" } }).errors, ["sequence.beats 必須是陣列"]);
+    assert.deepEqual(beat.validateBeatSheet({ sequence: sequence(), prose: undefined }).errors, []);
   });
 
   it("flattens declared intents with their beat", () => {
-    assert.deepEqual(beat.intentsOf(valid()), [
+    const rows = [
       { beat_id: "B1", id: "i1", kind: "knowledge-create", path: "knowledge.林晚", subject: "林晚" },
       { beat_id: "B2", id: "i2", kind: "rank-change", path: "rank.global", subject: "江晨" },
+    ];
+    assert.deepEqual(beat.intentsOf(sequence()), rows);
+    // 已拿到 beats 的呼叫者不必先把它包回一份正本。
+    assert.deepEqual(beat.intentsOf(sequence().beats), rows);
+  });
+
+  it("normalizes a 正本's beats into sheet rows, without paragraph ranges", () => {
+    const sheet = beat.draftBeatSheet({ beats: sequence().beats });
+    assert.deepEqual(sheet.beats, [
+      {
+        beat_id: "B1",
+        title: "軍報採訪之後",
+        declared: [{ id: "i1", kind: "knowledge-create", path: "knowledge.林晚", subject: "林晚" }],
+        forbidden: ["不得揭露 E013"],
+      },
+      { beat_id: "B2", title: "名次落地", declared: [{ id: "i2", kind: "rank-change", path: "rank.global", subject: "江晨" }], forbidden: [] },
     ]);
+    assert.throws(() => beat.draftBeatSheet({ beats: [{ beat: "沒有 id" }] }), /serial_id/);
+    assert.throws(() => beat.draftBeatSheet({ beats: "B1" }), /beats 必須是陣列/);
   });
 
   it("predicts the state paths a transaction will touch before it is written", () => {
@@ -100,15 +177,15 @@ describe("beat map contract", () => {
   });
 });
 
-describe("adopt preflight", () => {  const map = (declared) => valid({
-    beats: [{ beat_id: "B1", paragraphs: [1, 3], declared }],
+describe("adopt preflight", () => {
+  const declaring = (declared) => sequence({
+    beats: [{ serial_id: "B1", beat: "軍報採訪之後", declared }],
   });
 
   it("passes when every declared intent is in the transaction", () => {
-    const report = beat.preflightBeatMap({
-      beatMap: map([{ id: "i1", kind: "state-set", path: "characters.林晚" }]),
-      beatIds: ["B1"],
-      paragraphCount: 3,
+    const report = beat.preflightBeatSheet({
+      sequence: declaring([{ id: "i1", kind: "state-set", path: "characters.林晚" }]),
+      prose: spanned("B1", "B1"),
       transaction: { character_snapshots: { 林晚: {} } },
     });
     assert.deepEqual(report.errors, []);
@@ -118,28 +195,37 @@ describe("adopt preflight", () => {  const map = (declared) => valid({
 
   it("blocks an undeclared change until a deviation reason is given", () => {
     const input = {
-      beatMap: map([{ id: "i1", kind: "state-set", path: "characters.林晚" }]),
-      beatIds: ["B1"],
-      paragraphCount: 3,
+      sequence: declaring([{ id: "i1", kind: "state-set", path: "characters.林晚" }]),
+      prose: spanned("B1", "B1"),
       transaction: { character_snapshots: { 林晚: {} }, timeline_events: [{ id: "E001" }] },
     };
-    const blocked = beat.preflightBeatMap(input);
+    const blocked = beat.preflightBeatSheet(input);
     assert.equal(blocked.errors.length, 1);
     assert.match(blocked.errors[0], /timeline\.E001/);
 
-    const allowed = beat.preflightBeatMap({ ...input, deviation: "作者要求多記一筆事件" });
+    const allowed = beat.preflightBeatSheet({ ...input, deviation: "作者要求多記一筆事件" });
     assert.deepEqual(allowed.errors, []);
     assert.equal(allowed.deviation, "作者要求多記一筆事件");
   });
 
   it("reports a declared intent the transaction does not touch", () => {
-    const report = beat.preflightBeatMap({
-      beatMap: map([{ id: "i1", kind: "knowledge-reveal", path: "foreshadow.F001" }]),
-      beatIds: ["B1"],
-      paragraphCount: 3,
+    const report = beat.preflightBeatSheet({
+      sequence: declaring([{ id: "i1", kind: "knowledge-reveal", path: "foreshadow.F001" }]),
+      prose: spanned("B1"),
       transaction: { character_snapshots: { 林晚: {} } },
     });
     assert.match(report.errors[0], /foreshadow\.F001/);
+  });
+
+  it("stops at the mapping when a paragraph names a beat that is not there", () => {
+    // 段落與節拍的對應先要對，才談得上比對意圖。
+    const report = beat.preflightBeatSheet({
+      sequence: declaring([{ id: "i1", kind: "state-set", path: "characters.林晚" }]),
+      prose: proseOf(span('x-beat="B7"', "这一段標了不存在的拍。")),
+      transaction: { character_snapshots: { 林晚: {} } },
+    });
+    assert.deepEqual(report.errors, ["第 1 段：x-beat「B7」不在正本的 beats：先把它寫進細綱，或改掉段落上的標記"]);
+    assert.equal(report.intent, null);
   });
 });
 
@@ -251,21 +337,5 @@ describe("trigger commit preflight", () => {
       records: [{ resolved: [{ path: "characters.林晚", after: {} }] }],
     });
     assert.match(report.errors[0], /characters\.林晚/);
-  });
-});
-
-describe("beat map draft", () => {
-  it("splits paragraphs evenly and declares the resolved paths", () => {
-    const map = beat.draftBeatMap({
-      chapter: 1,
-      beats: [{ serial_id: "B1" }, { serial_id: "B2" }, { serial_id: "B3" }],
-      paragraphCount: 5,
-      records: [{ point: { where: "beat", id: "B1" }, resolved: [{ path: "characters.林晚.trust" }] }],
-      frames: { B2: { before: { stress: 0 }, after: { stress: 5 } } },
-    });
-    assert.deepEqual(map.beats.map((row) => row.paragraphs), [[1, 2], [3, 4], [5, 5]]);
-    assert.deepEqual(map.beats[0].declared.map((row) => row.path), ["characters.林晚.trust"]);
-    assert.deepEqual(map.beats[1].declared.map((row) => row.path), ["stress"]);
-    assert.deepEqual(beat.validateBeatMap(map, { beatIds: ["B1", "B2", "B3"], paragraphCount: 5 }).errors, []);
   });
 });

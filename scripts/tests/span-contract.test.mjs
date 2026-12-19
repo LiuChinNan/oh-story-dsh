@@ -59,6 +59,13 @@ describe("parseSpans", () => {
     assert.match(parsed[0].error, /沒有 span/u);
   });
 
+  it("skips a Markdown heading instead of demanding a span", () => {
+    const parsed = contract.parseSpans(`# 第001章 起點\n\n${span('x-beat="beat-01" x-pov="character:aya"')}`);
+    assert.equal(parsed.length, 1);
+    assert.equal(parsed[0].span.beat, "beat-01");
+    assert.equal(parsed[0].error, null);
+  });
+
   it("rejects a nested or second span in the same paragraph", () => {
     const nested = contract.parseSpans(span('x-beat="beat-01" x-pov="character:aya"', `外${span('x-beat="beat-02" x-pov="character:aya"', "內")}`));
     assert.equal(nested[0].span, null);

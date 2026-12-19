@@ -14,10 +14,6 @@
       "identity": "identifier",
       "reason": "父文件內的區段鍵；只在該文件內定位，非跨領域身分。"
     },
-    "beat-map#$.$defs.Intent.id": {
-      "identity": "identifier",
-      "reason": "父文件內的區段鍵；只在該文件內定位，非跨領域身分。"
-    },
     "book-outline#$.id": {
       "identity": "nullable-identifier",
       "reason": "可為 null 的信封或選填 id：沒有目標時就是 null；不是 entity 的 x-tag，也不是詞彙 slug。"

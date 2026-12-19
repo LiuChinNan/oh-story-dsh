@@ -20,10 +20,11 @@ const read = (relative) => JSON.parse(readFileSync(join(BOOK, relative), "utf8")
 const card = read("outline/chapter-001.json");
 const sequence = read("outline/sequence-001.json");
 const log = read("tracking/records/ch-001.triggers.json");
-const beatMap = read(".story/work/ch-001/beat-map.json");
+const readText = (relative) => readFileSync(join(BOOK, relative), "utf8");
+const prose = readText("chapters/第001章_起點.md");
 
 describe("antqueen-beat-triggers fixture", () => {
-  it("validates the chapter card and the sequence with their trigger slots", () => {
+  it("validates the chapter card and the sequence with its beats and trigger slots", () => {
     const chapterSchema = JSON.parse(readFileSync(join(DATA, "chapter-card.schema.json"), "utf8"));
     const sequenceSchema = JSON.parse(readFileSync(join(DATA, "sequence.schema.json"), "utf8"));
     assert.deepEqual(jsonSchema.validate(chapterSchema, card, chapterSchema, "$", REFS), []);
@@ -31,7 +32,7 @@ describe("antqueen-beat-triggers fixture", () => {
   });
 
   it("resolves one ordered timeline across chapter, scene and beats", () => {
-    const rows = sim.resolveTriggerOrder({ chapter: card.sections, scenes: sequence.scenes, beats: card.sections.beats });
+    const rows = sim.resolveTriggerOrder({ chapter: card.sections, scenes: sequence.scenes, beats: sequence.beats });
     assert.deepEqual(rows.map((row) => row.trigger.id), ["c1", "s1", "t1", "s2", "c2"]);
     assert.deepEqual(rows.map((row) => row.ordinal), [1, 2, 3, 4, 5]);
   });
@@ -42,7 +43,7 @@ describe("antqueen-beat-triggers fixture", () => {
       records: log.records,
       chapterTriggers: card.sections,
       scenes: sequence.scenes,
-      beats: card.sections.beats,
+      beats: sequence.beats,
     });
     assert.deepEqual(stale, []);
     assert.deepEqual(frames.B1, {
@@ -55,37 +56,44 @@ describe("antqueen-beat-triggers fixture", () => {
     });
   });
 
-  it("validates the beat map and renders its sheet", () => {
-    const result = beat.validateBeatMap(beatMap, { beatIds: ["B1", "B2", "B3"], paragraphCount: 5 });
-    assert.deepEqual(result.errors, []);
-    const sheet = beat.formatBeatSheet(beatMap.beats.map((row) => ({
+  it("maps the prose's spans onto the 正本's beats", () => {
+    // 章名是 Markdown 標題，span 契約跳過它，不當敘事段落。
+    assert.deepEqual(beat.validateBeatSheet({ sequence, prose }).errors, []);
+  });
+
+  it("renders the sheet from the 正本's beats", () => {
+    const rows = beat.draftBeatSheet({ beats: sequence.beats }).beats;
+    assert.deepEqual(rows.map((row) => row.beat_id), ["B1", "B2", "B3"]);
+    assert.deepEqual(rows[0].declared.map((row) => row.path), ["characters.淺倉悠真.trust"]);
+    const sheet = beat.formatBeatSheet(rows.map((row) => ({
       beat_id: row.beat_id,
+      title: row.title,
       intent: row.declared,
       forbidden: row.forbidden,
     })));
-    assert.match(sheet, /【B1】/);
+    assert.match(sheet, /【B1】聽見門內的動靜/);
     assert.match(sheet, /relation-change：淺倉悠真（characters\.淺倉悠真\.trust）/);
     assert.match(sheet, /禁區：不得揭露 W001/);
   });
 
-  it("drafts the same paragraph split the fixture stores", () => {
-    const { frames } = beat.beatFrames({
-      checkpointValues: { characters: { 淺倉悠真: { trust: 0 } } },
-      records: log.records,
-      chapterTriggers: card.sections,
-      scenes: sequence.scenes,
-      beats: card.sections.beats,
+  it("compares the beats' declared intents with a tracking transaction", () => {
+    const body = prose.split(/\r?\n/).slice(1).join("\n");
+    const declaredOnly = { character_snapshots: { 淺倉悠真: { trust: 3 } } };
+    const report = beat.preflightBeatSheet({ sequence, prose: body, transaction: declaredOnly });
+    assert.deepEqual(report.errors, []);
+    assert.deepEqual(report.intent.matched.map((row) => row.path), ["characters.淺倉悠真.trust"]);
+
+    const extra = { ...declaredOnly, timeline_events: [{ id: "E001" }] };
+    const undeclared = beat.preflightBeatSheet({ sequence, prose: body, transaction: extra });
+    assert.match(undeclared.errors.join("\n"), /timeline\.E001/);
+    const allowed = beat.preflightBeatSheet({
+      sequence,
+      prose: body,
+      transaction: extra,
+      deviation: "作者要求多記一筆事件",
     });
-    const drafted = beat.draftBeatMap({
-      chapter: 1,
-      beats: card.sections.beats,
-      paragraphCount: 5,
-      frames,
-      records: log.records,
-    });
-    assert.deepEqual(drafted.beats.map((row) => row.paragraphs), beatMap.beats.map((row) => row.paragraphs));
-    assert.deepEqual(drafted.beats[0].declared.map((row) => row.path), ["characters.淺倉悠真.trust"]);
-    assert.deepEqual(beat.validateBeatMap(drafted, { beatIds: ["B1", "B2", "B3"], paragraphCount: 5 }).errors, []);
+    assert.deepEqual(allowed.errors, []);
+    assert.equal(allowed.deviation, "作者要求多記一筆事件");
   });
 });
 

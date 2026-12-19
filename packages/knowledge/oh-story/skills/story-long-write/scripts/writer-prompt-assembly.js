@@ -14,6 +14,7 @@ const { escapeRegExp, isDir, isFile, pad3, readText, stripHtmlComments, substant
 const { benchmarkSearchRoots, bookLayout, extractBenchmarkGuardrails, extractBenchmarkPlotRecall, findBenchmarkStyleFile, findPrimaryBenchmarkDir, findWorkspace, ownNames, scoreSliceForGenre, premisePath } = require('./writer-prompt-benchmark.js');
 const { collectProseSlices, extractGenreProseTechniques, extractProseSlices } = require('./writer-prompt-genre.js');
 const { authorDecided, genreLine, learnHeadingForm, queryAuthorMemory } = require('./writer-prompt-memory.js');
+const { parseSpans } = require('./span_contract.js');
 const sequenceView = require('./sequence_view.js');
 
 const OUTLINE_MUST = {
@@ -62,9 +63,18 @@ const CHANNEL_EXCLUSIVE_FALLBACK_BLOCK_RE = /年代|军婚|随军|天灾囤货|�
 const UMBRELLA_ALIASES = new Set(['幻想言情', '现代言情', '古代言情']);
 
 
+/**
+ * 本章節拍表：正本（Sequence）的 beats，加上正文 span 說它已經寫到哪些拍。
+ * 節拍不再有段落範圍：一版正文用 `<span x-beat="…">` 標出每段寫的是哪一拍（span_contract.js），
+ * 節拍本身的 declared／forbidden 存在正本的 beats 裡。本章的節拍＝本章場景點名的 beat_ids，
+ * 再加正文 span 已經引用到的（場景還沒標進去的那一段）；span 引用到正本沒有的拍就此略過，
+ * 那種錯是 preflight（beat_contract.validateBeatSheet）擋的，不是寫手 prompt 的職責。
+ * 只渲染每拍宣告的 intent 與 forbidden 與已凍結的觸發幀，不編造 before/after。
+ * 回傳 null＝該章沒有正本（layout 的正本解析器連讀不出 JSON 的檔案一起略過），或正本沒有節拍
+ * （靜默）；{ error }＝解析出的檔案讀不了或解析不了（不擲出）。
+ */
 function beatSheetSection(project, chapter) {
   const layout = bookLayout(project);
-  const mapPath = path.join(layout.workChapter(chapter), 'beat-map.json');
   let beatContract;
   try {
     beatContract = require('./beat_contract.js');
@@ -72,41 +82,57 @@ function beatSheetSection(project, chapter) {
     return { error: `載入 beat_contract.js 失敗（${err.message}）` };
   }
 
-  let document = null;
-  if (isFile(mapPath)) {
-    const raw = readText(mapPath);
-    if (raw === null) {
-      return { error: `${mapPath} 讀取失敗，先修復或刪掉它再寫正文` };
-    }
-    try {
-      document = JSON.parse(raw);
-    } catch (err) {
-      return { error: `${mapPath} 不是合法 JSON（${err.message}），先修好節拍表再寫正文` };
+  const sequencePath = layout.sequenceFile(chapter);
+  if (sequencePath === null) return null;
+  const raw = readText(sequencePath);
+  if (raw === null) {
+    return { error: `${sequencePath} 讀取失敗，先修復它再寫正文` };
+  }
+  let sequence;
+  try {
+    sequence = JSON.parse(raw);
+  } catch (err) {
+    return { error: `${sequencePath} 不是合法 JSON（${err.message}），先修好正本再寫正文` };
+  }
+  const sequenceBeats = sequence && typeof sequence === 'object' && Array.isArray(sequence.beats) ? sequence.beats : [];
+  if (sequenceBeats.length === 0) return null;
+
+  const chapterScenes = (Array.isArray(sequence.scenes) ? sequence.scenes : [])
+    .filter((scene) => scene && typeof scene === 'object' && Number(scene.chapter) === Number(chapter));
+  const named = [];
+  const note = (value) => {
+    const id = typeof value === 'string' ? value.trim() : '';
+    if (id !== '' && !named.includes(id)) named.push(id);
+  };
+  for (const scene of chapterScenes) {
+    for (const beatId of Array.isArray(scene.beat_ids) ? scene.beat_ids : []) note(beatId);
+  }
+  const proseFile = findChapterFile(layout.dir('chapters'), chapter, '');
+  const prose = proseFile === null ? null : readText(proseFile);
+  if (prose) {
+    for (const row of parseSpans(prose)) {
+      if (row.span !== null) note(row.span.beat);
     }
   }
+  const beats = named
+    .map((beatId) => sequenceBeats.find((beat) => beatContract.beatIdOf(beat) === beatId))
+    .filter((beat) => beat !== undefined);
+  if (beats.length === 0) return null;
 
-  // Outline, checkpoint and the frozen trigger log also feed an auto-drafted map.
+  // The frozen trigger log and the checkpoint also feed each beat's before/after frame.
   const frames = {};
   let stale = 0;
   let framed = 0;
   let records = [];
-  let cardBeats = [];
   try {
-    const outlineFile = path.join(layout.dir('outline'), 'chapter-' + pad3(chapter) + '.json');
-    const card = isFile(outlineFile) ? JSON.parse(readText(outlineFile) ?? '{}') : {};
-    const sections = card && typeof card === 'object' && card.sections && typeof card.sections === 'object' ? card.sections : {};
-    cardBeats = Array.isArray(sections.beats) ? sections.beats.filter((beat) => beat && typeof beat.serial_id === 'string') : [];
     records = require('./trigger_log.js').readTriggerLog(project, chapter);
     const checkpoint = require('./tracking_commit.js').loadState(project);
     const result = beatContract.beatFrames({
       checkpointValues: checkpoint,
       records,
-      chapterTriggers: {
-        triggers_before: Array.isArray(sections.triggers_before) ? sections.triggers_before : [],
-        triggers_after: Array.isArray(sections.triggers_after) ? sections.triggers_after : [],
-      },
-      scenes: [],
-      beats: cardBeats,
+      chapterTriggers: {},
+      scenes: chapterScenes,
+      beats,
     });
     Object.assign(frames, result.frames);
     stale = result.stale.length;
@@ -114,53 +140,29 @@ function beatSheetSection(project, chapter) {
     // No checkpoint or no trigger log: the sheet keeps intents and forbidden facts only.
   }
 
-  let drafted = false;
-  if (document === null) {
-    if (cardBeats.length === 0) return null;
-    const proseFile = findChapterFile(layout.dir('chapters'), chapter, '');
-    const prose = proseFile ? readText(proseFile) : null;
-    if (!prose) return null;
-    try {
-      document = beatContract.draftBeatMap({
-        chapter,
-        beats: cardBeats,
-        paragraphCount: countProseParagraphs(prose),
-        frames,
-        records,
-      });
-      drafted = true;
-    } catch (err) {
-      return { error: `草擬節拍表失敗（${err.message}）` };
-    }
-  }
-
-  const rawBeats = document && typeof document === 'object' && Array.isArray(document.beats) ? document.beats : [];
-  const rows = rawBeats
-    .filter((beat) => beat && typeof beat === 'object' && typeof beat.beat_id === 'string' && beat.beat_id.trim())
-    .map((beat) => {
-      const beatId = beat.beat_id.trim();
-      const frame = frames[beatId];
-      const intent = Array.isArray(beat.declared) ? beat.declared : [];
-      const forbidden = Array.isArray(beat.forbidden) ? beat.forbidden : [];
+  let rows;
+  try {
+    rows = beatContract.draftBeatSheet({ beats }).beats.map((row) => {
+      const frame = frames[row.beat_id];
       const paths = [
-        ...intent.map((item) => item && item.path).filter((item) => typeof item === 'string' && item !== ''),
+        ...row.declared.map((item) => item && item.path).filter((item) => typeof item === 'string' && item !== ''),
         ...records
-          .filter((record) => record.point && record.point.where === 'beat' && record.point.id === beatId)
-          .flatMap((record) => (Array.isArray(record.resolved) ? record.resolved.map((row) => row.path) : []))
+          .filter((record) => record.point && record.point.where === 'beat' && record.point.id === row.beat_id)
+          .flatMap((record) => (Array.isArray(record.resolved) ? record.resolved.map((line) => line.path) : []))
           .filter((item) => typeof item === 'string' && item !== ''),
       ];
       if (frame && paths.length) framed += 1;
       return {
-        beat_id: beatId,
-        title: undefined,
+        beat_id: row.beat_id,
+        title: row.title === '' ? undefined : row.title,
         before: frame && paths.length ? { values: beatContract.pickPaths(frame.before, paths) } : undefined,
         after: frame && paths.length ? { values: beatContract.pickPaths(frame.after, paths) } : undefined,
-        intent,
-        forbidden,
+        intent: row.declared,
+        forbidden: row.forbidden,
       };
     });
-  if (rows.length !== rawBeats.length) {
-    return { error: `節拍表有 beat 缺少 beat_id 或不是物件，先補齊再寫正文` };
+  } catch (err) {
+    return { error: `整理節拍表失敗（${err.message}）` };
   }
   let text;
   try {
@@ -168,7 +170,7 @@ function beatSheetSection(project, chapter) {
   } catch (err) {
     return { error: `渲染節拍表失敗（${err.message}）` };
   }
-  return { text, beats: rows.length, framed, stale, drafted, chapter };
+  return { text, beats: rows.length, framed, stale, sequence: layout.rel(sequencePath), chapter };
 }
 
 
@@ -534,7 +536,7 @@ function build(project, chapter, report, options = {}) {
     errors.push(`節拍表異常：${beatSheet.error}`);
     report.push(`節拍意圖：錯誤（${beatSheet.error}）`);
   } else if (beatSheet) {
-    report.push(`節拍意圖：已注入 ${beatSheet.beats} 拍${beatSheet.drafted ? '（由章卡與正文草擬）' : ''}（含 ${beatSheet.framed} 拍的狀態前後框架${beatSheet.stale ? `；${beatSheet.stale} 筆觸發紀錄已不在目前大綱` : ''}）`);
+    report.push(`節拍意圖：已注入 ${beatSheet.beats} 拍（正本 ${beatSheet.sequence}，含 ${beatSheet.framed} 拍的狀態前後框架${beatSheet.stale ? `；${beatSheet.stale} 筆觸發紀錄已不在目前大綱` : ''}）`);
   }
 
   const timelineAnchorRaw = recentTimelineAnchors(project);
@@ -558,7 +560,7 @@ function build(project, chapter, report, options = {}) {
     `——— 本章意图（一句话）———\n${SLOT_MARK}`,
     `——— 作者本轮要求 ———\n${SLOT_MARK} 本轮字数范围、必发生、禁发生、停笔点与章尾要求；无写「无」。`,
     ...(beatSheet && !beatSheet.error
-      ? [`——— 節拍意圖（beat map：每拍要發生的狀態變化與禁區）———\n${beatSheet.text}`]
+      ? [`——— 節拍意圖（beat sheet：每拍要發生的狀態變化與禁區）———\n${beatSheet.text}`]
       : []),
     slotRecall,
     `——— 本章流派包 ———\n${genrePackLines}`,
@@ -673,17 +675,6 @@ function chapterWorkDir(project, chapter) {
   const s = String(chapter);
   const padded = s.padStart(Math.max(3, s.length), '0');
   return path.join(project, ...WORK_ROOT, `第${padded}章`);
-}
-
-
-/**
- * 本章節拍表（.story/work/ch-NNN/beat-map.json）的意圖與禁區切片。
- * 只渲染每拍宣告的 intent 與 forbidden，不編造 before/after 幀：
- * 模擬對照（diff/matchIntent）是提案接受階段的職責，不在寫手 prompt 裡。
- * 回傳 null＝沒有節拍表（靜默）；{ error }＝檔案在但讀不了或解析不了（不擲出）。
- */
-function countProseParagraphs(text) {
-  return String(text).replace(/\r\n/g, '\n').split(/\n\s*\n/).map((block) => block.trim()).filter(Boolean).length;
 }
 
 
@@ -1103,4 +1094,4 @@ function unitIdFrom(field) {
   return match ? match[1] || match[0] : null;
 }
 
-module.exports = { beatSheetSection, benchmarkRegistry, build, chapterWorkDir, countProseParagraphs, detectChannelAffinity, extractAny, extractChapterSlice, extractField, extractStateSections, extractTitle, extractUnitBlock, findChapterFile, findOutlineFile, genreChannelTier, hasCustomStyle, matchGenreCards, outlineGaps, previousChapterTail, recentTimelineAnchors, sceneGapSection, unitIdFrom, OUTLINE_MUST, PLACEHOLDER_RE, UNIT_FIELD_NAMES, ENGINE_FIELD_NAMES, TEMPO_FIELD_NAMES, TAIL_CHARS, TIMELINE_ANCHOR_MAX_EVENTS, TIMELINE_ANCHOR_MAX_CHARS, TIMELINE_ANCHOR_MIN_FACT_CHARS, STATE_SECTIONS, SLOT_MARK, WORK_ROOT, MISSED_SHOWN, GENRE_CARD_DIR, FALLBACK_CARD, RANGE_OUTLINE_RE, BL_GENRE_CARDS, DUAL_CHANNEL_GENRE_CARDS, FEMALE_GENRE_CARDS, MALE_GENRE_CARDS, STRICT_BL_ALIAS_RE, BG_CHANNEL_CUE_RE, CHANNEL_EXCLUSIVE_FALLBACK_BLOCK_RE, UMBRELLA_ALIASES };
+module.exports = { beatSheetSection, benchmarkRegistry, build, chapterWorkDir, detectChannelAffinity, extractAny, extractChapterSlice, extractField, extractStateSections, extractTitle, extractUnitBlock, findChapterFile, findOutlineFile, genreChannelTier, hasCustomStyle, matchGenreCards, outlineGaps, previousChapterTail, recentTimelineAnchors, sceneGapSection, unitIdFrom, OUTLINE_MUST, PLACEHOLDER_RE, UNIT_FIELD_NAMES, ENGINE_FIELD_NAMES, TEMPO_FIELD_NAMES, TAIL_CHARS, TIMELINE_ANCHOR_MAX_EVENTS, TIMELINE_ANCHOR_MAX_CHARS, TIMELINE_ANCHOR_MIN_FACT_CHARS, STATE_SECTIONS, SLOT_MARK, WORK_ROOT, MISSED_SHOWN, GENRE_CARD_DIR, FALLBACK_CARD, RANGE_OUTLINE_RE, BL_GENRE_CARDS, DUAL_CHANNEL_GENRE_CARDS, FEMALE_GENRE_CARDS, MALE_GENRE_CARDS, STRICT_BL_ALIAS_RE, BG_CHANNEL_CUE_RE, CHANNEL_EXCLUSIVE_FALLBACK_BLOCK_RE, UMBRELLA_ALIASES };

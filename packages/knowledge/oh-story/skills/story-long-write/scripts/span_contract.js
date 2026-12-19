@@ -74,6 +74,8 @@ function parseSpans(prose) {
   for (const chunk of prose.split(/\r?\n[ \t\r]*\r?\n/gu)) {
     const paragraph = chunk.trim()
     if (paragraph === '') continue
+    // A Markdown heading is a section label, not prose: it carries no beat and needs no span.
+    if (!paragraph.includes('\n') && /^#{1,6}\s/u.test(paragraph)) continue
     const index = rows.length + 1
     const openings = paragraph.match(/<span\b/gu) ?? []
     const closeAt = paragraph.lastIndexOf('</span>')
