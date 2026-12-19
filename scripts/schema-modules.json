@@ -73,6 +73,7 @@
       "Character.Identity",
       "Character.Profile",
       "Character.Current",
+      "Character.CurrentCore",
       "Character.Dramaturgy",
       "Character.Psyche",
       "Character.Voice",

@@ -146,12 +146,12 @@ Item：`pending`、`accepted`、`rejected`。
 - `tracking.character`：`identity`、`location`、`goal`、`state`、`abilities_resources`、`relationships`、`beliefs`、`open_threads`、`header`、`notes`。
 - `tracking.record`：`title`、`result`、`next_chapter_commitments`、`character_changes`、`foreshadow_changes`、`timeline_events`、`intimate`、`constraints`、`retired`、`notes`。
 - `tracking-event`：`at`、`participants`、`fact`、`reader`、`status`、`notes`、`updated_at`。
-- `tracking-knowledge`：`holder_id`、`statement`、`confidence`、`evidence_refs`、`learned_at`、`learned_from`、`belief_state`。
+- `tracking-knowledge`：`statement`、`fact_id`、`notes`、`holder_ids`、`hidden_from_ids`、`holder_id`、`learned_at`、`learned_from`、`confidence`、`evidence_refs`、`belief_state`。
 - `tracking-secret`：`fact_id`、`notes`、`stakes`、`status`、`revealed_at_chapter`。
-- `tracking-promise`：`status`、`importance`、`notes`、`updated_at`、`ledger_status`。
-- `tracking-relation`：`Relation.Edge` 的 `id`、`from`、`to`、`kind`、`attitude`、`since_chapter`、`until_chapter`、`note`；自由文本關係留在 `tracking-character-state` 的 `relationships`。
+- `tracking-promise`：`status`、`importance`、`notes`、`updated_at`、`ledger_status`、`summary`、`opened_at`、`due`。
+- `tracking-relation`：`id`、`from`、`to`、`kind`、`attitude`、`since_chapter`、`until_chapter`、`note`（Relation.Edge；自由文本關係見 tracking-character-state 的 relationships）。
 - `tracking-character-state`：`location`、`goal`、`state`、`health`、`stress`、`resources`、`abilities`、`last_seen`。
-- `tracking-open-thread`：`owner`、`status`。
+- `tracking-open-thread`：`owner`、`status`、`summary`、`opened_at`、`due`。
 - `tracking-faction`：`stance`、`influence`、`resources`、`claims`、`members`、`relations`、`open_threads`、`secrets`、`header`、`notes`。
 - `tracking-world`：`facts`、`institutions`、`places`、`costs`、`open_threads`、`header`、`notes`。
 
