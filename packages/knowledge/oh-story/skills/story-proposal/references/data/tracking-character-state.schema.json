@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "oh-story/tracking-character-state/v1",
-  "title": "tracking character state address document",
+  "title": "tracking character state (ledger source)",
   "type": "object",
   "additionalProperties": false,
   "required": [

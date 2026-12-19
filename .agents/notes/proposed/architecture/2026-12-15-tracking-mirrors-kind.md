@@ -25,11 +25,11 @@ Status: Proposed
 2. 有消費端拿其中一個去驗證另一個嗎？例如從 State 投影出 View 再用 View 的 schema 驗證，就是兩個角色，不合併。
 3. 差異是形狀還是職責？形狀差異（同名不同型）就改成 `$ref`；職責差異（帳本、投影、變更、日誌）就用角色命名區分，並把共用概念 `$ref` 綁回去。
 
-### character
+### character（已落地 CurrentCore 共用，View 與 State 不合併）
 
-- 共用：`identity`（`CharacterIdentity`）、`relations`（`Relationship`）、`adult`（`CharacterAdult`）、`arc`（`CharacterArcBeat`）。
-- `tracking-character` 專有：`current_location`、`current_goal`、`current_condition`、`current_abilities`、`current_beliefs`、`open_threads`、`header`。
-- 刪掉 `relationships` 與 `state`：前者併入 `relations`，後者是 `current_condition`。
+- `tracking-character` 是 View：`sections` 以 `Character.CurrentCore` 組成（`identity`、`location`、`goal`、`state`、`abilities_resources`、`relationships`、`beliefs`、`open_threads`），只另加 `header` 與 `notes`。`Character.Current` 也 `allOf` 同一個 core 再加封閉。
+- `tracking-character-state` 是 State，也是 View 的投影來源，不合併。它的數值欄位（`health`、`stress`、`resources`、`abilities`、`last_seen`）不屬於 `Character.Current`。
+- 角色設定檔的 `identity` 等仍留在 `character` module；View 不是設定來源，也不是狀態來源。
 
 ### knowledge（已落地 BeliefCore 共用）
 

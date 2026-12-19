@@ -118,10 +118,10 @@
         }
       }
     },
-    "Character.Current": {
+    "Character.CurrentCore": {
       "type": "object",
-      "additionalProperties": false,
-      "description": "角色在某一點的敘事狀態：身分、位置、目標、處境、能力資源、關係、已知資訊與未結事項；由 tracking-character 條目投影。",
+      "x-fragment": true,
+      "description": "角色某一點的敘事狀態欄位契約：身分、位置、目標、處境、能力資源、關係、已知資訊與未結事項。它是 mixin，不封閉物件，讓 Character.Current 與 tracking-character 各自加上自己的欄位與封閉規則。",
       "properties": {
         "identity": {
           "type": "string",
@@ -168,6 +168,15 @@
           "description": "還沒收的線，通常是伏筆、承諾或危機。"
         }
       }
+    },
+    "Character.Current": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Character.CurrentCore"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "description": "角色在某一點的敘事狀態；由 tracking-character 條目投影。"
     },
     "Character.Dramaturgy": {
       "type": "object",

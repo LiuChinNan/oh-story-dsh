@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "oh-story/tracking-character/v1",
-  "title": "tracking character state view",
+  "title": "tracking character view",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -35,52 +35,12 @@
     },
     "sections": {
       "type": "object",
-      "additionalProperties": false,
+      "allOf": [
+        {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.CurrentCore"
+        }
+      ],
       "properties": {
-        "identity": {
-          "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "身分：名字、角色、年齡、出身與地位，是角色的根。"
-        },
-        "location": {
-          "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "事情發生的地點，也是角色目前的所在。"
-        },
-        "goal": {
-          "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。"
-        },
-        "state": {
-          "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "目前的狀態，隨事件更新而不是重寫。"
-        },
-        "abilities_resources": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "能力與資源合起來看，決定角色在壓力下能撐多久、能拿什麼去換。"
-        },
-        "relationships": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "角色之間的關係，應該只在關係圖存一次。"
-        },
-        "beliefs": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "角色目前相信的事，和讀者相信的事分開記。"
-        },
-        "open_threads": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "還沒收的線，通常是伏筆、承諾或危機。"
-        },
         "header": {
           "$ref": "oh-story/module/tracking/v1#/$defs/Tracking.Header",
           "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。"
@@ -97,7 +57,8 @@
           }
         }
       },
-      "description": "一份文件的所有段落，每個可分別接受或否決。"
+      "unevaluatedProperties": false,
+      "description": "一份文件的所有段落，每個可分別接受或否決。角色現況欄位共用 Character.CurrentCore，只另加 header 與 notes。"
     }
   },
   "$defs": {},
