@@ -58,3 +58,9 @@ Status: Proposed
 - 每批：受影響的 `node --test` 全過、`ael check --strict --depth` 綠燈、`assets:check:shared` 乾淨（有共用資產時）。
 - 第 3 批後：第 8 章 fixture 的投影仍與人工版本一致。
 - 最後一批：`pnpm verify` 全綠，且 `git grep chapter-card` 在程式中為零（只剩歷史筆記）。
+
+## Progress
+
+- 5a 完成（`ddb6ad4`）：`Beat.Intent`、`Beat.declared`、`Beat.forbidden` 進 narrative 片段。
+- 5b 進行中：執行期由 fixer 改成「Sequence beat 加正文 span」，刪 `beat-map`；schema 與文件由協調者收尾。
+- 若 5b 無法一次切完 adopt 與 writer prompt，5c 接著做，不留雙來源。
