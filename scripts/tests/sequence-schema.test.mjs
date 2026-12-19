@@ -159,7 +159,7 @@ describe("Sequence.Scene", () => {
 
   it("carries every field the cut used to have", () => {
     assert.deepEqual(Object.keys(sceneSchema.properties), [
-      "id", "chapter", "order", "summary", "beat_ids", "scene_id",
+      "id", "chapter", "order", "summary", "emotion", "beat_ids", "scene_id",
       "viewpoint_id", "place_slug", "present_ids", "time_span", "snapshot_query",
       "shows_fact_ids", "withholds_fact_ids", "intimate_plan",
       "rejection", "storyboard", "triggers_before", "triggers_after",
@@ -183,6 +183,8 @@ describe("Sequence.Scene", () => {
       scene_id: "dressing-room",
       rejection: { reason: "太早揭露", at: "ch1" },
     }), []);
+    assert.deepEqual(errorsOfScene({ ...base, emotion: { start: "緊張", end: "鬆一口氣" } }), []);
+    assert.ok(errorsOfScene({ ...base, emotion: { start: "緊張", extra: true } }).length > 0);
   });
 
   it("accepts the dramatic fields through allOf", () => {

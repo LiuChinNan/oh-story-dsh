@@ -127,6 +127,21 @@
           "$ref": "oh-story/core/v1#/$defs/Text",
           "description": "這一格發生什麼事，一句話到一段。"
         },
+        "emotion": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "這一格的情緒曲線，起點與終點分開記。",
+          "properties": {
+            "start": {
+              "type": "string",
+              "description": "開始或起始位置，含頭。"
+            },
+            "end": {
+              "type": "string",
+              "description": "範圍或場景的結束位置，含頭含尾。"
+            }
+          }
+        },
         "beat_ids": {
           "type": "array",
           "items": {
