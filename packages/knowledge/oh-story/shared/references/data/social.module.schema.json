@@ -385,6 +385,24 @@
           "type": "string",
           "minLength": 1,
           "description": "違反時要付的代價或制裁。"
+        },
+        "scope": {
+          "enum": [
+            "global",
+            "faction"
+          ],
+          "description": "這條規範的適用範圍：global 適用整個世界，faction 只適用單一派閥；不再由所在文件推斷。"
+        },
+        "enforced_by": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "執行者的 x-tag（派閥或制度）；省略代表沒有單一執行者。"
+        },
+        "maturity": {
+          "enum": [
+            "general",
+            "adult"
+          ],
+          "description": "內容成熟度：general 可普遍顯示，adult 讓介面可以過濾成人規範。"
         }
       }
     },

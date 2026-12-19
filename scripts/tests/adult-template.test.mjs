@@ -45,7 +45,7 @@ describe("adult template: world settings", () => {
   it("accepts legality, norms, places and institutions", () => {
     assert.deepEqual(errorsOf(world, worldWith({
       legality: { nudity: "restricted", public_sex: "banned", prostitution: "regulated" },
-      norms: [{ id: "silence", statement: "在公共場所保持沉默", cost: "被側目" }],
+      norms: [{ id: "silence", statement: "在公共場所保持沉默", cost: "被側目", scope: "global", enforced_by: "1234567890abcdef", maturity: "general" }],
       places: [{ id: "1234567890abcdef", name: "更衣室", privacy: "semi_private", capacity: 4, features: ["鎖", "鏡子"] }],
       institutions: [{ id: "fedcba0987654321", name: "學園", type: "academy", notes: "有宿舍與教職員" }],
     })), []);
@@ -54,6 +54,13 @@ describe("adult template: world settings", () => {
   it("rejects a consent age below 18 and an unknown privacy", () => {
     assert.ok(errorsOf(world, worldWith({ legality: { public_sex: "sometimes" } })).length > 0);
     assert.ok(errorsOf(world, worldWith({ places: [{ id: "1234567890abcdef", name: "X", privacy: "secret" }] })).length > 0);
+  });
+
+  it("rejects an unknown norm scope or maturity", () => {
+    const norm = { id: "silence", statement: "保持沉默" };
+    assert.ok(errorsOf(world, worldWith({ norms: [{ ...norm, scope: "everywhere" }] })).length > 0);
+    assert.ok(errorsOf(world, worldWith({ norms: [{ ...norm, maturity: "explicit" }] })).length > 0);
+    assert.deepEqual(errorsOf(world, worldWith({ norms: [{ ...norm, scope: "faction", maturity: "adult" }] })), []);
   });
 
   it("rejects unknown keys", () => {
