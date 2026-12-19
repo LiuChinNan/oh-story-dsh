@@ -148,6 +148,14 @@
           "$ref": "oh-story/core/v1#/$defs/Slug",
           "description": "地點 id，對應 places catalog；故事內空間用 place。這是分鏡的原始事實，所以要有 storyboard 版本戳記才能出現在這裡。"
         },
+        "present_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/CharacterRef"
+          },
+          "uniqueItems": true,
+          "description": "這一格在場的角色，投影自分鏡該場的 present_ids；章級 cast 再由各場按場序去重。"
+        },
         "time_span": {
           "$ref": "oh-story/core/v1#/$defs/TimeSpan",
           "description": "這一格涵蓋的故事時間（人事時地物的「時」），含頭含尾；只有 from 時是尚未收束的開放區間。用它去查這段時間內生效的世界事件。"
@@ -198,24 +206,8 @@
           "description": "被否決時保留原文與理由，下一次生成前注入。"
         },
         "storyboard": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "storyboard_slug",
-            "revision"
-          ],
-          "description": "這一格投影自哪份分鏡與哪個版本。分鏡是來源、擁有原始事實；有版本戳記才允許重複分鏡那一側的欄位，分鏡改版時要重新生成這一格而不是手改值。",
-          "properties": {
-            "storyboard_slug": {
-              "$ref": "oh-story/core/v1#/$defs/Slug",
-              "description": "來源分鏡的 slug（storyboard 文件的可讀 id），不是路徑。"
-            },
-            "revision": {
-              "type": "integer",
-              "minimum": 0,
-              "description": "來源分鏡的版本號；這一格照這個版本生成，分鏡改版後要重新生成而不是手工修。"
-            }
-          }
+          "$ref": "oh-story/core/v1#/$defs/StoryboardStamp",
+          "description": "這一格投影自哪份分鏡與哪個版本；戳記不符就是過期，要重新投影。"
         },
         "triggers_before": {
           "type": "array",

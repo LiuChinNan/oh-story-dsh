@@ -160,7 +160,7 @@ describe("Sequence.Scene", () => {
   it("carries every field the cut used to have", () => {
     assert.deepEqual(Object.keys(sceneSchema.properties), [
       "id", "chapter", "order", "summary", "beat_ids", "scene_id",
-      "viewpoint_id", "place_slug", "time_span", "snapshot_query",
+      "viewpoint_id", "place_slug", "present_ids", "time_span", "snapshot_query",
       "shows_fact_ids", "withholds_fact_ids", "intimate_plan",
       "rejection", "storyboard", "triggers_before", "triggers_after",
     ]);
@@ -170,8 +170,9 @@ describe("Sequence.Scene", () => {
     assert.deepEqual(sceneSchema.required, ["id", "chapter", "order", "summary"]);
     assert.equal(sceneSchema.allOf[0].$ref, "oh-story/core/v1#/$defs/Dramatic");
     assert.equal(sceneSchema.unevaluatedProperties, false);
-    // 版本戳記是這一格自己的欄位，不另開一個 def；兩個來源欄位都要它。
-    assert.equal(Object.keys(schema.$defs).includes("SequenceStoryboard"), false);
+    // 戳記是 core 的共用片段，不再是這一格自己的 def；兩個來源欄位都要它。
+    assert.equal(schema.$defs.SequenceStoryboard, undefined);
+    assert.equal(sceneSchema.properties.storyboard.$ref, "oh-story/core/v1#/$defs/StoryboardStamp");
     assert.deepEqual(sceneSchema.dependentRequired, { viewpoint_id: ["storyboard"], place_slug: ["storyboard"] });
   });
 
@@ -222,11 +223,13 @@ describe("Sequence.Scene", () => {
 
   it("requires the storyboard stamp to name a slug and a revision", () => {
     const stamp = sceneSchema.properties.storyboard;
-    assert.deepEqual(stamp.required, ["storyboard_slug", "revision"]);
-    assert.equal(stamp.additionalProperties, false);
-    assert.equal(stamp.properties.storyboard_slug.$ref, "oh-story/core/v1#/$defs/Slug");
-    assert.equal(stamp.properties.revision.type, "integer");
-    assert.equal(stamp.properties.revision.minimum, 0);
+    assert.equal(stamp.$ref, "oh-story/core/v1#/$defs/StoryboardStamp");
+    const shared = refs["oh-story/core/v1"].$defs.StoryboardStamp;
+    assert.deepEqual(shared.required, ["storyboard_slug", "revision"]);
+    assert.equal(shared.additionalProperties, false);
+    assert.equal(shared.properties.storyboard_slug.$ref, "#/$defs/Slug");
+    assert.equal(shared.properties.revision.type, "integer");
+    assert.equal(shared.properties.revision.minimum, 0);
     for (const bad of [
       {},
       { storyboard_slug: "v1-s2-tk-01" },

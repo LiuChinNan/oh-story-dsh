@@ -70,6 +70,18 @@
           },
           "description": "這一章的 root beat id；每個 root beat 最多一個主章。"
         },
+        "cast": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/CharacterRef"
+          },
+          "uniqueItems": true,
+          "description": "這一章的在場角色，投影自本章各 Sequence.Scene 的 present_ids，按場序去重；不是第二份事實。"
+        },
+        "storyboard": {
+          "$ref": "oh-story/core/v1#/$defs/StoryboardStamp",
+          "description": "這一章投影自哪份分鏡與哪個版本；本章各場的戳記必須一致。"
+        },
         "display_name": {
           "type": "string",
           "minLength": 1,

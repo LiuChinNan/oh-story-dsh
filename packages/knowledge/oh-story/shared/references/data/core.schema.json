@@ -221,6 +221,26 @@
       ],
       "description": "文件或物件的生命週期：草稿、已核可、已否決；由作者或流程決定，不代表內容品質。"
     },
+    "StoryboardStamp": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "細綱投影自哪份分鏡與哪個版本；戳記不符就是過期，要重新投影而不是手改。",
+      "required": [
+        "storyboard_slug",
+        "revision"
+      ],
+      "properties": {
+        "storyboard_slug": {
+          "$ref": "#/$defs/Slug",
+          "description": "來源分鏡的穩定 slug，不是路徑或顯示名。"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "來源分鏡的版本號；這一格照這個版本生成。"
+        }
+      }
+    },
     "IsoDate": {
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
