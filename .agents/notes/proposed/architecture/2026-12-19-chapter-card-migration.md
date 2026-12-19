@@ -30,6 +30,16 @@ Status: Proposed
 6. 其餘章卡段落（`goal`、`summary`、`emotion`、`hook`、`core_events`、`stage`、`stop_point`、`word_range`、`review_id`、`notes`）投影到 `Sequence.Scene`，刪章卡 schema 與 target registry／migration map 的條目。
 7. fixture、文件、kinds 清單收尾，跑完整驗證。
 
+## Inventory (fixer, read-only)
+
+- 最多消費的欄位是 `sections.beats`（含 `$defs.ChapterCard.Beat`）：23 個 fixture 檔，加 runtime `writer-prompt-assembly.js:98`、`proposal-adopt.js:43-44`、`outline_migrate.js:581`，再加 6 個測試檔。第二是 `sections.cast`（23 fixture、2 runtime、2 test）。
+- 會寫章卡或 beat-map 的高風險檔：`outline_migrate.js:493-639`（整個 Markdown 章綱生出章卡，含 `:548`、`:618` 寫 cast）、`project-storyboard.js:91-93`（寫 stamp 與 cast）、`proposal-adopt.js:126-136` 加 `targets.js:101-105`（accept 時 merge 段落進章卡）、`build-adult-template-doc.mjs:24-25` 與 `build-api-diagrams.mjs:126`（生成文件）。
+- 拿掉 `sections.cast` 或 `sections.storyboard` 會壞：`check-storyboard-projection.js:88,99`（七條 blocking 全建立在這兩者）、`project-storyboard.js:91,93`、`storyboard-projection`／`storyboard-projector`／`chapter-card-storyboard`／`schema-consistency:215` 測試、`antqueen-storyboard` 的 `chapter-008.json`，以及 23 個帶 cast 的 fixture。
+- 循環風險：現存 `sequence.schema.json:179 → chapter-card#/$defs/ChapterCard.IntimatePlan`。若先把 Beat 搬進 sequence，而章卡仍反向引用 sequence，就是跨檔循環；`schema-modules.json` 不管這兩份 kind 文件，`check:modules` 不會擋。實務順序必須先搬 `IntimatePlan`／`IntimateRecord`／`AdultConsent`（到 `intimacy.module` 或 core），再搬 Beat，最後刪檔。
+- `schema-id-identities.json:33` 登記 `chapter-card#$.id` 是已核准的 external id（章號）；刪 kind 前要先決定切點是否沿用，`record-chapter-identity.test.mjs:38-39` 要求它存在。
+
+因此批次順序調整為：2 先搬成人三段（解循環），3 搬 Beat 加 timeline，4 章級 stamp／cast 改讀 Sequence，5 拆 beat-map，6 其餘章卡段落，7 收尾。
+
 ## Alternatives considered
 
 - 一次全刪：最快，但 36 個引用端無法在同一個可審的改動內驗證。
