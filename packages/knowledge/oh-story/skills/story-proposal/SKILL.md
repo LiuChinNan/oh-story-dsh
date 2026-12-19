@@ -26,6 +26,7 @@ AI 的草稿一律先進提案，不直接覆寫書稿。作者決定接受或�
 
 - Target 是邏輯身分 `kind:id`，不是路徑。路徑由 `scripts/layout.js` 解析，所以舊目錄名與 `spec_file_names` 不影響身分。
 - 接受是唯一把提案寫進正式檔的入口。
+- 任何 AI 草擬、會被 git 永久化的書內產物（新增的 JSON、正文 Markdown、設定與大綱草稿）都適用：先提案，作者接受才落盤；不是只有修改既有文件才要走提案。
 - `tracking/_tracking-state.json` 是追蹤 checkpoint（位置、修訂、帳簿與條目 manifest），只有 `tracking_commit.js` 能寫；活狀態在 `tracking/characters|factions|world|foreshadow|timeline/` 的條目檔。`tracking.*` target 一律拒絕由本 skill 套用。
 - 目標在提案建立後被改過（雜湊不符）就衝突，不覆寫，要求重新提案。
 - 被否決的提案不刪除。相同 target 加相同內容指紋不得重提；改寫到相似度超過 0.8 的近似重提預設也拒絕，作者可在 item 附 `override_reason` 明示要看改寫版，理由會記進提案。
