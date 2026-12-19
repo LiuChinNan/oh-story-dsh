@@ -47,11 +47,11 @@ description: "維護概念檔並編譯成編年史：從 prompt 找出現有 $CL
   - `apply`：`{target: character|faction|species, id, trait, when?}`，三個身分都是真實 x-tag id；純文字效果省略。`when` 是通用條件式（`all`／`any`／`not` 加 `{field, op, expected}`），在設定編譯時用目標概念與角色 frontmatter 評估，不成立就只保留效果文字。
 - [ ] 4. 分派到 accepted／candidate／rejected
   - accepted 與 candidate 會進編年史；rejected 只留在 Review 帳本。
-  - 作者接受後才把 candidate 升為 accepted：追加一筆自己的 id 的 accepted，用 `candidate_slug` 指回那個候選，不沿用候選的 id。候選留在 `candidates` 當歷史；一個候選最多一個決定，重複決定是錯誤，不是覆寫。
+  - 作者接受或否決後，用 `review.js decide --review <帳本> --candidate <候選 id> --id <決定 id> --decision accept|reject [--reason <理由>]` 記下決定。它把候選的 target 與 content 抄進新條目，候選留在原處；一個候選最多一個決定，重複決定是錯誤，不是覆寫。AI 不得代作者接受。
   - **追加規則（REQUIRED）**：帳本只追加，AI 不改寫也不刪除既有條目。`accepted` 對 AI 是唯讀：只有作者可以編輯或撤回一條已同意的 phase，AI 一律不能。AI 要新增，只能走 story-proposal 的：
-    `node {story-proposal skill 根}/scripts/review.js append --review <書>/.story/reviews/<id>.json --item <item.json> --to raw-input|candidate|accepted|rejected`
+    `node {story-proposal skill 根}/scripts/review.js append --review <書>/.story/reviews/<id>.json --item <item.json> --to raw-input|candidate`
     同一個 id 已在任何清單裡，這個工具就拒絕並說明它在哪裡，檔案不變；所以「把已接受的改成否決」不是 AI 能做的動作，要作者編輯。
-    作者原話用 `--to raw-input`（`RawInput` 有 `id`、`at`、`text`、`source?`）；候選用 `--to candidate`，以 `from_raw_input_ids` 指回原話、`reason` 說明為什麼提；被否決的要留 `content` 與 `reason`，那是下次生成的輸入。
+    作者原話用 `--to raw-input`（`RawInput` 有 `id`、`at`、`text`、`source?`）；候選用 `--to candidate`，以 `from_raw_input_ids` 指回原話、`reason` 說明為什麼提。
 - [ ] 5. 驗證與編譯
   - `node {story-proposal skill 根}/scripts/review.js check --review <書>/.story/reviews/<id>.json`
   - `node {story-long-write skill 根}/scripts/settings-compile.js check --book <書>`

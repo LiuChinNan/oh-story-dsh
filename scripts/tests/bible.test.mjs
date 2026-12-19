@@ -393,7 +393,7 @@ describe("review ledger", () => {
     assert.equal(ledger.kind, "review");
     assert.equal(ledger.id, expectedLedgerId);
     assert.equal(ledger.subject, "character:" + document.id);
-    assert.deepEqual([ledger.candidates, ledger.accepted, ledger.rejected], [[], [], []]);
+    assert.deepEqual([ledger.raw_inputs, ledger.candidates, ledger.accepted, ledger.rejected], [[], [], [], []]);
     assert.ok(!bible.checkBible(book).some((finding) => finding.rule.startsWith("review-")));
   }));
 
@@ -468,14 +468,16 @@ describe("review ledger", () => {
     assert.equal(readFileSync(join(book, rel), "utf8"), broken);
   }));
 
-  it("a faction document gets no review_id and no ledger", () => withBook((book) => {
+  it("a faction document gets a minted ledger ref and its empty ledger", () => withBook((book) => {
     write(book, "settings/factions/門派.md", "## 一句話\n母系家族。\n");
     const rows = bible.migrateSettings(book, { apply: true });
     assert.deepEqual(rows.map((row) => row.action), ["create"]);
 
     const document = JSON.parse(readFileSync(join(book, "settings/factions/門派.json"), "utf8"));
-    assert.equal(document.sections.review_id, undefined);
-    assert.equal(existsSync(join(book, ".story/reviews/門派.json")), false);
+    const ledgerId = ledgerIdOf(document.sections.review_id);
+    const ledger = JSON.parse(readFileSync(join(book, ".story/reviews/" + ledgerId + ".json"), "utf8"));
+    assert.equal(ledger.subject, "faction:" + document.id);
+    assert.ok(!bible.checkBible(book).some((finding) => finding.rule.startsWith("review-")));
   }));
 });
 

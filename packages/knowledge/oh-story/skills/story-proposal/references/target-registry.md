@@ -133,7 +133,7 @@ Item：`pending`、`accepted`、`rejected`。
 - `prose-style`：`voice`、`diction`、`rhythm`、`taboos`、`notes`。
 - `relationship-map`：`nodes`、`edges`、`notes`。
 - `character`：`identity`、`dramaturgy`、`psyche`、`voice`、`relations`、`notes`、`body`、`sexual`、`outfit`、`init`、`review_id`。
-- `faction`：`logline`、`identity`、`goals`、`norms`、`stance`、`hierarchy`、`succession`、`claims`、`notes`。
+- `faction`：`logline`、`identity`、`goals`、`norms`、`stance`、`hierarchy`、`succession`、`claims`、`notes`、`review_id`。
 - `world`：`logline`、`laws`、`cost`、`dramatic_role`、`notes`、`mechanics`、`norms`、`legality`、`institutions`、`places`、`review_id`。
 - `visual-setting`：`characters`、`costumes`、`places`、`props`、`voices`、`locks`、`notes`。
 - `image-prompt-set`：`entries`、`style`、`notes`。

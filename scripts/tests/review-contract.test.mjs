@@ -24,6 +24,7 @@ const core = read("packages/knowledge/oh-story/shared/references/data/core.schem
 const world = read("packages/knowledge/oh-story/skills/story-proposal/references/data/world.schema.json");
 const character = read("packages/knowledge/oh-story/skills/story-proposal/references/data/character.schema.json");
 const scenePlan = read("packages/knowledge/oh-story/skills/story-proposal/references/data/scene-plan.schema.json");
+const faction = read("packages/knowledge/oh-story/skills/story-proposal/references/data/faction.schema.json");
 const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
 
 const reviewModule = refs["oh-story/module/review/v1"];
@@ -82,6 +83,12 @@ const CHARACTER_DOC = () => ({
   kind: "character",
   id: "0123456789abcdef",
   sections: { identity: { name: "甲", age: 20 } },
+});
+const FACTION_DOC = () => ({
+  schema_version: 1,
+  kind: "faction",
+  id: "0f1e2d3c4b5a6978",
+  sections: { identity: { name: "江戸氏" } },
 });
 
 // --- 帳本條目 ---
@@ -156,8 +163,8 @@ describe("Review.Document is the ledger file", () => {
 });
 
 describe("adopters point at the ledger instead of embedding it", () => {
-  it("world and scene-plan carry sections.review_id as a Ref naming the ledger file", () => {
-    for (const [label, schema] of [["world", world], ["scene-plan", scenePlan]]) {
+  it("world, scene-plan and faction carry sections.review_id as a Ref naming the ledger file", () => {
+    for (const [label, schema] of [["world", world], ["scene-plan", scenePlan], ["faction", faction]]) {
       const sections = schema.properties.sections.properties;
       assert.equal(sections.review, undefined, label + " 不該再有內嵌的 sections.review");
       assert.equal(sections.review_id.$ref, "oh-story/core/v1#/$defs/Ref", label);
@@ -177,7 +184,7 @@ describe("adopters point at the ledger instead of embedding it", () => {
 
   it("every adopter stays valid with and without review_id", () => {
     const withRef = (document) => ({ ...document, sections: { ...document.sections, review_id: REVIEW_REF } });
-    for (const [label, schema, document] of [["world", world, WORLD()], ["scene-plan", scenePlan, SCENE_DOC()], ["character", character, CHARACTER_DOC()]]) {
+    for (const [label, schema, document] of [["world", world, WORLD()], ["scene-plan", scenePlan, SCENE_DOC()], ["character", character, CHARACTER_DOC()], ["faction", faction, FACTION_DOC()]]) {
       assert.deepEqual(jsonSchema.validate(schema, document, schema, "$", refs), [], label + " 沒有帳本也要有效");
       assert.deepEqual(jsonSchema.validate(schema, withRef(document), schema, "$", refs), [], label + " 指向帳本後也要有效");
     }
@@ -559,5 +566,45 @@ describe("review CLI: a decision settles a candidate", () => {
     writeFileSync(join(dir, LEDGER_FILE), JSON.stringify(emptyLedger({ accepted: [{ ...DECISION, candidate_slug: "ghost" }] }), null, 2));
     const dangling = JSON.parse(run(dir, ["check", "--review", LEDGER_FILE, "--json"]).stdout);
     assert.ok(dangling.errors.some((line) => /candidate_slug 指不到/u.test(line)));
+  });
+});
+
+describe("review CLI: decide writes the decision for a candidate", () => {
+  function withCandidate() {
+    const dir = withLedger({ "item-c.json": CANDIDATE });
+    assert.equal(run(dir, appendArgs("item-c.json", "candidate")).status, 0);
+    return dir;
+  }
+  const decideArgs = (extra = []) => ["decide", "--review", LEDGER_FILE, "--candidate", CANDIDATE.id, "--id", "dec-1", ...extra];
+
+  it("accept copies target and content, keeps the candidate, and passes check", () => {
+    const dir = withCandidate();
+    const result = run(dir, decideArgs(["--decision", "accept"]));
+    assert.equal(result.status, 0, result.stderr);
+    const ledger = readFrom(dir, LEDGER_FILE);
+    assert.equal(ledger.candidates.length, 1, "候選留在原處");
+    assert.equal(ledger.accepted[0].candidate_slug, CANDIDATE.id);
+    assert.equal(ledger.accepted[0].target, CANDIDATE.target);
+    assert.deepEqual(ledger.accepted[0].content, CANDIDATE.content);
+    assert.equal(typeof ledger.accepted[0].accepted_at, "string");
+    assert.equal(run(dir, ["check", "--review", LEDGER_FILE]).status, 0);
+  });
+
+  it("reject needs a reason and keeps it with the content", () => {
+    const dir = withCandidate();
+    assert.equal(run(dir, decideArgs(["--decision", "reject"])).status, 2, "沒有理由就是參數錯誤");
+    const rejected = run(dir, decideArgs(["--decision", "reject", "--reason", "與沉默法重複"]));
+    assert.equal(rejected.status, 0, rejected.stderr);
+    const ledger = readFrom(dir, LEDGER_FILE);
+    assert.equal(ledger.rejected[0].reason, "與沉默法重複");
+    assert.deepEqual(ledger.rejected[0].content, CANDIDATE.content);
+  });
+
+  it("refuses an unknown candidate, a second decision and an accept with a reason", () => {
+    const dir = withCandidate();
+    assert.equal(run(dir, ["decide", "--review", LEDGER_FILE, "--candidate", "ghost", "--id", "dec-x", "--decision", "accept"]).status, 1);
+    assert.equal(run(dir, decideArgs(["--decision", "accept"])).status, 0);
+    assert.equal(run(dir, decideArgs(["--decision", "accept", "--id", "dec-2"])).status, 1, "一個候選只有一個決定");
+    assert.equal(run(dir, decideArgs(["--decision", "accept", "--id", "dec-3", "--reason", "x"])).status, 2, "accept 不收 reason");
   });
 });

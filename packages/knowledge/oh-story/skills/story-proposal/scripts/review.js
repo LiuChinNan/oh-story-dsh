@@ -26,6 +26,7 @@
  *   node review.js list    --review <ledger.json> [--json]
  *   node review.js context --review <ledger.json> [--raw-input <id>] [--limit <n>] [--json]
  *   node review.js check   --review <ledger.json> [--json]
+ *   node review.js decide  --review <ledger.json> --candidate <slug> --id <slug> --decision accept|reject [--reason <text>] [--json]
  *
  * `<ledger.json>` is the ledger file itself, normally `.story/reviews/<id>.json`;
  * its file name must be `<id>.json`.
@@ -39,6 +40,7 @@
  *   decisionViews(ledger)                  -> 三份決策清單每一筆的 Decision 視圖，順序是 candidates→accepted→rejected
  *   contextOf(ledger, {rawInput, limit})   -> 生成前 context：原話、已接受、已否決
  *   checkLedger(ledger)                   -> {ok, errors, counts}：id 唯一、原話引用可解析
+ *   decideLedger(ledger, {candidate, id, decision, reason, at}) -> {ledger, item}：接受或否決一個候選
  *   renderDecisionLine(view)               -> list 文字模式的一行（由 decision.js 提供）
  *   formatContext(context)                 -> context 文字模式的 Markdown
  *   TARGETS                                -> the --to values this tool accepts
@@ -70,6 +72,8 @@ const LISTS = {
 const TARGETS = Object.keys(LISTS);
 /** 只有這三份清單是決策；raw_inputs 是作者原話，不進 Decision 視圖。 */
 const DECISION_LISTS = ['candidate', 'accepted', 'rejected'];
+/** decide 的兩個值：接受或否決。 */
+const DECISIONS = ['accept', 'reject'];
 
 /** Usage errors exit 2; anything else is a read, schema or refusal error and exits 1. */
 class UsageError extends Error {}
@@ -80,6 +84,7 @@ const USAGE = [
   '用法：node review.js list --review <帳本.json> [--json]',
   '用法：node review.js context --review <帳本.json> [--raw-input <id>] [--limit <n>] [--json]',
   '用法：node review.js check --review <帳本.json> [--json]',
+  '用法：node review.js decide --review <帳本.json> --candidate <slug> --id <slug> --decision accept|reject [--reason <text>] [--json]',
   '',
   '帳本是獨立主帳，一個帳本一個檔案，位置是 .story/reviews/<id>.json；',
   'world／scene-plan／角色文件只在 sections.review_id 放 review:<id> 指向它，這個工具不寫那些文件。',
@@ -101,20 +106,26 @@ const USAGE = [
   '  --limit     每份歷史清單最多幾條，預設 20；取最新的一段',
   '  --json      印出結構化 context，而不是 Markdown',
   'check：驗證帳本（schema、四份清單的 id 唯一、候選的原話引用可解析），只讀不寫。',
+  'decide：接受或否決一個候選，把決定追加到 accepted 或 rejected；候選本身不動。',
+  '  --candidate 要決定的候選 id（candidates 裡的 id，必填）',
+  '  --id        這一筆決定的 id（必填，不可與帳本任何條目重複）',
+  '  --decision  accept 或 reject（必填）',
+  '  --reason    reject 必填；accept 不接受 reason',
   '',
   '同一個 id 已在三份清單任何一個裡時拒絕並退出 1，檔案不變；',
   '已接受的條目要改成否決或撤回，是作者編輯那份 accepted，這個工具不做。',
   '結束碼：0 成功，1 讀取、驗證、重複或檔案已存在被拒（不動檔案），2 參數錯誤。',
 ].join('\n');
 
-const COMMANDS = ['create', 'append', 'list', 'context', 'check'];
-const VALUE_FLAGS = ['review', 'id', 'subject', 'item', 'to', 'reason', 'raw-input', 'limit'];
+const COMMANDS = ['create', 'append', 'list', 'context', 'check', 'decide'];
+const VALUE_FLAGS = ['review', 'id', 'subject', 'item', 'to', 'reason', 'raw-input', 'limit', 'candidate', 'decision'];
 const REQUIRED_FLAGS = {
   create: ['review', 'id', 'subject'],
   append: ['review', 'item', 'to'],
   list: ['review'],
   context: ['review'],
   check: ['review'],
+  decide: ['review', 'candidate', 'id', 'decision'],
 };
 const ALLOWED_FLAGS = {
   create: ['review', 'id', 'subject'],
@@ -122,6 +133,7 @@ const ALLOWED_FLAGS = {
   list: ['review'],
   context: ['review', 'raw-input', 'limit'],
   check: ['review'],
+  decide: ['review', 'candidate', 'id', 'decision', 'reason'],
 };
 
 /** Read the flags. A bad flag or a missing value is a usage error. */
@@ -439,6 +451,31 @@ function checkLedger(ledger) {
   return { ok: errors.length === 0, errors, counts: countsOf(ledger) };
 }
 
+/**
+ * Accept or reject one candidate. The decision gets its own id and points back
+ * with candidate_slug; the candidate is left untouched. `at` is injectable so the
+ * decision can be tested without the clock.
+ */
+function decideLedger(ledger, options = {}) {
+  if (!DECISIONS.includes(options.decision)) {
+    throw new UsageError('--decision 必須是 ' + DECISIONS.join('/') + '：' + String(options.decision));
+  }
+  const lists = listsOf(ledger);
+  const candidate = lists.candidates.find((entry) => entry !== null && entry.id === options.candidate);
+  if (!candidate) throw new Error('candidates 裡沒有這個候選：' + String(options.candidate));
+  if (typeof options.id !== 'string' || options.id === '') throw new UsageError('缺少 --id');
+  const at = options.at === undefined ? new Date().toISOString() : options.at;
+  let item;
+  if (options.decision === 'accept') {
+    if (options.reason !== undefined) throw new UsageError('accept 沒有 reason；理由請寫在候選的 reason');
+    item = { id: options.id, target: candidate.target, accepted_at: at, candidate_slug: candidate.id, content: candidate.content };
+  } else {
+    if (typeof options.reason !== 'string' || options.reason.trim() === '') throw new UsageError('reject 需要 --reason');
+    item = { id: options.id, target: candidate.target, rejected_at: at, reason: options.reason.trim(), candidate_slug: candidate.id, content: candidate.content };
+  }
+  return { ledger: appendReview(ledger, item, options.decision === 'accept' ? 'accepted' : 'rejected'), item };
+}
+
 /** create writes a fresh ledger and never replaces one that already exists. */
 function createFromFiles(options) {
   checkFileName(options.review, options.id);
@@ -504,6 +541,34 @@ function main(argv) {
     }
   }
 
+  if (options.command === 'decide') {
+    try {
+      const { ledger, item } = decideLedger(readLedger(options), {
+        candidate: options.candidate,
+        id: options.id,
+        decision: options.decision,
+        reason: options.reason,
+      });
+      writeAtomic(options.review, JSON.stringify(ledger, null, 2) + '\n');
+      if (options.json) {
+        process.stdout.write(JSON.stringify({
+          file: options.review,
+          id: item.id,
+          decision: options.decision,
+          candidate: item.candidate_slug,
+          counts: countsOf(ledger),
+        }) + '\n');
+      } else {
+        process.stdout.write('decided ' + options.decision + ' ' + item.candidate_slug + ' -> ' + item.id + '\n');
+      }
+      return 0;
+    } catch (error) {
+      if (error instanceof UsageError) return usageFailure([error.message]);
+      process.stderr.write((error && error.message ? error.message : String(error)) + '\n');
+      return 1;
+    }
+  }
+
   try {
     if (options.command === 'create') {
       const { ledger } = createFromFiles(options);
@@ -555,5 +620,6 @@ module.exports = {
   contextOf,
   formatContext,
   checkLedger,
+  decideLedger,
   renderDecisionLine,
 };

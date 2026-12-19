@@ -15,7 +15,7 @@
 
 - `settings/world/總綱.json`：世界觀文件（`kind: world`），含 `sections.logline`、`sections.laws`、`sections.notes` 與 `sections.review_id`。
 - `settings/factions/江戸氏一族.json`：勢力文件（`kind: faction`），含 `sections.identity`、`sections.goals`、`sections.norms`、`sections.notes`。
-- `.story/reviews/31f44a2e0f58bff2.json`：總綱的外部 Review 帳本（core `$defs.Review.Document`，subject 為 `world:總綱`）。帳本 id 由 `bible.js` 以 `mintXTag` 鑄出，文件與帳本靠 `sections.review_id = review:<id>` 連結；勢力文件沒有 `review_id` 欄位，刻意不接帳本。
+- `.story/reviews/31f44a2e0f58bff2.json`：總綱的外部 Review 帳本（core `$defs.Review.Document`，subject 為 `world:總綱`）。帳本 id 由 `bible.js` 以 `mintXTag` 鑄出，文件與帳本靠 `sections.review_id = review:<id>` 連結；勢力文件（`faction`）與角色文件同樣接帳本。
 
 ## 本範例證成什麼
 
