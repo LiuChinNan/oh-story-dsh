@@ -128,9 +128,9 @@ Item：`pending`、`accepted`、`rejected`。
 
 每個 item 可帶 `section`。段落清單不是手抄的常數，而是來自該 kind 的 schema（`references/data/<kind>.schema.json` 的 `sections.properties`）。目前有 schema 的 kind：
 
-- `premise`：`direction`、`selling_points`、`benchmarks`、`notes`、`adult_profile`。
-- `synopsis`：`arc`、`ending`、`threads`、`notes`。
-- `prose-style`：`voice`、`diction`、`rhythm`、`taboos`、`notes`。
+- `premise`：`direction`、`selling_points`、`benchmarks`、`notes`、`adult_profile`、`review_id`。
+- `synopsis`：`arc`、`ending`、`threads`、`notes`、`review_id`。
+- `prose-style`：`voice`、`diction`、`rhythm`、`taboos`、`notes`、`review_id`。
 - `relationship-map`：`nodes`、`edges`、`notes`。
 - `character`：`identity`、`dramaturgy`、`psyche`、`voice`、`relations`、`notes`、`body`、`sexual`、`outfit`、`init`、`review_id`。
 - `faction`：`logline`、`identity`、`goals`、`norms`、`stance`、`hierarchy`、`succession`、`claims`、`notes`、`review_id`。
