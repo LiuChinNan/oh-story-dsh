@@ -88,4 +88,24 @@ describe("蟻后的前夜 trimmed fixture", () => {
   it("still passes the strict tracking check", () => {
     assert.doesNotThrow(() => trackingCommit.checkProject(BOOK, { strict: true }));
   });
+
+  it("has an outline layer that covers every chapter exactly once", () => {
+    const sequence = JSON.parse(readFileSync(join(BOOK, "outline/sequence-001.json"), "utf8"));
+    const cuts = JSON.parse(readFileSync(join(BOOK, "outline/chapter-cuts.json"), "utf8"));
+    assert.deepEqual(cuts.cuts.map((cut) => cut.chapter), Array.from({ length: 13 }, (_, index) => index + 1));
+
+    const beatIds = new Set(sequence.beats.map((beat) => beat.serial_id));
+    const assigned = new Set();
+    for (const cut of cuts.cuts) {
+      for (const id of cut.beat_ids) {
+        assert.ok(beatIds.has(id), `切點引用不存在的 beat：${id}`);
+        assigned.add(id);
+      }
+      assert.ok(existsSync(join(BOOK, cut.prose_path)), cut.prose_path);
+    }
+    assert.deepEqual([...assigned].sort(), [...beatIds].sort(), "每個 beat 恰好一個主章");
+
+    const inTimeline = new Set(sequence.timeline.flatMap((group) => group.beat_ids));
+    assert.deepEqual([...inTimeline].sort(), [...beatIds].sort(), "timeline 要涵蓋所有 beat");
+  });
 });
