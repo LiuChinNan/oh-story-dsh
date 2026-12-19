@@ -20,6 +20,7 @@
       "scene_id": "s1",
       "viewpoint_id": "character:asakura-yuma",
       "place_slug": "school-corridor",
+      "present_ids": ["character:asakura-yuma", "character:shirasama-misaki"],
       "storyboard": { "storyboard_slug": "ch8-board", "revision": 2 }
     }
   ],

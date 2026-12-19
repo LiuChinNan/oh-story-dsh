@@ -276,6 +276,31 @@ function specNameCandidates(kind, value) {
   return [entry.names.en, entry.names['zh-TW'], entry.names['zh-CN']];
 }
 
+/**
+ * The 正本 (Sequence) file that carries a chapter. A chapter is not part of a 正本's name: the
+ * chapter numbers live inside its `scenes[].chapter`. So this lists the outline directory's
+ * `sequence-*.json` files in sorted order and returns the first one that actually names the
+ * chapter. A file that is not readable JSON is skipped, not reported: the caller has no document
+ * to check either way. Returns null when none carries it.
+ */
+function findSequenceFile(outlineDir, chapter) {
+  if (!isDir(outlineDir)) return null;
+  const names = fs.readdirSync(outlineDir).filter((entry) => /^sequence-.*\.json$/u.test(entry)).sort();
+  for (const name of names) {
+    const target = path.join(outlineDir, name);
+    let document;
+    try {
+      document = JSON.parse(fs.readFileSync(target, 'utf8'));
+    } catch {
+      continue;
+    }
+    const scenes = document !== null && typeof document === 'object' && Array.isArray(document.scenes) ? document.scenes : [];
+    const carries = scenes.some((scene) => scene !== null && typeof scene === 'object' && scene.chapter === chapter);
+    if (carries) return target;
+  }
+  return null;
+}
+
 function resolveBookLayout(bookDir, options = {}) {
   const root = path.resolve(bookDir);
   if (!isDir(root)) throw new Error('book folder not found: ' + root);
@@ -326,6 +351,10 @@ function resolveBookLayout(bookDir, options = {}) {
         : SPEC_FILES[kind] ? [SPEC_FILES[kind].dir]
           : ['outline'];
       return path.join(root, ...dir, specName(kind, this.specFileNames, value));
+    },
+    /** The 正本 file whose scenes carry this chapter, or null. 章號在正本內容裡，不在檔名裡。 */
+    sequenceFile(chapter) {
+      return findSequenceFile(dirs.outline, chapter);
     },
     workChapter(chapter) {
       const work = this.dir('story.work');

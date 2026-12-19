@@ -1,26 +1,28 @@
 #!/usr/bin/env node
 /**
- * Deterministic 分镜 → 章卡 projection writer for story-long-write.
+ * Deterministic layered projection writer for story-long-write.
  *
  * Usage:
- *   node scripts/project-storyboard.js --book <书目录> [--chapter <N>] [--write] [--json]
+ *   node scripts/project-storyboard.js --book <dir> --chapter <N> [--write] [--json]
  * Exit: 0 = nothing blocking, 1 = blocking failures, 2 = invalid invocation.
  *
- * This is the writing half of check-storyboard-projection.js: the 分镜 is the source and the
- * chapter card is its projection (references/flow-storyboard.md). Here the projection is
- * produced, not judged — the same two facts the checker compares are what gets written:
- *   - `sections.storyboard { storyboard_slug, revision }`: which 分镜 and which revision of it
- *     this 细纲 came from;
- *   - `sections.cast`: the 出场名單 built by that checker's `rosterOf` — every scene's
- *     `present_ids` in scene order, deduplicated. No name is invented here.
+ * The 分鏡 is the source and the projection goes down the layers (references/flow-storyboard.md):
+ * the 分鏡's scenes are copied into the `Sequence.Scene`s that name them (present_ids plus the
+ * board stamp), and the chapter cut is the view over that chapter's scenes (cast = present_ids
+ * union in scene order, stamp = the one stamp those scenes agree on). The chapter card is not
+ * read or written any more: `chapter-*.json` no longer carries a projection.
  *
- * It writes only into an existing chapter card. A 分镜 with no card is a blocking error:
- * 先建立章卡再投影, so a projection never creates a 章 on its own. Without --write nothing is
- * written (試算), and writing the same 分镜 twice leaves identical bytes: the second run finds
- * `changed: false` and leaves the file alone.
+ * The two layers themselves are project_layers.js' job; this file only resolves paths, reads the
+ * three inputs, and writes back the two files the projection produced. Nothing is invented: a
+ * sequence scene whose id the 分鏡 does not have is reported, not cleared, and mixed stamps are an
+ * error rather than a guess.
  *
- * Path and roster logic are not duplicated: `storyboardFile`, `cardFile` and `rosterOf` come from
- * check-storyboard-projection.js, and every directory comes from layout.js.
+ * Without --write nothing is written (試算). Writing is idempotent: the second run finds the same
+ * bytes, reports `changed: false`, and leaves both files alone.
+ *
+ * Path logic is not duplicated: `storyboardFile` comes from check-storyboard-projection.js, the 正本
+ * file comes from `layout.sequenceFile(chapter)` (the same resolver the checker uses), and every
+ * directory comes from layout.js.
  */
 
 'use strict'
@@ -29,8 +31,10 @@ const fs = require('fs')
 const path = require('path')
 const layoutModule = require('./layout.js')
 const projectionModule = require('./check-storyboard-projection.js')
+const layerModule = require('./project_layers.js')
 
-const USAGE = '用法: node scripts/project-storyboard.js --book <书目录> [--chapter <N>] [--write] [--json]\n'
+const USAGE = '用法: node project-storyboard.js --book <dir> --chapter <N> [--write] [--json]\n'
+const CUTS_FILE = 'chapter-cuts.json'
 
 function isFile(target) {
   return fs.existsSync(target) && fs.statSync(target).isFile()
@@ -50,84 +54,76 @@ function readJson(file, label) {
   }
 }
 
-/**
- * The projection of one 分镜: the stamp this chapter card must carry, and the 出场名單 built
- * from its scenes. Nothing is invented — a 分镜 without scenes projects no roster (cast: null),
- * which leaves any existing cast untouched.
- */
-function project(board) {
-  if (board === null || typeof board !== 'object' || Array.isArray(board)) {
-    throw new Error('分镜不是物件：project 需要一份分镜文件的内容')
-  }
-  if (board.id === null || board.id === undefined || board.id === '') {
-    throw new Error('分镜沒有 id：章卡的 sections.storyboard.storyboard_slug 要記它，先替這份分镜補 id')
-  }
-  if (!Number.isSafeInteger(board.revision)) {
-    throw new Error(`分镜「${String(board.id)}」的 revision 不是整數：章卡的戳記要記它排在第幾版`)
-  }
-  const roster = projectionModule.rosterOf(board)
-  return {
-    stamp: { storyboard_slug: board.id, revision: board.revision },
-    cast: roster === null ? null : roster.order,
-  }
+function bytes(value) {
+  return `${JSON.stringify(value, null, 2)}\n`
+}
+
+/** The 正本 file for this chapter. One implementation lives in layout.js, shared with the checker,
+ * so this is only the shape the CLI and its tests call it by. */
+function sequenceFile(layout, chapter) {
+  return layout.sequenceFile(chapter)
 }
 
 /**
- * A new chapter card with the projection applied. The input card is never touched: its other keys
- * and sections are kept exactly, `sections.storyboard` is replaced, and `sections.cast` is written
- * only when the 分镜 actually names people.
- */
-function applyProjection(card, projection) {
-  if (card === null || typeof card !== 'object' || Array.isArray(card)) {
-    throw new Error('章卡不是物件：applyProjection 需要一份章卡文件的内容')
-  }
-  if (projection === null || typeof projection !== 'object' || Array.isArray(projection)
-    || projection.stamp === null || typeof projection.stamp !== 'object' || Array.isArray(projection.stamp)) {
-    throw new Error('投影結果不完整：先叫 project(分镜) 取得戳記與名單')
-  }
-  const sections = card.sections !== null && typeof card.sections === 'object' && !Array.isArray(card.sections)
-    ? { ...card.sections }
-    : {}
-  sections.storyboard = { ...projection.stamp }
-  if (projection.cast !== null) {
-    sections.cast = Array.isArray(projection.cast) ? [...projection.cast] : projection.cast
-  }
-  return { ...card, sections }
-}
-
-/**
- * Project one chapter: read its 分镜, read its existing chapter card, and report what the card
- * would become. A chapter without a 分镜 is a skip, not an error.
+ * Project one chapter: 分鏡 -> Sequence -> chapter-cuts. Returns { chapter, ok, changed, stamp,
+ * cast, errors } and writes only when asked and nothing is blocking.
  */
 function projectChapter(layout, chapter, options = {}) {
   const boardPath = projectionModule.storyboardFile(layout, chapter)
-  const cardPath = projectionModule.cardFile(layout, chapter)
   const empty = { chapter, ok: true, changed: false, stamp: null, cast: null, errors: [] }
-  if (!isFile(boardPath)) return empty
-
   const failures = (errors) => ({ chapter, ok: false, changed: false, stamp: null, cast: null, errors })
-  const board = readJson(boardPath, '分镜')
-  if (board.reason) return failures([board.reason])
-  if (!isFile(cardPath)) return failures([`${layout.rel(cardPath)} 不存在：先建立章卡再投影`])
+  const outline = layout.dirs.outline
+  if (!outline) return failures([`這本書沒有 outline 目錄：${layout.root}`])
 
-  let projection
+  if (!isFile(boardPath)) return failures([`分鏡檔不存在：${boardPath}`])
+  const board = readJson(boardPath, '分鏡')
+  if (board.reason !== null) return failures([board.reason])
+
+  const sequencePath = sequenceFile(layout, chapter)
+  if (sequencePath === null) return failures([`找不到第 ${String(chapter)} 章所屬的 sequence 檔`])
+  const sequence = readJson(sequencePath, 'Sequence')
+  if (sequence.reason !== null) return failures([sequence.reason])
+
+  const cutsPath = path.join(outline, CUTS_FILE)
+  if (!isFile(cutsPath)) return failures([`${CUTS_FILE} 不存在：${cutsPath}`])
+  const cuts = readJson(cutsPath, '切點表')
+  if (cuts.reason !== null) return failures([cuts.reason])
+
+  let result
   try {
-    projection = project(board.document)
+    result = layerModule.projectLayers({ board: board.document, sequence: sequence.document, cuts: cuts.document })
   } catch (error) {
-    return failures([`${layout.rel(boardPath)}：${error.message}`])
+    return failures([`${boardPath}：${error.message}`])
   }
-  const card = readJson(cardPath, '章卡')
-  if (card.reason) return failures([card.reason])
-  let next
-  try {
-    next = applyProjection(card.document, projection)
-  } catch (error) {
-    return failures([`${layout.rel(cardPath)}：${error.message}`])
+  if (result.errors.length > 0) {
+    const cut = (Array.isArray(result.cuts.cuts) ? result.cuts.cuts : []).find((row) => row.chapter === chapter)
+    return {
+      chapter,
+      ok: false,
+      changed: false,
+      stamp: cut === undefined || cut.storyboard === undefined ? null : cut.storyboard,
+      cast: cut === undefined || cut.cast === undefined ? null : cut.cast,
+      errors: result.errors,
+    }
   }
 
-  const changed = JSON.stringify(next) !== JSON.stringify(card.document)
-  if (options.write && changed) fs.writeFileSync(cardPath, JSON.stringify(next, null, 2) + '\n', 'utf8')
-  return { chapter, ok: true, changed, stamp: projection.stamp, cast: projection.cast, errors: [] }
+  const sequenceBytes = bytes(result.sequence)
+  const cutsBytes = bytes(result.cuts)
+  const changed = sequenceBytes !== fs.readFileSync(sequencePath, 'utf8') || cutsBytes !== fs.readFileSync(cutsPath, 'utf8')
+  if (options.write === true && changed) {
+    fs.writeFileSync(sequencePath, sequenceBytes, 'utf8')
+    fs.writeFileSync(cutsPath, cutsBytes, 'utf8')
+  }
+
+  const cut = (Array.isArray(result.cuts.cuts) ? result.cuts.cuts : []).find((row) => row.chapter === chapter)
+  return {
+    chapter,
+    ok: true,
+    changed,
+    stamp: cut === undefined || cut.storyboard === undefined ? null : cut.storyboard,
+    cast: cut === undefined || cut.cast === undefined ? null : cut.cast,
+    errors: [],
+  }
 }
 
 function parseArgs(argv) {
@@ -146,18 +142,21 @@ function parseArgs(argv) {
       parsed.chapter = value
     } else return null
   }
-  if (parsed.book === null) return null
+  if (parsed.book === null || parsed.chapter === null) return null
   return parsed
 }
 
 function describe(report, options) {
-  if (report.stamp === null) {
-    if (report.errors.length > 0) return `${report.chapter} 章：無法投影`
-    return `${report.chapter} 章：跳過（這一章沒有分镜可投影）`
+  if (report.stamp === null && report.errors.length === 0) {
+    return `${report.chapter} 章：切點表沒有這一章的切點，只投影 Sequence（${mode(report, options)}）`
   }
-  const mode = options.write ? (report.changed ? '已更新' : '未變更') : '試算'
+  if (report.stamp === null) return `${report.chapter} 章：無法投影`
   const people = report.cast === null ? 0 : report.cast.length
-  return `${report.chapter} 章：戳記 ${String(report.stamp.storyboard_slug)} 修訂 ${String(report.stamp.revision)}，出場 ${String(people)} 人（${mode}）`
+  return `${report.chapter} 章：戳記 ${String(report.stamp.storyboard_slug)} 修訂 ${String(report.stamp.revision)}，出場 ${String(people)} 人（${mode(report, options)}）`
+}
+
+function mode(report, options) {
+  return options.write ? (report.changed ? '已更新' : '未變更') : '試算'
 }
 
 function main(argv) {
@@ -166,7 +165,7 @@ function main(argv) {
     return 0
   }
   const parsed = parseArgs(argv)
-  if (!parsed) {
+  if (parsed === null) {
     process.stderr.write(USAGE)
     return 2
   }
@@ -177,30 +176,22 @@ function main(argv) {
     process.stderr.write(`${error.message}\n`)
     return 2
   }
-  const chapters = parsed.chapter === null ? projectionModule.scanChapters(layout) : [parsed.chapter]
-  const reports = chapters.map((chapter) => projectChapter(layout, chapter, { write: parsed.write }))
+  const report = projectChapter(layout, parsed.chapter, { write: parsed.write })
 
   if (parsed.json) {
-    const body = parsed.chapter === null
-      ? reports
-      : (reports[0] ?? { chapter: parsed.chapter, ok: true, changed: false, stamp: null, cast: null, errors: [] })
-    process.stdout.write(`${JSON.stringify(body, null, 2)}\n`)
+    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`)
   } else {
-    for (const report of reports) {
-      process.stdout.write(`${report.ok ? 'PASS' : 'FAIL'} ${describe(report, parsed)}\n`)
-      for (const message of report.errors) process.stdout.write(`  阻断 ${message}\n`)
-    }
-    if (reports.length === 0) process.stdout.write('PASS 這本書沒有分镜，無需投影\n')
+    process.stdout.write(`${report.ok ? 'PASS' : 'FAIL'} ${describe(report, parsed)}\n`)
+    for (const message of report.errors) process.stdout.write(`  阻断 ${message}\n`)
   }
-  return reports.every((report) => report.ok) ? 0 : 1
+  return report.ok ? 0 : 1
 }
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2))
 
 module.exports = {
-  project,
-  applyProjection,
-  projectChapter,
-  parseArgs,
   USAGE,
+  parseArgs,
+  sequenceFile,
+  projectChapter,
 }

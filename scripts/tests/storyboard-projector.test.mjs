@@ -8,53 +8,51 @@ import process from "node:process";
 import { after, describe, it } from "node:test";
 
 /**
- * 分鏡是源、章卡是投影。project-storyboard.js 是 check-storyboard-projection.js 的產生端：
- * 它只寫 sections.storyboard 戳記與 sections.cast 名單，兩者都是可重算的投影。
- * 這裡驗純函式的契約、冪等，以及 CLI 的乾跑／寫入／錯誤碼。
+ * project-storyboard.js 是分層投影的寫入端：分鏡 → Sequence.Scene（present_ids、戳記）
+ * → ChapterCut（cast、戳記）。它只寫 sequence 與 chapter-cuts，不碰章卡。
+ * 這裡驗解析器、純函式、冪等與 CLI 的乾跑／寫入／錯誤碼。
  */
 
 const require = createRequire(import.meta.url);
 const SCRIPTS = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts");
 const CLI = join(SCRIPTS, "project-storyboard.js");
 const projector = require(CLI);
+const layout = require(join(SCRIPTS, "layout.js"));
 
-const SHOT = {
-  order: 1,
-  looking_at: "櫃檯上一圈沒擦乾的淺水漬",
-  moving: "她把兜帽往後一推",
-  hidden: "匣子是誰拿走的",
-  sound: "頂燈電流聲、雨打窗",
-  cut_to: "他的手在袖口裡攥了一下",
-};
+const A = "character:gu-he";
+const B = "character:zhou-wan";
 
-function board(over = {}) {
-  return {
-    schema_version: 1,
-    kind: "storyboard",
-    id: "ch1-board",
-    chapter: 1,
-    title: "雨夜",
-    volume_segment: "L1-01 第一段劇情：接班驚魂",
-    goal: "顧禾接班發現號牌不見，先壓住不報",
-    word_target: 2200,
-    revision: 1,
-    scenes: [{
-      id: "s1",
-      name: "值班室交接",
-      place_slug: "old-station-office",
-      present_ids: ["character:gu-he"],
-      viewpoint_id: "character:gu-he",
-      purpose: "讀者要知道她接了燙手班",
-      shots: [SHOT, { ...SHOT, order: 2 }],
-    }],
-    edit: { scene_links: "單場到底", ends_at: "她回頭看向鐵皮輕響的方向" },
-    ...over,
-  };
-}
-
-function card(sections = {}) {
-  return { schema_version: 1, kind: "chapter-card", id: "1", sections: { summary: "雨夜", ...sections } };
-}
+const board = (over = {}) => ({
+  schema_version: 1,
+  kind: "storyboard",
+  id: "ch1-board",
+  chapter: 1,
+  title: "雨夜",
+  volume_segment: "L1-01",
+  goal: "接班",
+  word_target: 2000,
+  revision: 1,
+  scenes: [
+    { id: "s1", name: "值班室", place_slug: "office", present_ids: [A], viewpoint_id: A, purpose: "交接", shots: [{ order: 1 }] },
+    { id: "s2", name: "走廊", place_slug: "hall", present_ids: [A, B], viewpoint_id: A, purpose: "追上", shots: [{ order: 1 }] },
+  ],
+  edit: { scene_links: "單場到底", ends_at: "她回頭" },
+  ...over,
+});
+const sequence = (scenes, over = {}) => ({
+  schema_version: 1,
+  kind: "sequence",
+  id: "seq-001",
+  plot_event_ref: "plot-event:E001",
+  parts: [{ label: "走廊", summary: "相遇" }],
+  scenes,
+  chapter_budget: 1,
+  word_budget: 2000,
+  ...over,
+});
+const scene = (over = {}) => ({ id: "v1-s1", chapter: 1, order: 1, summary: "相遇", scene_id: "s1", ...over });
+const cuts = (rows) => ({ schema_version: 1, kind: "chapter-cuts", revision: 0, cuts: rows });
+const cut = (over = {}) => ({ cut_id: "cut-001", chapter: 1, beat_ids: ["beat-01"], status: "draft", ...over });
 
 const roots = [];
 function book(files = {}) {
@@ -66,146 +64,94 @@ function book(files = {}) {
   }
   return root;
 }
-function run(root, args) {
-  return spawnSync(process.execPath, [CLI, "--book", root, ...args], { encoding: "utf8" });
-}
-const cardPath = (root, chapter = 1) => join(root, "outline", `chapter-${String(chapter).padStart(3, "0")}.json`);
+const run = (root, args) => spawnSync(process.execPath, [CLI, "--book", root, ...args], { encoding: "utf8" });
+const read = (root, name) => JSON.parse(readFileSync(join(root, "outline", name), "utf8"));
 
 after(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-describe("project", () => {
-  it("takes the stamp from the board identity and the cast from scene order", () => {
-    const source = board({
-      scenes: [
-        { ...board().scenes[0], present_ids: ["character:gu-he", "character:zhou-wan"] },
-        { ...board().scenes[0], id: "s2", present_ids: ["character:zhou-wan", "character:lin-shi"] },
-      ],
+describe("sequenceFile", () => {
+  it("finds the sequence that holds the chapter, not by file name", () => {
+    const root = book({
+      "sequence-001.json": sequence([scene({ chapter: 2 })], { id: "seq-001" }),
+      "sequence-002.json": sequence([scene({ chapter: 1 })], { id: "seq-002" }),
     });
-    assert.deepEqual(projector.project(source), {
-      stamp: { storyboard_slug: "ch1-board", revision: 1 },
-      cast: ["character:gu-he", "character:zhou-wan", "character:lin-shi"],
-    });
-  });
-
-  it("returns a null cast when the board has no scenes, rather than an empty roster", () => {
-    assert.equal(projector.project(board({ scenes: [] })).cast, null);
-    assert.equal(projector.project(board({ scenes: undefined })).cast, null);
-  });
-
-  it("refuses a board with no identity", () => {
-    assert.throws(() => projector.project(board({ id: undefined })), /id|身分|識別/u);
-    assert.throws(() => projector.project(board({ revision: "2" })), /revision|修訂|版/u);
-    assert.throws(() => projector.project(null), /分鏡|object|物件/u);
+    const bookLayout = layout.resolveBookLayout(root);
+    assert.equal(projector.sequenceFile(bookLayout, 1), join(root, "outline", "sequence-002.json"));
+    assert.equal(projector.sequenceFile(bookLayout, 9), null);
   });
 });
 
-describe("applyProjection", () => {
-  const projection = { stamp: { storyboard_slug: "ch1-board", revision: 1 }, cast: ["character:gu-he"] };
+describe("projectChapter", () => {
+  const files = () => ({ "storyboard-001.json": board(), "sequence-001.json": sequence([scene()]), "chapter-cuts.json": cuts([cut()]) });
 
-  it("writes the stamp and the cast, and keeps every other key", () => {
-    const before = card({ summary: "雨夜", beats: [{ beat: "她把燈調暗" }] });
-    const after = projector.applyProjection(before, projection);
-    assert.deepEqual(after.sections.storyboard, projection.stamp);
-    assert.deepEqual(after.sections.cast, projection.cast);
-    assert.equal(after.sections.summary, "雨夜");
-    assert.deepEqual(after.sections.beats, [{ beat: "她把燈調暗" }]);
-    assert.equal(after.kind, "chapter-card");
+  it("dry-runs: reports the projected stamp and cast without writing", () => {
+    const root = book(files());
+    const before = readFileSync(join(root, "outline", "sequence-001.json"), "utf8");
+    const report = projector.projectChapter(layout.resolveBookLayout(root), 1, { write: false });
+    assert.equal(report.ok, true, report.errors.join("\n"));
+    assert.equal(report.changed, true);
+    assert.deepEqual(report.stamp, { storyboard_slug: "ch1-board", revision: 1 });
+    assert.deepEqual(report.cast, [A]);
+    assert.equal(readFileSync(join(root, "outline", "sequence-001.json"), "utf8"), before);
   });
 
-  it("does not mutate its input", () => {
-    const before = card();
-    const snapshot = JSON.stringify(before);
-    projector.applyProjection(before, projection);
-    assert.equal(JSON.stringify(before), snapshot);
+  it("writes both layers, then reports unchanged with identical bytes", () => {
+    const root = book(files());
+    const first = projector.projectChapter(layout.resolveBookLayout(root), 1, { write: true });
+    assert.equal(first.ok, true, first.errors.join("\n"));
+    assert.deepEqual(read(root, "sequence-001.json").scenes[0].present_ids, [A]);
+    assert.deepEqual(read(root, "sequence-001.json").scenes[0].storyboard, { storyboard_slug: "ch1-board", revision: 1 });
+    const cutRow = read(root, "chapter-cuts.json").cuts[0];
+    assert.deepEqual(cutRow.cast, [A]);
+    assert.deepEqual(cutRow.storyboard, { storyboard_slug: "ch1-board", revision: 1 });
+    const snapshot = ["sequence-001.json", "chapter-cuts.json"].map((name) => readFileSync(join(root, "outline", name), "utf8"));
+    const second = projector.projectChapter(layout.resolveBookLayout(root), 1, { write: true });
+    assert.equal(second.changed, false);
+    assert.deepEqual(["sequence-001.json", "chapter-cuts.json"].map((name) => readFileSync(join(root, "outline", name), "utf8")), snapshot);
   });
 
-  it("leaves an existing cast alone when the projection has none", () => {
-    const before = card({ cast: ["character:gu-he"] });
-    const after = projector.applyProjection(before, { stamp: projection.stamp, cast: null });
-    assert.deepEqual(after.sections.cast, ["character:gu-he"]);
-    assert.deepEqual(after.sections.storyboard, projection.stamp);
+  it("blocks when the chapter has no sequence file, no cut or no storyboard", () => {
+    const noSequence = book({ "storyboard-001.json": board(), "chapter-cuts.json": cuts([cut()]) });
+    assert.match(projector.projectChapter(layout.resolveBookLayout(noSequence), 1, {}).errors.join("\n"), /sequence/u);
+
+    const noCuts = book({ "storyboard-001.json": board(), "sequence-001.json": sequence([scene()]) });
+    assert.match(projector.projectChapter(layout.resolveBookLayout(noCuts), 1, {}).errors.join("\n"), /chapter-cuts\.json/u);
+
+    const noBoard = book({ "sequence-001.json": sequence([scene()]), "chapter-cuts.json": cuts([cut()]) });
+    assert.match(projector.projectChapter(layout.resolveBookLayout(noBoard), 1, {}).errors.join("\n"), /分鏡/u);
   });
 
-  it("is idempotent: applying twice gives the same document", () => {
-    const once = projector.applyProjection(card(), projection);
-    const twice = projector.applyProjection(once, projection);
-    assert.deepEqual(twice, once);
+  it("does not write when the stamps disagree", () => {
+    const root = book({
+      "storyboard-001.json": board(),
+      "sequence-001.json": sequence([
+        scene(),
+        scene({ id: "v1-s2", order: 2, scene_id: "s9", storyboard: { storyboard_slug: "ch1-board", revision: 9 } }),
+      ]),
+      "chapter-cuts.json": cuts([cut()]),
+    });
+    const before = readFileSync(join(root, "outline", "sequence-001.json"), "utf8");
+    const report = projector.projectChapter(layout.resolveBookLayout(root), 1, { write: true });
+    assert.equal(report.ok, false);
+    assert.match(report.errors.join("\n"), /戳記不一致/u);
+    assert.equal(readFileSync(join(root, "outline", "sequence-001.json"), "utf8"), before);
   });
 });
 
 describe("project-storyboard CLI", () => {
-  it("dry-runs without writing and reports the projected stamp and cast", () => {
-    const root = book({ "storyboard-001.json": board(), "chapter-001.json": card() });
-    const before = readFileSync(cardPath(root), "utf8");
-    const cli = run(root, ["--chapter", "1"]);
-    assert.equal(cli.status, 0, cli.stderr);
-    assert.match(cli.stdout, /試算/u);
-    assert.equal(readFileSync(cardPath(root), "utf8"), before);
-  });
+  it("prints a JSON report and uses the documented exit codes", () => {
+    const root = book({ "storyboard-001.json": board(), "sequence-001.json": sequence([scene()]), "chapter-cuts.json": cuts([cut()]) });
+    const ok = run(root, ["--chapter", "1", "--json"]);
+    assert.equal(ok.status, 0, ok.stderr);
+    assert.deepEqual(Object.keys(JSON.parse(ok.stdout)).sort(), ["cast", "changed", "chapter", "errors", "ok", "stamp"]);
 
-  it("writes once, then reports unchanged with identical bytes", () => {
-    const root = book({ "storyboard-001.json": board(), "chapter-001.json": card() });
-    const first = run(root, ["--chapter", "1", "--write"]);
-    assert.equal(first.status, 0, first.stderr);
-    const written = readFileSync(cardPath(root), "utf8");
-    const document = JSON.parse(written);
-    assert.deepEqual(document.sections.storyboard, { storyboard_slug: "ch1-board", revision: 1 });
-    assert.deepEqual(document.sections.cast, ["character:gu-he"]);
-    assert.equal(document.sections.summary, "雨夜");
-
-    const second = run(root, ["--chapter", "1", "--write"]);
-    assert.equal(second.status, 0, second.stderr);
-    assert.match(second.stdout, /未變更/u);
-    assert.equal(readFileSync(cardPath(root), "utf8"), written);
-  });
-
-  it("blocks when a storyboard exists but its chapter card does not, and creates nothing", () => {
-    const root = book({ "storyboard-001.json": board() });
-    const cli = run(root, ["--chapter", "1", "--write"]);
-    assert.equal(cli.status, 1);
-    assert.match(cli.stdout, /chapter-001\.json 不存在/u);
-    assert.throws(() => readFileSync(cardPath(root), "utf8"), /ENOENT/u);
-  });
-
-  it("skips a chapter with no storyboard", () => {
-    const root = book({ "chapter-001.json": card() });
-    const cli = run(root, ["--chapter", "1"]);
-    assert.equal(cli.status, 0, cli.stderr);
-    assert.match(cli.stdout, /跳過|略過/u);
-  });
-
-  it("prints a stable JSON report shape", () => {
-    const root = book({ "storyboard-001.json": board(), "chapter-001.json": card() });
-    const cli = run(root, ["--chapter", "1", "--json"]);
-    assert.equal(cli.status, 0, cli.stderr);
-    const report = JSON.parse(cli.stdout);
-    assert.deepEqual(Object.keys(report).sort(), ["cast", "changed", "chapter", "errors", "ok", "stamp"]);
-    assert.equal(report.chapter, 1);
-    assert.equal(report.ok, true);
-    assert.equal(report.changed, true);
-    assert.deepEqual(report.stamp, { storyboard_slug: "ch1-board", revision: 1 });
-  });
-
-  it("uses exit 2 for usage errors", () => {
-    const root = book();
-    for (const args of [[], ["--chapter", "1"], ["--book"], ["--chapter", "0"], ["--chapter", "abc"], ["--nope"]]) {
-      const cli = spawnSync(process.execPath, [CLI, ...args], { encoding: "utf8" });
-      assert.equal(cli.status, 2, args.join(" ") + " 該是參數錯誤：" + cli.stderr);
-      assert.match(cli.stderr, /用法: node scripts\/project-storyboard\.js/u);
+    for (const args of [[], ["--chapter", "0"], ["--chapter", "abc"], ["--nope"]]) {
+      assert.equal(run(root, args).status, 2, args.join(" "));
     }
-    const missing = spawnSync(process.execPath, [CLI, "--book", join(root, "no-such-book")], { encoding: "utf8" });
+    const missing = spawnSync(process.execPath, [CLI, "--book", join(root, "no-such-book"), "--chapter", "1"], { encoding: "utf8" });
     assert.equal(missing.status, 2);
     assert.match(missing.stderr, /book folder not found/u);
-  });
-
-  it("reproduces the checked-in 第 8 章 fixture projection", () => {
-    const fixture = resolve("scripts/demo-fixtures/story/antqueen-storyboard/outline");
-    const source = JSON.parse(readFileSync(join(fixture, "storyboard-008.json"), "utf8"));
-    const existing = JSON.parse(readFileSync(join(fixture, "chapter-008.json"), "utf8"));
-    const projected = projector.project(source);
-    assert.deepEqual(projected.stamp, existing.sections.storyboard);
-    assert.deepEqual(projected.cast, existing.sections.cast);
   });
 });

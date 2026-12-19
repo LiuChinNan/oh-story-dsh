@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "kind": "chapter-cuts",
+  "revision": 0,
+  "cuts": [
+    {
+      "cut_id": "cut-001",
+      "chapter": 8,
+      "beat_ids": ["beat-001"],
+      "display_name": "教室走廊",
+      "prose_path": null,
+      "cast": ["character:asakura-yuma", "character:shirasama-misaki"],
+      "storyboard": { "storyboard_slug": "ch8-board", "revision": 2 },
+      "status": "draft"
+    }
+  ]
+}
