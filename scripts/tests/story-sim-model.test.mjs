@@ -192,8 +192,11 @@ describe("story-sim universal schema", () => {
     assert.deepEqual([...defs.keys()].filter((key) => /^intimacy/i.test(key) || key === "Catalog.IntimacyDocument").sort(), [
       "Catalog.IntimacyDocument",
       "Intimacy.Axis",
+      "Intimacy.Consent",
       "Intimacy.Layers",
+      "Intimacy.Plan",
       "Intimacy.Profile",
+      "Intimacy.Record",
     ]);
   });
 
