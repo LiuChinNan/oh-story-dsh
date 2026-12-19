@@ -4,7 +4,7 @@
  * decision.js - one Decision view over the review ledger's entries.
  *
  * 審核帳本（core `$defs.Review`）的形狀是 candidates／accepted／rejected，元素是
- * `Candidate.Metadata`／`Candidate.Accepted`／`Candidate.Rejected`。這個模組只做一件事：
+ * `Candidate`／`Candidate.Accepted`／`Candidate.Rejected`。這個模組只做一件事：
  * 把條目投影成同一個六欄形狀，讓「這一筆是准了、否了、還是還沒表態」在帳本裡有一致的讀法。
  * 它不讀寫檔案、不做 schema 驗證，也不取代落盤格式。
  *
@@ -95,7 +95,7 @@ function renderDecisionLine(decision) {
 /**
  * 審核帳本的一條條目 → 共同視圖。
  *
- * @param input {list: candidates|accepted|rejected, entry: Candidate.Metadata|Candidate.Accepted|Candidate.Rejected}
+ * @param input {list: candidates|accepted|rejected, entry: Candidate|Candidate.Accepted|Candidate.Rejected}
  * subject 直接用條目的 target（core 的 Ref，本來就是字串）。
  */
 function fromReviewEntry(input) {

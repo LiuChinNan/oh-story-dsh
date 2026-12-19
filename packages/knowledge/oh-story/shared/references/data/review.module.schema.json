@@ -92,18 +92,9 @@
       },
       "unevaluatedProperties": false
     },
-    "Candidate.Document": {
-      "description": ".story/candidates/<target-slug>/<id>.json：候選稿；content 是候選文件全文，套用前不動目標。外層另有 schema_version 與 kind，等 aggregate 缺口拆開後再收斂。",
-      "allOf": [
-        {
-          "$ref": "oh-story/module/review/v1#/$defs/Candidate.Metadata"
-        }
-      ],
-      "additionalProperties": true
-    },
-    "Candidate.Metadata": {
+    "Candidate": {
       "type": "object",
-      "description": "候選稿的中繼資料與內容本體；候選檔與帳本裡的 candidates 用同一個型別。",
+      "description": "帳本裡的一筆候選：提案的值、來源與理由。候選檔的檔案形式（schema_version、kind、target 路徑）由 oh-story/candidate/v1 管，不在這裡重定義。",
       "required": [
         "id",
         "target",
@@ -154,7 +145,7 @@
           "description": "這個候選是從哪些作者原話長出來的；生成前的 context 靠它把原話與提案接起來。"
         }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "Candidate.Accepted": {
       "type": "object",
@@ -322,7 +313,7 @@
         "candidates": {
           "type": "array",
           "items": {
-            "$ref": "oh-story/module/review/v1#/$defs/Candidate.Metadata"
+            "$ref": "oh-story/module/review/v1#/$defs/Candidate"
           },
           "description": "等作者表態的候選；內容本體在 content，候選檔只是它的檔案形式，套用前不動目標。"
         },
@@ -344,6 +335,6 @@
     }
   },
   "x-naming-allow": {
-    "L004": "範圍：只用於 $defs.Candidate.Metadata、$defs.Candidate.Accepted 與 $defs.Candidate.Rejected 的 content 三欄。理由：那三欄留的是候選或已定格的內容本體，形狀由該文件自己的段落 schema 決定，這裡沒有可命名的型別，命名成 body 或 document 都會跟既有段落欄位相撞。退出條件：若契約改成按段落寫入（逐段具名），或能找到不與既有欄位衝突的具名寫法，就移除這條允許。"
+    "L004": "範圍：只用於 $defs.Candidate、$defs.Candidate.Accepted 與 $defs.Candidate.Rejected 的 content 三欄。理由：那三欄留的是候選或已定格的內容本體，形狀由該文件自己的段落 schema 決定，這裡沒有可命名的型別，命名成 body 或 document 都會跟既有段落欄位相撞。退出條件：若契約改成按段落寫入（逐段具名），或能找到不與既有欄位衝突的具名寫法，就移除這條允許。"
   }
 }

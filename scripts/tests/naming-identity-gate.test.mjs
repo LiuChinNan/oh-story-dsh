@@ -120,7 +120,7 @@ const BARE_ID_SITES = [
   // $defs 型別自己的 id：實體（x-tag）或詞彙（slug）的身分。
   "world.module#$defs.Calendar.Event.id",
   "review.module#$defs.Candidate.Accepted.id",
-  "review.module#$defs.Candidate.Metadata.id",
+  "review.module#$defs.Candidate.id",
   "review.module#$defs.Candidate.Rejected.id",
   "review.module#$defs.RawInput.id",
   "character.module#$defs.Character.Garment.id",

@@ -64,7 +64,7 @@ const SCHEMA_REFS = { ...jsonSchema.loadSchemaDirectory(path.join(__dirname, '..
 
 /** --to 的值 → 它追加到哪份清單、那一筆照哪個 $defs 驗。 */
 const LISTS = {
-  candidate: { list: 'candidates', def: 'Candidate.Metadata' },
+  candidate: { list: 'candidates', def: 'Candidate' },
   accepted: { list: 'accepted', def: 'Candidate.Accepted' },
   rejected: { list: 'rejected', def: 'Candidate.Rejected' },
   'raw-input': { list: 'raw_inputs', def: 'RawInput' },

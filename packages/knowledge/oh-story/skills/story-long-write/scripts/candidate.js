@@ -8,7 +8,7 @@
  *
  * Storage, per book:
  *   {book}/.story/candidates/<target-path-slug>/<candidate-id>.json
- * A candidate file is { id, target, created_at, source, content }:
+ * A candidate file is { id, target, created_at, source, text }:
  *   - target  book-relative document path, posix separators
  *   - content the candidate document text (UTF-8)
  * Existing candidates are never overwritten: files are created with O_EXCL.
@@ -136,9 +136,9 @@ function readCandidateFile(file) {
     target: raw.target,
     created_at: raw.created_at ?? raw.createdAt,
     source: raw.source ?? null,
-    content: raw.content,
+    text: raw.text,
   };
-  for (const field of ['id', 'target', 'created_at', 'content']) {
+  for (const field of ['id', 'target', 'created_at', 'text']) {
     if (typeof record[field] !== 'string') throw new CandidateError('候選稿缺少字串欄位 ' + field + '：' + file);
   }
   if (!ID_RE.test(record.id)) throw new CandidateError('候選稿 id 不合法：' + record.id);
@@ -186,7 +186,7 @@ function saveCandidate(book, options = {}) {
       target: relative,
       created_at: new Date().toISOString(),
       source: options.source === undefined ? null : String(options.source),
-      content,
+      text: content,
     };
     const file = path.join(dir, id + '.json');
     try {
@@ -450,18 +450,18 @@ function acceptCandidate(book, id) {
   if (!exists && fs.existsSync(target)) throw new CandidateError('目標不是檔案：' + target);
 
   const isJsonTarget = path.extname(target).toLowerCase() === '.json';
-  let next = record.content;
+  let next = record.text;
   if (isJsonTarget) {
     let parsed;
     try {
-      parsed = JSON.parse(record.content);
+      parsed = JSON.parse(record.text);
     } catch (error) {
       throw new CandidateError('候選稿不是合法 JSON：' + error.message);
     }
     next = JSON.stringify(parsed, null, 2) + '\n';
   } else if (exists) {
     const current = fs.readFileSync(target, 'utf8');
-    const merged = mergeSuggested(current, record.content);
+    const merged = mergeSuggested(current, record.text);
     if (merged !== null) next = merged;
   }
 
@@ -568,9 +568,9 @@ function main(argv) {
       } else {
         process.stdout.write(
           'id: ' + record.id + '\ntarget: ' + record.target + '\ncreated_at: ' + record.created_at
-          + '\nsource: ' + (record.source || '') + '\n---\n' + record.content,
+          + '\nsource: ' + (record.source || '') + '\n---\n' + record.text,
         );
-        if (!record.content.endsWith('\n')) process.stdout.write('\n');
+        if (!record.text.endsWith('\n')) process.stdout.write('\n');
       }
       return 0;
     }

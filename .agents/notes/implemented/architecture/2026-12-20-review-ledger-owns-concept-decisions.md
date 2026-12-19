@@ -17,6 +17,7 @@ Review.Document 是唯一決策帳本，concept 的時間軸是它的投影。
 - `review.js append --to raw-input|candidate|accepted|rejected` 是 AI 的唯一寫入路徑；`accepted` 只有作者能編輯或撤回。
 - `review.js context` 組生成前 context（較早原話、這次原話、已接受、已否決），`review.js check` 驗證 schema 之外的兩條不變量：四份清單 id 唯一、候選的原話引用可解析。
 - Review 的採用者從 world、scene-plan、Character.Profile 擴到 faction：`bible.js` 為勢力文件鑄帳本 id 並在 `sections.review_id` 連結它。
+- `.story/candidates` 的檔案形式歸 `oh-story/candidate/v1`（`candidate.schema.json`），review module 只留帳本條目 `Candidate`；`Candidate.Document` 不再重複定義，候選檔的 `text` 也維持原名字。
 - `decision.js` 只剩審核帳本的 Decision 視圖；概念與提案的舊 adapter 隨各自的呼叫者移除。
 
 另一個方案 B 是兩本帳分工：Review 管提案決策，Concept 管時間軸，以 `phase_id`／`origin_candidate_id` 對帳。B 保留兩個聚合邊界（subject 對 topic），但要維護對帳驗證器，且作者手改 concept 時仍有第二個寫入者。

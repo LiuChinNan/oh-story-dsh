@@ -29,7 +29,7 @@
 - **寫作**：作者需求 → skill → 大綱／細綱正本與切點表 → 正文 Markdown → 去 AI 味 → 落盤。
 - **追蹤**：章節事件 → `Character.Delta` 或 `Settings.LogEntry` → `tracking_commit.js` 原子寫入 → `_tracking-state.json` 主帳 → `context.md` 等固定視圖。
 - **模擬**：`catalog`（trait/skill/event/scale）＋ 角色 State → `story-sim` 解 effects → 更新 State 或排程。
-- **設定**：章節內容 → `ReverseSettings.Draft` → 候選 `Candidate.Document` → accept/reject → 正式 settings 與 `accepted_pool`；被否決的候選保留原文與理由，下次生成前注入。
+- **設定**：章節內容 → `ReverseSettings.Draft` → 候選稿（`candidate` 文件，契約 `oh-story/candidate/v1`）→ accept/reject → 正式 settings 與 `accepted_pool`；被否決的候選保留原文與理由，下次生成前注入。
 - **投影**：`Timeline` 由 settings log 聚合；`Character.State` 由 Profile 加 Delta 重播；`Snapshot-Vol%d-*` 是某個 subject 在卷邊界的 State。
 
 ## 三、小說類別對照

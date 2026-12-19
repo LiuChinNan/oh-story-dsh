@@ -146,7 +146,7 @@ describe("Review.Document is the ledger file", () => {
   });
 
   it("the three lists keep the entry rules", () => {
-    for (const [property, def] of [["candidates", "Candidate.Metadata"], ["accepted", "Candidate.Accepted"], ["rejected", "Candidate.Rejected"]]) {
+    for (const [property, def] of [["candidates", "Candidate"], ["accepted", "Candidate.Accepted"], ["rejected", "Candidate.Rejected"]]) {
       assert.equal(reviewModule.$defs.Review.properties[property].items.$ref, "oh-story/module/review/v1#/$defs/" + def, property);
       assert.ok(typeof reviewModule.$defs.Review.properties[property].description === "string", property);
     }
