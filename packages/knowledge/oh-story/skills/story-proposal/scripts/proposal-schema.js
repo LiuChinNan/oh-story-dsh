@@ -107,6 +107,7 @@ function resolveSchemaRef(ref, root) {
 function mergeSectionProperties(node, root, seen = new Set()) {
   if (node === null || typeof node !== 'object' || seen.has(node)) return {};
   seen.add(node);
+  if (node.$ref !== undefined) return mergeSectionProperties(resolveSchemaRef(node.$ref, root), root, seen);
   const merged = { ...(node.properties ?? {}) };
   for (const sub of node.allOf ?? []) {
     const resolved = sub.$ref === undefined ? sub : resolveSchemaRef(sub.$ref, root);

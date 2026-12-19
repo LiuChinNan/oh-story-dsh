@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "oh-story/tracking-relation/v1",
-  "title": "tracking relation address document",
+  "title": "tracking relation holder document",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -25,35 +25,8 @@
       "description": "識別碼，在同一類物件中唯一且穩定。"
     },
     "sections": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "from": {
-          "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "來源、起點或關係的一端。"
-        },
-        "to": {
-          "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "目標、終點或關係的另一端。"
-        },
-        "before": {
-          "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "變更前的內容，用來比對提案到底改了什麼。"
-        },
-        "after": {
-          "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "提案的候選值：字串是原文，物件是結構化段落。"
-        },
-        "reason": {
-          "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "理由：為什麼這樣決定、這樣標記或這樣排序。"
-        },
-        "chapter": {
-          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
-          "description": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。"
-        }
-      },
-      "description": "一份文件的所有段落，每個可分別接受或否決。"
+      "$ref": "oh-story/module/social/v1#/$defs/Relation.Edge",
+      "description": "一條關係邊；追蹤文件只是它的持有者，不是變更紀錄。自由文本的關係摘要留在 tracking-character-state 的 relationships，不冒充邊。"
     }
   },
   "$defs": {}

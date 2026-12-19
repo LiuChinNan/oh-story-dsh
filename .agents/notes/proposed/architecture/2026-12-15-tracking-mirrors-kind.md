@@ -52,7 +52,7 @@ Status: Proposed
 - 選項 1（推薦，職責分離）：`tracking-relation` 只裝結構化邊，`sections` 以 `RelationEdge` 為基準（`from` 由擁有者補上，`id` 可選或由 slug 加序號推導）；角色視圖的自由文本關係移到 `notes` 或獨立的 note kind，不再冒充邊。
 - 選項 2（最小改動）：保留兩種形狀，`sections` 用 `oneOf` 分別描述 `{ owner, summary }` 與個人關係物件。代價是一個 kind 兩種語意，違反 B 的「一個概念一個型別」。
 
-建議選項 1。待製作人決定：角色視圖的字串關係要落到 `notes`，還是獨立 kind。
+決定（2026-12-19）：選項 1。`tracking-relation.sections` 直接 `$ref` `Relation.Edge`；個人關係由 producer 補上 `from`（`character:<id>`）、`to`（裸 slug 加上 `character:`）、`id`（`rel-NNNN`），只帶 `Relation.Edge` 宣告的欄位。角色視圖的字串關係不再輸出成 `tracking-relation`，它本來就留在 `tracking-character-state` 的 `relationships`，不另開 kind。
 
 ### timeline
 

@@ -149,7 +149,7 @@ Item：`pending`、`accepted`、`rejected`。
 - `tracking-knowledge`：`holder_id`、`statement`、`confidence`、`evidence_refs`、`learned_at`、`learned_from`、`belief_state`。
 - `tracking-secret`：`fact_id`、`notes`、`stakes`、`status`、`revealed_at_chapter`。
 - `tracking-promise`：`status`、`importance`、`notes`、`updated_at`、`ledger_status`。
-- `tracking-relation`：`from`、`to`、`before`、`after`、`reason`、`chapter`。
+- `tracking-relation`：`Relation.Edge` 的 `id`、`from`、`to`、`kind`、`attitude`、`since_chapter`、`until_chapter`、`note`；自由文本關係留在 `tracking-character-state` 的 `relationships`。
 - `tracking-character-state`：`location`、`goal`、`state`、`health`、`stress`、`resources`、`abilities`、`last_seen`。
 - `tracking-open-thread`：`owner`、`status`。
 - `tracking-faction`：`stance`、`influence`、`resources`、`claims`、`members`、`relations`、`open_threads`、`secrets`、`header`、`notes`。

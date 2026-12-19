@@ -36,6 +36,34 @@ function livingList(value) {
 }
 
 
+/** A bare slug gets the character kind; an already logical ref is kept. */
+function relationRef(value) {
+  if (typeof value !== 'string' || value === '') return value;
+  return value.includes(':') ? value : 'character:' + value;
+}
+
+
+/**
+ * A personal relation is a relation edge held by one character, not a change
+ * record: fill the identity the personal file already knows (from) and keep
+ * only the fields Relation.Edge declares.
+ */
+function relationEdge(person, slug, relation, index) {
+  if (!isObject(relation)) return undefined;
+  const to = relationRef(relation.to);
+  if (to === undefined) return undefined;
+  const edge = {
+    id: typeof relation.id === 'string' && relation.id !== '' ? relation.id : 'rel-' + String(index + 1).padStart(4, '0'),
+    from: relation.from ?? 'character:' + (person.character_id ?? slug),
+    to
+  };
+  for (const key of ['kind', 'attitude', 'since_chapter', 'until_chapter', 'note']) {
+    if (relation[key] !== undefined) edge[key] = relation[key];
+  }
+  return edge;
+}
+
+
 /**
  * Character entry files: the layout's directory first, the canonical English
  * one last so a canonical file wins over a legacy duplicate.
@@ -179,10 +207,6 @@ function trackingViews(book, options = {}) {
         push('tracking-open-thread', name + '/' + numbered('T', index), { owner: name, summary: thread },
           source + '.open_threads[' + index + ']');
       });
-      (Array.isArray(sections.relationships) ? sections.relationships : []).forEach((relation, index) => {
-        push('tracking-relation', name + '/' + numbered('R', index), { owner: name, summary: relation },
-          source + '.relationships[' + index + ']');
-      });
       continue;
     }
     const snapshot = snapshots[name];
@@ -195,10 +219,6 @@ function trackingViews(book, options = {}) {
     (Array.isArray(snapshot.open_threads) ? snapshot.open_threads : []).forEach((thread, index) => {
       push('tracking-open-thread', name + '/' + numbered('T', index), { owner: name, summary: thread },
         'character_snapshots.' + name + '.open_threads[' + index + ']');
-    });
-    (Array.isArray(snapshot.relationships) ? snapshot.relationships : []).forEach((relation, index) => {
-      push('tracking-relation', name + '/' + numbered('R', index), { owner: name, summary: relation },
-        'character_snapshots.' + name + '.relationships[' + index + ']');
     });
   }
 
@@ -223,8 +243,11 @@ function trackingViews(book, options = {}) {
         push('tracking-secret', slug + '/' + numbered('S', index), secret, 'personal/' + name + '.secrets[' + index + ']');
       });
       (Array.isArray(person.relations) ? person.relations : []).forEach((relation, index) => {
-        push('tracking-relation', slug + '/personal-' + numbered('R', index), relation,
-          'personal/' + name + '.relations[' + index + ']');
+        const edge = relationEdge(person, slug, relation, index);
+        if (edge !== undefined) {
+          push('tracking-relation', slug + '/personal-' + numbered('R', index), edge,
+            'personal/' + name + '.relations[' + index + ']');
+        }
       });
     }
   }

@@ -14,6 +14,7 @@ const require = createRequire(import.meta.url);
 const scripts = resolve("packages/knowledge/oh-story/skills/story-proposal/scripts");
 const jsonSchema = require(join(scripts, "json-schema.js"));
 const proposals = require(join(scripts, "proposal.js"));
+const proposalSchema = require(join(scripts, "proposal-schema.js"));
 const trackingCommit = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js"));
 const { mintXTag } = require(join(scripts, "x-tag.js"));
 
@@ -611,7 +612,7 @@ describe("tracking views", () => {
     write(book, "tracking/personal/lin_wan.json", JSON.stringify({
       character: "lin_wan",
       secrets: ["她簽過放棄書"],
-      relations: [{ to: "jiang_chen", kind: "ally" }],
+      relations: [{ to: "jiang_chen", kind: "alliance" }],
     }, null, 2) + "\n");
 
     const views = proposals.trackingViews(book);
@@ -622,7 +623,14 @@ describe("tracking views", () => {
     assert.equal(byTarget["tracking-knowledge:林晚/K001"].value.statement, "知道密信");
     assert.equal(byTarget["tracking-open-thread:林晚/T001"].value.summary, "找兇手");
     assert.equal(byTarget["tracking-secret:lin_wan/S001"].value, "她簽過放棄書");
-    assert.equal(byTarget["tracking-relation:lin_wan/personal-R001"].value.kind, "ally");
+    const edge = byTarget["tracking-relation:lin_wan/personal-R001"].value;
+    assert.equal(edge.kind, "alliance");
+    assert.equal(edge.id, "rel-0001");
+    assert.equal(edge.from, "character:lin_wan");
+    assert.equal(edge.to, "character:jiang_chen");
+    assert.equal(byTarget["tracking-relation:林晚/R001"], undefined, "自由文本關係不再冒充邊");
+    proposalSchema.assertSchema(proposalSchema.loadSchema("tracking-relation.schema.json"),
+      { schema_version: 1, kind: "tracking-relation", id: "lin_wan/personal-R001", sections: edge }, "tracking-relation");
 
     const onlyEvents = proposals.trackingViews(book, { type: "tracking-event" });
     assert.deepEqual(onlyEvents.map((entry) => proposals.formatTarget(entry.target)), ["tracking-event:E001"]);
