@@ -64,6 +64,10 @@
           },
           "description": "時間線上的事件，每個有客觀事實與讀者認知。"
         },
+        "intimate": {
+          "$ref": "oh-story/module/intimacy/v1#/$defs/Intimacy.Record",
+          "description": "這一章實際寫到的成人向記錄：同意、高潮、事後照護與警告。計畫層在 Sequence.Scene.intimate_plan，不與記錄混用。"
+        },
         "constraints": {
           "type": "array",
           "items": {

@@ -15,6 +15,7 @@ const errorsOf = (schema, document) => jsonSchema.validate(schema, document, sch
 const character = load("character.schema.json");
 const world = load("world.schema.json");
 const premise = load("premise.schema.json");
+const trackingRecord = load("tracking-record.schema.json");
 
 function characterWith(adult) {
   return {
@@ -86,6 +87,20 @@ describe("adult template: premise consent model", () => {
     assert.ok(errorsOf(premise, document("")).length > 0);
   });
 });
+describe("adult template: tracking chapter record", () => {
+  const record = (intimate) => ({ schema_version: 1, kind: "tracking-record", id: "ch-001", sections: intimate === undefined ? {} : { intimate } });
+
+  it("carries the record layer as one attribute of the generic chapter record", () => {
+    assert.deepEqual(errorsOf(trackingRecord, record({ consent: { model: "negotiated" }, aftercare: "披上外套" })), []);
+    assert.deepEqual(errorsOf(trackingRecord, record(undefined)), []);
+  });
+
+  it("rejects record fields with the wrong shape and plan-only fields", () => {
+    assert.ok(errorsOf(trackingRecord, record({ orgasm: { count: "many" } })).length > 0);
+    assert.ok(errorsOf(trackingRecord, record({ phase: "tease" })).length > 0);
+  });
+});
+
 describe("adult template: intimacy layers", () => {
   const sequence = load("sequence.schema.json");
   const sequenceWith = (beats) => ({
