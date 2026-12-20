@@ -1,49 +1,51 @@
-# Agent Note: Proposal 與 Review 兩本決策帳本的分工
+# Agent Note: Proposal 入口、Review 記憶、其餘都是投影
 
 Status: proposed
 
 ## Problem
 
-同一個「候選 → 接受／否決」的概念現在有兩本獨立帳本：
+同一個「候選 → 接受／否決」有兩本帳（Proposal 與 Review），而且 `proposal accept` 會直接寫 target 文件，concept 又自己收 accepted。兩條路寫同一種檔案，決定與檔案會分叉。章節正文的量太大，作者不可能逐章 review。
 
-- Proposal：`.story/proposals/{pending,accepted,rejected}/<id>.json`。按一次生成嘗試與 node／attempt 分組，item 有 target（邏輯身分）、op、before／after 雜湊、item_status、rejection；另有指紋防重、pool、context、retry 與 materialize。
-- Review：`.story/reviews/<id>.json`。按 subject 文件分組，有 raw_inputs、candidates、accepted、rejected、decide、context、pool、check。
-
-兩者都回答「這一筆准了、否了、還是還沒表態」，都保留否決理由，都有 accepted pool 與生成前 context。同一個 target（例如 `chapter:12`）可以在兩邊各有一份否決記憶，AI 生成前得讀兩個地方；同一個點子也可能一邊被否決、另一邊被重提。`decision.js` 原本想用一個視圖跨三本帳，現在只剩 Review 一個消費者。
-
-這不是欄位問題，是「哪一本是決策的正本」沒定。
+早先我把問題寫成「A 分工或 B 收斂」二選一；那是錯的軸。澄清後的正確描述是分層：入口、聚合、投影，加上一個 tracking 例外。
 
 ## Proposal
 
-兩個方案，先由製作人選一個；選定前不動欄位。
+一，入口：`Proposal`。非 tracking 的變更只能從這裡進。AI 寫 item，作者接受或否決；一次生成嘗試、node／attempt、before／after 雜湊、備份、op 留在交易裡。
 
-方案 A，分工：Proposal 是交易，Review 是決策記憶。
-- Proposal 只管一次生成嘗試的套用：pending 交易、before／after、備份、materialize。
-- 接受／否決時，把決定寫進 Review，並在 Review 條目留 `proposal_id`、`item_id` 當來源。
-- `.story/proposals/accepted|rejected` 仍留作交易紀錄，但不當否決記憶；AI 生成前只讀 Review 的 context。
-- 代價：仍要維護兩套 pool；需要一個對帳檢查，確認 proposal 的決定都能在 Review 找到。
-- 好處：改動小，兩個聚合邊界（node／attempt 對 subject）都保住。
+二，聚合：`Review`。每個 subject 文件一本 append-only 帳本，存作者原話、候選、accepted、rejected。subject 是 `<kind>:<id>`；帳本 id 由 subject 鑄 x-tag，路徑是 `.story/reviews/<kind>/<id>.json`。文件上的 `sections.review_id` 是指標，不是身分來源。
 
-方案 B，收斂：Review 是唯一的決策帳本。
-- Proposal 只留 pending 交易與 apply metadata；接受／否決一律寫 Review。
-- `.story/proposals/accepted|rejected` 退場，`proposal context`、`retry` 改讀 Review。
-- Review 的 target 要能吃下所有 proposal target，`materialize` 從 Review 的 accepted pool 取內容。
-- 代價：一次性遷移，且 Review 會變大；apply 安全欄位（雜湊、備份）要留在交易層，不能丟。
-- 好處：一份身分、一份否決記憶、一個 context，不再有兩套 pool。
+三，投影：非 tracking 的檔案都是投影。`<kind>:<id>.json` 由 accepted 加 candidate 組成，rejected 不投影；已有決定的候選不再重複投影。投影有漂移檢查，不得手改。
 
-我的建議是 A，理由在下面這段再評估。
+四，章節正文：唯一的自動接受。target registry 宣告 `auto_accept`，章節的 candidate 直接視為 accepted，不進 review 佇列。作者讀正文，然後回頭審由正文抽出的世界、角色、派閥、brief、event、item、outfit、location delta。這是一個明確的例外，範圍只限章節正文，仍可事後編輯。
 
-再評估（同日）：B 的第一步並不便宜。Proposal 的 target 是 `chapter:12`、`tracking.state` 這類邏輯身分；Review 卻按 subject 文件聚合，一個文件一本帳。多數 proposal target 根本沒有對應的 Review 帳本，要讓 B 成立，得先發明一個跨文件的帳本，而那會退回 2026-12-17 已否決的「全域單一帳本不分文件」。A 保留兩個聚合邊界；它的代價是兩個 context，可以用讀取時合併降低（proposal context 也讀同名 target 的 Review 否決記憶，反之亦然），不必合併儲存。
+五，tracking：例外。`tracking_commit` 從 tracking 主帳寫，不進 proposal。`knowledge/**` 與 `secret/**` 是 tracking 的那兩種；作者要新增時人工寫 tracking 條目，不經 Review，也沒有 Review 帳本。
+
+六，聚合邊界保留：`world`、`character`、catalog 仍是必須一次一致的聚合。聚合內的實體是帳本裡的 section target（例如 `world:w1#laws`），不是各自一個檔案；只有本身是文件的實體才有自己的帳本。
+
+七、delta 抽取：每章寫完抽一次，也可以獨立 proposal 補抽。
+
+不變量：
+
+- 每一層只有一個寫入者：AI 寫 Proposal，作者寫 Review 的 accepted，投影由工具寫。
+- 帳本 id 由 subject 決定，任何寫入者都算得出來。
+- accepted 只有作者能改或撤回；candidate 與 accepted 的投影不得掩蓋這個差別。
+- 章節的自動接受是宣告過的政策，不是隱含行為。
 
 ## Alternatives considered
 
-- 什麼都不做：拒絕。兩套否決記憶已經讓同一個壞點子有兩個重提的入口。
-- 把 Review 併回 Proposal：拒絕。Review 綁 subject 文件與作者原話，Proposal 綁 node／attempt 與套用交易；併回會讓作者的原話變成交易欄位。
-- 用 `decision.js` 在讀取時合併兩本帳：只能解決顯示，解決不了兩份否決歷史。
+- 全域一本帳：拒絕。Snapshot 會嵌到別人的決定，作者手改太大，平行寫入要搶鎖，subject 檢查也失去內容。
+- 把 Review 併回 Proposal：拒絕。Review 綁 subject 文件與作者原話，Proposal 綁 node／attempt 與套用交易。
+- 把所有實體攤平成檔案：拒絕。你已裁定聚合的一致性邊界要保留。
 
 ## Risks
 
-- 決定寫進 Review 後，Proposal 的 `partial`（部分接受）要怎麼表示？一個 item 一個 Review 條目，還是提案層一個總結？
-- Review 的 id 空間是四份清單共用；proposal 的 item id 很小（i1、i2），遷移時要重新鑄 id。
-- 兩邊的 target 寫法不同（proposal 是 `{kind,id}`，Review 是 `Ref` 字串），要先定一個映射。
-- 若作者同時用兩個工具，寫入順序要定：先套用交易、再寫 Review，還是反過來？中途失敗誰負責補。
+- 檔案數量：一本書可能數千本帳。索引（context、設定索引）必須是投影且可重建。
+- 候選與 accepted 重複保存內容；先接受重複。
+- 章節自動接受是「作者接受」原則的例外，必須在文件與工具輸出裡清楚可見。
+- 投影若同時含 candidate 與 accepted，作者看不出哪一條是暫定的；是否加唯讀標記尚未決定。
+- `knowledge/**`、`secret/**` 是 tracking 的實體，作者人工新增；若之後要讓人工新增也進 Review，那會把 tracking 拉進 proposal，與目前的例外相反，需另開決策。
+- 跨聚合的 delta 要套用在哪個聚合、什麼順序，還沒有規則。
+
+## Verification
+
+尚未實作。第一個證點是一個 kind 的垂直切片：一實體一文件、一本帳、一個索引、一個投影、Snapshot 只讀自己那一本，並證明投影與現行輸出等價。

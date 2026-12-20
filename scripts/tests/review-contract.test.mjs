@@ -676,3 +676,40 @@ describe("review CLI: pool projects the accepted value per target", () => {
     assert.match(empty.stdout, /沒有條目/u);
   });
 });
+
+describe("review CLI: project builds a document from the ledger", () => {
+  const LAW = { id: "law-1", target: "world:w1#laws", accepted_at: "2026-12-16T01:00:00Z", content: [{ id: "law-a", text: "沉默可以抵債。" }] };
+  const PENDING = { id: "mechanic-1", target: "world:w1#mechanics", created_at: "2026-12-16T02:00:00Z", source: null, content: { text: "候選機制" } };
+  const REJECTED_LAW = { id: "law-2", target: "world:w1#laws", rejected_at: "2026-12-16T03:00:00Z", reason: "重複", content: [{ id: "law-b", text: "不要這個" }] };
+
+  it("projects the last entry per section and keeps base sections that have none", () => {
+    const base = { schema_version: 1, kind: "world", id: "w1", sections: { logline: { text: "一句話" }, laws: [{ id: "old" }] } };
+    const dir = workspace({
+      [LEDGER_FILE]: emptyLedger({ accepted: [LAW], candidates: [PENDING], rejected: [REJECTED_LAW] }),
+      "base.json": base,
+    });
+    const result = run(dir, ["project", "--review", LEDGER_FILE, "--base", "base.json", "--json"]);
+    assert.equal(result.status, 0, result.stderr);
+    const { document, source } = JSON.parse(result.stdout);
+    assert.equal(document.kind, "world");
+    assert.equal(document.id, "w1");
+    assert.deepEqual(document.sections.laws, LAW.content);
+    assert.deepEqual(document.sections.mechanics, PENDING.content);
+    assert.deepEqual(document.sections.logline, base.sections.logline);
+    assert.deepEqual(source, { laws: "accepted", mechanics: "candidate" });
+  });
+
+  it("does not project a candidate that already has a decision", () => {
+    const dir = workspace({ [LEDGER_FILE]: emptyLedger({ candidates: [CANDIDATE], accepted: [{ ...ACCEPTED, candidate_slug: CANDIDATE.id }] }) });
+    const { document, source } = JSON.parse(run(dir, ["project", "--review", LEDGER_FILE, "--json"]).stdout);
+    assert.deepEqual(source, { laws: "accepted" });
+    assert.deepEqual(document.sections.laws, ACCEPTED.content);
+  });
+
+  it("--out writes the projected document", () => {
+    const dir = workspace({ [LEDGER_FILE]: emptyLedger({ accepted: [LAW] }) });
+    const result = run(dir, ["project", "--review", LEDGER_FILE, "--out", "world.json"]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(readFrom(dir, "world.json").sections.laws, LAW.content);
+  });
+});
