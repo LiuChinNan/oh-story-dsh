@@ -9,8 +9,8 @@
  * `.story/reviews/<kind>/<id>.json`。一個帳本一個檔案，這份工具只寫那個檔案，
  * 不碰採用者的文件；要把 `review_id` 放進設定文件，是寫那份文件時的事。
  * 兩條作者定的規則決定這個工具能做什麼：
- *   - 四份清單（raw_inputs、candidates、accepted、rejected）只追加。已接受的內容只有作者可以編輯或撤回，工具不改寫、不刪除。
- *   - 一個 id 只能出現在帳本的四份清單之一。這同時擋住把 accepted 的條目「搬」到 rejected：那是改寫，要作者動手。
+ *   - 儲存只有三段（raw_inputs、candidates、decisions），只追加。accepted 與 rejected 是 decisions 的視圖。已接受的內容只有作者可以編輯或撤回，工具不改寫、不刪除。
+ *   - 一個 id 只能出現在帳本的一處。一個候選最多一個決定，因為 decisions 以候選 slug 為鍵。要把 accepted 的條目「變成」rejected：那是改寫，要作者動手。
  *
  * The library part reads no file and writes none. Only the CLI does file IO, and it
  * writes back only after every check passed, so a refused entry leaves the ledger
@@ -44,12 +44,12 @@
  *   findEntry(ledger, id)                  -> "<list>[<index>]" when that id is already there, else null
  *   decisionViews(ledger)                  -> 三份決策清單每一筆的 Decision 視圖，順序是 candidates→accepted→rejected
  *   contextOf(ledger, {rawInput, limit})   -> 生成前 context：原話、已接受、已否決
- *   checkLedger(ledger)                   -> {ok, errors, counts}：id 唯一、原話引用可解析
+ *   checkLedger(ledger)                   -> {ok, errors, counts}：id 唯一、原話引用可解析、決定鍵可解釋、seq 唯一
  *   decideLedger(ledger, {candidate, id, decision, reason, at}) -> {ledger, item}：接受或否決一個候選
  *   poolOf(ledger, {target})             -> {targets}：每個 target 的候選、已接受池、已否決與 current
  *   formatPool(pool)                     -> pool 文字模式的 Markdown
  *   projectDocument(ledger, {base})      -> {document, source}：把帳本投影成一份文件
- *   seedLedger(base, {subject, id, at})  -> Review.Document：把既有文件的每個段落變成 baseline accepted
+ *   seedLedger(base, {subject, id, at})  -> Review.Document：把既有文件的每個段落變成 baseline decision
  *   summaryOf(ledger, {volume})           -> {volume, targets, totals}：卷末摘要
  *   formatSummary(summary)               -> 摘要文字模式的 Markdown
  *   settleCandidates(ledger, {target, decision, reason, volume, idPrefix, at}) -> {ledger, items}：批次決定
@@ -68,6 +68,7 @@ const {
   LISTS,
   TARGETS,
   listsOf,
+  decisionEntries,
   validateAgainst,
   createLedger,
   findEntry,
@@ -395,6 +396,20 @@ function checkLedger(ledger) {
       if (!rawIds.has(ref)) errors.push('candidates[' + index + '].from_raw_input_ids 指向不存在的原話：' + ref);
     }
   });
+  const seqs = new Map();
+  for (const [key, decision] of decisionEntries(ledger)) {
+    try {
+      validateAgainst('Slug', key, 'decisions 的鍵');
+    } catch (error) {
+      errors.push('decisions[' + key + ']：' + error.message);
+    }
+    const candidate = lists.candidates.find((entry) => entry !== null && entry.id === key);
+    if (!candidate && decision?.id !== key) {
+      errors.push('decisions[' + key + '] 既不是候選 slug，鍵也不等於決定 id ' + String(decision?.id));
+    }
+    if (seqs.has(decision?.seq)) errors.push('seq 重複：' + decision.seq + ' 同時在 decisions[' + seqs.get(decision.seq) + '] 與 decisions[' + key + ']');
+    else seqs.set(decision?.seq, key);
+  }
   const decided = new Map();
   for (const list of ['accepted', 'rejected']) {
     lists[list].forEach((entry, index) => {
@@ -553,12 +568,15 @@ function seedLedger(base, options = {}) {
   const sections = base.sections !== null && typeof base.sections === 'object' && !Array.isArray(base.sections)
     ? base.sections
     : {};
-  const accepted = [];
+  const decisions = {};
+  let seq = 1;
   for (const [section, value] of Object.entries(sections)) {
     if (section === 'review_id') continue;
-    accepted.push({ id: 'base-' + (accepted.length + 1), target: subject + '#' + section, accepted_at: at, content: value });
+    const id = 'base-' + seq;
+    decisions[id] = { id, outcome: 'accept', decided_at: at, target: subject + '#' + section, content: value, seq };
+    seq += 1;
   }
-  return { schema_version: 1, kind: 'review', id: ledgerId, subject, raw_inputs: [], candidates: [], accepted, rejected: [] };
+  return { schema_version: 1, kind: 'review', id: ledgerId, subject, raw_inputs: [], candidates: [], decisions };
 }
 
 /** A volume is a positive integer; the entry carries it, the tool never infers it from a chapter. */
@@ -837,7 +855,7 @@ function main(argv) {
           counts: countsOf(ledger),
         }) + '\n');
       } else {
-        process.stdout.write('seeded ' + options.review + ' (' + ledger.accepted.length + ' baseline entries)\n');
+        process.stdout.write('seeded ' + options.review + ' (' + listsOf(ledger).accepted.length + ' baseline entries)\n');
       }
       return 0;
     } catch (error) {

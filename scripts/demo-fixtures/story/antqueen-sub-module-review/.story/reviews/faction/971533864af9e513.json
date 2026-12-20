@@ -38,13 +38,12 @@
       ]
     }
   ],
-  "accepted": [
-    {
+  "decisions": {
+    "cand-norms-001": {
       "id": "acc-norms-001",
+      "outcome": "accept",
+      "decided_at": "2026-11-05T20:00:00Z",
       "target": "faction:528b547c87d30c77#norms",
-      "accepted_at": "2026-11-05T20:00:00Z",
-      "candidate_slug": "cand-norms-001",
-      "volume": 1,
       "content": [
         {
           "id": "norm-001",
@@ -58,8 +57,9 @@
           "id": "norm-003",
           "statement": "圖鑑：女官僚、女社長（行政側）、自治役員、女上司與秘書；主軸是 OL、眼鏡、針織衫。"
         }
-      ]
+      ],
+      "seq": 1,
+      "volume": 1
     }
-  ],
-  "rejected": []
+  }
 }

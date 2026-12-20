@@ -11,12 +11,16 @@ import { tmpdir } from "node:os";
  * 審核帳本是一份獨立文件：`.story/reviews/<kind>/<id>.json`，一個帳本一個檔案。
  * world／character／scene-plan 不再自己帶帳本，只在 `sections.review_id` 放一個
  * Ref（`review:<id>`）指向它。兩條作者定的規則不變：
- *   1. 生成前要讀 rejected 與它的 reason，同一個壞點子不提第二次。
- *   2. 三份清單只追加；只有作者能編輯或撤回。
+ *   1. 生成前要讀被否決的決定與它的 reason，同一個壞點子不提第二次。
+ *   2. 候選與決定只追加；只有作者能編輯或撤回。
+ * 落盤只有一份決定：`decisions` 是以候選 slug 為鍵的映射（沒有候選的作者直寫決定
+ * 用自己的 id 當鍵）。`accepted` 與 `rejected` 不是儲存，而是 `listsOf` 按 `seq`
+ * 投影出的讀取視圖，所以測試要分清「檔裡存了什麼」與「視圖看到什麼」。
  */
 
 const require = createRequire(import.meta.url);
 const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/json-schema.js"));
+const { listsOf } = require(resolve("packages/knowledge/oh-story/shared/scripts/review-ledger.js"));
 const mintXTag = require(resolve("packages/knowledge/oh-story/skills/story-proposal/scripts/x-tag.js")).mintXTag;
 const CLI = resolve("packages/knowledge/oh-story/skills/story-proposal/scripts/review.js");
 
@@ -77,7 +81,7 @@ const listArgs = (extra = []) => ["list", "--review", LEDGER_FILE, ...extra];
 const WORLD = () => ({
   schema_version: 1,
   kind: "world",
-  id: "1234567890abcdef",
+  id: "1236187cd569d7d7",
   sections: { logline: { text: "一座把沉默當貨幣的城市。" }, notes: { text: "作者備註。" } },
 });
 const SCENE_DOC = () => ({
@@ -111,6 +115,28 @@ const CANDIDATE = { id: "silence-law", target: "world:w1#laws", created_at: "202
 const ACCEPTED = { id: "coin-law", target: "world:w1#laws", accepted_at: "2026-12-16T01:00:00Z", content: { statement: "沉默可以抵債。" } };
 const REJECTED = { id: "mute-trade", target: "world:w1#laws", rejected_at: "2026-12-16T02:00:00Z", reason: "與現行的沉默法重複", content: { statement: "一切以硬幣計價。" } };
 
+/**
+ * 把一份 Candidate.Accepted / Candidate.Rejected 形狀的條目寫成落盤的 Decision。
+ * 鍵是它認領的候選 slug，沒有候選的作者直寫決定用自己的 id；`seq` 保留原本的順序。
+ */
+function decisionOf(entry, seq, key) {
+  const accept = entry.accepted_at !== undefined;
+  const decision = {
+    id: entry.id,
+    outcome: accept ? "accept" : "reject",
+    decided_at: accept ? entry.accepted_at : entry.rejected_at,
+    target: entry.target,
+    content: entry.content,
+    seq,
+  };
+  if (key === undefined) key = entry.candidate_slug ?? entry.id;
+  if (entry.volume !== undefined) decision.volume = entry.volume;
+  if (!accept) decision.reason = entry.reason;
+  return [key, decision];
+}
+/** 依序把條目寫成 decisions 映射：seq 就是傳入的順序。 */
+const decisionMap = (...items) => Object.fromEntries(items.map((item, index) => decisionOf(item, index + 1)));
+
 /** 一份空帳本：create 的產物，也是追加前的起點。 */
 const emptyLedger = (overrides = {}) => ({
   schema_version: 1,
@@ -119,12 +145,14 @@ const emptyLedger = (overrides = {}) => ({
   subject: SUBJECT,
   raw_inputs: [],
   candidates: [],
-  accepted: [],
-  rejected: [],
+  decisions: {},
   ...overrides,
 });
-/** 三份清單都填好的帳本。 */
-const fullLedger = () => emptyLedger({ candidates: [CANDIDATE], accepted: [ACCEPTED], rejected: [REJECTED] });
+/** 候選與兩份決定都落盤的帳本：一個候選、一份接受、一份否決。 */
+const fullLedger = () => emptyLedger({
+  candidates: [CANDIDATE],
+  decisions: decisionMap(ACCEPTED, REJECTED),
+});
 /** 建立一份帳本，再把 item 檔放進去；回傳工作目錄。 */
 function withLedger(files = {}) {
   const dir = workspace(files);
@@ -146,7 +174,7 @@ describe("Review.Document is the ledger file", () => {
   });
 
   it("Review.Document requires the envelope and the subject, and is not the bare fragment", () => {
-    for (const key of ["schema_version", "kind", "id", "subject", "raw_inputs"]) {
+    for (const key of ["schema_version", "kind", "id", "subject", "raw_inputs", "candidates", "decisions"]) {
       assert.ok(missing("Review.Document", fullLedger(), key).some((item) => new RegExp(key).test(item)), key + " 缺了該被擋下");
     }
     assert.ok(validate("Review.Document", { ...fullLedger(), kind: "review-ledger" }).some((item) => /kind/.test(item)));
@@ -154,19 +182,39 @@ describe("Review.Document is the ledger file", () => {
     assert.ok(validate("Review.Document", { ...fullLedger(), id: "大寫 ID" }).some((item) => /id/.test(item)));
     assert.ok(validate("Review.Document", { ...fullLedger(), subject: "world w1" }).some((item) => /subject/.test(item)));
     // 沒有 envelope 的舊片段不再是一份主帳。
-    assert.ok(validate("Review.Document", { candidates: [], accepted: [], rejected: [] }).length > 0);
+    assert.ok(validate("Review.Document", { raw_inputs: [], candidates: [], decisions: {} }).length > 0);
     // 片段本身仍是開放的：Snapshot 要在卷邊界內嵌唯讀副本。
     assert.deepEqual(validate("Review", fullLedger()), []);
     assert.equal(reviewModule.$defs.Review["x-fragment"], true);
   });
 
-  it("the three lists keep the entry rules", () => {
-    for (const [property, def] of [["candidates", "Candidate"], ["accepted", "Candidate.Accepted"], ["rejected", "Candidate.Rejected"]]) {
-      assert.equal(reviewModule.$defs.Review.properties[property].items.$ref, "oh-story/module/review/v1#/$defs/" + def, property);
-      assert.ok(typeof reviewModule.$defs.Review.properties[property].description === "string", property);
+  it("the stored lists keep the entry rules", () => {
+    // 落盤的兩份清單：候選照 Candidate，決定映射的值照 Decision。
+    assert.equal(reviewModule.$defs.Review.properties.candidates.items.$ref, "oh-story/module/review/v1#/$defs/Candidate");
+    assert.ok(typeof reviewModule.$defs.Review.properties.candidates.description === "string");
+    assert.equal(reviewModule.$defs.Review.properties.decisions.additionalProperties.$ref, "oh-story/module/review/v1#/$defs/Review.Decision");
+    assert.ok(typeof reviewModule.$defs.Review.properties.decisions.description === "string");
+    // accepted／rejected 不再是 Review 片段的欄位：它們只是視圖。
+    assert.equal(reviewModule.$defs.Review.properties.accepted, undefined);
+    assert.equal(reviewModule.$defs.Review.properties.rejected, undefined);
+    assert.ok(!(reviewModule.$defs.Review.required ?? []).includes("accepted"));
+    assert.ok(!(reviewModule.$defs.Review.required ?? []).includes("rejected"));
+    // 決定只存一份：reject 一定要有 reason；accept 也寫不出第二種表態。
+    const acceptedDecision = fullLedger().decisions[ACCEPTED.id];
+    const rejectedDecision = fullLedger().decisions[REJECTED.id];
+    assert.deepEqual(validate("Review.Decision", acceptedDecision), []);
+    assert.deepEqual(validate("Review.Decision", rejectedDecision), []);
+    assert.ok(validate("Review.Decision", { ...rejectedDecision, reason: undefined }).some((item) => /reason/.test(item)), "reject 缺 reason 該被擋下");
+    assert.ok(validate("Review.Decision", { ...rejectedDecision, reason: "" }).some((item) => /reason/.test(item)));
+    assert.ok(validate("Review.Decision", { ...acceptedDecision, reason: undefined }).length > 0, "accept 的決定也寫不出第二種表態");
+    for (const key of ["outcome", "decided_at", "target", "content", "seq"]) {
+      assert.ok(missing("Review.Decision", rejectedDecision, key).some((item) => new RegExp(key).test(item)), key + " 缺了該被擋下");
     }
-    assert.deepEqual(jsonSchema.validate(reviewModule.$defs["Candidate.Accepted"], ACCEPTED, reviewModule, "$", refs), []);
-    assert.deepEqual(jsonSchema.validate(reviewModule.$defs["Candidate.Rejected"], REJECTED, reviewModule, "$", refs), []);
+    assert.ok(validate("Review.Decision", { ...acceptedDecision, outcome: "maybe" }).length > 0, "outcome 只有 accept／reject");
+    assert.ok(validate("Review.Decision", { ...rejectedDecision, extra: 1 }).length > 0, "Decision 不接受額外欄位");
+    // 視圖的 $defs 還在，形狀不變：讀者看到的仍是已接受／已否決的條目。
+    assert.deepEqual(validate("Candidate.Accepted", ACCEPTED), []);
+    assert.deepEqual(validate("Candidate.Rejected", REJECTED), []);
     assert.deepEqual(reviewModule.$defs["Candidate.Accepted"].properties.target.$ref, "oh-story/core/v1#/$defs/Ref");
     // 否決要留住原文與理由：那是下一次生成的輸入。
     for (const key of ["reason", "content", "rejected_at"]) {
@@ -174,6 +222,10 @@ describe("Review.Document is the ledger file", () => {
     }
     assert.ok(jsonSchema.validate(reviewModule.$defs["Candidate.Rejected"], { ...REJECTED, reason: "" }, reviewModule, "$", refs).length > 0);
     assert.ok(missing("Candidate.Accepted", ACCEPTED, "content").some((item) => /content/.test(item)));
+    // 視圖就是決定投影出的那個形狀：兩邊同一個 id、target、content、理由與時刻。
+    const views = listsOf(fullLedger());
+    assert.deepEqual(validate("Candidate.Accepted", views.accepted[0]), []);
+    assert.deepEqual(validate("Candidate.Rejected", views.rejected[0]), []);
   });
 });
 
@@ -221,6 +273,7 @@ describe("review CLI: create writes the ledger file", () => {
     assert.ok(text.includes('\n  "kind": "review",'), "縮排兩格");
     const ledger = JSON.parse(text);
     assert.deepEqual(ledger, emptyLedger());
+    assert.deepEqual(ledger.decisions, {}, "空帳本的決定是一份空映射，不是两份空清單");
     assert.deepEqual(jsonSchema.validate(reviewModule.$defs["Review.Document"], ledger, core, "$", refs), []);
   });
 
@@ -257,8 +310,18 @@ describe("review CLI: append only", () => {
     }
     const ledger = readFrom(dir, LEDGER_FILE);
     assert.deepEqual(ledger.candidates, [CANDIDATE]);
-    assert.deepEqual(ledger.accepted, [ACCEPTED]);
-    assert.deepEqual(ledger.rejected, [REJECTED]);
+    // 三份清單只有一份是落盤的：決定按追加順序寫進 decisions，seq 記錄先後。
+    assert.deepEqual(Object.keys(ledger.decisions), [ACCEPTED.id, REJECTED.id]);
+    assert.deepEqual(ledger.decisions[ACCEPTED.id], {
+      id: ACCEPTED.id, outcome: "accept", decided_at: ACCEPTED.accepted_at,
+      target: ACCEPTED.target, content: ACCEPTED.content, seq: 1,
+    });
+    assert.deepEqual(ledger.decisions[REJECTED.id], {
+      id: REJECTED.id, outcome: "reject", decided_at: REJECTED.rejected_at,
+      target: REJECTED.target, content: REJECTED.content, seq: 2, reason: REJECTED.reason,
+    });
+    assert.deepEqual(listsOf(ledger).accepted, [ACCEPTED], "接受視圖與原條目逐欄相同");
+    assert.deepEqual(listsOf(ledger).rejected, [REJECTED], "否決視圖與原條目逐欄相同");
     assert.deepEqual(jsonSchema.validate(reviewModule.$defs["Review.Document"], ledger, core, "$", refs), [], "追加後的帳本要是有效的 Review.Document");
   });
 
@@ -299,8 +362,10 @@ describe("review CLI: append only", () => {
       counts: { candidate: 1, accepted: 1, rejected: 1, "raw-input": 0 },
     });
     const after = readFrom(dir, LEDGER_FILE);
-    assert.deepEqual(after.accepted, before.accepted);
-    assert.deepEqual(after.rejected, before.rejected);
+    // 決定只存在 decisions 裡：追加候選不能動到任何一份決定。
+    assert.deepEqual(after.decisions, before.decisions, "決定一份都不動");
+    assert.deepEqual(listsOf(after).accepted, listsOf(before).accepted);
+    assert.deepEqual(listsOf(after).rejected, listsOf(before).rejected);
     assert.deepEqual(after.candidates, [CANDIDATE]);
     // 帳本的身分段落也沒被改寫。
     for (const key of ["schema_version", "kind", "id", "subject", "raw_inputs"]) {
@@ -314,7 +379,8 @@ describe("review CLI: append only", () => {
       assert.equal(run(dir, createArgs({ subject })).status, 0, subject);
       assert.equal(run(dir, appendArgs("item-a.json", "accepted")).status, 0, subject);
       const ledger = readFrom(dir, LEDGER_FILE);
-      assert.deepEqual(ledger.accepted, [ACCEPTED], subject);
+      assert.deepEqual(Object.keys(ledger.decisions), [ACCEPTED.id], subject);
+      assert.deepEqual(listsOf(ledger).accepted, [ACCEPTED], subject);
       assert.equal(ledger.subject, subject);
     }
   });
@@ -326,7 +392,7 @@ describe("review CLI: append only", () => {
     for (const to of ["rejected", "candidate"]) {
       const result = run(dir, appendArgs("item-a.json", to));
       assert.equal(result.status, 1, to);
-      assert.match(result.stderr, /accepted\[0\]/u, to + " 要點名它在哪裡");
+      assert.match(result.stderr, new RegExp("decisions\\[" + ACCEPTED.id + "\\]"), to + " 要點名它在哪裡");
       assert.equal(textOf(dir, LEDGER_FILE), bytes, to + " 被拒後檔案該一個字都不動");
     }
   });
@@ -343,9 +409,12 @@ describe("review CLI: append only", () => {
 
     const filled = run(dir, appendArgs("item-r.json", "rejected", ["--reason", "與現行的沉默法重複"]));
     assert.equal(filled.status, 0, filled.stderr);
-    const stored = readFrom(dir, LEDGER_FILE).rejected;
+    const stored = readFrom(dir, LEDGER_FILE).decisions[REJECTED.id];
     // 否決要留住原文與理由。
-    assert.deepEqual(stored, [{ ...noReason, reason: "與現行的沉默法重複" }]);
+    assert.deepEqual(stored, {
+      id: noReason.id, outcome: "reject", decided_at: noReason.rejected_at,
+      target: noReason.target, content: noReason.content, seq: 1, reason: "與現行的沉默法重複",
+    });
   });
 
   it("refuses an item that is not a valid entry", () => {
@@ -397,8 +466,12 @@ describe("review CLI: append only", () => {
     const text = textOf(dir, LEDGER_FILE);
     assert.ok(text.endsWith("}\n") && !text.endsWith("\n\n"), "結尾只有一個換行");
     assert.ok(text.includes('\n  "subject": ' + JSON.stringify(SUBJECT) + ","), "縮排兩格");
+    assert.ok(text.includes('\n    "' + ACCEPTED.id + '": {'), "決定落在 decisions 的鍵下");
     const ledger = JSON.parse(text);
-    assert.deepEqual(ledger.accepted, [ACCEPTED]);
+    assert.deepEqual(ledger.decisions[ACCEPTED.id], {
+      id: ACCEPTED.id, outcome: "accept", decided_at: ACCEPTED.accepted_at,
+      target: ACCEPTED.target, content: ACCEPTED.content, seq: 1,
+    });
     assert.deepEqual(readdirSync(join(dir, LEDGER_DIR)), [LEDGER_ID + ".json"]);
   });
 });
@@ -445,7 +518,7 @@ describe("list reads the ledger as Decision views", () => {
     const dir = workspace({
       [LEDGER_FILE]: emptyLedger({
         candidates: [CANDIDATE],
-        accepted: [{ ...ACCEPTED, candidate_slug: CANDIDATE.id }],
+        decisions: decisionMap({ ...ACCEPTED, candidate_slug: CANDIDATE.id }),
       }),
     });
     const views = JSON.parse(run(dir, listArgs(["--json"])).stdout);
@@ -463,9 +536,12 @@ describe("list reads the ledger as Decision views", () => {
   });
 
   it("names the place of a broken entry", () => {
-    const result = run(workspace({ [LEDGER_FILE]: emptyLedger({ accepted: [{ id: "x", target: "" }] }) }), listArgs());
+    const broken = { id: "x", target: "", outcome: "accept", decided_at: "2026-12-16T00:00:00Z", content: {}, seq: 1 };
+    const result = run(workspace({ [LEDGER_FILE]: emptyLedger({ decisions: { x: broken } }) }), listArgs());
     assert.equal(result.status, 1);
-    assert.match(result.stderr, /accepted\[0\]/);
+    // 壞的決定從 decisions 投影成 accepted 視圖的第一筆：報錯點名的是那個位置與坏處。
+    assert.match(result.stderr, /accepted\[0\]/u);
+    assert.match(result.stderr, /target/u);
   });
 
   it("refuses a missing ledger with exit 1", () => {
@@ -490,8 +566,7 @@ describe("review CLI: context and check", () => {
   const ledger = () => emptyLedger({
     raw_inputs: [RAW_OLD, RAW_NEW],
     candidates: [{ ...CANDIDATE, from_raw_input_ids: ["raw-2"] }],
-    accepted: [ACCEPTED],
-    rejected: [REJECTED],
+    decisions: decisionMap(ACCEPTED, REJECTED),
   });
 
   it("splits the author's words into previous and current, and includes accepted and rejected", () => {
@@ -527,10 +602,20 @@ describe("review CLI: context and check", () => {
     assert.equal(JSON.parse(ok.stdout).ok, true);
 
     // 同一個 id 跨清單：手改檔案時 append 的防線不會跑。
-    writeFileSync(join(dir, LEDGER_FILE), JSON.stringify(emptyLedger({ accepted: [ACCEPTED], rejected: [{ ...REJECTED, id: ACCEPTED.id }] }), null, 2));
+    const duplicateEntries = decisionMap(ACCEPTED, REJECTED);
+    duplicateEntries[REJECTED.id] = { ...duplicateEntries[REJECTED.id], id: ACCEPTED.id };
+    writeFileSync(join(dir, LEDGER_FILE), JSON.stringify(emptyLedger({ decisions: duplicateEntries }), null, 2));
     const duplicate = run(dir, ["check", "--review", LEDGER_FILE, "--json"]);
     assert.equal(duplicate.status, 1);
     assert.ok(JSON.parse(duplicate.stdout).errors.some((line) => /id 重複/u.test(line)));
+
+    // 決定重覆用了同一個 seq：投影順序會不確定，也要被點名。
+    const sameSeq = decisionMap(ACCEPTED, REJECTED);
+    sameSeq[REJECTED.id] = { ...sameSeq[REJECTED.id], seq: 1 };
+    writeFileSync(join(dir, LEDGER_FILE), JSON.stringify(emptyLedger({ decisions: sameSeq }), null, 2));
+    const seqClash = run(dir, ["check", "--review", LEDGER_FILE, "--json"]);
+    assert.equal(seqClash.status, 1);
+    assert.ok(JSON.parse(seqClash.stdout).errors.some((line) => /seq 重複/u.test(line)));
 
     // 候選指回不存在的原話。
     writeFileSync(join(dir, LEDGER_FILE), JSON.stringify(emptyLedger({ candidates: [{ ...CANDIDATE, from_raw_input_ids: ["ghost"] }] }), null, 2));
@@ -556,7 +641,12 @@ describe("review CLI: a decision settles a candidate", () => {
     assert.equal(accepted.status, 0, accepted.stderr);
     const ledger = readFrom(dir, LEDGER_FILE);
     assert.equal(ledger.candidates.length, 1, "候選不被搬走或改寫");
-    assert.equal(ledger.accepted[0].candidate_slug, CANDIDATE.id);
+    // 檔裡只有一份決定，鍵就是它表態的候選 slug。
+    assert.deepEqual(Object.keys(ledger.decisions), [CANDIDATE.id]);
+    assert.equal(ledger.decisions[CANDIDATE.id].id, DECISION.id);
+    assert.equal(ledger.decisions[CANDIDATE.id].outcome, "accept");
+    // 被候選認領這件事由鍵推出來，所以視圖仍然點名候選。
+    assert.equal(listsOf(ledger).accepted[0].candidate_slug, CANDIDATE.id);
     assert.equal(run(dir, ["check", "--review", LEDGER_FILE]).status, 0);
   });
 
@@ -579,20 +669,22 @@ describe("review CLI: a decision settles a candidate", () => {
     assert.equal(run(dir, appendArgs("item-d.json", "accepted")).status, 1);
   });
 
-  it("check flags a hand-edited duplicate or dangling decision", () => {
-    const dir = workspace({
-      [LEDGER_FILE]: emptyLedger({
-        candidates: [CANDIDATE],
-        accepted: [DECISION],
-        rejected: [{ ...REJECTED, id: "dec-2", candidate_slug: CANDIDATE.id, target: CANDIDATE.target }],
-      }),
-    });
-    const report = JSON.parse(run(dir, ["check", "--review", LEDGER_FILE, "--json"]).stdout);
-    assert.ok(report.errors.some((line) => /被重複決定/u.test(line)));
+  it("flags a hand-edited dangling decision, and a duplicate decision cannot be written at all", () => {
+    // 一個候選最多一個決定：decisions 的鍵就是它表態的候選，同一份物件裡寫不出第二筆。
+    const settling = decisionOf(DECISION, 1, CANDIDATE.id);
+    const dir = workspace({ [LEDGER_FILE]: emptyLedger({ candidates: [CANDIDATE], decisions: Object.fromEntries([settling]) }) });
+    const single = JSON.parse(run(dir, ["check", "--review", LEDGER_FILE, "--json"]).stdout);
+    assert.deepEqual(single.errors, [], "一筆決定認領一個候選是乾淨的帳本");
+    const second = decisionOf({ ...REJECTED, id: "dec-2", target: CANDIDATE.target }, 2, CANDIDATE.id);
+    const overwritten = JSON.parse(JSON.stringify(emptyLedger({ candidates: [CANDIDATE], decisions: Object.fromEntries([settling, second]) })));
+    assert.equal(Object.keys(overwritten.decisions).length, 1, "同一個候選的第二次決定寫不出第二個鍵");
+    assert.deepEqual(overwritten.decisions[CANDIDATE.id], second[1], "手改只能覆寫那一個鍵，不會多出重複決定");
 
-    writeFileSync(join(dir, LEDGER_FILE), JSON.stringify(emptyLedger({ accepted: [{ ...DECISION, candidate_slug: "ghost" }] }), null, 2));
+    // 一個指向不存在候選的決定：鍵既不是候選 slug，也不等於決定 id。
+    const danglingDecision = decisionOf(DECISION, 1, "ghost");
+    writeFileSync(join(dir, LEDGER_FILE), JSON.stringify(emptyLedger({ decisions: Object.fromEntries([danglingDecision]) }), null, 2));
     const dangling = JSON.parse(run(dir, ["check", "--review", LEDGER_FILE, "--json"]).stdout);
-    assert.ok(dangling.errors.some((line) => /candidate_slug 指不到/u.test(line)));
+    assert.ok(dangling.errors.some((line) => /decisions\[ghost\] 既不是候選 slug，鍵也不等於決定 id/u.test(line)), JSON.stringify(dangling.errors));
   });
 });
 
@@ -610,10 +702,14 @@ describe("review CLI: decide writes the decision for a candidate", () => {
     assert.equal(result.status, 0, result.stderr);
     const ledger = readFrom(dir, LEDGER_FILE);
     assert.equal(ledger.candidates.length, 1, "候選留在原處");
-    assert.equal(ledger.accepted[0].candidate_slug, CANDIDATE.id);
-    assert.equal(ledger.accepted[0].target, CANDIDATE.target);
-    assert.deepEqual(ledger.accepted[0].content, CANDIDATE.content);
-    assert.equal(typeof ledger.accepted[0].accepted_at, "string");
+    const stored = ledger.decisions[CANDIDATE.id];
+    assert.equal(stored.id, "dec-1");
+    assert.equal(stored.outcome, "accept");
+    assert.equal(stored.target, CANDIDATE.target);
+    assert.deepEqual(stored.content, CANDIDATE.content);
+    assert.equal(typeof stored.decided_at, "string");
+    assert.equal(stored.seq, 1);
+    assert.equal(listsOf(ledger).accepted[0].candidate_slug, CANDIDATE.id);
     assert.equal(run(dir, ["check", "--review", LEDGER_FILE]).status, 0);
   });
 
@@ -622,9 +718,10 @@ describe("review CLI: decide writes the decision for a candidate", () => {
     assert.equal(run(dir, decideArgs(["--decision", "reject"])).status, 2, "沒有理由就是參數錯誤");
     const rejected = run(dir, decideArgs(["--decision", "reject", "--reason", "與沉默法重複"]));
     assert.equal(rejected.status, 0, rejected.stderr);
-    const ledger = readFrom(dir, LEDGER_FILE);
-    assert.equal(ledger.rejected[0].reason, "與沉默法重複");
-    assert.deepEqual(ledger.rejected[0].content, CANDIDATE.content);
+    const stored = readFrom(dir, LEDGER_FILE).decisions[CANDIDATE.id];
+    assert.equal(stored.outcome, "reject");
+    assert.equal(stored.reason, "與沉默法重複");
+    assert.deepEqual(stored.content, CANDIDATE.content);
   });
 
   it("refuses an unknown candidate, a second decision and an accept with a reason", () => {
@@ -641,7 +738,7 @@ describe("review CLI: pool projects the accepted value per target", () => {
   const OTHER = { id: "heir-law", target: "world:w1#heirs", accepted_at: "2026-12-16T03:00:00Z", content: { statement: "繼承法。" } };
 
   it("groups by target and current is the last accepted", () => {
-    const dir = workspace({ [LEDGER_FILE]: emptyLedger({ candidates: [CANDIDATE], accepted: [ACCEPTED, SECOND, OTHER], rejected: [REJECTED] }) });
+    const dir = workspace({ [LEDGER_FILE]: emptyLedger({ candidates: [CANDIDATE], decisions: decisionMap(ACCEPTED, SECOND, OTHER, REJECTED) }) });
     const result = run(dir, ["pool", "--review", LEDGER_FILE, "--json"]);
     assert.equal(result.status, 0, result.stderr);
     const pool = JSON.parse(result.stdout).targets;
@@ -657,7 +754,7 @@ describe("review CLI: pool projects the accepted value per target", () => {
     const dir = workspace({
       [LEDGER_FILE]: emptyLedger({
         candidates: [CANDIDATE],
-        accepted: [{ ...ACCEPTED, candidate_slug: CANDIDATE.id }],
+        decisions: decisionMap({ ...ACCEPTED, candidate_slug: CANDIDATE.id }),
       }),
     });
     const section = JSON.parse(run(dir, ["pool", "--review", LEDGER_FILE, "--json"]).stdout).targets[CANDIDATE.target];
@@ -667,7 +764,7 @@ describe("review CLI: pool projects the accepted value per target", () => {
   });
 
   it("filters one target and prints the empty case", () => {
-    const dir = workspace({ [LEDGER_FILE]: emptyLedger({ accepted: [ACCEPTED, OTHER] }) });
+    const dir = workspace({ [LEDGER_FILE]: emptyLedger({ decisions: decisionMap(ACCEPTED, OTHER) }) });
     const one = JSON.parse(run(dir, ["pool", "--review", LEDGER_FILE, "--target", ACCEPTED.target, "--json"]).stdout).targets;
     assert.deepEqual(Object.keys(one), [ACCEPTED.target]);
     const none = JSON.parse(run(dir, ["pool", "--review", LEDGER_FILE, "--target", "world:ghost", "--json"]).stdout).targets;
@@ -686,7 +783,7 @@ describe("review CLI: project builds a document from the ledger", () => {
   it("projects the last entry per section and keeps base sections that have none", () => {
     const base = { schema_version: 1, kind: "world", id: "w1", sections: { logline: { text: "一句話" }, laws: [{ id: "old" }] } };
     const dir = workspace({
-      [LEDGER_FILE]: emptyLedger({ accepted: [LAW], candidates: [PENDING], rejected: [REJECTED_LAW] }),
+      [LEDGER_FILE]: emptyLedger({ candidates: [PENDING], decisions: decisionMap(LAW, REJECTED_LAW) }),
       "base.json": base,
     });
     const result = run(dir, ["project", "--review", LEDGER_FILE, "--base", "base.json", "--json"]);
@@ -701,14 +798,14 @@ describe("review CLI: project builds a document from the ledger", () => {
   });
 
   it("does not project a candidate that already has a decision", () => {
-    const dir = workspace({ [LEDGER_FILE]: emptyLedger({ candidates: [CANDIDATE], accepted: [{ ...ACCEPTED, candidate_slug: CANDIDATE.id }] }) });
+    const dir = workspace({ [LEDGER_FILE]: emptyLedger({ candidates: [CANDIDATE], decisions: decisionMap({ ...ACCEPTED, candidate_slug: CANDIDATE.id }) }) });
     const { document, source } = JSON.parse(run(dir, ["project", "--review", LEDGER_FILE, "--json"]).stdout);
     assert.deepEqual(source, { laws: "accepted" });
     assert.deepEqual(document.sections.laws, ACCEPTED.content);
   });
 
   it("--out writes the projected document", () => {
-    const dir = workspace({ [LEDGER_FILE]: emptyLedger({ accepted: [LAW] }) });
+    const dir = workspace({ [LEDGER_FILE]: emptyLedger({ decisions: decisionMap(LAW) }) });
     const result = run(dir, ["project", "--review", LEDGER_FILE, "--out", "world.json"]);
     assert.equal(result.status, 0, result.stderr);
     assert.deepEqual(readFrom(dir, "world.json").sections.laws, LAW.content);
@@ -723,7 +820,7 @@ describe("review CLI: volume summary and batch settle", () => {
   const REJ = { ...REJECTED, id: "rej-v2", volume: 2 };
 
   it("summary filters by the entry's own volume", () => {
-    const dir = workspace({ [LEDGER_FILE]: emptyLedger({ candidates: [V1, V1B, V2], accepted: [ACC], rejected: [REJ] }) });
+    const dir = workspace({ [LEDGER_FILE]: emptyLedger({ candidates: [V1, V1B, V2], decisions: decisionMap(ACC, REJ) }) });
     const all = JSON.parse(run(dir, ["summary", "--review", LEDGER_FILE, "--json"]).stdout);
     assert.deepEqual(all.totals, { pending: 2, accepted: 1, rejected: 1 });
     const one = JSON.parse(run(dir, ["summary", "--review", LEDGER_FILE, "--volume", "1", "--json"]).stdout);
@@ -742,7 +839,8 @@ describe("review CLI: volume summary and batch settle", () => {
     assert.deepEqual(output.ids, ["acc-law-v1", "acc-law-v1b"]);
     const ledger = readFrom(dir, LEDGER_FILE);
     assert.equal(ledger.candidates.length, 3, "候選不被搬走");
-    assert.equal(ledger.accepted.length, 2);
+    assert.deepEqual(Object.keys(ledger.decisions), ["law-v1", "law-v1b"], "每個被接受的候選一份決定");
+    assert.equal(listsOf(ledger).accepted.length, 2);
     assert.equal(run(dir, ["check", "--review", LEDGER_FILE]).status, 0);
     assert.equal(run(dir, ["settle", "--review", LEDGER_FILE, "--target", CANDIDATE.target, "--decision", "accept", "--volume", "1"]).status, 1, "這個卷沒有待決候選就拒絕");
   });
@@ -752,10 +850,11 @@ describe("review CLI: volume summary and batch settle", () => {
     assert.equal(run(dir, ["settle", "--review", LEDGER_FILE, "--target", CANDIDATE.target, "--decision", "reject"]).status, 2);
     const result = run(dir, ["settle", "--review", LEDGER_FILE, "--target", CANDIDATE.target, "--decision", "reject", "--reason", "與既有法重複"]);
     assert.equal(result.status, 0, result.stderr);
-    const ledger = readFrom(dir, LEDGER_FILE);
-    assert.equal(ledger.rejected[0].reason, "與既有法重複");
-    assert.equal(ledger.rejected[0].candidate_slug, "law-v2");
-    assert.equal(ledger.rejected[0].volume, 2);
+    const stored = readFrom(dir, LEDGER_FILE).decisions[V2.id];
+    assert.equal(stored.outcome, "reject");
+    assert.equal(stored.reason, "與既有法重複");
+    assert.equal(stored.volume, 2);
+    assert.deepEqual(listsOf(readFrom(dir, LEDGER_FILE)).rejected[0].candidate_slug, "law-v2");
   });
 });
 
@@ -783,12 +882,17 @@ describe("review CLI: seed a ledger from an existing document", () => {
     assert.equal(output.counts.accepted, 3);
 
     const ledger = readFrom(dir, ledgerRel);
-    assert.deepEqual(ledger.accepted.map((entry) => entry.target), [
-      "tracking-character:" + BASE.id + "#identity",
-      "tracking-character:" + BASE.id + "#state",
-      "tracking-character:" + BASE.id + "#notes",
-    ]);
-    assert.equal(ledger.accepted.some((entry) => /review_id/u.test(entry.target)), false, "review_id 不是內容");
+    // 基準線是一份份作者直寫的決定：沒有候選，所以鍵就是決定自己的 id。
+    assert.deepEqual(Object.keys(ledger.decisions), ["base-1", "base-2", "base-3"]);
+    assert.deepEqual(
+      listsOf(ledger).accepted.map((entry) => entry.target),
+      [
+        "tracking-character:" + BASE.id + "#identity",
+        "tracking-character:" + BASE.id + "#state",
+        "tracking-character:" + BASE.id + "#notes",
+      ]
+    );
+    assert.equal(listsOf(ledger).accepted.some((entry) => /review_id/u.test(entry.target)), false, "review_id 不是內容");
 
     const { review_id, ...sections } = BASE.sections;
     const projected = JSON.parse(run(dir, ["project", "--review", ledgerRel, "--json"]).stdout);

@@ -201,7 +201,8 @@
       "Timestamp",
       "ReverseSettings.Entry",
       "ReverseSettings.Draft",
-      "Review"
+      "Review",
+      "Review.Decision"
     ]
   }
 }

@@ -19,7 +19,8 @@ import { trackingInitDocument } from "./helpers/book-fixtures.mjs";
  *   - 冪等：同一 transaction id 已提過就整筆拒絕，一個帳本都不動。
  *   - volume 不帶：主帳只有卷名與卷首章，算不出卷號，猜一個會讓卷末摘要錯。
  * 最後一段要證明的是这条路不會改變結果：settle 接受全部片段、join 回交易、apply
- * 之後，tracking/ 的每一位元組都跟直接 commit 一模一樣。
+ * 之後，tracking/ 的每一位元組都跟直接 commit 一模一樣。settle 的表態只存一份：
+ * 它寫進帳本的 `decisions`，鍵是那個候選 slug，`accepted` 只是讀取視圖。
  */
 
 const require = createRequire(import.meta.url);
@@ -28,6 +29,7 @@ const trackingCommit = require(resolve("packages/knowledge/oh-story/skills/story
 const trackingTransaction = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking-transaction.js"));
 const jsonSchema = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/json-schema.js"));
 const { mintXTag } = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/x-tag.js"));
+const { listsOf, decisionsOf } = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/review-ledger.js"));
 const REVIEW_JS = resolve("packages/knowledge/oh-story/skills/story-proposal/scripts/review.js");
 const TRACKING_COMMIT_JS = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js");
 
@@ -146,6 +148,7 @@ describe("tracking propose: a transaction becomes Review candidates", () => {
       assert.equal(ledger.id, entity.name);
       assert.equal(ledger.subject, subject);
       assert.deepEqual(ledger.candidates.length, 1);
+      assert.deepEqual(decisionsOf(ledger), {}, "propose 只提候選，不替作者做決定");
       const entry = ledger.candidates[0];
       assert.equal(entry.id, `1-r0-${entity.part}-${entity.name}`);
       assert.equal(entry.target, subject);
@@ -249,12 +252,18 @@ describe("tracking propose: a transaction becomes Review candidates", () => {
       }
 
       // 被接受的片段 ＋ propose 印出的 header ＝ apply 的輸入。
+      // 決定落在 decisions，鍵就是那個候選 slug；accepted 只是它的讀取視圖。
       const accepted = ENTITIES.map((entity) => {
         const ledger = readJson(ledgerFileOf(book, entity.part, entity.name));
-        assert.equal(ledger.accepted.length, 1);
+        const candidateId = `1-r0-${entity.part}-${entity.name}`;
+        const stored = decisionsOf(ledger)[candidateId];
+        assert.equal(Object.keys(decisionsOf(ledger)).length, 1, "一個候選一份決定");
+        assert.ok(stored, `decisions 要以候選 slug「${candidateId}」為鍵記錄決定`);
+        assert.equal(stored.outcome, "accept");
         assert.equal(ledger.candidates.length, 1);
-        const [decision] = ledger.accepted;
-        assert.equal(decision.candidate_slug, `1-r0-${entity.part}-${entity.name}`);
+        const [decision] = listsOf(ledger).accepted;
+        assert.ok(decision, "接受的決定要投影進 accepted 視圖");
+        assert.equal(decision.candidate_slug, candidateId);
         return {
           transaction_id: decision.content.transaction_id,
           part: decision.content.part,

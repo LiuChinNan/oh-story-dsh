@@ -52,7 +52,7 @@ describe("demo fixture: the trimmed antqueen book", () => {
     assert.equal(profile.sections.review_id, "review:" + ledger.id);
     assert.equal(ledger.subject, "character:" + profile.id);
     assert.deepEqual(validateIn(refs["oh-story/module/review/v1"], reviewDocument(), ledger), []);
-    assert.ok(ledger.rejected.length > 0, "the ledger keeps a rejected decision with its reason");
+    assert.ok(Object.values(ledger.decisions).some((entry) => entry.outcome === "reject"), "the ledger keeps a rejected decision with its reason");
   });
 
   it("projects a Snapshot with the embedded ledger and an Effects-typed history entry", () => {
@@ -76,8 +76,7 @@ describe("demo fixture: the trimmed antqueen book", () => {
     assert.ok(review, "the ledger is embedded as a typed entry");
     assert.deepEqual(review.value, {
       candidates: ledger.candidates,
-      accepted: ledger.accepted,
-      rejected: ledger.rejected,
+      decisions: ledger.decisions,
     });
   });
 });

@@ -49,7 +49,7 @@
     },
     "Review.Document": {
       "type": "object",
-      "description": "獨立審核主帳：一個帳本一個檔案，放在 .story/reviews/<kind>/<id>.json。文件只追加，不覆寫已接受的條目；設定文件以 review_id 指向它，Snapshot 在卷邊界把片段內嵌成唯讀副本。",
+      "description": "獨立審核主帳：一個帳本一個檔案，放在 .story/reviews/<kind>/<id>.json。文件只追加，不覆寫已定的條目；設定文件以 review_id 指向它，Snapshot 在卷邊界把片段內嵌成唯讀副本。",
       "allOf": [
         {
           "$ref": "oh-story/module/review/v1#/$defs/Review"
@@ -62,8 +62,7 @@
         "subject",
         "raw_inputs",
         "candidates",
-        "accepted",
-        "rejected"
+        "decisions"
       ],
       "properties": {
         "raw_inputs": {
@@ -161,7 +160,7 @@
         "accepted_at",
         "content"
       ],
-      "description": "已接受的候選：id 與 target 認出它是哪一筆，accepted_at 記下作者點頭的時刻，content 留下定格後的內容本體。這一筆只追加；要改或撤回是作者的動作，工具不做。",
+      "description": "已接受的候選的讀取視圖：由 decisions 裡 outcome 為 accept 的條目投影而來，不另外落盤。id 與 target 認出它是哪一筆，accepted_at 記下作者點頭的時刻，content 留下定格後的內容本體。",
       "properties": {
         "id": {
           "$ref": "oh-story/core/v1#/$defs/Slug",
@@ -199,7 +198,7 @@
         "reason",
         "content"
       ],
-      "description": "已否決的候選：留原文與理由，是下次生成的輸入，不是垃圾桶。已接受過的條目要否決，是作者改那份 accepted 的決定，不是在這裡補一筆。",
+      "description": "已否決的候選的讀取視圖：由 decisions 裡 outcome 為 reject 的條目投影而來，不另外落盤。留原文與理由，是下次生成的輸入，不是垃圾桶。已接受過的條目要否決，是作者改那一筆決定的動作，不是在這裡補一筆。",
       "properties": {
         "id": {
           "$ref": "oh-story/core/v1#/$defs/Slug",
@@ -231,6 +230,81 @@
           "description": "被否決的內容本體，照原樣留著；不留原文，就等於忘記這次為什麼不要。"
         }
       }
+    },
+    "Review.Decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "一個決定：候選被接受或否決的定格。它由 decisions 的鍵認出對象（鍵是候選 slug；沒有候選的作者直寫決定用自己的 id 當鍵），值本身保 content 與 target 的快照，所以候選或文件之後再改也動不到這個決定。",
+      "required": [
+        "id",
+        "outcome",
+        "decided_at",
+        "target",
+        "content",
+        "seq"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "決定的穩定 id，與候選、原話共用同一個 id 空間。"
+        },
+        "outcome": {
+          "enum": [
+            "accept",
+            "reject"
+          ],
+          "description": "作者的決定：接受或否決。"
+        },
+        "decided_at": {
+          "$ref": "oh-story/module/review/v1#/$defs/Timestamp",
+          "description": "作者表態的時刻。"
+        },
+        "target": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "這個決定改變或檢查的對象，寫成邏輯身分。"
+        },
+        "content": {
+          "description": "決定所定格的內容本體；形狀由 target 的段落 schema 決定。"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "否決的理由；下一次生成前要先讀它。接受沒有理由。"
+        },
+        "volume": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "這一筆屬於第幾卷；卷末摘要與批次決定按它過濾。"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "決定的先後序號，在同一本帳本內唯一且遞增；投影按它排序，不依 JSON 物件的鍵序。"
+        }
+      },
+      "oneOf": [
+        {
+          "additionalProperties": true,
+          "properties": {
+            "outcome": {
+              "const": "accept",
+              "description": "接受：沒有理由欄。"
+            }
+          }
+        },
+        {
+          "additionalProperties": true,
+          "required": [
+            "reason"
+          ],
+          "properties": {
+            "outcome": {
+              "const": "reject",
+              "description": "否決：必須留下理由，下一次生成前要讀它。"
+            }
+          }
+        }
+      ]
     },
     "ReverseSettings.Entry": {
       "type": "object",
@@ -318,11 +392,10 @@
     "Review": {
       "x-fragment": true,
       "type": "object",
-      "description": "候選／接受／否決三段帳本片段。三份清單共用一個 id 空間，只追加不改寫；已接受的內容只有作者能改或撤回，AI 要新增只能追加新的條目。它嵌在 Review.Document 裡，也在 Snapshot 裡當唯讀副本。",
+      "description": "候選與決定兩段帳本片段。候選是 AI 的提案，決定是作者的表態；兩者共用一個 id 空間，只追加不改寫。accepted 與 rejected 不是儲存，而是 decisions 的視圖。它嵌在 Review.Document 裡，也在 Snapshot 裡當唯讀副本。",
       "required": [
         "candidates",
-        "accepted",
-        "rejected"
+        "decisions"
       ],
       "properties": {
         "candidates": {
@@ -332,24 +405,17 @@
           },
           "description": "等作者表態的候選；內容本體在 content，候選檔只是它的檔案形式，套用前不動目標。"
         },
-        "accepted": {
-          "type": "array",
-          "items": {
-            "$ref": "oh-story/module/review/v1#/$defs/Candidate.Accepted"
-          },
-          "description": "已接受的條目，連內容本體與接受時刻；對 AI 是唯讀，只能追加新的。"
-        },
-        "rejected": {
-          "type": "array",
-          "items": {
-            "$ref": "oh-story/module/review/v1#/$defs/Candidate.Rejected"
-          },
-          "description": "已否決的條目，連原文與理由；生成前先讀它，同一個壞點子不提第二次。"
+        "decisions": {
+          "type": "object",
+          "description": "決定映射：鍵是這個決定所依據的候選 slug（沒有候選的作者直寫決定用自己的 id），值是 Decision。鍵在同一份物件裡必然唯一，所以一個候選不可能有兩個決定；accepted、rejected 與 accepted pool 都從這裡投影。",
+          "additionalProperties": {
+            "$ref": "oh-story/module/review/v1#/$defs/Review.Decision"
+          }
         }
       }
     }
   },
   "x-naming-allow": {
-    "L004": "範圍：只用於 $defs.Candidate、$defs.Candidate.Accepted 與 $defs.Candidate.Rejected 的 content 三欄。理由：那三欄留的是候選或已定格的內容本體，形狀由該文件自己的段落 schema 決定，這裡沒有可命名的型別，命名成 body 或 document 都會跟既有段落欄位相撞。退出條件：若契約改成按段落寫入（逐段具名），或能找到不與既有欄位衝突的具名寫法，就移除這條允許。"
+    "L004": "範圍：只用於 $defs.Candidate、$defs.Candidate.Accepted、$defs.Candidate.Rejected 與 $defs.Review.Decision 的 content 四欄。理由：那四欄留的是候選、視圖或決定的內容本體，形狀由該文件自己的段落 schema 決定，這裡沒有可命名的型別，命名成 body 或 document 都會跟既有段落欄位相撞。退出條件：若契約改成按段落寫入（逐段具名），或能找到不與既有欄位衝突的具名寫法，就移除這條允許。"
   }
 }

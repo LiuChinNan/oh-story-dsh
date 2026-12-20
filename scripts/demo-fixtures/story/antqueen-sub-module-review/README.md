@@ -16,9 +16,9 @@
 ## 二、由 repo 工具產生（derived）
 
 - 兩本帳本的每一条條目都是經 `story-proposal/scripts/review.js` 的
-  `appendReview` 追加落盤的：條目先過 `$defs.RawInput`／`Candidate`／
-  `Candidate.Accepted`／`Candidate.Rejected`，整本再過 `$defs.Review.Document`，
-  不合格就不會寫檔（只追加、拒寫不動檔）。
+  `appendReview` 追加落盤的：原話與候選先過 `$defs.RawInput`／`Candidate`，
+  決定寫進 `decisions`（值是 `$defs.Review.Decision`），整本再過
+  `$defs.Review.Document`，不合格就不會寫檔（只追加、拒寫不動檔）。
 - 被否決的禁令四草稿的 law id 是 `mintXTag("world.laws.id",
   "c04e7553fa9deee7:law-4-draft")` = `92d7e354070ae98e` 配發的，不是手寫 hex；
   已接受與已否決條目裡的三條禁令與現行 logline 逐字取自設定檔。

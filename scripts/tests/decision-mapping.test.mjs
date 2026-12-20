@@ -116,10 +116,13 @@ describe("review CLI publishes the list", () => {
     try {
       const file = join(dir, ".story", "reviews", "world.json");
       mkdirSync(dirname(file), { recursive: true });
+      // 落盤只有一份決定：accepted／rejected 由 decisions 投影，所以檔案裡沒有那兩個欄位。
       writeFileSync(file, JSON.stringify({
         schema_version: 1, kind: "review", id: "world", subject: "world:w1", raw_inputs: [],
-        candidates: [], accepted: [],
-        rejected: [{ id: "mute-trade", target: "world:w1#laws", rejected_at: "2026-12-16T02:00:00Z", reason: "與現行的沉默法重複", content: "一切以硬幣計價。" }],
+        candidates: [],
+        decisions: {
+          "mute-trade": { id: "mute-trade", outcome: "reject", decided_at: "2026-12-16T02:00:00Z", target: "world:w1#laws", content: "一切以硬幣計價。", reason: "與現行的沉默法重複", seq: 1 },
+        },
       }, null, 2) + "\n");
       const result = spawnSync(process.execPath, [REVIEW_CLI, "list", "--review", ".story/reviews/world.json", "--json"], { cwd: dir, encoding: "utf8" });
       assert.equal(result.status, 0, result.stderr);

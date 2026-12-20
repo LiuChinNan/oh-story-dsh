@@ -60,6 +60,7 @@ const layoutLib = require('./layout.js');
 const simCore = require('./sim-core.js');
 const triggerLog = require('./trigger_log.js');
 const trackingCommit = require('./tracking_commit.js');
+const { listsOf } = require('./review-ledger.js');
 
 const CORE = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'core.schema.json'), 'utf8')
@@ -673,7 +674,8 @@ function reviewFragmentOf(state, options) {
   const review = refs['oh-story/module/review/v1']
   const found = validate(review.$defs['Review.Document'], ledger, review, '$', refs)
   if (found.length > 0) throw new Error('review 帳本 ' + file + ' 不符合 Review.Document：' + found.join('；'))
-  return { candidates: ledger.candidates, accepted: ledger.accepted, rejected: ledger.rejected }
+  const lists = listsOf(ledger)
+  return { candidates: lists.candidates, decisions: ledger.decisions ?? {} }
 }
 
 function usageFailure(problems) {

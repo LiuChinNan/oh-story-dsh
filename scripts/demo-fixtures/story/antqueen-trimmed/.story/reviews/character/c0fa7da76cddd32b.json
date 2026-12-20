@@ -5,16 +5,17 @@
   "subject": "character:d14a0345d6a41c15",
   "raw_inputs": [],
   "candidates": [],
-  "accepted": [],
-  "rejected": [
-    {
+  "decisions": {
+    "cut-corridor-pickup": {
       "id": "cut-corridor-pickup",
+      "outcome": "reject",
+      "decided_at": "2026-12-17T00:00:00Z",
       "target": "outline.chapter:8",
-      "rejected_at": "2026-12-17T00:00:00Z",
-      "reason": "走廊撿紙袋的節拍與前一章重複",
       "content": {
         "summary": "実咲退回內衣，他追到走廊，紙袋掉地，兩個人蹲下去撿"
-      }
+      },
+      "reason": "走廊撿紙袋的節拍與前一章重複",
+      "seq": 1
     }
-  ]
+  }
 }

@@ -60,6 +60,18 @@ function ledgerOf(document) {
     const { reason, ...content } = entry;
     return content;
   };
+  const decisions = {};
+  let seq = 1;
+  document.accepted_items.forEach((entry, index) => {
+    const entryId = "acc-" + index;
+    decisions[entryId] = { id: entryId, outcome: "accept", decided_at: at, target, content: phase(entry), seq };
+    seq += 1;
+  });
+  document.rejected_items.forEach((entry, index) => {
+    const entryId = "rej-" + index;
+    decisions[entryId] = { id: entryId, outcome: "reject", decided_at: at, target, content: phase(entry), reason: entry.reason ?? "不要", seq };
+    seq += 1;
+  });
   return {
     schema_version: 1,
     kind: "review",
@@ -69,12 +81,7 @@ function ledgerOf(document) {
     candidates: document.current_proposal.map((entry, index) => ({
       id: "cand-" + index, target, created_at: at, source: null, content: phase(entry),
     })),
-    accepted: document.accepted_items.map((entry, index) => ({
-      id: "acc-" + index, target, accepted_at: at, content: phase(entry),
-    })),
-    rejected: document.rejected_items.map((entry, index) => ({
-      id: "rej-" + index, target, rejected_at: at, reason: entry.reason ?? "不要", content: phase(entry),
-    })),
+    decisions,
   };
 }
 
@@ -155,13 +162,16 @@ describe("settings-compile compile", () => {
     });
     const ledgerFile = join(book, ".story/reviews", "concept", document.review_id.slice("review:".length) + ".json");
     const ledger = JSON.parse(readFileSync(ledgerFile, "utf8"));
-    ledger.accepted.push({
+    const candidate = ledger.candidates[0];
+    const seq = Math.max(0, ...Object.values(ledger.decisions).map((entry) => entry.seq)) + 1;
+    ledger.decisions[candidate.id] = {
       id: "acc-9",
-      target: ledger.subject,
-      accepted_at: "2026-12-20T00:00:00Z",
-      candidate_slug: ledger.candidates[0].id,
-      content: ledger.candidates[0].content,
-    });
+      outcome: "accept",
+      decided_at: "2026-12-20T00:00:00Z",
+      target: candidate.target,
+      content: candidate.content,
+      seq,
+    };
     writeFileSync(ledgerFile, JSON.stringify(ledger, null, 2) + "\n");
 
     const result = compile.compile(book);

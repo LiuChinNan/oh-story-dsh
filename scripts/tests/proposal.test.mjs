@@ -382,12 +382,13 @@ describe("accept", () => {
     assert.match(characterDoc.sections.review_id, /^review:[0-9a-f]{16}$/u);
     const characterLedger = JSON.parse(readFileSync(join(book, ".story/reviews/character/" + characterDoc.sections.review_id.slice("review:".length) + ".json"), "utf8"));
     assert.equal(characterLedger.subject, "character:林晚");
-    assert.deepEqual(characterLedger.accepted.map((entry) => entry.target), ["character:林晚#psyche"]);
-    assert.deepEqual(characterLedger.accepted[0].content, { summary: "新設定" });
+    const characterAccepted = Object.values(characterLedger.decisions).filter((entry) => entry.outcome === "accept");
+    assert.deepEqual(characterAccepted.map((entry) => entry.target), ["character:林晚#psyche"]);
+    assert.deepEqual(characterAccepted[0].content, { summary: "新設定" });
 
     assert.match(materializedWorld.sections.review_id, /^review:[0-9a-f]{16}$/u);
     const worldLedger = JSON.parse(readFileSync(join(book, ".story/reviews/world/" + materializedWorld.sections.review_id.slice("review:".length) + ".json"), "utf8"));
-    assert.deepEqual(worldLedger.accepted.map((entry) => entry.target), ["world:" + materializedWorld.id + "#laws"]);
+    assert.deepEqual(Object.values(worldLedger.decisions).filter((entry) => entry.outcome === "accept").map((entry) => entry.target), ["world:" + materializedWorld.id + "#laws"]);
     assert.equal(proposals.showProposal(book, record.id).location, "accepted");
     assert.ok(existsSync(join(book, ".story/work/proposal-backup")));
   }));

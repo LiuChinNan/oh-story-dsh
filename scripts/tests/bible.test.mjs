@@ -404,7 +404,7 @@ describe("review ledger", () => {
     assert.equal(ledger.kind, "review");
     assert.equal(ledger.id, expectedLedgerId);
     assert.equal(ledger.subject, "character:" + document.id);
-    assert.deepEqual([ledger.raw_inputs, ledger.candidates, ledger.accepted, ledger.rejected], [[], [], [], []]);
+    assert.deepEqual([ledger.raw_inputs, ledger.candidates, ledger.decisions], [[], [], {}]);
     assert.ok(!bible.checkBible(book).some((finding) => finding.rule.startsWith("review-")));
   }));
 

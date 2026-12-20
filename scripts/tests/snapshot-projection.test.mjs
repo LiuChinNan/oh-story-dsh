@@ -23,9 +23,10 @@ const core = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared
 const snapshotSchema = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/snapshot.schema.json"), "utf8"));
 const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
 
+const reviewFragment = refs["oh-story/module/review/v1"].$defs.Review;
 const validateSnapshot = (document) => jsonSchema.validate(snapshotSchema, document, snapshotSchema, "$", refs);
 const validateState = (document) => jsonSchema.validate(core.$defs["Character.State"], document, core, "$", refs);
-const validateReview = (value) => jsonSchema.validate(core.$defs.Review, value, core, "$", refs);
+const validateReview = (value) => jsonSchema.validate(reviewFragment, value, refs["oh-story/module/review/v1"], "$", refs);
 const entriesOf = (document, className) => document.state.filter((item) => item.class_name === className);
 const classNames = (document) => document.state.map((item) => item.class_name);
 
@@ -66,14 +67,26 @@ const fullState = () => ({
   secrets: ["她從未簽下那份調令", "錄音檔其實是她拍的"],
 });
 
-/** 一份合法的 Review 片段；內容是什麼不重要，重要的是原樣內嵌、不增不減。 */
+/**
+ * 一份合法的 Review 片段；內容是什麼不重要，重要的是原樣內嵌、不增不減。
+ * 落盤只有一份決定映射：accepted／rejected 是 decisions 的視圖，不是欄位。
+ */
 const REVIEW = {
   candidates: [{ id: "c1", target: "character:gu-he", created_at: "2026-12-17", source: null, content: { note: "候選" } }],
-  accepted: [{ id: "a1", target: "character:gu-he", accepted_at: "2026-12-17", content: { note: "接受" } }],
-  rejected: [{ id: "r1", target: "character:gu-he", rejected_at: "2026-12-17", reason: "不要", content: { note: "否決" } }],
+  decisions: {
+    a1: { id: "a1", outcome: "accept", decided_at: "2026-12-17", target: "character:gu-he", content: { note: "接受" }, seq: 1 },
+    r1: { id: "r1", outcome: "reject", decided_at: "2026-12-17", target: "character:gu-he", content: { note: "否決" }, reason: "不要", seq: 2 },
+  },
 };
 
 const stateWithReview = () => ({ ...minimalState(), through_chapter: 4, review_id: "review:gu-he" });
+/** 一份以 REVIEW 落盤內容建成的 Review.Document 主帳。 */
+const ledgerOfReviewFragment = (id) => ({ schema_version: 1, kind: "review", id, subject: "character:gu-he", raw_inputs: [], ...REVIEW });
+/**
+ * CLI 讀到帳本後內嵌的是那份片段的儲存形狀（candidates 與 decisions 兩段），
+ * 不是 accepted／rejected 清單：那兩份只是 decisions 的讀取視圖，不落盤。
+ */
+const embeddedFragment = () => ({ candidates: REVIEW.candidates, decisions: REVIEW.decisions });
 
 const workdirs = [];
 function workspace(files = {}) {
@@ -248,21 +261,25 @@ describe("snapshot projection: the review ledger is embedded", () => {
   it("CLI reads .story/reviews/character/<id>.json when the state has review_id", () => {
     const dir = workspace({
       "gu-he.json": stateWithReview(),
-      ".story/reviews/character/gu-he.json": { schema_version: 1, kind: "review", id: "gu-he", subject: "character:gu-he", raw_inputs: [], ...REVIEW },
+      ".story/reviews/character/gu-he.json": ledgerOfReviewFragment("gu-he"),
     });
     const result = run(dir, ["project", "--file", "gu-he.json", "--volume", "1", "--chapter", "4", "--json"]);
     assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual(entriesOf(JSON.parse(result.stdout), "Review")[0].value, REVIEW);
+    const embedded = entriesOf(JSON.parse(result.stdout), "Review")[0].value;
+    assert.deepEqual(embedded, embeddedFragment(), "內嵌的是帳本的兩段儲存內容，不增不減");
+    assert.deepEqual(validateReview(embedded), []);
   });
 
   it("CLI --review overrides the path derived from review_id", () => {
     const dir = workspace({
       "gu-he.json": stateWithReview(),
-      "other.json": { schema_version: 1, kind: "review", id: "other", subject: "character:gu-he", raw_inputs: [], ...REVIEW },
+      "other.json": ledgerOfReviewFragment("other"),
     });
     const result = run(dir, ["project", "--file", "gu-he.json", "--volume", "1", "--chapter", "4", "--review", "other.json", "--json"]);
     assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual(entriesOf(JSON.parse(result.stdout), "Review")[0].value, REVIEW);
+    const embedded = entriesOf(JSON.parse(result.stdout), "Review")[0].value;
+    assert.deepEqual(embedded, embeddedFragment());
+    assert.deepEqual(validateReview(embedded), []);
   });
 
   it("CLI fails when review_id points to a missing ledger", () => {

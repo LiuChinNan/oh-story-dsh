@@ -416,7 +416,7 @@ ael.Invariant("review_memory_single_appender") {
     category = "consistency"
     scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
     title = "Review ledgers have one appender"
-    statement = "The four Review lists, their one-id-space rule and their schema checks are implemented once in shared/scripts/review-ledger.js; the review CLI and tracking propose call it and keep no second copy of that logic."
+    statement = "Review decisions are stored once as a slug-keyed map; the accepted and rejected views, their one-id-space rule and their schema checks are implemented once in shared/scripts/review-ledger.js; the review CLI and tracking propose call it and keep no second copy of that logic."
     description = "Bound to appendReview in shared/scripts/review-ledger.js and verified by scripts/tests/review-contract.test.mjs and scripts/tests/tracking-propose.test.mjs."
 }
 

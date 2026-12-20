@@ -51,6 +51,7 @@ const jsonSchema = require('./json-schema.js');
 const layoutLib = require('./layout.js');
 const { evaluateGrantCondition, grantConditionFields } = require('./grant-condition.js');
 const { isXTagId } = require('./x-tag.js');
+const { listsOf } = require('./review-ledger.js');
 
 const CATEGORIES = ['world', 'character', 'fiction', 'asset'];
 const CONCEPT_DIR = 'concept';
@@ -250,20 +251,20 @@ function readConceptReview(book, concept, file) {
 
 /** Project the Review ledger into the three phase groups compile understands. */
 function phasesFromReview(ledger, file) {
+  const lists = listsOf(ledger);
   const groups = { accepted: 'accepted', candidate: 'candidates', rejected: 'rejected' };
   // A candidate that already has a decision is history, not a pending proposal: it
   // must not compile again as a candidate when its accepted copy is also present.
   const decided = new Set();
   for (const list of ['accepted', 'rejected']) {
-    for (const entry of Array.isArray(ledger[list]) ? ledger[list] : []) {
+    for (const entry of lists[list]) {
       if (entry !== null && typeof entry === 'object' && typeof entry.candidate_slug === 'string') decided.add(entry.candidate_slug);
     }
   }
   const phases = {};
   const seen = new Map();
   for (const [key, list] of Object.entries(groups)) {
-    const entries = ledger[list];
-    if (!Array.isArray(entries)) throw new SettingsCompileError(file + ' 的 Review 帳本缺少 ' + list + ' 陣列');
+    const entries = lists[list];
     phases[key] = entries
       .map((entry, index) => {
         const label = file + ' review.' + list + '[' + index + ']';

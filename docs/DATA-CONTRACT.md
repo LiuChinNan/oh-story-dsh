@@ -116,7 +116,7 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 
 審核帳本（`Review.Document`）是獨立主帳，存在 `.story/reviews/<kind>/<id>.json`。設定文件以 `review_id: review:<id>` 指向它，不內嵌整本帳。`Snapshot` 在卷邊界把帳本片段內嵌成一條 `Review` 唯讀副本；副本不是寫入權威，寫入仍只發生在主帳。
 
-審核帳本是一個獨立的 `Review.Document`：`raw_inputs`、`candidates`、`accepted`、`rejected`。`raw_inputs` 存作者原話（逐字、只追加），候選以 `from_raw_input_ids` 指回它；同一個 id 不得跨四份清單重複。AI 的唯一寫入點是 `review.js append`，`accepted` 只有作者能編輯或撤回。設定文件只存 `review_id`，不內嵌整本帳。四份清單的結構、id 唯一規則與整帳驗證只實作一次，在 `shared/scripts/review-ledger.js`；`review.js` 與 `tracking_commit propose` 都是它的呼叫端，不各自帶一套。
+審核帳本是一個獨立的 `Review.Document`：`raw_inputs`、`candidates`、`decisions`。`raw_inputs` 存作者原話（逐字、只追加），候選以 `from_raw_input_ids` 指回它。`decisions` 是以候選 slug 為鍵的映射，值是 `Decision`：`outcome`（accept／reject）、`decided_at`、`target`、`content` 快照、`seq`，否決另有 `reason`。一個候選最多一個決定，是因為鍵在映射裡必然唯一，不是因為有人記得跑檢查；`accepted` 與 `rejected` 是 `decisions` 的視圖，不落盤，`accepted_pool` 再從視圖投影。AI 的唯一寫入點是 `review.js append`／`decide`，已接受的內容只有作者能編輯或撤回。設定文件只存 `review_id`，不內嵌整本帳。條目結構、id 唯一規則與整帳驗證只實作一次，在 `shared/scripts/review-ledger.js`；`review.js` 與 `tracking_commit propose` 都是它的呼叫端，不各自帶一套。
 
 tracking 也走同一條路：`tracking_commit propose` 把一筆章節交易拆成「一個 chapter header ＋ 每實體一個片段」，header 不進 Review（由指令輸出交回呼叫端，留給 `apply` 重建共用封套），每個實體片段成為那個實體自己帳本裡的一筆候選。這類帳本的 kind 是 `tracking-character`、`tracking-faction`、`tracking-world`，subject 是 `tracking-<part>:<x-tag>`，檔名就是快照鍵那個 x-tag（交易裡的快照鍵已經是 x-tag，不再解析顯示名）。transaction id 未指定時是 `<chapter>-r<state_revision>`，指定時由呼叫端給；候選 id 是 `<transaction_id>-<part>-<x-tag>`，三段都是 Slug。候選的 `content` 是 `{transaction_id, part, name, snapshot}`；`volume` 只在書面能算出卷號時才帶，算不出就省略，不猜（主帳只有卷名與卷首章）。同一 transaction id 重複提會被整筆拒絕，任何帳本都不動。作者逐個 accept／reject 後，`apply` 把被接受的片段加 header 重組交易並提交主帳；`propose` 本身不寫 tracking 的任何檔案。
 

@@ -103,7 +103,7 @@ function mergeDocumentThroughReview(root, resolved, item, recordId, at) {
       throw new ProposalError('review 帳本不是合法 JSON：' + layout.rel(ledgerFile) + '（' + error.message + '）');
     }
   } else {
-    ledger = { schema_version: 1, kind: 'review', id: ledgerId, subject, raw_inputs: [], candidates: [], accepted: [], rejected: [] };
+    ledger = { schema_version: 1, kind: 'review', id: ledgerId, subject, raw_inputs: [], candidates: [], decisions: {} };
   }
   if (ledger.id !== ledgerId || ledger.subject !== subject) {
     throw new ProposalError('review 帳本與文件不符：' + layout.rel(ledgerFile)

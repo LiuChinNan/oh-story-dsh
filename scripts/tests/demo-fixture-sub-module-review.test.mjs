@@ -9,9 +9,12 @@ import { after, describe, it } from "node:test";
  * The review module on a complete small book: the two Review ledgers linked by
  * sections.review_id are filled into a real history — author raw inputs,
  * candidates with from_raw_input_ids provenance, an author-written baseline
- * accepted entry, a decide-shaped accepted with candidate_slug, a rejected
- * entry that keeps the原文 with a reason, and volume fields the digest filters
- * on. Every assertion binds to `oh-story/module/review/v1`, and the real CLI
+ * decision (no candidate), a decide-shaped accept that settles a candidate, and a
+ * reject that keeps the 原文 with a reason. Only the decisions are stored:
+ * `decisions` is a map keyed by the candidate slug it settles, and accepted／
+ * rejected are the views `listsOf` projects from it in `seq` order. The volume
+ * fields are what the digest filters on. Every assertion binds to
+ * `oh-story/module/review/v1`, and the real CLI
  * (review.js check／decide／project／pool／context／summary) is what answers;
  * the write path and both negatives run only in a temp copy, and a refused
  * write must leave the ledger byte-identical.
@@ -21,6 +24,7 @@ import { assertBaseBook, readJson, refs, schemas, validate } from "./helpers/sub
 const require = createRequire(import.meta.url);
 const { spawnSync } = require("node:child_process");
 const { mintXTag } = require(resolve("packages/knowledge/oh-story/shared/scripts/x-tag.js"));
+const { listsOf, decisionEntries } = require(resolve("packages/knowledge/oh-story/shared/scripts/review-ledger.js"));
 
 const BOOK = resolve("scripts/demo-fixtures/story/蟻后的前夜");
 const FIXTURE = resolve("scripts/demo-fixtures/story/antqueen-sub-module-review");
@@ -75,19 +79,47 @@ describe("review fixture: real ledgers the tool itself checks, decides, projects
     ]) {
       assert.deepEqual(validate(schemas.review, ledger), [], `${ledgerFile} 必須是 Review.Document`);
       assert.equal(ledger.subject, subject, "subject 必須等於設定檔的 <kind>:<id>");
+      // 只有兩份清單會落盤：作者原話與候選。
       const seen = new Set();
-      for (const [list, def] of [
-        ["raw_inputs", "RawInput"],
-        ["candidates", "Candidate"],
-        ["accepted", "Candidate.Accepted"],
-        ["rejected", "Candidate.Rejected"],
-      ]) {
+      const once = (id) => {
+        assert.ok(!seen.has(id), `id 空間共用：${id} 只能出現一次`);
+        seen.add(id);
+      };
+      for (const [list, def] of [["raw_inputs", "RawInput"], ["candidates", "Candidate"]]) {
         for (const entry of ledger[list]) {
           assert.deepEqual(checkDef(def, entry), [], `${list}/${entry.id}`);
-          assert.ok(!seen.has(entry.id), `id 空間共用：${entry.id} 只能出現一次`);
-          seen.add(entry.id);
+          once(entry.id);
         }
       }
+      // 決定只存一份：decisions 的鍵是它認領的候選 slug，值照 $defs.Review.Decision 驗。
+      assert.equal(ledger.accepted, undefined, "accepted 不是落盤的欄位");
+      assert.equal(ledger.rejected, undefined, "rejected 不是落盤的欄位");
+      // 兩個視圖 $defs 仍然是讀取形狀：由 decisions 按 seq 投影，逐條照視圖 $defs 驗。
+      const views = listsOf(ledger);
+      const candidateIds = new Set(ledger.candidates.map((entry) => entry.id));
+      for (const [key, decision] of decisionEntries(ledger)) {
+        assert.deepEqual(checkDef("Review.Decision", decision), [], `decisions/${key}`);
+        once(decision.id);
+        const view = [...views.accepted, ...views.rejected].find((entry) => entry.id === decision.id);
+        assert.ok(view, `decisions/${key} 要投影出一個視圖條目`);
+        assert.equal(view.outcome === undefined, true, "視圖不帶 outcome：它按 accepted／rejected 分邊");
+        assert.equal(view.candidate_slug, candidateIds.has(key) ? key : undefined, `decisions/${key} 的視圖只能由鍵認出候選`);
+      }
+      // 決定順序由 seq 定義，不靠 JSON 鍵序；同一本帳本內 seq 唯一且遞增。
+      const seqs = decisionEntries(ledger).map(([, decision]) => decision.seq);
+      assert.deepEqual(seqs, [...seqs].sort((left, right) => left - right), "seq 要遞增");
+      assert.equal(new Set(seqs).size, seqs.length, "seq 在同一本帳本內唯一");
+      // 視圖本身逐條照兩個讀取 $defs 驗，計數與 decisions 一致。
+      for (const [view, def] of [["accepted", "Candidate.Accepted"], ["rejected", "Candidate.Rejected"]]) {
+        for (const entry of views[view]) {
+          assert.deepEqual(checkDef(def, entry), [], `${view}/${entry.id}`);
+        }
+      }
+      assert.equal(
+        views.accepted.length + views.rejected.length,
+        Object.keys(ledger.decisions).length,
+        "每份決定恰好投影進一個視圖"
+      );
     }
     const worldCheck = runReview(["check", "--review", WORLD_LEDGER, "--json"]);
     assert.equal(worldCheck.status, 0, worldCheck.stdout + worldCheck.stderr);
@@ -107,6 +139,7 @@ describe("review fixture: real ledgers the tool itself checks, decides, projects
 
   it("proves the provenance chain, the rejection memory and the volume counts", () => {
     const w = worldLedger();
+    const wViews = listsOf(w);
     const rawIds = new Set(w.raw_inputs.map((r) => r.id));
     assert.deepEqual([...rawIds], ["raw-001", "raw-002", "raw-003"]);
     // every candidate names the author words it grew from, and they resolve.
@@ -118,16 +151,20 @@ describe("review fixture: real ledgers the tool itself checks, decides, projects
       assert.ok(candidate.source.length > 0, `${candidate.id} 要寫出提案來源`);
       for (const ref of candidate.from_raw_input_ids) assert.ok(rawIds.has(ref), `${candidate.id} 指向不存在的原話：${ref}`);
     }
-    // one accepted entry is author-written (no candidate_slug); one decides a candidate.
-    assert.deepEqual(w.accepted.map((a) => a.candidate_slug ?? null), [null, "cand-laws-001"]);
+    // one decision is author-written (keyed by its own id, so the view has no candidate_slug);
+    // one settles a candidate, and the map key is what names that candidate.
+    assert.deepEqual(Object.keys(w.decisions), ["base-logline", "cand-laws-001", "cand-lawadd-001"]);
+    assert.deepEqual(wViews.accepted.map((a) => a.candidate_slug ?? null), [null, "cand-laws-001"]);
     assert.deepEqual(
-      w.accepted.map((a) => a.target),
+      wViews.accepted.map((a) => a.target),
       [`${WORLD_REF}#logline`, `${WORLD_REF}#laws`]
     );
-    assert.deepEqual(w.accepted[1].content, worldSettings().sections.laws, "已接受的 laws 就是設定檔現行 laws");
+    assert.deepEqual(wViews.accepted[1].content, worldSettings().sections.laws, "已接受的 laws 就是設定檔現行 laws");
     // the rejection keeps a reason and the原文, and its draft law id is minted, not typed.
-    assert.equal(w.rejected.length, 1);
-    const rejected = w.rejected[0];
+    assert.equal(wViews.rejected.length, 1);
+    const rejected = wViews.rejected[0];
+    assert.equal(w.decisions["cand-lawadd-001"].id, "rej-lawadd-001", "決定以它表態的候選 slug 為鍵");
+    assert.equal(w.decisions["cand-lawadd-001"].outcome, "reject");
     assert.equal(rejected.candidate_slug, "cand-lawadd-001");
     assert.ok(rejected.reason.includes("不得再提第二次"), "否決理由是下次生成的輸入");
     assert.deepEqual(rejected.content.slice(0, 3), worldSettings().sections.laws, "被否決的原文留住原樣");
@@ -141,11 +178,14 @@ describe("review fixture: real ledgers the tool itself checks, decides, projects
     // the faction ledger repeats the same shape under a faction subject.
     const f = factionLedger();
     assert.deepEqual(f.candidates.map((c) => [c.id, c.from_raw_input_ids]), [["cand-norms-001", ["raw-001"]]]);
-    assert.equal(f.accepted[0].candidate_slug, "cand-norms-001");
-    assert.deepEqual(f.accepted[0].content, factionSettings().sections.norms);
-    // volume is an explicit field on 6 entries, and the volume digest counts only those.
+    assert.equal(f.decisions["cand-norms-001"].id, "acc-norms-001");
+    assert.equal(listsOf(f).accepted[0].candidate_slug, "cand-norms-001");
+    assert.deepEqual(listsOf(f).accepted[0].content, factionSettings().sections.norms);
+    // volume is an explicit field on 6 stored entries, and the volume digest counts only those.
     assert.equal(
-      [w, f].reduce((n, l) => n + ["raw_inputs", "candidates", "accepted", "rejected"].reduce((m, list) => m + l[list].filter((e) => e.volume === 1).length, 0), 0),
+      [w, f].reduce((n, l) => n
+        + [l.raw_inputs, l.candidates].reduce((m, list) => m + list.filter((e) => e.volume === 1).length, 0)
+        + Object.values(l.decisions).filter((d) => d.volume === 1).length, 0),
       6,
       "六條條目帶 volume 1"
     );
@@ -232,13 +272,17 @@ describe("review fixture: real ledgers the tool itself checks, decides, projects
     });
     const written = readFileSync(ledgerFile);
     const after = JSON.parse(written.toString());
-    const decision = after.accepted.at(-1);
-    assert.equal(decision.candidate_slug, "cand-logline-002");
+    // 決定落在 decisions，鍵就是被表態的候選 slug。
+    const decision = after.decisions["cand-logline-002"];
+    assert.equal(decision.id, "acc-logline-002");
+    assert.equal(decision.outcome, "accept");
+    assert.equal(decision.seq, 4, "決定接在既有三筆之後，按 seq 排序");
     assert.deepEqual(decision.content, worldLedger().candidates.find((c) => c.id === "cand-logline-002").content, "決定複製候選的 content");
+    assert.equal(listsOf(after).accepted.find((a) => a.id === "acc-logline-002").candidate_slug, "cand-logline-002");
     // the same candidate may not be decided twice — and the refusal writes nothing.
     const twice = runReview(["decide", "--review", ledgerFile, "--candidate", "cand-logline-002", "--id", "acc-logline-003", "--decision", "accept"]);
     assert.equal(twice.status, 1, "第二次決定必須被拒");
-    assert.match(twice.stderr, /candidate_slug cand-logline-002 已經有決定/u);
+    assert.match(twice.stderr, /已經有決定：decisions\[cand-logline-002\]/u);
     assert.deepEqual(readFileSync(ledgerFile), written, "拒寫之後帳本位元組不變（append-only）");
     // appending a taken id is refused the same way, and rejects write nothing either.
     const dup = runReview(["decide", "--review", ledgerFile, "--candidate", "cand-laws-001", "--id", "base-logline", "--decision", "accept"]);
@@ -252,23 +296,32 @@ describe("review fixture: real ledgers the tool itself checks, decides, projects
     assert.deepEqual(JSON.parse(fixtureCheck.stdout).counts, { candidate: 3, accepted: 2, rejected: 1, "raw-input": 3 });
   });
 
-  it("flags a dangling candidate_slug through check — injected only in a temp copy", () => {
+  it("flags a decision that names no existing candidate through check — injected only in a temp copy", () => {
     const dir = copyFixture();
     const ledgerFile = join(dir, ".story/reviews/world/c04e7553fa9deee7.json");
     const ledger = JSON.parse(readFileSync(ledgerFile, "utf8"));
-    ledger.accepted.push({
+    const seq = Math.max(...Object.values(ledger.decisions).map((d) => d.seq)) + 1;
+    // 決定由 decisions 的鍵認出對象：鍵指不到任何候選，就是這本書的破處。
+    ledger.decisions["cand-does-not-exist"] = {
       id: "acc-dangling",
+      outcome: "accept",
+      decided_at: "2026-11-19T00:00:00Z",
       target: `${WORLD_REF}#laws`,
-      accepted_at: "2026-11-19T00:00:00Z",
-      candidate_slug: "cand-does-not-exist",
       content: [],
-    });
+      seq,
+    };
     writeFileSync(ledgerFile, JSON.stringify(ledger, null, 2) + "\n");
     const bad = runReview(["check", "--review", ledgerFile, "--json"]);
-    assert.equal(bad.status, 1, "悬空 candidate_slug 必須被 check 抓到");
+    assert.equal(bad.status, 1, "悬空的決定鍵必須被 check 抓到");
     const report = JSON.parse(bad.stdout);
     assert.equal(report.ok, false);
-    assert.deepEqual(report.errors, ["accepted[2].candidate_slug 指不到 candidates 裡的條目：cand-does-not-exist"]);
+    assert.deepEqual(report.errors, ["decisions[cand-does-not-exist] 既不是候選 slug，鍵也不等於決定 id acc-dangling"]);
+    // 把 candidate_slug 寫成決定的一欄也不是契約：對象只由鍵点名，所以 $defs.Decision 沒有這一欄。
+    assert.equal(reviewModule.$defs["Review.Decision"].properties.candidate_slug, undefined);
+    assert.ok(checkDef("Review.Decision", {
+      id: "acc-dangling", outcome: "accept", decided_at: "2026-11-19T00:00:00Z",
+      target: `${WORLD_REF}#laws`, content: [], seq, candidate_slug: "cand-does-not-exist",
+    }).length > 0, "Decision 不接受 candidate_slug 欄位");
     const fixtureCheck = runReview(["check", "--review", WORLD_LEDGER, "--json"]);
     assert.equal(fixtureCheck.status, 0, "fixture 本體仍是乾淨的：反例只存在於暫存副本");
   });

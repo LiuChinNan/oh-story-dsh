@@ -11,11 +11,14 @@
  *   - 帳本 id 一律另鑄 x-tag，不沿用文件 id（文件 id 可能是中文或 null）。
  *   - 已存在的帳本只核對 id 與 subject，不改寫三份清單；缺的才寫入空帳。
  *
- * 追加也是這裡一处：四份清單的結構、id 唯一規則與追加後的整帳驗證只實作一次，
+ * 追加也是這裡一處：條目結構、id 唯一規則與追加後的整帳驗證只實作一次，
  * `story-proposal` 的 `review.js` 與 `tracking_commit.js` 的 `propose` 都用它，
  * 不再各寫一套。追加本身不讀也不寫檔案，只回傳一份新的帳本；要落盤由呼叫端決定，
  * 所以被拒絕的追加不會動到任何檔案。條目的 schema 由本檔載入所在 skill 的
  * `references/data`（core 與 review 兩份片段），不叫呼叫端再傳一份。
+ *
+ * 決定只存一份：`decisions` 是以候選 slug 為鍵的映射，accepted 與 rejected 是它的視圖。
+ * 同一份物件裡鍵必然唯一，所以「一個候選最多一個決定」不是檢查出來的，是寫不出第二個。
  *
  * Export:
  *   ReviewLedgerError
@@ -27,7 +30,9 @@
  *   assertReviewLedger(ledger, rel, schemaRefs, ErrorClass?)
  *   verifyReviewLedger(layout, linked, schemaRefs, ErrorClass?)
  *   writeReviewLedger(layout, linked, schemaRefs, ErrorClass?)
- *   listsOf(ledger)                     -> 四份清單（缺的先當空帳）
+ *   listsOf(ledger)                     -> 四份邏輯清單（accepted／rejected 由 decisions 投影）
+ *   decisionsOf(ledger)                 -> decisions 映射（缺的先當空）
+ *   decisionEntries(ledger)             -> [key, decision]，按 seq 排序
  *   validateAgainst(defName, value, label) -> 不符 $defs 時丟錯
  *   createLedger(id, subject)           -> 一份空 Review.Document
  *   findEntry(ledger, id)               -> "<list>[<index>]"，找不到回 null
@@ -125,8 +130,7 @@ function emptyLedger(id, subject) {
     subject,
     raw_inputs: [],
     candidates: [],
-    accepted: [],
-    rejected: [],
+    decisions: {},
   };
 }
 
@@ -189,24 +193,59 @@ function validateAgainst(defName, value, label, ErrorClass = ReviewLedgerError) 
   }
 }
 
-/** The three lists of a ledger; a ledger without one yet starts empty. */
+/** The decision map; a ledger without one yet starts empty. */
+function decisionsOf(ledger) {
+  if (ledger === null || typeof ledger !== 'object' || Array.isArray(ledger)) {
+    throw new ReviewLedgerError('帳本必須是一個 JSON 物件，收到：' + JSON.stringify(ledger));
+  }
+  const decisions = ledger.decisions;
+  if (decisions === undefined) return {};
+  if (decisions === null || typeof decisions !== 'object' || Array.isArray(decisions)) {
+    throw new ReviewLedgerError('decisions 必須是一個以 slug 為鍵的 JSON 物件');
+  }
+  return decisions;
+}
+
+/** [key, decision] in decision order: `seq` first, never the JSON key order. */
+function decisionEntries(ledger) {
+  return Object.entries(decisionsOf(ledger))
+    .sort((left, right) => (left[1]?.seq ?? 0) - (right[1]?.seq ?? 0));
+}
+
+/**
+ * The four logical lists. `raw_inputs` and `candidates` are stored; `accepted` and
+ * `rejected` are views over `decisions`, rebuilt in `seq` order. The view keeps the
+ * entry shape its readers already know, so the storage change does not reach them.
+ */
 function listsOf(ledger) {
   if (ledger === null || typeof ledger !== 'object' || Array.isArray(ledger)) {
     throw new ReviewLedgerError('帳本必須是一個 JSON 物件，收到：' + JSON.stringify(ledger));
   }
-  const lists = {};
-  for (const { list } of Object.values(LISTS)) {
-    lists[list] = Array.isArray(ledger[list]) ? ledger[list] : [];
+  const raw_inputs = Array.isArray(ledger.raw_inputs) ? ledger.raw_inputs : [];
+  const candidates = Array.isArray(ledger.candidates) ? ledger.candidates : [];
+  const candidateIds = new Set(candidates.map((entry) => entry?.id));
+  const accepted = [];
+  const rejected = [];
+  for (const [key, decision] of decisionEntries(ledger)) {
+    if (decision === null || typeof decision !== 'object') continue;
+    const view = { id: decision.id, target: decision.target, content: decision.content };
+    if (candidateIds.has(key)) view.candidate_slug = key;
+    if (decision.volume !== undefined) view.volume = decision.volume;
+    if (decision.outcome === 'accept') accepted.push({ ...view, accepted_at: decision.decided_at });
+    else rejected.push({ ...view, rejected_at: decision.decided_at, reason: decision.reason });
   }
-  return lists;
+  return { raw_inputs, candidates, accepted, rejected };
 }
 
 /** Name the place an id already sits, so the author can find it in the ledger. */
 function findEntry(ledger, id) {
   const lists = listsOf(ledger);
-  for (const { list } of Object.values(LISTS)) {
+  for (const list of ['raw_inputs', 'candidates']) {
     const index = lists[list].findIndex((entry) => entry !== null && typeof entry === 'object' && entry.id === id);
     if (index >= 0) return list + '[' + index + ']';
+  }
+  for (const [key, decision] of decisionEntries(ledger)) {
+    if (decision !== null && typeof decision === 'object' && decision.id === id) return 'decisions[' + key + ']';
   }
   return null;
 }
@@ -218,11 +257,7 @@ function createLedger(id, subject) {
   return emptyLedger(id, subject);
 }
 
-/**
- * A decision may settle one candidate: the candidate must exist, carry the same
- * target, and have no other decision yet. An entry without candidate_slug is an
- * author-written decision and is left alone.
- */
+/** A decision that names a candidate must name one that exists, with the same target. */
 function candidateProblems(lists, item) {
   const problems = [];
   if (item.candidate_slug === undefined) return problems;
@@ -234,16 +269,25 @@ function candidateProblems(lists, item) {
   if (candidate.target !== item.target) {
     problems.push('candidate_slug ' + item.candidate_slug + ' 的 target 是 ' + candidate.target + '，與這一筆的 ' + item.target + ' 不同');
   }
-  for (const list of ['accepted', 'rejected']) {
-    const at = lists[list].findIndex((entry) => entry !== null && entry.candidate_slug === item.candidate_slug);
-    if (at >= 0) problems.push('candidate_slug ' + item.candidate_slug + ' 已經有決定：' + list + '[' + at + ']');
-  }
   return problems;
 }
 
+/** The next decision order number: one past the largest `seq` already stored. */
+function nextSeq(ledger) {
+  let max = 0;
+  for (const decision of Object.values(decisionsOf(ledger))) {
+    if (Number.isInteger(decision?.seq) && decision.seq > max) max = decision.seq;
+  }
+  return max + 1;
+}
+
 /**
- * Return a new ledger with one entry appended to the chosen list.
- * The ledger given is never modified, so a refusal costs nothing.
+ * Return a new ledger with one entry appended.
+ * A raw input or a candidate is appended to its array. An accept or reject is
+ * written into `decisions` under the candidate's slug (or the entry id when the
+ * author wrote it without a candidate); the map key makes a second decision for
+ * the same candidate impossible. The ledger given is never modified, so a
+ * refusal costs nothing.
  */
 function appendReview(ledger, item, target) {
   const entry = LISTS[target];
@@ -255,16 +299,37 @@ function appendReview(ledger, item, target) {
   }
   const existing = findEntry(ledger, item.id);
   if (existing !== null) {
-    throw new ReviewLedgerError('這份帳本已經有 id「' + item.id + '」：它在 ' + existing + '。帳本清單共用一個 id 空間，只追加不重複；要改或撤回請作者自己編輯。');
+    throw new ReviewLedgerError('這份帳本已經有 id「' + item.id + '」：它在 ' + existing + '。帳本條目共用一個 id 空間，只追加不重複；要改或撤回請作者自己編輯。');
   }
   validateAgainst(entry.def, item, 'item');
-  const lists = listsOf(ledger);
   if (entry.list === 'accepted' || entry.list === 'rejected') {
+    const lists = listsOf(ledger);
     const problems = candidateProblems(lists, item);
     if (problems.length > 0) throw new ReviewLedgerError(problems.join('；'));
+    const key = typeof item.candidate_slug === 'string' && item.candidate_slug !== '' ? item.candidate_slug : item.id;
+    const decisions = decisionsOf(ledger);
+    if (decisions[key] !== undefined) {
+      throw new ReviewLedgerError('這個候選已經有決定：decisions[' + key + ']。一個候選最多一個決定，重複決定是錯誤，不是覆寫。');
+    }
+    const accept = entry.list === 'accepted';
+    const decision = {
+      id: item.id,
+      outcome: accept ? 'accept' : 'reject',
+      decided_at: accept ? item.accepted_at : item.rejected_at,
+      target: item.target,
+      content: item.content,
+      seq: nextSeq(ledger),
+    };
+    if (item.volume !== undefined) decision.volume = item.volume;
+    if (!accept) decision.reason = item.reason;
+    validateAgainst('Review.Decision', decision, 'decision');
+    const next = { ...ledger, decisions: { ...decisions, [key]: decision } };
+    // Check the ledger that is about to be written, never a half-written file.
+    validateAgainst('Review.Document', next, '追加後的帳本');
+    return next;
   }
+  const lists = listsOf(ledger);
   const next = { ...ledger, [entry.list]: [...lists[entry.list], item] };
-  // Check the ledger that is about to be written, never a half-written file.
   validateAgainst('Review.Document', next, '追加後的帳本');
   return next;
 }
@@ -288,6 +353,8 @@ module.exports = {
   verifyReviewLedger,
   writeReviewLedger,
   listsOf,
+  decisionsOf,
+  decisionEntries,
   validateAgainst,
   createLedger,
   findEntry,

@@ -93,20 +93,22 @@
       }
     }
   ],
-  "accepted": [
-    {
+  "decisions": {
+    "base-logline": {
       "id": "base-logline",
+      "outcome": "accept",
+      "decided_at": "2026-11-01T09:10:00Z",
       "target": "world:1236187cd569d7d7#logline",
-      "accepted_at": "2026-11-01T09:10:00Z",
       "content": {
         "text": "二〇二九年，高三生<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-tag>在十八歲生日夜對<x-tag id=\"09ca4fd2c2dc4b33\" type=\"event\">火流星</x-tag><x-tag id=\"d2b53a3693779d40\" type=\"event\">許願</x-tag>，換來<x-tag id=\"2ff4659621206a25\" type=\"term\" subtype=\"ability\">金槍不倒</x-tag>與全世界女人的渴求；代價是男權在十一年內消失，他必須活著看完。"
-      }
+      },
+      "seq": 1
     },
-    {
+    "cand-laws-001": {
       "id": "acc-laws-001",
+      "outcome": "accept",
+      "decided_at": "2026-11-01T10:05:00Z",
       "target": "world:1236187cd569d7d7#laws",
-      "accepted_at": "2026-11-01T10:05:00Z",
-      "candidate_slug": "cand-laws-001",
       "content": [
         {
           "id": "e28e35af06e6a491",
@@ -120,17 +122,14 @@
           "id": "6fa2a7c860b78395",
           "statement": "禁令三：病毒不會使人失去語言、智力或記憶；被改造的是身體與慾望，不是人格。"
         }
-      ]
-    }
-  ],
-  "rejected": [
-    {
+      ],
+      "seq": 2
+    },
+    "cand-lawadd-001": {
       "id": "rej-lawadd-001",
+      "outcome": "reject",
+      "decided_at": "2026-11-03T08:20:00Z",
       "target": "world:1236187cd569d7d7#laws",
-      "rejected_at": "2026-11-03T08:20:00Z",
-      "candidate_slug": "cand-lawadd-001",
-      "volume": 1,
-      "reason": "含義與禁令二的「不得憑空造物」重複，時間軸錨點也已由 notes 定義；契約條目不疊加，同一個壞點子不得再提第二次。",
       "content": [
         {
           "id": "e28e35af06e6a491",
@@ -148,7 +147,10 @@
           "id": "92d7e354070ae98e",
           "statement": "禁令四（草稿）：時間不可逆流，不得以時間跳躍改寫已發生的代價。"
         }
-      ]
+      ],
+      "reason": "含義與禁令二的「不得憑空造物」重複，時間軸錨點也已由 notes 定義；契約條目不疊加，同一個壞點子不得再提第二次。",
+      "seq": 3,
+      "volume": 1
     }
-  ]
+  }
 }
