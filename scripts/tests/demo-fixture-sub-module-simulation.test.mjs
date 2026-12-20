@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
@@ -179,4 +179,126 @@ describe("simulation fixture: traits, skills, events and the states that read th
     const states = readdirSync(PERSONAL).map((n) => readJson(PERSONAL, n));
     assert.equal(states.reduce((n, s) => n + s.static_traits.length, 0), 4, "四條靜態特質要能被投影出来");
   });
+
+  it("types the event option effects as Effects, owned by the rules module", () => {
+    const rules = refs["oh-story/module/rules/v1"];
+    for (const event of catalog(FIXTURE, "events.json").events) {
+      for (const option of event.options) {
+        assert.deepEqual(jsonSchema.validate(rules.$defs.Effects, option.effects, rules, "$", refs), [], `${event.id}/${option.id}.effects`);
+      }
+    }
+  });
+});
+
+/**
+ * The trigger-record flow, ported from the deleted antqueen-simulation slice and its
+ * story-sim-trigger-records tests: plan apply writes a frozen log only for slots that
+ * carry a point, and the log is idempotent. A second effect-only event is appended to
+ * the temp copy (never to the fixture) to prove an unpinned slot still lands effects
+ * without writing a record.
+ */
+const recordSchema = JSON.parse(
+  readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data/trigger-record.schema.json"), "utf8")
+);
+
+function withTriggerBook(run) {
+  // macOS 的 tmpdir 是符號連結：解析真實路徑，plan 檔才落在 CLI 認可的工作目錄內。
+  const book = realpathSync(mkdtempSync(join(tmpdir(), "antqueen-sub-sim-")));
+  try {
+    cpSync(FIXTURE, book, { recursive: true });
+    // 第二個帶效果的事件：只給無 point 的格子用，證明無 point 的格子不產生記錄。
+    const eventsFile = join(book, ".story", "story-sim", "events.json");
+    const events = JSON.parse(readFileSync(eventsFile, "utf8"));
+    events.events.push({
+      id: "hallway-word",
+      name: "走廊遞話",
+      tags: ["school"],
+      weight: 1,
+      options: [{ id: "say", name: "說出", effects: { stress: -5 }, outcome: "他把那句話說了出來。" }],
+    });
+    writeFileSync(eventsFile, `${JSON.stringify(events, null, 2)}\n`, "utf8");
+    run(book);
+  } finally {
+    rmSync(book, { recursive: true, force: true });
+  }
+}
+
+const logFile = (book) => join(book, "tracking", "records", "ch-001.triggers.json");
+
+function planToSlotOnePoint(book) {
+  const planFile = join(book, "plan.json");
+  const init = runSim(["plan", "init", "--out", planFile, "--seed", "7"], book);
+  assert.equal(init.status, 0, init.stderr);
+  const statesDir = join(book, "tracking", "personal");
+  const edit1 = runSim(
+    ["plan", "edit", "--file", planFile, "--slot", "1", "--event", "form-audit", "--chapter", "1", "--month", "9",
+      "--cast", "asakura-yuma", "--point", "beat:B1"],
+    book
+  );
+  assert.equal(edit1.status, 0, edit1.stderr);
+  const edit2 = runSim(
+    ["plan", "edit", "--file", planFile, "--slot", "2", "--event", "hallway-word", "--chapter", "1", "--month", "9",
+      "--cast", "asakura-yuma"],
+    book
+  );
+  assert.equal(edit2.status, 0, edit2.stderr);
+  return { planFile, statesDir };
+}
+
+describe("plan apply writes trigger records on this book", () => {
+  it("dry-run 不寫日誌；正式套用只為附 point 的格子寫一條記錄，重跑冪等", () => withTriggerBook((book) => {
+    const { planFile, statesDir } = planToSlotOnePoint(book);
+    const applyArgs = ["plan", "apply", "--file", planFile, "--states", statesDir];
+
+    const dry = runSim([...applyArgs, "--dry-run"], book);
+    assert.equal(dry.status, 0, dry.stderr);
+    assert.ok(!existsSync(logFile(book)), "dry-run 不該寫觸發日誌");
+
+    const applied = runSim(applyArgs, book);
+    assert.equal(applied.status, 0, applied.stdout + applied.stderr);
+
+    const envelope = JSON.parse(readFileSync(logFile(book), "utf8"));
+    assert.equal(envelope.kind, "trigger-log");
+    assert.equal(envelope.chapter, 1);
+    assert.equal(envelope.records.length, 1);
+    const [record] = envelope.records;
+    assert.equal(record.ordinal, 1);
+    assert.equal(record.event_slug, "form-audit");
+    assert.deepEqual(record.point, { where: "beat", id: "B1" });
+    assert.deepEqual(record.cast_slugs, ["asakura-yuma"]);
+    assert.equal(record.seed, 7);
+    assert.ok(record.resolved.length > 0);
+    for (const row of record.resolved) {
+      assert.ok(row.path.startsWith("characters.asakura-yuma."), row.path);
+    }
+    const skillRow = record.resolved.find((row) => row.path === "characters.asakura-yuma.dynamic_traits");
+    assert.ok(skillRow, "skill:anchor 的效果必須以 dynamic_traits 條目落帳");
+    assert.ok(!skillRow.before.some((row) => row.target_slug === "anchor"));
+    assert.ok(skillRow.after.some((row) => row.kind === "skill" && row.target_slug === "anchor" && row.level === 1));
+    // 記錄列要過 trigger-record schema。
+    assert.deepEqual(jsonSchema.validate(recordSchema, record, recordSchema, "$", refs), []);
+
+    const first = readFileSync(logFile(book), "utf8");
+    const again = runSim(applyArgs, book);
+    assert.equal(again.status, 0, again.stderr);
+    assert.equal(readFileSync(logFile(book), "utf8"), first, "沒有新格子時日誌必須一字不變（冪等，不重排序號）");
+  }));
+
+  it("無 point 的格子照樣套用效果，但不產生記錄；非法 --point 被擋下", () => withTriggerBook((book) => {
+    const { planFile, statesDir } = planToSlotOnePoint(book);
+    const applied = runSim(["plan", "apply", "--file", planFile, "--states", statesDir], book);
+    assert.equal(applied.status, 0, applied.stdout + applied.stderr);
+    // 兩個格子都套用了效果（無 point 的 slot2 也改了角色狀態）。
+    // 注意：plan apply 以 character_slug 寫檔，原 x-tag 檔名保持不動。
+    const person = JSON.parse(readFileSync(join(statesDir, "asakura-yuma.json"), "utf8"));
+    assert.equal(person.stress, 40, "45 -5：無 point 格子的效果也落了盤");
+    assert.ok(person.dynamic_traits.some((row) => row.kind === "skill" && row.target_slug === "anchor"), "附 point 格子的效果也落了盤");
+    const envelope = JSON.parse(readFileSync(logFile(book), "utf8"));
+    assert.equal(envelope.records.length, 1);
+    assert.equal(envelope.records[0].event_slug, "form-audit");
+
+    const bad = runSim(["plan", "edit", "--file", planFile, "--slot", "3", "--event", "hallway-word", "--month", "10", "--point", "beat"], book);
+    assert.notEqual(bad.status, 0);
+    assert.match(bad.stdout + bad.stderr, /--point beat 需要寫成 beat:<id>/);
+  }));
 });

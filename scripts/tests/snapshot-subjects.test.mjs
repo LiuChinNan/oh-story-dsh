@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -16,6 +16,25 @@ const DATA = resolve("packages/knowledge/oh-story/skills/story-proposal/referenc
 const SNAPSHOT_SCHEMA = JSON.parse(readFileSync(resolve(DATA, "snapshot.schema.json"), "utf8"));
 const CORE_SCHEMA = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8"));
 const REFS = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": CORE_SCHEMA };
+
+
+// A minimal Character.State stand-in for the build/plan tests. The full personal-state
+// fixtures live in demo-fixture-sub-module-character and demo-fixture-tracking-replay;
+// these flow tests only need one readable state, so no demo fixture is borrowed here.
+const SAMPLE_PERSON = {
+  schema_version: 1,
+  character_id: "d14a0345d6a41c15",
+  character_slug: "asakura-yuma",
+  name: "淺倉悠真",
+  age: 18,
+  health: 100,
+  stress: 30,
+  dynamic_traits: [{ kind: "skill", target_slug: "japanese", level: 1, since_chapter: 0 }],
+  static_traits: [{ trait_slug: "brave" }],
+  relations: [],
+  history: [],
+  through_chapter: 7,
+};
 
 const check = (document) => jsonSchema.validate(SNAPSHOT_SCHEMA, document, SNAPSHOT_SCHEMA, "$", REFS);
 
@@ -181,10 +200,7 @@ describe("snapshot build", () => {
       trackingCommit.initialize(book, trackingInitDocument());
       const personal = join(book, "tracking/personal");
       mkdirSync(personal, { recursive: true });
-      copyFileSync(
-        resolve("scripts/demo-fixtures/story/antqueen-tracking-replay/tracking/personal/d14a0345d6a41c15.json"),
-        join(personal, "asakura-yuma.json")
-      );
+      writeFileSync(join(personal, "asakura-yuma.json"), `${JSON.stringify(SAMPLE_PERSON, null, 2)}\n`);
       const rows = snapshot.buildSnapshots(book, { volume: 1, phase: "chapter-end", chapter: 7 });
       assert.equal(rows.length, 1);
       assert.equal(rows[0].subject, "character:d14a0345d6a41c15");
@@ -203,10 +219,7 @@ describe("snapshot plan", () => {
       trackingCommit.initialize(book, trackingInitDocument());
       const personal = join(book, "tracking/personal");
       mkdirSync(personal, { recursive: true });
-      copyFileSync(
-        resolve("scripts/demo-fixtures/story/antqueen-tracking-replay/tracking/personal/d14a0345d6a41c15.json"),
-        join(personal, "asakura-yuma.json")
-      );
+      writeFileSync(join(personal, "asakura-yuma.json"), `${JSON.stringify(SAMPLE_PERSON, null, 2)}\n`);
       const point = { volume: 1, phase: "chapter-end", chapter: 7 };
       assert.deepEqual(snapshot.planSnapshots(book, point).map((row) => row.action), ["create"]);
 

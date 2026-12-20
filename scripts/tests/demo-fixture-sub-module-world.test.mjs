@@ -13,7 +13,7 @@ import { after, describe, it } from "node:test";
  * story-sim.js merges over its defaults — and every assertion binds to
  * `oh-story/module/world/v1`. story-sim.js validate is the cross-catalog checker.
  */
-import { assertOutlineTrimmed, assertProseRange, assertSettingsLayer, readJson } from "./helpers/sub-book.mjs";
+import { assertOutlineTrimmed, assertProseRange, assertSettingsLayer, readJson, schemas, validate } from "./helpers/sub-book.mjs";
 
 const require = createRequire(import.meta.url);
 const { spawnSync } = require("node:child_process");
@@ -241,5 +241,37 @@ describe("world fixture: places, items, calendar and the living worldview state"
     assert.equal(catalog("species.json").species.length, 1);
     assert.equal(readdirSync(join(FIXTURE, "settings/world")).filter((n) => n.endsWith(".json")).length, 3);
     assert.equal(readdirSync(join(FIXTURE, "tracking/world")).length, 2);
+  });
+
+  /**
+   * Ported from the deleted antqueen-world slice: every kind that carries a review
+   * slot links to an external Review.Document whose id is minted from the
+   * document's x-tag, never from its slug or file name, and norms keep
+   * file-local stable ids in source order.
+   */
+  it("links the world and faction settings documents to x-tag minted ledgers", () => {
+    const worldDoc = readJson(FIXTURE, "settings/world/總綱.json");
+    assert.deepEqual(validate(schemas.world, worldDoc), []);
+    assert.equal(worldDoc.id, mintXTag("world.id", "總綱"), "the world x-tag is what the local mint produces");
+    const worldLedgerId = String(worldDoc.sections.review_id).replace(/^review:/u, "");
+    assert.equal(worldLedgerId, mintXTag("reviews.id", "world:" + worldDoc.id), "the ledger id is minted from the document x-tag");
+    const worldLedger = readJson(FIXTURE, ".story/reviews/world", `${worldLedgerId}.json`);
+    assert.equal(worldLedger.subject, "world:" + worldDoc.id, "the subject Ref names the x-tag, not the file name");
+    assert.deepEqual(validate(schemas.review, worldLedger), []);
+
+    const faction = readJson(FIXTURE, "settings/factions/江戸氏一族.json");
+    assert.deepEqual(validate(schemas.faction, faction), []);
+    assert.equal(faction.id, mintXTag("factions.id", "江戸氏一族"), "the faction x-tag is what the local mint produces");
+    const ledgerId = String(faction.sections.review_id).replace(/^review:/u, "");
+    assert.equal(ledgerId, mintXTag("reviews.id", "faction:" + faction.id));
+    const ledger = readJson(FIXTURE, ".story/reviews/faction", `${ledgerId}.json`);
+    assert.equal(ledger.subject, "faction:" + faction.id);
+    assert.deepEqual(validate(schemas.review, ledger), []);
+    assert.deepEqual(
+      faction.sections.norms.map((row) => row.id),
+      ["norm-001", "norm-002", "norm-003"],
+      "norms keep file-local stable ids in source order"
+    );
+    assert.ok(faction.sections.norms.every((row) => row.statement.length > 0));
   });
 });

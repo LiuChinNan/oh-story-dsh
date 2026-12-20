@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
@@ -15,6 +15,7 @@ import { after, describe, it } from "node:test";
  * fails the counts.
  */
 import { assertBaseBook, MINATSU, readJson } from "./helpers/sub-book.mjs";
+import { readCheckpoint, scenarioEntryPath, withBookFixture } from "./helpers/book-fixtures.mjs";
 
 const BOOK = resolve("scripts/demo-fixtures/story/蟻后的前夜");
 const FIXTURE = resolve("scripts/demo-fixtures/story/antqueen-sub-checkpoint-load");
@@ -97,5 +98,88 @@ describe("checkpoint-load fixture: loading the chapter-13 ledger of a small comp
     const check = cli("check", dir, ["--strict"]);
     assert.equal(check.status, 2);
     assert.match(check.stdout + check.stderr, /drift|missing|differs/u);
+  });
+});
+
+// manifest kind 對應到底账在記憶體中的表。
+const STATE_MAP_BY_KIND = {
+  "tracking-character": "characters",
+  "tracking-promise": "foreshadow",
+  "tracking-event": "timeline",
+  "tracking-faction": "factions",
+  "tracking-world": "world",
+};
+
+function subjectOf(book, relative) {
+  const row = readCheckpoint(book).manifest.find((item) => item.path === relative);
+  assert.ok(row, `manifest should still list ${relative}`);
+  const stateMap = STATE_MAP_BY_KIND[row.kind];
+  assert.ok(stateMap, `unknown manifest kind ${row.kind}`);
+  // 主帳 key 是 slug（角色條目的 slug 就是 x-tag）；檔名與 manifest 記的是 x-tag 身分。
+  // 被排除的主體一律以它在條目檔裡的 slug 為準；missing-entry 已刪檔時退回 manifest 的 id。
+  const entry = JSON.parse(readFileSync(join(FIXTURE, "tracking", relative), "utf8"));
+  assert.equal(row.id, entry.id);
+  const subject = typeof entry.slug === "string" && entry.slug !== "" ? entry.slug : entry.id;
+  assert.ok(subject, `no usable subject handle for ${relative}`);
+  return { stateMap, subject };
+}
+
+function listedSubjects(book, stateMap) {
+  // 以正本（未變異的 fixture）讀出同類條目的全部主帳 key；變異只發生在暫存副本。
+  return readCheckpoint(book).manifest
+    .filter((row) => STATE_MAP_BY_KIND[row.kind] === stateMap)
+    .map((row) => {
+      const entry = JSON.parse(readFileSync(join(FIXTURE, "tracking", row.path), "utf8"));
+      return typeof entry.slug === "string" && entry.slug !== "" ? entry.slug : entry.id;
+    });
+}
+
+/**
+ * The defensive scenarios of the shared book-fixture kit (helpers/book-fixtures.mjs),
+ * ported from the deleted antqueen-checkpoint slice: they run against this book as the
+ * kit's BASE_BOOK, so every count matches the chapter-13 ledger with the entropy set.
+ */
+describe("book fixture kit scenarios on this base book", () => {
+  it("legacy 場景無 manifest 時拒絕，allowLegacy 依 origin 取回全部七名角色", async () => {
+    await withBookFixture("legacy", (book) => {
+      assert.equal(readCheckpoint(book).manifest, undefined);
+      assert.throws(() => trackingCommit.loadState(book), /no manifest/);
+      const state = trackingCommit.loadState(book, { allowLegacy: true });
+      assert.equal(Object.keys(state.characters).length, 7, "六個來源角色＋霧崎千夏");
+      assert.ok(state.characters[MINATSU]);
+      assert.equal(state.last_committed_chapter, 13);
+    });
+  });
+
+  it("tampered 場景一個位元組改動只排除該條目，載入仍成功", async () => {
+    await withBookFixture("tampered", (book) => {
+      const target = scenarioEntryPath(book);
+      const { stateMap, subject } = subjectOf(book, target);
+      const state = trackingCommit.loadState(book);
+      assert.equal(state[stateMap][subject], undefined, `${subject} should be dropped from ${stateMap}`);
+      // 其餘同類條目不受影響，證明只有摘要對不上的那一條被排除。
+      const remaining = Object.keys(state[stateMap]);
+      assert.deepEqual(remaining.sort(), listedSubjects(book, stateMap).filter((id) => id !== subject).sort());
+    });
+  });
+
+  it("missing-entry 場景缺檔不丟錯，該主體缺席且同類其餘條目完好", async () => {
+    await withBookFixture("missing-entry", (book) => {
+      const target = scenarioEntryPath(book);
+      const { stateMap, subject } = subjectOf(book, target);
+      const state = trackingCommit.loadState(book);
+      assert.equal(state[stateMap][subject], undefined, `${subject} should be absent from ${stateMap}`);
+      const remaining = Object.keys(state[stateMap]);
+      assert.deepEqual(remaining.sort(), listedSubjects(book, stateMap).filter((id) => id !== subject).sort());
+    });
+  });
+
+  it("untrusted-extra 場景未被 manifest 登記的角色即使帶 origin 也不被採信", async () => {
+    await withBookFixture("untrusted-extra", (book) => {
+      const state = trackingCommit.loadState(book);
+      assert.equal(state.characters.新角色, undefined);
+      // 原有七名角色不受影響。
+      assert.equal(Object.keys(state.characters).length, 7);
+    });
   });
 });

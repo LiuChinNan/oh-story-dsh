@@ -17,7 +17,9 @@ const proposals = require(join(repoRoot, "packages/knowledge/oh-story/skills/sto
  */
 
 // demo 書的絕對路徑：本檔在 scripts/tests/helpers/，demo 書在 scripts/demo-fixtures/story/ 下。
-export const BASE_BOOK = fileURLToPath(new URL("../../demo-fixtures/story/antqueen-checkpoint", import.meta.url));
+// 基底就是 checkpoint-load 的 subfeature 書（第 9–13 章完整小型書）；旧的 antqueen-checkpoint
+// 最小切片與其重複，已由本書取代（見 2026-12-21 fixture-consolidation 決策筆記）。
+export const BASE_BOOK = fileURLToPath(new URL("../../demo-fixtures/story/antqueen-sub-checkpoint-load", import.meta.url));
 
 const STORY_FIXTURES = fileURLToPath(new URL("../../demo-fixtures/story", import.meta.url));
 
@@ -98,11 +100,10 @@ export function entryPaths(book) {
 
 /**
  * tampered 與 missing-entry 場景作用的條目。
- * 注意：本 demo 書的前六個（也就是全部）characters/ 條目都是 active core character，
+ * 注意：基底書的所有 characters/ 條目都是 active core character，
  * 動它們任何一個都會讓 loadState 以「active core character … has no current snapshot」失敗。
  * 因此這裡取 manifest 中第一個「缺席不會破壞底账不變量」的條目：
  * 非 characters/、或characters/ 但不在 active_character_names 裡的條目。
- * 對目前這本 demo 書，結果是 foreshadow/F001.json。
  */
 export function scenarioEntryPath(book) {
   const checkpoint = readCheckpoint(book);

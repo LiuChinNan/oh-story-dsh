@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { describe, it } from "node:test";
@@ -113,10 +112,20 @@ describe("applyDiff", () => {
   });
 });
 
-// fixture 的冻结日誌：第 1 章 trust 0→1→2→3→4，ordinal 1..4。
-const fixtureLog = JSON.parse(
-  readFileSync(resolve("scripts/demo-fixtures/story/antqueen-beat-triggers/tracking/records/ch-001.triggers.json"), "utf8")
-);
+// 凍結日誌副本，逐字取自 antqueen-beat-triggers 的 tracking/records/ch-001.triggers.json
+// （第 1 章 trust 0→1→2→3→4，ordinal 1..4）。該檔的契約由
+// demo-fixture-beat-triggers.test.mjs 那個家族守住；本檔只做回放單測，不借用 fixture。
+const fixtureLog = {
+  schema_version: 1,
+  kind: "trigger-log",
+  chapter: 1,
+  records: [
+    { point: { where: "scene-enter", id: "scene-1" }, id: "c1", ordinal: 1, event_slug: "evt-open", resolved: [{ path: "characters.淺倉悠真.trust", before: 0, after: 1 }] },
+    { point: { where: "scene-enter", id: "scene-1" }, id: "s1", ordinal: 2, event_slug: "evt-arrive", resolved: [{ path: "characters.淺倉悠真.trust", before: 1, after: 2 }] },
+    { point: { where: "beat", id: "B1" }, id: "t1", ordinal: 3, event_slug: "evt-meet", resolved: [{ path: "characters.淺倉悠真.trust", before: 2, after: 3 }] },
+    { point: { where: "scene-leave", id: "scene-1" }, id: "s2", ordinal: 4, event_slug: "evt-leave", resolved: [{ path: "characters.淺倉悠真.trust", before: 3, after: 4 }] },
+  ],
+};
 const fixtureRecords = fixtureLog.records.map((record) => ({ chapter: fixtureLog.chapter, ...record }));
 const trustOf = (values) => values.characters["淺倉悠真"].trust;
 

@@ -29,7 +29,6 @@ const dataOf = (skill, file) =>
     readFileSync(resolve("packages/knowledge/oh-story/skills", skill, "references/data", file), "utf8")
   );
 const snapshotSchema = dataOf("story-proposal", "snapshot.schema.json");
-const volumeOutlineSchema = dataOf("story-proposal", "volume-outline.schema.json");
 const worldSchema = dataOf("story-proposal", "world.schema.json");
 const characterSchema = dataOf("story-proposal", "character.schema.json");
 const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
@@ -56,23 +55,6 @@ describe("demo fixture: the trimmed antqueen book", () => {
     assert.ok(ledger.rejected.length > 0, "the ledger keeps a rejected decision with its reason");
   });
 
-  it("links the world document to its own minted Review.Document", () => {
-    const world = read("antqueen-trimmed", "settings/world/總綱.json");
-    assert.deepEqual(validate(worldSchema, world), []);
-    assert.equal(world.id, mintXTag("world.id", "總綱"), "the world x-tag is what the local mint produces");
-    const ledgerId = ledgerIdOf(world.sections.review_id);
-    assert.equal(ledgerId, mintXTag("reviews.id", "world:" + world.id));
-    const ledger = read("antqueen-trimmed", `.story/reviews/world/${ledgerId}.json`);
-    assert.equal(ledger.subject, "world:" + world.id, "the subject Ref names the x-tag, not the file name");
-    assert.deepEqual(validateIn(refs["oh-story/module/review/v1"], reviewDocument(), ledger), []);
-  });
-
-  it("keeps the personal state inside the Character.State contract", () => {
-    const state = read("antqueen-trimmed", "tracking/personal/d14a0345d6a41c15.json");
-    assert.equal(state.character_id, mintXTag("characters.id", "淺倉悠真"));
-    assert.deepEqual(validateIn(refs["oh-story/module/character/v1"], characterStateDef(), state), []);
-  });
-
   it("projects a Snapshot with the embedded ledger and an Effects-typed history entry", () => {
     const result = spawnSync(
       process.execPath,
@@ -97,16 +79,5 @@ describe("demo fixture: the trimmed antqueen book", () => {
       accepted: ledger.accepted,
       rejected: ledger.rejected,
     });
-  });
-});
-
-describe("demo fixture: the trimmed volume outline", () => {
-  it("structures real volume headings into volume-outline sections", () => {
-    const document = read("antqueen-narrative", "outline/volume-01.json");
-    assert.deepEqual(validate(volumeOutlineSchema, document), []);
-    assert.match(document.sections.chapter_range, /章節範圍/u);
-    assert.match(document.sections.intent, /卷次：卷一/u);
-    assert.match(document.sections.word_target, /字數目標/u);
-    assert.equal(document.sections.notes, undefined);
   });
 });

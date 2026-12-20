@@ -21,16 +21,8 @@
       "repository": "../github.work.novel.antqueen_2029",
       "commit": null,
       "sourcePath": "蟻后的前夜",
-      "localPath": "story/antqueen-checkpoint",
-      "trim": "由同一來源的追蹤契約合成的最小 checkpoint：兩個角色、一筆伏筆、一筆時間線、一個派閥、一個世界觀條目、一章正文；不是正文刪節。它也是 book-fixtures 的共用基底，不是 subfeature fixture"
-    },
-    {
-      "kind": "story",
-      "repository": "../github.work.novel.antqueen_2029",
-      "commit": null,
-      "sourcePath": "蟻后的前夜",
       "localPath": "story/antqueen-living-state",
-      "trim": "合成的 living-state fixture：兩個角色、一個派閥（立場與祕密）、一個世界觀（兩條事實，一未揭示一已揭示）、一筆伏筆、一筆時間線、一章正文與一份個人狀態"
+      "trim": "合成的 living-state fixture：兩個角色、一個派閥（立場與祕密）、一個世界觀（兩條事實，一未揭示一已揭示）、一筆伏筆、一筆時間線、一章正文與一份個人狀態；另帶 .story/story-sim 事件疊加層（evt-faction-shift／evt-faction-claim／evt-world-shift），承接已刪除的 antqueen-faction-effects 的效果交接場景"
     },
     {
       "kind": "story",
@@ -39,22 +31,6 @@
       "sourcePath": "蟻后的前夜",
       "localPath": "story/antqueen-beat-triggers",
       "trim": "合成的 beat／trigger fixture：帶觸發欄位的序列與場景、固定 ordinal 的觸發日誌、Sequence beats 的 declared／forbidden 與五段帶 span 的正文；不是正文刪節"
-    },
-    {
-      "kind": "story",
-      "repository": "../github.work.novel.antqueen_2029",
-      "commit": null,
-      "sourcePath": "蟻后的前夜",
-      "localPath": "story/antqueen-faction-effects",
-      "trim": "合成的派系／世界觀效果 fixture：一個帶 influence 20 派系與校園世界觀快照的 checkpoint、一份個人狀態、帶 faction:<id>.influence 與 world:<topic>.<field> 效果的 overlay 事件、一章正文；不是正文刪節"
-    },
-    {
-      "kind": "story",
-      "repository": "../github.work.novel.antqueen_2029",
-      "commit": null,
-      "sourcePath": "蟻后的前夜",
-      "localPath": "story/antqueen-modules",
-      "trim": "整合模組測試用最小書：現行 JSON 契約的 config、角色／派閥／世界觀設定、卷一綱、第 21 章的細綱正本、追蹤主帳與條目、個人狀態、兩章正文；不含 work／proposals／舊存檔／重複的 .md，來源沒有現行 JSON 形態的段落借用既有 fixture"
     },
     {
       "kind": "story",

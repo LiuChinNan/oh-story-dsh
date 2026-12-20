@@ -47,6 +47,20 @@ describe("demo fixture: end-to-end storyboard projection", () => {
     for (const [file, schema] of documents) assert.deepEqual(validate(schema, read(file)), [], file);
   });
 
+  /**
+   * Ported from the deleted antqueen-narrative slice: the volume document transcribes
+   * the real 卷綱 headings of 蟻后的前夜 into volume-outline sections, and no invented
+   * notes section survives the transcription.
+   */
+  it("structures real volume headings into volume-outline sections", () => {
+    const document = read("outline/volume-01.json");
+    assert.deepEqual(validate(dataOf("story-proposal", "volume-outline.schema.json"), document), []);
+    assert.match(document.sections.chapter_range, /章節範圍/u);
+    assert.match(document.sections.intent, /卷次：卷一/u);
+    assert.match(document.sections.word_target, /字數目標/u);
+    assert.equal(document.sections.notes, undefined);
+  });
+
   it("keeps one stamp and one cast across sequence, storyboard and cut", () => {
     const volume = read("outline/volume-01.json");
     const sequence = read("outline/sequence-001.json");
