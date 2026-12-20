@@ -54,8 +54,12 @@ Status: proposed
 
 我建議第三個：它同時滿足「一個實體一本帳」與交易的原子性，代價是一個協調規則（全部接受才套用）與拒絕時的傳播。這需要你裁定，因為它改變「部分接受」在這個系統裡的意義。
 
+裁定（2026-12-20）：選每實體片段，共用 `transaction_id`；部分接受要重建交易，跨實體不變量可能被拆壞，這個代價已被接受。
+
 ## Verification
 
 第一步已落地：`applyTransaction` 接受 `{ prepared: true }` 與一份 `normalizeTransaction` 的輸出，跳過再次正規化；同一份交易用 raw document 或 prepared 形式提交，狀態與視圖相同（`tracking-subjects.test.mjs`）。
 
-尚未實作：第二步（`tracking_commit` 只產生候選、新增 `apply` 投影）與第三步（story-import、story-review 改走候選）。第一個證點仍是一份 tracking-character-state：seed baseline、一章 delta 成為候選、接受、投影，輸出與現在 `applyTransaction` 的結果逐位元組相同。
+第二步的第一塊已落地：`splitTransaction` 把一份正規化交易拆成一個 chapter header 加每個實體一個片段（共用 `transaction_id`），`joinFragments` 從被接受的片段重建交易。Header 必須存在；被丟掉的實體片段只是不出現，shared delta 仍會套用，這是已接受的代價。Round-trip、丟一個片段、缺 header、重複片段都有測試。
+
+尚未實作：把片段寫進各實體帳本、`apply` CLI、以及 story-import／story-review 改走候選。

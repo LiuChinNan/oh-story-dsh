@@ -8,6 +8,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { isDeepStrictEqual } = require('node:util');
 const { performance } = require('node:perf_hooks');
 
 const wordcountCore = require('./wordcount_core.js');
@@ -168,6 +169,70 @@ function applyTransactionLocked(project, document, { allowGap = false, warningsO
     warnEmptiedRecord(transaction.chapter, previousRecord, transaction.delta, warningsOut);
   }
   return nextState;
+}
+
+
+/**
+ * Split a normalized transaction into one chapter header and one fragment per
+ * entity, all sharing a transaction id. The header carries the shared envelope;
+ * an entity fragment carries only its snapshot. Partial accept is then a matter
+ * of which entity fragments survive: the header must survive for anything to
+ * apply.
+ */
+function splitTransaction(transaction, { transactionId } = {}) {
+  requireCondition(typeof transactionId === 'string' && transactionId !== '', 'transaction id is required');
+  const header = {
+    transaction_id: transactionId,
+    part: 'chapter',
+    name: null,
+    shared: {
+      mode: transaction.mode,
+      chapter: transaction.chapter,
+      title: transaction.title,
+      context: transaction.context,
+      delta: transaction.delta,
+      wordcount: transaction.wordcount,
+      skippedChapters: transaction.skippedChapters,
+    },
+  };
+  const fragments = [header];
+  for (const [part, table] of [['character', transaction.snapshots], ['faction', transaction.factionSnapshots], ['world', transaction.worldSnapshots]]) {
+    for (const [name, snapshot] of Object.entries(table ?? {})) {
+      fragments.push({ transaction_id: transactionId, part, name, snapshot });
+    }
+  }
+  return fragments;
+}
+
+
+/**
+ * Rebuild a transaction from the fragments that were accepted. The chapter
+ * fragment is required and every fragment must agree on the transaction id and
+ * the shared envelope. Dropped entity fragments simply do not appear; the delta
+ * is shared, so a dropped entity's delta part still applies. That is the known
+ * cost of per-entity fragments, not a hidden behavior.
+ */
+function joinFragments(fragments) {
+  requireCondition(Array.isArray(fragments) && fragments.length > 0, 'fragments must be a non-empty array');
+  const header = fragments.find((fragment) => fragment !== null && typeof fragment === 'object' && fragment.part === 'chapter');
+  requireCondition(header !== undefined, 'the chapter fragment is required to rebuild a transaction');
+  const transactionId = header.transaction_id;
+  const snapshots = {};
+  const factionSnapshots = {};
+  const worldSnapshots = {};
+  for (const fragment of fragments) {
+    requireCondition(fragment !== null && typeof fragment === 'object', 'a fragment must be an object');
+    requireCondition(fragment.transaction_id === transactionId, 'fragments belong to different transactions');
+    if (fragment.part === 'chapter') {
+      requireCondition(isDeepStrictEqual(fragment.shared, header.shared), 'chapter fragments disagree on the shared envelope');
+      continue;
+    }
+    const table = fragment.part === 'character' ? snapshots : fragment.part === 'faction' ? factionSnapshots : fragment.part === 'world' ? worldSnapshots : null;
+    requireCondition(table !== null, 'unknown fragment part: ' + String(fragment.part));
+    requireCondition(table[fragment.name] === undefined, 'duplicate fragment: ' + fragment.part + ':' + String(fragment.name));
+    table[fragment.name] = fragment.snapshot;
+  }
+  return { ...header.shared, snapshots, factionSnapshots, worldSnapshots };
 }
 
 
@@ -1279,4 +1344,4 @@ function writeViews(tracking, views) {
   }
 }
 
-module.exports = { _normalizeTransaction, applyTransaction, applyTransactionLocked, chapterRecordName, chapterWorkDir, checkProject, checkpointRecord, deltaPath, draftTransaction, emit, emitWarning, findRetiredTrackingPaths, isDir, mergeTransaction, normalizeDelta, normalizeTransaction, padChapter, parseChapterRecord, prepareDraftSnapshots, rebuildStaleDraft, recordPrefill, recordsDir, recountRevisedChapter, renderCommitments, renderDelta, requireNoRetiredTrackingPaths, resolveViewPath, sleepMs, warnEmptiedRecord, warnEmptiedSnapshots, warnSizes, withProjectWriteLock, writeViews };
+module.exports = { _normalizeTransaction, applyTransaction, applyTransactionLocked, chapterRecordName, chapterWorkDir, checkProject, checkpointRecord, deltaPath, draftTransaction, emit, emitWarning, findRetiredTrackingPaths, isDir, joinFragments, mergeTransaction, normalizeDelta, normalizeTransaction, padChapter, parseChapterRecord, prepareDraftSnapshots, rebuildStaleDraft, recordPrefill, recordsDir, recountRevisedChapter, renderCommitments, renderDelta, requireNoRetiredTrackingPaths, resolveViewPath, sleepMs, splitTransaction, warnEmptiedRecord, warnEmptiedSnapshots, warnSizes, withProjectWriteLock, writeViews };

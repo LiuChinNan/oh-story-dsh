@@ -111,6 +111,30 @@ describe("faction and world living state", () => {
     trackingCommit.checkProject(book, { strict: true });
   }));
 
+  it("splits a transaction into per-entity fragments and rejoins the accepted ones", () => withBook((book) => {
+    trackingCommit.initialize(book, trackingInitDocument());
+    const { document } = trackingCommit.draftTransaction(book, 1);
+    document.chapter_title = "開場";
+    document.delta.result = "多實體";
+    document.context.position.story_time = "第一天";
+    document.context.position.scene = "河堤";
+    document.faction_snapshots = JSON.parse(JSON.stringify(FACTION));
+    document.world_snapshots = JSON.parse(JSON.stringify(WORLD));
+    const prepared = trackingTransaction.normalizeTransaction(book, trackingCommit.loadState(book), document);
+
+    const fragments = trackingTransaction.splitTransaction(prepared, { transactionId: "tx-1" });
+    assert.deepEqual(fragments.map((fragment) => fragment.part), ["chapter", "faction", "world"]);
+    assert.deepEqual(trackingTransaction.joinFragments(fragments), prepared);
+
+    const dropped = trackingTransaction.joinFragments(fragments.filter((fragment) => fragment.part !== "faction"));
+    assert.deepEqual(dropped.factionSnapshots, {});
+    assert.deepEqual(dropped.worldSnapshots, prepared.worldSnapshots);
+    assert.equal(dropped.chapter, prepared.chapter);
+
+    assert.throws(() => trackingTransaction.joinFragments(fragments.filter((fragment) => fragment.part !== "chapter")), /chapter fragment/u);
+    assert.throws(() => trackingTransaction.joinFragments([...fragments, fragments[1]]), /duplicate fragment/u);
+  }));
+
   it("tampering one entry file without the manifest drops only that subject", () => withBook((book) => {
     commitWithSubjects(book);
     const factionFile = join(book, "tracking", checkpointOf(book).manifest.find((row) => row.kind === "tracking-faction").path);
