@@ -823,6 +823,23 @@ function mergeTransaction(state, transaction) {
     delete nextState.characters[name];
   }
 
+  // A dropped fragment must not leave a delta that claims a core character changed
+  // while its snapshot was never accepted. Raw transactions pass normalizeDelta
+  // first; a prepared transaction (partial accept) skips it, so the rule is
+  // restated here against the joined fragments.
+  const retiredCharacters = new Set(transaction.delta.retired_characters);
+  const snapshots = transaction.snapshots ?? {};
+  const staleCoreChanges = transaction.delta.character_changes
+    .map((change) => change.name)
+    .filter((name) => Object.prototype.hasOwnProperty.call(state.characters, name) || Object.prototype.hasOwnProperty.call(snapshots, name))
+    .filter((name) => !Object.prototype.hasOwnProperty.call(snapshots, name) && !retiredCharacters.has(name));
+  requireCondition(
+    staleCoreChanges.length === 0,
+    'core character changed but has no current snapshot after this transaction: ' +
+      staleCoreChanges.join('、') +
+      '（部分接受時請連同該角色的片段一起接受，或整筆否決）'
+  );
+
   const previousItems = new Set([
     ...state.context.long_term_constraints,
     ...state.context.continuity_risks,

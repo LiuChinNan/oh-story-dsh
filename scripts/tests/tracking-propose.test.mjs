@@ -410,3 +410,20 @@ describe("tracking apply: Review is the authority over the fragments", () => {
     assert.equal(trackingCommit.loadState(book).last_committed_chapter, 1);
   }));
 });
+
+describe("tracking merge: a dropped core-character fragment is refused", () => {
+  it("refuses a prepared transaction whose snapshot was dropped while the delta still changes it", () => withBook((book) => {
+    initBook(book);
+    const document = transactionDocument(book);
+    const prepared = trackingTransaction.normalizeTransaction(book, trackingCommit.loadState(book), document);
+    trackingCommit.applyTransaction(book, document);
+    const state = trackingCommit.loadState(book);
+    // 對照：快照還在時，同一份 prepared 交易可以合併。
+    trackingTransaction.mergeTransaction(state, prepared);
+    delete prepared.snapshots[CHARACTER_ID];
+    assert.throws(
+      () => trackingTransaction.mergeTransaction(state, prepared),
+      /core character changed but has no current snapshot/u
+    );
+  }));
+});
