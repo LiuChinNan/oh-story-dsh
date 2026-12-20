@@ -22,7 +22,7 @@ const { requireCondition, cleanText, readJson, exists, atomicWriteText, tracking
 const { asMapping, asList, asInt, normalizeSnapshot, normalizeSnapshots, normalizeForeshadowChange, normalizeTimelineChange, validateContextInput, normalizeState, beginSoftWarnings, takeSoftWarnings } = require('./tracking-model.js');
 const { ledgerPayload, entryManifest, overlayEntryFiles, loadState, entryShapes } = require('./tracking-state.js');
 const { planViews, renderSnapshotDocument, renderViews, syncViews } = require('./tracking-views.js');
-const { applyTransaction, commitThroughReview, chapterWorkDir, checkProject, draftTransaction, emit, emitWarning, isDir, joinFragments, requireAcceptedFragments, padChapter, prepareDraftSnapshots, proposeTransaction, rebuildStaleDraft, warnSizes, withProjectWriteLock, writeViews } = require('./tracking-transaction.js');
+const { applyTransaction, commitThroughReview, chapterWorkDir, checkProject, draftTransaction, emit, emitWarning, isDir, joinFragments, requireProjectableFragments, padChapter, prepareDraftSnapshots, proposeTransaction, rebuildStaleDraft, warnSizes, withProjectWriteLock, writeViews } = require('./tracking-transaction.js');
 
 
 
@@ -545,7 +545,7 @@ function main(argv = process.argv.slice(2)) {
       // The fragments must be backed by accepted decisions; joining them rebuilds
       // the transaction and the prepared path skips a second normalization.
       const fragments = readJson(args.input);
-      requireAcceptedFragments(project, fragments);
+      requireProjectableFragments(project, fragments);
       result = applyTransaction(project, joinFragments(fragments), {
         prepared: true,
         warningsOut: warnings,
@@ -605,7 +605,7 @@ module.exports = {
   initialize,
   applyTransaction,
   commitThroughReview,
-  requireAcceptedFragments,
+  requireProjectableFragments,
   checkProject,
   draftTransaction,
   entryManifest,
