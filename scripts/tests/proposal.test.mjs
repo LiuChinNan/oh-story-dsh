@@ -924,20 +924,20 @@ describe("adopt", () => {
   it("merges a story-sim tracking patch into the transaction", () => withAdoptableBook(({ book, record, transaction }) => {
     proposals.adoptProposal(book, record.id, {
       transaction,
-      patch: { faction_snapshots: { 演劇社: { influence: 30, stance: ["觀望"] } } },
+      patch: { faction_snapshots: { b8c2579a1cd4e781: { influence: 30, stance: ["觀望"] } } },
     });
     const state = trackingCommit.loadState(book);
-    assert.equal(state.factions.演劇社.influence, 30);
+    assert.equal(state.factions["b8c2579a1cd4e781"].influence, 30);
     const journal = JSON.parse(readFileSync(join(book, `.story/work/adopt/${record.id}.json`), "utf8"));
-    assert.deepEqual(journal.patch.faction_ids, ["演劇社"]);
+    assert.deepEqual(journal.patch.faction_ids, ["b8c2579a1cd4e781"]);
   }));
 
   it("refuses a patch that disagrees with the transaction", () => withAdoptableBook(({ book, record, transaction }) => {
-    transaction.faction_snapshots = { 演劇社: { influence: 10 } };
+    transaction.faction_snapshots = { b8c2579a1cd4e781: { influence: 10 } };
     assert.throws(
       () => proposals.adoptProposal(book, record.id, {
         transaction,
-        patch: { faction_snapshots: { 演劇社: { influence: 20 } } },
+        patch: { faction_snapshots: { b8c2579a1cd4e781: { influence: 20 } } },
       }),
       /衝突/
     );

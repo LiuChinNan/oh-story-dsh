@@ -17,19 +17,19 @@ describe("antqueen-living-state fixture", () => {
   it("is a coherent checkpoint with faction and world living state", () => {
     const state = trackingCommit.loadState(BOOK);
     assert.equal(state.last_committed_chapter, 1);
-    assert.deepEqual(state.factions.演劇社.stance, ["對學生會：觀望"]);
-    assert.deepEqual(state.factions.演劇社.secrets, ["暗中借用舊禮堂"]);
-    assert.equal(state.world.校園.facts.length, 2);
+    assert.deepEqual(state.factions["b8c2579a1cd4e781"].stance, ["對學生會：觀望"]);
+    assert.deepEqual(state.factions["b8c2579a1cd4e781"].secrets, ["暗中借用舊禮堂"]);
+    assert.equal(state.world["0939a8d2b594c0f7"].facts.length, 2);
     assert.doesNotThrow(() => trackingCommit.checkProject(BOOK, { strict: true }));
   });
 
   it("feeds faction secrets and world reveal into the knowledge report", () => {
     const report = knowledgeReport.buildReport(trackingCommit.loadState(BOOK), 1);
     assert.deepEqual(report.faction_knowledge, [
-      { faction: "演劇社", stance: ["對學生會：觀望"], secrets: ["暗中借用舊禮堂"] },
+      { faction: "b8c2579a1cd4e781", stance: ["對學生會：觀望"], secrets: ["暗中借用舊禮堂"] },
     ]);
-    assert.ok(report.reader.hidden.some((item) => item.fact_id === "world:校園:W001"));
-    assert.ok(report.reader.known.some((item) => item.fact_id === "world:校園:W002"));
+    assert.ok(report.reader.hidden.some((item) => item.fact_id === "world:0939a8d2b594c0f7:W001"));
+    assert.ok(report.reader.known.some((item) => item.fact_id === "world:0939a8d2b594c0f7:W002"));
   });
 
   it("projects the tracking-character entry into a Snapshot", () => {
@@ -47,7 +47,7 @@ describe("antqueen-living-state fixture", () => {
     withFixtureBook("antqueen-living-state", (book) => {
       const rows = snapshot.buildSnapshots(book, { volume: 1, phase: "chapter-end", chapter: 1 });
       const subjects = rows.map((row) => row.subject).sort();
-      assert.deepEqual(subjects, ["character:d14a0345d6a41c15", "faction:演劇社", "world:校園"]);
+      assert.deepEqual(subjects, ["character:d14a0345d6a41c15", "faction:b8c2579a1cd4e781", "world:0939a8d2b594c0f7"]);
     });
   });
 });

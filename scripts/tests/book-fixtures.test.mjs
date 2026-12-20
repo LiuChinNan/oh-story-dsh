@@ -49,7 +49,7 @@ function subjectOf(book, relative) {
   } catch {
     // The missing-entry scenario deliberately removes the file; its x-tag name is the only handle left.
   }
-  const subject = typeof entry?.slug === "string" && entry.slug !== "" ? entry.slug : basename(relative, ".json");
+  const subject = typeof entry?.id === "string" && entry.id !== "" ? entry.id : basename(relative, ".json");
   if (entry?.id !== undefined) assert.equal(row.id, entry.id);
   return { stateMap, subject };
 }
@@ -60,7 +60,7 @@ describe("book fixture kit derived from the demo book", () => {
       assert.ok(existsSync(BASE_BOOK));
       const state = trackingCommit.loadState(book);
       assert.equal(state.last_committed_chapter, 1);
-      assert.deepEqual(Object.keys(state.characters).sort(), ["白山実咲", "淺倉悠真"].sort());
+      assert.deepEqual(Object.keys(state.characters).sort(), ["4a230e02c58f020c", "d14a0345d6a41c15"].sort());
       assert.equal(Object.keys(state.factions).length, 1);
       assert.equal(Object.keys(state.world).length, 1);
     });
@@ -88,7 +88,7 @@ describe("book fixture kit derived from the demo book", () => {
         .filter((row) => STATE_MAP_BY_KIND[row.kind] === stateMap)
         .map((row) => {
           const entry = JSON.parse(readFileSync(join(book, "tracking", row.path), "utf8"));
-          return entry.slug ?? row.id;
+          return entry.id ?? row.id;
         });
       assert.deepEqual(remaining.sort(), listed.filter((id) => id !== subject).sort());
     });

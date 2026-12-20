@@ -31,7 +31,6 @@ const fsSafe = require('./fs-safe.js');
 const jsonSchema = require('./json-schema.js');
 const layoutModule = require('./layout.js');
 const { UsageError, isDir, isFile, isObject, parseArgs, requiredOption } = require('./support.js');
-const { mintXTag } = require('./x-tag.js');
 
 const SCHEMA = 'story-tracking-project/v1';
 const TARGET_KIND = 'tracking-character-state';
@@ -115,7 +114,7 @@ function characterDocument(name, snapshot, ledger) {
   return {
     schema_version: 1,
     kind: 'tracking-character',
-    id: mintXTag('characters.id', name),
+    id: name,
     slug: name,
     origin: 'tracking-migrate',
     sections: {
@@ -159,7 +158,7 @@ function characterDir(root) {
 
 /** The x-tag file name of one character entry. */
 function characterEntryName(name) {
-  return mintXTag('characters.id', name) + '.json';
+  return name + '.json';
 }
 
 /**
@@ -194,7 +193,7 @@ function trustedEntryNames(dir) {
     .map((fileName) => {
       try {
         const entry = JSON.parse(fs.readFileSync(path.join(dir, fileName), 'utf8'));
-        return typeof entry.slug === 'string' && entry.slug !== '' ? entry.slug : path.basename(fileName, '.json');
+        return typeof entry.id === 'string' && entry.id !== '' ? entry.id : path.basename(fileName, '.json');
       } catch {
         return null;
       }

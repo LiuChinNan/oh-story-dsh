@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "tracking-character",
   "id": "d14a0345d6a41c15",
-  "slug": "淺倉悠真",
+  "slug": "d14a0345d6a41c15",
   "origin": "tracking-commit",
   "sections": {
     "identity": "高中生",
@@ -22,7 +22,7 @@
       "舊禮堂的門"
     ],
     "header": {
-      "title": "淺倉悠真｜当前状态",
+      "title": "d14a0345d6a41c15｜当前状态",
       "state_revision": 1,
       "through_chapter": 1
     }

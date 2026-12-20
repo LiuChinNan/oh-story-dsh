@@ -25,8 +25,10 @@ function withBook(run) {
 const statePathOf = (book) => join(book, "tracking", "_tracking-state.json");
 const checkpointOf = (book) => JSON.parse(readFileSync(statePathOf(book), "utf8"));
 
+const FACTION_ID = "1111111111111111";
+const WORLD_ID = "2222222222222222";
 const FACTION = {
-  鐵嶽會: {
+  [FACTION_ID]: {
     stance: ["對學生會：官方中立，個別成員私下幫忙"],
     influence: 40,
     resources: ["鏢局兩間", "河堤夜巡名額"],
@@ -39,7 +41,7 @@ const FACTION = {
   },
 };
 const WORLD = {
-  河川: {
+  [WORLD_ID]: {
     facts: [
       { id: "W1", statement: "河堤下埋著舊火口的核。", reveal_status: "未揭示" },
       { id: "W2", statement: "火口核會引來火流星。", reveal_status: "部分揭示", reveal_chapter: 1 },
@@ -91,8 +93,8 @@ describe("faction and world living state", () => {
 
     // loadState 從條目檔取回同樣的段落（不含 header）。
     const state = trackingCommit.loadState(book);
-    assert.deepEqual(state.factions.鐵嶽會, FACTION.鐵嶽會);
-    assert.deepEqual(state.world.河川, WORLD.河川);
+    assert.deepEqual(state.factions[FACTION_ID], FACTION[FACTION_ID]);
+    assert.deepEqual(state.world[WORLD_ID], WORLD[WORLD_ID]);
 
     // renderViews 是唯一渲染器：checkProject 對既有視圖零漂移（不丟錯即通過）。
     trackingCommit.checkProject(book, { strict: true });
@@ -157,14 +159,14 @@ describe("faction and world living state", () => {
     writeFileSync(factionFile, JSON.stringify(entry, null, 2) + "\n", "utf8");
 
     const state = trackingCommit.loadState(book);
-    assert.equal(state.factions.鐵嶽會, undefined);
-    assert.deepEqual(state.world.河川, WORLD.河川);
+    assert.equal(state.factions[FACTION_ID], undefined);
+    assert.deepEqual(state.world[WORLD_ID], WORLD[WORLD_ID]);
   }));
 
   it("an unknown faction section key is rejected by name", () => withBook((book) => {
     commitWithSubjects(book);
     const { document } = trackingCommit.draftTransaction(book, 1);
-    document.faction_snapshots = { 鐵嶽會: { banner: "戰旗" } };
+    document.faction_snapshots = { [FACTION_ID]: { banner: "戰旗" } };
     assert.throws(
       () => trackingCommit.applyTransaction(book, document),
       (error) => {
@@ -173,6 +175,6 @@ describe("faction and world living state", () => {
       }
     );
     // 拒絕發生在落盤前：既有條目檔不受波及。
-    assert.deepEqual(trackingCommit.loadState(book).factions.鐵嶽會, FACTION.鐵嶽會);
+    assert.deepEqual(trackingCommit.loadState(book).factions[FACTION_ID], FACTION[FACTION_ID]);
   }));
 });

@@ -110,11 +110,13 @@ function overlayEntryFiles(project, document, { allowLegacy = false } = {}) {
     const sections = { ...entry.sections };
     delete sections.header;
     const stem = path.basename(name, '.json');
-    const key = typeof entry.slug === 'string' && entry.slug !== '' ? entry.slug : stem;
-    if (typeof entry.slug === 'string' && entry.slug !== '' && entry.id !== stem) {
-      throw new TrackingError(`characters entry ${name} 的 id 與檔名不一致：${String(entry.id)}`);
+    if (typeof entry.id !== 'string' || entry.id === '') {
+      throw new TrackingError(`characters entry ${name} 缺少 id`);
     }
-    characters[key] = sections;
+    if (entry.id !== stem) {
+      throw new TrackingError(`characters entry ${name} 的 id 與檔名不一致：${entry.id}`);
+    }
+    characters[entry.id] = sections;
   }
   document.characters = characters;
 
@@ -174,11 +176,13 @@ function overlayEntryFiles(project, document, { allowLegacy = false } = {}) {
       const sections = { ...entry.sections };
       delete sections.header;
       const stem = path.basename(name, '.json');
-      const key = typeof entry.slug === 'string' && entry.slug !== '' ? entry.slug : stem;
-      if (typeof entry.slug === 'string' && entry.slug !== '' && entry.id !== stem) {
-        throw new TrackingError(`${prefix} entry ${name} 的 id 與檔名不一致：${String(entry.id)}`);
+      if (typeof entry.id !== 'string' || entry.id === '') {
+        throw new TrackingError(`${prefix} entry ${name} 缺少 id`);
       }
-      target[key] = sections;
+      if (entry.id !== stem) {
+        throw new TrackingError(`${prefix} entry ${name} 的 id 與檔名不一致：${entry.id}`);
+      }
+      target[entry.id] = sections;
     }
     document[label] = target;
   };

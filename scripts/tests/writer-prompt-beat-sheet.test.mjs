@@ -25,7 +25,7 @@ function write(book, rel, text) {
 
 const withBook = (run) => withTempBook("writer-prompt-beat-sheet", run);
 
-const SPAN = (beatId) => `<span x-beat="${beatId}" x-pov="character:阿明">正文一段。</span>`;
+const SPAN = (beatId) => `<span x-beat="${beatId}" x-pov="character:aaaaaaaaaaaaaaaa">正文一段。</span>`;
 
 function sequenceDoc(overrides = {}) {
   return {
@@ -41,7 +41,7 @@ function sequenceDoc(overrides = {}) {
       {
         serial_id: "b1",
         beat: "開場",
-        declared: [{ id: "i1", kind: "state-set", path: "characters.阿明.state", subject: "阿明" }],
+        declared: [{ id: "i1", kind: "state-set", path: "characters.aaaaaaaaaaaaaaaa.state", subject: "aaaaaaaaaaaaaaaa" }],
         forbidden: ["不許揭露火場真相"],
       },
       { serial_id: "b2", beat: "收束" },
@@ -67,7 +67,7 @@ describe("writer prompt beat sheet section", () => {
       assert.match(section.text, /【b2】收束/);
       // 意圖行與禁區行來自 formatBeatSheet，不編造 before/after 幀。
       assert.match(section.text, /這段要發生：/);
-      assert.match(section.text, /state-set：阿明（characters\.阿明\.state）/);
+      assert.match(section.text, /state-set：aaaaaaaaaaaaaaaa（characters\.aaaaaaaaaaaaaaaa\.state）/);
       assert.match(section.text, /禁區：不許揭露火場真相/);
       assert.doesNotMatch(section.text, /進場：|出場：/);
     }));
@@ -123,7 +123,7 @@ describe("writer prompt beat sheet section", () => {
     withBook((book) => {
       trackingCommit.initialize(book, trackingInitDocument({
         snapshots: {
-          阿明: {
+          aaaaaaaaaaaaaaaa: {
             identity: "學生", location: "教室", goal: "告白", state: "清醒",
             abilities_resources: [], relationships: [], beliefs: [], open_threads: [],
           },
@@ -135,7 +135,7 @@ describe("writer prompt beat sheet section", () => {
             serial_id: "b1",
             beat: "開場",
             triggers_after: [{ id: "t1", event_slug: "evt-injury" }],
-            declared: [{ id: "i1", kind: "state-set", path: "characters.阿明.state", subject: "阿明" }],
+            declared: [{ id: "i1", kind: "state-set", path: "characters.aaaaaaaaaaaaaaaa.state", subject: "aaaaaaaaaaaaaaaa" }],
             forbidden: ["不許揭露火場真相"],
           },
           { serial_id: "b2", beat: "收束" },
@@ -146,14 +146,14 @@ describe("writer prompt beat sheet section", () => {
         id: "t1",
         ordinal: 1,
         event_slug: "evt-injury",
-        resolved: [{ path: "characters.阿明.state", before: "清醒", after: "受傷" }],
+        resolved: [{ path: "characters.aaaaaaaaaaaaaaaa.state", before: "清醒", after: "受傷" }],
       }]);
 
       const section = prompt.beatSheetSection(book, 1);
       assert.equal(section.error, undefined);
       assert.equal(section.framed, 1);
       assert.equal(section.stale, 0);
-      assert.match(section.text, /進場：characters\.阿明\.state=清醒/);
-      assert.match(section.text, /出場：characters\.阿明\.state 清醒 → 受傷/);
+      assert.match(section.text, /進場：characters\.aaaaaaaaaaaaaaaa\.state=清醒/);
+      assert.match(section.text, /出場：characters\.aaaaaaaaaaaaaaaa\.state 清醒 → 受傷/);
     }));
 });

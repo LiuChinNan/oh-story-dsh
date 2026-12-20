@@ -57,13 +57,13 @@ describe("story-sim faction effects hand off a patch", () => {
     const result = JSON.parse(dry.stdout);
 
     // patch：草稿值是 20 + 5 = 25；world 在本切片恆為空。
-    assert.equal(result.tracking_patch.faction_snapshots["演劇社"].influence, 25);
+    assert.equal(result.tracking_patch.faction_snapshots["b8c2579a1cd4e781"].influence, 25);
     assert.deepEqual(result.tracking_patch.world_snapshots, {});
 
     // 觸發記錄的 resolved 帶派系路徑與前後值。
     assert.equal(result.records.length, 1);
-    const row = result.records[0].resolved.find((r) => r.path === "factions.演劇社.influence");
-    assert.ok(row, "resolved 必須含 factions.演劇社.influence");
+    const row = result.records[0].resolved.find((r) => r.path === "factions.b8c2579a1cd4e781.influence");
+    assert.ok(row, "resolved 必須含 factions.b8c2579a1cd4e781.influence");
     assert.deepEqual({ before: row.before, after: row.after }, { before: 20, after: 25 });
 
     // 只交 patch：tracking 檔逐字節不變，也不寫日誌。
@@ -91,12 +91,12 @@ describe("story-sim faction effects hand off a patch", () => {
     const after = trackingCommit.loadState(book);
     const digestAfter = after.manifest.find((row) => row.kind === "tracking-faction").md5;
     assert.equal(digestAfter, digestBefore);
-    assert.equal(after.factions["演劇社"].influence, 20, "influence 仍是被套用前的 20：story-sim 不寫 tracking");
+    assert.equal(after.factions["b8c2579a1cd4e781"].influence, 20, "influence 仍是被套用前的 20：story-sim 不寫 tracking");
 
     // 日誌照 F14 規則寫入，resolved 帶派系路徑。
     const envelope = JSON.parse(readFileSync(logFile(book), "utf8"));
     assert.equal(envelope.records.length, 1);
-    assert.ok(envelope.records[0].resolved.some((r) => r.path === "factions.演劇社.influence"));
+    assert.ok(envelope.records[0].resolved.some((r) => r.path === "factions.b8c2579a1cd4e781.influence"));
   }));
 
   it("dry-run 的世界觀效果只交被碰到欄位的 patch，resolved 帶 world 陣列前後的值", () => withBook((book) => {
@@ -117,14 +117,14 @@ describe("story-sim faction effects hand off a patch", () => {
     const result = JSON.parse(dry.stdout);
 
     // patch 只有被碰到主題的被碰到欄位；新增的條目在列。
-    assert.deepEqual(Object.keys(result.tracking_patch.world_snapshots), ["校園"]);
-    assert.deepEqual(Object.keys(result.tracking_patch.world_snapshots["校園"]), ["institutions"]);
-    assert.deepEqual(result.tracking_patch.world_snapshots["校園"].institutions, ["學生會", "話劇社"]);
+    assert.deepEqual(Object.keys(result.tracking_patch.world_snapshots), ["0939a8d2b594c0f7"]);
+    assert.deepEqual(Object.keys(result.tracking_patch.world_snapshots["0939a8d2b594c0f7"]), ["institutions"]);
+    assert.deepEqual(result.tracking_patch.world_snapshots["0939a8d2b594c0f7"].institutions, ["學生會", "話劇社"]);
 
     // resolved 列的 path 是 world.<主題>.<欄位>，before/after 是陣列。
     const rows = result.records.flatMap((record) => record.resolved.filter((r) => r.path.startsWith("world.")));
     assert.equal(rows.length, 1);
-    assert.equal(rows[0].path, "world.校園.institutions");
+    assert.equal(rows[0].path, "world.0939a8d2b594c0f7.institutions");
     assert.deepEqual(rows[0].before, ["學生會"]);
     assert.deepEqual(rows[0].after, ["學生會", "話劇社"]);
 
@@ -148,11 +148,11 @@ describe("story-sim faction effects hand off a patch", () => {
     const event = {
       id: "evt-faction-shift",
       name: "派系表態",
-      options: [{ id: "press", effects: { "faction:演劇社.influence": 5 } }],
+      options: [{ id: "press", effects: { "faction:b8c2579a1cd4e781.influence": 5 } }],
     };
     const layerCatalog = { ...catalog, eventById: new Map([...catalog.eventById, [event.id, event]]) };
     const result = sim.applyPlan(plan, layerCatalog, []);
-    assert.ok(result.warnings.some((line) => line.includes("沒有可套用的派閥狀態：演劇社")));
+    assert.ok(result.warnings.some((line) => line.includes("沒有可套用的派閥狀態：b8c2579a1cd4e781")));
     assert.deepEqual(result.trackingPatch.faction_snapshots, {});
 
     // 未知派系欄位（stance）在 catalog 驗證就報未知效果。
@@ -162,7 +162,7 @@ describe("story-sim faction effects hand off a patch", () => {
       const bad = runSim(["validate", "--book", book, "--json"], book);
       assert.notEqual(bad.status, 0);
       const report = JSON.parse(bad.stdout);
-      const row = report.errors.find((item) => item.message && item.message.includes("faction:演劇社.stance"));
+      const row = report.errors.find((item) => item.message && item.message.includes("faction:b8c2579a1cd4e781.stance"));
       assert.ok(row, "未知派系欄位必須報未知效果錯誤：" + JSON.stringify(report.errors).slice(0, 300));
       assert.match(row.message, /只支援 faction:<id>\.influence/);
     } finally {

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "tracking-character",
   "id": "d14a0345d6a41c15",
-  "slug": "淺倉悠真",
+  "slug": "d14a0345d6a41c15",
   "origin": "tracking-commit",
   "sections": {
     "identity": "高三學生，十八歲",
@@ -18,7 +18,7 @@
     ],
     "open_threads": [],
     "header": {
-      "title": "淺倉悠真｜当前状态",
+      "title": "d14a0345d6a41c15｜当前状态",
       "state_revision": 27,
       "through_chapter": 13
     }

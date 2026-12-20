@@ -2,12 +2,12 @@
   "book_title": "蟻后的前夜",
   "context": {
     "active_character_names": [
-      "淺倉悠真",
-      "白山実咲",
-      "赤城玲奈",
-      "江戸冴子",
-      "筑波班導",
-      "男死黨"
+      "d14a0345d6a41c15",
+      "4a230e02c58f020c",
+      "dc1e490473e4b6e5",
+      "25a02572d2f8f224",
+      "61c21acd7dd22d3d",
+      "117e77c79cfce958"
     ],
     "continuity_risks": [
       "v0 只分解胸罩與內褲；第一條九小時、第二條七小時",
@@ -55,37 +55,37 @@
     {
       "id": "117e77c79cfce958",
       "kind": "tracking-character",
-      "md5": "2bcb8d731c854d4a088fcd46164f56d6",
+      "md5": "5729a2f90e07d9547617729020a2f960",
       "path": "characters/117e77c79cfce958.json"
     },
     {
       "id": "25a02572d2f8f224",
       "kind": "tracking-character",
-      "md5": "8ff91cecee4ec5b9333b5aa2c5203d0d",
+      "md5": "b60ccbdb39bf430d91f9d73011b4a12c",
       "path": "characters/25a02572d2f8f224.json"
     },
     {
       "id": "4a230e02c58f020c",
       "kind": "tracking-character",
-      "md5": "8487db9498745da9b2c1ee242036b6bb",
+      "md5": "d41c8ed606a90ae6e2b448204092ac6d",
       "path": "characters/4a230e02c58f020c.json"
     },
     {
       "id": "61c21acd7dd22d3d",
       "kind": "tracking-character",
-      "md5": "b00b25fb00c3eae87daedb284e260f8e",
+      "md5": "137b3668f64bc6ac8fc6b60bb096032c",
       "path": "characters/61c21acd7dd22d3d.json"
     },
     {
       "id": "d14a0345d6a41c15",
       "kind": "tracking-character",
-      "md5": "29d08b994f59fea27485ad033c5279d4",
+      "md5": "9bce9ce5fb9b00b9f72c7c4b88959128",
       "path": "characters/d14a0345d6a41c15.json"
     },
     {
       "id": "dc1e490473e4b6e5",
       "kind": "tracking-character",
-      "md5": "b4667a6295c8815bbedee59cc289c574",
+      "md5": "dc658f80c9c505ca8397f35a208baa3d",
       "path": "characters/dc1e490473e4b6e5.json"
     },
     {

@@ -2,7 +2,7 @@
   "book_title": "蟻后 living-state fixture",
   "context": {
     "active_character_names": [
-      "淺倉悠真"
+      "d14a0345d6a41c15"
     ],
     "continuity_risks": [],
     "long_term_constraints": [],
@@ -26,19 +26,19 @@
     {
       "id": "4a230e02c58f020c",
       "kind": "tracking-character",
-      "md5": "d5ffdffdde476970f7271b2b4713d5c5",
+      "md5": "50e10082c423f89def2dcea897bfbcd4",
       "path": "characters/4a230e02c58f020c.json"
     },
     {
       "id": "d14a0345d6a41c15",
       "kind": "tracking-character",
-      "md5": "63e352ebfe2a4e468a24f9857bbed238",
+      "md5": "0aebdfe60924dd736fd4552eb393e5e7",
       "path": "characters/d14a0345d6a41c15.json"
     },
     {
       "id": "b8c2579a1cd4e781",
       "kind": "tracking-faction",
-      "md5": "abb3001be2414d6cb5e99926b2c10396",
+      "md5": "141c2bc0479cea85dca67e3a31154eb8",
       "path": "factions/b8c2579a1cd4e781.json"
     },
     {
@@ -56,7 +56,7 @@
     {
       "id": "0939a8d2b594c0f7",
       "kind": "tracking-world",
-      "md5": "2776046f828d64a0d68fb3930685f880",
+      "md5": "66abf513f834c524436d6d48e189d60a",
       "path": "world/0939a8d2b594c0f7.json"
     }
   ],

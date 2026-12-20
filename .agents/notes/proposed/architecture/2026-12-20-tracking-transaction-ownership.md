@@ -56,6 +56,16 @@ Status: proposed
 
 裁定（2026-12-20）：選每實體片段，共用 `transaction_id`；部分接受要重建交易，跨實體不變量可能被拆壞，這個代價已被接受。
 
+## 片段怎麼落成候選（規則草案）
+
+- `transaction_id` 用 proposal id；沒有提案時用 `<chapter>-r<state_revision>`。
+- Header 片段留在 Proposal 本身，不進 Review。提案已經是交易的的家；Review 只收每實體片段。`apply` 用 proposal id 讀回共用封套，再 join 被接受的實體片段。這樣不需要虛構一個 `tracking:main` subject。
+- 實體片段進該實體的帳本：`tracking-character:<x-tag>`、`tracking-faction:<x-tag>`、`tracking-world:<x-tag>`。條目 target 是 subject，content 是 `{transaction_id, part, name, snapshot}`。
+- 名稱到 x-tag：從設定文件的身分解析（`identity.name` 對 `id`）。找不到就拒絕提案，不鑄一個猜的 id。
+- 接受／否決：實體片段各自決定；`apply` 前必須每個同 `transaction_id` 的片段都已決定（pending 不是決定），任一被否決就只 join 被接受的片段。
+- 冪等：同一 `transaction_id` 重複 apply 由既有的 chapter delta 比對擋下。
+- 片段帶 `volume`，卷末摘要按它過濾。
+
 ## Verification
 
 第一步已落地：`applyTransaction` 接受 `{ prepared: true }` 與一份 `normalizeTransaction` 的輸出，跳過再次正規化；同一份交易用 raw document 或 prepared 形式提交，狀態與視圖相同（`tracking-subjects.test.mjs`）。

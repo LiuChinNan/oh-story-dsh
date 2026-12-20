@@ -7,6 +7,9 @@ import { describe, it } from "node:test";
 
 const require = createRequire(import.meta.url);
 const { mintXTag } = require(resolve("packages/knowledge/oh-story/shared/scripts/x-tag.js"));
+
+const LIN = mintXTag("characters.id", "林晚");
+const JIANG = mintXTag("characters.id", "江晨");
 const scripts = resolve("packages/knowledge/oh-story/skills/story-proposal/scripts");
 const project = require(join(scripts, "tracking_project.js"));
 const jsonSchema = require(join(scripts, "json-schema.js"));
@@ -18,7 +21,7 @@ const LEDGER = {
   state_revision: 3,
   context: { position: { volume: "第一卷", volume_start_chapter: 1 } },
   character_snapshots: {
-    林晚: {
+    [LIN]: {
       identity: "林家家主",
       location: "戲台",
       goal: "找出真兇",
@@ -65,7 +68,7 @@ function entryText(name) {
   return JSON.stringify({
     schema_version: 1,
     kind: "tracking-character",
-    id: mintXTag("characters.id", name),
+    id: name,
     slug: name,
     origin: "tracking-commit",
     sections: {
@@ -83,16 +86,16 @@ function entryText(name) {
 }
 
 function writeEntry(book, name, text = entryText(name)) {
-  const file = join(book, "tracking", `characters/${mintXTag("characters.id", name)}.json`);
+  const file = join(book, "tracking", `characters/${name}.json`);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, text, "utf8");
   return file;
 }
 
-const TARGET = "tracking-character-state:林晚";
-const TARGET_PATH = `tracking/characters/${mintXTag("characters.id", "林晚")}.json`;
-const ENTRY_ONLY = "tracking-character-state:江晨";
-const ENTRY_ONLY_PATH = `tracking/characters/${mintXTag("characters.id", "江晨")}.json`;
+const TARGET = "tracking-character-state:" + LIN;
+const TARGET_PATH = `tracking/characters/${LIN}.json`;
+const ENTRY_ONLY = "tracking-character-state:" + JIANG;
+const ENTRY_ONLY_PATH = `tracking/characters/${JIANG}.json`;
 
 function readTarget(book) {
   return readFileSync(join(book, TARGET_PATH), "utf8");
@@ -113,8 +116,8 @@ describe("tracking project", () => {
     project.projectBookTracking(book, { target: TARGET, apply: true });
     const document = JSON.parse(readTarget(book));
     assert.equal(document.kind, "tracking-character");
-    assert.equal(document.id, mintXTag("characters.id", "林晚"));
-    assert.equal(document.slug, "林晚");
+    assert.equal(document.id, LIN);
+    assert.equal(document.slug, LIN);
     assert.equal(document.sections.identity, "林家家主");
     assert.deepEqual(document.sections.beliefs, ["知道密信"]);
     assert.equal(document.sections.header.state_revision, 3);
@@ -149,13 +152,13 @@ describe("tracking project", () => {
       ...LEDGER,
       character_snapshots: {
         ...LEDGER.character_snapshots,
-        江晨: { identity: "劍客", location: "渡口", goal: "", state: "", abilities_resources: [], relationships: [], beliefs: [], open_threads: [] }
+        [JIANG]: { identity: "劍客", location: "渡口", goal: "", state: "", abilities_resources: [], relationships: [], beliefs: [], open_threads: [] }
       }
     };
     writeFileSync(join(book, "tracking/_tracking-state.json"), JSON.stringify(ledger, null, 2) + "\n", "utf8");
 
     const rows = project.projectBookTracking(book, { all: true });
-    assert.deepEqual(rows.map((row) => row.target), ["tracking-character-state:江晨", "tracking-character-state:林晚"]);
+    assert.deepEqual(rows.map((row) => row.target).sort(), [("tracking-character-state:" + JIANG), ("tracking-character-state:" + LIN)].sort());
     assert.ok(rows.every((row) => row.action === "create"));
 
     project.projectBookTracking(book, { target: TARGET, apply: true });
@@ -165,10 +168,10 @@ describe("tracking project", () => {
   }));
 
   it("treats a trusted entry file as the authority when the ledger is a checkpoint", () => withBook((book) => {
-    writeEntry(book, "江晨");
+    writeEntry(book, JIANG);
 
     const rows = project.projectBookTracking(book, { all: true });
-    assert.deepEqual(rows.map((row) => row.target), [ENTRY_ONLY]);
+    assert.deepEqual(rows.map((row) => row.target).sort(), [ENTRY_ONLY]);
     assert.equal(rows[0].action, "unchanged");
     assert.equal(rows[0].path, ENTRY_ONLY_PATH);
     assert.equal(rows[0].sections, 9);
@@ -181,17 +184,17 @@ describe("tracking project", () => {
   }, CHECKPOINT));
 
   it("does not throw for one name that only exists in a trusted entry file", () => withBook((book) => {
-    writeEntry(book, "江晨");
+    writeEntry(book, JIANG);
     const rows = project.projectBookTracking(book, { target: ENTRY_ONLY });
     assert.deepEqual(rows, [{ target: ENTRY_ONLY, path: ENTRY_ONLY_PATH, action: "unchanged", sections: 9 }]);
     assert.equal(project.main(["project", "--book", book, "--target", ENTRY_ONLY]), 0);
   }, CHECKPOINT));
 
   it("still ignores an entry file the commit writer did not sign", () => withBook((book) => {
-    const unsigned = JSON.parse(entryText("江晨"));
+    const unsigned = JSON.parse(entryText(JIANG));
     delete unsigned.origin;
-    writeEntry(book, "江晨", JSON.stringify(unsigned, null, 2) + "\n");
-    const wrongOrigin = JSON.parse(entryText("江晨"));
+    writeEntry(book, JIANG, JSON.stringify(unsigned, null, 2) + "\n");
+    const wrongOrigin = JSON.parse(entryText(JIANG));
     wrongOrigin.origin = "tracking-migrate";
     writeEntry(book, "沈青", JSON.stringify(wrongOrigin, null, 2) + "\n");
     const noSections = JSON.parse(entryText("紀霜"));
@@ -199,11 +202,11 @@ describe("tracking project", () => {
     writeEntry(book, "紀霜", JSON.stringify(noSections, null, 2) + "\n");
 
     assert.deepEqual(project.projectBookTracking(book, { all: true }), []);
-    assert.throws(() => project.projectBookTracking(book, { target: ENTRY_ONLY }), /找不到角色快照：江晨/);
+    assert.throws(() => project.projectBookTracking(book, { target: ENTRY_ONLY }), /找不到角色快照：/);
   }, CHECKPOINT));
 
   it("unions ledger snapshots and trusted entry files for --all", () => withBook((book) => {
-    writeEntry(book, "江晨");
+    writeEntry(book, JIANG);
     const rows = project.projectBookTracking(book, { all: true });
     assert.deepEqual(rows.map((row) => [row.target, row.action]), [
       [ENTRY_ONLY, "unchanged"],
@@ -213,7 +216,7 @@ describe("tracking project", () => {
 
   it("refuses a missing character, missing ledger or unknown target", () => withBook((book) => {
     assert.throws(() => project.projectBookTracking(book, { target: "tracking-character-state:不存在" }), /找不到/);
-    assert.throws(() => project.projectBookTracking(book, { target: "character:林晚" }), /不支援/);
+    assert.throws(() => project.projectBookTracking(book, { target: "character:" + LIN }), /不支援/);
     assert.throws(() => project.projectBookTracking(book, { target: "tracking-character-state:../x" }), /id/);
   }));
 
@@ -228,8 +231,8 @@ describe("tracking project", () => {
 
   it("runs from the CLI", () => withBook((book) => {
     assert.equal(project.main(["project", "--book", book, "--target", TARGET, "--apply", "--json"]), 0);
-    assert.equal(JSON.parse(readTarget(book)).id, mintXTag("characters.id", "林晚"));
-    assert.equal(JSON.parse(readTarget(book)).slug, "林晚");
+    assert.equal(JSON.parse(readTarget(book)).id, LIN);
+    assert.equal(JSON.parse(readTarget(book)).slug, LIN);
     assert.equal(project.main(["project", "--book", book]), 2);
     assert.equal(project.main(["nope"]), 2);
   }));

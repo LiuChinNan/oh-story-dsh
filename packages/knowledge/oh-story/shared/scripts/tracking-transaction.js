@@ -68,24 +68,14 @@ function _normalizeTransaction(project, state, document, { allowGap = false } = 
   }
   const context = validateContextInput(root.context, { includeInitialFields: false });
   const snapshots = normalizeSnapshots(root.character_snapshots ?? {});
-  const existingNames = new Map();
-  for (const name of Object.keys(state.characters)) {
-    existingNames.set(portableNameKey(name), name);
-  }
-  for (const name of Object.keys(snapshots)) {
-    const existing = existingNames.get(portableNameKey(name));
-    requireCondition(
-      existing === undefined || existing === name,
-      `character ${name} conflicts with existing character ${existing}`
-    );
-  }
+  const existingCoreNames = new Set(Object.keys(state.characters));
   const throughChapter = mode === 'append' ? Math.max(chapter, last) : last;
   const factionSnapshots = normalizeFactions(root.faction_snapshots ?? {}, 'transaction.faction_snapshots');
   const worldSnapshots = normalizeWorld(root.world_snapshots ?? {}, 'transaction.world_snapshots');
   const delta = normalizeDelta(root.delta, {
     throughChapter,
     snapshots,
-    existingCoreNames: existingNames,
+    existingCoreNames,
   });
   let wordcount = null;
   if (wordcountInput !== undefined && wordcountInput !== null) {
@@ -721,7 +711,7 @@ function normalizeDelta(value, { throughChapter, snapshots, existingCoreNames })
   const retiredCharacters = asList(delta.retired_characters ?? [], 'delta.retired_characters').map((name, idx) =>
     safeFileComponent(name, `delta.retired_characters[${idx}]`)
   );
-  const retiredKeys = retiredCharacters.map(portableNameKey);
+  const retiredKeys = retiredCharacters;
   requireCondition(
     retiredKeys.length === new Set(retiredKeys).size,
     'delta.retired_characters contains duplicate characters'
@@ -733,10 +723,10 @@ function normalizeDelta(value, { throughChapter, snapshots, existingCoreNames })
     const change = asMapping(rawChanges[index], `delta.character_changes[${index}]`);
     requireKnownKeys(change, new Set(['name', 'change']), `delta.character_changes[${index}]`);
     const name = safeFileComponent(change.name, `delta.character_changes[${index}].name`);
-    const existing = existingCoreNames.get(portableNameKey(name));
-    const isCore = Object.prototype.hasOwnProperty.call(snapshots, name) || existing !== undefined;
+    const existing = existingCoreNames.has(name);
+    const isCore = Object.prototype.hasOwnProperty.call(snapshots, name) || existing;
     requireCondition(
-      !isCore || Object.prototype.hasOwnProperty.call(snapshots, name) || retiring.has(portableNameKey(name)),
+      !isCore || Object.prototype.hasOwnProperty.call(snapshots, name) || retiring.has(name),
       `core character ${name} changed but has no current snapshot: 把 draft 输出 current_snapshots` +
         `（或 snapshot_files 里的 ${name}.json）中「${name}」的快照整份改成本章结束时的状态，放进 character_snapshots`
     );
@@ -745,7 +735,7 @@ function normalizeDelta(value, { throughChapter, snapshots, existingCoreNames })
       change: cleanText(change.change, `delta.character_changes[${index}].change`, { maxBytes: 360 }),
     });
   }
-  const charKeys = characterChanges.map((item) => portableNameKey(item.name));
+  const charKeys = characterChanges.map((item) => item.name);
   requireCondition(
     charKeys.length === new Set(charKeys).size,
     'delta.character_changes contains duplicate characters'

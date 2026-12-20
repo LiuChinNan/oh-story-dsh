@@ -6,6 +6,7 @@
  */
 
 const wordcountCore = require('./wordcount_core.js');
+const { isXTagId } = require('./x-tag.js');
 const { portableNameKey, safeFileComponent, byteSize, charLen, cleanText, requireCondition, isPlainObject } = require('./tracking-io.js');
 const { TRACKING_SCHEMA_VERSION, SNAPSHOT_ITEM_MAX_BYTES, ACTIVE_CHARACTER_MAX, FORESHADOW_STATUSES, FORESHADOW_IMPORTANCE, REVEAL_STATUSES, ACTION_ALIASES, FORESHADOW_ACTION_STATUS, FORESHADOW_KEY_ALIASES, TIMELINE_KEY_ALIASES, FORESHADOW_ID, SNAPSHOT_TEXT_FIELDS, SNAPSHOT_LIST_FIELDS, EVENT_ID, TrackingError, FACTION_SECTION_KEYS, WORLD_SECTION_KEYS, FACT_KEYS, NOTES_KEYS, FACT_REVEAL_STATUSES } = require('./tracking-commit-utils.js');
 
@@ -207,28 +208,20 @@ function normalizeSnapshot(value, label) {
 function normalizeSnapshots(value, label = 'character_snapshots') {
   const snapshots = asMapping(value, label);
   const normalized = {};
-  const portableNames = new Set();
-  for (const [rawName, rawSnapshot] of Object.entries(snapshots)) {
-    const name = safeFileComponent(rawName, `${label} character name`);
-    const key = portableNameKey(name);
-    requireCondition(!portableNames.has(key), `${label} contains a cross-platform duplicate character ${name}`);
-    portableNames.add(key);
+  for (const [name, rawSnapshot] of Object.entries(snapshots)) {
+    requireCondition(isXTagId(name), `${label} key must be an x-tag: ${name}`);
     normalized[name] = normalizeSnapshot(rawSnapshot, `${label}.${name}`);
   }
   return normalized;
 }
 
 
-/** 條目 id 即檔名：與角色名同樣的檔案安全與跨平台唯一規則。 */
+/** 條目 id 即檔名：主體一律以 x-tag 識別，顯示名只留在內容裡。 */
 function normalizeSubjectMap(value, label, normalizeRow) {
   const rows = asMapping(value, label);
   const normalized = {};
-  const portableNames = new Set();
-  for (const [rawId, rawRow] of Object.entries(rows)) {
-    const identifier = safeFileComponent(rawId, `${label} id`);
-    const key = portableNameKey(identifier);
-    requireCondition(!portableNames.has(key), `${label} contains a cross-platform duplicate id ${identifier}`);
-    portableNames.add(key);
+  for (const [identifier, rawRow] of Object.entries(rows)) {
+    requireCondition(isXTagId(identifier), `${label} key must be an x-tag: ${identifier}`);
     normalized[identifier] = normalizeRow(rawRow, `${label}.${identifier}`);
   }
   return normalized;
@@ -441,7 +434,7 @@ function validateContextInput(value, { includeInitialFields }) {
         `（建议最多 ${ACTIVE_CHARACTER_MAX} 人，不影响本次提交）`
     );
   }
-  const keySet = new Set(normalized.active_character_names.map(portableNameKey));
+  const keySet = new Set(normalized.active_character_names);
   requireCondition(
     keySet.size === normalized.active_character_names.length,
     'context.active_character_names contains cross-platform duplicates'

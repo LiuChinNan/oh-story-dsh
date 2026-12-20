@@ -310,7 +310,9 @@
       "consumers": [
         "story-bible",
         "story-long-write",
-        "story-proposal"
+        "story-proposal",
+        "story-import",
+        "story-review"
       ]
     },
     {

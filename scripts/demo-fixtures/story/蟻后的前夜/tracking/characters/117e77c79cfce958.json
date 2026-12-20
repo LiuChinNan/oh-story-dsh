@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "tracking-character",
   "id": "117e77c79cfce958",
-  "slug": "男死黨",
+  "slug": "117e77c79cfce958",
   "origin": "tracking-commit",
   "sections": {
     "identity": "同屆，十八歲",
@@ -14,7 +14,7 @@
     "beliefs": [],
     "open_threads": [],
     "header": {
-      "title": "男死黨｜当前状态",
+      "title": "117e77c79cfce958｜当前状态",
       "state_revision": 27,
       "through_chapter": 13
     }

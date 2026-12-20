@@ -333,13 +333,13 @@ function renderViews(state) {
   }
   for (const [name, snapshot] of Object.entries(state.characters)) {
     views[`characters/${name}.md`] = renderSnapshot(name, snapshot, state.last_committed_chapter, revision);
-    views[`characters/${mintXTag('characters.id', name)}.json`] = renderSnapshotDocument(name, snapshot, state, { id: mintXTag('characters.id', name), slug: name });
+    views[`characters/${name}.json`] = renderSnapshotDocument(name, snapshot, state, { id: name, slug: name });
   }
   for (const [identifier, row] of Object.entries(state.factions ?? {})) {
-    views[`factions/${mintXTag('factions.id', identifier)}.json`] = renderSubjectDocument('tracking-faction', identifier, row, state, { id: mintXTag('factions.id', identifier), slug: identifier });
+    views[`factions/${identifier}.json`] = renderSubjectDocument('tracking-faction', identifier, row, state, { id: identifier, slug: identifier });
   }
   for (const [identifier, row] of Object.entries(state.world ?? {})) {
-    views[`world/${mintXTag('world.id', identifier)}.json`] = renderSubjectDocument('tracking-world', identifier, row, state, { id: mintXTag('world.id', identifier), slug: identifier });
+    views[`world/${identifier}.json`] = renderSubjectDocument('tracking-world', identifier, row, state, { id: identifier, slug: identifier });
   }
   return views;
 }
