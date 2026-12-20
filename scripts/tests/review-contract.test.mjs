@@ -810,6 +810,19 @@ describe("review CLI: project builds a document from the ledger", () => {
     assert.equal(result.status, 0, result.stderr);
     assert.deepEqual(readFrom(dir, "world.json").sections.laws, LAW.content);
   });
+
+  it("--out never materializes a pending candidate", () => {
+    const base = { schema_version: 1, kind: "world", id: "w1", sections: { mechanics: { text: "舊值" } } };
+    const dir = workspace({
+      [LEDGER_FILE]: emptyLedger({ candidates: [PENDING], decisions: decisionMap(LAW) }),
+      "base.json": base,
+    });
+    const result = run(dir, ["project", "--review", LEDGER_FILE, "--base", "base.json", "--out", "world.json"]);
+    assert.equal(result.status, 0, result.stderr);
+    const written = readFrom(dir, "world.json");
+    assert.deepEqual(written.sections.laws, LAW.content);
+    assert.deepEqual(written.sections.mechanics, base.sections.mechanics, "未決候選不得寫進文件");
+  });
 });
 
 describe("review CLI: volume summary and batch settle", () => {

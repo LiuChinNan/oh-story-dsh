@@ -515,6 +515,10 @@ function formatPool(pool) {
  * that already have a decision never project. A section with no entry keeps the
  * base document's value: that is the migration fallback until every section is
  * seeded, and it is reported in `source`.
+ *
+ * `includeCandidates: false` is for materialization: only accepted entries
+ * project, so a pending candidate can never be written into a document as if the
+ * author had accepted it. Preview callers keep the default.
  */
 function projectDocument(ledger, options = {}) {
   const lists = listsOf(ledger);
@@ -535,8 +539,11 @@ function projectDocument(ledger, options = {}) {
   for (const entry of lists.accepted) {
     if (entry !== null && typeof entry === 'object') entries.push({ entry, outcome: 'accepted' });
   }
-  for (const entry of lists.candidates) {
-    if (entry !== null && typeof entry === 'object' && !decided.has(entry.id)) entries.push({ entry, outcome: 'candidate' });
+  const includeCandidates = options.includeCandidates !== false;
+  if (includeCandidates) {
+    for (const entry of lists.candidates) {
+      if (entry !== null && typeof entry === 'object' && !decided.has(entry.id)) entries.push({ entry, outcome: 'candidate' });
+    }
   }
   for (const { entry, outcome } of entries) {
     if (typeof entry.target !== 'string') continue;
@@ -777,7 +784,8 @@ function main(argv) {
   if (options.command === 'project') {
     try {
       const base = options.base === undefined ? undefined : readJsonFile(options.base, 'base 文件');
-      const projected = projectDocument(readLedger(options), { base });
+      // --out materializes the document: only accepted entries may reach it.
+      const projected = projectDocument(readLedger(options), { base, includeCandidates: options.out === undefined });
       const text = JSON.stringify(projected.document, null, 2) + '\n';
       if (options.out !== undefined) {
         writeAtomic(options.out, text);
