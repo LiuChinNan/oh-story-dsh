@@ -139,6 +139,38 @@ function isParagraphSection(section) {
 
 
 /**
+ * The unit the author decides in chapter prose is a beat, addressed as `b<beat>`:
+ * it is a top-level item (no parent) whose children are the `p<N>` items of that
+ * beat. The beat itself carries no text — the paragraphs are its layout — so a
+ * beat writes nothing and only its children reach the paragraph merge.
+ */
+const BEAT_SECTION = /^b[A-Za-z0-9._-]+$/u;
+
+function isBeatSection(section) {
+  return typeof section === 'string' && BEAT_SECTION.test(section);
+}
+
+function isBeatParent(item) {
+  return (item.parent_item_id === undefined || item.parent_item_id === null) && isBeatSection(item.section);
+}
+
+/** The beat a paragraph item belongs to, or null when the item stands alone. */
+function beatOf(record, item) {
+  if (item.parent_item_id === undefined || item.parent_item_id === null) return null;
+  const parent = record.items.find((entry) => entry.item_id === item.parent_item_id);
+  if (parent === undefined) {
+    throw new ProposalError('item ' + item.item_id + ' 的 parent_item_id 指不到同提案的 item：' + item.parent_item_id);
+  }
+  return parent;
+}
+
+/** Name a beat by the section the author decides; fall back to its item id. */
+function beatName(beat) {
+  return isBeatSection(beat.section) ? beat.section + '（item ' + beat.item_id + '）' : 'item ' + beat.item_id;
+}
+
+
+/**
  * Replace whole paragraphs of one chapter file. Paragraphs are the blocks
  * between blank lines; the separators are kept byte for byte. Items are keyed by
  * 1-based paragraph index, so accepting a subset never renumbers the rest.
@@ -179,9 +211,31 @@ function acceptProposal(book, id, options = {}) {
   const selected = Array.isArray(options.items) ? options.items : null;
   if (all ? selected !== null : selected === null) throw new UsageError('accept 需要 --all 或 --items 其中一個');
   const pending = record.items.filter((item) => item.item_status === 'pending');
-  const chosen = all ? pending : pending.filter((item) => selected.includes(item.item_id));
+  // chosen 會被拍展開改寫，所以要一份自己的副本，不與 pending 同一個陣列。
+  const chosen = all ? [...pending] : pending.filter((item) => selected.includes(item.item_id));
   if (!all && chosen.length !== selected.length) throw new ProposalError('--items 含不存在或已決定的 item');
   if (chosen.length === 0) throw new ProposalError('沒有可接受的 item：' + id);
+
+  // 作者決定的是拍，不是它的段落：--items 點名段落時要他改點名那個拍。
+  if (selected !== null) {
+    for (const item of chosen) {
+      const beat = beatOf(record, item);
+      if (beat !== null) {
+        throw new ProposalError('段落由拍決定：' + item.item_id + ' 屬於 ' + beatName(beat) + '，請對該拍表態');
+      }
+    }
+  }
+  // 一個拍沒有段落就不是決定，只是一次沒有產出的表態：在任何寫入前先拒掉。
+  // 接受一個拍，就是把它還沒決定的段落全部帶進來，不必逐段點名。
+  for (const beat of chosen.filter(isBeatParent)) {
+    if (!record.items.some((item) => item.parent_item_id === beat.item_id)) {
+      throw new ProposalError('拍沒有段落可以決定：' + beatName(beat));
+    }
+    for (const item of pending) {
+      if (item.parent_item_id === beat.item_id && !chosen.includes(item)) chosen.push(item);
+    }
+  }
+  // 沒被接受的拍連同它的所有段落一起被否決，用的是同一個理由。
   const rest = pending.filter((item) => !chosen.includes(item));
   const reason = typeof options.reason === 'string' ? options.reason.trim() : '';
   if (rest.length > 0 && !reason) throw new ProposalError('部分接受時，未選的 item 需要 --reason');
@@ -204,17 +258,18 @@ function acceptProposal(book, id, options = {}) {
   });
 
   // A chapter cannot be written whole and by paragraph in the same accept: the
-  // whole-file write would clobber the paragraph merge.
+  // whole-file write would clobber the paragraph merge. A beat parent is not a
+  // whole-file item: it writes nothing and only groups its paragraphs.
   const prosePlans = new Map();
   for (const plan of plans) {
-    if (plan.external) continue;
+    if (plan.external || isBeatParent(plan.item)) continue;
     if (plan.resolved.target.kind === 'chapter' && isParagraphSection(plan.item.section)) {
       if (!prosePlans.has(plan.target)) prosePlans.set(plan.target, []);
       prosePlans.get(plan.target).push(plan.item);
     }
   }
   for (const target of prosePlans.keys()) {
-    if (plans.some((plan) => !plan.external && plan.target === target && !isParagraphSection(plan.item.section))) {
+    if (plans.some((plan) => !plan.external && plan.target === target && !isParagraphSection(plan.item.section) && !isBeatParent(plan.item))) {
       throw new ProposalError('同一章不能同時有整檔與段落項目：' + target);
     }
   }
@@ -223,6 +278,12 @@ function acceptProposal(book, id, options = {}) {
   const backup = plans.some((plan) => !plan.external && plan.exists) ? fsSafe.backupDir(root, BACKUP_DIR) : null;
   for (const plan of plans) {
     if (plan.external) {
+      plan.item.item_status = 'accepted';
+      plan.item.accepted_at = at;
+      continue;
+    }
+    if (isBeatParent(plan.item)) {
+      // 拍是決定本身，正文由它的段落承擔：標成已決定，不寫任何檔案。
       plan.item.item_status = 'accepted';
       plan.item.accepted_at = at;
       continue;
