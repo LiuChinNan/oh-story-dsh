@@ -311,10 +311,14 @@ describe("retry", () => {
     assert.equal(brief.direction, "改成喜劇");
     assert.deepEqual(brief.rejected.map((entry) => entry.target), ["premise"]);
     assert.equal(brief.rejected[0].reason, "前提先退回");
+    // 已接受的條目也是記憶：新方向不得把它們再提一次。
+    assert.deepEqual(brief.accepted.map((entry) => entry.target), ["synopsis"]);
+    assert.equal(brief.accepted[0].section, "notes");
 
     const text = proposals.formatRetryBrief(brief);
     assert.match(text, /改成喜劇/);
     assert.match(text, /前提先退回/);
+    assert.match(text, /已定案，不要重提/);
   }));
 
   it("writes nothing to the ledger", () => withBook((book) => {

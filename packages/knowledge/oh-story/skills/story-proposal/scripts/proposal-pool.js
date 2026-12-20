@@ -65,9 +65,11 @@ function nodeDecisions(book) {
 
 
 /**
- * A retry brief: the rejected items of the node's latest attempt plus the
- * author's new direction. It writes nothing; the next create records the new
- * attempt, so the rejection memory stays intact.
+ * A retry brief: the decided items of the node's latest attempt plus the
+ * author's new direction. Accepted items are frozen (do not propose them
+ * again), rejected items keep their reason (do not repeat them), and pending
+ * items are the only open range. It writes nothing; the next create records the
+ * new attempt, so the decision memory stays intact.
  */
 function retryBrief(book, options = {}) {
   const root = requireBook(book);
@@ -80,23 +82,21 @@ function retryBrief(book, options = {}) {
   if (latest.proposal_status === 'accepted') throw new ProposalError('這個節點已接受，不需要重試：' + node);
   if (latest.proposal_status === 'pending') throw new ProposalError('這個節點仍有待決提案，先接受或否決：' + node);
   const { record } = findProposal(root, latest.proposal_id);
-  const rejected = record.items
-    .filter((item) => item.item_status === 'rejected')
-    .map((item) => {
-      return {
-        target: formatTarget(item.target),
-        section: item.section,
-        reason: item.rejection?.reason || '',
-        excerpt: excerptOf(item.after),
-      };
-    });
+  const view = (item) => ({
+    target: formatTarget(item.target),
+    section: item.section,
+    excerpt: excerptOf(item.after),
+  });
   return {
     node,
     attempt: latest.attempt,
     proposal_id: latest.proposal_id,
     proposal_status: latest.proposal_status,
     direction: reason,
-    rejected,
+    accepted: record.items.filter((item) => item.item_status === 'accepted').map(view),
+    rejected: record.items
+      .filter((item) => item.item_status === 'rejected')
+      .map((item) => ({ ...view(item), reason: item.rejection?.reason || '' })),
   };
 }
 
@@ -106,8 +106,13 @@ function formatRetryBrief(brief) {
     '## 重試：' + brief.node + '（第 ' + (brief.attempt + 1) + ' 次）',
     '新方向：' + brief.direction,
     '',
-    '## 上次被否決（不要重提）',
+    '## 上次已接受（已定案，不要重提）',
   ];
+  if (brief.accepted.length === 0) lines.push('（無）');
+  for (const entry of brief.accepted) {
+    lines.push('- [' + entry.target + (entry.section === null ? '' : '#' + entry.section) + '] ' + entry.excerpt);
+  }
+  lines.push('', '## 上次被否決（不要重提）');
   if (brief.rejected.length === 0) lines.push('（無）');
   for (const entry of brief.rejected) {
     lines.push('- [' + entry.target + (entry.section === null ? '' : '#' + entry.section) + '] '
