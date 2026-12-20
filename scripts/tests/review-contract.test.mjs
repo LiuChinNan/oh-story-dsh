@@ -440,6 +440,18 @@ describe("list reads the ledger as Decision views", () => {
     ]);
   });
 
+  it("a decided candidate keeps its pending entry but the view names the decision", () => {
+    const dir = workspace({
+      [LEDGER_FILE]: emptyLedger({
+        candidates: [CANDIDATE],
+        accepted: [{ ...ACCEPTED, candidate_slug: CANDIDATE.id }],
+      }),
+    });
+    const views = JSON.parse(run(dir, listArgs(["--json"])).stdout);
+    const candidateView = views.find((view) => view.outcome === "pending");
+    assert.deepEqual(candidateView.extra.decided_by, { id: ACCEPTED.id, outcome: "accepted" });
+  });
+
   it("an empty ledger prints an empty list, not an error", () => {
     const json = run(workspace({ [LEDGER_FILE]: emptyLedger() }), listArgs(["--json"]));
     assert.equal(json.status, 0, json.stderr);
@@ -638,6 +650,19 @@ describe("review CLI: pool projects the accepted value per target", () => {
     assert.equal(pool["world:w1#laws"].candidates.length, 1);
     assert.equal(pool["world:w1#laws"].rejected.length, 1);
     assert.deepEqual(pool["world:w1#heirs"].current, OTHER.content);
+  });
+
+  it("a decided candidate moves from candidates to decided", () => {
+    const dir = workspace({
+      [LEDGER_FILE]: emptyLedger({
+        candidates: [CANDIDATE],
+        accepted: [{ ...ACCEPTED, candidate_slug: CANDIDATE.id }],
+      }),
+    });
+    const section = JSON.parse(run(dir, ["pool", "--review", LEDGER_FILE, "--json"]).stdout).targets[CANDIDATE.target];
+    assert.deepEqual(section.candidates, []);
+    assert.deepEqual(section.decided, [{ candidate: CANDIDATE.id, decision: ACCEPTED.id, outcome: "accepted" }]);
+    assert.deepEqual(section.current, ACCEPTED.content);
   });
 
   it("filters one target and prints the empty case", () => {

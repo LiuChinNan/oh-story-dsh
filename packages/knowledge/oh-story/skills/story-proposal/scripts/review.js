@@ -335,20 +335,43 @@ function checkFileName(reviewFile, id) {
 }
 
 /**
- * Turn every entry of the three lists into one Decision view (`decision.js`).
+ * The decision that settled each candidate, keyed by candidate id. A candidate
+ * stays in `candidates` (the ledger is append-only), so read models join it.
+ */
+function decisionsByCandidate(lists) {
+  const decided = new Map();
+  for (const [outcome, list] of [['accepted', lists.accepted], ['rejected', lists.rejected]]) {
+    for (const entry of list) {
+      if (entry !== null && typeof entry === 'object' && typeof entry.candidate_slug === 'string') {
+        decided.set(entry.candidate_slug, { id: entry.id, outcome });
+      }
+    }
+  }
+  return decided;
+}
+
+/**
+ * Turn every entry of the decision lists into one Decision view (`decision.js`).
  * The order is fixed: candidates, then accepted, then rejected. An id only ever
  * sits in one list, so this list is that ledger's current answer per decision.
+ * A candidate with a decision carries `decided_by` in its extra: the entry stays
+ * pending in storage, but the reader sees that it was settled.
  * A malformed entry names its place in the file instead of throwing a bare
  * type error, so the author can find it.
  */
 function decisionViews(ledger) {
   const lists = listsOf(ledger);
+  const decided = decisionsByCandidate(lists);
   const views = [];
   for (const target of DECISION_LISTS) {
     const { list } = LISTS[target];
     lists[list].forEach((entry, index) => {
       try {
-        views.push(fromReviewEntry({ list, entry }));
+        const view = fromReviewEntry({ list, entry });
+        if (list === 'candidates' && decided.has(entry.id)) {
+          view.extra = { ...view.extra, decided_by: decided.get(entry.id) };
+        }
+        views.push(view);
       } catch (error) {
         throw new Error(list + '[' + index + ']：' + (error && error.message ? error.message : String(error)));
       }
@@ -492,11 +515,18 @@ function poolOf(ledger, options = {}) {
   const lists = listsOf(ledger);
   const targets = {};
   const bucket = (target) => {
-    if (!targets[target]) targets[target] = { candidates: [], accepted_pool: [], rejected: [], current: null };
+    if (!targets[target]) targets[target] = { candidates: [], decided: [], accepted_pool: [], rejected: [], current: null };
     return targets[target];
   };
+  // A candidate with a decision is history: it leaves the pending list and is
+  // still accounted for under `decided`, so the pool loses nothing.
+  const decisionByCandidate = decisionsByCandidate(lists);
   for (const entry of lists.candidates) {
-    if (entry !== null && typeof entry === 'object') bucket(entry.target).candidates.push(entry);
+    if (entry === null || typeof entry !== 'object') continue;
+    const section = bucket(entry.target);
+    const settled = decisionByCandidate.get(entry.id);
+    if (settled) section.decided.push({ candidate: entry.id, decision: settled.id, outcome: settled.outcome });
+    else section.candidates.push(entry);
   }
   for (const entry of lists.accepted) {
     if (entry !== null && typeof entry === 'object') bucket(entry.target).accepted_pool.push(entry);
@@ -527,6 +557,9 @@ function formatPool(pool) {
     lines.push('- candidates: ' + (section.candidates.length === 0
       ? '（無）'
       : section.candidates.map((entry) => '[' + entry.id + ']').join(' | ')));
+    lines.push('- decided: ' + (section.decided.length === 0
+      ? '（無）'
+      : section.decided.map((entry) => '[' + entry.candidate + '] -> [' + entry.decision + '] ' + entry.outcome).join(' | ')));
   }
   return lines.join('\n') + '\n';
 }
