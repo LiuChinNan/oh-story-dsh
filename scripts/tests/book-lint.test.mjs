@@ -177,6 +177,12 @@ describe("book-lint", () => {
     assert.ok(rulesOf(runJson(book, ["--rules", "J005"]).report).includes("J005"));
   }));
 
+  it("J005 accepts a known spec_language without crashing", () => withBook((book) => {
+    cleanBook(book);
+    writeJson(book, ".story/config.json", { spec_language: "zh-TW", spec_file_names: "en" });
+    assert.deepEqual(rulesOf(runJson(book, ["--rules", "J005"]).report), []);
+  }));
+
   it("J006 delegates personal states to story-sim", () => withBook((book) => {
     cleanBook(book);
     writeJson(book, "tracking/personal/hero.json", { not: "a state" });

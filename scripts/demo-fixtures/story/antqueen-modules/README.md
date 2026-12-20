@@ -46,9 +46,9 @@ envelope 的工具，而本 fixture 不设相容桶。以下皆為逐字複製�
 - `settings/characters/mayo.json` ←
   `scripts/demo-fixtures/story/成年向示範/settings/characters/mayo.json`（id `099acc8cb0acc1e5`）。
 - `settings/factions/edo-clan.json` ←
-  `scripts/demo-fixtures/story/antqueen-world/settings/factions/江戸氏一族.json`；內容沿用，`id` 改成 `mintXTag("factions.id", "edo-clan")` 的 x-tag（原檔的 `id` 是中文顯示名，違反 entity id 不變量），`identity.name` 仍是 `江戸氏一族`。
+  `scripts/demo-fixtures/story/antqueen-world/settings/factions/江戸氏一族.json`；內容沿用，`id` 改成 `mintXTag("factions.id", "edo-clan")` 的 x-tag（原檔的 `id` 是中文顯示名，違反 entity id 不變量）。2026-12-20 起重複刻上游重建後的輸出：`identity.name` 是文件的 x-tag（`structureFaction` 取 `document.id`），並带自己的 `sections.review_id`。
 - `settings/world/總綱.json` ←
-  `scripts/demo-fixtures/story/antqueen-world/settings/world/總綱.json`（`id` 為 `總綱`）。
+  `scripts/demo-fixtures/story/antqueen-world/settings/world/總綱.json`（`id` 為 x-tag `1236187cd569d7d7`；2026-12-20 起重複刻，含指向 x-tag 帳本的 `review_id`）。
 - `tracking/personal/d14a0345d6a41c15.json` ←
   `scripts/demo-fixtures/story/antqueen-living-state/tracking/personal/d14a0345d6a41c15.json`
   （以角色 x-tag `d14a0345d6a41c15` 為檔名）。
@@ -60,6 +60,8 @@ envelope 的工具，而本 fixture 不设相容桶。以下皆為逐字複製�
 - `tracking/personal/d14a0345d6a41c15.json`：只把 `through_chapter` 從 7 改為 22
   （對應本 fixture 的正文章號）。该角色的 x-tag 與 slug（`d14a0345d6a41c15`／`asakura-yuma`）
   與來源書主角一致，未另鑄 id；角色卡 `asakura-yuma.json` 的 id 就是同一個，兩者互相對得上。
+  2026-12-20 起重述：移除 `secrets` 欄位（現行 `$defs.Character.State` 沒有這個欄，知情歸
+  `tracking-knowledge`／`tracking-secret` 層），其餘欄位未動。
 - `outline/sequence-021.json`：`id` 改成 `seq-021`、`seq-scene-001` 改成 `seq-scene-021`、章號 8 改成 21。
   內容（場景摘要、地點 slug）沿用該 fixture，不是來源書資料。
 
@@ -73,13 +75,18 @@ envelope 的工具，而本 fixture 不设相容桶。以下皆為逐字複製�
 - `settings/factions/edo-clan.json` 的 x-tag 參照指向江戸冴子（`9ae78adb3a2e5f91`）與江戸氏
   （`6bebb5e7d27bc52a`）。江戸冴子在本 fixture 只有 `tracking/characters/` 的條目檔與視圖，
   沒有設定卡（她的設定卡在來源書是舊 bundle）。
+- 兩份設定各自接本 fixture 內的 Review 帳本（由 `review-ledger.js` 現場鑄造）：
+  `.story/reviews/world/c04e7553fa9deee7.json`（subject `world:1236187cd569d7d7`）與
+  `.story/reviews/faction/21cdb1c799444115.json`（subject `faction:46c5b0830f00657a`）。
+  舊版指向 `antqueen-world` 以 slug 鑄的 `31f44a2e0f58bff2` 的悬空 `review_id` 已刪除，不留別名。
 - 借來的綾／真昼兩卡屬於另一本書（`成年向示範`），與《蟻后的前夜》的劇情不相干，
   只在格式層当範例；它們與本 fixture 的 tracking 名冊沒有對應關係。
 
 ## 保留（來自來源書的部分）
 
 - `.story/config.json`：逐字複製來源，只把 `spec_language`、`spec_file_names` 由 `zh-TW` 改為 `en`
-  （因為本 fixture 的樹與檔名採英文形態；未改 `layout`）。
+  （因為本 fixture 的樹與檔名採英文形態；未改 `layout`）。2026-12-20 起補上現行
+  `book-config` 契約要求的 `kind: "book-config"`（常數欄位，非鑄造 id）。
 - `outline/`：`volume-01.json`（截取）；`sequence-021.json` 是第 21 章的細綱正本，出處見上方「借自既有 fixture」。
 - `chapters/`：第021、022 章正文，逐字複製，未去味、未改字。
 - `tracking/_tracking-state.json`：遷移後的主帳（含全部 6 位核心角色名冊、17 條伏筆、
@@ -115,8 +122,8 @@ envelope 的工具，而本 fixture 不设相容桶。以下皆為逐字複製�
 
 ## 大小
 
-72 個檔案，約 95,000 bytes（約 93 KiB，含本 README），在 150 KB 上限內（既有測試的门檻是 150 KiB）。
-最大三項：第022 章正文 14,083 B、第021 章正文 11,976 B、`tracking/_tracking-state.json` 11,054 B。
+74 個檔案，約 97,400 bytes（約 95 KiB，含本 README），在 150 KiB 上限內（既有測試的門檻是 150 KiB）。
+最大三項：第022 章正文 14,083 B、本 README 12,371 B、第021 章正文 11,976 B。
 本檔自計精確位元數會自我震盪，因此這裡只記量級；實測請跑下方指令。
 
 ## 已知的 lint 結果（不視為本 fixture 的缺陷）
@@ -135,9 +142,16 @@ node --test scripts/tests/demo-fixture-modules.test.mjs
 find scripts/demo-fixtures/story/antqueen-modules -type f -exec stat -f '%z %N' {} + | awk '{s+=$1} END {print s}'
 ```
 
-- `book_lint` 現在 0 error。`J007` 的根因是 shared 版的 `tracking_commit.js` 缺少三個同層依賴
+- `book_lint`：2026-12-20 起，`shared` 版 `book-lint-rules-j.js:99` 引用未定義的 `SPEC_LANGUAGES`
+  （main 上既有缺陷，自 `8d9200a6` 抽出 J 規則群時即在；两份副本同樣），凡帶 `spec_language` 的
+  `.story/config.json` 都會讓 book_lint 拋 ReferenceError，因此本 fixture 的「0 error」結論暂时無法重驗，
+  留待工具修復。`J007` 的根因是 shared 版的 `tracking_commit.js` 缺少三個同層依賴
   （`wordcount_core.js`、`trigger_log.js`、`sim-core.js`）；它們已登記進 `shared/manifest.json` 並同步到各 consumer，
-  `tracking_commit.js check --project … --strict` 現在 exit 0。
+  `tracking_commit.js check --project … --strict` 在 2026-12-20 重跑 `sync-views --apply` 後 exit 0 且無 drift。
+- 2026-12-20 重建（fixture-rebuild 分支）：世界與勢力設定重刻自重建後的 `antqueen-world`，
+  兩份帳本由 `review-ledger.js` 鑄出；`tracking/personal` 移除 `secrets`；
+  派生視圖與角色條目檔全部改由 `tracking_commit.js sync-views --apply` 重新生成
+  （13 檔：6 個角色 `.json` 條目更新、6 個 `.md` 視圖新增、`context.md` 更新）。
 - `N008`（warning）：章號斷號（1–20 缺）。這是刻意只留兩章正文的結果。
 - `X003`（13 筆 warning）：第 1–13 章有逐章記錄但沒有對應正文，因為正文只留第 21–22 章。
   要消掉它就得帶回 13 章正文，會超過 150 KB；這裡選擇保留主帳需要的 delta。

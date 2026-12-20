@@ -12,7 +12,6 @@
   ],
   "static_traits": [{ "trait_slug": "brave" }],
   "relations": [],
-  "secrets": [],
   "history": [],
   "through_chapter": 7,
   "profile_revision": "0123456789abcdef0123456789abcdef"

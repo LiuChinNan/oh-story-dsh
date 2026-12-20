@@ -23,14 +23,17 @@ const core = JSON.parse(
 const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
 
 const read = (relativePath) => JSON.parse(readFileSync(join(FIXTURE, relativePath), "utf8"));
-const validate = (definition, value) => jsonSchema.validate(definition, value, core, "$", refs);
+// Character.Profile/State/DeltaLog are owned by the character module fragment, not core;
+// validating against core.$defs used to be vacuous (undefined schema accepts anything).
+const characterModule = refs["oh-story/module/character/v1"];
+const validate = (definition, value) => jsonSchema.validate(definition, value, characterModule, "$", refs);
 const skillsOf = (person) => Object.fromEntries(person.dynamic_traits.map((entry) => [entry.target_slug, entry.level]));
 
 describe("demo fixture: full delta replay", () => {
   it("validates the profile, the base state and the delta log", () => {
-    assert.deepEqual(validate(core.$defs["Character.Profile"], read("settings/characters/asakura-yuma.json")), []);
-    assert.deepEqual(validate(core.$defs["Character.State"], read("tracking/personal/d14a0345d6a41c15.json")), []);
-    assert.deepEqual(validate(core.$defs["Character.DeltaLog"], read("tracking/changes.json")), []);
+    assert.deepEqual(validate(characterModule.$defs["Character.Profile"], read("settings/characters/asakura-yuma.json")), []);
+    assert.deepEqual(validate(characterModule.$defs["Character.State"], read("tracking/personal/d14a0345d6a41c15.json")), []);
+    assert.deepEqual(validate(characterModule.$defs["Character.DeltaLog"], read("tracking/changes.json")), []);
   });
 
   it("replays only the deltas up to the chapter", () => {

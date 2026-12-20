@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "character_id": "d14a0345d6a41c15",
-  "character_slug": "淺倉悠真",
+  "character_slug": "asakura-yuma",
   "name": "淺倉悠真",
   "age": 18,
   "health": 100,
@@ -9,11 +9,10 @@
   "dynamic_traits": [],
   "static_traits": [],
   "relations": [],
-  "secrets": [],
   "history": [
     {
       "chapter": 8,
-      "event_slug": "E017",
+      "event_slug": "e017",
       "option_slug": "corridor-pickup",
       "applied_effects": {
         "stress": 5,

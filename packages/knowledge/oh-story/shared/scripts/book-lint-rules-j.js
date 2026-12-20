@@ -8,6 +8,7 @@ const path = require('node:path');
 const SCRIPT_DIR = __dirname;
 
 const { isDir, isFile, isPlainObject, readJson, rel } = require('./book-lint-utils.js');
+const { SPEC_LANGUAGES } = require('./layout.js');
 
 const TRACKING_COMMIT = path.join(SCRIPT_DIR, 'tracking_commit.js');
 const STORY_SIM = path.join(SCRIPT_DIR, 'story-sim.js');

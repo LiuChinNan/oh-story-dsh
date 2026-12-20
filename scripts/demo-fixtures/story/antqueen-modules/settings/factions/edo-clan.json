@@ -4,7 +4,7 @@
   "id": "46c5b0830f00657a",
   "sections": {
     "identity": {
-      "name": "江戸氏一族"
+      "name": "46c5b0830f00657a"
     },
     "goals": [
       {
@@ -33,6 +33,7 @@
     ],
     "notes": {
       "text": "## 前言\n---\nstatus: draft\ntags: [source, factions]\n---\n\n## 江戸氏一族\n\n\n## 身分（未解析）\n- <x-tag id=\"6bebb5e7d27bc52a\" type=\"name\" subtype=\"clan\">江戸氏一族</x-tag>為六族議席之一（友好軸，<x-tag id=\"476f9921cdeec489\" type=\"term\" subtype=\"institution\">大議會</x-tag>本體）；地格：地望・東京江戶。"
-    }
+    },
+    "review_id": "review:21cdb1c799444115"
   }
 }

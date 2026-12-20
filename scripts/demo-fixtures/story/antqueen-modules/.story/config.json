@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "kind": "book-config",
   "layout": "en",
   "spec_language": "en",
   "spec_file_names": "en"

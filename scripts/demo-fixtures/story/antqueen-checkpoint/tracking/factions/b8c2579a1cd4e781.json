@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "tracking-faction",
   "id": "b8c2579a1cd4e781",
-  "slug": "演劇社",
+  "slug": "b8c2579a1cd4e781",
   "origin": "tracking-commit",
   "sections": {
     "stance": [
@@ -16,7 +16,7 @@
       "公演經費"
     ],
     "header": {
-      "title": "演劇社｜当前状态",
+      "title": "b8c2579a1cd4e781｜当前状态",
       "state_revision": 1,
       "through_chapter": 1
     }
