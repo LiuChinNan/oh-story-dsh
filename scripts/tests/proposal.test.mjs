@@ -970,3 +970,32 @@ describe("cli", () => {
     assert.equal(payload.schema, "story-proposal/v1");
   }));
 });
+
+describe("accept: chapter paragraphs", () => {
+  const PROSE = "第一段。\n\n第二段。\n\n第三段。\n";
+
+  it("accepts a subset of paragraph replacements and leaves the rest", () => withBook((book) => {
+    const file = write(book, "chapters/第001章_測試.md", PROSE);
+    const record = proposals.createProposal(book, {
+      node: "volume.chapter.revise",
+      items: [
+        { item_id: "p1", target: "chapter:1", section: "p1", op: "replace", after: "第一段改。" },
+        { item_id: "p2", target: "chapter:1", section: "p2", op: "replace", after: "第二段改。" },
+      ],
+    });
+    const result = proposals.acceptProposal(book, record.id, { items: ["p1"], reason: "只收第一段" });
+    assert.equal(readFileSync(file, "utf8"), "第一段改。\n\n第二段。\n\n第三段。\n");
+    assert.equal(result.items.find((item) => item.item_id === "p1").item_status, "accepted");
+    assert.equal(result.items.find((item) => item.item_id === "p2").item_status, "rejected");
+  }));
+
+  it("refuses an out-of-range paragraph and writes nothing", () => withBook((book) => {
+    const file = write(book, "chapters/第001章_測試.md", PROSE);
+    const record = proposals.createProposal(book, {
+      node: "volume.chapter.revise",
+      items: [{ item_id: "p9", target: "chapter:1", section: "p9", op: "replace", after: "不存在。" }],
+    });
+    assert.throws(() => proposals.acceptProposal(book, record.id, { all: true }), /段落索引超出範圍/u);
+    assert.equal(readFileSync(file, "utf8"), PROSE);
+  }));
+});

@@ -42,6 +42,8 @@ AI 的草稿一律先進提案，不直接覆寫書稿。作者決定接受或�
 - `volume.chapter.revise`：依意見修訂。
 - `volume.chapter.adopt`：定稿。接受這個提案等於採用。
 
+正文要部分接受時，一個段落一個 item：`section` 用 `p<N>`（1 起算，段落是空行之間的區塊），`op` 目前只支援 `replace`。同一個提案裡同一段落不得重複；同一章不能同時有整檔 item 與段落 item。
+
 其他節點（開書、設定、卷綱、卷末體檢、反推設定、下一卷、收尾）見 [references/target-registry.md](references/target-registry.md)。
 
 ## 工作流程

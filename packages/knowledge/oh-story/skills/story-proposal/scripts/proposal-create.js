@@ -70,7 +70,10 @@ function createProposal(book, input = {}) {
       throw new ProposalError('target ' + formatTarget(target) + ' 不屬於 node ' + node);
     }
     const sections = sectionsFor(target.kind);
-    if (raw.section !== undefined && raw.section !== null) {
+    // Chapter prose is Markdown with no declared sections; p<N> addresses one
+    // paragraph so the author can accept part of a chapter.
+    const paragraph = target.kind === 'chapter' && typeof raw.section === 'string' && /^p\d+$/u.test(raw.section);
+    if (raw.section !== undefined && raw.section !== null && !paragraph) {
       if (!sections) throw new ProposalError('target ' + formatTarget(target) + ' 沒有宣告 section');
       if (!sections.includes(raw.section)) {
         throw new ProposalError('未知的 section：' + raw.section + '（可用：' + sections.join('、') + '）');

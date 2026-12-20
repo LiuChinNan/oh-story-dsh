@@ -130,6 +130,39 @@ function mergeDocumentThroughReview(root, resolved, item, recordId, at) {
 }
 
 
+/** A chapter paragraph item is addressed as p<N>; this slice projects replace only. */
+const PARAGRAPH_SECTION = /^p(\d+)$/u;
+
+function isParagraphSection(section) {
+  return typeof section === 'string' && PARAGRAPH_SECTION.test(section);
+}
+
+
+/**
+ * Replace whole paragraphs of one chapter file. Paragraphs are the blocks
+ * between blank lines; the separators are kept byte for byte. Items are keyed by
+ * 1-based paragraph index, so accepting a subset never renumbers the rest.
+ * Only `replace` is projected: an insert or delete would shift later indices
+ * and needs its own ordering rule.
+ */
+function applyParagraphReplacements(target, items) {
+  const text = fs.readFileSync(target, 'utf8');
+  const parts = text.split(/(\n[ \t]*\n)/u);
+  const paragraphs = Math.ceil(parts.length / 2);
+  const seen = new Set();
+  for (const item of items) {
+    const index = Number(PARAGRAPH_SECTION.exec(item.section)[1]);
+    if (index < 1 || index > paragraphs) throw new ProposalError('段落索引超出範圍：' + item.section + '（共 ' + paragraphs + ' 段）');
+    if (seen.has(index)) throw new ProposalError('同一個段落有兩個提案項目：p' + index);
+    seen.add(index);
+    if (item.op !== 'replace') throw new ProposalError('章節段落目前只支援 replace：' + item.section + ' ' + item.op);
+    if (typeof item.after !== 'string') throw new ProposalError('章節段落的 after 必須是字串：' + item.section);
+    parts[(index - 1) * 2] = item.after;
+  }
+  return parts.join('');
+}
+
+
 function aggregateStatus(items) {
   const statuses = new Set(items.map((item) => item.item_status));
   if (statuses.has('pending')) return statuses.has('accepted') ? 'partial' : 'pending';
@@ -170,6 +203,22 @@ function acceptProposal(book, id, options = {}) {
     return { item, external: false, resolved, target, exists };
   });
 
+  // A chapter cannot be written whole and by paragraph in the same accept: the
+  // whole-file write would clobber the paragraph merge.
+  const prosePlans = new Map();
+  for (const plan of plans) {
+    if (plan.external) continue;
+    if (plan.resolved.target.kind === 'chapter' && isParagraphSection(plan.item.section)) {
+      if (!prosePlans.has(plan.target)) prosePlans.set(plan.target, []);
+      prosePlans.get(plan.target).push(plan.item);
+    }
+  }
+  for (const target of prosePlans.keys()) {
+    if (plans.some((plan) => !plan.external && plan.target === target && !isParagraphSection(plan.item.section))) {
+      throw new ProposalError('同一章不能同時有整檔與段落項目：' + target);
+    }
+  }
+
   const at = new Date().toISOString();
   const backup = plans.some((plan) => !plan.external && plan.exists) ? fsSafe.backupDir(root, BACKUP_DIR) : null;
   for (const plan of plans) {
@@ -179,6 +228,7 @@ function acceptProposal(book, id, options = {}) {
       continue;
     }
     const { item, resolved, target, exists } = plan;
+    if (prosePlans.has(target)) continue;
     if (exists) fsSafe.backupTarget(backup, resolved.writeRelative, target);
     if (item.op === 'delete') {
       if (exists) fs.unlinkSync(target);
@@ -189,6 +239,15 @@ function acceptProposal(book, id, options = {}) {
     }
     item.item_status = 'accepted';
     item.accepted_at = at;
+  }
+  for (const [target, items] of prosePlans) {
+    const plan = plans.find((entry) => entry.target === target);
+    if (plan.exists) fsSafe.backupTarget(backup, plan.resolved.writeRelative, target);
+    fsSafe.writeAtomic(target, applyParagraphReplacements(target, items));
+    for (const item of items) {
+      item.item_status = 'accepted';
+      item.accepted_at = at;
+    }
   }
   for (const item of rest) {
     item.item_status = 'rejected';
