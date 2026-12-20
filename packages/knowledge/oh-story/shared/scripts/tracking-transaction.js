@@ -124,12 +124,15 @@ function applyTransaction(project, document, options = {}) {
 }
 
 
-function applyTransactionLocked(project, document, { allowGap = false, warningsOut = null } = {}) {
+function applyTransactionLocked(project, document, { allowGap = false, warningsOut = null, prepared = false } = {}) {
   const tracking = trackingRoot(project);
   requireNoRetiredTrackingPaths(tracking);
   const state = loadState(project);
   const softWarnings = [];
-  const transaction = normalizeTransaction(project, state, document, { allowGap, warningsOut: softWarnings });
+  if (prepared && (document === null || typeof document !== 'object' || Array.isArray(document))) {
+    throw new TypeError('prepared transaction 必須是 normalizeTransaction 的輸出');
+  }
+  const transaction = prepared ? document : normalizeTransaction(project, state, document, { allowGap, warningsOut: softWarnings });
   const nextState = mergeTransaction(state, transaction);
   // 每次提交都把 checkpoint 對準當時凍結的觸發尾端；沒有日誌就是 0/0。
   nextState.trigger_position = triggerLog.tailOf(project);

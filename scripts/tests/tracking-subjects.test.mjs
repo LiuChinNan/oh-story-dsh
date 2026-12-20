@@ -11,6 +11,7 @@ const require = createRequire(import.meta.url);
 // shared 目錄缺少 wordcount_core.js，無法直接 require；這裡載入的是
 // assets:sync:shared 從來源生成的副本，assets:check:shared 保證兩者一致。
 const trackingCommit = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js"));
+const trackingTransaction = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking-transaction.js"));
 
 function withBook(run) {
   const book = mkdtempSync(join(tmpdir(), "tracking-subjects-"));
@@ -94,6 +95,19 @@ describe("faction and world living state", () => {
     assert.deepEqual(state.world.河川, WORLD.河川);
 
     // renderViews 是唯一渲染器：checkProject 對既有視圖零漂移（不丟錯即通過）。
+    trackingCommit.checkProject(book, { strict: true });
+  }));
+
+  it("a prepared transaction commits the same state as its raw document", () => withBook((book) => {
+    trackingCommit.initialize(book, trackingInitDocument());
+    const { document } = trackingCommit.draftTransaction(book, 1);
+    document.chapter_title = "開場";
+    document.delta.result = "準備好的交易";
+    document.context.position.story_time = "第一天";
+    document.context.position.scene = "河堤";
+    const prepared = trackingTransaction.normalizeTransaction(book, trackingCommit.loadState(book), document);
+    trackingCommit.applyTransaction(book, prepared, { prepared: true });
+    assert.equal(trackingCommit.loadState(book).last_committed_chapter, 1);
     trackingCommit.checkProject(book, { strict: true });
   }));
 
