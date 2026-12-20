@@ -157,7 +157,7 @@ function acceptProposal(book, id, options = {}) {
   const plans = chosen.map((item) => {
     const resolved = resolveTarget(root, item.target);
     if (resolved.apply === 'tracking') {
-      throw new ProposalError('tracking target 只能由 tracking_commit.js 寫入：' + formatTarget(item.target));
+      throw new ProposalError('tracking target 只能由交易投影入口寫入（tracking_commit apply 或 commitThroughReview）：' + formatTarget(item.target));
     }
     if (resolved.apply === 'external') return { item, external: true };
     const target = resolved.writePath;
