@@ -2,42 +2,9 @@
 
 oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh-story/dsh`（`packages/dsh-plugin`），给 DSH Web 加小说创作工作台。Agent、会话、模型与权限归 DSH，插件只加 Skills、Roles、项目文件协议和界面；归属边界见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。环境、测试分层与 CI 见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
 
-##
+## 決策筆記與治理章節
 
-* 本 repo 是 forked DSH Web 加小说创作工作台，是小說 AI genernator。
-* 所以要有小說基本設定類的 class:
-   * World Setting, Specics, Charactor, Faction, Items (Scene)
-* 所以要有戲劇編劇/導演分鏡類的 class:
-   * Outline-Volume%d, Outline-Vol%d-Beat, Outline-Vol%d-Cut, Outline-Vol%d-Chapter%d,
-   * Snapshot-Vol%d-World, Snapshot-Vol%d-Character,
-     Snapshot-Vol%d-Faction
-* 引入 ck3 like, trait/skill/event attribue
-* 引入 R-18 Jananese noval ERO scenes,
-* 引入 ck3 tracking state 來記錄變化
-* 引入 AI native proposal from concept and accept, reject.
-* 從 R-18 帶進來，又精簡掉的表，都要留在現在的欄位，變成 attriubute 當 example enums 
-
-現有 11 個 module，module 與 context 清單見 [`docs/reference/schema-contexts.md`](docs/reference/schema-contexts.md)。
-
-## Current State
-
-這不是一個有 SQL 資料庫與 HTTP API 的服務；通用架構題裡的名詞換算（Database schema、API design、Caching、Scaling bottleneck）見 [`docs/reference/repo-map.md`](docs/reference/repo-map.md)。
-
-我不會為了套模板而憑空生出資料庫或 Web API；那會是另一套系統。
-
----
-
-### 1. 架構摘要
-
-分層、資料流與小說類別對照見 [`docs/reference/repo-map.md`](docs/reference/repo-map.md)；Host 與插件歸屬見 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
-
-## 知识资产
-
-- `packages/knowledge/oh-story` 是本 repo 直接维护的 Oh Story 技能包（这套技能集的分叉正本就在这里），**没有上游同步**；维护与登记指令见 `CONTRIBUTING.md`。
-
-## 验证
-
-- 验证指令、分层与凭据规则见 `CONTRIBUTING.md`；发版证据见 `docs/VALIDATION.md`。
+本檔只管「這個 repo 怎麼開發」：決策筆記、AEL 架構規格、思考紀律、共用紀律（含 Git 硬門檻）。產品意圖、資料契約、通用 Agent 模板與 session/vendor 路徑見 `docs/`。
 
 ## AEL 架構規格
 
@@ -54,10 +21,6 @@ oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh
 - 規格變更屬非平凡改動：照「決策筆記」留筆記（ADR，含被否決的替代方案），commit 說明附 `ael diff` 摘要。
 - 規格 entity 的陳述用英文（與 AEL 官方文件及 repo 既有 docs 一致）；決策筆記、AGENTS.md 與回覆仍用台灣繁體中文。
 
-## 发布
-
-只按 [`docs/RELEASING.md`](docs/RELEASING.md) 发布。
-
 ## 决策笔记
 
 非平凡改动（行为、架构、跨模块契约、流程或工具、测试策略、磁盘格式）在 `.agents/notes/{proposed,implemented,rejected}/{feature,bug-fix,simplification,architecture,process,testing}/yyyy-mm-dd-topic.md` 留笔记，日期取该决定首次出现的提交，遵循 [DeepSeek Harness agent-notes 约定](https://github.com/czm15053/write-notes-like-deepseek)。
@@ -67,16 +30,6 @@ oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh
 - 笔记开头是 `# Agent Note: <标题>`、空行、`Status: <状态>`；正文中文、小节标题英文：`## Problem`、`## Decision`（现在时）或 `## Proposal`、`## Alternatives considered`、`## Consequences`（`proposed/` 与 `rejected/` 用 `## Risks`），结尾给 `来源：` 提交列表或 `## Verification`。
 - 不建 `INDEX.md`，目录本身就是状态。
 
-
-## 資料與介面契約
-
-- 書內產物只有章節正文是 Markdown；其餘一律 JSON。新功能不得再新增 Markdown 書內格式。
-- 任何由 AI 草擬、且會成為書內正式檔的產物（JSON、正文 Markdown、設定與大綱草稿）：先寫成 proposal，經作者 accept 才落盤；reject 要附理由並永久保留。沒有直接落盤的例外。
-- 通用容器優先：新概念先找最合適的既有通用容器，做成它的一個 attribute；放不下才新增容器。判斷順序是 attribute > 既有 `$defs` 片段 > 新 `$defs` 容器 > 新文件。先問「這是哪個既有物件的責任」，不要先開新類別；要新增容器，必須在決策筆記說明為什麼既有的都放不下。這是寬鬆 OO A/D 的第一原則。
-- 拆分但可組合：一個概念一個小片段（`$defs`），文件只做薄組合（`$ref`／`allOf`），不寫巨型 schema。片段索引維護在 `docs/reference/schema-contexts.md`，讓人不必記住全部。
-- 內容摘要一律用 MD5（32 位十六進位）：checkpoint manifest、提案 `before_md5`／`after_md5`、字數紀錄與 adopt journal 的欄位同名為 `md5`。不保留 SHA-256 相容；MD5 只用來偵測手改，不作竄改偵測。
-- envelope、命名、候選／接受／否決帳本、成人向模板、共用資產、skill I/O 與驗證工具的完整契約見 [`docs/DATA-CONTRACT.md`](docs/DATA-CONTRACT.md)。
-- 成人門檻只在書級宣告：`premise.adult_profile.adult_only` 是唯一的 gate。不要在場景、章卡、sequence 或任何下游文件新增第二個成人 gate、warning 或參與者年齡檢查；場景的同意、強度、界限與事後照護由 AI model 與寫手判斷，schema 只描述欄位（2026-12-18 製作人裁定：「No adult-gate, put it to book global. 那是 AI model + story writer 的職責。你過界了」）。
 
 
 ## 思考紀律
@@ -100,6 +53,7 @@ Stick following `story-*` skill and it's reference file spec, especially `story-
 4. 需要 CK3 的資料語法嗎？只借形狀：id 指向 `catalog`、封閉 `enum`、純量 `map`、`holder`、`scope`、`trigger`／`effect` 分離。不要把 `sim`、`game`、`modifier` 這種引擎詞放進共用名稱。
 
 - 好的例子：`Character`.`Wish`（戲劇）、`Intimacy`.`Layers`（R-18）、`Faction`.`grants_traits`（CK3 形狀）、`Knowledge`.`Belief`（戲劇＋認知）。
+
 
 
 ## 共用紀律
@@ -139,34 +93,4 @@ Stick following `story-*` skill and it's reference file spec, especially `story-
 - 破壞性回復前先備份現況、列出影響檔案，再詢問確認。
 
 
-## 通用 Agent / Web AI 接入
-
-通用段模板：`packages/knowledge/oh-story/skills/story-setup/references/generic/AGENTS.md.tmpl`；合併腳本：`packages/knowledge/oh-story/skills/story-setup/scripts/merge-project-instructions.js`。模板是 Skill 路由表、`skills/` 與 `{書名}/` 檔案結構、寫作約定、作者協作與 Compact 後恢復上下文的單一來源；這份通用寫作指引不是本 repo 的治理規則，也不是 `story-sim` 的資料流。`story-sim` 的契約只認 `docs/reference/schema-contexts.md` 與 `.ael/` 的 module／invariant 定義。
-
-## 移植與 Story Sim 規格
-
-- 來源、vendor 參考與 TDD 清單見 `.agents/notes/implemented/architecture/2026-12-10-story-sim-port.md`。
-- 輕量原則：CK3 只作鍵名參考，不引入遊戲資料庫，不做回合模擬或勝負判定；數值只影響提示與排序。
-- 安全邊界：涉及親密的角色一律成年；成年邊界只在書級 `adult_profile.adult_only` 宣告一次，不在角色層或場景層重複硬擋。
-
-- Vendor projects:
-  - Upsteam repo: `../github.ai.novel.dsh.oh-story-dsh`
-  - Upsteam repo of Story Skills: `../github.ai.novel.skill.oh-story-claudecode`
-  - Proposal concept repo: `../github.ai.novel.novel-studio/`
-  - CK3 Mod trait / relation / title / knownledges base: `/Volumes/GameISO_2/SteamGame/CK3/Mod/game/`
-  - Large but draft noval example book (pure md): `../github.work.novel.antqueen_2029/`
-
-Per session to ask me to allow:
-- you can start one and only one @fixer with `strata-win/local` model, not `strata/local` anymore to help you implement. and watch it to continue dispatch jobs after it previous job done. don't make it stop.
-And then you inline to implement.
-
-## 治理規則補充
-
-非平凡改動（行為、架構、跨模組契約、流程或工具、測試策略、磁碟格式）在 `.agents/notes/{proposed,implemented,rejected}/{feature,bug-fix,simplification,architecture,process,testing}/yyyy-mm-dd-topic.md` 留筆記，日期取該決定首次出現的提交，遵循 [DeepSeek Harness agent-notes 約定](https://github.com/czm15053/write-notes-like-deepseek)。
-- 先在 `.agents/notes/` 找已有筆記：決定不變就原地更新事實；決定反轉就開新筆記並連結舊筆記，不把 `## Decision` 改成相反內容。
-- 新想法放 `proposed/`，與代碼同一提交移到 `implemented/`。格式化、改名、版本號等機械改動不需要筆記。
-- 筆記開頭是 `# Agent Note: <標題>`、空行、`Status: <狀態>`；正文中文、小節標題英文：`## Problem`、`## Decision`（現在時）或 `## Proposal`、`## Alternatives considered`、`## Consequences`（`proposed/` 與 `rejected/` 用 `## Risks`），結尾給 `來源：` 提交列表或 `## Verification`。
-- 不建 `INDEX.md`，目錄本身就是狀態。
-2. 选能满足当前需求的最简单实现。别搞预防性抽象，也别加那些"万一以后用得上"的配置层。
-7. 架构决策要往长远做。不接受"先凑合用，以后再说"这种临时方案。
 

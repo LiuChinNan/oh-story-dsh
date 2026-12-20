@@ -138,6 +138,14 @@ tracking 也走同一條路：`tracking_commit propose` 把一筆章節交易拆
 
 設計理由與完整模板見 `.agents/notes/implemented/architecture/2026-12-13-r18-japanese-novel-template.md`（該決定已實作，筆記在 `implemented/`）。
 
+## 七之一、移植與 Story Sim 規格
+
+- 來源、vendor 參考與 TDD 清單見 `.agents/notes/implemented/architecture/2026-12-10-story-sim-port.md`。
+- 輕量原則：CK3 只作鍵名參考，不引入遊戲資料庫，不做回合模擬或勝負判定；數值只影響提示與排序。
+- 安全邊界：涉及親密的角色一律成年；成年邊界只在書級 `adult_profile.adult_only` 宣告一次，不在角色層或場景層重複硬擋。
+
+Vendor 路徑與每 session 授權見 `docs/OPERATIONS.md`，不在本契約重複。
+
 ## 八、舊名相容
 
 - 讀取時接受舊 Markdown 與舊鍵名；寫入只寫 JSON 與新鍵名。

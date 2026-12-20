@@ -145,6 +145,27 @@ Live file following reads streamed tool blocks from `chat.timeline` (including t
 
 Oh Story has no upstream synchronization. Its packaging exclusions (login/CDP rank scrapers and `story-setup` platform deployers, `deploy-*.md`) live in `scripts/knowledge-assets.ts` and are asserted by its index check.
 
+## Product intent and generic Agent integration
+
+本 repo 是 forked DSH Web 加小說創作工作台，是小說 AI genernator。產品意圖逐字保留如下：
+
+* 本 repo 是 forked DSH Web 加小说创作工作台，是小說 AI genernator。
+* 所以要有小說基本設定類的 class:
+   * World Setting, Specics, Charactor, Faction, Items (Scene)
+* 所以要有戲劇編劇/導演分鏡類的 class:
+   * Outline-Volume%d, Outline-Vol%d-Beat, Outline-Vol%d-Cut, Outline-Vol%d-Chapter%d,
+   * Snapshot-Vol%d-World, Snapshot-Vol%d-Character,
+     Snapshot-Vol%d-Faction
+* 引入 ck3 like, trait/skill/event attribue
+* 引入 R-18 Jananese noval ERO scenes,
+* 引入 ck3 tracking state 來記錄變化
+* 引入 AI native proposal from concept and accept, reject.
+* 從 R-18 帶進來，又精簡掉的表，都要留在現在的欄位，變成 attriubute 當 example enums 
+
+現有 11 個 module，module 與 context 清單見 [`docs/reference/schema-contexts.md`](reference/schema-contexts.md)。本節是產品意圖，不是開發治理；class／契約的目前對照見 [`docs/reference/repo-map.md`](reference/repo-map.md)。
+
+通用 Agent / Web AI 接入的 Skill 路由表、`skills/` 與 `{書名}/` 檔案結構、寫作約定、作者協作與 Compact 後恢復上下文由 `packages/knowledge/oh-story/skills/story-setup/references/generic/AGENTS.md.tmpl` 單一維護，合併腳本是 `packages/knowledge/oh-story/skills/story-setup/scripts/merge-project-instructions.js`。這份通用寫作指引不是本 repo 的治理規則，也不是 `story-sim` 的資料流；`story-sim` 的契約只認 `docs/reference/schema-contexts.md` 與 `.ael/` 的 module／invariant 定義。
+
 ## Product boundaries
 
 The workbench projects the Oh Story contract without becoming a competing source of project state:
