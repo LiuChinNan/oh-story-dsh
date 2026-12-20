@@ -47,6 +47,17 @@ describe("real bundle consumers", () => {
     }
   });
 
+  it("inherits the ids a carried shared script names, and only those", () => {
+    // review-ledger.js 點名 oh-story/module/review/v1；被指定帶它每個 skill 就需要那份片段。
+    const carried = manifest.assets.find((item) => item.file === "scripts/review-ledger.js");
+    for (const skill of carried.consumers) {
+      assert.ok(consumers.get(skill).has("oh-story/module/review/v1"), skill);
+    }
+    for (const skill of ["story-concept", "story-world-builder"]) {
+      assert.ok(!consumers.get(skill).has("oh-story/module/review/v1"), skill);
+    }
+  });
+
   it("keeps kernel in every skill that references it, including concept and world-builder", () => {
     const core = manifest.assets.find((item) => item.file === "references/data/core.schema.json");
     const expected = [...consumers].filter(([, set]) => set.has("oh-story/core/v1")).map(([skill]) => skill).sort();

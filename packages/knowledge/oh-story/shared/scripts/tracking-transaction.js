@@ -17,6 +17,8 @@ const { requireCondition, byteSize, charLen, cleanText, safeFileComponent, porta
 const { wordcountValue, asMapping, asList, asInt, addSoftWarning, requireKnownKeys, cleanStringList, deepClone, normalizeSnapshots, normalizeFactions, normalizeWorld, normalizeForeshadowChange, normalizeTimelineChange, validateContextInput, normalizeState, beginSoftWarnings, takeSoftWarnings } = require('./tracking-model.js');
 const { ledgerPayload, entryManifest, loadState, checkEntryManifest } = require('./tracking-state.js');
 const { renderViews } = require('./tracking-views.js');
+// 追加 Review 候選只有一處實作：Review 帳本的清單規則在 review-ledger.js。
+const reviewLedger = require('./review-ledger.js');
 const { INPUT_SCHEMA_VERSION, VIEW_HARD_CAP_BYTES, DELTA_TARGET_BYTES, DELTA_MAX_BYTES, CONTEXT_TARGET_BYTES, CONTEXT_MAX_BYTES, SNAPSHOT_TARGET_BYTES, DRAFT_INLINE_SNAPSHOTS_MAX_BYTES, RETIRED_TRACKING_PATHS, RECOUNT_HINT, RECORD_SECTIONS, VIEW_LEGACY, TrackingError } = require('./tracking-commit-utils.js');
 
 
@@ -223,6 +225,113 @@ function joinFragments(fragments) {
     table[fragment.name] = fragment.snapshot;
   }
   return { ...header.shared, snapshots, factionSnapshots, worldSnapshots };
+}
+
+
+/**
+ * Propose a transaction: it becomes Review candidates instead of tracking files.
+ *
+ * The chapter header does NOT go into Review (the note's ruling: 提案才是交易的
+ * 家，Review 只收每實體片段）。這裡不寫任何 proposal 檔，所以 header 由本函式的
+ * 結果原樣回傳、由 `propose` 的輸出印出：`apply` 要用它重建共用封套。呼叫端把它
+ * 存下來（例如寫成一個片段檔），湊上被接受的實體片段就是 `apply` 的輸入。
+ *
+ * 每個實體片段進那個實體自己的帳本：subject 是 `tracking-character:<x-tag>`、
+ * `tracking-faction:<x-tag>`、`tracking-world:<x-tag>`，檔名就是 x-tag（交易裡的
+ * 快照鍵已經是 x-tag，不再解析顯示名）。條目 id 是 `<transaction_id>-<part>-<x-tag>`，
+ * 三段都是 Slug，同一筆交易重複提不會撞自己以外的帳本。
+ *
+ * 這個函式不動 tracking 的任何檔案，也不改主帳；只追加 Review 候選。
+ * 冪等：同一 transaction_id 已在這些帳本裡時整筆拒絕，一個檔案都不寫。
+ */
+function proposeTransaction(project, document, { transactionId = null, allowGap = false, warningsOut = null, at = null } = {}) {
+  return withProjectWriteLock(project, () => {
+    const tracking = trackingRoot(project);
+    requireNoRetiredTrackingPaths(tracking);
+    const state = loadState(project);
+    const softWarnings = [];
+    const transaction = normalizeTransaction(project, state, document, { allowGap, warningsOut: softWarnings });
+    const id = transactionId ?? `${transaction.chapter}-r${state.state_revision}`;
+    try {
+      reviewLedger.validateAgainst('Slug', id, 'transaction id');
+    } catch (error) {
+      throw new TrackingError(`transaction id 不是 Slug，不能做帳本 id：${id}（${error.message}）`);
+    }
+    const fragments = splitTransaction(transaction, { transactionId: id });
+    const header = fragments[0];
+    const layout = trackingLayout(project);
+    // 先全部算好、全部驗證過，才寫第一個檔：被拒絕的 propose 不留半成品。
+    const targets = [];
+    for (const fragment of fragments.slice(1)) {
+      const kind = `tracking-${fragment.part}`;
+      const subject = `${kind}:${fragment.name}`;
+      const file = reviewLedger.reviewLedgerFile(layout, fragment.name, kind);
+      let ledger;
+      if (exists(file)) {
+        try {
+          ledger = JSON.parse(fs.readFileSync(file, 'utf8'));
+        } catch {
+          throw new TrackingError(`review 帳本不是合法 JSON：${layout.rel(file)}`);
+        }
+        try {
+          reviewLedger.validateAgainst('Review.Document', ledger, '既有 review 帳本');
+        } catch (error) {
+          throw new TrackingError(`${error.message}：${layout.rel(file)}`);
+        }
+        requireCondition(
+          ledger.id === fragment.name && ledger.subject === subject,
+          `review 帳本與這筆片段不符，拒絕繼續：${layout.rel(file)} 應為 id「${fragment.name}」subject「${subject}」`
+        );
+      } else {
+        ledger = reviewLedger.createLedger(fragment.name, subject);
+      }
+      const candidates = reviewLedger.listsOf(ledger).candidates;
+      const alreadyAt = candidates.findIndex(
+        (entry) => entry !== null && typeof entry === 'object' && entry.content !== null && typeof entry.content === 'object' && entry.content.transaction_id === id
+      );
+      requireCondition(
+        alreadyAt < 0,
+        `這筆交易已經提過了：transaction_id「${id}」已在 ${layout.rel(file)} 的 candidates[${alreadyAt}]；要重新提請請換一個 --transaction-id`
+      );
+      targets.push({
+        fragment,
+        file,
+        subject,
+        kind,
+        ledger,
+        entry: {
+          id: `${id}-${fragment.part}-${fragment.name}`,
+          target: subject,
+          created_at: at ?? new Date().toISOString(),
+          source: `chapter:${transaction.chapter}`,
+          content: { transaction_id: id, part: fragment.part, name: fragment.name, snapshot: fragment.snapshot },
+        },
+      });
+    }
+    // volume 不帶：主帳只有卷名與卷首章（context.position），沒有卷號可從章號算出；
+    // 猜一個卷號會讓卷末摘要錯，所以寧可省略。
+    for (const target of targets) {
+      target.next = reviewLedger.appendReview(target.ledger, target.entry, 'candidate');
+    }
+    for (const target of targets) {
+      atomicWriteText(target.file, `${JSON.stringify(target.next, null, 2)}\n`);
+    }
+    for (const msg of softWarnings) emitWarning(msg, warningsOut);
+    return {
+      transaction_id: id,
+      chapter: transaction.chapter,
+      state_revision: state.state_revision,
+      header,
+      proposed: targets.map((target) => ({
+        file: layout.rel(target.file),
+        subject: target.subject,
+        part: target.fragment.part,
+        name: target.fragment.name,
+        candidate_id: target.entry.id,
+        counts: reviewLedger.countsOf(target.next),
+      })),
+    };
+  });
 }
 
 
@@ -1334,4 +1443,4 @@ function writeViews(tracking, views) {
   }
 }
 
-module.exports = { _normalizeTransaction, applyTransaction, applyTransactionLocked, chapterRecordName, chapterWorkDir, checkProject, checkpointRecord, deltaPath, draftTransaction, emit, emitWarning, findRetiredTrackingPaths, isDir, joinFragments, mergeTransaction, normalizeDelta, normalizeTransaction, padChapter, parseChapterRecord, prepareDraftSnapshots, rebuildStaleDraft, recordPrefill, recordsDir, recountRevisedChapter, renderCommitments, renderDelta, requireNoRetiredTrackingPaths, resolveViewPath, sleepMs, splitTransaction, warnEmptiedRecord, warnEmptiedSnapshots, warnSizes, withProjectWriteLock, writeViews };
+module.exports = { _normalizeTransaction, applyTransaction, applyTransactionLocked, chapterRecordName, chapterWorkDir, checkProject, checkpointRecord, deltaPath, draftTransaction, emit, emitWarning, findRetiredTrackingPaths, isDir, joinFragments, mergeTransaction, normalizeDelta, normalizeTransaction, padChapter, parseChapterRecord, prepareDraftSnapshots, proposeTransaction, rebuildStaleDraft, recordPrefill, recordsDir, recountRevisedChapter, renderCommitments, renderDelta, requireNoRetiredTrackingPaths, resolveViewPath, sleepMs, splitTransaction, warnEmptiedRecord, warnEmptiedSnapshots, warnSizes, withProjectWriteLock, writeViews };

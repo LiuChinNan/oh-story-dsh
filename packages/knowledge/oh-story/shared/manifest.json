@@ -70,8 +70,10 @@
       "file": "references/data/review.module.schema.json",
       "consumers": [
         "story-bible",
+        "story-import",
         "story-long-write",
-        "story-proposal"
+        "story-proposal",
+        "story-review"
       ]
     },
     {
@@ -230,8 +232,10 @@
       "file": "scripts/review-ledger.js",
       "consumers": [
         "story-bible",
+        "story-import",
         "story-long-write",
-        "story-proposal"
+        "story-proposal",
+        "story-review"
       ]
     },
     {
@@ -239,7 +243,9 @@
       "consumers": [
         "story-long-write",
         "story-proposal",
-        "story-bible"
+        "story-bible",
+        "story-import",
+        "story-review"
       ]
     },
     {
@@ -247,7 +253,9 @@
       "consumers": [
         "story-bible",
         "story-long-write",
-        "story-proposal"
+        "story-proposal",
+        "story-import",
+        "story-review"
       ]
     },
     {

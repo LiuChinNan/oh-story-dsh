@@ -18,6 +18,9 @@
  * it; `list` only reads and never writes anything back.
  *
  * `list` prints the ledger through the shared Decision view (`decision.js`).
+ * The list rules themselves (four append-only lists, one shared id space, the
+ * schema checks) live once in `review-ledger.js`; this tool is its CLI and keeps
+ * the read models, decisions and the file IO on top of that one implementation.
  *
  * CLI:
  *   node review.js create  --review <ledger.json> --id <slug> --subject <ref> [--json]
@@ -60,26 +63,19 @@ const path = require('node:path');
 const jsonSchema = require('./json-schema.js');
 const { validate } = jsonSchema;
 const { readJsonFile, writeAtomic } = require('./fs-safe.js');
-const { mintLedgerId } = require('./review-ledger.js');
+const {
+  mintLedgerId,
+  LISTS,
+  TARGETS,
+  listsOf,
+  validateAgainst,
+  createLedger,
+  findEntry,
+  appendReview,
+  countsOf,
+} = require('./review-ledger.js');
 const { fromReviewEntry, renderDecisionLine } = require('./decision.js');
 
-const CORE_SCHEMA = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'core.schema.json'), 'utf8')
-);
-const INTIMACY_SCHEMA = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'references', 'data', 'intimacy.module.schema.json'), 'utf8')
-);
-const DEFS = CORE_SCHEMA.$defs;
-const SCHEMA_REFS = { ...jsonSchema.loadSchemaDirectory(path.join(__dirname, '..', 'references', 'data')), 'oh-story/core/v1': CORE_SCHEMA, 'oh-story/intimacy/v1': INTIMACY_SCHEMA };
-
-/** --to 的值 → 它追加到哪份清單、那一筆照哪個 $defs 驗。 */
-const LISTS = {
-  candidate: { list: 'candidates', def: 'Candidate' },
-  accepted: { list: 'accepted', def: 'Candidate.Accepted' },
-  rejected: { list: 'rejected', def: 'Candidate.Rejected' },
-  'raw-input': { list: 'raw_inputs', def: 'RawInput' },
-};
-const TARGETS = Object.keys(LISTS);
 /** 只有這三份清單是決策；raw_inputs 是作者原話，不進 Decision 視圖。 */
 const DECISION_LISTS = ['candidate', 'accepted', 'rejected'];
 /** decide 的兩個值：接受或否決。 */
@@ -242,110 +238,6 @@ function usageFailure(problems) {
   return 2;
 }
 
-/** The three lists of a ledger; a ledger without one yet starts empty. */
-function listsOf(ledger) {
-  if (ledger === null || typeof ledger !== 'object' || Array.isArray(ledger)) {
-    throw new Error('帳本必須是一個 JSON 物件，收到：' + JSON.stringify(ledger));
-  }
-  const lists = {};
-  for (const { list } of Object.values(LISTS)) {
-    lists[list] = Array.isArray(ledger[list]) ? ledger[list] : [];
-  }
-  return lists;
-}
-
-function errorsAgainst(defName, value, label) {
-  const document = Object.values(SCHEMA_REFS).find((schema) => schema.$defs?.[defName]);
-  const found = validate(document.$defs[defName], value, document, '$', SCHEMA_REFS);
-  if (found.length > 0) {
-    throw new Error(label + ' 不符合 core $defs.' + defName + '：' + found.join('；'));
-  }
-}
-
-/** Name the place an id already sits, so the author can find it in the ledger. */
-function findEntry(ledger, id) {
-  const lists = listsOf(ledger);
-  for (const { list } of Object.values(LISTS)) {
-    const index = lists[list].findIndex((entry) => entry !== null && typeof entry === 'object' && entry.id === id);
-    if (index >= 0) return list + '[' + index + ']';
-  }
-  return null;
-}
-
-/** A fresh ledger: the empty Review.Document `create` writes. */
-function createLedger(id, subject) {
-  errorsAgainst('Slug', id, '--id');
-  errorsAgainst('Ref', subject, '--subject');
-  return {
-    schema_version: 1,
-    kind: 'review',
-    id,
-    subject,
-    raw_inputs: [],
-    candidates: [],
-    accepted: [],
-    rejected: [],
-  };
-}
-
-/**
- * A decision may settle one candidate: the candidate must exist, carry the same
- * target, and have no other decision yet. An entry without candidate_slug is an
- * author-written decision and is left alone.
- */
-function candidateProblems(lists, item) {
-  const problems = [];
-  if (item.candidate_slug === undefined) return problems;
-  const candidate = lists.candidates.find((entry) => entry !== null && entry.id === item.candidate_slug);
-  if (!candidate) {
-    problems.push('candidate_slug 指不到 candidates 裡的條目：' + item.candidate_slug);
-    return problems;
-  }
-  if (candidate.target !== item.target) {
-    problems.push('candidate_slug ' + item.candidate_slug + ' 的 target 是 ' + candidate.target + '，與這一筆的 ' + item.target + ' 不同');
-  }
-  for (const list of ['accepted', 'rejected']) {
-    const at = lists[list].findIndex((entry) => entry !== null && entry.candidate_slug === item.candidate_slug);
-    if (at >= 0) problems.push('candidate_slug ' + item.candidate_slug + ' 已經有決定：' + list + '[' + at + ']');
-  }
-  return problems;
-}
-
-/**
- * Return a new ledger with one entry appended to the chosen list.
- * The ledger given is never modified, so a refusal costs nothing.
- */
-function appendReview(ledger, item, target) {
-  const entry = LISTS[target];
-  if (entry === undefined) {
-    throw new UsageError('--to 必須是 ' + TARGETS.join('/') + ' 之一，收到：' + JSON.stringify(target));
-  }
-  if (item === null || typeof item !== 'object' || Array.isArray(item)) {
-    throw new Error('item 必須是一個 JSON 物件，收到：' + JSON.stringify(item));
-  }
-  const existing = findEntry(ledger, item.id);
-  if (existing !== null) {
-    throw new Error('這份帳本已經有 id「' + item.id + '」：它在 ' + existing + '。帳本清單共用一個 id 空間，只追加不重複；要改或撤回請作者自己編輯。');
-  }
-  errorsAgainst(entry.def, item, 'item');
-  const lists = listsOf(ledger);
-  if (entry.list === 'accepted' || entry.list === 'rejected') {
-    const problems = candidateProblems(lists, item);
-    if (problems.length > 0) throw new Error(problems.join('；'));
-  }
-  const next = { ...ledger, [entry.list]: [...lists[entry.list], item] };
-  // Check the ledger that is about to be written, never a half-written file.
-  errorsAgainst('Review.Document', next, '追加後的帳本');
-  return next;
-}
-
-function countsOf(ledger) {
-  const lists = listsOf(ledger);
-  const counts = {};
-  for (const [target, { list }] of Object.entries(LISTS)) counts[target] = lists[list].length;
-  return counts;
-}
-
 /** Read the two files, apply --reason when asked, append, then write the ledger back. */
 function appendFromFiles(options) {
   const ledger = readLedger(options);
@@ -483,7 +375,7 @@ function formatContext(context) {
 function checkLedger(ledger) {
   const errors = [];
   try {
-    errorsAgainst('Review.Document', ledger, '帳本');
+    validateAgainst('Review.Document', ledger, '帳本');
   } catch (error) {
     errors.push(error.message);
   }
@@ -765,7 +657,7 @@ function settleCandidates(ledger, options = {}) {
 /** create writes a fresh ledger and never replaces one that already exists. */function createFromFiles(options) {
   checkFileName(options.review, options.id);
   const ledger = createLedger(options.id, options.subject);
-  errorsAgainst('Review.Document', ledger, '新建的帳本');
+  validateAgainst('Review.Document', ledger, '新建的帳本');
   if (fs.existsSync(options.review)) {
     throw new Error('帳本已存在，不覆寫既有決定：' + options.review + '。要加條目用 append；要改已接受的決定由作者自己編輯。');
   }
@@ -935,7 +827,7 @@ function main(argv) {
       });
       checkFileName(options.review, ledger.id);
       if (fs.existsSync(options.review)) throw new Error('帳本已存在，不覆寫既有決定：' + options.review);
-      errorsAgainst('Review.Document', ledger, 'baseline 帳本');
+      validateAgainst('Review.Document', ledger, 'baseline 帳本');
       writeAtomic(options.review, JSON.stringify(ledger, null, 2) + '\n');
       if (options.json) {
         process.stdout.write(JSON.stringify({

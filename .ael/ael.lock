@@ -76,6 +76,16 @@
         }
       }
     },
+    "invariant.review_memory_single_appender": {
+      "verifier_files": {
+        "scripts/tests/review-contract.test.mjs": {
+          "content_hash": "1a20c6028fcde5f86ce8c1102bfc089ae8306ed09c7e7e29fc4c05818a78674e"
+        },
+        "scripts/tests/tracking-propose.test.mjs": {
+          "content_hash": "ed95177bbb7e2dd2425e4f371545e45cc0c11c5cad4f26c35a7767b965b768df"
+        }
+      }
+    },
     "invariant.role_child_least_privilege": {
       "verifier_files": {
         "packages/dsh-plugin/tests/role-tool-context.contract.test.ts": {
@@ -272,6 +282,14 @@
         }
       }
     },
+    "operation.shared_craft_scripts::append_review_entry": {
+      "signatures": {
+        "packages::knowledge::oh-story::shared::scripts::review-ledger::appendReview": {
+          "file": "packages/knowledge/oh-story/shared/scripts/review-ledger.js",
+          "signature_hash": "83020a07fef73ad6ef8de26abe767b7bf75183b6cb6e5c0c8639526af92c4d7b"
+        }
+      }
+    },
     "operation.shared_craft_scripts::check_tracking_project": {
       "signatures": {
         "packages::knowledge::oh-story::shared::scripts::tracking-transaction::checkProject": {
@@ -293,6 +311,14 @@
         "packages::knowledge::oh-story::shared::scripts::book-lint-cli::main": {
           "file": "packages/knowledge/oh-story/shared/scripts/book-lint-cli.js",
           "signature_hash": "53b572ee00c309526f200bdd3432385994563516ceceeca409188cef03332475"
+        }
+      }
+    },
+    "operation.shared_craft_scripts::propose_tracking_transaction": {
+      "signatures": {
+        "packages::knowledge::oh-story::shared::scripts::tracking-transaction::proposeTransaction": {
+          "file": "packages/knowledge/oh-story/shared/scripts/tracking-transaction.js",
+          "signature_hash": "621b03bef53642dc08e70fabee7fe5d1b63d90e6a14a48a5128f22ef646a6dc0"
         }
       }
     },

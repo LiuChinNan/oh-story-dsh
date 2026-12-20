@@ -11,14 +11,28 @@
  *   - 帳本 id 一律另鑄 x-tag，不沿用文件 id（文件 id 可能是中文或 null）。
  *   - 已存在的帳本只核對 id 與 subject，不改寫三份清單；缺的才寫入空帳。
  *
+ * 追加也是這裡一处：四份清單的結構、id 唯一規則與追加後的整帳驗證只實作一次，
+ * `story-proposal` 的 `review.js` 與 `tracking_commit.js` 的 `propose` 都用它，
+ * 不再各寫一套。追加本身不讀也不寫檔案，只回傳一份新的帳本；要落盤由呼叫端決定，
+ * 所以被拒絕的追加不會動到任何檔案。條目的 schema 由本檔載入所在 skill 的
+ * `references/data`（core 與 review 兩份片段），不叫呼叫端再傳一份。
+ *
  * Export:
  *   ReviewLedgerError
+ *   LISTS, TARGETS
  *   mintLedgerId(kind, documentId)
- *   reviewLedgerFile(layout, ledgerId)
+ *   reviewLedgerFile(layout, ledgerId, kind)
+ *   kindOfSubject(subject)
  *   attachReviewRef(document, {kinds, identity})
  *   assertReviewLedger(ledger, rel, schemaRefs, ErrorClass?)
  *   verifyReviewLedger(layout, linked, schemaRefs, ErrorClass?)
  *   writeReviewLedger(layout, linked, schemaRefs, ErrorClass?)
+ *   listsOf(ledger)                     -> 四份清單（缺的先當空帳）
+ *   validateAgainst(defName, value, label) -> 不符 $defs 時丟錯
+ *   createLedger(id, subject)           -> 一份空 Review.Document
+ *   findEntry(ledger, id)               -> "<list>[<index>]"，找不到回 null
+ *   appendReview(ledger, item, target)  -> 一份追加後的帳本，原帳本不動
+ *   countsOf(ledger)                    -> 四份清單的筆數
  */
 
 const fs = require('node:fs');
@@ -102,26 +116,170 @@ function verifyReviewLedger(layout, linked, schemaRefs, ErrorClass = ReviewLedge
   }
 }
 
-/** 缺的帳本先驗證再寫入，內容是空的 Review.Document；已存在的從不改寫。冪等。 */
-function writeReviewLedger(layout, linked, schemaRefs, ErrorClass = ReviewLedgerError) {
-  const file = reviewLedgerFile(layout, linked.id, kindOfSubject(linked.subject));
-  if (isFile(file)) return;
-  const ledger = {
+/** 一份空帳本的形狀只定義在這裡：`createLedger` 與 `writeReviewLedger` 都用它。 */
+function emptyLedger(id, subject) {
+  return {
     schema_version: 1,
     kind: 'review',
-    id: linked.id,
-    subject: linked.subject,
+    id,
+    subject,
     raw_inputs: [],
     candidates: [],
     accepted: [],
     rejected: [],
   };
+}
+
+/** 缺的帳本先驗證再寫入，內容是空的 Review.Document；已存在的從不改寫。冪等。 */
+function writeReviewLedger(layout, linked, schemaRefs, ErrorClass = ReviewLedgerError) {
+  const file = reviewLedgerFile(layout, linked.id, kindOfSubject(linked.subject));
+  if (isFile(file)) return;
+  const ledger = emptyLedger(linked.id, linked.subject);
   assertReviewLedger(ledger, layout.rel(file), schemaRefs, ErrorClass);
   fsSafe.writeAtomic(file, JSON.stringify(ledger, null, 2) + '\n');
 }
 
+/* ---------------------------------------------------------------------------
+ * 追加：四份清單的結構、id 唯一規則與整帳驗證只這一處。
+ * review.js（作者用的 CLI）與 tracking_commit propose（工具寫的候選）共用它。
+ * ------------------------------------------------------------------------- */
+
+/** --to 的值 → 它追加到哪份清單、那一筆照哪個 $defs 驗。 */
+const LISTS = {
+  candidate: { list: 'candidates', def: 'Candidate' },
+  accepted: { list: 'accepted', def: 'Candidate.Accepted' },
+  rejected: { list: 'rejected', def: 'Candidate.Rejected' },
+  'raw-input': { list: 'raw_inputs', def: 'RawInput' },
+};
+const TARGETS = Object.keys(LISTS);
+
+let schemaRefs = null;
+/**
+ * 條目與整帳只照這兩份片段驗：core 的 Slug／Ref，和 review 模組的四份清單。
+ * 點名檔名與 $id，不掃描整個 `references/data`：驗證的強度不取決於那個 skill
+ * 剛好還帶了哪些 schema，而被拒絕的代價（少一份片段就無法驗證）在这里是明說的。
+ * 延遲載入：不需要追加的呼叫端不會去讀檔。
+ */
+const ENTRY_SCHEMAS = [
+  { file: 'core.schema.json', id: 'oh-story/core/v1' },
+  { file: 'review.module.schema.json', id: 'oh-story/module/review/v1' },
+];
+
+function entrySchemaRefs() {
+  if (schemaRefs === null) {
+    const dir = path.join(__dirname, '..', 'references', 'data');
+    schemaRefs = {};
+    for (const { file, id } of ENTRY_SCHEMAS) {
+      const document = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+      if (document.$id !== id) {
+        throw new ReviewLedgerError(`${file} 的 $id 應為 ${id}，收到：${String(document.$id)}`);
+      }
+      schemaRefs[id] = document;
+    }
+  }
+  return schemaRefs;
+}
+
+function validateAgainst(defName, value, label, ErrorClass = ReviewLedgerError) {
+  const refs = entrySchemaRefs();
+  const document = Object.values(refs).find((schema) => schema.$defs?.[defName]);
+  const found = jsonSchema.validate(document.$defs[defName], value, document, '$', refs);
+  if (found.length > 0) {
+    throw new ErrorClass(label + ' 不符合 core $defs.' + defName + '：' + found.join('；'));
+  }
+}
+
+/** The three lists of a ledger; a ledger without one yet starts empty. */
+function listsOf(ledger) {
+  if (ledger === null || typeof ledger !== 'object' || Array.isArray(ledger)) {
+    throw new ReviewLedgerError('帳本必須是一個 JSON 物件，收到：' + JSON.stringify(ledger));
+  }
+  const lists = {};
+  for (const { list } of Object.values(LISTS)) {
+    lists[list] = Array.isArray(ledger[list]) ? ledger[list] : [];
+  }
+  return lists;
+}
+
+/** Name the place an id already sits, so the author can find it in the ledger. */
+function findEntry(ledger, id) {
+  const lists = listsOf(ledger);
+  for (const { list } of Object.values(LISTS)) {
+    const index = lists[list].findIndex((entry) => entry !== null && typeof entry === 'object' && entry.id === id);
+    if (index >= 0) return list + '[' + index + ']';
+  }
+  return null;
+}
+
+/** A fresh ledger: the empty Review.Document `create` writes. */
+function createLedger(id, subject) {
+  validateAgainst('Slug', id, '--id');
+  validateAgainst('Ref', subject, '--subject');
+  return emptyLedger(id, subject);
+}
+
+/**
+ * A decision may settle one candidate: the candidate must exist, carry the same
+ * target, and have no other decision yet. An entry without candidate_slug is an
+ * author-written decision and is left alone.
+ */
+function candidateProblems(lists, item) {
+  const problems = [];
+  if (item.candidate_slug === undefined) return problems;
+  const candidate = lists.candidates.find((entry) => entry !== null && entry.id === item.candidate_slug);
+  if (!candidate) {
+    problems.push('candidate_slug 指不到 candidates 裡的條目：' + item.candidate_slug);
+    return problems;
+  }
+  if (candidate.target !== item.target) {
+    problems.push('candidate_slug ' + item.candidate_slug + ' 的 target 是 ' + candidate.target + '，與這一筆的 ' + item.target + ' 不同');
+  }
+  for (const list of ['accepted', 'rejected']) {
+    const at = lists[list].findIndex((entry) => entry !== null && entry.candidate_slug === item.candidate_slug);
+    if (at >= 0) problems.push('candidate_slug ' + item.candidate_slug + ' 已經有決定：' + list + '[' + at + ']');
+  }
+  return problems;
+}
+
+/**
+ * Return a new ledger with one entry appended to the chosen list.
+ * The ledger given is never modified, so a refusal costs nothing.
+ */
+function appendReview(ledger, item, target) {
+  const entry = LISTS[target];
+  if (entry === undefined) {
+    throw new ReviewLedgerError('--to 必須是 ' + TARGETS.join('/') + ' 之一，收到：' + JSON.stringify(target));
+  }
+  if (item === null || typeof item !== 'object' || Array.isArray(item)) {
+    throw new ReviewLedgerError('item 必須是一個 JSON 物件，收到：' + JSON.stringify(item));
+  }
+  const existing = findEntry(ledger, item.id);
+  if (existing !== null) {
+    throw new ReviewLedgerError('這份帳本已經有 id「' + item.id + '」：它在 ' + existing + '。帳本清單共用一個 id 空間，只追加不重複；要改或撤回請作者自己編輯。');
+  }
+  validateAgainst(entry.def, item, 'item');
+  const lists = listsOf(ledger);
+  if (entry.list === 'accepted' || entry.list === 'rejected') {
+    const problems = candidateProblems(lists, item);
+    if (problems.length > 0) throw new ReviewLedgerError(problems.join('；'));
+  }
+  const next = { ...ledger, [entry.list]: [...lists[entry.list], item] };
+  // Check the ledger that is about to be written, never a half-written file.
+  validateAgainst('Review.Document', next, '追加後的帳本');
+  return next;
+}
+
+function countsOf(ledger) {
+  const lists = listsOf(ledger);
+  const counts = {};
+  for (const [target, { list }] of Object.entries(LISTS)) counts[target] = lists[list].length;
+  return counts;
+}
+
 module.exports = {
   ReviewLedgerError,
+  LISTS,
+  TARGETS,
   mintLedgerId,
   reviewLedgerFile,
   kindOfSubject,
@@ -129,4 +287,11 @@ module.exports = {
   assertReviewLedger,
   verifyReviewLedger,
   writeReviewLedger,
+  listsOf,
+  validateAgainst,
+  createLedger,
+  findEntry,
+  candidateProblems,
+  appendReview,
+  countsOf,
 };

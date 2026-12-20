@@ -22,7 +22,7 @@ const { requireCondition, cleanText, readJson, exists, atomicWriteText, tracking
 const { asMapping, asList, asInt, normalizeSnapshot, normalizeSnapshots, normalizeForeshadowChange, normalizeTimelineChange, validateContextInput, normalizeState, beginSoftWarnings, takeSoftWarnings } = require('./tracking-model.js');
 const { ledgerPayload, entryManifest, overlayEntryFiles, loadState, entryShapes } = require('./tracking-state.js');
 const { planViews, renderSnapshotDocument, renderViews, syncViews } = require('./tracking-views.js');
-const { applyTransaction, chapterWorkDir, checkProject, draftTransaction, emit, emitWarning, isDir, joinFragments, padChapter, prepareDraftSnapshots, rebuildStaleDraft, warnSizes, withProjectWriteLock, writeViews } = require('./tracking-transaction.js');
+const { applyTransaction, chapterWorkDir, checkProject, draftTransaction, emit, emitWarning, isDir, joinFragments, padChapter, prepareDraftSnapshots, proposeTransaction, rebuildStaleDraft, warnSizes, withProjectWriteLock, writeViews } = require('./tracking-transaction.js');
 
 
 
@@ -303,7 +303,7 @@ function parseCliArgs(argv) {
     return { command: 'init-draft', project: null, input: null, chapter: null, out: null, force: false, strict: false, allowGap: false, initExample: true };
   }
   const command = argv[0];
-  if (!['init', 'init-draft', 'commit', 'apply', 'check', 'draft', 'sync-views'].includes(command)) {
+  if (!['init', 'init-draft', 'commit', 'propose', 'apply', 'check', 'draft', 'sync-views'].includes(command)) {
     return { error: `invalid command: ${command}` };
   }
   const args = {
@@ -312,6 +312,8 @@ function parseCliArgs(argv) {
     input: null,
     chapter: null,
     out: null,
+    transactionId: null,
+    json: false,
     force: false,
     strict: false,
     allowGap: false,
@@ -332,8 +334,10 @@ function parseCliArgs(argv) {
         args.initExample = true;
       } else if (token === '--project' || token.startsWith('--project=')) {
         args.project = readVal('--project');
-      } else if ((command === 'init' || command === 'commit' || command === 'apply') && (token === '--input' || token.startsWith('--input='))) {
+      } else if ((command === 'init' || command === 'commit' || command === 'propose' || command === 'apply') && (token === '--input' || token.startsWith('--input='))) {
         args.input = readVal('--input');
+      } else if (command === 'propose' && (token === '--transaction-id' || token.startsWith('--transaction-id='))) {
+        args.transactionId = readVal('--transaction-id');
       } else if (command === 'draft' && (token === '--chapter' || token.startsWith('--chapter='))) {
         const raw = readVal('--chapter');
         if (!/^-?\d+$/.test(raw)) return { error: `invalid --chapter: ${raw}` };
@@ -348,8 +352,10 @@ function parseCliArgs(argv) {
         args.strict = true;
       } else if (command === 'sync-views' && token === '--apply') {
         args.apply = true;
-      } else if ((command === 'commit' || command === 'draft') && token === '--allow-gap') {
+      } else if ((command === 'commit' || command === 'draft' || command === 'propose') && token === '--allow-gap') {
         args.allowGap = true;
+      } else if (command === 'propose' && token === '--json') {
+        args.json = true;
       } else {
         return { error: `unrecognized argument: ${token}` };
       }
@@ -361,7 +367,7 @@ function parseCliArgs(argv) {
     return args;
   }
   if (!args.project) return { error: 'missing required --project' };
-  if ((command === 'init' || command === 'commit' || command === 'apply') && !args.input) {
+  if ((command === 'init' || command === 'commit' || command === 'propose' || command === 'apply') && !args.input) {
     return { error: 'missing required --input' };
   }
   if (command === 'draft' && args.chapter === null) {
@@ -378,10 +384,14 @@ function main(argv = process.argv.slice(2)) {
         '  init   --project DIR --input FILE | --init-example\n' +
         '  init-draft [--project DIR] [--out FILE]\n' +
         '  commit --project DIR --input FILE [--allow-gap]\n' +
+        '  propose --project DIR --input FILE [--transaction-id ID] [--allow-gap] [--json]\n' +
         '  apply  --project DIR --input FRAGMENTS.json\n' +
         '  draft  --project DIR --chapter N [--out FILE] [--force] [--allow-gap]\n' +
         '  check  --project DIR [--strict]\n' +
-        '  sync-views --project DIR [--apply]\n'
+        '  sync-views --project DIR [--apply]\n' +
+        'propose：把一筆交易變成每個實體一筆 Review 候選（.story/reviews/tracking-<part>/<x-tag>.json）。' +
+        '它不寫 tracking 的任何檔案，也不動主帳；transaction id 未給時是 <chapter>-r<state_revision>，重複提會被拒。' +
+        '輸出的 header 是交易的共用封套，不進 Review，要留給 apply。\n'
     );
     return 0;
   }
@@ -524,6 +534,12 @@ function main(argv = process.argv.slice(2)) {
         allowGap: args.allowGap,
         warningsOut: warnings,
       });
+    } else if (args.command === 'propose') {
+      result = proposeTransaction(project, readJson(args.input), {
+        transactionId: args.transactionId,
+        allowGap: args.allowGap,
+        warningsOut: warnings,
+      });
     } else if (args.command === 'apply') {
       // The fragments are already accepted decisions; joining them rebuilds the
       // transaction and the prepared path skips a second normalization.
@@ -544,6 +560,20 @@ function main(argv = process.argv.slice(2)) {
       return 2;
     }
     throw err;
+  }
+  if (args.command === 'propose') {
+    if (args.json) {
+      emit(JSON.stringify({ ...result, warnings }));
+      return 0;
+    }
+    emit(`proposed ${result.transaction_id}（第${result.chapter}章，state_revision=${result.state_revision}）`);
+    for (const row of result.proposed) {
+      emit(`  candidate ${row.file} ← ${row.candidate_id}（subject ${row.subject}）`);
+    }
+    // Header 不進 Review：它是交易的共用封套，由這個輸出交回呼叫端。
+    emit(`  header（apply 要用，本指令不寫任何檔）：${JSON.stringify(result.header)}`);
+    emit('  下一步：把被接受的片段與上面這個 header 湊成 FRAGMENTS.json，再用 apply 提交主帳。');
+    return 0;
   }
   const output = {
     last_committed_chapter: result.last_committed_chapter,

@@ -4,7 +4,10 @@ import { join, relative, resolve } from "node:path";
 /**
  * Derive a shared asset's consumers from the $ref graph instead of copying it
  * to every skill. A skill needs a document when one of its own (non-generated)
- * schema or script files references that document, directly or transitively.
+ * schema or script files references that document, directly or transitively, or
+ * when a shared script the manifest tells that skill to carry names it: the copy
+ * in `skills/<skill>/scripts/` is that source, so the source's own needs travel
+ * with it.
  */
 
 export function buildRefGraph(documents) {
@@ -82,11 +85,18 @@ export function computeBundleConsumers(bundleRoot = resolve(import.meta.dirname,
       .filter((file) => /\.(schema\.json|js|mjs)$/.test(file))
       .filter((file) => !generated.has(relative(dir, file)))
       .map((file) => readFileSync(file, "utf8"));
+    // 這個 skill 被指定要帶的 shared 腳本：那份來源就是它落在那个 skill 裡的副本，
+    // 所以它點名的 $id 也是這個 skill 的需要。生成副本本身仍然不算（同一份來源）。
+    const carried = manifest.assets
+      .filter((asset) => /\.(js|mjs)$/.test(asset.file) && asset.consumers.includes(skill.name))
+      .map((asset) => readFileSync(join(bundleRoot, "shared", asset.file), "utf8"));
     // A script that scans the whole data directory can reach any document, so
-    // such a skill is a consumer of every shared schema.
+    // such a skill is a consumer of every shared schema. Only the skill's own
+    // files count here: a shared library that merely offers the scanner (the
+    // definition lives in json-schema.js) does not decide what a skill reads.
     const seeds = texts.some((text) => text.includes("loadSchemaDirectory"))
       ? new Set(known)
-      : seedIds(texts, known);
+      : new Set([...seedIds(texts, known), ...seedIds(carried, known)]);
     consumers.set(skill.name, transitiveClosure(graph, seeds));
   }
   return consumers;

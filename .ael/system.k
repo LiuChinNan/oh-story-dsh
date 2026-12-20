@@ -326,6 +326,15 @@ ael.State(ref.component("shared_craft_scripts"), "tracking_views") {
     statement = "The human-readable context, per-chapter records, character cards, foreshadow list and timelines projected from the entry files and checkpoint."
 }
 
+ael.State(ref.component("shared_craft_scripts"), "review_ledgers") {
+    form = "store"
+    persistence = "disk"
+    access = "owner_only"
+    consistency = "append-only: the four lists never rewrite or delete an entry, and one id may sit in only one of them"
+    title = "Review ledgers"
+    statement = "The author's decision memory at .story/reviews/<kind>/<id>.json: raw inputs, candidates, accepted and rejected. A proposed tracking transaction lands here as one candidate per entity, in that entity's own ledger (tracking-character, tracking-faction, tracking-world)."
+}
+
 # ---------------------------------------------------------------------------
 # Invariants
 # ---------------------------------------------------------------------------
@@ -401,6 +410,14 @@ ael.Invariant("shared_script_copies_match_manifest") {
     title = "Shared copies match the manifest"
     statement = "Every copy of a shared script under a skill is byte-identical to shared/, and only skills listed in shared/manifest.json hold a copy; assets:check:shared fails on drift."
     description = "Checked by pnpm assets:check:shared (scripts/sync-shared-assets.mjs --check); no test file binds this today."
+}
+
+ael.Invariant("review_memory_single_appender") {
+    category = "consistency"
+    scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
+    title = "Review ledgers have one appender"
+    statement = "The four Review lists, their one-id-space rule and their schema checks are implemented once in shared/scripts/review-ledger.js; the review CLI and tracking propose call it and keep no second copy of that logic."
+    description = "Bound to appendReview in shared/scripts/review-ledger.js and verified by scripts/tests/review-contract.test.mjs and scripts/tests/tracking-propose.test.mjs."
 }
 
 ael.Invariant("book_artifacts_validate_or_fail") {
@@ -692,6 +709,34 @@ ael.Operation(ref.component("shared_craft_scripts"), "commit_tracking_transactio
     statement = "Normalizes, validates and merges one chapter transaction into the tracking state, writes the entry files, then regenerates every derived view and commits the checkpoint manifest."
 }
 
+ael.Operation(ref.component("shared_craft_scripts"), "append_review_entry") {
+    effects = { forbids = ["io"] }
+    pre = ["The ledger is an object and the entry names one of the four lists."]
+    post = ["Returns a new ledger with the entry appended; the ledger given is never modified, so a refusal costs nothing.", "One id may appear in only one of the four lists, and the ledger that would be written is validated as a whole before anyone writes it."]
+    errors = {
+        DuplicateId = "That id already sits in one of the four lists; the entry is refused.",
+        InvalidEntry = "The entry or the resulting ledger fails its schema; nothing is appended."
+    }
+    preserves = [ref.invariant("review_memory_single_appender")]
+    title = "Append one Review entry"
+    statement = "The single list-and-append implementation for a Review ledger: the four lists, the shared id space, the entry schemas and the whole-ledger check live here, and every caller (the review CLI, a proposed tracking transaction) goes through it. It reads no file and writes none; the caller decides when anything lands."
+}
+
+ael.Operation(ref.component("shared_craft_scripts"), "propose_tracking_transaction") {
+    effects = ["io"]
+    pre = ["The transaction is JSON matching INPUT_SCHEMA_VERSION and the project layout resolves."]
+    post = ["The transaction is normalized with exactly the validation, allow-gap rules and state read a commit uses, then split into one chapter header and one fragment per entity under one transaction id.", "Each entity fragment becomes one candidate in that entity's own Review ledger (subject tracking-character, tracking-faction or tracking-world with the snapshot key's x-tag); the chapter header is returned to the caller for apply and never enters Review.", "No tracking file changes and the checkpoint is untouched: a proposal is a request, not a commit.", "A transaction id is <chapter>-r<state_revision> unless the caller names one, and a repeated id is refused without writing any ledger."]
+    errors = {
+        InvalidTransaction = "The same validation a commit applies; nothing is written anywhere.",
+        AlreadyProposed = "That transaction id is already a candidate in one of the touched ledgers; the whole proposal is refused and every ledger stays byte-identical."
+    }
+    reads = [ref.component("shared_craft_scripts").state("tracking_checkpoint")]
+    writes = [ref.component("shared_craft_scripts").state("review_ledgers")]
+    preserves = [ref.invariant("book_artifacts_validate_or_fail"), ref.invariant("review_memory_single_appender")]
+    title = "Propose a tracking transaction as Review candidates"
+    statement = "Turns one chapter transaction into one Review candidate per entity, so the author decides entity by entity before anything reaches the tracking state; apply later joins the accepted fragments back into the transaction."
+}
+
 ael.Operation(ref.component("shared_craft_scripts"), "check_tracking_project") {
     effects = ["io"]
     reads = [ref.component("shared_craft_scripts").state("tracking_checkpoint")]
@@ -858,6 +903,14 @@ impl.Bind(ref.component("shared_craft_scripts").operation("check_tracking_projec
     code = [impl.symbol("checkProject", file = "packages/knowledge/oh-story/shared/scripts/tracking-transaction.js")]
 }
 
+impl.Bind(ref.component("shared_craft_scripts").operation("append_review_entry")) {
+    code = [impl.symbol("appendReview", file = "packages/knowledge/oh-story/shared/scripts/review-ledger.js")]
+}
+
+impl.Bind(ref.component("shared_craft_scripts").operation("propose_tracking_transaction")) {
+    code = [impl.symbol("proposeTransaction", file = "packages/knowledge/oh-story/shared/scripts/tracking-transaction.js")]
+}
+
 impl.Bind(ref.component("shared_craft_scripts").operation("write_atomic")) {
     code = [impl.symbol("writeAtomic", file = "packages/knowledge/oh-story/shared/scripts/fs-safe.js")]
 }
@@ -924,6 +977,10 @@ impl.Bind(ref.invariant("tracking_views_script_owned")) {
 
 impl.Bind(ref.invariant("adult_characters_only")) {
     verified_by = [impl.file("scripts/tests/adult-contract.test.mjs")]
+}
+
+impl.Bind(ref.invariant("review_memory_single_appender")) {
+    verified_by = [impl.file("scripts/tests/review-contract.test.mjs"), impl.file("scripts/tests/tracking-propose.test.mjs")]
 }
 
 # ---------------------------------------------------------------------------
