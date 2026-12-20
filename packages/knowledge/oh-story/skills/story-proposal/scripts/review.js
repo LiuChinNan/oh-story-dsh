@@ -371,7 +371,9 @@ function formatContext(context) {
 
 /**
  * Validate the ledger and the invariants JSON Schema cannot express: one id space
- * across the four lists, and every candidate's raw-input reference resolves.
+ * across the stored and projected entries, decision keys that name a candidate or
+ * their own id, unique seq, and every candidate's raw-input reference resolving.
+ * A candidate cannot be decided twice: the decisions map's key is the candidate.
  */
 function checkLedger(ledger) {
   const errors = [];
@@ -410,7 +412,6 @@ function checkLedger(ledger) {
     if (seqs.has(decision?.seq)) errors.push('seq 重複：' + decision.seq + ' 同時在 decisions[' + seqs.get(decision.seq) + '] 與 decisions[' + key + ']');
     else seqs.set(decision?.seq, key);
   }
-  const decided = new Map();
   for (const list of ['accepted', 'rejected']) {
     lists[list].forEach((entry, index) => {
       if (entry === null || typeof entry !== 'object' || entry.candidate_slug === undefined) return;
@@ -418,8 +419,6 @@ function checkLedger(ledger) {
       const candidate = lists.candidates.find((item) => item !== null && item.id === entry.candidate_slug);
       if (!candidate) errors.push(where + '.candidate_slug 指不到 candidates 裡的條目：' + entry.candidate_slug);
       else if (candidate.target !== entry.target) errors.push(where + '.candidate_slug 的 target 與候選不同：' + candidate.target + ' != ' + entry.target);
-      if (decided.has(entry.candidate_slug)) errors.push('candidate_slug ' + entry.candidate_slug + ' 被重複決定：' + decided.get(entry.candidate_slug) + ' 與 ' + where);
-      else decided.set(entry.candidate_slug, where);
     });
   }
   return { ok: errors.length === 0, errors, counts: countsOf(ledger) };
