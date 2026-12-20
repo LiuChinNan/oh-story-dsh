@@ -79,10 +79,10 @@
     "invariant.review_memory_single_appender": {
       "verifier_files": {
         "scripts/tests/review-contract.test.mjs": {
-          "content_hash": "1a20c6028fcde5f86ce8c1102bfc089ae8306ed09c7e7e29fc4c05818a78674e"
+          "content_hash": "6ca3592bc611c66627fd1d0fd047941443cbca70ad892c1962d34959efed1dbd"
         },
         "scripts/tests/tracking-propose.test.mjs": {
-          "content_hash": "ed95177bbb7e2dd2425e4f371545e45cc0c11c5cad4f26c35a7767b965b768df"
+          "content_hash": "9abcabd73dc3e6436aae0bc43d472c645bd59f4cde33c3c19ed8ebcac21d0830"
         }
       }
     },
