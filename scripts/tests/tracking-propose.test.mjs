@@ -323,3 +323,42 @@ describe("tracking propose: a transaction becomes Review candidates", () => {
     assert.equal(trackingCommit.loadState(book).last_committed_chapter, 0);
   }));
 });
+
+describe("tracking commit through Review: immediate projection is auto-accept", () => {
+  it("accepts every proposed fragment and writes the same tracking as a direct commit", () => withBook((book) => {
+    initBook(book);
+    const second = mkdtempSync(join(tmpdir(), "tracking-propose-control-"));
+    try {
+      initBook(second);
+      const committed = trackingCommit.commitThroughReview(book, transactionDocument(book), { at: "2026-12-21T00:00:00Z" });
+      trackingCommit.applyTransaction(second, transactionDocument(second));
+
+      // 主帳前進了，而且與直接 apply 的交易逐位元組相同。
+      assert.equal(committed.last_committed_chapter, 1);
+      assert.equal(committed.state_revision, 1);
+      const actual = treeOf(join(book, "tracking"));
+      const control = treeOf(join(second, "tracking"));
+      assert.deepEqual(Object.keys(actual).sort(), Object.keys(control).sort());
+      for (const rel of Object.keys(control)) {
+        assert.ok(actual[rel].equals(control[rel]), `tracking/${rel} 與直接 commit 不同`);
+      }
+      assert.deepEqual(trackingCommit.checkProject(book, { strict: true }).warnings ?? [], []);
+
+      // 決定已落盤：鍵是候選 slug，值是 accept，accepted 只是視圖。
+      for (const entity of ENTITIES) {
+        const ledger = readJson(ledgerFileOf(book, entity.part, entity.name));
+        const decisions = decisionsOf(ledger);
+        const key = `1-r0-${entity.part}-${entity.name}`;
+        assert.deepEqual(Object.keys(decisions), [key]);
+        assert.equal(decisions[key].outcome, "accept");
+        assert.equal(decisions[key].target, `tracking-${entity.part}:${entity.name}`);
+        assert.equal(decisions[key].decided_at, "2026-12-21T00:00:00Z");
+        assert.equal(decisions[key].seq, 1);
+        assert.equal(listsOf(ledger).accepted.length, 1);
+        assert.equal(listsOf(ledger).accepted[0].candidate_slug, key);
+      }
+    } finally {
+      rmSync(second, { recursive: true, force: true });
+    }
+  }));
+});

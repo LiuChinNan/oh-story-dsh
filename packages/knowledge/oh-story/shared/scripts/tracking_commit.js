@@ -22,7 +22,7 @@ const { requireCondition, cleanText, readJson, exists, atomicWriteText, tracking
 const { asMapping, asList, asInt, normalizeSnapshot, normalizeSnapshots, normalizeForeshadowChange, normalizeTimelineChange, validateContextInput, normalizeState, beginSoftWarnings, takeSoftWarnings } = require('./tracking-model.js');
 const { ledgerPayload, entryManifest, overlayEntryFiles, loadState, entryShapes } = require('./tracking-state.js');
 const { planViews, renderSnapshotDocument, renderViews, syncViews } = require('./tracking-views.js');
-const { applyTransaction, chapterWorkDir, checkProject, draftTransaction, emit, emitWarning, isDir, joinFragments, padChapter, prepareDraftSnapshots, proposeTransaction, rebuildStaleDraft, warnSizes, withProjectWriteLock, writeViews } = require('./tracking-transaction.js');
+const { applyTransaction, commitThroughReview, chapterWorkDir, checkProject, draftTransaction, emit, emitWarning, isDir, joinFragments, padChapter, prepareDraftSnapshots, proposeTransaction, rebuildStaleDraft, warnSizes, withProjectWriteLock, writeViews } = require('./tracking-transaction.js');
 
 
 
@@ -530,7 +530,8 @@ function main(argv = process.argv.slice(2)) {
       emit(JSON.stringify(syncViews(project, { apply: args.apply })));
       return 0;
     } else if (args.command === 'commit') {
-      result = applyTransaction(project, readJson(args.input), {
+      // 一段交易走 Review：先提候選、立即接受、再由 apply 投影主帳。
+      result = commitThroughReview(project, readJson(args.input), {
         allowGap: args.allowGap,
         warningsOut: warnings,
       });
@@ -601,6 +602,7 @@ module.exports = {
   loadState,
   initialize,
   applyTransaction,
+  commitThroughReview,
   checkProject,
   draftTransaction,
   entryManifest,

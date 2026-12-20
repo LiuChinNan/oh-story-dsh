@@ -748,7 +748,7 @@ function chapterCommit(
     'tracking transaction must not provide wordcount'
   );
   document.wordcount = buildProjectWordcountRecord(project, chapter, { resolution, authorRange });
-  const state = trackingCall(tracking.applyTransaction, project, document, { allowGap });
+  const state = trackingCall(tracking.commitThroughReview, project, document, { allowGap });
   checked.state_revision = state.state_revision;
   checked.tracking_committed = state.last_committed_chapter >= chapter;
   checked.next_chapter_started = state.last_committed_chapter > chapter;

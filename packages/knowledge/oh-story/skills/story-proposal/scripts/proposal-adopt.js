@@ -174,7 +174,7 @@ function adoptProposal(book, id, { items, transaction: rawTransaction, deviation
     && state.state_revision > transaction.expected_state_revision
     && state.last_committed_chapter >= chapter;
   if (!alreadyApplied && !recovered) {
-    const next = trackingCommit.applyTransaction(root, transaction);
+    const next = trackingCommit.commitThroughReview(root, transaction);
     journal.tracking = { state_revision: next.state_revision, at: new Date().toISOString() };
     writeAdoptJournal(journalFile, journal);
   } else if (recovered) {

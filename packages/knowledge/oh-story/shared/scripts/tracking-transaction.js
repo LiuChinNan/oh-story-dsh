@@ -245,79 +245,83 @@ function joinFragments(fragments) {
  * 冪等：同一 transaction_id 已在這些帳本裡時整筆拒絕，一個檔案都不寫。
  */
 function proposeTransaction(project, document, { transactionId = null, allowGap = false, warningsOut = null, at = null } = {}) {
-  return withProjectWriteLock(project, () => {
-    const tracking = trackingRoot(project);
-    requireNoRetiredTrackingPaths(tracking);
-    const state = loadState(project);
-    const softWarnings = [];
-    const transaction = normalizeTransaction(project, state, document, { allowGap, warningsOut: softWarnings });
-    const id = transactionId ?? `${transaction.chapter}-r${state.state_revision}`;
-    try {
-      reviewLedger.validateAgainst('Slug', id, 'transaction id');
-    } catch (error) {
-      throw new TrackingError(`transaction id 不是 Slug，不能做帳本 id：${id}（${error.message}）`);
-    }
-    const fragments = splitTransaction(transaction, { transactionId: id });
-    const header = fragments[0];
-    const layout = trackingLayout(project);
-    // 先全部算好、全部驗證過，才寫第一個檔：被拒絕的 propose 不留半成品。
-    const targets = [];
-    for (const fragment of fragments.slice(1)) {
-      const kind = `tracking-${fragment.part}`;
-      const subject = `${kind}:${fragment.name}`;
-      const file = reviewLedger.reviewLedgerFile(layout, fragment.name, kind);
-      let ledger;
-      if (exists(file)) {
-        try {
-          ledger = JSON.parse(fs.readFileSync(file, 'utf8'));
-        } catch {
-          throw new TrackingError(`review 帳本不是合法 JSON：${layout.rel(file)}`);
-        }
-        try {
-          reviewLedger.validateAgainst('Review.Document', ledger, '既有 review 帳本');
-        } catch (error) {
-          throw new TrackingError(`${error.message}：${layout.rel(file)}`);
-        }
-        requireCondition(
-          ledger.id === fragment.name && ledger.subject === subject,
-          `review 帳本與這筆片段不符，拒絕繼續：${layout.rel(file)} 應為 id「${fragment.name}」subject「${subject}」`
-        );
-      } else {
-        ledger = reviewLedger.createLedger(fragment.name, subject);
+  return withProjectWriteLock(project, () => proposeTransactionLocked(project, document, { transactionId, allowGap, warningsOut, at }).public);
+}
+
+function proposeTransactionLocked(project, document, { transactionId = null, allowGap = false, warningsOut = null, at = null } = {}) {
+  const tracking = trackingRoot(project);
+  requireNoRetiredTrackingPaths(tracking);
+  const state = loadState(project);
+  const softWarnings = [];
+  const transaction = normalizeTransaction(project, state, document, { allowGap, warningsOut: softWarnings });
+  const id = transactionId ?? `${transaction.chapter}-r${state.state_revision}`;
+  try {
+    reviewLedger.validateAgainst('Slug', id, 'transaction id');
+  } catch (error) {
+    throw new TrackingError(`transaction id 不是 Slug，不能做帳本 id：${id}（${error.message}）`);
+  }
+  const fragments = splitTransaction(transaction, { transactionId: id });
+  const header = fragments[0];
+  const layout = trackingLayout(project);
+  // 先全部算好、全部驗證過，才寫第一個檔：被拒絕的 propose 不留半成品。
+  const targets = [];
+  for (const fragment of fragments.slice(1)) {
+    const kind = `tracking-${fragment.part}`;
+    const subject = `${kind}:${fragment.name}`;
+    const file = reviewLedger.reviewLedgerFile(layout, fragment.name, kind);
+    let ledger;
+    if (exists(file)) {
+      try {
+        ledger = JSON.parse(fs.readFileSync(file, 'utf8'));
+      } catch {
+        throw new TrackingError(`review 帳本不是合法 JSON：${layout.rel(file)}`);
       }
-      const candidates = reviewLedger.listsOf(ledger).candidates;
-      const alreadyAt = candidates.findIndex(
-        (entry) => entry !== null && typeof entry === 'object' && entry.content !== null && typeof entry.content === 'object' && entry.content.transaction_id === id
-      );
+      try {
+        reviewLedger.validateAgainst('Review.Document', ledger, '既有 review 帳本');
+      } catch (error) {
+        throw new TrackingError(`${error.message}：${layout.rel(file)}`);
+      }
       requireCondition(
-        alreadyAt < 0,
-        `這筆交易已經提過了：transaction_id「${id}」已在 ${layout.rel(file)} 的 candidates[${alreadyAt}]；要重新提請請換一個 --transaction-id`
+        ledger.id === fragment.name && ledger.subject === subject,
+        `review 帳本與這筆片段不符，拒絕繼續：${layout.rel(file)} 應為 id「${fragment.name}」subject「${subject}」`
       );
-      targets.push({
-        fragment,
-        file,
-        subject,
-        kind,
-        ledger,
-        entry: {
-          id: `${id}-${fragment.part}-${fragment.name}`,
-          target: subject,
-          created_at: at ?? new Date().toISOString(),
-          source: `chapter:${transaction.chapter}`,
-          content: { transaction_id: id, part: fragment.part, name: fragment.name, snapshot: fragment.snapshot },
-        },
-      });
+    } else {
+      ledger = reviewLedger.createLedger(fragment.name, subject);
     }
-    // volume 不帶：主帳只有卷名與卷首章（context.position），沒有卷號可從章號算出；
-    // 猜一個卷號會讓卷末摘要錯，所以寧可省略。
-    for (const target of targets) {
-      target.next = reviewLedger.appendReview(target.ledger, target.entry, 'candidate');
-    }
-    for (const target of targets) {
-      atomicWriteText(target.file, `${JSON.stringify(target.next, null, 2)}\n`);
-    }
-    for (const msg of softWarnings) emitWarning(msg, warningsOut);
-    return {
+    const candidates = reviewLedger.listsOf(ledger).candidates;
+    const alreadyAt = candidates.findIndex(
+      (entry) => entry !== null && typeof entry === 'object' && entry.content !== null && typeof entry.content === 'object' && entry.content.transaction_id === id
+    );
+    requireCondition(
+      alreadyAt < 0,
+      `這筆交易已經提過了：transaction_id「${id}」已在 ${layout.rel(file)} 的 candidates[${alreadyAt}]；要重新提請請換一個 --transaction-id`
+    );
+    targets.push({
+      fragment,
+      file,
+      subject,
+      kind,
+      ledger,
+      entry: {
+        id: `${id}-${fragment.part}-${fragment.name}`,
+        target: subject,
+        created_at: at ?? new Date().toISOString(),
+        source: `chapter:${transaction.chapter}`,
+        content: { transaction_id: id, part: fragment.part, name: fragment.name, snapshot: fragment.snapshot },
+      },
+    });
+  }
+  // volume 不帶：主帳只有卷名與卷首章（context.position），沒有卷號可從章號算出；
+  // 猜一個卷號會讓卷末摘要錯，所以寧可省略。
+  for (const target of targets) {
+    target.next = reviewLedger.appendReview(target.ledger, target.entry, 'candidate');
+  }
+  for (const target of targets) {
+    atomicWriteText(target.file, `${JSON.stringify(target.next, null, 2)}\n`);
+  }
+  for (const msg of softWarnings) emitWarning(msg, warningsOut);
+  return {
+    public: {
       transaction_id: id,
       chapter: transaction.chapter,
       state_revision: state.state_revision,
@@ -330,7 +334,42 @@ function proposeTransaction(project, document, { transactionId = null, allowGap 
         candidate_id: target.entry.id,
         counts: reviewLedger.countsOf(target.next),
       })),
-    };
+    },
+    targets,
+    header,
+    id,
+  };
+}
+
+
+/**
+ * Commit a transaction through Review in one lock: propose the per-entity
+ * fragments, accept every proposed candidate immediately, then apply the joined
+ * fragments to tracking. Immediate projection is the producer's ruling
+ * (2026-12-21): a tracking candidate is accepted as soon as the chapter commits,
+ * so `accepted` stays the only authority while the author can still reject or
+ * edit the decision later. `applyTransaction` is the low-level writer this path
+ * owns; no caller writes tracking from a raw transaction any more.
+ */
+function commitThroughReview(project, document, options = {}) {
+  return withProjectWriteLock(project, () => {
+    const proposed = proposeTransactionLocked(project, document, options);
+    const at = options.at ?? new Date().toISOString();
+    const accepted = [];
+    for (const target of proposed.targets) {
+      const entry = {
+        id: target.entry.id + '-acc',
+        target: target.subject,
+        accepted_at: at,
+        candidate_slug: target.entry.id,
+        content: target.entry.content,
+      };
+      const next = reviewLedger.appendReview(target.next, entry, 'accepted');
+      atomicWriteText(target.file, `${JSON.stringify(next, null, 2)}\n`);
+      accepted.push(target.entry.content);
+    }
+    const nextState = applyTransactionLocked(project, joinFragments([proposed.header, ...accepted]), { prepared: true });
+    return { ...nextState, transaction_id: proposed.id, proposed: proposed.public.proposed };
   });
 }
 
@@ -1443,4 +1482,4 @@ function writeViews(tracking, views) {
   }
 }
 
-module.exports = { _normalizeTransaction, applyTransaction, applyTransactionLocked, chapterRecordName, chapterWorkDir, checkProject, checkpointRecord, deltaPath, draftTransaction, emit, emitWarning, findRetiredTrackingPaths, isDir, joinFragments, mergeTransaction, normalizeDelta, normalizeTransaction, padChapter, parseChapterRecord, prepareDraftSnapshots, proposeTransaction, rebuildStaleDraft, recordPrefill, recordsDir, recountRevisedChapter, renderCommitments, renderDelta, requireNoRetiredTrackingPaths, resolveViewPath, sleepMs, splitTransaction, warnEmptiedRecord, warnEmptiedSnapshots, warnSizes, withProjectWriteLock, writeViews };
+module.exports = { _normalizeTransaction, applyTransaction, commitThroughReview, applyTransactionLocked, chapterRecordName, chapterWorkDir, checkProject, checkpointRecord, deltaPath, draftTransaction, emit, emitWarning, findRetiredTrackingPaths, isDir, joinFragments, mergeTransaction, normalizeDelta, normalizeTransaction, padChapter, parseChapterRecord, prepareDraftSnapshots, proposeTransaction, rebuildStaleDraft, recordPrefill, recordsDir, recountRevisedChapter, renderCommitments, renderDelta, requireNoRetiredTrackingPaths, resolveViewPath, sleepMs, splitTransaction, warnEmptiedRecord, warnEmptiedSnapshots, warnSizes, withProjectWriteLock, writeViews };
