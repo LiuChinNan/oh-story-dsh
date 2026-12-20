@@ -22,7 +22,7 @@
       "commit": null,
       "sourcePath": "蟻后的前夜",
       "localPath": "story/antqueen-checkpoint",
-      "trim": "由同一來源的追蹤契約合成的最小 checkpoint：兩個角色、一筆伏筆、一筆時間線、一個派閥、一個世界觀條目、一章正文；不是正文刪節"
+      "trim": "由同一來源的追蹤契約合成的最小 checkpoint：兩個角色、一筆伏筆、一筆時間線、一個派閥、一個世界觀條目、一章正文；不是正文刪節。它也是 book-fixtures 的共用基底，不是 subfeature fixture"
     },
     {
       "kind": "story",
@@ -55,14 +55,6 @@
       "sourcePath": "蟻后的前夜",
       "localPath": "story/antqueen-modules",
       "trim": "整合模組測試用最小書：現行 JSON 契約的 config、角色／派閥／世界觀設定、卷一綱、第 21 章的細綱正本、追蹤主帳與條目、個人狀態、兩章正文；不含 work／proposals／舊存檔／重複的 .md，來源沒有現行 JSON 形態的段落借用既有 fixture"
-    },
-    {
-      "kind": "story",
-      "repository": "../github.work.novel.antqueen_2029",
-      "commit": null,
-      "sourcePath": "蟻后的前夜",
-      "localPath": "story/antqueen-arc-trimmed",
-      "trim": "一段三章的弧（第 24-26 章）：三章正文逐字、只加 kind 的 config、由 outline_migrate 產生的卷一綱；設定層是舊 wiki bundle 而 repo 無 bundle→envelope 工具，故逐字留在 _source/，追蹤主帳因章號對不上只作 _source/ 存證；不是正文刪節"
     },
     {
       "kind": "story",

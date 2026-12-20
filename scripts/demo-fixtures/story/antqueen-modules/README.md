@@ -39,8 +39,8 @@ envelope 的工具，而本 fixture 不设相容桶。以下皆為逐字複製�
 以下逐檔列出去處（皆為逐字複製，id 與檔內參照未改一個欄位）：
 
 - `settings/characters/asakura-yuma.json` ←
-  `scripts/demo-fixtures/story/antqueen-intimacy/settings/characters/淺倉悠真.json`
-  （id `d14a0345d6a41c15`，與本 fixture 的 `tracking/personal/d14a0345d6a41c15.json` 同一名角色）。
+  `antqueen-intimacy` 的 `settings/characters/淺倉悠真.json`（該 fixture 已於 2026-12-20 收斂時刪除；
+  id `d14a0345d6a41c15`，與本 fixture 的 `tracking/personal/d14a0345d6a41c15.json` 同一名角色）。
 - `settings/characters/aya.json` ←
   `scripts/demo-fixtures/story/成年向示範/settings/characters/aya.json`（id `4e9947d99ad47376`）。
 - `settings/characters/mayo.json` ←
