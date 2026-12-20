@@ -77,7 +77,7 @@ function checkBible(book) {
     if (document !== null && typeof reviewRef === 'string' && reviewRef !== '') {
       const subject = document.kind + ':' + (typeof document.id === 'string' ? document.id : '');
       const ledgerId = reviewRef.startsWith('review:') ? reviewRef.slice('review:'.length) : '';
-      const ledgerFile = reviewLedgerFile(layout, ledgerId);
+      const ledgerFile = reviewLedgerFile(layout, ledgerId, document.kind);
       if (ledgerId === '' || !isFile(ledgerFile)) {
         findings.push({ rule: 'review-ledger-missing', severity: 'error', path: rel, message: 'sections.review_id「' + reviewRef + '」的帳本不存在：' + layout.rel(ledgerFile) });
       } else {

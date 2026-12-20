@@ -23,7 +23,7 @@
  *   { schema_version, kind: "concept", id, topic, name, type?, subtype?, status?,
  *     review_id: "review:<id>" }
  * The three phase groups are not stored in the concept file: they are projected
- * from the Review ledger at .story/reviews/<id>.json (raw_inputs, candidates,
+ * from the Review ledger at .story/reviews/<kind>/<id>.json (raw_inputs, candidates,
  * accepted, rejected). The ledger is the decision source; the concept file keeps
  * metadata only. A concept file that still carries phase lists is refused.
  * Phase:
@@ -222,7 +222,7 @@ function parsePhase(raw, label) {
 }
 
 /**
- * Read the Review ledger a concept points at. Path: .story/reviews/<id>.json.
+ * Read the Review ledger a concept points at. Path: .story/reviews/<kind>/<id>.json.
  * The ledger is the decision source; the concept file keeps only metadata.
  */
 function readConceptReview(book, concept, file) {
@@ -233,7 +233,7 @@ function readConceptReview(book, concept, file) {
   const ledgerId = ref.slice('review:'.length);
   if (!ledgerId) throw new SettingsCompileError(file + ' review_id 缺少帳本 id');
   const dir = layoutLib.resolveBookLayout(book).dir('story.reviews');
-  const ledgerFile = path.join(dir, ledgerId + '.json');
+  const ledgerFile = path.join(dir, 'concept', ledgerId + '.json');
   if (!fs.existsSync(ledgerFile)) throw new SettingsCompileError(file + ' 指向的 Review 帳本不存在：' + ledgerFile);
   const ledger = fsSafe.readJsonFile(ledgerFile, 'review 帳本', { ErrorClass: SettingsCompileError });
   if (!isObject(ledger) || ledger.kind !== 'review' || ledger.schema_version !== 1) {

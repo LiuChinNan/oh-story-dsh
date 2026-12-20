@@ -49,7 +49,7 @@
     "review_id": {
       "type": "string",
       "pattern": "^review:[^\\s/\\\\]+$",
-      "description": "這個概念的 Review 帳本：review:<帳本 id>，帳本在 .story/reviews/<id>.json。phase 只在帳本裡，概念檔不另存。"
+      "description": "這個概念的 Review 帳本：review:<帳本 id>，帳本在 .story/reviews/<kind>/<id>.json。phase 只在帳本裡，概念檔不另存。"
     },
     "status": {
       "enum": [

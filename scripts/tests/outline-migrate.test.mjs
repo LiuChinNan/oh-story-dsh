@@ -150,7 +150,7 @@ describe("outline structure", () => {
     assert.equal(bookOutline.sections.notes.text, "作者手記。");
     // 大綱也接審核帳本：文件只存 ref，帳本是獨立檔案。
     assert.match(bookOutline.sections.review_id, /^review:[0-9a-f]{16}$/u);
-    const bookLedger = JSON.parse(readFileSync(join(book, ".story/reviews/" + bookOutline.sections.review_id.slice("review:".length) + ".json"), "utf8"));
+    const bookLedger = JSON.parse(readFileSync(join(book, ".story/reviews/book-outline/" + bookOutline.sections.review_id.slice("review:".length) + ".json"), "utf8"));
     assert.equal(bookLedger.subject, "book-outline:main");
 
     const plan = JSON.parse(readFileSync(join(book, "outline/scene-plan-001.json"), "utf8"));
@@ -189,7 +189,7 @@ describe("outline structure", () => {
     const document = JSON.parse(readFileSync(join(book, "outline/volume-01.json"), "utf8"));
     assert.deepEqual(document.sections.character_arcs[0].stages[1], { stage: "成長", state: "學會承擔", chapters: "第 2–5 章" });
     assert.match(document.sections.review_id, /^review:[0-9a-f]{16}$/u);
-    const ledger = JSON.parse(readFileSync(join(book, ".story/reviews/" + document.sections.review_id.slice("review:".length) + ".json"), "utf8"));
+    const ledger = JSON.parse(readFileSync(join(book, ".story/reviews/volume-outline/" + document.sections.review_id.slice("review:".length) + ".json"), "utf8"));
     assert.equal(ledger.subject, "volume-outline:1");
     assert.equal(document.sections.character_arcs[0].character_id, null);
     assert.deepEqual(document.sections.arc_directions, ["從工具人到創作者，林晚改變。"]);
@@ -335,7 +335,7 @@ describe("outline migrate", () => {
     write(book, "outline/volume-01.md", "## 章節範圍\n第 1–10 章\n");
     outline.migrateOutline(book, { apply: true });
     const document = JSON.parse(readFileSync(join(book, "outline/volume-01.json"), "utf8"));
-    const ledgerFile = join(book, ".story/reviews/" + document.sections.review_id.slice("review:".length) + ".json");
+    const ledgerFile = join(book, ".story/reviews/volume-outline/" + document.sections.review_id.slice("review:".length) + ".json");
     rmSync(ledgerFile);
 
     write(book, "outline/volume-01.md", "## 章節範圍\n第 11–20 章\n");

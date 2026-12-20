@@ -32,10 +32,10 @@ node {skill 根}/scripts/story-sim.js plan edit --file outline/volume-001.events
 node {skill 根}/scripts/story-sim.js plan show --file outline/volume-001.events.json
 node {skill 根}/scripts/story-sim.js replay --states tracking/personal --changes changes.json
 node {skill 根}/scripts/story-sim.js reconcile --book {書目錄} --strict
-node {skill 根}/scripts/snapshot.js project --file tracking/personal/{x-tag}.json --volume 1 [--chapter N] [--review .story/reviews/{id}.json] --json
+node {skill 根}/scripts/snapshot.js project --file tracking/personal/{x-tag}.json --volume 1 [--chapter N] [--review .story/reviews/character/{id}.json] --json
 ```
 
-`snapshot.js project` 只讀不寫：把一份角色狀態投影成卷邊界的通用 Snapshot（subject、volume、chapter、revision 加帶型別的條目），給 `Snapshot-Vol%d-Character` 這類讀模型用。它不回寫追蹤主帳。狀態有 `review_id: review:<id>` 時，它會讀 `.story/reviews/<id>.json`，把帳本內嵌成一條 `Review` 唯讀副本；`--review` 可覆寫路徑。帳本不存在或不符合 `Review.Document` 時退出 1，不寫半成品。
+`snapshot.js project` 只讀不寫：把一份角色狀態投影成卷邊界的通用 Snapshot（subject、volume、chapter、revision 加帶型別的條目），給 `Snapshot-Vol%d-Character` 這類讀模型用。它不回寫追蹤主帳。狀態有 `review_id: review:<id>` 時，它會讀 `.story/reviews/<kind>/<id>.json`，把帳本內嵌成一條 `Review` 唯讀副本；`--review` 可覆寫路徑。帳本不存在或不符合 `Review.Document` 時退出 1，不寫半成品。
 
 ## 從設定投影角色狀態
 

@@ -400,7 +400,7 @@ describe("review ledger", () => {
     assert.equal(document.sections.review_id, "review:" + expectedLedgerId);
     assert.notEqual(document.sections.review_id, "review:" + document.id);
 
-    const ledger = JSON.parse(readFileSync(join(book, ".story/reviews/" + expectedLedgerId + ".json"), "utf8"));
+    const ledger = JSON.parse(readFileSync(join(book, ".story/reviews/character/" + expectedLedgerId + ".json"), "utf8"));
     assert.equal(ledger.kind, "review");
     assert.equal(ledger.id, expectedLedgerId);
     assert.equal(ledger.subject, "character:" + document.id);
@@ -414,9 +414,9 @@ describe("review ledger", () => {
 
     const document = JSON.parse(readFileSync(join(book, "settings/world/世界觀.json"), "utf8"));
     const ledgerId = ledgerIdOf(document.sections.review_id);
-    assert.equal(existsSync(join(book, ".story/reviews/世界觀.json")), false);
+    assert.equal(existsSync(join(book, ".story/reviews/world/世界觀.json")), false);
 
-    const ledgerFile = join(book, ".story/reviews/" + ledgerId + ".json");
+    const ledgerFile = join(book, ".story/reviews/world/" + ledgerId + ".json");
     assert.ok(existsSync(ledgerFile));
     const ledger = JSON.parse(readFileSync(ledgerFile, "utf8"));
     assert.equal(ledger.id, ledgerId);
@@ -433,11 +433,12 @@ describe("review ledger", () => {
     bible.migrateSettings(book, { apply: true });
     const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
     const documentText = readFileSync(join(book, "settings/characters/林晚.json"), "utf8");
-    const ledgerRel = ".story/reviews/" + ledgerIdOf(document.sections.review_id) + ".json";
+    const ledgerRel = ".story/reviews/character/" + ledgerIdOf(document.sections.review_id) + ".json";
     const ledgerText = readFileSync(join(book, ledgerRel), "utf8");
 
     assert.deepEqual(bible.migrateSettings(book, { apply: true }).map((row) => row.action), ["unchanged"]);
-    assert.deepEqual(readdirSync(join(book, ".story/reviews")), [ledgerRel.split("/").pop()]);
+    assert.deepEqual(readdirSync(join(book, ".story/reviews")), ["character"]);
+    assert.deepEqual(readdirSync(join(book, ".story/reviews/character")), [ledgerRel.split("/").pop()]);
     assert.equal(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"), documentText);
     assert.equal(readFileSync(join(book, ledgerRel), "utf8"), ledgerText);
   }));
@@ -446,7 +447,7 @@ describe("review ledger", () => {
     write(book, "settings/characters/林晚.md", "---\nname: 林晚\n---\n主角\n");
     bible.migrateSettings(book, { apply: true });
     const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
-    const rel = ".story/reviews/" + ledgerIdOf(document.sections.review_id) + ".json";
+    const rel = ".story/reviews/character/" + ledgerIdOf(document.sections.review_id) + ".json";
     const ledger = JSON.parse(readFileSync(join(book, rel), "utf8"));
     write(book, rel, JSON.stringify({ ...ledger, subject: "world:別的" }, null, 2) + "\n");
 
@@ -457,7 +458,7 @@ describe("review ledger", () => {
     write(book, "settings/characters/林晚.md", "---\nname: 林晚\n---\n主角\n");
     bible.migrateSettings(book, { apply: true });
     const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
-    rmSync(join(book, ".story/reviews/" + ledgerIdOf(document.sections.review_id) + ".json"));
+    rmSync(join(book, ".story/reviews/character/" + ledgerIdOf(document.sections.review_id) + ".json"));
 
     assert.ok(bible.checkBible(book).some((finding) => finding.rule === "review-ledger-missing"));
   }));
@@ -466,7 +467,7 @@ describe("review ledger", () => {
     write(book, "settings/characters/林晚.md", "---\nname: 林晚\n---\n主角\n");
     bible.migrateSettings(book, { apply: true });
     const document = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
-    const rel = ".story/reviews/" + ledgerIdOf(document.sections.review_id) + ".json";
+    const rel = ".story/reviews/character/" + ledgerIdOf(document.sections.review_id) + ".json";
     const broken = JSON.stringify({
       schema_version: 1,
       kind: "review",
@@ -486,7 +487,7 @@ describe("review ledger", () => {
 
     const document = JSON.parse(readFileSync(join(book, "settings/factions/門派.json"), "utf8"));
     const ledgerId = ledgerIdOf(document.sections.review_id);
-    const ledger = JSON.parse(readFileSync(join(book, ".story/reviews/" + ledgerId + ".json"), "utf8"));
+    const ledger = JSON.parse(readFileSync(join(book, ".story/reviews/faction/" + ledgerId + ".json"), "utf8"));
     assert.equal(ledger.subject, "faction:" + document.id);
     assert.ok(!bible.checkBible(book).some((finding) => finding.rule.startsWith("review-")));
   }));

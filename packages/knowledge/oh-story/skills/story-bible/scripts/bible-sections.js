@@ -649,9 +649,9 @@ function mintLedgerId(kind, documentId) {
 }
 
 
-/** 設定文件的審核帳本：以鑄出的帳本 id 為檔名，位置是 .story/reviews/<id>.json。 */
-function reviewLedgerFile(layout, ledgerId) {
-  return reviewLedger.reviewLedgerFile(layout, ledgerId);
+/** 設定文件的審核帳本：按 kind 分層，位置是 .story/reviews/<kind>/<id>.json。 */
+function reviewLedgerFile(layout, ledgerId, kind) {
+  return reviewLedger.reviewLedgerFile(layout, ledgerId, kind);
 }
 
 

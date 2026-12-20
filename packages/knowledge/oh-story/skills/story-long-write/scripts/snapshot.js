@@ -648,7 +648,7 @@ const USAGE = [
   '  --phase     volume-start／volume-end／chapter-start／chapter-entered／during／chapter-end；章首與進章後不同',
   '  --sequence  序列 id（序列範圍的點才填）',
   '  --beat      beat id（during 的點才填）',
-  '  --review    review 主帳檔（只適用角色狀態）；省略且狀態有 review_id 時讀 .story/reviews/<id>.json',
+  '  --review    review 主帳檔（只適用角色狀態）；省略且狀態有 review_id 時讀 .story/reviews/character/<id>.json',
   '  --json      印出完整的 Snapshot；文字模式印出每個 class_name 的筆數',
   '結束碼：0 成功，1 讀取或輸入錯誤，2 參數錯誤。',
 ].join('\n')
@@ -665,7 +665,7 @@ function reviewFragmentOf(state, options) {
   if (file === undefined && state.review_id !== undefined && state.review_id !== null) {
     const ref = String(state.review_id)
     if (!ref.startsWith('review:')) throw new TypeError('state.review_id 必須是 review:<id>，收到：' + ref)
-    file = path.join('.story', 'reviews', ref.slice('review:'.length) + '.json')
+    file = path.join('.story', 'reviews', 'character', ref.slice('review:'.length) + '.json')
   }
   if (file === undefined) return undefined
   const ledger = readJsonFile(file, 'review 帳本')

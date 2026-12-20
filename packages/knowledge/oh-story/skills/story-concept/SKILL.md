@@ -23,7 +23,7 @@ description: "維護概念檔並編譯成編年史：從 prompt 找出現有 $CL
 ## 檔案位置
 
 - 概念來源：`{書}/settings/{category}/concept/{CLASS}_{YEAR}_{SUBCONCEPT}.json`，category 是 world、character、fiction 或 asset。只存 `id`、`topic`、`name`、`type`、`subtype`、`status`、`review_id`。
-- Review 帳本：`{書}/.story/reviews/{review_id 的 id}.json`，存 `raw_inputs`、`candidates`、`accepted`、`rejected`。
+- Review 帳本：`{書}/.story/reviews/concept/{review_id 的 id}.json`，存 `raw_inputs`、`candidates`、`accepted`、`rejected`。
 - 分類編年史：`{書}/settings/{category}/{CLASS}.json`。
 - 全書編年史：`{書}/settings/world/YEAR_MON_DATE.json`。
 - 卷綱投影：作者指定的獨立 JSON，例如 `{書}/outline/volume-01.chronicle.json`；卷綱再引用它。
@@ -49,11 +49,11 @@ description: "維護概念檔並編譯成編年史：從 prompt 找出現有 $CL
   - accepted 與 candidate 會進編年史；rejected 只留在 Review 帳本。
   - 作者接受或否決後，用 `review.js decide --review <帳本> --candidate <候選 id> --id <決定 id> --decision accept|reject [--reason <理由>]` 記下決定。它把候選的 target 與 content 抄進新條目，候選留在原處；一個候選最多一個決定，重複決定是錯誤，不是覆寫。AI 不得代作者接受。
   - **追加規則（REQUIRED）**：帳本只追加，AI 不改寫也不刪除既有條目。`accepted` 對 AI 是唯讀：只有作者可以編輯或撤回一條已同意的 phase，AI 一律不能。AI 要新增，只能走 story-proposal 的：
-    `node {story-proposal skill 根}/scripts/review.js append --review <書>/.story/reviews/<id>.json --item <item.json> --to raw-input|candidate`
+    `node {story-proposal skill 根}/scripts/review.js append --review <書>/.story/reviews/<kind>/<id>.json --item <item.json> --to raw-input|candidate`
     同一個 id 已在任何清單裡，這個工具就拒絕並說明它在哪裡，檔案不變；所以「把已接受的改成否決」不是 AI 能做的動作，要作者編輯。
     作者原話用 `--to raw-input`（`RawInput` 有 `id`、`at`、`text`、`source?`）；候選用 `--to candidate`，以 `from_raw_input_ids` 指回原話、`reason` 說明為什麼提。
 - [ ] 5. 驗證與編譯
-  - `node {story-proposal skill 根}/scripts/review.js check --review <書>/.story/reviews/<id>.json`
+  - `node {story-proposal skill 根}/scripts/review.js check --review <書>/.story/reviews/<kind>/<id>.json`
   - `node {story-long-write skill 根}/scripts/settings-compile.js check --book <書>`
   - `node .../settings-compile.js compile --book <書>`
 - [ ] 6. 投影給卷綱
@@ -75,7 +75,7 @@ description: "維護概念檔並編譯成編年史：從 prompt 找出現有 $CL
 }
 ```
 
-同一份概念的 Review 帳本（`{書}/.story/reviews/707f398ec9d68a78.json`）才是 phase 的家：
+同一份概念的 Review 帳本（`{書}/.story/reviews/concept/707f398ec9d68a78.json`）才是 phase 的家：
 
 ```json
 {

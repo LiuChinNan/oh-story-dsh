@@ -4,7 +4,7 @@
  * review-ledger.js - link a document to its Review ledger and keep that file.
  *
  * 一個採用者文件（設定、大綱…）只在 `sections.review_id` 放 `review:<id>`；
- * 帳本本身是獨立文件 `.story/reviews/<id>.json`。這支程式是唯一的鑄 id／建帳／
+ * 帳本本身是獨立文件 `.story/reviews/<kind>/<id>.json`。這支程式是唯一的鑄 id／建帳／
  * 核對路徑，bible 與 outline 都走它，不各自實作一套。
  *
  * 兩條規矩：
@@ -47,9 +47,17 @@ function mintLedgerId(kind, documentId) {
   return mintXTag('reviews.id', kind + ':' + documentId);
 }
 
-/** 文件的審核帳本：以鑄出的帳本 id 為檔名，位置是 .story/reviews/<id>.json。 */
-function reviewLedgerFile(layout, ledgerId) {
-  return path.join(layout.dir('story.reviews'), ledgerId + '.json');
+/** 文件的審核帳本：按 kind 分層，位置是 .story/reviews/<kind>/<id>.json。 */
+function reviewLedgerFile(layout, ledgerId, kind) {
+  if (typeof kind !== 'string' || kind === '') throw new ReviewLedgerError('缺少帳本 kind');
+  return path.join(layout.dir('story.reviews'), kind, ledgerId + '.json');
+}
+
+/** A subject Ref names the kind before the first colon. */
+function kindOfSubject(subject) {
+  const at = typeof subject === 'string' ? subject.indexOf(':') : -1;
+  if (at <= 0) throw new ReviewLedgerError('subject 必須是 <kind>:<id>：' + String(subject));
+  return subject.slice(0, at);
 }
 
 /**
@@ -78,7 +86,7 @@ function assertReviewLedger(ledger, rel, schemaRefs, ErrorClass = ReviewLedgerEr
 
 /** 已存在的帳本先驗證、再核對它指向同一份文件；清單是作者的決定，只核對、不改寫。 */
 function verifyReviewLedger(layout, linked, schemaRefs, ErrorClass = ReviewLedgerError) {
-  const file = reviewLedgerFile(layout, linked.id);
+  const file = reviewLedgerFile(layout, linked.id, kindOfSubject(linked.subject));
   if (!isFile(file)) return;
   let ledger;
   try {
@@ -96,7 +104,7 @@ function verifyReviewLedger(layout, linked, schemaRefs, ErrorClass = ReviewLedge
 
 /** 缺的帳本先驗證再寫入，內容是空的 Review.Document；已存在的從不改寫。冪等。 */
 function writeReviewLedger(layout, linked, schemaRefs, ErrorClass = ReviewLedgerError) {
-  const file = reviewLedgerFile(layout, linked.id);
+  const file = reviewLedgerFile(layout, linked.id, kindOfSubject(linked.subject));
   if (isFile(file)) return;
   const ledger = {
     schema_version: 1,
@@ -116,6 +124,7 @@ module.exports = {
   ReviewLedgerError,
   mintLedgerId,
   reviewLedgerFile,
+  kindOfSubject,
   attachReviewRef,
   assertReviewLedger,
   verifyReviewLedger,

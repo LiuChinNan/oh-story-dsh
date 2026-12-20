@@ -37,7 +37,7 @@ describe("demo fixture: the trimmed antqueen book", () => {
   it("links the character profile to an external Review.Document", () => {
     const profile = read("antqueen-trimmed", "settings/characters/淺倉悠真.json");
     const ledgerId = ledgerIdOf(profile.sections.review_id);
-    const ledger = read("antqueen-trimmed", `.story/reviews/${ledgerId}.json`);
+    const ledger = read("antqueen-trimmed", `.story/reviews/character/${ledgerId}.json`);
     assert.equal(profile.sections.review_id, "review:" + ledger.id);
     assert.equal(ledger.subject, "character:" + profile.id);
     assert.deepEqual(jsonSchema.validate(core.$defs["Review.Document"], ledger, core, "$", refs), []);
@@ -59,7 +59,7 @@ describe("demo fixture: the trimmed antqueen book", () => {
     assert.deepEqual(jsonSchema.validate(core.$defs.Effects, history.value.applied_effects, core, "$", refs), []);
 
     const state = read("antqueen-trimmed", "tracking/personal/d14a0345d6a41c15.json");
-    const ledger = read("antqueen-trimmed", `.story/reviews/${ledgerIdOf(state.review_id)}.json`);
+    const ledger = read("antqueen-trimmed", `.story/reviews/character/${ledgerIdOf(state.review_id)}.json`);
     const review = snapshot.state.find((entry) => entry.class_name === "Review");
     assert.ok(review, "the ledger is embedded as a typed entry");
     assert.deepEqual(review.value, {

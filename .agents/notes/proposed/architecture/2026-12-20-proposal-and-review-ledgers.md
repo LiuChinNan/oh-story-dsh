@@ -32,7 +32,7 @@ Status: proposed
 - 既有 tracking 狀態一次性轉成 baseline accepted 條目，之後不再以 base 文件當永久來源。
 - 每個 tracking 文件一本帳，路徑 `.story/reviews/<kind>/<id>.json`。
 - 卷末摘要（2026-12-20 接受）：tracking 的候選不在每筆審，改在卷邊界以摘要批次處理；候選量大的風險已由製作人接受。
-- 已落地：條目自帶 `volume`；`review.js summary` 產生卷末摘要（可 `--volume` 過濾）；`review.js settle --target <ref> --decision accept|reject` 按 target 批次決定，reject 需理由並寫回 rejected pool。
+- 已落地：條目自帶 `volume`；帳本路徑改為 `.story/reviews/<kind>/<id>.json`；`review.js summary` 產生卷末摘要（可 `--volume` 過濾）；`review.js settle --target <ref> --decision accept|reject` 按 target 批次決定，reject 需理由並寫回 rejected pool。
 
 不變量：
 

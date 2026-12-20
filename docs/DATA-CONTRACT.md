@@ -114,7 +114,7 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 
 這不只適用於修改既有文件：任何由 AI 草擬、會被 git 永久化的書內產物（JSON、正文 Markdown、設定與大綱草稿）都先以 proposal 存在，作者 accept 後才寫成正式檔；沒有直接落盤的例外。
 
-審核帳本（`Review.Document`）是獨立主帳，存在 `.story/reviews/<id>.json`。設定文件以 `review_id: review:<id>` 指向它，不內嵌整本帳。`Snapshot` 在卷邊界把帳本片段內嵌成一條 `Review` 唯讀副本；副本不是寫入權威，寫入仍只發生在主帳。
+審核帳本（`Review.Document`）是獨立主帳，存在 `.story/reviews/<kind>/<id>.json`。設定文件以 `review_id: review:<id>` 指向它，不內嵌整本帳。`Snapshot` 在卷邊界把帳本片段內嵌成一條 `Review` 唯讀副本；副本不是寫入權威，寫入仍只發生在主帳。
 
 審核帳本是一個獨立的 `Review.Document`：`raw_inputs`、`candidates`、`accepted`、`rejected`。`raw_inputs` 存作者原話（逐字、只追加），候選以 `from_raw_input_ids` 指回它；同一個 id 不得跨四份清單重複。AI 的唯一寫入點是 `review.js append`，`accepted` 只有作者能編輯或撤回。設定文件只存 `review_id`，不內嵌整本帳。
 

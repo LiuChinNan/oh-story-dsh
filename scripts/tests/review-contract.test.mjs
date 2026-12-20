@@ -8,7 +8,7 @@ import { after, describe, it } from "node:test";
 import { tmpdir } from "node:os";
 
 /**
- * 審核帳本是一份獨立文件：`.story/reviews/<id>.json`，一個帳本一個檔案。
+ * 審核帳本是一份獨立文件：`.story/reviews/<kind>/<id>.json`，一個帳本一個檔案。
  * world／character／scene-plan 不再自己帶帳本，只在 `sections.review_id` 放一個
  * Ref（`review:<id>`）指向它。兩條作者定的規則不變：
  *   1. 生成前要讀 rejected 與它的 reason，同一個壞點子不提第二次。
@@ -182,7 +182,7 @@ describe("adopters point at the ledger instead of embedding it", () => {
       const sections = schema.properties.sections.properties;
       assert.equal(sections.review, undefined, label + " 不該再有內嵌的 sections.review");
       assert.equal(sections.review_id.$ref, "oh-story/core/v1#/$defs/Ref", label);
-      assert.match(sections.review_id.description, /\.story\/reviews\/<id>\.json/u, label);
+      assert.match(sections.review_id.description, /\.story\/reviews\/<kind>\/<id>\.json/u, label);
     }
   });
 
@@ -211,7 +211,7 @@ describe("adopters point at the ledger instead of embedding it", () => {
 });
 
 describe("review CLI: create writes the ledger file", () => {
-  it("writes an empty Review.Document at .story/reviews/<id>.json", () => {
+  it("writes an empty Review.Document at .story/reviews/<kind>/<id>.json", () => {
     const dir = workspace();
     const result = run(dir, createArgs());
     assert.equal(result.status, 0, result.stderr);

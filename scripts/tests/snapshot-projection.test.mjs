@@ -245,10 +245,10 @@ describe("snapshot projection: the review ledger is embedded", () => {
     assert.deepEqual(entriesOf(document, "Review"), []);
   });
 
-  it("CLI reads .story/reviews/<id>.json when the state has review_id", () => {
+  it("CLI reads .story/reviews/character/<id>.json when the state has review_id", () => {
     const dir = workspace({
       "gu-he.json": stateWithReview(),
-      ".story/reviews/gu-he.json": { schema_version: 1, kind: "review", id: "gu-he", subject: "character:gu-he", raw_inputs: [], ...REVIEW },
+      ".story/reviews/character/gu-he.json": { schema_version: 1, kind: "review", id: "gu-he", subject: "character:gu-he", raw_inputs: [], ...REVIEW },
     });
     const result = run(dir, ["project", "--file", "gu-he.json", "--volume", "1", "--chapter", "4", "--json"]);
     assert.equal(result.status, 0, result.stderr);

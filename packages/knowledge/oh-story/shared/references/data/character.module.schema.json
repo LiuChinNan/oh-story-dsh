@@ -120,7 +120,7 @@
             },
             "review_id": {
               "$ref": "oh-story/core/v1#/$defs/Ref",
-              "description": "指向獨立審核主帳的邏輯身分，例如 review:<id>；帳本檔案在 .story/reviews/<id>.json。"
+              "description": "指向獨立審核主帳的邏輯身分，例如 review:<id>；帳本檔案在 .story/reviews/<kind>/<id>.json。"
             }
           },
           "description": "一份文件的所有段落，每個可分別接受或否決。"

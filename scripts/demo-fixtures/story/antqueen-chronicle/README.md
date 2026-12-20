@@ -4,7 +4,7 @@
 
 ## 檔案來源
 
-- `settings/world/concept/母權社會_0000_氏族制度.json`：概念檔（`kind: concept`，x-tag id `c4c0127a504095be`）只留語意中繼資料與 `review_id`；`accepted`／`candidate`／`rejected` 三個 phase 群在 `.story/reviews/c4c0127a504095be.json`（`Review.Document`）。內容取自實際書目錄 `github.work.novel.antqueen_2029/wiki-root/raw/蟻后的前夜/設定/world/concept/母權社會_0000_氏族制度.json`（V1，2026-12-09，status draft），時間窗取自同目錄 `world/總綱.md`（V8）的第八節「社會制度三段」與第十一節「時間軸錨點」。
+- `settings/world/concept/母權社會_0000_氏族制度.json`：概念檔（`kind: concept`，x-tag id `c4c0127a504095be`）只留語意中繼資料與 `review_id`；`accepted`／`candidate`／`rejected` 三個 phase 群在 `.story/reviews/concept/c4c0127a504095be.json`（`Review.Document`）。內容取自實際書目錄 `github.work.novel.antqueen_2029/wiki-root/raw/蟻后的前夜/設定/world/concept/母權社會_0000_氏族制度.json`（V1，2026-12-09，status draft），時間窗取自同目錄 `world/總綱.md`（V8）的第八節「社會制度三段」與第十一節「時間軸錨點」。
 
 裁剪與轉換規則（所有被引用的原話含 x-tag 標記一律逐字保留，不改寫）：
 

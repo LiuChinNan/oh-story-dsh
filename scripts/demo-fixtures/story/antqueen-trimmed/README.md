@@ -10,8 +10,8 @@
 - `settings/characters/淺倉悠真.json`：主角角色 profile（`kind: character`）。
 - `settings/world/總綱.md`：世界觀總綱 Markdown。
 - `settings/world/總綱.json`：世界觀總綱（`kind: world`）。
-- `.story/reviews/c0fa7da76cddd32b.json`：主角的 Review 帳本（`kind: review`，subject 為 `character:d14a0345d6a41c15`）。
-- `.story/reviews/31f44a2e0f58bff2.json`：世界觀總綱的 Review 帳本（subject 為 `world:總綱`）。
+- `.story/reviews/character/c0fa7da76cddd32b.json`：主角的 Review 帳本（`kind: review`，subject 為 `character:d14a0345d6a41c15`）。
+- `.story/reviews/world/31f44a2e0f58bff2.json`：世界觀總綱的 Review 帳本（subject 為 `world:總綱`）。
 - `tracking/personal/淺倉悠真.json`：主角的追蹤狀態檔。
 
 未複製的來源檔案：`snapshot.json`、`snapshot.err` 與 `rejected.json`。它們是上次執行的輸出或根目錄殘留，不屬於書的檔案協定。

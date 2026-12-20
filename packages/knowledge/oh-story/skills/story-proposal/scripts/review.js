@@ -6,7 +6,7 @@
  *
  * 一份契約、一個工具、三個採用者：world 設定、角色檔案、場景計畫都不再自己帶
  * 帳本，而是在 `sections.review_id` 放一個 Ref（`review:<id>`）指向獨立主帳
- * `.story/reviews/<id>.json`。一個帳本一個檔案，這份工具只寫那個檔案，
+ * `.story/reviews/<kind>/<id>.json`。一個帳本一個檔案，這份工具只寫那個檔案，
  * 不碰採用者的文件；要把 `review_id` 放進設定文件，是寫那份文件時的事。
  * 兩條作者定的規則決定這個工具能做什麼：
  *   - 四份清單（raw_inputs、candidates、accepted、rejected）只追加。已接受的內容只有作者可以編輯或撤回，工具不改寫、不刪除。
@@ -29,7 +29,7 @@
  *   node review.js pool    --review <ledger.json> [--target <ref>] [--json]
  *   node review.js project --review <ledger.json> [--base <document.json>] [--out <file.json>] [--json]
  *
- * `<ledger.json>` is the ledger file itself, normally `.story/reviews/<id>.json`;
+ * `<ledger.json>` is the ledger file itself, normally `.story/reviews/<kind>/<id>.json`;
  * its file name must be `<id>.json`.
  *
  * Exit codes: 0 ok, 1 read, schema, duplicate or existing-file refusal, 2 usage error.
@@ -97,7 +97,7 @@ const USAGE = [
   '用法：node review.js summary --review <帳本.json> [--volume <n>] [--json]',
   '用法：node review.js settle --review <帳本.json> --target <ref> --decision accept|reject [--reason <text>] [--volume <n>] [--id <prefix>] [--json]',
   '',
-  '帳本是獨立主帳，一個帳本一個檔案，位置是 .story/reviews/<id>.json；',
+  '帳本是獨立主帳，一個帳本一個檔案，位置是 .story/reviews/<kind>/<id>.json；',
   'world／scene-plan／角色文件只在 sections.review_id 放 review:<id> 指向它，這個工具不寫那些文件。',
   'create：寫出一份空帳本（core $defs.Review.Document）。檔案已存在時拒絕，不覆寫既有決定。',
   '  --review    要寫或要讀的帳本檔（必填，檔名必須是 <id>.json）',
@@ -352,7 +352,7 @@ function readLedger(options) {
   return readJsonFile(options.review, '帳本');
 }
 
-/** The ledger file must be named after the ledger id: `.story/reviews/<id>.json`. */
+/** The ledger file must be named after the ledger id: `.story/reviews/<kind>/<id>.json`. */
 function checkFileName(reviewFile, id) {
   const base = path.basename(reviewFile);
   if (base !== id + '.json') {

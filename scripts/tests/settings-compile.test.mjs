@@ -83,7 +83,7 @@ function seedConcept(book, relative, over = {}) {
   const document = concept(over);
   const { accepted_items, current_proposal, rejected_items, ...metadata } = document;
   writeJson(book, relative, metadata);
-  writeJson(book, ".story/reviews/" + metadata.review_id.slice("review:".length) + ".json", ledgerOf(document));
+  writeJson(book, ".story/reviews/concept/" + metadata.review_id.slice("review:".length) + ".json", ledgerOf(document));
   return document;
 }
 
@@ -153,7 +153,7 @@ describe("settings-compile compile", () => {
       current_proposal: [{ active_from: "2030-01", active_until: "2030-02", effects: [{ text: "只該出現一次" }] }],
       rejected_items: [],
     });
-    const ledgerFile = join(book, ".story/reviews", document.review_id.slice("review:".length) + ".json");
+    const ledgerFile = join(book, ".story/reviews", "concept", document.review_id.slice("review:".length) + ".json");
     const ledger = JSON.parse(readFileSync(ledgerFile, "utf8"));
     ledger.accepted.push({
       id: "acc-9",
