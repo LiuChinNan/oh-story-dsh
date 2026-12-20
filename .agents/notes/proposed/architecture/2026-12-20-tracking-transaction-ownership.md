@@ -62,4 +62,6 @@ Status: proposed
 
 第二步的第一塊已落地：`splitTransaction` 把一份正規化交易拆成一個 chapter header 加每個實體一個片段（共用 `transaction_id`），`joinFragments` 從被接受的片段重建交易。Header 必須存在；被丟掉的實體片段只是不出現，shared delta 仍會套用，這是已接受的代價。Round-trip、丟一個片段、缺 header、重複片段都有測試。
 
-尚未實作：把片段寫進各實體帳本、`apply` CLI、以及 story-import／story-review 改走候選。
+`tracking_commit apply --input FRAGMENTS.json` 已接上：它 join 片段後用 prepared 交易提交，不重新正規化。
+
+尚未實作：把片段寫進各實體帳本、以及 story-import／story-review 改走候選。

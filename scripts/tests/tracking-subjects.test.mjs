@@ -135,6 +135,20 @@ describe("faction and world living state", () => {
     assert.throws(() => trackingTransaction.joinFragments([...fragments, fragments[1]]), /duplicate fragment/u);
   }));
 
+  it("applies accepted fragments through the prepared path", () => withBook((book) => {
+    trackingCommit.initialize(book, trackingInitDocument());
+    const { document } = trackingCommit.draftTransaction(book, 1);
+    document.chapter_title = "開場";
+    document.delta.result = "片段套用";
+    document.context.position.story_time = "第一天";
+    document.context.position.scene = "河堤";
+    const prepared = trackingTransaction.normalizeTransaction(book, trackingCommit.loadState(book), document);
+    const fragments = trackingTransaction.splitTransaction(prepared, { transactionId: "tx-apply" });
+    trackingCommit.applyTransaction(book, trackingTransaction.joinFragments(fragments), { prepared: true });
+    assert.equal(trackingCommit.loadState(book).last_committed_chapter, 1);
+    trackingCommit.checkProject(book, { strict: true });
+  }));
+
   it("tampering one entry file without the manifest drops only that subject", () => withBook((book) => {
     commitWithSubjects(book);
     const factionFile = join(book, "tracking", checkpointOf(book).manifest.find((row) => row.kind === "tracking-faction").path);

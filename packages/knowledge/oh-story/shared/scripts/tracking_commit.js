@@ -22,7 +22,7 @@ const { requireCondition, cleanText, readJson, exists, atomicWriteText, tracking
 const { asMapping, asList, asInt, normalizeSnapshot, normalizeSnapshots, normalizeForeshadowChange, normalizeTimelineChange, validateContextInput, normalizeState, beginSoftWarnings, takeSoftWarnings } = require('./tracking-model.js');
 const { ledgerPayload, entryManifest, overlayEntryFiles, loadState, entryShapes } = require('./tracking-state.js');
 const { planViews, renderSnapshotDocument, renderViews, syncViews } = require('./tracking-views.js');
-const { applyTransaction, chapterWorkDir, checkProject, draftTransaction, emit, emitWarning, isDir, padChapter, prepareDraftSnapshots, rebuildStaleDraft, warnSizes, withProjectWriteLock, writeViews } = require('./tracking-transaction.js');
+const { applyTransaction, chapterWorkDir, checkProject, draftTransaction, emit, emitWarning, isDir, joinFragments, padChapter, prepareDraftSnapshots, rebuildStaleDraft, warnSizes, withProjectWriteLock, writeViews } = require('./tracking-transaction.js');
 
 
 
@@ -303,7 +303,7 @@ function parseCliArgs(argv) {
     return { command: 'init-draft', project: null, input: null, chapter: null, out: null, force: false, strict: false, allowGap: false, initExample: true };
   }
   const command = argv[0];
-  if (!['init', 'init-draft', 'commit', 'check', 'draft', 'sync-views'].includes(command)) {
+  if (!['init', 'init-draft', 'commit', 'apply', 'check', 'draft', 'sync-views'].includes(command)) {
     return { error: `invalid command: ${command}` };
   }
   const args = {
@@ -332,7 +332,7 @@ function parseCliArgs(argv) {
         args.initExample = true;
       } else if (token === '--project' || token.startsWith('--project=')) {
         args.project = readVal('--project');
-      } else if ((command === 'init' || command === 'commit') && (token === '--input' || token.startsWith('--input='))) {
+      } else if ((command === 'init' || command === 'commit' || command === 'apply') && (token === '--input' || token.startsWith('--input='))) {
         args.input = readVal('--input');
       } else if (command === 'draft' && (token === '--chapter' || token.startsWith('--chapter='))) {
         const raw = readVal('--chapter');
@@ -361,7 +361,7 @@ function parseCliArgs(argv) {
     return args;
   }
   if (!args.project) return { error: 'missing required --project' };
-  if ((command === 'init' || command === 'commit') && !args.input) {
+  if ((command === 'init' || command === 'commit' || command === 'apply') && !args.input) {
     return { error: 'missing required --input' };
   }
   if (command === 'draft' && args.chapter === null) {
@@ -378,6 +378,7 @@ function main(argv = process.argv.slice(2)) {
         '  init   --project DIR --input FILE | --init-example\n' +
         '  init-draft [--project DIR] [--out FILE]\n' +
         '  commit --project DIR --input FILE [--allow-gap]\n' +
+        '  apply  --project DIR --input FRAGMENTS.json\n' +
         '  draft  --project DIR --chapter N [--out FILE] [--force] [--allow-gap]\n' +
         '  check  --project DIR [--strict]\n' +
         '  sync-views --project DIR [--apply]\n'
@@ -521,6 +522,13 @@ function main(argv = process.argv.slice(2)) {
     } else if (args.command === 'commit') {
       result = applyTransaction(project, readJson(args.input), {
         allowGap: args.allowGap,
+        warningsOut: warnings,
+      });
+    } else if (args.command === 'apply') {
+      // The fragments are already accepted decisions; joining them rebuilds the
+      // transaction and the prepared path skips a second normalization.
+      result = applyTransaction(project, joinFragments(readJson(args.input)), {
+        prepared: true,
         warningsOut: warnings,
       });
     } else {
