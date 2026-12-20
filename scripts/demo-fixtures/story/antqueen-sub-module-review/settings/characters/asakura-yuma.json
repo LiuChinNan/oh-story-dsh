@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "kind": "character",
+  "id": "d14a0345d6a41c15",
+  "sections": {
+    "identity": {
+      "name": "淺倉悠真",
+      "age": 18,
+      "slug": "asakura-yuma"
+    },
+    "body": {
+      "summary": "身高一八〇、普通長相、細框眼鏡。"
+    },
+    "sexual": {
+      "sensitivity": [
+        { "id": "nape", "level": 40, "awareness": "known", "visibility": "secret" }
+      ],
+      "cues": [
+        { "id": "gaze", "kind": "excitation", "text": "被長時間注視。", "awareness": "subconscious", "visibility": "secret" }
+      ],
+      "intimacy_profile_slug": "observer-dominant",
+      "notes": "所有涉及親密的角色都是成年虛構角色。"
+    }
+  }
+}

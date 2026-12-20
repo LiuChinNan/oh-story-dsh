@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-character",
+  "id": "d14a0345d6a41c15",
+  "slug": "d14a0345d6a41c15",
+  "origin": "tracking-commit",
+  "sections": {
+    "identity": "高三學生，十八歲",
+    "location": "東京都內",
+    "goal": "剪頭髮",
+    "state": "後頸一片濕，錢包只剩幾枚硬幣",
+    "abilities_resources": [],
+    "relationships": [
+      "美容師（路人）"
+    ],
+    "beliefs": [
+      "後頸的衣服變薄了"
+    ],
+    "open_threads": [],
+    "header": {
+      "title": "d14a0345d6a41c15｜当前状态",
+      "state_revision": 27,
+      "through_chapter": 13
+    }
+  }
+}

@@ -167,6 +167,14 @@
       "sourcePath": "蟻后的前夜",
       "localPath": "story/antqueen-sub-module-social",
       "trim": "底册同 story/antqueen-sub-arc-trim，範圍第 009–013 章；本副本聚焦 social module：三份帶 titles／hierarchy／grant_conditions 的派系目錄條目（承接 rules fixture 的 traits／skills 目錄）、四條帶 enforced_by／cost／scope 的派系規範、settings/relationships.json 的六條 rel-NNNN 邊與四張角色卡的 sections.relations、個人狀態（承接 character fixture）補上的 Relation.Kind／Relation.Intimacy（承接 intimacy fixture 的親密目錄）。設定索引由 bible.js index --apply 產生；邊與帳本的解析由 bible.js check 斷言真實輸出（見該目錄 README）"
+    },
+    {
+      "kind": "story",
+      "repository": "../github.work.novel.antqueen_2029",
+      "commit": null,
+      "sourcePath": "蟻后的前夜",
+      "localPath": "story/antqueen-sub-module-review",
+      "trim": "底册同 story/antqueen-sub-arc-trim，範圍第 009–013 章；本副本聚焦 review module：把兩本由設定檔 review_id 指向的帳本填成真實歷史——總綱世界觀帳本帶三條作者原話、三條帶 from_raw_input_ids 出處鏈的候選（一經認領接受、一附理由否決並留住原文、一留待決）、一條作者直寫的基線 accepted；派系帳本同形状较小；六條條目帶 volume 欄位供卷末摘要過濾。草稿 law id 由 mintXTag 配發；帳本條目一律經 review.js appendReview 驗證落盤，settings/_index.json 由 bible.js index --apply 產生；check／decide／project／pool／context／summary 的真實輸出由測試斷言，反例只在暫存副本（見該目錄 README）"
     }
   ]
 }

@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "kind": "review",
+  "id": "c04e7553fa9deee7",
+  "subject": "world:1236187cd569d7d7",
+  "raw_inputs": [
+    {
+      "id": "raw-001",
+      "at": "2026-11-01T09:00:00Z",
+      "source": "作者對話 2026-11-01（世界觀定調）",
+      "text": "世界觀的邊界只講三次，要寫進總綱成硬性禁令：所有角色明示成年；病毒只能分解織物與改寫既有生物組織，不得憑空造物；病毒不取走語言、智力或記憶。三條是底線，各章不得越過。"
+    },
+    {
+      "id": "raw-002",
+      "at": "2026-11-02T21:30:00Z",
+      "source": "作者對話 2026-11-02（追加請求）",
+      "text": "要不要再加一條：時間不可逆流，不得用時間跳躍改寫已發生的代價。"
+    },
+    {
+      "id": "raw-003",
+      "at": "2026-11-18T10:15:00Z",
+      "source": "作者對話 2026-11-18（logline 修訂）",
+      "text": "logline 要把十一年寫成倒數：男權逐年消失，他一年一年數到第十一年，不是被旁人代述的代價。"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "cand-laws-001",
+      "target": "world:1236187cd569d7d7#laws",
+      "created_at": "2026-11-01T09:40:00Z",
+      "source": "AI 提案：由作者原話整理出禁令三條",
+      "reason": "三條邊界各自對應一個可檢查的禁令，逐條寫成 laws 的 id 與 statement。",
+      "from_raw_input_ids": [
+        "raw-001"
+      ],
+      "volume": 1,
+      "content": [
+        {
+          "id": "e28e35af06e6a491",
+          "statement": "禁令一：所有角色必須明示成年；校園段親密描寫僅限明示滿十八歲之角色；不得出現任何幼態暗示。"
+        },
+        {
+          "id": "346b7def90ad8beb",
+          "statement": "禁令二：病毒只能分解織物與改寫既有生物組織，不能憑空造物、不能製造能量、不能讓人飛行或再生斷肢。"
+        },
+        {
+          "id": "6fa2a7c860b78395",
+          "statement": "禁令三：病毒不會使人失去語言、智力或記憶；被改造的是身體與慾望，不是人格。"
+        }
+      ]
+    },
+    {
+      "id": "cand-lawadd-001",
+      "target": "world:1236187cd569d7d7#laws",
+      "created_at": "2026-11-02T22:05:00Z",
+      "source": "AI 提案：追加禁令四草稿",
+      "reason": "把作者的提問逐字寫成第四條禁令草稿。",
+      "from_raw_input_ids": [
+        "raw-002"
+      ],
+      "volume": 1,
+      "content": [
+        {
+          "id": "e28e35af06e6a491",
+          "statement": "禁令一：所有角色必須明示成年；校園段親密描寫僅限明示滿十八歲之角色；不得出現任何幼態暗示。"
+        },
+        {
+          "id": "346b7def90ad8beb",
+          "statement": "禁令二：病毒只能分解織物與改寫既有生物組織，不能憑空造物、不能製造能量、不能讓人飛行或再生斷肢。"
+        },
+        {
+          "id": "6fa2a7c860b78395",
+          "statement": "禁令三：病毒不會使人失去語言、智力或記憶；被改造的是身體與慾望，不是人格。"
+        },
+        {
+          "id": "92d7e354070ae98e",
+          "statement": "禁令四（草稿）：時間不可逆流，不得以時間跳躍改寫已發生的代價。"
+        }
+      ]
+    },
+    {
+      "id": "cand-logline-002",
+      "target": "world:1236187cd569d7d7#logline",
+      "created_at": "2026-11-18T10:40:00Z",
+      "source": "AI 提案：logline 倒數版草稿",
+      "reason": "把尾句從旁述改成逐年倒數的他的視角，標籤與其餘子句逐字保留。",
+      "from_raw_input_ids": [
+        "raw-003"
+      ],
+      "volume": 1,
+      "content": {
+        "text": "二〇二九年，高三生<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-tag>在十八歲生日夜對<x-tag id=\"09ca4fd2c2dc4b33\" type=\"event\">火流星</x-tag><x-tag id=\"d2b53a3693779d40\" type=\"event\">許願</x-tag>，換來<x-tag id=\"2ff4659621206a25\" type=\"term\" subtype=\"ability\">金槍不倒</x-tag>與全世界女人的渴求；代價是男權在十一年內逐年消失，倒數從他十八歲生日那夜開始，他一年一年數到第十一年，必須活著看完。"
+      }
+    }
+  ],
+  "accepted": [
+    {
+      "id": "base-logline",
+      "target": "world:1236187cd569d7d7#logline",
+      "accepted_at": "2026-11-01T09:10:00Z",
+      "content": {
+        "text": "二〇二九年，高三生<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-tag>在十八歲生日夜對<x-tag id=\"09ca4fd2c2dc4b33\" type=\"event\">火流星</x-tag><x-tag id=\"d2b53a3693779d40\" type=\"event\">許願</x-tag>，換來<x-tag id=\"2ff4659621206a25\" type=\"term\" subtype=\"ability\">金槍不倒</x-tag>與全世界女人的渴求；代價是男權在十一年內消失，他必須活著看完。"
+      }
+    },
+    {
+      "id": "acc-laws-001",
+      "target": "world:1236187cd569d7d7#laws",
+      "accepted_at": "2026-11-01T10:05:00Z",
+      "candidate_slug": "cand-laws-001",
+      "content": [
+        {
+          "id": "e28e35af06e6a491",
+          "statement": "禁令一：所有角色必須明示成年；校園段親密描寫僅限明示滿十八歲之角色；不得出現任何幼態暗示。"
+        },
+        {
+          "id": "346b7def90ad8beb",
+          "statement": "禁令二：病毒只能分解織物與改寫既有生物組織，不能憑空造物、不能製造能量、不能讓人飛行或再生斷肢。"
+        },
+        {
+          "id": "6fa2a7c860b78395",
+          "statement": "禁令三：病毒不會使人失去語言、智力或記憶；被改造的是身體與慾望，不是人格。"
+        }
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "id": "rej-lawadd-001",
+      "target": "world:1236187cd569d7d7#laws",
+      "rejected_at": "2026-11-03T08:20:00Z",
+      "candidate_slug": "cand-lawadd-001",
+      "volume": 1,
+      "reason": "含義與禁令二的「不得憑空造物」重複，時間軸錨點也已由 notes 定義；契約條目不疊加，同一個壞點子不得再提第二次。",
+      "content": [
+        {
+          "id": "e28e35af06e6a491",
+          "statement": "禁令一：所有角色必須明示成年；校園段親密描寫僅限明示滿十八歲之角色；不得出現任何幼態暗示。"
+        },
+        {
+          "id": "346b7def90ad8beb",
+          "statement": "禁令二：病毒只能分解織物與改寫既有生物組織，不能憑空造物、不能製造能量、不能讓人飛行或再生斷肢。"
+        },
+        {
+          "id": "6fa2a7c860b78395",
+          "statement": "禁令三：病毒不會使人失去語言、智力或記憶；被改造的是身體與慾望，不是人格。"
+        },
+        {
+          "id": "92d7e354070ae98e",
+          "statement": "禁令四（草稿）：時間不可逆流，不得以時間跳躍改寫已發生的代價。"
+        }
+      ]
+    }
+  ]
+}

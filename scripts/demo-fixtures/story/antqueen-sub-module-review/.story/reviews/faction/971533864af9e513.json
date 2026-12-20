@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "kind": "review",
+  "id": "971533864af9e513",
+  "subject": "faction:528b547c87d30c77",
+  "raw_inputs": [
+    {
+      "id": "raw-001",
+      "at": "2026-11-05T19:00:00Z",
+      "source": "作者對話 2026-11-05（氏族規範定調）",
+      "text": "江戸氏一族的規範按現行三條定稿：領域、地名與史實、圖鑑。本卷不再加條。"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "cand-norms-001",
+      "target": "faction:528b547c87d30c77#norms",
+      "created_at": "2026-11-05T19:20:00Z",
+      "source": "AI 提案：三條規範逐條成稿",
+      "reason": "把既有約定逐條寫成可檢查的 norms 條目。",
+      "from_raw_input_ids": [
+        "raw-001"
+      ],
+      "volume": 1,
+      "content": [
+        {
+          "id": "norm-001",
+          "statement": "領域：行政法律。"
+        },
+        {
+          "id": "norm-002",
+          "statement": "政治的地名就是江戶本身，氏族議會坐鎮舊城意象；史實武藏國有江戶氏。"
+        },
+        {
+          "id": "norm-003",
+          "statement": "圖鑑：女官僚、女社長（行政側）、自治役員、女上司與秘書；主軸是 OL、眼鏡、針織衫。"
+        }
+      ]
+    }
+  ],
+  "accepted": [
+    {
+      "id": "acc-norms-001",
+      "target": "faction:528b547c87d30c77#norms",
+      "accepted_at": "2026-11-05T20:00:00Z",
+      "candidate_slug": "cand-norms-001",
+      "volume": 1,
+      "content": [
+        {
+          "id": "norm-001",
+          "statement": "領域：行政法律。"
+        },
+        {
+          "id": "norm-002",
+          "statement": "政治的地名就是江戶本身，氏族議會坐鎮舊城意象；史實武藏國有江戶氏。"
+        },
+        {
+          "id": "norm-003",
+          "statement": "圖鑑：女官僚、女社長（行政側）、自治役員、女上司與秘書；主軸是 OL、眼鏡、針織衫。"
+        }
+      ]
+    }
+  ],
+  "rejected": []
+}

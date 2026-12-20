@@ -43,6 +43,11 @@ adult-template）共用同一具小型完整書底册：
   kernel 片段），不只要求 exit 0。第一批為 kernel、registry、character、social、world、
   rules、simulation、intimacy、review；narrative 與 tracking 由既有 `sub-arc-trim`
   （大綱三層對齐）與 `sub-checkpoint-load`（底账加載與零漂移）充分覆蓋，不再重做。
+- review 模組的 fixture（`antqueen-sub-module-review`）不新增檔案層，而是把底册兩本空帳本
+  填成真實歷史：原話→`from_raw_input_ids`→候選→`candidate_slug` 認領的接受／附理由的否決，
+  外加留待決的候選與 `volume` 欄位；條目一律經 `review.js appendReview` 驗證後落盤，
+  測試實跑 `review.js check／decide／project／pool／context／summary`，寫入路徑與反例
+  （第二次決定被拒、悬空 `candidate_slug`）只在暫存副本，並斷言拒寫後帳本位元組不變。
 
 ## Alternatives considered
 
