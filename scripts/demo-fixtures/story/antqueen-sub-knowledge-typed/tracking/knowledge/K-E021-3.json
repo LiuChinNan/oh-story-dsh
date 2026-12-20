@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-knowledge",
+  "id": "K-E021-3",
+  "sections": {
+    "holder_id": "character:筑波班導",
+    "fact_id": "E021",
+    "belief_state": "knows",
+    "learned_from": "witness",
+    "learned_at": {
+      "chapter": 12,
+      "story_time": "五月第三週"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E016",
+  "sections": {
+    "fact_id": "E016",
+    "statement": "內衣開賣，限購兩件，哄價到兩千八",
+    "truth": "true",
+    "established_at": {
+      "chapter": 7,
+      "story_time": "四月末上午"
+    },
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null
+    }
+  }
+}

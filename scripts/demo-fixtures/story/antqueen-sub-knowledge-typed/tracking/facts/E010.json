@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E010",
+  "sections": {
+    "fact_id": "E010",
+    "statement": "河堤上兩個蛋糕並排，実咲把大的給他",
+    "truth": "true",
+    "established_at": {
+      "chapter": 2,
+      "story_time": "四月十七日深夜"
+    },
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null
+    }
+  }
+}

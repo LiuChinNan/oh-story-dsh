@@ -79,3 +79,6 @@ packages/knowledge/oh-story/skills/*/scripts/x-tag.js
 
 # Joern CPG working copies (scripts/joern-key-evidence.mjs).
 /workspace/
+
+# Commit message scratch file
+git_commit_msg

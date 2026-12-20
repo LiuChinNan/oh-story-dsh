@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E019",
+  "sections": {
+    "fact_id": "E019",
+    "statement": "典禮上學姐的破口、実咲的課本、後台技師",
+    "truth": "true",
+    "established_at": {
+      "chapter": 10,
+      "story_time": "五月上旬"
+    },
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null
+    }
+  }
+}

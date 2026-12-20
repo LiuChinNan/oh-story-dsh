@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E020",
+  "sections": {
+    "fact_id": "E020",
+    "statement": "便利商店店員在櫃檯後替他做完",
+    "truth": "true",
+    "established_at": {
+      "chapter": 11,
+      "story_time": "五月上旬夜"
+    },
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null
+    }
+  }
+}

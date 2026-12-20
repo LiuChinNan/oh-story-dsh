@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E015",
+  "sections": {
+    "fact_id": "E015",
+    "statement": "樓梯間女人胯部碰上他之後絕頂",
+    "truth": "true",
+    "established_at": {
+      "chapter": 6,
+      "story_time": "四月下旬夜"
+    },
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null
+    }
+  }
+}

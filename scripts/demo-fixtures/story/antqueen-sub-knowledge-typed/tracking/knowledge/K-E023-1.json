@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-knowledge",
+  "id": "K-E023-1",
+  "sections": {
+    "holder_id": "character:淺倉悠真",
+    "fact_id": "E023",
+    "belief_state": "knows",
+    "learned_from": "witness",
+    "learned_at": {
+      "chapter": 9,
+      "story_time": "二〇二九年四月下旬午間"
+    }
+  }
+}

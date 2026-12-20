@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E012",
+  "sections": {
+    "fact_id": "E012",
+    "statement": "書店窄走道，店員裙襬被推車勾住，他的指尖碰到她",
+    "truth": "true",
+    "established_at": {
+      "chapter": 4,
+      "story_time": "四月下旬放學後"
+    },
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null
+    }
+  }
+}

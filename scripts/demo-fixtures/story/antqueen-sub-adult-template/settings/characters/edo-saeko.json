@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "kind": "character",
+  "id": "25a02572d2f8f224",
+  "sections": {
+    "identity": {
+      "name": "江戸冴子",
+      "age": 18,
+      "gender": "female",
+      "slug": "edo-saeko"
+    },
+    "body": {
+      "summary": "學生會長，十八歲；江戸氏成立人，出身江戸財閥。"
+    },
+    "notes": {
+      "text": "由《蟻后的前夜》遷移副本第 13 章追蹤條目（tracking/characters）的身份与目标逐字推導；非來源正文。"
+    },
+    "sexual": {
+      "sensitivity": [
+        {
+          "id": "hand",
+          "level": 55,
+          "awareness": "known"
+        }
+      ],
+      "cues": [
+        {
+          "id": "cue-001",
+          "kind": "excitation",
+          "text": "蹲下擦拭時停留的那幾秒"
+        }
+      ]
+    }
+  }
+}

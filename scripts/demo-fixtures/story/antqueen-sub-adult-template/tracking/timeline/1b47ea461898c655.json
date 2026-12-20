@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-event",
+  "id": "1b47ea461898c655",
+  "slug": "E009",
+  "origin": "tracking-commit",
+  "sections": {
+    "at": {
+      "chapter": 2,
+      "story_time": "四月十七日晚上"
+    },
+    "participants": [
+      "character:淺倉悠真"
+    ],
+    "fact": "他在便利商店買了最小的蛋糕與蠟燭，店內一切如常",
+    "reader": {
+      "reveal_status": "hidden",
+      "reveal_chapter": null,
+      "belief": "讀者看到他一個人買了生日蛋糕與蠟燭"
+    },
+    "updated_at": {
+      "chapter": 2
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "kind": "character",
+  "id": "4a230e02c58f020c",
+  "sections": {
+    "identity": {
+      "name": "白山実咲",
+      "age": 18,
+      "gender": "female",
+      "slug": "shirayama-misaki"
+    },
+    "body": {
+      "summary": "高三圖書委員，十八歲。"
+    },
+    "notes": {
+      "text": "由《蟻后的前夜》遷移副本第 13 章追蹤條目（tracking/characters）的身份与目标逐字推導；非來源正文。"
+    },
+    "sexual": {
+      "sensitivity": [
+        {
+          "id": "nape",
+          "level": 60,
+          "awareness": "known"
+        },
+        {
+          "id": "inner-thigh",
+          "level": 65,
+          "awareness": "subconscious"
+        }
+      ],
+      "cues": [
+        {
+          "id": "cue-001",
+          "kind": "excitation",
+          "text": "被門把、裙腰這類環境物件碰到時僵住"
+        }
+      ]
+    }
+  }
+}

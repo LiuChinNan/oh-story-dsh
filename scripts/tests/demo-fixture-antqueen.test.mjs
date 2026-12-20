@@ -8,6 +8,16 @@ const require = createRequire(import.meta.url);
 const trackingCommit = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js"));
 const knowledgeReport = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/knowledge_report.js"));
 const proposals = require(resolve("packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js"));
+const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/json-schema.js"));
+const { mintXTag } = require(resolve("packages/knowledge/oh-story/shared/scripts/x-tag.js"));
+const core = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/core.schema.json"), "utf8"));
+const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
+const dataOf = (file) => JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-proposal/references/data", file), "utf8"));
+const characterSchema = dataOf("character.schema.json");
+const factionSchema = dataOf("faction.schema.json");
+const worldSchema = dataOf("world.schema.json");
+const reviewDocument = () => refs["oh-story/module/review/v1"].$defs["Review.Document"];
+const readJson = (...parts) => JSON.parse(readFileSync(join(BOOK, ...parts), "utf8"));
 
 const BOOK = resolve("scripts/demo-fixtures/story/蟻后的前夜");
 
@@ -27,7 +37,7 @@ describe("蟻后的前夜 demo fixture", () => {
     for (const key of ["characters", "foreshadow", "timeline"]) assert.equal(checkpoint[key], undefined, key);
     assert.deepEqual(Object.keys(checkpoint).sort(), [
       "book_title", "context", "imported_through_chapter", "last_committed_chapter",
-      "manifest", "schema_version", "state_revision", "trigger_position", "wordcount_records",
+      "manifest", "schema_version", "state_revision", "wordcount_records",
     ]);
   });
 
@@ -59,5 +69,35 @@ describe("蟻后的前夜 demo fixture", () => {
     assert.equal(counts["tracking-event"], 16);
     assert.equal(counts["tracking-promise"], 12);
     assert.ok(counts["tracking-character-state"] >= 6);
+  });
+});
+
+describe("蟻后的前夜 derived settings layer", () => {
+  it("carries current-contract settings cards for every core character", () => {
+    const state = trackingCommit.loadState(BOOK);
+    const cards = readdirSync(join(BOOK, "settings/characters")).filter((n) => n.endsWith(".json"));
+    assert.ok(cards.length >= Object.keys(state.characters).length);
+    for (const card of cards) {
+      const doc = readJson("settings/characters", card);
+      assert.deepEqual(jsonSchema.validate(characterSchema, doc, characterSchema, "$", refs), [], card);
+      assert.ok(state.characters[doc.id], `${card} 的 id 必須是主帳在册角色的 x-tag`);
+    }
+  });
+
+  it("keeps the faction and world documents and their Review ledgers valid", () => {
+    const kinds = { "settings/factions": "faction", "settings/world": "world" };
+    for (const [dir, kind] of Object.entries(kinds)) {
+      const schema = kind === "faction" ? factionSchema : worldSchema;
+      for (const file of readdirSync(join(BOOK, dir)).filter((n) => n.endsWith(".json"))) {
+        const doc = readJson(dir, file);
+        assert.deepEqual(jsonSchema.validate(schema, doc, schema, "$", refs), [], `${dir}/${file}`);
+        const reviewRef = doc.sections.review_id;
+        if (!reviewRef) continue;
+        assert.match(reviewRef, /^review:[0-9a-f]{16}$/);
+        const ledger = readJson(".story/reviews", kind, `${reviewRef.slice(7)}.json`);
+        assert.deepEqual(jsonSchema.validate(reviewDocument(), ledger, reviewDocument(), "$", refs), [], reviewRef);
+        assert.equal(ledger.subject, `${kind}:${doc.id}`);
+      }
+    }
   });
 });

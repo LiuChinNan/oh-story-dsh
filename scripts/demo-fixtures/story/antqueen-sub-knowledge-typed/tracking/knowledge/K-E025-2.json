@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-knowledge",
+  "id": "K-E025-2",
+  "sections": {
+    "holder_id": "character:霧崎千夏",
+    "fact_id": "E025",
+    "belief_state": "knows",
+    "learned_from": "witness",
+    "learned_at": {
+      "chapter": 13,
+      "story_time": "二〇二九年五月下旬夜"
+    }
+  }
+}

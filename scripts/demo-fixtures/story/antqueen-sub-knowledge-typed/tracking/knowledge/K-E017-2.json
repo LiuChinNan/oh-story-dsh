@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-knowledge",
+  "id": "K-E017-2",
+  "sections": {
+    "holder_id": "character:白山実咲",
+    "fact_id": "E017",
+    "belief_state": "knows",
+    "learned_from": "witness",
+    "learned_at": {
+      "chapter": 8,
+      "story_time": "四月末"
+    }
+  }
+}

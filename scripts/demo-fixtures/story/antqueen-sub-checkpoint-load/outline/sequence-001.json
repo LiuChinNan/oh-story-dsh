@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "kind": "sequence",
+  "id": "seq-001",
+  "plot_event_ref": "plot-event:E001",
+  "parts": [
+    {
+      "label": "五月線（第9–13章）",
+      "summary": "本 fixture 的細綱只帶第 9 到 13 章：保健室量測前後的一條多章弧，並串上一條新增的放送部線。"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene-009",
+      "chapter": 9,
+      "order": 9,
+      "summary": "深夜的點名簿"
+    },
+    {
+      "id": "scene-010",
+      "chapter": 10,
+      "order": 10,
+      "summary": "第三排"
+    },
+    {
+      "id": "scene-011",
+      "chapter": 11,
+      "order": 11,
+      "summary": "站前便利商店"
+    },
+    {
+      "id": "scene-012",
+      "chapter": 12,
+      "order": 12,
+      "summary": "量測"
+    },
+    {
+      "id": "scene-013",
+      "chapter": 13,
+      "order": 13,
+      "summary": "洗髮椅"
+    }
+  ],
+  "beats": [
+    {
+      "serial_id": "beat-09",
+      "beat": "深夜的點名簿",
+      "is_turn": false,
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-10",
+      "beat": "第三排",
+      "is_turn": false,
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-11",
+      "beat": "站前便利商店",
+      "is_turn": false,
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-12",
+      "beat": "量測",
+      "is_turn": false,
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-13",
+      "beat": "洗髮椅",
+      "is_turn": false,
+      "declared": [],
+      "forbidden": []
+    }
+  ],
+  "timeline": [
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第9章"
+      },
+      "beat_ids": [
+        "beat-09"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第10章"
+      },
+      "beat_ids": [
+        "beat-10"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第11章"
+      },
+      "beat_ids": [
+        "beat-11"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第12章"
+      },
+      "beat_ids": [
+        "beat-12"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第13章"
+      },
+      "beat_ids": [
+        "beat-13"
+      ]
+    }
+  ],
+  "chapter_budget": 13,
+  "word_budget": 39000
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-knowledge",
+  "id": "K-E018-2",
+  "sections": {
+    "holder_id": "character:筑波班導",
+    "fact_id": "E018",
+    "belief_state": "knows",
+    "learned_from": "witness",
+    "learned_at": {
+      "chapter": 9,
+      "story_time": "四月末夜"
+    }
+  }
+}

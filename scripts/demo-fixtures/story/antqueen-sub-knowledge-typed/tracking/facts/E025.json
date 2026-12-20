@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E025",
+  "sections": {
+    "fact_id": "E025",
+    "statement": "神秘歌曲其實是保健室登記表的朗讀練習帶；実咲發現它被播過，要求放送部收回並補一句說明",
+    "truth": "true",
+    "established_at": {
+      "chapter": 13,
+      "story_time": "二〇二九年五月下旬夜"
+    },
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 13
+    }
+  }
+}

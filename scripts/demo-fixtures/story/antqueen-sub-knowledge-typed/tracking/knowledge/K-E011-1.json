@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-knowledge",
+  "id": "K-E011-1",
+  "sections": {
+    "holder_id": "character:淺倉悠真",
+    "fact_id": "E011",
+    "belief_state": "knows",
+    "learned_from": "witness",
+    "learned_at": {
+      "chapter": 3,
+      "story_time": "四月下旬體育課"
+    }
+  }
+}

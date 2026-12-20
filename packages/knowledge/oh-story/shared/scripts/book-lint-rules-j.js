@@ -17,7 +17,7 @@ const TRACKING_ROOT_REQUIRED = [
   'state_revision', 'context',
 ];
 const TRACKING_ROOT_ALLOWED = new Set([
-  ...TRACKING_ROOT_REQUIRED, 'wordcount_records', 'skipped_chapters', 'manifest',
+  ...TRACKING_ROOT_REQUIRED, 'wordcount_records', 'skipped_chapters', 'manifest', 'trigger_position',
 ]);
 const CONTEXT_REQUIRED = ['position', 'long_term_constraints', 'active_character_names', 'continuity_risks'];
 const CONTEXT_ALLOWED = new Set([...CONTEXT_REQUIRED, 'recent_chapters', 'next_chapter_commitments']);

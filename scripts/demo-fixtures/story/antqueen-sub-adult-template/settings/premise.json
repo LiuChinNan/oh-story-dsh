@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "kind": "premise",
+  "id": null,
+  "sections": {
+    "direction": {
+      "genre": "R-18 校園",
+      "audience": "general",
+      "tone": "機微的、尷尬與溫柔交錯的日常",
+      "content_rating": "r18"
+    },
+    "adult_profile": {
+      "content_rating": "r18",
+      "audience": "general",
+      "warnings": [
+        "explicit_sexual_content"
+      ],
+      "limits": [
+        "不插入是唯一硬限制"
+      ],
+      "consent_model": "環境擺位下的默示同意",
+      "adult_only": true
+    },
+    "notes": {
+      "text": "本 fixture 唯一的成人 gate 就是這份 premise.adult_profile.adult_only；不在場景、章卡或角色層設第二個 gate、warning 或年齡檢查。手交、足交、素股、門口四項全開（取自本書 context.long_term_constraints 的既有宣告）。"
+    }
+  }
+}

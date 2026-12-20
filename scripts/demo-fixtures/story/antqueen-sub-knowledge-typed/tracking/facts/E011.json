@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E011",
+  "sections": {
+    "fact_id": "E011",
+    "statement": "器材室內他被門推進去，手掌落在実咲胸口，她當場腿軟",
+    "truth": "true",
+    "established_at": {
+      "chapter": 3,
+      "story_time": "四月下旬體育課"
+    },
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null
+    }
+  }
+}

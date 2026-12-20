@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E003",
+  "sections": {
+    "fact_id": "E003",
+    "statement": "実咲退進掃具間，悠真擋門，兩個人在門框相撞",
+    "truth": "true",
+    "established_at": {
+      "chapter": 1,
+      "story_time": "四月十九日午後"
+    },
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null
+    }
+  }
+}

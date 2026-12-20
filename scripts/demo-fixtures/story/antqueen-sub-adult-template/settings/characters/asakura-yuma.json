@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "kind": "character",
+  "id": "d14a0345d6a41c15",
+  "sections": {
+    "identity": {
+      "name": "淺倉悠真",
+      "age": 18,
+      "slug": "asakura-yuma"
+    },
+    "body": {
+      "summary": "身高一八〇、普通長相、細框眼鏡。"
+    },
+    "sexual": {
+      "sensitivity": [
+        {
+          "id": "glans",
+          "level": 90,
+          "awareness": "known"
+        },
+        {
+          "id": "nipple-contact",
+          "level": 70,
+          "awareness": "known"
+        }
+      ],
+      "cues": [
+        {
+          "id": "cue-001",
+          "kind": "excitation",
+          "text": "一觸即絕：唇、乳頭、陰道口直接碰上即到頂"
+        }
+      ]
+    }
+  }
+}

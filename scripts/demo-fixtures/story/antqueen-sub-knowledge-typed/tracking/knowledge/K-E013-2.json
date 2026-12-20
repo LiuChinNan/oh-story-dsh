@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-knowledge",
+  "id": "K-E013-2",
+  "sections": {
+    "holder_id": "character:筑波班導",
+    "fact_id": "E013",
+    "belief_state": "knows",
+    "learned_from": "witness",
+    "learned_at": {
+      "chapter": 5,
+      "story_time": "四月下旬放學後"
+    }
+  }
+}

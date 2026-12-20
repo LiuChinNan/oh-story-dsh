@@ -14,7 +14,7 @@
       "commit": null,
       "sourcePath": "蟻后的前夜",
       "localPath": "story/蟻后的前夜",
-      "trim": "第 1-13 章正文與對應的第 13 章追蹤狀態；第 21 章以後的新章、_旧追踪存档 與空的 outline/settings 不收"
+      "trim": "第 1-13 章正文與對應的第 13 章追蹤狀態；第 21 章以後的新章、_旧追踪存档 與空的 outline/settings 不收。本副本另新增由第 13 章追蹤條目推導的設定層與 Review 帳本（見該目錄 README），並移除 book_lint J001 不允許的 trigger_position 根鍵"
     },
     {
       "kind": "story",
@@ -63,6 +63,46 @@
       "sourcePath": "蟻后的前夜",
       "localPath": "story/antqueen-arc-trimmed",
       "trim": "一段三章的弧（第 24-26 章）：三章正文逐字、只加 kind 的 config、由 outline_migrate 產生的卷一綱；設定層是舊 wiki bundle 而 repo 無 bundle→envelope 工具，故逐字留在 _source/，追蹤主帳因章號對不上只作 _source/ 存證；不是正文刪節"
+    },
+    {
+      "kind": "story",
+      "repository": "../github.work.novel.antqueen_2029",
+      "commit": null,
+      "sourcePath": "蟻后的前夜",
+      "localPath": "story/antqueen-sub-arc-trim",
+      "trim": "本 repo 遷移副本的小型完整書：第 9-13 章正文逐字、大綱兩檔只留該五章的列、設定與 Review 帳本逐字複製、第 13 章底账（逐章記錄為最小健全超集 1-13 章）；另為熵新增角色霧崎千夏、派系放送部、世界觀都市伝説、事件 E023-E025 與伏筆 F018-F019，全部 id 由 mintXTag 配發；出處與三類清單見其 README"
+    },
+    {
+      "kind": "story",
+      "repository": "../github.work.novel.antqueen_2029",
+      "commit": null,
+      "sourcePath": "蟻后的前夜",
+      "localPath": "story/antqueen-sub-checkpoint-load",
+      "trim": "與 antqueen-sub-arc-trim 同一底册（第 9-13 章）；本子特性守 checkpoint 的載入、嚴格檢查與零漂移，反例只在暫存副本注入；熵集同前，計數斷言在 scripts/tests/helpers/sub-book.mjs"
+    },
+    {
+      "kind": "story",
+      "repository": "../github.work.novel.antqueen_2029",
+      "commit": null,
+      "sourcePath": "蟻后的前夜",
+      "localPath": "story/antqueen-sub-knowledge-demo",
+      "trim": "與 antqueen-sub-arc-trim 同一底册（第 9-13 章）；證明 knowledge report 與 proposal 位址層只讀條目與主帳、不讀派生 .md 視圖；報告計數 19 筆事實、讀者已知 1 筆"
+    },
+    {
+      "kind": "story",
+      "repository": "../github.work.novel.antqueen_2029",
+      "commit": null,
+      "sourcePath": "蟻后的前夜",
+      "localPath": "story/antqueen-sub-knowledge-typed",
+      "trim": "與 antqueen-sub-arc-trim 同一底册（第 9-13 章）；另由保留範圍的 19 筆事件衍生 19 份 tracking-fact 與 37 條 tracking-knowledge 邊，猜測欄位逐項標明，對账破壞只在暫存副本注入"
+    },
+    {
+      "kind": "story",
+      "repository": "../github.work.novel.antqueen_2029",
+      "commit": null,
+      "sourcePath": "蟻后的前夜",
+      "localPath": "story/antqueen-sub-adult-template",
+      "trim": "與 antqueen-sub-arc-trim 同一底册（第 9-13 章）；另作者撰寫 settings/premise.json（全書唯一的 adult_only gate、R-18 預設、不插入唯一硬限制）、五張成年角色卡的 sexual 段落，以及校園場域的 legality 與 norms；不設第二個成人 gate"
     }
   ]
 }

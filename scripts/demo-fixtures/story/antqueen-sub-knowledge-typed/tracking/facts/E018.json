@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E018",
+  "sections": {
+    "fact_id": "E018",
+    "statement": "筑波在樓下靠在他身上，用手替他做完",
+    "truth": "true",
+    "established_at": {
+      "chapter": 9,
+      "story_time": "四月末夜"
+    },
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null
+    }
+  }
+}

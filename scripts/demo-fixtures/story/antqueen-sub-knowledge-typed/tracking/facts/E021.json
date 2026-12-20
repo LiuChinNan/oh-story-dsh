@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E021",
+  "sections": {
+    "fact_id": "E021",
+    "statement": "全校量測，表格多出皮膚敏感度一欄",
+    "truth": "true",
+    "established_at": {
+      "chapter": 12,
+      "story_time": "五月第三週"
+    },
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null
+    }
+  }
+}

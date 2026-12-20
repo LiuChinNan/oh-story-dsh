@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-knowledge",
+  "id": "K-E012-1",
+  "sections": {
+    "holder_id": "character:淺倉悠真",
+    "fact_id": "E012",
+    "belief_state": "knows",
+    "learned_from": "witness",
+    "learned_at": {
+      "chapter": 4,
+      "story_time": "四月下旬放學後"
+    }
+  }
+}

@@ -171,6 +171,19 @@ describe("book-lint", () => {
     assert.ok(rulesOf(runJson(book, ["--rules", "J001"]).report).includes("J001"));
   }));
 
+  it("J001 accepts the trigger_position the commit writer records", () => withBook((book) => {
+    cleanBook(book);
+    writeJson(book, "tracking/_tracking-state.json", {
+      schema_version: 4, book_title: "測試書", last_committed_chapter: 0, imported_through_chapter: 0, state_revision: 0,
+      context: {
+        position: { volume: "卷一", volume_start_chapter: 1, story_time: "第一天", scene: "書房" },
+        long_term_constraints: [], active_character_names: [], continuity_risks: [],
+      },
+      trigger_position: { chapter: 0, ordinal: 0 },
+    });
+    assert.deepEqual(rulesOf(runJson(book, ["--rules", "J001"]).report), []);
+  }));
+
   it("J005 reports an invalid config enum", () => withBook((book) => {
     cleanBook(book);
     writeJson(book, ".story/config.json", { layout: "zh-CN" });

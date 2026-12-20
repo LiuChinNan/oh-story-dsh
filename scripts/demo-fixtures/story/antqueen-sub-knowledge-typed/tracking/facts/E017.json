@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E017",
+  "sections": {
+    "fact_id": "E017",
+    "statement": "実咲退回內衣，走廊上紙袋掉地，兩個人的手都在撿",
+    "truth": "true",
+    "established_at": {
+      "chapter": 8,
+      "story_time": "四月末"
+    },
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null
+    }
+  }
+}

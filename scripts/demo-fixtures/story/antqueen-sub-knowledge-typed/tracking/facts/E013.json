@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E013",
+  "sections": {
+    "fact_id": "E013",
+    "statement": "筑波腰側裂開，淺倉壓住裂口陪她走到儲藏室",
+    "truth": "true",
+    "established_at": {
+      "chapter": 5,
+      "story_time": "四月下旬放學後"
+    },
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-knowledge",
+  "id": "K-E003-3",
+  "sections": {
+    "holder_id": "character:江戸冴子",
+    "fact_id": "E003",
+    "belief_state": "knows",
+    "learned_from": "witness",
+    "learned_at": {
+      "chapter": 1,
+      "story_time": "四月十九日午後"
+    }
+  }
+}

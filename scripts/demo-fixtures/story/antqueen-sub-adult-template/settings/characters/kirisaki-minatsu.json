@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "kind": "character",
+  "id": "111526bb4fc393fa",
+  "sections": {
+    "identity": {
+      "name": "霧崎千夏",
+      "age": 18,
+      "gender": "female",
+      "slug": "kirisaki-minatsu"
+    },
+    "body": {
+      "summary": "轉學生，十八歲，放送部唯一現役部員；自己架設備、自己寫時間表。"
+    },
+    "notes": {
+      "text": "為提高本 fixture 熵值新增連貫角色：多章弧（第9章海報→第11章 demo tape→第13章收回）的驅動者；由新增事件 E023–E025 的參與者與狀態逐字推導，非來源正文、非來源追蹤條目。"
+    },
+    "sexual": {
+      "sensitivity": [
+        {
+          "id": "ear",
+          "level": 50,
+          "awareness": "known"
+        }
+      ],
+      "cues": [
+        {
+          "id": "cue-001",
+          "kind": "excitation",
+          "text": "耳機裡重播同一句台詞"
+        }
+      ]
+    }
+  }
+}
