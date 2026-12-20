@@ -713,3 +713,47 @@ describe("review CLI: project builds a document from the ledger", () => {
     assert.deepEqual(readFrom(dir, "world.json").sections.laws, LAW.content);
   });
 });
+
+describe("review CLI: volume summary and batch settle", () => {
+  const V1 = { ...CANDIDATE, id: "law-v1", volume: 1 };
+  const V1B = { ...CANDIDATE, id: "law-v1b", volume: 1 };
+  const V2 = { ...CANDIDATE, id: "law-v2", volume: 2 };
+  const ACC = { ...ACCEPTED, id: "acc-v1", volume: 1, candidate_slug: "law-v1" };
+  const REJ = { ...REJECTED, id: "rej-v2", volume: 2 };
+
+  it("summary filters by the entry's own volume", () => {
+    const dir = workspace({ [LEDGER_FILE]: emptyLedger({ candidates: [V1, V1B, V2], accepted: [ACC], rejected: [REJ] }) });
+    const all = JSON.parse(run(dir, ["summary", "--review", LEDGER_FILE, "--json"]).stdout);
+    assert.deepEqual(all.totals, { pending: 2, accepted: 1, rejected: 1 });
+    const one = JSON.parse(run(dir, ["summary", "--review", LEDGER_FILE, "--volume", "1", "--json"]).stdout);
+    assert.deepEqual(one.totals, { pending: 1, accepted: 1, rejected: 0 });
+    const text = run(dir, ["summary", "--review", LEDGER_FILE]);
+    assert.match(text.stdout, /卷末摘要/u);
+    assert.match(text.stdout, /law-v1b/u);
+  });
+
+  it("settle accepts every pending candidate on one target and keeps the ledger valid", () => {
+    const dir = workspace({ [LEDGER_FILE]: emptyLedger({ candidates: [V1, V1B, V2] }) });
+    const result = run(dir, ["settle", "--review", LEDGER_FILE, "--target", CANDIDATE.target, "--decision", "accept", "--volume", "1", "--json"]);
+    assert.equal(result.status, 0, result.stderr);
+    const output = JSON.parse(result.stdout);
+    assert.equal(output.settled, 2);
+    assert.deepEqual(output.ids, ["acc-law-v1", "acc-law-v1b"]);
+    const ledger = readFrom(dir, LEDGER_FILE);
+    assert.equal(ledger.candidates.length, 3, "候選不被搬走");
+    assert.equal(ledger.accepted.length, 2);
+    assert.equal(run(dir, ["check", "--review", LEDGER_FILE]).status, 0);
+    assert.equal(run(dir, ["settle", "--review", LEDGER_FILE, "--target", CANDIDATE.target, "--decision", "accept", "--volume", "1"]).status, 1, "這個卷沒有待決候選就拒絕");
+  });
+
+  it("settle rejects with a reason and writes the rejected pool", () => {
+    const dir = workspace({ [LEDGER_FILE]: emptyLedger({ candidates: [V2] }) });
+    assert.equal(run(dir, ["settle", "--review", LEDGER_FILE, "--target", CANDIDATE.target, "--decision", "reject"]).status, 2);
+    const result = run(dir, ["settle", "--review", LEDGER_FILE, "--target", CANDIDATE.target, "--decision", "reject", "--reason", "與既有法重複"]);
+    assert.equal(result.status, 0, result.stderr);
+    const ledger = readFrom(dir, LEDGER_FILE);
+    assert.equal(ledger.rejected[0].reason, "與既有法重複");
+    assert.equal(ledger.rejected[0].candidate_slug, "law-v2");
+    assert.equal(ledger.rejected[0].volume, 2);
+  });
+});

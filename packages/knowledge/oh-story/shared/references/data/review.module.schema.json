@@ -143,6 +143,11 @@
             "$ref": "oh-story/core/v1#/$defs/Slug"
           },
           "description": "這個候選是從哪些作者原話長出來的；生成前的 context 靠它把原話與提案接起來。"
+        },
+        "volume": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "這一筆屬於第幾卷；卷末摘要與批次決定按它過濾，不靠章號前綴推斷。"
         }
       },
       "additionalProperties": false
@@ -173,6 +178,11 @@
         "candidate_slug": {
           "$ref": "oh-story/core/v1#/$defs/Slug",
           "description": "這一筆決定的是哪個候選（candidates 裡的 id）。候選自己的 id 不變，決定另用一個 id；一個候選最多被一個決定引用。作者直接寫的 accepted 可以省略。"
+        },
+        "volume": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "這一筆屬於第幾卷；卷末摘要與批次決定按它過濾。"
         },
         "content": {
           "description": "已接受的內容本體；形狀由該文件自己的段落 schema 決定，這裡不另設一套型別。"
@@ -206,6 +216,11 @@
         "candidate_slug": {
           "$ref": "oh-story/core/v1#/$defs/Slug",
           "description": "這一筆決定的是哪個候選（candidates 裡的 id）。一個候選最多被一個決定引用；重複決定是錯誤，不是覆寫。"
+        },
+        "volume": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "這一筆屬於第幾卷；卷末摘要與批次決定按它過濾。"
         },
         "reason": {
           "type": "string",

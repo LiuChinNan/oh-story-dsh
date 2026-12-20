@@ -45,6 +45,9 @@
  *   poolOf(ledger, {target})             -> {targets}：每個 target 的候選、已接受池、已否決與 current
  *   formatPool(pool)                     -> pool 文字模式的 Markdown
  *   projectDocument(ledger, {base})      -> {document, source}：把帳本投影成一份文件
+ *   summaryOf(ledger, {volume})           -> {volume, targets, totals}：卷末摘要
+ *   formatSummary(summary)               -> 摘要文字模式的 Markdown
+ *   settleCandidates(ledger, {target, decision, reason, volume, idPrefix, at}) -> {ledger, items}：批次決定
  *   renderDecisionLine(view)               -> list 文字模式的一行（由 decision.js 提供）
  *   formatContext(context)                 -> context 文字模式的 Markdown
  *   TARGETS                                -> the --to values this tool accepts
@@ -91,6 +94,8 @@ const USAGE = [
   '用法：node review.js decide --review <帳本.json> --candidate <slug> --id <slug> --decision accept|reject [--reason <text>] [--json]',
   '用法：node review.js pool --review <帳本.json> [--target <ref>] [--json]',
   '用法：node review.js project --review <帳本.json> [--base <文件.json>] [--out <檔案.json>] [--json]',
+  '用法：node review.js summary --review <帳本.json> [--volume <n>] [--json]',
+  '用法：node review.js settle --review <帳本.json> --target <ref> --decision accept|reject [--reason <text>] [--volume <n>] [--id <prefix>] [--json]',
   '',
   '帳本是獨立主帳，一個帳本一個檔案，位置是 .story/reviews/<id>.json；',
   'world／scene-plan／角色文件只在 sections.review_id 放 review:<id> 指向它，這個工具不寫那些文件。',
@@ -123,14 +128,22 @@ const USAGE = [
   '  --base      選用的基準文件：某個段落還沒有帳本條目時保留它的值（遷移期用）',
   '  --out       投影結果要寫的檔；省略時印到 stdout',
   '  投影規則是帳本順序的最後一條：rejected 不投影，已被決定的候選也不投影。',
+  'summary：卷末摘要，只讀不寫：每個 target 的待決候選，加上已接受與已否決的計數。',
+  '  --volume    只看條目自己 volume 欄位等於這個卷號的條目；省略時看全部',
+  'settle：一次決定同一個 target 的所有待決候選，只追加不搬移。',
+  '  --target    要決定的 target（完整 Ref，必填）',
+  '  --decision  accept 或 reject（必填）',
+  '  --reason    reject 必填；accept 不接受 reason',
+  '  --volume    只決定這個卷號的候選',
+  '  --id        決定 id 的前綴，預設 acc 或 rej；重複時自動加序號',
   '',
   '同一個 id 已在帳本任何清單裡時拒絕並退出 1，檔案不變；',
   '已接受的條目要改成否決或撤回，是作者編輯那份 accepted，這個工具不做。',
   '結束碼：0 成功，1 讀取、驗證、重複或檔案已存在被拒（不動檔案），2 參數錯誤。',
 ].join('\n');
 
-const COMMANDS = ['create', 'append', 'list', 'context', 'check', 'decide', 'pool', 'project'];
-const VALUE_FLAGS = ['review', 'id', 'subject', 'item', 'to', 'reason', 'raw-input', 'limit', 'candidate', 'decision', 'target', 'base', 'out'];
+const COMMANDS = ['create', 'append', 'list', 'context', 'check', 'decide', 'pool', 'project', 'summary', 'settle'];
+const VALUE_FLAGS = ['review', 'id', 'subject', 'item', 'to', 'reason', 'raw-input', 'limit', 'candidate', 'decision', 'target', 'base', 'out', 'volume'];
 const REQUIRED_FLAGS = {
   create: ['review', 'id', 'subject'],
   append: ['review', 'item', 'to'],
@@ -140,6 +153,8 @@ const REQUIRED_FLAGS = {
   decide: ['review', 'candidate', 'id', 'decision'],
   pool: ['review'],
   project: ['review'],
+  summary: ['review'],
+  settle: ['review', 'target', 'decision'],
 };
 const ALLOWED_FLAGS = {
   create: ['review', 'id', 'subject'],
@@ -150,6 +165,8 @@ const ALLOWED_FLAGS = {
   decide: ['review', 'candidate', 'id', 'decision', 'reason'],
   pool: ['review', 'target'],
   project: ['review', 'base', 'out'],
+  summary: ['review', 'volume'],
+  settle: ['review', 'target', 'decision', 'reason', 'volume', 'id'],
 };
 
 /** Read the flags. A bad flag or a missing value is a usage error. */
@@ -616,6 +633,99 @@ function projectDocument(ledger, options = {}) {
   return { document: { schema_version: 1, kind, id, sections }, source };
 }
 
+/** A volume is a positive integer; the entry carries it, the tool never infers it from a chapter. */
+function positiveVolume(value) {
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < 1) throw new UsageError('--volume 必須是正整數：' + String(value));
+  return number;
+}
+
+/**
+ * The volume-end digest: pending candidates per target, plus accepted and
+ * rejected counts. `--volume` filters on the entry's own volume field.
+ */
+function summaryOf(ledger, options = {}) {
+  const lists = listsOf(ledger);
+  const volume = options.volume === undefined ? undefined : positiveVolume(options.volume);
+  const inVolume = (entry) => volume === undefined || entry?.volume === volume;
+  const decided = decisionsByCandidate(lists);
+  const targets = {};
+  const bucket = (target) => {
+    if (!targets[target]) targets[target] = { pending: [], accepted: 0, rejected: 0 };
+    return targets[target];
+  };
+  for (const entry of lists.candidates) {
+    if (entry !== null && typeof entry === 'object' && inVolume(entry) && !decided.has(entry.id)) bucket(entry.target).pending.push(entry);
+  }
+  for (const entry of lists.accepted) {
+    if (entry !== null && typeof entry === 'object' && inVolume(entry)) bucket(entry.target).accepted += 1;
+  }
+  for (const entry of lists.rejected) {
+    if (entry !== null && typeof entry === 'object' && inVolume(entry)) bucket(entry.target).rejected += 1;
+  }
+  const totals = { pending: 0, accepted: 0, rejected: 0 };
+  for (const section of Object.values(targets)) {
+    totals.pending += section.pending.length;
+    totals.accepted += section.accepted;
+    totals.rejected += section.rejected;
+  }
+  return { volume: volume ?? null, targets, totals };
+}
+
+function formatSummary(summary) {
+  const lines = [
+    '## 卷末摘要' + (summary.volume === null ? '' : '（第 ' + summary.volume + ' 卷）'),
+    '待決 ' + summary.totals.pending + '、已接受 ' + summary.totals.accepted + '、已否決 ' + summary.totals.rejected,
+  ];
+  for (const [target, section] of Object.entries(summary.targets)) {
+    lines.push('', '### ' + target, '- 待決 ' + section.pending.length + '、已接受 ' + section.accepted + '、已否決 ' + section.rejected);
+    for (const entry of section.pending) lines.push('  - [' + entry.id + '] ' + oneLine(entry.content));
+  }
+  return lines.join('\n') + '\n';
+}
+
+/**
+ * Settle every pending candidate on one target in one call. Each decision keeps
+ * its own id, points back with candidate_slug and copies the candidate's volume.
+ * Rejecting needs a reason; accepting takes none. Nothing is moved or deleted.
+ */
+function settleCandidates(ledger, options = {}) {
+  if (!DECISIONS.includes(options.decision)) {
+    throw new UsageError('--decision 必須是 ' + DECISIONS.join('/') + '：' + String(options.decision));
+  }
+  if (typeof options.target !== 'string' || options.target === '') throw new UsageError('缺少 --target');
+  const volume = options.volume === undefined ? undefined : positiveVolume(options.volume);
+  const lists = listsOf(ledger);
+  const decided = decisionsByCandidate(lists);
+  const pending = lists.candidates.filter((entry) => entry !== null && typeof entry === 'object'
+    && entry.target === options.target
+    && !decided.has(entry.id)
+    && (volume === undefined || entry.volume === volume));
+  if (pending.length === 0) throw new Error('這個 target 沒有待決候選：' + options.target);
+  const accept = options.decision === 'accept';
+  if (!accept && (typeof options.reason !== 'string' || options.reason.trim() === '')) throw new UsageError('reject 需要 --reason');
+  if (accept && options.reason !== undefined) throw new UsageError('accept 沒有 reason；理由請寫在候選的 reason');
+  const prefix = options.idPrefix ?? (accept ? 'acc' : 'rej');
+  const at = options.at === undefined ? new Date().toISOString() : options.at;
+  let next = ledger;
+  const items = [];
+  for (const candidate of pending) {
+    let id = prefix + '-' + candidate.id;
+    for (let n = 2; findEntry(next, id) !== null; n += 1) id = prefix + '-' + candidate.id + '-' + n;
+    const common = {
+      id,
+      target: options.target,
+      candidate_slug: candidate.id,
+      ...(candidate.volume === undefined ? {} : { volume: candidate.volume }),
+      content: candidate.content,
+    };
+    const item = accept ? { ...common, accepted_at: at } : { ...common, rejected_at: at, reason: options.reason.trim() };
+    next = appendReview(next, item, accept ? 'accepted' : 'rejected');
+    items.push(item);
+  }
+  return { ledger: next, items };
+}
+
 /** create writes a fresh ledger and never replaces one that already exists. */function createFromFiles(options) {
   checkFileName(options.review, options.id);
   const ledger = createLedger(options.id, options.subject);
@@ -739,6 +849,47 @@ function main(argv) {
     }
   }
 
+  if (options.command === 'summary') {
+    try {
+      const summary = summaryOf(readLedger(options), { volume: options.volume });
+      process.stdout.write(options.json ? JSON.stringify(summary) + '\n' : formatSummary(summary));
+      return 0;
+    } catch (error) {
+      if (error instanceof UsageError) return usageFailure([error.message]);
+      process.stderr.write((error && error.message ? error.message : String(error)) + '\n');
+      return 1;
+    }
+  }
+
+  if (options.command === 'settle') {
+    try {
+      const { ledger, items } = settleCandidates(readLedger(options), {
+        target: options.target,
+        decision: options.decision,
+        reason: options.reason,
+        volume: options.volume,
+        idPrefix: options.id,
+      });
+      writeAtomic(options.review, JSON.stringify(ledger, null, 2) + '\n');
+      if (options.json) {
+        process.stdout.write(JSON.stringify({
+          file: options.review,
+          target: options.target,
+          decision: options.decision,
+          settled: items.length,
+          ids: items.map((item) => item.id),
+        }) + '\n');
+      } else {
+        process.stdout.write('settled ' + items.length + ' ' + options.decision + ' ' + options.target + '\n');
+      }
+      return 0;
+    } catch (error) {
+      if (error instanceof UsageError) return usageFailure([error.message]);
+      process.stderr.write((error && error.message ? error.message : String(error)) + '\n');
+      return 1;
+    }
+  }
+
   try {
     if (options.command === 'create') {
       const { ledger } = createFromFiles(options);
@@ -794,5 +945,8 @@ module.exports = {
   poolOf,
   formatPool,
   projectDocument,
+  summaryOf,
+  formatSummary,
+  settleCandidates,
   renderDecisionLine,
 };

@@ -18,11 +18,21 @@ Status: proposed
 
 四，章節正文：唯一的自動接受。target registry 宣告 `auto_accept`，章節的 candidate 直接視為 accepted，不進 review 佇列。作者讀正文，然後回頭審由正文抽出的世界、角色、派閥、brief、event、item、outfit、location delta。這是一個明確的例外，範圍只限章節正文，仍可事後編輯。
 
-五，tracking：例外。`tracking_commit` 從 tracking 主帳寫，不進 proposal。`knowledge/**` 與 `secret/**` 是 tracking 的那兩種；作者要新增時人工寫 tracking 條目，不經 Review，也沒有 Review 帳本。
+五，tracking：不再是例外（2026-12-20 裁定）。`tracking_commit` 每章寫完產生 delta 候選，寫進 tracking 各文件的帳本；tracking 檔由投影重建。人工新增的 `knowledge/**` 與 `secret/**` 也走同一本帳。`_tracking-state.json` 與各 tracking 檔都是 accepted 加 candidate 的投影，rejected 不投影。
 
 六，聚合邊界保留：`world`、`character`、catalog 仍是必須一次一致的聚合。聚合內的實體是帳本裡的 section target（例如 `world:w1#laws`），不是各自一個檔案；只有本身是文件的實體才有自己的帳本。
 
 七、delta 抽取：每章寫完抽一次，也可以獨立 proposal 補抽。
+
+八、tracking 的細則：
+
+- 候選照樣進 review 佇列，不自動接受；投影同時顯示 candidate，讓作者看得到暫定值。
+- delta id 是 `<chapter>:<subject>:<fact>:<op>`，同一章重跑冪等。
+- 作者的 pinned 條目對同一個 fact 優先於自動 delta。
+- 既有 tracking 狀態一次性轉成 baseline accepted 條目，之後不再以 base 文件當永久來源。
+- 每個 tracking 文件一本帳，路徑 `.story/reviews/<kind>/<id>.json`。
+- 卷末摘要（2026-12-20 接受）：tracking 的候選不在每筆審，改在卷邊界以摘要批次處理；候選量大的風險已由製作人接受。
+- 已落地：條目自帶 `volume`；`review.js summary` 產生卷末摘要（可 `--volume` 過濾）；`review.js settle --target <ref> --decision accept|reject` 按 target 批次決定，reject 需理由並寫回 rejected pool。
 
 不變量：
 
@@ -30,6 +40,8 @@ Status: proposed
 - 帳本 id 由 subject 決定，任何寫入者都算得出來。
 - accepted 只有作者能改或撤回；candidate 與 accepted 的投影不得掩蓋這個差別。
 - 章節的自動接受是宣告過的政策，不是隱含行為。
+- tracking 檔只有投影工具能寫；`tracking_commit` 只寫候選。
+- `tracking_commit` 計算新 delta 時只讀 accepted 投影，不讀 candidate，避免以未批准的狀態為基礎。
 
 ## Alternatives considered
 
@@ -43,7 +55,7 @@ Status: proposed
 - 候選與 accepted 重複保存內容；先接受重複。
 - 章節自動接受是「作者接受」原則的例外，必須在文件與工具輸出裡清楚可見。
 - 投影若同時含 candidate 與 accepted，作者看不出哪一條是暫定的；是否加唯讀標記尚未決定。
-- `knowledge/**`、`secret/**` 是 tracking 的實體，作者人工新增；若之後要讓人工新增也進 Review，那會把 tracking 拉進 proposal，與目前的例外相反，需另開決策。
+- tracking 的候選量很大：每一章的每個 fact 變動都是一筆。佇列需要批次接受或彙總，否則作者審不完；這是目前最大的使用性風險。
 - 跨聚合的 delta 要套用在哪個聚合、什麼順序，還沒有規則。
 
 ## Verification
