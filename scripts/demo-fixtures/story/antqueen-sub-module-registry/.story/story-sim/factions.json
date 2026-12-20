@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "kind": "factions",
+  "factions": [
+    {
+      "id": "ea4a85da1a6f122e",
+      "name": "放送部",
+      "slug": "broadcast-club",
+      "kind": "school-club",
+      "tags": [
+        "broadcast"
+      ],
+      "desires": [
+        "belonging"
+      ],
+      "grants_traits": [
+        "stage-calm"
+      ],
+      "grant_conditions": {
+        "stage-calm": {
+          "any": [
+            {
+              "all": [
+                {
+                  "field": "trait:stage-calm",
+                  "op": "exists"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "titles": [
+        {
+          "id": "captain",
+          "name": "部長",
+          "level": 3,
+          "scope": "faction",
+          "grants_traits": [
+            "insight"
+          ]
+        },
+        {
+          "id": "member",
+          "name": "部員",
+          "level": 1,
+          "scope": "faction"
+        }
+      ]
+    },
+    {
+      "id": "0a014b295abb0a05",
+      "name": "學生會",
+      "slug": "student-council",
+      "kind": "academy-order",
+      "tags": [
+        "order"
+      ],
+      "desires": [
+        "recognition"
+      ],
+      "hierarchy": [
+        "president",
+        "officer"
+      ],
+      "titles": [
+        {
+          "id": "president",
+          "name": "會長",
+          "level": 5,
+          "scope": "global",
+          "grants_traits": [
+            "insight"
+          ]
+        },
+        {
+          "id": "officer",
+          "name": "幹部",
+          "level": 3,
+          "scope": "faction"
+        }
+      ]
+    }
+  ]
+}

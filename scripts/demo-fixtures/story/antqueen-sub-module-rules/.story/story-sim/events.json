@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "kind": "events",
+  "events": [
+    {
+      "id": "air-the-tape",
+      "name": "把練習帶播出",
+      "tags": [
+        "broadcast"
+      ],
+      "weight": 3,
+      "chapter_min": 11,
+      "conditions": {
+        "traits_all": [
+          "stage-calm"
+        ],
+        "traits_none": [
+          "early-riser"
+        ],
+        "skills_min": {
+          "observer": 1
+        },
+        "state_max": {
+          "stress": 70
+        },
+        "chapter_min": 11,
+        "age_min": 18,
+        "tracking": {
+          "foreshadowActive": 1
+        },
+        "expr": {
+          "any": [
+            {
+              "all": [
+                {
+                  "field": "faction-role:ea4a85da1a6f122e",
+                  "op": "exists"
+                }
+              ]
+            },
+            {
+              "all": [
+                {
+                  "field": "skill:observer",
+                  "op": "gte",
+                  "expected": 1
+                },
+                {
+                  "field": "stress",
+                  "op": "lt",
+                  "expected": 71
+                },
+                {
+                  "not": {
+                    "field": "trait:early-riser",
+                    "op": "eq",
+                    "expected": "primary"
+                  }
+                }
+              ]
+            },
+            {
+              "field": "age",
+              "op": "in",
+              "expected": [
+                18,
+                19
+              ]
+            }
+          ]
+        }
+      },
+      "options": [
+        {
+          "id": "air",
+          "name": "播出",
+          "effects": {
+            "stress": {
+              "chance": 60,
+              "min": 2,
+              "max": 8
+            },
+            "health": {
+              "op": "set",
+              "amount": 95
+            },
+            "skill:observer": 1,
+            "trait:insight": {
+              "chance": 25,
+              "min": 1,
+              "max": 1
+            },
+            "ability:insight": 2,
+            "relation:student-council": -6,
+            "faction:ea4a85da1a6f122e.influence": 12,
+            "event:broadcast": 1,
+            "step:broadcast-reach": 1,
+            "world:campus.costs": {
+              "op": "add",
+              "value": "廣播被切掉要寫說明"
+            }
+          },
+          "outcome": "全校聽見那段練習帶。"
+        },
+        {
+          "id": "hold",
+          "name": "留著",
+          "effects": {
+            "stress": -3,
+            "step:notice-pressure": 1
+          },
+          "outcome": "帶子留在抽屜。"
+        }
+      ]
+    },
+    {
+      "id": "form-audit",
+      "name": "表格被重新檢查",
+      "tags": [
+        "school"
+      ],
+      "weight": 2,
+      "chapter_min": 12,
+      "conditions": {
+        "traits_any": [
+          "insight",
+          "night-owl"
+        ],
+        "expr": {
+          "not": {
+            "field": "skill:anchor",
+            "op": "gte",
+            "expected": 1
+          }
+        }
+      },
+      "options": [
+        {
+          "id": "comply",
+          "name": "照表格",
+          "effects": {
+            "skill:anchor": 1,
+            "world:campus.institutions": "學生會保留表格的最後編輯權"
+          },
+          "outcome": "表格多了一列。"
+        }
+      ]
+    }
+  ]
+}

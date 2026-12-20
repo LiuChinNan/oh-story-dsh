@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "kind": "intimacy-profiles",
+  "axes": [
+    {
+      "id": "sensory",
+      "name": "感官",
+      "description": "由觸覺、聲音與氣味引起的傾向。"
+    },
+    {
+      "id": "exchange",
+      "name": "交換",
+      "description": "在親密互動中交換控制與照顧。"
+    },
+    {
+      "id": "taboo",
+      "name": "禁忌",
+      "description": "對難以公開之事的吸引力。"
+    },
+    {
+      "id": "performance",
+      "name": "展演",
+      "description": "在被看見時感到張力。"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "observer-dominant",
+      "name": "觀察者主導",
+      "desires": [
+        "belonging",
+        "recognition"
+      ]
+    },
+    {
+      "id": "workplace-quiet",
+      "name": "工作場合的安靜",
+      "desires": [
+        "belonging"
+      ]
+    }
+  ]
+}

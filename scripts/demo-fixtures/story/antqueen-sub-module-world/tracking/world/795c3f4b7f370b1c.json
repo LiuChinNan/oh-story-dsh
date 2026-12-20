@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-world",
+  "id": "795c3f4b7f370b1c",
+  "slug": "795c3f4b7f370b1c",
+  "origin": "tracking-commit",
+  "sections": {
+    "facts": [
+      {
+        "id": "wl-no-coats",
+        "statement": "校內沒有外套、毛巾或替代品；道具要有來源。",
+        "reveal_status": "已揭示",
+        "reveal_chapter": 9
+      },
+      {
+        "id": "wl-form-order",
+        "statement": "保健室量測按全校表格進行，表格欄位的增改走學生會。",
+        "reveal_status": "部分揭示"
+      }
+    ],
+    "institutions": [
+      "學生會",
+      "保健室"
+    ],
+    "places": [
+      "613007b61180a4ee",
+      "705a1e5021dfc62d"
+    ],
+    "costs": [
+      "借器材要登記，登記就會留下名字"
+    ],
+    "notes": {
+      "text": "為 world 模組的 World.State／World.Fact 新增；事實由第 9–13 章的記绿推導，不宣稱是來源書原文。"
+    },
+    "header": {
+      "title": "795c3f4b7f370b1c｜当前状态",
+      "state_revision": 28,
+      "through_chapter": 13
+    }
+  }
+}

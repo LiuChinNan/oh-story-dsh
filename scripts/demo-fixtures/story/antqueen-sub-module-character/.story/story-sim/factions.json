@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "kind": "factions",
+  "factions": [
+    {
+      "id": "ea4a85da1a6f122e",
+      "slug": "broadcast-club",
+      "name": "broadcast-club",
+      "kind": "school",
+      "tags": [
+        "school"
+      ],
+      "grants_traits": []
+    },
+    {
+      "id": "0a014b295abb0a05",
+      "slug": "student-council",
+      "name": "student-council",
+      "kind": "school",
+      "tags": [
+        "school"
+      ],
+      "grants_traits": []
+    },
+    {
+      "id": "528b547c87d30c77",
+      "slug": "江戸氏一族",
+      "name": "江戸氏一族",
+      "kind": "school",
+      "tags": [
+        "school"
+      ],
+      "grants_traits": []
+    }
+  ]
+}

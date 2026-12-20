@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "character_id": "d14a0345d6a41c15",
+  "character_slug": "asakura-yuma",
+  "name": "淺倉悠真",
+  "age": 18,
+  "health": 100,
+  "stress": 45,
+  "abilities": {
+    "social": 12,
+    "insight": 14,
+    "vigor": 11
+  },
+  "static_traits": [
+    {
+      "trait_slug": "diligent"
+    },
+    {
+      "trait_slug": "patient"
+    }
+  ],
+  "dynamic_traits": [
+    {
+      "kind": "student",
+      "target_slug": "prefectural-high-school",
+      "stage": "high-school",
+      "year": 3,
+      "since_chapter": 1
+    },
+    {
+      "kind": "condition",
+      "target_slug": "sleep-deprived",
+      "severity": 2,
+      "since_chapter": 9,
+      "until_chapter": 13,
+      "awareness": "subconscious",
+      "visibility": "secret"
+    }
+  ],
+  "wishes": [
+    {
+      "target_kind": "skill",
+      "target_slug": "charm",
+      "level": 2,
+      "why": "想在一句話之內讓对方安心。"
+    }
+  ],
+  "desires": {
+    "belonging": 70,
+    "recognition": 40
+  },
+  "relations": [
+    {
+      "target_character_id": "4a230e02c58f020c",
+      "kind": "debt",
+      "attitude": 35,
+      "hooks": [
+        "保健室表格"
+      ],
+      "intimacy": {
+        "level": 30,
+        "axes": {
+          "sensory": 2,
+          "exchange": 1
+        },
+        "layers": {
+          "core": "sensory",
+          "contrast": "performance",
+          "hidden": "taboo"
+        },
+        "intimacy_profile_slug": "observer-dominant"
+      }
+    }
+  ],
+  "history": [],
+  "sexual": {
+    "sensitivity": [
+      {
+        "id": "nape",
+        "level": 40,
+        "awareness": "known",
+        "visibility": "secret"
+      }
+    ],
+    "cues": [
+      {
+        "id": "gaze",
+        "kind": "excitation",
+        "text": "被長時間注視。",
+        "awareness": "subconscious",
+        "visibility": "secret"
+      }
+    ],
+    "intimacy_profile_slug": "observer-dominant",
+    "notes": "所有涉及親密的角色都是成年虛構角色。"
+  },
+  "through_chapter": 13,
+  "profile_revision": "ebec476305c7a2d6d8705f4954240fa0"
+}

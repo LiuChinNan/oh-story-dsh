@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "kind": "traits",
+  "traits": [
+    {
+      "id": "stage-calm",
+      "name": "上台不慌",
+      "group": "personality"
+    },
+    {
+      "id": "insight",
+      "name": "看得出入神",
+      "group": "adult:ability"
+    },
+    {
+      "id": "night-owl",
+      "name": "夜行",
+      "group": "personality",
+      "opposite": "early-riser"
+    },
+    {
+      "id": "early-riser",
+      "name": "晨型",
+      "group": "personality",
+      "opposite": "night-owl"
+    }
+  ]
+}

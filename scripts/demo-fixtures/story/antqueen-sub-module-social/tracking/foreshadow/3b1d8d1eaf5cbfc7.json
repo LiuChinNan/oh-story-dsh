@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "3b1d8d1eaf5cbfc7",
+  "slug": "F018",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "放送部佈告欄那首神秘歌曲，約了要播",
+    "opened_at": {
+      "chapter": 9
+    },
+    "due": null,
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "中",
+    "updated_at": {
+      "chapter": 11
+    }
+  }
+}

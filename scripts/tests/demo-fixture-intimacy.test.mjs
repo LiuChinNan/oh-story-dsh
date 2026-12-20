@@ -22,11 +22,11 @@ const read = (relativePath) => JSON.parse(readFileSync(join(FIXTURE, relativePat
 const validate = (definition, value) => jsonSchema.validate(definition, value, core, "$", refs);
 
 describe("demo fixture: the trimmed intimacy vocabulary", () => {
-  it("validates the catalog and keeps the adult gate on it", () => {
+  it("validates the catalog; the adult gate is not repeated on it", () => {
     const catalog = read("catalog/intimacy-profiles.json");
     assert.deepEqual(validate(core.$defs["Catalog.Document"], catalog), []);
-    assert.equal(catalog.adult_only, true);
-    assert.equal(catalog.min_age, 18);
+    assert.equal(catalog.adult_only, undefined);
+    assert.equal(catalog.min_age, undefined);
     assert.ok(catalog.axes.length >= 4);
     assert.ok(catalog.profiles.length >= 2);
   });

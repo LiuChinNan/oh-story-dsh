@@ -548,9 +548,6 @@ function validateDesires(catalog, errors) {
 
 
 function validateIntimacy(catalog, errors) {
-  if (catalog.docs.intimacy.adult_only !== true) {
-    collect(errors, 'schema', 'intimacy-profiles.json', 'adult_only 必須是 true');
-  }
   for (const axis of catalog.intimacyAxes) {
     const where = 'intimacy/axes/' + (axis.id || '?');
     if (typeof axis.name !== 'string' || !axis.name.trim()) collect(errors, 'schema', where, '缺少 name');

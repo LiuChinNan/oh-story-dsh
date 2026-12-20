@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-character",
+  "id": "111526bb4fc393fa",
+  "slug": "111526bb4fc393fa",
+  "origin": "tracking-commit",
+  "sections": {
+    "identity": "轉學生，十八歲，放送部唯一現役部員",
+    "location": "放送室",
+    "goal": "把午間廣播加播一首神秘歌曲的承諾兌現",
+    "state": "demo tape 已進機，等一個不會被師長切掉的時間",
+    "abilities_resources": [
+      "放送室的設備與時段"
+    ],
+    "relationships": [
+      "與淺倉只在放送前後相遇",
+      "保健室表格透過她流出"
+    ],
+    "beliefs": [
+      "那首歌不是鬼故事，是有人在讀表格"
+    ],
+    "open_threads": [
+      "廣播被誰切掉",
+      "切掉的人要不要被問"
+    ],
+    "header": {
+      "title": "111526bb4fc393fa｜当前状态",
+      "state_revision": 28,
+      "through_chapter": 13
+    }
+  }
+}

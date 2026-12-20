@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-event",
+  "id": "e27df12ac7d64b7e",
+  "slug": "E011",
+  "origin": "tracking-commit",
+  "sections": {
+    "at": {
+      "chapter": 3,
+      "story_time": "四月下旬體育課"
+    },
+    "participants": [
+      "character:淺倉悠真",
+      "character:白山実咲"
+    ],
+    "fact": "器材室內他被門推進去，手掌落在実咲胸口，她當場腿軟",
+    "reader": {
+      "reveal_status": "hidden",
+      "reveal_chapter": null,
+      "belief": "讀者知道一觸即絕開始生效"
+    },
+    "updated_at": {
+      "chapter": 3
+    }
+  }
+}

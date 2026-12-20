@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "character",
+  "id": "61c21acd7dd22d3d",
+  "sections": {
+    "identity": {
+      "name": "筑波班導",
+      "age": 27,
+      "gender": "female",
+      "slug": "tsukuba-homeroom-teacher"
+    },
+    "body": {
+      "summary": "班導，二十七歲已婚。"
+    },
+    "notes": {
+      "text": "由《蟻后的前夜》遷移副本第 13 章追蹤條目（tracking/characters）的身份与目标逐字推導；非來源正文。"
+    }
+  }
+}

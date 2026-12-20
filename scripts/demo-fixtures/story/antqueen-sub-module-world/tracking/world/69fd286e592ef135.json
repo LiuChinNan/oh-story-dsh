@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-world",
+  "id": "69fd286e592ef135",
+  "slug": "69fd286e592ef135",
+  "origin": "tracking-commit",
+  "sections": {
+    "facts": [
+      {
+        "id": "wl-broadcast-source",
+        "statement": "午間廣播多出來的那段聲音有來源文件。",
+        "reveal_status": "已揭示",
+        "reveal_chapter": 13
+      },
+      {
+        "id": "wl-tape-owner",
+        "statement": "練習帶是保健室表格的附件，不是鬼故事。",
+        "reveal_status": "部分揭示",
+        "reveal_chapter": 12
+      },
+      {
+        "id": "wl-who-cut-it",
+        "statement": "第 11 章被切掉的那一段，是有人按了開關。",
+        "reveal_status": "未揭示"
+      }
+    ],
+    "open_threads": [
+      "切掉廣播的人是誰"
+    ],
+    "notes": {
+      "text": "為 world 模組的 World.State／World.Fact 新增；事實由第 9–13 章的記绿推導，不宣稱是來源書原文。"
+    },
+    "header": {
+      "title": "69fd286e592ef135｜当前状态",
+      "state_revision": 28,
+      "through_chapter": 13
+    }
+  }
+}

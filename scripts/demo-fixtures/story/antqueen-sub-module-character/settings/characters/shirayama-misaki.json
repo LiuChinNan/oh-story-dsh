@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "kind": "character",
+  "id": "4a230e02c58f020c",
+  "sections": {
+    "identity": {
+      "name": "白山実咲",
+      "age": 18,
+      "gender": "female",
+      "slug": "shirayama-misaki"
+    },
+    "body": {
+      "summary": "高三圖書委員，十八歲。"
+    },
+    "notes": {
+      "text": "由《蟻后的前夜》遷移副本第 13 章追蹤條目（tracking/characters）的身份与目标逐字推導；非來源正文。"
+    },
+    "psyche": {
+      "summary": "先笑，再決定要不要認真。",
+      "static_traits": [
+        {
+          "trait_slug": "calm"
+        }
+      ],
+      "dynamic_traits": [
+        {
+          "kind": "student",
+          "target_slug": "prefectural-high-school",
+          "stage": "high-school",
+          "year": 3,
+          "since_chapter": 1
+        },
+        {
+          "kind": "faction-role",
+          "target_id": "0a014b295abb0a05",
+          "role": "member",
+          "since_chapter": 4,
+          "awareness": "known",
+          "visibility": "public"
+        },
+        {
+          "kind": "claim",
+          "target_slug": "health-form-order",
+          "basis": "她是第一個完整填完的人",
+          "strength": 60,
+          "contested_by_slugs": [
+            "student-council-order"
+          ],
+          "since_chapter": 12,
+          "awareness": "known",
+          "visibility": "secret"
+        }
+      ]
+    },
+    "voice": {
+      "register": "輕但完整，不給對方插縫的機會。",
+      "tics": [
+        "我先講完"
+      ],
+      "explicitness": "含蓄但精確。"
+    },
+    "sexual": {
+      "sensitivity": [
+        {
+          "id": "wrist",
+          "level": 35,
+          "awareness": "known",
+          "visibility": "secret"
+        }
+      ],
+      "cues": [
+        {
+          "id": "being-awaited",
+          "kind": "excitation",
+          "text": "被人固定的時間等。",
+          "awareness": "subconscious",
+          "visibility": "secret"
+        }
+      ],
+      "intimacy_profile_slug": "observer-dominant",
+      "notes": "第 12 章量測段的接觸均由保健室流程造成；角色成年。"
+    }
+  }
+}

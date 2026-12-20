@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "kind": "faction",
+  "id": "ea4a85da1a6f122e",
+  "sections": {
+    "identity": {
+      "name": "放送部",
+      "form": "other",
+      "motto": "該播的就播完",
+      "standing": "active"
+    },
+    "goals": [
+      {
+        "id": "goal-001",
+        "goal": "把約好的節目播完，不被臨時切掉",
+        "priority": "high"
+      }
+    ],
+    "norms": [
+      {
+        "id": "norm-001",
+        "statement": "節目單先貼出來，改了要補一句說明",
+        "cost": "被師長盯"
+      }
+    ],
+    "stance": {
+      "toward": "character:111526bb4fc393fa",
+      "attitude": "ally",
+      "reason": "唯一現役部員約的節目，就是社的節目"
+    }
+  }
+}

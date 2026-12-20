@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "kind": "scales",
+  "scales": [
+    {
+      "id": "broadcast-reach",
+      "target": "faction.broadcast_reach",
+      "values": [
+        "none",
+        "room",
+        "floor",
+        "school"
+      ]
+    },
+    {
+      "id": "notice-pressure",
+      "target": "faction.notice_pressure",
+      "values": [
+        "none",
+        "noted",
+        "warned"
+      ]
+    }
+  ]
+}

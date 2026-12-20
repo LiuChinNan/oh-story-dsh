@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "kind": "items",
+  "items": [
+    {
+      "id": "4a749cf0882ee633",
+      "slug": "demo-tape",
+      "name": "練習帶",
+      "description": "有人在保健室表格上練過的錄音帶。",
+      "tags": [
+        "clue"
+      ],
+      "holder_id": "faction:ea4a85da1a6f122e",
+      "since_chapter": 11,
+      "category": "other",
+      "integrity": 60
+    },
+    {
+      "id": "964e2d12df2ab9c2",
+      "slug": "health-form",
+      "name": "健康檢查表",
+      "tags": [
+        "document"
+      ],
+      "category": "document",
+      "integrity": 100
+    }
+  ]
+}

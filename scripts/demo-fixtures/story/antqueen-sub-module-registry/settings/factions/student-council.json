@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "kind": "faction",
+  "id": "0a014b295abb0a05",
+  "sections": {
+    "identity": {
+      "name": "學生會",
+      "form": "order",
+      "motto": "秩序由願意管事的人維持",
+      "standing": "active"
+    },
+    "goals": [
+      {
+        "id": "goal-001",
+        "goal": "掌握社團經費與活動許可，讓校園運作不失控",
+        "priority": "high"
+      },
+      {
+        "id": "goal-002",
+        "goal": "在師長與學生之間保住可談判的空間",
+        "priority": "medium"
+      }
+    ],
+    "norms": [
+      {
+        "id": "norm-001",
+        "statement": "幹部先處理事情，再處理情緒",
+        "cost": "被認為冷漠"
+      },
+      {
+        "id": "norm-002",
+        "statement": "會議紀錄要留痕，口頭承諾不算數",
+        "cost": "流程變慢"
+      }
+    ],
+    "stance": {
+      "toward": "character:d14a0345d6a41c15",
+      "attitude": "neutral",
+      "reason": "觀察中，不急著把人拉進自己的秩序"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "kind": "skills",
+  "skills": [
+    {
+      "id": "observer",
+      "name": "觀察",
+      "group": "social",
+      "levels": [
+        {
+          "level": 1,
+          "effect": "聽得出停頓。"
+        },
+        {
+          "level": 2,
+          "effect": "記得停頓的位置。"
+        },
+        {
+          "level": 3,
+          "effect": "能在停頓裡開口。"
+        }
+      ]
+    },
+    {
+      "id": "anchor",
+      "name": "主持",
+      "group": "social",
+      "levels": [
+        {
+          "level": 1,
+          "effect": "念稿不卡。"
+        }
+      ]
+    }
+  ]
+}

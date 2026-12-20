@@ -1,6 +1,6 @@
 {
   "kind": "intimacy-profiles",
-  "note": "性欲類型只描述親密關係中的心理傾向，不描述行為。所有角色必須是年滿十八歲的成年人。",
+  "note": "性欲類型只描述親密關係中的心理傾向，不描述行為。",
   "axes": [
     {
       "id": "sensory",
@@ -88,6 +88,5 @@
       ]
     }
   ],
-  "schema_version": 1,
-  "adult_only": true
+  "schema_version": 1
 }

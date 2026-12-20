@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "kind": "places",
+  "places": [
+    {
+      "id": "3d28f6b7594a93ef",
+      "slug": "broadcast-room",
+      "name": "放送室",
+      "terrain": "plains",
+      "attributes": {
+        "travel_danger": 0,
+        "supply_limit": 20,
+        "atmosphere": "只有機器的低鳴"
+      },
+      "senses": {
+        "sight": "機台、节目單與麥克風",
+        "sound": "自己的呼吸被放大",
+        "smell": "舊紙與防塵布"
+      }
+    },
+    {
+      "id": "69fae55a80236284",
+      "slug": "third-row-desk",
+      "name": "第三排座位",
+      "terrain": "plains",
+      "parent_id": "705a1e5021dfc62d",
+      "attributes": {
+        "atmosphere": "板書的粉筆味"
+      },
+      "senses": {
+        "sight": "後腦勺與黑板的邊角"
+      }
+    },
+    {
+      "id": "705a1e5021dfc62d",
+      "slug": "classroom",
+      "name": "二年三班教室",
+      "terrain": "plains"
+    }
+  ]
+}

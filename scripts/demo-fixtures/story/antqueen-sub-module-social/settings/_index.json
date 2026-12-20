@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "kind": "setting-index",
+  "generated_by": "story-bible",
+  "counts": {
+    "characters": 7,
+    "factions": 3,
+    "world": 3,
+    "settings": 13,
+    "drafts": 0
+  },
+  "entries": [
+    {
+      "group": "characters",
+      "label": "角色",
+      "name": "117e77c79cfce958",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "同屆，十八歲；對照線角色。",
+      "path": "settings/characters/117e77c79cfce958.json"
+    },
+    {
+      "group": "characters",
+      "label": "角色",
+      "name": "赤城玲奈",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "排球隊王牌，十八歲。",
+      "path": "settings/characters/akagi-reina.json"
+    },
+    {
+      "group": "characters",
+      "label": "角色",
+      "name": "淺倉悠真",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "身高一八〇、普通長相、細框眼鏡。",
+      "path": "settings/characters/asakura-yuma.json"
+    },
+    {
+      "group": "characters",
+      "label": "角色",
+      "name": "江戸冴子",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "學生會長，十八歲；江戸氏成立人，出身江戸財閥。",
+      "path": "settings/characters/edo-saeko.json"
+    },
+    {
+      "group": "characters",
+      "label": "角色",
+      "name": "霧崎千夏",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "轉學生，十八歲，放送部唯一現役部員；自己架設備、自己寫時間表。",
+      "path": "settings/characters/kirisaki-minatsu.json"
+    },
+    {
+      "group": "characters",
+      "label": "角色",
+      "name": "白山実咲",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "高三圖書委員，十八歲。",
+      "path": "settings/characters/shirayama-misaki.json"
+    },
+    {
+      "group": "characters",
+      "label": "角色",
+      "name": "筑波班導",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "班導，二十七歲已婚。",
+      "path": "settings/characters/tsukuba-homeroom-teacher.json"
+    },
+    {
+      "group": "factions",
+      "label": "勢力",
+      "name": "528b547c87d30c77",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "---",
+      "path": "settings/factions/江戸氏一族.json"
+    },
+    {
+      "group": "factions",
+      "label": "勢力",
+      "name": "放送部",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "",
+      "path": "settings/factions/broadcast-club.json"
+    },
+    {
+      "group": "factions",
+      "label": "勢力",
+      "name": "學生會",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "",
+      "path": "settings/factions/student-council.json"
+    },
+    {
+      "group": "world",
+      "label": "世界觀",
+      "name": "校園場域",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "第 1–13 章的校園場域規則：教室、走廊、體育器材室、儲藏室與保健室的可用物與動線限制。",
+      "path": "settings/world/校園場域.json"
+    },
+    {
+      "group": "world",
+      "label": "世界觀",
+      "name": "都市伝説",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "為提高本 fixture 熵值新增的世界觀條目；與新增事件 E023–E025、伏筆 F018–F019 同一條弧，不是來源資料。",
+      "path": "settings/world/都市伝説.json"
+    },
+    {
+      "group": "world",
+      "label": "世界觀",
+      "name": "總綱",
+      "aliases": [],
+      "category": "",
+      "status": "",
+      "summary": "二〇二九年，高三生<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-ta",
+      "path": "settings/world/總綱.json"
+    }
+  ],
+  "duplicates": []
+}

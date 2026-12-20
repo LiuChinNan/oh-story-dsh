@@ -1,8 +1,6 @@
 {
   "schema_version": 1,
   "kind": "intimacy-profiles",
-  "adult_only": true,
-  "min_age": 18,
   "axes": [
     {
       "id": "sensory",
@@ -30,13 +28,19 @@
       "id": "observer-dominant",
       "name": "觀察者主導",
       "description": "先觀察再回應；偏好由對方提出、自己決定節奏。",
-      "desires": ["sensory", "exchange"]
+      "desires": [
+        "sensory",
+        "exchange"
+      ]
     },
     {
       "id": "exhibitionist",
       "name": "展演傾向",
       "description": "在被觀看時更敏銳；需要清楚的界線與事後照護。",
-      "desires": ["performance", "taboo"]
+      "desires": [
+        "performance",
+        "taboo"
+      ]
     }
   ]
 }

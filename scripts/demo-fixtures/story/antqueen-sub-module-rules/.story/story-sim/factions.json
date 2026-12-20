@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "kind": "factions",
+  "factions": [
+    {
+      "id": "ea4a85da1a6f122e",
+      "slug": "broadcast-club",
+      "name": "放送部",
+      "kind": "school-club",
+      "tags": [
+        "broadcast"
+      ],
+      "desires": [
+        "belonging"
+      ],
+      "grants_traits": [
+        "stage-calm"
+      ],
+      "grant_conditions": {
+        "stage-calm": {
+          "all": [
+            {
+              "any": [
+                {
+                  "field": "trait:insight",
+                  "op": "exists"
+                },
+                {
+                  "field": "skill:observer",
+                  "op": "gte",
+                  "expected": 1
+                }
+              ]
+            },
+            {
+              "not": {
+                "field": "trait:early-riser",
+                "op": "exists"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "kind": "places",
+  "places": [
+    {
+      "id": "705a1e5021dfc62d",
+      "slug": "classroom",
+      "name": "二年三班教室",
+      "terrain": "plains",
+      "attributes": {
+        "travel_danger": 0,
+        "supply_limit": 40,
+        "atmosphere": "粉笔灰与走廊的脚步"
+      },
+      "senses": {
+        "sight": "黑板右上方的值日表",
+        "sound": "第三排后面有人翻纸",
+        "smell": "蜡笔与消毒水"
+      }
+    },
+    {
+      "id": "69fae55a80236284",
+      "slug": "third-row-desk",
+      "name": "第三排座位",
+      "terrain": "plains",
+      "parent_id": "705a1e5021dfc62d",
+      "attributes": {
+        "supply_limit": 5,
+        "atmosphere": "被板书切到的角落"
+      },
+      "senses": {
+        "sight": "前面同学的後脑勺",
+        "sound": "点名时被念到的两个音节"
+      }
+    },
+    {
+      "id": "3d28f6b7594a93ef",
+      "slug": "broadcast-room",
+      "name": "放送室",
+      "terrain": "plains",
+      "parent_id": "705a1e5021dfc62d",
+      "attributes": {
+        "supply_limit": 10,
+        "atmosphere": "机器低鸣与节目单"
+      },
+      "senses": {
+        "sight": "麦克风与贴满胶带的话筒臂",
+        "sound": "自己的呼吸被放大",
+        "smell": "旧纸与防尘布"
+      }
+    },
+    {
+      "id": "613007b61180a4ee",
+      "slug": "clinic",
+      "name": "保健室",
+      "terrain": "plains",
+      "attributes": {
+        "supply_limit": 20,
+        "atmosphere": "表格与体温计的酒精味"
+      },
+      "senses": {
+        "sight": "墙上的生长曲线表",
+        "smell": "酒精与消毒水"
+      }
+    },
+    {
+      "id": "eb53df51cdffc768",
+      "slug": "station-store",
+      "name": "站前便利商店",
+      "terrain": "plains",
+      "attributes": {
+        "travel_danger": 5,
+        "supply_limit": 60,
+        "atmosphere": "夜班的冷气与关东煮的汤"
+      },
+      "senses": {
+        "sight": "冷柜的白光",
+        "sound": "门铃声每次都不一样",
+        "smell": "汤汁与纸币"
+      }
+    }
+  ]
+}

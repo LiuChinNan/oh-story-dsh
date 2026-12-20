@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "kind": "events",
+  "events": [
+    {
+      "id": "roll-call-third-row",
+      "name": "點名時被念到兩個音節",
+      "tags": [
+        "school"
+      ],
+      "weight": 2,
+      "chapter_min": 9,
+      "conditions": {
+        "traits_any": [
+          "diligent"
+        ]
+      },
+      "options": [
+        {
+          "id": "answer",
+          "name": "答到",
+          "effects": {
+            "stress": 1
+          },
+          "outcome": "全班回頭。"
+        }
+      ]
+    },
+    {
+      "id": "clinic-measure",
+      "name": "保健室的量測",
+      "tags": [
+        "school"
+      ],
+      "weight": 1,
+      "chapter_min": 12,
+      "options": [
+        {
+          "id": "measure",
+          "name": "照表格量",
+          "effects": {},
+          "outcome": "數字留在表格上。"
+        }
+      ]
+    }
+  ]
+}

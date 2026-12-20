@@ -37,6 +37,12 @@ adult-template）共用同一具小型完整書底册：
   計數斷言集中在 `scripts/tests/helpers/sub-book.mjs`（7 角色、19 事件、
   14 伏筆、1 revealed、1 paid、manifest 40），退回單章必然斷言失敗。
 - 主帳移除 `trigger_position`：`book_lint` J001 不接受該根鍵，遷移副本一併移除。
+- 同一底册的用法從「五個子特性」延伸到「十一個 schema 模組」：每個未覆蓋的模組各有一具
+  `antqueen-sub-module-<module>` 與其 `scripts/tests/demo-fixture-sub-module-<module>.test.mjs`，
+  斷言綁在该模組自己的片段（`oh-story/module/<module>/v1`；kernel 綁 `oh-story/core/v1` 的
+  kernel 片段），不只要求 exit 0。第一批為 kernel、registry、character、social、world、
+  rules、simulation、intimacy、review；narrative 與 tracking 由既有 `sub-arc-trim`
+  （大綱三層對齐）與 `sub-checkpoint-load`（底账加載與零漂移）充分覆蓋，不再重做。
 
 ## Alternatives considered
 

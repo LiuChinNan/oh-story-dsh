@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "character_id": "4a230e02c58f020c",
+  "character_slug": "shirayama-misaki",
+  "name": "白山実咲",
+  "age": 18,
+  "health": 100,
+  "stress": 20,
+  "abilities": {
+    "social": 15,
+    "insight": 13
+  },
+  "static_traits": [
+    {
+      "trait_slug": "calm"
+    }
+  ],
+  "dynamic_traits": [
+    {
+      "kind": "student",
+      "target_slug": "prefectural-high-school",
+      "stage": "high-school",
+      "year": 3,
+      "since_chapter": 1
+    }
+  ],
+  "wishes": [],
+  "desires": {
+    "belonging": 70,
+    "recognition": 40
+  },
+  "relations": [
+    {
+      "target_character_id": "d14a0345d6a41c15",
+      "kind": "debt",
+      "attitude": 25,
+      "intimacy": {
+        "level": 35,
+        "axes": {
+          "exchange": 2,
+          "taboo": 1
+        },
+        "intimacy_profile_slug": "observer-dominant"
+      }
+    }
+  ],
+  "history": [],
+  "through_chapter": 13,
+  "profile_revision": "b990d9bfdbbc1fce19ee8d84427e03f0",
+  "sexual": {
+    "sensitivity": [
+      {
+        "id": "wrist",
+        "level": 35,
+        "awareness": "known",
+        "visibility": "secret"
+      }
+    ],
+    "cues": [
+      {
+        "id": "being-awaited",
+        "kind": "excitation",
+        "text": "被人固定的時間等。",
+        "awareness": "subconscious",
+        "visibility": "secret"
+      }
+    ],
+    "intimacy_profile_slug": "observer-dominant",
+    "notes": "第 12 章量測段的接觸均由保健室流程造成；角色成年。"
+  }
+}

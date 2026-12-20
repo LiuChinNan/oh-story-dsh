@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "scales",
+  "scales": [
+    {
+      "id": "broadcast-reach",
+      "target": "faction.broadcast_reach",
+      "values": [
+        "none",
+        "room",
+        "school"
+      ]
+    }
+  ]
+}

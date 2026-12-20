@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "character_id": "4a230e02c58f020c",
+  "character_slug": "shirayama-misaki",
+  "name": "白山実咲",
+  "age": 18,
+  "health": 100,
+  "stress": 20,
+  "abilities": {
+    "social": 15,
+    "insight": 13
+  },
+  "static_traits": [
+    {
+      "trait_slug": "calm"
+    }
+  ],
+  "dynamic_traits": [
+    {
+      "kind": "student",
+      "target_slug": "prefectural-high-school",
+      "stage": "high-school",
+      "year": 3,
+      "since_chapter": 1
+    }
+  ],
+  "wishes": [],
+  "desires": {
+    "belonging": 70,
+    "recognition": 40
+  },
+  "relations": [
+    {
+      "target_character_id": "d14a0345d6a41c15",
+      "attitude": 25
+    }
+  ],
+  "history": [],
+  "through_chapter": 13,
+  "profile_revision": "85115ff5c13db94b592668de9498c000"
+}

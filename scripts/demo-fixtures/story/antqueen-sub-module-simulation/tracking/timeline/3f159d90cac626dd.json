@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-event",
+  "id": "3f159d90cac626dd",
+  "slug": "E003",
+  "origin": "tracking-commit",
+  "sections": {
+    "at": {
+      "chapter": 1,
+      "story_time": "四月十九日午後"
+    },
+    "participants": [
+      "character:淺倉悠真",
+      "character:白山実咲",
+      "character:江戸冴子"
+    ],
+    "fact": "実咲退進掃具間，悠真擋門，兩個人在門框相撞",
+    "reader": {
+      "reveal_status": "hidden",
+      "reveal_chapter": null,
+      "belief": "讀者看見第一次接觸"
+    },
+    "updated_at": {
+      "chapter": 1
+    }
+  }
+}

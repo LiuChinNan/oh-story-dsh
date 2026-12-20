@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "kind": "events",
+  "events": [
+    {
+      "id": "broadcast-song-pledge",
+      "name": "加播一首歌的約定",
+      "tags": [
+        "school",
+        "promise",
+        "broadcast"
+      ],
+      "weight": 3,
+      "chapter_min": 9,
+      "conditions": {
+        "traits_any": [
+          "stage-calm",
+          "night-owl"
+        ],
+        "chapter_min": 9
+      },
+      "options": [
+        {
+          "id": "keep-promise",
+          "name": "兌現",
+          "effects": {
+            "skill:observer": 1,
+            "trait:stage-calm": 1,
+            "stress": {
+              "chance": 40,
+              "min": 1,
+              "max": 4
+            }
+          },
+          "outcome": "節目單上多了一行，誰都得面對它。"
+        },
+        {
+          "id": "let-it-go",
+          "name": "作罷",
+          "effects": {
+            "stress": -2
+          },
+          "outcome": "沒有人提起，約定就散了。"
+        }
+      ]
+    },
+    {
+      "id": "clinic-form",
+      "name": "保健室的表格",
+      "tags": [
+        "school",
+        "measure"
+      ],
+      "weight": 1,
+      "chapter_min": 12,
+      "conditions": {
+        "traits_none": [
+          "early-riser"
+        ],
+        "chapter_min": 12
+      },
+      "options": [
+        {
+          "id": "fill",
+          "name": "照實填",
+          "effects": {
+            "trait:insight": -1
+          },
+          "outcome": "表格收好了，帶子還在。"
+        }
+      ]
+    }
+  ]
+}

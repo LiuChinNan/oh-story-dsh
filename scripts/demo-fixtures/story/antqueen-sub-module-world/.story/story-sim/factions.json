@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "kind": "factions",
+  "factions": [
+    {
+      "id": "ea4a85da1a6f122e",
+      "slug": "broadcast-club",
+      "name": "放送部",
+      "kind": "school",
+      "tags": [
+        "school"
+      ]
+    },
+    {
+      "id": "0a014b295abb0a05",
+      "slug": "student-council",
+      "name": "學生會",
+      "kind": "school",
+      "tags": [
+        "school"
+      ]
+    },
+    {
+      "id": "528b547c87d30c77",
+      "slug": "528b547c87d30c77",
+      "name": "528b547c87d30c77",
+      "kind": "school",
+      "tags": [
+        "school"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "kind": "character",
+  "id": "111526bb4fc393fa",
+  "sections": {
+    "identity": {
+      "name": "霧崎千夏",
+      "age": 18,
+      "gender": "female",
+      "slug": "kirisaki-minatsu"
+    },
+    "body": {
+      "summary": "轉學生，十八歲，放送部唯一現役部員；自己架設備、自己寫時間表。"
+    },
+    "notes": {
+      "text": "為提高本 fixture 熵值新增連貫角色：多章弧（第9章海報→第11章 demo tape→第13章收回）的驅動者；由新增事件 E023–E025 的參與者與狀態逐字推導，非來源正文、非來源追蹤條目。"
+    },
+    "psyche": {
+      "static_traits": [
+        {
+          "trait_slug": "stage-calm",
+          "awareness": "known",
+          "visibility": "public"
+        }
+      ],
+      "wishes": [
+        {
+          "target_kind": "skill",
+          "target_slug": "observer",
+          "level": 2,
+          "why": "想聽出廣播被切掉的那一秒是谁的手。",
+          "priority": 80,
+          "awareness": "known",
+          "visibility": "secret"
+        }
+      ],
+      "dynamic_traits": [
+        {
+          "kind": "faction-role",
+          "target_id": "ea4a85da1a6f122e",
+          "role": "member",
+          "since_chapter": 9,
+          "awareness": "known",
+          "visibility": "public"
+        },
+        {
+          "kind": "student",
+          "target_slug": "prefectural-high-school",
+          "stage": "high-school",
+          "year": 3,
+          "since_chapter": 9,
+          "awareness": "known",
+          "visibility": "public"
+        }
+      ]
+    }
+  }
+}

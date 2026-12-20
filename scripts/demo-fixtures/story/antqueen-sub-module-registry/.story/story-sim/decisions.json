@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "kind": "decisions",
+  "decisions": [
+    {
+      "id": "dec-air-the-tape",
+      "name": "把練習帶播出",
+      "requirements": {
+        "traits_all": [
+          "stage-calm"
+        ],
+        "chapter_min": 11
+      },
+      "cost": {
+        "chapter": 1
+      },
+      "effects": {
+        "skill:anchor": 1,
+        "relation:student-council": 5
+      },
+      "cooldown": 2
+    }
+  ]
+}

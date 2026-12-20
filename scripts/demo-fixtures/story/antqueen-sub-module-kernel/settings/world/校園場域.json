@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "kind": "world",
+  "id": "795c3f4b7f370b1c",
+  "sections": {
+    "logline": {
+      "text": "第 1–13 章的校園場域規則：教室、走廊、體育器材室、儲藏室與保健室的可用物與動線限制。"
+    },
+    "laws": [
+      {
+        "id": "3e43671297f8f89c",
+        "statement": "校內沒有外套、毛巾、替代品；道具要有來源。"
+      },
+      {
+        "id": "f9ed7ea70b2c7660",
+        "statement": "保健室量測按全校表格進行；表格欄位的增改走學生會（settings/factions/student-council.json）。"
+      },
+      {
+        "id": "14da1bb8f7910329",
+        "statement": "校園段所有出場角色都是成年虛構角色；年齡只記在角色文件的 identity.age，場景層不再設第二個成人門檻。"
+      }
+    ],
+    "notes": {
+      "text": "逐條從追蹤主帳 context.long_term_constraints（「校內沒有外套、毛巾、替代品；道具要有來源」「全员成年」）與逐章記錄的保健室量測段推導；不是來源 wiki 原文。"
+    }
+  }
+}

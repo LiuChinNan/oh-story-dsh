@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "world",
+  "id": "69fd286e592ef135",
+  "sections": {
+    "laws": [
+      {
+        "id": "ea14eb242e8f98ee",
+        "statement": "廣播內容要有來源文件；來源在書中必須可追到具體場景。"
+      },
+      {
+        "id": "f7d211277ab45c54",
+        "statement": "傳說不超自然：所有『神秘』都能被表格、 tape 或時間表解釋。"
+      }
+    ],
+    "notes": {
+      "text": "為提高本 fixture 熵值新增的世界觀條目；與新增事件 E023–E025、伏筆 F018–F019 同一條弧，不是來源資料。\n\n廣播傳说的兩端都掛身分：<x-tag id=\"53ab415e5c0317e3\" type=\"event\">練習帶的真相</x-tag> 與它的經手人 <x-tag id=\"111526bb4fc393fa\" type=\"name\" subtype=\"full_name\">霧崎千夏</x-tag>。"
+    }
+  }
+}

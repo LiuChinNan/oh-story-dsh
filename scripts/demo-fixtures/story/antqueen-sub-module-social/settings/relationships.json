@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "kind": "relationship-map",
+  "id": "relationships",
+  "sections": {
+    "nodes": [
+      "character:d14a0345d6a41c15",
+      "character:4a230e02c58f020c",
+      "character:111526bb4fc393fa",
+      "character:61c21acd7dd22d3d",
+      "character:25a02572d2f8f224",
+      "faction:ea4a85da1a6f122e",
+      "faction:528b547c87d30c77"
+    ],
+    "edges": [
+      {
+        "id": "rel-0001",
+        "from": "character:d14a0345d6a41c15",
+        "to": "character:4a230e02c58f020c",
+        "kind": "debt",
+        "attitude": 35,
+        "since_chapter": 0,
+        "note": "保健室表格的人情：她替他補了第三次漏填，他一直記著。"
+      },
+      {
+        "id": "rel-0002",
+        "from": "character:d14a0345d6a41c15",
+        "to": "character:111526bb4fc393fa",
+        "kind": "alliance",
+        "attitude": 40,
+        "since_chapter": 9,
+        "note": "第 9 章的海報約定，第 11 章的 demo tape、第 13 章收回，跨三章未斷。"
+      },
+      {
+        "id": "rel-0003",
+        "from": "character:61c21acd7dd22d3d",
+        "to": "character:d14a0345d6a41c15",
+        "kind": "mentor",
+        "attitude": 10,
+        "since_chapter": 0,
+        "note": "班導只在他自願留下來時才說第二句。"
+      },
+      {
+        "id": "rel-0004",
+        "from": "faction:ea4a85da1a6f122e",
+        "to": "character:111526bb4fc393fa",
+        "kind": "alliance",
+        "attitude": 60,
+        "since_chapter": 0,
+        "note": "與 settings/factions/broadcast-club.json 的 stance（ally toward 霧崎千夏）同一個立場。"
+      },
+      {
+        "id": "rel-0005",
+        "from": "character:25a02572d2f8f224",
+        "to": "character:d14a0345d6a41c15",
+        "kind": "rivalry",
+        "attitude": -15,
+        "since_chapter": 0,
+        "note": "她要的是議席的秩序，他擋在秩序前面還不知道自己擋了什麼。"
+      },
+      {
+        "id": "rel-0006",
+        "from": "character:25a02572d2f8f224",
+        "to": "faction:528b547c87d30c77",
+        "kind": "family",
+        "attitude": 80,
+        "since_chapter": 0,
+        "note": "江戸氏以成立人的姓命名；她是族中唯一還在校的議席候選人。"
+      }
+    ],
+    "notes": {
+      "text": "本檔為 fixture 為熵新增：邊由角色卡、派系 stance 與新增事件 E023–E025 的參與關係推導，非來源書事實。edge id 採 bible 的 rel-NNNN 慣例。"
+    }
+  }
+}

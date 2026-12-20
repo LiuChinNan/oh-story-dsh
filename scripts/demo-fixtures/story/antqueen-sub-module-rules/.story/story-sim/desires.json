@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "kind": "desires",
+  "desires": [
+    {
+      "id": "recognition",
+      "name": "被看見",
+      "related_traits": [
+        "insight"
+      ],
+      "event_tags": [
+        "broadcast"
+      ]
+    },
+    {
+      "id": "belonging",
+      "name": "歸屬",
+      "related_traits": [
+        "stage-calm"
+      ],
+      "event_tags": [
+        "school"
+      ]
+    }
+  ]
+}

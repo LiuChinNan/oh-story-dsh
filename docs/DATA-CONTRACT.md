@@ -65,7 +65,7 @@ Envelope 例外：`tracking-state`（`tracking/_tracking-state.json`）是外部
 - `narrative.module.schema.json`：`Volume.Plan`、`Volume.Slot`、`Chapter.Ref`、`Chapter.Recent`、`Beat`、`Beat.Intent`、`Beat.Rejection`、`Beat.RevealMove`、`Promise.Thread`、`Thread`、`Trigger`。
 - `rules.module.schema.json`：`Condition.Grant`、`Condition.GrantAll`、`Condition.GrantAny`、`Condition.GrantNot`、`Condition.Predicate`、`Conditions`、`Effect.Chanced`、`Effect.Value`、`Effect.World`、`Effects`、`State.Targets`。
 - `simulation.module.schema.json`：`Trait`、`Skill`、`Skill.Level`、`Desire`、`Decision`、`Scale`、`Sim.Event`、`Sim.EventOption`，加上六份詞彙目錄（`Catalog.TraitsDocument`、`Catalog.SkillsDocument`、`Catalog.DesiresDocument`、`Catalog.DecisionsDocument`、`Catalog.ScalesDocument`、`Catalog.EventsDocument`）。
-- `intimacy.module.schema.json`：`Adult.Gate`、`Intimacy.Axis`、`Intimacy.Consent`、`Intimacy.Layers`、`Intimacy.Plan`、`Intimacy.Profile`、`Intimacy.Record`、`Catalog.IntimacyDocument`。
+- `intimacy.module.schema.json`：`Intimacy.Axis`、`Intimacy.Consent`、`Intimacy.Layers`、`Intimacy.Plan`、`Intimacy.Profile`、`Intimacy.Record`、`Catalog.IntimacyDocument`。
 - `tracking.module.schema.json`：`Tracking.Header`、`Settings.Log`、`Settings.LogEntry`、`Timeline`、`Timeline.Item`。
 - `review.module.schema.json`：`Candidate`、`Candidate.Accepted`、`Candidate.Rejected`、`RawInput`、`Timestamp`、`ReverseSettings.Draft`、`ReverseSettings.Entry`、`Review`、`Review.Document`。
 - `registry.module.schema.json`：只有 `Catalog.Document`，所有目錄文件的基類。

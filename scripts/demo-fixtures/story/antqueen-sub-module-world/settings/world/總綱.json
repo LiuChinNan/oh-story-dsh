@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "kind": "world",
+  "id": "1236187cd569d7d7",
+  "sections": {
+    "logline": {
+      "text": "二〇二九年，高三生<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-tag>在十八歲生日夜對<x-tag id=\"09ca4fd2c2dc4b33\" type=\"event\">火流星</x-tag><x-tag id=\"d2b53a3693779d40\" type=\"event\">許願</x-tag>，換來<x-tag id=\"2ff4659621206a25\" type=\"term\" subtype=\"ability\">金槍不倒</x-tag>與全世界女人的渴求；代價是男權在十一年內消失，他必須活著看完。"
+    },
+    "laws": [
+      {
+        "id": "e28e35af06e6a491",
+        "statement": "禁令一：所有角色必須明示成年；校園段親密描寫僅限明示滿十八歲之角色；不得出現任何幼態暗示。"
+      },
+      {
+        "id": "346b7def90ad8beb",
+        "statement": "禁令二：病毒只能分解織物與改寫既有生物組織，不能憑空造物、不能製造能量、不能讓人飛行或再生斷肢。"
+      },
+      {
+        "id": "6fa2a7c860b78395",
+        "statement": "禁令三：病毒不會使人失去語言、智力或記憶；被改造的是身體與慾望，不是人格。"
+      }
+    ],
+    "notes": {
+      "text": "## 前言\n---\nstatus: draft\ntags: [source, worldview]\n---\n\n## 總綱 — 蟻后的前夜\n\n\n## 時間軸錨點\n- 前十年，二〇二九，十八歲，高三。\n- 前九年，二〇三〇，十九歲，大一。\n- 前八年，二〇三一，二十歲，大二。"
+    },
+    "review_id": "review:c04e7553fa9deee7"
+  }
+}

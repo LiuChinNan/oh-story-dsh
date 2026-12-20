@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "kind": "character",
+  "id": "d14a0345d6a41c15",
+  "sections": {
+    "identity": {
+      "name": "淺倉悠真",
+      "age": 18,
+      "slug": "asakura-yuma"
+    },
+    "body": {
+      "summary": "身高一八〇、普通長相、細框眼鏡。",
+      "height_cm": 180,
+      "weight_kg": 63,
+      "hair": "黑色短髮，後頸的線很整齊",
+      "eyes": "細框眼鏡後的單眼",
+      "skin": "偏白，曬後只紅不黑"
+    },
+    "sexual": {
+      "sensitivity": [
+        {
+          "id": "nape",
+          "level": 40,
+          "awareness": "known",
+          "visibility": "secret"
+        }
+      ],
+      "cues": [
+        {
+          "id": "gaze",
+          "kind": "excitation",
+          "text": "被長時間注視。",
+          "awareness": "subconscious",
+          "visibility": "secret"
+        }
+      ],
+      "intimacy_profile_slug": "observer-dominant",
+      "notes": "所有涉及親密的角色都是成年虛構角色。"
+    },
+    "psyche": {
+      "summary": "禮貌到近乎滴水不漏，實際上用禮貌保持距離。",
+      "fears": [
+        "被當成案例，而不是被當成一個人。"
+      ],
+      "desires": [
+        "想知道自己對別人到底做了什麼。"
+      ],
+      "quirks": [
+        "先點頭再問清楚。"
+      ],
+      "flaws": [
+        "把拒絕聽成沒說清楚。"
+      ],
+      "backstory": [
+        "从小在只有他自己一個男生的家長會裡被笑著轉述。"
+      ],
+      "static_traits": [
+        {
+          "trait_slug": "diligent"
+        },
+        {
+          "trait_slug": "patient",
+          "awareness": "known",
+          "visibility": "secret"
+        }
+      ],
+      "wishes": [
+        {
+          "target_kind": "skill",
+          "target_slug": "charm",
+          "level": 2,
+          "why": "想在一句話之內让对方安心。",
+          "priority": 70,
+          "awareness": "known",
+          "visibility": "secret"
+        },
+        {
+          "target_kind": "trait",
+          "target_slug": "decisive",
+          "why": "不想再讓事情自己發生。",
+          "priority": 55
+        }
+      ],
+      "dynamic_traits": [
+        {
+          "kind": "student",
+          "target_slug": "prefectural-high-school",
+          "stage": "high-school",
+          "year": 3,
+          "since_chapter": 1,
+          "awareness": "known",
+          "visibility": "public"
+        },
+        {
+          "kind": "job",
+          "target_slug": "broadcast-duty",
+          "employer_id": "ea4a85da1a6f122e",
+          "income": 0,
+          "since_chapter": 11,
+          "awareness": "known",
+          "visibility": "secret"
+        },
+        {
+          "kind": "condition",
+          "target_slug": "sleep-deprived",
+          "severity": 2,
+          "since_chapter": 9,
+          "until_chapter": 13,
+          "awareness": "subconscious",
+          "visibility": "secret"
+        },
+        {
+          "kind": "region",
+          "target_slug": "tama-region",
+          "since_chapter": 10,
+          "awareness": "known",
+          "visibility": "public"
+        },
+        {
+          "kind": "aversion",
+          "target_kind": "concept",
+          "target_slug": "being-measured",
+          "severity": 3,
+          "reason": "被量過一次以後，數字就開始替他說話。",
+          "awareness": "known",
+          "visibility": "secret"
+        }
+      ],
+      "composure_states": {
+        "composed": "語速不變，句子變短。",
+        "crack": "開始替對方把話說完。",
+        "collapse": "先伸手，之後才想起要問。",
+        "aftermath": "把對話重新排回可以出門的順序。"
+      }
+    },
+    "voice": {
+      "register": "同儕前用敬語開玩笑，獨自時只剩事實。",
+      "tics": [
+        "……也就是說",
+        "先確認一次"
+      ],
+      "sample": "「不是要我選，是要我先承認它有發生。」",
+      "explicitness": "直接但不形容。"
+    },
+    "outfit": [
+      {
+        "id": "school-uniform",
+        "name": "制服",
+        "occasion": "校內",
+        "garments": [
+          {
+            "id": "blazer",
+            "name": "學蘭外套",
+            "layer": 2,
+            "colors": [
+              "藏青"
+            ],
+            "material": "聚酯"
+          },
+          {
+            "id": "shirt",
+            "name": "白襯衫",
+            "layer": 1,
+            "colors": [
+              "白"
+            ]
+          }
+        ],
+        "condition": "worn"
+      },
+      {
+        "id": "off-hours",
+        "name": "打工人",
+        "occasion": "便利商店夜班",
+        "garments": [
+          {
+            "id": "apron",
+            "name": "圍裙",
+            "layer": 3,
+            "colors": [
+              "藍"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

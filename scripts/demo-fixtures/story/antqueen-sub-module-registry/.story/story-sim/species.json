@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "species",
+  "species": [
+    {
+      "id": "human",
+      "name": "人類",
+      "description": "这本书裡只有人類；病毒只改寫身體，不改寫人格。",
+      "grants_traits": [
+        "night-owl"
+      ]
+    }
+  ]
+}

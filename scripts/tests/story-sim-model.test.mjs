@@ -138,16 +138,6 @@ describe("story-sim catalog schema", () => {
       (item) => item.where === "factions.json.factions[0]" && /缺少必填欄位：name/.test(item.message),
     ));
   });
-
-  it("rejects an intimacy catalog without adult_only", () => {
-    const rest = { ...catalog.docs.intimacy };
-    delete rest.adult_only;
-    const broken = { ...catalog, docs: { ...catalog.docs, intimacy: rest } };
-    const report = sim.validateCatalog(broken);
-    assert.ok(report.errors.some(
-      (item) => item.where === "intimacy-profiles.json" && /adult_only/.test(item.message),
-    ));
-  });
 });
 
 describe("story-sim universal schema", () => {

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-character",
+  "id": "61c21acd7dd22d3d",
+  "slug": "61c21acd7dd22d3d",
+  "origin": "tracking-commit",
+  "sections": {
+    "identity": "班導，二十七歲已婚",
+    "location": "東京都內",
+    "goal": "撐到丈夫出院",
+    "state": "在自家樓下靠過一個學生",
+    "abilities_resources": [],
+    "relationships": [
+      "與淺倉的那一晚不算"
+    ],
+    "beliefs": [
+      "自己做了什麼"
+    ],
+    "open_threads": [
+      "丈夫排不到病房"
+    ],
+    "header": {
+      "title": "61c21acd7dd22d3d｜当前状态",
+      "state_revision": 28,
+      "through_chapter": 13
+    }
+  }
+}

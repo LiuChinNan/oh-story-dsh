@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "character_id": "111526bb4fc393fa",
+  "character_slug": "kirisaki-minatsu",
+  "name": "霧崎千夏",
+  "age": 18,
+  "health": 100,
+  "stress": 30,
+  "abilities": {
+    "social": 11,
+    "insight": 12
+  },
+  "static_traits": [
+    {
+      "trait_slug": "calm"
+    }
+  ],
+  "dynamic_traits": [
+    {
+      "kind": "student",
+      "target_slug": "prefectural-high-school",
+      "stage": "high-school",
+      "year": 3,
+      "since_chapter": 9
+    },
+    {
+      "kind": "skill",
+      "target_slug": "charm",
+      "level": 1,
+      "since_chapter": 9
+    }
+  ],
+  "wishes": [
+    {
+      "target_kind": "skill",
+      "target_slug": "charm",
+      "level": 2,
+      "why": "想让節目穩住。"
+    }
+  ],
+  "desires": {
+    "belonging": 70,
+    "recognition": 40
+  },
+  "relations": [
+    {
+      "target_character_id": "d14a0345d6a41c15",
+      "kind": "alliance",
+      "attitude": 15,
+      "hooks": [
+        "放送前後"
+      ]
+    }
+  ],
+  "history": [],
+  "through_chapter": 13,
+  "profile_revision": "c3e60979fcf3ba05acdbec0a40c2ee12",
+  "sexual": {
+    "sensitivity": [
+      {
+        "id": "ear",
+        "level": 55,
+        "awareness": "subconscious",
+        "visibility": "secret"
+      }
+    ],
+    "cues": [
+      {
+        "id": "headphones",
+        "kind": "excitation",
+        "text": "耳機裡只有自己聽見的音量。",
+        "awareness": "denied",
+        "visibility": "secret"
+      }
+    ],
+    "intimacy_profile_slug": "workplace-quiet",
+    "notes": "成年角色；親密線索只寫到暗示。"
+  }
+}

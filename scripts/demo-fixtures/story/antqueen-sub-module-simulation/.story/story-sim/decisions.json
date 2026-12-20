@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "kind": "decisions",
+  "decisions": [
+    {
+      "id": "dec-replay-approval",
+      "name": "申請重播許可",
+      "requirements": {
+        "chapter_min": 12,
+        "state_min": {
+          "stress": 20
+        },
+        "characters_min": 2,
+        "relations_min": 1,
+        "expr": {
+          "all": [
+            {
+              "field": "health",
+              "op": "gte",
+              "expected": 60
+            },
+            {
+              "any": [
+                {
+                  "field": "skill:anchor",
+                  "op": "gte",
+                  "expected": 1
+                },
+                {
+                  "field": "trait:stage-calm",
+                  "op": "exists"
+                }
+              ]
+            },
+            {
+              "not": {
+                "any": [
+                  {
+                    "field": "species",
+                    "op": "ne",
+                    "expected": "human"
+                  },
+                  {
+                    "field": "stress",
+                    "op": "gt",
+                    "expected": 85
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "cost": {
+        "chapter": 1
+      },
+      "effects": {
+        "stress": 4,
+        "relation:student-council": 8,
+        "step:notice-pressure": 1
+      },
+      "cooldown": 2
+    }
+  ]
+}

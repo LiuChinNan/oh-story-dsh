@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-event",
+  "id": "72de76b1f0ac379c",
+  "slug": "E013",
+  "origin": "tracking-commit",
+  "sections": {
+    "at": {
+      "chapter": 5,
+      "story_time": "四月下旬放學後"
+    },
+    "participants": [
+      "character:淺倉悠真",
+      "character:筑波班導"
+    ],
+    "fact": "筑波腰側裂開，淺倉壓住裂口陪她走到儲藏室",
+    "reader": {
+      "reveal_status": "hidden",
+      "reveal_chapter": null,
+      "belief": "讀者看見職場層的遮掩極限"
+    },
+    "updated_at": {
+      "chapter": 5
+    }
+  }
+}

@@ -5,24 +5,6 @@
   "description": "R-18 詞彙的 module fragment：同意、強度、敏感度、事後照護與成人門檻。由 shared/manifest.json 散發，不是 kind 文件。",
   "x-fragment": true,
   "$defs": {
-    "Adult.Gate": {
-      "type": "object",
-      "description": "成年門檻：涉及親密、性慾或三圍的資料必須 adultOnly，且角色 age 至少 18（minAge）。",
-      "required": [
-        "adult_only"
-      ],
-      "properties": {
-        "adult_only": {
-          "const": true,
-          "description": "標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。"
-        },
-        "min_age": {
-          "const": 18,
-          "description": "可接受的最低年齡，成人向資料一律 18。"
-        }
-      },
-      "additionalProperties": true
-    },
     "Intimacy.Axis": {
       "type": "object",
       "description": "性慾類型的四軸之一（感官、交換、禁忌、展演）；只描述心理傾向，不描述行為。",
@@ -214,9 +196,6 @@
       "allOf": [
         {
           "$ref": "oh-story/core/v1#/$defs/Catalog.Envelope"
-        },
-        {
-          "$ref": "oh-story/module/intimacy/v1#/$defs/Adult.Gate"
         }
       ],
       "properties": {
