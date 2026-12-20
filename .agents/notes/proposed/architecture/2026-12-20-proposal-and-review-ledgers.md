@@ -34,6 +34,7 @@ Status: proposed
 - 卷末摘要（2026-12-20 接受）：tracking 的候選不在每筆審，改在卷邊界以摘要批次處理；候選量大的風險已由製作人接受。
 - 已落地：條目自帶 `volume`；帳本路徑改為 `.story/reviews/<kind>/<id>.json`；`review.js summary` 產生卷末摘要（可 `--volume` 過濾）；`review.js settle --target <ref> --decision accept|reject` 按 target 批次決定，reject 需理由並寫回 rejected pool。
 - 已落地：`proposal accept` 對文件 target 改走 Review。它追加一筆 accepted（id 是 `<proposal id>-<item id>`，target 是 `<kind>:<id>#<section>`），再由帳本投影文件；非帳本段落以現有文件為 base。tracking target 仍在 proposal 被拒，尚未接上。
+- tracking 的第一切片（進行中）：`review.js seed` 已能把既有文件的每個段落寫成 baseline accepted 條目，並用 `project` 重建；`tracking-character-state` 的 round-trip 測試通過。尚未接上的半邊是把 `tracking_commit` 改成候選產生器：它的寫入在 `applyTransaction`（shared tracking-transaction.js），同時被 story-long-write、story-import、story-review 使用，要先決定誰擁有那個交易。
 
 不變量：
 

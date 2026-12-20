@@ -28,6 +28,7 @@
  *   node review.js decide  --review <ledger.json> --candidate <slug> --id <slug> --decision accept|reject [--reason <text>] [--json]
  *   node review.js pool    --review <ledger.json> [--target <ref>] [--json]
  *   node review.js project --review <ledger.json> [--base <document.json>] [--out <file.json>] [--json]
+ *   node review.js seed    --review <ledger.json> --base <document.json> [--subject <ref>] [--id <ledger id>] [--at <timestamp>] [--json]
  *
  * `<ledger.json>` is the ledger file itself, normally `.story/reviews/<kind>/<id>.json`;
  * its file name must be `<id>.json`.
@@ -45,6 +46,7 @@
  *   poolOf(ledger, {target})             -> {targets}：每個 target 的候選、已接受池、已否決與 current
  *   formatPool(pool)                     -> pool 文字模式的 Markdown
  *   projectDocument(ledger, {base})      -> {document, source}：把帳本投影成一份文件
+ *   seedLedger(base, {subject, id, at})  -> Review.Document：把既有文件的每個段落變成 baseline accepted
  *   summaryOf(ledger, {volume})           -> {volume, targets, totals}：卷末摘要
  *   formatSummary(summary)               -> 摘要文字模式的 Markdown
  *   settleCandidates(ledger, {target, decision, reason, volume, idPrefix, at}) -> {ledger, items}：批次決定
@@ -58,6 +60,7 @@ const path = require('node:path');
 const jsonSchema = require('./json-schema.js');
 const { validate } = jsonSchema;
 const { readJsonFile, writeAtomic } = require('./fs-safe.js');
+const { mintLedgerId } = require('./review-ledger.js');
 const { fromReviewEntry, renderDecisionLine } = require('./decision.js');
 
 const CORE_SCHEMA = JSON.parse(
@@ -96,6 +99,7 @@ const USAGE = [
   '用法：node review.js project --review <帳本.json> [--base <文件.json>] [--out <檔案.json>] [--json]',
   '用法：node review.js summary --review <帳本.json> [--volume <n>] [--json]',
   '用法：node review.js settle --review <帳本.json> --target <ref> --decision accept|reject [--reason <text>] [--volume <n>] [--id <prefix>] [--json]',
+  '用法：node review.js seed --review <帳本.json> --base <文件.json> [--subject <ref>] [--id <帳本 id>] [--at <timestamp>] [--json]',
   '',
   '帳本是獨立主帳，一個帳本一個檔案，位置是 .story/reviews/<kind>/<id>.json；',
   'world／scene-plan／角色文件只在 sections.review_id 放 review:<id> 指向它，這個工具不寫那些文件。',
@@ -136,14 +140,19 @@ const USAGE = [
   '  --reason    reject 必填；accept 不接受 reason',
   '  --volume    只決定這個卷號的候選',
   '  --id        決定 id 的前綴，預設 acc 或 rej；重複時自動加序號',
+  'seed：把一份既有文件的每個段落寫成 baseline accepted 條目，建立它的第一本帳。',
+  '  --base      既有文件（必填）；subject 與帳本 id 從它的 kind、id 推出',
+  '  --subject   覆寫 subject；省略時是 <kind>:<id>（id 為 null 時用 main）',
+  '  --id        覆寫帳本 id；省略時由 subject 鑄出',
+  '  --at        baseline 條目的時間；省略時用現在',
   '',
   '同一個 id 已在帳本任何清單裡時拒絕並退出 1，檔案不變；',
   '已接受的條目要改成否決或撤回，是作者編輯那份 accepted，這個工具不做。',
   '結束碼：0 成功，1 讀取、驗證、重複或檔案已存在被拒（不動檔案），2 參數錯誤。',
 ].join('\n');
 
-const COMMANDS = ['create', 'append', 'list', 'context', 'check', 'decide', 'pool', 'project', 'summary', 'settle'];
-const VALUE_FLAGS = ['review', 'id', 'subject', 'item', 'to', 'reason', 'raw-input', 'limit', 'candidate', 'decision', 'target', 'base', 'out', 'volume'];
+const COMMANDS = ['create', 'append', 'list', 'context', 'check', 'decide', 'pool', 'project', 'summary', 'settle', 'seed'];
+const VALUE_FLAGS = ['review', 'id', 'subject', 'item', 'to', 'reason', 'raw-input', 'limit', 'candidate', 'decision', 'target', 'base', 'out', 'volume', 'at'];
 const REQUIRED_FLAGS = {
   create: ['review', 'id', 'subject'],
   append: ['review', 'item', 'to'],
@@ -155,6 +164,7 @@ const REQUIRED_FLAGS = {
   project: ['review'],
   summary: ['review'],
   settle: ['review', 'target', 'decision'],
+  seed: ['review', 'base'],
 };
 const ALLOWED_FLAGS = {
   create: ['review', 'id', 'subject'],
@@ -167,6 +177,7 @@ const ALLOWED_FLAGS = {
   project: ['review', 'base', 'out'],
   summary: ['review', 'volume'],
   settle: ['review', 'target', 'decision', 'reason', 'volume', 'id'],
+  seed: ['review', 'base', 'subject', 'id', 'at'],
 };
 
 /** Read the flags. A bad flag or a missing value is a usage error. */
@@ -633,6 +644,31 @@ function projectDocument(ledger, options = {}) {
   return { document: { schema_version: 1, kind, id, sections }, source };
 }
 
+/**
+ * Turn an existing document into a Review ledger's baseline: one accepted entry
+ * per section, at the same target and with the same value. `projectDocument` then
+ * rebuilds the document. The document's review_id is not copied: it is the link
+ * being created, not content.
+ */
+function seedLedger(base, options = {}) {
+  if (base === null || typeof base !== 'object' || Array.isArray(base)) throw new Error('--base 必須是 JSON 物件');
+  const kind = base.kind;
+  if (typeof kind !== 'string' || kind === '') throw new Error('base 缺少 kind');
+  const identity = base.id === null || base.id === undefined ? 'main' : String(base.id);
+  const subject = options.subject ?? kind + ':' + identity;
+  const ledgerId = options.id ?? mintLedgerId(kind, identity);
+  const at = options.at ?? new Date().toISOString();
+  const sections = base.sections !== null && typeof base.sections === 'object' && !Array.isArray(base.sections)
+    ? base.sections
+    : {};
+  const accepted = [];
+  for (const [section, value] of Object.entries(sections)) {
+    if (section === 'review_id') continue;
+    accepted.push({ id: 'base-' + (accepted.length + 1), target: subject + '#' + section, accepted_at: at, content: value });
+  }
+  return { schema_version: 1, kind: 'review', id: ledgerId, subject, raw_inputs: [], candidates: [], accepted, rejected: [] };
+}
+
 /** A volume is a positive integer; the entry carries it, the tool never infers it from a chapter. */
 function positiveVolume(value) {
   const number = Number(value);
@@ -890,6 +926,35 @@ function main(argv) {
     }
   }
 
+  if (options.command === 'seed') {
+    try {
+      const ledger = seedLedger(readJsonFile(options.base, 'base 文件'), {
+        subject: options.subject,
+        id: options.id,
+        at: options.at,
+      });
+      checkFileName(options.review, ledger.id);
+      if (fs.existsSync(options.review)) throw new Error('帳本已存在，不覆寫既有決定：' + options.review);
+      errorsAgainst('Review.Document', ledger, 'baseline 帳本');
+      writeAtomic(options.review, JSON.stringify(ledger, null, 2) + '\n');
+      if (options.json) {
+        process.stdout.write(JSON.stringify({
+          file: options.review,
+          id: ledger.id,
+          subject: ledger.subject,
+          counts: countsOf(ledger),
+        }) + '\n');
+      } else {
+        process.stdout.write('seeded ' + options.review + ' (' + ledger.accepted.length + ' baseline entries)\n');
+      }
+      return 0;
+    } catch (error) {
+      if (error instanceof UsageError) return usageFailure([error.message]);
+      process.stderr.write((error && error.message ? error.message : String(error)) + '\n');
+      return 1;
+    }
+  }
+
   try {
     if (options.command === 'create') {
       const { ledger } = createFromFiles(options);
@@ -948,5 +1013,6 @@ module.exports = {
   summaryOf,
   formatSummary,
   settleCandidates,
+  seedLedger,
   renderDecisionLine,
 };

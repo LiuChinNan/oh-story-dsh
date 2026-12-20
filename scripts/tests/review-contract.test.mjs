@@ -17,6 +17,7 @@ import { tmpdir } from "node:os";
 
 const require = createRequire(import.meta.url);
 const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/json-schema.js"));
+const mintXTag = require(resolve("packages/knowledge/oh-story/skills/story-proposal/scripts/x-tag.js")).mintXTag;
 const CLI = resolve("packages/knowledge/oh-story/skills/story-proposal/scripts/review.js");
 
 const read = (rel) => JSON.parse(readFileSync(resolve(rel), "utf8"));
@@ -755,5 +756,43 @@ describe("review CLI: volume summary and batch settle", () => {
     assert.equal(ledger.rejected[0].reason, "與既有法重複");
     assert.equal(ledger.rejected[0].candidate_slug, "law-v2");
     assert.equal(ledger.rejected[0].volume, 2);
+  });
+});
+
+describe("review CLI: seed a ledger from an existing document", () => {
+  const BASE = {
+    schema_version: 1,
+    kind: "tracking-character",
+    id: "d14a0345d6a41c15",
+    sections: {
+      identity: { name: "淺倉悠真" },
+      state: { location: "教室" },
+      notes: { text: "備註" },
+      review_id: "review:old",
+    },
+  };
+  const ledgerId = mintXTag("reviews.id", "tracking-character:" + BASE.id);
+  const ledgerRel = ".story/reviews/tracking-character/" + ledgerId + ".json";
+
+  it("turns every section into a baseline accepted entry and projects back", () => {
+    const dir = workspace({ "base.json": BASE });
+    const result = run(dir, ["seed", "--review", ledgerRel, "--base", "base.json", "--json"]);
+    assert.equal(result.status, 0, result.stderr);
+    const output = JSON.parse(result.stdout);
+    assert.equal(output.subject, "tracking-character:" + BASE.id);
+    assert.equal(output.counts.accepted, 3);
+
+    const ledger = readFrom(dir, ledgerRel);
+    assert.deepEqual(ledger.accepted.map((entry) => entry.target), [
+      "tracking-character:" + BASE.id + "#identity",
+      "tracking-character:" + BASE.id + "#state",
+      "tracking-character:" + BASE.id + "#notes",
+    ]);
+    assert.equal(ledger.accepted.some((entry) => /review_id/u.test(entry.target)), false, "review_id 不是內容");
+
+    const { review_id, ...sections } = BASE.sections;
+    const projected = JSON.parse(run(dir, ["project", "--review", ledgerRel, "--json"]).stdout);
+    assert.deepEqual(projected.document.sections, sections);
+    assert.equal(run(dir, ["seed", "--review", ledgerRel, "--base", "base.json"]).status, 1, "既有帳本不覆寫");
   });
 });
