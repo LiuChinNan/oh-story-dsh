@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { describe, it } from "node:test";
 
 /**
@@ -34,7 +34,8 @@ const DOCUMENTS = [
 
 /** Roots a reader may reasonably resolve a cited path against. */
 function resolutionRoots(document) {
-  const roots = [".", document === "packages/dsh-plugin/README.md" ? "packages/dsh-plugin" : "."];
+  // A relative Markdown link resolves against the document that contains it.
+  const roots = [".", dirname(document), document === "packages/dsh-plugin/README.md" ? "packages/dsh-plugin" : "."];
   if (document !== "packages/dsh-plugin/README.md") {
     roots.push(KNOWLEDGE, `packages/knowledge/oh-story/shared`);
     for (const entry of readdirSync(join(KNOWLEDGE, "skills"))) roots.push(join(KNOWLEDGE, "skills", entry));

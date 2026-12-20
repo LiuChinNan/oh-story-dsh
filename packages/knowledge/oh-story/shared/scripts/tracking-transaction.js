@@ -229,13 +229,14 @@ function joinFragments(fragments) {
 
 
 /**
- * Refuse to project fragments that Review did not accept. `apply` is the only
- * tracking writer, so it must not trust its input: every entity fragment must
- * match an accepted decision in that entity's ledger, keyed by
- * `<transaction_id>-<part>-<name>`. The header is the caller's record of the
- * shared envelope; it is checked for agreement by joinFragments, not stored.
+ * Refuse to project fragments Review has rejected or never saw. `apply` is the
+ * only tracking writer, so it must not trust its input: every entity fragment
+ * must match its ledger entry, keyed by `<transaction_id>-<part>-<name>`.
+ * A rejected entry is refused; an accepted or still-pending one is projected
+ * with the entry's content. The header is the caller's record of the shared
+ * envelope; it is checked for agreement by joinFragments, not stored.
  */
-function requireAcceptedFragments(project, fragments) {
+function requireProjectableFragments(project, fragments) {
   const header = fragments.find((fragment) => fragment !== null && typeof fragment === 'object' && fragment.part === 'chapter');
   requireCondition(header !== undefined, 'the chapter fragment is required to rebuild a transaction');
   const transactionId = header.transaction_id;
@@ -244,7 +245,7 @@ function requireAcceptedFragments(project, fragments) {
     if (fragment === null || typeof fragment !== 'object' || fragment.part === 'chapter') continue;
     const kind = `tracking-${fragment.part}`;
     const file = reviewLedger.reviewLedgerFile(layout, fragment.name, kind);
-    requireCondition(exists(file), `this fragment has no Review ledger：${layout.rel(file)}（先 propose 再由作者接受）`);
+    requireCondition(exists(file), `this fragment has no Review ledger：${layout.rel(file)}（先 propose 再投影）`);
     let ledger;
     try {
       ledger = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -253,14 +254,19 @@ function requireAcceptedFragments(project, fragments) {
     }
     reviewLedger.validateAgainst('Review.Document', ledger, 'review 帳本');
     const candidateId = `${transactionId}-${fragment.part}-${fragment.name}`;
-    const accepted = reviewLedger.listsOf(ledger).accepted.find((entry) => entry.candidate_slug === candidateId);
+    const decision = reviewLedger.decisionsOf(ledger)[candidateId];
     requireCondition(
-      accepted !== undefined,
-      `fragment ${candidateId} 沒有已被接受的決定：${layout.rel(file)}；apply 只投影 Review 接受過的片段`
+      decision === undefined || decision.outcome !== 'reject',
+      `fragment ${candidateId} 已被否決：${layout.rel(file)}；被否決的片段不能投影`
+    );
+    const entry = decision ?? reviewLedger.listsOf(ledger).candidates.find((item) => item?.id === candidateId);
+    requireCondition(
+      entry !== undefined,
+      `fragment ${candidateId} 不在 Review 裡：${layout.rel(file)}；apply 只投影帳本看過的片段`
     );
     requireCondition(
-      JSON.stringify(accepted.content) === JSON.stringify(fragment),
-      `fragment ${candidateId} 與已接受的內容不同：${layout.rel(file)}；手改片段不能繞過 Review`
+      JSON.stringify(entry.content) === JSON.stringify(fragment),
+      `fragment ${candidateId} 與帳本內容不同：${layout.rel(file)}；手改片段不能繞過 Review`
     );
   }
 }
@@ -382,31 +388,17 @@ function proposeTransactionLocked(project, document, { transactionId = null, all
 
 /**
  * Commit a transaction through Review in one lock: propose the per-entity
- * fragments, accept every proposed candidate immediately, then apply the joined
- * fragments to tracking. Immediate projection is the producer's ruling
- * (2026-12-21): a tracking candidate is accepted as soon as the chapter commits,
- * so `accepted` stays the only authority while the author can still reject or
- * edit the decision later. `applyTransaction` is the low-level writer this path
- * owns; no caller writes tracking from a raw transaction any more.
+ * fragments, then apply them to tracking. The projection merges accepted and
+ * undecided candidates and skips only rejected ones (2026-12-21 ruling), so a
+ * candidate does not have to be accepted first: reject is the veto.
+ * `applyTransaction` is the low-level writer this path owns; no caller writes
+ * tracking from a raw transaction any more.
  */
 function commitThroughReview(project, document, options = {}) {
   return withProjectWriteLock(project, () => {
     const proposed = proposeTransactionLocked(project, document, options);
-    const at = options.at ?? new Date().toISOString();
-    const accepted = [];
-    for (const target of proposed.targets) {
-      const entry = {
-        id: target.entry.id + '-acc',
-        target: target.subject,
-        accepted_at: at,
-        candidate_slug: target.entry.id,
-        content: target.entry.content,
-      };
-      const next = reviewLedger.appendReview(target.next, entry, 'accepted');
-      atomicWriteText(target.file, `${JSON.stringify(next, null, 2)}\n`);
-      accepted.push(target.entry.content);
-    }
-    const nextState = applyTransactionLocked(project, joinFragments([proposed.header, ...accepted]), { prepared: true });
+    const fragments = proposed.targets.map((target) => target.entry.content);
+    const nextState = applyTransactionLocked(project, joinFragments([proposed.header, ...fragments]), { prepared: true });
     return { ...nextState, transaction_id: proposed.id, proposed: proposed.public.proposed };
   });
 }
@@ -1537,4 +1529,4 @@ function writeViews(tracking, views) {
   }
 }
 
-module.exports = { _normalizeTransaction, applyTransaction, commitThroughReview, applyTransactionLocked, chapterRecordName, chapterWorkDir, checkProject, checkpointRecord, deltaPath, draftTransaction, emit, emitWarning, findRetiredTrackingPaths, isDir, joinFragments, requireAcceptedFragments, mergeTransaction, normalizeDelta, normalizeTransaction, padChapter, parseChapterRecord, prepareDraftSnapshots, proposeTransaction, rebuildStaleDraft, recordPrefill, recordsDir, recountRevisedChapter, renderCommitments, renderDelta, requireNoRetiredTrackingPaths, resolveViewPath, sleepMs, splitTransaction, warnEmptiedRecord, warnEmptiedSnapshots, warnSizes, withProjectWriteLock, writeViews };
+module.exports = { _normalizeTransaction, applyTransaction, commitThroughReview, applyTransactionLocked, chapterRecordName, chapterWorkDir, checkProject, checkpointRecord, deltaPath, draftTransaction, emit, emitWarning, findRetiredTrackingPaths, isDir, joinFragments, requireProjectableFragments, mergeTransaction, normalizeDelta, normalizeTransaction, padChapter, parseChapterRecord, prepareDraftSnapshots, proposeTransaction, rebuildStaleDraft, recordPrefill, recordsDir, recountRevisedChapter, renderCommitments, renderDelta, requireNoRetiredTrackingPaths, resolveViewPath, sleepMs, splitTransaction, warnEmptiedRecord, warnEmptiedSnapshots, warnSizes, withProjectWriteLock, writeViews };

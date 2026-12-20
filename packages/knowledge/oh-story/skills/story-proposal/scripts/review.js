@@ -477,7 +477,20 @@ function poolOf(ledger, options = {}) {
   for (const entry of lists.rejected) {
     if (entry !== null && typeof entry === 'object') bucket(entry.target).rejected.push(entry);
   }
-  for (const section of Object.values(targets)) section.current = section.accepted_pool.at(-1)?.content ?? null;
+  // The projection merges accepted and undecided candidates in that order, so a
+  // pending candidate is the current value until it is rejected.
+  for (const section of Object.values(targets)) {
+    if (section.candidates.length > 0) {
+      section.current = section.candidates.at(-1).content;
+      section.current_source = 'candidate';
+    } else if (section.accepted_pool.length > 0) {
+      section.current = section.accepted_pool.at(-1).content;
+      section.current_source = 'accepted';
+    } else {
+      section.current = null;
+      section.current_source = null;
+    }
+  }
   if (options.target !== undefined) {
     return { targets: targets[options.target] === undefined ? {} : { [options.target]: targets[options.target] } };
   }
@@ -490,7 +503,7 @@ function formatPool(pool) {
   const lines = [];
   for (const [target, section] of targets) {
     lines.push('## ' + target);
-    lines.push('- current: ' + (section.current === null ? '（無）' : oneLine(section.current)));
+    lines.push('- current' + (section.current_source === null ? '' : ' (' + section.current_source + ')') + ': ' + (section.current === null ? '（無）' : oneLine(section.current)));
     lines.push('- accepted: ' + (section.accepted_pool.length === 0
       ? '（無）'
       : section.accepted_pool.map((entry) => '[' + entry.id + '] ' + oneLine(entry.content)).join(' | ')));
@@ -516,9 +529,9 @@ function formatPool(pool) {
  * base document's value: that is the migration fallback until every section is
  * seeded, and it is reported in `source`.
  *
- * `includeCandidates: false` is for materialization: only accepted entries
- * project, so a pending candidate can never be written into a document as if the
- * author had accepted it. Preview callers keep the default.
+ * Accepted and undecided candidates both project; only rejected entries are
+ * skipped. A pending candidate is the working value, not a second-class preview:
+ * the author vetoes it with reject, which removes it from the next projection.
  */
 function projectDocument(ledger, options = {}) {
   const lists = listsOf(ledger);
@@ -539,11 +552,8 @@ function projectDocument(ledger, options = {}) {
   for (const entry of lists.accepted) {
     if (entry !== null && typeof entry === 'object') entries.push({ entry, outcome: 'accepted' });
   }
-  const includeCandidates = options.includeCandidates !== false;
-  if (includeCandidates) {
-    for (const entry of lists.candidates) {
-      if (entry !== null && typeof entry === 'object' && !decided.has(entry.id)) entries.push({ entry, outcome: 'candidate' });
-    }
+  for (const entry of lists.candidates) {
+    if (entry !== null && typeof entry === 'object' && !decided.has(entry.id)) entries.push({ entry, outcome: 'candidate' });
   }
   for (const { entry, outcome } of entries) {
     if (typeof entry.target !== 'string') continue;
@@ -784,8 +794,7 @@ function main(argv) {
   if (options.command === 'project') {
     try {
       const base = options.base === undefined ? undefined : readJsonFile(options.base, 'base 文件');
-      // --out materializes the document: only accepted entries may reach it.
-      const projected = projectDocument(readLedger(options), { base, includeCandidates: options.out === undefined });
+      const projected = projectDocument(readLedger(options), { base });
       const text = JSON.stringify(projected.document, null, 2) + '\n';
       if (options.out !== undefined) {
         writeAtomic(options.out, text);

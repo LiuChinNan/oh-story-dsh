@@ -236,7 +236,8 @@ describe("review fixture: real ledgers the tool itself checks, decides, projects
     assert.deepEqual(laws.current, cfg.sections.laws, "current 是最後一笔已接受值");
     const logline = targets[`${WORLD_REF}#logline`];
     assert.deepEqual(logline.candidates.map((c) => c.id), ["cand-logline-002"], "待決候選留在池裡");
-    assert.deepEqual(logline.current, cfg.sections.logline);
+    assert.deepEqual(logline.current, logline.candidates[0].content, "未決候選就是現在的值");
+    assert.equal(logline.current_source, "candidate");
     const one = runReview(["pool", "--review", WORLD_LEDGER, "--target", `${WORLD_REF}#laws`, "--json"]);
     assert.deepEqual(Object.keys(JSON.parse(one.stdout).targets), [`${WORLD_REF}#laws`], "--target 只看一個 target");
 

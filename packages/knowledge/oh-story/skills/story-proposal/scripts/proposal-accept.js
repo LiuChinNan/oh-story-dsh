@@ -116,9 +116,7 @@ function mergeDocumentThroughReview(root, resolved, item, recordId, at) {
     accepted_at: at,
     content: item.after,
   }, 'accepted');
-  // The target is materialized: a pending candidate for another section must not
-  // preview over it and be written as if accepted.
-  const projected = reviewLib.projectDocument(nextLedger, { base: document, includeCandidates: false }).document;
+  const projected = reviewLib.projectDocument(nextLedger, { base: document }).document;
   projected.schema_version = document.schema_version ?? 1;
   projected.kind = document.kind;
   projected.id = document.id;

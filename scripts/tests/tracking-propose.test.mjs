@@ -324,13 +324,13 @@ describe("tracking propose: a transaction becomes Review candidates", () => {
   }));
 });
 
-describe("tracking commit through Review: immediate projection is auto-accept", () => {
-  it("accepts every proposed fragment and writes the same tracking as a direct commit", () => withBook((book) => {
+describe("tracking commit through Review: candidates are projected, not accepted", () => {
+  it("writes no decision and produces the same tracking as a direct commit", () => withBook((book) => {
     initBook(book);
     const second = mkdtempSync(join(tmpdir(), "tracking-propose-control-"));
     try {
       initBook(second);
-      const committed = trackingCommit.commitThroughReview(book, transactionDocument(book), { at: "2026-12-21T00:00:00Z" });
+      const committed = trackingCommit.commitThroughReview(book, transactionDocument(book));
       trackingCommit.applyTransaction(second, transactionDocument(second));
 
       // 主帳前進了，而且與直接 apply 的交易逐位元組相同。
@@ -344,18 +344,12 @@ describe("tracking commit through Review: immediate projection is auto-accept", 
       }
       assert.deepEqual(trackingCommit.checkProject(book, { strict: true }).warnings ?? [], []);
 
-      // 決定已落盤：鍵是候選 slug，值是 accept，accepted 只是視圖。
+      // 投影就是候選本身：不先寫一筆 accept 決定，accepted 也沒有增加。
       for (const entity of ENTITIES) {
         const ledger = readJson(ledgerFileOf(book, entity.part, entity.name));
-        const decisions = decisionsOf(ledger);
-        const key = `1-r0-${entity.part}-${entity.name}`;
-        assert.deepEqual(Object.keys(decisions), [key]);
-        assert.equal(decisions[key].outcome, "accept");
-        assert.equal(decisions[key].target, `tracking-${entity.part}:${entity.name}`);
-        assert.equal(decisions[key].decided_at, "2026-12-21T00:00:00Z");
-        assert.equal(decisions[key].seq, 1);
-        assert.equal(listsOf(ledger).accepted.length, 1);
-        assert.equal(listsOf(ledger).accepted[0].candidate_slug, key);
+        assert.deepEqual(decisionsOf(ledger), {}, "候選直接投影，不需要先接受");
+        assert.equal(listsOf(ledger).candidates.length, 1);
+        assert.equal(listsOf(ledger).accepted.length, 0);
       }
     } finally {
       rmSync(second, { recursive: true, force: true });
@@ -364,21 +358,20 @@ describe("tracking commit through Review: immediate projection is auto-accept", 
 });
 
 describe("tracking apply: Review is the authority over the fragments", () => {
-  function settleAll(book) {
-    for (const entity of ENTITIES) {
-      const run = spawnSync(process.execPath, [
-        REVIEW_JS, "settle",
-        "--review", ledgerFileOf(book, entity.part, entity.name),
-        "--target", `tracking-${entity.part}:${entity.name}`,
-        "--decision", "accept",
-        "--json",
-      ], { encoding: "utf8" });
-      assert.equal(run.status, 0, run.stderr);
-    }
+  function settle(book, entity, decision, reason) {
+    const run = spawnSync(process.execPath, [
+      REVIEW_JS, "settle",
+      "--review", ledgerFileOf(book, entity.part, entity.name),
+      "--target", `tracking-${entity.part}:${entity.name}`,
+      "--decision", decision,
+      ...(reason === undefined ? [] : ["--reason", reason]),
+      "--json",
+    ], { encoding: "utf8" });
+    assert.equal(run.status, 0, run.stderr);
   }
 
-  function acceptedFragments(book, header) {
-    return [header, ...ENTITIES.map((entity) => listsOf(readJson(ledgerFileOf(book, entity.part, entity.name))).accepted[0].content)];
+  function candidateFragments(book, header) {
+    return [header, ...ENTITIES.map((entity) => readJson(ledgerFileOf(book, entity.part, entity.name)).candidates[0].content)];
   }
 
   function applyFragments(book, fragments) {
@@ -387,27 +380,34 @@ describe("tracking apply: Review is the authority over the fragments", () => {
     return spawnSync(process.execPath, [TRACKING_COMMIT_JS, "apply", "--project", book, "--input", input], { encoding: "utf8" });
   }
 
-  it("refuses a fragment with no accepted decision, and refuses a hand-edited snapshot", () => withBook((book) => {
+  it("projects a pending candidate without an accept decision", () => withBook((book) => {
     initBook(book);
-    const result = trackingTransaction.proposeTransaction(book, transactionDocument(book), { at: "2026-12-21T00:00:00Z" });
-    const pending = [result.header, ...ENTITIES.map((entity) => readJson(ledgerFileOf(book, entity.part, entity.name)).candidates[0].content)];
+    const result = trackingTransaction.proposeTransaction(book, transactionDocument(book));
+    const applied = applyFragments(book, candidateFragments(book, result.header));
+    assert.equal(applied.status, 0, applied.stderr);
+    assert.equal(trackingCommit.loadState(book).last_committed_chapter, 1);
+  }));
 
-    const refused = applyFragments(book, pending);
+  it("refuses a rejected candidate and writes nothing", () => withBook((book) => {
+    initBook(book);
+    const result = trackingTransaction.proposeTransaction(book, transactionDocument(book));
+    settle(book, ENTITIES[0], "reject", "不要這個角色");
+    const refused = applyFragments(book, candidateFragments(book, result.header));
     assert.equal(refused.status, 2);
-    assert.match(refused.stderr, /沒有已被接受的決定/u);
+    assert.match(refused.stderr, /已被否決/u);
     assert.equal(trackingCommit.loadState(book).last_committed_chapter, 0, "拒絕時主帳不動");
+  }));
 
-    settleAll(book);
-    const forged = acceptedFragments(book, result.header);
-    forged[1] = { ...forged[1], snapshot: { ...forged[1].snapshot, goal: "手改的目標" } };
+  it("refuses a hand-edited snapshot and writes nothing", () => withBook((book) => {
+    initBook(book);
+    const result = trackingTransaction.proposeTransaction(book, transactionDocument(book));
+    const forged = candidateFragments(book, result.header);
+    const at = forged.findIndex((fragment) => fragment.part === "faction");
+    forged[at] = { ...forged[at], snapshot: { ...forged[at].snapshot, stance: ["手改的立場"] } };
     const edited = applyFragments(book, forged);
     assert.equal(edited.status, 2);
-    assert.match(edited.stderr, /與已接受的內容不同/u);
+    assert.match(edited.stderr, /與帳本內容不同/u);
     assert.equal(trackingCommit.loadState(book).last_committed_chapter, 0, "手改片段不能繞過 Review");
-
-    const accepted = applyFragments(book, acceptedFragments(book, result.header));
-    assert.equal(accepted.status, 0, accepted.stderr);
-    assert.equal(trackingCommit.loadState(book).last_committed_chapter, 1);
   }));
 });
 

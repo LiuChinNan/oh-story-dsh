@@ -737,17 +737,20 @@ describe("review CLI: pool projects the accepted value per target", () => {
   const SECOND = { id: "coin-law-2", target: "world:w1#laws", accepted_at: "2026-12-16T02:00:00Z", content: { statement: "第二版。" } };
   const OTHER = { id: "heir-law", target: "world:w1#heirs", accepted_at: "2026-12-16T03:00:00Z", content: { statement: "繼承法。" } };
 
-  it("groups by target and current is the last accepted", () => {
+  it("groups by target and current is the last of accepted and undecided candidates", () => {
     const dir = workspace({ [LEDGER_FILE]: emptyLedger({ candidates: [CANDIDATE], decisions: decisionMap(ACCEPTED, SECOND, OTHER, REJECTED) }) });
     const result = run(dir, ["pool", "--review", LEDGER_FILE, "--json"]);
     assert.equal(result.status, 0, result.stderr);
     const pool = JSON.parse(result.stdout).targets;
     assert.deepEqual(Object.keys(pool), ["world:w1#laws", "world:w1#heirs"]);
     assert.equal(pool["world:w1#laws"].accepted_pool.length, 2);
-    assert.deepEqual(pool["world:w1#laws"].current, SECOND.content);
+    // 投影先排 accepted 再排未決候選，所以待決候選是 current，直到被否決。
+    assert.deepEqual(pool["world:w1#laws"].current, CANDIDATE.content);
+    assert.equal(pool["world:w1#laws"].current_source, "candidate");
     assert.equal(pool["world:w1#laws"].candidates.length, 1);
     assert.equal(pool["world:w1#laws"].rejected.length, 1);
     assert.deepEqual(pool["world:w1#heirs"].current, OTHER.content);
+    assert.equal(pool["world:w1#heirs"].current_source, "accepted");
   });
 
   it("a decided candidate moves from candidates to decided", () => {
@@ -811,7 +814,7 @@ describe("review CLI: project builds a document from the ledger", () => {
     assert.deepEqual(readFrom(dir, "world.json").sections.laws, LAW.content);
   });
 
-  it("--out never materializes a pending candidate", () => {
+  it("--out materializes accepted and undecided candidates, skipping only rejected", () => {
     const base = { schema_version: 1, kind: "world", id: "w1", sections: { mechanics: { text: "舊值" } } };
     const dir = workspace({
       [LEDGER_FILE]: emptyLedger({ candidates: [PENDING], decisions: decisionMap(LAW) }),
@@ -821,7 +824,7 @@ describe("review CLI: project builds a document from the ledger", () => {
     assert.equal(result.status, 0, result.stderr);
     const written = readFrom(dir, "world.json");
     assert.deepEqual(written.sections.laws, LAW.content);
-    assert.deepEqual(written.sections.mechanics, base.sections.mechanics, "未決候選不得寫進文件");
+    assert.deepEqual(written.sections.mechanics, PENDING.content, "未決候選就是現在的工作值");
   });
 });
 
