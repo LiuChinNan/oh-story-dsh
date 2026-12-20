@@ -229,6 +229,44 @@ function joinFragments(fragments) {
 
 
 /**
+ * Refuse to project fragments that Review did not accept. `apply` is the only
+ * tracking writer, so it must not trust its input: every entity fragment must
+ * match an accepted decision in that entity's ledger, keyed by
+ * `<transaction_id>-<part>-<name>`. The header is the caller's record of the
+ * shared envelope; it is checked for agreement by joinFragments, not stored.
+ */
+function requireAcceptedFragments(project, fragments) {
+  const header = fragments.find((fragment) => fragment !== null && typeof fragment === 'object' && fragment.part === 'chapter');
+  requireCondition(header !== undefined, 'the chapter fragment is required to rebuild a transaction');
+  const transactionId = header.transaction_id;
+  const layout = trackingLayout(project);
+  for (const fragment of fragments) {
+    if (fragment === null || typeof fragment !== 'object' || fragment.part === 'chapter') continue;
+    const kind = `tracking-${fragment.part}`;
+    const file = reviewLedger.reviewLedgerFile(layout, fragment.name, kind);
+    requireCondition(exists(file), `this fragment has no Review ledger：${layout.rel(file)}（先 propose 再由作者接受）`);
+    let ledger;
+    try {
+      ledger = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch {
+      throw new TrackingError(`review 帳本不是合法 JSON：${layout.rel(file)}`);
+    }
+    reviewLedger.validateAgainst('Review.Document', ledger, 'review 帳本');
+    const candidateId = `${transactionId}-${fragment.part}-${fragment.name}`;
+    const accepted = reviewLedger.listsOf(ledger).accepted.find((entry) => entry.candidate_slug === candidateId);
+    requireCondition(
+      accepted !== undefined,
+      `fragment ${candidateId} 沒有已被接受的決定：${layout.rel(file)}；apply 只投影 Review 接受過的片段`
+    );
+    requireCondition(
+      JSON.stringify(accepted.content) === JSON.stringify(fragment),
+      `fragment ${candidateId} 與已接受的內容不同：${layout.rel(file)}；手改片段不能繞過 Review`
+    );
+  }
+}
+
+
+/**
  * Propose a transaction: it becomes Review candidates instead of tracking files.
  *
  * The chapter header does NOT go into Review (the note's ruling: 提案才是交易的
@@ -1482,4 +1520,4 @@ function writeViews(tracking, views) {
   }
 }
 
-module.exports = { _normalizeTransaction, applyTransaction, commitThroughReview, applyTransactionLocked, chapterRecordName, chapterWorkDir, checkProject, checkpointRecord, deltaPath, draftTransaction, emit, emitWarning, findRetiredTrackingPaths, isDir, joinFragments, mergeTransaction, normalizeDelta, normalizeTransaction, padChapter, parseChapterRecord, prepareDraftSnapshots, proposeTransaction, rebuildStaleDraft, recordPrefill, recordsDir, recountRevisedChapter, renderCommitments, renderDelta, requireNoRetiredTrackingPaths, resolveViewPath, sleepMs, splitTransaction, warnEmptiedRecord, warnEmptiedSnapshots, warnSizes, withProjectWriteLock, writeViews };
+module.exports = { _normalizeTransaction, applyTransaction, commitThroughReview, applyTransactionLocked, chapterRecordName, chapterWorkDir, checkProject, checkpointRecord, deltaPath, draftTransaction, emit, emitWarning, findRetiredTrackingPaths, isDir, joinFragments, requireAcceptedFragments, mergeTransaction, normalizeDelta, normalizeTransaction, padChapter, parseChapterRecord, prepareDraftSnapshots, proposeTransaction, rebuildStaleDraft, recordPrefill, recordsDir, recountRevisedChapter, renderCommitments, renderDelta, requireNoRetiredTrackingPaths, resolveViewPath, sleepMs, splitTransaction, warnEmptiedRecord, warnEmptiedSnapshots, warnSizes, withProjectWriteLock, writeViews };
