@@ -230,7 +230,8 @@
       "file": "scripts/review-ledger.js",
       "consumers": [
         "story-bible",
-        "story-long-write"
+        "story-long-write",
+        "story-proposal"
       ]
     },
     {

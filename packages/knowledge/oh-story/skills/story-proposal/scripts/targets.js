@@ -107,7 +107,7 @@ const TARGETS = {
   'scene-plan': {
     numeric: true,
     // 場景計畫用自己的檔名，不借用 director 的分鏡（outline/storyboard-{NNN}.json）。
-    // `document` 保留：有它才走 mergeDocument 的段落合併，不是整份覆寫。
+    // `document` 保留：有它才走 mergeDocumentThroughReview 的段落合併，不是整份覆寫。
     path: (layout, id) => path.join(layout.root, 'outline', 'scene-plan-' + pad(Number(id), 3) + '.json'),
     document: (layout, id) => path.join(layout.root, 'outline', 'scene-plan-' + pad(Number(id), 3) + '.json'),
   },

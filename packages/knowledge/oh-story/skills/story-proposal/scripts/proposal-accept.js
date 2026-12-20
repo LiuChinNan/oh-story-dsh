@@ -10,6 +10,9 @@ const path = require('node:path');
 
 const fsSafe = require('./fs-safe.js');
 const { mintXTag } = require('./x-tag.js');
+const layoutModule = require('./layout.js');
+const reviewLib = require('./review.js');
+const reviewLedger = require('./review-ledger.js');
 const { assertSchema, documentKind } = require('./proposal-schema.js');
 const { RECORD_SCHEMA, findProposal, md5, requireBook, writeProposal } = require('./proposal-ledger.js');
 const { ProposalError, UsageError, isFile, isObject } = require('./support.js');
@@ -45,9 +48,7 @@ function keepReadableSlug(document, slug) {
 }
 
 
-/** Merge one accepted section into the kind's JSON document, creating the envelope when absent. */
-/** Nested world entries are x-tag addressed; mint a missing id from its position. */
-function ensureWorldEntryIds(document) {
+/** Nested world entries are x-tag addressed; mint a missing id from its position. */function ensureWorldEntryIds(document) {
   const sections = document.sections ?? {};
   const mint = (key, prefix, list) => {
     if (!Array.isArray(list)) return;
@@ -63,7 +64,13 @@ function ensureWorldEntryIds(document) {
   mint('world.adult_institutions.id', 'adult-institution', sections.adult_institutions);
 }
 
-function mergeDocument(resolved, item) {
+/**
+ * Apply a document item through the Review ledger: append the accepted entry,
+ * then project the document from it. The ledger is the decision record; the
+ * document is the projection. Sections not in the ledger keep the base value
+ * until they are seeded.
+ */
+function mergeDocumentThroughReview(root, resolved, item, recordId, at) {
   const file = resolved.documentPath;
   let document;
   if (isFile(file)) {
@@ -77,16 +84,49 @@ function mergeDocument(resolved, item) {
     document = { schema_version: 1, kind, id: documentId(kind, item.target.id) };
   }
   if (!isObject(document)) throw new ProposalError('文件必須是 JSON 物件：' + resolved.documentRelative);
-  if (item.section === null) {
-    throw new ProposalError('提案必須指定段落，不能只改正文：' + resolved.documentRelative);
+  if (item.section === null) throw new ProposalError('提案必須指定段落，不能只改正文：' + resolved.documentRelative);
+  if (!isObject(document.sections)) document.sections = {};
+
+  const layout = layoutModule.resolveBookLayout(root);
+  const subject = document.kind + ':' + document.id;
+  const ref = document.sections.review_id;
+  const ledgerId = typeof ref === 'string' && ref.startsWith('review:')
+    ? ref.slice('review:'.length)
+    : reviewLedger.mintLedgerId(document.kind, document.id);
+  const ledgerFile = reviewLedger.reviewLedgerFile(layout, ledgerId, document.kind);
+
+  let ledger;
+  if (isFile(ledgerFile)) {
+    try {
+      ledger = JSON.parse(fs.readFileSync(ledgerFile, 'utf8'));
+    } catch (error) {
+      throw new ProposalError('review 帳本不是合法 JSON：' + layout.rel(ledgerFile) + '（' + error.message + '）');
+    }
+  } else {
+    ledger = { schema_version: 1, kind: 'review', id: ledgerId, subject, raw_inputs: [], candidates: [], accepted: [], rejected: [] };
   }
-  {
-    if (!isObject(document.sections)) document.sections = {};
-    document.sections[item.section] = item.after;
+  if (ledger.id !== ledgerId || ledger.subject !== subject) {
+    throw new ProposalError('review 帳本與文件不符：' + layout.rel(ledgerFile)
+      + ' 應為 id「' + ledgerId + '」subject「' + subject + '」');
   }
-  if (document.kind === 'character') keepReadableSlug(document, item.target.id);
-  if (document.kind === 'world') ensureWorldEntryIds(document);
-  return JSON.stringify(document, null, 2) + '\n';
+
+  const nextLedger = reviewLib.appendReview(ledger, {
+    id: recordId + '-' + item.item_id,
+    target: subject + '#' + item.section,
+    accepted_at: at,
+    content: item.after,
+  }, 'accepted');
+  const projected = reviewLib.projectDocument(nextLedger, { base: document }).document;
+  projected.schema_version = document.schema_version ?? 1;
+  projected.kind = document.kind;
+  projected.id = document.id;
+  projected.sections.review_id = 'review:' + ledgerId;
+  if (projected.kind === 'character') keepReadableSlug(projected, item.target.id);
+  if (projected.kind === 'world') ensureWorldEntryIds(projected);
+
+  // Decision first: a failed document write leaves a record that can be reprojected.
+  fsSafe.writeAtomic(ledgerFile, JSON.stringify(nextLedger, null, 2) + '\n');
+  return JSON.stringify(projected, null, 2) + '\n';
 }
 
 
@@ -143,7 +183,7 @@ function acceptProposal(book, id, options = {}) {
     if (item.op === 'delete') {
       if (exists) fs.unlinkSync(target);
     } else if (resolved.documentPath !== null) {
-      fsSafe.writeAtomic(target, mergeDocument(resolved, item));
+      fsSafe.writeAtomic(target, mergeDocumentThroughReview(root, resolved, item, record.id, at));
     } else {
       fsSafe.writeAtomic(target, normalizedContent(target, item.op, item.after, exists));
     }
@@ -163,4 +203,4 @@ function acceptProposal(book, id, options = {}) {
   return record;
 }
 
-module.exports = { normalizedContent, documentId, keepReadableSlug, mergeDocument, aggregateStatus, acceptProposal, SLUG_RE, BACKUP_DIR };
+module.exports = { normalizedContent, documentId, keepReadableSlug, mergeDocumentThroughReview, aggregateStatus, acceptProposal, SLUG_RE, BACKUP_DIR };

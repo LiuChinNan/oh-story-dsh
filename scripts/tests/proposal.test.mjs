@@ -376,6 +376,18 @@ describe("accept", () => {
     assert.equal(materializedWorld.sections.laws.length, 1);
     assert.equal(materializedWorld.sections.laws[0].statement, "一次只能用一次");
     assert.match(materializedWorld.sections.laws[0].id, /^[0-9a-f]{16}$/u);
+
+    // 接受也寫進 Review：文件是投影，帳本才是決定的紀錄。
+    const characterDoc = JSON.parse(readFileSync(join(book, "settings/characters/林晚.json"), "utf8"));
+    assert.match(characterDoc.sections.review_id, /^review:[0-9a-f]{16}$/u);
+    const characterLedger = JSON.parse(readFileSync(join(book, ".story/reviews/character/" + characterDoc.sections.review_id.slice("review:".length) + ".json"), "utf8"));
+    assert.equal(characterLedger.subject, "character:林晚");
+    assert.deepEqual(characterLedger.accepted.map((entry) => entry.target), ["character:林晚#psyche"]);
+    assert.deepEqual(characterLedger.accepted[0].content, { summary: "新設定" });
+
+    assert.match(materializedWorld.sections.review_id, /^review:[0-9a-f]{16}$/u);
+    const worldLedger = JSON.parse(readFileSync(join(book, ".story/reviews/world/" + materializedWorld.sections.review_id.slice("review:".length) + ".json"), "utf8"));
+    assert.deepEqual(worldLedger.accepted.map((entry) => entry.target), ["world:" + materializedWorld.id + "#laws"]);
     assert.equal(proposals.showProposal(book, record.id).location, "accepted");
     assert.ok(existsSync(join(book, ".story/work/proposal-backup")));
   }));

@@ -24,7 +24,7 @@ describe("proposal accept", () => {
   });
 
   it("exports the accept path", () => {
-    for (const name of ["acceptProposal", "mergeDocument", "keepReadableSlug", "normalizedContent"]) {
+    for (const name of ["acceptProposal", "mergeDocumentThroughReview", "keepReadableSlug", "normalizedContent"]) {
       assert.equal(typeof accept[name], "function", name);
     }
   });
