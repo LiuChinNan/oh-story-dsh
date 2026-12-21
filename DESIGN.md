@@ -44,7 +44,7 @@ Oh Story 以 DSH 内置工作台的形式出现，直接复用 DSH 的主题、�
 - 文稿目录按书的目录族分组（正文、大纲、设定、追踪在前；拆文、扫榜、封面、插图、对标、参考资料为辅），可收起。
 - 「工作台设置」按钮在页卡旁。它只控制页卡显隐：隐藏不删文件、不停用 Skills、不清草稿、不打断进行中的任务。当前只有一个页卡时，它的取消勾选与「显示全部」都是停用状态，至少要保留一个页卡；选择在当前浏览器按工作区记住（`workbench-settings.ts`）。
 - 收起整个工作台用顶栏 `×`；收起后留一个角落启动按钮。该选择按工作区记住，跨重新加载与重启保留（`workbench-presence.ts`）。
-- 空白会话且工作区没有创作文件时，只渲染欢迎引导：说明已有创作目录会开启工作台、新书要用支持技能的会话模式（`Standard` 或 `PTC`；`Minimal` 不加载技能），并提供「写小说」卡片。卡片优先把 `/story` 填入原生输入框；输入框已有内容时保留草稿，改走剪贴板复制，并告诉作者该输入的指令（`welcome-guide.tsx`）。引导可在当场关闭，也可在「插件 → `@oh-story/dsh`」开关，或用 `cordis.patch.yml` 的 `welcomeGuide: false` 固定。
+- 空白会话且工作区没有创作文件时，只渲染欢迎引导：说明已有创作目录会开启工作台、新书要用支持技能的会话模式（`Standard` 或 `PTC`；`Minimal` 不加载技能），并提供「写小说」卡片。卡片优先把 `/story` 填入原生输入框；输入框已有内容时保留草稿，只提示作者自行输入该指令。没有原生输入框时，才改走剪贴板复制（`welcome-guide.tsx`）。引导可在当场关闭，也可在「插件 → `@oh-story/dsh`」开关，或用 `cordis.patch.yml` 的 `welcomeGuide: false` 固定。
 
 ## 创作流程模型
 
@@ -113,7 +113,7 @@ Oh Story 以 DSH 内置工作台的形式出现，直接复用 DSH 的主题、�
 
 基于 React 18 与 React 19 的 DSH 官方 Browser 插槽实现，复用 Session Store、原生会话与既有媒体路由；不加第三方运行时依赖，不改固定上游知识资产。写入只走 DSH 的 `FileSystem` 与沙箱策略，与原生工具行为一致；媒体预览只读、扩展名白名单，本地文件用 HTTP 字节区间，非本地后端用 DSH 的受限字节 API（256 MiB 上限）。
 
-验证顺序固定：定向单测、`pnpm verify`、`pnpm test:dsh`（打包进隔离的官方 DSH Web，用 Chrome 验证）。界面事实变更要在同一次改动里补对应单测；只改文件、没有测试证据的界面说明不算完成。
+验证顺序固定：定向单测、`pnpm verify`、`pnpm test:dsh`（打包进隔离的官方 DSH Web，由 Playwright 驱动浏览器验证；默认 Chrome，Windows 走 Edge，可用 `DSH_SMOKE_BROWSER_CHANNEL` 覆写）。界面事实变更要在同一次改动里补对应单测；只改文件、没有测试证据的界面说明不算完成。
 
 ## Open questions
 
