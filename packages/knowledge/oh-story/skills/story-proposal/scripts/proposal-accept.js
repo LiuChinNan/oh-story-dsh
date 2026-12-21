@@ -10,6 +10,7 @@ const path = require('node:path');
 
 const fsSafe = require('./fs-safe.js');
 const { mintXTag } = require('./x-tag.js');
+const { beatsOfChapter, continuityOf } = require('./beat-continuity.js');
 const layoutModule = require('./layout.js');
 const reviewLib = require('./review.js');
 const reviewLedger = require('./review-ledger.js');
@@ -350,6 +351,26 @@ function acceptProposal(book, id, options = {}) {
     }
     for (const item of pending) {
       if (item.parent_item_id === beat.item_id && !chosen.includes(item)) chosen.push(item);
+    }
+  }
+  // 大綱提供每一拍的狀態意圖；AI 不能改它，只能在衝突時由作者裁決。
+  const beatItems = chosen.filter(isBeatParent);
+  if (beatItems.length > 0) {
+    const beats = beatsOfChapter(book, Number(beatItems[0].target.id));
+    if (beats !== null) {
+      const acceptedIds = new Set([
+        ...record.items.filter((item) => item.item_status === 'accepted' && isBeatParent(item)).map((item) => item.section.slice(1)),
+        ...beatItems.map((item) => item.section.slice(1)),
+      ]);
+      const continuity = continuityOf(beats, acceptedIds);
+      if (!continuity.ok) {
+        const lines = continuity.conflicts.map((entry) => entry.beat + ' 的 ' + entry.kind + '（' + entry.path + '）：' + entry.reason);
+        const override = typeof options.override === 'string' ? options.override.trim() : '';
+        if (!override) {
+          throw new ProposalError('拍的狀態接不上，請補拍或給 --override <理由> 由作者裁決：\n' + lines.join('\n'));
+        }
+        for (const item of beatItems) item.override = { reason: override, at: new Date().toISOString() };
+      }
     }
   }
   // 沒被接受的拍連同它的所有段落一起被否決，用的是同一個理由。

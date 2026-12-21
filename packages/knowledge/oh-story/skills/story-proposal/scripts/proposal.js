@@ -163,7 +163,7 @@ const USAGE = [
   '  node proposal.js create  --book <dir> --input <提案.json>',
   '  node proposal.js list    --book <dir> [--node <node>] [--target <kind:id>] [--status <status>] [--json]',
   '  node proposal.js show    --book <dir> --id <id> [--json]',
-  '  node proposal.js accept  --book <dir> --id <id> [--all | --items i1,i2 --reason <text>]',
+  '  node proposal.js accept  --book <dir> --id <id> [--all | --items i1,i2 --reason <text>] [--override <text>]',
   '  node proposal.js adopt   --book <dir> --id <id> --input <追蹤交易.json> [--patch <file>] [--deviation <text>] [--items i1]',
   '  node proposal.js reject  --book <dir> --id <id> --reason <text>',
   '  node proposal.js context --book <dir> [--node <node>] [--target <kind:id>] [--limit N]',
@@ -224,6 +224,7 @@ function main(argv) {
         all: options.values.all === true,
         items,
         reason: options.values.reason,
+        override: options.values.override,
       });
       if (options.json) jsonLine({ schema: PROPOSAL_SCHEMA, proposal: record });
       else process.stdout.write('已決定：' + record.id + '（' + record.proposal_status + '）\n');

@@ -46,6 +46,8 @@ AI 的草稿一律先進提案，不直接覆寫書稿。作者決定接受或�
 
 正文的裁決單位是拍：`b<beat>` 是父 item，`p<N>` 是它的段落子項（`parent_item_id` 指向拍）。作者只對拍表態；接受一個拍會帶入它所有待決段落，否決一個拍會連同段落一起否決。拍本身不寫檔，正文由段落承擔。
 
+拍的狀態由大綱的 `declared` intents 提供，AI 不能改它。接受時會檢查接受集合的依賴：目前 `knowledge-reveal` 要求同一路徑已由更早接受的 `knowledge-create` 或 `state-set` 建立。接不上時工具拒絕並列出斷點；作者可用 `--override <理由>` 裁決，理由會記在該拍的 `override`。
+
 其他節點（開書、設定、卷綱、卷末體檢、反推設定、下一卷、收尾）見 [references/target-registry.md](references/target-registry.md)。
 
 ## 工作流程
