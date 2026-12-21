@@ -14,11 +14,13 @@
       "character:吴伟"
     ],
     "fact": "吴伟为流量和广告利益造谣江晨消费老兵，舆论短暂恶化",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 14,
-      "belief": "读者知道吴伟主动造谣，江晨当时仍专注做歌且不知情"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E008",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "读者知道吴伟主动造谣，江晨当时仍专注做歌且不知情",
     "updated_at": {
       "chapter": 20
     }

@@ -703,7 +703,7 @@ describe("tracking views", () => {
         at: { chapter: 2, story_time: "第二天" },
         participants: ["character:林晚"],
         fact: "密信被燒",
-        reader: { reveal_status: "hidden", reveal_chapter: null, belief: "讀者不知" },
+        reader_note: "讀者不知",
         updated_at: { chapter: 2 },
       },
     }, null, 2) + "\n");
@@ -739,7 +739,7 @@ describe("tracking views", () => {
     }) + "\n");
     write(book, "tracking/world/main.json", JSON.stringify({
       schema_version: 1, kind: "tracking-world", id: "main", origin: "tracking-commit",
-      sections: { facts: [{ id: "W1", statement: "魔法存在", reveal_status: "已揭示" }] },
+      sections: { facts: [{ id: "W1", fact_id: "fact:F001", statement: "魔法存在" }] },
     }) + "\n");
 
     const byTarget = Object.fromEntries(proposals.trackingViews(book).map((entry) => [proposals.formatTarget(entry.target), entry]));

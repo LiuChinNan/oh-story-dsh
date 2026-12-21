@@ -14,11 +14,7 @@
       "character:白山実咲"
     ],
     "fact": "河堤生日，火流星群出現，他半開玩笑許願",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者知道願望內容"
-    },
+    "reader_note": "讀者知道願望內容",
     "updated_at": {
       "chapter": 1
     }

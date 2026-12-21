@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E025",
+  "sections": {
+    "fact_id": "E025",
+    "statement": "那把小鑰匙轉開寄物箱；箱裡是她離家前寫的『最小必要』清單，第三頁只有三行；鎖是她鎖的，鑰匙是她自己藏的，理由她保留沒說",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 13,
+      "method": null
+    }
+  }
+}

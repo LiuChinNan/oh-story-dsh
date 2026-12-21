@@ -16,11 +16,13 @@
       "character:筑波班導"
     ],
     "fact": "歌其實是保健室量測表的朗讀；実咲發現它被播過，要求收回，並在部室門口補一句說明。",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 13,
-      "belief": "讀者從第11章就知道歌曲來源，第13章角色才追平"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E025",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "讀者從第11章就知道歌曲來源，第13章角色才追平",
     "updated_at": {
       "chapter": 13
     }

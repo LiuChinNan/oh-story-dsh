@@ -9,14 +9,12 @@
       {
         "id": "wl-clock-removed",
         "statement": "學校四月拆走全部掛鐘，讓下課鐘的課表出現空缺；教務知道，選擇不補。",
-        "reveal_status": "已揭示",
-        "reveal_chapter": 13
+        "fact_id": "fact:wl-clock-removed"
       },
       {
         "id": "wl-error-ledger",
         "statement": "兩聲鐘的誤差被連夜量出並記錄：一律早八秒。",
-        "reveal_status": "部分揭示",
-        "reveal_chapter": 12
+        "fact_id": "fact:wl-error-ledger"
       }
     ],
     "institutions": [

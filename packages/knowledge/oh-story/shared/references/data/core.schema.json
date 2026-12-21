@@ -60,22 +60,6 @@
         "notes": {
           "$ref": "#/$defs/Notes",
           "description": "作者留下的備註，也是未對應內容的落腳處。"
-        },
-        "holder_ids": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Ref"
-          },
-          "uniqueItems": true,
-          "description": "知道這個事實的持有者，用 <kind>:<id> 的邏輯引用，例如 character:<id> 或 faction:<id>；與 Knowledge.Belief.holder_id 同一種寫法，不寫顯示名或檔名。"
-        },
-        "hidden_from_ids": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Ref"
-          },
-          "uniqueItems": true,
-          "description": "被隱瞞的對象，一律用 <kind>:<id> 的邏輯引用，例如 character:<id> 或 faction:<id>；與 holder_ids 同一種寫法。"
         }
       }
     },

@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "值班點名夜，蓋了退回章的稿子從器材牆第三格移進他的背包",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者知道那份稿子被退過，理由欄只有『不可再播』四個字"
-    },
+    "reader_note": "讀者知道那份稿子被退過，理由欄只有『不可再播』四個字",
     "updated_at": {
       "chapter": 9
     }

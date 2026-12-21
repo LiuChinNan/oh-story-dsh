@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E025",
+  "sections": {
+    "fact_id": "E025",
+    "statement": "退回稿被錄上帶子並在午間廣播播出；理由行的字迹由她本人唸出，退稿是她請求的",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 13,
+      "method": null
+    }
+  }
+}

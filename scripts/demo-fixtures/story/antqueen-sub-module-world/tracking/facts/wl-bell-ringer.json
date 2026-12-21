@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "wl-bell-ringer",
+  "sections": {
+    "fact_id": "wl-bell-ringer",
+    "statement": "在舊郵局多出來的那聲鐘，敲的人是霧崎千夏本人；從她轉學那天起。",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 13,
+      "method": null
+    }
+  }
+}

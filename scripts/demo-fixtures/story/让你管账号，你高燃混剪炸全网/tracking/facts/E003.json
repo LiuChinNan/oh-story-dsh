@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E003",
+  "sections": {
+    "fact_id": "E003",
+    "statement": "手机原版迅速爆火，军报决定采访江晨",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 6,
+      "method": null
+    }
+  }
+}

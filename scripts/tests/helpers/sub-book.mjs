@@ -166,10 +166,19 @@ export function assertTrackingLedger(fix) {
   assert.ok(chars[MINATSU], "新增角色條目要在帳本裡");
 
   // reveal states are mixed, and the added arc spans three kept chapters.
-  const reveal = Object.entries(events).map(([slug, e]) => [slug, e.sections.reader.reveal_status, e.sections.at.chapter]);
+  // Reader state lives on the fact; the event only records what it revealed.
+  const factReader = (slug) => {
+    const file = join(fix, "tracking", "facts", `${slug}.json`);
+    return existsSync(file) ? readJson(fix, "tracking", "facts", `${slug}.json`).sections.reader : null;
+  };
+  const reveal = Object.entries(events).map(([slug, event]) => {
+    const linked = (event.sections.reveals ?? []).some((item) => String(item.fact_id).endsWith(slug));
+    const reader = linked ? factReader(slug) : null;
+    return [slug, reader?.reveal_state ?? "hidden", event.sections.at.chapter];
+  });
   const revealed = reveal.filter(([, status]) => status === "revealed");
   assert.deepEqual(revealed.map(([slug]) => slug), ["E025"], "必須且只有一個已揭示事件");
-  assert.equal(events.E025.sections.reader.reveal_chapter, 13);
+  assert.equal(factReader("E025").reveal_chapter, 13);
   assert.equal(reveal.length - revealed.length, 18);
   for (const [slug, id, chapter] of [["E023", ADDED_EVENTS.E023, 9], ["E024", ADDED_EVENTS.E024, 11], ["E025", ADDED_EVENTS.E025, 13]]) {
     assert.equal(events[slug].id, id, `${slug} 的 id 是 mintXTag 配發的`);

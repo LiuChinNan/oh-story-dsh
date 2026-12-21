@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E011",
+  "sections": {
+    "fact_id": "E011",
+    "statement": "平台永久封禁吴伟账号，司法机关以寻衅滋事启动公诉",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 18,
+      "method": null
+    }
+  }
+}

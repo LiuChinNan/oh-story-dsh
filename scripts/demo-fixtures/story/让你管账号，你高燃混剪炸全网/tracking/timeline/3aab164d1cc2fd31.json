@@ -13,11 +13,13 @@
       "character:钟嘉嘉"
     ],
     "fact": "钟嘉嘉的爷爷是退休高级军官，并决定帮助扩大江晨视频的影响",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 8,
-      "belief": "读者已看到钟嘉嘉向爷爷展示视频，爷爷认可江晨并答应帮忙宣传"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E004",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "读者已看到钟嘉嘉向爷爷展示视频，爷爷认可江晨并答应帮忙宣传",
     "updated_at": {
       "chapter": 20
     }

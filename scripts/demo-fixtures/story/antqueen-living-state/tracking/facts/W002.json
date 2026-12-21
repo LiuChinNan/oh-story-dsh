@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "W002",
+  "sections": {
+    "fact_id": "W002",
+    "statement": "地下有舊禮堂",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 1,
+      "method": null
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E001",
+  "sections": {
+    "fact_id": "E001",
+    "statement": "兩人找到封閉的舊禮堂",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 1,
+      "method": null
+    }
+  }
+}

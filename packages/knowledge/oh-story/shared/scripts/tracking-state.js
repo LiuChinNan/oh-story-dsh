@@ -10,7 +10,7 @@ const path = require('node:path');
 
 const { requireCondition, readJson, jsonPayload, md5Hex, exists, trackingLayout, trackingRoot, charactersDir, statePath } = require('./tracking-io.js');
 const { asMapping, normalizeState } = require('./tracking-model.js');
-const { FORESHADOW_STATUSES, FORESHADOW_IMPORTANCE, REVEAL_STATUSES, SNAPSHOT_TEXT_FIELDS, SNAPSHOT_LIST_FIELDS, PROMISE_STATUS_BACK, REVEAL_STATUS_BACK, TrackingError } = require('./tracking-commit-utils.js');
+const { FORESHADOW_STATUSES, FORESHADOW_IMPORTANCE, REVEAL_STATUSES, SNAPSHOT_TEXT_FIELDS, SNAPSHOT_LIST_FIELDS, PROMISE_STATUS_BACK, TrackingError } = require('./tracking-commit-utils.js');
 
 
 /**
@@ -49,6 +49,60 @@ function entryManifest(views) {
 function entryNames(dir) {
   if (!exists(dir)) return [];
   return fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
+}
+
+
+/**
+ * Reader state per fact id. tracking-fact owns it; a timeline row only
+ * projects it. Facts are not part of the checkpoint manifest, so a broken
+ * file is skipped rather than failing the whole book.
+ */
+function loadFactReaders(tracking) {
+  const readers = new Map();
+  for (const name of entryNames(path.join(tracking, 'facts'))) {
+    let document;
+    try {
+      document = JSON.parse(fs.readFileSync(path.join(tracking, 'facts', name), 'utf8'));
+    } catch {
+      continue;
+    }
+    const sections = document?.sections ?? {};
+    const factId = typeof sections.fact_id === 'string' && sections.fact_id !== ''
+      ? sections.fact_id
+      : document?.id;
+    if (typeof factId !== 'string' || factId === '') continue;
+    readers.set(factId, sections.reader ?? null);
+  }
+  return readers;
+}
+
+
+/** Strip the kind prefix from a logical reference such as fact:E001. */
+function refId(value) {
+  const text = String(value ?? '');
+  const at = text.indexOf(':');
+  return at === -1 ? text : text.slice(at + 1);
+}
+
+
+/**
+ * One reader summary per event for the author views. The per-fact state stays
+ * in tracking-fact; this only answers "what does the reader know about the
+ * facts this event touched".
+ */
+function summarizeReveals(reveals) {
+  const scoped = reveals.filter((item) => item.audience === 'reader');
+  const pool = scoped.length > 0 ? scoped : reveals;
+  const known = pool.filter((item) => Number.isInteger(item.reveal_chapter));
+  const revealed = known.filter((item) => item.reveal_state === 'revealed');
+  if (revealed.length > 0) {
+    return { status: '已揭示', chapter: Math.max(...revealed.map((item) => item.reveal_chapter)) };
+  }
+  const partial = known.filter((item) => item.reveal_state === 'partial');
+  if (partial.length > 0) {
+    return { status: '部分揭示', chapter: Math.min(...partial.map((item) => item.reveal_chapter)) };
+  }
+  return { status: '未揭示', chapter: null };
 }
 
 
@@ -145,6 +199,7 @@ function overlayEntryFiles(project, document, { allowLegacy = false } = {}) {
 
   const timelineDir = path.join(tracking, 'timeline');
   const timeline = asMapping(document.timeline ?? {}, 'tracking state.timeline');
+  const factReaders = loadFactReaders(tracking);
   const seenTimelineIds = new Set();
   for (const name of entryNames(timelineDir)) {
     const entry = trusted(timelineDir, name, 'timeline/' + name);
@@ -162,13 +217,27 @@ function overlayEntryFiles(project, document, { allowLegacy = false } = {}) {
       throw new TrackingError(`timeline entry ${name} 的 slug 重複：${identifier}`);
     }
     seenTimelineIds.add(identifier);
+    const reveals = (Array.isArray(sections.reveals) ? sections.reveals : []).map((item) => {
+      const factId = refId(item.fact_id);
+      const reader = factReaders.get(factId) ?? null;
+      return {
+        fact_id: factId,
+        ...(item.audience ? { audience: item.audience } : {}),
+        ...(item.holder_id ? { holder_id: item.holder_id } : {}),
+        ...(item.method ? { method: item.method } : {}),
+        reveal_state: reader?.reveal_state ?? null,
+        reveal_chapter: Number.isInteger(reader?.reveal_chapter) ? reader.reveal_chapter : null,
+      };
+    });
+    const summary = summarizeReveals(reveals);
     timeline[identifier] = {
       id: identifier,
       story_time: sections.at?.story_time ?? '',
       objective_fact: sections.fact ?? '',
-      reader_belief: sections.reader?.belief ?? '',
-      reveal_status: REVEAL_STATUS_BACK[sections.reader?.reveal_status] ?? '未揭示',
-      reveal_chapter: sections.reader?.reveal_chapter ?? null,
+      reader_belief: sections.reader_note ?? '',
+      reveals,
+      reveal_status: summary.status,
+      reveal_chapter: summary.chapter,
       characters: (sections.participants ?? []).map((ref) => String(ref).slice(String(ref).indexOf(':') + 1)),
       first_recorded_at_chapter: sections.at?.chapter,
       updated_at_chapter: sections.updated_at?.chapter ?? sections.at?.chapter,

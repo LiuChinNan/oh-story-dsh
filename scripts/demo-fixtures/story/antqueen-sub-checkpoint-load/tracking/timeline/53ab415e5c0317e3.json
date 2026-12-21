@@ -16,11 +16,13 @@
       "character:筑波班導"
     ],
     "fact": "第三十七頁是筑波撕的——她是那年接部的三年級、移交單簽名人；複寫本空白頁照寫缺頁原因與她的名字",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 13,
-      "belief": "讀者從第13章知道撕頁的是誰；那個名字為什麼不能留在名冊裡，保留"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E025",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "讀者從第13章知道撕頁的是誰；那個名字為什麼不能留在名冊裡，保留",
     "updated_at": {
       "chapter": 13
     }

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E025",
+  "sections": {
+    "fact_id": "E025",
+    "statement": "她交出自己的卡作來源：無名卡上那行數字是她自己的身體；複測逐行對齊，班導簽更正，卡改回她自己的名字",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 13,
+      "method": null
+    }
+  }
+}

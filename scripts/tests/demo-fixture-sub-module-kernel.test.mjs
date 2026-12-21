@@ -220,7 +220,7 @@ describe("kernel fixture: every identity, date and reference is a kernel primiti
 
   it("grammar-checks and resolves every logical reference", () => {
     const { refs: found, ids } = survey(FIXTURE);
-    assert.equal(found.length, 44, "44 條邏輯參照：39 character、2 review、1 faction、1 world、1 plot-event");
+    assert.equal(found.length, 45, "45 條邏輯參照：39 character、2 review、1 faction、1 world、1 plot-event、1 fact");
     const kinds = {};
     for (const { value } of found) {
       const kind = value.split(":")[0];
@@ -231,7 +231,7 @@ describe("kernel fixture: every identity, date and reference is a kernel primiti
         assert.deepEqual(validateIn(core, kernel("Ref"), value), [], value);
       }
     }
-    assert.deepEqual(kinds, { character: 39, review: 2, faction: 1, world: 1, "plot-event": 1 });
+    assert.deepEqual(kinds, { character: 39, review: 2, faction: 1, world: 1, "plot-event": 1, fact: 1 });
     for (const { value } of found) {
       const [, target] = [value.split(":")[0], value.slice(value.indexOf(":") + 1)];
       if (!XTAG.test(target)) continue; // 名字索引（participants）與卷内 event 槽位另查
@@ -288,7 +288,7 @@ describe("kernel fixture: every identity, date and reference is a kernel primiti
   it("counts the identity surface so a future trim fails", () => {
     const { ids, refs: found, inline } = survey(FIXTURE);
     assert.equal(ids.size, 56, "本書 x-tag 全集");
-    assert.equal(found.length, 44);
+    assert.equal(found.length, 45);
     assert.equal(inline.length, 2);
     assert.equal(jsonDocs(FIXTURE, "tracking/characters").length, 7);
     assert.equal(jsonDocs(FIXTURE, "tracking/timeline").length, 19);

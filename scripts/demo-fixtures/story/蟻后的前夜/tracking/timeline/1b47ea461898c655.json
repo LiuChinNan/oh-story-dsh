@@ -13,11 +13,7 @@
       "character:淺倉悠真"
     ],
     "fact": "他在便利商店買了最小的蛋糕與蠟燭，店內一切如常",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者看到他一個人買了生日蛋糕與蠟燭"
-    },
+    "reader_note": "讀者看到他一個人買了生日蛋糕與蠟燭",
     "updated_at": {
       "chapter": 2
     }

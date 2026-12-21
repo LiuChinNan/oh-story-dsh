@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "複測不合的單子貼出：無名卡的數字與名冊上任何一張卡都不符，請提供者本週到保健室說明；她在便利商店說『不是我的』",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者知道她說了謊，不知道她在保護哪一個欄位"
-    },
+    "reader_note": "讀者知道她說了謊，不知道她在保護哪一個欄位",
     "updated_at": {
       "chapter": 11
     }

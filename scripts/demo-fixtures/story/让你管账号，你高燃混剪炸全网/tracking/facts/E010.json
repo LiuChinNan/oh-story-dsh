@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E010",
+  "sections": {
+    "fact_id": "E010",
+    "statement": "《如愿》完成舆论反转并登上热搜，官方媒体陆续转发",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 17,
+      "method": null
+    }
+  }
+}

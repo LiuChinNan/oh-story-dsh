@@ -14,11 +14,7 @@
       "character:钟嘉嘉"
     ],
     "fact": "军方培养江晨另有尚未公开的后续安排",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "读者只知道钟嘉嘉说江晨只猜对了一半，不知道具体安排"
-    },
+    "reader_note": "读者只知道钟嘉嘉说江晨只猜对了一半，不知道具体安排",
     "updated_at": {
       "chapter": 20
     }

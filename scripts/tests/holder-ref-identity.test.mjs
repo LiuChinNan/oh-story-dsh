@@ -15,8 +15,9 @@ function load(dir, name) {
 }
 
 const CORE = load(SHARED, "core.schema.json");
+const KNOWLEDGE = load(SHARED, "knowledge.schema.json");
 const REPORT = load(WRITE, "knowledge-report.schema.json");
-const REFS = { "oh-story/core/v1": CORE };
+const REFS = { "oh-story/core/v1": CORE, "oh-story/knowledge/v1": KNOWLEDGE };
 
 function check(defs, name, value) {
   const schema = { $defs: defs, $ref: `#/$defs/${name}` };
@@ -24,17 +25,15 @@ function check(defs, name, value) {
 }
 
 describe("holder references use one Ref form", () => {
-  it("accepts character and faction refs in Fact holder lists", () => {
-    assert.deepEqual(check(CORE.$defs, "Fact", {
-      holder_ids: ["character:aya", "faction:mirror-house"],
-      hidden_from_ids: ["character:aya"],
-    }), []);
+  it("accepts character and faction refs in a belief holder", () => {
+    assert.deepEqual(check(KNOWLEDGE.$defs, "Knowledge.BeliefCore", { holder_id: "character:aya" }), []);
+    assert.deepEqual(check(KNOWLEDGE.$defs, "Knowledge.BeliefCore", { holder_id: "faction:mirror-house" }), []);
   });
 
-  it("rejects a bare x-tag in Fact holder lists", () => {
-    const errors = check(CORE.$defs, "Fact", { holder_ids: ["0123456789abcdef"] });
+  it("rejects a bare x-tag in a belief holder", () => {
+    const errors = check(KNOWLEDGE.$defs, "Knowledge.BeliefCore", { holder_id: "0123456789abcdef" });
     assert.equal(errors.length, 1);
-    assert.match(errors[0], /holder_ids/);
+    assert.match(errors[0], /holder_id/);
   });
 });
 

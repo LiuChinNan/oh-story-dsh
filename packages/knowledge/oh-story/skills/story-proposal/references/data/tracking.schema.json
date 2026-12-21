@@ -70,11 +70,55 @@
         },
         "objective_fact": {
           "type": "string",
-          "description": "不受角色認知影響的客觀事實，與 reader_belief 成對。"
+          "description": "不受角色認知影響的客觀事實。"
         },
         "reader_belief": {
           "type": "string",
-          "description": "讀者截至目前的認知，可以是不完整或錯誤的。"
+          "description": "讀者註記：作者對讀者此刻認知的一句說明，不是狀態；讀者狀態存在 tracking-fact 的 reader。"
+        },
+        "reveals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fact_id"
+            ],
+            "properties": {
+              "fact_id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "被揭露的事實 id。"
+              },
+              "audience": {
+                "type": "string",
+                "description": "這次揭露給誰：reader、characters 或 public。"
+              },
+              "holder_id": {
+                "type": "string",
+                "description": "這次揭露改變哪個持有者的 belief。"
+              },
+              "method": {
+                "type": "string",
+                "description": "揭露的方式。"
+              },
+              "reveal_state": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "投影自事實的 reader.reveal_state；事實不存在時為 null。"
+              },
+              "reveal_chapter": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "投影自事實的 reader.reveal_chapter。"
+              }
+            }
+          },
+          "description": "這個事件揭露了哪些事實、給誰；狀態由事實投影，不在事件重存。"
         },
         "reveal_status": {
           "enum": [
@@ -82,7 +126,7 @@
             "部分揭示",
             "已揭示"
           ],
-          "description": "揭露到什麼程度：未揭示、部分揭示或已揭示。"
+          "description": "投影：這個事件所揭露事實的最強狀態。"
         },
         "reveal_chapter": {
           "type": [
@@ -90,7 +134,7 @@
             "null"
           ],
           "minimum": 1,
-          "description": "讀者或角色真正看到這件事的章號。"
+          "description": "投影：最強揭露狀態對應的章號；未揭示時為 null。"
         },
         "characters": {
           "type": "array",

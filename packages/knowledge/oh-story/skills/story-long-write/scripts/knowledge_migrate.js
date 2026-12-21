@@ -59,6 +59,17 @@ function refHolder(id) {
   return /^(character|faction|audience):/.test(text) ? text : `character:${text}`;
 }
 
+/** Strip the kind prefix from a logical reference such as fact:E001. */
+function refId(value) {
+  const text = String(value ?? '');
+  const at = text.indexOf(':');
+  return at === -1 ? text : text.slice(at + 1);
+}
+
+/** Retired reader vocabularies, mapped onto Knowledge.BeliefState. */
+const MIGRATION_MAP = require('../references/data/migration-map.json');
+const REVEAL_STATE = MIGRATION_MAP.values?.reveal_status ?? {};
+
 function migrate(book, { apply = false } = {}) {
   const layout = layoutLib.resolveBookLayout(book);
   const tracking = layout.dirs.tracking;
@@ -179,6 +190,61 @@ function migrate(book, { apply = false } = {}) {
       writeJson(doc.file, doc.value);
       created.removed.push({ at: `characters/${doc.name}`, fields: ['holding_knowledge'] });
       changedEntries.push(`characters/${doc.name}`);
+    }
+  }
+
+  // Retired World.Fact reveal fields: reader state belongs to tracking-fact.
+  for (const doc of readDir(layout.dir('tracking.world'))) {
+    if (doc.error) { created.errors.push({ at: `world/${doc.name}`, reason: doc.error }); continue; }
+    const items = Array.isArray(doc.value?.sections?.facts) ? doc.value.sections.facts : [];
+    let changed = false;
+    for (const item of items) {
+      if (!isObject(item) || item.reveal_status === undefined) continue;
+      const factId = ensureFact(typeof item.fact_id === 'string' ? refId(item.fact_id) : null, item.statement);
+      const fact = facts.get(factId);
+      fact.sections.reader = {
+        reveal_state: REVEAL_STATE[item.reveal_status] ?? 'hidden',
+        reveal_chapter: Number.isInteger(item.reveal_chapter) ? item.reveal_chapter : null,
+        method: fact.sections.reader?.method ?? null,
+      };
+      if (apply) writeJson(path.join(tracking, 'facts', `${factId}.json`), fact);
+      item.fact_id = `fact:${factId}`;
+      delete item.reveal_status;
+      delete item.reveal_chapter;
+      changed = true;
+    }
+    if (apply && changed) {
+      writeJson(doc.file, doc.value);
+      created.removed.push({ at: `world/${doc.name}`, fields: ['reveal_status', 'reveal_chapter'] });
+      changedEntries.push(`world/${doc.name}`);
+    }
+  }
+
+  // Retired tracking-event reader: the event records what it revealed, and the
+  // fact keeps the state.
+  for (const doc of readDir(layout.dir('tracking.timeline'))) {
+    if (doc.error) { created.errors.push({ at: `timeline/${doc.name}`, reason: doc.error }); continue; }
+    const sections = doc.value?.sections;
+    if (!isObject(sections) || !isObject(sections.reader)) continue;
+    const reader = sections.reader;
+    if (typeof reader.belief === 'string' && reader.belief.trim()) sections.reader_note = reader.belief.trim();
+    if (reader.reveal_status !== undefined && reader.reveal_status !== 'hidden') {
+      const eventId = typeof doc.value.slug === 'string' && doc.value.slug !== '' ? doc.value.slug : doc.value.id;
+      const factId = ensureFact(eventId, sections.fact);
+      const fact = facts.get(factId);
+      fact.sections.reader = {
+        reveal_state: REVEAL_STATE[reader.reveal_status] ?? 'hidden',
+        reveal_chapter: Number.isInteger(reader.reveal_chapter) ? reader.reveal_chapter : null,
+        method: fact.sections.reader?.method ?? null,
+      };
+      if (apply) writeJson(path.join(tracking, 'facts', `${factId}.json`), fact);
+      sections.reveals = [{ fact_id: `fact:${factId}`, audience: 'reader' }];
+    }
+    delete sections.reader;
+    if (apply) {
+      writeJson(doc.file, doc.value);
+      created.removed.push({ at: `timeline/${doc.name}`, fields: ['reader'] });
+      changedEntries.push(`timeline/${doc.name}`);
     }
   }
 

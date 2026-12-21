@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "借閱簿出現第二行：同書名同架位、借閱人欄仍空白、筆跡與第一行不同；櫃檯與值班台各留複寫單，買收回章與印台",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者知道兩行筆跡不同且都不是在場者的手，不知道寫行的人是谁"
-    },
+    "reader_note": "讀者知道兩行筆跡不同且都不是在場者的手，不知道寫行的人是谁",
     "updated_at": {
       "chapter": 11
     }

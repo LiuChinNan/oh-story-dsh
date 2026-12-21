@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E025",
+  "sections": {
+    "fact_id": "E025",
+    "statement": "歌其實是保健室量測表的朗讀；実咲發現它被播過，要求收回，並在部室門口補一句說明。",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 13,
+      "method": null
+    }
+  }
+}

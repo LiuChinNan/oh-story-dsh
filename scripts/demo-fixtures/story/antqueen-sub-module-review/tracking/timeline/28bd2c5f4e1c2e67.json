@@ -14,11 +14,7 @@
       "character:筑波班導"
     ],
     "fact": "筑波在樓下靠在他身上，用手替他做完",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者知道師生界線被踩過一次"
-    },
+    "reader_note": "讀者知道師生界線被踩過一次",
     "updated_at": {
       "chapter": 9
     }

@@ -14,11 +14,13 @@
       "character:霧崎千夏"
     ],
     "fact": "她在舊郵局倉庫交還手鈴並敲最後一聲；承認多出的鐘從四月十二起由她敲，空缺是她通報的",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 13,
-      "belief": "讀者確認鐘聲傳說的答案是她的四個月，不是超自然"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E025",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "讀者確認鐘聲傳說的答案是她的四個月，不是超自然",
     "updated_at": {
       "chapter": 13
     }

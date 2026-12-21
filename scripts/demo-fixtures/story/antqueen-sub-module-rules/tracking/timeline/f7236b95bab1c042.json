@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "點名與資格逐條核對全部通過；裁判發現規則手冊中段有一條被從內頁貼起的條款，條號只露出「第十四」，來源欄空",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者看見貼住的條款與空白的來源欄，不知道條號與是谁貼的"
-    },
+    "reader_note": "讀者看見貼住的條款與空白的來源欄，不知道條號與是谁貼的",
     "updated_at": {
       "chapter": 9
     }

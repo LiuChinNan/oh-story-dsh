@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "手形卡的紙與教師室舊廣播稿影本同源；來源經三條路接齊——他目擊、江戸聽來的、教師室存著的影本",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者從第11章知道三條知識來路同出一盒，還不知道教她的人是誰"
-    },
+    "reader_note": "讀者從第11章知道三條知識來路同出一盒，還不知道教她的人是誰",
     "updated_at": {
       "chapter": 11
     }

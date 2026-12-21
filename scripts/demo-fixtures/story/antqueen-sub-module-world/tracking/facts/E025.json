@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E025",
+  "sections": {
+    "fact_id": "E025",
+    "statement": "她在舊郵局倉庫交還手鈴並敲最後一聲；承認多出的鐘從四月十二起由她敲，空缺是她通報的",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 13,
+      "method": null
+    }
+  }
+}

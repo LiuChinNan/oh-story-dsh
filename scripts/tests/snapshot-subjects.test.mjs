@@ -82,7 +82,7 @@ function world() {  return {
     id: "main",
     origin: "tracking-commit",
     sections: {
-      facts: [{ id: "W1", statement: "魔法存在", reveal_status: "已揭示", reveal_chapter: 2 }],
+      facts: [{ id: "W1", fact_id: "fact:F001", statement: "魔法存在" }],
       institutions: ["王立學院"],
       header: { title: "世界｜目前狀態", state_revision: 7, through_chapter: 12 },
     },

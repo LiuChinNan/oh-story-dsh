@@ -28,7 +28,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const { loadState } = require('./tracking_commit.js');
-const { REVEAL_STATUSES } = require('./tracking-commit-utils.js');
+const { REVEAL_STATUSES, REVEAL_STATUS } = require('./tracking-commit-utils.js');
+const { trackingRoot } = require('./tracking-io.js');
 const { syncViews } = require('./tracking-views.js');
 
 class ImportError extends Error {}
@@ -134,6 +135,7 @@ function toTimelineRow(entry, id, label, throughChapter) {
     story_time: text(entry.story_time, `${label}.story_time`),
     objective_fact: text(entry.objective_fact, `${label}.objective_fact`),
     reader_belief: text(entry.reader_belief, `${label}.reader_belief`),
+    reveals: revealStatus === '未揭示' ? [] : [{ fact_id: `fact:${id}`, audience: 'reader' }],
     reveal_status: revealStatus,
     reveal_chapter: revealChapter,
     characters,
@@ -214,10 +216,12 @@ function applyImport(book, plan, { apply = false, purge = false, dropUnmapped = 
 
   const timeline = Object.fromEntries(plan.rows.map((row) => [row.id, row.row]));
   const staged = [];
+  const createdFacts = [];
   const rollback = () => {
     for (const item of staged.reverse()) {
       if (fs.existsSync(item.target)) fs.renameSync(item.target, item.file);
     }
+    for (const file of createdFacts) if (fs.existsSync(file)) fs.unlinkSync(file);
   };
   try {
     for (const file of plan.files) {
@@ -225,6 +229,30 @@ function applyImport(book, plan, { apply = false, purge = false, dropUnmapped = 
       if (fs.existsSync(target)) throw new ImportError('暫存檔已存在：' + target);
       fs.renameSync(file, target);
       staged.push({ file, target });
+    }
+    // A legacy reader reveal is state, and state belongs to a tracking-fact.
+    const factsDir = path.join(trackingRoot(book), 'facts');
+    for (const { id, row } of plan.rows) {
+      if (row.reveal_status === '未揭示') continue;
+      const file = path.join(factsDir, `${id}.json`);
+      if (fs.existsSync(file)) continue;
+      fs.mkdirSync(factsDir, { recursive: true });
+      fs.writeFileSync(file, JSON.stringify({
+        schema_version: 1,
+        kind: 'tracking-fact',
+        id,
+        sections: {
+          fact_id: id,
+          statement: row.objective_fact,
+          truth: 'unknown',
+          reader: {
+            reveal_state: REVEAL_STATUS[row.reveal_status] ?? 'hidden',
+            reveal_chapter: row.reveal_chapter,
+            method: null,
+          },
+        },
+      }, null, 2) + '\n', 'utf8');
+      createdFacts.push(file);
     }
     syncViews(book, { apply: true, timeline });
   } catch (error) {

@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "站前商店收購箱出現同型舊鎖；店主說『鎖在箱上，鑰匙在人身上』；她承認鎖是她離家前鎖的，被問鑰匙時說『我沒說我沒藏』",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者知道鑰匙是她藏的，不知道她為什麼鎖上箱子"
-    },
+    "reader_note": "讀者知道鑰匙是她藏的，不知道她為什麼鎖上箱子",
     "updated_at": {
       "chapter": 11
     }

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E004",
+  "sections": {
+    "fact_id": "E004",
+    "statement": "钟嘉嘉的爷爷是退休高级军官，并决定帮助扩大江晨视频的影响",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 8,
+      "method": null
+    }
+  }
+}

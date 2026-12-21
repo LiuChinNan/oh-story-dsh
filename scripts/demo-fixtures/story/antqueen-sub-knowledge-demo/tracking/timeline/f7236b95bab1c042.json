@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "收卡點名下，掃描表第七題出現重疊記號；對應的答案卡未交，留在第三排桌箱",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者知道那行記號不是卡主人畫的"
-    },
+    "reader_note": "讀者知道那行記號不是卡主人畫的",
     "updated_at": {
       "chapter": 9
     }

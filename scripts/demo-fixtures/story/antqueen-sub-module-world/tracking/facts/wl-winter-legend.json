@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "wl-winter-legend",
+  "sections": {
+    "fact_id": "wl-winter-legend",
+    "statement": "冬至夜舊郵局會多出一聲鐘。",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

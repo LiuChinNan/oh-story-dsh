@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readdirSync, rmSync, writeFileSync, cpSync, mkdtempSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
@@ -57,8 +58,8 @@ describe("knowledge-typed fixture: derived typed layer over a small complete boo
       const ev = readJson(FIXTURE, "tracking", slugToPath.get(fact.id));
       assert.equal(fact.sections.statement, ev.sections.fact, "陳述逐字來自事件");
       assert.deepEqual(fact.sections.established_at, ev.sections.at);
-      assert.equal(fact.sections.reader.reveal_state, ev.sections.reader.reveal_status);
-      assert.equal(fact.sections.reader.reveal_chapter, ev.sections.reader.reveal_chapter);
+      assert.equal(fact.sections.reader.reveal_state, ev.sections.reveals?.some((item) => String(item.fact_id).endsWith(fact.id)) ? "revealed" : "hidden", "讀者狀態只存在事實，事件只記揭露");
+      assert.equal(ev.sections.reader, undefined, "事件不再持有讀者狀態");
       assert.equal(fact.sections.truth, "true", "truth 是全表單一的猜測，README 已標明");
       if (fact.sections.reader.reveal_state === "revealed") revealed += 1;
     }
@@ -108,11 +109,18 @@ describe("knowledge-typed fixture: derived typed layer over a small complete boo
   it("exercises the reconciliation paths with breakage injected only in temp copies", () => {
     {
       const dir = copyFixture();
-      const fact = readJson(dir, "tracking/facts/E021.json");
-      fact.sections.reader.reveal_state = "revealed";
-      writeFileSync(join(dir, "tracking/facts/E021.json"), `${JSON.stringify(fact, null, 2)}\n`);
+      const state = readJson(dir, "tracking/_tracking-state.json");
+      const row = state.manifest.find((item) => item.kind === "tracking-event" && readJson(dir, "tracking", item.path).slug === "E021");
+      assert.ok(row, "E021 必須在 manifest");
+      const event = readJson(dir, "tracking", row.path);
+      event.sections.reveals = [{ fact_id: "fact:E999", audience: "reader" }];
+      const bytes = `${JSON.stringify(event, null, 2)}\n`;
+      writeFileSync(join(dir, "tracking", row.path), bytes);
+      row.md5 = createHash("md5").update(bytes).digest("hex");
+      writeFileSync(join(dir, "tracking/_tracking-state.json"), `${JSON.stringify(state, null, 2)}\n`);
       const report = runReport(dir, 13);
-      assert.match(report.stdout, /衝突 reader_reveal_mismatch timeline\.E021 vs facts\.E021/u);
+      assert.match(report.stdout, /衝突 reveal_without_fact/u);
+      assert.match(report.stdout, /E999/u);
     }
     {
       const dir = copyFixture();

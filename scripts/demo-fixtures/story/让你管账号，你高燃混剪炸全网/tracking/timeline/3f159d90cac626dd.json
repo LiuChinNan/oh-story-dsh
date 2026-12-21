@@ -14,11 +14,13 @@
       "character:钟嘉嘉"
     ],
     "fact": "手机原版迅速爆火，军报决定采访江晨",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 6,
-      "belief": "读者知道视频一夜爆红，江晨获得军报采访机会"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E003",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "读者知道视频一夜爆红，江晨获得军报采访机会",
     "updated_at": {
       "chapter": 20
     }

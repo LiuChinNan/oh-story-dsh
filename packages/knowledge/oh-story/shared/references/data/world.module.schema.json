@@ -432,10 +432,9 @@
       "additionalProperties": false,
       "required": [
         "id",
-        "statement",
-        "reveal_status"
+        "fact_id"
       ],
-      "description": "世界觀的一條事實，以及讀者目前的認知程度。",
+      "description": "世界觀的一條事實，以及它指向的真相層事實。讀者揭露狀態只存在 tracking-fact 的 reader，不在這裡重複。",
       "properties": {
         "id": {
           "$ref": "oh-story/core/v1#/$defs/Identifier",
@@ -443,25 +442,12 @@
         },
         "fact_id": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
-          "description": "指向真相層 Fact 的邏輯身分（fact:<id>）；有它時，讀者揭露以 Fact 為準，這條只留世界觀的在地說法。"
+          "description": "指向真相層 Fact 的邏輯身分（fact:<id>）。"
         },
         "statement": {
           "type": "string",
           "minLength": 1,
-          "description": "事實本身，一句話。"
-        },
-        "reveal_status": {
-          "enum": [
-            "未揭示",
-            "部分揭示",
-            "已揭示"
-          ],
-          "description": "讀者目前知道到哪裡。"
-        },
-        "reveal_chapter": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "實際揭示的章號；未揭示時省略。"
+          "description": "世界觀的在地說法，一句話；權威命題在 Fact。"
         }
       }
     }

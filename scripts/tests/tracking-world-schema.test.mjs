@@ -21,9 +21,9 @@ const full = {
   origin: "tracking-commit",
   sections: {
     facts: [
-      { id: "W1", statement: "河堤下埋著舊火口的核。", reveal_status: "未揭示" },
-      { id: "W2", statement: "火口核會引來火流星。", reveal_status: "部分揭示", reveal_chapter: 5 },
-      { id: "W3", statement: "二〇二九年的流星群是真的。", reveal_status: "已揭示", reveal_chapter: 3 },
+      { id: "W1", fact_id: "fact:F001", statement: "河堤下埋著舊火口的核。" },
+      { id: "W2", fact_id: "fact:F002", statement: "火口核會引來火流星。" },
+      { id: "W3", fact_id: "fact:F003" },
     ],
     institutions: ["義工名單由學生會審核"],
     places: ["河堤：市政府管制中"],
@@ -52,7 +52,7 @@ describe("tracking-world schema", () => {
     assert.equal(schema.additionalProperties, false);
   });
 
-  it("accepts a full document with one fact per reveal status and all sections", () => {
+  it("accepts a full document with one fact per pointer and all sections", () => {
     assert.deepEqual(errorsOf(full), []);
   });
 
@@ -76,21 +76,13 @@ describe("tracking-world schema", () => {
     assert.ok(errorsOf({ ...full, sections: { ...full.sections, laws: ["萬有引力"] } }).length > 0);
   });
 
-  it("rejects a fact with a bad reveal_status or without a statement", () => {
-    const badStatus = {
-      ...full,
-      sections: { ...full.sections, facts: [{ id: "W1", statement: "一句話。", reveal_status: "大概揭示" }] },
-    };
-    assert.ok(errorsOf(badStatus).length > 0);
-    const noStatement = {
-      ...full,
-      sections: { ...full.sections, facts: [{ id: "W1", reveal_status: "未揭示" }] },
-    };
-    assert.ok(errorsOf(noStatement).length > 0);
-    // 非空與章號下限也照樣擋。
+  it("rejects a fact without a canonical fact or with a retired reveal field", () => {
     for (const fact of [
-      { id: "W1", statement: "", reveal_status: "未揭示" },
-      { id: "W1", statement: "一句話。", reveal_status: "已揭示", reveal_chapter: 0 },
+      { id: "W1", statement: "一句話。" },
+      { id: "W1", fact_id: "fact:F001", reveal_status: "未揭示" },
+      { id: "W1", fact_id: "fact:F001", reveal_chapter: 3 },
+      { id: "W1", fact_id: "", statement: "一句話。" },
+      { id: "W1", fact_id: "fact:F001", statement: "" },
     ]) {
       assert.ok(errorsOf({ ...full, sections: { ...full.sections, facts: [fact] } }).length > 0, JSON.stringify(fact));
     }

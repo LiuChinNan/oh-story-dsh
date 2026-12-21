@@ -14,11 +14,7 @@
       "character:白山実咲"
     ],
     "fact": "実咲退回內衣，走廊上紙袋掉地，兩個人的手都在撿",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者看見兩個人的距離往前半步"
-    },
+    "reader_note": "讀者看見兩個人的距離往前半步",
     "updated_at": {
       "chapter": 8
     }

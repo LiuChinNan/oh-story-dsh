@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "保健室簾後的公告板貼出一張無名的量測卡：敏感點那一欄有一行數字；旁邊釘著要求來源的單子",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者深夜看見那行數字被她寫上卡，還沒有人把它認成她的身體"
-    },
+    "reader_note": "讀者深夜看見那行數字被她寫上卡，還沒有人把它認成她的身體",
     "updated_at": {
       "chapter": 9
     }

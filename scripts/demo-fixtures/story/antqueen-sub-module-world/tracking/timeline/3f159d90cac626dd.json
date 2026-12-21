@@ -15,11 +15,7 @@
       "character:江戸冴子"
     ],
     "fact": "実咲退進掃具間，悠真擋門，兩個人在門框相撞",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者看見第一次接觸"
-    },
+    "reader_note": "讀者看見第一次接觸",
     "updated_at": {
       "chapter": 1
     }

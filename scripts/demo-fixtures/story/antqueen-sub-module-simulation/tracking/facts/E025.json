@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E025",
+  "sections": {
+    "fact_id": "E025",
+    "statement": "筑波班導來收社團使用執照，按社團值班規則第七條要求效果表從左到右讀一遍；霧崎讀出自己寫的那一行，三張狀態卡同時翻面：淺倉的「睡眠不足」條目到期劃掉、白山的自證 strength 改 95 並補上三人在場的依據、霧崎的渴望欄外露且登記她為效果表負責人",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 13,
+      "method": null
+    }
+  }
+}

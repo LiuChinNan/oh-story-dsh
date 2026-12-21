@@ -16,11 +16,13 @@
       "character:筑波班導"
     ],
     "fact": "舊式訂席票收票欄的名字是霧崎替母親填的；末班的第三排靠窗留給在站務室做了二十年、沒到過終點的母親",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 13,
-      "belief": "讀者從第13章知道那張留給誰；她為什麼一直瞞著，保留"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E025",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "讀者從第13章知道那張留給誰；她為什麼一直瞞著，保留",
     "updated_at": {
       "chapter": 13
     }

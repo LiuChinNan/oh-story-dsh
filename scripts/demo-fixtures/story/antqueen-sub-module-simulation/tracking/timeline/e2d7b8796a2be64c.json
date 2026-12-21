@@ -13,11 +13,7 @@
       "character:淺倉悠真"
     ],
     "fact": "美容師在洗髮椅與吹整之間替他做完",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者看見路人在工作崗位上"
-    },
+    "reader_note": "讀者看見路人在工作崗位上",
     "updated_at": {
       "chapter": 13
     }

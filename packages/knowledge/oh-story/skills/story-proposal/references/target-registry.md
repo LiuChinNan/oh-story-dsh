@@ -145,8 +145,8 @@ Item：`pending`、`accepted`、`rejected`。
 - `tracking.timeline`：`entries`、`header`、`notes`。
 - `tracking.character`：`identity`、`location`、`goal`、`state`、`abilities_resources`、`relationships`、`beliefs`、`open_threads`、`header`、`notes`。
 - `tracking.record`：`title`、`result`、`next_chapter_commitments`、`character_changes`、`foreshadow_changes`、`timeline_events`、`intimate`、`constraints`、`retired`、`notes`。
-- `tracking-event`：`at`、`participants`、`fact`、`reader`、`status`、`notes`、`updated_at`。
-- `tracking-knowledge`：`statement`、`fact_id`、`notes`、`holder_ids`、`hidden_from_ids`、`holder_id`、`learned_at`、`learned_from`、`confidence`、`evidence_refs`、`belief_state`。
+- `tracking-event`：`at`、`participants`、`fact`、`reveals`、`reader_note`、`status`、`notes`、`updated_at`。
+- `tracking-knowledge`：`statement`、`fact_id`、`notes`、`holder_id`、`learned_at`、`learned_from`、`confidence`、`evidence_refs`、`belief_state`。
 - `tracking-secret`：`fact_id`、`notes`、`stakes`、`status`、`revealed_at_chapter`。
 - `tracking-promise`：`status`、`importance`、`notes`、`updated_at`、`ledger_status`、`summary`、`opened_at`、`due`。
 - `tracking-relation`：`id`、`from`、`to`、`kind`、`attitude`、`since_chapter`、`until_chapter`、`note`（Relation.Edge；自由文本關係見 tracking-character-state 的 relationships）。

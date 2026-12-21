@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E002",
+  "sections": {
+    "fact_id": "E002",
+    "statement": "江晨完成《诸君，且听龙吟》剪辑并用新注册账号发布手机原版",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 2,
+      "method": null
+    }
+  }
+}

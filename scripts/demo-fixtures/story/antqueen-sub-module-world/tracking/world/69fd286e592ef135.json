@@ -9,19 +9,17 @@
       {
         "id": "wl-bell-ringer",
         "statement": "在舊郵局多出來的那聲鐘，敲的人是霧崎千夏本人；從她轉學那天起。",
-        "reveal_status": "已揭示",
-        "reveal_chapter": 13
+        "fact_id": "fact:wl-bell-ringer"
       },
       {
         "id": "wl-bell-exists",
         "statement": "舊郵局有一隻手鈴，是放送部的登記器材。",
-        "reveal_status": "部分揭示",
-        "reveal_chapter": 12
+        "fact_id": "fact:wl-bell-exists"
       },
       {
         "id": "wl-winter-legend",
         "statement": "冬至夜舊郵局會多出一聲鐘。",
-        "reveal_status": "未揭示"
+        "fact_id": "fact:wl-winter-legend"
       }
     ],
     "open_threads": [

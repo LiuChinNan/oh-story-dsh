@@ -16,11 +16,13 @@
       "character:筑波班導"
     ],
     "fact": "手冊中段那條被貼的條款由申請人自己撕開並全文讀出：第十四條之三，舊傷例外、每半場一次、無需申訴；條款著作人與申請貼起者同為江戸冴子；白山補上二〇二七年已在檔的舊傷確認存根，條款轉為公示",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 13,
-      "belief": "讀者確認寫條與貼條的都是江戸冴子本人；她為何不願每天念出這條未說"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E025",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "讀者確認寫條與貼條的都是江戸冴子本人；她為何不願每天念出這條未說",
     "updated_at": {
       "chapter": 13
     }

@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "放送部佈告欄貼出海報：下週午間加播一首歌。海報背面有唇印，沒有人認。",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者知道有這張海報，不知道歌名"
-    },
+    "reader_note": "讀者知道有這張海報，不知道歌名",
     "updated_at": {
       "chapter": 9
     }

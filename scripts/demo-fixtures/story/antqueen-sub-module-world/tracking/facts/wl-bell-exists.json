@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "wl-bell-exists",
+  "sections": {
+    "fact_id": "wl-bell-exists",
+    "statement": "舊郵局有一隻手鈴，是放送部的登記器材。",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "partial",
+      "reveal_chapter": 12,
+      "method": null
+    }
+  }
+}

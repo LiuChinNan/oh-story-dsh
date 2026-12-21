@@ -619,5 +619,12 @@
         "result"
       ]
     }
+  },
+  "values": {
+    "reveal_status": {
+      "未揭示": "hidden",
+      "部分揭示": "partial",
+      "已揭示": "revealed"
+    }
   }
 }

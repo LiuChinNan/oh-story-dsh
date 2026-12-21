@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E025",
+  "sections": {
+    "fact_id": "E025",
+    "statement": "手冊中段那條被貼的條款由申請人自己撕開並全文讀出：第十四條之三，舊傷例外、每半場一次、無需申訴；條款著作人與申請貼起者同為江戸冴子；白山補上二〇二七年已在檔的舊傷確認存根，條款轉為公示",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 13,
+      "method": null
+    }
+  }
+}

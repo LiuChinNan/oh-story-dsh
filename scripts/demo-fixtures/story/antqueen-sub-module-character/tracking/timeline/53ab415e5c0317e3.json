@@ -16,11 +16,13 @@
       "character:筑波班導"
     ],
     "fact": "她交出自己的卡作來源：無名卡上那行數字是她自己的身體；複測逐行對齊，班導簽更正，卡改回她自己的名字",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 13,
-      "belief": "讀者確認數字逐行對齊在她自己的卡上；署名是她自己寫的"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E025",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "讀者確認數字逐行對齊在她自己的卡上；署名是她自己寫的",
     "updated_at": {
       "chapter": 13
     }

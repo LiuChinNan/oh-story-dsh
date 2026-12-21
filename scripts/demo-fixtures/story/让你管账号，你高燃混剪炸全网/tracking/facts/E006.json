@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E006",
+  "sections": {
+    "fact_id": "E006",
+    "statement": "江晨完成百万粉任务，获得《如愿》伴奏、天王级嗓音和国运奖励",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 11,
+      "method": null
+    }
+  }
+}

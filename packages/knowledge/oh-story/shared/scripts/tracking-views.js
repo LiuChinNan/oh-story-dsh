@@ -13,7 +13,7 @@ const { mintXTag } = require('./x-tag.js');
 const { requireCondition, byteSize, charLen, exists, atomicWriteText, writeIfChanged, trackingRoot, statePath, _hooks } = require('./tracking-io.js');
 const { ledgerPayload, entryManifest, loadState } = require('./tracking-state.js');
 const { deepClone } = require('./tracking-model.js');
-const { VIEW_HARD_CAP_BYTES, SNAPSHOT_MAX_BYTES, CONTEXT_HEADINGS, FORESHADOW_IMPORTANCE, PROMISE_STATUS, REVEAL_STATUS, TrackingError } = require('./tracking-commit-utils.js');
+const { VIEW_HARD_CAP_BYTES, SNAPSHOT_MAX_BYTES, CONTEXT_HEADINGS, FORESHADOW_IMPORTANCE, PROMISE_STATUS, TrackingError } = require('./tracking-commit-utils.js');
 
 
 function activeForeshadowLines(rows) {
@@ -118,11 +118,15 @@ function renderEventDocument(event, identity) {
       at: { chapter: event.first_recorded_at_chapter, story_time: event.story_time },
       participants: (event.characters || []).map((name) => `character:${name}`),
       fact: event.objective_fact,
-      reader: {
-        reveal_status: REVEAL_STATUS[event.reveal_status] ?? 'hidden',
-        reveal_chapter: event.reveal_chapter,
-        belief: event.reader_belief,
-      },
+      ...((event.reveals || []).length === 0 ? {} : {
+        reveals: (event.reveals || []).map((item) => ({
+          fact_id: String(item.fact_id).includes(':') ? item.fact_id : `fact:${item.fact_id}`,
+          ...(item.audience ? { audience: item.audience } : {}),
+          ...(item.holder_id ? { holder_id: item.holder_id } : {}),
+          ...(item.method ? { method: item.method } : {}),
+        })),
+      }),
+      ...(event.reader_belief ? { reader_note: event.reader_belief } : {}),
       updated_at: { chapter: event.updated_at_chapter },
     },
   }, null, 2)}\n`;

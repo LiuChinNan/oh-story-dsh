@@ -13,11 +13,7 @@
       "character:淺倉悠真"
     ],
     "fact": "便利商店店員在櫃檯後替他做完",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者看見路人場的密度"
-    },
+    "reader_note": "讀者看見路人場的密度",
     "updated_at": {
       "chapter": 11
     }

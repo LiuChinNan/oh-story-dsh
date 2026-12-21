@@ -47,9 +47,17 @@
           "$ref": "oh-story/core/v1#/$defs/Text",
           "description": "發生過的客觀事實，一句話能被人轉述。"
         },
-        "reader": {
-          "$ref": "#/$defs/TrackingEvent.Reader",
-          "description": "讀者目前知道或相信的事，與角色的 knowledge 分開。"
+        "reveals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TrackingEvent.Reveal"
+          },
+          "uniqueItems": true,
+          "description": "這個事件揭露了哪些事實、給誰；讀者狀態本身存在 tracking-fact 的 reader，不在這裡重複。"
+        },
+        "reader_note": {
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "作者對讀者此刻認知的一句註記；它是說明文字，不是狀態，也不參與對帳。"
         },
         "status": {
           "enum": [
@@ -81,29 +89,31 @@
     }
   },
   "$defs": {
-    "TrackingEvent.Reader": {
+    "TrackingEvent.Reveal": {
       "type": "object",
       "additionalProperties": false,
+      "required": [
+        "fact_id",
+        "audience"
+      ],
+      "description": "一次揭露的紀錄：哪個事實、給誰。時間由事件自己的 at 決定，不在這裡重複。",
       "properties": {
-        "reveal_status": {
-          "enum": [
-            "hidden",
-            "partial",
-            "revealed"
-          ],
-          "description": "揭露到什麼程度：未揭示、部分揭示或已揭示。"
+        "fact_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "被揭露的事實，例如 fact:E001。"
         },
-        "reveal_chapter": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "minimum": 1,
-          "description": "讀者或角色真正看到這件事的章號。"
+        "audience": {
+          "$ref": "oh-story/knowledge/v1#/$defs/Knowledge.RevealAudience",
+          "description": "這次揭露是給讀者、場內角色，還是故事世界裡的眾人。"
         },
-        "belief": {
-          "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "讀者目前相信的內容，可能與事實不同；角色層的信念另記在角色條目。"
+        "holder_id": {
+          "$ref": "oh-story/core/v1#/$defs/Ref",
+          "description": "這次揭露改變哪個持有者的 belief；audience 是 reader 或 public 時省略。"
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "description": "揭露的方式，例如目睹、轉述、文件或推理。"
         }
       }
     }

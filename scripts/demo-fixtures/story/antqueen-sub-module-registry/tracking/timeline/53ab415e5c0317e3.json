@@ -16,11 +16,13 @@
       "character:筑波班導"
     ],
     "fact": "白山実咲承認兩行都是她寫；借閱人名欄是她借用的一位已畢業學長的名字，借的是她自己的保健記錄；收回章由她自己落下，日期填今天",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 13,
-      "belief": "讀者確認借閱人就是櫃檯的人、兩行出自她手；她為何借用別人的名字未說"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E025",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "讀者確認借閱人就是櫃檯的人、兩行出自她手；她為何借用別人的名字未說",
     "updated_at": {
       "chapter": 13
     }

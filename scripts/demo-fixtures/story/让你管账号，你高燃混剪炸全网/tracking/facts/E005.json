@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E005",
+  "sections": {
+    "fact_id": "E005",
+    "statement": "文工团高层否决专业重拍版，决定继续采用江晨手机拍摄的原版",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 10,
+      "method": null
+    }
+  }
+}

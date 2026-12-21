@@ -47,7 +47,7 @@ const WATCHED = {
     "sections.locks",
   ],
   "tracking-secret": ["sections.revealed_at_chapter", "sections.holders", "sections.hidden_from"],
-  "tracking-knowledge": ["sections.state", "sections.holder_id", "sections.fact_id"],
+  "tracking-knowledge": ["sections.belief_state", "sections.holder_id", "sections.fact_id"],
 };
 
 const CATEGORY = {

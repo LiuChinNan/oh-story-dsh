@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "放送室門沒鎖，她在試 demo tape；他站在走廊聽完一整段，褲檔鼓起。",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者從第11章知道歌的內容是一段被朗讀的表格"
-    },
+    "reader_note": "讀者從第11章知道歌的內容是一段被朗讀的表格",
     "updated_at": {
       "chapter": 11
     }

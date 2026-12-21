@@ -31,8 +31,13 @@ describe("antqueen-living-state fixture", () => {
     assert.deepEqual(report.faction_knowledge, [
       { faction: "b8c2579a1cd4e781", stance: ["對學生會：觀望"], secrets: ["暗中借用舊禮堂"] },
     ]);
-    assert.ok(report.reader.hidden.some((item) => item.fact_id === "world:0939a8d2b594c0f7:W001"));
-    assert.ok(report.reader.known.some((item) => item.fact_id === "world:0939a8d2b594c0f7:W002"));
+    // 世界觀條目只指向事實；讀者揭露由事實的 reader 決定，不再從 world 投影。
+    assert.deepEqual(
+      trackingCommit.loadState(BOOK).world["0939a8d2b594c0f7"].facts.map((fact) => fact.fact_id),
+      ["fact:W001", "fact:W002"]
+    );
+    assert.ok(!report.reader.hidden.some((item) => String(item.fact_id).startsWith("world:")));
+    assert.ok(!report.reader.known.some((item) => String(item.fact_id).startsWith("world:")));
   });
 
   it("projects the tracking-character entry into a Snapshot", () => {

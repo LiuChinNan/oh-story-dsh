@@ -14,11 +14,7 @@
       "character:白山実咲"
     ],
     "fact": "河堤上兩個蛋糕並排，実咲把大的給他",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者知道兩人關係的位置"
-    },
+    "reader_note": "讀者知道兩人關係的位置",
     "updated_at": {
       "chapter": 2
     }

@@ -14,11 +14,13 @@
       "character:周薄森"
     ],
     "fact": "江晨到火箭军文工团报到，并接到五天内把军宣账号做到百万粉的系统任务",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 1,
-      "belief": "读者知道江晨重生后接手垫底军宣账号，并接到五天百万粉任务"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E001",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "读者知道江晨重生后接手垫底军宣账号，并接到五天百万粉任务",
     "updated_at": {
       "chapter": 20
     }

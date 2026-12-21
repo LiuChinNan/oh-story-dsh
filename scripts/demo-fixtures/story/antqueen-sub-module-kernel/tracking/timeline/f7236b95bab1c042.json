@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "停電夜宿舍逐房點名；他在鍋爐間門框下沿撿到一把拴著名條的小鑰匙，寄物箱上的鎖打不開",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者知道鑰匙在他口袋，不知道它開哪一把鎖"
-    },
+    "reader_note": "讀者知道鑰匙在他口袋，不知道它開哪一把鎖",
     "updated_at": {
       "chapter": 9
     }

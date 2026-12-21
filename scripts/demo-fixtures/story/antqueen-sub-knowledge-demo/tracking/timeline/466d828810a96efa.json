@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "便利商店店員以手勢證實：某個雨前的深夜有人從教員室出來，手裡是一疊卡",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者知道卡曾被人在夜裡移動，且移動者的手勢高度與會長拿文件的手勢一致"
-    },
+    "reader_note": "讀者知道卡曾被人在夜裡移動，且移動者的手勢高度與會長拿文件的手勢一致",
     "updated_at": {
       "chapter": 11
     }

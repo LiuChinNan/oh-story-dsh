@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "三點常客連三日未到、帳寫「暫欠」；第二天三點高層空了，帳補一筆他來了、補了兩罐",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者從第11章知道那罐是替人帶的、人回來過，不知道替誰帶、替誰來"
-    },
+    "reader_note": "讀者從第11章知道那罐是替人帶的、人回來過，不知道替誰帶、替誰來",
     "updated_at": {
       "chapter": 11
     }

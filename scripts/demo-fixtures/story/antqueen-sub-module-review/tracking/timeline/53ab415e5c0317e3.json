@@ -14,11 +14,13 @@
       "character:霧崎千夏"
     ],
     "fact": "退回稿被錄上帶子並在午間廣播播出；理由行的字迹由她本人唸出，退稿是她請求的",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 13,
-      "belief": "讀者確認退稿是她自己安排的，且不知道她為什麼要退自己的稿"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E025",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "讀者確認退稿是她自己安排的，且不知道她為什麼要退自己的稿",
     "updated_at": {
       "chapter": 13
     }

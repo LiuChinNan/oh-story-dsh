@@ -15,11 +15,13 @@
       "character:筑波班導"
     ],
     "fact": "班導簽更正單並撕掉更正人欄預印名條；從她與霧崎的對證可確認補卡的是江戸冴子",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 13,
-      "belief": "讀者確認補卡的是會長、簽單的是班導，卡的本人不知道"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E025",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "讀者確認補卡的是會長、簽單的是班導，卡的本人不知道",
     "updated_at": {
       "chapter": 13
     }

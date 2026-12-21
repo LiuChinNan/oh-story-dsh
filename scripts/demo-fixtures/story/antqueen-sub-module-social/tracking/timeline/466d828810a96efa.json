@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "寄罐箱的拉環襯紙出現與推薦書備注同款字迹；露字的箱被店員壓到新箱底下",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者開始懷疑推薦書出自江戸冴子的手"
-    },
+    "reader_note": "讀者開始懷疑推薦書出自江戸冴子的手",
     "updated_at": {
       "chapter": 11
     }

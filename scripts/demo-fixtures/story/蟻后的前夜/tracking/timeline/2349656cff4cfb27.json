@@ -14,11 +14,7 @@
       "character:赤城玲奈"
     ],
     "fact": "內衣開賣，限購兩件，哄價到兩千八",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者看見經濟崩"
-    },
+    "reader_note": "讀者看見經濟崩",
     "updated_at": {
       "chapter": 7
     }

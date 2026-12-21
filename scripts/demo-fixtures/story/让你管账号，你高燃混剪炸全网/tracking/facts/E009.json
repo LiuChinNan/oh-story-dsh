@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E009",
+  "sections": {
+    "fact_id": "E009",
+    "statement": "齐首长批准继续发布《如愿》，周薄森和张耀祖共同为江晨背书",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 15,
+      "method": null
+    }
+  }
+}

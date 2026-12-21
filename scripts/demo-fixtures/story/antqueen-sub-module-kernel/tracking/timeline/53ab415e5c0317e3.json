@@ -16,11 +16,13 @@
       "character:筑波班導"
     ],
     "fact": "那把小鑰匙轉開寄物箱；箱裡是她離家前寫的『最小必要』清單，第三頁只有三行；鎖是她鎖的，鑰匙是她自己藏的，理由她保留沒說",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 13,
-      "belief": "讀者確認鑰匙與鎖成對、清單出自她；只有『為什麼鎖』未說"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E025",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "讀者確認鑰匙與鎖成對、清單出自她；只有『為什麼鎖』未說",
     "updated_at": {
       "chapter": 13
     }

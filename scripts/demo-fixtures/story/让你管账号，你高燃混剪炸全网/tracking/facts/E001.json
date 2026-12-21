@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E001",
+  "sections": {
+    "fact_id": "E001",
+    "statement": "江晨到火箭军文工团报到，并接到五天内把军宣账号做到百万粉的系统任务",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 1,
+      "method": null
+    }
+  }
+}

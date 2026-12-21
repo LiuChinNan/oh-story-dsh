@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "wl-error-ledger",
+  "sections": {
+    "fact_id": "wl-error-ledger",
+    "statement": "兩聲鐘的誤差被連夜量出並記錄：一律早八秒。",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "partial",
+      "reveal_chapter": 12,
+      "method": null
+    }
+  }
+}

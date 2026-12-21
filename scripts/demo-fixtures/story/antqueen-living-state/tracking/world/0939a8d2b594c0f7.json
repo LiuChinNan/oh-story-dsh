@@ -9,13 +9,12 @@
       {
         "id": "W001",
         "statement": "校舍夜間封閉",
-        "reveal_status": "未揭示"
+        "fact_id": "fact:W001"
       },
       {
         "id": "W002",
         "statement": "地下有舊禮堂",
-        "reveal_status": "已揭示",
-        "reveal_chapter": 1
+        "fact_id": "fact:W002"
       }
     ],
     "institutions": [

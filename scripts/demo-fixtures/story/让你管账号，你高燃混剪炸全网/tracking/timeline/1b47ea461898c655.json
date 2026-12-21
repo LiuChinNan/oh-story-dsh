@@ -15,11 +15,13 @@
       "character:张耀祖"
     ],
     "fact": "齐首长批准继续发布《如愿》，周薄森和张耀祖共同为江晨背书",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 15,
-      "belief": "读者看到军方高层没有撤下项目，反而把危机当成关注老兵的机会"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E009",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "读者看到军方高层没有撤下项目，反而把危机当成关注老兵的机会",
     "updated_at": {
       "chapter": 20
     }

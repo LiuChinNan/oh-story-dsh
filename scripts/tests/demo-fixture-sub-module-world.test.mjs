@@ -185,9 +185,13 @@ describe("world fixture: places, items, calendar and the living worldview state"
         assert.deepEqual(validateWorld("World.Fact", fact), [], `${name}#${fact.id}`);
         assert.ok(!factIds.has(fact.id), "事實 id 全書唯一");
         factIds.add(fact.id);
-        statuses.push(fact.reveal_status);
-        if (fact.reveal_chapter !== undefined) {
-          assert.ok(fact.reveal_chapter >= 9 && fact.reveal_chapter <= 13, `${fact.id}.reveal_chapter 要落在保留範圍`);
+        // 讀者揭露只存在事實層；世界觀條目是指標。
+        const linked = String(fact.fact_id).replace(/^fact:/, "");
+        const target = readJson(FIXTURE, "tracking/facts", `${linked}.json`);
+        const state = target.sections.reader?.reveal_state ?? "hidden";
+        statuses.push({ hidden: "未揭示", partial: "部分揭示", revealed: "已揭示" }[state]);
+        if (Number.isInteger(target.sections.reader?.reveal_chapter)) {
+          assert.ok(target.sections.reader.reveal_chapter >= 9 && target.sections.reader.reveal_chapter <= 13, `${fact.id}.reveal_chapter 要落在保留範圍`);
         }
       }
       for (const place of doc.sections.places ?? []) {

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "wl-clock-removed",
+  "sections": {
+    "fact_id": "wl-clock-removed",
+    "statement": "學校四月拆走全部掛鐘，讓下課鐘的課表出現空缺；教務知道，選擇不補。",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 13,
+      "method": null
+    }
+  }
+}

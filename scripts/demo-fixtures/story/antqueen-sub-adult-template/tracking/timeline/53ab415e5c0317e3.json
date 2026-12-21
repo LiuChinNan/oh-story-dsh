@@ -16,11 +16,13 @@
       "character:筑波班導"
     ],
     "fact": "三點常客與霧崎母親同病房，天天替婆婆帶一罐熱的到床邊；霧崎接通宵是為了接手家裡的排班表",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 13,
-      "belief": "讀者從第13章知道咖啡替誰帶、表為什麼要接；她的節律還有多少條，保留"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E025",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "讀者從第13章知道咖啡替誰帶、表為什麼要接；她的節律還有多少條，保留",
     "updated_at": {
       "chapter": 13
     }

@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "舊票窗訂席夾多出一張機器已不印的舊式訂席票，收票欄已填名，日期是線停駛那天",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者知道那張票是有人自己做的，不知道名字是誰"
-    },
+    "reader_note": "讀者知道那張票是有人自己做的，不知道名字是誰",
     "updated_at": {
       "chapter": 9
     }

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E025",
+  "sections": {
+    "fact_id": "E025",
+    "statement": "白山実咲承認兩行都是她寫；借閱人名欄是她借用的一位已畢業學長的名字，借的是她自己的保健記錄；收回章由她自己落下，日期填今天",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 13,
+      "method": null
+    }
+  }
+}

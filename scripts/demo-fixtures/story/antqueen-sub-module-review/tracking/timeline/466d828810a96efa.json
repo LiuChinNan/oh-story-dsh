@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "便利商店買回兩盒空白帶，題目欄寫「不要翻錄」；回收紙箱的拉環襯紙出現與審查單同種字迹",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者開始懷疑那行理由是霧崎千夏自己的字"
-    },
+    "reader_note": "讀者開始懷疑那行理由是霧崎千夏自己的字",
     "updated_at": {
       "chapter": 11
     }

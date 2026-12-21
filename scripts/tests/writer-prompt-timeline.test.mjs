@@ -29,12 +29,24 @@ describe("writer prompt timeline anchors", () => {
         at: { chapter: 1, story_time: "第一天" },
         participants: [],
         fact: "密信被燒",
-        reader: { reveal_status: "revealed", reveal_chapter: 1, belief: "讀者知道" },
+        reveals: [{ fact_id: "fact:E001", audience: "reader" }],
+        reader_note: "讀者知道",
         updated_at: { chapter: 1 },
       },
     };
     const entryText = JSON.stringify(entry, null, 2) + "\n";
     write(book, "tracking/timeline/E001.json", entry);
+    write(book, "tracking/facts/E001.json", {
+      schema_version: 1,
+      kind: "tracking-fact",
+      id: "E001",
+      sections: {
+        fact_id: "E001",
+        statement: "密信被燒",
+        truth: "true",
+        reader: { reveal_state: "revealed", reveal_chapter: 1, method: null },
+      },
+    });
     write(book, "tracking/_tracking-state.json", {
       schema_version: 4,
       book_title: "測試書",

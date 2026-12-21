@@ -246,15 +246,13 @@ describe("knowledge report", () => {
     assert.ok(report.unresolved.some((item) => item.at === "knowledge/B004.json.fact_id"));
   }));
 
-  it("reports a reader reveal mismatch instead of picking a winner", () => withBook(state(), (book) => {
+  it("projects the reader state from the fact, not from the event", () => withBook(state(), (book) => {
     write(book, "tracking/facts/T001.json", JSON.stringify(factDocument({
       fact_id: "T001", statement: "主角得到劍", truth: "true",
       reader: { reveal_state: "hidden", reveal_chapter: null },
     })) + "\n");
     const { report } = reportOf(book, ["--chapter", "3"]);
-    assert.ok(report.conflicts.some((item) => item.kind === "reader_reveal_mismatch"));
-    const mismatch = report.conflicts.find((item) => item.kind === "reader_reveal_mismatch");
-    assert.match(mismatch.detail, /timeline 說已揭示，fact 說未揭示/);
+    assert.ok(!report.conflicts.some((item) => item.kind === "reader_reveal_mismatch"));
   }));
 
   it("filters truth by first recorded chapter", () => withBook(state(), (book) => {
@@ -283,28 +281,31 @@ describe("knowledge report", () => {
     ]);
   }));
 
-  it("includes world facts with their reveal status", () => withBook(state({
+  it("treats a world fact as a pointer, not a second reader row", () => withBook(state({
     world: {
       校園: {
         facts: [
-          { id: "W1", statement: "校舍夜間封閉", reveal_status: "已揭示", reveal_chapter: 2 },
-          { id: "W2", statement: "地下的門", reveal_status: "未揭示" },
+          { id: "W1", fact_id: "fact:T001", statement: "校舍夜間封閉" },
         ],
       },
     },
   }), (book) => {
+    write(book, "tracking/facts/T001.json", JSON.stringify(factDocument({
+      fact_id: "T001", statement: "主角得到劍", truth: "true",
+      reader: { reveal_state: "revealed", reveal_chapter: 2 },
+    })) + "\n");
     const { report } = reportOf(book, ["--chapter", "3"]);
-    assert.ok(report.facts.some((item) => item.fact_id === "world:校園:W1"));
-    assert.ok(report.reader.known.some((item) => item.fact_id === "world:校園:W1"));
-    assert.ok(report.reader.hidden.some((item) => item.fact_id === "world:校園:W2"));
+    assert.ok(!report.facts.some((item) => item.fact_id.startsWith("world:")));
+    assert.ok(!report.unresolved.some((item) => item.at === "world.校園.facts[0].fact_id"));
+    assert.ok(report.reader.known.some((item) => item.fact_id === "T001"));
   }));
 
   it("reconciles a world fact that names its canonical fact", () => withBook(state({
     world: {
       校園: {
         facts: [
-          { id: "W1", fact_id: "T001", statement: "主角得到劍", reveal_status: "已揭示", reveal_chapter: 1 },
-          { id: "W2", fact_id: "F999", statement: "不存在的指涉", reveal_status: "未揭示" }
+          { id: "W1", fact_id: "fact:T001", statement: "主角得到劍" },
+          { id: "W2", fact_id: "fact:F999", statement: "不存在的指涉" }
         ]
       }
     },
@@ -314,7 +315,7 @@ describe("knowledge report", () => {
       reader: { reveal_state: "hidden", reveal_chapter: null },
     })) + "\n");
     const { report } = reportOf(book, ["--chapter", "3"]);
-    assert.ok(report.conflicts.some((item) => item.kind === "reader_reveal_mismatch" && item.at === "world.T001 vs facts.T001"));
+    assert.ok(!report.conflicts.some((item) => item.kind === "reader_reveal_mismatch"));
     assert.ok(report.unresolved.some((item) => item.at === "world.校園.facts[1].fact_id"));
     assert.ok(!report.facts.some((item) => item.fact_id.startsWith("world:")));
   }));

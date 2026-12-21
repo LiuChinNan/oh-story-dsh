@@ -35,6 +35,13 @@ function isInt(value) {
   return Number.isInteger(value);
 }
 
+/** Strip the kind prefix from a logical reference such as fact:E001. */
+function refId(value) {
+  const text = String(value ?? '');
+  const at = text.indexOf(':');
+  return at === -1 ? text : text.slice(at + 1);
+}
+
 function compare(left, right) {
   return left < right ? -1 : left > right ? 1 : 0;
 }
@@ -89,6 +96,7 @@ function buildReport(state, chapter, sources = {}, typed = {}) {
       story_time: typeof raw.story_time === 'string' ? raw.story_time : null,
       revealed_at: isInt(raw.reveal_chapter) ? raw.reveal_chapter : null,
       participants,
+      reveals: Array.isArray(raw.reveals) ? raw.reveals.filter((item) => isObject(item)) : [],
       reveal_status: typeof raw.reveal_status === 'string' ? raw.reveal_status : null,
       reader_text: typeof raw.reader_belief === 'string' && raw.reader_belief.trim() ? raw.reader_belief.trim() : fact,
     });
@@ -116,14 +124,12 @@ function buildReport(state, chapter, sources = {}, typed = {}) {
       if (!statement) {
         unresolved.push({ at: where + '.statement', reason: '不是文字或為空', raw: textOf(fact.statement ?? '') });
       }
-      // A world fact that names its canonical Fact is reconciled with it,
-      // not projected as a second row with its own reader state.
+      // A world fact that names its canonical Fact is a pointer, not a second
+      // reader state: the reveal lives on tracking-fact.reader.
       if (typeof fact.fact_id === 'string' && fact.fact_id) {
         worldLinks.push({
-          fact_id: fact.fact_id,
+          fact_id: refId(fact.fact_id),
           at: where + '.fact_id',
-          revealed_at: isInt(fact.reveal_chapter) ? fact.reveal_chapter : null,
-          reveal_status: typeof fact.reveal_status === 'string' ? fact.reveal_status : null,
         });
         return;
       }
@@ -276,17 +282,14 @@ function buildReport(state, chapter, sources = {}, typed = {}) {
 
   const conflicts = [];
   for (const row of rows) {
-    const catalog = catalogById.get(row.fact_id);
-    if (!catalog) continue;
-    if (row.reveal_status !== null) {
-      const timelineKnown = row.revealed_at !== null ? row.revealed_at <= chapter : row.reveal_status === '已揭示';
-      if (timelineKnown !== catalog.readerKnown) {
-        conflicts.push({
-          kind: 'reader_reveal_mismatch',
-          at: `timeline.${row.fact_id} vs facts.${row.fact_id}`,
-          detail: `timeline 說${timelineKnown ? '已' : '未'}揭示，fact 說${catalog.readerKnown ? '已' : '未'}揭示`,
-        });
-      }
+    for (const reveal of row.reveals ?? []) {
+      const target = refId(reveal.fact_id);
+      if (catalogById.has(target) || rows.some((item) => item.fact_id === target)) continue;
+      conflicts.push({
+        kind: 'reveal_without_fact',
+        at: `timeline.${row.fact_id}.reveals`,
+        detail: `揭露指向不存在的事實 ${target}`,
+      });
     }
     // A participant is someone present at the event, not someone who knows the
     // fact. This only reports the gap between the two sources; it never turns a
@@ -305,15 +308,6 @@ function buildReport(state, chapter, sources = {}, typed = {}) {
     const catalog = catalogById.get(link.fact_id);
     if (!catalog) {
       unresolved.push({ at: link.at, reason: `指向不存在的事實 ${link.fact_id}`, raw: link.fact_id });
-      continue;
-    }
-    const worldKnown = link.revealed_at !== null ? link.revealed_at <= chapter : link.reveal_status === '已揭示';
-    if (worldKnown !== catalog.readerKnown) {
-      conflicts.push({
-        kind: 'reader_reveal_mismatch',
-        at: `world.${link.fact_id} vs facts.${link.fact_id}`,
-        detail: `world 說${worldKnown ? '已' : '未'}揭示，fact 說${catalog.readerKnown ? '已' : '未'}揭示`,
-      });
     }
   }
   for (const entry of characterKnowledge) {

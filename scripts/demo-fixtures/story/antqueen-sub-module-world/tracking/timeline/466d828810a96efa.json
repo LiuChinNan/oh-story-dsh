@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "便利商店收購箱出現與學校舊掛鐘同型的懷表；店主說學校四月拆了這類鐘，不收錢，堆在舊郵局",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者知道拆鐘是學校的正式行為，舊郵局是被收留處"
-    },
+    "reader_note": "讀者知道拆鐘是學校的正式行為，舊郵局是被收留處",
     "updated_at": {
       "chapter": 11
     }

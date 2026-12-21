@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "E008",
+  "sections": {
+    "fact_id": "E008",
+    "statement": "吴伟为流量和广告利益造谣江晨消费老兵，舆论短暂恶化",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "revealed",
+      "reveal_chapter": 14,
+      "method": null
+    }
+  }
+}

@@ -15,11 +15,7 @@
       "character:江戸冴子"
     ],
     "fact": "佈告欄貼出沒有簽名的推薦書，保證欄出現淺倉悠真的手跡",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者知道推薦缺推薦人，保證欄有他的手跡"
-    },
+    "reader_note": "讀者知道推薦缺推薦人，保證欄有他的手跡",
     "updated_at": {
       "chapter": 9
     }

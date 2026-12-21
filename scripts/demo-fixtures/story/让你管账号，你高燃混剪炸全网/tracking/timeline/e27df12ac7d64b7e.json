@@ -13,11 +13,13 @@
       "character:吴伟"
     ],
     "fact": "平台永久封禁吴伟账号，司法机关以寻衅滋事启动公诉",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 18,
-      "belief": "读者知道吴伟封号并收到公诉通知，但最终判决尚未发生"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E011",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "读者知道吴伟封号并收到公诉通知，但最终判决尚未发生",
     "updated_at": {
       "chapter": 20
     }

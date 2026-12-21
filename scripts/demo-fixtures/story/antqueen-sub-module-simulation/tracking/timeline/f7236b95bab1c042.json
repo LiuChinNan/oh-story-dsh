@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "夜間值班點名後，三張狀態卡掛上白板列；霧崎在效果表末補寫一行未讀出的效果，並畫箭頭指向排程表星期五那一格；值班核表的淺倉讀到那一行，被她用手蓋住",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者看見那一行被寫下又被蓋住，不知道內容與她的理由"
-    },
+    "reader_note": "讀者看見那一行被寫下又被蓋住，不知道內容與她的理由",
     "updated_at": {
       "chapter": 9
     }

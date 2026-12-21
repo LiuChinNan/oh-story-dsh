@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "第七箱散頁的舊格式申請單出自站前便利商店舊機；其筆跡與結部移交單簽名同一人",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者從第11章知道寫申請單的與簽移交單的是同一人，不知道撕頁的是誰"
-    },
+    "reader_note": "讀者從第11章知道寫申請單的與簽移交單的是同一人，不知道撕頁的是誰",
     "updated_at": {
       "chapter": 11
     }

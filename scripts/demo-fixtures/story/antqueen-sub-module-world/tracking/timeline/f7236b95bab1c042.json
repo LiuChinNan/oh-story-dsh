@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "夜點結束整分鐘，舊郵局方向多出一聲鐘；走廊掛鐘四月已拆，只剩一圈锈",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者知道校內沒有正式鐘，時間由別處來"
-    },
+    "reader_note": "讀者知道校內沒有正式鐘，時間由別處來",
     "updated_at": {
       "chapter": 9
     }

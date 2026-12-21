@@ -54,8 +54,8 @@ const FACTION = {
 };
 const WORLD = {
   facts: [
-    { id: "W1", statement: "河堤下埋著舊火口的核。", reveal_status: "未揭示" },
-    { id: "W2", statement: "火口核會引來火流星。", reveal_status: "部分揭示", reveal_chapter: 1 },
+    { id: "W1", fact_id: "fact:F001", statement: "河堤下埋著舊火口的核。" },
+    { id: "W2", fact_id: "fact:F002", statement: "火口核會引來火流星。" },
   ],
   institutions: ["義工名單由學生會審核"],
   places: ["河堤：市政府管制中"],

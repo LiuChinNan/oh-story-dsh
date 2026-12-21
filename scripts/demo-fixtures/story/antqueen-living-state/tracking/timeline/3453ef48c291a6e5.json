@@ -14,11 +14,13 @@
       "character:白山実咲"
     ],
     "fact": "兩人找到封閉的舊禮堂",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 1,
-      "belief": "讀者看到門被封住"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E001",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "讀者看到門被封住",
     "updated_at": {
       "chapter": 1
     }

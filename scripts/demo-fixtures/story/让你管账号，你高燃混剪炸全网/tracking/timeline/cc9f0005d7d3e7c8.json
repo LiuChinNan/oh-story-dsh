@@ -14,11 +14,13 @@
       "character:钟嘉嘉"
     ],
     "fact": "江晨获得《离别开出花》伴奏和专业级钢琴能力，钟嘉嘉送来老兵书法礼",
-    "reader": {
-      "reveal_status": "revealed",
-      "reveal_chapter": 20,
-      "belief": "读者看到《如愿》点击破亿、系统结算新奖励，钟嘉嘉登门送礼"
-    },
+    "reveals": [
+      {
+        "fact_id": "fact:E012",
+        "audience": "reader"
+      }
+    ],
+    "reader_note": "读者看到《如愿》点击破亿、系统结算新奖励，钟嘉嘉登门送礼",
     "updated_at": {
       "chapter": 20
     }

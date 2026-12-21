@@ -8,7 +8,7 @@
 const wordcountCore = require('./wordcount_core.js');
 const { isXTagId } = require('./x-tag.js');
 const { portableNameKey, safeFileComponent, byteSize, charLen, cleanText, requireCondition, isPlainObject } = require('./tracking-io.js');
-const { TRACKING_SCHEMA_VERSION, SNAPSHOT_ITEM_MAX_BYTES, ACTIVE_CHARACTER_MAX, FORESHADOW_STATUSES, FORESHADOW_IMPORTANCE, REVEAL_STATUSES, ACTION_ALIASES, FORESHADOW_ACTION_STATUS, FORESHADOW_KEY_ALIASES, TIMELINE_KEY_ALIASES, FORESHADOW_ID, SNAPSHOT_TEXT_FIELDS, SNAPSHOT_LIST_FIELDS, EVENT_ID, TrackingError, FACTION_SECTION_KEYS, WORLD_SECTION_KEYS, FACT_KEYS, NOTES_KEYS, FACT_REVEAL_STATUSES } = require('./tracking-commit-utils.js');
+const { TRACKING_SCHEMA_VERSION, SNAPSHOT_ITEM_MAX_BYTES, ACTIVE_CHARACTER_MAX, FORESHADOW_STATUSES, FORESHADOW_IMPORTANCE, REVEAL_STATUSES, ACTION_ALIASES, FORESHADOW_ACTION_STATUS, FORESHADOW_KEY_ALIASES, TIMELINE_KEY_ALIASES, FORESHADOW_ID, SNAPSHOT_TEXT_FIELDS, SNAPSHOT_LIST_FIELDS, EVENT_ID, TrackingError, FACTION_SECTION_KEYS, WORLD_SECTION_KEYS, FACT_KEYS, NOTES_KEYS } = require('./tracking-commit-utils.js');
 
 
 function wordcountValue(fn, ...args) {
@@ -328,11 +328,62 @@ function normalizeForeshadowState(value, lastChapter) {
 }
 
 
+function normalizeReveals(value, label) {
+  if (value === undefined) return [];
+  const list = asList(value, label);
+  requireCondition(list.length <= 12, `${label} has more than 12 items`);
+  return list.map((raw, index) => {
+    const item = asMapping(raw, `${label}[${index}]`);
+    requireKnownKeys(
+      item,
+      new Set(['fact_id', 'audience', 'holder_id', 'method', 'reveal_state', 'reveal_chapter']),
+      `${label}[${index}]`
+    );
+    const factId = cleanText(item.fact_id, `${label}[${index}].fact_id`, { maxBytes: 120 });
+    const audience = item.audience === undefined
+      ? undefined
+      : cleanText(item.audience, `${label}[${index}].audience`, { maxBytes: 24 });
+    if (audience !== undefined) {
+      requireCondition(
+        ['reader', 'characters', 'public'].includes(audience),
+        `${label}[${index}].audience must be one of reader, characters, public`
+      );
+    }
+    const holderId = item.holder_id === undefined
+      ? undefined
+      : cleanText(item.holder_id, `${label}[${index}].holder_id`, { maxBytes: 120 });
+    const method = item.method === undefined
+      ? undefined
+      : cleanText(item.method, `${label}[${index}].method`, { maxBytes: 120 });
+    const revealState = item.reveal_state === undefined
+      ? undefined
+      : cleanText(item.reveal_state, `${label}[${index}].reveal_state`, { maxBytes: 24 });
+    if (revealState !== undefined) {
+      requireCondition(
+        ['hidden', 'partial', 'revealed'].includes(revealState),
+        `${label}[${index}].reveal_state must be one of hidden, partial, revealed`
+      );
+    }
+    const revealChapter = item.reveal_chapter === undefined || item.reveal_chapter === null
+      ? undefined
+      : asChapter(item.reveal_chapter, `${label}[${index}].reveal_chapter`);
+    return {
+      fact_id: factId,
+      ...(audience === undefined ? {} : { audience }),
+      ...(holderId === undefined ? {} : { holder_id: holderId }),
+      ...(method === undefined ? {} : { method }),
+      ...(revealState === undefined ? {} : { reveal_state: revealState }),
+      ...(revealChapter === undefined ? {} : { reveal_chapter: revealChapter }),
+    };
+  });
+}
+
+
 function normalizeTimelineChange(value, label, { allowDelete, throughChapter }) {
   const event = withAliases(asMapping(value, label), TIMELINE_KEY_ALIASES);
   requireKnownKeys(
     event,
-    new Set(['action', 'id', 'story_time', 'objective_fact', 'reader_belief', 'reveal_status', 'reveal_chapter', 'characters']),
+    new Set(['action', 'id', 'story_time', 'objective_fact', 'reader_belief', 'reveals', 'reveal_status', 'reveal_chapter', 'characters']),
     label
   );
   const action = normalizeAction(event.action !== undefined ? event.action : 'upsert', `${label}.action`, { allowDelete });
@@ -366,6 +417,7 @@ function normalizeTimelineChange(value, label, { allowDelete, throughChapter }) 
     story_time: cleanText(event.story_time, `${label}.story_time`, { maxBytes: 240 }),
     objective_fact: cleanText(event.objective_fact, `${label}.objective_fact`, { maxBytes: 480 }),
     reader_belief: cleanText(event.reader_belief, `${label}.reader_belief`, { maxBytes: 480 }),
+    reveals: normalizeReveals(event.reveals, `${label}.reveals`),
     reveal_status: revealStatus,
     reveal_chapter: revealChapter,
     characters: cleanStringList(event.characters ?? [], `${label}.characters`, { maximum: 12, itemMaxBytes: 120 }),
@@ -382,7 +434,7 @@ function normalizeTimelineState(value, lastChapter) {
     requireKnownKeys(
       event,
       new Set([
-        'id', 'story_time', 'objective_fact', 'reader_belief', 'reveal_status', 'reveal_chapter',
+        'id', 'story_time', 'objective_fact', 'reader_belief', 'reveals', 'reveal_status', 'reveal_chapter',
         'characters', 'first_recorded_at_chapter', 'updated_at_chapter',
       ]),
       `tracking state.timeline.${identifier}`
@@ -632,13 +684,12 @@ function normalizeFact(value, label) {
   const fact = asMapping(value, label);
   requireKnownKeys(fact, FACT_KEYS, label);
   cleanText(fact.id, `${label}.id`, { maxBytes: 120 });
-  requireCondition(typeof fact.statement === 'string' && fact.statement.trim() !== '', `${label}.statement 必須是非空字串`);
-  requireCondition(
-    FACT_REVEAL_STATUSES.includes(fact.reveal_status),
-    `${label}.reveal_status must be one of (${FACT_REVEAL_STATUSES.map((s) => `'${s}'`).join(', ')})`
-  );
-  if (fact.reveal_chapter !== undefined && fact.reveal_chapter !== null) {
-    asChapter(fact.reveal_chapter, `${label}.reveal_chapter`);
+  cleanText(fact.fact_id, `${label}.fact_id`, { maxBytes: 120 });
+  if (fact.statement !== undefined) {
+    requireCondition(
+      typeof fact.statement === 'string' && fact.statement.trim() !== '',
+      `${label}.statement 必須是非空字串`
+    );
   }
   return fact;
 }

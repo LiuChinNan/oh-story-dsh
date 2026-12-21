@@ -14,11 +14,7 @@
       "character:霧崎千夏"
     ],
     "fact": "舊式訂席票的紙出自站前便利商店的補機，收票欄那類字與放送部原稿同源——做票的是霧崎",
-    "reader": {
-      "reveal_status": "hidden",
-      "reveal_chapter": null,
-      "belief": "讀者從第11章知道做票的是霧崎，不知道那張留給誰"
-    },
+    "reader_note": "讀者從第11章知道做票的是霧崎，不知道那張留給誰",
     "updated_at": {
       "chapter": 11
     }
