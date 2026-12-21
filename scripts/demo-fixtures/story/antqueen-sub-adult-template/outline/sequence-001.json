@@ -50,11 +50,31 @@
       "forbidden": []
     },
     {
+      "serial_id": "beat-09b",
+      "parent_id": "beat-09",
+      "beat": "成人門檻的門檻：她停在最後一件衣服上；他沒有問，她自己解開。",
+      "is_turn": false,
+      "forbidden": [
+        "插入前的告白",
+        "婚姻狀態被問"
+      ]
+    },
+    {
       "serial_id": "beat-10",
       "beat": "成人門檻換方向：他學會主導，她學會停；停與不停之間，成人門檻的規則被摸清。",
       "is_turn": true,
       "declared": [],
       "forbidden": []
+    },
+    {
+      "serial_id": "beat-10b",
+      "parent_id": "beat-10",
+      "beat": "成人門檻的門檻：他停在她說停的那一下；她點頭，他才繼續。",
+      "is_turn": true,
+      "forbidden": [
+        "出聲",
+        "被走廊的人看見"
+      ]
     },
     {
       "serial_id": "beat-11",
@@ -64,6 +84,16 @@
       "forbidden": []
     },
     {
+      "serial_id": "beat-11b",
+      "parent_id": "beat-11",
+      "beat": "成人門檻的門檻：她摀住他的嘴；隔音是給外面聽的。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面",
+        "tape 外流"
+      ]
+    },
+    {
       "serial_id": "beat-12",
       "beat": "成人門檻比人先動：表格填到最後一欄，走廊還有人在排隊，打斷也算一次。",
       "is_turn": true,
@@ -71,11 +101,31 @@
       "forbidden": []
     },
     {
+      "serial_id": "beat-12b",
+      "parent_id": "beat-12",
+      "beat": "成人門檻的門檻：門外有人敲；她把表格壓在胸口，沒有出聲。",
+      "is_turn": true,
+      "forbidden": [
+        "隱私",
+        "完成"
+      ]
+    },
+    {
       "serial_id": "beat-13",
       "beat": "成人門檻收回來：婚戒回到手指，條件由提出的人重寫，門口的界線被跨過。",
       "is_turn": true,
       "declared": [],
       "forbidden": []
+    },
+    {
+      "serial_id": "beat-13b",
+      "parent_id": "beat-13",
+      "beat": "成人門檻的門檻：婚戒碰到他的鎖骨；她沒有拿開。",
+      "is_turn": true,
+      "forbidden": [
+        "插入後的承諾",
+        "婚姻修復"
+      ]
     }
   ],
   "timeline": [

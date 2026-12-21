@@ -53,8 +53,16 @@ describe("arc trim fixture: a complete small book over chapters 9-13", () => {
     const beatDef = refs["oh-story/module/narrative/v1"].$defs.Beat;
     sequence.beats.forEach((beat, index) => {
       assert.deepEqual(validateIn(refs["oh-story/module/narrative/v1"], beatDef, beat), [], `beats[${index}]`);
+    });
+    const parents = sequence.beats.filter((beat) => !beat.parent_id);
+    parents.forEach((beat, index) => {
       assert.equal(beat.serial_id, `beat-${String(RANGE[index]).padStart(2, "0")}`);
     });
+    const children = sequence.beats.filter((beat) => beat.parent_id);
+    assert.equal(children.length, parents.length, "每章一母一子，共十個 beat");
+    for (const child of children) {
+      assert.ok(parents.some((parent) => parent.serial_id === child.parent_id), `${child.serial_id} 的母 beat 必須存在`);
+    }
     const cutDef = schemas.chapterCuts.$defs.ChapterCut;
     readJson(FIXTURE, "outline/chapter-cuts.json").cuts.forEach((row, index) => {
       assert.deepEqual(validateIn(schemas.chapterCuts, cutDef, row), [], `cuts[${index}]`);
