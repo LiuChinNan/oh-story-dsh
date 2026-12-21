@@ -14,6 +14,7 @@ Status: Implemented
 - 章節的拍由 `outline/chapter-cuts.json` 的 `beat_ids` 決定順序，內容取自 `outline/sequence-*.json` 的 `serial_id`。沒有大綱不是錯誤，跳過檢查。
 - 接受的集合＝本提案先前已接受的拍，加上這一輪選的拍。被否決的拍不貢獻任何意圖。
 - 這一版只有 `knowledge-reveal` 有前提：同一 `path` 必須已由更早接受的 `knowledge-create` 或 `state-set` 建立。其他 kind 沒有被憑空發明的前提。
+- 只有在這份提案裡有人 offered 過那個 path、卻沒被接受時才算衝突。提案裡完全沒出現的 path 可能來自更早的章節，不判為斷點。
 - 有斷點時拒絕，列出拍、kind、path；作者給 `--override <理由>` 才繼續，理由與時間記在該拍的 `override`。
 
 ## Alternatives considered
@@ -30,6 +31,6 @@ Status: Implemented
 
 ## Verification
 
-- `pnpm test:scripts`：1501 pass，0 fail。
-- `beat-continuity.test.mjs`：揭示在前置未接受時被點名、被否決的拍不貢獻意圖、cut 順序優先於檔案順序、沒有大綱回傳 null；整合案例驗證單獨接受揭示拍被拒，帶 `--override` 成功並記錄理由，兩拍都接受則不需理由。
+- `pnpm test:scripts`：1502 pass，0 fail。
+- `beat-continuity.test.mjs`：揭示在前置未接受時被點名、被否決的拍不貢獻意圖、cut 順序優先於檔案順序、沒有大綱回傳 null、提案沒 offered 的 path 不判為斷點；整合案例驗證單獨接受揭示拍被拒，帶 `--override` 成功並記錄理由，兩拍都接受則不需理由。
 - Fixture `antqueen-beat-continuity` 是只為這條規則存在的最小書：正文節錄、chapter-cuts、帶 `declared` 的 sequence，以及說明維護規則的 README。整合測試從它複製到暫存目錄再跑，不在測試裡手寫大綱。

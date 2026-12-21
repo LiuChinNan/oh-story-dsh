@@ -66,19 +66,28 @@ function beatsOfChapter(book, chapter) {
  * here instead of failing silently.
  */
 function continuityOf(beats, acceptedIds) {
+  // What this proposal could establish at all. A reveal whose path nobody in
+  // this proposal produces may come from an earlier chapter, so absence alone
+  // is not a conflict; only a path offered here but not accepted is.
+  const offered = new Set();
+  for (const beat of beats) {
+    for (const intent of beat.declared) {
+      if (intent !== null && typeof intent === 'object' && PRODUCING.has(intent.kind)) offered.add(intent.path);
+    }
+  }
   const produced = new Set();
   const conflicts = [];
   for (const beat of beats) {
     if (!acceptedIds.has(beat.id)) continue;
     for (const intent of beat.declared) {
       if (intent === null || typeof intent !== 'object') continue;
-      if (intent.kind === 'knowledge-reveal' && !produced.has(intent.path)) {
+      if (intent.kind === 'knowledge-reveal' && !produced.has(intent.path) && offered.has(intent.path)) {
         conflicts.push({
           beat: beat.id,
           intent: intent.id,
           kind: intent.kind,
           path: intent.path,
-          reason: '這一拍要揭示的認知，前面的拍沒有建立',
+          reason: '這一拍要揭示的認知，由本提案更早的拍建立，但那些拍沒有被接受',
         });
         continue;
       }

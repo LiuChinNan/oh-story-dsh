@@ -65,6 +65,11 @@ describe("beat continuity: the outline declares, the engine checks", () => {
     assert.equal(continuityOf(BEATS, new Set(["beat-02"])).ok, false, "建立那一拍被否決，揭示就斷");
   });
 
+  it("does not flag a reveal whose premise may come from an earlier chapter", () => {
+    // 這份提案沒有任何人建立那個認知，所以不能斷定它是斷的。
+    assert.equal(continuityOf([BEATS[1]], new Set(["beat-02"])).ok, true);
+  });
+
   it("reads the chapter's beats in cut order and returns null without an outline", () => withBook((book) => {
     assert.equal(beatsOfChapter(book, 1), null, "沒有大綱不是錯誤");
     outline(book, [
