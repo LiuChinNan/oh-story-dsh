@@ -251,3 +251,22 @@ test("repo-map.md states the live shared script count", () => {
     "repo-map.md has a stale shared script count"
   );
 });
+
+test("the plugin README lists every profile bundle the root README documents", () => {
+  const rootContent = readRepoFile("README.md");
+  const block = /"bundles":\s*\[([^\]]*)\]/u.exec(rootContent)?.[1];
+  assert.ok(block, "README.md no longer shows the profile bundles JSON");
+  const bundles = [...block.matchAll(/"([^"]+)"/gu)].map((match) => match[1]);
+  assert.ok(bundles.length > 0, "README.md lists no bundles");
+  const pluginContent = readRepoFile("packages/dsh-plugin/README.md");
+  const missing = bundles.filter((bundle) => !pluginContent.includes(bundle));
+  assert.deepEqual(
+    missing,
+    [],
+    `packages/dsh-plugin/README.md omits bundles: ${missing.join(", ")}`
+  );
+  assert.ok(
+    !pluginContent.includes("dsh.profile.bundles"),
+    "packages/dsh-plugin/README.md invents a nested dsh.profile.bundles key"
+  );
+});
