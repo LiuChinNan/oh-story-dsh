@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "chapter-cuts",
+  "revision": 0,
+  "cuts": [
+    {
+      "cut_slug": "cut-001",
+      "chapter": 1,
+      "beat_ids": [
+        "beat-01",
+        "beat-02"
+      ],
+      "display_name": "十八歲的流星",
+      "prose_path": "chapters/第001章_十八歲的流星.md",
+      "status": "approved"
+    }
+  ]
+}

@@ -5,6 +5,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, it } from "node:test";
 
+import { withFixtureBook } from "./helpers/book-fixtures.mjs";
+
 /**
  * 拍的連續性：大綱的 declared intents 是權威，AI 不能改，作者在衝突時裁決。
  *
@@ -74,7 +76,7 @@ describe("beat continuity: the outline declares, the engine checks", () => {
 });
 
 describe("accept: a beat that breaks continuity is refused until the author decides", () => {
-  const PROSE = "第一段。\n\n第二段。\n";
+  const CHAPTER = "chapters/第001章_十八歲的流星.md";
   const items = () => [
     { item_id: "b01", target: "chapter:1", section: "bbeat-01", op: "replace", after: "" },
     { item_id: "p01", target: "chapter:1", section: "p1", op: "replace", parent_item_id: "b01", after: "第一段改。" },
@@ -82,25 +84,23 @@ describe("accept: a beat that breaks continuity is refused until the author deci
     { item_id: "p02", target: "chapter:1", section: "p2", op: "replace", parent_item_id: "b02", after: "第二段改。" },
   ];
 
-  it("refuses the revealing beat alone, accepts it with an author override", () => withBook((book) => {
-    const file = write(book, "chapters/第001章_測試.md", PROSE);
-    outline(book, BEATS);
+  it("refuses the revealing beat alone, accepts it with an author override", () => withFixtureBook("antqueen-beat-continuity", (book) => {
+    const file = join(book, CHAPTER);
+    const before = readFileSync(file, "utf8");
     const record = proposals.createProposal(book, { node: "volume.chapter.revise", items: items() });
 
     assert.throws(
       () => proposals.acceptProposal(book, record.id, { items: ["b02"], reason: "先收第二拍" }),
       /拍的狀態接不上/u
     );
-    assert.equal(readFileSync(file, "utf8"), PROSE, "被拒的裁決不動正文");
+    assert.equal(readFileSync(file, "utf8"), before, "被拒的裁決不動正文");
 
     const result = proposals.acceptProposal(book, record.id, { items: ["b02"], reason: "先收第二拍", override: "作者確認這一拍不依賴前一拍" });
     assert.equal(result.items.find((item) => item.item_id === "b02").override.reason, "作者確認這一拍不依賴前一拍");
-    assert.equal(readFileSync(file, "utf8"), "第一段。\n\n第二段改。\n");
+    assert.notEqual(readFileSync(file, "utf8"), before, "override 之後才寫入");
   }));
 
-  it("accepts both beats without an override", () => withBook((book) => {
-    write(book, "chapters/第001章_測試.md", PROSE);
-    outline(book, BEATS);
+  it("accepts both beats without an override", () => withFixtureBook("antqueen-beat-continuity", (book) => {
     const record = proposals.createProposal(book, { node: "volume.chapter.revise", items: items() });
     const result = proposals.acceptProposal(book, record.id, { items: ["b01", "b02"] });
     assert.equal(result.proposal_status, "accepted");

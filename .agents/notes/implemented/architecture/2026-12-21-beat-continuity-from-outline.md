@@ -32,3 +32,4 @@ Status: Implemented
 
 - `pnpm test:scripts`：1501 pass，0 fail。
 - `beat-continuity.test.mjs`：揭示在前置未接受時被點名、被否決的拍不貢獻意圖、cut 順序優先於檔案順序、沒有大綱回傳 null；整合案例驗證單獨接受揭示拍被拒，帶 `--override` 成功並記錄理由，兩拍都接受則不需理由。
+- Fixture `antqueen-beat-continuity` 是只為這條規則存在的最小書：正文節錄、chapter-cuts、帶 `declared` 的 sequence，以及說明維護規則的 README。整合測試從它複製到暫存目錄再跑，不在測試裡手寫大綱。
