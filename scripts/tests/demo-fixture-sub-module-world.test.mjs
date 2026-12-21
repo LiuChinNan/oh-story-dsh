@@ -14,6 +14,7 @@ import { after, describe, it } from "node:test";
  * `oh-story/module/world/v1`. story-sim.js validate is the cross-catalog checker.
  */
 import { assertOutlineTrimmed, assertProseRange, assertSettingsLayer, readJson, schemas, validate } from "./helpers/sub-book.mjs";
+import { fixtureDir } from "./helpers/fixture-overlay.mjs";
 
 const require = createRequire(import.meta.url);
 const { spawnSync } = require("node:child_process");
@@ -31,7 +32,7 @@ const worldFragment = (name) => {
 const validateWorld = (name, value) => jsonSchema.validate(worldFragment(name), value, world, "$", refs);
 
 const BOOK = resolve("scripts/demo-fixtures/story/蟻后的前夜");
-const FIXTURE = resolve("scripts/demo-fixtures/story/antqueen-sub-module-world");
+const FIXTURE = fixtureDir("antqueen-sub-module-world");
 const CAT = join(FIXTURE, ".story/story-sim");
 const SIM = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js");
 const TRACKING_COMMIT = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js");

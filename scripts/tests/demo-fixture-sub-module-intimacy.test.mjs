@@ -15,6 +15,7 @@ import { describe, it } from "node:test";
  * warning anywhere downstream — the test asserts that absence.
  */
 import { assertBaseBook, readJson, schemas, validate } from "./helpers/sub-book.mjs";
+import { fixtureDir } from "./helpers/fixture-overlay.mjs";
 
 const require = createRequire(import.meta.url);
 const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/json-schema.js"));
@@ -29,7 +30,7 @@ const intimacyFragment = (name) => {
 const validateIntimacy = (name, value) => jsonSchema.validate(intimacyFragment(name), value, intimacy, "$", refs);
 
 const BOOK = resolve("scripts/demo-fixtures/story/蟻后的前夜");
-const FIXTURE = resolve("scripts/demo-fixtures/story/antqueen-sub-module-intimacy");
+const FIXTURE = fixtureDir("antqueen-sub-module-intimacy");
 
 const walkJson = (dir, out = []) => {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {

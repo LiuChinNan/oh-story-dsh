@@ -1,0 +1,13 @@
+{
+  "base": "蟻后的前夜",
+  "remove": [
+    "chapters/第001章_十八歲的流星.md",
+    "chapters/第002章_便利商店的蠟燭.md",
+    "chapters/第003章_體育課.md",
+    "chapters/第004章_書店.md",
+    "chapters/第005章_儲藏室.md",
+    "chapters/第006章_放學的東京.md",
+    "chapters/第007章_開賣日.md",
+    "chapters/第008章_教室走廊.md"
+  ]
+}

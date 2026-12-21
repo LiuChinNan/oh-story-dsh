@@ -12,6 +12,7 @@ const { isDeepStrictEqual } = require('node:util');
 const { performance } = require('node:perf_hooks');
 
 const wordcountCore = require('./wordcount_core.js');
+const jsonSchema = require('./json-schema.js');
 const triggerLog = require('./trigger_log.js');
 const { requireCondition, byteSize, charLen, cleanText, safeFileComponent, portableNameKey, jsonPayload, exists, atomicWriteText, writeIfChanged, trackingLayout, trackingRoot, pickIn, charactersDir, statePath, isPlainObject, _hooks } = require('./tracking-io.js');
 const { wordcountValue, asMapping, asList, asInt, addSoftWarning, requireKnownKeys, cleanStringList, deepClone, normalizeSnapshots, normalizeFactions, normalizeWorld, normalizeForeshadowChange, normalizeTimelineChange, validateContextInput, normalizeState, beginSoftWarnings, takeSoftWarnings } = require('./tracking-model.js');
@@ -893,16 +894,52 @@ function mergeTransaction(state, transaction) {
 }
 
 
+let intimacySchemaRefs = null;
+/**
+ * The adult record is validated against the intimacy module's own fragment, not
+ * a second copy of its rules. Only core and intimacy are named; a skill that
+ * ships fewer schema files fails loudly instead of validating weakly.
+ */
+const INTIMACY_SCHEMAS = [
+  { file: 'core.schema.json', id: 'oh-story/core/v1' },
+  { file: 'intimacy.module.schema.json', id: 'oh-story/module/intimacy/v1' },
+];
+
+function intimacyRefs() {
+  if (intimacySchemaRefs === null) {
+    const dir = path.join(__dirname, '..', 'references', 'data');
+    intimacySchemaRefs = {};
+    for (const { file, id } of INTIMACY_SCHEMAS) {
+      const document = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+      requireCondition(document.$id === id, `${file} 的 $id 應為 ${id}，收到：${String(document.$id)}`);
+      intimacySchemaRefs[id] = document;
+    }
+  }
+  return intimacySchemaRefs;
+}
+
+/** The chapter's adult record, or undefined when the transaction carries none. */
+function normalizeIntimate(value) {
+  if (value === undefined) return undefined;
+  const refs = intimacyRefs();
+  const document = refs['oh-story/module/intimacy/v1'];
+  const errors = jsonSchema.validate(document.$defs['Intimacy.Record'], value, document, '$', refs);
+  requireCondition(errors.length === 0, `delta.intimate 不符 Intimacy.Record：${errors.join('；')}`);
+  return deepClone(value);
+}
+
+
 function normalizeDelta(value, { throughChapter, snapshots, existingCoreNames }) {
   const delta = asMapping(value, 'delta');
   requireKnownKeys(
     delta,
     new Set([
       'result', 'character_changes', 'foreshadow_changes', 'timeline_events', 'constraints',
-      'next_chapter_commitments', 'retired_context_items', 'retired_characters',
+      'next_chapter_commitments', 'retired_context_items', 'retired_characters', 'intimate',
     ]),
     'delta'
   );
+  const intimate = normalizeIntimate(delta.intimate);
   const retiredCharacters = asList(delta.retired_characters ?? [], 'delta.retired_characters').map((name, idx) =>
     safeFileComponent(name, `delta.retired_characters[${idx}]`)
   );
@@ -967,6 +1004,7 @@ function normalizeDelta(value, { throughChapter, snapshots, existingCoreNames })
       maximum: 11,
     }),
     retired_characters: retiredCharacters,
+    ...(intimate === undefined ? {} : { intimate }),
   };
 }
 
@@ -1007,7 +1045,9 @@ function parseChapterRecord(filePath) {
     timeline_events: [],
     constraints: [],
     retired: [],
+    intimate: null,
   };
+  const intimateLines = [];
   let section = null;
   let inCommitments = false;
   for (const line of text.replace(/\r\n/g, '\n').split('\n')) {
@@ -1028,6 +1068,10 @@ function parseChapterRecord(filePath) {
     inCommitments = false;
     if (!line.startsWith('- ')) continue;
     const item = line.slice(2);
+    if (section === 'intimate') {
+      intimateLines.push(item);
+      continue;
+    }
     if (section === null) {
       if (item.startsWith('结果：')) {
         record.result = item.slice('结果：'.length);
@@ -1041,7 +1085,35 @@ function parseChapterRecord(filePath) {
     if (item === '无' && section !== 'retired') continue;
     record[section].push(item);
   }
+  record.intimate = parseIntimateLines(intimateLines);
   return record;
+}
+
+
+/** Reads back the adult record rendered under `## 亲密记录`; null when absent. */
+function parseIntimateLines(lines) {
+  if (!lines.length) return null;
+  const record = {};
+  for (const line of lines) {
+    const at = line.indexOf('：');
+    if (at < 0) continue;
+    const label = line.slice(0, at);
+    const value = line.slice(at + 1);
+    if (label === '同意') record.consent = { ...(record.consent ?? {}), model: value };
+    else if (label === '同意证据') record.consent = { ...(record.consent ?? {}), evidence: value };
+    else if (label === '警告') record.warnings = value.split('；').filter(Boolean);
+    else if (label === '高潮') {
+      const [count, ids, ...rest] = value.split('｜');
+      record.orgasm = {
+        count: Number(count),
+        character_ids: ids ? ids.split('、').filter(Boolean) : [],
+        aftermath: rest.join('｜'),
+      };
+    } else if (label === '事后照顾') record.aftercare = value;
+    else if (label === '叙事功能') record.narrative_function = value;
+    else if (label === '方向') record.direction = value;
+  }
+  return record.consent?.model ? record : null;
 }
 
 
@@ -1223,6 +1295,7 @@ function recordPrefill(state, record) {
     constraints: [...record.constraints],
     next_chapter_commitments: [...record.next_chapter_commitments],
     retired_context_items: [],
+    ...(record.intimate ? { intimate: deepClone(record.intimate) } : {}),
   };
   return { delta, snapshots, notes };
 }
@@ -1309,6 +1382,21 @@ function renderDelta(chapter, title, delta, coreNames) {
     for (const item of delta.constraints) lines.push(`- ${item}`);
   } else {
     lines.push('- 无');
+  }
+  if (delta.intimate) {
+    const record = delta.intimate;
+    lines.push('', '## 亲密记录');
+    lines.push(`- 同意：${record.consent.model}`);
+    if (record.consent.evidence) lines.push(`- 同意证据：${record.consent.evidence}`);
+    if (record.warnings?.length) lines.push(`- 警告：${record.warnings.join('；')}`);
+    if (record.orgasm) {
+      lines.push(
+        `- 高潮：${record.orgasm.count}｜${(record.orgasm.character_ids ?? []).join('、')}｜${record.orgasm.aftermath ?? ''}`
+      );
+    }
+    if (record.aftercare) lines.push(`- 事后照顾：${record.aftercare}`);
+    if (record.narrative_function) lines.push(`- 叙事功能：${record.narrative_function}`);
+    if (record.direction) lines.push(`- 方向：${record.direction}`);
   }
   const retired = [
     ...(delta.retired_context_items || []),

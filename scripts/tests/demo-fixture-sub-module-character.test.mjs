@@ -15,6 +15,7 @@ import { after, describe, it } from "node:test";
  * adult reading rule is checked by age, not by a second flag.
  */
 import { assertBaseBook, readJson, schemas, validate } from "./helpers/sub-book.mjs";
+import { fixtureDir } from "./helpers/fixture-overlay.mjs";
 
 const require = createRequire(import.meta.url);
 const { spawnSync } = require("node:child_process");
@@ -27,7 +28,7 @@ const validateFragment = (name, value) =>
   jsonSchema.validate(character.$defs[name], value, character, "$", refs);
 
 const BOOK = resolve("scripts/demo-fixtures/story/蟻后的前夜");
-const FIXTURE = resolve("scripts/demo-fixtures/story/antqueen-sub-module-character");
+const FIXTURE = fixtureDir("antqueen-sub-module-character");
 const SIM = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js");
 
 const workdirs = [];

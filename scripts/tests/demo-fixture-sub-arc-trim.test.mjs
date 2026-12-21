@@ -13,9 +13,10 @@ import { after, describe, it } from "node:test";
  * book under the repo's own checkers, and the documented entropy counts.
  */
 import { ADDED_EVENTS, ADDED_PROMISES, assertBaseBook, refs, RANGE, readJson, validateIn, schemas } from "./helpers/sub-book.mjs";
+import { fixtureDir } from "./helpers/fixture-overlay.mjs";
 
 const BOOK = resolve("scripts/demo-fixtures/story/蟻后的前夜");
-const FIXTURE = resolve("scripts/demo-fixtures/story/antqueen-sub-arc-trim");
+const FIXTURE = fixtureDir("antqueen-sub-arc-trim");
 const require = createRequire(import.meta.url);
 const BOOK_LINT = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/book_lint.js");
 const projectionChecker = require(resolve(

@@ -139,6 +139,7 @@ const RECORD_SECTIONS = {
   伏笔变化: 'foreshadow_changes',
   时间与揭示: 'timeline_events',
   连贯性约束: 'constraints',
+  亲密记录: 'intimate',
   本章退役登记: 'retired',
 };
 

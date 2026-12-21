@@ -12,9 +12,10 @@ import { describe, it } from "node:test";
  * anywhere else. All depicted actors are adults.
  */
 import { assertBaseBook, readJson, schemas, validate } from "./helpers/sub-book.mjs";
+import { fixtureDir } from "./helpers/fixture-overlay.mjs";
 
 const BOOK = resolve("scripts/demo-fixtures/story/蟻后的前夜");
-const FIXTURE = resolve("scripts/demo-fixtures/story/antqueen-sub-adult-template");
+const FIXTURE = fixtureDir("antqueen-sub-adult-template");
 const MINORS = /1[0-7]\s*歲|未成年|國中生|小學生/u;
 
 function walk(dir) {

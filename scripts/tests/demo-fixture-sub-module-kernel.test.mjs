@@ -17,12 +17,13 @@ import { after, describe, it } from "node:test";
  * in oh-story/core/v1, everything else in its own module fragment.
  */
 import { assertBaseBook, readJson } from "./helpers/sub-book.mjs";
+import { fixtureDir } from "./helpers/fixture-overlay.mjs";
 
 const require = createRequire(import.meta.url);
 const { mintXTag } = require(resolve("packages/knowledge/oh-story/shared/scripts/x-tag.js"));
 
 const BOOK = resolve("scripts/demo-fixtures/story/蟻后的前夜");
-const FIXTURE = resolve("scripts/demo-fixtures/story/antqueen-sub-module-kernel");
+const FIXTURE = fixtureDir("antqueen-sub-module-kernel");
 const refs = { ...reqRefs() };
 function reqRefs() {
   // the same schema registry the shared helper builds, for kernel fragments

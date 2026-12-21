@@ -10,7 +10,7 @@
       "slug": "shirayama-misaki"
     },
     "body": {
-      "summary": "高三圖書委員，十八歲。"
+      "summary": "高三圖書委員，十八歲；被安排在同一個位置等，等到腿軟。"
     },
     "notes": {
       "text": "由《蟻后的前夜》遷移副本第 13 章追蹤條目（tracking/characters）的身份与目标逐字推導；非來源正文。"
@@ -28,13 +28,13 @@
         {
           "id": "being-awaited",
           "kind": "excitation",
-          "text": "被人固定的時間等。",
+          "text": "被人固定的時間等。她換了三次重心，地上留下三個腳印。",
           "awareness": "subconscious",
           "visibility": "secret"
         }
       ],
       "intimacy_profile_slug": "observer-dominant",
-      "notes": "第 12 章量測段的接觸均由保健室流程造成；角色成年。"
+      "notes": "第 12 章量測的接觸都由保健室流程造成；角色成年，濕了也是。"
     }
   }
 }

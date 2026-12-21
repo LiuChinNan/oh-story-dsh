@@ -16,6 +16,7 @@ import { after, describe, it } from "node:test";
  * cross-catalog checker.
  */
 import { assertBaseBook, readJson } from "./helpers/sub-book.mjs";
+import { fixtureDir } from "./helpers/fixture-overlay.mjs";
 
 const require = createRequire(import.meta.url);
 const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/json-schema.js"));
@@ -39,7 +40,7 @@ const branchHits = (doc) =>
   });
 
 const BOOK = resolve("scripts/demo-fixtures/story/蟻后的前夜");
-const FIXTURE = resolve("scripts/demo-fixtures/story/antqueen-sub-module-registry");
+const FIXTURE = fixtureDir("antqueen-sub-module-registry");
 const CATALOG = join(FIXTURE, ".story/story-sim");
 const SIM = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js");
 

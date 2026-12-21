@@ -20,6 +20,7 @@ import { after, describe, it } from "node:test";
  * write must leave the ledger byte-identical.
  */
 import { assertBaseBook, readJson, refs, schemas, validate } from "./helpers/sub-book.mjs";
+import { fixtureDir } from "./helpers/fixture-overlay.mjs";
 
 const require = createRequire(import.meta.url);
 const { spawnSync } = require("node:child_process");
@@ -27,7 +28,7 @@ const { mintXTag } = require(resolve("packages/knowledge/oh-story/shared/scripts
 const { listsOf, decisionEntries } = require(resolve("packages/knowledge/oh-story/shared/scripts/review-ledger.js"));
 
 const BOOK = resolve("scripts/demo-fixtures/story/蟻后的前夜");
-const FIXTURE = resolve("scripts/demo-fixtures/story/antqueen-sub-module-review");
+const FIXTURE = fixtureDir("antqueen-sub-module-review");
 const REVIEW_JS = resolve("packages/knowledge/oh-story/skills/story-proposal/scripts/review.js");
 const TRACKING = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js");
 const SETTINGS_COMPILE = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/settings-compile.js");

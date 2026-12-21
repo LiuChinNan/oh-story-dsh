@@ -61,36 +61,36 @@
   "beats": [
     {
       "serial_id": "beat-09",
-      "beat": "深夜的點名簿",
+      "beat": "雨夜玄關，她在簽收後把他帶進浴室，從背後讓他進入。",
       "is_turn": false,
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-10",
-      "beat": "第三排",
-      "is_turn": false,
+      "beat": "掌聲之後器材室的門鎖上；她教他摸，然後躺下。",
+      "is_turn": true,
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-11",
-      "beat": "站前便利商店",
+      "beat": "隔音間裡，tape 播完之前她坐上椅子。",
       "is_turn": false,
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-12",
-      "beat": "量測",
-      "is_turn": false,
+      "beat": "保健室，表格的最後一欄由會長填，走廊還有人排隊。",
+      "is_turn": true,
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-13",
-      "beat": "洗髮椅",
-      "is_turn": false,
+      "beat": "美容院洗髮椅，婚戒回到她的手指。",
+      "is_turn": true,
       "declared": [],
       "forbidden": []
     }

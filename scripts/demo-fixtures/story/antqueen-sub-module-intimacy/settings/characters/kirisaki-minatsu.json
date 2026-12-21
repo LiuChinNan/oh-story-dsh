@@ -10,7 +10,7 @@
       "slug": "kirisaki-minatsu"
     },
     "body": {
-      "summary": "轉學生，十八歲，放送部唯一現役部員；自己架設備、自己寫時間表。"
+      "summary": "轉學生，十八歲，放送部唯一現役部員；耳機裡播的是自己錄的喘息。"
     },
     "notes": {
       "text": "為提高本 fixture 熵值新增連貫角色：多章弧（第9章海報→第11章 demo tape→第13章收回）的驅動者；由新增事件 E023–E025 的參與者與狀態逐字推導，非來源正文、非來源追蹤條目。"
@@ -28,13 +28,13 @@
         {
           "id": "headphones",
           "kind": "excitation",
-          "text": "耳機裡只有自己聽見的音量。",
+          "text": "耳機的音量只有她聽得見，她調到剛好蓋住自己。",
           "awareness": "denied",
           "visibility": "secret"
         }
       ],
       "intimacy_profile_slug": "workplace-quiet",
-      "notes": "成年角色；親密線索只寫到暗示。"
+      "notes": "成年角色。她把聲音交出去，身體留著。"
     }
   }
 }

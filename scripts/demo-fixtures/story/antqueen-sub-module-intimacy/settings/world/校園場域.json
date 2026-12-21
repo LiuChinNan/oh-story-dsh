@@ -4,20 +4,20 @@
   "id": "795c3f4b7f370b1c",
   "sections": {
     "logline": {
-      "text": "第 1–13 章的校園場域規則：教室、走廊、體育器材室、儲藏室與保健室的可用物與動線限制。"
+      "text": "第 1–13 章的校園場域規則：教室、走廊、體育器材室、儲藏室與保健室的可用物與動線；哪裡可以鎖門，哪裡只能站著。"
     },
     "laws": [
       {
         "id": "8a5ad1ad9d1872df",
-        "statement": "校內沒有外套、毛巾、替代品；道具要有來源。"
+        "statement": "校內沒有外套、毛巾、替代品；要擦，就用別人的袖子或自己的裙襬。"
       },
       {
         "id": "06f6ef01ce13e556",
-        "statement": "保健室量測按全校表格進行；表格欄位的增改走學生會（settings/factions/student-council.json）。"
+        "statement": "保健室量測按全校表格進行；表格欄位的增改走學生會，加一欄就多一個人要脫。"
       },
       {
         "id": "585e5e7301f9e16e",
-        "statement": "校園段所有出場角色都是成年虛構角色；年齡只記在角色文件的 identity.age，場景層不再設第二個成人門檻。"
+        "statement": "校園段所有出場角色都是成年虛構角色；年齡只記在 identity.age，場景層不設第二個成人門檻。"
       }
     ],
     "notes": {
@@ -26,15 +26,15 @@
     "norms": [
       {
         "id": "nudity",
-        "statement": "校內不出现裸露；需要身体接觸時由流程提供理由。",
-        "cost": "對話繞路",
+        "statement": "校內不裸露到插入；量測與保健室是唯一例外，例外要有表格。",
+        "cost": "表格要寫得出來",
         "maturity": "adult",
         "enforced_by": "0a014b295abb0a05"
       },
       {
         "id": "public-sex",
-        "statement": "公開場合不寫性行為，只寫其前後。",
-        "cost": "張力要靠留白",
+        "statement": "公開場合只到脫衣前；插入一律在關上的門後。",
+        "cost": "門要有人關",
         "maturity": "adult",
         "enforced_by": "0a014b295abb0a05"
       }

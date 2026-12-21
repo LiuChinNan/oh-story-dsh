@@ -16,13 +16,13 @@
         "explicit_sexual_content"
       ],
       "limits": [
-        "不插入是唯一硬限制"
+        "插入是常態；不描寫排泄、傷害、未成年"
       ],
-      "consent_model": "環境擺位下的默示同意",
+      "consent_model": "negotiated：明示同意，可以很粗，但要有問有答",
       "adult_only": true
     },
     "notes": {
-      "text": "本 fixture 唯一的成人 gate 就是這份 premise.adult_profile.adult_only；不在場景、章卡或角色層設第二個 gate、warning 或年齡檢查。手交、足交、素股、門口四項全開（取自本書 context.long_term_constraints 的既有宣告）。"
+      "text": "本 fixture 唯一的成人 gate 就是這份 premise.adult_profile.adult_only；不在場景、章卡或角色層設第二個 gate、warning 或年齡檢查。插入是常態，同意以明示為主；脫衣、胸部接觸與插入都由場景的問與答帶過。不描寫排泄、傷害與未成年。"
     }
   }
 }

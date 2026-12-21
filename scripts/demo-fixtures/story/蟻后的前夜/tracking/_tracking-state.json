@@ -325,43 +325,43 @@
       "target": 3000
     },
     "9": {
-      "actual": 2559,
-      "body_md5": "5e1008b92ca1d4faf8075a35a6b332d8",
+      "actual": 852,
+      "body_md5": "69d202593e2f9fcbc816d988c0ac3e31",
       "metric": "visible_chars_v1",
-      "resolution": "within_user_band",
-      "status": "borderline",
+      "resolution": "accepted_current_length",
+      "status": "under",
       "target": 3000
     },
     "10": {
-      "actual": 2551,
-      "body_md5": "44d1b76ba4ad045cd20743e84f6b4e66",
+      "actual": 815,
+      "body_md5": "64fe4f187d4fe35c9d88590d7c5dac0e",
       "metric": "visible_chars_v1",
-      "resolution": "within_user_band",
-      "status": "borderline",
+      "resolution": "accepted_current_length",
+      "status": "under",
       "target": 3000
     },
     "11": {
-      "actual": 2559,
-      "body_md5": "89161a3c8ee0d25476570e0c248f98d4",
+      "actual": 813,
+      "body_md5": "44947d23de60d5f6ee6d8ceae1dd6e19",
       "metric": "visible_chars_v1",
-      "resolution": "within_user_band",
-      "status": "borderline",
+      "resolution": "accepted_current_length",
+      "status": "under",
       "target": 3000
     },
     "12": {
-      "actual": 2550,
-      "body_md5": "e265ea15be4e3d484e620c17cb23d103",
+      "actual": 790,
+      "body_md5": "5a454c878f47662bccb0cc1a9d491ba1",
       "metric": "visible_chars_v1",
-      "resolution": "within_user_band",
-      "status": "borderline",
+      "resolution": "accepted_current_length",
+      "status": "under",
       "target": 3000
     },
     "13": {
-      "actual": 2550,
-      "body_md5": "c6f13c1dd743224a130e7a5c5a948bbd",
+      "actual": 893,
+      "body_md5": "08b11f66e4d2b0af80da6a8243c6bfac",
       "metric": "visible_chars_v1",
-      "resolution": "within_user_band",
-      "status": "borderline",
+      "resolution": "accepted_current_length",
+      "status": "under",
       "target": 3000
     }
   }

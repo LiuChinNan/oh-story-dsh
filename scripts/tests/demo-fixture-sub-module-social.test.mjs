@@ -16,6 +16,7 @@ import { after, describe, it } from "node:test";
  * asserted, negatives only in a temp copy.
  */
 import { assertBaseBook, readJson, validate } from "./helpers/sub-book.mjs";
+import { fixtureDir } from "./helpers/fixture-overlay.mjs";
 
 const require = createRequire(import.meta.url);
 const { spawnSync } = require("node:child_process");
@@ -37,7 +38,7 @@ const defaultCatalog = (file) =>
   JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/skills/story-long-write/references/data/story-sim", file), "utf8"));
 
 const BOOK = resolve("scripts/demo-fixtures/story/蟻后的前夜");
-const FIXTURE = resolve("scripts/demo-fixtures/story/antqueen-sub-module-social");
+const FIXTURE = fixtureDir("antqueen-sub-module-social");
 const CAT = join(FIXTURE, ".story/story-sim");
 const PERSONAL = join(FIXTURE, "tracking/personal");
 const SIM_JS = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/story-sim.js");

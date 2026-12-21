@@ -16,9 +16,10 @@ import { after, describe, it } from "node:test";
  */
 import { assertBaseBook, MINATSU, readJson } from "./helpers/sub-book.mjs";
 import { readCheckpoint, scenarioEntryPath, withBookFixture } from "./helpers/book-fixtures.mjs";
+import { fixtureDir } from "./helpers/fixture-overlay.mjs";
 
 const BOOK = resolve("scripts/demo-fixtures/story/蟻后的前夜");
-const FIXTURE = resolve("scripts/demo-fixtures/story/antqueen-sub-checkpoint-load");
+const FIXTURE = fixtureDir("antqueen-sub-checkpoint-load");
 const require = createRequire(import.meta.url);
 const trackingCommit = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js"));
 

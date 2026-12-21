@@ -5,22 +5,22 @@
     {
       "id": "sensory",
       "name": "感官",
-      "description": "由觸覺、聲音與氣味引起的傾向。"
+      "description": "觸覺、聲音與氣味；誰先碰到誰，誰就先輸。"
     },
     {
       "id": "exchange",
       "name": "交換",
-      "description": "在親密互動中交換控制與照顧。"
+      "description": "交換控制與照顧；手在誰身上，誰就負責。"
     },
     {
       "id": "taboo",
       "name": "禁忌",
-      "description": "對難以公開之事的吸引力。"
+      "description": "對不能公開之事的吸引力；門鎖上之後才成立。"
     },
     {
       "id": "performance",
       "name": "展演",
-      "description": "在被看見時感到張力。"
+      "description": "在被看見時感到張力；被看見的越少，越硬。"
     }
   ],
   "profiles": [

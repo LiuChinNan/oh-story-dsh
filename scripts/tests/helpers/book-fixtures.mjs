@@ -1,9 +1,11 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { Buffer } from "node:buffer";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
+
+import { fixtureDir } from "./fixture-overlay.mjs";
 
 const require = createRequire(import.meta.url);
 const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
@@ -19,7 +21,8 @@ const proposals = require(join(repoRoot, "packages/knowledge/oh-story/skills/sto
 // demo 書的絕對路徑：本檔在 scripts/tests/helpers/，demo 書在 scripts/demo-fixtures/story/ 下。
 // 基底就是 checkpoint-load 的 subfeature 書（第 9–13 章完整小型書）；旧的 antqueen-checkpoint
 // 最小切片與其重複，已由本書取代（見 2026-12-21 fixture-consolidation 決策筆記）。
-export const BASE_BOOK = fileURLToPath(new URL("../../demo-fixtures/story/antqueen-sub-checkpoint-load", import.meta.url));
+// sub 書以 overlay 存放（底册＋差異檔），fixtureDir 會把它材料化到暫存目錄再回傳路徑。
+export const BASE_BOOK = fixtureDir("antqueen-sub-checkpoint-load");
 
 const STORY_FIXTURES = fileURLToPath(new URL("../../demo-fixtures/story", import.meta.url));
 
@@ -33,9 +36,7 @@ export function fixtureBookNames() {
 
 /** Resolve one named story fixture, refusing a name that is not a directory. */
 export function fixtureBook(name) {
-  const dir = join(STORY_FIXTURES, String(name));
-  if (!existsSync(dir)) throw new Error(`unknown story fixture: ${String(name)}`);
-  return dir;
+  return fixtureDir(String(name));
 }
 
 /** Copy a whole named fixture into a temp dir, run against it and remove it. */

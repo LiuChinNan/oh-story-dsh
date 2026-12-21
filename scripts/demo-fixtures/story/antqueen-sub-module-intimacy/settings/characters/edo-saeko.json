@@ -10,7 +10,7 @@
       "slug": "edo-saeko"
     },
     "body": {
-      "summary": "學生會長，十八歲；江戸氏成立人，出身江戸財閥。"
+      "summary": "學生會長，十八歲；量測表由她發，每一欄都要有人填。"
     },
     "notes": {
       "text": "由《蟻后的前夜》遷移副本第 13 章追蹤條目（tracking/characters）的身份与目标逐字推導；非來源正文。"
@@ -28,12 +28,12 @@
         {
           "id": "after-school",
           "kind": "inhibition",
-          "text": "放學後人多，就不想继续。",
+          "text": "放學後走廊人多，她把腿併緊；越併越濕。",
           "awareness": "known",
           "visibility": "public"
         }
       ],
-      "notes": "成年角色。"
+      "notes": "成年角色。她寫規則，也負責把規則的洞留給自己。"
     }
   }
 }

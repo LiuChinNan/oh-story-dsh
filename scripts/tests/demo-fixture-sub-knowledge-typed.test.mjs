@@ -15,9 +15,10 @@ import { after, describe, it } from "node:test";
  * conflict on the fixture itself. Breakages are injected only in temp copies.
  */
 import { assertBaseBook, readJson, schemas, validate } from "./helpers/sub-book.mjs";
+import { fixtureDir } from "./helpers/fixture-overlay.mjs";
 
 const BOOK = resolve("scripts/demo-fixtures/story/蟻后的前夜");
-const FIXTURE = resolve("scripts/demo-fixtures/story/antqueen-sub-knowledge-typed");
+const FIXTURE = fixtureDir("antqueen-sub-knowledge-typed");
 const require = createRequire(import.meta.url);
 const REPORT = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/knowledge_report.js");
 const MIGRATE = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/knowledge_migrate.js");
