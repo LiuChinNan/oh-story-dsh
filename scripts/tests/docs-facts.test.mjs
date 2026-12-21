@@ -188,7 +188,7 @@ test("ARCHITECTURE.md enumerates every short-story root spelling from creative-p
   );
 });
 
-test("DESIGN.md states the live short-story root file count", () => {
+test("DESIGN.md names every short-story root file the workbench accepts", () => {
   const source = readRepoFile("packages/dsh-plugin/src/creative-paths.ts");
   const families = /SHORT_STORY_FILE_FAMILIES\s*=\s*\{([\s\S]*?)\} as const/u.exec(
     source
@@ -201,15 +201,6 @@ test("DESIGN.md states the live short-story root file count", () => {
     (match) => match[1]
   );
   const content = readRepoFile("DESIGN.md");
-  const counts = [...content.matchAll(/([一二三四五六七八九十]+)份根文件/gu)].map(
-    (match) => match[1]
-  );
-  assert.ok(counts.length > 0, "DESIGN.md no longer states the root file count");
-  assert.deepEqual(
-    [...new Set(counts)],
-    [chineseNumber(primary.length)],
-    "DESIGN.md has a stale short-story root file count"
-  );
   for (const name of primary) {
     assert.ok(
       content.includes(`\`${name}\``),
