@@ -6,17 +6,23 @@
   "origin": "tracking-commit",
   "sections": {
     "identity": "高三學生，十八歲",
-    "location": "東京都內",
-    "goal": "剪頭髮",
-    "state": "後頸一片濕，錢包只剩幾枚硬幣",
-    "abilities_resources": [],
+    "location": "美容實習室",
+    "goal": "把借出去的名字收回來，把她的事記成數字以外的樣子",
+    "state": "姓名牌掛回自己的書包；手裡還有一段軟尺的記憶",
+    "abilities_resources": [
+      "保健委員代理的記錄桌"
+    ],
     "relationships": [
-      "美容師（路人）"
+      "霧崎千夏：見過她在鏡子前署名",
+      "替她按過軟尺的人"
     ],
     "beliefs": [
-      "後頸的衣服變薄了"
+      "掛上名字的人未必把數字掛出來",
+      "她的手先動"
     ],
-    "open_threads": [],
+    "open_threads": [
+      "第十四章起：約在實習室用真名字量"
+    ],
     "header": {
       "title": "d14a0345d6a41c15｜当前状态",
       "state_revision": 32,

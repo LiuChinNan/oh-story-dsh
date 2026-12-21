@@ -5,16 +5,16 @@
   "slug": "F018",
   "origin": "tracking-commit",
   "sections": {
-    "summary": "放送部佈告欄那首神秘歌曲，約了要播",
+    "summary": "被貼起來的條款要在書中被讀出全文；第13章撕開、全文讀出並公示",
     "opened_at": {
       "chapter": 9
     },
     "due": null,
-    "status": "planted",
-    "ledger_status": "已埋",
+    "status": "paid",
+    "ledger_status": "已回收",
     "importance": "中",
     "updated_at": {
-      "chapter": 11
+      "chapter": 13
     }
   }
 }

@@ -5,13 +5,13 @@
   "slug": "F019",
   "origin": "tracking-commit",
   "sections": {
-    "summary": "神秘歌曲的來源要在書裡交代",
+    "summary": "她為什麼預先寫下那一行、為什麼把箭頭指向星期五——理由保留，她說的是「下一個排程表再說」",
     "opened_at": {
       "chapter": 9
     },
     "due": null,
-    "status": "paid",
-    "ledger_status": "已回收",
+    "status": "planted",
+    "ledger_status": "已埋",
     "importance": "低",
     "updated_at": {
       "chapter": 13

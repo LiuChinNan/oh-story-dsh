@@ -5,8 +5,8 @@
   "plot_event_ref": "plot-event:E001",
   "parts": [
     {
-      "label": "五月線（第9–13章）",
-      "summary": "本 fixture 的細綱只帶第 9 到 13 章：保健室量測前後的一條多章弧，並串上一條新增的放送部線。"
+      "label": "狀態線（第9–13章）：一次事件改寫三個狀態",
+      "summary": "模擬社團共用辦公室的白板效果表上，多出一行沒人讀過的效果，箭頭指向星期五那一格。五章以視角在淺倉與霧崎之間切換：點名牌初始化狀態卡、第三排的卡箱、擲骰誤觸未讀之行、以計時器量身體證明值變，最後星期五班導走進辦公室——一個事件把三張狀態卡一起翻面，效果行被讀出。"
     }
   ],
   "scenes": [
@@ -14,166 +14,156 @@
       "id": "scene-009",
       "chapter": 9,
       "order": 9,
-      "summary": "深夜的點名簿"
+      "summary": "深夜的點名簿：夜間社團辦公室，出席卡逐名點到（點名）。三張狀態卡掛上白板列：淺倉、霧崎、白山。霧崎趁換筆的空檔在效果表末補寫一行沒讀出的效果，畫一支箭頭指向星期五那一格。淺倉值班核表，讀到那一行停住，她用手蓋住未讀。",
+      "core_events": ["出席卡逐名點到、狀態卡初始化", "效果表多出一行未讀的效果與指向星期五的箭頭"],
+      "emotion": { "start": "開學的例行", "end": "一行沒讀出的效果" },
+      "beat_ids": ["beat-09", "beat-09b"],
+      "intimate_plan": {
+        "phase": "tease",
+        "tags": ["state_cards", "unread_row"],
+        "depiction": "implied",
+        "note": "本章不寫親密；只寫她蓋住那行的手與他停住的視線，狀態卡掛上的金屬聲要寫。"
+      }
     },
     {
       "id": "scene-010",
       "chapter": 10,
       "order": 10,
-      "summary": "第三排"
+      "summary": "第三排：狀態卡與骰子盒收在置物架第三排。淺倉取卡時梯位卡住，霧崎從隔板另一側遞工具；隔板下換外衣，脫衣與摸乳在第三排的陰影裡完成，誰的手先動、誰先停寫清楚。白山來借計時器，撞見半幕，假裝沒看見地登記了時間。",
+      "core_events": ["第三排的卡箱與骰盒", "隔板下的脫衣與摸乳"],
+      "emotion": { "start": "取物的日常", "end": "被登記的撞見" },
+      "beat_ids": ["beat-10", "beat-10b"],
+      "intimate_plan": {
+        "phase": "escalation",
+        "tags": ["undressing", "first_touch", "partition"],
+        "depiction": "shown",
+        "note": "脫衣：她脫下運動外套與襯衫只剩內衣，疊好放在卡箱上；摸乳：他的手先停在半寸，她自己把他的手帶上去，她的手在下面的卡箱邊撐身。"
+      }
     },
     {
       "id": "scene-011",
       "chapter": 11,
       "order": 11,
-      "summary": "站前便利商店"
+      "summary": "站前便利商店：買骰子兩組、計時器、白板筆。回辦公室擲骰排值班，骰子誤擲到未讀的那一行對應的格子——擲骰順序成立，效果照表執行：白山的壓力值被減十。她手抖的事實在計時器歸零前被身體證明。吃乳發生在店後倉區他替她撿起滾落的骰盒之後。",
+      "core_events": ["擲骰誤觸未讀之行", "白山壓力減十，由手抖停止被證明"],
+      "emotion": { "start": "排值班的遊戲", "end": "值真的變了" },
+      "beat_ids": ["beat-11", "beat-11b"],
+      "intimate_plan": {
+        "phase": "escalation",
+        "tags": ["oral_breast", "stockroom"],
+        "depiction": "shown",
+        "note": "吃乳：她坐貨箱邊掀起下擺，他的手撐在貨架鐵邊，他的口含乳、舌面壓上、吸吮；她先按他的頭，他保持角度。"
+      }
     },
     {
       "id": "scene-012",
       "chapter": 12,
       "order": 12,
-      "summary": "量測"
+      "summary": "量測：以計時器量身體——脈搏六十秒、深呼吸一輪幾秒、狀態值升降與身體反應對表。插入在辦公室的隔板下發生，深度由她的手控制；值不靠台詞宣稱：計時器的讀數與她鬆開的手證明數值落下。",
+      "core_events": ["以計時器與脈搏對表", "插入與值的身體證明"],
+      "emotion": { "start": "對表的冷", "end": "被證明的落" },
+      "beat_ids": ["beat-12", "beat-12b"],
+      "intimate_plan": {
+        "phase": "escalation",
+        "tags": ["insertion", "measured_proof"],
+        "depiction": "shown",
+        "note": "插入特寫：她坐桌面邊緣、他站在兩膝之間，對準由她引導；計時器在她身後亮著，她的呼吸從三段變两段就是值變的證據，不許用台詞報值。"
+      }
     },
     {
       "id": "scene-013",
       "chapter": 13,
       "order": 13,
-      "summary": "洗髮椅"
+      "summary": "洗髮椅：星期五，校舍洗手間末座的舊洗髮椅——班導來辦公室收社團使用執照，人先坐在洗手間末座等他們。她就是箭頭指向的事件。她進辦公室，值班規則要求效果表從左到右讀一遍，那一行被讀出：三張狀態卡一起翻面，淺倉壓力減、白山關係值加、霧崎的渴望那一欄被看見。",
+      "core_events": ["班進辦公室＝箭頭指向的事件", "未讀之行被讀出，三個狀態一起翻面"],
+      "emotion": { "start": "星期五的靜", "end": "三張卡翻面的響" },
+      "beat_ids": ["beat-13", "beat-13b"],
+      "intimate_plan": {
+        "phase": "afterglow",
+        "tags": ["marking", "shampoo_chair"],
+        "depiction": "shown",
+        "note": "收尾的射精：她在洗髮椅前用自己的手，他先抬手要接，她壓回他的手腕；他的身體斷節奏就是值落，不許報數。"
+      }
     }
   ],
   "beats": [
     {
       "serial_id": "beat-09",
-      "beat": "事件與效果的第一次越線：她先開口，他先硬；同意寫進誰的嘴裡，就記在誰的帳上。",
+      "beat": "埋：出席卡點名、三張狀態卡初始化；效果表末多出一行沒人讀過的效果，箭頭指向星期五。",
       "is_turn": false,
-      "declared": [],
-      "forbidden": []
+      "declared": [{"id":"intent-k09","kind":"knowledge-create","path":"characters.d14a0345d6a41c15","subject":"值班人看見一行未讀的效果，被蓋住沒讀"}],
+      "forbidden": ["那一行被讀出"]
     },
     {
       "serial_id": "beat-09b",
       "parent_id": "beat-09",
-      "beat": "事件與效果的門檻：她停在最後一件衣服上；他沒有問，她自己解開。",
+      "beat": "門檻：規矩是未讀的行不得執行；她蓋住它，擲骰就繞不開它。",
       "is_turn": false,
-      "forbidden": [
-        "插入前的告白",
-        "婚姻狀態被問"
-      ]
+      "forbidden": ["把行擦掉"]
     },
     {
       "serial_id": "beat-10",
-      "beat": "事件與效果換方向：他學會主導，她學會停；停與不停之間，事件與效果的規則被摸清。",
-      "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "beat": "升：第三排的卡箱前換外衣，脫衣與摸乳在隔板下的陰影完成；他的手先停，她自己帶上去。撞見的人把時間登記了，沒登記看見。",
+      "is_turn": false,
+      "declared": [{"id":"intent-r10","kind":"knowledge-create","path":"characters.4a230e02c58f020c","subject":"借計時器的人撞見半幕，選擇只登記時間"}],
+      "forbidden": ["把撞見說破"]
     },
     {
       "serial_id": "beat-10b",
       "parent_id": "beat-10",
-      "beat": "事件與效果的門檻：他停在她說停的那一下；她點頭，他才繼續。",
-      "is_turn": true,
-      "forbidden": [
-        "出聲",
-        "被走廊的人看見"
-      ]
+      "beat": "門檻：她的手在下面的卡箱邊撐身，他的手在她鬆開前不敢移；計時器的紅點在對面閃，誰都沒按。",
+      "is_turn": false,
+      "forbidden": ["按計時器"]
     },
     {
       "serial_id": "beat-11",
-      "beat": "事件與效果從一個人的身上移到另一個人的身上：耳朵先知道，身體才承認。",
-      "is_turn": false,
-      "declared": [],
-      "forbidden": []
+      "beat": "翻：擲骰排值班，骰子誤觸未讀之行的格子；順序成立，效果執行，白山的壓力減十——她握筆的手不抖了，值由身體證明。",
+      "is_turn": true,
+      "declared": [{"id":"intent-k11","kind":"knowledge-create","path":"characters.4a230e02c58f020c","subject":"她自己看見手不抖，承認值變了"}],
+      "forbidden": ["用台詞宣稱值變"]
     },
     {
       "serial_id": "beat-11b",
       "parent_id": "beat-11",
-      "beat": "事件與效果的門檻：她摀住他的嘴；隔音是給外面聽的。",
+      "beat": "門檻：吃乳前他先念格號，像念條號；她答『讀了就算數』，他才低頭。",
       "is_turn": false,
-      "forbidden": [
-        "射在裡面",
-        "tape 外流"
-      ]
+      "forbidden": ["不念格號就動"]
     },
     {
       "serial_id": "beat-12",
-      "beat": "事件與效果比人先動：表格填到最後一欄，走廊還有人在排隊，打斷也算一次。",
+      "beat": "換手：以計時器量身體，脈與呼吸和狀態值對表；插入隔板下，深度由她帶——值的升降全部由身體證明，白板上一字不改。",
       "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "declared": [{"id":"intent-s12","kind":"state-set","path":"characters.d14a0345d6a41c15","subject":"他的壓力值以讀數落下，非自報"}],
+      "forbidden": ["把量測寫成告白"]
     },
     {
       "serial_id": "beat-12b",
       "parent_id": "beat-12",
-      "beat": "事件與效果的門檻：門外有人敲；她把表格壓在胸口，沒有出聲。",
-      "is_turn": true,
-      "forbidden": [
-        "隱私",
-        "完成"
-      ]
+      "beat": "門檻：計時器亮在身后；她的呼吸從三段變兩段，他停一拍等她，她才繼續。",
+      "is_turn": false,
+      "forbidden": ["看白板報值"]
     },
     {
       "serial_id": "beat-13",
-      "beat": "事件與效果收回來：婚戒回到手指，條件由提出的人重寫，門口的界線被跨過。",
+      "beat": "收：星期五，班導走進辦公室——箭頭指向的事件本人。值班規則要求效果表從左到右讀一遍，未讀之行被讀出；三張狀態卡一起翻面。",
       "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "declared": [{"id":"intent-v13","kind":"knowledge-reveal","path":"characters.61c21acd7dd22d3d","subject":"事件本人就是那行效果的觸發條件"}],
+      "forbidden": ["把事件讀成巧合"]
     },
     {
       "serial_id": "beat-13b",
       "parent_id": "beat-13",
-      "beat": "事件與效果的門檻：婚戒碰到他的鎖骨；她沒有拿開。",
+      "beat": "門檻：讀行前她把白板筆蓋蓋好；從左到右一行一行唸，唸到末行沒有跳。三張卡翻面的聲音是塑膠的，很輕。",
       "is_turn": true,
-      "forbidden": [
-        "插入後的承諾",
-        "婚姻修復"
-      ]
+      "forbidden": ["跳行"]
     }
   ],
   "timeline": [
-    {
-      "span": {
-        "from": "2029",
-        "qualifier": "第9章"
-      },
-      "beat_ids": [
-        "beat-09"
-      ]
-    },
-    {
-      "span": {
-        "from": "2029",
-        "qualifier": "第10章"
-      },
-      "beat_ids": [
-        "beat-10"
-      ]
-    },
-    {
-      "span": {
-        "from": "2029",
-        "qualifier": "第11章"
-      },
-      "beat_ids": [
-        "beat-11"
-      ]
-    },
-    {
-      "span": {
-        "from": "2029",
-        "qualifier": "第12章"
-      },
-      "beat_ids": [
-        "beat-12"
-      ]
-    },
-    {
-      "span": {
-        "from": "2029",
-        "qualifier": "第13章"
-      },
-      "beat_ids": [
-        "beat-13"
-      ]
-    }
+    { "span": { "from": "2029", "qualifier": "第9章" }, "beat_ids": ["beat-09"] },
+    { "span": { "from": "2029", "qualifier": "第10章" }, "beat_ids": ["beat-10"] },
+    { "span": { "from": "2029", "qualifier": "第11章" }, "beat_ids": ["beat-11"] },
+    { "span": { "from": "2029", "qualifier": "第12章" }, "beat_ids": ["beat-12"] },
+    { "span": { "from": "2029", "qualifier": "第13章" }, "beat_ids": ["beat-13"] }
   ],
   "chapter_budget": 13,
   "word_budget": 39000

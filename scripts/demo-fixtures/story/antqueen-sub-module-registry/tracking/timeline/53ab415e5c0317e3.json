@@ -7,7 +7,7 @@
   "sections": {
     "at": {
       "chapter": 13,
-      "story_time": "二〇二九年五月下旬夜"
+      "story_time": "二〇二九年五月下旬放學"
     },
     "participants": [
       "character:淺倉悠真",
@@ -15,11 +15,11 @@
       "character:白山実咲",
       "character:筑波班導"
     ],
-    "fact": "神秘歌曲其實是保健室登記表的朗讀練習帶；実咲發現它被播過，要求放送部收回並補一句說明",
+    "fact": "白山実咲承認兩行都是她寫；借閱人名欄是她借用的一位已畢業學長的名字，借的是她自己的保健記錄；收回章由她自己落下，日期填今天",
     "reader": {
       "reveal_status": "revealed",
       "reveal_chapter": 13,
-      "belief": "讀者從第11章就知道歌曲來源，第13章角色才追平"
+      "belief": "讀者確認借閱人就是櫃檯的人、兩行出自她手；她為何借用別人的名字未說"
     },
     "updated_at": {
       "chapter": 13

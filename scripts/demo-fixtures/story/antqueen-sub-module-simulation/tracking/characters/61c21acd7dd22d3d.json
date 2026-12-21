@@ -5,19 +5,24 @@
   "slug": "61c21acd7dd22d3d",
   "origin": "tracking-commit",
   "sections": {
-    "identity": "班導，二十七歲已婚",
-    "location": "東京都內",
-    "goal": "撐到丈夫出院",
-    "state": "在自家樓下靠過一個學生",
-    "abilities_resources": [],
+    "identity": "班導、來收社團使用執照的人，二十七歲已婚",
+    "location": "校舍洗手間末座（洗髮椅）與社團辦公室",
+    "goal": "簽名之前，按社團自己的值班規則來",
+    "state": "聽完逐行讀出才簽名，日期今天；執照收回，下學期要開社照規則再申請",
+    "abilities_resources": [
+      "使用執照登記簿",
+      "值班規則第七條的引用"
+    ],
     "relationships": [
-      "與淺倉的那一晚不算"
+      "霧崎千夏：讀行的人",
+      "白山実咲：補存根的人"
     ],
     "beliefs": [
-      "自己做了什麼"
+      "規則讀出了，事件就不算意外",
+      "寫行的人留到今天的話，我不追"
     ],
     "open_threads": [
-      "丈夫排不到病房"
+      "丈夫排不到病房（來源書的線，不在本五章）"
     ],
     "header": {
       "title": "61c21acd7dd22d3d｜当前状态",

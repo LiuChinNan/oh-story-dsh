@@ -5,16 +5,23 @@
   "slug": "4a230e02c58f020c",
   "origin": "tracking-commit",
   "sections": {
-    "identity": "高三圖書委員，十八歲",
-    "location": "東京都內",
-    "goal": "量完就走",
-    "state": "裙腰破了，別針別著",
-    "abilities_resources": [],
-    "relationships": [],
-    "beliefs": [
-      "皮膚敏感度那一欄"
+    "identity": "高三保健委員，十八歲",
+    "location": "保健室",
+    "goal": "讓每一張卡都掛對名字",
+    "state": "來源單已結；以後她的數字掛她的名字",
+    "abilities_resources": [
+      "保健委員的複測單與核對筆"
     ],
-    "open_threads": [],
+    "relationships": [
+      "霧崎千夏：交來源單給她",
+      "筑波班導：同場簽單"
+    ],
+    "beliefs": [
+      "數字要署名，不署名的數字不算數"
+    ],
+    "open_threads": [
+      "名冊上無名卡的存檔要銷，還是留"
+    ],
     "header": {
       "title": "4a230e02c58f020c｜当前状态",
       "state_revision": 32,

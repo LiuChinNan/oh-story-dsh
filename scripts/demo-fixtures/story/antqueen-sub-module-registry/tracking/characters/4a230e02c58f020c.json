@@ -5,16 +5,27 @@
   "slug": "4a230e02c58f020c",
   "origin": "tracking-commit",
   "sections": {
-    "identity": "高三圖書委員，十八歲",
-    "location": "東京都內",
-    "goal": "量完就走",
-    "state": "裙腰破了，別針別著",
-    "abilities_resources": [],
-    "relationships": [],
-    "beliefs": [
-      "皮膚敏感度那一欄"
+    "identity": "高三圖書委員、舊書館櫃檯值班，十八歲",
+    "location": "舊書館洗手間末座（洗髮椅）",
+    "goal": "讓每一行都能被收回；自己的東西掛自己的名字",
+    "state": "兩行已收回、日期今天；借名的理由留著未說",
+    "abilities_resources": [
+      "收回章與印台（新的，舊章已銷角）",
+      "私人記事本折角那一頁"
     ],
-    "open_threads": [],
+    "relationships": [
+      "淺倉悠真：查筆跡的人，借閱簿背面留著他的墨漬",
+      "霧崎千夏：值班見證",
+      "筑波班導：申請單審核欄"
+    ],
+    "beliefs": [
+      "借的若是自己的身體，收回也要自己蓋章",
+      "不描的墨漬比描過的記錄真"
+    ],
+    "open_threads": [
+      "『為什麼用別人的名字』要由她說的日子",
+      "那位畢業學長會不會知道被借過名字"
+    ],
     "header": {
       "title": "4a230e02c58f020c｜当前状态",
       "state_revision": 32,

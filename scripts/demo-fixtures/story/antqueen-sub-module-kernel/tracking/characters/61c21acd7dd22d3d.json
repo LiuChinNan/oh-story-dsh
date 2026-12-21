@@ -5,19 +5,23 @@
   "slug": "61c21acd7dd22d3d",
   "origin": "tracking-commit",
   "sections": {
-    "identity": "班導，二十七歲已婚",
-    "location": "東京都內",
-    "goal": "撐到丈夫出院",
-    "state": "在自家樓下靠過一個學生",
-    "abilities_resources": [],
+    "identity": "班導兼宿舍樓長，二十七歲已婚",
+    "location": "宿舍",
+    "goal": "停電夜逐房點名不缺一個名字",
+    "state": "點名簿核對完成；舊物由店主人認出，未追究",
+    "abilities_resources": [
+      "名冊與手電",
+      "宿舍舊物的名條制度"
+    ],
     "relationships": [
-      "與淺倉的那一晚不算"
+      "淺倉悠真：點名與其房門",
+      "霧崎千夏：名條是她撕壞的，她知道一半"
     ],
     "beliefs": [
-      "自己做了什麼"
+      "名條對上就算還"
     ],
     "open_threads": [
-      "丈夫排不到病房"
+      "丈夫排不到病房（來源書的線，不在本五章）"
     ],
     "header": {
       "title": "61c21acd7dd22d3d｜当前状态",

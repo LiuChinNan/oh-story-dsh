@@ -5,19 +5,21 @@
   "slug": "61c21acd7dd22d3d",
   "origin": "tracking-commit",
   "sections": {
-    "identity": "班導，二十七歲已婚",
-    "location": "東京都內",
-    "goal": "撐到丈夫出院",
-    "state": "在自家樓下靠過一個學生",
-    "abilities_resources": [],
+    "identity": "班導，檔案申請審核欄，二十七歲已婚",
+    "location": "舊書館",
+    "goal": "檔案以本人名義申請，不用核准",
+    "state": "收回與重開已結案；她沒有替任何人代簽",
+    "abilities_resources": [
+      "申請單審核欄的筆"
+    ],
     "relationships": [
-      "與淺倉的那一晚不算"
+      "白山実咲：要她掛自己名字的人"
     ],
     "beliefs": [
-      "自己做了什麼"
+      "自己的檔案掛自己的名字，是規矩也是她查得到的自己"
     ],
     "open_threads": [
-      "丈夫排不到病房"
+      "丈夫排不到病房（來源書的線，不在本五章）"
     ],
     "header": {
       "title": "61c21acd7dd22d3d｜当前状态",

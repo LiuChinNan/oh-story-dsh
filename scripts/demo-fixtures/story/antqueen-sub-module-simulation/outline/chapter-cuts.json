@@ -1,57 +1,62 @@
 {
   "schema_version": 1,
   "kind": "chapter-cuts",
-  "revision": 0,
+  "revision": 1,
   "cuts": [
     {
       "cut_slug": "cut-009",
       "chapter": 9,
-      "beat_ids": [
-        "beat-09"
-      ],
+      "beat_ids": ["beat-09"],
       "display_name": "深夜的點名簿",
       "prose_path": "chapters/第009章_深夜的點名簿.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "埋",
+      "stop_point": "那一行被她蓋住，沒有讀；箭頭指向星期五。",
+      "hook": "效果表末那行寫了什麼？"
     },
     {
       "cut_slug": "cut-010",
       "chapter": 10,
-      "beat_ids": [
-        "beat-10"
-      ],
+      "beat_ids": ["beat-10"],
       "display_name": "第三排",
       "prose_path": "chapters/第010章_第三排.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "升",
+      "stop_point": "撞見的人只登記時間，沒有登記看見。",
+      "hook": "狀態卡為什麼收在第三排？"
     },
     {
       "cut_slug": "cut-011",
       "chapter": 11,
-      "beat_ids": [
-        "beat-11"
-      ],
+      "beat_ids": ["beat-11"],
       "display_name": "站前便利商店",
       "prose_path": "chapters/第011章_站前便利商店.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "翻",
+      "stop_point": "骰子誤觸未讀之行；白山的手不抖了，值被身體證明。",
+      "hook": "沒讀出的行為什麼會執行？"
     },
     {
       "cut_slug": "cut-012",
       "chapter": 12,
-      "beat_ids": [
-        "beat-12"
-      ],
+      "beat_ids": ["beat-12"],
       "display_name": "量測",
       "prose_path": "chapters/第012章_量測.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "換手",
+      "stop_point": "呼吸從三段變兩段；白板一字不改。",
+      "hook": "值由身體證明時，白板還有沒有用？"
     },
     {
       "cut_slug": "cut-013",
       "chapter": 13,
-      "beat_ids": [
-        "beat-13"
-      ],
+      "beat_ids": ["beat-13"],
       "display_name": "洗髮椅",
       "prose_path": "chapters/第013章_洗髮椅.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "收",
+      "stop_point": "未讀之行從左到右被讀出；三張狀態卡一起翻面。",
+      "hook": "她為什麼預先寫下那一行？"
     }
   ]
 }

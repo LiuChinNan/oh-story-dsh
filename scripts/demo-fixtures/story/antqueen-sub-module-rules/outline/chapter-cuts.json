@@ -1,57 +1,62 @@
 {
   "schema_version": 1,
   "kind": "chapter-cuts",
-  "revision": 0,
+  "revision": 1,
   "cuts": [
     {
       "cut_slug": "cut-009",
       "chapter": 9,
-      "beat_ids": [
-        "beat-09"
-      ],
+      "beat_ids": ["beat-09"],
       "display_name": "深夜的點名簿",
       "prose_path": "chapters/第009章_深夜的點名簿.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "埋",
+      "stop_point": "哨子停在被貼的條款上，沒有撕。",
+      "hook": "誰從內頁貼起了一條規則？"
     },
     {
       "cut_slug": "cut-010",
       "chapter": 10,
-      "beat_ids": [
-        "beat-10"
-      ],
+      "beat_ids": ["beat-10"],
       "display_name": "第三排",
       "prose_path": "chapters/第010章_第三排.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "升",
+      "stop_point": "她的手留在他的手上三拍；鈴響，比賽開始。",
+      "hook": "進球的人為什麼摸膝？"
     },
     {
       "cut_slug": "cut-011",
       "chapter": 11,
-      "beat_ids": [
-        "beat-11"
-      ],
+      "beat_ids": ["beat-11"],
       "display_name": "站前便利商店",
       "prose_path": "chapters/第011章_站前便利商店.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "翻",
+      "stop_point": "無申訴的醫療暫停成立；附錄C第二條被念出條號。",
+      "hook": "被貼住的條款為什麼在場上生效？"
     },
     {
       "cut_slug": "cut-012",
       "chapter": 12,
-      "beat_ids": [
-        "beat-12"
-      ],
+      "beat_ids": ["beat-12"],
       "display_name": "量測",
       "prose_path": "chapters/第012章_量測.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "換手",
+      "stop_point": "門把轉動，她先停，兩人數完哨子的余音。",
+      "hook": "賽場的計時拿到私處，還剩多少規則是真的？"
     },
     {
       "cut_slug": "cut-013",
       "chapter": 13,
-      "beat_ids": [
-        "beat-13"
-      ],
+      "beat_ids": ["beat-13"],
       "display_name": "洗髮椅",
       "prose_path": "chapters/第013章_洗髮椅.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "收",
+      "stop_point": "第十四條之三全文讀出並公示，貼紙進收據袋。",
+      "hook": "規則公开之後，舊傷要不要也公开？"
     }
   ]
 }

@@ -5,8 +5,8 @@
   "plot_event_ref": "plot-event:E001",
   "parts": [
     {
-      "label": "五月線（第9–13章）",
-      "summary": "本 fixture 的細綱只帶第 9 到 13 章：保健室量測前後的一條多章弧，並串上一條新增的放送部線。"
+      "label": "借閱線（第9–13章）：多出來的借閱人",
+      "summary": "舊書館與放送部共管的借閱簿上出現一行沒人申請的借閱：書在第三排、沒有名條、沒有歸還日。第二行隨後出現，筆跡不同。五章從核名單、書架梯、買印台，到量梯高與讀體高，最後收回章由櫃檯的人自己落下——借閱人用別人的名字，借的是自己的身體。"
     }
   ],
   "scenes": [
@@ -14,166 +14,150 @@
       "id": "scene-009",
       "chapter": 9,
       "order": 9,
-      "summary": "深夜的點名簿"
+      "summary": "深夜的點名簿：閉館後，櫃檯的檯燈下逐行核對今天的借閱名簿。多出一行：第三排那本《保健記錄》借出人欄空白、無歸還日。值班的人把那一行抄進自己的記事本，沒有登記處置。",
+      "core_events": ["借閱簿多出一行無人申請的借閱", "她把那一行抄進私人記事本"],
+      "emotion": { "start": "閉館的例行", "end": "多出來的一行" },
+      "beat_ids": ["beat-09", "beat-09b"],
+      "intimate_plan": {
+        "phase": "tease",
+        "tags": ["ledger", "unnamed_borrower"],
+        "depiction": "off_screen",
+        "note": "本章不寫同人親密；只寫她把手按在自己腰側核對那一行，像核對自己的尺寸。"
+      }
     },
     {
       "id": "scene-010",
       "chapter": 10,
       "order": 10,
-      "summary": "第三排"
+      "summary": "第三排：書架梯架在第三排，書回架上，借閱行沒有銷。淺倉來還共管的廣播資料帶，兩人在書架間遇到；脫衣與摸乳發生在第三排與第四排之間的窄巷裡，誰的手先動寫清楚。",
+      "core_events": ["書回到架上，行沒有銷", "書架窄巷裡的脫衣與摸乳"],
+      "emotion": { "start": "被行卡住的怒", "end": "被允許的碰" },
+      "beat_ids": ["beat-10", "beat-10b"],
+      "intimate_plan": {
+        "phase": "escalation",
+        "tags": ["undressing", "between_shelves", "first_touch"],
+        "depiction": "shown",
+        "note": "脫衣寫她拉下拉鏈、外套掛在書架梯橫檔；摸乳從布外到布內分開寫，他的手先停，她把他的手帶進布裡。"
+      }
     },
     {
       "id": "scene-011",
       "chapter": 11,
       "order": 11,
-      "summary": "站前便利商店"
+      "summary": "站前便利商店：買印台與收回章的替章。借閱簿第二行被帶到眼前：同一個借閱人欄、不同筆跡。店後倉區的燈下，吃乳發生在他蹲著替她撿滾落的印台之後；同意一句問一句答。",
+      "core_events": ["第二行出現，筆跡不同", "印台與收回章進貨"],
+      "emotion": { "start": "被追問筆跡", "end": "被允許的口" },
+      "beat_ids": ["beat-11", "beat-11b"],
+      "intimate_plan": {
+        "phase": "escalation",
+        "tags": ["oral_breast", "stockroom", "public_risk"],
+        "depiction": "shown",
+        "note": "吃乳特寫：他的手扶在貨架鐵邊，她的腰退到貨箱邊；他的口含乳、舌面壓住，她先按他的頭，他保持那個角度。"
+      }
     },
     {
       "id": "scene-012",
       "chapter": 12,
       "order": 12,
-      "summary": "量測"
+      "summary": "量測：她量第三排的書背高度與書架梯每格間距，推出借閱人的身高——不需要爬梯的人。淺倉的體高當尺。插入在書架窄巷的墊腳板上發生，射精寫在借閱簿的背面，墨水被她的指尖擦開。",
+      "core_events": ["以梯高與書背高推身高", "借閱簿背面的一處墨漬"],
+      "emotion": { "start": "解謎的冷", "end": "留在紙背的證" },
+      "beat_ids": ["beat-12", "beat-12b"],
+      "intimate_plan": {
+        "phase": "orgasm",
+        "tags": ["insertion", "mark_on_ledger"],
+        "depiction": "shown",
+        "note": "插入：她坐櫃檯台面、他站在墊腳板上，對準由她引導；射精在她的手與借閱簿背面之間，墨被擦開要寫。"
+      }
     },
     {
       "id": "scene-013",
       "chapter": 13,
       "order": 13,
-      "summary": "洗髮椅"
+      "summary": "洗髮椅：舊書館洗手間末座那張從舊保健室搬來的洗髮椅。兩行借閱攤在椅面上；她親口認下：借閱人欄是別人的名字，借的是保健記錄——她自己的身體。收回章由她自己手落下，日期填今天。",
+      "core_events": ["兩行攤開，借閱人身分由她認下", "收回章由她自己蓋下"],
+      "emotion": { "start": "攤牌前的靜", "end": "落章的穩" },
+      "beat_ids": ["beat-13", "beat-13b"]
     }
   ],
   "beats": [
     {
       "serial_id": "beat-09",
-      "beat": "登記的第一次越線：她先開口，他先硬；同意寫進誰的嘴裡，就記在誰的帳上。",
+      "beat": "埋：借閱簿多出一行沒人申請的借閱；她把它抄進私人記事本，沒有走登記程序。",
       "is_turn": false,
-      "declared": [],
-      "forbidden": []
+      "declared": [{"id":"intent-k09","kind":"knowledge-create","path":"characters.4a230e02c58f020c","subject":"櫃檯知道多了一行，且選擇不登記"}],
+      "forbidden": ["借閱人欄被填上任何名字"]
     },
     {
       "serial_id": "beat-09b",
       "parent_id": "beat-09",
-      "beat": "登記的門檻：她停在最後一件衣服上；他沒有問，她自己解開。",
+      "beat": "門檻：記事本那一頁她折了角；折角不是登記，是留。",
       "is_turn": false,
-      "forbidden": [
-        "插入前的告白",
-        "婚姻狀態被問"
-      ]
+      "forbidden": ["把折角說成處置"]
     },
     {
       "serial_id": "beat-10",
-      "beat": "登記換方向：他學會主導，她學會停；停與不停之間，登記的規則被摸清。",
-      "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "beat": "升：書回架而行未銷。窄巷裡她拉下拉鏈，他的手從布外到布內被她帶完；行的事沒有被提起，但兩人都記著。",
+      "is_turn": false,
+      "declared": [{"id":"intent-r10","kind":"knowledge-create","path":"characters.d14a0345d6a41c15","subject":"他看見那一行的複寫單，開始查筆跡"}],
+      "forbidden": ["用親密把那頁揭過去"]
     },
     {
       "serial_id": "beat-10b",
       "parent_id": "beat-10",
-      "beat": "登記的門檻：他停在她說停的那一下；她點頭，他才繼續。",
-      "is_turn": true,
-      "forbidden": [
-        "出聲",
-        "被走廊的人看見"
-      ]
+      "beat": "門檻：書架梯被人推了一下，兩人分開；她把外套拉回拉鏈，先穿好的那個人說話。",
+      "is_turn": false,
+      "forbidden": ["把中斷歸給值班的人"]
     },
     {
       "serial_id": "beat-11",
-      "beat": "登記從一個人的身上移到另一個人的身上：耳朵先知道，身體才承認。",
-      "is_turn": false,
-      "declared": [],
-      "forbidden": []
+      "beat": "翻：第二行出現，同欄不同筆跡。她沒有補第三行，也沒有說明；買收回章時她說『章要新的，舊的會套錯人』。",
+      "is_turn": true,
+      "declared": [{"id":"intent-k11","kind":"knowledge-create","path":"characters.111526bb4fc393fa","subject":"值班人確認兩行筆跡不同並帶到櫃檯"}],
+      "forbidden": ["她認第二行是她寫的"]
     },
     {
       "serial_id": "beat-11b",
       "parent_id": "beat-11",
-      "beat": "登記的門檻：她摀住他的嘴；隔音是給外面聽的。",
+      "beat": "門檻：印台的蓋在店後被試壓一次，印色均勻；她看那均勻的紅，說『夠用就好』。",
       "is_turn": false,
-      "forbidden": [
-        "射在裡面",
-        "tape 外流"
-      ]
+      "forbidden": ["當場試蓋借閱簿"]
     },
     {
       "serial_id": "beat-12",
-      "beat": "登記比人先動：表格填到最後一欄，走廊還有人在排隊，打斷也算一次。",
+      "beat": "換手：量梯高、量書背、以他的體高當尺——推出借不需要爬梯。借的人矮，矮到不用爬梯的人，名冊上只有幾個名字，其中一個是她。",
       "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "declared": [{"id":"intent-s12","kind":"state-set","path":"characters.4a230e02c58f020c","subject":"她以量測把嫌疑收到自己身上"}],
+      "forbidden": ["別人替她算出這個結論"]
     },
     {
       "serial_id": "beat-12b",
       "parent_id": "beat-12",
-      "beat": "登記的門檻：門外有人敲；她把表格壓在胸口，沒有出聲。",
-      "is_turn": true,
-      "forbidden": [
-        "隱私",
-        "完成"
-      ]
+      "beat": "門檻：射精落在借閱簿背面，墨被指尖擦開；她說『這一處不描，留著』。",
+      "is_turn": false,
+      "forbidden": ["把墨漬描成記錄"]
     },
     {
       "serial_id": "beat-13",
-      "beat": "登記收回來：婚戒回到手指，條件由提出的人重寫，門口的界線被跨過。",
+      "beat": "收：兩行攤在洗髮椅的椅面上。她認下：借閱人欄是別人的名字，借的是保健記錄，她自己的身體；收回章由她自己手落下。",
       "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "declared": [{"id":"intent-v13","kind":"knowledge-reveal","path":"characters.d14a0345d6a41c15","subject":"借閱人是她，兩行都是她寫"}],
+      "forbidden": ["別人替她蓋章"]
     },
     {
       "serial_id": "beat-13b",
       "parent_id": "beat-13",
-      "beat": "登記的門檻：婚戒碰到他的鎖骨；她沒有拿開。",
+      "beat": "門檻：章在她掌心壓了三次才蘸墨；落章一聲，日期填今天，不是補填。",
       "is_turn": true,
-      "forbidden": [
-        "插入後的承諾",
-        "婚姻修復"
-      ]
+      "forbidden": ["把日期填成過去的某日"]
     }
   ],
   "timeline": [
-    {
-      "span": {
-        "from": "2029",
-        "qualifier": "第9章"
-      },
-      "beat_ids": [
-        "beat-09"
-      ]
-    },
-    {
-      "span": {
-        "from": "2029",
-        "qualifier": "第10章"
-      },
-      "beat_ids": [
-        "beat-10"
-      ]
-    },
-    {
-      "span": {
-        "from": "2029",
-        "qualifier": "第11章"
-      },
-      "beat_ids": [
-        "beat-11"
-      ]
-    },
-    {
-      "span": {
-        "from": "2029",
-        "qualifier": "第12章"
-      },
-      "beat_ids": [
-        "beat-12"
-      ]
-    },
-    {
-      "span": {
-        "from": "2029",
-        "qualifier": "第13章"
-      },
-      "beat_ids": [
-        "beat-13"
-      ]
-    }
+    { "span": { "from": "2029", "qualifier": "第9章" }, "beat_ids": ["beat-09"] },
+    { "span": { "from": "2029", "qualifier": "第10章" }, "beat_ids": ["beat-10"] },
+    { "span": { "from": "2029", "qualifier": "第11章" }, "beat_ids": ["beat-11"] },
+    { "span": { "from": "2029", "qualifier": "第12章" }, "beat_ids": ["beat-12"] },
+    { "span": { "from": "2029", "qualifier": "第13章" }, "beat_ids": ["beat-13"] }
   ],
   "chapter_budget": 13,
   "word_budget": 39000

@@ -7,17 +7,17 @@
   "sections": {
     "at": {
       "chapter": 9,
-      "story_time": "二〇二九年四月下旬午間"
+      "story_time": "二〇二九年四月下旬夜"
     },
     "participants": [
       "character:淺倉悠真",
       "character:霧崎千夏"
     ],
-    "fact": "放送部佈告欄貼出一張海報：下週午間廣播將加播一首神秘歌曲",
+    "fact": "停電夜宿舍逐房點名；他在鍋爐間門框下沿撿到一把拴著名條的小鑰匙，寄物箱上的鎖打不開",
     "reader": {
       "reveal_status": "hidden",
       "reveal_chapter": null,
-      "belief": "讀者知道有這張海報，不知道歌名"
+      "belief": "讀者知道鑰匙在他口袋，不知道它開哪一把鎖"
     },
     "updated_at": {
       "chapter": 9

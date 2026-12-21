@@ -52,7 +52,7 @@ x-tag 身分、slug、邏輯參照 `<kind>:<id>`、故事日期與章節刻度�
 - 邏輯參照 44 條：`character:` 39、`review:` 2、`faction:` 1、`world:` 1、
   `plot-event:` 1；以 x-tag 指名對方的欄位 2 條，全部解析得到。
 - 內嵌 `<x-tag>` 標記 2 處，全部落在本書的 x-tag 全集內。
-- 無名實体的慣例照來源書：沒有可名之源時，顯示名就是自己的 x-tag
+- 無名實體的慣例照來源書：沒有可名之源時，顯示名就是自己的 x-tag
   （`117e77c79cfce958` 同學、`江戸氏一族.json` 的 `identity.name`）。
 
 ## 指令與實測輸出（本 repo 根目錄）
@@ -84,3 +84,20 @@ node --test scripts/tests/demo-fixture-sub-module-kernel.test.mjs
 44 條邏輯參照的語法與解析、時間與 slug 的正反例、片段歸屬（kernel 沒有
 `Character.Profile`），以及身分表面的計數。共用底册斷言在
 `scripts/tests/helpers/sub-book.mjs`。
+
+## 四、本輪重寫（2026-12-21，作者撰寫）
+
+第 009–013 章不再是底册的章節，而是本具自己的五章連作：設定世界 → faction →
+character → R-18 大綱（`outline/sequence-001.json`＋`outline/chapter-cuts.json`）→
+正文 → tracking，六步照序做。R-18 一律白描（脫衣、摸乳、吃乳、插入、射精分章落地，
+同意要一句問一句答，動作者全滿十八歲）。派生層一律由工具產生：
+`tracking_commit.js sync-views --apply` 後原樣copy回本目錄，
+`check --strict` 零警告零漂移。
+
+### 故事線：停電的夜晚，最小必要
+
+停電夜的宿舍。第 9 章樓長逐房點名，他在鍋爐間門框下撿到一把拴著名條的小鑰匙；
+第 10 章燭下巡表、聽脈；第 11 章站前收購同型鎖的出處；第 12 章以蠟與水長量測、插入半程而停；
+第 13 章洗髮椅吃乳、以她的手讓他射精，鑰匙轉開寄物箱，『最小必要』清單第三頁見光。
+本具最深的一層是 kernel 的引用與標記紀律：全書 44 條邏輯參照、56 個 x-tag 身分、
+兩處內嵌標記都由工具解析，正文與大綱不新增可解析字串，計數不動。

@@ -5,14 +5,28 @@
   "slug": "25a02572d2f8f224",
   "origin": "tracking-commit",
   "sections": {
-    "identity": "學生會長，十八歲",
-    "location": "東京都內",
-    "goal": "把表格寫得下去",
-    "state": "要求校方寫說明，把淺倉列進義工名單",
-    "abilities_resources": [],
-    "relationships": [],
-    "beliefs": [],
-    "open_threads": [],
+    "identity": "高三學生、班級會長、班級杯七號，十八歲；舊傷二〇二七年經隊醫確認在檔",
+    "location": "校舍洗手間末座（洗髮椅）",
+    "goal": "讓條款公示，而傷留在自己的檔案裡",
+    "state": "第十四條之三已公示；貼紙進收據袋釘在裁判箱內側；不願天天念出這條的理由留著未說",
+    "abilities_resources": [
+      "第十四條之三的著作權",
+      "舊傷確認存根（保健室在檔）",
+      "私約附錄C的签名"
+    ],
+    "relationships": [
+      "淺倉悠真：助理裁判，附錄C第二條的共同签名人",
+      "筑波班導：判這條有效的人",
+      "霧崎千夏：把條號補進轉播單的人"
+    ],
+    "beliefs": [
+      "例外寫成條文就不是特權",
+      "公開條款不等於公開身體"
+    ],
+    "open_threads": [
+      "她為什麼當初申請把它貼起來",
+      "舊傷要不要在複檢後也公開"
+    ],
     "header": {
       "title": "25a02572d2f8f224｜当前状态",
       "state_revision": 32,

@@ -5,18 +5,25 @@
   "slug": "d14a0345d6a41c15",
   "origin": "tracking-commit",
   "sections": {
-    "identity": "高三學生，十八歲",
-    "location": "東京都內",
-    "goal": "剪頭髮",
-    "state": "後頸一片濕，錢包只剩幾枚硬幣",
-    "abilities_resources": [],
+    "identity": "高三學生，十八歲，班級杯助理裁判",
+    "location": "校舍洗手間",
+    "goal": "把所有規則背全，包括自己寫的",
+    "state": "附錄C第二條已補上洗手間末座，雙方签名",
+    "abilities_resources": [
+      "背得比裁判熟的條號",
+      "私約筆記（封面寫「私約」）",
+      "助理裁判的哨"
+    ],
     "relationships": [
-      "美容師（路人）"
+      "江戸冴子：念條號才動的人",
+      "筑波班導：補使用紀錄兩行的人"
     ],
     "beliefs": [
-      "後頸的衣服變薄了"
+      "做之前念條號，是把自己交給規則而不是衝動"
     ],
-    "open_threads": [],
+    "open_threads": [
+      "下學期她還打不打，附錄C要不要換頁"
+    ],
     "header": {
       "title": "d14a0345d6a41c15｜当前状态",
       "state_revision": 32,

@@ -13,11 +13,11 @@
       "character:淺倉悠真",
       "character:霧崎千夏"
     ],
-    "fact": "放送部佈告欄貼出一張海報：下週午間廣播將加播一首神秘歌曲",
+    "fact": "保健室簾後的公告板貼出一張無名的量測卡：敏感點那一欄有一行數字；旁邊釘著要求來源的單子",
     "reader": {
       "reveal_status": "hidden",
       "reveal_chapter": null,
-      "belief": "讀者知道有這張海報，不知道歌名"
+      "belief": "讀者深夜看見那行數字被她寫上卡，還沒有人把它認成她的身體"
     },
     "updated_at": {
       "chapter": 9

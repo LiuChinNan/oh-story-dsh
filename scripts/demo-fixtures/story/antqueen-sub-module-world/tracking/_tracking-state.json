@@ -392,8 +392,8 @@
       "target": 3000
     },
     "11": {
-      "actual": 813,
-      "body_md5": "44947d23de60d5f6ee6d8ceae1dd6e19",
+      "actual": 807,
+      "body_md5": "383579f78700596e3411e472f53d7633",
       "metric": "visible_chars_v1",
       "resolution": "accepted_current_length",
       "status": "under",

@@ -1,57 +1,62 @@
 {
   "schema_version": 1,
   "kind": "chapter-cuts",
-  "revision": 0,
+  "revision": 1,
   "cuts": [
     {
       "cut_slug": "cut-009",
       "chapter": 9,
-      "beat_ids": [
-        "beat-09"
-      ],
+      "beat_ids": ["beat-09"],
       "display_name": "深夜的點名簿",
       "prose_path": "chapters/第009章_深夜的點名簿.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "埋",
+      "stop_point": "小鑰匙進了他口袋，沒有人看見。",
+      "hook": "那把鑰匙開哪一把鎖？"
     },
     {
       "cut_slug": "cut-010",
       "chapter": 10,
-      "beat_ids": [
-        "beat-10"
-      ],
+      "beat_ids": ["beat-10"],
       "display_name": "第三排",
       "prose_path": "chapters/第010章_第三排.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "升",
+      "stop_point": "她的手覆上他的手，方向由她校正；燈沒有來。",
+      "hook": "看不見的距離，允許為什麼要先說出口？"
     },
     {
       "cut_slug": "cut-011",
       "chapter": 11,
-      "beat_ids": [
-        "beat-11"
-      ],
+      "beat_ids": ["beat-11"],
       "display_name": "站前便利商店",
       "prose_path": "chapters/第011章_站前便利商店.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "翻",
+      "stop_point": "她說「我沒說我沒藏」，兩人都沒碰那把鎖。",
+      "hook": "鑰匙為什麼是她藏的？"
     },
     {
       "cut_slug": "cut-012",
       "chapter": 12,
-      "beat_ids": [
-        "beat-12"
-      ],
+      "beat_ids": ["beat-12"],
       "display_name": "量測",
       "prose_path": "chapters/第012章_量測.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "換手",
+      "stop_point": "插入停在兩口氣之間，她先停。",
+      "hook": "她要在哪裡才肯繼續？"
     },
     {
       "cut_slug": "cut-013",
       "chapter": 13,
-      "beat_ids": [
-        "beat-13"
-      ],
+      "beat_ids": ["beat-13"],
       "display_name": "洗髮椅",
       "prose_path": "chapters/第013章_洗髮椅.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "收",
+      "stop_point": "鎖轉開，清單只讀到第三行；最小必要被她說出口。",
+      "hook": "最小的必要說出來之後，還剩什麼要藏？"
     }
   ]
 }

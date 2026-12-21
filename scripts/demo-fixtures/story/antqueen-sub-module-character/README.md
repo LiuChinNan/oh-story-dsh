@@ -75,3 +75,19 @@ node --test scripts/tests/demo-fixture-sub-module-character.test.mjs
 ## 測試檔
 
 `scripts/tests/demo-fixture-sub-module-character.test.mjs`。
+
+## 四、本輪重寫（2026-12-21，作者撰寫）
+
+第 009–013 章不再是底册的章節，而是本具自己的五章連作：設定世界 → faction →
+character → R-18 大綱（`outline/sequence-001.json`＋`outline/chapter-cuts.json`）→
+正文 → tracking，六步照序做。R-18 一律白描（脫衣、摸乳、吃乳、插入、射精分章落地，
+同意要一句問一句答，動作者全滿十八歲）。派生層一律由工具產生：
+`tracking_commit.js sync-views --apply` 後原樣copy回本目錄，
+`check --strict` 零警告零漂移。
+
+### 故事線：一個人的五張面孔
+
+白山実咲把自己的敏感點數字寫在一張退學生的量測卡上。第 9 章受量、第 10 章鏡前摸乳、
+第 11 章買姓名牌與鉛筆盒、第 12 章簾後插入、第 13 章洗髮椅後數字在她自己的卡上對齊並射精。
+本具最深的一層是 character 模組的 `psyche`／`sexual` 卡與個人狀態：她的敏感度表
+（耳後 55、後頸 40）就是劇情的道具，第 13 章的對齊由那張卡讀出。

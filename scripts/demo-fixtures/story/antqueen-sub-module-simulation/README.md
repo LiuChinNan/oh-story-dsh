@@ -19,7 +19,7 @@ CK3 式的詞彙與其效果——`Trait`、`Skill`＋`Skill.Level` 階梯、`Si
   `result: 0 error(s), 0 warning(s)`。
 - 個人狀態由 `story-sim.js check-state` 驗證（0 errors），再由
   `story-sim.js effective --states tracking/personal` 投影；測試斷言投影裡
-  三位角色的名字與其静态特質的顯示名（勤勉／耐心／沉穩）都出現——
+  三位角色的名字與其靜態特質的顯示名（勤勉／耐心／沉穩）都出現——
   也就是「目錄解析成顯示名」这件事本身被斷言，不是只比對 exit code。
 - `story-sim.js reconcile --book` 回報 `"ok": true`。
 
@@ -55,9 +55,29 @@ node --test scripts/tests/demo-fixture-sub-module-simulation.test.mjs
 
 實測：`validate` 0 error 0 warning；`check-state` errors 0；`effective` 列出三位角色
 與其特质顯示名；`check --strict` exit 0 零漂移；`book_lint --strict` 0 error、
-9 warning；測試 6 pass 0 fail。反例：個人狀態加一條不存在的特質 → `check-state`
+9 warning；測試 9 pass 0 fail。反例：個人狀態加一條不存在的特質 → `check-state`
 非 0 並點名 `not-a-trait`；事件 `weight` 改 0 → `validate` 報 weight。
 
 ## 測試檔
 
 `scripts/tests/demo-fixture-sub-module-simulation.test.mjs`。
+
+## 四、本輪重寫（2026-12-21，作者撰寫）
+
+第 009–013 章不再是底册的章節，而是本具自己的五章連作：設定世界 → faction →
+character → R-18 大綱（`outline/sequence-001.json`＋`outline/chapter-cuts.json`）→
+正文 → tracking，六步照序做。R-18 一律白描（脫衣、摸乳、吃乳、插入、射精分章落地，
+同意要一句問一句答，動作者全滿十八歲）。派生層一律由工具產生：
+`tracking_commit.js sync-views --apply` 後原樣copy回本目錄，
+`check --strict` 零警告零漂移。
+
+### 故事線：一次事件改寫三個狀態
+
+共用辦公室的白板效果表末多出一行沒人讀過的效果，箭頭指向星期五。第 9 章點名與狀態卡初始化；
+第 10 章第三排卡箱前換外衣、隔板下摸乳；第 11 章擲骰誤觸那行的格子，白山壓力減十由手不抖被證明、
+店後吃乳；第 12 章以脈搏與計時器對表，插入時值由身體作證；
+第 13 章星期五班導走進辦公室，逐行讀出，三張狀態卡一起翻面，洗髮椅前她的手做完他的射精。
+本具最深的一層是 simulation 目錄與 `tracking/personal/`：效果行、擲序、狀態卡翻面都是
+CK3 形狀的資料；`story-sim.js validate／check-state／effective／reconcile` 全綠。
+（註：想把這三項變更真正落盤到個人狀態時，`story-sim.js replay --write` 會在寫入前崩潰，
+詳見 2026-12-21 的決策筆記；本具因此不落 changes 區塊，`reconcile` 仍回報零漂移。）

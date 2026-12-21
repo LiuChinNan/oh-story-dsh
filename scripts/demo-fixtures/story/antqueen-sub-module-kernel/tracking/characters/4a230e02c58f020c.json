@@ -5,14 +5,18 @@
   "slug": "4a230e02c58f020c",
   "origin": "tracking-commit",
   "sections": {
-    "identity": "高三圖書委員，十八歲",
-    "location": "東京都內",
-    "goal": "量完就走",
-    "state": "裙腰破了，別針別著",
-    "abilities_resources": [],
-    "relationships": [],
+    "identity": "高三保健委員，十八歲",
+    "location": "保健室",
+    "goal": "停電期間的物資表按格核對",
+    "state": "蠟燭與物資核對完成；寄物箱開鎖由學生自治處理",
+    "abilities_resources": [
+      "物資核對表"
+    ],
+    "relationships": [
+      "霧崎千夏：巡表交接"
+    ],
     "beliefs": [
-      "皮膚敏感度那一欄"
+      "表格核對完就是核對完，不多問"
     ],
     "open_threads": [],
     "header": {

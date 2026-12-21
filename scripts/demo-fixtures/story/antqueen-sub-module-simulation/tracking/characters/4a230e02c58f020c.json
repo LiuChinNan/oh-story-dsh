@@ -5,16 +5,24 @@
   "slug": "4a230e02c58f020c",
   "origin": "tracking-commit",
   "sections": {
-    "identity": "高三圖書委員，十八歲",
-    "location": "東京都內",
-    "goal": "量完就走",
-    "state": "裙腰破了，別針別著",
-    "abilities_resources": [],
-    "relationships": [],
-    "beliefs": [
-      "皮膚敏感度那一欄"
+    "identity": "高三學生，十八歲，保健室值班",
+    "location": "保健室與社團辦公室",
+    "goal": "登记要落在格內；自己的手要穩",
+    "state": "在第十一章寫下的自證（強度 80）在第十三章改到 95，依據補上三人在場；手抖的事實已被推翻",
+    "abilities_resources": [
+      "計時器、登記板、保健室存根"
     ],
-    "open_threads": [],
+    "relationships": [
+      "霧崎千夏：把她寫進效果行的人",
+      "淺倉悠真：与她互相作證讀數的人"
+    ],
+    "beliefs": [
+      "不寫下來，它就不在表上",
+      "被骰子讀到的不是她的錯"
+    ],
+    "open_threads": [
+      "那行為什麼存在——她只說「現在它執行了」"
+    ],
     "header": {
       "title": "4a230e02c58f020c｜当前状态",
       "state_revision": 32,

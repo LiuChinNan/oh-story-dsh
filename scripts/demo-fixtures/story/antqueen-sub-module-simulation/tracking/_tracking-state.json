@@ -11,44 +11,42 @@
       "111526bb4fc393fa"
     ],
     "continuity_risks": [
-      "v0 只分解胸罩與內褲；第一條九小時、第二條七小時",
-      "掃具間門板掛鉤刮掉釦子，釦子掉進水溝",
-      "実咲帶了三天的打火機留在主角口袋",
-      "冴子台帳第一筆：淺倉悠真、四月十九日、掃具間",
-      "放送部約好的神秘歌曲必須在第 13 章前兌現並交代來源"
+      "效果表末行已讀出並生效，不可再寫同格式的未讀行",
+      "淺倉的「睡眠不足」條件已到第十三章結算，後續不得再出現",
+      "白山的自證強度只能升或由她本人撤銷，別人不可改",
+      "那行的理由只有霧崎能說，第14章前不得由他人推定",
+      "使用執照已被收回，下學期要開社需重新申請（不可寫成仍在有效期）"
     ],
     "long_term_constraints": [
       "全員成年；R-18 動作者一律十八歲以上",
-      "唯一硬限制是不插入；手交、足交、素股、門口四項全開",
-      "女角不主動；所有接觸由環境擺位造成",
-      "幸運色狼：主角不主動伸手，位置替他把手放上去",
-      "一觸即絕：她的唇、乳頭、陰道口直接碰上他（生殖器＝大絕頂、手指＝小高潮），隔布不算",
-      "第 1 章不得出現金手指；首次觸發在第 2 章",
-      "願望會成真只有蟻后知道；主角二〇三四前不連結",
-      "校內沒有外套、毛巾、替代品；道具要有來源"
+      "同意要可辨識：一句問、一句答，雙方都在場",
+      "效果表的每一行要在值班時從左到右讀出；未讀的行不得執行，但也不得擦掉",
+      "值不靠自報：以身體讀數（脈搏、呼吸、計時器）作證，白板不替人宣稱",
+      "狀態卡值更新時要翻面；到期條目按 到期章節 結算，不靠判決",
+      "擲序、格子對應、效果照表執行，三項缺一即退回"
     ],
     "next_chapter_commitments": [
       "卷一後段（第14章起）",
-      "第 14 章起：神秘歌曲收回後的放送部與霧崎千夏"
+      "第 14 章起：她說「為什麼預先寫那一行、為什麼選星期五」；下學期開社的再申請與新排程表"
     ],
     "position": {
-      "scene": "車站前美容院",
-      "story_time": "二〇二九年五月下旬夜",
+      "scene": "社團辦公室（白板三層：出席列、狀態卡列、效果表）",
+      "story_time": "二〇二九年五月下旬星期五第三節後",
       "volume": "第一卷",
       "volume_start_chapter": 1
     },
     "recent_chapters": [
       {
         "chapter": 11,
-        "summary": "關東煮灑在褲子上，店員蹲著擦到最後手停在那裡，在櫃檯後面替他做完；她給了他一條毛巾綁腰。"
+        "summary": "擲骰誤觸未讀之行的格子，效果照表執行：白山壓力減十、手不抖，她在自己的狀態卡寫下自證（強度 80）；店後倉區他念格號後含她的乳，她以按頭回答繼續。"
       },
       {
         "chapter": 12,
-        "summary": "保健室量測，実咲要他站門口擋視線；她出來時裙腰被門把勾破，指尖擦到那處；登記表皮膚敏感度一欄空白。"
+        "summary": "以計時器與脈搏對表量值；隔板下插入由她帶深度，計時器在身後亮著，她的呼吸從三段變兩段就是值變的證據，白板一字不改；白山在末行下貼了一張暫停其餘效果的小紙。"
       },
       {
         "chapter": 13,
-        "summary": "洗髮椅上乳頭擦過手背；吹風機的線絆住她的手腕，她在店裡替他做完。"
+        "summary": "星期五，班導要求逐行讀出；她讀出自己寫的那一行，三張狀態卡同時翻面：淺倉的睡眠不足到期劃掉、白山的自證改 95、她的登記為效果表負責人；洗髮椅前她的手做完他的射精，她說「我排的是星期五，不是今天」。"
       }
     ]
   },
@@ -58,7 +56,7 @@
     {
       "id": "111526bb4fc393fa",
       "kind": "tracking-character",
-      "md5": "bfc77c09a23008f58928b9049d7ab5bb",
+      "md5": "310e9494533aefc2145ff7cea0c06d1a",
       "path": "characters/111526bb4fc393fa.json"
     },
     {
@@ -76,19 +74,19 @@
     {
       "id": "4a230e02c58f020c",
       "kind": "tracking-character",
-      "md5": "04582be5de2059db0fc4ab7691de9bcf",
+      "md5": "90651eec9144e5d1a541af9d3a5a1946",
       "path": "characters/4a230e02c58f020c.json"
     },
     {
       "id": "61c21acd7dd22d3d",
       "kind": "tracking-character",
-      "md5": "5c5cdd824b8a34af3bbbbb94fbb21381",
+      "md5": "ec47e9babd138c8abb454c75d061f75a",
       "path": "characters/61c21acd7dd22d3d.json"
     },
     {
       "id": "d14a0345d6a41c15",
       "kind": "tracking-character",
-      "md5": "3453d42a19ea0963d8b81e44ad4de779",
+      "md5": "8f510dd61f34f7478cf84752b9ddaf80",
       "path": "characters/d14a0345d6a41c15.json"
     },
     {
@@ -112,7 +110,7 @@
     {
       "id": "3b1d8d1eaf5cbfc7",
       "kind": "tracking-promise",
-      "md5": "09b3d31dbfb86a78925385fd7624f9fa",
+      "md5": "80f9ee6b44598c4b0a477c72b647e880",
       "path": "foreshadow/3b1d8d1eaf5cbfc7.json"
     },
     {
@@ -154,7 +152,7 @@
     {
       "id": "a0664e3d289fdaea",
       "kind": "tracking-promise",
-      "md5": "3619e3fded4b1b3ffadf2c996951300f",
+      "md5": "ee70e31c7fbab36172ec9ec976a2e198",
       "path": "foreshadow/a0664e3d289fdaea.json"
     },
     {
@@ -226,7 +224,7 @@
     {
       "id": "466d828810a96efa",
       "kind": "tracking-event",
-      "md5": "ae4f24d3dd5026d2bb51fd1301f7a7b9",
+      "md5": "deaee7337ac59176639611149e282b17",
       "path": "timeline/466d828810a96efa.json"
     },
     {
@@ -238,7 +236,7 @@
     {
       "id": "53ab415e5c0317e3",
       "kind": "tracking-event",
-      "md5": "0c181a711ac16d24fc337d342d0983ab",
+      "md5": "8ec2c40c876b66253965c46d8dd7502c",
       "path": "timeline/53ab415e5c0317e3.json"
     },
     {
@@ -292,7 +290,7 @@
     {
       "id": "f7236b95bab1c042",
       "kind": "tracking-event",
-      "md5": "d7b2c249af2e9444da975bf4613c8461",
+      "md5": "373ed787fea34c48fe35204a6ae6e533",
       "path": "timeline/f7236b95bab1c042.json"
     }
   ],
@@ -364,40 +362,40 @@
       "target": 3000
     },
     "9": {
-      "actual": 852,
-      "body_md5": "69d202593e2f9fcbc816d988c0ac3e31",
+      "actual": 583,
+      "body_md5": "992dff3d9ef87c227abb5f972014acab",
       "metric": "visible_chars_v1",
       "resolution": "accepted_current_length",
       "status": "under",
       "target": 3000
     },
     "10": {
-      "actual": 815,
-      "body_md5": "64fe4f187d4fe35c9d88590d7c5dac0e",
+      "actual": 777,
+      "body_md5": "e44df696a988ec08818e0bf351848834",
       "metric": "visible_chars_v1",
       "resolution": "accepted_current_length",
       "status": "under",
       "target": 3000
     },
     "11": {
-      "actual": 813,
-      "body_md5": "44947d23de60d5f6ee6d8ceae1dd6e19",
+      "actual": 965,
+      "body_md5": "ab3a98b736605acf5ce4e270c63a2600",
       "metric": "visible_chars_v1",
       "resolution": "accepted_current_length",
       "status": "under",
       "target": 3000
     },
     "12": {
-      "actual": 790,
-      "body_md5": "5a454c878f47662bccb0cc1a9d491ba1",
+      "actual": 825,
+      "body_md5": "f47576afdf32ad2e495be7dcbcaf4b5f",
       "metric": "visible_chars_v1",
       "resolution": "accepted_current_length",
       "status": "under",
       "target": 3000
     },
     "13": {
-      "actual": 893,
-      "body_md5": "08b11f66e4d2b0af80da6a8243c6bfac",
+      "actual": 1272,
+      "body_md5": "5a0d89c28c29f27723f0d5dfdf69eb92",
       "metric": "visible_chars_v1",
       "resolution": "accepted_current_length",
       "status": "under",

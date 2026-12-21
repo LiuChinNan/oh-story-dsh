@@ -73,3 +73,21 @@ node --test scripts/tests/demo-fixture-sub-module-registry.test.mjs
 ## 測試檔
 
 `scripts/tests/demo-fixture-sub-module-registry.test.mjs`。
+
+## 四、本輪重寫（2026-12-21，作者撰寫）
+
+第 009–013 章不再是底册的章節，而是本具自己的五章連作：設定世界 → faction →
+character → R-18 大綱（`outline/sequence-001.json`＋`outline/chapter-cuts.json`）→
+正文 → tracking，六步照序做。R-18 一律白描（脫衣、摸乳、吃乳、插入、射精分章落地，
+同意要一句問一句答，動作者全滿十八歲）。派生層一律由工具產生：
+`tracking_commit.js sync-views --apply` 後原樣copy回本目錄，
+`check --strict` 零警告零漂移。
+
+### 故事線：登記簿上多了一個沒人申請的借閱者
+
+舊書館的借閱簿多出兩行無人申請的借閱（第三排的《保健記錄》，無名條、無歸還日）。
+第 9 章閉館點名發現第一行；第 10 章書架窄巷脫衣與摸乳；第 11 章第二行筆跡不同、買收回章、店後吃乳；
+第 12 章以梯距與書背高量出「借的人不必爬梯」，插入與留在簿背的射精墨漬；
+第 13 章洗髮椅前她認下借閱人就是自己，收回章由她自己落下。
+本具最深的一層是 registry 的目錄與借用登記：借閱行、申請單、收回章都是可登記的物件，
+第 13 章的收束以「登記—收回」的格式完成，而不是以告白完成。

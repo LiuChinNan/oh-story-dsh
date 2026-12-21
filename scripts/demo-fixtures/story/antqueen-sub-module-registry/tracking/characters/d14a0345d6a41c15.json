@@ -6,17 +6,22 @@
   "origin": "tracking-commit",
   "sections": {
     "identity": "高三學生，十八歲",
-    "location": "東京都內",
-    "goal": "剪頭髮",
-    "state": "後頸一片濕，錢包只剩幾枚硬幣",
-    "abilities_resources": [],
+    "location": "舊書館第三排前",
+    "goal": "把筆跡查到底，查出的人若不在單上，就站在她那邊",
+    "state": "借閱簿背面的墨漬是他留的，他同意不描",
+    "abilities_resources": [
+      "複寫單、申請單（已撤回）",
+      "身高一米八可當尺"
+    ],
     "relationships": [
-      "美容師（路人）"
+      "白山実咲：在場看她蓋收回章的人"
     ],
     "beliefs": [
-      "後頸的衣服變薄了"
+      "查筆跡不是逼供，是替欄位找負責人"
     ],
-    "open_threads": [],
+    "open_threads": [
+      "第十四章起：她願意說『為什麼借名』的時候，他在不在場"
+    ],
     "header": {
       "title": "d14a0345d6a41c15｜当前状态",
       "state_revision": 32,

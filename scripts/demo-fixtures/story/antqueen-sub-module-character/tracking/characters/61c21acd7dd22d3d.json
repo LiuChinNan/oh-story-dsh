@@ -6,18 +6,21 @@
   "origin": "tracking-commit",
   "sections": {
     "identity": "班導，二十七歲已婚",
-    "location": "東京都內",
-    "goal": "撐到丈夫出院",
-    "state": "在自家樓下靠過一個學生",
-    "abilities_resources": [],
+    "location": "保健室轉實習室",
+    "goal": "讓學生的檔案由本人署名",
+    "state": "更正單已簽；她對『抖也要自己寫』這句話沒有多說",
+    "abilities_resources": [
+      "更正單的簽字權"
+    ],
     "relationships": [
-      "與淺倉的那一晚不算"
+      "霧崎千夏：看見她在來源單前手抖",
+      "白山実咲：核對數字由她做"
     ],
     "beliefs": [
-      "自己做了什麼"
+      "檔案由本人署名才算完"
     ],
     "open_threads": [
-      "丈夫排不到病房"
+      "丈夫排不到病房（來源書的線，不在本五章）"
     ],
     "header": {
       "title": "61c21acd7dd22d3d｜当前状态",

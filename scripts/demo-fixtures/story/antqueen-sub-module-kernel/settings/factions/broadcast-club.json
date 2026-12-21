@@ -6,21 +6,21 @@
     "identity": {
       "name": "放送部",
       "form": "other",
-      "motto": "該播的就播完",
+      "motto": "該留的留，該還的還",
       "standing": "active"
     },
     "goals": [
       {
         "id": "goal-001",
-        "goal": "把約好的節目播完，不被臨時切掉",
+        "goal": "把社團舊物的出處一條一條補回名條",
         "priority": "high"
       }
     ],
     "norms": [
       {
         "id": "norm-001",
-        "statement": "節目單先貼出來，改了要補一句說明",
-        "cost": "被師長盯",
+        "statement": "借出的東西要掛名條；歸還以名條對上為準",
+        "cost": "被學生會記一笔",
         "enforced_by": "0a014b295abb0a05"
       }
     ],

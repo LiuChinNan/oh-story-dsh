@@ -6,27 +6,27 @@
     "identity": {
       "name": "放送部",
       "form": "other",
-      "motto": "該播的就播完",
+      "motto": "借得出，就要歸得回",
       "standing": "active"
     },
     "goals": [
       {
         "id": "goal-001",
-        "goal": "把約好的節目播完，不被臨時切掉",
+        "goal": "共管舊書館的借閱簿每一行都收得起",
         "priority": "high"
       }
     ],
     "norms": [
       {
         "id": "norm-001",
-        "statement": "節目單先貼出來，改了要補一句說明",
-        "cost": "被師長盯"
+        "statement": "借閱行缺名條或歸還日，櫃檯要蓋收回章",
+        "cost": "經手人被記名"
       }
     ],
     "stance": {
       "toward": "character:111526bb4fc393fa",
       "attitude": "ally",
-      "reason": "唯一現役部員約的節目，就是社的節目"
+      "reason": "共管的簿由現役部員值班，簿的規矩就是社的規矩"
     }
   }
 }

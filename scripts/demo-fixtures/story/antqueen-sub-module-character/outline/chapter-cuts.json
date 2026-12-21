@@ -1,57 +1,62 @@
 {
   "schema_version": 1,
   "kind": "chapter-cuts",
-  "revision": 0,
+  "revision": 1,
   "cuts": [
     {
       "cut_slug": "cut-009",
       "chapter": 9,
-      "beat_ids": [
-        "beat-09"
-      ],
+      "beat_ids": ["beat-09"],
       "display_name": "深夜的點名簿",
       "prose_path": "chapters/第009章_深夜的點名簿.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "埋",
+      "stop_point": "無名的卡貼上簾後公告板，她沒有去認。",
+      "hook": "那行數字是誰的身體？"
     },
     {
       "cut_slug": "cut-010",
       "chapter": 10,
-      "beat_ids": [
-        "beat-10"
-      ],
+      "beat_ids": ["beat-10"],
       "display_name": "第三排",
       "prose_path": "chapters/第010章_第三排.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "升",
+      "stop_point": "鐘響，她先退開；他手裡还留著那段布。",
+      "hook": "量尺的數字和她卡上的為什麼不合？"
     },
     {
       "cut_slug": "cut-011",
       "chapter": 11,
-      "beat_ids": [
-        "beat-11"
-      ],
+      "beat_ids": ["beat-11"],
       "display_name": "站前便利商店",
       "prose_path": "chapters/第011章_站前便利商店.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "翻",
+      "stop_point": "她說「不是我的」，把卡翻面朝下。",
+      "hook": "複測不合的單子要來源，她給不給？"
     },
     {
       "cut_slug": "cut-012",
       "chapter": 12,
-      "beat_ids": [
-        "beat-12"
-      ],
+      "beat_ids": ["beat-12"],
       "display_name": "量測",
       "prose_path": "chapters/第012章_量測.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "換手",
+      "stop_point": "插入停在脚步聲前，姓名牌沒有被摘下。",
+      "hook": "戴別人名字受量的她，什麼時候肯署名？"
     },
     {
       "cut_slug": "cut-013",
       "chapter": 13,
-      "beat_ids": [
-        "beat-13"
-      ],
+      "beat_ids": ["beat-13"],
       "display_name": "洗髮椅",
       "prose_path": "chapters/第013章_洗髮椅.md",
-      "status": "approved"
+      "status": "approved",
+      "stage": "收",
+      "stop_point": "卡重寫成她自己的名字；數字逐行對齊。",
+      "hook": "五張面孔歸一個人之後，卡還記不記？"
     }
   ]
 }

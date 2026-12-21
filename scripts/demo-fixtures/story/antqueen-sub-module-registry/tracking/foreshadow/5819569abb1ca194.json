@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-promise",
+  "id": "5819569abb1ca194",
+  "slug": "F012",
+  "origin": "tracking-commit",
+  "sections": {
+    "summary": "大廠自證無過、拒絕道歉，政府才介入",
+    "opened_at": {
+      "chapter": 6
+    },
+    "due": null,
+    "status": "planted",
+    "ledger_status": "已埋",
+    "importance": "中",
+    "updated_at": {
+      "chapter": 6
+    }
+  }
+}

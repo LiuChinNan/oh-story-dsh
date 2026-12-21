@@ -6,21 +6,21 @@
     "identity": {
       "name": "放送部",
       "form": "other",
-      "motto": "該播的就播完",
+      "motto": "排得進表，才排得進現實",
       "standing": "active"
     },
     "goals": [
       {
         "id": "goal-001",
-        "goal": "把約好的節目播完，不被臨時切掉",
+        "goal": "把共用的模擬社團狀態表的每一行都在場讀出",
         "priority": "high"
       }
     ],
     "norms": [
       {
         "id": "norm-001",
-        "statement": "節目單先貼出來，改了要補一句說明",
-        "cost": "被師長盯"
+        "statement": "效果行要在值班時從左到右讀一遍；未讀的行不得執行",
+        "cost": "被記分台退回"
       }
     ],
     "stance": {

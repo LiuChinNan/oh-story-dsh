@@ -5,8 +5,8 @@
   "plot_event_ref": "plot-event:E001",
   "parts": [
     {
-      "label": "五月線（第9–13章）",
-      "summary": "本 fixture 的細綱只帶第 9 到 13 章：保健室量測前後的一條多章弧，並串上一條新增的放送部線。"
+      "label": "五月線（第9–13章）：一個人的五張面孔",
+      "summary": "保健室簾後出現一張無名的量測卡，敏感點那一欄有一行數字。她照名字去對，誰的身體都不合；第13章數字在她自己的卡上對齊——那些數字是她寫在退學生卡上的自己的身體。五章各揭她的一張面孔：名字、身體、心、敏感點、衣服。"
     }
   ],
   "scenes": [
@@ -14,118 +14,263 @@
       "id": "scene-009",
       "chapter": 9,
       "order": 9,
-      "summary": "深夜的點名簿"
+      "summary": "深夜的點名簿：她房間。社團名冊攤開，她把退學生『さいとう』的名字抄到自己的卡背面，又在健康檢查卡的背面寫下一行數字：耳後55、後頸40。读者只看見數字被寫上，不知道那是誰的身體。",
+      "core_events": [
+        "無名的量測卡出現在保健室簾後的公告板上",
+        "她抄別人的名字，寫自己的數字"
+      ],
+      "emotion": {
+        "start": "平靜的例行",
+        "end": "一個只有自己知道的動作"
+      },
+      "beat_ids": [
+        "beat-09",
+        "beat-09b"
+      ],
+      "intimate_plan": {
+        "phase": "tease",
+        "tags": [
+          "self_measure",
+          "unnamed_body"
+        ],
+        "depiction": "implied",
+        "note": "只寫她替別人量、數字从她手指上讀出來；不寫她與誰同房。"
+      }
     },
     {
       "id": "scene-010",
       "chapter": 10,
       "order": 10,
-      "summary": "第三排"
+      "summary": "第三排：美容實習室的鏡子間，第三排置物櫃前。她用量尺量自己的髮長，髮夾滑下來；淺倉來還實習室的鑰匙，替她按住尺。脫衣與摸乳從布內到布外，她的手先解扣，他的手先停在第三顆扣子上。下課鐘打斷。",
+      "core_events": [
+        "量尺的數字和她卡上的數字對不上",
+        "他第一次碰到卡的邊緣，沒看見數字"
+      ],
+      "emotion": {
+        "start": "防備",
+        "end": "被中斷的未完成"
+      },
+      "beat_ids": [
+        "beat-10",
+        "beat-10b"
+      ],
+      "intimate_plan": {
+        "phase": "escalation",
+        "tags": [
+          "undressing",
+          "first_touch",
+          "through_the_cloth"
+        ],
+        "depiction": "shown",
+        "note": "摸乳要從布內到布外分開寫：她先解到第三顆扣，他的手在布裡側停住，她自己把布撥開。鐘響誰先退開要寫清楚。"
+      }
     },
     {
       "id": "scene-011",
       "chapter": 11,
       "order": 11,
-      "summary": "站前便利商店"
+      "summary": "站前便利商店：她買空白卡片、量尺、髮夾；他買姓名牌。他問卡上的數字是不是她的。她說不是。她說謊。複測不合的單子從保健委員実咲那裡貼出來，要來源。",
+      "core_events": [
+        "她說『不是我的』——讀者第一次懷疑她在保護什麼",
+        "複測不合，保健委員要求來源"
+      ],
+      "emotion": {
+        "start": "被追問",
+        "end": "謊說出口後的穩"
+      },
+      "beat_ids": [
+        "beat-11",
+        "beat-11b"
+      ]
     },
     {
       "id": "scene-012",
       "chapter": 12,
       "order": 12,
-      "summary": "量測"
+      "summary": "量測：保健室簾後。她別著淺倉的姓名牌受量，名字不是她的，數字是他的程序。插入在簾後發生，脚步聲先來，她先停，他沒有再動。同意只有一句問一句答。",
+      "core_events": [
+        "她戴別人的姓名牌被量",
+        "脚步聲打斷，插入未完成"
+      ],
+      "emotion": {
+        "start": "藏名字的安心",
+        "end": "停在門檻上"
+      },
+      "beat_ids": [
+        "beat-12",
+        "beat-12b"
+      ],
+      "intimate_plan": {
+        "phase": "escalation",
+        "tags": [
+          "insertion",
+          "interruption",
+          "borrowed_name"
+        ],
+        "depiction": "shown",
+        "note": "插入白描：誰的手扶在哪裡、對準、進去後誰先停。脚步聲進來時她先停，他保持不動，兩人都沒出聲。"
+      }
     },
     {
       "id": "scene-013",
       "chapter": 13,
       "order": 13,
-      "summary": "洗髮椅"
+      "summary": "洗髮椅：實習室末座的洗髮椅。她坐進椅子，他替她沖頭；鏡子前她把卡重寫成自己的名字。実咲把來源單交進來，筑波簽更正。耳後55、後頸40在她自己的卡上逐行對齊。吃乳與射精寫在鏡子前，誰動誰停從鏡子裡看得見。",
+      "core_events": [
+        "數字在她自己的卡上對齊",
+        "卡改成自己的名字；伏筆F019在此交代來源並收回"
+      ],
+      "emotion": {
+        "start": "認領前的靜",
+        "end": "署名"
+      },
+      "beat_ids": [
+        "beat-13",
+        "beat-13b"
+      ],
+      "intimate_plan": {
+        "phase": "orgasm",
+        "tags": [
+          "mirror",
+          "naming",
+          "claiming"
+        ],
+        "depiction": "shown",
+        "note": "吃乳與射精在鏡子前完成：寫清楚她的手扶在哪、他的舌從耳後到乳、射精時兩人看著鏡子；她先抬手，他才到。"
+      }
     }
   ],
   "beats": [
     {
       "serial_id": "beat-09",
-      "beat": "角色的敏感點的第一次越線：她先開口，他先硬；同意寫進誰的嘴裡，就記在誰的帳上。",
+      "beat": "埋：她把敏感點的數字寫在別人的卡上。抄名字的那一晚，自己的數字第一次有了住處。",
       "is_turn": false,
-      "declared": [],
-      "forbidden": []
+      "declared": [
+        {
+          "id": "intent-k09",
+          "kind": "knowledge-create",
+          "path": "characters.111526bb4fc393fa",
+          "subject": "她把敏感點數字寫在別人的卡上；讀者看見寫，不知道是誰的身體"
+        }
+      ],
+      "forbidden": [
+        "數字屬於誰的身體"
+      ]
     },
     {
       "serial_id": "beat-09b",
       "parent_id": "beat-09",
-      "beat": "角色的敏感點的門檻：她停在最後一件衣服上；他沒有問，她自己解開。",
+      "beat": "門檻：無名的卡貼上簾後公告板；她沒有去認。",
       "is_turn": false,
       "forbidden": [
-        "插入前的告白",
-        "婚姻狀態被問"
-      ]
+        "她主動認卡"
+      ],
+      "declared": []
     },
     {
       "serial_id": "beat-10",
-      "beat": "角色的敏感點換方向：他學會主導，她學會停；停與不停之間，角色的敏感點的規則被摸清。",
-      "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "beat": "升：量尺量到她自己身上。摸乳從布內到布外，他的手先停，她的呼吸沒有。",
+      "is_turn": false,
+      "declared": [
+        {
+          "id": "intent-r10",
+          "kind": "knowledge-create",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "他碰到卡邊緣，開始懷疑數字"
+        }
+      ],
+      "forbidden": [
+        "數字被讀出口"
+      ]
     },
     {
       "serial_id": "beat-10b",
       "parent_id": "beat-10",
-      "beat": "角色的敏感點的門檻：他停在她說停的那一下；她點頭，他才繼續。",
-      "is_turn": true,
+      "beat": "門檻：鐘響，誰先退開誰就承認剛才差一點。她先退。",
+      "is_turn": false,
       "forbidden": [
-        "出聲",
-        "被走廊的人看見"
-      ]
+        "把打斷說成可惜"
+      ],
+      "declared": []
     },
     {
       "serial_id": "beat-11",
-      "beat": "角色的敏感點從一個人的身上移到另一個人的身上：耳朵先知道，身體才承認。",
-      "is_turn": false,
-      "declared": [],
-      "forbidden": []
+      "beat": "翻：他問那數字是不是她的。她說不是。謊是她自己選的盾牌。",
+      "is_turn": true,
+      "declared": [
+        {
+          "id": "intent-k11",
+          "kind": "knowledge-create",
+          "path": "characters.4a230e02c58f020c",
+          "subject": "保健委員得到複測不合的事實，要求來源"
+        }
+      ],
+      "forbidden": [
+        "他當場拆穿"
+      ]
     },
     {
       "serial_id": "beat-11b",
       "parent_id": "beat-11",
-      "beat": "角色的敏感點的門檻：她摀住他的嘴；隔音是給外面聽的。",
+      "beat": "門檻：她買空白卡片時把寫了數字那張翻面朝下。收銀台看得見手，看不見字。",
       "is_turn": false,
       "forbidden": [
-        "射在裡面",
-        "tape 外流"
-      ]
+        "卡被收銀員看到"
+      ],
+      "declared": []
     },
     {
       "serial_id": "beat-12",
-      "beat": "角色的敏感點比人先動：表格填到最後一欄，走廊還有人在排隊，打斷也算一次。",
+      "beat": "換手：她別著別人的姓名牌受量。名字不在她身上，數字才敢在她身上；插入停在脚步聲前。",
       "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "declared": [
+        {
+          "id": "intent-s12",
+          "kind": "state-set",
+          "path": "characters.111526bb4fc393fa",
+          "subject": "她戴別人的姓名牌受量"
+        }
+      ],
+      "forbidden": [
+        "完成",
+        "姓名牌被摘下"
+      ]
     },
     {
       "serial_id": "beat-12b",
       "parent_id": "beat-12",
-      "beat": "角色的敏感點的門檻：門外有人敲；她把表格壓在胸口，沒有出聲。",
-      "is_turn": true,
+      "beat": "門檻：帘外的人走過去，沒有進來。兩人保持那個距離到門鎖響。",
+      "is_turn": false,
       "forbidden": [
-        "隱私",
-        "完成"
-      ]
+        "被打斷變成事件"
+      ],
+      "declared": []
     },
     {
       "serial_id": "beat-13",
-      "beat": "角色的敏感點收回來：婚戒回到手指，條件由提出的人重寫，門口的界線被跨過。",
+      "beat": "收：數字在她自己的卡上逐行對齊。她把卡重寫成自己的名字；五張面孔歸一個人。",
       "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "declared": [
+        {
+          "id": "intent-v13",
+          "kind": "knowledge-reveal",
+          "path": "characters.61c21acd7dd22d3d",
+          "subject": "卡上的名字不是身體的所有者；數字在她自己的卡上對齊"
+        }
+      ],
+      "forbidden": [
+        "別人替她認領"
+      ]
     },
     {
       "serial_id": "beat-13b",
       "parent_id": "beat-13",
-      "beat": "角色的敏感點的門檻：婚戒碰到他的鎖骨；她沒有拿開。",
+      "beat": "門檻：署名時她的手在抖，字沒有。鏡子裡她看自己，不看他的臉。",
       "is_turn": true,
       "forbidden": [
-        "插入後的承諾",
-        "婚姻修復"
-      ]
+        "把署名寫成告白"
+      ],
+      "declared": []
     }
   ],
   "timeline": [

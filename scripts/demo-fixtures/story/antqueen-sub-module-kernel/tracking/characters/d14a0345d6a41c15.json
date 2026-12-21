@@ -5,18 +5,25 @@
   "slug": "d14a0345d6a41c15",
   "origin": "tracking-commit",
   "sections": {
-    "identity": "高三學生，十八歲",
-    "location": "東京都內",
-    "goal": "剪頭髮",
-    "state": "後頸一片濕，錢包只剩幾枚硬幣",
-    "abilities_resources": [],
+    "identity": "高三學生，十八歲，宿舍住戶",
+    "location": "舊宿舍洗漱間",
+    "goal": "等她說『為什麼鎖』的那天，不等就不問",
+    "state": "鑰匙在他手心；聽在前面的順序他學會了",
+    "abilities_resources": [
+      "鍋爐間的熱水",
+      "筆記本的夾頁（曾放鑰匙）"
+    ],
     "relationships": [
-      "美容師（路人）"
+      "霧崎千夏：開鎖在場的人",
+      "樓長：停電點名"
     ],
     "beliefs": [
-      "後頸的衣服變薄了"
+      "聽在前的順序是信任",
+      "三行的清單比三頁的話重"
     ],
-    "open_threads": [],
+    "open_threads": [
+      "下一頁清單她寫的時候，他在不在場"
+    ],
     "header": {
       "title": "d14a0345d6a41c15｜当前状态",
       "state_revision": 32,
