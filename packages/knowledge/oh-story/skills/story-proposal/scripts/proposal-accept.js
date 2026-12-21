@@ -130,7 +130,7 @@ function mergeDocumentThroughReview(root, resolved, item, recordId, at) {
 }
 
 
-/** A chapter paragraph item is addressed as p<N>; this slice projects replace only. */
+/** A chapter paragraph item is addressed as p<N>, the 1-based index in the base text. */
 const PARAGRAPH_SECTION = /^p(\d+)$/u;
 
 function isParagraphSection(section) {
@@ -171,29 +171,146 @@ function beatName(beat) {
 
 
 /**
- * Replace whole paragraphs of one chapter file. Paragraphs are the blocks
- * between blank lines; the separators are kept byte for byte. Items are keyed by
- * 1-based paragraph index, so accepting a subset never renumbers the rest.
- * Only `replace` is projected: an insert or delete would shift later indices
- * and needs its own ordering rule.
+ * The paragraph model of one chapter file. Every edit of one accept is planned
+ * against the base text read once, then the chapter is written once.
+ *
+ * A chapter is split into blocks: a block is a paragraph (it keeps the hard line
+ * breaks inside it, never a blank line) and it carries the separator that follows
+ * it, i.e. the blank lines before the next paragraph, taken verbatim. The bytes
+ * after the last paragraph — normally its closing line break — are the file's
+ * ending: they belong to the file, not to a paragraph, and they go back at the
+ * end. So joining every block and the ending reproduces the base byte for byte.
+ *
+ * Paragraphs are addressed as p<N>, the 1-based index in the base text, so
+ * accepting a subset never renumbers the rest and every item names a place in the
+ * same base. Three ops share one plan:
+ *   replace  puts new text at paragraph N            (1 <= N <= count)
+ *   delete   removes paragraph N                    (1 <= N <= count)
+ *   append   inserts one new paragraph after N      (0 <= N <= count; p0 is the
+ *            very start) and `after` is the new paragraph's text
+ * No two items may claim the same N, whatever their ops: one place, one edit.
+ *
+ * A separator only exists between two paragraphs, so it is preserved byte for
+ * byte wherever both of its paragraphs survive. Removing a paragraph therefore
+ * removes one adjacent separator with it: the one that followed it, or the one
+ * before it when it was the last paragraph. An inserted paragraph reuses the
+ * separator it lands next to — the one after the paragraph it follows, or the one
+ * before it when it lands at the end, or "\n\n" when the chapter has a single
+ * paragraph. The rendered result is the same text however the items were ordered
+ * in the proposal, because the walk is over the base, not over the items.
+ *
+ * Every rejection happens before anything is rendered, so the file on disk stays
+ * byte for byte what the base was.
  */
-function applyParagraphReplacements(target, items) {
-  const text = fs.readFileSync(target, 'utf8');
-  const parts = text.split(/(\n[ \t]*\n)/u);
-  const paragraphs = Math.ceil(parts.length / 2);
-  const seen = new Set();
-  for (const item of items) {
-    const index = Number(PARAGRAPH_SECTION.exec(item.section)[1]);
-    if (index < 1 || index > paragraphs) throw new ProposalError('段落索引超出範圍：' + item.section + '（共 ' + paragraphs + ' 段）');
-    if (seen.has(index)) throw new ProposalError('同一個段落有兩個提案項目：p' + index);
-    seen.add(index);
-    if (item.op !== 'replace') throw new ProposalError('章節段落目前只支援 replace：' + item.section + ' ' + item.op);
-    if (typeof item.after !== 'string') throw new ProposalError('章節段落的 after 必須是字串：' + item.section);
-    parts[(index - 1) * 2] = item.after;
+function splitParagraphs(text) {
+  const blocks = [];
+  let body = '';
+  let pending = '';
+  let prefix = '';
+  const closeBlock = () => {
+    const breakOfBody = body.endsWith("\n") ? body.slice(-1) : '';
+    blocks.push({ text: breakOfBody ? body.slice(0, -1) : body, separator: breakOfBody + pending });
+    body = '';
+    pending = '';
+  };
+  let offset = 0;
+  while (offset < text.length) {
+    const next = text.indexOf("\n", offset);
+    const last = next === -1;
+    const line = last ? text.slice(offset) : text.slice(offset, next);
+    if (line.trim() === '') pending += line + (last ? '' : "\n");
+    else {
+      if (pending !== '') {
+        if (body !== '') closeBlock();
+        else { prefix = pending; pending = ''; }
+      }
+      body += line + (last ? '' : "\n");
+    }
+    if (last) break;
+    offset = next + 1;
   }
-  return parts.join('');
+  if (body !== '') {
+    const breakOfBody = body.endsWith("\n") ? body.slice(-1) : '';
+    blocks.push({ text: breakOfBody ? body.slice(0, -1) : body, separator: '' });
+    return { blocks, ending: breakOfBody + pending, prefix };
+  }
+  return { blocks, ending: pending, prefix };
 }
 
+/** The largest index an item may name: p<count> is the last paragraph. */
+function paragraphIndexLimit({ blocks }) {
+  return blocks.length;
+}
+
+/** One edit per claimed address, keyed by the p<N> index it names. */
+function planParagraphEdits(doc, items) {
+  const claims = new Map();
+  for (const item of items) {
+    const index = Number(PARAGRAPH_SECTION.exec(item.section)[1]);
+    const limit = paragraphIndexLimit(doc);
+    if (index === 0 && item.op !== 'append') {
+      throw new ProposalError('p0 只在追加時表示最前面，不能取代或刪除第 0 段：' + item.section);
+    }
+    if (index < 0 || index > limit) {
+      throw new ProposalError('段落索引超出範圍：' + item.section + '（共 ' + limit + ' 段）');
+    }
+    if (claims.has(index)) {
+      throw new ProposalError('同一個段落位置有兩個提案項目：p' + index);
+    }
+    claims.set(index, item);
+    if (item.op === 'delete') continue;
+    if (item.op !== 'replace' && item.op !== 'append') {
+      throw new ProposalError('章節段落不支援的 op：' + item.section + ' ' + item.op);
+    }
+    if (typeof item.after !== 'string') throw new ProposalError('章節段落的 after 必須是字串：' + item.section);
+  }
+  return claims;
+}
+
+/** The separator a new paragraph takes: the one it lands next to, else "\n\n". */
+function separatorFor(blocks, offset) {
+  return blocks[offset]?.separator || blocks[offset - 1]?.separator || '\n\n';
+}
+
+/** Render the planned edits over the base; the order of the items is irrelevant. */
+function renderParagraphs({ blocks, ending, prefix }, claims) {
+  const pieces = blocks.map((block) => ({ text: block.text, separator: block.separator }));
+  const kept = [];
+  // p0 是「第一段之前」：它不對應任何基準段落，所以先放在最前面。
+  const first = claims.get(0);
+  if (first !== undefined) kept.push({ text: first.after, separator: separatorFor(blocks, 0) });
+  for (let offset = 0; offset < pieces.length; offset += 1) {
+    const item = claims.get(offset + 1);
+    if (item === undefined) {
+      kept.push(pieces[offset]);
+      continue;
+    }
+    if (item.op === 'append') {
+      const previous = pieces[offset];
+      if (previous.separator) {
+        // 它後面本來就有分隔：新段落沿用同一個，兩邊各留一個。
+        kept.push(previous);
+        kept.push({ text: item.after, separator: previous.separator });
+      } else {
+        // 它排在章尾（後面只有檔案的結尾）：把分隔放在它與新段落之間，新段落排在最後。
+        previous.separator = separatorFor(blocks, offset - 1);
+        kept.push(previous);
+        kept.push({ text: item.after, separator: '' });
+      }
+      continue;
+    }
+    if (item.op === 'replace') {
+      kept.push({ text: item.after, separator: pieces[offset].separator });
+      continue;
+    }
+    // 刪除：段落與它後面的分隔一起消失；它是最後一段時，失去的是它前面那個分隔。
+  }
+  // 分隔只存在於兩段正文之間：排在最後的那一段不再接任何東西，它後面的分隔去掉。
+  const last = kept.at(-1);
+  if (last !== undefined) last.separator = '';
+  if (kept.length === 0) return prefix;
+  return prefix + kept.map((piece) => piece.text + piece.separator).join('') + ending;
+}
 
 function aggregateStatus(items) {
   const statuses = new Set(items.map((item) => item.item_status));
@@ -273,6 +390,13 @@ function acceptProposal(book, id, options = {}) {
       throw new ProposalError('同一章不能同時有整檔與段落項目：' + target);
     }
   }
+  // Read each chapter once and plan every paragraph edit before anything is written:
+  // a refused plan leaves every file, not just that chapter, untouched.
+  const paragraphPlans = new Map();
+  for (const [target, items] of prosePlans) {
+    const doc = splitParagraphs(fs.readFileSync(target, 'utf8'));
+    paragraphPlans.set(target, { doc, claims: planParagraphEdits(doc, items) });
+  }
 
   const at = new Date().toISOString();
   const backup = plans.some((plan) => !plan.external && plan.exists) ? fsSafe.backupDir(root, BACKUP_DIR) : null;
@@ -304,7 +428,9 @@ function acceptProposal(book, id, options = {}) {
   for (const [target, items] of prosePlans) {
     const plan = plans.find((entry) => entry.target === target);
     if (plan.exists) fsSafe.backupTarget(backup, plan.resolved.writeRelative, target);
-    fsSafe.writeAtomic(target, applyParagraphReplacements(target, items));
+    // 基準正文在檢查前讀一次，寫入時不再重讀：該章的所有段落編輯都算在同一份 base 上。
+    const planned = paragraphPlans.get(target);
+    fsSafe.writeAtomic(target, renderParagraphs(planned.doc, planned.claims));
     for (const item of items) {
       item.item_status = 'accepted';
       item.accepted_at = at;
