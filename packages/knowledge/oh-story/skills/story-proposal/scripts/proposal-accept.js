@@ -15,7 +15,7 @@ const layoutModule = require('./layout.js');
 const reviewLib = require('./review.js');
 const reviewLedger = require('./review-ledger.js');
 const { assertSchema, documentKind } = require('./proposal-schema.js');
-const { RECORD_SCHEMA, findProposal, md5, requireBook, writeProposal } = require('./proposal-ledger.js');
+const { RECORD_SCHEMA, findProposal, listProposals, md5, requireBook, writeProposal } = require('./proposal-ledger.js');
 const { ProposalError, UsageError, isFile, isObject } = require('./support.js');
 const { formatTarget, resolveTarget } = require('./targets.js');
 
@@ -168,6 +168,24 @@ function beatOf(record, item) {
 /** Name a beat by the section the author decides; fall back to its item id. */
 function beatName(beat) {
   return isBeatSection(beat.section) ? beat.section + '（item ' + beat.item_id + '）' : 'item ' + beat.item_id;
+}
+
+/**
+ * Beats of one chapter accepted by any proposal, this one included. The proposal
+ * record is the durable memory (accepted items are frozen, rejected ones keep
+ * their reason), so continuity spans proposals without a second store.
+ */
+function acceptedBeatsOfChapter(book, chapter) {
+  const ids = new Set();
+  for (const record of listProposals(book)) {
+    for (const item of record.items ?? []) {
+      if (item === null || typeof item !== 'object' || item.item_status !== 'accepted') continue;
+      if (!isBeatParent(item)) continue;
+      if (item.target === null || typeof item.target !== 'object' || Number(item.target.id) !== chapter) continue;
+      ids.add(item.section.slice(1));
+    }
+  }
+  return ids;
 }
 
 
@@ -354,14 +372,18 @@ function acceptProposal(book, id, options = {}) {
     }
   }
   // 大綱提供每一拍的狀態意圖；AI 不能改它，只能在衝突時由作者裁決。
-  const beatItems = chosen.filter(isBeatParent);
-  if (beatItems.length > 0) {
-    const beats = beatsOfChapter(book, Number(beatItems[0].target.id));
+  // 已接受的拍取自提案紀錄，所以前一份提案收下的拍也算數。
+  const beatsByChapter = new Map();
+  for (const item of chosen.filter(isBeatParent)) {
+    const chapter = Number(item.target.id);
+    if (!beatsByChapter.has(chapter)) beatsByChapter.set(chapter, []);
+    beatsByChapter.get(chapter).push(item);
+  }
+  for (const [chapter, items] of beatsByChapter) {
+    const beats = beatsOfChapter(book, chapter);
     if (beats !== null) {
-      const acceptedIds = new Set([
-        ...record.items.filter((item) => item.item_status === 'accepted' && isBeatParent(item)).map((item) => item.section.slice(1)),
-        ...beatItems.map((item) => item.section.slice(1)),
-      ]);
+      const acceptedIds = acceptedBeatsOfChapter(book, chapter);
+      for (const item of items) acceptedIds.add(item.section.slice(1));
       const continuity = continuityOf(beats, acceptedIds);
       if (!continuity.ok) {
         const lines = continuity.conflicts.map((entry) => entry.beat + ' 的 ' + entry.kind + '（' + entry.path + '）：' + entry.reason);
@@ -369,7 +391,7 @@ function acceptProposal(book, id, options = {}) {
         if (!override) {
           throw new ProposalError('拍的狀態接不上，請補拍或給 --override <理由> 由作者裁決：\n' + lines.join('\n'));
         }
-        for (const item of beatItems) item.override = { reason: override, at: new Date().toISOString() };
+        for (const item of items) item.override = { reason: override, at: new Date().toISOString() };
       }
     }
   }

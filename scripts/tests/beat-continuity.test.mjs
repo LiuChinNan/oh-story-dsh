@@ -110,4 +110,16 @@ describe("accept: a beat that breaks continuity is refused until the author deci
     const result = proposals.acceptProposal(book, record.id, { items: ["b01", "b02"] });
     assert.equal(result.proposal_status, "accepted");
   }));
+
+  it("remembers the beats an earlier proposal accepted", () => withFixtureBook("antqueen-beat-continuity", (book) => {
+    const [b01, p01] = items();
+    const first = proposals.createProposal(book, { node: "volume.chapter.revise", items: [b01, p01] });
+    proposals.acceptProposal(book, first.id, { all: true });
+
+    // 第二份提案重提兩拍，這次只收第二拍。第一拍已被上一份提案接受，
+    // 所以它不是斷點；沒有跨提案記憶時，這裡會因為 offered 而誤報。
+    const second = proposals.createProposal(book, { node: "volume.chapter.revise", items: items() });
+    const result = proposals.acceptProposal(book, second.id, { items: ["b02"], reason: "第二拍" });
+    assert.equal(result.proposal_status, "partial");
+  }));
 });
