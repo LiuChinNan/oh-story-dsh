@@ -1,6 +1,6 @@
 # Agent Note: Schema 命名的語意優先序
 
-Status: Proposed
+Status: Implemented
 
 ## Problem
 

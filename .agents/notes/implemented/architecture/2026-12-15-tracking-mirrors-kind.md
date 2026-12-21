@@ -1,6 +1,6 @@
 # Agent Note: tracking-XXX 與 XXX 同型
 
-Status: Proposed
+Status: Implemented
 
 相關：`.agents/notes/implemented/architecture/2026-12-15-schema-naming-ledger.md`（同名欄位清單）、`.agents/notes/proposed/architecture/2026-12-15-scene-beat-norm-types.md`（共用型別）。
 

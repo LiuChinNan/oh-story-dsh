@@ -1,6 +1,6 @@
 # Agent Note: 段落 span 標記與細綱切章
 
-Status: Proposed
+Status: Implemented
 
 相關：`2026-12-19-detailed-outline-pipeline.md`（五人鏈與合併）、`2026-12-19-json-as-hint-layers.md`（硬層／軟層）。
 

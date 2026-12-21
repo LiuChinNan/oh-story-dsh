@@ -1,6 +1,6 @@
 # Agent Note: 細綱三段式管線（beat → shot → merge）
 
-Status: Proposed
+Status: Implemented
 
 相關：`2026-12-19-json-as-hint-layers.md`（硬層／軟層判準）、`2026-12-19-closed-field-relaxation.md`（封閉欄位稽核）。2026-12-19 製作人選 B。
 
