@@ -220,8 +220,8 @@ describe("social fixture: faction catalog, norms, and a relationship map that bo
       }
       assert.ok(byEndpoint, `${edge.id} 至少要被其中一端的角色卡引用`);
     }
-    // 時間界限只在圖上描述：跨三章弧的邊從第 9 章成立。
-    assert.equal(edges.find((e) => e.id === "rel-0002").since_chapter, 9, "海報約定的邊從第 9 章成立");
+    // 時間界限只在圖上描述：本副本推薦線裡，保證欄的邊從第 9 章的簽名成立。
+    assert.equal(edges.find((e) => e.id === "rel-0002").since_chapter, 9, "推薦書保證欄的邊從第 9 章成立");
     assert.equal(edges.find((e) => e.id === "rel-0003").until_chapter, undefined, "仍生效的邊不填 until_chapter");
     // 派系 stance 與圖上的結盟邊是同一個立場，不是兩份事實。
     const club = settingsFactions().find((f) => f.id === BROADCAST_CLUB);

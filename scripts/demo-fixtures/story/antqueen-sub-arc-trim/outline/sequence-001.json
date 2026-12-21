@@ -24,10 +24,17 @@
         "start": "末班前的例行",
         "end": "有人自己做了那張票"
       },
-      "beat_ids": ["beat-09", "beat-09b"],
+      "beat_ids": [
+        "beat-09",
+        "beat-09b"
+      ],
       "intimate_plan": {
         "phase": "tease",
-        "tags": ["undressing", "roll_call", "ticket"],
+        "tags": [
+          "undressing",
+          "roll_call",
+          "ticket"
+        ],
         "depiction": "shown",
         "note": "脫衣寫蹭髒後的替換：外套與襯衫一齊褪到胸衣為止。同意是一句問一句答：他要不要轉過去。"
       }
@@ -46,10 +53,17 @@
         "start": "末班的舊例",
         "end": "兩人在停著的車裡靠近"
       },
-      "beat_ids": ["beat-10", "beat-10b"],
+      "beat_ids": [
+        "beat-10",
+        "beat-10b"
+      ],
       "intimate_plan": {
         "phase": "edge",
-        "tags": ["touch", "suck", "bus"],
+        "tags": [
+          "touch",
+          "suck",
+          "bus"
+        ],
         "depiction": "shown",
         "note": "摸乳：手掌覆上、乳肉從指縫溢出、乳尖變硬；吃乳：低頭含住、她挺了一下。誰先停：他先退開；誰又動：她把他拉回來。"
       }
@@ -68,10 +82,17 @@
         "start": "核對紙的來源",
         "end": "做票的人就在眼前"
       },
-      "beat_ids": ["beat-11", "beat-11b"],
+      "beat_ids": [
+        "beat-11",
+        "beat-11b"
+      ],
       "intimate_plan": {
         "phase": "release",
-        "tags": ["handjob", "climax", "counter"],
+        "tags": [
+          "handjob",
+          "climax",
+          "counter"
+        ],
         "depiction": "shown",
         "note": "筆盒下的手交到射：指節撞手背、節奏像她寫字、她兩手接住、無聲。他先停搖頭，她點頭重新動。"
       }
@@ -90,10 +111,17 @@
         "start": "照表的例行",
         "end": "表寫的是人留下的數"
       },
-      "beat_ids": ["beat-12", "beat-12b"],
+      "beat_ids": [
+        "beat-12",
+        "beat-12b"
+      ],
       "intimate_plan": {
         "phase": "edge",
-        "tags": ["at_door", "platform", "stopwatch"],
+        "tags": [
+          "at_door",
+          "platform",
+          "stopwatch"
+        ],
         "depiction": "shown",
         "note": "門口：解別針、撥開下擺，進去只到那一圈，不能再深。她按住他的肩先停、說等一下；她自己抬膝又動。"
       }
@@ -112,10 +140,17 @@
         "start": "結業的靜",
         "end": "她來轉身"
       },
-      "beat_ids": ["beat-13", "beat-13b"],
+      "beat_ids": [
+        "beat-13",
+        "beat-13b"
+      ],
       "intimate_plan": {
         "phase": "quiet",
-        "tags": ["headrest", "aftercare", "hand"],
+        "tags": [
+          "headrest",
+          "aftercare",
+          "hand"
+        ],
         "depiction": "shown",
         "note": "洗髮椅頭枕上兩只手疊著，不新起親密；事後照護由站長把舊零件逐項交到手上完成。"
       }
@@ -134,14 +169,78 @@
           "subject": "他知道那張票不是站房做的，收票欄已有名"
         }
       ],
-      "forbidden": ["她說出填名的人是誰"]
+      "forbidden": [
+        "她說出填名的人是誰"
+      ]
     },
     {
-      "serial_id": "beat-09b",
+      "serial_id": "beat-09b1",
       "parent_id": "beat-09",
-      "beat": "門檻：他問『誰寫的』。她收票，不答。訂席夾鎖了一聲。",
+      "beat": "訂票的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-09b2",
+      "parent_id": "beat-09",
+      "beat": "脫衣：訂票的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
-      "forbidden": ["她解釋為什麼不答"]
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-09b3",
+      "parent_id": "beat-09",
+      "beat": "摸乳：手掌隔著內衣壓下去，訂票的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-09b4",
+      "parent_id": "beat-09",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，訂票的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-09b5",
+      "parent_id": "beat-09",
+      "beat": "插入：她扶著他，慢慢坐進去，訂票在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-09b6",
+      "parent_id": "beat-09",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，訂票沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-09b7",
+      "parent_id": "beat-09",
+      "beat": "再動：腳步聲遠了，她自己動起來，訂票的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-09b8",
+      "parent_id": "beat-09",
+      "beat": "射精：他抽出來，射在她手心或腹上；訂票的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-09b9",
+      "parent_id": "beat-09",
+      "beat": "事後：她擦手，把訂票留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     },
     {
       "serial_id": "beat-10",
@@ -155,14 +254,78 @@
           "subject": "他知道她應徵舊票窗是為了末日坐到終點"
         }
       ],
-      "forbidden": ["她說出車票留給誰"]
+      "forbidden": [
+        "她說出車票留給誰"
+      ]
     },
     {
-      "serial_id": "beat-10b",
+      "serial_id": "beat-10b1",
       "parent_id": "beat-10",
-      "beat": "門檻：他先退開、把臉轉向走道；她把他拉回來的不是話，是手。",
+      "beat": "訂票的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-10b2",
+      "parent_id": "beat-10",
+      "beat": "脫衣：訂票的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
-      "forbidden": ["司機醒來", "被路上的人看見"]
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-10b3",
+      "parent_id": "beat-10",
+      "beat": "摸乳：手掌隔著內衣壓下去，訂票的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-10b4",
+      "parent_id": "beat-10",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，訂票的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-10b5",
+      "parent_id": "beat-10",
+      "beat": "插入：她扶著他，慢慢坐進去，訂票在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-10b6",
+      "parent_id": "beat-10",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，訂票沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-10b7",
+      "parent_id": "beat-10",
+      "beat": "再動：腳步聲遠了，她自己動起來，訂票的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-10b8",
+      "parent_id": "beat-10",
+      "beat": "射精：他抽出來，射在她手心或腹上；訂票的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-10b9",
+      "parent_id": "beat-10",
+      "beat": "事後：她擦手，把訂票留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     },
     {
       "serial_id": "beat-11",
@@ -176,27 +339,155 @@
           "subject": "他知道做票填名的人就是霧崎"
         }
       ],
-      "forbidden": ["她說出那張留給誰"]
+      "forbidden": [
+        "她說出那張留給誰"
+      ]
     },
     {
-      "serial_id": "beat-11b",
+      "serial_id": "beat-11b1",
       "parent_id": "beat-11",
-      "beat": "門檻：他在紙背寫『末日，終點月台等我』；她把紙壓進筆盒，不划掉，也不回話。",
+      "beat": "訂票的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-11b2",
+      "parent_id": "beat-11",
+      "beat": "脫衣：訂票的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
-      "forbidden": ["兩張紙被撕掉"]
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-11b3",
+      "parent_id": "beat-11",
+      "beat": "摸乳：手掌隔著內衣壓下去，訂票的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-11b4",
+      "parent_id": "beat-11",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，訂票的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-11b5",
+      "parent_id": "beat-11",
+      "beat": "插入：她扶著他，慢慢坐進去，訂票在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-11b6",
+      "parent_id": "beat-11",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，訂票沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-11b7",
+      "parent_id": "beat-11",
+      "beat": "再動：腳步聲遠了，她自己動起來，訂票的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-11b8",
+      "parent_id": "beat-11",
+      "beat": "射精：他抽出來，射在她手心或腹上；訂票的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-11b9",
+      "parent_id": "beat-11",
+      "beat": "事後：她擦手，把訂票留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     },
     {
       "serial_id": "beat-12",
       "beat": "換手：坐車最久的人變成被坐的人，碼錶從他的手進她的手心；量的人與被量的人互換。",
       "is_turn": true,
-      "forbidden": ["把八秒解釋成超自然"]
+      "forbidden": [
+        "把八秒解釋成超自然"
+      ]
     },
     {
-      "serial_id": "beat-12b",
+      "serial_id": "beat-12b1",
       "parent_id": "beat-12",
-      "beat": "門檻：終點月台，門口進去只到那一圈；她按在他肩上先停，說『等一下』，又自己把膝抬起來。",
+      "beat": "訂票的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-12b2",
+      "parent_id": "beat-12",
+      "beat": "脫衣：訂票的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
-      "forbidden": ["完成插入", "她說出車票留給誰"]
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-12b3",
+      "parent_id": "beat-12",
+      "beat": "摸乳：手掌隔著內衣壓下去，訂票的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-12b4",
+      "parent_id": "beat-12",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，訂票的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-12b5",
+      "parent_id": "beat-12",
+      "beat": "插入：她扶著他，慢慢坐進去，訂票在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-12b6",
+      "parent_id": "beat-12",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，訂票沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-12b7",
+      "parent_id": "beat-12",
+      "beat": "再動：腳步聲遠了，她自己動起來，訂票的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-12b8",
+      "parent_id": "beat-12",
+      "beat": "射精：他抽出來，射在她手心或腹上；訂票的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-12b9",
+      "parent_id": "beat-12",
+      "beat": "事後：她擦手，把訂票留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     },
     {
       "serial_id": "beat-13",
@@ -213,33 +504,120 @@
       "forbidden": []
     },
     {
-      "serial_id": "beat-13b",
+      "serial_id": "beat-13b1",
       "parent_id": "beat-13",
-      "beat": "門檻：她母親在洗髮椅坐下、從車窗看到海；他沒有問她為什麼一直沒有說。",
+      "beat": "訂票的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-13b2",
+      "parent_id": "beat-13",
+      "beat": "脫衣：訂票的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
-      "forbidden": ["她說出為什麼瞞著"]
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-13b3",
+      "parent_id": "beat-13",
+      "beat": "摸乳：手掌隔著內衣壓下去，訂票的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-13b4",
+      "parent_id": "beat-13",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，訂票的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-13b5",
+      "parent_id": "beat-13",
+      "beat": "插入：她扶著他，慢慢坐進去，訂票在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-13b6",
+      "parent_id": "beat-13",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，訂票沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-13b7",
+      "parent_id": "beat-13",
+      "beat": "再動：腳步聲遠了，她自己動起來，訂票的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-13b8",
+      "parent_id": "beat-13",
+      "beat": "射精：他抽出來，射在她手心或腹上；訂票的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-13b9",
+      "parent_id": "beat-13",
+      "beat": "事後：她擦手，把訂票留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     }
   ],
   "timeline": [
     {
-      "span": { "from": "2029", "qualifier": "第9章" },
-      "beat_ids": ["beat-09"]
+      "span": {
+        "from": "2029",
+        "qualifier": "第9章"
+      },
+      "beat_ids": [
+        "beat-09"
+      ]
     },
     {
-      "span": { "from": "2029", "qualifier": "第10章" },
-      "beat_ids": ["beat-10"]
+      "span": {
+        "from": "2029",
+        "qualifier": "第10章"
+      },
+      "beat_ids": [
+        "beat-10"
+      ]
     },
     {
-      "span": { "from": "2029", "qualifier": "第11章" },
-      "beat_ids": ["beat-11"]
+      "span": {
+        "from": "2029",
+        "qualifier": "第11章"
+      },
+      "beat_ids": [
+        "beat-11"
+      ]
     },
     {
-      "span": { "from": "2029", "qualifier": "第12章" },
-      "beat_ids": ["beat-12"]
+      "span": {
+        "from": "2029",
+        "qualifier": "第12章"
+      },
+      "beat_ids": [
+        "beat-12"
+      ]
     },
     {
-      "span": { "from": "2029", "qualifier": "第13章" },
-      "beat_ids": ["beat-13"]
+      "span": {
+        "from": "2029",
+        "qualifier": "第13章"
+      },
+      "beat_ids": [
+        "beat-13"
+      ]
     }
   ],
   "chapter_budget": 13,

@@ -5,11 +5,11 @@
   "sections": {
     "holder_id": "character:霧崎千夏",
     "fact_id": "E023",
-    "belief_state": "knows",
-    "learned_from": "witness",
     "learned_at": {
       "chapter": 9,
       "story_time": "二〇二九年四月下旬午間"
-    }
+    },
+    "belief_state": "knows",
+    "learned_from": "witness"
   }
 }

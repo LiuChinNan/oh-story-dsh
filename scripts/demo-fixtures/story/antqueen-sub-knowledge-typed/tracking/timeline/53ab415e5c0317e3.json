@@ -7,7 +7,7 @@
   "sections": {
     "at": {
       "chapter": 13,
-      "story_time": "二〇二九年五月下旬夜"
+      "story_time": "二〇二九年五月下旬日間"
     },
     "participants": [
       "character:淺倉悠真",
@@ -15,11 +15,11 @@
       "character:白山実咲",
       "character:筑波班導"
     ],
-    "fact": "神秘歌曲其實是保健室登記表的朗讀練習帶；実咲發現它被播過，要求放送部收回並補一句說明",
+    "fact": "舊稿右欄手形圖是退休前輩為每週來聽的聽不到孩子畫的；霧崎接手形，與他在午間放送把結尾語以手與嘴同時播出",
     "reader": {
       "reveal_status": "revealed",
       "reveal_chapter": 13,
-      "belief": "讀者從第11章就知道歌曲來源，第13章角色才追平"
+      "belief": "讀者從第13章知道三條來路的同一出口與手的來源；她為什麼續播，保留"
     },
     "updated_at": {
       "chapter": 13

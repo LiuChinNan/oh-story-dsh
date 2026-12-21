@@ -13,11 +13,11 @@
       "character:淺倉悠真",
       "character:霧崎千夏"
     ],
-    "fact": "放送部佈告欄貼出一張海報：下週午間廣播將加播一首神秘歌曲",
+    "fact": "節目單最後一行的結尾語含一段無聲的手播；設備箱底有手形卡，舊廣播稿右欄有鉛筆手形圖，他親眼看見",
     "reader": {
       "reveal_status": "hidden",
       "reveal_chapter": null,
-      "belief": "讀者知道有這張海報，不知道歌名"
+      "belief": "讀者從第9章知道這段知識由目擊進來，不知道手形的來路"
     },
     "updated_at": {
       "chapter": 9

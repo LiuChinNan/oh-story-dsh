@@ -59,7 +59,7 @@ describe("arc trim fixture: a complete small book over chapters 9-13", () => {
       assert.equal(beat.serial_id, `beat-${String(RANGE[index]).padStart(2, "0")}`);
     });
     const children = sequence.beats.filter((beat) => beat.parent_id);
-    assert.equal(children.length, parents.length, "每章一母一子，共十個 beat");
+    assert.equal(children.length, parents.length * 9, "每章一母九子，五章共五十個 beat");
     for (const child of children) {
       assert.ok(parents.some((parent) => parent.serial_id === child.parent_id), `${child.serial_id} 的母 beat 必須存在`);
     }

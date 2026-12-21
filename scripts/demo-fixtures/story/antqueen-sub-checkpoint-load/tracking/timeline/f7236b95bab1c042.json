@@ -7,17 +7,17 @@
   "sections": {
     "at": {
       "chapter": 9,
-      "story_time": "二〇二九年四月下旬午間"
+      "story_time": "二〇二九年四月下旬傍晚"
     },
     "participants": [
       "character:淺倉悠真",
       "character:霧崎千夏"
     ],
-    "fact": "放送部佈告欄貼出一張海報：下週午間廣播將加播一首神秘歌曲",
+    "fact": "舊器材值勤名冊的第三十七頁在正本與複寫本同缺，切口整、為撕除；複寫本頁號欄登記缺頁待查",
     "reader": {
       "reveal_status": "hidden",
       "reveal_chapter": null,
-      "belief": "讀者知道有這張海報，不知道歌名"
+      "belief": "讀者知道缺頁是被人撕的、複寫紙會留影子，不知道撕的人是誰"
     },
     "updated_at": {
       "chapter": 9

@@ -7,17 +7,17 @@
   "sections": {
     "at": {
       "chapter": 11,
-      "story_time": "二〇二九年五月中旬放學後"
+      "story_time": "二〇二九年五月中旬清晨"
     },
     "participants": [
       "character:淺倉悠真",
       "character:霧崎千夏"
     ],
-    "fact": "放送室門沒鎖，她正在試那首歌的 demo tape；他從站前回來，在走廊聽完一整段",
+    "fact": "三點常客連三日未到、帳寫「暫欠」；第二天三點高層空了，帳補一筆他來了、補了兩罐",
     "reader": {
       "reveal_status": "hidden",
       "reveal_chapter": null,
-      "belief": "讀者從第11章知道歌的內容是一段被朗讀的表格"
+      "belief": "讀者從第11章知道那罐是替人帶的、人回來過，不知道替誰帶、替誰來"
     },
     "updated_at": {
       "chapter": 11

@@ -7,14 +7,21 @@
 
 ## 一、從來源書裁入（trimmed）
 
-與 `../antqueen-sub-arc-trim/README.md` 第一節同：第009–013 章正文逐字、大綱兩檔只留
-第 9–13 章的列、設定與 Review 帳本逐字複製、`tracking/` 取第 13 章整份底账。
-逐章記錄與字數帳留全 13 章是最小健全超集：底账要求第 1 到結尾章每章都有 delta
-（實測刪掉 1–8 章後 `check --strict` 以 `chapter delta 1 is missing` 失敗）。
-主帳移除 `trigger_position`（J001 不允許）。不逐條裁條目的理由：manifest 每列記該檔
-MD5，抽掉任何一條，`loadState` 會排除該條或 strict 檢查報缺件；六位在册核心角色
-少任何一條，`loadState` 以 `active core character <id> has no current snapshot` 失敗
-（測試在暫存副本保留這個反例，現另加新增角色一條）。
+大綱兩檔的章號列、設定與 Review 帳本、`tracking/` 第 13 章底账：同
+`../antqueen-sub-arc-trim/README.md` 第一節。逐章記錄與字數帳留全 13 章是最小
+健全超集：底账要求第 1 到結尾章每章都有 delta（實測刪掉 1–8 章後 `check --strict`
+以 `chapter delta 1 is missing` 失敗）。主帳移除 `trigger_position`（J001 不允許）。
+不逐條裁條目的理由：manifest 每列記該檔 MD5，抽掉任何一條，`loadState` 會排除該條
+或 strict 檢查報缺件；六位在册核心角色少任何一條，`loadState` 以
+`active core character <id> has no current snapshot` 失敗（測試在暫存副本保留這個
+反例，現另加新增角色一條）。
+第 009–013 章正文不是底册正文：本副本依長篇流程重做自己的五章「複写本線」——
+舊器材值勤名冊移校前的複寫本缺了第三十七頁，切口是撕的；五章各 reinterpret
+場景框架（印刷社逐張點名複寫本、地下倉帳箱第三排的點目、便利商店複寫紙盒底的
+舊格式襯板、以放大鏡量複寫影子頁的凹痕分級、印刷社後間那張隨理髮店結業流出的
+舊洗髮椅）。这条線與本具的子特性同構：複寫本＝可載入、可逐張點名、缺頁會被登记的
+帳本——撕頁被「缺頁待查」登记，最後照寫原因與撕頁人的名字，帳對上才收。
+十個 beat＝五母（埋／升／翻／換手／收）加五子（門檻，`parent_id` 掛母），細綱五份。
 
 ## 二、由 repo 工具產出（derived）
 
@@ -26,11 +33,16 @@ MD5，抽掉任何一條，`loadState` 會排除該條或 strict 檢查報缺件
 
 ## 三、為熵新增（added）
 
-與 `../antqueen-sub-arc-trim/README.md` 第三節同一組：角色 霧崎千夏
+與 `../antqueen-sub-arc-trim/README.md` 第三節同一組熵形：角色 霧崎千夏
 （`111526bb4fc393fa`，含設定卡與追蹤條目並加入 `active_character_names`）、派系 放送部
 （`ea4a85da1a6f122e`）、世界觀 都市伝説（`69fd286e592ef135`）、事件 E023/E024/E025
 （第 9/11/13 章；E025 revealed）、伏筆 F018（已埋）/F019（已回收），以及主帳
-continuity/commitments 各一條。多章弧讓載入後的底账自帶真實歷史。
+continuity/commitments 各一條。本具的內容是複写本線（缺頁待查→同筆跡的申請單→
+影子頁與撕頁人是筑波；「那個名字為什麼不能留」保留）。五章各一筆
+`Intimacy.Record`（同意問答、警告、高潮計數、事後照護、敘事功能、方向），以
+mode=revision 交易逐章提交；五章 Record 先有五筆預填交易、再有五筆以自身正文
+重提交，最終 `state_revision` 為 42（測試帶此註解斷言）。多章弧讓載入後的底账
+自帶真實歷史。
 
 ## 熵值（測試斷言的計數）
 

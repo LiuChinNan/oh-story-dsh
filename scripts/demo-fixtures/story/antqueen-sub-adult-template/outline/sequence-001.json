@@ -5,8 +5,8 @@
   "plot_event_ref": "plot-event:E001",
   "parts": [
     {
-      "label": "五月線（第9–13章）",
-      "summary": "本 fixture 的細綱只帶第 9 到 13 章：保健室量測前後的一條多章弧，並串上一條新增的放送部線。"
+      "label": "通宵线（第9–13章）：家裡的表要有接班人",
+      "summary": "霧崎接了站前便利商店的通宵班，因為母親換到医院當夜班助理、九天一輪。五章从夜班交接簿逐列點名、後庫第三排的坐處、記帳本上代人記帳的咖啡與三種來路的對帳、把睡眠寫成一天一列的量測，到二十四小時浴場那張比收銀台還老的舊洗髮椅：三點的常客與她母親同病房，天天替婆婆帶一罐熱的到床邊；他先停、她又動；記帳本暫欠被划掉，她說家裡的表要有人接，下一個通宵她把圍裙遞給他。全书唯一的成人 gate 在書籍級 premise；被描寫的動作者全是成年人。"
     }
   ],
   "scenes": [
@@ -14,117 +14,563 @@
       "id": "scene-009",
       "chapter": 9,
       "order": 9,
-      "summary": "深夜的點名簿"
+      "summary": "深夜的點名簿：夜班交接簿逐列點名（時間對簽名）。她應徵通宵、圍裙帶子在腰後打結；三點一個男人買兩罐咖啡、留一罐代人記帳。後庫裡她褪制服到胸衣換掛。",
+      "core_events": [
+        "夜班交接逐列點名",
+        "她接通宵不說理由",
+        "記帳本多出一行代人記帳的咖啡"
+      ],
+      "emotion": {
+        "start": "夜班的例行",
+        "end": "家裡的表要有接班人"
+      },
+      "beat_ids": [
+        "beat-09",
+        "beat-09b"
+      ],
+      "intimate_plan": {
+        "phase": "tease",
+        "tags": [
+          "undressing",
+          "night_shift",
+          "stockroom"
+        ],
+        "depiction": "shown",
+        "note": "後庫悶熱後的換掛：制服褪到胸衣掛在圍裙旁。同意是一句問一句答：要不要轉過去。"
+      }
     },
     {
       "id": "scene-010",
       "chapter": 10,
       "order": 10,
-      "summary": "第三排"
+      "summary": "第三排：後庫貨架第三排的木板與折凳是店裡唯一坐處。她說母親的排班表；三點的常客第三天沒來。摸乳、吃乳以一句問一句答成立；補貨單在木板上她看得見。",
+      "core_events": [
+        "第三排＝店裡唯一坐處",
+        "記帳寫到「暫欠」",
+        "他先鬆開、她把他拉回"
+      ],
+      "emotion": {
+        "start": "交班前的睏",
+        "end": "兩代人之間的表"
+      },
+      "beat_ids": [
+        "beat-10",
+        "beat-10b"
+      ],
+      "intimate_plan": {
+        "phase": "edge",
+        "tags": [
+          "touch",
+          "suck",
+          "shelf"
+        ],
+        "depiction": "shown",
+        "note": "隔制服覆乳、連布含住；她的手蓋在他手背上按住。誰先停：店裡腳步、他先鬆開；誰又動：她把他拉回。"
+      }
     },
     {
       "id": "scene-011",
       "chapter": 11,
       "order": 11,
-      "summary": "站前便利商店"
+      "summary": "站前便利商店：送貨時段收銀台交給他們。三種來路接到下一個人；她說他欠的不是店的錢。收銀台後的手交到射；第二天三點，高層空了。",
+      "core_events": [
+        "帳的性質從店翻成代人帶的",
+        "手交到射、臉朝店裡、無聲",
+        "帳上補一筆：他來了"
+      ],
+      "emotion": {
+        "start": "對帳",
+        "end": "三種來路接到下一個人"
+      },
+      "beat_ids": [
+        "beat-11",
+        "beat-11b"
+      ],
+      "intimate_plan": {
+        "phase": "release",
+        "tags": [
+          "handjob",
+          "climax",
+          "counter"
+        ],
+        "depiction": "shown",
+        "note": "折凳上的手交、拇指繞前端、冷凍機低鳴；他握腕要停，她換手繼續。"
+      }
     },
     {
       "id": "scene-012",
       "chapter": 12,
       "order": 12,
-      "summary": "量測"
+      "summary": "量測：睡眠寫成一天一列。第四天他記她，隨後換她量他——記的人與被記的人互換。浴室門前，門口停在倒車提示燈裡；他先停，她自己向前又動。",
+      "core_events": [
+        "兩份節律都被寫成數",
+        "記的人與被記的人互換",
+        "門口停在倒車燈裡"
+      ],
+      "emotion": {
+        "start": "把節律寫成數",
+        "end": "記的人与被記的人互換"
+      },
+      "beat_ids": [
+        "beat-12",
+        "beat-12b"
+      ],
+      "intimate_plan": {
+        "phase": "edge",
+        "tags": [
+          "at_door",
+          "notebook",
+          "bathroom"
+        ],
+        "depiction": "shown",
+        "note": "門口只到那一圈；他先停、按胸前的布；她自己向前。倒車不算醒。"
+      }
     },
     {
       "id": "scene-013",
       "chapter": 13,
       "order": 13,
-      "summary": "洗髮椅"
+      "summary": "洗髮椅：浴場後間舊洗髮椅；七點交班後母亲來坐，白山收稿、筑波囑體檢。三點的常客與她母親同病房、替婆婆帶咖啡——三條來路接到同一個病房。暫欠划掉，她說家裡的表要有人接，下一個通宵圍裙遞給他。",
+      "core_events": [
+        "常客與母親同病房被點破",
+        "理由說出口：接家裡的表",
+        "圍裙交到他手上"
+      ],
+      "emotion": {
+        "start": "交班前的完成",
+        "end": "表交出去"
+      },
+      "beat_ids": [
+        "beat-13",
+        "beat-13b"
+      ],
+      "intimate_plan": {
+        "phase": "release",
+        "tags": [
+          "thigh",
+          "climax",
+          "shampoo_chair"
+        ],
+        "depiction": "shown",
+        "note": "她跨坐椅沿，他把那物夾進她兩腿之間、撐皮沿；他先射隔褲布；她又夾緊一次才起。"
+      }
     }
   ],
   "beats": [
     {
       "serial_id": "beat-09",
-      "beat": "成人門檻的第一次越線：她先開口，他先硬；同意寫進誰的嘴裡，就記在誰的帳上。",
+      "beat": "埋：夜班交接逐列點名，她應徵通宵；三點一個男人代人買一罐咖啡、記帳本多出一行。後庫裡她褪到胸衣換掛，『不用轉』那一句成立同意。",
       "is_turn": false,
-      "declared": [],
-      "forbidden": []
+      "declared": [
+        {
+          "id": "intent-a09",
+          "kind": "knowledge-create",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "他知道記帳本上多了一行代人記帳的咖啡"
+        }
+      ],
+      "forbidden": [
+        "她說出接通宵的理由",
+        "名字被唸清楚"
+      ]
     },
     {
-      "serial_id": "beat-09b",
+      "serial_id": "beat-09b1",
       "parent_id": "beat-09",
-      "beat": "成人門檻的門檻：她停在最後一件衣服上；他沒有問，她自己解開。",
+      "beat": "通宵班的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-09b2",
+      "parent_id": "beat-09",
+      "beat": "脫衣：通宵班的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
       "forbidden": [
-        "插入前的告白",
-        "婚姻狀態被問"
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-09b3",
+      "parent_id": "beat-09",
+      "beat": "摸乳：手掌隔著內衣壓下去，通宵班的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-09b4",
+      "parent_id": "beat-09",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，通宵班的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-09b5",
+      "parent_id": "beat-09",
+      "beat": "插入：她扶著他，慢慢坐進去，通宵班在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-09b6",
+      "parent_id": "beat-09",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，通宵班沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-09b7",
+      "parent_id": "beat-09",
+      "beat": "再動：腳步聲遠了，她自己動起來，通宵班的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-09b8",
+      "parent_id": "beat-09",
+      "beat": "射精：他抽出來，射在她手心或腹上；通宵班的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-09b9",
+      "parent_id": "beat-09",
+      "beat": "事後：她擦手，把通宵班留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     },
     {
       "serial_id": "beat-10",
-      "beat": "成人門檻換方向：他學會主導，她學會停；停與不停之間，成人門檻的規則被摸清。",
-      "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "beat": "升：第三排的坐處與兩代人的排班表。『可以碰嗎』『摸』；隔制服覆乳、連布含住——補貨單在木板上，她看得見。",
+      "is_turn": false,
+      "declared": [
+        {
+          "id": "intent-a10",
+          "kind": "knowledge-create",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "他知道她母親換到夜班的醫院工作、家裡的表不能斷"
+        }
+      ],
+      "forbidden": [
+        "他說破通宵的理由的另一半"
+      ]
     },
     {
-      "serial_id": "beat-10b",
+      "serial_id": "beat-10b1",
       "parent_id": "beat-10",
-      "beat": "成人門檻的門檻：他停在她說停的那一下；她點頭，他才繼續。",
+      "beat": "通宵班的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-10b2",
+      "parent_id": "beat-10",
+      "beat": "脫衣：通宵班的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
+      "is_turn": false,
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-10b3",
+      "parent_id": "beat-10",
+      "beat": "摸乳：手掌隔著內衣壓下去，通宵班的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-10b4",
+      "parent_id": "beat-10",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，通宵班的呼吸斷成兩截。",
       "is_turn": true,
       "forbidden": [
-        "出聲",
-        "被走廊的人看見"
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-10b5",
+      "parent_id": "beat-10",
+      "beat": "插入：她扶著他，慢慢坐進去，通宵班在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-10b6",
+      "parent_id": "beat-10",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，通宵班沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-10b7",
+      "parent_id": "beat-10",
+      "beat": "再動：腳步聲遠了，她自己動起來，通宵班的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-10b8",
+      "parent_id": "beat-10",
+      "beat": "射精：他抽出來，射在她手心或腹上；通宵班的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-10b9",
+      "parent_id": "beat-10",
+      "beat": "事後：她擦手，把通宵班留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     },
     {
       "serial_id": "beat-11",
-      "beat": "成人門檻從一個人的身上移到另一個人的身上：耳朵先知道，身體才承認。",
-      "is_turn": false,
-      "declared": [],
-      "forbidden": []
+      "beat": "翻：三種來路（聽來的、帳上的、貨架上的）接到下一個人；欠的對象從店翻成替一個人帶的。收銀台後手交到射，他要停，她換手繼續。",
+      "is_turn": true,
+      "declared": [
+        {
+          "id": "intent-a11",
+          "kind": "knowledge-create",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "他知道那罐咖啡是替別人帶的，帳的性質變了"
+        }
+      ],
+      "forbidden": [
+        "那個人被點名"
+      ]
     },
     {
-      "serial_id": "beat-11b",
+      "serial_id": "beat-11b1",
       "parent_id": "beat-11",
-      "beat": "成人門檻的門檻：她摀住他的嘴；隔音是給外面聽的。",
+      "beat": "通宵班的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-11b2",
+      "parent_id": "beat-11",
+      "beat": "脫衣：通宵班的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
       "forbidden": [
-        "射在裡面",
-        "tape 外流"
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-11b3",
+      "parent_id": "beat-11",
+      "beat": "摸乳：手掌隔著內衣壓下去，通宵班的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-11b4",
+      "parent_id": "beat-11",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，通宵班的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-11b5",
+      "parent_id": "beat-11",
+      "beat": "插入：她扶著他，慢慢坐進去，通宵班在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-11b6",
+      "parent_id": "beat-11",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，通宵班沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-11b7",
+      "parent_id": "beat-11",
+      "beat": "再動：腳步聲遠了，她自己動起來，通宵班的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-11b8",
+      "parent_id": "beat-11",
+      "beat": "射精：他抽出來，射在她手心或腹上；通宵班的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-11b9",
+      "parent_id": "beat-11",
+      "beat": "事後：她擦手，把通宵班留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     },
     {
       "serial_id": "beat-12",
-      "beat": "成人門檻比人先動：表格填到最後一欄，走廊還有人在排隊，打斷也算一次。",
-      "is_turn": true,
-      "declared": [],
-      "forbidden": []
-    },
-    {
-      "serial_id": "beat-12b",
-      "parent_id": "beat-12",
-      "beat": "成人門檻的門檻：門外有人敲；她把表格壓在胸口，沒有出聲。",
+      "beat": "換手：睡眠寫成一天一列；記她的人被她拿去量。成年人的通宵不靠感覺，兩行字出自兩只手。",
       "is_turn": true,
       "forbidden": [
-        "隱私",
-        "完成"
+        "把通宵寫成悲情"
+      ]
+    },
+    {
+      "serial_id": "beat-12b1",
+      "parent_id": "beat-12",
+      "beat": "通宵班的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-12b2",
+      "parent_id": "beat-12",
+      "beat": "脫衣：通宵班的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
+      "is_turn": false,
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-12b3",
+      "parent_id": "beat-12",
+      "beat": "摸乳：手掌隔著內衣壓下去，通宵班的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-12b4",
+      "parent_id": "beat-12",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，通宵班的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-12b5",
+      "parent_id": "beat-12",
+      "beat": "插入：她扶著他，慢慢坐進去，通宵班在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-12b6",
+      "parent_id": "beat-12",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，通宵班沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-12b7",
+      "parent_id": "beat-12",
+      "beat": "再動：腳步聲遠了，她自己動起來，通宵班的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-12b8",
+      "parent_id": "beat-12",
+      "beat": "射精：他抽出來，射在她手心或腹上；通宵班的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-12b9",
+      "parent_id": "beat-12",
+      "beat": "事後：她擦手，把通宵班留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     },
     {
       "serial_id": "beat-13",
-      "beat": "成人門檻收回來：婚戒回到手指，條件由提出的人重寫，門口的界線被跨過。",
-      "is_turn": true,
-      "declared": [],
+      "beat": "收：三條來路接到同一個病房——常客與她母親同病房，天天替婆婆帶一罐熱的。她說接通宵是因為家裡的表要有人接；暫欠划掉，補一筆已清。",
+      "is_turn": false,
+      "declared": [
+        {
+          "id": "intent-a13",
+          "kind": "knowledge-reveal",
+          "path": "characters.111526bb4fc393fa",
+          "subject": "讀者知道常客的身份与她接通宵的理由"
+        }
+      ],
       "forbidden": []
     },
     {
-      "serial_id": "beat-13b",
+      "serial_id": "beat-13b1",
       "parent_id": "beat-13",
-      "beat": "成人門檻的門檻：婚戒碰到他的鎖骨；她沒有拿開。",
+      "beat": "通宵班的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-13b2",
+      "parent_id": "beat-13",
+      "beat": "脫衣：通宵班的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
+      "is_turn": false,
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-13b3",
+      "parent_id": "beat-13",
+      "beat": "摸乳：手掌隔著內衣壓下去，通宵班的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-13b4",
+      "parent_id": "beat-13",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，通宵班的呼吸斷成兩截。",
       "is_turn": true,
       "forbidden": [
-        "插入後的承諾",
-        "婚姻修復"
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-13b5",
+      "parent_id": "beat-13",
+      "beat": "插入：她扶著他，慢慢坐進去，通宵班在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-13b6",
+      "parent_id": "beat-13",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，通宵班沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-13b7",
+      "parent_id": "beat-13",
+      "beat": "再動：腳步聲遠了，她自己動起來，通宵班的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-13b8",
+      "parent_id": "beat-13",
+      "beat": "射精：他抽出來，射在她手心或腹上；通宵班的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-13b9",
+      "parent_id": "beat-13",
+      "beat": "事後：她擦手，把通宵班留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     }
   ],

@@ -5,11 +5,11 @@
   "sections": {
     "holder_id": "character:霧崎千夏",
     "fact_id": "E024",
-    "belief_state": "knows",
-    "learned_from": "witness",
     "learned_at": {
       "chapter": 11,
       "story_time": "二〇二九年五月中旬放學後"
-    }
+    },
+    "belief_state": "knows",
+    "learned_from": "witness"
   }
 }

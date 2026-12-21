@@ -9,9 +9,15 @@
 
 ## 一、從來源書裁入（trimmed）
 
-與 `../antqueen-sub-arc-trim/README.md` 第一節同（第009–013 章正文、第 9–13 章大綱列、
-設定與 Review 帳本、第 13 章整份底账；逐章記錄與字數帳是最小健全超集；主帳移除
-`trigger_position`）。
+大綱兩檔的章號列、設定與 Review 帳本、第 13 章底账：同
+`../antqueen-sub-arc-trim/README.md` 第一節（逐章記錄與字數帳是最小健全超集；
+主帳移除 `trigger_position`）。第 009–013 章正文不是底册正文：本副本依長篇流程
+重做自己的五章「手語線」——放送部節目單最後一行的結尾語含一段無聲的手播；
+五章各 reinterpret 場景框架（節目單逐行點名、第三排教指形、便利商店接到三條
+知識來路、舊沙漏量三十一秒、美容院後間的舊洗髮椅）。十個 beat＝五母
+（埋／升／翻／換手／收）加五子（門檻，`parent_id` 掛母），細綱五份。
+typed 層與这条線同構：三條知識來路（目擊→傳話→文件）正是 facts/belief 邊的
+讀取語法。
 
 ## 二、由 repo 工具產出（derived）
 
@@ -23,9 +29,14 @@
 
 ## 三、為熵新增（added）
 
-同 `../antqueen-sub-arc-trim/README.md` 第三節：霧崎千夏、放送部、都市伝説、
-E023/E024/E025、F018/F019。typed 層因此涵蓋一個已揭示事件（E025）與一個跨
-第 9/11/13 章的弧。
+同 `../antqueen-sub-arc-trim/README.md` 第三節的熵形：霧崎千夏、放送部、都市伝説、
+E023/E024/E025、F018/F019——本副本的內容是手語線（手形卡→三條來路→結尾語
+手嘴同播；E025 revealed 於第 13 章，F019 已回收、F018 保留）。五章的 Record 與
+`Intimacy.Record`（同意問答、警告、高潮計數、事後照護、敘事功能、方向）以
+mode=revision 交易逐章提交（399–520 字，低于細綱目標，accepted_current_length）。
+E023/E024/E025 的參與者清單與先前一致（2/2/4），所以 facts 仍是 19 份、
+knowledge 邊仍是 37 條；事件改寫後，三份 facts 與對應的 8 條邊由同一份衍生規則
+重新產出（見下表；規則與一次性腳本相同，可重現）。
 
 ## 衍生規則：19 份 tracking-fact（`tracking/facts/<事件 slug>.json`）
 

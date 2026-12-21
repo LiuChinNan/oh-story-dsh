@@ -5,11 +5,11 @@
   "sections": {
     "holder_id": "character:淺倉悠真",
     "fact_id": "E025",
-    "belief_state": "knows",
-    "learned_from": "witness",
     "learned_at": {
       "chapter": 13,
-      "story_time": "二〇二九年五月下旬夜"
-    }
+      "story_time": "二〇二九年五月下旬日間"
+    },
+    "belief_state": "knows",
+    "learned_from": "witness"
   }
 }

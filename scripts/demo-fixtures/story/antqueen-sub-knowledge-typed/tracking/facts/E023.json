@@ -4,8 +4,7 @@
   "id": "E023",
   "sections": {
     "fact_id": "E023",
-    "statement": "放送部佈告欄貼出一張海報：下週午間廣播將加播一首神秘歌曲",
-    "truth": "true",
+    "statement": "節目單最後一行的結尾語含一段無聲的手播；設備箱底有手形卡，舊廣播稿右欄有鉛筆手形圖，他親眼看見",
     "established_at": {
       "chapter": 9,
       "story_time": "二〇二九年四月下旬午間"
@@ -13,6 +12,7 @@
     "reader": {
       "reveal_state": "hidden",
       "reveal_chapter": null
-    }
+    },
+    "truth": "true"
   }
 }

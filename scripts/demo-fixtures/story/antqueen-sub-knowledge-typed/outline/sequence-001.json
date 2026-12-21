@@ -24,10 +24,17 @@
         "start": "播完的例行",
         "end": "有一段話是用手播的"
       },
-      "beat_ids": ["beat-09", "beat-09b"],
+      "beat_ids": [
+        "beat-09",
+        "beat-09b"
+      ],
       "intimate_plan": {
         "phase": "tease",
-        "tags": ["undressing", "roll_call", "broadcast"],
+        "tags": [
+          "undressing",
+          "roll_call",
+          "broadcast"
+        ],
         "depiction": "shown",
         "note": "收機後換裝：制服褪到胸衣、套備用開襟。同意是一句問一句答：冷氣太強嗎／不強。"
       }
@@ -46,10 +53,17 @@
         "start": "教的距離",
         "end": "兩只手各用各的"
       },
-      "beat_ids": ["beat-10", "beat-10b"],
+      "beat_ids": [
+        "beat-10",
+        "beat-10b"
+      ],
       "intimate_plan": {
         "phase": "edge",
-        "tags": ["touch", "suck", "classroom"],
+        "tags": [
+          "touch",
+          "suck",
+          "classroom"
+        ],
         "depiction": "shown",
         "note": "隔制服覆乳、拇指擦到硬的、低頭含住。誰先停：他先退開；誰又動：她把他帶回腰側。"
       }
@@ -68,10 +82,17 @@
         "start": "核對來路",
         "end": "知道有三種形狀"
       },
-      "beat_ids": ["beat-11", "beat-11b"],
+      "beat_ids": [
+        "beat-11",
+        "beat-11b"
+      ],
       "intimate_plan": {
         "phase": "release",
-        "tags": ["handjob", "climax", "hallway"],
+        "tags": [
+          "handjob",
+          "climax",
+          "hallway"
+        ],
         "depiction": "shown",
         "note": "她的手一上一下、數拍子像數筆順；他要求停、她換手繼續；射在兩手之間。"
       }
@@ -90,10 +111,17 @@
         "start": "量一段空白的長",
         "end": "慢字也是字"
       },
-      "beat_ids": ["beat-12", "beat-12b"],
+      "beat_ids": [
+        "beat-12",
+        "beat-12b"
+      ],
       "intimate_plan": {
         "phase": "edge",
-        "tags": ["at_door", "hourglass", "hallway"],
+        "tags": [
+          "at_door",
+          "hourglass",
+          "hallway"
+        ],
         "depiction": "shown",
         "note": "隔布先握一圈再按向自己，門口只到那一圈。她先說等；她數完腳步自己向前；第三次退開的也是她。"
       }
@@ -112,10 +140,17 @@
         "start": "交還前的靜",
         "end": "手與嘴落在同一拍"
       },
-      "beat_ids": ["beat-13", "beat-13b"],
+      "beat_ids": [
+        "beat-13",
+        "beat-13b"
+      ],
       "intimate_plan": {
         "phase": "release",
-        "tags": ["thigh", "climax", "aftercare"],
+        "tags": [
+          "thigh",
+          "climax",
+          "aftercare"
+        ],
         "depiction": "shown",
         "note": "素股：夾進兩股、撐椅沿、她的腿收半寸；他先射隔裙布。她用紙巾按椅沿才讓他退。"
       }
@@ -134,14 +169,79 @@
           "subject": "他目擊手形卡與舊稿的圖——第一段知識由看見進來"
         }
       ],
-      "forbidden": ["她說學了多久", "她說為了誰"]
+      "forbidden": [
+        "她說學了多久",
+        "她說為了誰"
+      ]
     },
     {
-      "serial_id": "beat-09b",
+      "serial_id": "beat-09b1",
       "parent_id": "beat-09",
-      "beat": "門檻：他問那些圖是什麼。她說是一種說話。他要幫她看結尾那段，她點頭。",
+      "beat": "手語的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-09b2",
+      "parent_id": "beat-09",
+      "beat": "脫衣：手語的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
-      "forbidden": ["她解釋為什麼留著那段"]
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-09b3",
+      "parent_id": "beat-09",
+      "beat": "摸乳：手掌隔著內衣壓下去，手語的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-09b4",
+      "parent_id": "beat-09",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，手語的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-09b5",
+      "parent_id": "beat-09",
+      "beat": "插入：她扶著他，慢慢坐進去，手語在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-09b6",
+      "parent_id": "beat-09",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，手語沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-09b7",
+      "parent_id": "beat-09",
+      "beat": "再動：腳步聲遠了，她自己動起來，手語的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-09b8",
+      "parent_id": "beat-09",
+      "beat": "射精：他抽出來，射在她手心或腹上；手語的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-09b9",
+      "parent_id": "beat-09",
+      "beat": "事後：她擦手，把手語留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     },
     {
       "serial_id": "beat-10",
@@ -155,14 +255,78 @@
           "subject": "他學會指形的起手——知識進到他的手"
         }
       ],
-      "forbidden": ["她說教她的人是誰"]
+      "forbidden": [
+        "她說教她的人是誰"
+      ]
     },
     {
-      "serial_id": "beat-10b",
+      "serial_id": "beat-10b1",
       "parent_id": "beat-10",
-      "beat": "門檻：走廊腳步，他先退開、蓋住黃紙；她沒停，把他帶回腰側，自己再向前半吋。",
+      "beat": "手語的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-10b2",
+      "parent_id": "beat-10",
+      "beat": "脫衣：手語的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
-      "forbidden": ["被同學看見", "黃紙被收走"]
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-10b3",
+      "parent_id": "beat-10",
+      "beat": "摸乳：手掌隔著內衣壓下去，手語的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-10b4",
+      "parent_id": "beat-10",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，手語的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-10b5",
+      "parent_id": "beat-10",
+      "beat": "插入：她扶著他，慢慢坐進去，手語在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-10b6",
+      "parent_id": "beat-10",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，手語沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-10b7",
+      "parent_id": "beat-10",
+      "beat": "再動：腳步聲遠了，她自己動起來，手語的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-10b8",
+      "parent_id": "beat-10",
+      "beat": "射精：他抽出來，射在她手心或腹上；手語的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-10b9",
+      "parent_id": "beat-10",
+      "beat": "事後：她擦手，把手語留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     },
     {
       "serial_id": "beat-11",
@@ -176,27 +340,155 @@
           "subject": "江戸以傳話加入這條知識線"
         }
       ],
-      "forbidden": ["她說出教她的人是誰"]
+      "forbidden": [
+        "她說出教她的人是誰"
+      ]
     },
     {
-      "serial_id": "beat-11b",
+      "serial_id": "beat-11b1",
       "parent_id": "beat-11",
-      "beat": "門檻：他說『你早說』。她說『聽見的人要看見才算收著』。收據被她夾進格線卡。",
+      "beat": "手語的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-11b2",
+      "parent_id": "beat-11",
+      "beat": "脫衣：手語的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
-      "forbidden": ["收據被丟掉"]
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-11b3",
+      "parent_id": "beat-11",
+      "beat": "摸乳：手掌隔著內衣壓下去，手語的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-11b4",
+      "parent_id": "beat-11",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，手語的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-11b5",
+      "parent_id": "beat-11",
+      "beat": "插入：她扶著他，慢慢坐進去，手語在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-11b6",
+      "parent_id": "beat-11",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，手語沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-11b7",
+      "parent_id": "beat-11",
+      "beat": "再動：腳步聲遠了，她自己動起來，手語的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-11b8",
+      "parent_id": "beat-11",
+      "beat": "射精：他抽出來，射在她手心或腹上；手語的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-11b9",
+      "parent_id": "beat-11",
+      "beat": "事後：她擦手，把手語留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     },
     {
       "serial_id": "beat-12",
       "beat": "換手：以三十一秒的舊沙漏量那段空白；比的人變成被扳正的人，看砂的換到他那邊。空的長度第一次有了數。",
       "is_turn": true,
-      "forbidden": ["把三十一秒剪短"]
+      "forbidden": [
+        "把三十一秒剪短"
+      ]
     },
     {
-      "serial_id": "beat-12b",
+      "serial_id": "beat-12b1",
       "parent_id": "beat-12",
-      "beat": "門檻：器材室走廊，她在門口進到那一圈；值日的腳步經過，她說『等』，數完又動，第三次退開的是她。",
+      "beat": "手語的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-12b2",
+      "parent_id": "beat-12",
+      "beat": "脫衣：手語的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
-      "forbidden": ["完成插入"]
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-12b3",
+      "parent_id": "beat-12",
+      "beat": "摸乳：手掌隔著內衣壓下去，手語的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-12b4",
+      "parent_id": "beat-12",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，手語的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-12b5",
+      "parent_id": "beat-12",
+      "beat": "插入：她扶著他，慢慢坐進去，手語在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-12b6",
+      "parent_id": "beat-12",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，手語沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-12b7",
+      "parent_id": "beat-12",
+      "beat": "再動：腳步聲遠了，她自己動起來，手語的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-12b8",
+      "parent_id": "beat-12",
+      "beat": "射精：他抽出來，射在她手心或腹上；手語的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-12b9",
+      "parent_id": "beat-12",
+      "beat": "事後：她擦手，把手語留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     },
     {
       "serial_id": "beat-13",
@@ -213,33 +505,120 @@
       "forbidden": []
     },
     {
-      "serial_id": "beat-13b",
+      "serial_id": "beat-13b1",
       "parent_id": "beat-13",
-      "beat": "門檻：她仍不說為什麼續播；那個孩子不被點名。美容院後間以素股收束，她用紙巾按椅沿才讓他退。",
+      "beat": "手語的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-13b2",
+      "parent_id": "beat-13",
+      "beat": "脫衣：手語的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
-      "forbidden": ["她說出為什麼續播", "那個孩子被點名身分"]
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-13b3",
+      "parent_id": "beat-13",
+      "beat": "摸乳：手掌隔著內衣壓下去，手語的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-13b4",
+      "parent_id": "beat-13",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，手語的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-13b5",
+      "parent_id": "beat-13",
+      "beat": "插入：她扶著他，慢慢坐進去，手語在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-13b6",
+      "parent_id": "beat-13",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，手語沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-13b7",
+      "parent_id": "beat-13",
+      "beat": "再動：腳步聲遠了，她自己動起來，手語的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-13b8",
+      "parent_id": "beat-13",
+      "beat": "射精：他抽出來，射在她手心或腹上；手語的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-13b9",
+      "parent_id": "beat-13",
+      "beat": "事後：她擦手，把手語留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     }
   ],
   "timeline": [
     {
-      "span": { "from": "2029", "qualifier": "第9章" },
-      "beat_ids": ["beat-09"]
+      "span": {
+        "from": "2029",
+        "qualifier": "第9章"
+      },
+      "beat_ids": [
+        "beat-09"
+      ]
     },
     {
-      "span": { "from": "2029", "qualifier": "第10章" },
-      "beat_ids": ["beat-10"]
+      "span": {
+        "from": "2029",
+        "qualifier": "第10章"
+      },
+      "beat_ids": [
+        "beat-10"
+      ]
     },
     {
-      "span": { "from": "2029", "qualifier": "第11章" },
-      "beat_ids": ["beat-11"]
+      "span": {
+        "from": "2029",
+        "qualifier": "第11章"
+      },
+      "beat_ids": [
+        "beat-11"
+      ]
     },
     {
-      "span": { "from": "2029", "qualifier": "第12章" },
-      "beat_ids": ["beat-12"]
+      "span": {
+        "from": "2029",
+        "qualifier": "第12章"
+      },
+      "beat_ids": [
+        "beat-12"
+      ]
     },
     {
-      "span": { "from": "2029", "qualifier": "第13章" },
-      "beat_ids": ["beat-13"]
+      "span": {
+        "from": "2029",
+        "qualifier": "第13章"
+      },
+      "beat_ids": [
+        "beat-13"
+      ]
     }
   ],
   "chapter_budget": 13,

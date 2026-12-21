@@ -5,14 +5,16 @@
   "slug": "F019",
   "origin": "tracking-commit",
   "sections": {
-    "summary": "神秘歌曲的來源要在書裡交代",
+    "summary": "那罐代人買的咖啡是買給誰的",
     "opened_at": {
       "chapter": 9
     },
-    "due": null,
+    "due": {
+      "chapter": 13
+    },
     "status": "paid",
     "ledger_status": "已回收",
-    "importance": "低",
+    "importance": "高",
     "updated_at": {
       "chapter": 13
     }
