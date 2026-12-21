@@ -1,4 +1,4 @@
-<!-- Last synced with README.md: 2026-12-12 -->
+<!-- Last synced with README.md: 2026-12-21 -->
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/zenstory-ai/zenstory/main/apps/web/public/brand/zenstory-ai-mark.svg" alt="ZenStory AI" width="76" height="76">
@@ -50,7 +50,7 @@ npx -y --package pnpm@11.7.0 --package @deepseek-ai/dsh@0.2.2-rc.5 dsh plugin --
 npx -y @deepseek-ai/dsh@0.2.2-rc.5 web
 ```
 
-Keep the terminal open; if the browser does not launch automatically, open the full `http://127.0.0.1:3080/?token=...` URL printed in the terminal (first-time login uses the `token` query parameter). Add a provider and API key under **Settings → Models** or export `DEEPSEEK_API_KEY` before launching; to browse local projects without an API key, click **Configure later** in the first-run guide.
+Keep the terminal open; if the browser does not launch automatically, open the full `http://127.0.0.1:3080/?token=...` URL printed in the terminal (first-time login uses the `token` query parameter). Add a provider and API key under **Settings → Models** or export `DEEPSEEK_API_KEY` before launching; to browse existing local projects without configuring a provider, click **Configure later** in the first-run guide.
 
 Use the **same DSH version** for both `plugin add` and `web` (`>=0.2.2-rc.5 <0.2.3-0` and `>=0.2.3-alpha.3 <0.2.4-0` are supported; update both commands together if you run `0.2.3-alpha.3`. For older DSH `<0.2.2-rc.5`, pin `@oh-story/dsh@0.1.28` or upgrade DSH).
 

@@ -1,4 +1,4 @@
-<!-- Last synced with README.md: 2026-12-12 -->
+<!-- Last synced with README.md: 2026-12-21 -->
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/zenstory-ai/zenstory/main/apps/web/public/brand/zenstory-ai-mark.svg" alt="ZenStory AI" width="76" height="76">
@@ -142,7 +142,7 @@ npx -y @deepseek-ai/dsh@0.2.2-rc.5 --profile story --port 3081  # 創作工作�
 - 第21章尚無細綱，不能直接寫正文。
 ```
 
-若 Agent 跳過細綱直接寫正文，外掛會在寫入前當場攔截：
+若 Agent 跳過細綱直接寫正文，外掛會在寫入前由 pre-execute hook 當場攔截：
 
 ```text
 Oh Story 阻止寫入第 21 章：未找到對應的 outline/chapter-021.md（舊名 細綱_第021章*.md）。先按 story-long-write 單章流程補建細綱再寫正文。

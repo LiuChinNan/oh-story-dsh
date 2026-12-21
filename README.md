@@ -140,7 +140,7 @@ npx -y @deepseek-ai/dsh@0.2.2-rc.5 --profile story --port 3081  # 创作工作�
 - 第21章尚无细纲，不能直接写正文。
 ```
 
-若 Agent 跳过细纲直接写正文，插件会在写入前当场拦截：
+若 Agent 跳过细纲直接写正文，插件会在写入前由 pre-execute hook 当场拦截：
 
 ```text
 Oh Story 阻止写入第 21 章：未找到对应的 outline/chapter-021.md（旧名 细纲_第021章*.md）。先按 story-long-write 单章流程补建细纲再写正文。
