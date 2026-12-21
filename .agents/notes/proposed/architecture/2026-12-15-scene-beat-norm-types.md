@@ -116,3 +116,9 @@ Status: Proposed
 - `Scene.intimacy` 若只是選填物件，成年門檻要靠驗證器，不能只靠結構；驗證器必須同時檢查 `adult_only` 與角色年齡。
 - `scene-plan`、`chapter-card` 與 `story-long-write` 的腳本、測試、文件都要同步，漏一處就會出現新舊型別並存。
 - `Norm.scope` 與 `maturity` 是新欄位，需要補 glossary 與文件；沒有書內 JSON 資料，所以不需要資料遷移。
+
+## Landing
+
+2026-12-22 對帳：已落地的是 `Norm` 的 `scope`／`enforced_by`／`maturity`、`Beat` 的 `term_id`／`sensation`、共用的 `Thread` 與 `core.Dramatic`；`md_body` 已從 schema 移除，`Abilities.body` 已改 `vigor`。
+
+其餘項目沒有待辦：`core.Scene`、`core.Beat` 與 `IntimacyScene` 已被 `2026-12-19-scene-beat-norm-naming.md` 否決或取代，該筆記的結論是原案保留作歷史。這篇不需要拆工單。

@@ -1,6 +1,6 @@
 # Agent Note: Schema context map
 
-Status: proposed
+Status: Implemented
 
 ## Problem
 
@@ -81,5 +81,9 @@ pnpm assets:check:shared       OK
 ael check --strict --depth     0 errors, 0 warnings
 pnpm lint                      exit 0
 ```
+
+## Landing
+
+2026-12-22 對帳：module map、`scripts/schema-modules.json`、`pnpm check:modules` 與 module-edges 測試都已落地，現為 11 個 module。`BookTime` 與共用的 Delta 契約沒有 consumer，筆記自己已決定暫不新增；有新需求時另開筆記。本篇到此結案。
 
 來源：本次對話的架構審查（2026-12-16）。

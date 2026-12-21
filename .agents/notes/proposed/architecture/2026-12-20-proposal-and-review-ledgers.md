@@ -63,3 +63,7 @@ Status: proposed
 ## Verification
 
 尚未實作。第一個證點是一個 kind 的垂直切片：一實體一文件、一本帳、一個索引、一個投影、Snapshot 只讀自己那一本，並證明投影與現行輸出等價。
+
+## Landing
+
+2026-12-22 對帳：帳本路徑、卷末摘要、批次 settle、seed、`proposal accept` 走 Review 與 `review_id` 指標都已落地；上方 Verification 的「尚未實作」只指 tracking 的垂直切片。tracking 候選化的待辦統一記在 `2026-12-20-tracking-transaction-ownership.md`，本篇不另追蹤。

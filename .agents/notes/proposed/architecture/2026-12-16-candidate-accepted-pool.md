@@ -59,4 +59,8 @@ Status: proposed
 
 四個型別與 `Review` 已落在 core。驗證是：合法候選、重複決定被拒、否決保留原文、accepted 不含否決 id，以及 `pnpm test:review`、`pnpm test:proposal`、`ael check --strict --depth`。
 
+## Landing
+
+2026-12-22 對帳：`Review` 與四個候選型別已在 review module；`review_id` 指標、`review.js` 的 create／append／decide／context／pool／project／summary／settle／seed，以及 `proposal accept` 對文件 target 走 Review 都已落地。tracking 候選化的待辦統一記在 `2026-12-20-tracking-transaction-ownership.md`，本篇不另追蹤。
+
 來源：本次對話的資料契約討論（2026-12-16）。

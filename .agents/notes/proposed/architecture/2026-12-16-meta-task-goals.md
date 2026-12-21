@@ -45,3 +45,7 @@ Status: Proposed
 pnpm verify
 pnpm test:ael
 ```
+
+## Landing
+
+2026-12-22 對帳：目標 1（`Character.Profile.id` 是 `XTagId`）、目標 2（`md_body` 已從 schema 移除）、目標 5（兩個 invariant 已在 `.ael/system.k`）已完成。目標 3 另開 `2026-12-22-fact-holder-single-concept.md`，目標 4 另開 `2026-12-22-remaining-schema-name-collisions.md`；目標 6 是持續性的文件同步，不另開筆記。
