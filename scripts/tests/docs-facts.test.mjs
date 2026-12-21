@@ -165,3 +165,59 @@ test("RELEASING.md releases the version in package.json", () => {
     `RELEASING.md pins ${versions.join(", ")}, package.json is ${rootPackage.version}`
   );
 });
+
+test("ARCHITECTURE.md enumerates every short-story root spelling from creative-paths.ts", () => {
+  const source = readRepoFile("packages/dsh-plugin/src/creative-paths.ts");
+  const families = /SHORT_STORY_FILE_FAMILIES\s*=\s*\{([\s\S]*?)\} as const/u.exec(
+    source
+  )?.[1];
+  assert.ok(
+    families,
+    "creative-paths.ts no longer declares SHORT_STORY_FILE_FAMILIES"
+  );
+  const spellings = [...families.matchAll(/"([^"]+)"/gu)].map(
+    (match) => match[1]
+  );
+  assert.ok(spellings.length > 0, "SHORT_STORY_FILE_FAMILIES is empty");
+  const content = readRepoFile("docs/ARCHITECTURE.md");
+  const missing = spellings.filter((spelling) => !content.includes(`\`${spelling}\``));
+  assert.deepEqual(
+    missing,
+    [],
+    `ARCHITECTURE.md never mentions short-story root spellings: ${missing.join(", ")}`
+  );
+});
+
+test("ARCHITECTURE.md does not resurrect retired lifecycle names or config keys", () => {
+  const content = readRepoFile("docs/ARCHITECTURE.md");
+  const retired = [
+    "args-preparing",
+    "`oh-story.welcomeGuide` in `cordis.patch.yml`",
+  ];
+  for (const token of retired) {
+    assert.ok(
+      !content.includes(token),
+      `ARCHITECTURE.md mentions ${token}, which no longer exists in the code`
+    );
+  }
+});
+
+test("repo-map.md states the live shared script count", () => {
+  const manifest = JSON.parse(
+    readRepoFile("packages/knowledge/oh-story/shared/manifest.json")
+  );
+  const scripts = manifest.assets
+    .map((asset) => asset.file)
+    .filter((file) => file.startsWith("scripts/"));
+  assert.ok(scripts.length > 0, "shared/manifest.json registers no scripts");
+  const content = readRepoFile("docs/reference/repo-map.md");
+  const counts = [...content.matchAll(/(\d+) 支具名腳本/gu)].map((match) =>
+    Number(match[1])
+  );
+  assert.ok(counts.length > 0, "repo-map.md no longer states the script count");
+  assert.deepEqual(
+    [...new Set(counts)],
+    [scripts.length],
+    "repo-map.md has a stale shared script count"
+  );
+});

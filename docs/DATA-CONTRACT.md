@@ -43,7 +43,7 @@
 - 序列或流水號身分一律命名 `serial_id`，不用裸 `id`；例如 beat 的 `Beat.serial_id`。引用序列 id 的欄位用 `serial_ids`。
 - x-tag 由 `x-tag.js` 的 `mintXTag(keyPath, slug)` 產生：種子是 `<JSON key path>$<slug>`，取 MD5 前 16 位小寫十六進位；撞號時以 `#2`、`#3` 重鑄。同一個 key path 與 slug 永遠得到同一個 id。
 
-歷史例外：`story-sim` 曾用 camelCase 並以 `x-naming-exception` 豁免。現已全部改成 snake_case，`$` 前綴的 Markdown bridge 鍵也改成 `md_*`。目前沒有整份檔的 `x-naming-exception`；只有三條具範圍的 `x-naming-allow`（L004）：`review.module.schema.json` 中 `Candidate`／`Candidate.Accepted`／`Candidate.Rejected` 的 `content`，`snapshot.schema.json` 中 `Snapshot.StateEntry` 的 `value`，以及 `rules.module.schema.json` 中 `Effect.World` 的 `value`，各自寫明範圍與退出條件。
+歷史例外：`story-sim` 曾用 camelCase 並以 `x-naming-exception` 豁免。現已全部改成 snake_case，`$` 前綴的 Markdown bridge 鍵也改成 `md_*`。目前沒有整份檔的 `x-naming-exception`；只有三條具範圍的 `x-naming-allow`（L004）：`review.module.schema.json` 中 `Candidate`／`Candidate.Accepted`／`Candidate.Rejected`／`Review.Decision` 的 `content`，`snapshot.schema.json` 中 `Snapshot.StateEntry` 的 `value`，以及 `rules.module.schema.json` 中 `Effect.World` 的 `value`，各自寫明範圍與退出條件。
 
 Envelope 例外：`tracking-state`（`tracking/_tracking-state.json`）是外部主帳契約，root 只有 `schema_version` 與既定鍵，沒有 `kind`；讀寫以 `tracking_commit.js` 的驗證為準。
 
@@ -67,14 +67,14 @@ Envelope 例外：`tracking-state`（`tracking/_tracking-state.json`）是外部
 - `simulation.module.schema.json`：`Trait`、`Skill`、`Skill.Level`、`Desire`、`Decision`、`Scale`、`Sim.Event`、`Sim.EventOption`，加上六份詞彙目錄（`Catalog.TraitsDocument`、`Catalog.SkillsDocument`、`Catalog.DesiresDocument`、`Catalog.DecisionsDocument`、`Catalog.ScalesDocument`、`Catalog.EventsDocument`）。
 - `intimacy.module.schema.json`：`Intimacy.Axis`、`Intimacy.Consent`、`Intimacy.Layers`、`Intimacy.Plan`、`Intimacy.Profile`、`Intimacy.Record`、`Catalog.IntimacyDocument`。
 - `tracking.module.schema.json`：`Tracking.Header`、`Settings.Log`、`Settings.LogEntry`、`Timeline`、`Timeline.Item`。
-- `review.module.schema.json`：`Candidate`、`Candidate.Accepted`、`Candidate.Rejected`、`RawInput`、`Timestamp`、`ReverseSettings.Draft`、`ReverseSettings.Entry`、`Review`、`Review.Document`。
+- `review.module.schema.json`：`Candidate`、`Candidate.Accepted`、`Candidate.Rejected`、`RawInput`、`Timestamp`、`ReverseSettings.Draft`、`ReverseSettings.Entry`、`Review`、`Review.Decision`、`Review.Document`。
 - `registry.module.schema.json`：只有 `Catalog.Document`，所有目錄文件的基類。
 
 哪個 `$defs` 由哪個 module 擁有，只由 `scripts/schema-modules.json` 決定；`pnpm check:modules` 檢查每個定義恰好一個 owner、模組圖沒有環（見第三節與 `docs/reference/schema-contexts.md`）。書內 kind 檔（例如 `world`、`character`、`sequence`、`snapshot`）在擁有它的 skill 的 `references/data/` 裡，只描述該文件的段落，並用 `$ref` 指向上面這些 module 與 core。跨 skill 共用的 kind 檔（`chapter-cuts`）登記在 `shared/manifest.json`，正本在 `shared/references/data/`，副本由 shared 分發。
 
 `shared/references/data/` 還有三份不屬於任何 module 的共用檔，同樣登記在 `shared/manifest.json`，副本由 `pnpm assets:check:shared` 驗證一致。前兩份只有片段、沒有 root；第三份是一份書內文件的正本。
 
-- `oh-story/knowledge/v1`（`shared/references/data/knowledge.schema.json`）：知識層的共用片段（`Knowledge.Fact`、`Knowledge.Belief`、`Knowledge.BeliefState`、`Knowledge.BeliefSource`、`Knowledge.Reveal`、`Knowledge.ReaderReveal`、`Knowledge.RevealAudience`），由 `tracking-fact` 與 `tracking-knowledge` 用 `$ref` 取用；該檔自己不是一份書內文件。
+- `oh-story/knowledge/v1`（`shared/references/data/knowledge.schema.json`）：知識層的共用片段（`Knowledge.Fact`、`Knowledge.Belief`、`Knowledge.BeliefCore`、`Knowledge.BeliefState`、`Knowledge.BeliefSource`、`Knowledge.Reveal`、`Knowledge.ReaderReveal`、`Knowledge.RevealAudience`），由 `tracking-fact` 與 `tracking-knowledge` 用 `$ref` 取用；該檔自己不是一份書內文件。
 - `oh-story/skill-io/v1`（`shared/references/data/skill-io.schema.json`）：所有 `<skill>-input`／`<skill>-output` 薄文件共用的封套片段（`InputCommon`、`OutputCommon`），各薄文件用 `allOf` 指向它；`schema_version`、`kind` 與 `required` 仍留在各薄文件的 top-level，工具才能逐檔看到 kind。
 - `oh-story/chapter-cuts/v1`（`shared/references/data/chapter-cuts.schema.json`）：切點表這份書內文件的正本，root 只有 `schema_version`、`kind`、`id`、`revision`、`cuts`，每一列的型別是該檔的 `ChapterCut`；副本登記給 story-bible、story-long-write、story-proposal 三個 skill。
 

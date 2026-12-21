@@ -48,13 +48,13 @@ for (const line of section) {
   const moduleMatch = MODULE_BULLET.exec(line);
   if (moduleMatch !== null) {
     const [, file, rest] = moduleMatch;
-    claims.push({ path: `${SHARED}/${file}`, names: namesIn(rest), label: file });
+    claims.push({ path: `${SHARED}/${file}`, names: namesIn(rest), label: file, text: rest });
     inCoreBlock = false;
     continue;
   }
   const domainMatch = /^- `oh-story\/[a-z-]+\/v1`（`([^)]+\.schema\.json)`）：(.*)$/u.exec(line);
   if (domainMatch !== null) {
-    claims.push({ path: `packages/knowledge/oh-story/${domainMatch[1]}`, names: namesIn(domainMatch[2]), label: domainMatch[1] });
+    claims.push({ path: `packages/knowledge/oh-story/${domainMatch[1]}`, names: namesIn(domainMatch[2]), label: domainMatch[1], text: domainMatch[2] });
     inCoreBlock = false;
     continue;
   }
@@ -95,5 +95,16 @@ describe("DATA-CONTRACT core and module inventory", () => {
     const body = section.filter((line) => !/已刪除|不是 core|不再有|已在 2026-12-17/u.test(line)).join("\n");
     const claimed = namesIn(body).filter((name) => retired.includes(name));
     assert.deepEqual(claimed, [], "§四 still owns a type the schema layer deleted");
+  });
+
+  it("names every definition of a bullet that does not say 等", () => {
+    const drift = claims
+      .filter(({ text }) => !text.includes("等"))
+      .flatMap(({ path, names, label }) =>
+        defsOf(path)
+          .filter((def) => !names.some((name) => (name.endsWith(".*") ? def.startsWith(`${name.slice(0, -2)}.`) : name === def)))
+          .map((def) => `${label} defines ${def} but §四 never names it`)
+      );
+    assert.deepEqual(drift, [], "§四 omits a definition without saying 等");
   });
 });
