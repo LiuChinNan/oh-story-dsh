@@ -68,3 +68,100 @@ test("no document claims a Node.js major below the package engines floor", () =>
     `documents claim a stale Node.js floor:\n${offenders.join("\n")}`
   );
 });
+
+/**
+ * The same facts also appear under docs/: the module inventory, the bundle
+ * versions, the current release candidate and the DSH compatibility lines.
+ * Each assertion reads its number from the code that owns it, so a stale
+ * sentence fails instead of quietly misleading the next reader.
+ */
+
+const schemaModules = JSON.parse(readRepoFile("scripts/schema-modules.json"));
+const moduleNames = schemaModules.modules;
+const dshDefault = pluginPackage.devDependencies["@deepseek-ai/dsh-agent"];
+const dshAlpha = /native-dsh-smoke\.ts\s+(\S+)/.exec(
+  rootPackage.scripts["test:dsh:alpha"]
+)?.[1];
+
+/** Chinese numeral for a small count (1-99), as the prose in schema-contexts uses. */
+function chineseNumber(value) {
+  const digits = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+  if (!Number.isInteger(value) || value < 1 || value > 99) {
+    throw new Error(`chineseNumber only covers 1-99, received ${value}`);
+  }
+  if (value < 10) return digits[value];
+  const tens = Math.floor(value / 10);
+  const ones = value % 10;
+  const tensText = tens === 1 ? "十" : `${digits[tens]}十`;
+  return ones === 0 ? tensText : `${tensText}${digits[ones]}`;
+}
+
+test("ARCHITECTURE.md states the live module and bundle inventory", () => {
+  const content = readRepoFile("docs/ARCHITECTURE.md");
+  const moduleCounts = [...content.matchAll(/現有\s*(\d+)\s*個 module/gu)].map(
+    (match) => Number(match[1])
+  );
+  assert.ok(
+    moduleCounts.length > 0,
+    "ARCHITECTURE.md no longer states the module count"
+  );
+  assert.deepEqual(
+    [...new Set(moduleCounts)],
+    [moduleNames.length],
+    "ARCHITECTURE.md has a stale module count"
+  );
+  const expected = [
+    `${knowledgeManifest.skills.length} Skills, ${knowledgeManifest.roles.length} Roles`,
+    `\`bundleVersion\` ${knowledgeManifest.bundleVersion}`,
+    `\`agentsVersion\` ${knowledgeManifest.agentsVersion}`,
+  ];
+  for (const fact of expected) {
+    assert.ok(
+      content.includes(fact),
+      `ARCHITECTURE.md is stale: it never mentions ${fact}`
+    );
+  }
+});
+
+test("schema-contexts.md lists exactly the modules owned by schema-modules.json", () => {
+  const content = readRepoFile("docs/reference/schema-contexts.md");
+  const match = /目前有(\S+?) module：([^。]+)。/u.exec(content);
+  assert.ok(match, "schema-contexts.md no longer states the module inventory");
+  assert.equal(
+    match[2],
+    moduleNames.join("、"),
+    "schema-contexts.md lists stale modules"
+  );
+  assert.equal(
+    match[1].replace(/個$/u, ""),
+    chineseNumber(moduleNames.length),
+    "schema-contexts.md has a stale module count"
+  );
+});
+
+test("VALIDATION.md names the current candidate and DSH compatibility lines", () => {
+  const content = readRepoFile("docs/VALIDATION.md");
+  const match =
+    /Candidate: `@oh-story\/dsh` ([\d.]+) on DeepSeek Harness `([^`]+)` \(default\) and `([^`]+)` \(alpha\)/u.exec(
+      content
+    );
+  assert.ok(
+    match,
+    "VALIDATION.md no longer names the candidate and both DSH lines"
+  );
+  assert.equal(match[1], rootPackage.version, "VALIDATION.md has a stale candidate version");
+  assert.equal(match[2], dshDefault, "VALIDATION.md has a stale default DSH line");
+  assert.equal(match[3], dshAlpha, "VALIDATION.md has a stale alpha DSH line");
+});
+
+test("RELEASING.md releases the version in package.json", () => {
+  const content = readRepoFile("docs/RELEASING.md");
+  const versions = [...content.matchAll(/^VERSION=(\S+)$/gmu)].map(
+    (match) => match[1]
+  );
+  assert.ok(versions.length > 0, "RELEASING.md no longer pins VERSION=");
+  assert.ok(
+    versions.every((version) => version === rootPackage.version),
+    `RELEASING.md pins ${versions.join(", ")}, package.json is ${rootPackage.version}`
+  );
+});
