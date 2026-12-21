@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-timeline",
+  "id": "读者已知",
+  "sections": {
+    "entries": {
+      "E001": {
+        "id": "E001",
+        "story_time": "第一天清晨",
+        "objective_fact": "戲台失火，林晚在場。",
+        "reader_belief": "只看到煙",
+        "characters": [],
+        "first_recorded_at_chapter": 3,
+        "updated_at_chapter": 3,
+        "reveal_status": "部分揭示",
+        "reveal_chapter": 3
+      },
+      "E002": {
+        "id": "E002",
+        "story_time": "次日",
+        "objective_fact": "銅鑰出現在當鋪。",
+        "reader_belief": "記得銅鑰",
+        "characters": [],
+        "first_recorded_at_chapter": 5,
+        "updated_at_chapter": 6,
+        "reveal_status": "已揭示",
+        "reveal_chapter": 6
+      },
+      "E003": {
+        "id": "E003",
+        "story_time": "第五夜",
+        "objective_fact": "有人冒充巡捕。",
+        "reader_belief": "懷疑巡捕身份",
+        "characters": [],
+        "first_recorded_at_chapter": 8,
+        "updated_at_chapter": 8,
+        "reveal_status": "未揭示"
+      },
+      "E004": {
+        "id": "E004",
+        "story_time": "第十日",
+        "objective_fact": "帳冊缺兩頁。",
+        "reader_belief": "知道缺頁",
+        "characters": [],
+        "first_recorded_at_chapter": 9,
+        "updated_at_chapter": 10
+      },
+      "E005": {
+        "id": "E005",
+        "story_time": "第十二日",
+        "objective_fact": "戲台重建。",
+        "reader_belief": "以為一切結束",
+        "characters": [],
+        "first_recorded_at_chapter": 12,
+        "updated_at_chapter": 12,
+        "reveal_status": "已揭示",
+        "reveal_chapter": 12
+      }
+    },
+    "header": {
+      "title": "读者已知時間線",
+      "state_revision": 3
+    },
+    "notes": {
+      "text": "附註：第 9 章的時間線尚未整理。"
+    }
+  }
+}

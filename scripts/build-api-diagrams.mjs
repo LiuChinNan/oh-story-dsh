@@ -128,7 +128,6 @@ const DIAGRAMS = [
   ["Event", "tracking", "skills/story-proposal/references/data/tracking-event.schema.json"],
   ["Character state", "tracking", "skills/story-proposal/references/data/tracking-character.schema.json"],
   ["Context", "tracking", "skills/story-proposal/references/data/tracking-context.schema.json"],
-  ["Timeline", "tracking", "skills/story-proposal/references/data/tracking-timeline.schema.json"],
   ["Tracking state", "tracking", "skills/story-proposal/references/data/tracking-state.schema.json"],
   ["Proposal", "proposal", "skills/story-proposal/references/data/proposal.schema.json"],
   ["Book config", "adult", "skills/story-proposal/references/data/book-config.schema.json"],

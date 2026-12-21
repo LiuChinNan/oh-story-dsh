@@ -51,7 +51,6 @@ const KIND_SCHEMA_FILES = {
   'tracking-character': 'tracking-character.schema.json',
   'tracking-faction': 'tracking-faction.schema.json',
   'tracking-world': 'tracking-world.schema.json',
-  'tracking-timeline': 'tracking-timeline.schema.json',
 };
 const KIND_SCHEMAS = Object.fromEntries(Object.entries(KIND_SCHEMA_FILES)
   .map(([kind, file]) => [kind, loadSchema(file)]));

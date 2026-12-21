@@ -145,15 +145,23 @@ function overlayEntryFiles(project, document, { allowLegacy = false } = {}) {
 
   const timelineDir = path.join(tracking, 'timeline');
   const timeline = asMapping(document.timeline ?? {}, 'tracking state.timeline');
+  const seenTimelineIds = new Set();
   for (const name of entryNames(timelineDir)) {
     const entry = trusted(timelineDir, name, 'timeline/' + name);
     if (entry === null) continue;
+    if (entry.kind !== 'tracking-event') {
+      throw new TrackingError(`timeline entry ${name} 的 kind 不是 tracking-event：${String(entry.kind)}`);
+    }
     const sections = entry.sections;
     const stem = path.basename(name, '.json');
     const identifier = typeof entry.slug === 'string' && entry.slug !== '' ? entry.slug : stem;
     if (typeof entry.slug === 'string' && entry.slug !== '' && entry.id !== stem) {
       throw new TrackingError(`timeline entry ${name} 的 id 與檔名不一致：${String(entry.id)}`);
     }
+    if (seenTimelineIds.has(identifier)) {
+      throw new TrackingError(`timeline entry ${name} 的 slug 重複：${identifier}`);
+    }
+    seenTimelineIds.add(identifier);
     timeline[identifier] = {
       id: identifier,
       story_time: sections.at?.story_time ?? '',

@@ -129,7 +129,7 @@ describe("tracking structure", () => {
 });
 
 describe("tracking structure passes", () => {
-  it("structures context, foreshadow, record and timeline", () => withBook((book) => {
+  it("structures context, foreshadow and record, and leaves timeline entries to the commit writer", () => withBook((book) => {
     write(book, "tracking/context.md", [
       "# 上下文｜當前狀態",
       "- 故事時間：第二天",
@@ -163,6 +163,7 @@ describe("tracking structure passes", () => {
       "| E001 | 第3章 | 第一天 | 戲台失火 | 看到火光 | 已揭示 | 第5章 |", "",
     ].join("\n"));
     tracking.migrateTracking(book, { apply: true });
+    assert.equal(existsSync(join(book, "tracking/timeline/作者真相.json")), false, "timeline 只由 tracking_commit 寫");
 
     const targets = ["tracking-context:context", "tracking-foreshadow:foreshadow", "tracking-record:1"];
     // 遷移已經一次做完，這裡是冪等的 no-op。

@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-timeline",
+  "id": "作者真相",
+  "sections": {
+    "entries": {
+      "E001": {
+        "id": "E001",
+        "story_time": "第一天清晨",
+        "objective_fact": "戲台失火，林晚在場。",
+        "reader_belief": "看到火光",
+        "characters": [],
+        "first_recorded_at_chapter": 3,
+        "updated_at_chapter": 5,
+        "reveal_status": "已揭示",
+        "reveal_chapter": 5
+      },
+      "E002": {
+        "id": "E002",
+        "story_time": "同日午後",
+        "objective_fact": "江晨撿到半枚銅鑰。",
+        "reader_belief": "以為是戲班遺物",
+        "characters": ["林晚", "江晨"],
+        "first_recorded_at_chapter": 4,
+        "updated_at_chapter": 4,
+        "reveal_status": "部分揭示",
+        "reveal_chapter": 6
+      },
+      "E003": {
+        "id": "E003",
+        "story_time": "當夜",
+        "objective_fact": "密信被燒。",
+        "reader_belief": "不知道密信內容",
+        "characters": [],
+        "first_recorded_at_chapter": 5,
+        "updated_at_chapter": 7,
+        "reveal_status": "未揭示"
+      },
+      "E004": {
+        "id": "E004",
+        "story_time": "三日後",
+        "objective_fact": "掌櫃改口供。",
+        "reader_belief": "懷疑掌櫃",
+        "characters": [],
+        "first_recorded_at_chapter": 6,
+        "updated_at_chapter": 6
+      },
+      "E005": {
+        "id": "E005",
+        "story_time": "倒敘：十年前",
+        "objective_fact": "舊戲台落成。",
+        "reader_belief": "知道戲台來歷",
+        "characters": [],
+        "first_recorded_at_chapter": 7,
+        "updated_at_chapter": 9,
+        "reveal_status": "已揭示",
+        "reveal_chapter": 9
+      },
+      "E006": {
+        "id": "E006",
+        "story_time": "第七夜",
+        "objective_fact": "巡捕封街。",
+        "reader_belief": "以為封街抓兇手",
+        "characters": ["巡捕甲"],
+        "first_recorded_at_chapter": 8,
+        "updated_at_chapter": 8,
+        "reveal_status": "部分揭示",
+        "reveal_chapter": 8
+      },
+      "E007": {
+        "id": "E007",
+        "story_time": "凌晨",
+        "objective_fact": "林晚交出帳冊。",
+        "reader_belief": "確認林晚倒戈",
+        "characters": [],
+        "first_recorded_at_chapter": 9,
+        "updated_at_chapter": 11,
+        "reveal_status": "已揭示",
+        "reveal_chapter": 11
+      },
+      "E008": {
+        "id": "E008",
+        "story_time": "同日午後",
+        "objective_fact": "江晨失蹤。",
+        "reader_belief": "不知道江晨去向",
+        "characters": [],
+        "first_recorded_at_chapter": 10,
+        "updated_at_chapter": 10
+      }
+    },
+    "header": {
+      "title": "作者真相時間線",
+      "through_chapter": 12
+    }
+  }
+}

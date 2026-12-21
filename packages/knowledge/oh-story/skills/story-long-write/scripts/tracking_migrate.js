@@ -14,7 +14,6 @@
  *   tracking/foreshadow.md          -> tracking/foreshadow.json          (tracking-foreshadow)
  *   tracking/records/ch-001.md      -> tracking/records/ch-001.json      (tracking-record, id "1")
  *   tracking/characters/{name}.md   -> tracking/characters/{name}.json   (tracking-character)
- *   tracking/timeline/{name}.md     -> tracking/timeline/{name}.json     (tracking-timeline)
  *
  * The .md file is never changed or deleted. Existing JSON is never overwritten
  * unless identical (unchanged) or --force is given (update).
@@ -462,78 +461,6 @@ function structureTrackingRecord(document) {
   return finish(document, sections, remainder, 'tracking-record');
 }
 
-function structureTrackingTimeline(document) {
-  if (typeof document.md_body !== 'string' || !document.md_body.trim()) return document;
-  const columns = MIGRATION_MAP.tracking?.['tracking-timeline']?.columns ?? {};
-  const entries = { ...(document.sections?.entries ?? {}) };
-  const lines = document.md_body.split(/\r?\n/u);
-  const rows = tableRows(lines);
-  const remainder = [];
-  const absorb = (line) => {
-    const match = /^\s*[-*]?\s*(E\d+)\s*[｜|]\s*(.*?)\s*[｜|]\s*第?(\d+)\s*章\s*$/u.exec(line);
-    if (match === null) return false;
-    const id = match[1];
-    const chapter = Number(match[3]);
-    if (!entries[id]) {
-      entries[id] = {
-        id,
-        story_time: '',
-        objective_fact: '',
-        reader_belief: match[2].trim(),
-        characters: [],
-        first_recorded_at_chapter: chapter,
-        updated_at_chapter: chapter,
-      };
-    }
-    return true;
-  };
-  const meta = {};
-  for (const line of lines) {
-    if (/^\s*\|.*\|\s*$/u.test(line) || !line.trim()) continue;
-    const title = /^#\s+(.+)$/u.exec(line);
-    if (title) {
-      meta.title = title[1].trim();
-      continue;
-    }
-    if (metaLine(line, meta)) continue;
-    if (!absorb(line)) remainder.push(line);
-  }
-  if (rows.length >= 2) {
-    const header = rows[0].map((cell) => lookup(columns, headingKey(cell)));
-    for (const row of rows.slice(1)) {
-      const raw = {};
-      row.forEach((cell, index) => {
-        const field = header[index];
-        if (field) raw[field] = cell;
-      });
-      const first = chapterNumber(raw.first_recorded_at_chapter) ?? chapterNumber(raw.updated_at_chapter) ?? chapterNumber(raw.reveal_chapter);
-      const updated = chapterNumber(raw.updated_at_chapter) ?? chapterNumber(raw.reveal_chapter) ?? first;
-      if (!raw.id || first === null || updated === null) {
-        remainder.push(row.join(' ｜ '));
-        continue;
-      }
-      const entry = {
-        id: raw.id,
-        story_time: raw.story_time ?? '',
-        objective_fact: raw.objective_fact ?? '',
-        reader_belief: raw.reader_belief ?? '',
-        characters: [],
-        first_recorded_at_chapter: first,
-        updated_at_chapter: updated,
-      };
-      if (['未揭示', '部分揭示', '已揭示'].includes(raw.reveal_status)) entry.reveal_status = raw.reveal_status;
-      const reveal = chapterNumber(raw.reveal_chapter);
-      if (reveal !== null) entry.reveal_chapter = reveal;
-      entries[raw.id] = entry;
-    }
-  }
-  const sections = { ...document.sections, entries };
-  if (sections.meta !== undefined && sections.header === undefined) sections.header = sections.meta;
-  delete sections.meta;
-  if (Object.keys(meta).length) sections.header = meta;
-  return finish(document, sections, remainder, 'tracking-timeline');
-}
-
 /**
  * One table for both passes: the function that splits a view's Markdown into
  * its sections, and whether that kind's schema has a `notes` section that text
@@ -546,7 +473,6 @@ const TRACKING_STRUCTURERS = {
   'tracking-context': { structure: structureTrackingContext, notes: false },
   'tracking-foreshadow': { structure: structureTrackingForeshadow, notes: false },
   'tracking-record': { structure: structureTrackingRecord, notes: false },
-  'tracking-timeline': { structure: structureTrackingTimeline, notes: false },
 };
 
 function allowsNotes(kind) {
@@ -569,7 +495,6 @@ function viewPath(layout, kind, id) {
   if (kind === 'tracking-foreshadow') return path.join(layout.dir('tracking'), 'foreshadow.json');
   if (kind === 'tracking-record') return findRecordJson(layout, id);
   if (kind === 'tracking-character') return path.join(layout.dir('tracking.characters'), characterFileId(id) + '.json');
-  if (kind === 'tracking-timeline') return path.join(layout.dir('tracking.timeline'), id + '.json');
   return null;
 }
 

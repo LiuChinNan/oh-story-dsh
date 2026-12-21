@@ -104,12 +104,15 @@ function renderContext(state) {
 
 
 /** The JSON twin of one timeline event: its exact ledger values plus an address. */
-function renderEventDocument(identifier, event, identity = null) {
+function renderEventDocument(event, identity) {
+  if (!identity || typeof identity.id !== 'string' || typeof identity.slug !== 'string') {
+    throw new Error('renderEventDocument requires the event identity { id, slug }');
+  }
   return `${JSON.stringify({
     schema_version: 1,
     kind: 'tracking-event',
-    id: identity?.id ?? identifier,
-    ...(identity === null ? {} : { slug: identity.slug }),
+    id: identity.id,
+    slug: identity.slug,
     origin: 'tracking-commit',
     sections: {
       at: { chapter: event.first_recorded_at_chapter, story_time: event.story_time },
@@ -329,7 +332,7 @@ function renderViews(state) {
     views[`foreshadow/${mintXTag('promises.id', identifier)}.json`] = renderPromiseDocument(identifier, row, { id: mintXTag('promises.id', identifier), slug: identifier });
   }
   for (const [identifier, event] of Object.entries(state.timeline)) {
-    views[`timeline/${mintXTag('timeline.id', identifier)}.json`] = renderEventDocument(identifier, event, { id: mintXTag('timeline.id', identifier), slug: identifier });
+    views[`timeline/${mintXTag('timeline.id', identifier)}.json`] = renderEventDocument(event, { id: mintXTag('timeline.id', identifier), slug: identifier });
   }
   for (const [name, snapshot] of Object.entries(state.characters)) {
     views[`characters/${name}.md`] = renderSnapshot(name, snapshot, state.last_committed_chapter, revision);
@@ -346,9 +349,17 @@ function renderViews(state) {
 
 
 /** Rebuild derived views from the ledger; dry-run unless apply is true. */
-function syncViews(project, { apply = false } = {}) {
+function syncViews(project, { apply = false, timeline = null } = {}) {
   const tracking = trackingRoot(project);
   const state = loadState(project, { allowLegacy: true });
+  if (timeline !== null) {
+    for (const [slug, row] of Object.entries(timeline)) {
+      if (Object.prototype.hasOwnProperty.call(state.timeline, slug)) {
+        throw new TrackingError(`timeline entry ${slug} 已存在；匯入不覆蓋`);
+      }
+      state.timeline[slug] = row;
+    }
+  }
   const views = renderViews(state);
   const rows = planViews(tracking, views);
   if (apply) {

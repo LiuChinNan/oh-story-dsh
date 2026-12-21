@@ -3,7 +3,7 @@
 > 本檔由 `node scripts/build-kind-inventory.mjs` 從所有 `*.schema.json` 的 `$id` 產生；不要手改，`--check` 會抓漂移。
 > 家族與用途見 `docs/DATA-CONTRACT.md`。
 
-共 94 個 kind。
+共 93 個 kind。
 
 - `bible`：`skills/story-bible/references/data/bible.schema.json`
 - `bible-output`：`skills/story-bible/references/data/bible-output.schema.json`
@@ -93,7 +93,6 @@
 - `tracking-record`：`skills/story-proposal/references/data/tracking-record.schema.json`
 - `tracking-relation`：`skills/story-proposal/references/data/tracking-relation.schema.json`
 - `tracking-secret`：`skills/story-proposal/references/data/tracking-secret.schema.json`
-- `tracking-timeline`：`skills/story-proposal/references/data/tracking-timeline.schema.json`
 - `tracking-world`：`skills/story-proposal/references/data/tracking-world.schema.json`
 - `trigger-record`：`skills/story-proposal/references/data/trigger-record.schema.json`
 - `visual-setting`：`skills/story-proposal/references/data/visual-setting.schema.json`

@@ -122,10 +122,6 @@
       "identity": "identifier",
       "reason": "tracking 單例視圖或主帳的鍵；以可讀名表示，尚未需要跨領域 x-tag。"
     },
-    "tracking-timeline#$.id": {
-      "identity": "identifier",
-      "reason": "文件自己的身分（kind 文件的 id）；不是跨領域 entity id，也不是詞彙 slug。"
-    },
     "tracking#$.$defs.Tracking.ForeshadowEntry.id": {
       "identity": "identifier",
       "reason": "tracking 單例視圖或主帳的鍵；以可讀名表示，尚未需要跨領域 x-tag。"

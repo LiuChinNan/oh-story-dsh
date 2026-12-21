@@ -172,8 +172,8 @@ describe("shared skill envelope", () => {
 
   it("keeps the tracking address envelope aligned", () => {
     const foreshadow = schemas.get("oh-story/tracking-foreshadow/v1");
-    const timeline = schemas.get("oh-story/tracking-timeline/v1");
-    assert.deepEqual(Object.keys(foreshadow.properties).sort(), Object.keys(timeline.properties).sort());
+    assert.ok(foreshadow, "tracking-foreshadow schema is missing");
+    assert.deepEqual(Object.keys(foreshadow.properties).sort(), ["id", "kind", "schema_version", "sections"]);
   });
 });
 

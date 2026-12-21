@@ -618,31 +618,6 @@
       "required": [
         "result"
       ]
-    },
-    "tracking-timeline": {
-      "columns": {
-        "ID": "id",
-        "首次登記章": "first_recorded_at_chapter",
-        "首次登记章": "first_recorded_at_chapter",
-        "故事時間": "story_time",
-        "故事时间": "story_time",
-        "客觀事實": "objective_fact",
-        "客观事实": "objective_fact",
-        "讀者當前認知": "reader_belief",
-        "读者当前认知": "reader_belief",
-        "揭示狀態": "reveal_status",
-        "揭示状态": "reveal_status",
-        "實際揭示章": "reveal_chapter",
-        "实际揭示章": "reveal_chapter",
-        "認知截至章": "updated_at_chapter",
-        "认知截至章": "updated_at_chapter"
-      },
-      "sections": [
-        "entries"
-      ],
-      "required": [
-        "entries"
-      ]
     }
   }
 }
