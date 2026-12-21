@@ -5,7 +5,7 @@
 - Node.js 24+
 - pnpm 11.7+
 - Python 3（Oh Story 的拆文与设定扫描脚本需要，例如 `story-long-analyze/scripts/render_relation_chart.py`）
-- Chrome（仅原生 DSH Web 集成测试需要）
+- Chrome（原生 DSH Web 集成测试与 `pnpm demo` 重录演示图需要；Windows 上默认走 Edge 通道，可用 `DSH_SMOKE_BROWSER_CHANNEL` 覆写）
 
 ```bash
 pnpm install --frozen-lockfile
@@ -19,7 +19,7 @@ pnpm install --frozen-lockfile
 pnpm verify          # 静态检查、类型、资产完整性、边界、单测与构建
 pnpm test:contract   # 使用真实 Cordis Context/Fiber 验证跨作用域服务契约
 pnpm test:dsh        # 打包并安装到隔离的官方 DSH Web，验证 Session、Skills、Role 与 UI
-pnpm verify:release  # 发布门禁：verify + 原生 DSH Web 集成测试
+pnpm verify:release  # 发布门禁：verify + 原生 DSH Web 集成测试（默认 0.2.2-rc.5 与 alpha 0.2.3-alpha.3 两条宿主线）
 ```
 
 打包后的原生 DSH 集成测试采用固定桩响应（含 Role 调用），作为代码正确性的发布门禁。真实模型调用受模型、服务端与网络波动影响，不进入常规 Pull Request CI，仅在发布前用于观察官方接口兼容性，可通过一次性环境变量或只存 Key 的临时文件运行：
@@ -42,8 +42,8 @@ Oh Story 这套技能集的分叉正本就是本 repo，改技能直接改 `pack
 ## CI 分层
 
 - `CI / Quality gate`：在 Ubuntu 上运行完整的固定门禁 `pnpm verify`。
-- `CI / Portability`：在 macOS 26 Intel 与 Windows 上运行类型检查、资产校验、单测与构建，验证跨平台路径处理。为保持分支保护规则名称不变，macOS 检查项仍叫 `Portability (macos-latest)`，实际 runner 指定为 `macos-26-intel`（并非 GitHub 的 Arm64 `macos-latest` 镜像）。
-- `CI / Packaged DSH Web integration`：打出 tarball 装入官方 DSH Web，并用 Chrome 验证能力目录、工作区安全边界与工作台界面。
+- `CI / Portability`：在 macOS 26 Intel 与 Windows 上运行 `pnpm verify:portable`（资产校验、发布／上游测试、单测与构建），验证跨平台路径处理。为保持分支保护规则名称不变，macOS 检查项仍叫 `Portability (macos-latest)`，实际 runner 指定为 `macos-26-intel`（并非 GitHub 的 Arm64 `macos-latest` 镜像）。
+- `CI / Packaged DSH Web smoke`：打出 tarball 装入官方 DSH Web，并用 Chrome 验证能力目录、工作区安全边界与工作台界面；`Packaged DSH Web integration` 是矩阵的汇总结局检查。
 - `Real Provider`：手动触发的官方接口兼容性检查，凭据预检与实测分属两个独立 Job。配置 `DEEPSEEK_API_KEY` 时实测 Job 执行，未配置时跳过；汇总区分 `EXECUTED_AND_PASSED`、`EXECUTED_AND_FAILED`、`SKIPPED_NO_CREDENTIAL`、`PREFLIGHT_FAILED` 与 `PROVIDER_JOB_NOT_COMPLETED` 五种状态，只有 `EXECUTED_AND_PASSED` 会让工作流通过，其余状态一律判为失败。
 - `Release`：手动触发时仅在 `main` 上执行打包演练，不对外发布；推送正式 `vX.Y.Z` Tag 时，该提交必须已合入 `main` 且最新一轮完整 CI 四个 Job 全部通过，工作流才会把单次构建出的同一份 `.tgz` 同步发往 GitHub Release 与 npm。重跑工作流时，字节一致的已有产物会自动跳过，字节不一致则报错终止，绝不覆盖已发布内容。
 
