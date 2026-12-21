@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-character",
+  "id": "dc1e490473e4b6e5",
+  "slug": "dc1e490473e4b6e5",
+  "origin": "tracking-commit",
+  "sections": {
+    "identity": "排球隊王牌，十八歲",
+    "location": "東京都內",
+    "goal": "不必再等人來救",
+    "state": "覺得無罩丟臉",
+    "abilities_resources": [],
+    "relationships": [],
+    "beliefs": [],
+    "open_threads": [],
+    "header": {
+      "title": "dc1e490473e4b6e5｜当前状态",
+      "state_revision": 37,
+      "through_chapter": 13
+    }
+  }
+}

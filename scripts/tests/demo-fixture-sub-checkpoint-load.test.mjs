@@ -50,7 +50,7 @@ describe("checkpoint-load fixture: loading the chapter-13 ledger of a small comp
   it("loads a checkpoint with seven characters, nineteen events and fourteen promises", () => {
     const state = trackingCommit.loadState(FIXTURE);
     assert.equal(state.last_committed_chapter, 13);
-    assert.equal(state.state_revision, 27);
+    assert.equal(state.state_revision, 32, "五章 Record 各提交一次後的最終修訂");
     assert.equal(Object.keys(state.characters).length, 7, "六個來源角色＋霧崎千夏");
     assert.ok(state.characters[MINATSU]);
     assert.equal(Object.keys(state.foreshadow).length, 14);

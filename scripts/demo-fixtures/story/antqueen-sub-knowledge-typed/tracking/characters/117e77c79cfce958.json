@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-character",
+  "id": "117e77c79cfce958",
+  "slug": "117e77c79cfce958",
+  "origin": "tracking-commit",
+  "sections": {
+    "identity": "同屆，十八歲",
+    "location": "東京都內",
+    "goal": "證明男人還有用",
+    "state": "對照線起跑",
+    "abilities_resources": [],
+    "relationships": [],
+    "beliefs": [],
+    "open_threads": [],
+    "header": {
+      "title": "117e77c79cfce958｜当前状态",
+      "state_revision": 32,
+      "through_chapter": 13
+    }
+  }
+}
