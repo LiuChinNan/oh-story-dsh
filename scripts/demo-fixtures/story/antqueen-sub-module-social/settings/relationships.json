@@ -20,7 +20,7 @@
         "kind": "debt",
         "attitude": 35,
         "since_chapter": 0,
-        "note": "保健室表格的人情：她替他補了第三次漏填，他一直記著。"
+        "note": "他欠学生会一次手：會長讓他補過活動紀錄，那份值班登記後來成了推薦書的依據。"
       },
       {
         "id": "rel-0002",
@@ -29,7 +29,7 @@
         "kind": "alliance",
         "attitude": 40,
         "since_chapter": 9,
-        "note": "第 9 章的海報約定，第 11 章的 demo tape、第 13 章收回，跨三章未斷。"
+        "note": "第 9 章推薦書的保證欄起效：他簽名，她沒問推薦人是誰；跨三章到第 13 章兩個簽名。"
       },
       {
         "id": "rel-0003",
@@ -38,7 +38,7 @@
         "kind": "mentor",
         "attitude": 10,
         "since_chapter": 0,
-        "note": "班導只在他自願留下來時才說第二句。"
+        "note": "班導監選：只在他自願當保證人時才說第二句。"
       },
       {
         "id": "rel-0004",
@@ -47,7 +47,7 @@
         "kind": "alliance",
         "attitude": 60,
         "since_chapter": 0,
-        "note": "與 settings/factions/broadcast-club.json 的 stance（ally toward 霧崎千夏）同一個立場。"
+        "note": "與 settings/factions/broadcast-club.json 的 stance（ally toward 霧崎千夏）同一個立場：她的值班記錄是社務記録。"
       },
       {
         "id": "rel-0005",
@@ -56,7 +56,7 @@
         "kind": "rivalry",
         "attitude": -15,
         "since_chapter": 0,
-        "note": "她要的是議席的秩序，他擋在秩序前面還不知道自己擋了什麼。"
+        "note": "她要的是議席的秩序，他擋在秩序前面還不知道自己擋了什麼——保證欄上卻有他的手跡。"
       },
       {
         "id": "rel-0006",
@@ -65,7 +65,7 @@
         "kind": "family",
         "attitude": 80,
         "since_chapter": 0,
-        "note": "江戸氏以成立人的姓命名；她是族中唯一還在校的議席候選人。"
+        "note": "江戸氏以成立人的姓命名；她是族中唯一還在校的議席候選人，族規管到她的髮色。"
       }
     ],
     "notes": {

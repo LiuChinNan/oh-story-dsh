@@ -1028,6 +1028,26 @@ function padChapter(chapter) {
   return s.padStart(Math.max(3, s.length), '0');
 }
 
+/**
+ * The record writer emits Simplified section labels; the author writes Traditional.
+ * Both spell the same field, so the reader accepts either instead of dropping the line.
+ */
+const RECORD_LABEL_VARIANTS = new Map([
+  ['結果', '结果'],
+  ['下一章承諾', '下一章承诺'],
+  ['同意證據', '同意证据'],
+  ['事後照護', '事后照顾'],
+  ['事後照顧', '事后照顾'],
+  ['敘事功能', '叙事功能'],
+  ['角色變化', '角色变化'],
+  ['伏筆變化', '伏笔变化'],
+  ['時間與揭示', '时间与揭示'],
+  ['連貫性約束', '连贯性约束'],
+  ['親密記錄', '亲密记录'],
+  ['本章退役登記', '本章退役登记'],
+]);
+const canonicalLabel = (text) => RECORD_LABEL_VARIANTS.get(text) ?? text;
+
 
 function parseChapterRecord(filePath) {
   let text;
@@ -1057,7 +1077,7 @@ function parseChapterRecord(filePath) {
       continue;
     }
     if (line.startsWith('## ')) {
-      section = RECORD_SECTIONS[line.slice(3).trim()] || null;
+      section = RECORD_SECTIONS[canonicalLabel(line.slice(3).trim())] || null;
       inCommitments = false;
       continue;
     }
@@ -1068,15 +1088,17 @@ function parseChapterRecord(filePath) {
     inCommitments = false;
     if (!line.startsWith('- ')) continue;
     const item = line.slice(2);
+    const colon = item.indexOf('：');
+    const labelled = colon < 0 ? item : `${canonicalLabel(item.slice(0, colon))}${item.slice(colon)}`;
     if (section === 'intimate') {
-      intimateLines.push(item);
+      intimateLines.push(labelled);
       continue;
     }
     if (section === null) {
-      if (item.startsWith('结果：')) {
-        record.result = item.slice('结果：'.length);
-      } else if (item.startsWith('下一章承诺：')) {
-        const value = item.slice('下一章承诺：'.length);
+      if (labelled.startsWith('结果：')) {
+        record.result = labelled.slice('结果：'.length);
+      } else if (labelled.startsWith('下一章承诺：')) {
+        const value = labelled.slice('下一章承诺：'.length);
         inCommitments = value === '';
         record.next_chapter_commitments = value === '无' || value === '' ? [] : value.split('；');
       }

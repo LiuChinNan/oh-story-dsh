@@ -38,15 +38,15 @@
     "recent_chapters": [
       {
         "chapter": 11,
-        "summary": "擲骰誤觸未讀之行的格子，效果照表執行：白山壓力減十、手不抖，她在自己的狀態卡寫下自證（強度 80）；店後倉區他念格號後含她的乳，她以按頭回答繼續。"
+        "summary": "買骰子兩組、計時器、白板筆；店後倉區他先念格號才低頭含她的乳，她以按頭回答繼續；回辦公室擲骰排值班，骰子停在未讀之行的對應格，效果照表執行：白山壓力減十，她的手不抖，並在自己狀態卡寫下自證（強度 80）。"
       },
       {
         "chapter": 12,
-        "summary": "以計時器與脈搏對表量值；隔板下插入由她帶深度，計時器在身後亮著，她的呼吸從三段變兩段就是值變的證據，白板一字不改；白山在末行下貼了一張暫停其餘效果的小紙。"
+        "summary": "以計時器與脈搏對表量值（脈搏六十秒、深呼吸一輪幾秒、自評與讀數對照）；白山在末行下貼了一張小紙：星期五前此行的其餘效果暫停；隔板下插入由她帶深度，計時器在身後亮著，她的呼吸從三段變兩段就是值變的證據，白板一字不改。"
       },
       {
         "chapter": 13,
-        "summary": "星期五，班導要求逐行讀出；她讀出自己寫的那一行，三張狀態卡同時翻面：淺倉的睡眠不足到期劃掉、白山的自證改 95、她的登記為效果表負責人；洗髮椅前她的手做完他的射精，她說「我排的是星期五，不是今天」。"
+        "summary": "星期五，筑波班導按社團值班規則第七條要求效果表從左到右讀一遍；霧崎讀出自己寫的那一行，三張狀態卡同時翻面：淺倉的「睡眠不足」條目到期結算、白山的自證改到 95 並補上三人在場的依據、霧崎被登記為效果表負責人且渴望欄外露；洗髮椅前她的手做完他的射精，她說「我排的是星期五，不是今天」。"
       }
     ]
   },
@@ -56,43 +56,43 @@
     {
       "id": "111526bb4fc393fa",
       "kind": "tracking-character",
-      "md5": "310e9494533aefc2145ff7cea0c06d1a",
+      "md5": "9865f23805166a790307c2c1f977c45b",
       "path": "characters/111526bb4fc393fa.json"
     },
     {
       "id": "117e77c79cfce958",
       "kind": "tracking-character",
-      "md5": "bd71cbcd54fec3f9d83cfd1a5c4f75fe",
+      "md5": "5e25f8abf602422e168d46e326bb162a",
       "path": "characters/117e77c79cfce958.json"
     },
     {
       "id": "25a02572d2f8f224",
       "kind": "tracking-character",
-      "md5": "41ea1b85693e6a795657ce05bc3477f3",
+      "md5": "8b1b3e5913628ca779d26fe7b636ac2d",
       "path": "characters/25a02572d2f8f224.json"
     },
     {
       "id": "4a230e02c58f020c",
       "kind": "tracking-character",
-      "md5": "90651eec9144e5d1a541af9d3a5a1946",
+      "md5": "39669b07b892087ad797409e590a352f",
       "path": "characters/4a230e02c58f020c.json"
     },
     {
       "id": "61c21acd7dd22d3d",
       "kind": "tracking-character",
-      "md5": "ec47e9babd138c8abb454c75d061f75a",
+      "md5": "c700e56e81776499c3def8c94d706e47",
       "path": "characters/61c21acd7dd22d3d.json"
     },
     {
       "id": "d14a0345d6a41c15",
       "kind": "tracking-character",
-      "md5": "8f510dd61f34f7478cf84752b9ddaf80",
+      "md5": "9aae4d72bf9e25ff747491cf748d26bb",
       "path": "characters/d14a0345d6a41c15.json"
     },
     {
       "id": "dc1e490473e4b6e5",
       "kind": "tracking-character",
-      "md5": "ae0c117fd5408f13c7577a4c5ad7089a",
+      "md5": "23575e5b83a7817246a3136a285eb7a9",
       "path": "characters/dc1e490473e4b6e5.json"
     },
     {
@@ -295,7 +295,7 @@
     }
   ],
   "schema_version": 4,
-  "state_revision": 32,
+  "state_revision": 37,
   "wordcount_records": {
     "1": {
       "actual": 3474,

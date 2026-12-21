@@ -6,20 +6,26 @@
   "origin": "tracking-commit",
   "sections": {
     "identity": "高三學生，十八歲",
-    "location": "東京都內",
-    "goal": "剪頭髮",
-    "state": "後頸一片濕，錢包只剩幾枚硬幣",
-    "abilities_resources": [],
+    "location": "學校與站前之間",
+    "goal": "把量出的數字留成可對的記錄",
+    "state": "握過鈴柄的手記得八秒；他學會聽沒有鐘的晚上",
+    "abilities_resources": [
+      "夜點時替樓長舉手電的差事",
+      "細格本子上一半的筆跡"
+    ],
     "relationships": [
-      "美容師（路人）"
+      "霧崎千夏：把敲鐘的手交給他的人",
+      "便利商店店主：指給他看「四月，拆」的人"
     ],
     "beliefs": [
-      "後頸的衣服變薄了"
+      "被拆的是正式的，多出來的是有人扛的"
     ],
-    "open_threads": [],
+    "open_threads": [
+      "那段安靜會不會有人想念"
+    ],
     "header": {
       "title": "d14a0345d6a41c15｜当前状态",
-      "state_revision": 33,
+      "state_revision": 44,
       "through_chapter": 13
     }
   }

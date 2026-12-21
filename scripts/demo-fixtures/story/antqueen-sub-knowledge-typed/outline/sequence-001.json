@@ -5,8 +5,8 @@
   "plot_event_ref": "plot-event:E001",
   "parts": [
     {
-      "label": "五月線（第9–13章）",
-      "summary": "本 fixture 的細綱只帶第 9 到 13 章：保健室量測前後的一條多章弧，並串上一條新增的放送部線。"
+      "label": "手语线（第9–13章）：結尾語用手播的那三十一秒",
+      "summary": "放送部的節目單最後一行是三十年的結尾語，其中一段沒有聲音。五章從節目單逐行打點、第三排教指形、便利商店接到三條來路（目擊、傳話、影本）、以舊沙漏量那段空白的長，到午間放送前她對壞掉的鏡頭框舉手：結尾語第一次同時以手與嘴播出。畫手形圖的退休前輩、傳話的江戸、保管影本的筑波，三條知識來路接到同一個人身上；她為什麼續播，保留。"
     }
   ],
   "scenes": [
@@ -14,165 +14,232 @@
       "id": "scene-009",
       "chapter": 9,
       "order": 9,
-      "summary": "深夜的點名簿"
+      "summary": "深夜的點名簿：放送前節目單逐行打點（號對稿、稿對人）。他親眼看見設備箱底的手形卡與舊稿右欄的鉛筆手形圖。結尾語是一段只有手在播的空。收機後她褪制服到胸衣換備用開襟。",
+      "core_events": [
+        "節目單逐行點名、結尾語是空的一段",
+        "他目擊手形卡與舊稿的圖",
+        "她說聽不到的人也能看見"
+      ],
+      "emotion": {
+        "start": "播完的例行",
+        "end": "有一段話是用手播的"
+      },
+      "beat_ids": ["beat-09", "beat-09b"],
+      "intimate_plan": {
+        "phase": "tease",
+        "tags": ["undressing", "roll_call", "broadcast"],
+        "depiction": "shown",
+        "note": "收機後換裝：制服褪到胸衣、套備用開襟。同意是一句問一句答：冷氣太強嗎／不強。"
+      }
     },
     {
       "id": "scene-010",
       "chapter": 10,
       "order": 10,
-      "summary": "第三排"
+      "summary": "第三排：靠窗第三排教指形，掌心寫字。摸乳、吃乳以一句問一句答成立；他的手一摸一記。走廊腳步，他先退開，她把他帶回去。",
+      "core_events": [
+        "指形校正與掌心寫字",
+        "摸乳吃乳落地",
+        "他先停、她又動"
+      ],
+      "emotion": {
+        "start": "教的距離",
+        "end": "兩只手各用各的"
+      },
+      "beat_ids": ["beat-10", "beat-10b"],
+      "intimate_plan": {
+        "phase": "edge",
+        "tags": ["touch", "suck", "classroom"],
+        "depiction": "shown",
+        "note": "隔制服覆乳、拇指擦到硬的、低頭含住。誰先停：他先退開；誰又動：她把他帶回腰側。"
+      }
     },
     {
       "id": "scene-011",
       "chapter": 11,
       "order": 11,
-      "summary": "站前便利商店"
+      "summary": "站前便利商店：買格線索引卡。三條來路接到同一張紙——他看見的、江戸聽來的、教師室影本。放送室前走廊的手交到射；他要停，她換手繼續。",
+      "core_events": [
+        "三條知識來路同出一盒",
+        "原本在放送室、影本在教師室",
+        "手交到射、無聲"
+      ],
+      "emotion": {
+        "start": "核對來路",
+        "end": "知道有三種形狀"
+      },
+      "beat_ids": ["beat-11", "beat-11b"],
+      "intimate_plan": {
+        "phase": "release",
+        "tags": ["handjob", "climax", "hallway"],
+        "depiction": "shown",
+        "note": "她的手一上一下、數拍子像數筆順；他要求停、她換手繼續；射在兩手之間。"
+      }
     },
     {
       "id": "scene-012",
       "chapter": 12,
       "order": 12,
-      "summary": "量測"
+      "summary": "量測：舊沙漏上格三十一秒。第一次她比他看砂，第二次換手——他比她看砂並扳正他的手形。器材室走廊，她在門口進到那一圈，停在值日生的腳步裡；先停的是她，又動的也是她。",
+      "core_events": [
+        "結尾語全長三十一秒被量出",
+        "比的人與看的人互換",
+        "門口停在腳步裡"
+      ],
+      "emotion": {
+        "start": "量一段空白的長",
+        "end": "慢字也是字"
+      },
+      "beat_ids": ["beat-12", "beat-12b"],
+      "intimate_plan": {
+        "phase": "edge",
+        "tags": ["at_door", "hourglass", "hallway"],
+        "depiction": "shown",
+        "note": "隔布先握一圈再按向自己，門口只到那一圈。她先說等；她數完腳步自己向前；第三次退開的也是她。"
+      }
     },
     {
       "id": "scene-013",
       "chapter": 13,
       "order": 13,
-      "summary": "洗髮椅"
+      "summary": "洗髮椅：美容院後間，退休前輩理髮、筑波交還舊稿。午間放送：她對壞掉的鏡頭框舉手，三十一秒手形到位，他讀出「再見，再會」。舊稿入箱；放學後以素股收束。為什麼續播，保留。",
+      "core_events": [
+        "手形圖是退休前輩為聽不到的孩子畫的",
+        "結尾語第一次手嘴同播",
+        "三條來路接到同一個人"
+      ],
+      "emotion": {
+        "start": "交還前的靜",
+        "end": "手與嘴落在同一拍"
+      },
+      "beat_ids": ["beat-13", "beat-13b"],
+      "intimate_plan": {
+        "phase": "release",
+        "tags": ["thigh", "climax", "aftercare"],
+        "depiction": "shown",
+        "note": "素股：夾進兩股、撐椅沿、她的腿收半寸；他先射隔裙布。她用紙巾按椅沿才讓他退。"
+      }
     }
   ],
   "beats": [
     {
       "serial_id": "beat-09",
-      "beat": "型別化的知識的第一次越線：她先開口，他先硬；同意寫進誰的嘴裡，就記在誰的帳上。",
+      "beat": "埋：節目單逐行點名，最後一行的結尾語是一段只有手在播的空。設備箱底的手形卡與舊稿右欄的鉛筆圖被他親眼看見；收機後她褪到胸衣換開襟。",
       "is_turn": false,
-      "declared": [],
-      "forbidden": []
+      "declared": [
+        {
+          "id": "intent-k09",
+          "kind": "knowledge-create",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "他目擊手形卡與舊稿的圖——第一段知識由看見進來"
+        }
+      ],
+      "forbidden": ["她說學了多久", "她說為了誰"]
     },
     {
       "serial_id": "beat-09b",
       "parent_id": "beat-09",
-      "beat": "型別化的知識的門檻：她停在最後一件衣服上；他沒有問，她自己解開。",
+      "beat": "門檻：他問那些圖是什麼。她說是一種說話。他要幫她看結尾那段，她點頭。",
       "is_turn": false,
-      "forbidden": [
-        "插入前的告白",
-        "婚姻狀態被問"
-      ]
+      "forbidden": ["她解釋為什麼留著那段"]
     },
     {
       "serial_id": "beat-10",
-      "beat": "型別化的知識換方向：他學會主導，她學會停；停與不停之間，型別化的知識的規則被摸清。",
-      "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "beat": "升：第三排教指形、掌心寫字。『可以碰嗎』『摸』；隔制服覆乳、低頭吃乳——手一摸一記，兩種知識同時落地。",
+      "is_turn": false,
+      "declared": [
+        {
+          "id": "intent-k10",
+          "kind": "knowledge-create",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "他學會指形的起手——知識進到他的手"
+        }
+      ],
+      "forbidden": ["她說教她的人是誰"]
     },
     {
       "serial_id": "beat-10b",
       "parent_id": "beat-10",
-      "beat": "型別化的知識的門檻：他停在她說停的那一下；她點頭，他才繼續。",
-      "is_turn": true,
-      "forbidden": [
-        "出聲",
-        "被走廊的人看見"
-      ]
+      "beat": "門檻：走廊腳步，他先退開、蓋住黃紙；她沒停，把他帶回腰側，自己再向前半吋。",
+      "is_turn": false,
+      "forbidden": ["被同學看見", "黃紙被收走"]
     },
     {
       "serial_id": "beat-11",
-      "beat": "型別化的知識從一個人的身上移到另一個人的身上：耳朵先知道，身體才承認。",
-      "is_turn": false,
-      "declared": [],
-      "forbidden": []
+      "beat": "翻：三條來路接到同一張紙——他看見的、江戸聽來的、教師室抽屜的影本。做『知道』的形狀第一次被點破。走廊的手交到射，她要他停他停，她換手繼續。",
+      "is_turn": true,
+      "declared": [
+        {
+          "id": "intent-k11",
+          "kind": "knowledge-create",
+          "path": "characters.117e77c79cfce958",
+          "subject": "江戸以傳話加入這條知識線"
+        }
+      ],
+      "forbidden": ["她說出教她的人是誰"]
     },
     {
       "serial_id": "beat-11b",
       "parent_id": "beat-11",
-      "beat": "型別化的知識的門檻：她摀住他的嘴；隔音是給外面聽的。",
+      "beat": "門檻：他說『你早說』。她說『聽見的人要看見才算收著』。收據被她夾進格線卡。",
       "is_turn": false,
-      "forbidden": [
-        "射在裡面",
-        "tape 外流"
-      ]
+      "forbidden": ["收據被丟掉"]
     },
     {
       "serial_id": "beat-12",
-      "beat": "型別化的知識比人先動：表格填到最後一欄，走廊還有人在排隊，打斷也算一次。",
+      "beat": "換手：以三十一秒的舊沙漏量那段空白；比的人變成被扳正的人，看砂的換到他那邊。空的長度第一次有了數。",
       "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "forbidden": ["把三十一秒剪短"]
     },
     {
       "serial_id": "beat-12b",
       "parent_id": "beat-12",
-      "beat": "型別化的知識的門檻：門外有人敲；她把表格壓在胸口，沒有出聲。",
-      "is_turn": true,
-      "forbidden": [
-        "隱私",
-        "完成"
-      ]
+      "beat": "門檻：器材室走廊，她在門口進到那一圈；值日的腳步經過，她說『等』，數完又動，第三次退開的是她。",
+      "is_turn": false,
+      "forbidden": ["完成插入"]
     },
     {
       "serial_id": "beat-13",
-      "beat": "型別化的知識收回來：婚戒回到手指，條件由提出的人重寫，門口的界線被跨過。",
-      "is_turn": true,
-      "declared": [],
+      "beat": "收：手形圖是退休前輩為每週來聽的聽不到孩子畫的；她接過來，午間放送前對壞掉的鏡頭框舉手，他讀出那段話。三條知識來路接到同一個人，帳對上了。",
+      "is_turn": false,
+      "declared": [
+        {
+          "id": "intent-k13",
+          "kind": "knowledge-reveal",
+          "path": "characters.111526bb4fc393fa",
+          "subject": "讀者知道手語線的來源與三條來路的同一出口"
+        }
+      ],
       "forbidden": []
     },
     {
       "serial_id": "beat-13b",
       "parent_id": "beat-13",
-      "beat": "型別化的知識的門檻：婚戒碰到他的鎖骨；她沒有拿開。",
-      "is_turn": true,
-      "forbidden": [
-        "插入後的承諾",
-        "婚姻修復"
-      ]
+      "beat": "門檻：她仍不說為什麼續播；那個孩子不被點名。美容院後間以素股收束，她用紙巾按椅沿才讓他退。",
+      "is_turn": false,
+      "forbidden": ["她說出為什麼續播", "那個孩子被點名身分"]
     }
   ],
   "timeline": [
     {
-      "span": {
-        "from": "2029",
-        "qualifier": "第9章"
-      },
-      "beat_ids": [
-        "beat-09"
-      ]
+      "span": { "from": "2029", "qualifier": "第9章" },
+      "beat_ids": ["beat-09"]
     },
     {
-      "span": {
-        "from": "2029",
-        "qualifier": "第10章"
-      },
-      "beat_ids": [
-        "beat-10"
-      ]
+      "span": { "from": "2029", "qualifier": "第10章" },
+      "beat_ids": ["beat-10"]
     },
     {
-      "span": {
-        "from": "2029",
-        "qualifier": "第11章"
-      },
-      "beat_ids": [
-        "beat-11"
-      ]
+      "span": { "from": "2029", "qualifier": "第11章" },
+      "beat_ids": ["beat-11"]
     },
     {
-      "span": {
-        "from": "2029",
-        "qualifier": "第12章"
-      },
-      "beat_ids": [
-        "beat-12"
-      ]
+      "span": { "from": "2029", "qualifier": "第12章" },
+      "beat_ids": ["beat-12"]
     },
     {
-      "span": {
-        "from": "2029",
-        "qualifier": "第13章"
-      },
-      "beat_ids": [
-        "beat-13"
-      ]
+      "span": { "from": "2029", "qualifier": "第13章" },
+      "beat_ids": ["beat-13"]
     }
   ],
   "chapter_budget": 13,

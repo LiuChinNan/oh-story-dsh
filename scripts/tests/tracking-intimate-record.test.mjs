@@ -51,4 +51,32 @@ describe("intimate record in a chapter transaction", () => {
     writeFileSync(file, tx.renderDelta(9, "深夜的點名簿", delta, new Set(["淺倉悠真"])));
     assert.deepEqual(tx.parseChapterRecord(file).intimate, RECORD);
   });
+
+  it("reads a record written with Traditional Chinese labels", () => {
+    const dir = mkdtempSync(join(tmpdir(), "intimate-record-"));
+    dirs.push(dir);
+    const file = join(dir, "ch-009.md");
+    writeFileSync(
+      file,
+      [
+        "# 第009章 · 深夜的點名簿",
+        "- 結果：她在玄關先開口。",
+        "- 下一章承諾：把簿子還回去",
+        "",
+        "## 親密記錄",
+        "- 同意：negotiated",
+        "- 同意證據：她問「要不要」，他說「要」",
+        "- 事後照護：先問要不要喝水",
+        "- 敘事功能：權力翻轉",
+        "",
+      ].join("\n")
+    );
+    const record = tx.parseChapterRecord(file);
+    assert.equal(record.result, "她在玄關先開口。");
+    assert.deepEqual(record.next_chapter_commitments, ["把簿子還回去"]);
+    assert.equal(record.intimate.consent.model, "negotiated");
+    assert.equal(record.intimate.consent.evidence, "她問「要不要」，他說「要」");
+    assert.equal(record.intimate.aftercare, "先問要不要喝水");
+    assert.equal(record.intimate.narrative_function, "權力翻轉");
+  });
 });

@@ -6,20 +6,26 @@
   "origin": "tracking-commit",
   "sections": {
     "identity": "高三學生，十八歲",
-    "location": "東京都內",
-    "goal": "剪頭髮",
-    "state": "後頸一片濕，錢包只剩幾枚硬幣",
-    "abilities_resources": [],
+    "location": "學校與站前之間",
+    "goal": "讓那張卡以它本來的樣子歸檔",
+    "state": "聽見單子收尾的道理；不再追問署名",
+    "abilities_resources": [
+      "第七題卡的重填記錄",
+      "掃描鉛筆與備用答案卡"
+    ],
     "relationships": [
-      "美容師（路人）"
+      "霧崎千夏：教他記高度不記臉的人",
+      "筑波班導：簽單並留白的人"
     ],
     "beliefs": [
-      "後頸的衣服變薄了"
+      "補錯的手比錯本身更值得等它自己出面"
     ],
-    "open_threads": [],
+    "open_threads": [
+      "空白欄會不會有人自己填上"
+    ],
     "header": {
       "title": "d14a0345d6a41c15｜当前状态",
-      "state_revision": 32,
+      "state_revision": 42,
       "through_chapter": 13
     }
   }

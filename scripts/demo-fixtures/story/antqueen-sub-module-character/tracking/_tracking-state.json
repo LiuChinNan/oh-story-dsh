@@ -36,15 +36,15 @@
     "recent_chapters": [
       {
         "chapter": 11,
-        "summary": "站前便利商店買空白卡與姓名牌；她對『數字是不是你的』說了謊，把卡翻面朝下。"
+        "summary": "關東煮灑在褲子上，店員蹲著擦到最後手停在那裡，在櫃檯後面替他做完；她給了他一條毛巾綁腰。"
       },
       {
         "chapter": 12,
-        "summary": "保健室簾後她別著淺倉的姓名牌受量；插入停在脚步聲前，她先停，他沒有再動。"
+        "summary": "保健室量測，実咲要他站門口擋視線；她出來時裙腰被門把勾破，指尖擦到那處；登記表皮膚敏感度一欄空白。"
       },
       {
         "chapter": 13,
-        "summary": "洗髮椅前她交出自己的卡作來源；數字逐行對齊，更正單由她署名；吃乳與射精寫在鏡子前。"
+        "summary": "洗髮椅上乳頭擦過手背；吹風機的線絆住她的手腕，她在店裡替他做完。"
       }
     ]
   },
@@ -54,43 +54,43 @@
     {
       "id": "111526bb4fc393fa",
       "kind": "tracking-character",
-      "md5": "92a4179fd9ab61c58170c65ca7da32b5",
+      "md5": "2bc096bbea20b56d296eb400e596f9ec",
       "path": "characters/111526bb4fc393fa.json"
     },
     {
       "id": "117e77c79cfce958",
       "kind": "tracking-character",
-      "md5": "bd71cbcd54fec3f9d83cfd1a5c4f75fe",
+      "md5": "5e25f8abf602422e168d46e326bb162a",
       "path": "characters/117e77c79cfce958.json"
     },
     {
       "id": "25a02572d2f8f224",
       "kind": "tracking-character",
-      "md5": "41ea1b85693e6a795657ce05bc3477f3",
+      "md5": "8b1b3e5913628ca779d26fe7b636ac2d",
       "path": "characters/25a02572d2f8f224.json"
     },
     {
       "id": "4a230e02c58f020c",
       "kind": "tracking-character",
-      "md5": "e6f12cd189602afaf2235e5b3b31292d",
+      "md5": "cb7300c03f3ff4f9a29d71eb2b725562",
       "path": "characters/4a230e02c58f020c.json"
     },
     {
       "id": "61c21acd7dd22d3d",
       "kind": "tracking-character",
-      "md5": "568e0b217f00ff73a61b4a59c0a3d747",
+      "md5": "4899b8d09124245a9a0abd376ef06d1a",
       "path": "characters/61c21acd7dd22d3d.json"
     },
     {
       "id": "d14a0345d6a41c15",
       "kind": "tracking-character",
-      "md5": "fefdc81efaa6c4da7aa9563b6b5aa7fe",
+      "md5": "b42b6d2e54cac71f78da6b49efdf522d",
       "path": "characters/d14a0345d6a41c15.json"
     },
     {
       "id": "dc1e490473e4b6e5",
       "kind": "tracking-character",
-      "md5": "ae0c117fd5408f13c7577a4c5ad7089a",
+      "md5": "23575e5b83a7817246a3136a285eb7a9",
       "path": "characters/dc1e490473e4b6e5.json"
     },
     {
@@ -293,7 +293,7 @@
     }
   ],
   "schema_version": 4,
-  "state_revision": 32,
+  "state_revision": 37,
   "wordcount_records": {
     "1": {
       "actual": 3474,

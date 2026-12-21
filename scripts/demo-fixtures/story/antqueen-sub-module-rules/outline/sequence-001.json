@@ -15,12 +15,24 @@
       "chapter": 9,
       "order": 9,
       "summary": "深夜的點名簿：體育館夜間，各班球員點名與資格核對（條件逐條過）。裁判筑波核對手冊，發現一條被貼住的條款，貼紙從內頁貼上來，條號只露出「第十四」。記分霧崎在場。更衣室裡她換裁判服，外套一層層脫。",
-      "core_events": ["點名與資格逐條核對", "手冊一條被從內頁貼住，條號不全"],
-      "emotion": { "start": "開賽前的秩序", "end": "哨子停在貼紙上" },
-      "beat_ids": ["beat-09", "beat-09b"],
+      "core_events": [
+        "點名與資格逐條核對",
+        "手冊一條被從內頁貼住，條號不全"
+      ],
+      "emotion": {
+        "start": "開賽前的秩序",
+        "end": "哨子停在貼紙上"
+      },
+      "beat_ids": [
+        "beat-09",
+        "beat-09b"
+      ],
       "intimate_plan": {
         "phase": "tease",
-        "tags": ["undressing", "uniform"],
+        "tags": [
+          "undressing",
+          "uniform"
+        ],
         "depiction": "shown",
         "note": "脫衣特寫寫換袍：制服外套、襯衫、到只剩內衣，手把每一疊好掛好；誰在看寫清楚，沒有下一步。"
       }
@@ -30,12 +42,24 @@
       "chapter": 10,
       "order": 10,
       "summary": "第三排：替補席邊界在第三排，觀眾席的第三排坐著記分的班級。會長江戸冴子上場，進球後左手摸了一下膝。器材室門口她替助理裁判淺倉檢查護膝綁帶，手從衣下缘進去碰到胸，他先停，她沒有拿開。",
-      "core_events": ["她進球、摸膝一次", "護膝的綁帶檢查到胸"],
-      "emotion": { "start": "賽事的熱", "end": "被允許的停" },
-      "beat_ids": ["beat-10", "beat-10b"],
+      "core_events": [
+        "她進球、摸膝一次",
+        "護膝的綁帶檢查到胸"
+      ],
+      "emotion": {
+        "start": "賽事的熱",
+        "end": "被允許的停"
+      },
+      "beat_ids": [
+        "beat-10",
+        "beat-10b"
+      ],
       "intimate_plan": {
         "phase": "escalation",
-        "tags": ["knee_brace", "first_touch"],
+        "tags": [
+          "knee_brace",
+          "first_touch"
+        ],
         "depiction": "shown",
         "note": "摸乳特寫：她蹲著拉護膝，他蹲著檢查，她的手從她自己的衣下缘把他的手腕帶到胸前；他的手先停，她的手留在上面。"
       }
@@ -45,12 +69,25 @@
       "chapter": 11,
       "order": 11,
       "summary": "站前便利商店：買哨子電池與冰袋。比賽中她在舊傷處受傷，沒有申訴就拿到醫療暫停——引用了被貼住的條款，對手的一次暫停權被轉讓，結果翻轉。賽後器材室，淺倉念出私約附錄C第二條的條號，吃乳發生在那條被念出的規則底下。",
-      "core_events": ["無申訴的醫療暫停，引用被貼的條款", "附錄C第二條被念出條號"],
-      "emotion": { "start": "被翻轉的賽", "end": "被念出的準許" },
-      "beat_ids": ["beat-11", "beat-11b"],
+      "core_events": [
+        "無申訴的醫療暫停，引用被貼的條款",
+        "附錄C第二條被念出條號"
+      ],
+      "emotion": {
+        "start": "被翻轉的賽",
+        "end": "被念出的準許"
+      },
+      "beat_ids": [
+        "beat-11",
+        "beat-11b"
+      ],
       "intimate_plan": {
         "phase": "escalation",
-        "tags": ["oral_breast", "rule_read_aloud", "equipment_room"],
+        "tags": [
+          "oral_breast",
+          "rule_read_aloud",
+          "equipment_room"
+        ],
         "depiction": "shown",
         "note": "吃乳特寫：她坐在計分桌沿，他的手扶在計分板的鐵框上；條號念完他才低頭，含乳與吸吮分開寫，她先按他的頭。"
       }
@@ -60,12 +97,24 @@
       "chapter": 12,
       "order": 12,
       "summary": "量測：計分板量時間與次數——暫停三十秒、每一次換手的秒數，裁判用哨子分段。器材室裡插入發生，她主導深度；門把轉動，她先停，他保持不動到門外的人走開。",
-      "core_events": ["以哨子量暫停與換手的秒數", "插入停在門把轉動之前之後各一次"],
-      "emotion": { "start": "計時的冷", "end": "停在門檻上" },
-      "beat_ids": ["beat-12", "beat-12b"],
+      "core_events": [
+        "以哨子量暫停與換手的秒數",
+        "插入停在門把轉動之前之後各一次"
+      ],
+      "emotion": {
+        "start": "計時的冷",
+        "end": "停在門檻上"
+      },
+      "beat_ids": [
+        "beat-12",
+        "beat-12b"
+      ],
       "intimate_plan": {
         "phase": "escalation",
-        "tags": ["insertion", "interruption"],
+        "tags": [
+          "insertion",
+          "interruption"
+        ],
         "depiction": "shown",
         "note": "插入特寫：她坐計分桌沿、他站，深度由她的手在腰側控制；門把響時她先收，他不動，兩人數完哨子的余音。"
       }
@@ -75,9 +124,18 @@
       "chapter": 13,
       "order": 13,
       "summary": "洗髮椅：校舍洗手間末座的舊洗髮椅。手冊攤在椅面，她親手撕開貼紙，第十四條之三全文被讀出：舊傷例外，無需申訴、每半場一次；寫條的是江戸冴子，申請貼起的也是她。條款公示，不再貼。",
-      "core_events": ["貼紙撕開", "第十四條之三全文讀出並公示"],
-      "emotion": { "start": "撕前的靜", "end": "讀完的亮" },
-      "beat_ids": ["beat-13", "beat-13b"]
+      "core_events": [
+        "貼紙撕開",
+        "第十四條之三全文讀出並公示"
+      ],
+      "emotion": {
+        "start": "撕前的靜",
+        "end": "讀完的亮"
+      },
+      "beat_ids": [
+        "beat-13",
+        "beat-13b"
+      ]
     }
   ],
   "beats": [
@@ -85,79 +143,476 @@
       "serial_id": "beat-09",
       "beat": "埋：資格逐條全過，唯手冊一條被從內頁貼起；裁判的哨子停在它上面，沒有撕。",
       "is_turn": false,
-      "declared": [{"id":"intent-k09","kind":"knowledge-create","path":"characters.61c21acd7dd22d3d","subject":"裁判知道有一條被貼，且不知道條號"}],
-      "forbidden": ["條號被讀出"]
+      "declared": [
+        {
+          "id": "intent-k09",
+          "kind": "knowledge-create",
+          "path": "characters.61c21acd7dd22d3d",
+          "subject": "裁判知道有一條被貼，且不知道條號"
+        }
+      ],
+      "forbidden": [
+        "條號被讀出"
+      ]
     },
     {
-      "serial_id": "beat-09b",
+      "serial_id": "beat-09b1",
       "parent_id": "beat-09",
-      "beat": "門檻：記分台把『被貼』登記為異常；異常要來源，來源欄空。",
+      "beat": "規則的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-09b2",
+      "parent_id": "beat-09",
+      "beat": "脫衣：規則的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
-      "forbidden": ["把貼紙當成排版錯誤"]
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-09b3",
+      "parent_id": "beat-09",
+      "beat": "摸乳：手掌隔著內衣壓下去，規則的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-09b4",
+      "parent_id": "beat-09",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，規則的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-09b5",
+      "parent_id": "beat-09",
+      "beat": "插入：她扶著他，慢慢坐進去，規則在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-09b6",
+      "parent_id": "beat-09",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，規則沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-09b7",
+      "parent_id": "beat-09",
+      "beat": "再動：腳步聲遠了，她自己動起來，規則的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-09b8",
+      "parent_id": "beat-09",
+      "beat": "射精：他抽出來，射在她手心或腹上；規則的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-09b9",
+      "parent_id": "beat-09",
+      "beat": "事後：她擦手，把規則留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     },
     {
       "serial_id": "beat-10",
       "beat": "升：她在第三排的邊界進球，落地時左手摸膝一次。器材室門口，護膝的綁帶檢查到胸，他的手先停。",
       "is_turn": false,
-      "declared": [{"id":"intent-r10","kind":"knowledge-create","path":"characters.d14a0345d6a41c15","subject":"助理裁判看見她摸膝，把舊傷記進自己的帳"}],
-      "forbidden": ["她解釋膝"]
+      "declared": [
+        {
+          "id": "intent-r10",
+          "kind": "knowledge-create",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "助理裁判看見她摸膝，把舊傷記進自己的帳"
+        }
+      ],
+      "forbidden": [
+        "她解釋膝"
+      ]
     },
     {
-      "serial_id": "beat-10b",
+      "serial_id": "beat-10b1",
       "parent_id": "beat-10",
-      "beat": "門檻：她的手留在他的手上三拍才拿開；計分板的鈴響了，比賽開始。",
+      "beat": "規則的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-10b2",
+      "parent_id": "beat-10",
+      "beat": "脫衣：規則的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
-      "forbidden": ["把三拍說成猶豫"]
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-10b3",
+      "parent_id": "beat-10",
+      "beat": "摸乳：手掌隔著內衣壓下去，規則的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-10b4",
+      "parent_id": "beat-10",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，規則的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-10b5",
+      "parent_id": "beat-10",
+      "beat": "插入：她扶著他，慢慢坐進去，規則在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-10b6",
+      "parent_id": "beat-10",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，規則沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-10b7",
+      "parent_id": "beat-10",
+      "beat": "再動：腳步聲遠了，她自己動起來，規則的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-10b8",
+      "parent_id": "beat-10",
+      "beat": "射精：他抽出來，射在她手心或腹上；規則的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-10b9",
+      "parent_id": "beat-10",
+      "beat": "事後：她擦手，把規則留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     },
     {
       "serial_id": "beat-11",
       "beat": "翻：舊傷處受傷，她沒有申訴，醫療暫停照給——被貼的條款在場上生效；對手的暫停權轉讓，結果翻轉。附錄C第二條被念出條號，吃乳在那條準許底下發生。",
       "is_turn": true,
-      "declared": [{"id":"intent-k11","kind":"knowledge-create","path":"characters.61c21acd7dd22d3d","subject":"裁判確認被貼的條款被引用，且引用成立"}],
-      "forbidden": ["當場撕開貼紙"]
+      "declared": [
+        {
+          "id": "intent-k11",
+          "kind": "knowledge-create",
+          "path": "characters.61c21acd7dd22d3d",
+          "subject": "裁判確認被貼的條款被引用，且引用成立"
+        }
+      ],
+      "forbidden": [
+        "當場撕開貼紙"
+      ]
     },
     {
-      "serial_id": "beat-11b",
+      "serial_id": "beat-11b1",
       "parent_id": "beat-11",
-      "beat": "門檻：買冰袋時店員問『要運動用的還是冰敷用的』，她要兩種；代價兩份都付。",
+      "beat": "規則的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-11b2",
+      "parent_id": "beat-11",
+      "beat": "脫衣：規則的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
-      "forbidden": ["只買一種"]
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-11b3",
+      "parent_id": "beat-11",
+      "beat": "摸乳：手掌隔著內衣壓下去，規則的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-11b4",
+      "parent_id": "beat-11",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，規則的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-11b5",
+      "parent_id": "beat-11",
+      "beat": "插入：她扶著他，慢慢坐進去，規則在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-11b6",
+      "parent_id": "beat-11",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，規則沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-11b7",
+      "parent_id": "beat-11",
+      "beat": "再動：腳步聲遠了，她自己動起來，規則的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-11b8",
+      "parent_id": "beat-11",
+      "beat": "射精：他抽出來，射在她手心或腹上；規則的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-11b9",
+      "parent_id": "beat-11",
+      "beat": "事後：她擦手，把規則留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     },
     {
       "serial_id": "beat-12",
       "beat": "換手：計分板開始量人：暫停三十秒、換手幾秒；哨子分段。器材室裡深度由她的手控制，門把轉動她先停。",
       "is_turn": true,
-      "declared": [{"id":"intent-s12","kind":"state-set","path":"characters.25a02572d2f8f224","subject":"她把賽場的計時規則拿到私處用"}],
-      "forbidden": ["完成", "把打斷歸給裁判"]
+      "declared": [
+        {
+          "id": "intent-s12",
+          "kind": "state-set",
+          "path": "characters.25a02572d2f8f224",
+          "subject": "她把賽場的計時規則拿到私處用"
+        }
+      ],
+      "forbidden": [
+        "完成",
+        "把打斷歸給裁判"
+      ]
     },
     {
-      "serial_id": "beat-12b",
+      "serial_id": "beat-12b1",
       "parent_id": "beat-12",
-      "beat": "門檻：門外的人試了兩次門把，走了。兩人把哨子的余音數完才動。",
+      "beat": "規則的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-12b2",
+      "parent_id": "beat-12",
+      "beat": "脫衣：規則的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
-      "forbidden": ["出聲"]
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-12b3",
+      "parent_id": "beat-12",
+      "beat": "摸乳：手掌隔著內衣壓下去，規則的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-12b4",
+      "parent_id": "beat-12",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，規則的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-12b5",
+      "parent_id": "beat-12",
+      "beat": "插入：她扶著他，慢慢坐進去，規則在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-12b6",
+      "parent_id": "beat-12",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，規則沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-12b7",
+      "parent_id": "beat-12",
+      "beat": "再動：腳步聲遠了，她自己動起來，規則的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-12b8",
+      "parent_id": "beat-12",
+      "beat": "射精：他抽出來，射在她手心或腹上；規則的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-12b9",
+      "parent_id": "beat-12",
+      "beat": "事後：她擦手，把規則留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     },
     {
       "serial_id": "beat-13",
       "beat": "收：貼紙由申請人自己撕開。第十四條之三全文讀出：舊傷例外、每半場一次、無需申訴；寫條的是她，申請貼的也是她。條款公示，不再貼。",
       "is_turn": true,
-      "declared": [{"id":"intent-v13","kind":"knowledge-reveal","path":"characters.111526bb4fc393fa","subject":"記分台登記條款的作者與申請人同為江戸冴子"}],
-      "forbidden": ["別人替她撕", "把例外讀成特權"]
+      "declared": [
+        {
+          "id": "intent-v13",
+          "kind": "knowledge-reveal",
+          "path": "characters.111526bb4fc393fa",
+          "subject": "記分台登記條款的作者與申請人同為江戸冴子"
+        }
+      ],
+      "forbidden": [
+        "別人替她撕",
+        "把例外讀成特權"
+      ]
     },
     {
-      "serial_id": "beat-13b",
+      "serial_id": "beat-13b1",
       "parent_id": "beat-13",
-      "beat": "門檻：撕開前她把貼紙的角用指甲挑齊；讀完一條，才讀下一條，條號逐個念。",
+      "beat": "規則的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-13b2",
+      "parent_id": "beat-13",
+      "beat": "脫衣：規則的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
+      "is_turn": false,
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-13b3",
+      "parent_id": "beat-13",
+      "beat": "摸乳：手掌隔著內衣壓下去，規則的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-13b4",
+      "parent_id": "beat-13",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，規則的呼吸斷成兩截。",
       "is_turn": true,
-      "forbidden": ["略過條號"]
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-13b5",
+      "parent_id": "beat-13",
+      "beat": "插入：她扶著他，慢慢坐進去，規則在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-13b6",
+      "parent_id": "beat-13",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，規則沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-13b7",
+      "parent_id": "beat-13",
+      "beat": "再動：腳步聲遠了，她自己動起來，規則的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-13b8",
+      "parent_id": "beat-13",
+      "beat": "射精：他抽出來，射在她手心或腹上；規則的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-13b9",
+      "parent_id": "beat-13",
+      "beat": "事後：她擦手，把規則留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     }
   ],
   "timeline": [
-    { "span": { "from": "2029", "qualifier": "第9章" }, "beat_ids": ["beat-09"] },
-    { "span": { "from": "2029", "qualifier": "第10章" }, "beat_ids": ["beat-10"] },
-    { "span": { "from": "2029", "qualifier": "第11章" }, "beat_ids": ["beat-11"] },
-    { "span": { "from": "2029", "qualifier": "第12章" }, "beat_ids": ["beat-12"] },
-    { "span": { "from": "2029", "qualifier": "第13章" }, "beat_ids": ["beat-13"] }
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第9章"
+      },
+      "beat_ids": [
+        "beat-09"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第10章"
+      },
+      "beat_ids": [
+        "beat-10"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第11章"
+      },
+      "beat_ids": [
+        "beat-11"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第12章"
+      },
+      "beat_ids": [
+        "beat-12"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第13章"
+      },
+      "beat_ids": [
+        "beat-13"
+      ]
+    }
   ],
   "chapter_budget": 13,
   "word_budget": 39000

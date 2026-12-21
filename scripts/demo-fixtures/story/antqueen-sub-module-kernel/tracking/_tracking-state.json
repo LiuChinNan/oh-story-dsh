@@ -37,15 +37,15 @@
     "recent_chapters": [
       {
         "chapter": 11,
-        "summary": "站前商店買蠟燭電池；收購箱出現同型鎖；她說『我沒說我沒藏』並承認鎖是她離家前鎖的，約星期五開鎖。"
+        "summary": "買蠟燭與電池；收購箱出現同型舊鎖，店主說『鎖在箱上，鑰匙在人身上』；他問鑰匙是不是她藏的，她說『我沒說我沒藏』，並承認鎖是她離家前鎖的；約星期一開鎖，清單只准讀到第三頁。"
       },
       {
         "chapter": 12,
-        "summary": "以蠟燭量時間、以杯子量水；插入停在兩口氣之間，她先停，他保持不動；開鎖改到星期一。"
+        "summary": "以蠟燭格量時間（一寸十一分）、以杯量水（還夠三次）；其余不量；牆邊從隔布到乳，插入停在兩口氣之間，她先停，他保持不動到應急燈閃完一輪；開鎖定在星期一。"
       },
       {
         "chapter": 13,
-        "summary": "洗髮椅前鑰匙轉開寄物箱；『最小必要』清單三頁見光，第三頁三行；她要的只是他的一隻手，理由保留。"
+        "summary": "他替她沖頭；她把小鑰匙擦過才插，轉開寄物箱；『最小必要』清單三頁見光，第三頁三行；她陪讀，理由保留不說；洗髮椅前他的口從耳後到乳、吸吮，她的手完成他，節奏她定。"
       }
     ]
   },
@@ -55,43 +55,43 @@
     {
       "id": "111526bb4fc393fa",
       "kind": "tracking-character",
-      "md5": "0f870fa216e3e5a1d1c6ac5824902277",
+      "md5": "0980590da5c1b29894af097276c490e8",
       "path": "characters/111526bb4fc393fa.json"
     },
     {
       "id": "117e77c79cfce958",
       "kind": "tracking-character",
-      "md5": "bd71cbcd54fec3f9d83cfd1a5c4f75fe",
+      "md5": "5e25f8abf602422e168d46e326bb162a",
       "path": "characters/117e77c79cfce958.json"
     },
     {
       "id": "25a02572d2f8f224",
       "kind": "tracking-character",
-      "md5": "41ea1b85693e6a795657ce05bc3477f3",
+      "md5": "8b1b3e5913628ca779d26fe7b636ac2d",
       "path": "characters/25a02572d2f8f224.json"
     },
     {
       "id": "4a230e02c58f020c",
       "kind": "tracking-character",
-      "md5": "498d08b76f8b09eb93fda5a93164b2d4",
+      "md5": "2ac5e858a13d0d70bb3351f944181fe9",
       "path": "characters/4a230e02c58f020c.json"
     },
     {
       "id": "61c21acd7dd22d3d",
       "kind": "tracking-character",
-      "md5": "ef4d2556220192ac216b4d023c3f7e65",
+      "md5": "61a53f65fb9b498eef4f439bc561cd2d",
       "path": "characters/61c21acd7dd22d3d.json"
     },
     {
       "id": "d14a0345d6a41c15",
       "kind": "tracking-character",
-      "md5": "d0545070109d8796ea1aeaf81e1b54ef",
+      "md5": "7cba8b9659bc06f83d7ac379093450ea",
       "path": "characters/d14a0345d6a41c15.json"
     },
     {
       "id": "dc1e490473e4b6e5",
       "kind": "tracking-character",
-      "md5": "ae0c117fd5408f13c7577a4c5ad7089a",
+      "md5": "23575e5b83a7817246a3136a285eb7a9",
       "path": "characters/dc1e490473e4b6e5.json"
     },
     {
@@ -294,7 +294,7 @@
     }
   ],
   "schema_version": 4,
-  "state_revision": 32,
+  "state_revision": 37,
   "wordcount_records": {
     "1": {
       "actual": 3474,

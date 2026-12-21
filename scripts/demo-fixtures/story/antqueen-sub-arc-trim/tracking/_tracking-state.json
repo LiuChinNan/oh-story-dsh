@@ -28,8 +28,7 @@
       "校內沒有外套、毛巾、替代品；道具要有來源"
     ],
     "next_chapter_commitments": [
-      "卷一後段（第14章起）",
-      "第 14 章起：神秘歌曲收回後的放送部與霧崎千夏"
+      "她為什麼一直瞞著——保留，不回收"
     ],
     "position": {
       "scene": "車站前美容院",
@@ -40,15 +39,15 @@
     "recent_chapters": [
       {
         "chapter": 11,
-        "summary": "關東煮灑在褲子上，店員蹲著擦到最後手停在那裡，在櫃檯後面替他做完；她給了他一條毛巾綁腰。"
+        "summary": "店裡補機只剩出一張舊式紙。他認出收票欄那類字與放送部原稿同源；她承認印過一張第三排靠窗的暫留位。筆盒下的手交，射時她兩手接住，無聲。"
       },
       {
         "chapter": 12,
-        "summary": "保健室量測，実咲要他站門口擋視線；她出來時裙腰被門把勾破，指尖擦到那處；登記表皮膚敏感度一欄空白。"
+        "summary": "機器表與紙表差八秒，站長請人逐站核對：坐車最久的人變成被坐的人，碼錶進她的手心。終點候車室門口只進到那一圈，停在發車廣播裡；她先停，又自己抬膝又動。"
       },
       {
         "chapter": 13,
-        "summary": "洗髮椅上乳頭擦過手背；吹風機的線絆住她的手腕，她在店裡替他做完。"
+        "summary": "末日。收票欄的名字是她替母親填的，第三排靠窗留給沒到過終點的母親；母親從車窗看到海。她下車又上車：線結了，我來轉身。校報只登一行：末日，準時。"
       }
     ]
   },
@@ -58,43 +57,43 @@
     {
       "id": "111526bb4fc393fa",
       "kind": "tracking-character",
-      "md5": "bfc77c09a23008f58928b9049d7ab5bb",
+      "md5": "b0d8df1e231ac7132f1a2a1874b89ed4",
       "path": "characters/111526bb4fc393fa.json"
     },
     {
       "id": "117e77c79cfce958",
       "kind": "tracking-character",
-      "md5": "bd71cbcd54fec3f9d83cfd1a5c4f75fe",
+      "md5": "5e25f8abf602422e168d46e326bb162a",
       "path": "characters/117e77c79cfce958.json"
     },
     {
       "id": "25a02572d2f8f224",
       "kind": "tracking-character",
-      "md5": "41ea1b85693e6a795657ce05bc3477f3",
+      "md5": "8b1b3e5913628ca779d26fe7b636ac2d",
       "path": "characters/25a02572d2f8f224.json"
     },
     {
       "id": "4a230e02c58f020c",
       "kind": "tracking-character",
-      "md5": "04582be5de2059db0fc4ab7691de9bcf",
+      "md5": "4d4e5ee90dfec495eb0c595bc6361f29",
       "path": "characters/4a230e02c58f020c.json"
     },
     {
       "id": "61c21acd7dd22d3d",
       "kind": "tracking-character",
-      "md5": "5c5cdd824b8a34af3bbbbb94fbb21381",
+      "md5": "86c49a7fca16a658c28187a63c4acd9b",
       "path": "characters/61c21acd7dd22d3d.json"
     },
     {
       "id": "d14a0345d6a41c15",
       "kind": "tracking-character",
-      "md5": "3453d42a19ea0963d8b81e44ad4de779",
+      "md5": "da3a4c2cfefb6dc03bded5a61be96fd5",
       "path": "characters/d14a0345d6a41c15.json"
     },
     {
       "id": "dc1e490473e4b6e5",
       "kind": "tracking-character",
-      "md5": "ae0c117fd5408f13c7577a4c5ad7089a",
+      "md5": "23575e5b83a7817246a3136a285eb7a9",
       "path": "characters/dc1e490473e4b6e5.json"
     },
     {
@@ -112,7 +111,7 @@
     {
       "id": "3b1d8d1eaf5cbfc7",
       "kind": "tracking-promise",
-      "md5": "09b3d31dbfb86a78925385fd7624f9fa",
+      "md5": "d523f9908f498eb93227ea24a2ea37ee",
       "path": "foreshadow/3b1d8d1eaf5cbfc7.json"
     },
     {
@@ -154,7 +153,7 @@
     {
       "id": "a0664e3d289fdaea",
       "kind": "tracking-promise",
-      "md5": "3619e3fded4b1b3ffadf2c996951300f",
+      "md5": "b0e217c248229a2fdf5bea08a3cfd79c",
       "path": "foreshadow/a0664e3d289fdaea.json"
     },
     {
@@ -226,7 +225,7 @@
     {
       "id": "466d828810a96efa",
       "kind": "tracking-event",
-      "md5": "ae4f24d3dd5026d2bb51fd1301f7a7b9",
+      "md5": "0f92d6995f243ac45feed208f5209090",
       "path": "timeline/466d828810a96efa.json"
     },
     {
@@ -238,7 +237,7 @@
     {
       "id": "53ab415e5c0317e3",
       "kind": "tracking-event",
-      "md5": "0c181a711ac16d24fc337d342d0983ab",
+      "md5": "60c0662fcdad767d2b89de00ea2ee1b4",
       "path": "timeline/53ab415e5c0317e3.json"
     },
     {
@@ -292,12 +291,16 @@
     {
       "id": "f7236b95bab1c042",
       "kind": "tracking-event",
-      "md5": "d7b2c249af2e9444da975bf4613c8461",
+      "md5": "e5923c2727fa95e80764e30d11537a63",
       "path": "timeline/f7236b95bab1c042.json"
     }
   ],
   "schema_version": 4,
-  "state_revision": 32,
+  "state_revision": 37,
+  "trigger_position": {
+    "chapter": 0,
+    "ordinal": 0
+  },
   "wordcount_records": {
     "1": {
       "actual": 3474,
@@ -364,44 +367,44 @@
       "target": 3000
     },
     "9": {
-      "actual": 852,
-      "body_md5": "69d202593e2f9fcbc816d988c0ac3e31",
+      "actual": 399,
+      "body_md5": "0ad5c1260013f5c058da19212dfe667a",
       "metric": "visible_chars_v1",
       "resolution": "accepted_current_length",
       "status": "under",
-      "target": 3000
+      "target": 2400
     },
     "10": {
-      "actual": 815,
-      "body_md5": "64fe4f187d4fe35c9d88590d7c5dac0e",
+      "actual": 416,
+      "body_md5": "12ca350d74dfb81f07d3cdd4b2f3a77b",
       "metric": "visible_chars_v1",
       "resolution": "accepted_current_length",
       "status": "under",
-      "target": 3000
+      "target": 2400
     },
     "11": {
-      "actual": 807,
-      "body_md5": "383579f78700596e3411e472f53d7633",
+      "actual": 440,
+      "body_md5": "d99023891f948b8af6da9b840e9e71de",
       "metric": "visible_chars_v1",
       "resolution": "accepted_current_length",
       "status": "under",
-      "target": 3000
+      "target": 2400
     },
     "12": {
-      "actual": 790,
-      "body_md5": "5a454c878f47662bccb0cc1a9d491ba1",
+      "actual": 421,
+      "body_md5": "a19902a8d5c3e53b238a6bbd10710cfe",
       "metric": "visible_chars_v1",
       "resolution": "accepted_current_length",
       "status": "under",
-      "target": 3000
+      "target": 2400
     },
     "13": {
-      "actual": 893,
-      "body_md5": "08b11f66e4d2b0af80da6a8243c6bfac",
+      "actual": 471,
+      "body_md5": "488bb6c5f5c4192637b5e2d81aff715b",
       "metric": "visible_chars_v1",
       "resolution": "accepted_current_length",
       "status": "under",
-      "target": 3000
+      "target": 2400
     }
   }
 }

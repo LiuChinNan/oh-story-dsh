@@ -37,15 +37,15 @@
     "recent_chapters": [
       {
         "chapter": 11,
-        "summary": "借閱簿第二行出現，筆跡不同；站前買印台與收回章，店後倉區他的口到她的乳，她按他的頭；她說收回章要新的、蓋的人要在場。"
+        "summary": "第二行出現，同欄不同筆跡；買新印台與收回章，舊章銷角；店後倉區他的口含她的乳、吸吮，她按他的頭；她說收回章要新的、蓋的人要在場。"
       },
       {
         "chapter": 12,
-        "summary": "以梯距、書背高與人的身高量出：借的人不必爬梯、是左手；掌紋合她自己的手；書架窄巷裡插入，他射在借閱簿背面，墨漬不描。"
+        "summary": "以梯距、書背高與淺倉身高量出：少的是最下格複本，取書不必過肩、是左手；掌紋與她自己的手分毫不差；書架窄巷插入由她控制幅度，他射在借閱簿背面，墨漬不描留著。"
       },
       {
         "chapter": 13,
-        "summary": "洗髮椅前她承認兩行都是她寫、借名申請的是自己的保健記錄；收回章她自己落下、日期填今天；借名的理由留著未說。"
+        "summary": "舊書館洗手間洗髮椅前，她承認兩行都是她寫、借名申請的是她自己的保健記錄；收回章由她自己掌心壓墨三下落下，日期今天；班導以本人名義重開申請；借名的理由保留未說。"
       }
     ]
   },
@@ -55,43 +55,43 @@
     {
       "id": "111526bb4fc393fa",
       "kind": "tracking-character",
-      "md5": "66e228c5dbe06ebbaddde4f4a18e7cd2",
+      "md5": "5a5593eec4b2619265141072a3e1ffdf",
       "path": "characters/111526bb4fc393fa.json"
     },
     {
       "id": "117e77c79cfce958",
       "kind": "tracking-character",
-      "md5": "bd71cbcd54fec3f9d83cfd1a5c4f75fe",
+      "md5": "5e25f8abf602422e168d46e326bb162a",
       "path": "characters/117e77c79cfce958.json"
     },
     {
       "id": "25a02572d2f8f224",
       "kind": "tracking-character",
-      "md5": "41ea1b85693e6a795657ce05bc3477f3",
+      "md5": "8b1b3e5913628ca779d26fe7b636ac2d",
       "path": "characters/25a02572d2f8f224.json"
     },
     {
       "id": "4a230e02c58f020c",
       "kind": "tracking-character",
-      "md5": "46f5a029c46592497cca89db4b2573b9",
+      "md5": "d54fb48cb2a751bdfcee99549c7307cb",
       "path": "characters/4a230e02c58f020c.json"
     },
     {
       "id": "61c21acd7dd22d3d",
       "kind": "tracking-character",
-      "md5": "d8068496f0008858d48d86f0efb87308",
+      "md5": "da53af2e6dda25f228c940d9b87ccb1e",
       "path": "characters/61c21acd7dd22d3d.json"
     },
     {
       "id": "d14a0345d6a41c15",
       "kind": "tracking-character",
-      "md5": "df7ca087f9f273eef30885c54a89540c",
+      "md5": "49cb447d3a9c8fb15886ad78c6d76c3b",
       "path": "characters/d14a0345d6a41c15.json"
     },
     {
       "id": "dc1e490473e4b6e5",
       "kind": "tracking-character",
-      "md5": "ae0c117fd5408f13c7577a4c5ad7089a",
+      "md5": "23575e5b83a7817246a3136a285eb7a9",
       "path": "characters/dc1e490473e4b6e5.json"
     },
     {
@@ -294,7 +294,7 @@
     }
   ],
   "schema_version": 4,
-  "state_revision": 32,
+  "state_revision": 37,
   "wordcount_records": {
     "1": {
       "actual": 3474,

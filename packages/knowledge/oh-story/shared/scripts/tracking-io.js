@@ -38,6 +38,8 @@ function cleanText(value, label, { allowEmpty = false, maxBytes = 768, hardMaxBy
     requireCondition(byteSize(cleaned) <= hardMaxBytes, `${label} exceeds hard cap of ${hardMaxBytes} bytes`);
   }
   if (maxBytes !== null && byteSize(cleaned) > maxBytes) {
+    // tracking-model requires this module, so the warning channel is loaded lazily.
+    const { addSoftWarning, lengthHint } = require('./tracking-model.js');
     addSoftWarning(lengthHint(label, cleaned, maxBytes));
   }
   return cleaned;

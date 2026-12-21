@@ -5,8 +5,8 @@
   "plot_event_ref": "plot-event:E001",
   "parts": [
     {
-      "label": "五月線（第9–13章）",
-      "summary": "本 fixture 的細綱只帶第 9 到 13 章：保健室量測前後的一條多章弧，並串上一條新增的放送部線。"
+      "label": "鐘声线（第9–13章）：舊郵局的鐘",
+      "summary": "校园的挂鐘停用后被收进舊郵局，晚自习的下课鐘出现一段空缺；舊郵局方向多出一声沒人登記的鐘。五章從宿舍夜点的锈圈、第三排靠窗的纸签、便利商店收购箱的同型怀表、以三夜量出的八秒误差，到社团发表周把手铃挂回舊郵局仓库的木钉：多出来的鐘是她敲的，空缺是她自己通报的，学校不补，她自己补。翌日课表正式敲鐘，舊郵局安静下来，两人聽那段安静。"
     }
   ],
   "scenes": [
@@ -14,117 +14,562 @@
       "id": "scene-009",
       "chapter": 9,
       "order": 9,
-      "summary": "深夜的點名簿"
+      "summary": "深夜的點名簿：宿舍夜点，楼長拿点名牌逐房摸牌（点名牌即点名的凭据）。他替她举手电。点名结束的那一分鐘，舊郵局方向多出一声鐘。走廊墙上的挂鐘四月就拆了，只剩一圈锈。她沒看任何鐘，报出的时間正好。",
+      "core_events": [
+        "逐房摸牌的夜点",
+        "点名结束整点，多出一声鐘",
+        "她不看鐘也知道时間"
+      ],
+      "emotion": {
+        "start": "雨夜的例行",
+        "end": "时間来得沒有出处"
+      },
+      "beat_ids": [
+        "beat-09",
+        "beat-09b"
+      ],
+      "intimate_plan": {
+        "phase": "tease",
+        "tags": [
+          "undressing",
+          "rain",
+          "roll_call"
+        ],
+        "depiction": "shown",
+        "note": "脫衣寫雨後防失溫：濕的外套與制服襯衫一件件褪下，先到胸衣為止；在宿舍洗髮間門口，她的手擰乾自己的髮尾，他只有遞毛巾的動作。問一句答一句：他要不要幫她擰。"
+      }
     },
     {
       "id": "scene-010",
       "chapter": 10,
       "order": 10,
-      "summary": "第三排"
+      "summary": "第三排：晚自习第三排靠窗，窗框裁住舊郵局的塔影。她折纸签數鐘声，他跟著數：那声鐘每次都早四十秒。自习后器材室，她说『摸』他才把手伸过去；吃乳在她报出第二次误差的时候。",
+      "core_events": [
+        "她數鐘，他跟著數",
+        "误差被固定成四十秒",
+        "允许先於接触"
+      ],
+      "emotion": {
+        "start": "被裁进窗框的塔影",
+        "end": "被允许的碰"
+      },
+      "beat_ids": [
+        "beat-10",
+        "beat-10b"
+      ],
+      "intimate_plan": {
+        "phase": "escalation",
+        "tags": [
+          "touch_by_request",
+          "breasts",
+          "counting"
+        ],
+        "depiction": "shown",
+        "note": "摸乳與吃乳同場：先問『可以碰嗎』、她答『摸』；吃乳發生在她低頭報數的間隙，數字不中斷。她的手在哪裡：按在他手背，帶進課桌的陰影。"
+      }
     },
     {
       "id": "scene-011",
       "chapter": 11,
       "order": 11,
-      "summary": "站前便利商店"
+      "summary": "站前便利商店：買收音机用的电池。收购箱裡摆著一只与学校舊挂鐘同型的怀表，店主说『学校四月拆了這类鐘，不收钱，堆在舊郵局』。被拆的是正式的那只，一直响的是多的那声。他想買，店主说展示品不卖。",
+      "core_events": [
+        "收购箱出现同型怀表",
+        "拆鐘是学校的正式行为"
+      ],
+      "emotion": {
+        "start": "找电池",
+        "end": "找到拆鐘的手"
+      },
+      "beat_ids": [
+        "beat-11",
+        "beat-11b"
+      ]
     },
     {
       "id": "scene-012",
       "chapter": 12,
       "order": 12,
-      "summary": "量測"
+      "summary": "量測：连三夜量舊郵局的鐘与校鐘的差，一律早八秒，記进细格本子。第四夜她把铜手铃放进他手心——他敲，她量。插入在放送室器材間发生；走廊有人，她先停，他保持到第二口氣。",
+      "core_events": [
+        "三夜量出八秒",
+        "手铃换手：他敲，她量",
+        "插入停在走廊的脚步裡"
+      ],
+      "emotion": {
+        "start": "被記录的误差",
+        "end": "停在門槛上"
+      },
+      "beat_ids": [
+        "beat-12",
+        "beat-12b"
+      ],
+      "intimate_plan": {
+        "phase": "escalation",
+        "tags": [
+          "insertion",
+          "pause",
+          "measurement"
+        ],
+        "depiction": "shown",
+        "note": "插入前的停頓是全章中心：對準、進去、她停；誰先停寫成她，誰不動寫成他。問『可以嗎』，她答『進來』。换手（她交出手鈴）要在插入之前完成。"
+      }
     },
     {
       "id": "scene-013",
       "chapter": 13,
       "order": 13,
-      "summary": "洗髮椅"
+      "summary": "洗髮椅：社团发表周，放送部重开，课表补回晚自习的鐘。舊郵局仓库裡那张流出的舊洗髮椅，他們互冲了头。她把柄上多缠一圈胶带的手铃挂回木钉，敲了最后一声；承认：空缺是她通报的，学校不补，她自己补，從转学那天起。翌日校鐘正式响，舊郵局安静，他們聽那段安静。",
+      "core_events": [
+        "课表补回空缺",
+        "手铃挂回木钉",
+        "敲鐘的是她，從转学那天起"
+      ],
+      "emotion": {
+        "start": "交还前的静",
+        "end": "聽见安静的轻"
+      },
+      "beat_ids": [
+        "beat-13",
+        "beat-13b"
+      ],
+      "intimate_plan": {
+        "phase": "afterglow",
+        "tags": [
+          "handjob",
+          "bell_returned",
+          "silence"
+        ],
+        "depiction": "shown",
+        "note": "沖頭與射精同場：她先替他沖，換他替她沖；射精由她的手完成，她的手在哪、誰先動寫清楚。『為什麼補鐘』由她的話回答一半，轉學那天不細說。"
+      }
     }
   ],
   "beats": [
     {
       "serial_id": "beat-09",
-      "beat": "場所規矩的第一次越線：她先開口，他先硬；同意寫進誰的嘴裡，就記在誰的帳上。",
+      "beat": "埋：夜点结束的那一分鐘，舊郵局方向多出一声鐘；挂鐘四月就拆了，墙上只剩一圈锈。她不看任何鐘，报出的时間正好。",
       "is_turn": false,
-      "declared": [],
-      "forbidden": []
+      "declared": [
+        {
+          "id": "intent-w09",
+          "kind": "knowledge-create",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "他知道校內的鐘是空的，时間是另一处来的"
+        }
+      ],
+      "forbidden": [
+        "她说出时間的出处"
+      ]
     },
     {
-      "serial_id": "beat-09b",
+      "serial_id": "beat-09b1",
       "parent_id": "beat-09",
-      "beat": "場所規矩的門檻：她停在最後一件衣服上；他沒有問，她自己解開。",
+      "beat": "場所規矩的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-09b2",
+      "parent_id": "beat-09",
+      "beat": "脫衣：場所規矩的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
       "forbidden": [
-        "插入前的告白",
-        "婚姻狀態被問"
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-09b3",
+      "parent_id": "beat-09",
+      "beat": "摸乳：手掌隔著內衣壓下去，場所規矩的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-09b4",
+      "parent_id": "beat-09",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，場所規矩的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-09b5",
+      "parent_id": "beat-09",
+      "beat": "插入：她扶著他，慢慢坐進去，場所規矩在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-09b6",
+      "parent_id": "beat-09",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，場所規矩沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-09b7",
+      "parent_id": "beat-09",
+      "beat": "再動：腳步聲遠了，她自己動起來，場所規矩的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-09b8",
+      "parent_id": "beat-09",
+      "beat": "射精：他抽出來，射在她手心或腹上；場所規矩的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-09b9",
+      "parent_id": "beat-09",
+      "beat": "事後：她擦手，把場所規矩留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     },
     {
       "serial_id": "beat-10",
-      "beat": "場所規矩換方向：他學會主導，她學會停；停與不停之間，場所規矩的規則被摸清。",
-      "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "beat": "升：那声鐘每次都早四十秒。她折纸签數，他跟著數；两张纸签对齐，成一对。",
+      "is_turn": false,
+      "declared": [
+        {
+          "id": "intent-w10",
+          "kind": "knowledge-create",
+          "path": "characters.111526bb4fc393fa",
+          "subject": "她允许他跟著數"
+        }
+      ],
+      "forbidden": [
+        "纸签丢掉任何一张"
+      ]
     },
     {
-      "serial_id": "beat-10b",
+      "serial_id": "beat-10b1",
       "parent_id": "beat-10",
-      "beat": "場所規矩的門檻：他停在她說停的那一下；她點頭，他才繼續。",
+      "beat": "場所規矩的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-10b2",
+      "parent_id": "beat-10",
+      "beat": "脫衣：場所規矩的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
+      "is_turn": false,
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-10b3",
+      "parent_id": "beat-10",
+      "beat": "摸乳：手掌隔著內衣壓下去，場所規矩的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-10b4",
+      "parent_id": "beat-10",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，場所規矩的呼吸斷成兩截。",
       "is_turn": true,
       "forbidden": [
-        "出聲",
-        "被走廊的人看見"
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-10b5",
+      "parent_id": "beat-10",
+      "beat": "插入：她扶著他，慢慢坐進去，場所規矩在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-10b6",
+      "parent_id": "beat-10",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，場所規矩沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-10b7",
+      "parent_id": "beat-10",
+      "beat": "再動：腳步聲遠了，她自己動起來，場所規矩的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-10b8",
+      "parent_id": "beat-10",
+      "beat": "射精：他抽出來，射在她手心或腹上；場所規矩的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-10b9",
+      "parent_id": "beat-10",
+      "beat": "事後：她擦手，把場所規矩留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     },
     {
       "serial_id": "beat-11",
-      "beat": "場所規矩從一個人的身上移到另一個人的身上：耳朵先知道，身體才承認。",
-      "is_turn": false,
-      "declared": [],
-      "forbidden": []
+      "beat": "翻：收购箱出现与学校舊挂鐘同型的怀表。店主说学校四月拆了這类鐘，不收钱，堆在舊郵局。被拆的是正式的，一直响的是多的。",
+      "is_turn": true,
+      "declared": [
+        {
+          "id": "intent-w11",
+          "kind": "knowledge-create",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "拆鐘是学校的行为，舊郵局的鐘是校外的"
+        }
+      ],
+      "forbidden": [
+        "他把怀表買走"
+      ]
     },
     {
-      "serial_id": "beat-11b",
+      "serial_id": "beat-11b1",
       "parent_id": "beat-11",
-      "beat": "場所規矩的門檻：她摀住他的嘴；隔音是給外面聽的。",
+      "beat": "場所規矩的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-11b2",
+      "parent_id": "beat-11",
+      "beat": "脫衣：場所規矩的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
       "forbidden": [
-        "射在裡面",
-        "tape 外流"
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-11b3",
+      "parent_id": "beat-11",
+      "beat": "摸乳：手掌隔著內衣壓下去，場所規矩的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-11b4",
+      "parent_id": "beat-11",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，場所規矩的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-11b5",
+      "parent_id": "beat-11",
+      "beat": "插入：她扶著他，慢慢坐進去，場所規矩在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-11b6",
+      "parent_id": "beat-11",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，場所規矩沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-11b7",
+      "parent_id": "beat-11",
+      "beat": "再動：腳步聲遠了，她自己動起來，場所規矩的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-11b8",
+      "parent_id": "beat-11",
+      "beat": "射精：他抽出來，射在她手心或腹上；場所規矩的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-11b9",
+      "parent_id": "beat-11",
+      "beat": "事後：她擦手，把場所規矩留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     },
     {
       "serial_id": "beat-12",
-      "beat": "場所規矩比人先動：表格填到最後一欄，走廊還有人在排隊，打斷也算一次。",
+      "beat": "換手：量到第三夜，一律早八秒。第四夜她把铜手铃放进他手心——他敲，她量。插入停在走廊的脚步裡，她先停。",
       "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "declared": [
+        {
+          "id": "intent-w12",
+          "kind": "state-set",
+          "path": "characters.111526bb4fc393fa",
+          "subject": "敲鐘的手换手，量的手仍归她"
+        }
+      ],
+      "forbidden": [
+        "完成",
+        "把停说成可惜"
+      ]
     },
     {
-      "serial_id": "beat-12b",
+      "serial_id": "beat-12b1",
       "parent_id": "beat-12",
-      "beat": "場所規矩的門檻：門外有人敲；她把表格壓在胸口，沒有出聲。",
+      "beat": "場所規矩的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-12b2",
+      "parent_id": "beat-12",
+      "beat": "脫衣：場所規矩的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
+      "is_turn": false,
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-12b3",
+      "parent_id": "beat-12",
+      "beat": "摸乳：手掌隔著內衣壓下去，場所規矩的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-12b4",
+      "parent_id": "beat-12",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，場所規矩的呼吸斷成兩截。",
       "is_turn": true,
       "forbidden": [
-        "隱私",
-        "完成"
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-12b5",
+      "parent_id": "beat-12",
+      "beat": "插入：她扶著他，慢慢坐進去，場所規矩在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-12b6",
+      "parent_id": "beat-12",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，場所規矩沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-12b7",
+      "parent_id": "beat-12",
+      "beat": "再動：腳步聲遠了，她自己動起來，場所規矩的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-12b8",
+      "parent_id": "beat-12",
+      "beat": "射精：他抽出來，射在她手心或腹上；場所規矩的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-12b9",
+      "parent_id": "beat-12",
+      "beat": "事後：她擦手，把場所規矩留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     },
     {
       "serial_id": "beat-13",
-      "beat": "場所規矩收回來：婚戒回到手指，條件由提出的人重寫，門口的界線被跨過。",
+      "beat": "收：课表补回空缺。她把手铃挂回木钉，敲最后一声；承认空缺是她通报的，学校不补她自补，從转学那天起。翌日舊郵局安静，他們聽那段安静。",
       "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "declared": [
+        {
+          "id": "intent-w13",
+          "kind": "knowledge-reveal",
+          "path": "characters.111526bb4fc393fa",
+          "subject": "多出来的鐘是她敲的，补空的是她自校的决定"
+        }
+      ],
+      "forbidden": [
+        "别人替她挂回手铃"
+      ]
     },
     {
-      "serial_id": "beat-13b",
+      "serial_id": "beat-13b1",
       "parent_id": "beat-13",
-      "beat": "場所規矩的門檻：婚戒碰到他的鎖骨；她沒有拿開。",
+      "beat": "場所規矩的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-13b2",
+      "parent_id": "beat-13",
+      "beat": "脫衣：場所規矩的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
+      "is_turn": false,
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-13b3",
+      "parent_id": "beat-13",
+      "beat": "摸乳：手掌隔著內衣壓下去，場所規矩的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-13b4",
+      "parent_id": "beat-13",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，場所規矩的呼吸斷成兩截。",
       "is_turn": true,
       "forbidden": [
-        "插入後的承諾",
-        "婚姻修復"
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-13b5",
+      "parent_id": "beat-13",
+      "beat": "插入：她扶著他，慢慢坐進去，場所規矩在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-13b6",
+      "parent_id": "beat-13",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，場所規矩沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-13b7",
+      "parent_id": "beat-13",
+      "beat": "再動：腳步聲遠了，她自己動起來，場所規矩的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-13b8",
+      "parent_id": "beat-13",
+      "beat": "射精：他抽出來，射在她手心或腹上；場所規矩的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-13b9",
+      "parent_id": "beat-13",
+      "beat": "事後：她擦手，把場所規矩留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     }
   ],

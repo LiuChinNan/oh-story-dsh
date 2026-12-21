@@ -7,19 +7,18 @@
   "sections": {
     "at": {
       "chapter": 13,
-      "story_time": "二〇二九年五月下旬夜"
+      "story_time": "二〇二九年五月下旬演說前夜至翌日"
     },
     "participants": [
       "character:淺倉悠真",
       "character:霧崎千夏",
-      "character:白山実咲",
-      "character:筑波班導"
+      "character:江戸冴子"
     ],
-    "fact": "神秘歌曲其實是保健室登記表的朗讀練習帶；実咲發現它被播過，要求放送部收回並補一句說明",
+    "fact": "會長在鏡前承認推薦書是她親筆，並亲手把名冊改為「本人辞退」先行署名",
     "reader": {
       "reveal_status": "revealed",
       "reveal_chapter": 13,
-      "belief": "讀者從第11章就知道歌曲來源，第13章角色才追平"
+      "belief": "讀者確認推薦與辞退是同一隻手，且不知道她為什麼要推薦"
     },
     "updated_at": {
       "chapter": 13

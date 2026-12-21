@@ -7,17 +7,17 @@
   "sections": {
     "at": {
       "chapter": 11,
-      "story_time": "二〇二九年五月中旬放學後"
+      "story_time": "二〇二九年五月中旬午後"
     },
     "participants": [
       "character:淺倉悠真",
       "character:霧崎千夏"
     ],
-    "fact": "放送室門沒鎖，她正在試那首歌的 demo tape；他從站前回來，在走廊聽完一整段",
+    "fact": "便利商店店員以手勢證實：某個雨前的深夜有人從教員室出來，手裡是一疊卡",
     "reader": {
       "reveal_status": "hidden",
       "reveal_chapter": null,
-      "belief": "讀者從第11章知道歌的內容是一段被朗讀的表格"
+      "belief": "讀者知道卡曾被人在夜裡移動，且移動者的手勢高度與會長拿文件的手勢一致"
     },
     "updated_at": {
       "chapter": 11

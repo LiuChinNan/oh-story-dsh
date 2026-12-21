@@ -5,8 +5,8 @@
   "plot_event_ref": "plot-event:E001",
   "parts": [
     {
-      "label": "五月線（第9–13章）",
-      "summary": "本 fixture 的細綱只帶第 9 到 13 章：保健室量測前後的一條多章弧，並串上一條新增的放送部線。"
+      "label": "訂票線（第9–13章）：舊線末班的一張訂席票",
+      "summary": "舊私鐵六月停駛。舊票窗的訂席夾裡多出一張機器已不印的舊式訂席票，收票欄已填好名字與末班日的日期。五章從關帳點名的那格、夜間班車第三排的裂縫座位、站前便利商店還出得出那種紙的補機、末班時刻八秒的核對，到終點候車室那張隨理髮店結業流出的舊洗髮椅：做票填名的是霧崎，那張第三排靠窗留給在站務室做了二十年、沒到過終點的母親。線結業，她下車又上車，說我來轉身；為什麼一直瞞著，保留。"
     }
   ],
   "scenes": [
@@ -14,165 +14,232 @@
       "id": "scene-009",
       "chapter": 9,
       "order": 9,
-      "summary": "深夜的點名簿"
+      "summary": "深夜的點名簿：舊票窗關帳前逐張點訂席票（號對夾、夾對名）。訂席夾最後一格有一張舊式訂席票，收票欄已填名、日期是後天。她外套被回收襯紙蹭髒，回身褪到胸衣換掛。他問誰寫的，她收票不答。",
+      "core_events": [
+        "訂席票逐張點名的關帳",
+        "舊式訂席票已被人自己做好、收票欄已填名",
+        "襯紙與票同型"
+      ],
+      "emotion": {
+        "start": "末班前的例行",
+        "end": "有人自己做了那張票"
+      },
+      "beat_ids": ["beat-09", "beat-09b"],
+      "intimate_plan": {
+        "phase": "tease",
+        "tags": ["undressing", "roll_call", "ticket"],
+        "depiction": "shown",
+        "note": "脫衣寫蹭髒後的替換：外套與襯衫一齊褪到胸衣為止。同意是一句問一句答：他要不要轉過去。"
+      }
     },
     {
       "id": "scene-010",
       "chapter": 10,
       "order": 10,
-      "summary": "第三排"
+      "summary": "第三排：夜間班車途中停車，舊車廂最後一排叫第三排，離門最近、離海最近。她說應徵舊票窗是為了末日坐到終點看海。摸乳、吃乳以一句問一句答成立；他先退開，她把他拉回去。",
+      "core_events": [
+        "第三排名字的由來與裂縫座位",
+        "摸乳與吃乳落地",
+        "他先停、她又動"
+      ],
+      "emotion": {
+        "start": "末班的舊例",
+        "end": "兩人在停著的車裡靠近"
+      },
+      "beat_ids": ["beat-10", "beat-10b"],
+      "intimate_plan": {
+        "phase": "edge",
+        "tags": ["touch", "suck", "bus"],
+        "depiction": "shown",
+        "note": "摸乳：手掌覆上、乳肉從指縫溢出、乳尖變硬；吃乳：低頭含住、她挺了一下。誰先停：他先退開；誰又動：她把他拉回來。"
+      }
     },
     {
       "id": "scene-011",
       "chapter": 11,
       "order": 11,
-      "summary": "站前便利商店"
+      "summary": "站前便利商店：店裡的票補機還出得了舊式紙，剩下的剛好一張。他認出收票欄那類字與放送部原稿同源；她承認自己印過一張第三排靠窗的暫留位。筆盒下的手交，射時她兩手接住。",
+      "core_events": [
+        "舊式單據出自店裡的補機",
+        "做票的人是她",
+        "兩張紙都壓回筆盒歸她"
+      ],
+      "emotion": {
+        "start": "核對紙的來源",
+        "end": "做票的人就在眼前"
+      },
+      "beat_ids": ["beat-11", "beat-11b"],
+      "intimate_plan": {
+        "phase": "release",
+        "tags": ["handjob", "climax", "counter"],
+        "depiction": "shown",
+        "note": "筆盒下的手交到射：指節撞手背、節奏像她寫字、她兩手接住、無聲。他先停搖頭，她點頭重新動。"
+      }
     },
     {
       "id": "scene-012",
       "chapter": 12,
       "order": 12,
-      "summary": "量測"
+      "summary": "量測：機器末班表與紙表差八秒，站長請人逐站核對。坐車報數的是他，拿碼錶的是她——換手。終點月台，門口進去只到那一圈，停在發車廣播裡；她先停，又自己把膝抬起來。",
+      "core_events": [
+        "八秒的差被逐站核出",
+        "碼錶進她的手心",
+        "門口停在發車廣播裡"
+      ],
+      "emotion": {
+        "start": "照表的例行",
+        "end": "表寫的是人留下的數"
+      },
+      "beat_ids": ["beat-12", "beat-12b"],
+      "intimate_plan": {
+        "phase": "edge",
+        "tags": ["at_door", "platform", "stopwatch"],
+        "depiction": "shown",
+        "note": "門口：解別針、撥開下擺，進去只到那一圈，不能再深。她按住他的肩先停、說等一下；她自己抬膝又動。"
+      }
     },
     {
       "id": "scene-013",
       "chapter": 13,
       "order": 13,
-      "summary": "洗髮椅"
+      "summary": "洗髮椅：末班日，舊洗髮椅在終點候車室。收票欄的名字是她替母親寫的，第三排靠窗留給沒到過終點的母親。她下車又上車：我來轉身。校報只登一行：末日，準時。",
+      "core_events": [
+        "填名的是她、座位留給母親",
+        "母親從車窗看到海",
+        "她轉身，瞞的原因保留"
+      ],
+      "emotion": {
+        "start": "結業的靜",
+        "end": "她來轉身"
+      },
+      "beat_ids": ["beat-13", "beat-13b"],
+      "intimate_plan": {
+        "phase": "quiet",
+        "tags": ["headrest", "aftercare", "hand"],
+        "depiction": "shown",
+        "note": "洗髮椅頭枕上兩只手疊著，不新起親密；事後照護由站長把舊零件逐項交到手上完成。"
+      }
     }
   ],
   "beats": [
     {
       "serial_id": "beat-09",
-      "beat": "弧線的第一次越線：她先開口，他先硬；同意寫進誰的嘴裡，就記在誰的帳上。",
+      "beat": "埋：舊票窗關帳點名，訂席夾最後一格多出一張機器已不印的舊式訂席票，收票欄已填名。天橋下她褪到胸衣換掛髒外套，同意寫在『不用轉』那一句。",
       "is_turn": false,
-      "declared": [],
-      "forbidden": []
+      "declared": [
+        {
+          "id": "intent-a09",
+          "kind": "knowledge-create",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "他知道那張票不是站房做的，收票欄已有名"
+        }
+      ],
+      "forbidden": ["她說出填名的人是誰"]
     },
     {
       "serial_id": "beat-09b",
       "parent_id": "beat-09",
-      "beat": "弧線的門檻：她停在最後一件衣服上；他沒有問，她自己解開。",
+      "beat": "門檻：他問『誰寫的』。她收票，不答。訂席夾鎖了一聲。",
       "is_turn": false,
-      "forbidden": [
-        "插入前的告白",
-        "婚姻狀態被問"
-      ]
+      "forbidden": ["她解釋為什麼不答"]
     },
     {
       "serial_id": "beat-10",
-      "beat": "弧線換方向：他學會主導，她學會停；停與不停之間，弧線的規則被摸清。",
-      "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "beat": "升：夜間班車的第三排，離海最近的裂縫座位。『可以碰嗎』『摸』一句問一句答；手掌覆乳、低頭吃乳都寫白描。",
+      "is_turn": false,
+      "declared": [
+        {
+          "id": "intent-a10",
+          "kind": "knowledge-create",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "他知道她應徵舊票窗是為了末日坐到終點"
+        }
+      ],
+      "forbidden": ["她說出車票留給誰"]
     },
     {
       "serial_id": "beat-10b",
       "parent_id": "beat-10",
-      "beat": "弧線的門檻：他停在她說停的那一下；她點頭，他才繼續。",
-      "is_turn": true,
-      "forbidden": [
-        "出聲",
-        "被走廊的人看見"
-      ]
+      "beat": "門檻：他先退開、把臉轉向走道；她把他拉回來的不是話，是手。",
+      "is_turn": false,
+      "forbidden": ["司機醒來", "被路上的人看見"]
     },
     {
       "serial_id": "beat-11",
-      "beat": "弧線從一個人的身上移到另一個人的身上：耳朵先知道，身體才承認。",
-      "is_turn": false,
-      "declared": [],
-      "forbidden": []
+      "beat": "翻：舊式單據出自便利商店的補機，收票欄那類字與放送部原稿同源——做票的是她。筆盒下的手交到射，她兩手接住，無聲。",
+      "is_turn": true,
+      "declared": [
+        {
+          "id": "intent-a11",
+          "kind": "knowledge-create",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "他知道做票填名的人就是霧崎"
+        }
+      ],
+      "forbidden": ["她說出那張留給誰"]
     },
     {
       "serial_id": "beat-11b",
       "parent_id": "beat-11",
-      "beat": "弧線的門檻：她摀住他的嘴；隔音是給外面聽的。",
+      "beat": "門檻：他在紙背寫『末日，終點月台等我』；她把紙壓進筆盒，不划掉，也不回話。",
       "is_turn": false,
-      "forbidden": [
-        "射在裡面",
-        "tape 外流"
-      ]
+      "forbidden": ["兩張紙被撕掉"]
     },
     {
       "serial_id": "beat-12",
-      "beat": "弧線比人先動：表格填到最後一欄，走廊還有人在排隊，打斷也算一次。",
+      "beat": "換手：坐車最久的人變成被坐的人，碼錶從他的手進她的手心；量的人與被量的人互換。",
       "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "forbidden": ["把八秒解釋成超自然"]
     },
     {
       "serial_id": "beat-12b",
       "parent_id": "beat-12",
-      "beat": "弧線的門檻：門外有人敲；她把表格壓在胸口，沒有出聲。",
-      "is_turn": true,
-      "forbidden": [
-        "隱私",
-        "完成"
-      ]
+      "beat": "門檻：終點月台，門口進去只到那一圈；她按在他肩上先停，說『等一下』，又自己把膝抬起來。",
+      "is_turn": false,
+      "forbidden": ["完成插入", "她說出車票留給誰"]
     },
     {
       "serial_id": "beat-13",
-      "beat": "弧線收回來：婚戒回到手指，條件由提出的人重寫，門口的界線被跨過。",
-      "is_turn": true,
-      "declared": [],
+      "beat": "收：做票、填名的都是她；第三排靠窗留給在站務室做了二十年、沒到過終點的母親。線結業，她下車又上車：我來轉身。",
+      "is_turn": false,
+      "declared": [
+        {
+          "id": "intent-a13",
+          "kind": "knowledge-reveal",
+          "path": "characters.111526bb4fc393fa",
+          "subject": "讀者知道那張票是她為母親做的"
+        }
+      ],
       "forbidden": []
     },
     {
       "serial_id": "beat-13b",
       "parent_id": "beat-13",
-      "beat": "弧線的門檻：婚戒碰到他的鎖骨；她沒有拿開。",
-      "is_turn": true,
-      "forbidden": [
-        "插入後的承諾",
-        "婚姻修復"
-      ]
+      "beat": "門檻：她母親在洗髮椅坐下、從車窗看到海；他沒有問她為什麼一直沒有說。",
+      "is_turn": false,
+      "forbidden": ["她說出為什麼瞞著"]
     }
   ],
   "timeline": [
     {
-      "span": {
-        "from": "2029",
-        "qualifier": "第9章"
-      },
-      "beat_ids": [
-        "beat-09"
-      ]
+      "span": { "from": "2029", "qualifier": "第9章" },
+      "beat_ids": ["beat-09"]
     },
     {
-      "span": {
-        "from": "2029",
-        "qualifier": "第10章"
-      },
-      "beat_ids": [
-        "beat-10"
-      ]
+      "span": { "from": "2029", "qualifier": "第10章" },
+      "beat_ids": ["beat-10"]
     },
     {
-      "span": {
-        "from": "2029",
-        "qualifier": "第11章"
-      },
-      "beat_ids": [
-        "beat-11"
-      ]
+      "span": { "from": "2029", "qualifier": "第11章" },
+      "beat_ids": ["beat-11"]
     },
     {
-      "span": {
-        "from": "2029",
-        "qualifier": "第12章"
-      },
-      "beat_ids": [
-        "beat-12"
-      ]
+      "span": { "from": "2029", "qualifier": "第12章" },
+      "beat_ids": ["beat-12"]
     },
     {
-      "span": {
-        "from": "2029",
-        "qualifier": "第13章"
-      },
-      "beat_ids": [
-        "beat-13"
-      ]
+      "span": { "from": "2029", "qualifier": "第13章" },
+      "beat_ids": ["beat-13"]
     }
   ],
   "chapter_budget": 13,

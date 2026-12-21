@@ -5,8 +5,8 @@
   "plot_event_ref": "plot-event:E001",
   "parts": [
     {
-      "label": "五月線（第9–13章）",
-      "summary": "本 fixture 的細綱只帶第 9 到 13 章：保健室量測前後的一條多章弧，並串上一條新增的放送部線。"
+      "label": "改卡線（第9–13章）：誰改的第七題",
+      "summary": "模擬考掃描表上，第七題的標記和他記憶裡的不一樣；那張卡曾在夜裡被人從教員室拿出去。五章從收卡的點名、重填的第三排座、賣答案卡的便利商店、以測試卡校掃描閾值，到浴場洗髮椅前的談話：讀者知道改卡的是會長、簽更正單的是班導；卡的主人到最後都不知道。更正單收了尾，署名一欄空著。"
     }
   ],
   "scenes": [
@@ -14,117 +14,559 @@
       "id": "scene-009",
       "chapter": 9,
       "order": 9,
-      "summary": "深夜的點名簿"
+      "summary": "深夜的點名簿：模擬考收卡，座次表逐座點名收答案卡。他的第七題在掃描表上被標成兩個記號——重疊的，像一次塗改後的補救。答案卡卻在第三排的桌箱裡，沒有交出去。",
+      "core_events": [
+        "收卡時的逐座點名",
+        "掃描表與卡對不上",
+        "卡在他的桌箱裡"
+      ],
+      "emotion": {
+        "start": "考試日的例行",
+        "end": "一行不對的數字"
+      },
+      "beat_ids": [
+        "beat-09",
+        "beat-09b"
+      ],
+      "intimate_plan": {
+        "phase": "tease",
+        "tags": [
+          "undressing",
+          "answer_sheet",
+          "equipment_room"
+        ],
+        "depiction": "shown",
+        "note": "脫衣寫換衣：器材室裡濕透的制服襯衫褪到胸衣，她替他把皺的袖口壓平；他問『可以看嗎』，她答『看』。"
+      }
     },
     {
       "id": "scene-010",
       "chapter": 10,
       "order": 10,
-      "summary": "第三排"
+      "summary": "第三排：重填座次——他在第三排把同一張卡重畫一次，第七題兩次的結果都不一樣。空教室裡摸乳與吃乳：她翻著掃描表，他的手在她襯衫裡。",
+      "core_events": [
+        "同一張卡重畫兩次結果不同",
+        "掃描表翻到第七題那行"
+      ],
+      "emotion": {
+        "start": "重填的秩序",
+        "end": "被允許的碰"
+      },
+      "beat_ids": [
+        "beat-10",
+        "beat-10b"
+      ],
+      "intimate_plan": {
+        "phase": "escalation",
+        "tags": [
+          "touch_by_request",
+          "breasts",
+          "recount"
+        ],
+        "depiction": "shown",
+        "note": "先問『可以碰嗎』、她答『摸』；吃乳在她數第七題記號的間隙。她的手按在他手背上。"
+      }
     },
     {
       "id": "scene-011",
       "chapter": 11,
       "order": 11,
-      "summary": "站前便利商店"
+      "summary": "站前便利商店：買答案卡與掃描鉛筆。無名店員說，有個深夜他看見有人從教員室出來，手裡拿的是一疊卡。誰，他比了個很高的手勢，沒有比臉。",
+      "core_events": [
+        "答案卡與鉛筆買齊",
+        "店員說有人夜裡拿卡出來"
+      ],
+      "emotion": {
+        "start": "備齊文具",
+        "end": "一個沒有臉的手勢"
+      },
+      "beat_ids": [
+        "beat-11",
+        "beat-11b"
+      ]
     },
     {
       "id": "scene-012",
       "chapter": 12,
       "order": 12,
-      "summary": "量測"
+      "summary": "量測：測試教室裡他們以測試卡校掃描器的閾值：同一題的兩版卡，機器都讀得出——差别在誰補的筆。插入在器材架後；教務來收機的腳步傳來，她先停，他保持到第二口氣。她承認那晚她看見有人進教員室，沒說是誰。",
+      "core_events": [
+        "閾值測試：兩版卡都能讀",
+        "她承認見過那個人"
+      ],
+      "emotion": {
+        "start": "機器的秩序",
+        "end": "停在門檻上"
+      },
+      "beat_ids": [
+        "beat-12",
+        "beat-12b"
+      ],
+      "intimate_plan": {
+        "phase": "escalation",
+        "tags": [
+          "insertion",
+          "pause",
+          "threshold"
+        ],
+        "depiction": "shown",
+        "note": "插入前的停頓是全章中心：對準、進去、她停；誰先停寫成她，誰不動寫成他。問『可以嗎』，她答『進來』。"
+      }
     },
     {
       "id": "scene-013",
       "chapter": 13,
       "order": 13,
-      "summary": "洗髮椅"
+      "summary": "洗髮椅：站前浴場，打烊前的洗髮椅。班導在這裡找他談：更正單她簽，『考試中發現、当场更正』，更正人欄空白。讀者看清：補卡的是會長的手，簽單的是班導的手，卡的主人到最後都不知道。她的手替他做完。",
+      "core_events": [
+        "更正單簽下，更正人欄空白",
+        "補卡的手被讀者看清",
+        "卡的主人不知道"
+      ],
+      "emotion": {
+        "start": "談前的靜",
+        "end": "空白欄的輕"
+      },
+      "beat_ids": [
+        "beat-13",
+        "beat-13b"
+      ],
+      "intimate_plan": {
+        "phase": "afterglow",
+        "tags": [
+          "handjob",
+          "bathhouse",
+          "unsigned_corrigendum"
+        ],
+        "depiction": "shown",
+        "note": "沖頭與射精同場：她先替他沖，換他替她沖；射精由她的手完成，誰先動寫清楚。『為什麼不署名』由班導的話回答一半。"
+      }
     }
   ],
   "beats": [
     {
       "serial_id": "beat-09",
-      "beat": "讀者已知的第一次越線：她先開口，他先硬；同意寫進誰的嘴裡，就記在誰的帳上。",
+      "beat": "埋：收卡的點名下，掃描表第七題出現重疊記號；他的卡沒交，在第三排桌箱裡。",
       "is_turn": false,
-      "declared": [],
-      "forbidden": []
+      "declared": [
+        {
+          "id": "intent-k09",
+          "kind": "knowledge-create",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "他知道表上那行不是他交的卡"
+        }
+      ],
+      "forbidden": [
+        "他把卡交出去"
+      ]
     },
     {
-      "serial_id": "beat-09b",
+      "serial_id": "beat-09b1",
       "parent_id": "beat-09",
-      "beat": "讀者已知的門檻：她停在最後一件衣服上；他沒有問，她自己解開。",
+      "beat": "讀者已知的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-09b2",
+      "parent_id": "beat-09",
+      "beat": "脫衣：讀者已知的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
       "forbidden": [
-        "插入前的告白",
-        "婚姻狀態被問"
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-09b3",
+      "parent_id": "beat-09",
+      "beat": "摸乳：手掌隔著內衣壓下去，讀者已知的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-09b4",
+      "parent_id": "beat-09",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，讀者已知的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-09b5",
+      "parent_id": "beat-09",
+      "beat": "插入：她扶著他，慢慢坐進去，讀者已知在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-09b6",
+      "parent_id": "beat-09",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，讀者已知沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-09b7",
+      "parent_id": "beat-09",
+      "beat": "再動：腳步聲遠了，她自己動起來，讀者已知的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-09b8",
+      "parent_id": "beat-09",
+      "beat": "射精：他抽出來，射在她手心或腹上；讀者已知的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-09b9",
+      "parent_id": "beat-09",
+      "beat": "事後：她擦手，把讀者已知留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     },
     {
       "serial_id": "beat-10",
-      "beat": "讀者已知換方向：他學會主導，她學會停；停與不停之間，讀者已知的規則被摸清。",
-      "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "beat": "升：第三排重填：同一張卡重畫兩次，結果兩次不同。掃描表翻到第七題那行，她的手按在他手背上。",
+      "is_turn": false,
+      "declared": [
+        {
+          "id": "intent-k10",
+          "kind": "knowledge-create",
+          "path": "characters.111526bb4fc393fa",
+          "subject": "她同意陪他把錯重畫一次"
+        }
+      ],
+      "forbidden": [
+        "重填被登記進成績"
+      ]
     },
     {
-      "serial_id": "beat-10b",
+      "serial_id": "beat-10b1",
       "parent_id": "beat-10",
-      "beat": "讀者已知的門檻：他停在她說停的那一下；她點頭，他才繼續。",
+      "beat": "讀者已知的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-10b2",
+      "parent_id": "beat-10",
+      "beat": "脫衣：讀者已知的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
+      "is_turn": false,
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-10b3",
+      "parent_id": "beat-10",
+      "beat": "摸乳：手掌隔著內衣壓下去，讀者已知的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-10b4",
+      "parent_id": "beat-10",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，讀者已知的呼吸斷成兩截。",
       "is_turn": true,
       "forbidden": [
-        "出聲",
-        "被走廊的人看見"
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-10b5",
+      "parent_id": "beat-10",
+      "beat": "插入：她扶著他，慢慢坐進去，讀者已知在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-10b6",
+      "parent_id": "beat-10",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，讀者已知沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-10b7",
+      "parent_id": "beat-10",
+      "beat": "再動：腳步聲遠了，她自己動起來，讀者已知的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-10b8",
+      "parent_id": "beat-10",
+      "beat": "射精：他抽出來，射在她手心或腹上；讀者已知的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-10b9",
+      "parent_id": "beat-10",
+      "beat": "事後：她擦手，把讀者已知留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     },
     {
       "serial_id": "beat-11",
-      "beat": "讀者已知從一個人的身上移到另一個人的身上：耳朵先知道，身體才承認。",
-      "is_turn": false,
-      "declared": [],
-      "forbidden": []
+      "beat": "翻：店員比劃：某個深夜有人從教員室出來，手裡是一疊卡。手勢很高，沒有臉。",
+      "is_turn": true,
+      "declared": [
+        {
+          "id": "intent-k11",
+          "kind": "knowledge-create",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "卡曾被人在夜裡移動過"
+        }
+      ],
+      "forbidden": [
+        "店員說出那個人是誰"
+      ]
     },
     {
-      "serial_id": "beat-11b",
+      "serial_id": "beat-11b1",
       "parent_id": "beat-11",
-      "beat": "讀者已知的門檻：她摀住他的嘴；隔音是給外面聽的。",
+      "beat": "讀者已知的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-11b2",
+      "parent_id": "beat-11",
+      "beat": "脫衣：讀者已知的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
       "forbidden": [
-        "射在裡面",
-        "tape 外流"
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-11b3",
+      "parent_id": "beat-11",
+      "beat": "摸乳：手掌隔著內衣壓下去，讀者已知的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-11b4",
+      "parent_id": "beat-11",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，讀者已知的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-11b5",
+      "parent_id": "beat-11",
+      "beat": "插入：她扶著他，慢慢坐進去，讀者已知在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-11b6",
+      "parent_id": "beat-11",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，讀者已知沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-11b7",
+      "parent_id": "beat-11",
+      "beat": "再動：腳步聲遠了，她自己動起來，讀者已知的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-11b8",
+      "parent_id": "beat-11",
+      "beat": "射精：他抽出來，射在她手心或腹上；讀者已知的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-11b9",
+      "parent_id": "beat-11",
+      "beat": "事後：她擦手，把讀者已知留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     },
     {
       "serial_id": "beat-12",
-      "beat": "讀者已知比人先動：表格填到最後一欄，走廊還有人在排隊，打斷也算一次。",
+      "beat": "換手：他們從查卡的來源，換成測機器的閾值——兩版卡都能讀，差別在誰補的筆。她承認那晚見過那個人，沒說是誰。插入停在收機的腳步裡，她先停。",
       "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "declared": [
+        {
+          "id": "intent-k12",
+          "kind": "knowledge-create",
+          "path": "characters.111526bb4fc393fa",
+          "subject": "她見過那個人，選擇暫不說"
+        }
+      ],
+      "forbidden": [
+        "說出那個人的名字"
+      ]
     },
     {
-      "serial_id": "beat-12b",
+      "serial_id": "beat-12b1",
       "parent_id": "beat-12",
-      "beat": "讀者已知的門檻：門外有人敲；她把表格壓在胸口，沒有出聲。",
+      "beat": "讀者已知的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-12b2",
+      "parent_id": "beat-12",
+      "beat": "脫衣：讀者已知的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
+      "is_turn": false,
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-12b3",
+      "parent_id": "beat-12",
+      "beat": "摸乳：手掌隔著內衣壓下去，讀者已知的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-12b4",
+      "parent_id": "beat-12",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，讀者已知的呼吸斷成兩截。",
       "is_turn": true,
       "forbidden": [
-        "隱私",
-        "完成"
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-12b5",
+      "parent_id": "beat-12",
+      "beat": "插入：她扶著他，慢慢坐進去，讀者已知在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-12b6",
+      "parent_id": "beat-12",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，讀者已知沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-12b7",
+      "parent_id": "beat-12",
+      "beat": "再動：腳步聲遠了，她自己動起來，讀者已知的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-12b8",
+      "parent_id": "beat-12",
+      "beat": "射精：他抽出來，射在她手心或腹上；讀者已知的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-12b9",
+      "parent_id": "beat-12",
+      "beat": "事後：她擦手，把讀者已知留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     },
     {
       "serial_id": "beat-13",
-      "beat": "讀者已知收回來：婚戒回到手指，條件由提出的人重寫，門口的界線被跨過。",
+      "beat": "收：浴場後間，班導簽更正單：『考試中發現、當場更正』，更正人欄空白。補卡的手是會長的——讀者從班導的話與會長簽名旁的手跡看清；卡的主人不知道。",
       "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "declared": [
+        {
+          "id": "intent-k13",
+          "kind": "knowledge-reveal",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "補卡的是江戸冴子，隱匿由班導簽單完成"
+        }
+      ],
+      "forbidden": [
+        "更正單上出現會長的署名"
+      ]
     },
     {
-      "serial_id": "beat-13b",
+      "serial_id": "beat-13b1",
       "parent_id": "beat-13",
-      "beat": "讀者已知的門檻：婚戒碰到他的鎖骨；她沒有拿開。",
+      "beat": "讀者已知的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-13b2",
+      "parent_id": "beat-13",
+      "beat": "脫衣：讀者已知的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
+      "is_turn": false,
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-13b3",
+      "parent_id": "beat-13",
+      "beat": "摸乳：手掌隔著內衣壓下去，讀者已知的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-13b4",
+      "parent_id": "beat-13",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，讀者已知的呼吸斷成兩截。",
       "is_turn": true,
       "forbidden": [
-        "插入後的承諾",
-        "婚姻修復"
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-13b5",
+      "parent_id": "beat-13",
+      "beat": "插入：她扶著他，慢慢坐進去，讀者已知在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-13b6",
+      "parent_id": "beat-13",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，讀者已知沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-13b7",
+      "parent_id": "beat-13",
+      "beat": "再動：腳步聲遠了，她自己動起來，讀者已知的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-13b8",
+      "parent_id": "beat-13",
+      "beat": "射精：他抽出來，射在她手心或腹上；讀者已知的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-13b9",
+      "parent_id": "beat-13",
+      "beat": "事後：她擦手，把讀者已知留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     }
   ],

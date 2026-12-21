@@ -14,13 +14,23 @@
 
 ## 一、從來源書裁入（trimmed）
 
-- `chapters/`：第009–013 章正文五份，逐字複製，一個位元都不動（測試做 byte-identity）。
-- `outline/sequence-001.json`：只留第 9–13 章的 scene／beat／timeline 列；`id`、
-  `plot_event_ref`、`chapter_budget`、`word_budget` 與每列內容逐字沿用。唯一改寫的是
-  `parts`：來源那條描述全書，對五章切片不再為真，改寫成一條描述本弧的文字。
+- `chapters/`：第009–013 章不再是底册正文。本副本依長篇流程（設定世界→faction→
+  character→R-18 大綱→正文→tracking）重寫自己的五章「訂票線」：舊私鐵停駛前，
+  舊票窗出現一張機器已不印的舊式訂席票，收票欄已填名。五章各 reinterpret 同一組
+  場景框架——舊票窗關帳逐張點訂席票（深夜的點名簿）、夜間班車第三排的裂縫座位
+  （第三排）、還出得出舊式紙的站前便利商店補機、末班表八秒差的逐站核對（量測）、
+  終點候車室那張隨理髮店結業流出的舊洗髮椅（洗髮椅）。測試不再做與底册的
+  byte-identity（overlay 家族容許每具擁有自己的正文），改由
+  `storyctl.js chapter check` 的正文字數與品質閘把關。
+- `outline/sequence-001.json`：十個 beat＝五母（埋／升／翻／換手／收，
+  `beat-09..beat-13`）加五子（門檻，`parent_id` 掛母）；scene、timeline 列只點名
+  第 9–13 章；`id`、`plot_event_ref`、`chapter_budget`、`word_budget` 逐字沿用，
+  `parts` 改寫成描述本弧的一條。另新增每章細綱五份。
 - `outline/chapter-cuts.json`：只留 `cut-009..cut-013` 五行，欄位逐字沿用。
 - `settings/characters/`、`settings/factions/`、`settings/world/總綱.json`、
-  `settings/world/校園場域.json`、`.story/reviews/`：逐字複製來源書同路徑檔。
+  `settings/world/校園場域.json`、`.story/reviews/`：取自來源書同路徑檔；
+  其中霧崎卡、放送部卡、都市伝説卡为本具故事重寫（舊票窗打工、末班報導、
+  末班日與訂席票的傳說）。
   來源書的設定層本身是由第 13 章追蹤條目推導的正本，見來源書 README。
 - `tracking/` 主帳、條目檔、逐章記錄：取來源書第 13 章那份底账。主帳層不能逐條裁：
   底账要求第 1 到結尾章每章都有 delta（實測：刪掉第 1–8 章的 `wordcount_records` 與
@@ -45,19 +55,27 @@
 
 ## 三、為熵新增（added，不宣稱是裁入）
 
-一條連貫的多章弧，加一個新角色、一個新派系、一個新世界觀條目：
+一條連貫的多章弧（訂票線），加一個新角色、一個新派系、一個新世界觀條目：
 
 - 角色 霧崎千夏：`characters.id = mintXTag("characters.id","霧崎千夏") = 111526bb4fc393fa`；
   `settings/characters/kirisaki-minatsu.json`＋`tracking/characters/111526bb4fc393fa.json`，
-  並加入主帳 `active_character_names`。
+  並加入主帳 `active_character_names`。本副本的她放學後在舊票窗打工，是訂票線的驅動者。
 - 派系 放送部：`settings/factions/broadcast-club.json`（id `ea4a85da1a6f122e`）。
 - 世界觀 都市伝説：`settings/world/都市伝説.json`（id `69fd286e592ef135`）。
 - 事件三筆，分佈在第 9、11、13 章：
-  `E023`（海報約定要加播神秘歌曲，hidden）、`E024`（走廊聽見 demo tape，hidden，
-  reader belief 寫明讀者從第 11 章知道來源）、`E025`（歌曲是保健室表格的練習帶，
-  **revealed**，揭示章 13）。id 皆 `mintXTag("timeline.id", slug)`。
-- 伏筆兩筆：`F018`（已埋）、`F019`（**paid／已回收**）。id 皆 `mintXTag("promises.id", slug)`。
+  `E023`（舊式訂席票已被人自己填名，hidden）、`E024`（票紙出自站前補機、字與
+  放送部原稿同源——做票的是霧崎，hidden）、`E025`（收票欄是她替母親填的，
+  第三排靠窗留給沒到過終點的母親，**revealed**，揭示章 13）。id 皆 `mintXTag("timeline.id", slug)`。
+- 伏筆兩筆：`F018`（已埋：那張票為什麼要有人自己做）、`F019`（**paid／已回收**：
+  第三排靠窗留給誰）。id 皆 `mintXTag("promises.id", slug)`。
 - 主帳 `context.continuity_risks` 與 `next_chapter_commitments` 各加一條，與該弧一致。
+- 五章各一筆 `Intimacy.Record`（同意問答、警告、高潮計數、事後照護、敘事功能、
+  方向），以 mode=revision 交易逐章提交；R-18 白描：脫衣（第9章天橋下褪到胸衣）、
+  摸乳吃乳（第10章班車第三排）、手交到射精（第11章筆盒下）、門口插入停在發車廣播
+  （第12章終點月台，她先停、她又動）、收束（第13章洗髮椅頭枕上的兩只手）。
+  正文與大綱由 `storyctl.js chapter check`／`chapter accept-current-length --force`
+  提交（本五章 399–471 字，低於細綱目標 2400，屬作者選定的精簡長度，工具以
+  accepted_current_length 记账，不手改 md5）。
 
 所有新增文件都照 own 它的 schema 驗證通過（測試逐檔驗證）。
 

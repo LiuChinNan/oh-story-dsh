@@ -6,20 +6,27 @@
   "origin": "tracking-commit",
   "sections": {
     "identity": "高三學生，十八歲",
-    "location": "東京都內",
-    "goal": "剪頭髮",
-    "state": "後頸一片濕，錢包只剩幾枚硬幣",
-    "abilities_resources": [],
+    "location": "學校與站前之間",
+    "goal": "把該唸的稿子完整唸進錄音帶",
+    "state": "聽過那份稿子被唸第二次的只有他一個；他不再追問退稿的理由",
+    "abilities_resources": [
+      "放送值班記錄",
+      "一盒題目欄寫著「不要翻錄」的空白帶"
+    ],
     "relationships": [
-      "美容師（路人）"
+      "霧崎千夏：允許他在場的人",
+      "筑波班導：退回稿的經手人"
     ],
     "beliefs": [
-      "後頸的衣服變薄了"
+      "退稿是她自己安排的，原因她還沒說"
     ],
-    "open_threads": [],
+    "open_threads": [
+      "她為什麼退自己的稿",
+      "她要不要交新稿"
+    ],
     "header": {
       "title": "d14a0345d6a41c15｜当前状态",
-      "state_revision": 32,
+      "state_revision": 43,
       "through_chapter": 13
     }
   }

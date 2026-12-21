@@ -10,27 +10,27 @@
       "attributes": {
         "travel_danger": 0,
         "supply_limit": 40,
-        "atmosphere": "粉笔灰与走廊的脚步"
+        "atmosphere": "晚自习的笔尖与窗外远处的钟塔影"
       },
       "senses": {
-        "sight": "黑板右上方的值日表",
-        "sound": "第三排后面有人翻纸",
-        "smell": "蜡笔与消毒水"
+        "sight": "黑板右上方被擦掉一半的考试范围",
+        "sound": "第三排靠窗的人在小声数响",
+        "smell": "粉笔灰与消毒水"
       }
     },
     {
       "id": "69fae55a80236284",
       "slug": "third-row-desk",
-      "name": "第三排座位",
+      "name": "第三排靠窗座位",
       "terrain": "plains",
       "parent_id": "705a1e5021dfc62d",
       "attributes": {
         "supply_limit": 5,
-        "atmosphere": "被板书切到的角落"
+        "atmosphere": "视线正对旧邮局的塔影"
       },
       "senses": {
-        "sight": "前面同学的後脑勺",
-        "sound": "点名时被念到的两个音节"
+        "sight": "窗框裁住半座钟塔",
+        "sound": "晚自习结束铃之前先到的那一声额外的钟"
       }
     },
     {
@@ -41,42 +41,44 @@
       "parent_id": "705a1e5021dfc62d",
       "attributes": {
         "supply_limit": 10,
-        "atmosphere": "机器低鸣与节目单"
+        "atmosphere": "机器低鸣与被封存的器材箱"
       },
       "senses": {
-        "sight": "麦克风与贴满胶带的话筒臂",
+        "sight": "贴满胶带的话筒臂与空的播出时刻表",
         "sound": "自己的呼吸被放大",
         "smell": "旧纸与防尘布"
       }
     },
     {
-      "id": "613007b61180a4ee",
-      "slug": "clinic",
-      "name": "保健室",
+      "id": "a9755a7cc51a83bd",
+      "slug": "old-post",
+      "name": "旧邮局",
       "terrain": "plains",
       "attributes": {
-        "supply_limit": 20,
-        "atmosphere": "表格与体温计的酒精味"
+        "travel_danger": 10,
+        "supply_limit": 0,
+        "atmosphere": "停用十年的门厅与塔下的石阶"
       },
       "senses": {
-        "sight": "墙上的生长曲线表",
-        "smell": "酒精与消毒水"
+        "sight": "褪色的邮递时刻表钉在门侧",
+        "sound": "风穿过塔口的低响",
+        "smell": "湿砖与铁锈"
       }
     },
     {
-      "id": "eb53df51cdffc768",
-      "slug": "station-store",
-      "name": "站前便利商店",
+      "id": "54f8424f5ae801ec",
+      "slug": "old-post-storage",
+      "name": "旧邮局仓库",
       "terrain": "plains",
+      "parent_id": "a9755a7cc51a83bd",
       "attributes": {
-        "travel_danger": 5,
-        "supply_limit": 60,
-        "atmosphere": "夜班的冷气与关东煮的汤"
+        "supply_limit": 5,
+        "atmosphere": "搬不走的东西都在这里"
       },
       "senses": {
-        "sight": "冷柜的白光",
-        "sound": "门铃声每次都不一样",
-        "smell": "汤汁与纸币"
+        "sight": "美容室结业时流出的旧洗髮椅靠墙放着",
+        "sound": "手铃挂在木钉上，碰一下就响",
+        "smell": "樟木与洗发水残味"
       }
     }
   ]

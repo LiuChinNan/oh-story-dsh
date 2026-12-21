@@ -7,17 +7,17 @@
   "sections": {
     "at": {
       "chapter": 9,
-      "story_time": "二〇二九年四月下旬午間"
+      "story_time": "二〇二九年四月下旬雨夜"
     },
     "participants": [
       "character:淺倉悠真",
       "character:霧崎千夏"
     ],
-    "fact": "放送部佈告欄貼出一張海報：下週午間廣播將加播一首神秘歌曲",
+    "fact": "夜點結束整分鐘，舊郵局方向多出一聲鐘；走廊掛鐘四月已拆，只剩一圈锈",
     "reader": {
       "reveal_status": "hidden",
       "reveal_chapter": null,
-      "belief": "讀者知道有這張海報，不知道歌名"
+      "belief": "讀者知道校內沒有正式鐘，時間由別處來"
     },
     "updated_at": {
       "chapter": 9

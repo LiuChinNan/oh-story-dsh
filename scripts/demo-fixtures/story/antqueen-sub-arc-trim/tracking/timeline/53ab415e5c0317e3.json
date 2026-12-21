@@ -7,7 +7,7 @@
   "sections": {
     "at": {
       "chapter": 13,
-      "story_time": "二〇二九年五月下旬夜"
+      "story_time": "二〇二九年六月末班日夜"
     },
     "participants": [
       "character:淺倉悠真",
@@ -15,11 +15,11 @@
       "character:白山実咲",
       "character:筑波班導"
     ],
-    "fact": "神秘歌曲其實是保健室登記表的朗讀練習帶；実咲發現它被播過，要求放送部收回並補一句說明",
+    "fact": "舊式訂席票收票欄的名字是霧崎替母親填的；末班的第三排靠窗留給在站務室做了二十年、沒到過終點的母親",
     "reader": {
       "reveal_status": "revealed",
       "reveal_chapter": 13,
-      "belief": "讀者從第11章就知道歌曲來源，第13章角色才追平"
+      "belief": "讀者從第13章知道那張留給誰；她為什麼一直瞞著，保留"
     },
     "updated_at": {
       "chapter": 13

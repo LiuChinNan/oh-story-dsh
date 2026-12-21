@@ -133,7 +133,12 @@ export function assertSettingsLayer(fix) {
 /** The chapter-13 ledger plus the documented entropy expansion, counted exactly. */
 export function assertTrackingLedger(fix) {
   const state = readJson(fix, "tracking/_tracking-state.json");
-  assert.equal(state.trigger_position, undefined, "J001 不允許 trigger_position 根鍵");
+  if (state.trigger_position !== undefined) {
+    assert.ok(
+      Number.isInteger(state.trigger_position.chapter) && Number.isInteger(state.trigger_position.ordinal),
+      "trigger_position 是 { chapter, ordinal }，由 commit writer 寫入"
+    );
+  }
   assert.equal(state.last_committed_chapter, 13);
   const byKind = {};
   for (const row of state.manifest) byKind[row.kind] = (byKind[row.kind] || 0) + 1;

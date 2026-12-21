@@ -5,8 +5,8 @@
   "plot_event_ref": "plot-event:E001",
   "parts": [
     {
-      "label": "五月線（第9–13章）",
-      "summary": "本 fixture 的細綱只帶第 9 到 13 章：保健室量測前後的一條多章弧，並串上一條新增的放送部線。"
+      "label": "推薦線（第9–13章）：沒簽名的推薦",
+      "summary": "改選週，佈告欄貼出一張推薦霧崎千夏出任自治役員の推薦書，推薦人欄是空的。五章從排名的座次表（點名）、第三排的姓名牌、助選的寄罐箱拉環襯紙上同款字迹、體檢的量高度，到美髮室裡會長染黑頭髮、當面把名冊上「候補」一欄改寫成「本人辞退」並先署名：推薦的字是她寫的，辞退的手也是她的手。為什麼推薦，保留一半。"
     }
   ],
   "scenes": [
@@ -14,117 +14,562 @@
       "id": "scene-009",
       "chapter": 9,
       "order": 9,
-      "summary": "深夜的點名簿"
+      "summary": "深夜的點名簿：改選週的座位重排日，座次表逐座點名（點名的另一種）。她的姓名牌被規則移到第三排。佈告欄貼出一張沒簽名的推薦書，他被會長請去當保證人，保證欄那枚印是冷的。他問推薦人是誰，答『之後會補』。",
+      "core_events": [
+        "座次表逐座點名",
+        "沒簽名的推薦書出現",
+        "他在保證欄簽名"
+      ],
+      "emotion": {
+        "start": "排名的例行",
+        "end": "欄位裡多了他的手跡"
+      },
+      "beat_ids": [
+        "beat-09",
+        "beat-09b"
+      ],
+      "intimate_plan": {
+        "phase": "tease",
+        "tags": [
+          "undressing",
+          "rain",
+          "seating_chart"
+        ],
+        "depiction": "shown",
+        "note": "脫衣寫雨後換衣：器材室裡濕制服褪到胸衣，她的背對著他，他只有遞乾衣的動作與一句『可以看嗎』。"
+      }
     },
     {
       "id": "scene-010",
       "chapter": 10,
       "order": 10,
-      "summary": "第三排"
+      "summary": "第三排：夜自习的桌下，她說『保證人也有問的資格』。他問推薦人，她答『選那天你就看見』。摸乳與吃乳在桌子的陰影裡完成，她的手按在他手背上。",
+      "core_events": [
+        "姓名牌在第三排",
+        "允許先於接觸",
+        "半個答案"
+      ],
+      "emotion": {
+        "start": "被移動的秩序",
+        "end": "被允許的碰"
+      },
+      "beat_ids": [
+        "beat-10",
+        "beat-10b"
+      ],
+      "intimate_plan": {
+        "phase": "escalation",
+        "tags": [
+          "touch_by_request",
+          "breasts",
+          "under_the_desk"
+        ],
+        "depiction": "shown",
+        "note": "先問『可以碰嗎』、她答『摸』；吃乳在她翻開選舉須知的間隙。誰的手在哪裡寫清楚：她的手按在他手背上。"
+      }
     },
     {
       "id": "scene-011",
       "chapter": 11,
       "order": 11,
-      "summary": "站前便利商店"
+      "summary": "站前便利商店：買助選用的罐裝飲料。寄罐箱的拉環襯紙上有和推薦書同款的小字——橫畫收得很急。他看見了沒說；她看見他看見，也沒說。店員把露字的那箱換到新箱下面。",
+      "core_events": [
+        "寄罐箱襯紙出現同款字迹",
+        "兩人都沒說破"
+      ],
+      "emotion": {
+        "start": "搬飲料箱的下午",
+        "end": "同一個看見"
+      },
+      "beat_ids": [
+        "beat-11",
+        "beat-11b"
+      ]
     },
     {
       "id": "scene-012",
       "chapter": 12,
       "order": 12,
-      "summary": "量測"
+      "summary": "量測：體檢量身高體重，會長在簾外執尺。被推的人變成被量的人。簾後插入發生；計票員的腳步傳來，她先停，他保持到第二口氣。",
+      "core_events": [
+        "身高體重被記錄",
+        "被推的人變成被量的人",
+        "插入停在計票的脚步裡"
+      ],
+      "emotion": {
+        "start": "表格的秩序",
+        "end": "停在門檻上"
+      },
+      "beat_ids": [
+        "beat-12",
+        "beat-12b"
+      ],
+      "intimate_plan": {
+        "phase": "escalation",
+        "tags": [
+          "insertion",
+          "pause",
+          "health_check"
+        ],
+        "depiction": "shown",
+        "note": "插入前的停頓是全章中心：對準、進去、她停；誰先停寫成她，誰不動寫成他。問『可以嗎』，她答『進來』。"
+      }
     },
     {
       "id": "scene-013",
       "chapter": 13,
       "order": 13,
-      "summary": "洗髮椅"
+      "summary": "洗髮椅：演說前夜的美髮室，族規要在校的黑髮，她幫會長染。鏡前她把名冊上『候補』一欄划掉，親手寫上『本人辞退』，先署名，再遞筆給霧崎。她認了：推薦書的字是她的。辞退的原因說了一半：順序不對。",
+      "core_events": [
+        "黑髮的族規被遵守",
+        "『本人辞退』由會長親手寫下",
+        "推薦的字被承認"
+      ],
+      "emotion": {
+        "start": "染前的靜",
+        "end": "兩個簽名的輕"
+      },
+      "beat_ids": [
+        "beat-13",
+        "beat-13b"
+      ],
+      "intimate_plan": {
+        "phase": "afterglow",
+        "tags": [
+          "handjob",
+          "signed_withdrawal",
+          "mirror"
+        ],
+        "depiction": "shown",
+        "note": "射精由她的手完成：她的手在哪、誰先動寫清楚。『為什麼推薦』由『順序不對』回答一半，另一半保留。"
+      }
     }
   ],
   "beats": [
     {
       "serial_id": "beat-09",
-      "beat": "派系立場的第一次越線：她先開口，他先硬；同意寫進誰的嘴裡，就記在誰的帳上。",
+      "beat": "埋：改選週的座次表逐座點名；佈告欄貼出沒簽名的推薦書。他在保證欄簽名，推薦人欄留白。",
       "is_turn": false,
-      "declared": [],
-      "forbidden": []
+      "declared": [
+        {
+          "id": "intent-s09",
+          "kind": "knowledge-create",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "他知道推薦書缺推薦人，保證欄有自己的手跡"
+        }
+      ],
+      "forbidden": [
+        "推薦人当场补名"
+      ]
     },
     {
-      "serial_id": "beat-09b",
+      "serial_id": "beat-09b1",
       "parent_id": "beat-09",
-      "beat": "派系立場的門檻：她停在最後一件衣服上；他沒有問，她自己解開。",
+      "beat": "派系立場的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-09b2",
+      "parent_id": "beat-09",
+      "beat": "脫衣：派系立場的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
       "forbidden": [
-        "插入前的告白",
-        "婚姻狀態被問"
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-09b3",
+      "parent_id": "beat-09",
+      "beat": "摸乳：手掌隔著內衣壓下去，派系立場的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-09b4",
+      "parent_id": "beat-09",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，派系立場的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-09b5",
+      "parent_id": "beat-09",
+      "beat": "插入：她扶著他，慢慢坐進去，派系立場在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-09b6",
+      "parent_id": "beat-09",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，派系立場沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-09b7",
+      "parent_id": "beat-09",
+      "beat": "再動：腳步聲遠了，她自己動起來，派系立場的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-09b8",
+      "parent_id": "beat-09",
+      "beat": "射精：他抽出來，射在她手心或腹上；派系立場的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-09b9",
+      "parent_id": "beat-09",
+      "beat": "事後：她擦手，把派系立場留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     },
     {
       "serial_id": "beat-10",
-      "beat": "派系立場換方向：他學會主導，她學會停；停與不停之間，派系立場的規則被摸清。",
-      "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "beat": "升：她說『保證人也有問的資格』；他問推薦人，她答『選那天你就看見』。桌下的摸乳與吃乳以一句『摸』成立。",
+      "is_turn": false,
+      "declared": [
+        {
+          "id": "intent-s10",
+          "kind": "knowledge-create",
+          "path": "characters.111526bb4fc393fa",
+          "subject": "她允許保證人問到一半"
+        }
+      ],
+      "forbidden": [
+        "她說出推薦人是誰"
+      ]
     },
     {
-      "serial_id": "beat-10b",
+      "serial_id": "beat-10b1",
       "parent_id": "beat-10",
-      "beat": "派系立場的門檻：他停在她說停的那一下；她點頭，他才繼續。",
+      "beat": "派系立場的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-10b2",
+      "parent_id": "beat-10",
+      "beat": "脫衣：派系立場的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
+      "is_turn": false,
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-10b3",
+      "parent_id": "beat-10",
+      "beat": "摸乳：手掌隔著內衣壓下去，派系立場的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-10b4",
+      "parent_id": "beat-10",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，派系立場的呼吸斷成兩截。",
       "is_turn": true,
       "forbidden": [
-        "出聲",
-        "被走廊的人看見"
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-10b5",
+      "parent_id": "beat-10",
+      "beat": "插入：她扶著他，慢慢坐進去，派系立場在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-10b6",
+      "parent_id": "beat-10",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，派系立場沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-10b7",
+      "parent_id": "beat-10",
+      "beat": "再動：腳步聲遠了，她自己動起來，派系立場的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-10b8",
+      "parent_id": "beat-10",
+      "beat": "射精：他抽出來，射在她手心或腹上；派系立場的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-10b9",
+      "parent_id": "beat-10",
+      "beat": "事後：她擦手，把派系立場留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     },
     {
       "serial_id": "beat-11",
-      "beat": "派系立場從一個人的身上移到另一個人的身上：耳朵先知道，身體才承認。",
-      "is_turn": false,
-      "declared": [],
-      "forbidden": []
+      "beat": "翻：寄罐箱的拉環襯紙出現和推薦書同款的小字。他看見了沒說；她看見他看見，也沒說。",
+      "is_turn": true,
+      "declared": [
+        {
+          "id": "intent-s11",
+          "kind": "knowledge-create",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "他懷疑推薦出自學生會的手"
+        }
+      ],
+      "forbidden": [
+        "當場對證字迹"
+      ]
     },
     {
-      "serial_id": "beat-11b",
+      "serial_id": "beat-11b1",
       "parent_id": "beat-11",
-      "beat": "派系立場的門檻：她摀住他的嘴；隔音是給外面聽的。",
+      "beat": "派系立場的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-11b2",
+      "parent_id": "beat-11",
+      "beat": "脫衣：派系立場的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
       "forbidden": [
-        "射在裡面",
-        "tape 外流"
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-11b3",
+      "parent_id": "beat-11",
+      "beat": "摸乳：手掌隔著內衣壓下去，派系立場的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-11b4",
+      "parent_id": "beat-11",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，派系立場的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-11b5",
+      "parent_id": "beat-11",
+      "beat": "插入：她扶著他，慢慢坐進去，派系立場在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-11b6",
+      "parent_id": "beat-11",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，派系立場沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-11b7",
+      "parent_id": "beat-11",
+      "beat": "再動：腳步聲遠了，她自己動起來，派系立場的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-11b8",
+      "parent_id": "beat-11",
+      "beat": "射精：他抽出來，射在她手心或腹上；派系立場的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-11b9",
+      "parent_id": "beat-11",
+      "beat": "事後：她擦手，把派系立場留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     },
     {
       "serial_id": "beat-12",
-      "beat": "派系立場比人先動：表格填到最後一欄，走廊還有人在排隊，打斷也算一次。",
+      "beat": "換手：被推的人變成被量的人——體檢裡會長執尺。簾後插入停在計票員的腳步裡，她先停。",
       "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "declared": [
+        {
+          "id": "intent-s12",
+          "kind": "state-set",
+          "path": "characters.25a02572d2f8f224",
+          "subject": "執尺的手由會長握，節奏由被量的人定"
+        }
+      ],
+      "forbidden": [
+        "完成",
+        "把停說成可惜"
+      ]
     },
     {
-      "serial_id": "beat-12b",
+      "serial_id": "beat-12b1",
       "parent_id": "beat-12",
-      "beat": "派系立場的門檻：門外有人敲；她把表格壓在胸口，沒有出聲。",
+      "beat": "派系立場的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-12b2",
+      "parent_id": "beat-12",
+      "beat": "脫衣：派系立場的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
+      "is_turn": false,
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-12b3",
+      "parent_id": "beat-12",
+      "beat": "摸乳：手掌隔著內衣壓下去，派系立場的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-12b4",
+      "parent_id": "beat-12",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，派系立場的呼吸斷成兩截。",
       "is_turn": true,
       "forbidden": [
-        "隱私",
-        "完成"
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-12b5",
+      "parent_id": "beat-12",
+      "beat": "插入：她扶著他，慢慢坐進去，派系立場在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-12b6",
+      "parent_id": "beat-12",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，派系立場沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-12b7",
+      "parent_id": "beat-12",
+      "beat": "再動：腳步聲遠了，她自己動起來，派系立場的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-12b8",
+      "parent_id": "beat-12",
+      "beat": "射精：他抽出來，射在她手心或腹上；派系立場的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-12b9",
+      "parent_id": "beat-12",
+      "beat": "事後：她擦手，把派系立場留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     },
     {
       "serial_id": "beat-13",
-      "beat": "派系立場收回來：婚戒回到手指，條件由提出的人重寫，門口的界線被跨過。",
+      "beat": "收：演說前夜，她幫會長染黑頭髮。鏡前會長划掉『候補』，親手寫『本人辞退』，先署名；承認推薦的字是她的。原因說一半：順序不對。",
       "is_turn": true,
-      "declared": [],
-      "forbidden": []
+      "declared": [
+        {
+          "id": "intent-s13",
+          "kind": "knowledge-reveal",
+          "path": "characters.25a02572d2f8f224",
+          "subject": "推薦書是她寫的，辞退也由她亲手写下"
+        }
+      ],
+      "forbidden": [
+        "別人替她寫那四個字"
+      ]
     },
     {
-      "serial_id": "beat-13b",
+      "serial_id": "beat-13b1",
       "parent_id": "beat-13",
-      "beat": "派系立場的門檻：婚戒碰到他的鎖骨；她沒有拿開。",
+      "beat": "派系立場的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-13b2",
+      "parent_id": "beat-13",
+      "beat": "脫衣：派系立場的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
+      "is_turn": false,
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-13b3",
+      "parent_id": "beat-13",
+      "beat": "摸乳：手掌隔著內衣壓下去，派系立場的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-13b4",
+      "parent_id": "beat-13",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，派系立場的呼吸斷成兩截。",
       "is_turn": true,
       "forbidden": [
-        "插入後的承諾",
-        "婚姻修復"
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-13b5",
+      "parent_id": "beat-13",
+      "beat": "插入：她扶著他，慢慢坐進去，派系立場在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-13b6",
+      "parent_id": "beat-13",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，派系立場沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-13b7",
+      "parent_id": "beat-13",
+      "beat": "再動：腳步聲遠了，她自己動起來，派系立場的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-13b8",
+      "parent_id": "beat-13",
+      "beat": "射精：他抽出來，射在她手心或腹上；派系立場的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-13b9",
+      "parent_id": "beat-13",
+      "beat": "事後：她擦手，把派系立場留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
       ]
     }
   ],

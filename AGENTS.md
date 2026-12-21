@@ -94,6 +94,7 @@ Stick following `story-*` skill and it's reference file spec, especially `story-
 - overlay fixture 的 `book_lint` 必須跑在 `fixtureDir()` 載入後的具現目錄，不得跑在 fixture 目錄本身（fixture 缺底册第 1–8 章，直接跑會誤報 J007）。
 - 正文動筆前必須先跑大綱驗證；每章的 `intimate_plan.tags` 要能在該章正文逐條對上。
 - 正文與 md 視圖的語言純度由 `scripts/tests/fixture-language.test.mjs` 守：不得有拉丁詞、越南文聲調符號或已洩漏過的簡體字。
+- 重跑工具前先清掉上一次的 draft 與工作目錄：`draft --out` 不會覆寫既有檔案，讀到舊草稿會讓後續步驟以過期的 delta 失敗。
 
 ## Git 硬門檻
 

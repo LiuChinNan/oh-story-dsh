@@ -7,17 +7,18 @@
   "sections": {
     "at": {
       "chapter": 9,
-      "story_time": "二〇二九年四月下旬午間"
+      "story_time": "二〇二九年四月下旬改選週雨夜"
     },
     "participants": [
       "character:淺倉悠真",
-      "character:霧崎千夏"
+      "character:霧崎千夏",
+      "character:江戸冴子"
     ],
-    "fact": "放送部佈告欄貼出一張海報：下週午間廣播將加播一首神秘歌曲",
+    "fact": "佈告欄貼出沒有簽名的推薦書，保證欄出現淺倉悠真的手跡",
     "reader": {
       "reveal_status": "hidden",
       "reveal_chapter": null,
-      "belief": "讀者知道有這張海報，不知道歌名"
+      "belief": "讀者知道推薦缺推薦人，保證欄有他的手跡"
     },
     "updated_at": {
       "chapter": 9

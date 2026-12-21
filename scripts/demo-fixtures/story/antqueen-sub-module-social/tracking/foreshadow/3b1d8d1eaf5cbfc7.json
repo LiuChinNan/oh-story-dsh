@@ -5,11 +5,13 @@
   "slug": "F018",
   "origin": "tracking-commit",
   "sections": {
-    "summary": "放送部佈告欄那首神秘歌曲，約了要播",
+    "summary": "會長為什麼推薦她：理由未說",
     "opened_at": {
       "chapter": 9
     },
-    "due": null,
+    "due": {
+      "chapter": 14
+    },
     "status": "planted",
     "ledger_status": "已埋",
     "importance": "中",

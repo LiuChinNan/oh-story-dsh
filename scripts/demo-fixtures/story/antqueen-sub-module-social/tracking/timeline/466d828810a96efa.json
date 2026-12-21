@@ -7,17 +7,17 @@
   "sections": {
     "at": {
       "chapter": 11,
-      "story_time": "二〇二九年五月中旬放學後"
+      "story_time": "二〇二九年五月中旬午後"
     },
     "participants": [
       "character:淺倉悠真",
       "character:霧崎千夏"
     ],
-    "fact": "放送室門沒鎖，她正在試那首歌的 demo tape；他從站前回來，在走廊聽完一整段",
+    "fact": "寄罐箱的拉環襯紙出現與推薦書備注同款字迹；露字的箱被店員壓到新箱底下",
     "reader": {
       "reveal_status": "hidden",
       "reveal_chapter": null,
-      "belief": "讀者從第11章知道歌的內容是一段被朗讀的表格"
+      "belief": "讀者開始懷疑推薦書出自江戸冴子的手"
     },
     "updated_at": {
       "chapter": 11

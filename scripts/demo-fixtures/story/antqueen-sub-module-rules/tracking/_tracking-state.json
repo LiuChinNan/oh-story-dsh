@@ -37,15 +37,15 @@
     "recent_chapters": [
       {
         "chapter": 11,
-        "summary": "醫療暫停依被貼的條款成立，結果翻轉；轉播單登記「條號待補」；器材室裡淺倉念出私約附錄C第二條的條號，他的口到她的乳，她按他的頭。"
+        "summary": "買哨子電池與兩份冰袋；七號場上舊傷處發軟、沒有申訴，裁判依被貼的條款給醫療暫停並轉讓對手暫停權，結果翻轉；器材室裡淺倉念出私約附錄C第二條的條號後含她的乳，她按他的頭。"
       },
       {
         "chapter": 12,
-        "summary": "以計時器與哨子量暫停、換手與身體；器材室隔板下插入由她控制深度，門把轉動她先停，三人數完哨子的余音；使用紀錄補兩行，時間由裁判填。"
+        "summary": "以計時器與哨子分段量暫停三十秒、換手上限十秒與從倒地到起身的秒數；器材室隔板下插入，深度由她的手控制，門把轉動她先停，三人數完哨子的余音才動；使用紀錄補兩行，時間由裁判填。"
       },
       {
         "chapter": 13,
-        "summary": "洗髮椅前她親手撕開貼紙，第十四條之三全文讀出並公示，著作人與申請貼起者同為她；白山補上舊傷確認存根；她的手做完他的射精，附錄C補上洗手間末座並雙方签名。"
+        "summary": "貼紙由她自己撕開，第十四條之三全文讀出並公示：舊傷例外、每半場一次、無需轉讓；著作人與申請貼起者同為江戸冴子；白山補上二〇二七年的舊傷確認存根；轉播單三格補齊；洗手間末座她的手做完他的射精，附錄C補上「洗手間末座，同等適用」並雙方签名。"
       }
     ]
   },
@@ -55,43 +55,43 @@
     {
       "id": "111526bb4fc393fa",
       "kind": "tracking-character",
-      "md5": "d540cb78ec793ea4f6483bd63a357ad7",
+      "md5": "4785858da3e6d18d679ff479cb593c86",
       "path": "characters/111526bb4fc393fa.json"
     },
     {
       "id": "117e77c79cfce958",
       "kind": "tracking-character",
-      "md5": "bd71cbcd54fec3f9d83cfd1a5c4f75fe",
+      "md5": "5e25f8abf602422e168d46e326bb162a",
       "path": "characters/117e77c79cfce958.json"
     },
     {
       "id": "25a02572d2f8f224",
       "kind": "tracking-character",
-      "md5": "17eb8a715672b202dbc817596b8a7afd",
+      "md5": "359372fa29f6fb6462617863d4d259d9",
       "path": "characters/25a02572d2f8f224.json"
     },
     {
       "id": "4a230e02c58f020c",
       "kind": "tracking-character",
-      "md5": "04582be5de2059db0fc4ab7691de9bcf",
+      "md5": "4d4e5ee90dfec495eb0c595bc6361f29",
       "path": "characters/4a230e02c58f020c.json"
     },
     {
       "id": "61c21acd7dd22d3d",
       "kind": "tracking-character",
-      "md5": "079a8b2f3feff74dc49a773f3a3d612b",
+      "md5": "e048fc8f63f3ddb401628fde81575c1b",
       "path": "characters/61c21acd7dd22d3d.json"
     },
     {
       "id": "d14a0345d6a41c15",
       "kind": "tracking-character",
-      "md5": "6b55647319d4af5b5080dc3fc13e0b9e",
+      "md5": "898aeef135ba215b69160b14ccd22e94",
       "path": "characters/d14a0345d6a41c15.json"
     },
     {
       "id": "dc1e490473e4b6e5",
       "kind": "tracking-character",
-      "md5": "ae0c117fd5408f13c7577a4c5ad7089a",
+      "md5": "23575e5b83a7817246a3136a285eb7a9",
       "path": "characters/dc1e490473e4b6e5.json"
     },
     {
@@ -294,7 +294,7 @@
     }
   ],
   "schema_version": 4,
-  "state_revision": 32,
+  "state_revision": 37,
   "wordcount_records": {
     "1": {
       "actual": 3474,

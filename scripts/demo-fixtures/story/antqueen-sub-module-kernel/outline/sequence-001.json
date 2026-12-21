@@ -15,12 +15,25 @@
       "chapter": 9,
       "order": 9,
       "summary": "深夜的點名簿：宿舍停電，樓長拿手電逐房數門（點名）。她在公共間等電來，借來的毛毯披著；他扶著牆走過走廊，指尖在門框下沿摸到一把小鑰匙，放進口袋，沒說。",
-      "core_events": ["停電中的逐房點名", "小鑰匙出現在他口袋，誰也沒看見"],
-      "emotion": { "start": "黑夜的秩序", "end": "口袋裡多了一件事" },
-      "beat_ids": ["beat-09", "beat-09b"],
+      "core_events": [
+        "停電中的逐房點名",
+        "小鑰匙出現在他口袋，誰也沒看見"
+      ],
+      "emotion": {
+        "start": "黑夜的秩序",
+        "end": "口袋裡多了一件事"
+      },
+      "beat_ids": [
+        "beat-09",
+        "beat-09b"
+      ],
       "intimate_plan": {
         "phase": "tease",
-        "tags": ["undressing", "darkness", "borrowed_blanket"],
+        "tags": [
+          "undressing",
+          "darkness",
+          "borrowed_blanket"
+        ],
         "depiction": "shown",
         "note": "脫衣寫防冷：濕外套一件件褪下，先到鎖骨為止；誰的手在哪裡要寫清楚，沒有下一步。"
       }
@@ -30,12 +43,24 @@
       "chapter": 10,
       "order": 10,
       "summary": "第三排：停電第二夜，男舍停用第三鋪的下鋪成了放蠟燭的地方。黑暗裡先聽見的是呼吸；他循聲音找到她的手腕，她把他帶到自己胸前。摸乳在看不見的距離完成，她答「可以」之後他才碰。",
-      "core_events": ["聽到的先於看到的", "她口頭允許之後手才動"],
-      "emotion": { "start": "黑裡的聽", "end": "被允許的碰" },
-      "beat_ids": ["beat-10", "beat-10b"],
+      "core_events": [
+        "聽到的先於看到的",
+        "她口頭允許之後手才動"
+      ],
+      "emotion": {
+        "start": "黑裡的聽",
+        "end": "被允許的碰"
+      },
+      "beat_ids": [
+        "beat-10",
+        "beat-10b"
+      ],
       "intimate_plan": {
         "phase": "escalation",
-        "tags": ["darkness", "touch_by_sound"],
+        "tags": [
+          "darkness",
+          "touch_by_sound"
+        ],
         "depiction": "shown",
         "note": "摸乳特寫靠聽與手：他先聽、再問、再碰；她的手覆上去校正方向。看不见所以更慢，慢要寫出來。"
       }
@@ -45,21 +70,43 @@
       "chapter": 11,
       "order": 11,
       "summary": "站前便利商店：買蠟燭、手電、電池。店裡的收購箱出現同型舊鎖。他問：『鑰匙是不是你藏的。』她說：『我沒說我沒藏。』翻而不答。",
-      "core_events": ["同型鎖出現在收購箱", "她承認了一半"],
-      "emotion": { "start": "被追問", "end": "半個承認" },
-      "beat_ids": ["beat-11", "beat-11b"]
+      "core_events": [
+        "同型鎖出現在收購箱",
+        "她承認了一半"
+      ],
+      "emotion": {
+        "start": "被追問",
+        "end": "半個承認"
+      },
+      "beat_ids": [
+        "beat-11",
+        "beat-11b"
+      ]
     },
     {
       "id": "scene-012",
       "chapter": 12,
       "order": 12,
       "summary": "量測：用蠟燭量時間、用杯子量水，只量必要的。插入在停電的公共間發生；對準之後他停，她數到第二口氣才鬆手，他再動；第三口氣之前她先停，他保持不動到應急燈閃完一輪。",
-      "core_events": ["以蠟燭量時間", "插入停在兩口氣之間"],
-      "emotion": { "start": "被允許的深", "end": "停在門檻上" },
-      "beat_ids": ["beat-12", "beat-12b"],
+      "core_events": [
+        "以蠟燭量時間",
+        "插入停在兩口氣之間"
+      ],
+      "emotion": {
+        "start": "被允許的深",
+        "end": "停在門檻上"
+      },
+      "beat_ids": [
+        "beat-12",
+        "beat-12b"
+      ],
       "intimate_plan": {
         "phase": "escalation",
-        "tags": ["insertion", "pause", "darkness"],
+        "tags": [
+          "insertion",
+          "pause",
+          "darkness"
+        ],
         "depiction": "shown",
         "note": "插入前的停頓是全章中心：對準、進去一半、他停、她以呼吸計時；誰先停要寫成她。"
       }
@@ -69,12 +116,26 @@
       "chapter": 13,
       "order": 13,
       "summary": "洗髮椅：舊宿舍洗漱間的洗髮椅（從保健室搬來的），應急燈。他替她沖頭，問起箱子；她把鑰匙從他口袋要過去，轉開寄物箱；離家前寫的清單見光，最后一页只有三行。她要的只是他的一隻手，這回說了。",
-      "core_events": ["鑰匙轉開鎖", "清單見光", "最小必要被說出口"],
-      "emotion": { "start": "開鎖前的靜", "end": "說出口的輕" },
-      "beat_ids": ["beat-13", "beat-13b"],
+      "core_events": [
+        "鑰匙轉開鎖",
+        "清單見光",
+        "最小必要被說出口"
+      ],
+      "emotion": {
+        "start": "開鎖前的靜",
+        "end": "說出口的輕"
+      },
+      "beat_ids": [
+        "beat-13",
+        "beat-13b"
+      ],
       "intimate_plan": {
         "phase": "afterglow",
-        "tags": ["handjob", "minimal", "named_need"],
+        "tags": [
+          "handjob",
+          "minimal",
+          "named_need"
+        ],
         "depiction": "shown",
         "note": "射精由她的手完成，寫清楚她的手在哪、他先動還是她先動；『最小的必要』在她開口之後才被允許。"
       }
@@ -85,79 +146,476 @@
       "serial_id": "beat-09",
       "beat": "埋：停電點名的走廊上，他撿到一把小鑰匙，放進口袋沒有說。鎖在寄物箱上，打不開。",
       "is_turn": false,
-      "declared": [{"id":"intent-k09","kind":"knowledge-create","path":"characters.d14a0345d6a41c15","subject":"他知道有一把鑰匙在自己在口袋"}],
-      "forbidden": ["鑰匙與鎖的關係被說出"]
+      "declared": [
+        {
+          "id": "intent-k09",
+          "kind": "knowledge-create",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "他知道有一把鑰匙在自己在口袋"
+        }
+      ],
+      "forbidden": [
+        "鑰匙與鎖的關係被說出"
+      ]
     },
     {
-      "serial_id": "beat-09b",
+      "serial_id": "beat-09b1",
       "parent_id": "beat-09",
-      "beat": "門檻：她問他口袋裡是什麼，他說「沒有東西」。不是謊的說不出口。",
+      "beat": "最小核心的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-09b2",
+      "parent_id": "beat-09",
+      "beat": "脫衣：最小核心的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
-      "forbidden": ["把鑰匙交出"]
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-09b3",
+      "parent_id": "beat-09",
+      "beat": "摸乳：手掌隔著內衣壓下去，最小核心的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-09b4",
+      "parent_id": "beat-09",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，最小核心的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-09b5",
+      "parent_id": "beat-09",
+      "beat": "插入：她扶著他，慢慢坐進去，最小核心在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-09b6",
+      "parent_id": "beat-09",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，最小核心沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-09b7",
+      "parent_id": "beat-09",
+      "beat": "再動：腳步聲遠了，她自己動起來，最小核心的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-09b8",
+      "parent_id": "beat-09",
+      "beat": "射精：他抽出來，射在她手心或腹上；最小核心的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-09b9",
+      "parent_id": "beat-09",
+      "beat": "事後：她擦手，把最小核心留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     },
     {
       "serial_id": "beat-10",
       "beat": "升：黑暗把順序換了。她先出聲，他先聽，手從手腕被帶到胸前；允許先於接觸。",
       "is_turn": false,
-      "declared": [{"id":"intent-r10","kind":"knowledge-create","path":"characters.111526bb4fc393fa","subject":"她允許被碰，而且是他被允許"}],
-      "forbidden": ["開燈", "把黑暗當藉口"]
+      "declared": [
+        {
+          "id": "intent-r10",
+          "kind": "knowledge-create",
+          "path": "characters.111526bb4fc393fa",
+          "subject": "她允許被碰，而且是他被允許"
+        }
+      ],
+      "forbidden": [
+        "開燈",
+        "把黑暗當藉口"
+      ]
     },
     {
-      "serial_id": "beat-10b",
+      "serial_id": "beat-10b1",
       "parent_id": "beat-10",
-      "beat": "門檻：他的手停在離鎖骨一寸的地方等她；她說可以，他才動。",
+      "beat": "最小核心的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-10b2",
+      "parent_id": "beat-10",
+      "beat": "脫衣：最小核心的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
-      "forbidden": ["未經問的碰"]
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-10b3",
+      "parent_id": "beat-10",
+      "beat": "摸乳：手掌隔著內衣壓下去，最小核心的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-10b4",
+      "parent_id": "beat-10",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，最小核心的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-10b5",
+      "parent_id": "beat-10",
+      "beat": "插入：她扶著他，慢慢坐進去，最小核心在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-10b6",
+      "parent_id": "beat-10",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，最小核心沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-10b7",
+      "parent_id": "beat-10",
+      "beat": "再動：腳步聲遠了，她自己動起來，最小核心的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-10b8",
+      "parent_id": "beat-10",
+      "beat": "射精：他抽出來，射在她手心或腹上；最小核心的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-10b9",
+      "parent_id": "beat-10",
+      "beat": "事後：她擦手，把最小核心留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     },
     {
       "serial_id": "beat-11",
       "beat": "翻：同型鎖出現在收購箱。他問鑰匙是不是她藏的；她說我沒說我沒藏。答案翻面，沒翻底。",
       "is_turn": true,
-      "declared": [{"id":"intent-k11","kind":"knowledge-create","path":"characters.d14a0345d6a41c15","subject":"他確認鎖與鑰匙成對，且她知情"}],
-      "forbidden": ["她說明為什麼藏"]
+      "declared": [
+        {
+          "id": "intent-k11",
+          "kind": "knowledge-create",
+          "path": "characters.d14a0345d6a41c15",
+          "subject": "他確認鎖與鑰匙成對，且她知情"
+        }
+      ],
+      "forbidden": [
+        "她說明為什麼藏"
+      ]
     },
     {
-      "serial_id": "beat-11b",
+      "serial_id": "beat-11b1",
       "parent_id": "beat-11",
-      "beat": "門檻：收購箱的鎖被店主拿起來又放回，沒有賣。兩人把蠟燭買了就走。",
+      "beat": "最小核心的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-11b2",
+      "parent_id": "beat-11",
+      "beat": "脫衣：最小核心的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
-      "forbidden": ["當場買下鎖"]
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-11b3",
+      "parent_id": "beat-11",
+      "beat": "摸乳：手掌隔著內衣壓下去，最小核心的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-11b4",
+      "parent_id": "beat-11",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，最小核心的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-11b5",
+      "parent_id": "beat-11",
+      "beat": "插入：她扶著他，慢慢坐進去，最小核心在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-11b6",
+      "parent_id": "beat-11",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，最小核心沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-11b7",
+      "parent_id": "beat-11",
+      "beat": "再動：腳步聲遠了，她自己動起來，最小核心的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-11b8",
+      "parent_id": "beat-11",
+      "beat": "射精：他抽出來，射在她手心或腹上；最小核心的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-11b9",
+      "parent_id": "beat-11",
+      "beat": "事後：她擦手，把最小核心留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     },
     {
       "serial_id": "beat-12",
       "beat": "換手：以蠟燭量時間的人是她，被量的是兩個人的距離。插入停在兩口氣之間，她先停。",
       "is_turn": true,
-      "declared": [{"id":"intent-s12","kind":"state-set","path":"characters.111526bb4fc393fa","subject":"她以呼吸為計時，停由她起"}],
-      "forbidden": ["完成", "把停說成可惜"]
+      "declared": [
+        {
+          "id": "intent-s12",
+          "kind": "state-set",
+          "path": "characters.111526bb4fc393fa",
+          "subject": "她以呼吸為計時，停由她起"
+        }
+      ],
+      "forbidden": [
+        "完成",
+        "把停說成可惜"
+      ]
     },
     {
-      "serial_id": "beat-12b",
+      "serial_id": "beat-12b1",
       "parent_id": "beat-12",
-      "beat": "門檻：應急燈閃完一輪，他保持那個深度一動不動；數到第三口氣之前，誰也不動。",
+      "beat": "最小核心的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-12b2",
+      "parent_id": "beat-12",
+      "beat": "脫衣：最小核心的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
       "is_turn": false,
-      "forbidden": ["開手電"]
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-12b3",
+      "parent_id": "beat-12",
+      "beat": "摸乳：手掌隔著內衣壓下去，最小核心的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-12b4",
+      "parent_id": "beat-12",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，最小核心的呼吸斷成兩截。",
+      "is_turn": true,
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-12b5",
+      "parent_id": "beat-12",
+      "beat": "插入：她扶著他，慢慢坐進去，最小核心在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-12b6",
+      "parent_id": "beat-12",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，最小核心沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-12b7",
+      "parent_id": "beat-12",
+      "beat": "再動：腳步聲遠了，她自己動起來，最小核心的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-12b8",
+      "parent_id": "beat-12",
+      "beat": "射精：他抽出來，射在她手心或腹上；最小核心的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-12b9",
+      "parent_id": "beat-12",
+      "beat": "事後：她擦手，把最小核心留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     },
     {
       "serial_id": "beat-13",
       "beat": "收：鑰匙轉開鎖。箱裡是她離家前寫的最小必要清單，最後一頁三行。她說出她要的只是他的一隻手。",
       "is_turn": true,
-      "declared": [{"id":"intent-v13","kind":"knowledge-reveal","path":"characters.111526bb4fc393fa","subject":"鎖是她鎖的，鑰匙是她藏的，清單是她寫的"}],
-      "forbidden": ["別人替她開鎖"]
+      "declared": [
+        {
+          "id": "intent-v13",
+          "kind": "knowledge-reveal",
+          "path": "characters.111526bb4fc393fa",
+          "subject": "鎖是她鎖的，鑰匙是她藏的，清單是她寫的"
+        }
+      ],
+      "forbidden": [
+        "別人替她開鎖"
+      ]
     },
     {
-      "serial_id": "beat-13b",
+      "serial_id": "beat-13b1",
       "parent_id": "beat-13",
-      "beat": "門檻：開鎖前她把鑰匙擦了一次才插。轉動半圈，兩人都不說話，聽鎖扣彈開的聲音。",
+      "beat": "最小核心的第一個徵兆：誰先看見誰，誰先移開眼睛。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-13b2",
+      "parent_id": "beat-13",
+      "beat": "脫衣：最小核心的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
+      "is_turn": false,
+      "forbidden": [
+        "衣服全脫"
+      ]
+    },
+    {
+      "serial_id": "beat-13b3",
+      "parent_id": "beat-13",
+      "beat": "摸乳：手掌隔著內衣壓下去，最小核心的乳頭抵在掌心，手指從布內換到布外。",
+      "is_turn": false
+    },
+    {
+      "serial_id": "beat-13b4",
+      "parent_id": "beat-13",
+      "beat": "吃乳：嘴取代手，舌頭繞著乳暈，最小核心的呼吸斷成兩截。",
       "is_turn": true,
-      "forbidden": ["把清單唸完整"]
+      "forbidden": [
+        "咬"
+      ]
+    },
+    {
+      "serial_id": "beat-13b5",
+      "parent_id": "beat-13",
+      "beat": "插入：她扶著他，慢慢坐進去，最小核心在兩個人之間只剩一個數字。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-13b6",
+      "parent_id": "beat-13",
+      "beat": "停頓：走廊有人，她先停；他的手留在原處，最小核心沒有動。",
+      "is_turn": false,
+      "forbidden": [
+        "出聲"
+      ]
+    },
+    {
+      "serial_id": "beat-13b7",
+      "parent_id": "beat-13",
+      "beat": "再動：腳步聲遠了，她自己動起來，最小核心的速度由她決定。",
+      "is_turn": true
+    },
+    {
+      "serial_id": "beat-13b8",
+      "parent_id": "beat-13",
+      "beat": "射精：他抽出來，射在她手心或腹上；最小核心的證據被擦掉一半。",
+      "is_turn": false,
+      "forbidden": [
+        "射在裡面"
+      ]
+    },
+    {
+      "serial_id": "beat-13b9",
+      "parent_id": "beat-13",
+      "beat": "事後：她擦手，把最小核心留下的東西收進抽屜，門鎖回去。",
+      "is_turn": false,
+      "forbidden": [
+        "告白的承諾"
+      ]
     }
   ],
   "timeline": [
-    { "span": { "from": "2029", "qualifier": "第9章" }, "beat_ids": ["beat-09"] },
-    { "span": { "from": "2029", "qualifier": "第10章" }, "beat_ids": ["beat-10"] },
-    { "span": { "from": "2029", "qualifier": "第11章" }, "beat_ids": ["beat-11"] },
-    { "span": { "from": "2029", "qualifier": "第12章" }, "beat_ids": ["beat-12"] },
-    { "span": { "from": "2029", "qualifier": "第13章" }, "beat_ids": ["beat-13"] }
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第9章"
+      },
+      "beat_ids": [
+        "beat-09"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第10章"
+      },
+      "beat_ids": [
+        "beat-10"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第11章"
+      },
+      "beat_ids": [
+        "beat-11"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第12章"
+      },
+      "beat_ids": [
+        "beat-12"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第13章"
+      },
+      "beat_ids": [
+        "beat-13"
+      ]
+    }
   ],
   "chapter_budget": 13,
   "word_budget": 39000

@@ -3,32 +3,35 @@
   "kind": "items",
   "items": [
     {
-      "id": "4a749cf0882ee633",
-      "slug": "demo-tape",
-      "name": "練習帶",
-      "description": "有人在保健室表格上練過的錄音帶。",
+      "id": "aacfbbc28f6da182",
+      "slug": "handbell",
+      "name": "手铃",
+      "description": "放送部被封存前留下的铜手铃，柄上缠着一圈防磨的胶带。",
       "tags": [
         "clue"
       ],
       "category": "other",
-      "integrity": 60,
+      "integrity": 70,
       "holder_id": "faction:ea4a85da1a6f122e",
-      "since_chapter": 11
+      "since_chapter": 9
     },
     {
-      "id": "964e2d12df2ab9c2",
-      "slug": "health-form",
-      "name": "健康檢查表",
+      "id": "84c292e46e00d0ab",
+      "slug": "error-ledger",
+      "name": "误差记录本",
+      "description": "细格记录两声铃的间隔：第几日、早几秒、晚几秒。",
       "tags": [
         "document"
       ],
       "category": "document",
-      "integrity": 100
+      "integrity": 85,
+      "since_chapter": 10
     },
     {
-      "id": "44e4f9c80e27b07f",
-      "slug": "roll-book",
-      "name": "點名簿",
+      "id": "7d9c0784dec222e0",
+      "slug": "night-roll-board",
+      "name": "点名牌",
+      "description": "宿舍楼长夜点用的名册牌，逐格摸牌代替点名。",
       "tags": [
         "document",
         "school"

@@ -5,11 +5,13 @@
   "slug": "F019",
   "origin": "tracking-commit",
   "sections": {
-    "summary": "神秘歌曲的來源要在書裡交代",
+    "summary": "沒簽名的推薦書是江戸冴子親筆；推薦欄空是因為她不給別人補她的名",
     "opened_at": {
       "chapter": 9
     },
-    "due": null,
+    "due": {
+      "chapter": 13
+    },
     "status": "paid",
     "ledger_status": "已回收",
     "importance": "低",

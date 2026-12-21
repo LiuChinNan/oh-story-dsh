@@ -5,17 +5,27 @@
   "slug": "25a02572d2f8f224",
   "origin": "tracking-commit",
   "sections": {
-    "identity": "學生會長，十八歲",
-    "location": "東京都內",
-    "goal": "把表格寫得下去",
-    "state": "要求校方寫說明，把淺倉列進義工名單",
-    "abilities_resources": [],
-    "relationships": [],
-    "beliefs": [],
-    "open_threads": [],
+    "identity": "學生會長，十八歲，江戸氏一族在校唯一議席候選人",
+    "location": "學生會與美髮室之間",
+    "goal": "把演說講成『為什麼少一個人』",
+    "state": "推薦的字已承認；『本人辞退』用自己的筆寫下並先署名",
+    "abilities_resources": [
+      "議會執行的秩序與尺",
+      "族規：在校期間髮色為黑"
+    ],
+    "relationships": [
+      "霧崎千夏：她推薦又親手辞退的人",
+      "淺倉悠真：保證欄上有手跡的保證人"
+    ],
+    "beliefs": [
+      "順序不對的時候，先改自己那一欄"
+    ],
+    "open_threads": [
+      "她為什麼推薦（只說了一半）"
+    ],
     "header": {
       "title": "25a02572d2f8f224｜当前状态",
-      "state_revision": 32,
+      "state_revision": 42,
       "through_chapter": 13
     }
   }

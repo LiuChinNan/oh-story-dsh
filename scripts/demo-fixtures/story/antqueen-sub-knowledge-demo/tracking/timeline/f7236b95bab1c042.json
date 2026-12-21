@@ -7,17 +7,17 @@
   "sections": {
     "at": {
       "chapter": 9,
-      "story_time": "二〇二九年四月下旬午間"
+      "story_time": "二〇二九年四月下旬模擬考日"
     },
     "participants": [
       "character:淺倉悠真",
       "character:霧崎千夏"
     ],
-    "fact": "放送部佈告欄貼出一張海報：下週午間廣播將加播一首神秘歌曲",
+    "fact": "收卡點名下，掃描表第七題出現重疊記號；對應的答案卡未交，留在第三排桌箱",
     "reader": {
       "reveal_status": "hidden",
       "reveal_chapter": null,
-      "belief": "讀者知道有這張海報，不知道歌名"
+      "belief": "讀者知道那行記號不是卡主人畫的"
     },
     "updated_at": {
       "chapter": 9
