@@ -44,36 +44,36 @@
   "beats": [
     {
       "serial_id": "beat-09",
-      "beat": "深夜的點名簿",
+      "beat": "弧線的第一次越線：她先開口，他先硬；同意寫進誰的嘴裡，就記在誰的帳上。",
       "is_turn": false,
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-10",
-      "beat": "第三排",
-      "is_turn": false,
+      "beat": "弧線換方向：他學會主導，她學會停；停與不停之間，弧線的規則被摸清。",
+      "is_turn": true,
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-11",
-      "beat": "站前便利商店",
+      "beat": "弧線從一個人的身上移到另一個人的身上：耳朵先知道，身體才承認。",
       "is_turn": false,
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-12",
-      "beat": "量測",
-      "is_turn": false,
+      "beat": "弧線比人先動：表格填到最後一欄，走廊還有人在排隊，打斷也算一次。",
+      "is_turn": true,
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-13",
-      "beat": "洗髮椅",
-      "is_turn": false,
+      "beat": "弧線收回來：婚戒回到手指，條件由提出的人重寫，門口的界線被跨過。",
+      "is_turn": true,
       "declared": [],
       "forbidden": []
     }
