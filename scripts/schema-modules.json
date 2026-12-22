@@ -72,6 +72,7 @@
     ],
     "character": [
       "Character.Identity",
+      "Character.RegisterNote",
       "Character.Profile",
       "Character.Current",
       "Character.CurrentCore",

@@ -37,12 +37,12 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "stance": {
+        "stance_notes": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "目前對其他派閥或角色的立場，一句一個對象。"
+          "description": "目前對其他派閥或角色的立場，一句一個對象；結構化立場在 Faction.stance。"
         },
         "influence": {
           "type": "integer",

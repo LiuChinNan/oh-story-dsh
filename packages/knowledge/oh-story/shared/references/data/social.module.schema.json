@@ -284,12 +284,12 @@
       "additionalProperties": false,
       "description": "派閥在某一點的生活狀態投影；靜態設定仍在 settings/factions，這裡只放會變的立場、影響力與資源。",
       "properties": {
-        "stance": {
+        "stance_notes": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "目前對其他派閥或角色的立場，一句一個對象。"
+          "description": "目前對其他派閥或角色的立場，一句一個對象；結構化立場在 Faction.stance。"
         },
         "influence": {
           "type": "integer",

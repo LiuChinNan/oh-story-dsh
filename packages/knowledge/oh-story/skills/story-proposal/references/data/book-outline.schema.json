@@ -31,8 +31,13 @@
       "additionalProperties": false,
       "properties": {
         "summary": {
-          "$ref": "oh-story/core/v1#/$defs/Text",
-          "description": "短摘述，是可重讀的壓縮，不是原文。"
+          "allOf": [
+            {
+              "$ref": "oh-story/core/v1#/$defs/Text"
+            }
+          ],
+          "pattern": "^(?!\\s*\\|)",
+          "description": "短摘述，是可重讀的壓縮，不是原文；Markdown 表格放 summary_table。"
         },
         "volumes": {
           "type": "array",

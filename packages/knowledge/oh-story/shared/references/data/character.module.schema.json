@@ -5,6 +5,25 @@
   "description": "Oh Story character module fragment. Distributed by shared/manifest.json; not a kind document.",
   "x-fragment": true,
   "$defs": {
+    "Character.RegisterNote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "style"
+      ],
+      "properties": {
+        "target": {
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "說話的對象或場合。"
+        },
+        "style": {
+          "$ref": "oh-story/core/v1#/$defs/Text",
+          "description": "對這個對象或場合的說話方式。"
+        }
+      },
+      "description": "對一個對象或場合的語域，原文表格的列。"
+    },
     "Character.Identity": {
       "type": "object",
       "additionalProperties": false,
@@ -292,6 +311,13 @@
         "register": {
           "type": "string",
           "description": "語域：正式、口語、粗俗或網路腔，是聲音的第一層。"
+        },
+        "register_by_target": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Character.RegisterNote"
+          },
+          "description": "依對象或場合分開的語域，原文表格的結構化投影。"
         },
         "tics": {
           "type": "array",
