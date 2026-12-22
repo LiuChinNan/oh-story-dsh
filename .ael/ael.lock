@@ -82,7 +82,7 @@
           "content_hash": "be21da84cc51a69739232d230fb0c8b1fad075f9460e6aa6be9c223883589d42"
         },
         "scripts/tests/tracking-propose.test.mjs": {
-          "content_hash": "a427e2fed6247d3e517bff4b5794be483c5893dd9d3ecd12dec75eb1884419f5"
+          "content_hash": "9cba5d73cd6b77229baeb02021d26803ab1690dec1baaec404caf866e10a2291"
         }
       }
     },
@@ -106,7 +106,7 @@
     "invariant.tracking_views_script_owned": {
       "verifier_files": {
         "scripts/tests/tracking-commit-views.test.mjs": {
-          "content_hash": "989b8adaebf091eee994e72db78dd6e8353a0d2bb9fc91e93a699bf029aeee2d"
+          "content_hash": "0b93937c6c110cbd0c8eb2f175237416c5dbd75713707d9683f10bb6f42a1871"
         }
       }
     },

@@ -564,13 +564,37 @@ async function main(): Promise<void> {
     const plainSession = await rpc<{ readonly sessionId: string }>(origin, "session/create", { request: { workspaceId: plainWorkspace.workspace.workspaceId } });
     const catalog = await rpc<{ readonly skills: readonly { readonly name: string; readonly path?: string }[] }>(origin, "skills/list", { request: { sessionId: storySession.sessionId } });
     const ohStorySkills = catalog.skills.filter((skill) => skill.name === "story" || skill.name.startsWith("story-") || skill.name === "browser-cdp");
-    const expectedOhStorySkills = (JSON.parse(await readFile(join(repositoryRoot, "packages", "knowledge", "oh-story", "manifest.json"), "utf8")) as { readonly skills: readonly unknown[] }).skills.length;
+    const expectedManifest = JSON.parse(await readFile(join(repositoryRoot, "packages", "knowledge", "oh-story", "manifest.json"), "utf8")) as { readonly skills: readonly unknown[]; readonly roles?: readonly string[]; readonly bundleVersion?: unknown };
+    const expectedOhStorySkills = expectedManifest.skills.length;
     if (ohStorySkills.length !== expectedOhStorySkills) throw new Error(`Expected ${String(expectedOhStorySkills)} Oh Story Skills, found ${String(ohStorySkills.length)}.`);
     // Names alone cannot tell the plugin's bridged Skills from same-named copies found elsewhere.
     const foreignSkills = [...ohStorySkills]
       .filter((skill) => !(skill.path ?? "").replaceAll("\\", "/").includes("/@oh-story/dsh/lib/"));
     if (foreignSkills.length > 0) {
       throw new Error(`Skills did not come from the installed plugin: ${JSON.stringify(foreignSkills.map((skill) => ({ name: skill.name, path: skill.path })))}`);
+    }
+    // The catalog paths point at the installed bundle on disk. Read the Roles
+    // count and the bundle version from those installed files, never from a
+    // repository copy, and assert them against the repository manifest.
+    const installedSkillPath = (ohStorySkills.find((skill) => skill.path !== undefined)?.path ?? "").replaceAll("\\", "/");
+    const bundleMarker = installedSkillPath.lastIndexOf("/oh-story/skills/");
+    if (bundleMarker < 0) throw new Error(`Could not locate the installed oh-story bundle from a Skill path: ${installedSkillPath}`);
+    const installedBundleRoot = installedSkillPath.slice(0, bundleMarker + "/oh-story".length);
+    const installedManifest = JSON.parse(await readFile(join(installedBundleRoot, "manifest.json"), "utf8")) as { readonly bundleVersion?: unknown };
+    const installedRoleFiles = await readdir(join(installedBundleRoot, "roles")).catch(() => {
+      throw new Error(`Installed plugin exposes no roles directory at ${join(installedBundleRoot, "roles")}.`);
+    });
+    const installedRoles = installedRoleFiles.filter((entry) => entry.endsWith(".md")).sort();
+    const expectedOhStoryRoles = expectedManifest.roles?.length;
+    if (typeof expectedOhStoryRoles !== "number") throw new Error("Repository oh-story manifest is missing its roles list.");
+    if (installedRoles.length !== expectedOhStoryRoles) {
+      throw new Error(`Expected ${String(expectedOhStoryRoles)} installed oh-story Roles, found ${String(installedRoles.length)}: ${JSON.stringify(installedRoles)}`);
+    }
+    if (typeof expectedManifest.bundleVersion !== "string" || expectedManifest.bundleVersion.length === 0) {
+      throw new Error("Repository oh-story manifest is missing bundleVersion.");
+    }
+    if (installedManifest.bundleVersion !== expectedManifest.bundleVersion) {
+      throw new Error(`Installed bundleVersion ${String(installedManifest.bundleVersion)} does not match the repository manifest ${expectedManifest.bundleVersion}.`);
     }
     const storySessionTitle = `小说 · ${storyProjectName}`;
     const plainSessionTitle = "通用 · Plain Workspace";
@@ -705,6 +729,21 @@ async function main(): Promise<void> {
 
     }
 
+    // Safety-boundary ledger: every /api/oh-story/* boundary the run exercises
+    // registers its name here; the summary reports the ledger and the expected
+    // set below makes a dropped check fail the run instead of the summary.
+    const expectedApiBoundaryChecks = [
+      "workspace-route-creative-project",
+      "workspace-route-plain-no-creative-project",
+      "media-path-escape-403",
+      "file-path-escape-rejected",
+      "tracking-invalid-json-degrades-metadata",
+      "unauthenticated-request-401",
+      "authenticated-same-origin-200",
+      "untrusted-request-fence-403"
+    ] as const;
+    const apiBoundaryChecks: string[] = [];
+    const noteApiBoundaryCheck = (name: (typeof expectedApiBoundaryChecks)[number]): void => { apiBoundaryChecks.push(name); };
     const storyWorkspaceResponse = await dshFetch(`${origin}/api/oh-story/workspace?sessionId=${encodeURIComponent(storySession.sessionId)}`);
     const storyWorkspacePayload = await storyWorkspaceResponse.json() as {
       readonly cwd?: string;
@@ -714,6 +753,7 @@ async function main(): Promise<void> {
       || !storyWorkspacePayload.files?.some((file) => file.path.startsWith("chapters/"))) {
       throw new Error(`Story Session workspace route failed: ${JSON.stringify(storyWorkspacePayload)}`);
     }
+    noteApiBoundaryCheck("workspace-route-creative-project");
     const plainWorkspaceResponse = await dshFetch(`${origin}/api/oh-story/workspace?sessionId=${encodeURIComponent(plainSession.sessionId)}`);
     const plainWorkspacePayload = await plainWorkspaceResponse.json() as {
       readonly files?: readonly unknown[];
@@ -721,10 +761,13 @@ async function main(): Promise<void> {
     if (!plainWorkspaceResponse.ok || plainWorkspacePayload.files?.length !== 0) {
       throw new Error(`Plain workspace was not reported free of creative projects: ${JSON.stringify(plainWorkspacePayload)}`);
     }
+    noteApiBoundaryCheck("workspace-route-plain-no-creative-project");
     const escapedMedia = await dshFetch(`${origin}/api/oh-story/media?sessionId=${encodeURIComponent(storySession.sessionId)}&path=${encodeURIComponent("../secret.png")}`);
     if (escapedMedia.status !== 403) throw new Error(`Media route allowed path traversal: ${String(escapedMedia.status)}.`);
+    noteApiBoundaryCheck("media-path-escape-403");
     const escaped = await dshFetch(`${origin}/api/oh-story/file?sessionId=${encodeURIComponent(storySession.sessionId)}&path=${encodeURIComponent("../package.json")}`);
     if (escaped.ok) throw new Error("Workspace route allowed path traversal.");
+    noteApiBoundaryCheck("file-path-escape-rejected");
     const chapterPath = "chapters/第001章_军宣新星.md";
     const chapterUrl = `${origin}/api/oh-story/file?sessionId=${encodeURIComponent(storySession.sessionId)}&path=${encodeURIComponent(chapterPath)}`;
     const chapterResponse = await dshFetch(chapterUrl);
@@ -788,6 +831,7 @@ async function main(): Promise<void> {
       || !degradedWorkspace.metadataErrors?.some((message) => message.includes(trackingPath))) {
       throw new Error(`Invalid metadata still broke the workspace: ${JSON.stringify(degradedWorkspace)}`);
     }
+    noteApiBoundaryCheck("tracking-invalid-json-degrades-metadata");
     const restoreTracking = await dshFetch(trackingUrl, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -799,9 +843,11 @@ async function main(): Promise<void> {
     // These go over node:http because fetch refuses to forge a Host header.
     const unauthenticated = await rawStatus(chapterUrl, { "sec-fetch-site": "same-origin" });
     if (unauthenticated !== 401) throw new Error(`Workspace route admitted an unauthenticated request: ${String(unauthenticated)}.`);
+    noteApiBoundaryCheck("unauthenticated-request-401");
     const authCookie = dshAuthCookieHeader();
     const trusted = await rawStatus(chapterUrl, { cookie: authCookie, "sec-fetch-site": "same-origin" });
     if (trusted !== 200) throw new Error(`Workspace route rejected an authenticated same-origin request: ${String(trusted)}.`);
+    noteApiBoundaryCheck("authenticated-same-origin-200");
     for (const [label, headers] of [
       ["rebound Host", { host: "attacker.example" }],
       ["cross-site marker", { "sec-fetch-site": "cross-site" }],
@@ -812,6 +858,10 @@ async function main(): Promise<void> {
       if (status !== 403) {
         throw new Error(`Workspace route served an untrusted request (${label}): ${String(status)}.`);
       }
+    }
+    noteApiBoundaryCheck("untrusted-request-fence-403");
+    for (const name of expectedApiBoundaryChecks) {
+      if (!apiBoundaryChecks.includes(name)) throw new Error(`API boundary check was not exercised: ${name}`);
     }
 
     // DSH preloads browser modules through combined `plugins/??a,b` URLs, so the plugin's own
@@ -1267,9 +1317,11 @@ async function main(): Promise<void> {
     process.stdout.write(`${JSON.stringify({
       ok: true,
       dshVersion,
+      bundleVersion: installedManifest.bundleVersion,
       architecture: "pure-plugin",
       sessionApi: true,
       skills: ohStorySkills.length,
+      roles: installedRoles.length,
       provider: useRealDeepSeek ? "deepseek-official" : "local-fixture",
       fixtures: [storyProjectName],
       uiSlots: ["conversation.hero.frame", "shell.overlay", "plugins.bundle.config", "tool.call.toolview"],
@@ -1279,6 +1331,7 @@ async function main(): Promise<void> {
       threeColumn: true,
       agentWriteStreaming: !useRealDeepSeek,
       roleToolE2e: !useRealDeepSeek,
+      apiBoundaryChecks: { count: apiBoundaryChecks.length, names: apiBoundaryChecks },
       atomicCasWriters: candidates.length,
       compactViewport: 500
     })}\n`);

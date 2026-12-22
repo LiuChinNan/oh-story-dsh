@@ -163,6 +163,7 @@ impl.Bind(ref.component("knowledge_tooling")) {
         impl.glob("scripts/md-data-to-json.mjs", "Converts legacy Markdown data ledgers to the JSON forms and their inventories."),
         impl.glob("scripts/schema-module-graph.mjs", "Collects $defs and module edges across the shared schema documents for the ownership and edge checks."),
         impl.glob("scripts/joern-key-evidence.mjs", "Collects code-query evidence for key-literal handling in the data conversion."),
+        impl.glob("scripts/fixture-tools/**", "Author-side fixture tools that copy, generate, commit and repair demo book state."),
     ]
 }
 

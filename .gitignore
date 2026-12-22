@@ -85,3 +85,9 @@ packages/knowledge/oh-story/skills/*/scripts/x-tag.js
 
 # Commit message scratch file
 git_commit_msg
+
+# Local opencode environment
+.opencode/
+.claude/
+opencode.json
+opencode_resume_key.sh
