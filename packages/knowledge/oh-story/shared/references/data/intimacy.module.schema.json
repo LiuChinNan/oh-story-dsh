@@ -118,6 +118,11 @@
         "minLength": 1,
         "description": "感官描寫的關鍵詞，不是完整句子。"
       },
+        "term_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "指向 adult-terms 的術語 id。"
+        },
       "tags": {
           "type": "array",
           "items": {

@@ -38,7 +38,7 @@ describe("Sequence beats", () => {
 
   it("keeps the existing beat fields and adds parent_id", () => {
     const properties = beatSchema.properties;
-    for (const name of ["beat", "serial_id", "perspective", "term_id", "dramaturgy", "triggers_after"]) {
+    for (const name of ["beat", "serial_id", "perspective", "intimacy", "dramaturgy", "triggers_after"]) {
       assert.ok(properties[name], name);
     }
     assert.equal(properties.dramaturgy.$ref, "#/$defs/Beat.Dramaturgy");
@@ -68,6 +68,21 @@ describe("Sequence beats", () => {
     assert.ok(errorsOfBeat({ beat: "x", declared: [{ id: "i1", kind: "nope", path: "p" }] }).length > 0);
     assert.ok(errorsOfBeat({ beat: "x", declared: [{ id: "i1", kind: "state-set", path: "" }] }).length > 0);
     assert.ok(errorsOfBeat({ beat: "x", forbidden: [""] }).length > 0);
+  });
+
+  it("moves term_id into the intimacy profile", () => {
+    const intimacy = narrative.$defs["Beat.Intimacy"];
+    assert.equal(beatSchema.properties.intimacy.$ref, "#/$defs/Beat.Intimacy");
+    assert.equal(beatSchema.properties.term_id, undefined, "term_id 不再掛在 Beat 上");
+    assert.equal(beatSchema.dependentRequired, undefined, "舊的 intimacy -> term_id 守衛已搬進 profile");
+    assert.equal(intimacy.allOf[0].$ref, "oh-story/module/intimacy/v1#/$defs/Intimacy.Plan");
+    assert.equal(intimacy.properties.term_id.type, "string");
+    assert.equal(intimacy.properties.term_id.minLength, 1);
+    assert.deepEqual(intimacy.dependentRequired, { sensation: ["term_id"] });
+    assert.deepEqual(errorsOfBeat({ beat: "她靠近", intimacy: { term_id: "kiss", sensation: "唇、齒、呼吸" } }), []);
+    assert.ok(errorsOfBeat({ beat: "她靠近", intimacy: { sensation: "呼吸" } }).length > 0, "sensation 需要 term_id");
+    assert.ok(errorsOfBeat({ beat: "她靠近", term_id: "kiss" }).length > 0, "舊路徑不再合法");
+    assert.ok(errorsOfBeat({ beat: "她靠近", intimacy: { term_id: "" } }).length > 0, "term_id 不得為空字串");
   });
 
   it("resolves every $ref it inherited, including reveal", () => {

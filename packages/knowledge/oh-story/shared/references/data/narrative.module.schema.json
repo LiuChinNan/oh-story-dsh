@@ -75,17 +75,12 @@
           "description": "這一拍的敘述視角與揭示安排。"
         },
         "intimacy": {
-          "$ref": "oh-story/module/intimacy/v1#/$defs/Intimacy.Plan",
+          "$ref": "#/$defs/Beat.Intimacy",
           "description": "這一拍的親密 profile：尺度、同意與動作的安排。"
         },
         "power": {
           "$ref": "oh-story/module/social/v1#/$defs/Relation.Allegiance",
           "description": "這一拍的權力 profile：誰在爭什麼、立場是什麼。"
-        },
-        "term_id": {
-          "type": "string",
-          "minLength": 1,
-          "description": "指向 adult-terms 的術語 id。"
         },
         "dramaturgy": {
           "$ref": "#/$defs/Beat.Dramaturgy",
@@ -118,12 +113,28 @@
           },
           "description": "這一拍不許觸碰的事實或話題，逐條非空文字；省略即無禁區。"
         }
+      }
+    },
+    "Beat.Intimacy": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "oh-story/module/intimacy/v1#/$defs/Intimacy.Plan"
+        }
+      ],
+      "properties": {
+        "term_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "指向 adult-terms 的術語 id。"
+        }
       },
       "dependentRequired": {
-        "intimacy": [
+        "sensation": [
           "term_id"
         ]
-      }
+      },
+      "unevaluatedProperties": false
     },
     "Beat.Dramaturgy": {
       "type": "object",

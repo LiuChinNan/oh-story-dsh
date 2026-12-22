@@ -95,12 +95,12 @@
           - 說明：計畫在哪一章揭示。
         - `method`（選填）：string, minLength 1
           - 說明：揭示方式，例如目睹、轉述、文件或推理。
-- `intimacy`（選填）：$ref oh-story/module/intimacy/v1#/$defs/Intimacy.Plan
-  - 說明：這一拍的親密 profile：尺度、同意與動作的安排。
+- `intimacy`（選填）：$ref #/$defs/Beat.Intimacy
+  - 型別：#/$defs/Beat.Intimacy：這一拍的親密 profile：尺度、同意與動作的安排。
+    - `term_id`（選填）：string, minLength 1
+      - 說明：指向 adult-terms 的術語 id。
 - `power`（選填）：$ref oh-story/module/social/v1#/$defs/Relation.Allegiance
   - 說明：這一拍的權力 profile：誰在爭什麼、立場是什麼。
-- `term_id`（選填）：string, minLength 1
-  - 說明：指向 adult-terms 的術語 id。
 - `dramaturgy`（選填）：$ref #/$defs/Beat.Dramaturgy
   - 型別：#/$defs/Beat.Dramaturgy：這一拍的戲劇結構：想要什麼、被什麼擋住、是否是反轉點。
     - `is_turn`（選填）：boolean

@@ -646,7 +646,7 @@ function validateCatalog(catalog) {
   const used = referencedIds(catalog);
   for (const trait of catalog.traits) {
     if (trait.group === '美德' || trait.group === '惡行') continue;
-    // Adult terms are vocabulary for Beat term_id, not event-driven traits.
+    // Adult terms are vocabulary for Beat.intimacy.term_id, not event-driven traits.
     if (isAdultTerm(trait)) continue;
     if (!used.traits.has(trait.id)) collect(warnings, 'unused', 'traits/' + trait.id, '沒有任何事件或決策引用');
   }
