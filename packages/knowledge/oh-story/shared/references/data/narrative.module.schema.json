@@ -147,6 +147,17 @@
         "is_turn": {
           "type": "boolean",
           "description": "局面反轉的那一刻：預期被推翻，或權力換手。"
+        },
+        "move": {
+          "enum": [
+            "setup",
+            "pressure",
+            "turn",
+            "reveal",
+            "climax",
+            "aftermath"
+          ],
+          "description": "這一拍的戲劇動作：鋪陳、加壓、反轉、揭露、高潮或餘波。"
         }
       },
       "unevaluatedProperties": false

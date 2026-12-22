@@ -384,6 +384,22 @@
             "partial"
           ],
           "description": "這個敘述可不可信：可靠、不可靠，或只揭露一部分。"
+        },
+        "tenor": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "audience": {
+              "$ref": "#/$defs/Ref",
+              "description": "這段話是對誰說的。"
+            },
+            "manner": {
+              "type": "string",
+              "minLength": 1,
+              "description": "用什麼方式說：親密、疏遠、命令、請求等，值是例子不是封閉清單。"
+            }
+          },
+          "description": "說話的對象與方式，補足視角之外的人際距離。"
         }
       }
     },

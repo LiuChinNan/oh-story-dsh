@@ -207,6 +207,17 @@
           "$ref": "oh-story/core/v1#/$defs/Dramatic"
         }
       ],
+      "properties": {
+        "cast_role": {
+          "enum": [
+            "protagonist",
+            "antagonist",
+            "supporting",
+            "minor"
+          ],
+          "description": "角色在群像中的位置；frontmatter 的 role 是它的投影。"
+        }
+      },
       "unevaluatedProperties": false
     },
     "Character.Psyche": {
@@ -318,6 +329,21 @@
             "$ref": "#/$defs/Character.RegisterNote"
           },
           "description": "依對象或場合分開的語域，原文表格的結構化投影。"
+        },
+        "deixis": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "self": {
+              "$ref": "oh-story/core/v1#/$defs/Text",
+              "description": "她怎麼自稱，例如我、人家、本小姐。"
+            },
+            "other": {
+              "$ref": "oh-story/core/v1#/$defs/Text",
+              "description": "她怎麼稱呼對方，例如你、您、學長。"
+            }
+          },
+          "description": "自稱與稱呼，是聲音最容易辨識的一層。"
         },
         "tics": {
           "type": "array",
