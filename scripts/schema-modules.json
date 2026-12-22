@@ -110,7 +110,7 @@
     ],
     "social": [
       "Relation.Kind",
-      "Relation.Allegiance",
+      "Relation.Politics",
       "Relation.Intimacy",
       "Relation.Edge",
       "Relation.Document",

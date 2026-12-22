@@ -5,7 +5,7 @@
   "description": "Oh Story social module fragment. Distributed by shared/manifest.json; not a kind document.",
   "x-fragment": true,
   "$defs": {
-    "Relation.Allegiance": {
+    "Relation.Politics": {
       "type": "object",
       "additionalProperties": false,
       "description": "一段關係的政治面：立場，以及由兩端地位算出的格差。",
@@ -100,8 +100,8 @@
           "$ref": "oh-story/core/v1#/$defs/Perspective",
           "description": "這段關係的敘述視角：從誰的眼睛看、可不可信。"
         },
-        "allegiance": {
-          "$ref": "oh-story/module/social/v1#/$defs/Relation.Allegiance",
+        "politics": {
+          "$ref": "oh-story/module/social/v1#/$defs/Relation.Politics",
           "description": "這段關係的政治面：立場，與好感數值 attitude 分開。"
         }
       },
