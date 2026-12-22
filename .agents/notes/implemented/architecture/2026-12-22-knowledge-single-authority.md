@@ -36,7 +36,7 @@ Status: Implemented
 
 ## Verification
 
-- `node --test scripts/tests/*.test.mjs`：1522 tests，0 fail。
+- `node --test scripts/tests/*.test.mjs`：1527 tests，0 fail。
 - `node scripts/check-oh-story-schemas.mjs packages/knowledge/oh-story`：schema lint OK。
 - `node scripts/build-kind-inventory.mjs --check`：93 kinds，無漂移。
 - `node scripts/sync-shared-assets.mjs --check`：無漂移。

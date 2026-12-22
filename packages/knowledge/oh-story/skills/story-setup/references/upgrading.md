@@ -61,6 +61,16 @@ node {story-long-write}/scripts/tracking_commit.js sync-views --project {書目�
 
 第一步只列出會改哪些條目，第二步才寫入。`--apply` 同時會刪除舊的 `.md` 視圖（`context.md`、`foreshadow.md`、`timeline/*.md`、`characters/*.md`）。查詢狀態一律用 `tracking_query.js`，不要 grep `.md` 或 `.json`。
 
+舊書的追蹤 Markdown 若含「已知信息」段，`tracking_migrate.js` 會先把它寫成 `beliefs`；這是唯一允許的中間態。順序固定為：
+
+```text
+node {story-long-write}/scripts/tracking_migrate.js migrate --book {書目錄} --apply
+node {story-long-write}/scripts/knowledge_migrate.js --book {書目錄} --apply
+node {story-long-write}/scripts/tracking_commit.js sync-views --project {書目錄} --apply
+```
+
+`knowledge_migrate` 把 `beliefs` 轉成事實與認知邊並移除該欄位；在這一步之前跑 `tracking_commit.js check` 一定會因為 schema 不接受 `beliefs` 而紅，這是預期行為，不是資料損壞。
+
 ## 四、驗收
 
 ```text

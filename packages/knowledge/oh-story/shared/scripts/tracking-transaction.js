@@ -17,10 +17,10 @@ const triggerLog = require('./trigger_log.js');
 const { requireCondition, byteSize, charLen, cleanText, safeFileComponent, portableNameKey, jsonPayload, exists, atomicWriteText, writeIfChanged, trackingLayout, trackingRoot, pickIn, charactersDir, statePath, isPlainObject, _hooks } = require('./tracking-io.js');
 const { wordcountValue, asMapping, asList, asInt, addSoftWarning, requireKnownKeys, cleanStringList, deepClone, normalizeSnapshots, normalizeFactions, normalizeWorld, normalizeForeshadowChange, normalizeTimelineChange, validateContextInput, normalizeState, beginSoftWarnings, takeSoftWarnings } = require('./tracking-model.js');
 const { ledgerPayload, entryManifest, loadState, checkEntryManifest } = require('./tracking-state.js');
-const { renderViews } = require('./tracking-views.js');
+const { removeRetiredViews, renderViews } = require('./tracking-views.js');
 // 追加 Review 候選只有一處實作：Review 帳本的清單規則在 review-ledger.js。
 const reviewLedger = require('./review-ledger.js');
-const { INPUT_SCHEMA_VERSION, VIEW_HARD_CAP_BYTES, DELTA_TARGET_BYTES, DELTA_MAX_BYTES, CONTEXT_TARGET_BYTES, CONTEXT_MAX_BYTES, SNAPSHOT_TARGET_BYTES, DRAFT_INLINE_SNAPSHOTS_MAX_BYTES, RETIRED_TRACKING_PATHS, RETIRED_VIEW_FILES, RECOUNT_HINT, RECORD_SECTIONS, VIEW_LEGACY, TrackingError } = require('./tracking-commit-utils.js');
+const { INPUT_SCHEMA_VERSION, VIEW_HARD_CAP_BYTES, DELTA_TARGET_BYTES, DELTA_MAX_BYTES, SNAPSHOT_TARGET_BYTES, DRAFT_INLINE_SNAPSHOTS_MAX_BYTES, RETIRED_TRACKING_PATHS, RECOUNT_HINT, RECORD_SECTIONS, VIEW_LEGACY, TrackingError } = require('./tracking-commit-utils.js');
 
 
 function _normalizeTransaction(project, state, document, { allowGap = false } = {}) {
@@ -1580,13 +1580,7 @@ function writeViews(tracking, views) {
   for (const relative of Object.keys(views).sort()) {
     writeIfChanged(path.join(tracking, relative), views[relative]);
   }
-  for (const relative of RETIRED_VIEW_FILES) {
-    try {
-      fs.unlinkSync(path.join(tracking, relative));
-    } catch (err) {
-      if (!err || err.code !== 'ENOENT') throw err;
-    }
-  }
+  removeRetiredViews(tracking);
   const expectedCharFiles = new Set(
     Object.keys(views)
       .filter((rel) => rel.startsWith('characters/'))

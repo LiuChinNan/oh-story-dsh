@@ -47,8 +47,6 @@
 
 - `chapter`。
 - `tracking.state`（單例）。
-- `tracking.context`（單例）。
-- `tracking.foreshadow`（單例）。
 - `tracking.timeline`。
 - `tracking.character`。
 - `tracking.personal`。
@@ -140,8 +138,6 @@ Item：`pending`、`accepted`、`rejected`。
 - `book-outline`：`summary`、`volumes`、`threads`、`notes`、`rhythm`、`lines`、`title`、`review_id`。
 - `volume-outline`：`chapter_range`、`intent`、`emotional_arc`、`chapter_list`、`event_plan`、`event_slots`、`promises`、`word_target`、`progress`、`key_points`、`payoff_cycles`、`chapter_pressure`、`foreshadow_payoffs`、`next_volume_plan`、`balance`、`character_arcs`、`arc_directions`、`notes`、`sequence_ids`、`review_id`。
 - `scene-plan`：`scenes`、`reveal_order`、`sound`、`notes`、`review_id`。
-- `tracking.context`：`position`、`long_term_constraints`、`active_character_names`、`continuity_risks`、`recent_chapters`、`next_chapter_commitments`、`active_promises`、`character_states`、`header`、`notes`。
-- `tracking.foreshadow`：`entries`、`header`、`notes`。
 - `tracking.timeline`：`entries`、`header`、`notes`。
 - `tracking.character`：`identity`、`location`、`goal`、`state`、`abilities_resources`、`relationships`、`open_threads`、`header`、`notes`。
 - `tracking.record`：`title`、`result`、`next_chapter_commitments`、`character_changes`、`foreshadow_changes`、`timeline_events`、`intimate`、`constraints`、`retired`、`notes`。

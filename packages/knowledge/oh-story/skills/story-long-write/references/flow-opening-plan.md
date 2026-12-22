@@ -199,7 +199,7 @@
 
 ### {自由日期时间串}
 - objective_fact：{客观事实}
-- reader_knowledge：{读者此时所知}
+- reader_note：{读者此时所知（註記，不是狀態）}
 - reveal_status：{未揭示|部分揭示|已揭示}
 - reveal_chapter：{揭示章；未揭示为 null}
 - characters：{在场角色}
@@ -211,7 +211,7 @@
 ### {事件名}
 - story_time：待定
 - objective_fact：{客观事实}
-- reader_knowledge：{读者此时所知}
+- reader_note：{读者此时所知（註記，不是狀態）}
 - reveal_status：{未揭示|部分揭示|已揭示}
 - reveal_chapter：{揭示章；未揭示为 null}
 - characters：{在场角色}

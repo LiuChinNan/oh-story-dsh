@@ -59,7 +59,7 @@ node {skill 根}/scripts/storyctl.js chapter accept-current-length --project {�
     "result": "一句话本章结果",
     "character_changes": [{"name": "主角名", "change": "本章净变化"}],
     "foreshadow_changes": [{"action": "upsert", "id": "F001", "summary": "内容", "opened_at_chapter": 1, "planned_at_chapter": null, "status": "已埋", "importance": "中"}],
-    "timeline_events": [{"action": "upsert", "id": "E001", "story_time": "时间", "objective_fact": "事实", "reader_knowledge": "读者所知", "reveal_status": "已揭示", "reveal_chapter": 1, "characters": ["主角名"]}],
+    "timeline_events": [{"action": "upsert", "id": "E001", "story_time": "时间", "objective_fact": "事实", "reader_note": "读者所知", "reveal_status": "已揭示", "reveal_chapter": 1, "characters": ["主角名"]}],
     "constraints": ["新约束"], "next_chapter_commitments": ["下章承诺"]
   },
   "context": {

@@ -14,6 +14,10 @@
  *   tracking/facts/<id>.json       tracking-fact (truth layer)
  *   tracking/knowledge/<id>.json   tracking-knowledge (belief edges)
  *
+ * Run this after tracking_migrate.js when the old Markdown carried 「已知信息」:
+ * tracking_migrate writes it as sections.beliefs, and this tool is what turns
+ * that intermediate into facts and belief edges before tracking_commit check.
+ *
  * Dry run by default; --apply writes the new documents and removes the old
  * fields. hidden_from_ids creates no edge: absence already means unaware.
  *

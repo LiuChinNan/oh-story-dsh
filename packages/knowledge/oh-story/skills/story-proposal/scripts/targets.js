@@ -113,10 +113,8 @@ const TARGETS = {
   },
   chapter: { numeric: true, path: (layout, id) => chapterPath(layout, Number(id)) },
   'tracking.state': { singleton: true, tracking: true, path: (layout) => layout.path('trackingState') },
-  'tracking.context': { singleton: true, tracking: true, path: (layout) => layout.path('context') },
-  'tracking.foreshadow': { singleton: true, tracking: true, path: (layout) => layout.path('foreshadow') },
-  'tracking.timeline': { tracking: true, path: (layout, id) => path.join(layout.dir('tracking.timeline'), id + '.md') },
-  'tracking.character': { tracking: true, path: (layout, id) => path.join(layout.dir('tracking.characters'), id + '.md') },
+  'tracking.timeline': { tracking: true, path: (layout, id) => path.join(layout.dir('tracking.timeline'), id + '.json') },
+  'tracking.character': { tracking: true, path: (layout, id) => path.join(layout.dir('tracking.characters'), id + '.json') },
   'tracking.personal': { tracking: true, path: (layout, id) => path.join(layout.dir('tracking'), 'personal', id + '.json') },
   'tracking.record': { numeric: true, tracking: true, path: (layout, id) => layout.path('record', Number(id)) },
   // 活狀態在條目檔的 kind，位址跟著存储走；其余 tracking-* 仍是主帳的投影。

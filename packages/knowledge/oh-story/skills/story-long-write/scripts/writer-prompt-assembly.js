@@ -9,6 +9,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const trackingCommit = require('./tracking_commit.js');
+const { createQuery } = require('./tracking-query.js');
+const { renderFieldRecord } = require('./field-block.js');
 const { CHAPTER_UNIT_FIELDS, UNIT_FIELD_NAMES: UNIT_CARD_FIELDS, chapterUnitInVolume, isUnitCard, parse: parseVolume } = require('./outline_view.js');
 const { escapeRegExp, isDir, isFile, pad3, readText, stripHtmlComments, substantive, truncateChars } = require('./writer-prompt-utils.js');
 const { benchmarkSearchRoots, bookLayout, extractBenchmarkGuardrails, extractBenchmarkPlotRecall, findBenchmarkStyleFile, findPrimaryBenchmarkDir, findWorkspace, ownNames, scoreSliceForGenre, premisePath } = require('./writer-prompt-benchmark.js');
@@ -38,7 +40,6 @@ const SCENE_GAP_LABELS = Object.freeze({
   viewpoint_denies_truth: '視角否定真事實',
   withheld_but_already_revealed: '場景想藏但讀者已看過',
 });
-const STATE_SECTIONS = ['当前位置', '长期约束', '核心角色状态', '活跃伏笔', '近三章速记', '下一章承诺', '连贯性风险'];
 const SLOT_MARK = '［主会话填］';
 const WORK_ROOT = ['.story', 'work'];
 const MISSED_SHOWN = 8;
@@ -257,18 +258,12 @@ function build(project, chapter, report, options = {}) {
   }
   parts.push(`细纲文件（动笔前完整读到 EOF）：${outlineFile}`);
 
-  const stateFile = bookLayout(project).path('context');
-  const stateText = readText(stateFile);
-  if (!stateText) {
-    errors.push(`必在块缺失：读不到 ${stateFile}`);
-  } else {
-    const sections = extractStateSections(stateText);
-    const missing = STATE_SECTIONS.filter((s) => !Object.prototype.hasOwnProperty.call(sections, s));
-    if (missing.length) {
-      errors.push(`必在块缺失：${stateFile} 缺栏目 ${missing.join('、')}（先用 tracking_commit.js 修派生视图）`);
-    } else {
-      report.push('续写状态：七栏已校验，主会话按本章需要筛选到「本节速记」');
-    }
+  try {
+    const query = createQuery(project);
+    parts.push(`续写状态（由 tracking-query 投影，不是 .md 视图）：\n${renderFieldRecord(query.context())}`);
+    report.push(`续写状态：第${query.chapter}章，由 tracking-query context 提供`);
+  } catch (error) {
+    errors.push(`必在块缺失：读不到续写状态（${error.message}）`);
   }
 
   const styleFile = bookLayout(project).path('style');
@@ -740,19 +735,6 @@ function extractField(outlineText, field) {
 }
 
 
-function extractStateSections(stateText) {
-  const found = {};
-  for (const sec of STATE_SECTIONS) {
-    const re = new RegExp(`^##\\s*${escapeRegExp(sec)}\\s*$([\\s\\S]*?)(?=^##\\s|$(?![\\r\\n]))`, 'm');
-    const match = re.exec(stateText);
-    if (match && match[1].trim()) {
-      found[sec] = match[1].trim();
-    }
-  }
-  return found;
-}
-
-
 function extractTitle(outlineText, chapter) {
   const match = new RegExp(`^#{1,4}\\s*第\\s*0*${chapter}\\s*章\\s*[：:]\\s*(.+?)\\s*$`, 'm').exec(outlineText);
   return match ? match[1].trim() : null;
@@ -1094,4 +1076,4 @@ function unitIdFrom(field) {
   return match ? match[1] || match[0] : null;
 }
 
-module.exports = { beatSheetSection, benchmarkRegistry, build, chapterWorkDir, detectChannelAffinity, extractAny, extractChapterSlice, extractField, extractStateSections, extractTitle, extractUnitBlock, findChapterFile, findOutlineFile, genreChannelTier, hasCustomStyle, matchGenreCards, outlineGaps, previousChapterTail, recentTimelineAnchors, sceneGapSection, unitIdFrom, OUTLINE_MUST, PLACEHOLDER_RE, UNIT_FIELD_NAMES, ENGINE_FIELD_NAMES, TEMPO_FIELD_NAMES, TAIL_CHARS, TIMELINE_ANCHOR_MAX_EVENTS, TIMELINE_ANCHOR_MAX_CHARS, TIMELINE_ANCHOR_MIN_FACT_CHARS, STATE_SECTIONS, SLOT_MARK, WORK_ROOT, MISSED_SHOWN, GENRE_CARD_DIR, FALLBACK_CARD, RANGE_OUTLINE_RE, BL_GENRE_CARDS, DUAL_CHANNEL_GENRE_CARDS, FEMALE_GENRE_CARDS, MALE_GENRE_CARDS, STRICT_BL_ALIAS_RE, BG_CHANNEL_CUE_RE, CHANNEL_EXCLUSIVE_FALLBACK_BLOCK_RE, UMBRELLA_ALIASES };
+module.exports = { beatSheetSection, benchmarkRegistry, build, chapterWorkDir, detectChannelAffinity, extractAny, extractChapterSlice, extractField, extractTitle, extractUnitBlock, findChapterFile, findOutlineFile, genreChannelTier, hasCustomStyle, matchGenreCards, outlineGaps, previousChapterTail, recentTimelineAnchors, sceneGapSection, unitIdFrom, OUTLINE_MUST, PLACEHOLDER_RE, UNIT_FIELD_NAMES, ENGINE_FIELD_NAMES, TEMPO_FIELD_NAMES, TAIL_CHARS, TIMELINE_ANCHOR_MAX_EVENTS, TIMELINE_ANCHOR_MAX_CHARS, TIMELINE_ANCHOR_MIN_FACT_CHARS, SLOT_MARK, WORK_ROOT, MISSED_SHOWN, GENRE_CARD_DIR, FALLBACK_CARD, RANGE_OUTLINE_RE, BL_GENRE_CARDS, DUAL_CHANNEL_GENRE_CARDS, FEMALE_GENRE_CARDS, MALE_GENRE_CARDS, STRICT_BL_ALIAS_RE, BG_CHANNEL_CUE_RE, CHANNEL_EXCLUSIVE_FALLBACK_BLOCK_RE, UMBRELLA_ALIASES };

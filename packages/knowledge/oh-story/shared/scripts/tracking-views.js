@@ -14,10 +14,32 @@ const path = require('node:path');
 
 const { mintXTag } = require('./x-tag.js');
 
-const { exists, atomicWriteText, writeIfChanged, trackingRoot, statePath, _hooks } = require('./tracking-io.js');
+const { exists, atomicWriteText, writeIfChanged, trackingRoot, statePath, charactersDir, _hooks } = require('./tracking-io.js');
 const { ledgerPayload, entryManifest, loadState } = require('./tracking-state.js');
 const { deepClone } = require('./tracking-model.js');
-const { PROMISE_STATUS, TrackingError } = require('./tracking-commit-utils.js');
+const { PROMISE_STATUS, RETIRED_VIEW_FILES, TrackingError } = require('./tracking-commit-utils.js');
+
+
+/** Delete the retired Markdown views; absence is fine. */
+function removeRetiredViews(tracking) {
+  for (const relative of RETIRED_VIEW_FILES) {
+    try {
+      fs.unlinkSync(path.join(tracking, relative));
+    } catch (err) {
+      if (!err || err.code !== 'ENOENT') throw err;
+    }
+  }
+  const charDir = charactersDir(tracking);
+  let names = [];
+  try {
+    names = fs.readdirSync(charDir);
+  } catch {
+    return;
+  }
+  for (const name of names) {
+    if (name.endsWith('.md')) fs.unlinkSync(path.join(charDir, name));
+  }
+}
 
 
 /** Rows for views that are missing or differ on disk; never writes. */
@@ -180,6 +202,7 @@ function syncViews(project, { apply = false, timeline = null } = {}) {
   const views = renderViews(state);
   const rows = planViews(tracking, views);
   if (apply) {
+    removeRetiredViews(tracking);
     for (const row of rows) writeIfChanged(path.join(tracking, row.path), views[row.path]);
     // The manifest must describe what is on disk after a successful sync.
     const payload = ledgerPayload(state, entryManifest(views));
@@ -198,6 +221,7 @@ function syncViews(project, { apply = false, timeline = null } = {}) {
 
 module.exports = {
   planViews,
+  removeRetiredViews,
   renderEventDocument,
   renderPromiseDocument,
   renderSnapshotDocument,

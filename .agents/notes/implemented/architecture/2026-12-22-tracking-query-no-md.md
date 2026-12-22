@@ -32,7 +32,7 @@ Status: Implemented
 
 ## Verification
 
-- `node --test scripts/tests/*.test.mjs`：1522 tests，0 fail（含新增的 `tracking-query.test.mjs`）。
+- `node --test scripts/tests/*.test.mjs`：1527 tests，0 fail（含新增的 `tracking-query.test.mjs`）。
 - `node scripts/sync-shared-assets.mjs --check`：無漂移。
 - `node scripts/build-kind-inventory.mjs --check`：93 kinds，無漂移。
 - 文件掃描：`grep -rn "tracking/context.md|foreshadow.md|author-truth|reader-known" packages/knowledge/oh-story --include=*.md` 只剩 `references/data` 的舊資料表。
