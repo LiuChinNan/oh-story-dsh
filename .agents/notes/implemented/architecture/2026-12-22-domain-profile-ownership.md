@@ -1,6 +1,6 @@
 # Agent Note: 四領域屬性 profile 與元素歸屬
 
-Status: Proposed
+Status: Implemented
 
 ## Problem
 
