@@ -208,7 +208,7 @@
         }
       ],
       "properties": {
-        "cast_role": {
+        "role": {
           "enum": [
             "protagonist",
             "antagonist",
@@ -1312,7 +1312,7 @@
           "description": "種類固定是 faction-role。"
         },
         "role": {
-          "$ref": "oh-story/module/social/v1#/$defs/Faction.Office",
+          "$ref": "oh-story/module/social/v1#/$defs/Faction.Role",
           "description": "派閥內的角色。"
         },
         "title_slug": {

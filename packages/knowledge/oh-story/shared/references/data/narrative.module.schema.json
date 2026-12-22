@@ -78,7 +78,7 @@
           "$ref": "#/$defs/Beat.Intimacy",
           "description": "這一拍的親密 profile：尺度、同意與動作的安排。"
         },
-        "power": {
+        "politics": {
           "$ref": "oh-story/module/social/v1#/$defs/Relation.Allegiance",
           "description": "這一拍的權力 profile：誰在爭什麼、立場是什麼。"
         },

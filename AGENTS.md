@@ -60,9 +60,9 @@ Stick following `story-*` skill and it's reference file spec, especially `story-
 
 Profile 是容器，不是改名工具：把欄位搬進 profile 時，欄位名保持不變，只改路徑。Profile 名回答「這個元素上的哪個問題」，同名不必跨元素通用。
 
-- 不要用抽象四域標籤（`narration`、`intimacy`、`politics`）當統一欄位名；它們只是找名字的搜尋空間，不是欄位名。
-- 一個名字在一個視角裡只能有一個概念。散文與結構化值同名時，散文端加後綴：`stance` 是 enum，`stance_notes` 是描述。
-- 不同元素可以有不同 profile 名：`Relation` 用 `perspective`／`allegiance`，`Scene` 用 `move`／`power`，`Character` 用 `voice`／`sexual`／`relations`。
+- 每個 domain 用它最具代表性的名詞；同一個字可以在不同 domain 各用一次，只要所在物件讓語意無歧義（`stance` 在政治與聲音各是該域的標準詞）。
+- 不為了全局唯一而改名或加後綴；情境差異不是一詞多義。
+- 不同元素可以用不同 profile 名：`Relation` 用 `narration`／`politics`，`Scene` 用 `move`／`politics`，`Character` 用 `voice`／`sexual`／`relations`。
 - Enum 只在驗證器或寫作流程會分支時封閉；作者可擴充的詞彙用 slug 加 catalog，不用 `other`。
 - 派生值不儲存：地位差由 `Faction.Title.level` 比較，不新增 `rank_tier`。
 - 原文欄位（`text`、`body`、`register`）不拆；結構化投影放旁邊，原文保真。

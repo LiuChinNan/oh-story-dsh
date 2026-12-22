@@ -262,7 +262,7 @@
         }
       }
     },
-    "Faction.Office": {
+    "Faction.Role": {
       "enum": [
         "leader",
         "officer",
