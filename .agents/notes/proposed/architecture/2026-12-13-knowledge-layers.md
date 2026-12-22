@@ -60,8 +60,8 @@ Status: Proposed
 
 - `tracking-knowledge`：改成一份 belief 文件。`sections` 是 `fact`、`belief`、`reveal`。
 - `tracking-event`：`reader { reveal_status, reveal_chapter }` 改成 `reveals[]`；`participants` 保留，belief 由 `Reveal.changed_beliefs` 指進來。
-- `tracking-character`：`knowledge[]` 改成 `belief_ids[]`。
-- `tracking-state.timeline[*]`：`reader_knowledge` 改成 `reader_belief`（一條 `Belief`），`reveal_status` 改成 `reveal_state`（`hidden`、`partial`、`revealed`）。
+- `tracking-character`：自由文字 `knowledge[]`／`beliefs[]` 已退役（2026-12-22）。角色認知只由 `tracking-knowledge` 邊表示，沒有 `belief_ids` 這種獨立 id；belief 的主鍵是 `(holder_id, fact_id)`。
+- `tracking-state.timeline[*]`：`reader_knowledge` 改成 `reader_belief`，`reveal_status` 改成 `reveal_state`（`hidden`、`partial`、`revealed`）。`reader_belief` 現在是投影（由 `tracking-fact` 的 statement 與 reader 狀態算出），作者只寫 `reader_note`。
 - `tracking-secret`：`holders[]` 是 `Fact.secret` 為真的 belief；`hidden_from[]` 改成 `restricted_from[]`。
 - `world.reveal`：三個散欄位改成 `reveals[]`（`Reveal`）。
 - `character.dramaturgy.secret`：保留文字，另加 `secret_fact_id`。
@@ -89,12 +89,12 @@ Status: Proposed
 1. 建 `knowledge.schema.json`（core），分發到需要它的 skill。
    - 2026-12-15 已落地：`shared/references/data/knowledge.schema.json`（`oh-story/knowledge/v1`，`$defs` 為 `BeliefState`、`BeliefSource`、`RevealAudience`、`Fact`、`Belief`、`Reveal`），由 `shared/manifest.json` 分發給 `story-bible`、`story-long-write`、`story-proposal`。
    - 同批追加：`tracking-knowledge` 增加 `fact`、`state`、`confidence`、`evidence_refs`，`state` 以 `$ref` 指向共用 `BeliefState`；`proposal.js` 的 `SCHEMA_REFS` 註冊 `oh-story/knowledge/v1`。`belief` 布林保留，舊書仍可讀。
-   - 尚未落地：`tracking-event`、`tracking-character`、`tracking-state`、`world.reveal` 的改寫，以及 migration-map 的舊名對照。
+   - 尚未落地：`tracking-secret` 的 `holders[]`／`hidden_from[]`、`world.reveal`、`chapter-card.foreshadow`、`character.dramaturgy.secret` 的 `secret_fact_id`。2026-12-22 已落地（見 `2026-12-18-knowledge-typed-ledger.md`、`2026-12-22-knowledge-single-authority.md`）：`tracking-event` 的 reader 欄位、`tracking-character` 的自由文字 beliefs、`tracking-state` 的 reader 欄位；`reader_belief` 由事實投影，角色認知只由認知邊表示。
    - 2026-12-15 編譯：`pnpm assets:check:shared` 退出 0；`pnpm build:dsh-plugin` 退出 0（Node 20 的 engines 警告，不影響編譯）。
    - 2026-12-15 詞彙收斂：`tracking-knowledge` 的 `character_id` 改 `holder_id`、`fact` 改 `statement`、`source` 改 `learned_from`，布林 `belief` 移除並在物化時讀成 `state`；`knowledge/v1` 的 `Belief.source` 同步改 `learned_from`。優先序見 `.agents/notes/proposed/architecture/2026-12-15-semantic-vocabulary-precedence.md`。
 2. 先改 `tracking-knowledge` 與 `tracking-event`，因為它們已有 belief 欄位。
 3. 再改 `tracking-character`、`tracking-state`、`world.reveal`。
-4. `migration-map.json` 記舊名到新名：`knowledge` → `belief_ids`、`reader_knowledge` → `reader_belief`、`reveal_status` → `reveal_state`、`belief` → `state`。
+4. `migration-map.json` 記舊名到新名：`reader_knowledge` → `reader_note`、`reveal_status` → `reveal_state`、`belief` → `belief_state`。角色自由文字 `beliefs`／「已知信息」沒有新欄位名：`knowledge_migrate` 把它轉成 `tracking-fact` 加 `tracking-knowledge` 邊，不是 `belief_ids`。
 5. 用 demo 書 round-trip，最後才套真實書稿。
 
 ## Risks
