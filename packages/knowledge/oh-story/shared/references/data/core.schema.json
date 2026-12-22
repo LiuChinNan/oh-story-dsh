@@ -351,6 +351,42 @@
       "maximum": 31,
       "description": "月內日，1 到 31。"
     },
+    "Perspective": {
+      "x-fragment": true,
+      "type": "object",
+      "additionalProperties": false,
+      "description": "一段敘述的視角與可信度；元素用它宣告自己被怎麼說出來。",
+      "properties": {
+        "viewpoint_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "這一場從誰的眼睛看，決定讀者知道什麼。"
+        },
+        "person": {
+          "enum": [
+            "first",
+            "second",
+            "third"
+          ],
+          "description": "人稱：第一、第二或第三，決定敘述者與讀者的距離。"
+        },
+        "tense": {
+          "enum": [
+            "past",
+            "present"
+          ],
+          "description": "時態：過去或現在，影響敘述的距離。"
+        },
+        "reliability": {
+          "enum": [
+            "reliable",
+            "unreliable",
+            "partial"
+          ],
+          "description": "這個敘述可不可信：可靠、不可靠，或只揭露一部分。"
+        }
+      }
+    },
     "Period": {
       "x-fragment": true,
       "type": "object",

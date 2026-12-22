@@ -38,9 +38,14 @@ describe("Sequence beats", () => {
 
   it("keeps the existing beat fields and adds parent_id", () => {
     const properties = beatSchema.properties;
-    for (const name of ["beat", "serial_id", "viewpoint_id", "reveal", "term_id", "sensation", "is_turn", "triggers_after"]) {
+    for (const name of ["beat", "serial_id", "perspective", "term_id", "dramaturgy", "triggers_after"]) {
       assert.ok(properties[name], name);
     }
+    assert.equal(properties.dramaturgy.$ref, "#/$defs/Beat.Dramaturgy");
+    assert.equal(narrative.$defs["Beat.Dramaturgy"].properties.is_turn.type, "boolean");
+    assert.ok(!properties.is_turn, "is_turn 只在 dramaturgy 裡");
+    assert.deepEqual(errorsOfBeat({ beat: "她推開門", dramaturgy: { is_turn: true } }), []);
+    assert.ok(errorsOfBeat({ beat: "她推開門", is_turn: true }).length > 0, "舊路徑不再合法");
     assert.equal(properties.parent_id.type, "string");
     assert.ok(!beatSchema.required.includes("parent_id"));
     assert.deepEqual(beatSchema.required, ["beat"]);
@@ -66,9 +71,11 @@ describe("Sequence beats", () => {
   });
 
   it("resolves every $ref it inherited, including reveal", () => {
-    const revealed = { beat: "她發現信", reveal: { fact_id: "fact:F001", audience: "reader", at_chapter: 1 } };
+    const revealed = { beat: "她發現信", perspective: { reveal: { fact_id: "fact:F001", audience: "reader", at_chapter: 1 } } };
     assert.deepEqual(errorsOfBeat(revealed), []);
-    assert.ok(errorsOfBeat({ ...revealed, reveal: { event_id: "fact:F001" } }).length > 0);
+    assert.ok(errorsOfBeat({ ...revealed, perspective: { reveal: { event_id: "fact:F001" } } }).length > 0);
+    assert.ok(errorsOfBeat({ beat: "她發現信", reveal: { fact_id: "fact:F001", audience: "reader", at_chapter: 1 } }).length > 0);
+    assert.deepEqual(errorsOfBeat({ beat: "她發現信", perspective: { viewpoint_id: "character:aya" } }), []);
   });
 });
 

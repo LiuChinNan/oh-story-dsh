@@ -148,7 +148,9 @@
     {
       "serial_id": "beat-09",
       "beat": "埋：器材牆第三格出現一疊蓋了退回章的稿子，審查單只寫『不可再播』。他收進背包，沒有還。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [
         {
           "id": "intent-r09",
@@ -165,13 +167,17 @@
       "serial_id": "beat-09b1",
       "parent_id": "beat-09",
       "beat": "送審的第一個徵兆：誰先看見誰，誰先移開眼睛。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-09b2",
       "parent_id": "beat-09",
       "beat": "脫衣：送審的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "衣服全脫"
       ]
@@ -180,13 +186,17 @@
       "serial_id": "beat-09b3",
       "parent_id": "beat-09",
       "beat": "摸乳：手掌隔著內衣壓下去，送審的乳頭抵在掌心，手指從布內換到布外。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-09b4",
       "parent_id": "beat-09",
       "beat": "吃乳：嘴取代手，舌頭繞著乳暈，送審的呼吸斷成兩截。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "forbidden": [
         "咬"
       ]
@@ -195,13 +205,17 @@
       "serial_id": "beat-09b5",
       "parent_id": "beat-09",
       "beat": "插入：她扶著他，慢慢坐進去，送審在兩個人之間只剩一個數字。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-09b6",
       "parent_id": "beat-09",
       "beat": "停頓：走廊有人，她先停；他的手留在原處，送審沒有動。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "出聲"
       ]
@@ -210,13 +224,17 @@
       "serial_id": "beat-09b7",
       "parent_id": "beat-09",
       "beat": "再動：腳步聲遠了，她自己動起來，送審的速度由她決定。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-09b8",
       "parent_id": "beat-09",
       "beat": "射精：他抽出來，射在她手心或腹上；送審的證據被擦掉一半。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "射在裡面"
       ]
@@ -225,7 +243,9 @@
       "serial_id": "beat-09b9",
       "parent_id": "beat-09",
       "beat": "事後：她擦手，把送審留下的東西收進抽屜，門鎖回去。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "告白的承諾"
       ]
@@ -233,7 +253,9 @@
     {
       "serial_id": "beat-10",
       "beat": "升：她把退回稿要回去，當他面從頭唸；唸到劃線處停，他按線，她把他的手帶到胸前。允許先於接觸。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [
         {
           "id": "intent-r10",
@@ -250,13 +272,17 @@
       "serial_id": "beat-10b1",
       "parent_id": "beat-10",
       "beat": "送審的第一個徵兆：誰先看見誰，誰先移開眼睛。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-10b2",
       "parent_id": "beat-10",
       "beat": "脫衣：送審的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "衣服全脫"
       ]
@@ -265,13 +291,17 @@
       "serial_id": "beat-10b3",
       "parent_id": "beat-10",
       "beat": "摸乳：手掌隔著內衣壓下去，送審的乳頭抵在掌心，手指從布內換到布外。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-10b4",
       "parent_id": "beat-10",
       "beat": "吃乳：嘴取代手，舌頭繞著乳暈，送審的呼吸斷成兩截。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "forbidden": [
         "咬"
       ]
@@ -280,13 +310,17 @@
       "serial_id": "beat-10b5",
       "parent_id": "beat-10",
       "beat": "插入：她扶著他，慢慢坐進去，送審在兩個人之間只剩一個數字。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-10b6",
       "parent_id": "beat-10",
       "beat": "停頓：走廊有人，她先停；他的手留在原處，送審沒有動。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "出聲"
       ]
@@ -295,13 +329,17 @@
       "serial_id": "beat-10b7",
       "parent_id": "beat-10",
       "beat": "再動：腳步聲遠了，她自己動起來，送審的速度由她決定。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-10b8",
       "parent_id": "beat-10",
       "beat": "射精：他抽出來，射在她手心或腹上；送審的證據被擦掉一半。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "射在裡面"
       ]
@@ -310,7 +348,9 @@
       "serial_id": "beat-10b9",
       "parent_id": "beat-10",
       "beat": "事後：她擦手，把送審留下的東西收進抽屜，門鎖回去。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "告白的承諾"
       ]
@@ -318,7 +358,9 @@
     {
       "serial_id": "beat-11",
       "beat": "翻：他問理由是誰寫的；她說『寫的人』。寄罐箱襯裡出現和審查單同種的字迹，他看見了，沒說。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "declared": [
         {
           "id": "intent-r11",
@@ -335,13 +377,17 @@
       "serial_id": "beat-11b1",
       "parent_id": "beat-11",
       "beat": "送審的第一個徵兆：誰先看見誰，誰先移開眼睛。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-11b2",
       "parent_id": "beat-11",
       "beat": "脫衣：送審的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "衣服全脫"
       ]
@@ -350,13 +396,17 @@
       "serial_id": "beat-11b3",
       "parent_id": "beat-11",
       "beat": "摸乳：手掌隔著內衣壓下去，送審的乳頭抵在掌心，手指從布內換到布外。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-11b4",
       "parent_id": "beat-11",
       "beat": "吃乳：嘴取代手，舌頭繞著乳暈，送審的呼吸斷成兩截。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "forbidden": [
         "咬"
       ]
@@ -365,13 +415,17 @@
       "serial_id": "beat-11b5",
       "parent_id": "beat-11",
       "beat": "插入：她扶著他，慢慢坐進去，送審在兩個人之間只剩一個數字。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-11b6",
       "parent_id": "beat-11",
       "beat": "停頓：走廊有人，她先停；他的手留在原處，送審沒有動。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "出聲"
       ]
@@ -380,13 +434,17 @@
       "serial_id": "beat-11b7",
       "parent_id": "beat-11",
       "beat": "再動：腳步聲遠了，她自己動起來，送審的速度由她決定。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-11b8",
       "parent_id": "beat-11",
       "beat": "射精：他抽出來，射在她手心或腹上；送審的證據被擦掉一半。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "射在裡面"
       ]
@@ -395,7 +453,9 @@
       "serial_id": "beat-11b9",
       "parent_id": "beat-11",
       "beat": "事後：她擦手，把送審留下的東西收進抽屜，門鎖回去。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "告白的承諾"
       ]
@@ -403,7 +463,9 @@
     {
       "serial_id": "beat-12",
       "beat": "換手：量她的是碼錶，數的人換了手——第四次她把碼錶放進他手心。插入停在走廊的腳步裡，她先停。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "declared": [
         {
           "id": "intent-r12",
@@ -421,13 +483,17 @@
       "serial_id": "beat-12b1",
       "parent_id": "beat-12",
       "beat": "送審的第一個徵兆：誰先看見誰，誰先移開眼睛。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-12b2",
       "parent_id": "beat-12",
       "beat": "脫衣：送審的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "衣服全脫"
       ]
@@ -436,13 +502,17 @@
       "serial_id": "beat-12b3",
       "parent_id": "beat-12",
       "beat": "摸乳：手掌隔著內衣壓下去，送審的乳頭抵在掌心，手指從布內換到布外。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-12b4",
       "parent_id": "beat-12",
       "beat": "吃乳：嘴取代手，舌頭繞著乳暈，送審的呼吸斷成兩截。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "forbidden": [
         "咬"
       ]
@@ -451,13 +521,17 @@
       "serial_id": "beat-12b5",
       "parent_id": "beat-12",
       "beat": "插入：她扶著他，慢慢坐進去，送審在兩個人之間只剩一個數字。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-12b6",
       "parent_id": "beat-12",
       "beat": "停頓：走廊有人，她先停；他的手留在原處，送審沒有動。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "出聲"
       ]
@@ -466,13 +540,17 @@
       "serial_id": "beat-12b7",
       "parent_id": "beat-12",
       "beat": "再動：腳步聲遠了，她自己動起來，送審的速度由她決定。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-12b8",
       "parent_id": "beat-12",
       "beat": "射精：他抽出來，射在她手心或腹上；送審的證據被擦掉一半。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "射在裡面"
       ]
@@ -481,7 +559,9 @@
       "serial_id": "beat-12b9",
       "parent_id": "beat-12",
       "beat": "事後：她擦手，把送審留下的東西收進抽屜，門鎖回去。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "告白的承諾"
       ]
@@ -489,7 +569,9 @@
     {
       "serial_id": "beat-13",
       "beat": "收：退回稿錄上帶子，在午間廣播播出。她唸出審查單的理由行——字是她的，退稿是她請求的。為什麼，保留。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "declared": [
         {
           "id": "intent-r13",
@@ -506,13 +588,17 @@
       "serial_id": "beat-13b1",
       "parent_id": "beat-13",
       "beat": "送審的第一個徵兆：誰先看見誰，誰先移開眼睛。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-13b2",
       "parent_id": "beat-13",
       "beat": "脫衣：送審的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "衣服全脫"
       ]
@@ -521,13 +607,17 @@
       "serial_id": "beat-13b3",
       "parent_id": "beat-13",
       "beat": "摸乳：手掌隔著內衣壓下去，送審的乳頭抵在掌心，手指從布內換到布外。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-13b4",
       "parent_id": "beat-13",
       "beat": "吃乳：嘴取代手，舌頭繞著乳暈，送審的呼吸斷成兩截。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "forbidden": [
         "咬"
       ]
@@ -536,13 +626,17 @@
       "serial_id": "beat-13b5",
       "parent_id": "beat-13",
       "beat": "插入：她扶著他，慢慢坐進去，送審在兩個人之間只剩一個數字。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-13b6",
       "parent_id": "beat-13",
       "beat": "停頓：走廊有人，她先停；他的手留在原處，送審沒有動。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "出聲"
       ]
@@ -551,13 +645,17 @@
       "serial_id": "beat-13b7",
       "parent_id": "beat-13",
       "beat": "再動：腳步聲遠了，她自己動起來，送審的速度由她決定。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-13b8",
       "parent_id": "beat-13",
       "beat": "射精：他抽出來，射在她手心或腹上；送審的證據被擦掉一半。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "射在裡面"
       ]
@@ -566,7 +664,9 @@
       "serial_id": "beat-13b9",
       "parent_id": "beat-13",
       "beat": "事後：她擦手，把送審留下的東西收進抽屜，門鎖回去。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "告白的承諾"
       ]

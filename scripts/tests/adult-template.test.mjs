@@ -118,12 +118,12 @@ describe("adult template: intimacy layers", () => {
   it("accepts adult annotations on a beat", () => {
     assert.deepEqual(errorsOf(sequence, sequenceWith([
       { beat: "她把燈調暗" },
-      { beat: "她靠近", term_id: "kiss", sensation: "唇、齒、呼吸" },
+      { beat: "她靠近", term_id: "kiss", intimacy: { sensation: "唇、齒、呼吸" } },
     ])), []);
   });
 
   it("rejects a beat annotation without a term", () => {
-    assert.ok(errorsOf(sequence, sequenceWith([{ beat: "她靠近", sensation: "呼吸" }])).length > 0);
+    assert.ok(errorsOf(sequence, sequenceWith([{ beat: "她靠近", intimacy: { sensation: "呼吸" } }])).length > 0);
   });
 
   it("keeps the record layer and the plan layer as two separate fragments", () => {
@@ -131,7 +131,7 @@ describe("adult template: intimacy layers", () => {
     const recordFields = Object.keys(intimacy.$defs["Intimacy.Record"].properties);
     const planFields = Object.keys(intimacy.$defs["Intimacy.Plan"].properties);
     assert.deepEqual(recordFields, ["consent", "warnings", "orgasm", "aftercare", "narrative_function", "direction"]);
-    assert.deepEqual(planFields, ["phase", "tags", "depiction", "note"]);
+    assert.deepEqual(planFields, ["phase", "sensation", "tags", "depiction", "note"]);
     // 十個欄位全留，但兩邊不重疊。
     assert.deepEqual(recordFields.filter((name) => planFields.includes(name)), []);
     // 沒有第三種「親密面向」片段：兩層之外不另立欄位。

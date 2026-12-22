@@ -151,7 +151,9 @@
     {
       "serial_id": "beat-09",
       "beat": "埋：出席卡點名、三張狀態卡初始化；效果表末多出一行沒人讀過的效果，箭頭指向星期五。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [
         {
           "id": "intent-k09",
@@ -168,13 +170,17 @@
       "serial_id": "beat-09b1",
       "parent_id": "beat-09",
       "beat": "事件與效果的第一個徵兆：誰先看見誰，誰先移開眼睛。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-09b2",
       "parent_id": "beat-09",
       "beat": "脫衣：事件與效果的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "衣服全脫"
       ]
@@ -183,13 +189,17 @@
       "serial_id": "beat-09b3",
       "parent_id": "beat-09",
       "beat": "摸乳：手掌隔著內衣壓下去，事件與效果的乳頭抵在掌心，手指從布內換到布外。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-09b4",
       "parent_id": "beat-09",
       "beat": "吃乳：嘴取代手，舌頭繞著乳暈，事件與效果的呼吸斷成兩截。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "forbidden": [
         "咬"
       ]
@@ -198,13 +208,17 @@
       "serial_id": "beat-09b5",
       "parent_id": "beat-09",
       "beat": "插入：她扶著他，慢慢坐進去，事件與效果在兩個人之間只剩一個數字。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-09b6",
       "parent_id": "beat-09",
       "beat": "停頓：走廊有人，她先停；他的手留在原處，事件與效果沒有動。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "出聲"
       ]
@@ -213,13 +227,17 @@
       "serial_id": "beat-09b7",
       "parent_id": "beat-09",
       "beat": "再動：腳步聲遠了，她自己動起來，事件與效果的速度由她決定。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-09b8",
       "parent_id": "beat-09",
       "beat": "射精：他抽出來，射在她手心或腹上；事件與效果的證據被擦掉一半。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "射在裡面"
       ]
@@ -228,7 +246,9 @@
       "serial_id": "beat-09b9",
       "parent_id": "beat-09",
       "beat": "事後：她擦手，把事件與效果留下的東西收進抽屜，門鎖回去。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "告白的承諾"
       ]
@@ -236,7 +256,9 @@
     {
       "serial_id": "beat-10",
       "beat": "升：第三排的卡箱前換外衣，脫衣與摸乳在隔板下的陰影完成；他的手先停，她自己帶上去。撞見的人把時間登記了，沒登記看見。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [
         {
           "id": "intent-r10",
@@ -253,13 +275,17 @@
       "serial_id": "beat-10b1",
       "parent_id": "beat-10",
       "beat": "事件與效果的第一個徵兆：誰先看見誰，誰先移開眼睛。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-10b2",
       "parent_id": "beat-10",
       "beat": "脫衣：事件與效果的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "衣服全脫"
       ]
@@ -268,13 +294,17 @@
       "serial_id": "beat-10b3",
       "parent_id": "beat-10",
       "beat": "摸乳：手掌隔著內衣壓下去，事件與效果的乳頭抵在掌心，手指從布內換到布外。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-10b4",
       "parent_id": "beat-10",
       "beat": "吃乳：嘴取代手，舌頭繞著乳暈，事件與效果的呼吸斷成兩截。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "forbidden": [
         "咬"
       ]
@@ -283,13 +313,17 @@
       "serial_id": "beat-10b5",
       "parent_id": "beat-10",
       "beat": "插入：她扶著他，慢慢坐進去，事件與效果在兩個人之間只剩一個數字。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-10b6",
       "parent_id": "beat-10",
       "beat": "停頓：走廊有人，她先停；他的手留在原處，事件與效果沒有動。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "出聲"
       ]
@@ -298,13 +332,17 @@
       "serial_id": "beat-10b7",
       "parent_id": "beat-10",
       "beat": "再動：腳步聲遠了，她自己動起來，事件與效果的速度由她決定。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-10b8",
       "parent_id": "beat-10",
       "beat": "射精：他抽出來，射在她手心或腹上；事件與效果的證據被擦掉一半。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "射在裡面"
       ]
@@ -313,7 +351,9 @@
       "serial_id": "beat-10b9",
       "parent_id": "beat-10",
       "beat": "事後：她擦手，把事件與效果留下的東西收進抽屜，門鎖回去。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "告白的承諾"
       ]
@@ -321,7 +361,9 @@
     {
       "serial_id": "beat-11",
       "beat": "翻：擲骰排值班，骰子誤觸未讀之行的格子；順序成立，效果執行，白山的壓力減十——她握筆的手不抖了，值由身體證明。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "declared": [
         {
           "id": "intent-k11",
@@ -338,13 +380,17 @@
       "serial_id": "beat-11b1",
       "parent_id": "beat-11",
       "beat": "事件與效果的第一個徵兆：誰先看見誰，誰先移開眼睛。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-11b2",
       "parent_id": "beat-11",
       "beat": "脫衣：事件與效果的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "衣服全脫"
       ]
@@ -353,13 +399,17 @@
       "serial_id": "beat-11b3",
       "parent_id": "beat-11",
       "beat": "摸乳：手掌隔著內衣壓下去，事件與效果的乳頭抵在掌心，手指從布內換到布外。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-11b4",
       "parent_id": "beat-11",
       "beat": "吃乳：嘴取代手，舌頭繞著乳暈，事件與效果的呼吸斷成兩截。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "forbidden": [
         "咬"
       ]
@@ -368,13 +418,17 @@
       "serial_id": "beat-11b5",
       "parent_id": "beat-11",
       "beat": "插入：她扶著他，慢慢坐進去，事件與效果在兩個人之間只剩一個數字。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-11b6",
       "parent_id": "beat-11",
       "beat": "停頓：走廊有人，她先停；他的手留在原處，事件與效果沒有動。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "出聲"
       ]
@@ -383,13 +437,17 @@
       "serial_id": "beat-11b7",
       "parent_id": "beat-11",
       "beat": "再動：腳步聲遠了，她自己動起來，事件與效果的速度由她決定。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-11b8",
       "parent_id": "beat-11",
       "beat": "射精：他抽出來，射在她手心或腹上；事件與效果的證據被擦掉一半。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "射在裡面"
       ]
@@ -398,7 +456,9 @@
       "serial_id": "beat-11b9",
       "parent_id": "beat-11",
       "beat": "事後：她擦手，把事件與效果留下的東西收進抽屜，門鎖回去。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "告白的承諾"
       ]
@@ -406,7 +466,9 @@
     {
       "serial_id": "beat-12",
       "beat": "換手：以計時器量身體，脈與呼吸和狀態值對表；插入隔板下，深度由她帶——值的升降全部由身體證明，白板上一字不改。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "declared": [
         {
           "id": "intent-s12",
@@ -423,13 +485,17 @@
       "serial_id": "beat-12b1",
       "parent_id": "beat-12",
       "beat": "事件與效果的第一個徵兆：誰先看見誰，誰先移開眼睛。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-12b2",
       "parent_id": "beat-12",
       "beat": "脫衣：事件與效果的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "衣服全脫"
       ]
@@ -438,13 +504,17 @@
       "serial_id": "beat-12b3",
       "parent_id": "beat-12",
       "beat": "摸乳：手掌隔著內衣壓下去，事件與效果的乳頭抵在掌心，手指從布內換到布外。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-12b4",
       "parent_id": "beat-12",
       "beat": "吃乳：嘴取代手，舌頭繞著乳暈，事件與效果的呼吸斷成兩截。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "forbidden": [
         "咬"
       ]
@@ -453,13 +523,17 @@
       "serial_id": "beat-12b5",
       "parent_id": "beat-12",
       "beat": "插入：她扶著他，慢慢坐進去，事件與效果在兩個人之間只剩一個數字。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-12b6",
       "parent_id": "beat-12",
       "beat": "停頓：走廊有人，她先停；他的手留在原處，事件與效果沒有動。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "出聲"
       ]
@@ -468,13 +542,17 @@
       "serial_id": "beat-12b7",
       "parent_id": "beat-12",
       "beat": "再動：腳步聲遠了，她自己動起來，事件與效果的速度由她決定。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-12b8",
       "parent_id": "beat-12",
       "beat": "射精：他抽出來，射在她手心或腹上；事件與效果的證據被擦掉一半。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "射在裡面"
       ]
@@ -483,7 +561,9 @@
       "serial_id": "beat-12b9",
       "parent_id": "beat-12",
       "beat": "事後：她擦手，把事件與效果留下的東西收進抽屜，門鎖回去。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "告白的承諾"
       ]
@@ -491,7 +571,9 @@
     {
       "serial_id": "beat-13",
       "beat": "收：星期五，班導走進辦公室——箭頭指向的事件本人。值班規則要求效果表從左到右讀一遍，未讀之行被讀出；三張狀態卡一起翻面。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "declared": [
         {
           "id": "intent-v13",
@@ -508,13 +590,17 @@
       "serial_id": "beat-13b1",
       "parent_id": "beat-13",
       "beat": "事件與效果的第一個徵兆：誰先看見誰，誰先移開眼睛。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-13b2",
       "parent_id": "beat-13",
       "beat": "脫衣：事件與效果的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "衣服全脫"
       ]
@@ -523,13 +609,17 @@
       "serial_id": "beat-13b3",
       "parent_id": "beat-13",
       "beat": "摸乳：手掌隔著內衣壓下去，事件與效果的乳頭抵在掌心，手指從布內換到布外。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-13b4",
       "parent_id": "beat-13",
       "beat": "吃乳：嘴取代手，舌頭繞著乳暈，事件與效果的呼吸斷成兩截。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "forbidden": [
         "咬"
       ]
@@ -538,13 +628,17 @@
       "serial_id": "beat-13b5",
       "parent_id": "beat-13",
       "beat": "插入：她扶著他，慢慢坐進去，事件與效果在兩個人之間只剩一個數字。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-13b6",
       "parent_id": "beat-13",
       "beat": "停頓：走廊有人，她先停；他的手留在原處，事件與效果沒有動。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "出聲"
       ]
@@ -553,13 +647,17 @@
       "serial_id": "beat-13b7",
       "parent_id": "beat-13",
       "beat": "再動：腳步聲遠了，她自己動起來，事件與效果的速度由她決定。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-13b8",
       "parent_id": "beat-13",
       "beat": "射精：他抽出來，射在她手心或腹上；事件與效果的證據被擦掉一半。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "射在裡面"
       ]
@@ -568,7 +666,9 @@
       "serial_id": "beat-13b9",
       "parent_id": "beat-13",
       "beat": "事後：她擦手，把事件與效果留下的東西收進抽屜，門鎖回去。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "告白的承諾"
       ]

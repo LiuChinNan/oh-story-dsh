@@ -29,12 +29,16 @@ describe("serial id naming", () => {
   });
 
   it("types the beat reveal as a fact reference with audience and chapter", () => {
-    assert.equal(narrative.$defs.Beat.properties.reveal.$ref, "#/$defs/Beat.RevealMove");
+    const perspective = narrative.$defs["Beat.Perspective"];
+    assert.equal(narrative.$defs.Beat.properties.perspective.$ref, "#/$defs/Beat.Perspective");
+    assert.equal(perspective.properties.reveal.$ref, "#/$defs/Beat.RevealMove");
     const move = narrative.$defs["Beat.RevealMove"];
     assert.equal(move.properties.fact_id.$ref, "oh-story/core/v1#/$defs/Ref");
     assert.deepEqual(move.properties.audience.enum, ["reader", "characters", "public"]);
     assert.ok(move.required.includes("at_chapter"));
-    assert.equal(narrative.$defs.Beat.properties.viewpoint_id.$ref, "oh-story/core/v1#/$defs/CharacterRef");
+    assert.equal(perspective.properties.viewpoint_id.$ref, "oh-story/core/v1#/$defs/CharacterRef");
+    assert.equal(narrative.$defs.Beat.properties.viewpoint_id, undefined);
+    assert.equal(narrative.$defs.Beat.properties.reveal, undefined);
     assert.equal(move.properties.holder_id.$ref, "oh-story/core/v1#/$defs/Ref");
   });
 });

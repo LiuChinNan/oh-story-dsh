@@ -5,6 +5,21 @@
   "description": "Oh Story social module fragment. Distributed by shared/manifest.json; not a kind document.",
   "x-fragment": true,
   "$defs": {
+    "Relation.Allegiance": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "一段關係的政治面：立場，以及由兩端地位算出的格差。",
+      "properties": {
+        "stance": {
+          "$ref": "oh-story/module/social/v1#/$defs/Faction.StanceValue",
+          "description": "對關係另一端的長期立場。"
+        },
+        "attitude": {
+          "$ref": "oh-story/core/v1#/$defs/Attitude",
+          "description": "對另一端的好感數值，負值代表敵意。"
+        }
+      }
+    },
     "Relation.Kind": {
       "enum": [
         "family",
@@ -73,9 +88,21 @@
           "$ref": "oh-story/module/social/v1#/$defs/Relation.Kind",
           "description": "關係種類，和角色狀態裡的 kind 共用同一組值。"
         },
-        "attitude": {
-          "$ref": "oh-story/core/v1#/$defs/Attitude",
-          "description": "對某人的好感數值，負值代表敵意。"
+        "dramaturgy": {
+          "$ref": "oh-story/core/v1#/$defs/Dramatic",
+          "description": "關係的戲劇 profile：被什麼擋住、會失去什麼、何時反轉。"
+        },
+        "intimacy": {
+          "$ref": "oh-story/module/social/v1#/$defs/Relation.Intimacy",
+          "description": "關係的親密 profile；只有成年虛構角色可填。"
+        },
+        "perspective": {
+          "$ref": "oh-story/core/v1#/$defs/Perspective",
+          "description": "這段關係的敘述視角：從誰的眼睛看、可不可信。"
+        },
+        "allegiance": {
+          "$ref": "oh-story/module/social/v1#/$defs/Relation.Allegiance",
+          "description": "這段關係的政治面：立場，與好感數值 attitude 分開。"
         }
       },
       "required": [

@@ -27,7 +27,7 @@ for (const cut of cuts.cuts) {
   for (const e of scene.core_events || []) lines.push(`- ${e}`);
   lines.push("");
   lines.push("## 節拍（轉折要落地）");
-  for (const b of beats) lines.push(`- ${b.is_turn ? "轉折" : "推進"}：${b.beat}`);
+  for (const b of beats) lines.push(`- ${b.dramaturgy?.is_turn ? "轉折" : "推進"}：${b.beat}`);
   lines.push("");
   lines.push("## 本章不可出現");
   for (const f of (beats.flatMap((b) => b.forbidden || []))) lines.push(`- ${f}`);

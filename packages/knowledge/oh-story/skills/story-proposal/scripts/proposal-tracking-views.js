@@ -56,9 +56,10 @@ function relationEdge(person, slug, relation, index) {
     from: relation.from ?? 'character:' + (person.character_id ?? slug),
     to
   };
-  for (const key of ['kind', 'attitude', 'since_chapter', 'until_chapter', 'note']) {
+  for (const key of ['kind', 'since_chapter', 'until_chapter', 'note']) {
     if (relation[key] !== undefined) edge[key] = relation[key];
   }
+  if (relation.attitude !== undefined) edge.allegiance = { attitude: relation.attitude };
   return edge;
 }
 

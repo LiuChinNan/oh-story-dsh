@@ -6,7 +6,9 @@
     {
       "serial_id": "beat-01",
       "beat": "十八歲生日夜，他對流星許願。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [
         {
           "id": "intent-01",
@@ -20,7 +22,9 @@
     {
       "serial_id": "beat-02",
       "beat": "願望的代價第一次顯形。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "declared": [
         {
           "id": "intent-02",

@@ -145,7 +145,9 @@
     {
       "serial_id": "beat-09",
       "beat": "埋：停電點名的走廊上，他撿到一把小鑰匙，放進口袋沒有說。鎖在寄物箱上，打不開。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [
         {
           "id": "intent-k09",
@@ -162,13 +164,17 @@
       "serial_id": "beat-09b1",
       "parent_id": "beat-09",
       "beat": "最小核心的第一個徵兆：誰先看見誰，誰先移開眼睛。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-09b2",
       "parent_id": "beat-09",
       "beat": "脫衣：最小核心的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "衣服全脫"
       ]
@@ -177,13 +183,17 @@
       "serial_id": "beat-09b3",
       "parent_id": "beat-09",
       "beat": "摸乳：手掌隔著內衣壓下去，最小核心的乳頭抵在掌心，手指從布內換到布外。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-09b4",
       "parent_id": "beat-09",
       "beat": "吃乳：嘴取代手，舌頭繞著乳暈，最小核心的呼吸斷成兩截。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "forbidden": [
         "咬"
       ]
@@ -192,13 +202,17 @@
       "serial_id": "beat-09b5",
       "parent_id": "beat-09",
       "beat": "插入：她扶著他，慢慢坐進去，最小核心在兩個人之間只剩一個數字。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-09b6",
       "parent_id": "beat-09",
       "beat": "停頓：走廊有人，她先停；他的手留在原處，最小核心沒有動。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "出聲"
       ]
@@ -207,13 +221,17 @@
       "serial_id": "beat-09b7",
       "parent_id": "beat-09",
       "beat": "再動：腳步聲遠了，她自己動起來，最小核心的速度由她決定。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-09b8",
       "parent_id": "beat-09",
       "beat": "射精：他抽出來，射在她手心或腹上；最小核心的證據被擦掉一半。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "射在裡面"
       ]
@@ -222,7 +240,9 @@
       "serial_id": "beat-09b9",
       "parent_id": "beat-09",
       "beat": "事後：她擦手，把最小核心留下的東西收進抽屜，門鎖回去。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "告白的承諾"
       ]
@@ -230,7 +250,9 @@
     {
       "serial_id": "beat-10",
       "beat": "升：黑暗把順序換了。她先出聲，他先聽，手從手腕被帶到胸前；允許先於接觸。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [
         {
           "id": "intent-r10",
@@ -248,13 +270,17 @@
       "serial_id": "beat-10b1",
       "parent_id": "beat-10",
       "beat": "最小核心的第一個徵兆：誰先看見誰，誰先移開眼睛。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-10b2",
       "parent_id": "beat-10",
       "beat": "脫衣：最小核心的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "衣服全脫"
       ]
@@ -263,13 +289,17 @@
       "serial_id": "beat-10b3",
       "parent_id": "beat-10",
       "beat": "摸乳：手掌隔著內衣壓下去，最小核心的乳頭抵在掌心，手指從布內換到布外。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-10b4",
       "parent_id": "beat-10",
       "beat": "吃乳：嘴取代手，舌頭繞著乳暈，最小核心的呼吸斷成兩截。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "forbidden": [
         "咬"
       ]
@@ -278,13 +308,17 @@
       "serial_id": "beat-10b5",
       "parent_id": "beat-10",
       "beat": "插入：她扶著他，慢慢坐進去，最小核心在兩個人之間只剩一個數字。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-10b6",
       "parent_id": "beat-10",
       "beat": "停頓：走廊有人，她先停；他的手留在原處，最小核心沒有動。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "出聲"
       ]
@@ -293,13 +327,17 @@
       "serial_id": "beat-10b7",
       "parent_id": "beat-10",
       "beat": "再動：腳步聲遠了，她自己動起來，最小核心的速度由她決定。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-10b8",
       "parent_id": "beat-10",
       "beat": "射精：他抽出來，射在她手心或腹上；最小核心的證據被擦掉一半。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "射在裡面"
       ]
@@ -308,7 +346,9 @@
       "serial_id": "beat-10b9",
       "parent_id": "beat-10",
       "beat": "事後：她擦手，把最小核心留下的東西收進抽屜，門鎖回去。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "告白的承諾"
       ]
@@ -316,7 +356,9 @@
     {
       "serial_id": "beat-11",
       "beat": "翻：同型鎖出現在收購箱。他問鑰匙是不是她藏的；她說我沒說我沒藏。答案翻面，沒翻底。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "declared": [
         {
           "id": "intent-k11",
@@ -333,13 +375,17 @@
       "serial_id": "beat-11b1",
       "parent_id": "beat-11",
       "beat": "最小核心的第一個徵兆：誰先看見誰，誰先移開眼睛。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-11b2",
       "parent_id": "beat-11",
       "beat": "脫衣：最小核心的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "衣服全脫"
       ]
@@ -348,13 +394,17 @@
       "serial_id": "beat-11b3",
       "parent_id": "beat-11",
       "beat": "摸乳：手掌隔著內衣壓下去，最小核心的乳頭抵在掌心，手指從布內換到布外。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-11b4",
       "parent_id": "beat-11",
       "beat": "吃乳：嘴取代手，舌頭繞著乳暈，最小核心的呼吸斷成兩截。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "forbidden": [
         "咬"
       ]
@@ -363,13 +413,17 @@
       "serial_id": "beat-11b5",
       "parent_id": "beat-11",
       "beat": "插入：她扶著他，慢慢坐進去，最小核心在兩個人之間只剩一個數字。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-11b6",
       "parent_id": "beat-11",
       "beat": "停頓：走廊有人，她先停；他的手留在原處，最小核心沒有動。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "出聲"
       ]
@@ -378,13 +432,17 @@
       "serial_id": "beat-11b7",
       "parent_id": "beat-11",
       "beat": "再動：腳步聲遠了，她自己動起來，最小核心的速度由她決定。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-11b8",
       "parent_id": "beat-11",
       "beat": "射精：他抽出來，射在她手心或腹上；最小核心的證據被擦掉一半。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "射在裡面"
       ]
@@ -393,7 +451,9 @@
       "serial_id": "beat-11b9",
       "parent_id": "beat-11",
       "beat": "事後：她擦手，把最小核心留下的東西收進抽屜，門鎖回去。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "告白的承諾"
       ]
@@ -401,7 +461,9 @@
     {
       "serial_id": "beat-12",
       "beat": "換手：以蠟燭量時間的人是她，被量的是兩個人的距離。插入停在兩口氣之間，她先停。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "declared": [
         {
           "id": "intent-s12",
@@ -419,13 +481,17 @@
       "serial_id": "beat-12b1",
       "parent_id": "beat-12",
       "beat": "最小核心的第一個徵兆：誰先看見誰，誰先移開眼睛。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-12b2",
       "parent_id": "beat-12",
       "beat": "脫衣：最小核心的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "衣服全脫"
       ]
@@ -434,13 +500,17 @@
       "serial_id": "beat-12b3",
       "parent_id": "beat-12",
       "beat": "摸乳：手掌隔著內衣壓下去，最小核心的乳頭抵在掌心，手指從布內換到布外。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-12b4",
       "parent_id": "beat-12",
       "beat": "吃乳：嘴取代手，舌頭繞著乳暈，最小核心的呼吸斷成兩截。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "forbidden": [
         "咬"
       ]
@@ -449,13 +519,17 @@
       "serial_id": "beat-12b5",
       "parent_id": "beat-12",
       "beat": "插入：她扶著他，慢慢坐進去，最小核心在兩個人之間只剩一個數字。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-12b6",
       "parent_id": "beat-12",
       "beat": "停頓：走廊有人，她先停；他的手留在原處，最小核心沒有動。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "出聲"
       ]
@@ -464,13 +538,17 @@
       "serial_id": "beat-12b7",
       "parent_id": "beat-12",
       "beat": "再動：腳步聲遠了，她自己動起來，最小核心的速度由她決定。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-12b8",
       "parent_id": "beat-12",
       "beat": "射精：他抽出來，射在她手心或腹上；最小核心的證據被擦掉一半。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "射在裡面"
       ]
@@ -479,7 +557,9 @@
       "serial_id": "beat-12b9",
       "parent_id": "beat-12",
       "beat": "事後：她擦手，把最小核心留下的東西收進抽屜，門鎖回去。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "告白的承諾"
       ]
@@ -487,7 +567,9 @@
     {
       "serial_id": "beat-13",
       "beat": "收：鑰匙轉開鎖。箱裡是她離家前寫的最小必要清單，最後一頁三行。她說出她要的只是他的一隻手。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "declared": [
         {
           "id": "intent-v13",
@@ -504,13 +586,17 @@
       "serial_id": "beat-13b1",
       "parent_id": "beat-13",
       "beat": "最小核心的第一個徵兆：誰先看見誰，誰先移開眼睛。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-13b2",
       "parent_id": "beat-13",
       "beat": "脫衣：最小核心的鈕扣一顆一顆開，開到腰際停住，裙子自己滑下來。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "衣服全脫"
       ]
@@ -519,13 +605,17 @@
       "serial_id": "beat-13b3",
       "parent_id": "beat-13",
       "beat": "摸乳：手掌隔著內衣壓下去，最小核心的乳頭抵在掌心，手指從布內換到布外。",
-      "is_turn": false
+      "dramaturgy": {
+        "is_turn": false
+      }
     },
     {
       "serial_id": "beat-13b4",
       "parent_id": "beat-13",
       "beat": "吃乳：嘴取代手，舌頭繞著乳暈，最小核心的呼吸斷成兩截。",
-      "is_turn": true,
+      "dramaturgy": {
+        "is_turn": true
+      },
       "forbidden": [
         "咬"
       ]
@@ -534,13 +624,17 @@
       "serial_id": "beat-13b5",
       "parent_id": "beat-13",
       "beat": "插入：她扶著他，慢慢坐進去，最小核心在兩個人之間只剩一個數字。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-13b6",
       "parent_id": "beat-13",
       "beat": "停頓：走廊有人，她先停；他的手留在原處，最小核心沒有動。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "出聲"
       ]
@@ -549,13 +643,17 @@
       "serial_id": "beat-13b7",
       "parent_id": "beat-13",
       "beat": "再動：腳步聲遠了，她自己動起來，最小核心的速度由她決定。",
-      "is_turn": true
+      "dramaturgy": {
+        "is_turn": true
+      }
     },
     {
       "serial_id": "beat-13b8",
       "parent_id": "beat-13",
       "beat": "射精：他抽出來，射在她手心或腹上；最小核心的證據被擦掉一半。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "射在裡面"
       ]
@@ -564,7 +662,9 @@
       "serial_id": "beat-13b9",
       "parent_id": "beat-13",
       "beat": "事後：她擦手，把最小核心留下的東西收進抽屜，門鎖回去。",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "forbidden": [
         "告白的承諾"
       ]

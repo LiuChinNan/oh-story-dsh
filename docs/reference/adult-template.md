@@ -77,27 +77,34 @@
   - 說明：故事的最小轉變單位：一個動作、一個發現或一個決定改變了局面。
 - `serial_id`（選填）：string
   - 說明：節拍的序列 id；在同一細綱內唯一且穩定，引用端以 serial_id 指名。
-- `viewpoint_id`（選填）：$ref oh-story/core/v1#/$defs/CharacterRef
-  - 說明：這一拍從誰的眼睛說，決定讀者跟著誰知道。它指向角色，與場景的 viewpoint_id 是同一個概念。
-- `reveal`（選填）：$ref #/$defs/Beat.RevealMove
-  - 型別：#/$defs/Beat.RevealMove：揭示：哪個事實、給哪個受眾、在什麼時候、用什麼方式知道。
-    - 說明：一次揭示的計畫：指向真相層的事實，分開記受眾與章號；它是計畫，不是事實本身。
-    - `fact_id`（必填）：$ref oh-story/core/v1#/$defs/Ref
-      - 說明：被揭示的事實，例如 fact:F001。
-    - `audience`（必填）：enum: reader | characters | public
-      - 說明：這次揭示給誰；與 Knowledge.RevealAudience 同一組值。
-    - `holder_id`（選填）：$ref oh-story/core/v1#/$defs/Ref
-      - 說明：這次揭示改變哪個持有者的 belief，例如 character:<id> 或 faction:<id>；audience 是 reader／public 時省略。它與 fact_id 合起來就是 belief 的主鍵。
-    - `at_chapter`（必填）：$ref oh-story/core/v1#/$defs/ChapterNumber
-      - 說明：計畫在哪一章揭示。
-    - `method`（選填）：string, minLength 1
-      - 說明：揭示方式，例如目睹、轉述、文件或推理。
+- `perspective`（選填）：$ref #/$defs/Beat.Perspective
+  - 型別：#/$defs/Beat.Perspective：這一拍的敘述視角與揭示安排。
+    - 說明：這一拍的敘述視角與揭示安排：從誰的眼睛說，以及哪個事實如何被知道。
+    - `viewpoint_id`（選填）：$ref oh-story/core/v1#/$defs/CharacterRef
+      - 說明：這一拍從誰的眼睛說，決定讀者跟著誰知道。它指向角色，與場景的 viewpoint_id 是同一個概念。
+    - `reveal`（選填）：$ref #/$defs/Beat.RevealMove
+      - 型別：#/$defs/Beat.RevealMove：揭示：哪個事實、給哪個受眾、在什麼時候、用什麼方式知道。
+        - 說明：一次揭示的計畫：指向真相層的事實，分開記受眾與章號；它是計畫，不是事實本身。
+        - `fact_id`（必填）：$ref oh-story/core/v1#/$defs/Ref
+          - 說明：被揭示的事實，例如 fact:F001。
+        - `audience`（必填）：enum: reader | characters | public
+          - 說明：這次揭示給誰；與 Knowledge.RevealAudience 同一組值。
+        - `holder_id`（選填）：$ref oh-story/core/v1#/$defs/Ref
+          - 說明：這次揭示改變哪個持有者的 belief，例如 character:<id> 或 faction:<id>；audience 是 reader／public 時省略。它與 fact_id 合起來就是 belief 的主鍵。
+        - `at_chapter`（必填）：$ref oh-story/core/v1#/$defs/ChapterNumber
+          - 說明：計畫在哪一章揭示。
+        - `method`（選填）：string, minLength 1
+          - 說明：揭示方式，例如目睹、轉述、文件或推理。
+- `intimacy`（選填）：$ref oh-story/module/intimacy/v1#/$defs/Intimacy.Plan
+  - 說明：這一拍的親密 profile：尺度、同意與動作的安排。
+- `power`（選填）：$ref oh-story/module/social/v1#/$defs/Relation.Allegiance
+  - 說明：這一拍的權力 profile：誰在爭什麼、立場是什麼。
 - `term_id`（選填）：string, minLength 1
   - 說明：指向 adult-terms 的術語 id。
-- `sensation`（選填）：string, minLength 1
-  - 說明：感官描寫的關鍵詞，不是完整句子。
-- `is_turn`（選填）：boolean
-  - 說明：局面反轉的那一刻：預期被推翻，或權力換手。
+- `dramaturgy`（選填）：$ref #/$defs/Beat.Dramaturgy
+  - 型別：#/$defs/Beat.Dramaturgy：這一拍的戲劇結構：想要什麼、被什麼擋住、是否是反轉點。
+    - `is_turn`（選填）：boolean
+      - 說明：局面反轉的那一刻：預期被推翻，或權力換手。
 - `triggers_after`（選填）：array, items $ref oh-story/module/narrative/v1#/$defs/Trigger
   - 說明：這個 beat 之後、下一個 beat 之前要觸發的事件；預設空，缺席等同空清單。
 - `parent_id`（選填）：string, minLength 1

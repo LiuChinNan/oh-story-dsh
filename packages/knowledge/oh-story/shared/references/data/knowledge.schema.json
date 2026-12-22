@@ -102,6 +102,14 @@
           "type": "boolean",
           "description": "是否是刻意藏著的事實；真正的持有者名單仍由 Belief 推導。"
         },
+        "dramaturgy": {
+          "$ref": "oh-story/core/v1#/$defs/Dramatic",
+          "description": "這個秘密的戲劇 profile：它阻擋什麼、洩漏會失去什麼、何時反轉。"
+        },
+        "intimacy": {
+          "$ref": "oh-story/module/intimacy/v1#/$defs/Intimacy.Profile",
+          "description": "這個秘密的親密 profile：它牽動的慾望、界線與敏感度。"
+        },
         "subject_id": {
           "$ref": "oh-story/core/v1#/$defs/Ref",
           "description": "這個事實關於誰或什麼，例如 character:<id>、faction:<id>、place:<slug>；與持有者分開。"

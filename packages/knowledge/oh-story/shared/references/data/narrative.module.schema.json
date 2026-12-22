@@ -70,27 +70,26 @@
           "type": "string",
           "description": "節拍的序列 id；在同一細綱內唯一且穩定，引用端以 serial_id 指名。"
         },
-        "viewpoint_id": {
-          "$ref": "oh-story/core/v1#/$defs/CharacterRef",
-          "description": "這一拍從誰的眼睛說，決定讀者跟著誰知道。它指向角色，與場景的 viewpoint_id 是同一個概念。"
+        "perspective": {
+          "$ref": "#/$defs/Beat.Perspective",
+          "description": "這一拍的敘述視角與揭示安排。"
         },
-        "reveal": {
-          "$ref": "#/$defs/Beat.RevealMove",
-          "description": "揭示：哪個事實、給哪個受眾、在什麼時候、用什麼方式知道。"
+        "intimacy": {
+          "$ref": "oh-story/module/intimacy/v1#/$defs/Intimacy.Plan",
+          "description": "這一拍的親密 profile：尺度、同意與動作的安排。"
+        },
+        "power": {
+          "$ref": "oh-story/module/social/v1#/$defs/Relation.Allegiance",
+          "description": "這一拍的權力 profile：誰在爭什麼、立場是什麼。"
         },
         "term_id": {
           "type": "string",
           "minLength": 1,
           "description": "指向 adult-terms 的術語 id。"
         },
-        "sensation": {
-          "type": "string",
-          "minLength": 1,
-          "description": "感官描寫的關鍵詞，不是完整句子。"
-        },
-        "is_turn": {
-          "type": "boolean",
-          "description": "局面反轉的那一刻：預期被推翻，或權力換手。"
+        "dramaturgy": {
+          "$ref": "#/$defs/Beat.Dramaturgy",
+          "description": "這一拍的戲劇結構：想要什麼、被什麼擋住、是否是反轉點。"
         },
         "triggers_after": {
           "type": "array",
@@ -121,10 +120,25 @@
         }
       },
       "dependentRequired": {
-        "sensation": [
+        "intimacy": [
           "term_id"
         ]
       }
+    },
+    "Beat.Dramaturgy": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Dramatic"
+        }
+      ],
+      "properties": {
+        "is_turn": {
+          "type": "boolean",
+          "description": "局面反轉的那一刻：預期被推翻，或權力換手。"
+        }
+      },
+      "unevaluatedProperties": false
     },
     "Beat.Intent": {
       "type": "object",
@@ -162,6 +176,21 @@
         "subject": {
           "type": "string",
           "description": "這條意圖的主體，供呈現時給人看；判斷不用它，判斷用 path。"
+        }
+      }
+    },
+    "Beat.Perspective": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "這一拍的敘述視角與揭示安排：從誰的眼睛說，以及哪個事實如何被知道。",
+      "properties": {
+        "viewpoint_id": {
+          "$ref": "oh-story/core/v1#/$defs/CharacterRef",
+          "description": "這一拍從誰的眼睛說，決定讀者跟著誰知道。它指向角色，與場景的 viewpoint_id 是同一個概念。"
+        },
+        "reveal": {
+          "$ref": "#/$defs/Beat.RevealMove",
+          "description": "揭示：哪個事實、給哪個受眾、在什麼時候、用什麼方式知道。"
         }
       }
     },

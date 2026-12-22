@@ -93,91 +93,117 @@
     {
       "serial_id": "beat-01",
       "beat": "十八歲的流星",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-02",
       "beat": "便利商店的蠟燭",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-03",
       "beat": "體育課",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-04",
       "beat": "書店",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-05",
       "beat": "儲藏室",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-06",
       "beat": "放學的東京",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-07",
       "beat": "開賣日",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-08",
       "beat": "教室走廊",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-09",
       "beat": "深夜的點名簿",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-10",
       "beat": "第三排",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-11",
       "beat": "站前便利商店",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-12",
       "beat": "量測",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [],
       "forbidden": []
     },
     {
       "serial_id": "beat-13",
       "beat": "洗髮椅",
-      "is_turn": false,
+      "dramaturgy": {
+        "is_turn": false
+      },
       "declared": [],
       "forbidden": []
     }
