@@ -115,7 +115,7 @@
       "Relation.Edge",
       "Relation.Document",
       "Faction",
-      "Faction.Role",
+      "Faction.Office",
       "Faction.StanceValue",
       "Faction.State",
       "Faction.Title",

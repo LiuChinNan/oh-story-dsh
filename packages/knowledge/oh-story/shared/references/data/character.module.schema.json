@@ -1312,7 +1312,7 @@
           "description": "種類固定是 faction-role。"
         },
         "role": {
-          "$ref": "oh-story/module/social/v1#/$defs/Faction.Role",
+          "$ref": "oh-story/module/social/v1#/$defs/Faction.Office",
           "description": "派閥內的角色。"
         },
         "title_slug": {

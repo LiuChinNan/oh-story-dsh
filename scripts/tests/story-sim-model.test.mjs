@@ -893,7 +893,7 @@ describe("story-sim dynamic traits", () => {
 
   it("keeps every validator vocabulary equal to its schema enum", () => {
     const defs = allDefs;
-    assert.deepEqual(new Set(sim.FACTION_ROLES), new Set(defs["Faction.Role"].enum));
+    assert.deepEqual(new Set(sim.FACTION_ROLES), new Set(defs["Faction.Office"].enum));
     assert.deepEqual(new Set(sim.AWARENESSES), new Set(defs.Awareness.enum));
     assert.deepEqual(new Set(sim.VISIBILITIES), new Set(defs.Visibility.enum));
     assert.deepEqual(new Set(sim.STUDENT_STAGES), new Set(defs.StudentEntry.properties.stage.enum));
