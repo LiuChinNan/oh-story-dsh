@@ -74,6 +74,9 @@ function loadFactCatalog(tracking) {
     if (typeof factId !== 'string' || factId === '') continue;
     catalog.set(factId, {
       statement: typeof sections.statement === 'string' ? sections.statement.trim() : '',
+      truth: typeof sections.truth === 'string' ? sections.truth : 'unknown',
+      subject_id: typeof sections.subject_id === 'string' ? sections.subject_id : null,
+      secret: sections.secret === true,
       reader: sections.reader ?? null,
     });
   }

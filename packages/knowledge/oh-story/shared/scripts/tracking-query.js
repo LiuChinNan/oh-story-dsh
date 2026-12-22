@@ -214,11 +214,91 @@ function createQuery(project, { chapter } = {}) {
       }));
   };
 
+  /** Reader state for one fact, filtered to the queried chapter. */
+  const readerKnownAt = (fact) => {
+    const reader = fact?.reader ?? null;
+    if (reader?.reveal_state !== 'revealed') return false;
+    return !Number.isInteger(reader.reveal_chapter) || reader.reveal_chapter <= at;
+  };
+
+  /** Aware edges grouped by fact, computed once per query. */
+  let awareByFact = null;
+  const edgesFor = (factId) => {
+    if (awareByFact === null) {
+      awareByFact = new Map();
+      for (const edge of awareEdges()) {
+        if (!awareByFact.has(edge.fact_id)) awareByFact.set(edge.fact_id, []);
+        awareByFact.get(edge.fact_id).push(edge);
+      }
+    }
+    return awareByFact.get(factId) ?? [];
+  };
+
+  /**
+   * Every secret fact with who is aware of it. The secret flag and the holders
+   * already live in the ledger, so this is a projection: no stored pointer from
+   * a character to a fact.
+   */
+  const secrets = () => [...catalog.entries()]
+    .filter(([, fact]) => fact.secret === true)
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([factId, fact]) => ({
+      title: `secret ${factId}`,
+      fields: [
+        { label: '事實', value: statementOf(factId) },
+        { label: '關於', value: fact.subject_id },
+        { label: '讀者已知', value: readerKnownAt(fact) ? '是' : '否' },
+        { label: '讀者揭示章', value: Number.isInteger(fact.reader?.reveal_chapter) ? fact.reader.reveal_chapter : null },
+        { label: '知情者', value: edgesFor(factId)
+          .map((edge) => `${edge.holder_id}（${edge.belief_state}）`)
+          .sort() },
+      ],
+    }));
+
+  /**
+   * One character's secrets: the secret facts they are aware of, plus the
+   * secret facts that are about them. The answer to "what does this character
+   * hide" is derived, never stored on the character document.
+   */
+  const characterSecrets = (id) => {
+    const holder = String(id).startsWith('character:') ? String(id) : `character:${id}`;
+    const known = awareEdges(holder);
+    const edgeByFact = new Map(known.map((edge) => [edge.fact_id, edge]));
+    const exists = state.characters?.[refId(holder)] !== undefined
+      || beliefs.some((edge) => edge.holder_id === holder)
+      || [...catalog.values()].some((fact) => fact.subject_id === holder);
+    if (!exists) throw missing('character', refId(holder), new Set(Object.keys(state.characters ?? {})));
+    return [...catalog.entries()]
+      .filter(([factId, fact]) => fact.secret === true && (edgeByFact.has(factId) || fact.subject_id === holder))
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([factId, fact]) => {
+        const edge = edgeByFact.get(factId);
+        const subject = fact.subject_id === holder;
+        return {
+          title: `secret ${factId}`,
+          fields: [
+            { label: '角色', value: holder },
+            { label: '關係', value: edge && subject ? '持有者與主體' : edge ? '持有者' : '主體' },
+            { label: '事實', value: statementOf(factId) },
+            { label: '認知程度', value: edge?.belief_state },
+            { label: '學到章', value: edge?.learned_at_chapter },
+            { label: '讀者已知', value: readerKnownAt(fact) ? '是' : '否' },
+            { label: '其他知情者', value: edgesFor(factId)
+              .filter((other) => other.holder_id !== holder)
+              .map((other) => other.holder_id)
+              .sort() },
+          ],
+        };
+      });
+  };
+
   const query = (kind, { id } = {}) => {
+    if (kind === 'secrets') return secrets();
+    if (kind === 'character-secrets') return characterSecrets(id);
     if (kind === 'event') return [event(id)];
     if (kind === 'timeline') return timeline();
     if (kind === 'promise' || kind === 'foreshadow') return [promise(id)];
-    if (kind === 'open-promises') return openPromises();
+    if (kind === 'open-promises' || kind === 'open-foreshadows') return openPromises();
     if (kind === 'character') return [character(id)];
     if (kind === 'characters') return characters();
     if (kind === 'context') return [context()];
@@ -238,6 +318,8 @@ function createQuery(project, { chapter } = {}) {
     characters,
     context,
     whoKnows,
+    secrets,
+    characterSecrets,
     query,
   };
 }

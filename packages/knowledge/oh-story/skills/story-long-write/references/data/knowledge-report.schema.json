@@ -15,7 +15,8 @@
     "beliefs",
     "conflicts",
     "reader",
-    "unresolved"
+    "unresolved",
+    "secrets"
   ],
   "properties": {
     "schema": {
@@ -76,6 +77,13 @@
         "$ref": "#/$defs/KnowledgeReport.Conflict"
       },
       "description": "來源之間的矛盾，保留兩邊說法，不替作者選邊。"
+    },
+    "secrets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/KnowledgeReport.SecretFact"
+      },
+      "description": "刻意藏著的事實，附主體與截至該章的知情者；由事實的 secret 標記與認知邊投影，不是角色文件上的指標。"
     }
   },
   "$defs": {
@@ -351,6 +359,45 @@
         "detail": {
           "type": "string",
           "description": "兩邊各自說了什麼。"
+        }
+      }
+    },
+    "KnowledgeReport.SecretFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fact_id",
+        "statement",
+        "subject_id",
+        "reader_known",
+        "known_by"
+      ],
+      "properties": {
+        "fact_id": {
+          "type": "string",
+          "description": "秘密事實的穩定 id。"
+        },
+        "statement": {
+          "type": "string",
+          "description": "事實的命題原文。"
+        },
+        "subject_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "事實關於誰，例如 character:<id>；未記載時為 null。"
+        },
+        "reader_known": {
+          "type": "boolean",
+          "description": "讀者在該章是否已知；取自事實目錄的 reader。"
+        },
+        "known_by": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "截至該章已有認知邊的持有者 id；不是參與者。"
         }
       }
     },

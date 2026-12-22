@@ -111,6 +111,73 @@ describe("tracking query", () => {
     }
   });
 
+  it("projects a character's secrets from the fact flag and belief edges", () => {
+    const source = fixtureBook("antqueen-sub-knowledge-demo");
+    const book = mkdtempSync(join(tmpdir(), "tracking-query-secret-"));
+    try {
+      cpSync(source, book, { recursive: true });
+      const knowledgeDir = join(book, "tracking/knowledge");
+      const edge = JSON.parse(readFileSync(join(knowledgeDir, readdirSync(knowledgeDir).filter((name) => name.endsWith(".json")).sort()[0]), "utf8"));
+      const factId = edge.sections.fact_id;
+      const holder = edge.sections.holder_id;
+      const factFile = join(book, "tracking/facts", `${factId}.json`);
+      const fact = JSON.parse(readFileSync(factFile, "utf8"));
+      fact.sections.secret = true;
+      fact.sections.subject_id = holder;
+      writeFileSync(factFile, `${JSON.stringify(fact, null, 2)}\n`);
+
+      const query = createQuery(book, { chapter: 13 });
+      const secret = query.secrets().find((record) => record.title === `secret ${factId}`);
+      assert.ok(secret, "the secret fact is listed");
+      const fields = Object.fromEntries(secret.fields.map((field) => [field.label, field.value]));
+      assert.equal(fields["關於"], holder);
+      assert.ok(fields["知情者"].some((value) => value.startsWith(holder)));
+
+      const own = query.characterSecrets(holder.slice("character:".length)).find((record) => record.title === `secret ${factId}`);
+      assert.ok(own);
+      const ownFields = Object.fromEntries(own.fields.map((field) => [field.label, field.value]));
+      assert.equal(ownFields["關係"], "持有者與主體");
+      assert.equal(ownFields["認知程度"], edge.sections.belief_state);
+      assert.deepEqual(query.query("secrets"), query.secrets());
+      assert.deepEqual(query.query("character-secrets", { id: holder }), query.characterSecrets(holder));
+    } finally {
+      rmSync(book, { recursive: true, force: true });
+    }
+  });
+
+  it("dispatches every named question through query()", () => {
+    const query = createQuery(BASE_BOOK, { chapter: 13 });
+    const eventId = Object.keys(query.state.timeline)[0];
+    const promiseId = Object.keys(query.state.foreshadow)[0];
+    const characterName = Object.keys(query.state.characters)[0];
+    assert.deepEqual(query.query("event", { id: eventId }), [query.event(eventId)]);
+    assert.deepEqual(query.query("timeline"), query.timeline());
+    assert.equal(query.timeline({ limit: 1 }).length, 1);
+    assert.deepEqual(query.query("promise", { id: promiseId }), [query.promise(promiseId)]);
+    assert.deepEqual(query.query("foreshadow", { id: promiseId }), [query.promise(promiseId)]);
+    assert.deepEqual(query.query("open-promises"), query.openPromises());
+    assert.deepEqual(query.query("open-foreshadows"), query.openPromises());
+    assert.deepEqual(query.query("character", { id: characterName }), [query.character(characterName)]);
+    assert.deepEqual(query.query("characters"), query.characters());
+    assert.deepEqual(query.query("context"), [query.context()]);
+  });
+
+  it("refuses unknown ids with near matches", () => {
+    const query = createQuery(BASE_BOOK, { chapter: 13 });
+    assert.throws(
+      () => query.character("no-such-character"),
+      (error) => error instanceof TrackingQueryError && /找不到 character/.test(error.message)
+    );
+    assert.throws(
+      () => query.whoKnows("no-such-fact"),
+      (error) => error instanceof TrackingQueryError && /找不到 fact/.test(error.message)
+    );
+    assert.throws(
+      () => query.characterSecrets("no-such-character"),
+      (error) => error instanceof TrackingQueryError && /找不到 character/.test(error.message)
+    );
+  });
+
   it("renders records as labelled fields, never a pipe table", () => {
     const text = renderFieldRecord({ title: "event E001", fields: [{ label: "客觀事實", value: "劍斷了" }, { label: "讀者註記", value: "" }] });
     assert.equal(text, "## event E001\n- 客觀事實：劍斷了");
@@ -125,6 +192,12 @@ describe("tracking query", () => {
     assert.equal(text.status, 0, text.stderr);
     assert.match(text.stdout, /^## event /u);
     assert.ok(!text.stdout.includes("|"));
+  });
+
+  it("prints the secret projection from the CLI", () => {
+    const result = spawnSync(execPath, [CLI, "--project", BASE_BOOK, "--chapter", "13", "--json", "secrets"], { encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(Array.isArray(JSON.parse(result.stdout)));
   });
 
   it("exits 1 on an unknown record and 2 on a usage error", () => {

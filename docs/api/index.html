@@ -236,8 +236,6 @@
   class Fact {
     +string fact_id
     +Notes notes
-    +Ref[] holder_ids
-    +Ref[] hidden_from_ids
   }
   class Finding {
     +string rule
@@ -400,14 +398,6 @@
             <div class="field">
               <dt><code>notes</code><span class="type">Notes</span></dt>
               <dd>作者留下的備註，也是未對應內容的落腳處。</dd>
-            </div>
-            <div class="field">
-              <dt><code>holder_ids</code><span class="type">Ref[]</span></dt>
-              <dd>知道這個事實的持有者，用 &lt;kind&gt;:&lt;id&gt; 的邏輯引用，例如 character:&lt;id&gt; 或 faction:&lt;id&gt;；與 Knowledge.Belief.holder_id 同一種寫法，不寫顯示名或檔名。</dd>
-            </div>
-            <div class="field">
-              <dt><code>hidden_from_ids</code><span class="type">Ref[]</span></dt>
-              <dd>被隱瞞的對象，一律用 &lt;kind&gt;:&lt;id&gt; 的邏輯引用，例如 character:&lt;id&gt; 或 faction:&lt;id&gt;；與 holder_ids 同一種寫法。</dd>
             </div>
             </dl>
           </article>
@@ -1815,12 +1805,13 @@
     +object sections
     +string origin
   }
-  class TrackingEventReader {
-    +enum_hidden_partial_revealed_ reveal_status
-    +integer_or_null reveal_chapter
-    +Text belief
+  class TrackingEventReveal {
+    +Ref fact_id
+    +KnowledgeRevealAudience audience
+    +Ref holder_id
+    +string method
   }
-  TrackingEvent *-- TrackingEventReader</pre></div>
+  TrackingEvent *-- TrackingEventReveal</pre></div>
       <details class="class-details">
         <summary>類別與欄位說明 <span>2 個類別 · 1 條組成</span></summary>
         <div class="class-grid">
@@ -1855,20 +1846,24 @@
             </dl>
           </article>
           <article class="class">
-            <h4>TrackingEventReader</h4>
-
+            <h4>TrackingEventReveal</h4>
+            <p class="class-desc">一次揭露的紀錄：哪個事實、給誰。時間由事件自己的 at 決定，不在這裡重複。</p>
             <dl>
             <div class="field">
-              <dt><code>reveal_status</code><span class="type">enum(hidden|partial|revealed)</span></dt>
-              <dd>揭露到什麼程度：未揭示、部分揭示或已揭示。</dd>
+              <dt><code>fact_id</code><span class="type">Ref</span></dt>
+              <dd>事實的穩定 id，讓知識、秘密與事件互相指向。</dd>
             </div>
             <div class="field">
-              <dt><code>reveal_chapter</code><span class="type">integer_or_null</span></dt>
-              <dd>讀者或角色真正看到這件事的章號。</dd>
+              <dt><code>audience</code><span class="type">KnowledgeRevealAudience</span></dt>
+              <dd>這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。</dd>
             </div>
             <div class="field">
-              <dt><code>belief</code><span class="type">Text</span></dt>
-              <dd>讀者目前相信的內容，可能與事實不同；角色層的信念另記在角色條目。</dd>
+              <dt><code>holder_id</code><span class="type">Ref</span></dt>
+              <dd>相信或持有某件事的主體 id，例如 character:&lt;id&gt; 或 faction:&lt;id&gt;；勢力也能持有認知。</dd>
+            </div>
+            <div class="field">
+              <dt><code>method</code><span class="type">string</span></dt>
+              <dd>達成某個效果所用的方法，與效果分開記。</dd>
             </div>
             </dl>
           </article>

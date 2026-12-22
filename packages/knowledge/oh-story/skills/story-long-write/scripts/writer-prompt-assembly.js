@@ -10,7 +10,7 @@ const path = require('node:path');
 
 const trackingCommit = require('./tracking_commit.js');
 const { createQuery } = require('./tracking-query.js');
-const { renderFieldRecord } = require('./field-block.js');
+const { renderFieldRecord, renderFieldRecords } = require('./field-block.js');
 const { CHAPTER_UNIT_FIELDS, UNIT_FIELD_NAMES: UNIT_CARD_FIELDS, chapterUnitInVolume, isUnitCard, parse: parseVolume } = require('./outline_view.js');
 const { escapeRegExp, isDir, isFile, pad3, readText, stripHtmlComments, substantive, truncateChars } = require('./writer-prompt-utils.js');
 const { benchmarkSearchRoots, bookLayout, extractBenchmarkGuardrails, extractBenchmarkPlotRecall, findBenchmarkStyleFile, findPrimaryBenchmarkDir, findWorkspace, ownNames, scoreSliceForGenre, premisePath } = require('./writer-prompt-benchmark.js');
@@ -262,6 +262,15 @@ function build(project, chapter, report, options = {}) {
     const query = createQuery(project);
     parts.push(`续写状态（由 tracking-query 投影，不是 .md 视图）：\n${renderFieldRecord(query.context())}`);
     report.push(`续写状态：第${query.chapter}章，由 tracking-query context 提供`);
+    const knownCharacters = query.state.characters ?? {};
+    const activeNames = Array.isArray(query.state.context?.active_character_names)
+      ? query.state.context.active_character_names.filter((name) => knownCharacters[name] !== undefined)
+      : [];
+    const secretRecords = activeNames.flatMap((name) => query.characterSecrets(name));
+    if (secretRecords.length > 0) {
+      parts.push(`角色秘密（由 tracking-query 投影，不是 .md 视图）：\n${renderFieldRecords(secretRecords)}`);
+      report.push(`角色秘密：${secretRecords.length} 笔，由 tracking-query secrets 提供`);
+    }
   } catch (error) {
     errors.push(`必在块缺失：读不到续写状态（${error.message}）`);
   }

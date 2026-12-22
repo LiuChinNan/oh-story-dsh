@@ -155,6 +155,16 @@ function buildReport(state, chapter, sources = {}, typed = {}) {
     if (!knownByFact.has(edge.fact_id)) knownByFact.set(edge.fact_id, new Set());
     knownByFact.get(edge.fact_id).add(edge.holder_id);
   }
+  const secrets = typedFacts
+    .filter((fact) => fact.secret === true)
+    .map((fact) => ({
+      fact_id: fact.fact_id,
+      statement: fact.statement,
+      subject_id: fact.subject_id,
+      reader_known: fact.readerKnown,
+      known_by: [...(knownByFact.get(fact.fact_id) ?? [])].sort(),
+    }))
+    .sort((left, right) => compare(left.fact_id, right.fact_id));
   for (const row of rows) {
     const catalog = catalogById.get(row.fact_id);
     if (catalog) {
@@ -349,6 +359,7 @@ function buildReport(state, chapter, sources = {}, typed = {}) {
     character_knowledge: characterKnowledge,
     faction_knowledge: factionKnowledge,
     beliefs,
+    secrets,
     conflicts,
     reader: { known, hidden },
     unresolved,
@@ -474,7 +485,9 @@ function normalizeTypedKnowledge(tracking, chapter, unresolved) {
       unresolved.push({ at, reason: `重複事實 ${factId}`, raw: factId });
       continue;
     }
-    const fact = { fact_id: factId, statement, truth, readerKnown, readerAt, at };
+    const fact = { fact_id: factId, statement, truth, readerKnown, readerAt, at,
+      secret: sections.secret === true,
+      subject_id: typeof sections.subject_id === 'string' ? sections.subject_id : null };
     byId.set(factId, fact);
     facts.push(fact);
   }
@@ -537,6 +550,11 @@ function formatText(report) {
   }
   for (const edge of report.beliefs) {
     lines.push(`  belief ${edge.holder_id} → ${edge.fact_id} ${edge.belief_state ?? '未記'}（author:truth character:${edge.reveal.character} reader:${edge.reveal.reader}）`);
+  }
+  for (const item of report.secrets) {
+    const about = item.subject_id ? `，關於 ${item.subject_id}` : '';
+    const known = item.known_by.length ? `，知情：${item.known_by.join('、')}` : '，無人知情';
+    lines.push(`  秘密 ${item.fact_id} ${item.statement}（讀者${item.reader_known ? '已知' : '未知'}${about}${known}）`);
   }
   for (const conflict of report.conflicts) lines.push(`  衝突 ${conflict.kind} ${conflict.at}：${conflict.detail}`);
   for (const item of report.unresolved) lines.push(`  未歸戶 ${item.at} ${item.reason}：${item.raw}`);

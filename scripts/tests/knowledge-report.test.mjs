@@ -214,6 +214,24 @@ describe("knowledge report", () => {
     assert.match(report.character_knowledge[0].path, /characters\/主角\.json/);
   }));
 
+  it("projects secret facts with their subject and holders", () => withBook(state(), (book) => {
+    write(book, "tracking/facts/T002.json", JSON.stringify(factDocument({
+      fact_id: "T002", statement: "配角藏起信", truth: "true", secret: true,
+      subject_id: "character:配角",
+      reader: { reveal_state: "hidden", reveal_chapter: null },
+    })) + "\n");
+    write(book, "tracking/knowledge/B001.json", JSON.stringify(beliefDocument("B001", beliefEdge("character:主角", "T002", "knows", 3))) + "\n");
+    const { status, report } = reportOf(book, ["--chapter", "3"]);
+    assert.equal(status, 0);
+    assert.deepEqual(report.secrets, [{
+      fact_id: "T002",
+      statement: "配角藏起信",
+      subject_id: "character:配角",
+      reader_known: false,
+      known_by: ["character:主角"],
+    }]);
+  }));
+
   it("reconciles typed facts and belief edges with the timeline", () => withBook(state(), (book) => {
     write(book, "tracking/facts/T001.json", JSON.stringify(factDocument({
       fact_id: "T001", statement: "主角得到劍", truth: "true",

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -10,6 +10,7 @@ const require = createRequire(import.meta.url);
 const { mintXTag } = require(resolve("packages/knowledge/oh-story/shared/scripts/x-tag.js"));
 const scripts = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts");
 const tracking = require(join(scripts, "tracking_migrate.js"));
+const knowledgeMigrate = require(join(scripts, "knowledge_migrate.js"));
 const schemasRoot = resolve("packages/knowledge/oh-story/skills/story-proposal");
 const jsonSchema = require(join(schemasRoot, "scripts", "json-schema.js"));
 
@@ -333,4 +334,42 @@ describe("tracking migrate", () => {
     assert.equal(refused.sections.notes, undefined);
     assert.equal(refused.md_body, "這段沒有對應段落。");
   });
+});
+
+describe("legacy knowledge migration order", () => {
+  it("turns a 已知信息 section into facts and edges in the documented two steps", () => withBook((book) => {
+    write(book, "tracking/characters/林晚.md", [
+      "# 林晚｜當前狀態",
+      "- 身份：劇團繼承人",
+      "## 已知信息",
+      "- 密信藏在戲台",
+      "- 火災是人為",
+      "",
+    ].join("\n"));
+
+    tracking.migrateTracking(book, { apply: true });
+    const characterFile = join(book, `tracking/characters/${mintXTag("characters.id", "林晚")}.json`);
+    const intermediate = JSON.parse(readFileSync(characterFile, "utf8"));
+    assert.deepEqual(intermediate.sections.beliefs, ["密信藏在戲台", "火災是人為"]);
+
+    // 中間態是文件寫明的預期紅：tracking-character schema 不接受 beliefs。
+    const core = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "core.schema.json"), "utf8"));
+    const schema = JSON.parse(readFileSync(join(schemasRoot, "references", "data", "tracking-character.schema.json"), "utf8"));
+    const refs = { ...jsonSchema.loadSchemaDirectory(resolve("packages/knowledge/oh-story/shared/references/data")), "oh-story/core/v1": core };
+    assert.notDeepEqual(jsonSchema.validate(schema, intermediate, undefined, "$", refs), []);
+
+    knowledgeMigrate.migrate(book, { apply: true });
+
+    const finalDocument = JSON.parse(readFileSync(characterFile, "utf8"));
+    assert.equal(finalDocument.sections.beliefs, undefined);
+    assert.deepEqual(jsonSchema.validate(schema, finalDocument, undefined, "$", refs), []);
+    const facts = readdirSync(join(book, "tracking/facts"))
+      .map((name) => JSON.parse(readFileSync(join(book, "tracking/facts", name), "utf8")));
+    assert.deepEqual(facts.map((document) => document.sections.statement).sort(), ["密信藏在戲台", "火災是人為"].sort());
+    const edges = readdirSync(join(book, "tracking/knowledge"))
+      .map((name) => JSON.parse(readFileSync(join(book, "tracking/knowledge", name), "utf8")));
+    assert.equal(edges.length, 2);
+    assert.ok(edges.every((edge) => edge.sections.holder_id.startsWith("character:")
+      && edge.sections.belief_state === "believes_true"));
+  }));
 });

@@ -15,7 +15,6 @@ const { formatTarget } = require('./targets.js');
 
 const LIST_SECTIONS = ['abilities_resources', 'relationships', 'open_threads'];
 const PROMISE_STATUS_BACK = { planted: '已埋', advanced: '已埋', paid: '已回收', abandoned: '放弃' };
-const REVEAL_STATUS_BACK = { hidden: '未揭示', partial: '部分揭示', revealed: '已揭示' };
 
 
 function readJsonObject(file, label) {
@@ -139,15 +138,22 @@ function promiseRowFromSections(id, sections) {
 }
 
 
-/** The ledger row a tracking-event entry projects back to (same map as tracking_commit). */
-function eventRowFromSections(id, sections) {
+/**
+ * The ledger row a tracking-event entry projects back to. The entry owns what
+ * happened (time, fact, participants, reveals, reader note); the reader
+ * summary and belief text are projections from tracking-fact, so they come
+ * from the ledger row, never from the entry.
+ */
+function eventRowFromSections(id, sections, projected = {}) {
   return {
     id,
     story_time: sections.at?.story_time ?? '',
     objective_fact: sections.fact ?? '',
-    reader_belief: sections.reader?.belief ?? '',
-    reveal_status: REVEAL_STATUS_BACK[sections.reader?.reveal_status] ?? '未揭示',
-    reveal_chapter: sections.reader?.reveal_chapter ?? null,
+    reader_note: sections.reader_note ?? '',
+    reader_belief: projected.reader_belief ?? '',
+    reveal_status: projected.reveal_status ?? '未揭示',
+    reveal_chapter: projected.reveal_chapter ?? null,
+    reveals: Array.isArray(sections.reveals) ? sections.reveals : [],
     characters: (sections.participants ?? []).map((ref) => String(ref).slice(String(ref).indexOf(':') + 1)),
     first_recorded_at_chapter: sections.at?.chapter,
     updated_at_chapter: sections.updated_at?.chapter ?? sections.at?.chapter,
@@ -174,7 +180,7 @@ function trackingViews(book, options = {}) {
     ? ledgerRows(ledger.timeline_events, 'E', 'timeline_events')
     : ledgerRows(ledger.timeline, 'E', 'timeline');
   for (const [id, item] of trackingEntryFiles(layout, 'timeline')) {
-    events.set(id, { value: eventRowFromSections(id, item.sections), source: item.source });
+    events.set(id, { value: eventRowFromSections(id, item.sections, events.get(id)?.value), source: item.source });
   }
   for (const [id, item] of events) push('tracking-event', id, item.value, item.source);
 

@@ -12,7 +12,8 @@
  *   node tracking_query.js --project DIR [--chapter N] [--limit N] [--json] <command>
  *   commands: event <id> | timeline | promise <id> | foreshadow <id>
  *             | open-promises | open-foreshadows | character <id>
- *             | who-knows <factId> | query --kind <kind> [--id <id>]
+ *             | who-knows <factId> | secrets [characterId]
+ *             | query --kind <kind> [--id <id>]
  *
  * Exit codes: 0 ok, 1 query error, 2 usage error.
  */
@@ -60,6 +61,7 @@ const USAGE = [
   '  characters',
   '  context',
   '  who-knows <factId>',
+  '  secrets [characterId]',
   '  query --kind <kind> [--id <id>]',
 ].join('\n');
 
@@ -77,6 +79,7 @@ function run(args) {
     case 'characters': return query.characters();
     case 'context': return [query.context()];
     case 'who-knows': return query.whoKnows(first);
+    case 'secrets': return first === undefined ? query.secrets() : query.characterSecrets(first);
     case 'query': {
       if (!args.kind) throw new TrackingQueryError('query 需要 --kind');
       return query.query(args.kind, { id: args.id });

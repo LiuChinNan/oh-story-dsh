@@ -84,6 +84,11 @@ node {story-long-write}/scripts/book_lint.js --project {書目錄} --json
 
 兩項都通過，就不需要再重跑；其中一項沒過，回到第三節。
 
+升級路徑的兩段驗收（一律在暫存副本上跑，不動原書）：
+
+1. 退役 `.md` 視圖：先放回舊視圖（context、foreshadow、timeline 與 characters 目錄各一份 Markdown），`tracking_commit.js sync-views --apply` 之後這些檔必須全數不存在，且 `tracking_commit.js check --project {書目錄} --strict` 必須 exit 0。回歸測試是 `scripts/tests/tracking-retired-views.test.mjs`。
+2. 舊「已知信息」：`tracking_migrate.js --apply` 之後，`tracking_commit.js check --strict` 會因為 `tracking-character` 的 `beliefs` 不被 schema 接受而紅；接著跑 `knowledge_migrate.js --apply`，同一條 check 必須轉綠，角色檔不再有 `beliefs`，`tracking/facts/` 與 `tracking/knowledge/` 各出現對應文件。回歸測試是 `scripts/tests/tracking-migrate.test.mjs` 的 `legacy knowledge migration order`。
+
 ## 五、教學示範
 
 用 repo 內的示範書，先複製到暫存目錄，不動原檔：
