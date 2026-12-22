@@ -1,6 +1,6 @@
 # Agent Note: 事實的持有者只留一份：刪除共用的 holder_ids
 
-Status: Proposed
+Status: Implemented
 
 ## Problem
 
@@ -38,3 +38,9 @@ Status: Proposed
 - 刪共用欄位會動到所有 skill 的 core 副本；`sync-shared-assets` 與 `assets:check` 要一起跑。
 
 來源：`.agents/notes/proposed/architecture/2026-12-16-meta-task-goals.md` 目標 3；`shared/references/data/core.schema.json` 的 `Fact`；`shared/references/data/knowledge.schema.json` 的 `BeliefCore`；`skills/story-long-write/scripts/knowledge_migrate.js`。
+
+## Landing
+
+2026-12-22 對帳：`8d48100b` 已把 `holder_ids` 與 `hidden_from_ids` 從 `core.Fact` 刪除，該片段現在只剩 `fact_id` 與 `notes`；持有者只由 `Knowledge.BeliefCore.holder_id` 表達。
+
+與本提案的差異：`hidden_from_ids` 沒有轉成 `unaware` 加 `deceived`，而是在遷移時直接刪除，理由沿用 `knowledge_migrate.js` 的立場「沒有一條邊就代表 unaware」。這是已接受的語意簡化，不是遺漏。

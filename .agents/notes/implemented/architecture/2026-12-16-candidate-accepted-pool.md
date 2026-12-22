@@ -1,6 +1,6 @@
 # Agent Note: Concept ledger, candidate and accepted pool
 
-Status: proposed
+Status: Implemented
 
 ## Problem
 
