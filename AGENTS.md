@@ -67,7 +67,7 @@ Profile 是容器，不是改名工具：把欄位搬進 profile 時，欄位名
 - 派生值不儲存：地位差由 `Faction.Title.level` 比較，不新增 `rank_tier`。
 - 原文欄位（`text`、`body`、`register`）不拆；結構化投影放旁邊，原文保真。
 
-參考：`.agents/notes/proposed/architecture/2026-12-22-domain-profile-ownership.md`、`docs/reference/schema-name-collisions.md`。
+參考：`.agents/notes/implemented/architecture/2026-12-22-domain-profile-ownership.md`、`docs/reference/schema-name-collisions.md`。
 
 ## 共用紀律
 
