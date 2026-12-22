@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F94F9FD89",
+  "sections": {
+    "fact_id": "F94F9FD89",
+    "statement": "自己做了什麼",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F12F8E4D8",
+  "sections": {
+    "fact_id": "F12F8E4D8",
+    "statement": "寫行的人留到今天的話，我不追",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

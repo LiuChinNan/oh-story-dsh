@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "FC48851B5",
+  "sections": {
+    "fact_id": "FC48851B5",
+    "statement": "不描的墨漬比描過的記錄真",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

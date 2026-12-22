@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F0CE40330",
+  "sections": {
+    "fact_id": "F0CE40330",
+    "statement": "鎖上的東西不是要藏，是要等",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

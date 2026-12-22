@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F41522E46",
+  "sections": {
+    "fact_id": "F41522E46",
+    "statement": "規則讀出了，事件就不算意外",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

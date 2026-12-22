@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "FF1EE4D6F",
+  "sections": {
+    "fact_id": "FF1EE4D6F",
+    "statement": "查筆跡不是逼供，是替欄位找負責人",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

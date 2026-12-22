@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F6E74B161",
+  "sections": {
+    "fact_id": "F6E74B161",
+    "statement": "自己的檔案掛自己的名字，是規矩也是她查得到的自己",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

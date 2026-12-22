@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "FCF12C2F3",
+  "sections": {
+    "fact_id": "FCF12C2F3",
+    "statement": "聽在前的順序是信任",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

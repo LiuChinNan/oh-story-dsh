@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "tracking-character",
   "id": "c7ec0132f407829e",
-  "slug": "吴伟",
+  "slug": "c7ec0132f407829e",
   "origin": "tracking-commit",
   "sections": {
     "identity": "账号被永久封禁的自媒体黑博主",
@@ -13,14 +13,11 @@
     "relationships": [
       "与江晨敌对，但舆论战已彻底落败"
     ],
-    "beliefs": [
-      "自己的造谣视频和广告利益链已经成为追责证据"
-    ],
     "open_threads": [
       "寻衅滋事公诉的最终结果尚未交代"
     ],
     "header": {
-      "title": "吴伟｜当前状态",
+      "title": "c7ec0132f407829e｜当前状态",
       "state_revision": 0,
       "through_chapter": 20
     }

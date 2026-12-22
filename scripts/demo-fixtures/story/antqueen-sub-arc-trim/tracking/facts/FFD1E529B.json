@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "FFD1E529B",
+  "sections": {
+    "fact_id": "FFD1E529B",
+    "statement": "那首歌不是鬼故事，是有人在讀表格",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

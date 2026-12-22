@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "FEAF3AE82",
+  "sections": {
+    "fact_id": "FEAF3AE82",
+    "statement": "補錯的手比錯本身更值得等它自己出面",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

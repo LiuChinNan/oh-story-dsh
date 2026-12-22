@@ -437,6 +437,30 @@
       ]
     },
     {
+      "file": "scripts/field-block.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review"
+      ]
+    },
+    {
+      "file": "scripts/tracking-query.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review"
+      ]
+    },
+    {
+      "file": "scripts/tracking_query.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review"
+      ]
+    },
+    {
       "file": "scripts/author-memory-contract.js",
       "consumers": [
         "story-long-write",

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "tracking-character",
   "id": "f6e986588154240d",
-  "slug": "钟嘉嘉",
+  "slug": "f6e986588154240d",
   "origin": "tracking-commit",
   "sections": {
     "identity": "军报记者；具有尚未完全公开的军方家庭背景",
@@ -18,17 +18,13 @@
       "与江晨由采访关系转为长期合作伙伴",
       "爷爷认可并暗中推动江晨的宣传事业"
     ],
-    "beliefs": [
-      "江晨两轮作品均已获得军内外认可",
-      "军方培养江晨另有未公开安排"
-    ],
     "open_threads": [
       "只猜对一半的真实含义尚未向江晨和读者解释",
       "与江晨的感情尚未说破",
       "爷爷承诺的更大推力仍未完全兑现"
     ],
     "header": {
-      "title": "钟嘉嘉｜当前状态",
+      "title": "f6e986588154240d｜当前状态",
       "state_revision": 0,
       "through_chapter": 20
     }

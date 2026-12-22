@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "tracking-character",
   "id": "a6dac6032a5b1a23",
-  "slug": "周薄森",
+  "slug": "a6dac6032a5b1a23",
   "origin": "tracking-commit",
   "sections": {
     "identity": "火箭军文工团副团长；分管新媒体",
@@ -17,16 +17,12 @@
       "把江晨视为值得保护和培养的核心创作者",
       "与张耀祖在江晨问题上保持同进退"
     ],
-    "beliefs": [
-      "专业高清重拍版不如江晨手机原版有灵魂",
-      "江晨的作品价值已经得到齐首长认可"
-    ],
     "open_threads": [
       "后续作品仍需平衡创作速度与组织审核",
       "第一卷军宣整顿的卷界尚未确认"
     ],
     "header": {
-      "title": "周薄森｜当前状态",
+      "title": "a6dac6032a5b1a23｜当前状态",
       "state_revision": 0,
       "through_chapter": 20
     }

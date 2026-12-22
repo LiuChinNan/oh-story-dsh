@@ -6,8 +6,9 @@
  *
  * Sources (first version, character only):
  *   - tracking_commit.loadState: the checkpoint plus the per-entry living
- *     state files (timeline events: truth and reader reveal; character
- *     snapshots: beliefs).
+ *     state files (timeline events: truth and reader reveal projection).
+ *   - tracking/facts and tracking/knowledge: the typed fact catalog and the
+ *     belief edges; character knowledge comes only from the edges.
  * It never writes a file. Settings, world and materialized tracking-*.json
  * documents are deliberately out of scope until the projection is trusted.
  *
@@ -211,23 +212,48 @@ function buildReport(state, chapter, sources = {}, typed = {}) {
   if (state.characters !== undefined && !isObject(state.characters)) {
     unresolved.push({ at: 'characters', reason: '不是物件', raw: textOf(state.characters) });
   }
+  const statementsKnownBy = (holder) => {
+    const seen = new Set();
+    const out = [];
+    for (const edge of typedBeliefs) {
+      if (edge.holder_id !== holder || !BELIEF_AWARE.has(edge.belief_state)) continue;
+      if (seen.has(edge.fact_id)) continue;
+      seen.add(edge.fact_id);
+      const catalog = catalogById.get(edge.fact_id);
+      const row = catalog ? null : rows.find((item) => item.fact_id === edge.fact_id);
+      out.push(catalog ? catalog.statement : row ? row.fact : edge.fact_id);
+    }
+    return out;
+  };
   for (const [name, raw] of Object.entries(isObject(state.characters) ? state.characters : {})) {
     if (!isObject(raw)) {
       unresolved.push({ at: `characters.${name}`, reason: '不是物件', raw: textOf(raw) });
       continue;
     }
-    const beliefs = [];
-    if (raw.beliefs !== undefined && !Array.isArray(raw.beliefs)) {
-      unresolved.push({ at: `characters.${name}.beliefs`, reason: '不是陣列', raw: textOf(raw.beliefs) });
+    // Free-text beliefs are retired: character knowledge is only the typed
+    // edges. An old entry file is reported, never read as a second model.
+    if (raw.beliefs !== undefined) {
+      unresolved.push({
+        at: `characters.${name}.beliefs`,
+        reason: '已退役的自由文字認知；先跑 knowledge_migrate 轉成型別邊',
+        raw: textOf(raw.beliefs),
+      });
     }
-    (Array.isArray(raw.beliefs) ? raw.beliefs : []).forEach((item, index) => {
-      if (typeof item === 'string') beliefs.push(item);
-      else unresolved.push({ at: `characters.${name}.beliefs[${index}]`, reason: '不是文字', raw: textOf(item) });
-    });
     characterKnowledge.push({
       character: name,
-      beliefs,
+      beliefs: statementsKnownBy(`character:${name}`),
       path: sources[name] ?? `_tracking-state.json#characters.${name}`,
+      as_of_chapter: null,
+    });
+  }
+  for (const holder of new Set(typedBeliefs.map((edge) => edge.holder_id).filter(Boolean))) {
+    if (!holder.startsWith('character:')) continue;
+    const name = holder.slice('character:'.length);
+    if (characterKnowledge.some((entry) => entry.character === name)) continue;
+    characterKnowledge.push({
+      character: name,
+      beliefs: statementsKnownBy(holder),
+      path: `knowledge/（${holder}）`,
       as_of_chapter: null,
     });
   }
@@ -310,16 +336,7 @@ function buildReport(state, chapter, sources = {}, typed = {}) {
       unresolved.push({ at: link.at, reason: `指向不存在的事實 ${link.fact_id}`, raw: link.fact_id });
     }
   }
-  for (const entry of characterKnowledge) {
-    if (!entry.beliefs.length) continue;
-    if (typedBeliefs.some((edge) => edge.holder_id === `character:${entry.character}`)) {
-      conflicts.push({
-        kind: 'holder_has_two_models',
-        at: `characters.${entry.character}`,
-        detail: '同時有自由文字 beliefs 與 typed belief 邊',
-      });
-    }
-  }
+
   conflicts.sort((left, right) => compare(left.at, right.at) || compare(left.kind, right.kind));
 
   unresolved.sort((left, right) => compare(left.at, right.at) || compare(left.reason, right.reason));
@@ -516,7 +533,7 @@ function formatText(report) {
   lines.push(`  讀者已知 ${report.reader.known.length} 筆，未知 ${report.reader.hidden.length} 筆`);
   for (const character of report.character_knowledge) {
     if (!character.beliefs.length) continue;
-    lines.push(`  ${character.character} 自由文字 belief ${character.beliefs.length} 項`);
+    lines.push(`  ${character.character} 已知 ${character.beliefs.length} 項：${character.beliefs.join('、')}`);
   }
   for (const edge of report.beliefs) {
     lines.push(`  belief ${edge.holder_id} → ${edge.fact_id} ${edge.belief_state ?? '未記'}（author:truth character:${edge.reveal.character} reader:${edge.reveal.reader}）`);

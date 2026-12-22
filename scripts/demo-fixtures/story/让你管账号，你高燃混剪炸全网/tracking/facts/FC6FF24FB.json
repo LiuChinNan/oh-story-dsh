@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "FC6FF24FB",
+  "sections": {
+    "fact_id": "FC6FF24FB",
+    "statement": "江晨的作品价值已经得到齐首长认可",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

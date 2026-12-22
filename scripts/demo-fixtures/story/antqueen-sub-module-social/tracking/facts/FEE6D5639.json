@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "FEE6D5639",
+  "sections": {
+    "fact_id": "FEE6D5639",
+    "statement": "順位是規則；自己那一欄選那天自己畫",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

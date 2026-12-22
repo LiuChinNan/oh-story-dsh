@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F4BD1E2DD",
+  "sections": {
+    "fact_id": "F4BD1E2DD",
+    "statement": "被骰子讀到的不是她的錯",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

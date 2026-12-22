@@ -134,7 +134,7 @@ function toTimelineRow(entry, id, label, throughChapter) {
     id,
     story_time: text(entry.story_time, `${label}.story_time`),
     objective_fact: text(entry.objective_fact, `${label}.objective_fact`),
-    reader_belief: text(entry.reader_belief, `${label}.reader_belief`),
+    reader_note: text(entry.reader_belief, `${label}.reader_belief`),
     reveals: revealStatus === '未揭示' ? [] : [{ fact_id: `fact:${id}`, audience: 'reader' }],
     reveal_status: revealStatus,
     reveal_chapter: revealChapter,

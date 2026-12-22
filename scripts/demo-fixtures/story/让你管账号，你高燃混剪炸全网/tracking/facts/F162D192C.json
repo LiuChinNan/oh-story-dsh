@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F162D192C",
+  "sections": {
+    "fact_id": "F162D192C",
+    "statement": "江晨两轮作品均已获得军内外认可",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

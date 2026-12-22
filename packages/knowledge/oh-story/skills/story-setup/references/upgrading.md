@@ -50,16 +50,16 @@ node {story-long-write}/scripts/artifact_migrate.js --book {書目錄} --apply
 
 工具沒有 `--force`。遇到衝突就跳過那個檔案，留下原檔給你判斷。
 
-4. 修正追蹤視圖：
+4. 修正追蹤條目：
 
-`tracking/context.md`、`tracking/foreshadow.md`、`tracking/characters/`、`tracking/timeline/` 是 `_tracking-state.json` 的投影，由追蹤主帳擁有，不是遷移來源。視圖過期時用：
+`tracking/` 的活狀態是 JSON 條目（`characters/`、`foreshadow/`、`timeline/`、`factions/`、`world/`、`facts/`、`knowledge/`），由 `_tracking-state.json` 的 checkpoint 與 manifest 擁有。`.md` 視圖已退役，不是遷移來源。條目與主帳不同步時用：
 
 ```text
 node {story-long-write}/scripts/tracking_commit.js sync-views --project {書目錄}
 node {story-long-write}/scripts/tracking_commit.js sync-views --project {書目錄} --apply
 ```
 
-第一步只列出會改哪些檔案，第二步才寫入。舊視圖檔名（例如 `作者真相.md`）仍可讀，但新寫入一律用英文名（`author-truth.md`）。
+第一步只列出會改哪些條目，第二步才寫入。`--apply` 同時會刪除舊的 `.md` 視圖（`context.md`、`foreshadow.md`、`timeline/*.md`、`characters/*.md`）。查詢狀態一律用 `tracking_query.js`，不要 grep `.md` 或 `.json`。
 
 ## 四、驗收
 
@@ -99,24 +99,18 @@ artifact-migrate /tmp/book-demo (dry-run)
 怎麼讀：
 
 - `conflicts 22` 是大綱層的舊 Markdown 與已結構化的 JSON 不同步。工具不覆寫舊檔，所以乾跑仍然成功。
-- `tracking` 沒有列出計畫或衝突，因為追蹤視圖已由追蹤主帳接手。
+- `tracking` 沒有列出計畫或衝突，因為追蹤狀態已由 JSON 條目與主帳接手，沒有 `.md` 視圖要同步。
 - `migration_audit` 的 `missing` 是 0，代表每個遷移來源都有 JSON 兄弟。
 
-製造一個過期視圖，觀察 `sync-views` 的修復：
+刪掉一個條目檔（例如 `tracking/foreshadow/{id}.json`），觀察 `sync-views` 重建：
 
 ```text
-printf 'stale\n' > /tmp/book-demo/tracking/foreshadow.md
 node scripts/tracking_commit.js sync-views --project /tmp/book-demo
-```
-
-```json
-{"apply":false,"last_committed_chapter":20,"state_revision":0,"changed":1,"rows":[{"path":"foreshadow.md","action":"update"}]}
-```
-
-```text
 node scripts/tracking_commit.js sync-views --project /tmp/book-demo --apply
 node scripts/tracking_commit.js sync-views --project /tmp/book-demo
 ```
+
+第一步列出要重建的條目，第二步寫入，第三步應為 `changed: 0`。
 
 第二次乾跑應該回 `"changed":0,"rows":[]`，代表冪等。
 

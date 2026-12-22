@@ -163,7 +163,7 @@
           "items": {
             "type": "string"
           },
-          "description": "角色相信的事，原文照錄。"
+          "description": "角色已知的事，由知識邊與事實命題投影；不是自由文字的第二套模型。"
         },
         "path": {
           "type": "string",
@@ -342,7 +342,7 @@
       "properties": {
         "kind": {
           "type": "string",
-          "description": "衝突類別，例如 reader_reveal_mismatch、timeline_character_without_belief、holder_has_two_models。"
+          "description": "衝突類別，例如 reveal_without_fact、timeline_character_without_belief。"
         },
         "at": {
           "type": "string",

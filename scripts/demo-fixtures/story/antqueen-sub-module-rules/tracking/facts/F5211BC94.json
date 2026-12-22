@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F5211BC94",
+  "sections": {
+    "fact_id": "F5211BC94",
+    "statement": "做之前念條號，是把自己交給規則而不是衝動",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

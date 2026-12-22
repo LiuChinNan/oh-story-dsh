@@ -48,7 +48,7 @@ describe("antqueen-living-state fixture", () => {
     const document = snapshot.projectSubjectSnapshot(entry, { volume: 1, phase: "chapter-end" });
     assert.equal(document.subject, "character:" + row.id);
     assert.equal(document.state[0].class_name, "Character.Current");
-    assert.deepEqual(document.state[0].value.beliefs, ["校舍夜間封閉"]);
+    assert.deepEqual(document.state[0].value.open_threads, ["舊禮堂的門"]);
   });
 
   it("builds character, faction and world snapshots from the book", () => {

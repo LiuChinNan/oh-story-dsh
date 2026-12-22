@@ -74,7 +74,11 @@
         },
         "reader_belief": {
           "type": "string",
-          "description": "讀者註記：作者對讀者此刻認知的一句說明，不是狀態；讀者狀態存在 tracking-fact 的 reader。"
+          "description": "投影：讀者此刻已知或以為的內容，由 tracking-fact 的 statement 與 reader 狀態算出，不手寫。"
+        },
+        "reader_note": {
+          "type": "string",
+          "description": "作者註記：讀者此刻以為什麼。它是註記，不是狀態；讀者狀態存在 tracking-fact 的 reader。"
         },
         "reveals": {
           "type": "array",

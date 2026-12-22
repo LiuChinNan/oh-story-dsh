@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "FDAE7C98A",
+  "sections": {
+    "fact_id": "FDAE7C98A",
+    "statement": "檔案由本人署名才算完",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

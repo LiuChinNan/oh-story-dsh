@@ -181,7 +181,7 @@ function normalizeSnapshot(value, label) {
   }
   requireKnownKeys(
     snapshot,
-    new Set(['identity', 'location', 'goal', 'state', 'abilities_resources', 'relationships', 'beliefs', 'open_threads']),
+    new Set(['identity', 'location', 'goal', 'state', 'abilities_resources', 'relationships', 'open_threads']),
     label
   );
   return {
@@ -193,9 +193,6 @@ function normalizeSnapshot(value, label) {
       itemMaxBytes: SNAPSHOT_ITEM_MAX_BYTES,
     }),
     relationships: cleanStringList(snapshot.relationships ?? [], `${label}.relationships`, {
-      itemMaxBytes: SNAPSHOT_ITEM_MAX_BYTES,
-    }),
-    beliefs: cleanStringList(snapshot.beliefs ?? [], `${label}.beliefs`, {
       itemMaxBytes: SNAPSHOT_ITEM_MAX_BYTES,
     }),
     open_threads: cleanStringList(snapshot.open_threads ?? [], `${label}.open_threads`, {
@@ -383,7 +380,7 @@ function normalizeTimelineChange(value, label, { allowDelete, throughChapter }) 
   const event = withAliases(asMapping(value, label), TIMELINE_KEY_ALIASES);
   requireKnownKeys(
     event,
-    new Set(['action', 'id', 'story_time', 'objective_fact', 'reader_belief', 'reveals', 'reveal_status', 'reveal_chapter', 'characters']),
+    new Set(['action', 'id', 'story_time', 'objective_fact', 'reader_belief', 'reader_note', 'reveals', 'reveal_status', 'reveal_chapter', 'characters']),
     label
   );
   const action = normalizeAction(event.action !== undefined ? event.action : 'upsert', `${label}.action`, { allowDelete });
@@ -416,7 +413,15 @@ function normalizeTimelineChange(value, label, { allowDelete, throughChapter }) 
     id: identifier,
     story_time: cleanText(event.story_time, `${label}.story_time`, { maxBytes: 240 }),
     objective_fact: cleanText(event.objective_fact, `${label}.objective_fact`, { maxBytes: 480 }),
-    reader_belief: cleanText(event.reader_belief, `${label}.reader_belief`, { maxBytes: 480 }),
+    // reader_belief is a projection of tracking-fact plus reader state; only the
+    // loaded state carries it. Authors write reader_note, a note about what the
+    // reader currently thinks, not the state itself.
+    ...(event.reader_belief === undefined
+      ? {}
+      : { reader_belief: cleanText(event.reader_belief, `${label}.reader_belief`, { maxBytes: 480 }) }),
+    ...(event.reader_note === undefined
+      ? {}
+      : { reader_note: cleanText(event.reader_note, `${label}.reader_note`, { allowEmpty: true, maxBytes: 480 }) }),
     reveals: normalizeReveals(event.reveals, `${label}.reveals`),
     reveal_status: revealStatus,
     reveal_chapter: revealChapter,
@@ -434,7 +439,7 @@ function normalizeTimelineState(value, lastChapter) {
     requireKnownKeys(
       event,
       new Set([
-        'id', 'story_time', 'objective_fact', 'reader_belief', 'reveals', 'reveal_status', 'reveal_chapter',
+        'id', 'story_time', 'objective_fact', 'reader_belief', 'reader_note', 'reveals', 'reveal_status', 'reveal_chapter',
         'characters', 'first_recorded_at_chapter', 'updated_at_chapter',
       ]),
       `tracking state.timeline.${identifier}`

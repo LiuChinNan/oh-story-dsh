@@ -102,6 +102,12 @@ function migrate(book, { apply = false } = {}) {
 
   const ensureFact = (factId, statement) => {
     if (factId && facts.has(factId)) return factId;
+    const text = typeof statement === 'string' && statement.trim() ? statement.trim() : null;
+    if (!factId && text) {
+      for (const [id, document] of facts) {
+        if (document?.sections?.statement === text) return id;
+      }
+    }
     const id = factId || nextId('F', factUsed);
     const document = {
       schema_version: 1,
@@ -109,7 +115,7 @@ function migrate(book, { apply = false } = {}) {
       id,
       sections: {
         fact_id: id,
-        statement: typeof statement === 'string' && statement.trim() ? statement.trim() : id,
+        statement: text ?? id,
         truth: 'unknown',
         reader: { reveal_state: 'hidden', reveal_chapter: null, method: null },
       },
@@ -185,10 +191,23 @@ function migrate(book, { apply = false } = {}) {
         confidence: item.confidence,
       });
     }
-    if (apply && sections.holding_knowledge !== undefined) {
+    // Free-text beliefs were the second cognitive model. Each one becomes a
+    // fact plus an edge; believes_true because the text never said how sure.
+    for (const belief of Array.isArray(sections.beliefs) ? sections.beliefs : []) {
+      if (typeof belief !== 'string' || !belief.trim()) continue;
+      const factId = ensureFact(null, belief);
+      ensureBelief(holder, factId, { belief_state: 'believes_true' });
+    }
+    const hadHolding = sections.holding_knowledge !== undefined;
+    const hadBeliefs = sections.beliefs !== undefined;
+    if (apply && (hadHolding || hadBeliefs)) {
       delete sections.holding_knowledge;
+      delete sections.beliefs;
       writeJson(doc.file, doc.value);
-      created.removed.push({ at: `characters/${doc.name}`, fields: ['holding_knowledge'] });
+      const fields = [];
+      if (hadHolding) fields.push('holding_knowledge');
+      if (hadBeliefs) fields.push('beliefs');
+      created.removed.push({ at: `characters/${doc.name}`, fields });
       changedEntries.push(`characters/${doc.name}`);
     }
   }
@@ -254,6 +273,31 @@ function migrate(book, { apply = false } = {}) {
   } catch {
     state = {};
   }
+
+  // The checkpoint may still carry the retired character beliefs and a hand
+  // written reader_belief. Beliefs become edges; reader_belief becomes the
+  // author note, because the reader state is projected from tracking-fact.
+  let ledgerChanged = false;
+  for (const [name, row] of Object.entries(isObject(state.characters) ? state.characters : {})) {
+    if (!isObject(row) || !Array.isArray(row.beliefs)) continue;
+    const holder = refHolder(name);
+    for (const belief of row.beliefs) {
+      if (typeof belief !== 'string' || !belief.trim()) continue;
+      const factId = ensureFact(null, belief);
+      ensureBelief(holder, factId, { belief_state: 'believes_true' });
+    }
+    delete row.beliefs;
+    ledgerChanged = true;
+    created.removed.push({ at: `_tracking-state.json#characters.${name}`, fields: ['beliefs'] });
+  }
+  for (const [identifier, row] of Object.entries(isObject(state.timeline) ? state.timeline : {})) {
+    if (!isObject(row) || row.reader_belief === undefined) continue;
+    if (row.reader_note === undefined) row.reader_note = row.reader_belief;
+    delete row.reader_belief;
+    ledgerChanged = true;
+    created.removed.push({ at: `_tracking-state.json#timeline.${identifier}`, fields: ['reader_belief'] });
+  }
+  if (apply && ledgerChanged) writeJson(path.join(tracking, '_tracking-state.json'), state);
 
   // Retired World.RevealTiming: reader_at_chapter -> Fact.reader,
   // characters_at_chapter -> one belief per active character, method -> reader.method.

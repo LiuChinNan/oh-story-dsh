@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "tracking-character",
   "id": "1633107e88dc5469",
-  "slug": "张耀祖",
+  "slug": "1633107e88dc5469",
   "origin": "tracking-commit",
   "sections": {
     "identity": "火箭军文工团团长",
@@ -18,16 +18,12 @@
       "与周薄森形成保护江晨的管理同盟",
       "承接齐首长的宣传要求"
     ],
-    "beliefs": [
-      "首长要求军宣适时亮剑亮肌肉",
-      "江晨手机原版的创作价值不可被专业流程简单替代"
-    ],
     "open_threads": [
       "更高层对江晨的培养与使用安排尚未公开",
       "军事开放日和后续战略宣传仍待推进"
     ],
     "header": {
-      "title": "张耀祖｜当前状态",
+      "title": "1633107e88dc5469｜当前状态",
       "state_revision": 0,
       "through_chapter": 20
     }

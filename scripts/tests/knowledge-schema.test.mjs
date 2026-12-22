@@ -130,14 +130,14 @@ describe("knowledge/v1 Knowledge.Reveal", () => {
     assert.deepEqual(check("Knowledge.Reveal", { fact_id: "F1", audience: "reader", at_chapter: 2 }), []);
   });
 
-  it("accepts changed beliefs", () => {
-    assert.deepEqual(check("Knowledge.Reveal", {
+  it("rejects a changed_beliefs list: a belief has no independent id", () => {
+    assert.equal(check("Knowledge.Reveal", {
       fact_id: "F1",
       audience: "characters",
       at_chapter: 2,
       method: "told",
       changed_beliefs: ["B1", "B2"]
-    }), []);
+    }).length, 1);
   });
 
   it("rejects chapter zero", () => {

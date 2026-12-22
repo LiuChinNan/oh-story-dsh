@@ -7,7 +7,7 @@
 ## 主会话：出细纲步骤与汇报
 
 1. **卷纲完整性闸门（先查再取纲）**：先跑 `outline_view.js --toc {卷纲路径}` 对照 `flow-opening-plan.md` 卷纲模板核对段落是否写全（卷级事件盘点、未排程事件、各剧情段作用域标注都在清单内；`--check --strict` 报的问题一并算缺）；该书的章纲层若建档且非空也照其模板核对，层不存在或已清空只报告「该层未启用」，不算失败。缺段时停下用白话列缺哪几段，问「纲还没写全，要继续吗？」，只有作者明确同意才进步骤 2，agent 不得自行判定缺段可忽略。
-2. **只取本段卷纲**：跑 `{skill 根}` 脚本目录 `outline_view.js --unit {单元编号} {卷纲路径}`（先 `--toc`），不整读卷纲；按需定点读 `settings/` 与 `tracking/context.md`。
+2. **只取本段卷纲**：跑 `{skill 根}` 脚本目录 `outline_view.js --unit {单元编号} {卷纲路径}`（先 `--toc`），不整读卷纲；按需定点读 `settings/` 与 `tracking_query.js context`。
 3. **派发或自排**：已部署 `story-architect` 时跑 `build_architect_brief.js --project {书目录} --task outline --chapters {A-B}`（单批 ≤10 章，见子代理派发手册）；无子代理先给本批提案，作者确认后落盘。
 4. **收回验收**：每章写入后跑 `check-outline-contract.js --json --project {书目录} --chapter {N}`。exit 1（`hard_failures`：可读、字数目标、`目标情绪`/`主角目标/关键选择`实质内容）补齐重验（≤2 轮）；`soft_warnings` 按需修补。细纲段落是否齐全另照本文件细纲白话模板核对，缺段同样停下问作者「要继续吗？」。
 5. **中途补纲/扩纲**：只补点名范围，**已写正文细纲锁定不改**。新剧情段按 `flow-opening-plan.md` 往卷尾追加新卡，规划事件不进 `tracking/`。

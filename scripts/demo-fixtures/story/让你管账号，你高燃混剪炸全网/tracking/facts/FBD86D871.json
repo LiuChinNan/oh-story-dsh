@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "FBD86D871",
+  "sections": {
+    "fact_id": "FBD86D871",
+    "statement": "江晨手机原版的创作价值不可被专业流程简单替代",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F7D1A9E79",
+  "sections": {
+    "fact_id": "F7D1A9E79",
+    "statement": "未讀的行不得執行——這條她自己也守",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

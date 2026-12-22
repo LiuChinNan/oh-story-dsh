@@ -20,7 +20,7 @@ const { ledgerPayload, entryManifest, loadState, checkEntryManifest } = require(
 const { renderViews } = require('./tracking-views.js');
 // 追加 Review 候選只有一處實作：Review 帳本的清單規則在 review-ledger.js。
 const reviewLedger = require('./review-ledger.js');
-const { INPUT_SCHEMA_VERSION, VIEW_HARD_CAP_BYTES, DELTA_TARGET_BYTES, DELTA_MAX_BYTES, CONTEXT_TARGET_BYTES, CONTEXT_MAX_BYTES, SNAPSHOT_TARGET_BYTES, DRAFT_INLINE_SNAPSHOTS_MAX_BYTES, RETIRED_TRACKING_PATHS, RECOUNT_HINT, RECORD_SECTIONS, VIEW_LEGACY, TrackingError } = require('./tracking-commit-utils.js');
+const { INPUT_SCHEMA_VERSION, VIEW_HARD_CAP_BYTES, DELTA_TARGET_BYTES, DELTA_MAX_BYTES, CONTEXT_TARGET_BYTES, CONTEXT_MAX_BYTES, SNAPSHOT_TARGET_BYTES, DRAFT_INLINE_SNAPSHOTS_MAX_BYTES, RETIRED_TRACKING_PATHS, RETIRED_VIEW_FILES, RECOUNT_HINT, RECORD_SECTIONS, VIEW_LEGACY, TrackingError } = require('./tracking-commit-utils.js');
 
 
 function _normalizeTransaction(project, state, document, { allowGap = false } = {}) {
@@ -427,6 +427,11 @@ function checkProject(project, { strict = false, warningsOut = null, driftWarnin
   const skippedSet = new Set(state.skipped_chapters || []);
   const driftWarnings = driftWarningsOut || [];
   checkEntryManifest(project, state, driftWarnings);
+  if (strict && driftWarnings.length > 0) {
+    throw new TrackingError(
+      `tracking entry files drift from the checkpoint manifest: ${driftWarnings.map((item) => item.file ?? item.type).join(', ')}`
+    );
+  }
   for (let chapter = requiredDeltaStart; chapter <= lastChapter; chapter += 1) {
     if (skippedSet.has(chapter)) continue;
     if (!exists(deltaPath(tracking, chapter))) {
@@ -539,35 +544,6 @@ function checkProject(project, { strict = false, warningsOut = null, driftWarnin
       });
       emit(`WARNING: ${message}`, { error: true });
     }
-  }
-  const expectedCharFiles = new Set(
-    Object.keys(expectedViews)
-      .filter((rel) => rel.startsWith('characters/') && rel.endsWith('.md'))
-      .map((rel) => path.basename(rel))
-  );
-  const charDir = charactersDir(tracking);
-  const actualCharFiles = new Set(isDir(charDir) ? fs.readdirSync(charDir).filter((n) => n.endsWith('.md')) : []);
-  const sameFiles =
-    actualCharFiles.size === expectedCharFiles.size &&
-    [...actualCharFiles].every((name) => expectedCharFiles.has(name));
-  if (!sameFiles) {
-    if (strict) {
-      throw new TrackingError('character snapshot files differ from tracking state');
-    }
-    const extraFiles = [...actualCharFiles].filter((name) => !expectedCharFiles.has(name)).sort();
-    const missingFiles = [...expectedCharFiles].filter((name) => !actualCharFiles.has(name)).sort();
-    const message =
-      'character snapshot files differ from tracking state' +
-      `（多余：${extraFiles.join('、') || '无'}；缺失：${missingFiles.join('、') || '无'}；` +
-      '请询问作者：要吸回手工改动还是按 _tracking-state.json 重建？）';
-    driftWarnings.push({
-      type: 'character_files_drift',
-      extra_files: extraFiles,
-      missing_files: missingFiles,
-      message,
-      prompt: '请询问作者：将手工新增/修改的角色视图吸回状态，还是按 _tracking-state.json 重建？',
-    });
-    emit(`WARNING: ${message}`, { error: true });
   }
   const proseDir = trackingLayout(project).dir('chapters');
   if (isDir(proseDir) && isPlainObject(state.wordcount_records)) {
@@ -1392,7 +1368,7 @@ function renderDelta(chapter, title, delta, coreNames) {
       } else {
         lines.push(
           `- ${item.id}｜${item.story_time}｜事实：${item.objective_fact}｜` +
-            `读者：${item.reader_belief}｜${item.reveal_status}`
+            `读者：${item.reader_note ?? ''}｜${item.reveal_status}`
         );
       }
     }
@@ -1502,7 +1478,6 @@ function warnEmptiedSnapshots(previousCharacters, updatedSnapshots, warningsOut 
   const labels = {
     abilities_resources: '能力与资源',
     relationships: '关键关系',
-    beliefs: '已知信息',
   };
   for (const [name, updated] of Object.entries(updatedSnapshots)) {
     const previous = previousCharacters[name];
@@ -1540,22 +1515,13 @@ function warnSizes(views, deltaPayload = null, warningsOut = null) {
       );
     }
   }
-  const contextSize = byteSize(views['context.md']);
-  if (contextSize > CONTEXT_MAX_BYTES) {
-    emitWarning(
-      `hot context is ${contextSize} bytes; recommended cap is <= ${CONTEXT_MAX_BYTES} bytes（不影响本次提交，建议精简活跃角色或状态行）`,
-      warningsOut
-    );
-  } else if (contextSize > CONTEXT_TARGET_BYTES) {
-    emitWarning(`hot context is ${contextSize} bytes; target is <= ${CONTEXT_TARGET_BYTES}`, warningsOut);
-  }
   for (const [relative, payload] of Object.entries(views)) {
     if (!relative.startsWith('characters/')) continue;
     const size = byteSize(payload);
     if (size > SNAPSHOT_TARGET_BYTES) {
       const chars = charLen(payload);
       const targetChars = Math.max(1, Math.floor((SNAPSHOT_TARGET_BYTES * chars) / size));
-      const stem = path.basename(relative, '.md');
+      const stem = path.basename(relative, '.json');
       emitWarning(
         `character snapshot ${stem} is ${size} bytes; target is <= ${SNAPSHOT_TARGET_BYTES}` +
           `（现 ${chars} 字，建议目标约 ${targetChars} 字；不影响本次提交，` +
@@ -1611,9 +1577,15 @@ function withProjectWriteLock(project, fn, { timeoutSeconds = 10.0 } = {}) {
 
 
 function writeViews(tracking, views) {
-  writeIfChanged(path.join(tracking, 'context.md'), views['context.md']);
-  for (const relative of Object.keys(views).filter((p) => p !== 'context.md').sort()) {
+  for (const relative of Object.keys(views).sort()) {
     writeIfChanged(path.join(tracking, relative), views[relative]);
+  }
+  for (const relative of RETIRED_VIEW_FILES) {
+    try {
+      fs.unlinkSync(path.join(tracking, relative));
+    } catch (err) {
+      if (!err || err.code !== 'ENOENT') throw err;
+    }
   }
   const expectedCharFiles = new Set(
     Object.keys(views)
@@ -1623,6 +1595,7 @@ function writeViews(tracking, views) {
   const charDir = charactersDir(tracking);
   fs.mkdirSync(charDir, { recursive: true });
   for (const name of fs.readdirSync(charDir)) {
+    // Retired .md character views are removed; only committed entry files stay.
     if ((name.endsWith('.md') || name.endsWith('.json')) && !expectedCharFiles.has(name)) {
       fs.unlinkSync(path.join(charDir, name));
     }

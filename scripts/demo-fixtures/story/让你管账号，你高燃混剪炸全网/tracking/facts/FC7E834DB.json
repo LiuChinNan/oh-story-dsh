@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "FC7E834DB",
+  "sections": {
+    "fact_id": "FC7E834DB",
+    "statement": "首长要求军宣适时亮剑亮肌肉",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

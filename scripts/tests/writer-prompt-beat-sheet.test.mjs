@@ -125,7 +125,7 @@ describe("writer prompt beat sheet section", () => {
         snapshots: {
           aaaaaaaaaaaaaaaa: {
             identity: "學生", location: "教室", goal: "告白", state: "清醒",
-            abilities_resources: [], relationships: [], beliefs: [], open_threads: [],
+            abilities_resources: [], relationships: [], open_threads: [],
           },
         },
       }));

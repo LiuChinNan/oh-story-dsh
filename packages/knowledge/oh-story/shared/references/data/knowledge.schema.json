@@ -198,13 +198,6 @@
         "method": {
           "type": "string",
           "description": "揭露的方式，例如目睹、轉述、文件或推理。"
-        },
-        "changed_beliefs": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "因為這次揭露而改變的 belief id。"
         }
       }
     }

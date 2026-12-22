@@ -45,14 +45,14 @@ describe("knowledge-demo fixture: the knowledge report over a small complete boo
     const result = run(FIXTURE);
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /^knowledge-report 蟻后的前夜 第13章$/mu);
-    assert.match(result.stdout, /事實 19 筆/u);
-    assert.match(result.stdout, /讀者已知 1 筆，未知 18 筆/u);
+    assert.match(result.stdout, /事實 24 筆/u);
+    assert.match(result.stdout, /讀者已知 1 筆，未知 23 筆/u);
     const facts = result.stdout.split("\n").filter((line) => /^  E\d{3} /u.test(line));
     assert.equal(facts.length, 19);
     assert.equal(facts.filter((line) => line.includes("（未揭示）")).length, 18);
     assert.ok(facts.some((line) => line.includes("第13章揭示")), "新增弧的 E025 必須已揭示");
-    for (const id of ["111526bb4fc393fa", "4a230e02c58f020c", "61c21acd7dd22d3d", "d14a0345d6a41c15"]) {
-      assert.match(result.stdout, new RegExp("^  " + id + " 自由文字 belief 1 項$", "mu"), id);
+    for (const [id, count] of [["111526bb4fc393fa", 1], ["4a230e02c58f020c", 1], ["61c21acd7dd22d3d", 1], ["d14a0345d6a41c15", 2]]) {
+      assert.match(result.stdout, new RegExp("^  " + id + " 已知 " + count + " 項", "mu"), id);
     }
   });
 

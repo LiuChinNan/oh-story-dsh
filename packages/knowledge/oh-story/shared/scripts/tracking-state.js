@@ -53,12 +53,13 @@ function entryNames(dir) {
 
 
 /**
- * Reader state per fact id. tracking-fact owns it; a timeline row only
- * projects it. Facts are not part of the checkpoint manifest, so a broken
- * file is skipped rather than failing the whole book.
+ * The fact catalog: statement plus reader state per fact id. tracking-fact
+ * owns both; a timeline row only projects them. Facts are not part of the
+ * checkpoint manifest, so a broken file is skipped rather than failing the
+ * whole book.
  */
-function loadFactReaders(tracking) {
-  const readers = new Map();
+function loadFactCatalog(tracking) {
+  const catalog = new Map();
   for (const name of entryNames(path.join(tracking, 'facts'))) {
     let document;
     try {
@@ -71,9 +72,42 @@ function loadFactReaders(tracking) {
       ? sections.fact_id
       : document?.id;
     if (typeof factId !== 'string' || factId === '') continue;
-    readers.set(factId, sections.reader ?? null);
+    catalog.set(factId, {
+      statement: typeof sections.statement === 'string' ? sections.statement.trim() : '',
+      reader: sections.reader ?? null,
+    });
   }
-  return readers;
+  return catalog;
+}
+
+
+/**
+ * Belief edges on disk: the typed cognitive layer. Facts and edges are not
+ * part of the checkpoint manifest, so a broken file is skipped rather than
+ * failing the whole book.
+ */
+function loadBeliefs(tracking) {
+  const beliefs = [];
+  for (const name of entryNames(path.join(tracking, 'knowledge'))) {
+    let document;
+    try {
+      document = JSON.parse(fs.readFileSync(path.join(tracking, 'knowledge', name), 'utf8'));
+    } catch {
+      continue;
+    }
+    const sections = document?.sections ?? {};
+    if (typeof sections.fact_id !== 'string' || sections.fact_id === '') continue;
+    beliefs.push({
+      id: typeof document?.id === 'string' && document.id !== '' ? document.id : name.replace(/\.json$/, ''),
+      holder_id: typeof sections.holder_id === 'string' ? sections.holder_id : null,
+      fact_id: sections.fact_id,
+      belief_state: typeof sections.belief_state === 'string' ? sections.belief_state : null,
+      learned_from: typeof sections.learned_from === 'string' ? sections.learned_from : null,
+      learned_at_chapter: Number.isInteger(sections.learned_at?.chapter) ? sections.learned_at.chapter : null,
+      confidence: Number.isInteger(sections.confidence) ? sections.confidence : null,
+    });
+  }
+  return beliefs;
 }
 
 
@@ -103,6 +137,24 @@ function summarizeReveals(reveals) {
     return { status: '部分揭示', chapter: Math.min(...partial.map((item) => item.reveal_chapter)) };
   }
   return { status: '未揭示', chapter: null };
+}
+
+
+/**
+ * The reader-facing sentence for one event. It is never stored by hand: a
+ * revealed fact projects its statement, a hidden one projects the author's
+ * reader_note (or the objective fact when no note exists). The reader-known
+ * view filters on reveal state, so a hidden fact is not shown as known.
+ */
+function projectReaderBelief({ reveals, factCatalog, objectiveFact, readerNote }) {
+  const summary = summarizeReveals(reveals);
+  if (summary.status === '已揭示') {
+    for (const reveal of reveals) {
+      const statement = factCatalog.get(reveal.fact_id)?.statement;
+      if (statement) return statement;
+    }
+  }
+  return readerNote || objectiveFact || '';
 }
 
 
@@ -199,7 +251,7 @@ function overlayEntryFiles(project, document, { allowLegacy = false } = {}) {
 
   const timelineDir = path.join(tracking, 'timeline');
   const timeline = asMapping(document.timeline ?? {}, 'tracking state.timeline');
-  const factReaders = loadFactReaders(tracking);
+  const factCatalog = loadFactCatalog(tracking);
   const seenTimelineIds = new Set();
   for (const name of entryNames(timelineDir)) {
     const entry = trusted(timelineDir, name, 'timeline/' + name);
@@ -219,7 +271,7 @@ function overlayEntryFiles(project, document, { allowLegacy = false } = {}) {
     seenTimelineIds.add(identifier);
     const reveals = (Array.isArray(sections.reveals) ? sections.reveals : []).map((item) => {
       const factId = refId(item.fact_id);
-      const reader = factReaders.get(factId) ?? null;
+      const reader = factCatalog.get(factId)?.reader ?? null;
       return {
         fact_id: factId,
         ...(item.audience ? { audience: item.audience } : {}),
@@ -230,11 +282,14 @@ function overlayEntryFiles(project, document, { allowLegacy = false } = {}) {
       };
     });
     const summary = summarizeReveals(reveals);
+    const objectiveFact = sections.fact ?? '';
+    const readerNote = sections.reader_note ?? '';
     timeline[identifier] = {
       id: identifier,
       story_time: sections.at?.story_time ?? '',
-      objective_fact: sections.fact ?? '',
-      reader_belief: sections.reader_note ?? '',
+      objective_fact: objectiveFact,
+      reader_note: readerNote,
+      reader_belief: projectReaderBelief({ reveals, factCatalog, objectiveFact, readerNote }),
       reveals,
       reveal_status: summary.status,
       reveal_chapter: summary.chapter,
@@ -364,7 +419,7 @@ function entryShapes(chapter) {
       id: 'E012',
       story_time: '故事内时间',
       objective_fact: '客观发生了什么',
-      reader_belief: '读者此刻知道/以为什么',
+      reader_note: '读者此刻知道/以为什么（註记，不是状态；状态由 fact 的 reader 投影）',
       reveal_status: REVEAL_STATUSES.join('|'),
       reveal_chapter: `已揭示或部分揭示时写揭示章的整数（不晚于 ${chapter}），未揭示写 null`,
       characters: ['角色名'],
@@ -375,4 +430,4 @@ function entryShapes(chapter) {
   };
 }
 
-module.exports = { ledgerPayload, entryManifest, entryNames, readTrustedEntry, overlayEntryFiles, loadState, checkEntryManifest, entryShapes };
+module.exports = { ledgerPayload, entryManifest, entryNames, readTrustedEntry, overlayEntryFiles, loadState, checkEntryManifest, entryShapes, loadFactCatalog, loadBeliefs };

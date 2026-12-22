@@ -80,7 +80,7 @@ const FORESHADOW_ID = /^F\d{3,}$/;
 
 const SNAPSHOT_TEXT_FIELDS = ['identity', 'location', 'goal', 'state'];
 
-const SNAPSHOT_LIST_FIELDS = ['abilities_resources', 'relationships', 'beliefs', 'open_threads'];
+const SNAPSHOT_LIST_FIELDS = ['abilities_resources', 'relationships', 'open_threads'];
 
 const FACTION_SECTION_KEYS = new Set([
   'stance', 'influence', 'resources', 'claims', 'members', 'relations', 'open_threads', 'secrets', 'header', 'notes',
@@ -100,6 +100,22 @@ const WINDOWS_RESERVED_NAMES = new Set([
   'LPT1', 'LPT2', 'LPT3', 'LPT4', 'LPT5', 'LPT6', 'LPT7', 'LPT8', 'LPT9',
 ]);
 
+// Markdown was the prose format; tracking state is data, so its views are
+// retired rather than kept as a second serialization. sync-views removes them.
+const RETIRED_VIEW_FILES = [
+  'context.md',
+  '上下文.md',
+  'foreshadow.md',
+  '伏笔.md',
+  '伏筆.md',
+  'timeline/author-truth.md',
+  'timeline/reader-known.md',
+  '时间线/作者真相.md',
+  '时间线/读者已知.md',
+  '時間線/作者真相.md',
+  '時間線/讀者已知.md',
+];
+
 const RETIRED_TRACKING_PATHS = [
   '_tracking-meta.json',
   '阶段摘要.md',
@@ -108,6 +124,7 @@ const RETIRED_TRACKING_PATHS = [
   '摘要',
   '时间线/事件库.json',
   'timeline/events.json',
+  ...RETIRED_VIEW_FILES,
 ];
 
 const RETIRED_ARCHIVE_DIRS = ['_retired-archive', '_旧追踪存档', '_舊追蹤存檔'];
@@ -122,7 +139,7 @@ const DRAFT_LIMITS = {
   'delta.result': 160,
   'character_changes[].change': 120,
   'foreshadow_changes[].summary': 120,
-  'timeline_events[].objective_fact / reader_belief': 160,
+  'timeline_events[].objective_fact / reader_note': 160,
   'context.position.story_time / scene': 80,
   'character_snapshots.*.identity / location': 80,
   'character_snapshots.*.goal / state': 100,
@@ -167,4 +184,4 @@ class TrackingError extends Error {
   }
 }
 
-module.exports = { INPUT_SCHEMA_VERSION, TRACKING_SCHEMA_VERSION, VIEW_HARD_CAP_BYTES, DELTA_TARGET_BYTES, DELTA_MAX_BYTES, CONTEXT_TARGET_BYTES, CONTEXT_MAX_BYTES, SNAPSHOT_TARGET_BYTES, SNAPSHOT_MAX_BYTES, SNAPSHOT_ITEM_MAX_BYTES, DRAFT_INLINE_SNAPSHOTS_MAX_BYTES, ACTIVE_CHARACTER_MAX, CONTEXT_HEADINGS, FORESHADOW_STATUSES, FORESHADOW_IMPORTANCE, REVEAL_STATUSES, ACTION_ALIASES, FORESHADOW_ACTION_STATUS, FORESHADOW_KEY_ALIASES, TIMELINE_KEY_ALIASES, INVALID_FILE_CHARS, FORESHADOW_ID, SNAPSHOT_TEXT_FIELDS, SNAPSHOT_LIST_FIELDS, FACTION_SECTION_KEYS, WORLD_SECTION_KEYS, FACT_KEYS, NOTES_KEYS, EVENT_ID, WINDOWS_RESERVED_NAMES, RETIRED_TRACKING_PATHS, RETIRED_ARCHIVE_DIRS, RETIRED_ARCHIVE_DIR, RECOUNT_HINT, DRAFT_LIMITS, RECORD_SECTIONS, VIEW_LEGACY, MANAGED_EMPTY_SUBDIRS, PROMISE_STATUS, PROMISE_STATUS_BACK, REVEAL_STATUS, TrackingError };
+module.exports = { INPUT_SCHEMA_VERSION, TRACKING_SCHEMA_VERSION, VIEW_HARD_CAP_BYTES, DELTA_TARGET_BYTES, DELTA_MAX_BYTES, CONTEXT_TARGET_BYTES, CONTEXT_MAX_BYTES, SNAPSHOT_TARGET_BYTES, SNAPSHOT_MAX_BYTES, SNAPSHOT_ITEM_MAX_BYTES, DRAFT_INLINE_SNAPSHOTS_MAX_BYTES, ACTIVE_CHARACTER_MAX, CONTEXT_HEADINGS, FORESHADOW_STATUSES, FORESHADOW_IMPORTANCE, REVEAL_STATUSES, ACTION_ALIASES, FORESHADOW_ACTION_STATUS, FORESHADOW_KEY_ALIASES, TIMELINE_KEY_ALIASES, INVALID_FILE_CHARS, FORESHADOW_ID, SNAPSHOT_TEXT_FIELDS, SNAPSHOT_LIST_FIELDS, FACTION_SECTION_KEYS, WORLD_SECTION_KEYS, FACT_KEYS, NOTES_KEYS, EVENT_ID, WINDOWS_RESERVED_NAMES, RETIRED_TRACKING_PATHS, RETIRED_VIEW_FILES, RETIRED_ARCHIVE_DIRS, RETIRED_ARCHIVE_DIR, RECOUNT_HINT, DRAFT_LIMITS, RECORD_SECTIONS, VIEW_LEGACY, MANAGED_EMPTY_SUBDIRS, PROMISE_STATUS, PROMISE_STATUS_BACK, REVEAL_STATUS, TrackingError };

@@ -32,7 +32,7 @@ Rubric Source: file | embedded fallback
   你是 story-architect，从故事架构层面审查以下内容。
   {公共输入}
   相关文件路径：{settings/outline/细纲文件路径}
-  继承的开放项（分批审查必填，无则写「无」）：{tracking/foreshadow.md 预计回收章 ≤ 本批末章的未回收钩子 + 上批未解决 findings}
+  继承的开放项（分批审查必填，无则写「无」）：{tracking_query.js open-foreshadows 中预计回收章 ≤ 本批末章的未回收钩子 + 上批未解决 findings}
   检查项：
   1. 是否紧扣核心卖点与读者期待推进（短篇按题材验收：开门见山导语直接续接、32%–44% 付费卡点、打脸/脑洞吐槽甜宠/死人追夫 50%–55% 蓄压/悬疑各按本流派推进与收尾）？
   2. 结构是否完整（按本章松紧核钩子/爽点/阶段兑现/悬念）？情绪节奏与反转质量如何？有无characters/设定膨胀？
@@ -84,7 +84,7 @@ Rubric Source: file | embedded fallback
   已知角色：{从设定文件提取角色列表}
   last_committed_chapter：{check 输出；短篇写「无追踪」}
   state_revision：{check 输出；短篇写「无追踪」；check 失败写「check 失败，追踪文件不可信：{报错首行}」}
-  继承的开放项（分批审查必填，无则写「无」）：{tracking/foreshadow.md 预计回收章 ≤ 本批末章的未回收伏笔 + 上批未解决 findings}
+  继承的开放项（分批审查必填，无则写「无」）：{tracking_query.js open-foreshadows 中预计回收章 ≤ 本批末章的未回收伏笔 + 上批未解决 findings}
   检查项：
   1. 角色属性、术语、身份、地点、能力边界是否前后一致？
   2. 世界规则与常识是否被违反？时间线是否自洽？（核对物理、线索前置及所处时代/行业基本常识。）
@@ -93,7 +93,7 @@ Rubric Source: file | embedded fallback
   输出格式：
   VERDICT: APPROVE / CONCERNS / REJECT
   FINDINGS: 使用统一 Findings Schema，severity 为 S1/S2/S3/S4；category 限 consistency / factual / format / causal / rule_boundary。
-  INHERITED_ITEMS: 逐条列继承开放项 + 已检查 / 未能检查；新发现不在 foreshadow.md 的开放钩子单列，供追踪修订。
+  INHERITED_ITEMS: 逐条列继承开放项 + 已检查 / 未能检查；新发现不在 open-foreshadows 的开放钩子单列，供追踪修订。
   FACTUAL_RECONCILIATION: [仅列需统一的事实来源或需人工裁决项]
   REASONING_CHAINS: [仅列推理型 finding 的前提/规则 -> 触发事件 -> 矛盾点 -> 需裁决问题]
   ```

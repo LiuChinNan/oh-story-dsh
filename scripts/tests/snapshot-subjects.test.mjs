@@ -68,7 +68,6 @@ function characterEntry() {
       state: "清醒",
       abilities_resources: [],
       relationships: [],
-      beliefs: ["知道 A"],
       open_threads: ["未結 C"],
       header: { title: "林晚｜目前狀態", through_chapter: 5, state_revision: 2 },
       notes: { text: "作者備註" },
@@ -96,7 +95,7 @@ describe("snapshot subjects", () => {
     assert.equal(document.chapter, 5);
     assert.equal(document.revision, 2);
     assert.equal(document.state[0].class_name, "Character.Current");
-    assert.deepEqual(document.state[0].value.beliefs, ["知道 A"]);
+    assert.deepEqual(document.state[0].value.open_threads, ["未結 C"]);
     assert.equal(document.state[0].value.header, undefined);
     assert.equal(document.state[0].value.notes, undefined);
     assert.deepEqual(check(document), []);

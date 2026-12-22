@@ -102,7 +102,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 ## Phase 1：收集待审查内容
 
 1. **定范围与分批**：用户指定文件/章节则只审指定项；未指定时 git 仓审 `git diff --name-only` 里的正文/设定/大纲，否则长篇审 `chapters/` 最近修改章、短篇审 `manuscript.md`。传给 reviewer 用路径/章名/行号（单文件或短片段可附 300–1200 字摘录），不整本贴进 prompt。多章/整卷/整本先读 [references/batch-review.md](references/batch-review.md) 分批执行。
-2. **读支撑材料**：solo 与分批由你读正文、相关设定、大纲、`tracking/context.md` 与伏笔；full/lean 只读定范围、定平台和开放项所需文件，其余由 reviewer 按路径自读。缺材料标证据不足。
+2. **读支撑材料**：solo 与分批由你读正文、相关设定、大纲、`tracking_query.js context` 与伏笔；full/lean 只读定范围、定平台和开放项所需文件，其余由 reviewer 按路径自读。缺材料标证据不足。
 3. **判篇幅与平台，加载 rubric**：有 `chapters/` 或 `settings/` 为长篇，有 `manuscript.md` 或 `settings.md` 为短篇。平台优先本次指定，其次长篇读 `settings/premise.md`、短篇读 `settings.md`「目标平台」（`.active-book` 仅定书目录）。每次必加载通用 rubric，按下表叠加平台表（不可读用内置摘要）：
 
 | 篇幅 | 目标平台 | 叠加的平台表 |

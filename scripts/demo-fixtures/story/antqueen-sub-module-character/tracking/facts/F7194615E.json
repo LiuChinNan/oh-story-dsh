@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F7194615E",
+  "sections": {
+    "fact_id": "F7194615E",
+    "statement": "掛上名字的人未必把數字掛出來",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

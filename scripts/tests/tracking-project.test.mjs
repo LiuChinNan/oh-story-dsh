@@ -28,7 +28,6 @@ const LEDGER = {
       state: "受傷",
       abilities_resources: ["過目不忘"],
       relationships: ["與江晨互相利用"],
-      beliefs: ["知道密信"],
       open_threads: ["找兇手"]
     }
   },
@@ -78,7 +77,6 @@ function entryText(name) {
       state: "警戒",
       abilities_resources: ["快劍"],
       relationships: ["與林晚舊識"],
-      beliefs: ["知道密信"],
       open_threads: ["等的人未至"],
       header: { title: name + "｜当前状态", state_revision: 9, through_chapter: 5 }
     }
@@ -107,7 +105,7 @@ describe("tracking project", () => {
     assert.equal(rows.length, 1);
     assert.equal(rows[0].action, "create");
     assert.equal(rows[0].path, TARGET_PATH);
-    assert.equal(rows[0].sections, 9);
+    assert.equal(rows[0].sections, 8);
     assert.throws(() => readTarget(book), /ENOENT/);
   }));
 
@@ -119,7 +117,6 @@ describe("tracking project", () => {
     assert.equal(document.id, LIN);
     assert.equal(document.slug, LIN);
     assert.equal(document.sections.identity, "林家家主");
-    assert.deepEqual(document.sections.beliefs, ["知道密信"]);
     assert.equal(document.sections.header.state_revision, 3);
     assert.equal(document.sections.header.through_chapter, 2);
 
@@ -144,7 +141,7 @@ describe("tracking project", () => {
 
   it("reads the legacy characters key", () => withBook((book) => {
     const rows = project.projectBookTracking(book, { target: TARGET });
-    assert.equal(rows[0].sections, 9);
+    assert.equal(rows[0].sections, 8);
   }, { ...LEDGER, character_snapshots: undefined, characters: LEDGER.character_snapshots }));
 
   it("projects every character with --all and flags conflicts with --strict", () => withBook((book) => {
@@ -152,7 +149,7 @@ describe("tracking project", () => {
       ...LEDGER,
       character_snapshots: {
         ...LEDGER.character_snapshots,
-        [JIANG]: { identity: "劍客", location: "渡口", goal: "", state: "", abilities_resources: [], relationships: [], beliefs: [], open_threads: [] }
+        [JIANG]: { identity: "劍客", location: "渡口", goal: "", state: "", abilities_resources: [], relationships: [], open_threads: [] }
       }
     };
     writeFileSync(join(book, "tracking/_tracking-state.json"), JSON.stringify(ledger, null, 2) + "\n", "utf8");
@@ -174,7 +171,7 @@ describe("tracking project", () => {
     assert.deepEqual(rows.map((row) => row.target).sort(), [ENTRY_ONLY]);
     assert.equal(rows[0].action, "unchanged");
     assert.equal(rows[0].path, ENTRY_ONLY_PATH);
-    assert.equal(rows[0].sections, 9);
+    assert.equal(rows[0].sections, 8);
 
     const before = readFileSync(join(book, ENTRY_ONLY_PATH), "utf8");
     for (const options of [{ all: true, apply: true }, { all: true, apply: true, force: true }]) {
@@ -186,7 +183,7 @@ describe("tracking project", () => {
   it("does not throw for one name that only exists in a trusted entry file", () => withBook((book) => {
     writeEntry(book, JIANG);
     const rows = project.projectBookTracking(book, { target: ENTRY_ONLY });
-    assert.deepEqual(rows, [{ target: ENTRY_ONLY, path: ENTRY_ONLY_PATH, action: "unchanged", sections: 9 }]);
+    assert.deepEqual(rows, [{ target: ENTRY_ONLY, path: ENTRY_ONLY_PATH, action: "unchanged", sections: 8 }]);
     assert.equal(project.main(["project", "--book", book, "--target", ENTRY_ONLY]), 0);
   }, CHECKPOINT));
 

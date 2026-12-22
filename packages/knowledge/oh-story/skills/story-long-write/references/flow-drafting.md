@@ -17,11 +17,11 @@
 ### 日更批次控制（串行逐章，单轮最多 3 章）
 
 - 主会话**串行逐章**写（禁并发多章）。先跑 `tracking_commit.js check` 取下章号；每批 2–3 章，写满即停并做跨章核对（去重、高光期待、伏笔一致与待定项），不自动续批。
-- 缺旧信息由近到远定点查：`grep` `tracking/foreshadow.md` 或 `tracking/characters/{名}.md` → 近 5 条 `tracking/records/` → 最多回读 1 章正文。
+- 缺旧信息由近到远定点查：`tracking_query.js foreshadow {id}` 或 `tracking_query.js character {名}` → 近 5 条 `tracking/records/` → 最多回读 1 章正文。
 
 ### 单章执行流程
 
-1. **取纲与上下文**：读 `outline/细纲_第{N}章.md` + 跑 `outline_view.js --chapter {N} {卷纲路径}`（同段复用，不整读卷纲）+ `tracking_commit.js check` + 读 `tracking/context.md` 全 7 栏与细纲点名设定。
+1. **取纲与上下文**：读 `outline/细纲_第{N}章.md` + 跑 `outline_view.js --chapter {N} {卷纲路径}`（同段复用，不整读卷纲）+ `tracking_commit.js check` + 读 `tracking_query.js context` 的全部欄位与细纲点名设定。
 2. **组装提示词与参考片段**：跑 `{skill 根}` 脚本 `build_writer_prompt.js --project {书目录} --chapter {N} --out`（`--out` 存纯 prompt，核对报告走 stdout；exit 2 修完重跑）。降档不成立读 `benchmark-recall.md`；**动笔前必读 1–2 段对标或流派包原文切片**校准语感。
 3. **写正文**：整章一次写完，批准内容写完即停。已部署 `narrative-writer` 时按子代理派发手册派发；主会话自写时同步列新增物申报表（无写 `0`）。
 4. **写后检测**：跑 `storyctl.js chapter check --project {书目录} --chapter {N} --fix-punctuation --plain`（内置 `check-ai-patterns.js` 与 `check-degeneration.js`）。

@@ -27,12 +27,12 @@ describe("tracking commit views", () => {
     const state = trackingCommit.loadState(BOOK);
     const views = trackingCommit.renderViews(state);
     for (const name of Object.keys(state.characters)) {
-      assert.ok(views[`characters/${name}.md`], name);
+      assert.equal(views[`characters/${name}.md`], undefined, `${name} 不再有 .md 視圖`);
       const document = JSON.parse(views[`characters/${name}.json`]);
       assert.equal(document.kind, "tracking-character");
       assert.equal(document.id, name);
       assert.equal(document.slug, name);
-      assert.deepEqual(document.sections.beliefs, state.characters[name].beliefs);
+      assert.equal(document.sections.beliefs, undefined);
       assert.deepEqual(document.sections.open_threads, state.characters[name].open_threads);
       assert.equal(document.sections.header.through_chapter, state.last_committed_chapter);
       assert.equal(document.sections.header.state_revision, state.state_revision);
@@ -79,19 +79,19 @@ describe("tracking commit views", () => {
       const relative = `characters/${name}.json`;
       const entry = join(book, "tracking", relative);
       const document = JSON.parse(trackingCommit.renderViews(state)[relative]);
-      document.sections.beliefs = ["條目檔優先"];
+      document.sections.goal = "條目檔優先";
       const modified = JSON.stringify(document, null, 2) + "\n";
       writeFileSync(entry, modified);
 
       assert.equal(trackingCommit.loadState(book).characters[name], undefined);
       commitDigest(relative, modified);
-      assert.deepEqual(trackingCommit.loadState(book).characters[name].beliefs, ["條目檔優先"]);
+      assert.equal(trackingCommit.loadState(book).characters[name].goal, "條目檔優先");
 
       delete document.origin;
       const withoutOrigin = JSON.stringify(document, null, 2) + "\n";
       writeFileSync(entry, withoutOrigin);
       commitDigest(relative, withoutOrigin);
-      assert.deepEqual(trackingCommit.loadState(book).characters[name].beliefs, ["條目檔優先"]);
+      assert.equal(trackingCommit.loadState(book).characters[name].goal, "條目檔優先");
 
       writeFileSync(entry, "{broken");
       commitDigest(relative, "{broken");
@@ -197,7 +197,7 @@ describe("tracking commit views", () => {
         characters: {
           aaaaaaaaaaaaaaaa: {
             identity: "劍客", location: "書房", goal: "找劍", state: "清醒",
-            abilities_resources: [], relationships: [], beliefs: ["知道 A"], open_threads: []
+            abilities_resources: [], relationships: [], open_threads: []
           }
         },
         foreshadow: {},
@@ -239,16 +239,21 @@ describe("tracking commit views", () => {
     try {
       mkdirSync(join(book, "tracking"), { recursive: true });
       copyFixtureBook(book, { book: BOOK });
-      writeFileSync(join(book, "tracking/foreshadow.md"), "stale\n");
+      const ledgerPath = join(book, "tracking/_tracking-state.json");
+      const checkpoint = JSON.parse(readFileSync(ledgerPath, "utf8"));
+      checkpoint.state_revision += 1;
+      writeFileSync(ledgerPath, JSON.stringify(checkpoint, null, 2) + "\n");
+      const before = readFileSync(join(book, "tracking", `characters/${Object.keys(trackingCommit.loadState(book).characters)[0]}.json`), "utf8");
 
       const result = trackingCommit.syncViews(book);
 
       assert.equal(result.apply, false);
-      assert.deepEqual(
-        result.rows.find((row) => row.path === "foreshadow.md"),
-        { path: "foreshadow.md", action: "update" }
+      assert.ok(result.rows.length > 0);
+      assert.ok(result.rows.every((row) => row.action === "update"));
+      assert.equal(
+        readFileSync(join(book, "tracking", `characters/${Object.keys(trackingCommit.loadState(book).characters)[0]}.json`), "utf8"),
+        before
       );
-      assert.equal(readFileSync(join(book, "tracking/foreshadow.md"), "utf8"), "stale\n");
     } finally {
       rmSync(book, { recursive: true, force: true });
     }
@@ -259,7 +264,10 @@ describe("tracking commit views", () => {
     try {
       mkdirSync(join(book, "tracking"), { recursive: true });
       copyFixtureBook(book, { book: BOOK });
-      writeFileSync(join(book, "tracking/foreshadow.md"), "stale\n");
+      const ledgerPath = join(book, "tracking/_tracking-state.json");
+      const checkpoint = JSON.parse(readFileSync(ledgerPath, "utf8"));
+      checkpoint.state_revision += 1;
+      writeFileSync(ledgerPath, JSON.stringify(checkpoint, null, 2) + "\n");
 
       const first = trackingCommit.syncViews(book, { apply: true });
       assert.ok(first.changed > 0);

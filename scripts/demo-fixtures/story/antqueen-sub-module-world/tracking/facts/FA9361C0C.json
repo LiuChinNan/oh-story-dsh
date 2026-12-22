@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "FA9361C0C",
+  "sections": {
+    "fact_id": "FA9361C0C",
+    "statement": "多出來的鐘不是傳說，是登記之外的責任",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

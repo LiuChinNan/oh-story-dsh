@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "tracking-character",
   "id": "9925e169d13143a4",
-  "slug": "江晨",
+  "slug": "9925e169d13143a4",
   "origin": "tracking-commit",
   "sections": {
     "identity": "火箭军文工团宣传兵；军宣顶流创作者",
@@ -22,11 +22,6 @@
       "获周薄森、张耀祖和齐首长赏识与力保",
       "吴伟已落败并进入法律程序"
     ],
-    "beliefs": [
-      "《诸君，且听龙吟》手机原版获高层确认",
-      "《如愿》已经完成舆论反转并点击破亿",
-      "有老兵邀请他上门听故事"
-    ],
     "open_threads": [
       "钟嘉嘉所谓只猜对一半仍未解释",
       "与钟嘉嘉的感情尚未说破",
@@ -34,7 +29,7 @@
       "吴伟公诉结果未落地"
     ],
     "header": {
-      "title": "江晨｜当前状态",
+      "title": "9925e169d13143a4｜当前状态",
       "state_revision": 0,
       "through_chapter": 20
     }

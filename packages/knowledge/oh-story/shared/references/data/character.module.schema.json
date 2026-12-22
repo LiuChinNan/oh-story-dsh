@@ -162,13 +162,6 @@
           },
           "description": "角色之間的關係摘要。"
         },
-        "beliefs": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "角色目前相信的事，和讀者相信的事分開記。"
-        },
         "open_threads": {
           "type": "array",
           "items": {

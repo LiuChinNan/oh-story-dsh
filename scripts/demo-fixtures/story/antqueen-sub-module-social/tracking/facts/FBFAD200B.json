@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "FBFAD200B",
+  "sections": {
+    "fact_id": "FBFAD200B",
+    "statement": "沒補名的推薦比沒推薦更認真",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

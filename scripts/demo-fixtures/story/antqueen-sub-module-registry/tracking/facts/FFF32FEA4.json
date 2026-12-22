@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "FFF32FEA4",
+  "sections": {
+    "fact_id": "FFF32FEA4",
+    "statement": "借的若是自己的身體，收回也要自己蓋章",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

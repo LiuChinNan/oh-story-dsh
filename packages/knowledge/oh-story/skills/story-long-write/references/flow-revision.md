@@ -38,7 +38,7 @@
 
 ### Step 2：按范围加载上下文
 
-- **必读**：待改章全文、`outline/细纲_第{X}章.md`、`tracking_commit.js check`（取 `state_revision`）与 `tracking/context.md`（缺 state 停下先走 `/story-import`）。
+- **必读**：待改章全文、`outline/细纲_第{X}章.md`、`tracking_commit.js check`（取 `state_revision`）与 `tracking_query.js context`（缺 state 停下先走 `/story-import`）。
 - **局部修改**：前章看末尾几段（第 1 章无）、后章看开头几段；只读涉及角色卡与 `tracking/characters/`。
 - **整章重写**：前后两章全文 + 细纲点名设定；第 1 章看 `settings/premise.md` 与流派包切片。
 

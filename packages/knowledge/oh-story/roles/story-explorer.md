@@ -77,13 +77,10 @@ maxTurns: 15
 │   └── 第XXX章_*.md              # 正文章节
 ├── tracking/
 │   ├── _tracking-state.json      # 追踪主数据（默认不载入 prompt）
-│   ├── context.md                # 续写状态卡（固定 7 栏，目标≤12KB、硬上限64KB）
 │   ├── records/ch-NNN.md         # 未来相关紧凑记录
-│   ├── characters/{角色名}.md    # 自动生成的核心角色当前快照
-│   ├── foreshadow.md             # 自动生成的伏笔当前清单
-│   ├── timeline/
-│   │   ├── 作者真相.md          # 客观事实 + 读者认知 + 揭示状态
-│   │   └── 读者已知.md
+│   ├── characters/{角色名}.json  # 角色条目（tracking-character，活状态）
+│   ├── foreshadow/{id}.json      # 伏笔条目（tracking-promise）
+│   ├── timeline/{id}.json        # 时间线条目（tracking-event）
 ├── benchmarks/
 │   └── {书名}/
 │       ├── style.md
@@ -104,8 +101,8 @@ maxTurns: 15
 
 ### character_status 流程
 
-1. 用调用方随 prompt 传入的 `last_committed_chapter` / `state_revision`（主会话已跑过 `tracking_commit.js check`），与 `tracking/context.md` 头部修订号比对；修订号不符或所需状态字段缺失时，在 `gaps` 返回 `tracking_state_invalid`，不把自动生成的追踪文件当成已确认状态。prompt 缺值时只取头部修订号作参考，不自行读取 `_tracking-state.json`（完整 state 不进 prompt）。
-2. `Read tracking/characters/{角色名}.md`，直接取得截至最后提交章的身份、位置、目标、状态、能力资源、关键关系、已知信息和未结事项。
+1. 用调用方随 prompt 传入的 `last_committed_chapter` / `state_revision`（主会话已跑过 `tracking_commit.js check`），与 `tracking_query.js context` 的「狀態修訂」比对；修订号不符或所需状态字段缺失时，在 `gaps` 返回 `tracking_state_invalid`，不把自动生成的追踪文件当成已确认状态。prompt 缺值时只取头部修订号作参考，不自行读取 `_tracking-state.json`（完整 state 不进 prompt）。
+2. `tracking_query.js character {角色名}`，直接取得截至最后提交章的身份、位置、目标、状态、能力资源、关键关系、已知信息和未结事项。
 3. `Read settings/characters/{角色名}.md` 取得静态人设；静态设定不得覆盖动态快照。
 4. 只有查询明确要求“为什么变成这样/哪章变化”时，才 `Grep "{角色名}" tracking/records/` 并读取命中小文件；当前状态查询不扫描全历史。
 5. 如需正文验证，`Grep chapters/ "{角色名}"` 后只读最近 1-2 次出场的相关段落。与快照矛盾时返回冲突，不自行改写状态。
@@ -119,7 +116,7 @@ maxTurns: 15
 
 ### foreshadow_status / foreshadow_list 流程
 
-1. 指定 ID 或关键词时 `Grep tracking/foreshadow.md` 取唯一当前行；`foreshadow_list` 才读取整个当前表。每个 ID 最多一行，无需从重复记录推算当前状态。
+1. 指定 ID 或关键词时 `tracking_query.js foreshadow {id}` 取唯一当前行；`foreshadow_list` 才读取整个当前表。每个 ID 最多一行，无需从重复记录推算当前状态。
 2. 按条件筛选（ID / status / 章节范围）
 3. 查询变更原因时，按 ID 定点 `Grep` 相关逐章增量；如需正文验证，再 `Grep chapters/` 伏笔关键词
 4. 返回匹配条目
@@ -139,15 +136,15 @@ maxTurns: 15
 
 ### timeline 流程
 
-1. 读取查询参数 `perspective`：`reader` 读 `tracking/timeline/读者已知.md`，`author` 读 `tracking/timeline/作者真相.md`；未指定时默认 `reader`，防止误泄露真相。
-2. 给定章节范围或角色时先 `Grep` 对应文件，再按范围筛选；查询知识差、揭示状态或两份时间线冲突时同时读取 `作者真相.md` 与 `读者已知.md`，不直接加载完整 state。
+1. 读取查询参数 `perspective`：`reader` 只看 `tracking_query.js timeline` 的「讀者認知（投影）」與「揭示狀態」，`author` 加上「客觀事實」；未指定时默认 `reader`，防止误泄露真相。
+2. 给定章节范围或角色时先 `tracking_query.js timeline --limit {N}` 或 `character {名}`，再按范围筛选；查询知识差、揭示状态时同一筆紀錄的客觀事實與讀者認知兩欄並列，不直接加载完整 state。
 3. 如需更多细节，读取对应正文或命中的逐章增量。
 4. 返回结果必须标注 `perspective` 与来源文件。`reader` 结果不得混入 `objective_fact` 中尚未揭示的内容。
 
 ### progress 流程
 
-1. 用调用方随 prompt 传入的 `last_committed_chapter` / `state_revision`（主会话已跑过 `tracking_commit.js check`）；prompt 里没有这两个值时不自行读取 `_tracking-state.json`（完整 state 不进 prompt，读取量不随章数增长），读 `tracking/context.md` 的头部修订号与「当前位置」当前章，取得最后提交章和状态修订号。
-2. `Read tracking/context.md` 获取当前位置、下一章承诺和连贯性风险。
+1. 用调用方随 prompt 传入的 `last_committed_chapter` / `state_revision`（主会话已跑过 `tracking_commit.js check`）；prompt 里没有这两个值时不自行读取 `_tracking-state.json`（完整 state 不进 prompt，读取量不随章数增长），读 `tracking_query.js context` 的「章」与「狀態修訂」，取得最后提交章和状态修订号。
+2. 跑 `tracking_query.js context` 获取当前位置、下一章承诺和连贯性风险。
 3. 任一文件缺失或章号不一致时返回 blocking gap，不扫描正文猜测进度。
 
 ### relationship 流程

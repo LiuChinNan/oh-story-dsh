@@ -153,7 +153,7 @@ describe("beat sheet contract", () => {
 
   it("predicts the state paths a transaction will touch before it is written", () => {
     const paths = beat.transactionDiffPaths({
-      character_snapshots: { 林晚: { beliefs: ["新知識"] } },
+      character_snapshots: { 林晚: { open_threads: ["新知識"] } },
       retired_characters: ["配角"],
       foreshadow_changes: [{ id: "F001", summary: "密信" }],
       timeline_events: [{ id: "E001", objective_fact: "失火" }],

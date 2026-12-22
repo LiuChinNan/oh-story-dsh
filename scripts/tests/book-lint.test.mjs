@@ -215,7 +215,7 @@ describe("book-lint", () => {
     const init = spawnSync(execPath, [TRACKING_COMMIT, "init", "--project", book, "--input", join(book, "init.json")], { encoding: "utf8" });
     assert.equal(init.status, 0, init.stdout + init.stderr);
     assert.ok(!rulesOf(runJson(book, ["--rules", "J007"]).report).includes("J007"));
-    write(book, "tracking/context.md", readFileSync(join(book, "tracking/context.md"), "utf8") + "\n手改\n");
+    write(book, "tracking/context.md", "手改\n");
     assert.ok(rulesOf(runJson(book, ["--rules", "J007"]).report).includes("J007"));
   }));
 

@@ -26,7 +26,6 @@ const fullCurrent = {
   ...current,
   abilities_resources: ["劍術"],
   relationships: ["與江晨互相利用"],
-  beliefs: ["相信館長已死"],
   open_threads: ["密信下落"]
 };
 

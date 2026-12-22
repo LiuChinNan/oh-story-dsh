@@ -55,11 +55,11 @@ function state(overrides = {}) {
     characters: {
       主角: {
         identity: "劍客", location: "書房", goal: "找劍", state: "清醒",
-        abilities_resources: [], relationships: [], beliefs: ["知道 A", "誤信 B"], open_threads: ["未結 C"],
+        abilities_resources: [], relationships: [], open_threads: ["未結 C"],
       },
       配角: {
         identity: "書僮", location: "門口", goal: "送信", state: "疲累",
-        abilities_resources: [], relationships: [], beliefs: ["知道 C"], open_threads: [],
+        abilities_resources: [], relationships: [], open_threads: [],
       },
     },
     foreshadow: {},
@@ -124,28 +124,28 @@ describe("knowledge report", () => {
     assert.equal("characters" in report.facts[0], false);
     assert.equal(report.facts[0].known_by, undefined);
     assert.deepEqual(report.character_knowledge.map((item) => item.character), ["主角", "配角"]);
-    assert.deepEqual(report.character_knowledge[0].beliefs, ["知道 A", "誤信 B"]);
+    // Character knowledge is only the typed edges; with no edges it is empty.
+    assert.deepEqual(report.character_knowledge[0].beliefs, []);
     assert.equal(report.character_knowledge[0].as_of_chapter, null);
     assert.deepEqual(report.reader.known.map((item) => item.fact_id), ["T001"]);
     assert.deepEqual(report.reader.hidden.map((item) => item.fact_id), ["T002"]);
     assert.deepEqual(report.unresolved, []);
   }));
 
-  it("prefers trusted character entry files over the ledger", () => withBook(state(), (book) => {
+  it("names the trusted character entry file as the source", () => withBook(state(), (book) => {
     write(book, "tracking/characters/主角.json", JSON.stringify({
       kind: "tracking-character", id: "主角", origin: "tracking-commit",
-      sections: { beliefs: ["條目檔優先"] }
+      sections: { identity: "劍客", open_threads: ["條目檔的線"] }
     }) + "\n");
     write(book, "tracking/characters/配角.json", JSON.stringify({
-      kind: "tracking-character", id: "配角", sections: { beliefs: ["舊遷移"] }
+      kind: "tracking-character", id: "配角", sections: { identity: "書僮" }
     }) + "\n");
     commitManifest(book, ["characters/主角.json"], entryKind);
     const { status, report } = reportOf(book, ["--chapter", "3"]);
     assert.equal(status, 0);
     const byId = Object.fromEntries(report.character_knowledge.map((entry) => [entry.character, entry]));
-    assert.deepEqual(byId["主角"].beliefs, ["條目檔優先"]);
     assert.match(byId["主角"].path, /characters\/主角\.json/);
-    assert.deepEqual(byId["配角"].beliefs, ["知道 C"]);
+    assert.equal(byId["配角"].path, "_tracking-state.json#characters.配角");
   }));
 
   it("does not name an entry file whose bytes are not the committed ones", () => withBook(state(), (book) => {
@@ -168,7 +168,7 @@ describe("knowledge report", () => {
     const { status, report } = reportOf(book, ["--chapter", "3"]);
     assert.equal(status, 0);
     const byId = Object.fromEntries(report.character_knowledge.map((entry) => [entry.character, entry]));
-    assert.deepEqual(byId["主角"].beliefs, ["知道 A", "誤信 B"]);
+    assert.deepEqual(byId["主角"].beliefs, []);
     assert.equal(byId["主角"].path, "_tracking-state.json#characters.主角");
   }));
 
@@ -187,7 +187,7 @@ describe("knowledge report", () => {
       origin: "tracking-commit",
       sections: {
         identity: "劍客", location: "書房", goal: "找劍", state: "清醒",
-        abilities_resources: [], relationships: [], beliefs: ["條目知識"], open_threads: [],
+        abilities_resources: [], relationships: [], open_threads: ["條目檔的線"],
         header: { through_chapter: 3, state_revision: 1 },
       },
     }) + "\n");
@@ -200,7 +200,7 @@ describe("knowledge report", () => {
         at: { chapter: 1, story_time: "第一天" },
         participants: ["character:主角"],
         fact: "主角得到劍",
-        reader: { reveal_status: "revealed", reveal_chapter: 1, belief: "讀者看到劍" },
+        reader_note: "讀者看到劍",
         updated_at: { chapter: 1 },
       },
     }) + "\n");
@@ -210,7 +210,8 @@ describe("knowledge report", () => {
     assert.equal(status, 0);
     assert.deepEqual(report.facts.map((item) => item.fact_id), ["T001"]);
     assert.deepEqual(report.character_knowledge.map((item) => item.character), ["主角"]);
-    assert.deepEqual(report.character_knowledge[0].beliefs, ["條目知識"]);
+    assert.deepEqual(report.character_knowledge[0].beliefs, []);
+    assert.match(report.character_knowledge[0].path, /characters\/主角\.json/);
   }));
 
   it("reconciles typed facts and belief edges with the timeline", () => withBook(state(), (book) => {
@@ -336,9 +337,9 @@ describe("knowledge report", () => {
     const sources = report.unresolved.map((item) => item.at);
     assert.ok(sources.includes("timeline.T002"));
     assert.ok(sources.includes("timeline.T003.objective_fact"));
-    assert.ok(sources.includes("characters.主角.beliefs[1]"));
+    assert.ok(sources.includes("characters.主角.beliefs"));
     assert.ok(sources.includes("characters.壞角色"));
-    assert.deepEqual(report.character_knowledge[0].beliefs, ["知道 A"]);
+    assert.deepEqual(report.character_knowledge[0].beliefs, []);
   }));
 
   it("prints a human report without --json", () => withBook(state(), (book) => {

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F0892CBCC",
+  "sections": {
+    "fact_id": "F0892CBCC",
+    "statement": "不寫下來，它就不在表上",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

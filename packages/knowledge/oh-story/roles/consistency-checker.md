@@ -44,9 +44,9 @@ maxTurns: 15
 
 1. 列出 `settings/characters/` 的文件名建角色名表；只整读检查范围内正文出场或申报涉及的角色卡，提取别名、称号与属性
 2. 用正文与申报里的力量体系、术语、地名 Grep `settings/world/`，只读命中的文件
-3. 用调用方随 prompt 传入的 `last_committed_chapter` / `state_revision`（主会话已跑过 `tracking_commit.js check`），与 `tracking/context.md` 头部的 `状态修订：{N}` 比对；修订号不符时把自动生成的追踪文件不可信列为 S1，不继续用它们作一致性结论。prompt 缺值时只取头部修订号作参考，不自行读取 `_tracking-state.json`（完整 state 不进 prompt）
-4. 读取 `tracking/foreshadow.md` 的已埋当前行，以及本次涉及角色的 `tracking/characters/{角色名}.md`
-5. 按检查目标读取 `tracking/timeline/作者真相.md` 或 `读者已知.md`；检查知识差时同时读取两份时间线文件
+3. 用调用方随 prompt 传入的 `last_committed_chapter` / `state_revision`（主会话已跑过 `tracking_commit.js check`），与 `tracking_query.js context` 的「狀態修訂」 比对；修订号不符时把自动生成的追踪文件不可信列为 S1，不继续用它们作一致性结论。prompt 缺值时只取头部修订号作参考，不自行读取 `_tracking-state.json`（完整 state 不进 prompt）
+4. 读取 `tracking_query.js open-foreshadows` 的已埋当前行，以及本次涉及角色的 `tracking_query.js character {角色名}`
+5. 跑 `tracking_query.js timeline` 取得每條事件的客觀事實與讀者認知（投影）；檢查知識差時同一份輸出就同時有作者與讀者兩欄，不另讀兩份檔案
 6. 从检查范围内各章的单章细纲 `outline/chapter-NNN.md`（优先）或区间细纲 `outline/chapter-{A}-{B}.md` 对应 `##/### 第N章` 小节（全卷/全书范围才读全部）提取 `核心事件`、`这章怎么走`（旧名 `内容概括`）、`关系与信息差`（旧名 `人物关系变化`）、`出场顺序`、`情节细化` 和 `结尾设定`（细纲写了可选的 `逻辑线`、`行动代价与好处归谁` 或旧名 `行动成本（可无）/收益归属` 时一并提取），作为后续正文一致性检查的预期链条；缺必填字段时标证据不足，可选字段未写不报证据不足
 
 ### 第二步：基于术语执行冲突扫描
@@ -71,7 +71,7 @@ maxTurns: 15
 #### 时间线冲突
 - 事件顺序、时间跨度、季节推移与所处时代/行业的现实程序常识是否自洽
 - 时间跳跃是否有合理交代
-- 用 `作者真相.md` 核对客观时序，用 `读者已知.md` 核对已披露内容。两份视图中同一 ID 的“读者当前认知”或状态修订号不一致时列为 S1，提示主会话跑 `tracking_commit.js check`；客观真相与读者认知不同本来就是信息差，不据此判冲突
+- 用 `tracking_query.js timeline` 同時核對客觀時序與讀者已披露內容；同一 ID 的「讀者認知（投影）」與「揭示狀態」互相矛盾時列為 S1，提示主會話跑 `tracking_commit.js check`；客觀真相與讀者認知不同本來就是信息差，不據此判衝突
 - 时间线推演工序（长篇整卷/全书范围检查时执行）：仅有故事大纲和人物设定是不够的，还得有非常详细的时间线推演——把已完成章节整批读入，指出故事中情节、时间、前后矛盾或不一致的地方，生成详细的事件时间线，对照实际日历详细标明每一个事件的具体日期，输出矛盾清单与事件时间线两件工件，交主会话依此精修
 
 ### 第三步：推理型一致性审查
@@ -145,8 +145,8 @@ CONFLICTS:
 - [S1] 第5章"我是独生子" vs 第20章"亲兄弟出场" -- 文件:chapters/第020章_章名.md:45
 - [S2] 第10章"过了30天" vs 第11章"才过三天" -- 文件:chapters/第011章_章名.md:12
 - [S3] 第3章"黑发" vs 第25章"棕色头发" -- 文件:chapters/第025章_章名.md:78
-- [S4] 伏笔"神秘信件"第30章埋下，已过50章未回收 -- 文件:tracking/foreshadow.md
-- [S4] 第3卷伏笔密度22个/卷，超出建议范围(3-15) -- 文件:tracking/foreshadow.md
+- [S4] 伏笔"神秘信件"第30章埋下，已过50章未回收 -- 文件:tracking_query.js open-foreshadows
+- [S4] 第3卷伏笔密度22个/卷，超出建议范围(3-15) -- 文件:tracking_query.js open-foreshadows
 - [S2][rule_boundary] 前提/规则：传送阵只能传死物；触发事件：第18章活体传送；矛盾点：无例外/代价说明；需裁决：补例外来源或统一规则 -- 文件:settings/world/力量体系.md + chapters/第018章_章名.md
 DECLARED:（prompt 带了本章新增申报时逐条回应；申报为 0 写「无」）
 - 名目 → 登记 / 修复 / 先问作者 —— 一句依据；会牵动后面哪段剧情或哪个已定安排（没有写「无」）

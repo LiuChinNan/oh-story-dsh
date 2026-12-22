@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F7837B7CB",
+  "sections": {
+    "fact_id": "F7837B7CB",
+    "statement": "专业高清重拍版不如江晨手机原版有灵魂",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

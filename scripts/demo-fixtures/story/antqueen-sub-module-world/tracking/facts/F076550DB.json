@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F076550DB",
+  "sections": {
+    "fact_id": "F076550DB",
+    "statement": "被拆的是正式的，多出來的是有人扛的",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

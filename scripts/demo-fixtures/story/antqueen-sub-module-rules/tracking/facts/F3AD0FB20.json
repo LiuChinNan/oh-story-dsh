@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F3AD0FB20",
+  "sections": {
+    "fact_id": "F3AD0FB20",
+    "statement": "連沒發生完的事也有它的欄位",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

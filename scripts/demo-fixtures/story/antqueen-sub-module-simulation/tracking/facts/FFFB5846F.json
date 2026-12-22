@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "FFFB5846F",
+  "sections": {
+    "fact_id": "FFFB5846F",
+    "statement": "寫理由要費筆墨，我的理由不在表上",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

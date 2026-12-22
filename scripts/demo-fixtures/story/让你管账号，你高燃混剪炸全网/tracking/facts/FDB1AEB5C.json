@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "FDB1AEB5C",
+  "sections": {
+    "fact_id": "FDB1AEB5C",
+    "statement": "军方培养江晨另有未公开安排",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

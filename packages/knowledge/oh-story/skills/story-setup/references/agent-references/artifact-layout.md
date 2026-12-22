@@ -49,12 +49,12 @@
 ├── chapters/                    # 正文層（章節檔名見第一節第 2 條）
 ├── benchmarks/{書名}/           # 對標層：從 deconstructions/ 複製來的章節、角色、劇情、設定、文風
 ├── tracking/                    # 追蹤層（寫作期才建）
-│   ├── _tracking-state.json     # 唯一結構化權威
-│   ├── context.md               # 七欄上下文
-│   ├── foreshadow.md            # 伏筆清單
+│   ├── _tracking-state.json     # checkpoint：位置、state_revision 與帳簿
+│   ├── facts/{id}.json          # 事實目錄（tracking-fact）
+│   ├── knowledge/{id}.json      # 認知邊（tracking-knowledge）
 │   ├── records/ch-{NNN}.md      # 逐章記錄
-│   ├── characters/{名}.md       # 核心角色狀態卡
-│   └── timeline/                # 時間線
+│   ├── characters/{名}.json     # 角色條目檔（tracking-character）
+│   └── timeline/{id}.json       # 時間線條目檔（tracking-event）
 └── .story/                      # 書級狀態
     ├── config.json              # 本書設定（覆蓋工作區預設）
     ├── outline-notes/{段}.md    # 排綱筆記
@@ -115,8 +115,6 @@
 | chapter outline（第 N 章） | outline/chapter-{NNN}.md | outline/细纲_第{NNN}章.md | outline/細綱_第{NNN}章.md |
 | chapter outline（區間 A-B） | outline/chapter-{AAA}-{BBB}.md | outline/细纲_第{AAA}-{BBB}章.md | outline/細綱_第{AAA}-{BBB}章.md |
 | storyboard（第 N 章） | outline/storyboard-{NNN}.json | outline/分镜_第{NNN}章.json | outline/分鏡_第{NNN}章.json |
-| context | tracking/context.md | tracking/上下文.md | tracking/上下文.md |
-| foreshadow | tracking/foreshadow.md | tracking/伏笔.md | tracking/伏筆.md |
 | chapter record（第 N 章） | tracking/records/ch-{NNN}.md | tracking/records/第{NNN}章.md | tracking/records/第{NNN}章.md |
 | tracking state | tracking/_tracking-state.json | 同左 | 同左 |
 

@@ -13,7 +13,7 @@ const { requireBook } = require('./proposal-ledger.js');
 const { ProposalError, isDir, isFile, isObject } = require('./support.js');
 const { formatTarget } = require('./targets.js');
 
-const LIST_SECTIONS = ['abilities_resources', 'relationships', 'beliefs', 'open_threads'];
+const LIST_SECTIONS = ['abilities_resources', 'relationships', 'open_threads'];
 const PROMISE_STATUS_BACK = { planted: '已埋', advanced: '已埋', paid: '已回收', abandoned: '放弃' };
 const REVEAL_STATUS_BACK = { hidden: '未揭示', partial: '部分揭示', revealed: '已揭示' };
 
@@ -199,10 +199,6 @@ function trackingViews(book, options = {}) {
       }
       const source = layout.rel(entryFile);
       push('tracking-character-state', name, sections, source);
-      (Array.isArray(sections.beliefs) ? sections.beliefs : []).forEach((fact, index) => {
-        push('tracking-knowledge', name + '/' + numbered('K', index), { holder_id: name, statement: fact },
-          source + '.beliefs[' + index + ']');
-      });
       (Array.isArray(sections.open_threads) ? sections.open_threads : []).forEach((thread, index) => {
         push('tracking-open-thread', name + '/' + numbered('T', index), { owner: name, summary: thread, status: 'open' },
           source + '.open_threads[' + index + ']');
@@ -212,10 +208,6 @@ function trackingViews(book, options = {}) {
     const snapshot = snapshots[name];
     if (!isObject(snapshot)) continue;
     push('tracking-character-state', name, snapshot, 'character_snapshots.' + name);
-    (Array.isArray(snapshot.beliefs) ? snapshot.beliefs : []).forEach((fact, index) => {
-      push('tracking-knowledge', name + '/' + numbered('K', index), { holder_id: name, statement: fact },
-        'character_snapshots.' + name + '.beliefs[' + index + ']');
-    });
     (Array.isArray(snapshot.open_threads) ? snapshot.open_threads : []).forEach((thread, index) => {
       push('tracking-open-thread', name + '/' + numbered('T', index), { owner: name, summary: thread, status: 'open' },
         'character_snapshots.' + name + '.open_threads[' + index + ']');
@@ -226,6 +218,10 @@ function trackingViews(book, options = {}) {
     for (const [id, item] of trackingEntryFiles(layout, sub)) {
       push(kind, id, item.sections, item.source);
     }
+  }
+
+  for (const [id, item] of trackingEntryFiles(layout, 'knowledge')) {
+    push('tracking-knowledge', id, item.sections, item.source);
   }
 
   const personalDir = path.join(layout.dir('tracking'), 'personal');

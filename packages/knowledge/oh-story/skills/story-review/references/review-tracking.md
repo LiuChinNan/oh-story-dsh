@@ -1,6 +1,6 @@
 # story-review：审查收尾的追踪文件维护
 
-追踪维护一律通过本 skill 的 `scripts/tracking_commit.js`（Node.js 18+）以结构化 JSON 事务提交。**仅 full / lean 模式可维护 `tracking/`；solo 模式不改任何追踪文件。**禁止直接手工编辑或追加 `foreshadow.md`、角色快照、时间线、逐章记录或 `context.md`。
+追踪维护一律通过本 skill 的 `scripts/tracking_commit.js`（Node.js 18+）以结构化 JSON 事务提交。**仅 full / lean 模式可维护 `tracking/`；solo 模式不改任何追踪文件。**禁止直接手工编辑或追加 `foreshadow/`、`characters/`、`timeline/`、逐章记录或 `_tracking-state.json`。
 
 ## 执行步骤
 
@@ -19,6 +19,6 @@
 
 ## 体积上限与错误处理
 
-- 逐章记录目标 ≤2048 字节（约 680 字，软上限 3584 字节 / 约 1200 字）、`context.md` 建议 ≤12288 字节（超限只出 `warnings`），单视图安全硬上限 65536 字节。`context.md` 由 state 自动生成固定 7 栏：`当前位置`、`长期约束`、`核心角色状态`、`活跃伏笔`、`近三章速记`、`下一章承诺`、`连贯性风险`。
+- 逐章记录目标 ≤2048 字节（约 680 字，软上限 3584 字节 / 约 1200 字）、单条目安全硬上限 65536 字节。状态查询用 `tracking_query.js context`／`timeline`／`character {名}`，不读派生 .md 视图。
 - 遇 `chapter delta N already exists with different content`：通常是手写逐章记录冲突，删掉手写文件后重跑事务。
 - 视图与 state 不一致时，用新的同章 `mode=revision` 事务重建，不重跑已清理的旧输入，也不手改自动生成的 Markdown。

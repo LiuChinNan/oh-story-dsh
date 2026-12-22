@@ -10,7 +10,7 @@ Phase 4 完整读取本文件。截止章、残稿决定与卷划分取自导入
 2. **核心角色快照 `character_snapshots`**：只为主角、反派、核心配角建独立快照（临时路人不建），截至第 N 章归并为当前值：`identity`、`location`、`goal`、`state`、`abilities_resources`、`relationships`、`knowledge`（本人已知，禁混作者真相）、`open_threads`（有正文证据的未结事项）。
 3. **伏笔 `foreshadow`**：仅提取有正文证据的伏笔，每 ID 一行：`id`（`F001`）、`status`（`已埋/已回收/已过期/放弃`）、`importance`（`高/中/低`）、`opened_at_chapter ≤ N`。
 4. **时间线 `timeline_events`**：明确日期直记，推断标 `[推断]`，无参照写「时间未明」；同记 `objective_fact` 与 `reader_knowledge`，`reveal_status` 取 `未揭示`（`reveal_chapter: null`）/`部分揭示`/`已揭示`（禁把未来揭示写既成事实）。
-5. **续写状态卡 `context`**：填 `position`、`long_term_constraints`、`active_character_names`、`continuity_risks`、`recent_chapters`（≤3 章升序）、`next_chapter_commitments`，由脚本生成固定 7 栏 `tracking/context.md`。
+5. **续写状态卡 `context`**：填 `position`、`long_term_constraints`、`active_character_names`、`continuity_risks`、`recent_chapters`（≤3 章升序）、`next_chapter_commitments`，由脚本生成固定 7 栏 `tracking_query.js context`。
 6. **执行**：事务写 `{书目录}/.story/work/init.json`（不写 `/tmp` 或书根），Node 18+ 运行：
 
 ```text
@@ -36,14 +36,14 @@ node {story-import skill 根}/scripts/tracking_commit.js check --project {书目
 }
 ```
 
-**容量**：软提醒（`warnings`，不阻断）——`recent_chapters[].summary` ≤360B（约 120 字）、角色列表单项 ≤600B、单角色快照 ≤16384B、`active_character_names`（仅下章活跃且已有快照者）≤20 人、`long_term_constraints` ≤6 条、`context.md` ≤12288B（固定 7 栏，活跃伏笔 ≤8 条）；单视图硬上限 **65536B**（超限拒绝写入）。可先跑 `tracking_commit.js init-draft` 生成模板骨架，报错改 `init.json` 重跑。
+**容量**：软提醒（`warnings`，不阻断）——`recent_chapters[].summary` ≤360B（约 120 字）、角色列表单项 ≤600B、单角色快照 ≤16384B、`active_character_names`（仅下章活跃且已有快照者）≤20 人、`long_term_constraints` ≤6 条；单条目硬上限 **65536B**（超限拒绝写入）。可先跑 `tracking_commit.js init-draft` 生成模板骨架，报错改 `init.json` 重跑。
 
 ## 三、验收
 
-成功后生成 `tracking/`（`_tracking-state.json`、`context.md`、空目录 `records/`、`characters/{名}.md`、`foreshadow.md`、`timeline/{author-truth,reader-known}.md`）：
+成功后生成 `tracking/`（`_tracking-state.json`、空目录 `records/`、`characters/{名}.json`、`foreshadow/{id}.json`、`timeline/{id}.json`；沒有 `.md` 視圖）：
 
 - [ ] `tracking_commit.js check` 通过且无 `drift_warnings`（严格核查加 `--strict`）
 - [ ] `imported_through_chapter` = 最后完整章，残稿未提前生效；`records/` 为空
-- [ ] 核心角色快照齐全且 `knowledge` 无作者真相；`foreshadow.md` 每 ID 至多一行；`读者已知.md` 无真相泄露；`context.md` 固定 7 栏
+- [ ] 核心角色快照齐全且 `knowledge` 无作者真相；`tracking_query.js open-foreshadows` 每 ID 至多一筆；`tracking_query.js timeline` 的讀者認知不泄露未揭示真相；`tracking_query.js context` 七類欄位齊全
 
 通过后勾「追踪初始化」，`init.json` 可删；按 [SKILL.md 的换上下文规则](../SKILL.md#时刻表与交接) 建议新开对话。

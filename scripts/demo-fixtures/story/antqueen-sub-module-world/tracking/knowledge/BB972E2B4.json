@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-knowledge",
+  "id": "BB972E2B4",
+  "sections": {
+    "holder_id": "character:d14a0345d6a41c15",
+    "fact_id": "F076550DB",
+    "belief_state": "believes_true",
+    "learned_from": "assumed",
+    "learned_at": {
+      "chapter": 13
+    }
+  }
+}

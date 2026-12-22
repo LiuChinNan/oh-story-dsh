@@ -623,8 +623,12 @@ describe("tracking views", () => {
       timeline_events: [{ id: "E001", story_time: "第一天", objective_fact: "戲台失火", characters: ["林晚"] }],
       foreshadow: [{ id: "F001", summary: "密信", status: "已埋" }],
       character_snapshots: {
-        林晚: { beliefs: ["知道密信"], open_threads: ["找兇手"], relationships: ["與江晨互相利用"] },
+        林晚: { open_threads: ["找兇手"], relationships: ["與江晨互相利用"] },
       },
+    }, null, 2) + "\n");
+    write(book, "tracking/knowledge/B001.json", JSON.stringify({
+      schema_version: 1, kind: "tracking-knowledge", id: "B001", origin: "tracking-commit",
+      sections: { holder_id: "character:林晚", fact_id: "F001", belief_state: "knows", learned_at: { chapter: 2 } },
     }, null, 2) + "\n");
     write(book, "tracking/personal/lin_wan.json", JSON.stringify({
       character: "lin_wan",
@@ -636,8 +640,8 @@ describe("tracking views", () => {
     const byTarget = Object.fromEntries(views.map((entry) => [proposals.formatTarget(entry.target), entry]));
     assert.equal(byTarget["tracking-event:E001"].value.objective_fact, "戲台失火");
     assert.equal(byTarget["tracking-promise:F001"].value.summary, "密信");
-    assert.equal(byTarget["tracking-character-state:林晚"].value.beliefs[0], "知道密信");
-    assert.equal(byTarget["tracking-knowledge:林晚/K001"].value.statement, "知道密信");
+    assert.equal(byTarget["tracking-character-state:林晚"].value.open_threads[0], "找兇手");
+    assert.equal(byTarget["tracking-knowledge:B001"].value.belief_state, "knows");
     assert.equal(byTarget["tracking-open-thread:林晚/T001"].value.summary, "找兇手");
     assert.equal(byTarget["tracking-open-thread:林晚/T001"].value.status, "open");
     assert.equal(byTarget["tracking-secret:lin_wan/S001"].value, "她簽過放棄書");
@@ -657,25 +661,23 @@ describe("tracking views", () => {
   it("prefers a character entry file over the ledger snapshot", () => withBook((book) => {
     write(book, "tracking/_tracking-state.json", JSON.stringify({
       character_snapshots: {
-        林晚: { beliefs: ["舊知識"], open_threads: ["舊線"], relationships: [] }
+        林晚: { open_threads: ["舊線"], relationships: [] }
       }
     }, null, 2) + "\n");
     write(book, "tracking/characters/林晚.json", JSON.stringify({
       schema_version: 1,
       kind: "tracking-character",
       id: "林晚",
-      sections: { beliefs: ["无", "新知識", "第二條"], open_threads: ["新線"], relationships: ["無"] }
+      sections: { open_threads: ["新線"], relationships: ["無"] }
     }, null, 2) + "\n");
 
     const views = proposals.trackingViews(book);
     const byTarget = Object.fromEntries(views.map((entry) => [proposals.formatTarget(entry.target), entry]));
-    assert.equal(byTarget["tracking-knowledge:林晚/K001"].value.statement, "新知識");
-    assert.equal(byTarget["tracking-knowledge:林晚/K002"].value.statement, "第二條");
     assert.equal(byTarget["tracking-open-thread:林晚/T001"].value.summary, "新線");
-    assert.equal(byTarget["tracking-knowledge:林晚/K001"].source, "tracking/characters/林晚.json.beliefs[0]");
-    assert.equal(byTarget["tracking-knowledge:林晚/K003"], undefined);
+    assert.equal(byTarget["tracking-open-thread:林晚/T002"], undefined);
     assert.equal(byTarget["tracking-relation:林晚/R001"], undefined);
-    assert.deepEqual(byTarget["tracking-character-state:林晚"].value.beliefs, ["新知識", "第二條"]);
+    assert.equal(byTarget["tracking-knowledge:林晚/K001"], undefined);
+    assert.deepEqual(byTarget["tracking-character-state:林晚"].value.open_threads, ["新線"]);
   }));
 
   it("reads object-shaped ledger maps and commit entry files for events and promises", () => withBook((book) => {

@@ -19,7 +19,7 @@ const NEW = mintXTag("characters.id", "新角色");
 const LINWAN_SNAPSHOT = {
   [LIN]: {
     identity: "劍客", location: "書房", goal: "找劍", state: "清醒",
-    abilities_resources: [], relationships: [], beliefs: ["知道 A"], open_threads: [],
+    abilities_resources: [], relationships: [], open_threads: [],
   },
 };
 const POSITION = { volume: "第一卷", volume_start_chapter: 1, story_time: "第一天", scene: "書房" };
@@ -53,14 +53,14 @@ describe("tracking checkpoint manifest", () => {
       assert.equal(row.md5, createHash("md5").update(bytes).digest("hex"));
     }
     assert.equal(checkpoint.characters, undefined);
-    assert.deepEqual(trackingCommit.loadState(book).characters[LIN].beliefs, ["知道 A"]);
+    assert.equal(trackingCommit.loadState(book).characters[LIN].beliefs, undefined);
   }));
 
   it("ignores an entry whose bytes no longer match the manifest", () => withBook((book) => {
     trackingCommit.initialize(book, trackingInitDocument({ snapshots: LINWAN_SNAPSHOT, position: POSITION }));
     const file = join(book, "tracking", `characters/${LIN}.json`);
     const document = JSON.parse(readFileSync(file, "utf8"));
-    document.sections.beliefs = ["被手改的知識"];
+    document.sections.goal = "被手改的目標";
     writeFileSync(file, JSON.stringify(document, null, 2) + "\n");
     assert.deepEqual(trackingCommit.loadState(book).characters, {});
   }));
@@ -71,7 +71,7 @@ describe("tracking checkpoint manifest", () => {
     mkdirSync(dirname(extra), { recursive: true });
     writeFileSync(extra, JSON.stringify({
       schema_version: 1, kind: "tracking-character", id: NEW, origin: "tracking-commit",
-      sections: { identity: "路人", beliefs: ["不該被讀"] },
+      sections: { identity: "路人" },
     }) + "\n");
     assert.equal(trackingCommit.loadState(book).characters.新角色, undefined);
   }));
@@ -82,7 +82,7 @@ describe("tracking checkpoint manifest", () => {
     delete checkpoint.manifest;
     writeCheckpoint(book, checkpoint);
     assert.throws(() => trackingCommit.loadState(book), /no manifest/);
-    assert.deepEqual(trackingCommit.loadState(book, { allowLegacy: true }).characters[LIN].beliefs, ["知道 A"]);
+    assert.equal(trackingCommit.loadState(book, { allowLegacy: true }).characters[LIN].goal, "找劍");
   }));
 
   it("tolerates a missing committed file instead of failing the load", () => withBook((book) => {
@@ -95,7 +95,7 @@ describe("tracking checkpoint manifest", () => {
     trackingCommit.initialize(book, trackingInitDocument({ snapshots: LINWAN_SNAPSHOT, position: POSITION }));
     const file = join(book, "tracking", `characters/${LIN}.json`);
     const document = JSON.parse(readFileSync(file, "utf8"));
-    document.sections.beliefs = ["被手改的知識"];
+    document.sections.goal = "被手改的目標";
     writeFileSync(file, JSON.stringify(document, null, 2) + "\n");
 
     trackingCommit.syncViews(book, { apply: true });
@@ -118,7 +118,7 @@ describe("tracking checkpoint manifest", () => {
     trackingCommit.initialize(book, trackingInitDocument({ snapshots: LINWAN_SNAPSHOT, position: POSITION }));
     const file = join(book, "tracking", `characters/${LIN}.json`);
     const document = JSON.parse(readFileSync(file, "utf8"));
-    document.sections.beliefs = ["被手改的知識"];
+    document.sections.goal = "被手改的目標";
     writeFileSync(file, JSON.stringify(document, null, 2) + "\n");
     rmSync(join(book, "tracking/foreshadow"), { recursive: true, force: true });
 

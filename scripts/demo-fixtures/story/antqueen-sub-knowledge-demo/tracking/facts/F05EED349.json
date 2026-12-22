@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F05EED349",
+  "sections": {
+    "fact_id": "F05EED349",
+    "statement": "機器分不出補筆的人，分得出人的是單子",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

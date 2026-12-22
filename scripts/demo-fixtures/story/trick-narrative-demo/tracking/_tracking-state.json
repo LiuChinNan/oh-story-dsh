@@ -4,18 +4,45 @@
   "last_committed_chapter": 3,
   "imported_through_chapter": 0,
   "state_revision": 3,
-  "trigger_position": { "chapter": 3, "ordinal": 0 },
+  "trigger_position": {
+    "chapter": 3,
+    "ordinal": 0
+  },
   "context": {
-    "position": { "volume": "第一卷", "volume_start_chapter": 1, "story_time": "第三天夜", "scene": "鏡之間" },
-    "long_term_constraints": ["第3章前不能讓讀者確認館長死亡"],
-    "active_character_names": ["沙耶", "冬吾", "千鶴"],
-    "continuity_risks": ["第2章給讀者的是假目擊，第3章必須同時揭露真假兩條事實"],
-    "recent_chapters": [
-      { "chapter": 1, "summary": "沙耶入住，千鶴說鑰匙只有一把" },
-      { "chapter": 2, "summary": "「館長」現身，讀者相信那是館長" },
-      { "chapter": 3, "summary": "鏡後遺體，冬吾承認假扮" }
+    "position": {
+      "volume": "第一卷",
+      "volume_start_chapter": 1,
+      "story_time": "第三天夜",
+      "scene": "鏡之間"
+    },
+    "long_term_constraints": [
+      "第3章前不能讓讀者確認館長死亡"
     ],
-    "next_chapter_commitments": ["第4章沙耶必須發現身高差"]
+    "active_character_names": [
+      "沙耶",
+      "冬吾",
+      "千鶴"
+    ],
+    "continuity_risks": [
+      "第2章給讀者的是假目擊，第3章必須同時揭露真假兩條事實"
+    ],
+    "recent_chapters": [
+      {
+        "chapter": 1,
+        "summary": "沙耶入住，千鶴說鑰匙只有一把"
+      },
+      {
+        "chapter": 2,
+        "summary": "「館長」現身，讀者相信那是館長"
+      },
+      {
+        "chapter": 3,
+        "summary": "鏡後遺體，冬吾承認假扮"
+      }
+    ],
+    "next_chapter_commitments": [
+      "第4章沙耶必須發現身高差"
+    ]
   },
   "wordcount_records": {},
   "manifest": []

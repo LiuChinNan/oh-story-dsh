@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F3278EA0B",
+  "sections": {
+    "fact_id": "F3278EA0B",
+    "statement": "自己的造谣视频和广告利益链已经成为追责证据",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "F7ABF5EC2",
+  "sections": {
+    "fact_id": "F7ABF5EC2",
+    "statement": "退稿是她自己安排的，原因她還沒說",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

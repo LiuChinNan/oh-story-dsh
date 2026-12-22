@@ -67,6 +67,9 @@ packages/knowledge/oh-story/skills/*/scripts/tracking-io.js
 packages/knowledge/oh-story/skills/*/scripts/tracking-model.js
 packages/knowledge/oh-story/skills/*/scripts/tracking-state.js
 packages/knowledge/oh-story/skills/*/scripts/tracking-views.js
+packages/knowledge/oh-story/skills/*/scripts/field-block.js
+packages/knowledge/oh-story/skills/*/scripts/tracking-query.js
+packages/knowledge/oh-story/skills/*/scripts/tracking_query.js
 packages/knowledge/oh-story/skills/*/scripts/author-memory-*.js
 packages/knowledge/oh-story/skills/*/scripts/tracking-transaction.js
 packages/knowledge/oh-story/skills/*/scripts/trigger_log.js

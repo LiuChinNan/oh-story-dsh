@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "tracking-fact",
+  "id": "FDA791D94",
+  "sections": {
+    "fact_id": "FDA791D94",
+    "statement": "《如愿》已经完成舆论反转并点击破亿",
+    "truth": "unknown",
+    "reader": {
+      "reveal_state": "hidden",
+      "reveal_chapter": null,
+      "method": null
+    }
+  }
+}

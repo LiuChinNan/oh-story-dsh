@@ -15,7 +15,7 @@
 
 ## 每批开审前
 
-- **跨批连续性**：先读 `tracking/foreshadow.md` 中 `已埋` 且计划回收章 ≤ 本批末章的行、相关 `tracking/records/` 与角色快照，将 state.md 未解决摘要作「继承开放项」注入 reviewer/consistency-checker（solo 自核）。未登记开放钩子列维护候选，有正文证据才进修订事务。
+- **跨批连续性**：先读 `tracking_query.js open-foreshadows` 中 `已埋` 且计划回收章 ≤ 本批末章的行、相关 `tracking/records/` 与角色快照，将 state.md 未解决摘要作「继承开放项」注入 reviewer/consistency-checker（solo 自核）。未登记开放钩子列维护候选，有正文证据才进修订事务。
 - **乱序/重叠提醒**：先审靠后（如 300–400）再审靠前（200–300）时，仅当本批新增/改动开放项且预计兑现章落入已审靠后范围才提醒并供选「复审受影响章/全量复审/仅记待办（默认）」。
 
 ## 中后期纵向漂移四查（≥第30章/多批必查）
