@@ -4,7 +4,7 @@ oh-story-dsh 是 DeepSeek Harness（DSH）的社区插件，发布一个包 `@oh
 
 ## 決策筆記與治理章節
 
-本檔只管「這個 repo 怎麼開發」：決策筆記、AEL 架構規格、思考紀律、共用紀律（含 Git 硬門檻）。產品意圖、資料契約、通用 Agent 模板與 session/vendor 路徑見 `docs/`。
+本檔只管「這個 repo 怎麼開發」：決策筆記、AEL 架構規格、思考紀律、共用紀律（含 Git 硬門檻）。產品意圖見 repo 根的 `DESIGN.md`；資料契約、通用 Agent 模板與 session/vendor 路徑見 `docs/`（分别是 `docs/DATA-CONTRACT.md`、`docs/ARCHITECTURE.md` 與 `docs/OPERATIONS.md`）。
 
 ## AEL 架構規格
 
