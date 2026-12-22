@@ -1253,7 +1253,7 @@
     "year": {
       "zh": "年份，與 month、day 一起定位時間。"
     },
-    "perspective": {
+    "narration": {
       "zh": "這段內容被怎麼說出來：視角、人稱、時態與可信度。"
     },
     "reliability": {
@@ -1261,9 +1261,6 @@
     },
     "power": {
       "zh": "權力面：誰能迫使誰、誰在爭同一個位置。"
-    },
-    "stance_notes": {
-      "zh": "對其他派閥或角色的立場描述，一句一個對象；結構化立場另存為 stance。"
     },
     "register_by_target": {
       "zh": "依對象或場合分開的語域投影，原文表格仍留在 register。"

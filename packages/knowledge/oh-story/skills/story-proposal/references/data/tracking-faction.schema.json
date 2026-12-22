@@ -37,7 +37,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "stance_notes": {
+        "stance": {
           "type": "array",
           "items": {
             "type": "string"

@@ -96,8 +96,8 @@
           "$ref": "oh-story/module/social/v1#/$defs/Relation.Intimacy",
           "description": "關係的親密 profile；只有成年虛構角色可填。"
         },
-        "perspective": {
-          "$ref": "oh-story/core/v1#/$defs/Perspective",
+        "narration": {
+          "$ref": "oh-story/core/v1#/$defs/Narration",
           "description": "這段關係的敘述視角：從誰的眼睛看、可不可信。"
         },
         "politics": {
@@ -284,7 +284,7 @@
       "additionalProperties": false,
       "description": "派閥在某一點的生活狀態投影；靜態設定仍在 settings/factions，這裡只放會變的立場、影響力與資源。",
       "properties": {
-        "stance_notes": {
+        "stance": {
           "type": "array",
           "items": {
             "type": "string"
