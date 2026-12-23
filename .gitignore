@@ -56,6 +56,8 @@ packages/knowledge/oh-story/skills/*/scripts/decision.js
 packages/knowledge/oh-story/skills/*/scripts/fs-safe.js
 packages/knowledge/oh-story/skills/*/scripts/json-schema.js
 packages/knowledge/oh-story/skills/*/scripts/layout.js
+packages/knowledge/oh-story/skills/*/scripts/layout-resolver.js
+packages/knowledge/oh-story/skills/*/scripts/layout-shape.js
 packages/knowledge/oh-story/skills/*/scripts/review-ledger.js
 packages/knowledge/oh-story/skills/*/scripts/normalize-punctuation.js
 packages/knowledge/oh-story/skills/*/scripts/outline_view.js

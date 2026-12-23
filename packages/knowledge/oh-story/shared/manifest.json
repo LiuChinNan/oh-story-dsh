@@ -277,6 +277,38 @@
       ]
     },
     {
+      "file": "scripts/layout-resolver.js",
+      "consumers": [
+        "story-assets",
+        "story-bible",
+        "story-deslop",
+        "story-illustrate",
+        "story-image-prompts",
+        "story-import",
+        "story-long-analyze",
+        "story-long-write",
+        "story-proposal",
+        "story-review",
+        "story-short-write"
+      ]
+    },
+    {
+      "file": "scripts/layout-shape.js",
+      "consumers": [
+        "story-assets",
+        "story-bible",
+        "story-deslop",
+        "story-illustrate",
+        "story-image-prompts",
+        "story-import",
+        "story-long-analyze",
+        "story-long-write",
+        "story-proposal",
+        "story-review",
+        "story-short-write"
+      ]
+    },
+    {
       "file": "scripts/tracking_commit.js",
       "consumers": [
         "story-import",
