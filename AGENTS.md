@@ -101,7 +101,7 @@ Profile 是容器，不是改名工具：把欄位搬進 profile 時，欄位名
 
 - 長篇流程的順序是硬性的：先設定世界，再設定 faction，再設定 character，再設計 R-18 sequence、beats 與 knows/secrets（先驗大綱），最後寫正文，再 update tracking。不得先寫正文再回填大綱或設定。
 - `scripts/demo-fixtures/story/` 的 sub fixture 是 overlay：`overlay.json` 的 `base` 指向底册，`remove` 只能列底册真的擁有的路徑，且不得同時 remove 與提供同一路徑。測試見 `scripts/tests/fixture-overlay.test.mjs`。
-- fixture 裡不得放 `.story/work`；派生視圖（context.md、foreshadow.md、timeline/*.md）由工具生成，不手改。
+- fixture 裡不得放 `.story/work`；`tracking/` 的條目 JSON（`characters/`、`foreshadow/`、`timeline/`、`factions/`、`world/`）與 `_tracking-state.json` 的 `context` 段由工具生成，不手改。舊的 `context.md`、`foreshadow.md`、`timeline/*.md` 視圖已退役，提交器遇到就刪除；人要讀狀態跑 `tracking_query.js context`。
 - 改過章節正文或追蹤條目後，必須同步 `wordcount_records` 的 `body_md5` 與 `manifest` 的 md5，否則 `tracking_commit check --strict` 會紅。
 - 一次只派一個 fixer；指定模型前先用 models 工具查證 providerID/modelID。
 - overlay fixture 的 `book_lint` 必須跑在 `fixtureDir()` 載入後的具現目錄，不得跑在 fixture 目錄本身（fixture 缺底册第 1–8 章，直接跑會誤報 J007）。
