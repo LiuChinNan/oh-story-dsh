@@ -6,11 +6,13 @@ Releases. Official releases are cut only from `v<package-version>` tags.
 ## Upstream update issues
 
 `.github/workflows/upstream-updates.yml` runs daily and opens one
-`upstream-update` issue per new release of a bundled Skill suite (any GitHub
-release ahead of the pinned manifest commit) or of DeepSeek Harness (any npm
-dist-tag outside the plugin's declared range). Each issue includes the sync
-checklist. Closing an issue declines that version permanently without reopening
-it. Run `pnpm upstream:updates` locally for a dry run.
+`upstream-update` issue per new DeepSeek Harness version (any npm dist-tag
+outside the plugin's declared range). No Skill suite is watched: the bundled
+knowledge set is first-party in this repository, so there is no pinned upstream
+commit to compare against (`scripts/upstream-updates.mjs` keeps `skillSets`
+empty). Each issue includes the sync checklist. Closing an issue declines that
+version permanently without reopening it. Run `pnpm upstream:updates` locally
+for a dry run.
 
 ## npm Trusted Publishing
 
