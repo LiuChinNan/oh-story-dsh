@@ -31,7 +31,7 @@
     "invariant.chapter_extractor_write_fenced": {
       "verifier_files": {
         "packages/dsh-plugin/tests/native-hooks.test.ts": {
-          "content_hash": "0b900b9f36283632b71413c70d86c182d6024734e3c3ccf1e55a9eea9654d17e"
+          "content_hash": "277df154d49020c85f19cae6d3faa69ae695ccd329aeb1ce4a63a02a226121e6"
         }
       }
     },
@@ -72,7 +72,7 @@
     "invariant.prose_requires_outline_or_import": {
       "verifier_files": {
         "packages/dsh-plugin/tests/native-hooks.test.ts": {
-          "content_hash": "0b900b9f36283632b71413c70d86c182d6024734e3c3ccf1e55a9eea9654d17e"
+          "content_hash": "277df154d49020c85f19cae6d3faa69ae695ccd329aeb1ce4a63a02a226121e6"
         }
       }
     },
@@ -99,7 +99,7 @@
     "invariant.tracking_state_valid_before_prose": {
       "verifier_files": {
         "packages/dsh-plugin/tests/native-hooks.test.ts": {
-          "content_hash": "0b900b9f36283632b71413c70d86c182d6024734e3c3ccf1e55a9eea9654d17e"
+          "content_hash": "277df154d49020c85f19cae6d3faa69ae695ccd329aeb1ce4a63a02a226121e6"
         }
       }
     },

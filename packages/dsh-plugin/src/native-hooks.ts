@@ -683,7 +683,7 @@ export function postWriteReminderText(path: string, options: PostWriteReminderOp
     "等本章写完收尾时再提交追踪：新章先用 story-long-write 的 scripts/tracking_commit.js draft 生成本章草稿，填好后执行 scripts/storyctl.js chapter commit（作者接受当前长度时用 chapter accept-current-length）；",
     "若 commit 返回 review_required（软门禁重点复核），优先修改对应处；如确认剧情需要保留，重新执行 commit 并附 `--ack <rule-id>:<理由>`（或 `--ack-all <理由>`）。",
     "修改已提交的章节按 references/flow-revision.md 提交一次 mode=revision 事务；导入既有正文时由 story-import 在迁移后用 tracking_commit.js init 统一初始化。",
-    "tracking/_tracking-state.json 以及 context.md、characters/、foreshadow.md、timeline/、records/ 等派生 Tracking 视图只由这些脚本写入，绝不手改。</oh-story-post-write>"
+    "tracking/_tracking-state.json（含其 context 段）与 characters/、foreshadow/、timeline/、factions/、world/、records/ 下的 Tracking 条目与记录只由这些脚本写入，绝不手改；旧版的 context.md、foreshadow.md 视图已退役，提交器遇到就删除，要读当前状态跑 scripts/tracking_query.js context。</oh-story-post-write>"
   ].join("");
 }
 

@@ -639,8 +639,11 @@ describe("registered native hooks", () => {
       "--ack <rule-id>:<理由>",
       "mode=revision",
       "tracking/_tracking-state.json",
-      "派生 Tracking 视图只由这些脚本写入，绝不手改"
+      "Tracking 条目与记录只由这些脚本写入，绝不手改"
     ]) expect(text).toContain(rule);
+    // The retired views must not come back as if they were live artifacts.
+    expect(text).not.toContain("等派生 Tracking 视图");
+    expect(text).toContain("旧版的 context.md、foreshadow.md 视图已退役");
   });
 
   it("surfaces deterministic prose hard-defect notices via additionalContexts without blocking writes", async () => {
