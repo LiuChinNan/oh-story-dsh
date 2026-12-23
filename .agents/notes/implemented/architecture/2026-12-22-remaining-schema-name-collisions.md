@@ -1,6 +1,6 @@
 # Agent Note: 剩下的同名不同形欄位：逐組裁定
 
-Status: Proposed
+Status: Implemented
 
 ## Problem
 
