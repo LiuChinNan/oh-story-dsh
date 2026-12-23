@@ -42,7 +42,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 |---|---|---|---|
 | Phase 1 确认来源与范围 | 书名、题材、平台、篇幅、残稿、外部对标、环境 | 本文件 Phase 1 | 导入记录 |
 | Phase 2 深度分析 | 不打扰作者 | [deep-analysis.md](references/deep-analysis.md) | `deconstructions/{导入书名}/` |
-| Phase 3 结构迁移 | 无卷界时卷划分；是否存本书文风 | 长篇 [structure-mapping-long.md](references/structure-mapping-long.md)；短篇 [structure-mapping-short.md](references/structure-mapping-short.md) | 长篇 `settings/`、`chapters/`、`outline/`；短篇三单文件 |
+| Phase 3 结构迁移 | 无卷界时卷划分；是否存本书文风 | 长篇 [structure-mapping-long.md](references/structure-mapping-long.md)；短篇 [structure-mapping-short.md](references/structure-mapping-short.md) | 长篇 `settings/`、`outline/`、逐章正文提案（作者接受後才進 `chapters/`）；短篇三单文件 |
 | 逐批反推细纲（长篇） | 不打扰作者 | [outline-reverse.md](references/outline-reverse.md) | `outline/chapter-XXX.md` |
 | Phase 4 追踪初始化（长篇） | 不打扰作者 | [import-tracking.md](references/import-tracking.md) | `tracking/` |
 | Phase 5 汇报与激活 | 请作者核对、拍板的事 | [import-report.md](references/import-report.md) | `.active-book` |

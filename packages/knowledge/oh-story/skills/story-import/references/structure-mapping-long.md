@@ -5,7 +5,7 @@
 ## 迁移步骤
 
 1. **建骨架**：`{导入书名}/` 下建 `settings/{世界观,角色,势力}/`、`outline/`、`chapters/`、`参考资料/`；`settings/visual-assets.md` 建顶两行（`- 制作形态：`／`- 时代背景：`），条目等作者要封面、插图或改编时再按 `/story-assets` 拆；仅绑定外部对标时建 `benchmarks/`（勿提前空建 `tracking/` 子目录，以免 `tracking_commit.js init` 误归档）。
-2. **正文标准化**：按 `第X章/回/节`、`Chapter X`、`1. 标题` 切分，UTF-8 存为 `chapters/第{三位补零}章_{章名}.md`（无章名用 `无题`），不改剧情措辞；**剥离章首/章尾可确认的 `【作者有话说】`、`作者说：`、`PS：求票/求书架` 块与下载广告**，将 `<br>` 规范为单换行 `\n`；若原文存在明显人名同音或形近笔误，原文不改，将正确写法记入 `作者已定` 与 `long_term_constraints` 防续写沿错。末尾残稿（第 N+1 章，作者决定接着写）暂存 `.story/work/ch-{NNN}_残稿.md`，Phase 4 后进 `/story-long-write` 补全。
+2. **正文标准化（逐章提案）**：按 `第X章/回/节`、`Chapter X`、`1. 标题` 切分，正規化成 `第{三位补零}章_{章名}.md`（无章名用 `无题`）的內容，不改剧情措辞；**不要直接寫入 `chapters/`**：每章經 story-proposal 的 `proposal.js create` 成為一筆提案（target `chapter:{N}`、op `create`、`after` 為正規化後的正文），作者逐章接受（或 `accept --all`）後由提案投影落盤；**剥离章首/章尾可确认的 `【作者有话说】`、`作者说：`、`PS：求票/求书架` 块与下载广告**，将 `<br>` 规范为单换行 `\n`；若原文存在明显人名同音或形近笔误，原文不改，将正确写法记入 `作者已定` 与 `long_term_constraints` 防续写沿错。末尾残稿（第 N+1 章，作者决定接着写）暂存 `.story/work/ch-{NNN}_残稿.md`，Phase 4 后进 `/story-long-write` 补全。
 3. **角色迁移**：`deconstructions/.../characters/{名}.md` 按下方模板迁入 `settings/characters/{名}.md`；单次功能角色只填标「功能角色也填」的项。
 4. **关系迁移**：`characters/角色关系.md` 同对角色合并转入 `settings/relationships.md`，**表里不一关系必入「表面与真实」**防续写泄底。
 5. **世界观与势力**：同步 `settings/world/*.md`（必有 `背景设定.md`）与 `settings/factions/*.md`；旧扁平设定按可读内容转换并标来源，不回写拆文库。
