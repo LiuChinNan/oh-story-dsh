@@ -71,6 +71,8 @@
     "test:classify": "node --test scripts/tests/classify-change.test.mjs",
     "docs:api": "node scripts/build-api-diagrams.mjs",
     "docs:api:check": "node scripts/build-api-diagrams.mjs --check",
+    "layout:contract": "node scripts/sync-layout-contract.mjs --apply",
+    "layout:contract:check": "node scripts/sync-layout-contract.mjs --check",
     "docs:kinds": "node scripts/build-kind-inventory.mjs",
     "docs:kinds:check": "node scripts/build-kind-inventory.mjs --check",
     "docs:adult": "node scripts/build-adult-template-doc.mjs",

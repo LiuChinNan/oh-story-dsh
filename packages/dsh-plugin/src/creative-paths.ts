@@ -1,16 +1,21 @@
-/** One family per story directory concept, listing every accepted spelling. */
-export const STORY_DIRECTORY_FAMILIES = {
-  chapters: ["chapters", "正文"],
-  outline: ["outline", "大纲", "大綱"],
-  settings: ["settings", "设定", "設定"],
-  tracking: ["tracking", "追踪", "追蹤"],
-  benchmarks: ["benchmarks", "对标", "對標"],
-  references: ["references", "参考资料"],
-  deconstructions: ["deconstructions", "拆文库", "拆文庫"],
-  scans: ["scans", "扫榜"],
-  covers: ["covers", "封面"],
-  illustrations: ["illustrations", "插画", "插圖"]
-} as const;
+import {
+  BOOK_FILE_FAMILIES,
+  SETTINGS_SUBDIRECTORY_FAMILIES,
+  SHORT_STORY_FILE_FAMILIES,
+  STORY_DIRECTORY_FAMILIES
+} from "./creative-paths.contract.generated.js";
+
+/**
+ * The story shape is generated from
+ * packages/knowledge/oh-story/shared/scripts/layout.js so the scripts and the
+ * plugin cannot drift. Run `node scripts/sync-layout-contract.mjs --apply`.
+ */
+export {
+  BOOK_FILE_FAMILIES,
+  SETTINGS_SUBDIRECTORY_FAMILIES,
+  SHORT_STORY_FILE_FAMILIES,
+  STORY_DIRECTORY_FAMILIES
+};
 
 export type StoryDirectoryFamily = keyof typeof STORY_DIRECTORY_FAMILIES;
 
@@ -19,34 +24,12 @@ export const STORY_DIRECTORIES: readonly string[] = Object.values(STORY_DIRECTOR
 /** Every creative workbench directory; the Story workbench is the only workbench. */
 export const CREATIVE_DIRECTORIES = STORY_DIRECTORIES;
 
-/** One family per short-story root file concept, listing every accepted spelling. */
-export const SHORT_STORY_FILE_FAMILIES = {
-  manuscript: ["manuscript.md", "正文.md"],
-  settings: ["settings.md", "设定.md", "設定.md", "题材与大纲.md", "題材與大綱.md"],
-  sections: ["sections.md", "小节大纲.md", "小節大綱.md"],
-  characters: ["characters.md", "人物表.md"]
-} as const;
-
 export type ShortStoryFileFamily = keyof typeof SHORT_STORY_FILE_FAMILIES;
 
 /** Oh Story short fiction keeps one book as three files at the book root (DSH: the workspace root). */
 export const SHORT_STORY_FILES: readonly string[] = Object.values(SHORT_STORY_FILE_FAMILIES).flat();
 export const SHORT_STORY_FILE_SET: ReadonlySet<string> = new Set<string>(SHORT_STORY_FILES);
 export const ROOT_FILES: ReadonlySet<string> = SHORT_STORY_FILE_SET;
-
-/** One family per settings subdirectory concept, listing every accepted spelling. */
-export const SETTINGS_SUBDIRECTORY_FAMILIES = {
-  characters: ["characters", "角色"],
-  factions: ["factions", "势力", "勢力"],
-  world: ["world", "世界观", "世界觀"]
-} as const;
-
-/** One family per named book file outside the chapter tree, listing every accepted spelling. */
-export const BOOK_FILE_FAMILIES = {
-  premise: ["premise.md", "题材定位.md", "題材定位.md"],
-  synopsis: ["synopsis.md", "全书梗概.md", "全書梗概.md"],
-  outline: ["outline.md", "大纲.md", "大綱.md"]
-} as const;
 
 /** Files under a settings directory that mark that directory as a book. */
 export const SETTINGS_PREMISE_FILES: readonly string[] = BOOK_FILE_FAMILIES.premise;

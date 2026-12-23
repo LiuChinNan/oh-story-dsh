@@ -218,7 +218,7 @@ node {skill 根}/scripts/migrate-layout.js --project {書目錄} --apply    # �
 - **story-image-prompts**：只寫 `settings/visual-prompts.md`，`IMG-...` 條目對應 `visual-assets.md` 的條目名；封面（含書名筆名）仍歸 `story-cover`，本 skill 只產無字圖提示詞。
 - **story-illustrate**：只寫 `illustrations/`（`IMG-<編號>_v<N>.png` 與同名 `.prompt.txt`），不改提示詞與設定；封面仍歸 `story-cover`。
 - **story（總入口）／story-cover／story-publish／story-long-scan／story-short-scan**：文件提到路徑處照本契約改寫，不新增邏輯。
-- **DSH 外掛**：`packages/dsh-plugin/src/creative-paths.ts` 是外掛側的同一份契約，必須同時認英文與舊名，否則工作台看不到新目錄。
+- **DSH 外掛**：`packages/dsh-plugin/src/creative-paths.ts` 是外掛側的同一份契約，必須同時認英文與舊名，否則工作台看不到新目錄。它的目錄與檔名家族不手寫：由 `scripts/sync-layout-contract.mjs` 從 `shared/scripts/layout.js` 的 `WORKBENCH_CONTRACT` 生成 `packages/dsh-plugin/src/creative-paths.contract.generated.ts`，`pnpm layout:contract:check` 抓漂移。
 
 ## 十一、驗收
 

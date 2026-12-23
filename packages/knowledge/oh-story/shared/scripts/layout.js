@@ -112,6 +112,56 @@ const SHORT_FILES = Object.freeze({
   characters: ['characters.md', '人物表.md'],
 });
 
+// Directories only the DSH workbench reads. They live here so the plugin's
+// creative-paths.ts can be generated from this file instead of hand-kept in two.
+const WORKBENCH_EXTRA_DIRS = Object.freeze({
+  references: ['references', '参考资料'],
+  scans: ['scans', '扫榜'],
+  covers: ['covers', '封面'],
+  illustrations: ['illustrations', '插画', '插圖'],
+});
+
+function specFileNames(kind) {
+  const names = SPEC_FILES[kind].names;
+  return [names.en, names['zh-CN'], names['zh-TW']];
+}
+
+/**
+ * The shape the DSH plugin needs, expressed once here. Index 0 of every family is the
+ * write name; the rest are read-only aliases. `scripts/sync-layout-contract.mjs`
+ * generates `packages/dsh-plugin/src/creative-paths.contract.generated.ts` from it.
+ */
+const WORKBENCH_CONTRACT = Object.freeze({
+  storyDirectoryFamilies: Object.freeze({
+    chapters: BOOK_DIRS.chapters,
+    outline: BOOK_DIRS.outline,
+    settings: BOOK_DIRS.settings,
+    tracking: BOOK_DIRS.tracking,
+    benchmarks: BOOK_DIRS.benchmarks,
+    references: WORKBENCH_EXTRA_DIRS.references,
+    deconstructions: WORKSPACE_DIRS.deconstructions,
+    scans: WORKBENCH_EXTRA_DIRS.scans,
+    covers: WORKBENCH_EXTRA_DIRS.covers,
+    illustrations: WORKBENCH_EXTRA_DIRS.illustrations,
+  }),
+  shortStoryFileFamilies: Object.freeze({
+    manuscript: SHORT_FILES.manuscript,
+    settings: SHORT_FILES.settings,
+    sections: SHORT_FILES.sections,
+    characters: SHORT_FILES.characters,
+  }),
+  settingsSubdirectoryFamilies: Object.freeze({
+    characters: SUB_DIRS['settings.characters'],
+    factions: SUB_DIRS['settings.factions'],
+    world: SUB_DIRS['settings.world'],
+  }),
+  bookFileFamilies: Object.freeze({
+    premise: specFileNames('premise'),
+    synopsis: specFileNames('synopsis'),
+    outline: specFileNames('outline'),
+  }),
+});
+
 function pad(value, width) {
   return String(value).padStart(width, '0');
 }
@@ -480,6 +530,8 @@ module.exports = {
   DECONSTRUCTION_FILES,
   BENCHMARK_DIRS,
   BENCHMARK_FILES,
+  WORKBENCH_EXTRA_DIRS,
+  WORKBENCH_CONTRACT,
   resolveDeconstructionLayout,
   resolveBenchmarkLayout,
   findWorkspace,

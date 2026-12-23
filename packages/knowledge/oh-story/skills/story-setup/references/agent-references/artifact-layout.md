@@ -2,7 +2,7 @@
 
 > 誰讀：任何會建立、讀取、改名書目錄的 skill 與腳本；story-setup 建專案、story-import 匯入、一次性遷移時必讀。
 > 權威性：目錄形狀以本檔為唯一權威。其他 skill 文件的路徑例子一律視為本檔的實例；與本檔衝突時以本檔為準，不得各自另立一套。
-> 可執行版本：`scripts/layout.js`（解析與建立）、`scripts/migrate-layout.js`（一次性改名）。
+> 可執行版本：`scripts/layout.js`（解析與建立）、`scripts/migrate-layout.js`（一次性改名）、`scripts/book_lint.js`（契約檢查，只讀）、`scripts/artifact_migrate.js`（遷移總入口：預設乾跑，`--apply` 才寫，衝突不覆蓋）。
 
 ## 一、三種名字，三條規則
 
@@ -49,19 +49,24 @@
 ├── chapters/                    # 正文層（章節檔名見第一節第 2 條）
 ├── benchmarks/{書名}/           # 對標層：從 deconstructions/ 複製來的章節、角色、劇情、設定、文風
 ├── tracking/                    # 追蹤層（寫作期才建）
-│   ├── _tracking-state.json     # checkpoint：位置、state_revision 與帳簿
-│   ├── facts/{id}.json          # 事實目錄（tracking-fact）
-│   ├── knowledge/{id}.json      # 認知邊（tracking-knowledge）
+│   ├── _tracking-state.json     # checkpoint：位置、state_revision 與帳簿；活狀態在下列條目檔
+│   ├── facts/{id}.json          # 事實目錄（tracking-fact：真相與讀者揭露）
+│   ├── knowledge/{id}.json      # 認知邊（tracking-knowledge：誰相信哪個事實）
+│   ├── foreshadow/{id}.json     # 伏筆條目檔（tracking-promise，活狀態）
 │   ├── records/ch-{NNN}.md      # 逐章記錄
-│   ├── characters/{名}.json     # 角色條目檔（tracking-character）
-│   └── timeline/{id}.json       # 時間線條目檔（tracking-event）
+│   ├── characters/{名}.json     # 角色條目檔（tracking-character，活狀態）
+│   ├── personal/{x-tag}.json     # 角色個人狀態（story-sim，見 story-sim.md）
+│   └── timeline/{id}.json       # 時間線條目檔（tracking-event，活狀態）
 └── .story/                      # 書級狀態
     ├── config.json              # 本書設定（覆蓋工作區預設）
     ├── outline-notes/{段}.md    # 排綱筆記
     ├── author-memory/           # 書級記憶（BP 編號）
     ├── story-sim/               # 本書的 story-sim catalog 覆蓋層（traits、skills、adult terms 等）
+    ├── candidates/              # 候選稿（candidate.js；AI 只寫 Suggested，定稿備份在 work/candidate-backup/）
     └── work/                    # 臨時：ch-{NNN}/、revision-backup/、deslop-backup/、outline/、import-log.md、import-source.md
 ```
+
+追蹤層的分工：`_tracking-state.json` 是 checkpoint，只存位置（`last_committed_chapter`、`imported_through_chapter`）、修訂（`state_revision`）與帳簿；角色、伏筆與時間線的活狀態在 `characters/`、`foreshadow/`、`timeline/` 底下的條目 JSON（帶 `origin: "tracking-commit"` 的才是提交器寫出的那份）。讀取端一律經 `scripts/tracking_commit.js` 的 `loadState()`：它讀 checkpoint，再疊上可信條目檔，條目檔優先、主帳只在對應條目檔缺失時當 fallback。`.md` 一律是可重讀的視圖，不是權威來源。
 
 短篇（單檔書）沒有分層目錄，三份文件平放在書名資料夾根：
 
@@ -143,7 +148,7 @@
 ## 七、解析與寫入規則
 
 1. **讀取**：canonical（英文）→ zh-TW 舊名 → zh-CN 舊名，取第一個存在的。三個都不存在時回傳 canonical 路徑，交給呼叫端決定要不要建。
-2. **寫入**：只寫 canonical；設定了 `spec_file_names` 就只寫該語言的檔名。**永不新建舊名**，避免同一本書長出兩套。
+2. **寫入**：只寫 canonical 目錄（`settings/`、`outline/`、`tracking/`）與 canonical 檔名；設定了 `spec_file_names` 就只寫該語言的檔名。**永不新建舊名**，避免同一本書長出兩套；既有舊目錄的書先跑遷移再寫新檔。
 3. **同時存在**：新舊並存時新名優先，且視為待遷移衝突；遷移工具只報告，不擅自刪任何一邊。
 4. **不得猜**：解析不到就回報缺哪一個路徑，不用「差不多」的名字硬湊。
 
@@ -156,18 +161,44 @@ node {skill 根}/scripts/migrate-layout.js --project {書目錄} --apply    # �
 
 - 只做改名，不改檔案內容；正文一字不動。
 - 目標已存在、或新舊並存時，該項跳過並列入 conflicts，退出碼 1。
+- 大綱 Markdown 轉 JSON：`node {skill 根}/scripts/outline_migrate.js migrate --book {書目錄} [--apply] [--force]`；`.md` 不改不刪。
+未對應的內容：大綱收進 `sections.notes`；追蹤視圖只在該 kind 的 schema 有 `notes` 時收進去，否則整個檔案被拒絕且不寫出 JSON。
+- 追蹤視圖轉 JSON：`node {skill 根}/scripts/tracking_migrate.js migrate --book {書目錄} [--apply] [--force]`；`.md` 不改不刪，`_tracking-state.json` 主帳不動。
+- 遷移覆蓋審計：`node {skill 根}/scripts/migration_audit.js --book {書目錄} [--json]`；列出沒有 JSON 兄弟的 Markdown（設定、大綱、追蹤），有缺就退出 1。
 - **symlink 層跳過並警告**：`設定/`、`大綱/` 這類指到 `wiki-root/raw/` 的連結，改名等於把實體檔搬出 raw 樹；工具只回報，不動它。要搬就搬實體目標，再把連結指過去。
 - 遷移後要人工處理的引用：工作區 `AGENTS.md`、wiki 頁、書內互相引用的 Markdown 連結、以及任何寫死的絕對路徑。工具會把含舊名的檔案列成 warnings，不自動改。
 - 回滾：改名是逐項可逆的；先抄一份目錄清單（工具輸出的 plan 即清單）再 `--apply`。
+
+## 八點五、拆文產物樹（deconstructions/{書}/）
+
+拆文是分析產物，不是書稿，但形狀照同一套規則：資料夾英文、舊名可讀、寫入只寫英文。短篇拆文用同一棵樹的根層。
+
+| 結構名 | 寫入（唯一） | 讀取相容（舊名） |
+|---|---|---|
+| 原文 | source/ | 原文/ |
+| 逐章拆解 | chapters/ | 章節/、章节/ |
+| 劇情 | plot/ | 劇情/、剧情/ |
+| 角色 | characters/ | 角色/ |
+| 設定 | settings/ | 設定/、设定/ |
+| 人物關係圖 | relations/ | 人物關係圖/、人物关系图/ |
+| 報告 | report.md | 拆文報告.md、拆文报告.md |
+| 概要 | summary.md | 概要.md |
+| 快速預覽 | preview.md | 快速預覽.md、快速预览.md |
+| 情節節點（短篇） | plot-points.md | 情節節點.md、情节节点.md |
+| 寫作手法（短篇） | craft.md | 寫作手法.md、写作手法.md |
+
+書內 `benchmarks/{書}/` 是拆文產物的複本，同樣用 `chapters/`、`plot/`、`characters/`、`settings/`、`style.md`、`report.md`。解析在 `layout.js` 的 `resolveDeconstructionLayout()` 與 `resolveBenchmarkLayout()`，測試在 `scripts/tests/deconstruction-layout.test.mjs`。
 
 ## 九、腳本接線現況
 
 以下腳本已改走 `layout.js`，不再自帶中文目錄常量；`story-review` 與 `story-import` 的共用副本已與 `story-long-write` 對齊（同時帶上繁簡欄位別名）。
 
 - story-long-write：`tracking_commit.js`、`wordcount_core.js`、`storyctl.js`（經前兩者）、`build_writer_prompt.js`、`build_architect_brief.js`、`check-outline-copy.js`、`check-outline-contract.js`、`author_memory_commit.js`。
-- story-review／story-import：`tracking_commit.js`、`wordcount_core.js`、`check-outline-contract.js`（import）、`build_outline_brief.js`（import）。
+- story-review：`tracking_commit.js`、`wordcount_core.js`。
+- story-import：`tracking_commit.js`、`wordcount_core.js`、`check-outline-contract.js`、`build_outline_brief.js`。
 - story-short-write：`check-phase2-contract.js`、`check-delivery-contract.js`、`check-outline-copy.js`、`slice-genre-pack.js`、`author_memory_commit.js`。
 - 四個 `check-ai-patterns.js` 副本：短篇判定改認 `manuscript.md`、`settings.md`、`sections.md` 與舊名並存。
+- `check-ai-patterns.js`、`check-degeneration.js`、`normalize-punctuation.js`、`style-whitelist.js`、`aggregate-rank.js`、`cdp-utils.js`、`outline_view.js`、`check-outline-contract.js`、`check-outline-copy.js` 的正本在 `shared/scripts/`，由 `shared/manifest.json` 散發到各 consumer；skill 内的副本是生成物，不進版控。
 - 每個 `scripts/` 目錄加 `package.json`（`"type": "commonjs"`），讓腳本在 repo 內可直接執行；部署後的專案本就不帶 `type: module`，行為不變。
 
 文档层：56 份 md 的路徑字面已改英文樹，story-setup 的 agent-references 鏡像與 deslop 共享副本同步並核過哈希。
@@ -179,11 +210,15 @@ node {skill 根}/scripts/migrate-layout.js --project {書目錄} --apply    # �
 ## 十、各 skill 的影響面
 
 - **story-long-write**：目錄樹的主人。flow-*、tracking-protocol、agent-calls、benchmark-recall 全部改走本契約；scripts 內的路徑一律經 `layout.js`。
+- **story-director**：只寫 `outline/storyboard-{NNN}.json`；細綱由主會話按 `flow-storyboard.md` 的映射表投影，角色不代寫細綱。
 - **story-setup**：建專案與部署時寫入 `.story/config.json`；`references/agent-references/` 是 story-long-write 的鏡像，改源檔後同步。
 - **story-import**：匯入時一次建好英文樹；拆文來源改讀 `deconstructions/`。
 - **story-review／story-deslop／story-long-analyze／story-short-write／story-short-analyze**：只讀寫自己碰到的層，同樣經解析器；不得自帶一套中文常量。
+- **story-assets**：只寫 `settings/visual-assets.md`，條目與 `CH{三位章號}-S{場次}` 對齊；不寫下游提示詞檔。
+- **story-image-prompts**：只寫 `settings/visual-prompts.md`，`IMG-...` 條目對應 `visual-assets.md` 的條目名；封面（含書名筆名）仍歸 `story-cover`，本 skill 只產無字圖提示詞。
+- **story-illustrate**：只寫 `illustrations/`（`IMG-<編號>_v<N>.png` 與同名 `.prompt.txt`），不改提示詞與設定；封面仍歸 `story-cover`。
 - **story（總入口）／story-cover／story-publish／story-long-scan／story-short-scan**：文件提到路徑處照本契約改寫，不新增邏輯。
-- **DSH 外掛**：`packages/dsh-plugin/src/creative-paths.ts` 是外掛側的同一份契約，必須同時認英文與舊名，否則工作台看不到新目錄。
+- **DSH 外掛**：`packages/dsh-plugin/src/creative-paths.ts` 是外掛側的同一份契約，必須同時認英文與舊名，否則工作台看不到新目錄。它的目錄與檔名家族不手寫：由 `scripts/sync-layout-contract.mjs` 從 `shared/scripts/layout.js` 的 `WORKBENCH_CONTRACT` 生成 `packages/dsh-plugin/src/creative-paths.contract.generated.ts`，`pnpm layout:contract:check` 抓漂移。
 
 ## 十一、驗收
 
