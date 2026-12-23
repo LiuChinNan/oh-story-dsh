@@ -18,7 +18,9 @@
         "from": "character:d14a0345d6a41c15",
         "to": "character:4a230e02c58f020c",
         "kind": "debt",
-        "attitude": 35,
+        "politics": {
+          "attitude": 35
+        },
         "since_chapter": 0,
         "note": "他欠学生会一次手：會長讓他補過活動紀錄，那份值班登記後來成了推薦書的依據。"
       },
@@ -27,7 +29,9 @@
         "from": "character:d14a0345d6a41c15",
         "to": "character:111526bb4fc393fa",
         "kind": "alliance",
-        "attitude": 40,
+        "politics": {
+          "attitude": 40
+        },
         "since_chapter": 9,
         "note": "第 9 章推薦書的保證欄起效：他簽名，她沒問推薦人是誰；跨三章到第 13 章兩個簽名。"
       },
@@ -36,7 +40,9 @@
         "from": "character:61c21acd7dd22d3d",
         "to": "character:d14a0345d6a41c15",
         "kind": "mentor",
-        "attitude": 10,
+        "politics": {
+          "attitude": 10
+        },
         "since_chapter": 0,
         "note": "班導監選：只在他自願當保證人時才說第二句。"
       },
@@ -45,7 +51,9 @@
         "from": "faction:ea4a85da1a6f122e",
         "to": "character:111526bb4fc393fa",
         "kind": "alliance",
-        "attitude": 60,
+        "politics": {
+          "attitude": 60
+        },
         "since_chapter": 0,
         "note": "與 settings/factions/broadcast-club.json 的 stance（ally toward 霧崎千夏）同一個立場：她的值班記錄是社務記録。"
       },
@@ -54,7 +62,9 @@
         "from": "character:25a02572d2f8f224",
         "to": "character:d14a0345d6a41c15",
         "kind": "rivalry",
-        "attitude": -15,
+        "politics": {
+          "attitude": -15
+        },
         "since_chapter": 0,
         "note": "她要的是議席的秩序，他擋在秩序前面還不知道自己擋了什麼——保證欄上卻有他的手跡。"
       },
@@ -63,7 +73,9 @@
         "from": "character:25a02572d2f8f224",
         "to": "faction:528b547c87d30c77",
         "kind": "family",
-        "attitude": 80,
+        "politics": {
+          "attitude": 80
+        },
         "since_chapter": 0,
         "note": "江戸氏以成立人的姓命名；她是族中唯一還在校的議席候選人，族規管到她的髮色。"
       }

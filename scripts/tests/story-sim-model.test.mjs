@@ -185,6 +185,7 @@ describe("story-sim universal schema", () => {
       "Intimacy.Consent",
       "Intimacy.Layers",
       "Intimacy.Plan",
+      "Intimacy.PlanCore",
       "Intimacy.Profile",
       "Intimacy.Record",
     ]);

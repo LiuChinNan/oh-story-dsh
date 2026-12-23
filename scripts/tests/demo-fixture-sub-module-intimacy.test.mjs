@@ -134,7 +134,7 @@ describe("intimacy fixture: one book-level gate, a plan layer, a separate record
       assert.deepEqual(validateIntimacy("Intimacy.Plan", scene.intimate_plan), [], `第${scene.chapter}章的計畫`);
       assert.ok(scene.chapter === 12 || scene.chapter === 13, "計畫只落在保留範圍内的兩拍");
     }
-    const planFields = new Set(Object.keys(intimacy.$defs["Intimacy.Plan"].properties));
+    const planFields = new Set(Object.keys(intimacy.$defs["Intimacy.PlanCore"].properties));
     const recordFields = new Set(Object.keys(intimacy.$defs["Intimacy.Record"].properties));
     assert.deepEqual([...planFields].filter((f) => recordFields.has(f)), [], "計畫層與記錄層的欄位不重疊");
     for (const field of ["consent", "warnings", "orgasm", "aftercare", "narrative_function", "direction"]) {
