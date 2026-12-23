@@ -351,7 +351,7 @@ async function listFiles(realm: WorkspaceRealm, signal?: AbortSignal): Promise<{
     if (info?.type === "directory") await walk(directory, target, 1);
   }
 
-  // Discover multi-book novel subdirectories (2nd-level `{书名}/正文/` etc., plus `.active-book` up to depth 4).
+  // Discover multi-book novel subdirectories ({book}/{story directory}/ etc., plus .active-book up to MAX_BOOK_PREFIX_DEPTH).
   const bookRoots = new Set<string>();
   const activeBookRaw = await workspaceText(realm, ".active-book", 4_096, signal).catch(() => undefined);
   const activeBookLine = activeBookRaw?.split(/\r?\n/u).map((line) => line.trim()).find((line) => line !== "");
