@@ -14,6 +14,7 @@ Status: proposed
 - 第一階段（進行中）：大綱寫入。`outline/sequence-NNN.json` 已是 proposal target（`apply: 'external'`）；`project_layers.js`、`project-storyboard.js` 的 `--write` 必須先有已接受的提案才落盤；`chapter-cuts.json` 新增 target。
 - 第二階段：story-bible 的設定寫入（`bible-index.js`、`bible-sections.js --apply`、`build-world.js`）。先判定那些檔案是權威還是派生，是派生就改成重生，不進帳本。已判定為派生／遷移工具，不需要提案。同階段的第一個真正設定寫入者是 story-long-write 的 `reverse-settings.js`：drafts 要成為 Review 候選，apply 只投影已接受與未決候選（reject 是否決），手改 drafts 不能繞過。
 - 第三階段：story-import 的大綱摘要與章節匯入。製作人 2026-12-23 裁定：粒度以章為單位，每章一筆交易、可逐章審。正文每章一筆提案（`chapter:{N}`），作者逐章接受或 `accept --all`。tracking 的 baseline 仍是截至第 N 章的一筆（反推得到的是合併後狀態，沒有每章快照），逐章的 tracking 交易從 baseline 之後的續寫開始。
+- 並行車道（2026-12-24）：`tracking/personal/` 歸 tracking 所有（方案 A）。story-sim 不再直接寫個人狀態；tracking_commit 提供 personal propose／apply，條目檔進 manifest，story-sim 的 CK3 語意驗證留在 propose 端。把 personal 併進章節交易是之後的階段。
 - 第四階段（B）：機械寫入（四個 `normalize-punctuation.js`、migration、scrapers）。只有在稽核要求「每個 canonical 寫入都有記錄」時，才替它們留下自動接受的提案或 journal；否則保持直接寫，但必須可逆並有 diff。
 
 ## Alternatives considered
