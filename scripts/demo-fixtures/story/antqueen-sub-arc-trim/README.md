@@ -44,9 +44,11 @@
 
 ## 二、由 repo 工具產出（derived）
 
-- `tracking/context.md`、`tracking/foreshadow.md`、`tracking/timeline/author-truth.md`、
-  `tracking/timeline/reader-known.md`、`tracking/characters/*.md`：`tracking_commit.js
-  sync-views --apply` 重繪；零漂移由 `check --strict` 驗證。
+- `tracking/characters/`、`tracking/foreshadow/`、`tracking/timeline/` 下的條目 JSON：
+  `tracking_commit.js sync-views --apply` 重繪；零漂移由 `check --strict` 驗證。
+  舊的 `.md` 視圖（`context.md`、`foreshadow.md`、`timeline/author-truth.md`、
+  `timeline/reader-known.md`、`characters/*.md`）已退役，提交器遇到就刪，本具不含這些檔案；
+  人要讀狀態跑 `tracking_query.js context`。
 - `settings/world/chronicle/YEAR_MON_DATE.json`：`settings-compile.js compile` 產出。
 - `tracking/foreshadow/3b1d8d1eaf5cbfc7.json`（F018）的 `status` 欄：寫入時是
   `advanced`＋`ledger_status:"已埋"`，`sync-views` 按「讀取端優先採信 ledger_status」

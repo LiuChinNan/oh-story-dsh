@@ -1,7 +1,8 @@
 # antqueen-sub-knowledge-demo：knowledge report 讀的小型完整書
 
 來源書：本 repo 的遷移副本 `scripts/demo-fixtures/story/蟻后的前夜/`。本子特性證明
-`knowledge_report.js` 與 proposal 位址層只讀條目檔與主帳，不讀派生的 `.md` 視圖。
+`knowledge_report.js` 與 proposal 位址層只讀條目檔與主帳，不讀 `tracking/` 下任何
+`.md`（`.md` 派生視圖已退役，書裡只剩逐章記錄）。
 舊版「只有 tracking/ 整層」的切片已依製作人指示替換為一本完整的小型書；它同時要能
 獨立通過 repo 的四項檢查器。
 
@@ -13,7 +14,8 @@
 
 ## 二、由 repo 工具產出（derived）
 
-派生 `.md` 視圖全部由 `tracking_commit.js sync-views --apply` 重繪；
+條目 JSON（`tracking/characters/`、`foreshadow/`、`timeline/`）全部由
+`tracking_commit.js sync-views --apply` 重繪；
 `settings/world/chronicle/YEAR_MON_DATE.json` 由 `settings-compile.js compile`；
 新增條目 id 由 `mintXTag` 配發；F018 的 `status` 由 `sync-views` 依 ledger_status 正規化。
 
@@ -56,4 +58,4 @@ node --test scripts/tests/demo-fixture-sub-knowledge-demo.test.mjs
 
 實測：報告輸出「事实 19 筆」「讀者已知 1 筆，未知 18 筆」，四筆自由文字 belief
 （`111526bb4fc393fa`、`4a230e02c58f020c`、`61c21acd7dd22d3d`、`d14a0345d6a41c15`）；
-測試 4 pass 0 fail（含反例：在暫存副本刪掉全部 `.md` 視圖，報告輸出必須逐字不變）。
+測試 4 pass 0 fail（含反例：在暫存副本刪掉 `tracking/` 下全部 `.md`（逐章記錄），報告輸出必須逐字不變）。

@@ -27,7 +27,8 @@ warning 或年齡檢查）；所有被描寫的動作者都是成年虛構角色
 
 ## 二、由 repo 工具產出（derived）
 
-- 派生 `.md` 視圖：`sync-views --apply`；`settings/world/chronicle/YEAR_MON_DATE.json`：
+- 條目 JSON（`tracking/characters/`、`foreshadow/`、`timeline/`）：`sync-views --apply`；
+  `settings/world/chronicle/YEAR_MON_DATE.json`：
   `settings-compile.js compile`；新增條目 id：`mintXTag`；F018 的 `status` 由
   `sync-views` 依 ledger_status 正規化。
 - 設定卡的 id 沿用來源書設定層（同一批角色 x-tag），沒有另鑄 id。

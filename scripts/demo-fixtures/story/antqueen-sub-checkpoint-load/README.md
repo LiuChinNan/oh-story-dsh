@@ -1,7 +1,7 @@
 # antqueen-sub-checkpoint-load：載入契約測試用的小型完整書
 
 來源書：本 repo 的遷移副本 `scripts/demo-fixtures/story/蟻后的前夜/`。本 fixture 的
-子特性是 **checkpoint 的載入、嚴格檢查與零漂移**：底账、條目檔、派生視圖是同一個
+子特性是 **checkpoint 的載入、嚴格檢查與零漂移**：底账、條目檔是同一個
 完整性單位。它同時是一具完整的小型書（正文五章、大綱、設定、Review 帳本俱全），
 能獨立通過四項檢查器；舊版「只有追蹤層」的切片已依製作人指示替換。
 
@@ -25,8 +25,10 @@
 
 ## 二、由 repo 工具產出（derived）
 
-- 全部 `.md` 派生視圖（`context.md`、`foreshadow.md`、`timeline/author-truth.md`、
-  `timeline/reader-known.md`、角色 `.md`）：`tracking_commit.js sync-views --apply` 重繪。
+- `tracking/` 的條目檔（`characters/`、`foreshadow/`、`timeline/` 下的 JSON）：
+  `tracking_commit.js sync-views --apply` 重繪。舊的 `.md` 視圖（`context.md`、
+  `foreshadow.md`、`timeline/author-truth.md`、`timeline/reader-known.md`、角色 `.md`）
+  已退役，提交器遇到就刪；本具不含這些檔案，人要讀狀態跑 `tracking_query.js context`。
 - `settings/world/chronicle/YEAR_MON_DATE.json`：`settings-compile.js compile`。
 - 新增條目的 id：`mintXTag` 配發。F018 的 `status` 由 `sync-views` 依 ledger_status
   正規化為 `planted`。

@@ -5,7 +5,9 @@
 ## 保留
 
 - `chapters/`：原稿第 1 到 13 章。
-- `tracking/`：對應第 13 章的 checkpoint、manifest、角色／伏筆／時間線條目檔、逐章記錄與視圖。
+- `tracking/`：對應第 13 章的 checkpoint、manifest、角色／伏筆／時間線條目檔、逐章記錄。
+  舊的 `.md` 派生視圖（`context.md`、`foreshadow.md`、時間線兩份）已退役，本書不含，
+  要讀狀態跑 `tracking_query.js context`。
 - `outline/`：第 1 到 13 章的 `sequence-001.json`（13 個 root beat、逐章 timeline）與 `chapter-cuts.json`（13 個切點，一章一列）。它展示新容器，但不改正文，所以字數帳的 md5 仍對得上。
 - 內容維持來源的 R-18 日式成人小說；依 repo 規則，書中動作者都是成年虛構角色。
 

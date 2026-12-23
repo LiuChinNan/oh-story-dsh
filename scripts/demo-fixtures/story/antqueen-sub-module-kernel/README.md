@@ -28,7 +28,8 @@ x-tag 身分、slug、邏輯參照 `<kind>:<id>`、故事日期與章節刻度�
 - 設定卡與帳本條目的 id：沿用工具配發規則核對（角色以 `identity.name` 為種子、
   派系與世界觀以檔名 slug 為種子、事件與伏筆以 `timeline.id`／`promises.id` 加
   slug 為種子），測試逐條重算並要求相等。
-- 其餘派生層同底册：`sync-views --apply` 的 `.md` 視圖、`settings-compile.js compile`
+- 其餘派生層同底册：`sync-views --apply` 的條目 JSON（`tracking/characters/`、
+  `foreshadow/`、`timeline/`）、`settings-compile.js compile`
   的 chronicle。
 
 ## 三、為熵新增（added）

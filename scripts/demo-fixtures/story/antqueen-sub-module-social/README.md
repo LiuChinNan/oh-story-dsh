@@ -25,7 +25,8 @@ F019 埋：推薦書是誰寫的）；第 10 章桌下摸乳與吃乳以一句�
 （門檻，parent_id 掛母）。
 
 - 工具衍生：`.story/reviews/**`、`settings/world/chronicle/**`、`settings/_index.json`
-  （`bible.js index --apply` 產生）、派生 `.md` 視圖，全部由 `bible.js`、`review.js`、
+  （`bible.js index --apply` 產生）、`tracking/` 的條目 JSON（`characters/`、`foreshadow/`、
+  `timeline/`），全部由 `bible.js`、`review.js`、
   `settings-compile.js`、`tracking_commit.js sync-views` 產生；三份 `tracking/personal` 的
   `profile_revision` 摘要是 `story-long-write/scripts/person-state.js` 的 `profileRevision`
   對最終角色卡算出的值。

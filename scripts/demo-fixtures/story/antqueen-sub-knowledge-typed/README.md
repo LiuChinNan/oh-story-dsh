@@ -21,7 +21,8 @@ typed 層與这条線同構：三條知識來路（目擊→傳話→文件）�
 
 ## 二、由 repo 工具產出（derived）
 
-- 底账的派生 `.md` 視圖與 `settings/world/chronicle/YEAR_MON_DATE.json`：
+- 底账的條目 JSON（`tracking/characters/`、`foreshadow/`、`timeline/`）與
+  `settings/world/chronicle/YEAR_MON_DATE.json`：
   `sync-views --apply` 與 `settings-compile.js compile`。
 - 全部 id：`mintXTag`（含新增角色、派系、世界觀、事件、伏筆）。
 - typed 層本身由一份一次性衍生腳本生成（規則見下表；腳本不在 repo，規則可重現）：
@@ -86,7 +87,7 @@ node --test scripts/tests/demo-fixture-sub-knowledge-typed.test.mjs
 第 13 章報告預期：`事實 19 筆`、`讀者已知 1 筆，未知 18 筆`、37 條 belief，
 無 `衝突`、無 `未歸戶`；第 1 章的 belief 只剩 `learned_at.chapter ≤ 1` 的邊。
 `knowledge_migrate` 乾跑 0 筆。`check --strict` 零警告：facts/ 與 knowledge/ 兩目錄
-不進 manifest、不影響視圖。測試 6 pass 0 fail，三種破壞只在 `mkdtemp` 暫存副本注入：
+不進 manifest、不影響條目檔的零漂移檢查。測試 6 pass 0 fail，三種破壞只在 `mkdtemp` 暫存副本注入：
 
 - `facts/E021.json` 的 `reader.reveal_state` 改 `revealed` →
   `衝突 reader_reveal_mismatch timeline.E021 vs facts.E021`。
