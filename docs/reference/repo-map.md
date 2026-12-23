@@ -8,7 +8,7 @@
 
 - Database schema → 書內 JSON artifact schema 與 `core.schema.json` 的 `$defs`。
 - API design → skill 的 input/output JSON 封套與 CLI script 參數（如 `story-sim.js snapshot`）。
-- Caching → 可重建的 projection：`Character.State`、`Timeline`、`context.md`、知識報告。
+- Caching → 可重建的 projection：`Character.State`、`Timeline`、`tracking/` 的條目 JSON、知識報告。追蹤狀態沒有 Markdown 視圖：人要讀就跑 `tracking_query.js context`。
 - Scaling bottleneck → 不是 QPS，而是 context window 與每章要讀多少檔案。
 
 我不會為了套模板而憑空生出資料庫或 Web API；那會是另一套系統。
@@ -27,7 +27,7 @@
 資料流:
 
 - **寫作**：作者需求 → skill → 大綱／細綱正本與切點表 → 正文 Markdown → 去 AI 味 → 落盤。
-- **追蹤**：章節事件 → `Character.Delta` 或 `Settings.LogEntry` → `tracking_commit.js` 原子寫入 → `_tracking-state.json` 主帳 → `context.md` 等固定視圖。
+- **追蹤**：章節事件 → `Character.Delta` 或 `Settings.LogEntry` → `tracking_commit.js` 原子寫入 → `_tracking-state.json`（checkpoint：位置、修訂、帳簿與 `context` 段）與 `characters/`、`foreshadow/`、`timeline/`、`factions/`、`world/` 底下的條目 JSON → 人要讀時跑 `tracking_query.js context`。舊的 `context.md`、`foreshadow.md`、`timeline/author-truth.md`、`timeline/reader-known.md` 等 Markdown 視圖已退役，提交器遇到就刪除。
 - **模擬**：`catalog`（trait/skill/event/scale）＋ 角色 State → `story-sim` 解 effects → 更新 State 或排程。
 - **設定**：章節內容 → `ReverseSettings.Draft` → 候選稿（`candidate` 文件，契約 `oh-story/candidate/v1`）→ accept/reject → 正式 settings 與 `accepted_pool`；被否決的候選保留原文與理由，下次生成前注入。
 - **投影**：`Timeline` 由 settings log 聚合；`Character.State` 由 Profile 加 Delta 重播；`Snapshot-Vol%d-*` 是某個 subject 在卷邊界的 State。
