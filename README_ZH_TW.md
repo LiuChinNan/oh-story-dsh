@@ -128,7 +128,7 @@ npx -y @deepseek-ai/dsh@0.2.2-rc.5 --profile story --port 3081  # 創作工作�
 
 ### 劇情追蹤與細綱攔截
 
-動筆寫第 21 章前，[`tracking/context.md`](scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网/tracking/context.md) 記錄了目前劇情位置、未回收伏筆與連貫性風險（以下引文為譯文，原檔為簡體）：
+動筆寫第 21 章前，[`tracking/context.json`](scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网/tracking/context.json)（工具會渲染成 `context.md`）記錄了目前劇情位置、未回收伏筆與連貫性風險（以下引文為譯文，原檔為簡體）：
 
 ```markdown
 ## 當前位置

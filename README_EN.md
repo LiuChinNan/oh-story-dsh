@@ -128,7 +128,7 @@ Excerpts below come from the sample workspace in this repository (synced from th
 
 ### Continuity tracking and outline gate
 
-Before chapter 21 is drafted, [`tracking/context.md`](scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网/tracking/context.md) records the current story position, active foreshadowing threads, and continuity risks (translated):
+Before chapter 21 is drafted, [`tracking/context.json`](scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网/tracking/context.json) (rendered as `context.md` by the tools) records the current story position, active foreshadowing threads, and continuity risks (translated):
 
 ```markdown
 ## Current position

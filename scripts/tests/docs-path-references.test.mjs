@@ -53,8 +53,11 @@ function citedPaths(text) {
     found.add(token.replace(/^\.\//u, ""));
   }
   for (const match of text.matchAll(/\]\((?!https?:\/\/|#)([^)\s]+)\)/gu)) {
-    const token = match[1].replace(/^\.\//u, "");
-    if (/^[A-Za-z0-9_\-./]+$/.test(token)) found.add(token);
+    const token = match[1].replace(/^\.\//u, "").replace(/#.*$/u, "");
+    // Any relative link target counts, not only ASCII ones: a fixture directory
+    // named in Chinese is still a path a reader clicks, and skipping it let a
+    // dead README link survive (tracking/context.md under a Chinese book name).
+    if (token !== "" && !token.startsWith("/") && !/^[a-z]+:/iu.test(token)) found.add(token);
   }
   return [...found];
 }
