@@ -26,6 +26,7 @@ const core = require(resolve("packages/knowledge/oh-story/skills/story-long-writ
 const trackingTransaction = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking-transaction.js"));
 const { mintXTag } = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/x-tag.js"));
 const REVIEW_JS = resolve("packages/knowledge/oh-story/skills/story-proposal/scripts/review.js");
+const TRACKING_COMMIT_JS = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js");
 
 const CHARACTER_ID = mintXTag("characters.id", "lin-qinghe");
 
@@ -185,6 +186,22 @@ describe("storyctl chapter propose and apply", () => {
     writeFileSync(join(book, "chapters", "第001章_開場.md"), `${BODY}\n多寫一句。\n`, "utf8");
     assert.throws(() => storyctl.chapterApply(book, 1), /wordcount record is stale/u);
     assert.equal(trackingCommit.loadState(book).last_committed_chapter, 0);
+  }));
+
+  it("tracking_commit apply accepts the chapter proposal record and enforces its revision", () => withBook((book) => {
+    initBook(book);
+    storyctl.chapterPropose(book, 1, writeTransaction(book));
+    const record = readJson(fragmentsFileOf(book));
+    const tampered = join(book, "stale-fragments.json");
+    writeFileSync(tampered, `${JSON.stringify({ ...record, state_revision: record.state_revision + 1 }, null, 2)}\n`, "utf8");
+    const stale = spawnSync(process.execPath, [TRACKING_COMMIT_JS, "apply", "--project", book, "--input", tampered], { encoding: "utf8" });
+    assert.notEqual(stale.status, 0);
+    assert.match(stale.stdout + stale.stderr, /state_revision 已改變/u);
+    assert.equal(trackingCommit.loadState(book).last_committed_chapter, 0);
+
+    const ok = spawnSync(process.execPath, [TRACKING_COMMIT_JS, "apply", "--project", book, "--input", fragmentsFileOf(book)], { encoding: "utf8" });
+    assert.equal(ok.status, 0, ok.stderr + ok.stdout);
+    assert.equal(trackingCommit.loadState(book).last_committed_chapter, 1);
   }));
 
   it("the revision guard is checked inside the apply lock, not only before it", () => withBook((book) => {

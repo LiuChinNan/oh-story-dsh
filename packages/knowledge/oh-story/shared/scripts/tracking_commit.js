@@ -384,7 +384,7 @@ function main(argv = process.argv.slice(2)) {
         '  init   --project DIR --input FILE | --init-example\n' +
         '  init-draft [--project DIR] [--out FILE]\n' +
         '  propose --project DIR --input FILE [--transaction-id ID] [--allow-gap] [--json]\n' +
-        '  apply  --project DIR --input FRAGMENTS.json\n' +
+        '  apply  --project DIR --input FRAGMENTS.json|CHAPTER_PROPOSAL.json\n' +
         '  draft  --project DIR --chapter N [--out FILE] [--force] [--allow-gap]\n' +
         '  check  --project DIR [--strict]\n' +
         '  sync-views --project DIR [--apply]\n' +
@@ -537,10 +537,23 @@ function main(argv = process.argv.slice(2)) {
     } else if (args.command === 'apply') {
       // The fragments must be backed by accepted decisions; joining them rebuilds
       // the transaction and the prepared path skips a second normalization.
-      const fragments = readJson(args.input);
+      // A chapter proposal record (the object storyctl writes) carries the
+      // state_revision it was built on, so applying it checks that revision
+      // inside the write lock; a bare fragment array has no such guard.
+      const input = readJson(args.input);
+      const fragments = Array.isArray(input)
+        ? input
+        : input !== null && typeof input === 'object' && Array.isArray(input.fragments)
+          ? input.fragments
+          : null;
+      requireCondition(fragments !== null, 'apply 的輸入必須是片段陣列，或帶 fragments 與 state_revision 的章節提案記錄');
+      const expectedStateRevision = Array.isArray(input) || !Number.isInteger(input.state_revision)
+        ? null
+        : input.state_revision;
       requireProjectableFragments(project, fragments);
       result = applyTransaction(project, joinFragments(fragments), {
         prepared: true,
+        expectedStateRevision,
         warningsOut: warnings,
       });
     } else {
