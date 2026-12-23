@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "kind": "chapter-cuts",
+  "revision": 0,
+  "cuts": [
+    {
+      "cut_slug": "cut-001",
+      "chapter": 1,
+      "beat_ids": [
+        "beat-01"
+      ],
+      "display_name": "十八歲的流星",
+      "prose_path": "chapters/第001章_十八歲的流星.md",
+      "status": "approved"
+    },
+    {
+      "cut_slug": "cut-002",
+      "chapter": 2,
+      "beat_ids": [
+        "beat-02"
+      ],
+      "display_name": "便利商店的蠟燭",
+      "prose_path": "chapters/第002章_便利商店的蠟燭.md",
+      "status": "approved"
+    },
+    {
+      "cut_slug": "cut-003",
+      "chapter": 3,
+      "beat_ids": [
+        "beat-03"
+      ],
+      "display_name": "體育課",
+      "prose_path": "chapters/第003章_體育課.md",
+      "status": "approved"
+    },
+    {
+      "cut_slug": "cut-004",
+      "chapter": 4,
+      "beat_ids": [
+        "beat-04"
+      ],
+      "display_name": "書店",
+      "prose_path": "chapters/第004章_書店.md",
+      "status": "approved"
+    },
+    {
+      "cut_slug": "cut-005",
+      "chapter": 5,
+      "beat_ids": [
+        "beat-05"
+      ],
+      "display_name": "儲藏室",
+      "prose_path": "chapters/第005章_儲藏室.md",
+      "status": "approved"
+    },
+    {
+      "cut_slug": "cut-006",
+      "chapter": 6,
+      "beat_ids": [
+        "beat-06"
+      ],
+      "display_name": "放學的東京",
+      "prose_path": "chapters/第006章_放學的東京.md",
+      "status": "approved"
+    },
+    {
+      "cut_slug": "cut-007",
+      "chapter": 7,
+      "beat_ids": [
+        "beat-07"
+      ],
+      "display_name": "開賣日",
+      "prose_path": "chapters/第007章_開賣日.md",
+      "status": "approved"
+    },
+    {
+      "cut_slug": "cut-008",
+      "chapter": 8,
+      "beat_ids": [
+        "beat-08"
+      ],
+      "display_name": "教室走廊",
+      "prose_path": "chapters/第008章_教室走廊.md",
+      "status": "approved"
+    },
+    {
+      "cut_slug": "cut-009",
+      "chapter": 9,
+      "beat_ids": [
+        "beat-09"
+      ],
+      "display_name": "深夜的點名簿",
+      "prose_path": "chapters/第009章_深夜的點名簿.md",
+      "status": "approved"
+    },
+    {
+      "cut_slug": "cut-010",
+      "chapter": 10,
+      "beat_ids": [
+        "beat-10"
+      ],
+      "display_name": "第三排",
+      "prose_path": "chapters/第010章_第三排.md",
+      "status": "approved"
+    },
+    {
+      "cut_slug": "cut-011",
+      "chapter": 11,
+      "beat_ids": [
+        "beat-11"
+      ],
+      "display_name": "站前便利商店",
+      "prose_path": "chapters/第011章_站前便利商店.md",
+      "status": "approved"
+    },
+    {
+      "cut_slug": "cut-012",
+      "chapter": 12,
+      "beat_ids": [
+        "beat-12"
+      ],
+      "display_name": "量測",
+      "prose_path": "chapters/第012章_量測.md",
+      "status": "approved"
+    },
+    {
+      "cut_slug": "cut-013",
+      "chapter": 13,
+      "beat_ids": [
+        "beat-13"
+      ],
+      "display_name": "洗髮椅",
+      "prose_path": "chapters/第013章_洗髮椅.md",
+      "status": "approved"
+    },
+    {
+      "cut_slug": "cut-021",
+      "chapter": 21,
+      "beat_ids": [
+        "beat-21"
+      ],
+      "display_name": "三指寬的妒嫉",
+      "prose_path": "chapters/第021章_三指寬的妒嫉.md",
+      "status": "approved"
+    },
+    {
+      "cut_slug": "cut-022",
+      "chapter": 22,
+      "beat_ids": [
+        "beat-22"
+      ],
+      "display_name": "排演過的每一步",
+      "prose_path": "chapters/第022章_排演過的每一步.md",
+      "status": "approved"
+    },
+    {
+      "cut_slug": "cut-023",
+      "chapter": 23,
+      "beat_ids": [
+        "beat-23"
+      ],
+      "display_name": "汗不會那樣往下走",
+      "prose_path": "chapters/第023章_汗不會那樣往下走.md",
+      "status": "approved"
+    }
+  ]
+}

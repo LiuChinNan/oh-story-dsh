@@ -1,0 +1,404 @@
+{
+  "schema_version": 1,
+  "kind": "sequence",
+  "id": "seq-001",
+  "plot_event_ref": "plot-event:E001",
+  "parts": [
+    {
+      "label": "全書",
+      "summary": "第 1 到 13 章的細綱骨架，取自修剪範例書；第 21 到 23 章接來源書 2029-12 的新章（本 fixture 追加）。"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene-001",
+      "chapter": 1,
+      "order": 1,
+      "summary": "十八歲的流星"
+    },
+    {
+      "id": "scene-002",
+      "chapter": 2,
+      "order": 2,
+      "summary": "便利商店的蠟燭"
+    },
+    {
+      "id": "scene-003",
+      "chapter": 3,
+      "order": 3,
+      "summary": "體育課"
+    },
+    {
+      "id": "scene-004",
+      "chapter": 4,
+      "order": 4,
+      "summary": "書店"
+    },
+    {
+      "id": "scene-005",
+      "chapter": 5,
+      "order": 5,
+      "summary": "儲藏室"
+    },
+    {
+      "id": "scene-006",
+      "chapter": 6,
+      "order": 6,
+      "summary": "放學的東京"
+    },
+    {
+      "id": "scene-007",
+      "chapter": 7,
+      "order": 7,
+      "summary": "開賣日"
+    },
+    {
+      "id": "scene-008",
+      "chapter": 8,
+      "order": 8,
+      "summary": "教室走廊"
+    },
+    {
+      "id": "scene-009",
+      "chapter": 9,
+      "order": 9,
+      "summary": "深夜的點名簿"
+    },
+    {
+      "id": "scene-010",
+      "chapter": 10,
+      "order": 10,
+      "summary": "第三排"
+    },
+    {
+      "id": "scene-011",
+      "chapter": 11,
+      "order": 11,
+      "summary": "站前便利商店"
+    },
+    {
+      "id": "scene-012",
+      "chapter": 12,
+      "order": 12,
+      "summary": "量測"
+    },
+    {
+      "id": "scene-013",
+      "chapter": 13,
+      "order": 13,
+      "summary": "洗髮椅"
+    },
+    {
+      "id": "scene-021",
+      "chapter": 21,
+      "order": 21,
+      "summary": "三指寬的妒嫉"
+    },
+    {
+      "id": "scene-022",
+      "chapter": 22,
+      "order": 22,
+      "summary": "排演過的每一步"
+    },
+    {
+      "id": "scene-023",
+      "chapter": 23,
+      "order": 23,
+      "summary": "汗不會那樣往下走"
+    }
+  ],
+  "beats": [
+    {
+      "serial_id": "beat-01",
+      "beat": "十八歲的流星",
+      "dramaturgy": {
+        "is_turn": false
+      },
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-02",
+      "beat": "便利商店的蠟燭",
+      "dramaturgy": {
+        "is_turn": false
+      },
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-03",
+      "beat": "體育課",
+      "dramaturgy": {
+        "is_turn": false
+      },
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-04",
+      "beat": "書店",
+      "dramaturgy": {
+        "is_turn": false
+      },
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-05",
+      "beat": "儲藏室",
+      "dramaturgy": {
+        "is_turn": false
+      },
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-06",
+      "beat": "放學的東京",
+      "dramaturgy": {
+        "is_turn": false
+      },
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-07",
+      "beat": "開賣日",
+      "dramaturgy": {
+        "is_turn": false
+      },
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-08",
+      "beat": "教室走廊",
+      "dramaturgy": {
+        "is_turn": false
+      },
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-09",
+      "beat": "深夜的點名簿",
+      "dramaturgy": {
+        "is_turn": false
+      },
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-10",
+      "beat": "第三排",
+      "dramaturgy": {
+        "is_turn": false
+      },
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-11",
+      "beat": "站前便利商店",
+      "dramaturgy": {
+        "is_turn": false
+      },
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-12",
+      "beat": "量測",
+      "dramaturgy": {
+        "is_turn": false
+      },
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-13",
+      "beat": "洗髮椅",
+      "dramaturgy": {
+        "is_turn": false
+      },
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-21",
+      "beat": "三指寬的妒嫉",
+      "dramaturgy": {
+        "is_turn": false
+      },
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-22",
+      "beat": "排演過的每一步",
+      "dramaturgy": {
+        "is_turn": false
+      },
+      "declared": [],
+      "forbidden": []
+    },
+    {
+      "serial_id": "beat-23",
+      "beat": "汗不會那樣往下走",
+      "dramaturgy": {
+        "is_turn": false
+      },
+      "declared": [],
+      "forbidden": []
+    }
+  ],
+  "timeline": [
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第1章"
+      },
+      "beat_ids": [
+        "beat-01"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第2章"
+      },
+      "beat_ids": [
+        "beat-02"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第3章"
+      },
+      "beat_ids": [
+        "beat-03"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第4章"
+      },
+      "beat_ids": [
+        "beat-04"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第5章"
+      },
+      "beat_ids": [
+        "beat-05"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第6章"
+      },
+      "beat_ids": [
+        "beat-06"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第7章"
+      },
+      "beat_ids": [
+        "beat-07"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第8章"
+      },
+      "beat_ids": [
+        "beat-08"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第9章"
+      },
+      "beat_ids": [
+        "beat-09"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第10章"
+      },
+      "beat_ids": [
+        "beat-10"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第11章"
+      },
+      "beat_ids": [
+        "beat-11"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第12章"
+      },
+      "beat_ids": [
+        "beat-12"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第13章"
+      },
+      "beat_ids": [
+        "beat-13"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第21章"
+      },
+      "beat_ids": [
+        "beat-21"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第22章"
+      },
+      "beat_ids": [
+        "beat-22"
+      ]
+    },
+    {
+      "span": {
+        "from": "2029",
+        "qualifier": "第23章"
+      },
+      "beat_ids": [
+        "beat-23"
+      ]
+    }
+  ],
+  "chapter_budget": 16,
+  "word_budget": 48000
+}
