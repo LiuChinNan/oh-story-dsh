@@ -44,7 +44,15 @@ const FIVE_ACT = FIVE_ACT_NAMES.map((names) => names[0])
 const PLOT_HEADER_FIRST = /^(?:#|序号)$/
 const INTENT_FIELD_NAMES = [['目标情绪', '目標情緒'], ['主角目标/关键选择', '主角目標/關鍵選擇']]
 const INTENT_FIELDS = INTENT_FIELD_NAMES.map((names) => names[0])
-const REF_DIR_PREFIX = /^(?:settings|outline|tracking|chapters|benchmarks|deconstructions|设定|大纲|追踪|正文|读者笔记|对标|設定|大綱|追蹤|筆記|對標)\//
+// Legacy reference dirs that are not part of the book layout contract; kept so old
+// notes keep resolving, named here instead of hiding among the contract dirs.
+const NON_CONTRACT_REF_DIRS = ['读者笔记', '筆記']
+const REF_DIR_NAMES = [
+  ...Object.entries(layoutCore.BOOK_DIRS).filter(([role]) => role !== 'story').flatMap(([, names]) => names),
+  layoutCore.WORKSPACE_DIRS.deconstructions[0],
+  ...NON_CONTRACT_REF_DIRS,
+]
+const REF_DIR_PREFIX = new RegExp(`^(?:${REF_DIR_NAMES.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})/`)
 const TEMPLATE_REFERENCES = ['references/flow-outline.md', 'references/outline-reverse-rules.md']
   .filter((rel) => fs.existsSync(path.join(__dirname, '..', rel)))
 

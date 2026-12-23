@@ -22,7 +22,7 @@ Status: proposed
 ## Consequences
 
 - story-deslop 的部署多一份 `layout.js`；`pnpm assets:check:shared` 與 `shared-consumers` 測試會守。
-- `check-outline-contract.js` 的 `REF_DIR_PREFIX` 仍保留區域正則，因為它含 `读者笔记`／`笔记` 這類不在書目錄契約裡的名字；要收斂需先決定那些名字的歸屬。
+- `check-outline-contract.js` 的 `REF_DIR_PREFIX` 改由 `BOOK_DIRS`（排除 `.story`）與 `WORKSPACE_DIRS.deconstructions[0]` 組出，`读者笔记`／`筆記` 明列為非契約舊名 `NON_CONTRACT_REF_DIRS`；成員集合與改動前完全相同（以腳本逐名比對，missing 與 extra 皆為空）。
 - `migrate-layout.js` 的舊名清單是遷移工具的核心資料，維持明列。
 
 ## Verification
