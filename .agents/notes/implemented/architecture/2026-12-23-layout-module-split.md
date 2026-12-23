@@ -1,6 +1,6 @@
 # Agent Note: layout.js 依職責拆成三模組
 
-Status: proposed
+Status: Implemented
 
 ## Problem
 

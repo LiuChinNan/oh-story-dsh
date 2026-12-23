@@ -1,6 +1,6 @@
 # Agent Note: 書內腳本不再自帶目錄字面
 
-Status: proposed
+Status: Implemented
 
 ## Problem
 

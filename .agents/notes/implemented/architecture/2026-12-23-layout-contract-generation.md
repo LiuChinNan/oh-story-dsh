@@ -1,6 +1,6 @@
 # Agent Note: 工作台目錄契約由 layout.js 生成
 
-Status: proposed
+Status: Implemented
 
 ## Problem
 
