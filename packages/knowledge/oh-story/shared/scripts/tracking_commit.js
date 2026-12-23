@@ -303,7 +303,7 @@ function parseCliArgs(argv) {
     return { command: 'init-draft', project: null, input: null, chapter: null, out: null, force: false, strict: false, allowGap: false, initExample: true };
   }
   const command = argv[0];
-  if (!['init', 'init-draft', 'commit', 'propose', 'apply', 'check', 'draft', 'sync-views'].includes(command)) {
+  if (!['init', 'init-draft', 'propose', 'apply', 'check', 'draft', 'sync-views'].includes(command)) {
     return { error: `invalid command: ${command}` };
   }
   const args = {
@@ -334,7 +334,7 @@ function parseCliArgs(argv) {
         args.initExample = true;
       } else if (token === '--project' || token.startsWith('--project=')) {
         args.project = readVal('--project');
-      } else if ((command === 'init' || command === 'commit' || command === 'propose' || command === 'apply') && (token === '--input' || token.startsWith('--input='))) {
+      } else if ((command === 'init' || command === 'propose' || command === 'apply') && (token === '--input' || token.startsWith('--input='))) {
         args.input = readVal('--input');
       } else if (command === 'propose' && (token === '--transaction-id' || token.startsWith('--transaction-id='))) {
         args.transactionId = readVal('--transaction-id');
@@ -352,7 +352,7 @@ function parseCliArgs(argv) {
         args.strict = true;
       } else if (command === 'sync-views' && token === '--apply') {
         args.apply = true;
-      } else if ((command === 'commit' || command === 'draft' || command === 'propose') && token === '--allow-gap') {
+      } else if ((command === 'draft' || command === 'propose') && token === '--allow-gap') {
         args.allowGap = true;
       } else if (command === 'propose' && token === '--json') {
         args.json = true;
@@ -367,7 +367,7 @@ function parseCliArgs(argv) {
     return args;
   }
   if (!args.project) return { error: 'missing required --project' };
-  if ((command === 'init' || command === 'commit' || command === 'propose' || command === 'apply') && !args.input) {
+  if ((command === 'init' || command === 'propose' || command === 'apply') && !args.input) {
     return { error: 'missing required --input' };
   }
   if (command === 'draft' && args.chapter === null) {
@@ -383,7 +383,6 @@ function main(argv = process.argv.slice(2)) {
       'usage: node tracking_commit.js <command> --project DIR [options]\n' +
         '  init   --project DIR --input FILE | --init-example\n' +
         '  init-draft [--project DIR] [--out FILE]\n' +
-        '  commit --project DIR --input FILE [--allow-gap]\n' +
         '  propose --project DIR --input FILE [--transaction-id ID] [--allow-gap] [--json]\n' +
         '  apply  --project DIR --input FRAGMENTS.json\n' +
         '  draft  --project DIR --chapter N [--out FILE] [--force] [--allow-gap]\n' +
@@ -529,12 +528,6 @@ function main(argv = process.argv.slice(2)) {
     } else if (args.command === 'sync-views') {
       emit(JSON.stringify(syncViews(project, { apply: args.apply })));
       return 0;
-    } else if (args.command === 'commit') {
-      // 一段交易走 Review：先提候選、立即接受、再由 apply 投影主帳。
-      result = commitThroughReview(project, readJson(args.input), {
-        allowGap: args.allowGap,
-        warningsOut: warnings,
-      });
     } else if (args.command === 'propose') {
       result = proposeTransaction(project, readJson(args.input), {
         transactionId: args.transactionId,
@@ -575,7 +568,7 @@ function main(argv = process.argv.slice(2)) {
     }
     // Header 不進 Review：它是交易的共用封套，由這個輸出交回呼叫端。
     emit(`  header（apply 要用，本指令不寫任何檔）：${JSON.stringify(result.header)}`);
-    emit('  下一步：把被接受的片段與上面這個 header 湊成 FRAGMENTS.json，再用 apply 提交主帳。');
+    emit('  下一步：用 --json 取得 header 與 fragments，存成 FRAGMENTS.json（可先否決片段），再用 apply 提交主帳。');
     return 0;
   }
   const output = {

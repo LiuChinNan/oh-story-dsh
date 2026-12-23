@@ -55,7 +55,7 @@
 
 1. 跑 `node {skill 根}/scripts/tracking_commit.js draft --project {书目录} --chapter {X}`，对照新正文保留有效项、修正推翻项。
 2. 逐项重算受影响伏笔（到最新章 M）、时间线（删标 `action=delete`）与核心角色截至 M 章快照；X ≤ `imported_through_chapter` 自动生覆盖记录；连改多章时全局约束改写与退役集中放最后改完的章 M，免反复退役撑大体积。
-3. 跑 `node {skill 根}/scripts/storyctl.js chapter commit --project {书目录} --chapter {X} --input {书目录}/.story/work/ch-{XXX}/tracking.json`（字数带外给 `1. 按现长度收下 / 2. 再调整 / 3. 退回原稿`，选 1 用 `accept-current-length` 或 `--ack length:<理由>`，不到目标一半坚持才加 `--force`）。
+3. 跑 `node {skill 根}/scripts/storyctl.js chapter propose --project {书目录} --chapter {X} --input {书目录}/.story/work/ch-{XXX}/tracking.json`（字数带外给 `1. 按现长度收下 / 2. 再调整 / 3. 退回原稿`，选 1 用 `--accept-current-length` 或 `--ack length:<理由>`，不到目标一半坚持才加 `--force`）；作者审过候选后跑 `node {skill 根}/scripts/storyctl.js chapter apply --project {书目录} --chapter {X}`。
 4. 跑 `tracking_commit.js check --project {书目录}` 确认干净，并扫后续章看是否受影响。
 
 ### Step 5：向作者汇报（白话，不带代码块围栏）

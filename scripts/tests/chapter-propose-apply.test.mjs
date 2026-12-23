@@ -151,14 +151,10 @@ describe("storyctl chapter propose and apply", () => {
       assert.equal(trackingCommit.loadState(book).last_committed_chapter, 1);
       assert.equal(existsSync(join(book, ".story", "work", "ch-001")), false, "apply 成功後工作目錄要清掉");
 
-      // 對照組：同一份交易一步 commit。
-      storyctl.chapterCommit(direct, 1, writeTransaction(direct), {
-        acceptCurrentLength: false,
-        allowGap: false,
-        acks: [],
-        ackAll: null,
-        force: false,
-      });
+      // 對照組：同一份交易直接投影。
+      const directDocument = transactionDocument(direct);
+      directDocument.wordcount = core.buildProjectWordcountRecord(direct, 1, { resolution: "within_user_band" });
+      trackingCommit.applyTransaction(direct, directDocument);
       const mine = treeOf(join(book, "tracking"));
       const theirs = treeOf(join(direct, "tracking"));
       assert.deepEqual(Object.keys(mine).sort(), Object.keys(theirs).sort());

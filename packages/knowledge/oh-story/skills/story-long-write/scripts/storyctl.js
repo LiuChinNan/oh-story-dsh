@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * Measure, checkpoint, check, and commit long-form story chapters.
+ * Measure, checkpoint, check, propose and apply long-form story chapters.
  *
  * `chapter check --plain` 把同一份检查结果说成作者能懂的话（单章检查一条命令出白话结论），
  * 并报本章碎度两个数：短段占比与叙述句长中位数，附真人参照；碎度只提示、不拦。
@@ -83,7 +83,7 @@ const CHECK_EXIT_CODES = {
   tool_unavailable: 3,
 };
 const REVIEW_GUIDANCE =
-  '重点复核：建议修改，如确认剧情需要保留请在 commit 时传 `--ack <rule-id>:<简短理由>`';
+  '重点复核：建议修改，如确认剧情需要保留请在 propose 时传 `--ack <rule-id>:<简短理由>`';
 const ERROR_EXIT_CODES = { TOOL_UNAVAILABLE: 3 };
 const ACCEPT_FLOOR_RATIO = 0.5;
 const PLAIN_SHOWN = 8;
@@ -539,21 +539,21 @@ function chapterCheck(project, chapter, authorRange = null) {
   const status = checkStatus(length, quality);
   let actions;
   if (status === 'ready') {
-    actions = ['commit'];
+    actions = ['propose'];
   } else if (status === 'review_required') {
     if (length.status === 'over') {
-      actions = ['compress-once', 'accept-current-length', 'revise-outline-or-target', 'discard'];
+      actions = ['compress-once', 'propose-accept-current-length', 'revise-outline-or-target', 'discard'];
     } else if (length.status === 'under') {
-      actions = ['accept-current-length', 'revise-outline-or-target', 'discard'];
+      actions = ['propose-accept-current-length', 'revise-outline-or-target', 'discard'];
     } else {
-      actions = ['revise', 'commit-with-ack'];
+      actions = ['revise', 'propose-with-ack'];
     }
   } else if (status !== 'needs_decision') {
     actions = [];
   } else if (length.status === 'over') {
-    actions = ['compress-once', 'accept-current-length', 'revise-outline-or-target', 'discard'];
+    actions = ['compress-once', 'propose-accept-current-length', 'revise-outline-or-target', 'discard'];
   } else {
-    actions = ['accept-current-length', 'revise-outline-or-target', 'discard'];
+    actions = ['propose-accept-current-length', 'revise-outline-or-target', 'discard'];
   }
   let state = null;
   let trackingStateMissing = false;
@@ -667,7 +667,7 @@ function prepareChapterTransaction(
     throw new ChapterRefused('TOOL_UNAVAILABLE', msg);
   }
   if (checked.quality.status === 'fail') {
-    throw new ChapterRefused('QUALITY_BLOCKED', 'blocking quality findings must be fixed before commit');
+    throw new ChapterRefused('QUALITY_BLOCKED', 'blocking quality findings must be fixed before propose');
   }
   const ackMap = new Map();
   for (const entry of acks || []) {
@@ -681,7 +681,7 @@ function prepareChapterTransaction(
     throw new ChapterRefused(
       'REVIEW_ACK_REQUIRED',
       `有 ${unacknowledged.length} 类风格项待复核确认（${unacknowledged.join('、')}）：` +
-        `建议修改；如确认剧情需要保留，请重新 commit 并传 ${cliHints}（或 --ack-all <简短理由>）`,
+        `建议修改；如确认剧情需要保留，请重新 propose 并传 ${cliHints}（或 --ack-all <简短理由>）`,
       {
         unacknowledged_rules: unacknowledged,
         review_required_items: reviewItems.filter((item) => unacknowledged.includes(item.rule_id || item.type)),
@@ -706,7 +706,7 @@ function prepareChapterTransaction(
   if (acceptCurrentLength) {
     requireCondition(
       lengthStatus === 'under' || lengthStatus === 'over',
-      'accept-current-length requires a valid out-of-band chapter'
+      '--accept-current-length requires a valid out-of-band chapter'
     );
     requireAcceptableLength(checked, { force });
     resolution = 'accepted_current_length';
@@ -738,7 +738,7 @@ function prepareChapterTransaction(
     if (!inUserBand) {
       throw new ChapterRefused(
         'LENGTH_OUT_OF_BAND',
-        'chapter length is outside the user band; use --ack length:<reason>, accept-current-length, or revise it'
+        'chapter length is outside the user band; use --ack length:<reason>, propose --accept-current-length, or revise it'
       );
     }
     resolution = 'within_user_band';
@@ -754,53 +754,18 @@ function prepareChapterTransaction(
 }
 
 
-function finishChapterTransaction(project, chapter, checked, state) {
-  checked.state_revision = state.state_revision;
-  checked.tracking_committed = state.last_committed_chapter >= chapter;
-  checked.next_chapter_started = state.last_committed_chapter > chapter;
-  checked.wordcount = state.wordcount_records[String(chapter)] || null;
-  try {
-    checked.work_dir_removed = removeChapterWorkDir(project, chapter);
-  } catch (err) {
-    checked.work_dir_removed = null;
-    checked.work_dir_cleanup_error = err.message;
-  }
-  return checked;
-}
-
-
-function chapterCommit(
-  project,
-  chapter,
-  inputPath,
-  { acceptCurrentLength, authorRange = null, force = false, acks = [], ackAll = null, allowGap = false }
-) {
-  const { checked, document, acknowledgedReviews } = prepareChapterTransaction(project, chapter, inputPath, {
-    acceptCurrentLength,
-    authorRange,
-    force,
-    acks,
-    ackAll,
-  });
-  const state = trackingCall(tracking.commitThroughReview, project, document, { allowGap });
-  checked.mode = document.mode;
-  checked.acknowledged_reviews = acknowledgedReviews;
-  return finishChapterTransaction(project, chapter, checked, state);
-}
-
-
 /**
- * The manual half of the chapter pipeline: turn the chapter transaction into
- * per-entity Review candidates and keep the fragments (header included) in the
- * chapter work dir so apply can rebuild the transaction. Nothing in tracking/
- * changes here, and the work dir survives.
+ * The chapter default: turn the chapter transaction into per-entity Review
+ * candidates and keep the fragments (header included) in the chapter work dir
+ * so apply can rebuild the transaction. Nothing in tracking/ changes here, and
+ * the work dir survives.
  */
 function chapterPropose(
   project,
   chapter,
   inputPath,
   {
-    acceptCurrentLength,
+    acceptCurrentLength = false,
     authorRange = null,
     force = false,
     acks = [],
@@ -1092,6 +1057,7 @@ function parseCliArgs(argv) {
     acks: [],
     ackAll: null,
     allowGap: false,
+    acceptCurrentLength: false,
   };
   if (command === 'wordcount') {
     if (!['measure', 'check', 'checkpoint'].includes(sub)) {
@@ -1131,10 +1097,10 @@ function parseCliArgs(argv) {
     return args;
   }
   if (command === 'chapter') {
-    if (!['check', 'commit', 'propose', 'apply', 'accept-current-length'].includes(sub)) {
+    if (!['check', 'propose', 'apply'].includes(sub)) {
       throw new CliArgumentError(`invalid chapter command: ${sub}`);
     }
-    const takesDecisionFlags = sub === 'commit' || sub === 'propose' || sub === 'accept-current-length';
+    const takesDecisionFlags = sub === 'propose';
     for (let i = 2; i < argv.length; i += 1) {
       const token = argv[i];
       const readVal = (flag) => {
@@ -1166,6 +1132,8 @@ function parseCliArgs(argv) {
         const reason = readVal('--ack-all').trim();
         if (!reason) throw new CliArgumentError('argument --ack-all: reason must be non-empty');
         args.ackAll = reason;
+      } else if (sub === 'propose' && token === '--accept-current-length') {
+        args.acceptCurrentLength = true;
       } else {
         throw new CliArgumentError(`unrecognized arguments: ${token}`);
       }
@@ -1275,8 +1243,7 @@ const USAGE = [
   '  node storyctl.js wordcount check --file FILE --target N [--chapter N] [--min-chars N --max-chars N] [--case-id ID]',
   '  node storyctl.js wordcount checkpoint --file FILE (--target N | --project DIR --chapter N) [--min-chars N --max-chars N]',
   '  node storyctl.js chapter check --project DIR --chapter N [--min-chars N --max-chars N] [--fix-punctuation] [--plain]',
-  '  node storyctl.js chapter (commit|accept-current-length) --project DIR --chapter N --input FILE [--min-chars N --max-chars N] [--force] [--allow-gap] [--ack RULE:REASON ...] [--ack-all REASON]',
-  '  node storyctl.js chapter propose --project DIR --chapter N --input FILE [--min-chars N --max-chars N] [--force] [--allow-gap] [--ack RULE:REASON ...] [--ack-all REASON]',
+  '  node storyctl.js chapter propose --project DIR --chapter N --input FILE [--min-chars N --max-chars N] [--accept-current-length] [--force] [--allow-gap] [--ack RULE:REASON ...] [--ack-all REASON]',
   '  node storyctl.js chapter apply --project DIR --chapter N [--input FRAGMENTS.json] [--allow-gap]',
 ].join('\n');
 
@@ -1315,24 +1282,15 @@ function main(argv = process.argv.slice(2)) {
       }
     } else if (args.subcommand === 'propose') {
       result = chapterPropose(project, args.chapter, args.input, {
-        acceptCurrentLength: false,
+        acceptCurrentLength: args.acceptCurrentLength,
         authorRange,
         force: args.force,
         acks: args.acks,
         ackAll: args.ackAll,
         allowGap: args.allowGap,
       });
-    } else if (args.subcommand === 'apply') {
-      result = chapterApply(project, args.chapter, { fragmentsPath: args.input, allowGap: args.allowGap });
     } else {
-      result = chapterCommit(project, args.chapter, args.input, {
-        acceptCurrentLength: args.subcommand === 'accept-current-length',
-        authorRange,
-        force: args.force,
-        acks: args.acks,
-        ackAll: args.ackAll,
-        allowGap: args.allowGap,
-      });
+      result = chapterApply(project, args.chapter, { fragmentsPath: args.input, allowGap: args.allowGap });
     }
   } catch (err) {
     if (err instanceof WordcountError || (err && typeof err.code === 'string')) {
@@ -1377,7 +1335,6 @@ module.exports = {
   checkBlockingQuality,
   checkStatus,
   chapterCheck,
-  chapterCommit,
   chapterPropose,
   chapterApply,
   plainReport,
