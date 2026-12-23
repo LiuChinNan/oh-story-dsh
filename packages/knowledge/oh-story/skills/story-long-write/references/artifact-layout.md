@@ -66,7 +66,7 @@
     └── work/                    # 臨時：ch-{NNN}/、revision-backup/、deslop-backup/、outline/、import-log.md、import-source.md
 ```
 
-追蹤層的分工：`_tracking-state.json` 是 checkpoint，只存位置（`last_committed_chapter`、`imported_through_chapter`）、修訂（`state_revision`）與帳簿；角色、伏筆與時間線的活狀態在 `characters/`、`foreshadow/`、`timeline/` 底下的條目 JSON（帶 `origin: "tracking-commit"` 的才是提交器寫出的那份）。讀取端一律經 `scripts/tracking_commit.js` 的 `loadState()`：它讀 checkpoint，再疊上可信條目檔，條目檔優先、主帳只在對應條目檔缺失時當 fallback。`.md` 一律是可重讀的視圖，不是權威來源。
+追蹤層的分工：`_tracking-state.json` 是 checkpoint，只存位置（`last_committed_chapter`、`imported_through_chapter`）、修訂（`state_revision`）與帳簿；角色、伏筆與時間線的活狀態在 `characters/`、`foreshadow/`、`timeline/` 底下的條目 JSON（帶 `origin: "tracking-commit"` 的才是提交器寫出的那份）。讀取端一律經 `scripts/tracking_commit.js` 的 `loadState()`：它讀 checkpoint，再疊上可信條目檔，條目檔優先、主帳只在對應條目檔缺失時當 fallback。舊的 `.md` 視圖（`context.md`、`foreshadow.md`、`timeline/author-truth.md`／`timeline/reader-known.md` 及其繁簡別名）已退役，提交器遇到就刪除；要給人讀的狀態一律跑 `scripts/tracking_query.js`，不是 `.md` 檔案。
 
 短篇（單檔書）沒有分層目錄，三份文件平放在書名資料夾根：
 

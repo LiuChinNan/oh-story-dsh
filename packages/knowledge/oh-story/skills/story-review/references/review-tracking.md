@@ -4,7 +4,7 @@
 
 ## 执行步骤
 
-1. **先检查状态**：执行 `node scripts/tracking_commit.js check --project {项目根}`（需严格拦截派生视图漂移加 `--strict`）。返回 `drift_warnings`（exit 0）说明派生 Markdown 被手工改过，先确认吸回修订还是按 `_tracking-state.json` 重建；exit 2 时按下方错误处理。
+1. **先检查状态**：执行 `node scripts/tracking_commit.js check --project {项目根}`（需严格拦截派生视图漂移加 `--strict`）。返回 `drift_warnings`（exit 0）说明 `characters/`、`foreshadow/`、`timeline/`、`factions/`、`world/` 的条目 JSON 被手工改过（`.md` 视图已退役，不再是漂移对象），先确认吸回修订还是按 `_tracking-state.json` 重建；exit 2 时按下方错误处理。
 2. **判定是否修订**：只有正文证据表明现有追踪事实错漏（过期伏笔、漏登开放钩子、角色状态、客观时间线、读者认知）时才维护，归入证据所在章的 `mode=revision` 事务。审查意见与写作建议不进追踪。
 3. **起草并补全同章事务**：执行 `node scripts/tracking_commit.js draft --project {项目根} --chapter {N}`，草稿预填至 `.story/work/ch-NNN/tracking.json`（同时导出全部角色快照到 `snapshots/`）。保留原记录中仍成立项，仅修正有正文证据的变化；角色/伏笔/时间线/上下文均提交截至最新已写章的完整当前值。
 4. **提交并复检**：执行 `node scripts/tracking_commit.js commit --project {项目根} --input {事务文件}`，随后再跑 `check --project {项目根}` 确认无 `drift_warnings` 且全部自动生成视图与 state 一致。`commit` 会先把每个受影响实体写成 `.story/reviews/tracking-<part>/<x-tag>.json` 的 Review 候选，再投影主帳；投影合併已接受与未决候选，只排除被否决的条目。要否决某个片段，用 `review.js settle --target <subject> --decision reject --reason <理由>`，再重跑投影。
