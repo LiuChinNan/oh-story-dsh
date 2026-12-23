@@ -324,9 +324,13 @@
     },
     "operation.shared_craft_scripts::resolve_book_layout": {
       "signatures": {
-        "packages::knowledge::oh-story::shared::scripts::layout::resolveBookLayout": {
-          "file": "packages/knowledge/oh-story/shared/scripts/layout.js",
+        "packages::knowledge::oh-story::shared::scripts::layout-resolver::resolveBookLayout": {
+          "file": "packages/knowledge/oh-story/shared/scripts/layout-resolver.js",
           "signature_hash": "3193b0029c828a9d29d42fdb45b05e5745f692b8387850c9ae557b241bcd692e"
+        },
+        "packages::knowledge::oh-story::shared::scripts::layout-shape::specFileNames": {
+          "file": "packages/knowledge/oh-story/shared/scripts/layout-shape.js",
+          "signature_hash": "193d6e9fc64a154e564c276d526912d01a1f99cfeaebca63d6fea78a00d07141"
         }
       }
     },

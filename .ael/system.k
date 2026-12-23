@@ -163,6 +163,8 @@ impl.Bind(ref.component("knowledge_tooling")) {
         impl.glob("scripts/md-data-to-json.mjs", "Converts legacy Markdown data ledgers to the JSON forms and their inventories."),
         impl.glob("scripts/schema-module-graph.mjs", "Collects $defs and module edges across the shared schema documents for the ownership and edge checks."),
         impl.glob("scripts/joern-key-evidence.mjs", "Collects code-query evidence for key-literal handling in the data conversion."),
+        impl.glob("scripts/md-table-query.mjs", "Reads Markdown tables out of JSON or Markdown documents and queries their rows by header name, for the ledger and key-evidence checks."),
+        impl.glob("scripts/sync-layout-contract.mjs", "Generates and checks the plugin's layout contract module from the single JS layout authority, so the plugin keeps no second hand-written copy."),
         impl.glob("scripts/fixture-tools/**", "Author-side fixture tools that copy, generate, commit and repair demo book state."),
     ]
 }
@@ -889,7 +891,10 @@ impl.Bind(ref.component("story_skills").operation("simulate_story_state")) {
 }
 
 impl.Bind(ref.component("shared_craft_scripts").operation("resolve_book_layout")) {
-    code = [impl.symbol("resolveBookLayout", file = "packages/knowledge/oh-story/shared/scripts/layout.js")]
+    code = [
+        impl.symbol("resolveBookLayout", file = "packages/knowledge/oh-story/shared/scripts/layout-resolver.js"),
+        impl.symbol("specFileNames", file = "packages/knowledge/oh-story/shared/scripts/layout-shape.js")
+    ]
 }
 
 impl.Bind(ref.component("shared_craft_scripts").operation("lint_book")) {
