@@ -277,6 +277,216 @@ describe("reverse-settings apply", () => {
   }));
 });
 
+// The Review gate. ingest registers each entry as a Review candidate on the
+// entry's logical settings target; apply projects only accepted or still
+// undecided candidates and refuses rejected ones, entries the ledger never
+// saw, and drafts whose content differs from the ledger (hand edits).
+// Decisions are made with story-proposal's own review.js, not by hand.
+const review = require(join(resolve("packages/knowledge/oh-story/skills/story-proposal/scripts"), "review.js"));
+const reviewLedger = require(join(scripts, "review-ledger.js"));
+
+function ledgerOf(book, target) {
+  return reverse.locateLedger(book, { target });
+}
+
+function candidatesOf(book, target) {
+  return JSON.parse(readFileSync(ledgerOf(book, target).file, "utf8")).candidates;
+}
+
+function decide(book, target, candidateId, decision, extra = {}) {
+  const ledger = JSON.parse(readFileSync(ledgerOf(book, target).file, "utf8"));
+  const next = review.decideLedger(ledger, { candidate: candidateId, id: "d-001", decision, ...extra }).ledger;
+  writeFileSync(ledgerOf(book, target).file, JSON.stringify(next, null, 2) + "\n");
+}
+
+describe("reverse-settings Review gate", () => {
+  it("ingest registers a Review candidate on each entry's logical target", () => withBook((book) => {
+    seedBook(book);
+    const from = draftFile(book, [
+      { target: "settings/characters/林晚.json", kind: "character", value: { role: "主角" }, evidence: "第1章" },
+      { target: "settings/world/terms.json", kind: "term", value: { 青雲劍: { kind: "武器" } } },
+    ]);
+
+    const result = reverse.ingest(book, { from });
+
+    const character = ledgerOf(book, "settings/characters/林晚.json");
+    assert.equal(character.subject, "character:林晚");
+    const term = ledgerOf(book, "settings/world/terms.json");
+    assert.equal(term.subject, "world:terms");
+    assert.deepEqual(candidatesOf(book, "settings/characters/林晚.json").map((item) => item.id),
+      [reverse.reviewCandidateId(result.run, "character", 0)]);
+    assert.equal(candidatesOf(book, "settings/characters/林晚.json")[0].target, "character:林晚");
+    assert.equal(candidatesOf(book, "settings/world/terms.json")[0].target, "world:terms");
+    assert.equal(result.reviewCandidates, 2);
+    assert.equal(result.reviewLedgers, 2);
+  }));
+
+  it("(a) refuses a run whose ledger is missing and writes nothing", () => withBook((book) => {
+    seedBook(book);
+    writeJson(book, "settings/characters/林晚.json", { role: "配角" });
+    const settingsBefore = snapshotTree(join(book, "settings"));
+    const from = draftFile(book, [{
+      target: "settings/characters/林晚.json", kind: "character", value: { goal: "復仇" }, evidence: "第2章",
+    }]);
+    const { run } = reverse.ingest(book, { from });
+    rmSync(ledgerOf(book, "settings/characters/林晚.json").file);
+
+    const report = reverse.apply(book, { run });
+
+    assert.equal(report.applied, false);
+    assert.match(report.refused[0].reason, /沒有 Review 帳本/);
+    assert.equal(report.backup, null);
+    assert.deepEqual(snapshotTree(join(book, "settings")), settingsBefore);
+    assert.equal(existsSync(join(book, ".story", "work", "reverse-backup")), false);
+  }));
+
+  it("(b) an accepted candidate applies and the settings file matches the merged value", () => withBook((book) => {
+    seedBook(book);
+    writeJson(book, "settings/characters/林晚.json", { id: "lin-wan", role: "配角" });
+    const from = draftFile(book, [{
+      target: "settings/characters/林晚.json", kind: "character", value: { role: "配角", goal: "找回青雲劍" }, evidence: "第1章",
+    }]);
+    const { run } = reverse.ingest(book, { from });
+    decide(book, "settings/characters/林晚.json", candidatesOf(book, "settings/characters/林晚.json")[0].id, "accept");
+
+    const report = reverse.apply(book, { run });
+
+    assert.equal(report.applied, true);
+    assert.deepEqual(readJson(book, "settings/characters/林晚.json"), {
+      id: "lin-wan", role: "配角", goal: "找回青雲劍",
+    });
+  }));
+
+  it("(c) a rejected candidate is refused and nothing is written", () => withBook((book) => {
+    seedBook(book);
+    writeJson(book, "settings/characters/林晚.json", { id: "lin-wan", role: "配角" });
+    writeJson(book, "settings/world/terms.json", { 青雲劍: { kind: "武器" } });
+    const settingsBefore = snapshotTree(join(book, "settings"));
+    const from = draftFile(book, [
+      { target: "settings/characters/林晚.json", kind: "character", value: { role: "配角", goal: "復仇" }, evidence: "第1章" },
+      { target: "settings/world/terms.json", kind: "term", value: { 靈石: { kind: "資源" } }, evidence: "第1章" },
+    ]);
+    const { run } = reverse.ingest(book, { from });
+    // One rejection vetoes the whole run: the undecided term entry writes nothing either.
+    decide(book, "settings/characters/林晚.json", candidatesOf(book, "settings/characters/林晚.json")[0].id, "reject", { reason: "目標與人物弧線不符" });
+
+    const report = reverse.apply(book, { run });
+
+    assert.equal(report.applied, false);
+    assert.match(report.refused[0].reason, /已被否決/);
+    assert.deepEqual(snapshotTree(join(book, "settings")), settingsBefore);
+    assert.equal(existsSync(join(book, ".story", "work", "reverse-backup")), false);
+    assert.equal(existsSync(join(book, ".story", "work", "reverse", run, "applied.json")), false);
+  }));
+
+  it("(d) a hand-edited drafts file is refused", () => withBook((book) => {
+    seedBook(book);
+    const from = draftFile(book, [{
+      target: "settings/characters/林晚.json", kind: "character", value: { motto: "劍不離手" }, evidence: "第1章",
+    }]);
+    const { run } = reverse.ingest(book, { from });
+    const file = join(book, ".story", "work", "reverse", run, "drafts.json");
+    const drafts = JSON.parse(readFileSync(file, "utf8"));
+    drafts.entries[0].value.motto = "劍在人在";
+    writeFileSync(file, JSON.stringify(drafts, null, 2) + "\n");
+
+    const report = reverse.apply(book, { run });
+
+    assert.equal(report.applied, false);
+    assert.match(report.refused[0].reason, /與帳本內容不同/);
+    assert.equal(existsSync(join(book, "settings", "characters", "林晚.json")), false);
+    assert.equal(existsSync(join(book, ".story", "work", "reverse-backup")), false);
+  }));
+
+  it("(e) a successful apply keeps its backup of every changed file", () => withBook((book) => {
+    seedBook(book);
+    writeJson(book, "settings/characters/林晚.json", { id: "lin-wan", role: "配角" });
+    const from = draftFile(book, [{
+      target: "settings/characters/林晚.json", kind: "character", value: { role: "配角", goal: "找回青雲劍" }, evidence: "第1章",
+    }]);
+    const { run } = reverse.ingest(book, { from });
+    decide(book, "settings/characters/林晚.json", candidatesOf(book, "settings/characters/林晚.json")[0].id, "accept");
+
+    const report = reverse.apply(book, { run });
+
+    assert.equal(report.applied, true);
+    assert.ok(report.backup);
+    const backupFile = join(book, report.backup, "settings", "characters", "林晚.json");
+    assert.ok(existsSync(backupFile), "changed files must keep a backup");
+    assert.deepEqual(JSON.parse(readFileSync(backupFile, "utf8")), { id: "lin-wan", role: "配角" });
+  }));
+
+  // One entity, one ledger: the identity is the settings document's own x-tag
+  // id (what story-bible's attachReviewRef keys its ledger by), not the file
+  // stem. The file stem is only the fallback when no document or no id exists.
+  it("an id-carrying settings document keeps its candidate in the x-tag-keyed ledger", () => withBook((book) => {
+    seedBook(book);
+    const xTag = "dc1e490473e4b6e5";
+    writeJson(book, "settings/characters/akagi-reina.json", { id: xTag, name: "赤嶺レイナ" });
+
+    reverse.ingest(book, { from: draftFile(book, [
+      { target: "settings/characters/akagi-reina.json", kind: "character", value: { role: "主角" }, evidence: "第1章" },
+    ]) });
+
+    const expectedLedgerId = reviewLedger.mintLedgerId("character", xTag);
+    const expectedFile = join(book, ".story", "reviews", "character", expectedLedgerId + ".json");
+    const located = ledgerOf(book, "settings/characters/akagi-reina.json");
+    assert.equal(located.ledgerId, expectedLedgerId);
+    assert.equal(located.subject, "character:" + xTag);
+    assert.equal(located.file, expectedFile);
+    assert.ok(existsSync(expectedFile), "the ledger is exactly mintLedgerId(kind, document.id)");
+    const ledger = JSON.parse(readFileSync(expectedFile, "utf8"));
+    assert.equal(ledger.id, expectedLedgerId);
+    assert.equal(ledger.subject, "character:" + xTag);
+    assert.equal(candidatesOf(book, "settings/characters/akagi-reina.json").length, 1);
+    // No second ledger keyed by the file stem.
+    assert.deepEqual(readdirSync(join(book, ".story", "reviews", "character")), [expectedLedgerId + ".json"]);
+    assert.notEqual(reviewLedger.mintLedgerId("character", "akagi-reina"), expectedLedgerId);
+  }));
+
+  it("a decision made in the x-tag-keyed ledger is honored by apply", () => withBook((book) => {
+    seedBook(book);
+    const xTag = "1236187cd569d7d7";
+    // The ledger story-bible would have linked: review_id points at it and it
+    // already carries an accepted baseline decision before reverse runs.
+    const bibleLedgerId = reviewLedger.mintLedgerId("world", xTag);
+    const bibleLedgerFile = join(book, ".story", "reviews", "world", bibleLedgerId + ".json");
+    writeJson(book, "settings/world/總綱.json", {
+      id: xTag, sections: { review_id: "review:" + bibleLedgerId }, 世界: { 地理: "舊港城市" },
+    });
+    const baseline = review.seedLedger(
+      { kind: "world", id: xTag, sections: { 世界: { 地理: "舊港城市" } } },
+      { id: bibleLedgerId, at: "2026-12-24T00:00:00Z" }
+    );
+    mkdirSync(join(book, ".story", "reviews", "world"), { recursive: true });
+    writeFileSync(bibleLedgerFile, JSON.stringify(baseline, null, 2) + "\n");
+
+    const from = draftFile(book, [
+      { target: "settings/world/總綱.json", kind: "world", value: { 世界: { 交通: "路面電車" } }, evidence: "第1章" },
+    ]);
+    const { run } = reverse.ingest(book, { from });
+
+    // ingest found the existing ledger instead of opening a second one.
+    assert.equal(ledgerOf(book, "settings/world/總綱.json").ledgerId, bibleLedgerId);
+    assert.equal(ledgerOf(book, "settings/world/總綱.json").file, bibleLedgerFile);
+    assert.deepEqual(readdirSync(join(book, ".story", "reviews", "world")), [bibleLedgerId + ".json"]);
+    // The baseline decision survives; the reverse candidate is appended next to it.
+    const ledger = JSON.parse(readFileSync(bibleLedgerFile, "utf8"));
+    assert.ok(Object.keys(ledger.decisions).some((key) => key.startsWith("base-")));
+    assert.equal(ledger.candidates.length, 1);
+
+    // Deciding in that same ledger is what apply honors.
+    decide(book, "settings/world/總綱.json", ledger.candidates[0].id, "reject", { reason: "路面電車不在這卷的舞台" });
+    const report = reverse.apply(book, { run });
+    assert.equal(report.applied, false);
+    assert.match(report.refused[0].reason, /已被否決/);
+    assert.equal(existsSync(join(book, ".story", "work", "reverse-backup")), false);
+    assert.deepEqual(readdirSync(join(book, ".story", "reviews", "world")), [bibleLedgerId + ".json"]);
+    const value = readJson(book, "settings/world/總綱.json");
+    assert.ok(!("交通" in value.世界), "a rejected candidate must not merge");
+  }));
+});
+
 describe("reverse-settings status", () => {
   it("reports pending and applied runs", () => withBook((book) => {
     seedBook(book);

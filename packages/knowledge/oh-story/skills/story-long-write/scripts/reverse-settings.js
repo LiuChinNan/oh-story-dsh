@@ -8,14 +8,33 @@
  *         the ledger. It never writes anything.
  * ingest  takes an AI-produced JSON of proposed settings and stores DRAFTS only
  *         under {book}/.story/work/reverse/<run>/drafts.json. It never touches
- *         settings/ or tracking/.
+ *         settings/ or tracking/. Each entry also becomes a Review candidate in
+ *         that entry's logical settings target's ledger
+ *         (.story/reviews/<kind>/<id>.json, review-ledger.js): the candidate id
+ *         is `<run>-<kind>-<entry index>`, its target is the logical subject
+ *         and its content is { target, value, evidence } from the draft.
  * apply   merges a draft run into the real JSON settings files, after backing
  *         every changed file up under
  *         {book}/.story/work/reverse-backup/<timestamp>/<same relative path>.
+ *         Every entry must pass its Review ledger first, the same merge rule as
+ *         tracking apply: accepted or still-undecided candidates project, a
+ *         rejected one is refused, and a draft whose content differs from the
+ *         ledger entry (a hand-edited drafts file) is refused too. Any refusal
+ *         means nothing at all is written.
  *         Merge is by key/id: new keys are added, equal values are left alone,
  *         and a key whose existing value differs is a conflict that is refused
  *         unless --force. No existing key is ever deleted.
- * status  reports pending drafts, applied runs and conflicts.
+ * status  reports pending drafts, applied runs, conflicts and review refusals.
+ *
+ * The logical target of a draft path comes from story-proposal's own target
+ * registry (targets.js `document` paths, reached by sibling path like
+ * project_layers.js): singleton documents map to their kind (premise, synopsis,
+ * prose-style, relationship-map, visual-setting, image-prompt-set) and files
+ * under settings/characters|factions|world map to character:<id>, faction:<id>,
+ * world:<id>. The ledger identity is the settings document's own `id` field
+ * when it has one, else the file stem, else "main" for a singleton. A path the
+ * registry has no document for (e.g. tracking/reverse-facts.json) has no
+ * logical target and is refused by apply.
  *
  * Draft entry shape: { target, kind, value, evidence }
  *   - target   book-relative .json path under settings/ or tracking/
@@ -42,6 +61,7 @@ const path = require('node:path');
 
 const fsSafe = require('./fs-safe.js');
 const layoutCore = require('./layout.js');
+const reviewLedger = require('./review-ledger.js');
 
 const REVERSE_DIR = path.join('.story', 'work', 'reverse');
 const BACKUP_DIR = path.join('.story', 'work', 'reverse-backup');
@@ -467,7 +487,213 @@ function ingest(book, options = {}) {
     entries,
   };
   fsSafe.writeAtomic(path.join(dir, DRAFTS_FILE), JSON.stringify(document, null, 2) + '\n');
-  return { run: id, dir, entries: entries.length };
+
+  // The decision record: every draft entry becomes a Review candidate on that
+  // entry's logical settings target (the same rule and merge policy as tracking
+  // apply: candidates are appended here, apply projects only what Review has
+  // seen). Compute and validate every ledger before writing the first file: a
+  // refused ingest leaves nothing behind. Entries whose path has no registered
+  // logical target (e.g. tracking/reverse-facts.json) get no candidate; apply
+  // refuses them instead of letting them bypass Review.
+  const at = new Date().toISOString();
+  const ledgers = new Map();
+  let candidates = 0;
+  entries.forEach((entry, index) => {
+    const located = locateLedger(root, entry);
+    if (located === null) return;
+    let slot = ledgers.get(located.file);
+    if (slot === undefined) {
+      const ledger = isFile(located.file)
+        ? readLedgerDocument(located)
+        : reviewLedger.createLedger(located.ledgerId, located.subject);
+      slot = { located, ledger };
+      ledgers.set(located.file, slot);
+    }
+    slot.ledger = reviewLedger.appendReview(slot.ledger, {
+      id: reviewCandidateId(id, entry.kind, index),
+      target: located.subject,
+      created_at: at,
+      source: 'reverse:' + id,
+      content: entryContent(entry),
+    }, 'candidate');
+    candidates += 1;
+  });
+  for (const slot of ledgers.values()) {
+    fsSafe.writeAtomic(slot.located.file, JSON.stringify(slot.ledger, null, 2) + '\n');
+  }
+  return {
+    run: id,
+    dir,
+    entries: entries.length,
+    reviewCandidates: candidates,
+    reviewLedgers: ledgers.size,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// The Review gate: logical targets, candidate ids, and the projection rule.
+// ---------------------------------------------------------------------------
+
+/**
+ * Reach story-proposal's target registry by sibling path, the established
+ * cross-skill pattern (project_layers.js's siblingScript): these skills ship
+ * in the same bundle. Lazy so plan never loads it.
+ */
+function siblingScript(skill, name) {
+  const file = path.resolve(__dirname, '..', '..', skill, 'scripts', name);
+  if (!fs.existsSync(file)) throw new ReverseSettingsError('找不到 ' + skill + '/scripts/' + name + '：' + file + '（這些技能必須一起部署）');
+  return require(file);
+}
+
+let targetRegistryCache = null;
+function targetRegistry() {
+  if (targetRegistryCache === null) targetRegistryCache = siblingScript('story-proposal', 'targets.js');
+  return targetRegistryCache;
+}
+
+// The registry kinds reverse drafts may belong to: singleton settings documents
+// by exact path, per-id settings documents by directory. Any other path (for
+// example tracking/reverse-facts.json) has no logical target.
+const REVIEW_SINGLETON_KINDS = [
+  'premise', 'synopsis', 'prose-style', 'relationship-map', 'visual-setting', 'image-prompt-set',
+];
+const REVIEW_PARAMETER_KINDS = ['character', 'faction', 'world'];
+
+/**
+ * The ledger identity of one settings document: the document's own `id` field
+ * (the x-tag id story-bible's attachReviewRef/mintLedgerId already keys its
+ * ledgers by), so one entity has exactly one ledger. The fallback — the file
+ * stem, or "main" for a singleton — only answers when the document does not
+ * exist yet or carries no non-empty string id. A document that is unreadable
+ * or not a JSON object falls back too; apply still refuses to merge it later.
+ */
+function documentIdentity(root, relative, fallback) {
+  let document;
+  try {
+    document = JSON.parse(fs.readFileSync(path.join(root, relative), 'utf8'));
+  } catch {
+    return fallback;
+  }
+  if (!isObject(document)) return fallback;
+  const id = document.id;
+  return typeof id === 'string' && id !== '' ? id : fallback;
+}
+
+/**
+ * The logical settings target a draft path belongs to, resolved through
+ * story-proposal's own registry (`document` paths), so the same target survives
+ * legacy directory names. The identity is the settings document's own `id`
+ * field when it has one (see documentIdentity), else the file stem for a
+ * per-id document, else "main" for a singleton. Returns null when no registry
+ * document owns the path.
+ */
+function logicalTargetFor(root, relative) {
+  const registry = targetRegistry();
+  const layout = layoutCore.resolveBookLayout(root);
+  const answer = (kind, fallbackId) => {
+    const id = documentIdentity(root, relative, fallbackId);
+    return { kind, id, subject: kind + ':' + id };
+  };
+  for (const kind of REVIEW_SINGLETON_KINDS) {
+    const entry = registry.TARGETS[kind];
+    if (entry === undefined || typeof entry.document !== 'function') continue;
+    if (layout.rel(entry.document(layout)) === relative) return answer(kind, 'main');
+  }
+  for (const kind of REVIEW_PARAMETER_KINDS) {
+    const entry = registry.TARGETS[kind];
+    if (entry === undefined || typeof entry.document !== 'function') continue;
+    const directory = path.posix.dirname(layout.rel(entry.document(layout, 'probe-id')));
+    if (!relative.startsWith(directory + '/')) continue;
+    const rest = relative.slice(directory.length + 1);
+    if (!rest.endsWith('.json') || rest.includes('/')) continue;
+    const stem = rest.slice(0, -'.json'.length);
+    if (stem) return answer(kind, stem);
+  }
+  return null;
+}
+
+/**
+ * The candidate id of one draft entry: `<run>-<kind>-<index>`, all slugs. The
+ * run id is created from an ISO timestamp; folding it to slug characters keeps
+ * the id stable for this run without colliding with another run's ledger
+ * entries (a collision surfaces as an append refusal, never a silent merge).
+ */
+function reviewCandidateId(runId, kind, index) {
+  return String(runId).toLowerCase().replace(/[^a-z0-9-]/g, '-') + '-' + kind + '-' + index;
+}
+
+/** The ledger content of a normalized draft entry: exactly what apply compares. */
+function entryContent(entry) {
+  return { target: entry.target, kind: entry.kind, value: entry.value, evidence: entry.evidence };
+}
+
+/** Where the Review ledger of one normalized draft entry lives. Null when the path has no logical target. */
+function locateLedger(root, entry) {
+  const logical = logicalTargetFor(root, entry.target);
+  if (logical === null) return null;
+  const layout = layoutCore.resolveBookLayout(root);
+  const ledgerId = reviewLedger.mintLedgerId(logical.kind, logical.id);
+  const file = reviewLedger.reviewLedgerFile(layout, ledgerId, logical.kind);
+  return { ...logical, ledgerId, file, relative: layout.rel(file) };
+}
+
+/** Read and validate an existing ledger, and prove it is this target's ledger. */
+function readLedgerDocument(located) {
+  let ledger;
+  try {
+    ledger = JSON.parse(fs.readFileSync(located.file, 'utf8'));
+  } catch {
+    throw new ReverseSettingsError('review 帳本不是合法 JSON：' + located.relative);
+  }
+  try {
+    reviewLedger.validateAgainst('Review.Document', ledger, 'review 帳本');
+  } catch (error) {
+    throw new ReverseSettingsError(error.message + '：' + located.relative);
+  }
+  if (ledger.id !== located.ledgerId || ledger.subject !== located.subject) {
+    throw new ReverseSettingsError('review 帳本與這個設定目標不符，拒絕繼續：' + located.relative
+      + ' 應為 id「' + located.ledgerId + '」subject「' + located.subject + '」');
+  }
+  return ledger;
+}
+
+/**
+ * Refuse the run when any entry did not pass Review, the same merge rule as
+ * tracking apply: an accepted or still-undecided candidate projects; a rejected
+ * one is refused; an entry the ledger never saw is refused; a draft whose
+ * content differs from the ledger entry (a hand-edited drafts file) is refused.
+ * The caller writes nothing at all when this returns any refusal.
+ */
+function reviewRefusals(root, run) {
+  const refusals = [];
+  run.entries.forEach((entry, index) => {
+    const located = locateLedger(root, entry);
+    const candidateId = reviewCandidateId(run.run, entry.kind, index);
+    if (located === null) {
+      refusals.push({ index, target: entry.target, reason: '這個 target 沒有登錄的邏輯設定目標，不能繞過 Review' });
+      return;
+    }
+    if (!isFile(located.file)) {
+      refusals.push({ index, target: entry.target, ledger: located.relative, reason: '沒有 Review 帳本：先用 ingest 匯入，才有可決定的候選' });
+      return;
+    }
+    const ledger = readLedgerDocument(located);
+    const decision = reviewLedger.decisionsOf(ledger)[candidateId];
+    if (decision !== undefined && decision.outcome === 'reject') {
+      refusals.push({ index, target: entry.target, ledger: located.relative, reason: '已被否決：' + (decision.reason || '未附理由') });
+      return;
+    }
+    const candidate = reviewLedger.listsOf(ledger).candidates.find((item) => item !== null && typeof item === 'object' && item.id === candidateId);
+    if (decision === undefined && candidate === undefined) {
+      refusals.push({ index, target: entry.target, ledger: located.relative, reason: '不在 Review 帳本裡：apply 只投影帳本看過的草稿' });
+      return;
+    }
+    const content = decision !== undefined ? decision.content : candidate.content;
+    if (JSON.stringify(content) !== JSON.stringify(entryContent(entry))) {
+      refusals.push({ index, target: entry.target, ledger: located.relative, reason: '與帳本內容不同：手改草稿不能繞過 Review' });
+    }
+  });
+  return refusals;
 }
 
 // ---------------------------------------------------------------------------
@@ -604,6 +830,19 @@ function apply(book, options = {}) {
     id = latest[latest.length - 1].run;
   }
   const run = readRun(root, id);
+  // The Review gate runs before anything is planned or written: a rejected or
+  // mismatched target means the whole run writes nothing, not just that file.
+  const refused = reviewRefusals(root, run);
+  if (refused.length > 0) {
+    return {
+      run: id,
+      applied: false,
+      refused,
+      backup: null,
+      targets: [],
+      totals: { added: 0, merged: 0, forced: 0, conflicts: 0 },
+    };
+  }
   const force = options.force === true;
   const plans = planMerge(root, run.entries, { force });
   const totals = summarize(plans);
@@ -766,6 +1005,13 @@ function printPlan(result) {
 function printApply(report) {
   if (report.applied) {
     process.stdout.write('已套用草稿：' + report.run + '\n');
+  } else if (Array.isArray(report.refused) && report.refused.length > 0) {
+    process.stdout.write('拒絕套用：' + report.run + '（' + report.refused.length + ' 筆未通過 Review，一個檔案都沒寫）\n');
+    for (const item of report.refused) {
+      process.stdout.write('    拒絕 ' + item.target + '：' + item.reason
+        + (item.ledger ? '（帳本 ' + item.ledger + '）' : '') + '\n');
+    }
+    return;
   } else {
     process.stdout.write('拒絕套用：' + report.run + '（' + report.totals.conflicts + ' 個衝突，確認後可用 --force 覆蓋）\n');
   }
@@ -819,10 +1065,17 @@ function main(argv) {
     if (command === 'ingest') {
       const result = ingest(requiredOption(options, 'book'), { from: requiredOption(options, 'from') });
       if (options.json) {
-        process.stdout.write(JSON.stringify({ run: result.run, entries: result.entries }, null, 2) + '\n');
+        process.stdout.write(JSON.stringify({
+          run: result.run,
+          entries: result.entries,
+          review_candidates: result.reviewCandidates,
+          review_ledgers: result.reviewLedgers,
+        }, null, 2) + '\n');
       } else {
         process.stdout.write('已存入草稿：' + result.run + '（' + result.entries + ' 條）\n');
         process.stdout.write('草稿目錄：' + path.relative(process.cwd(), result.dir) + '\n');
+        process.stdout.write('已登記 Review 候選：' + result.reviewCandidates + ' 筆（' + result.reviewLedgers
+          + ' 個帳本，在 .story/reviews/ 下；決定後再 apply）\n');
       }
       return 0;
     }
@@ -868,6 +1121,8 @@ module.exports = {
   ingest,
   listChapters,
   listRuns,
+  logicalTargetFor,
+  locateLedger,
   main,
   mergeValue,
   parseChaptersRange,
@@ -876,5 +1131,7 @@ module.exports = {
   readRun,
   resolveInside,
   resolveTarget,
+  reviewCandidateId,
+  reviewRefusals,
   status,
 };
