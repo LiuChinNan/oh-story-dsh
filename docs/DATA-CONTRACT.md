@@ -60,12 +60,12 @@ Envelope 例外：`tracking-state`（`tracking/_tracking-state.json`）是外部
 帶領域 scope 的型別不在 core，在擁有它的 module schema（源頭都在 `shared/references/data/`，由 `shared/manifest.json` 分發給登記過的 skill 副本）。逐檔實際內容：
 
 - `character.module.schema.json`：`Character.*`（`Character.Profile`、`Character.State`、`Character.Delta`、`Character.Sexual`、`Character.Wish` 等），加上下屬目錄用的 `*Entry` 片段（`AversionEntry`、`ClaimEntry`、`ConditionEntry`、`FactionRoleEntry`、`FetishEntry`、`JobEntry`、`PlaceEntry`、`RegionEntry`、`SkillEntry`、`StudentEntry`）。
-- `social.module.schema.json`：`Faction`、`Faction.Role`、`Faction.State`、`Faction.StanceValue`、`Faction.Title`、`Norm`、`Relation.Document`、`Relation.Edge`、`Relation.Intimacy`、`Relation.Kind`、`Catalog.FactionsDocument`。
+- `social.module.schema.json`：`Faction`、`Faction.Role`、`Faction.State`、`Faction.StanceValue`、`Faction.Title`、`Norm`、`Relation.Document`、`Relation.Edge`、`Relation.Intimacy`、`Relation.Kind`、`Relation.Politics`（一段關係兩端的長期立場與好感）、`Catalog.FactionsDocument`。
 - `world.module.schema.json`：`Place`、`Item`、`Species`、`Terrain`、`Senses`、`Calendar.Event`、`Month.Window`、`World.Fact`、`World.State`，以及四份世界目錄（`Catalog.SpeciesDocument`、`Catalog.ItemsDocument`、`Catalog.PlacesDocument`、`Catalog.CalendarDocument`）。
-- `narrative.module.schema.json`：`Volume.Plan`、`Volume.Slot`、`Chapter.Ref`、`Chapter.Recent`、`Beat`、`Beat.Intent`、`Beat.Rejection`、`Beat.RevealMove`、`Promise.Thread`、`Thread`、`Trigger`。
+- `narrative.module.schema.json`：`Volume.Plan`、`Volume.Slot`、`Chapter.Ref`、`Chapter.Recent`、`Beat`、`Beat.Intent`、`Beat.Intimacy`（這一拍的成人向節拍：計畫欄位加 adult-terms 術語 id）、`Beat.Dramaturgy`（這一拍的戲劇動作與是否反轉）、`Beat.Rejection`、`Beat.RevealMove`、`Beat.Perspective`（這一拍的視角與揭示安排）、`Promise.Thread`、`Thread`、`Trigger`。
 - `rules.module.schema.json`：`Condition.Grant`、`Condition.GrantAll`、`Condition.GrantAny`、`Condition.GrantNot`、`Condition.Predicate`、`Conditions`、`Effect.Chanced`、`Effect.Value`、`Effect.World`、`Effects`、`State.Targets`。
 - `simulation.module.schema.json`：`Trait`、`Skill`、`Skill.Level`、`Desire`、`Decision`、`Scale`、`Sim.Event`、`Sim.EventOption`，加上六份詞彙目錄（`Catalog.TraitsDocument`、`Catalog.SkillsDocument`、`Catalog.DesiresDocument`、`Catalog.DecisionsDocument`、`Catalog.ScalesDocument`、`Catalog.EventsDocument`）。
-- `intimacy.module.schema.json`：`Intimacy.Axis`、`Intimacy.Consent`、`Intimacy.Layers`、`Intimacy.Plan`、`Intimacy.Profile`、`Intimacy.Record`、`Catalog.IntimacyDocument`。
+- `intimacy.module.schema.json`：`Intimacy.Axis`、`Intimacy.Consent`、`Intimacy.Layers`、`Intimacy.PlanCore`（計畫層的共同片段，`Intimacy.Plan` 與 narrative 層的 Beat.Intimacy 都引用它）、`Intimacy.Plan`、`Intimacy.Profile`、`Intimacy.Record`、`Catalog.IntimacyDocument`。
 - `tracking.module.schema.json`：`Tracking.Header`、`Settings.Log`、`Settings.LogEntry`、`Timeline`、`Timeline.Item`。
 - `review.module.schema.json`：`Candidate`、`Candidate.Accepted`、`Candidate.Rejected`、`RawInput`、`Timestamp`、`ReverseSettings.Draft`、`ReverseSettings.Entry`、`Review`、`Review.Decision`、`Review.Document`。
 - `registry.module.schema.json`：只有 `Catalog.Document`，所有目錄文件的基類。

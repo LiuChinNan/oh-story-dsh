@@ -359,6 +359,10 @@
       ]
     },
     {
+      "file": "scripts/title-rank.js",
+      "consumers": []
+    },
+    {
       "file": "scripts/aggregate-rank.js",
       "consumers": [
         "story-long-scan",
