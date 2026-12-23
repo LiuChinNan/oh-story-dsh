@@ -18,6 +18,7 @@ const SCRIPTS = resolve("packages/knowledge/oh-story/skills/story-long-write/scr
 const CLI = join(SCRIPTS, "project-storyboard.js");
 const projector = require(CLI);
 const layout = require(join(SCRIPTS, "layout.js"));
+const PROPOSAL = resolve("packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js");
 
 const A = "character:gu-he";
 const B = "character:zhou-wan";
@@ -67,6 +68,29 @@ function book(files = {}) {
 const run = (root, args) => spawnSync(process.execPath, [CLI, "--book", root, ...args], { encoding: "utf8" });
 const read = (root, name) => JSON.parse(readFileSync(join(root, "outline", name), "utf8"));
 
+/**
+ * 把「接受這次投影」的提案放進書的帳本：走 story-proposal 的正式入口
+ * （proposal.js create → accept --all），不另造第二種帳本格式。
+ * sequence 的 id 取檔名號（targets.js 的解析形），chapter-cuts 是單例。
+ */
+function acceptProjectionProposals(root, sequenceId = "1") {
+  const input = {
+    node: "volume.chapter-outlines",
+    items: [
+      { item_id: "i1", target: `sequence:${sequenceId}`, op: "replace", after: { note: "分鏡投影落盤" } },
+      { item_id: "i2", target: "chapter-cuts", op: "replace", after: { note: "切點表落盤" } },
+    ],
+  };
+  const file = join(root, "proposal-input.json");
+  writeFileSync(file, JSON.stringify(input, null, 2) + "\n");
+  const created = spawnSync(process.execPath, [PROPOSAL, "create", "--book", root, "--input", file], { encoding: "utf8" });
+  if (created.status !== 0) throw new Error(`proposal create 失敗：${created.stderr}`);
+  const id = created.stdout.trim().split("\n").pop();
+  const accepted = spawnSync(process.execPath, [PROPOSAL, "accept", "--book", root, "--id", id, "--all"], { encoding: "utf8" });
+  if (accepted.status !== 0) throw new Error(`proposal accept 失敗：${accepted.stderr}`);
+  return id;
+}
+
 after(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
@@ -97,8 +121,22 @@ describe("projectChapter", () => {
     assert.equal(readFileSync(join(root, "outline", "sequence-001.json"), "utf8"), before);
   });
 
-  it("writes both layers, then reports unchanged with identical bytes", () => {
+  it("refuses to write without an accepted proposal and leaves the files byte-identical", () => {
     const root = book(files());
+    const before = ["sequence-001.json", "chapter-cuts.json"].map((name) => readFileSync(join(root, "outline", name), "utf8"));
+    const report = projector.projectChapter(layout.resolveBookLayout(root), 1, { write: true });
+    assert.equal(report.ok, false);
+    assert.equal(report.changed, false);
+    assert.match(report.errors.join("\n"), /缺少已接受的提案：sequence:1、chapter-cuts/u);
+    assert.match(report.errors.join("\n"), /proposal\.js create/u); // 報出確切的下一步
+    // dry-run 的結論仍在報告裡，只是不落盤。
+    assert.deepEqual(report.cast, [A]);
+    assert.deepEqual(["sequence-001.json", "chapter-cuts.json"].map((name) => readFileSync(join(root, "outline", name), "utf8")), before);
+  });
+
+  it("writes both layers once an accepted proposal covers both targets, then reports unchanged", () => {
+    const root = book(files());
+    acceptProjectionProposals(root);
     const first = projector.projectChapter(layout.resolveBookLayout(root), 1, { write: true });
     assert.equal(first.ok, true, first.errors.join("\n"));
     assert.deepEqual(read(root, "sequence-001.json").scenes[0].present_ids, [A]);
@@ -107,6 +145,7 @@ describe("projectChapter", () => {
     assert.deepEqual(cutRow.cast, [A]);
     assert.deepEqual(cutRow.storyboard, { storyboard_slug: "ch1-board", revision: 1 });
     const snapshot = ["sequence-001.json", "chapter-cuts.json"].map((name) => readFileSync(join(root, "outline", name), "utf8"));
+    // 冪等重跑不落盤，所以不再需要門；帳本缺了也不會擋。
     const second = projector.projectChapter(layout.resolveBookLayout(root), 1, { write: true });
     assert.equal(second.changed, false);
     assert.deepEqual(["sequence-001.json", "chapter-cuts.json"].map((name) => readFileSync(join(root, "outline", name), "utf8")), snapshot);
@@ -153,5 +192,22 @@ describe("project-storyboard CLI", () => {
     const missing = spawnSync(process.execPath, [CLI, "--book", join(root, "no-such-book"), "--chapter", "1"], { encoding: "utf8" });
     assert.equal(missing.status, 2);
     assert.match(missing.stderr, /book folder not found/u);
+  });
+
+  it("--write is proposal-gated: exit 1 with the next step, exit 0 after the proposal is accepted", () => {
+    const root = book({ "storyboard-001.json": board(), "sequence-001.json": sequence([scene()]), "chapter-cuts.json": cuts([cut()]) });
+    const before = ["sequence-001.json", "chapter-cuts.json"].map((name) => readFileSync(join(root, "outline", name), "utf8"));
+
+    const refused = run(root, ["--chapter", "1", "--write"]);
+    assert.equal(refused.status, 1);
+    assert.match(refused.stdout, /^FAIL /u);
+    assert.match(refused.stdout, /缺少已接受的提案：sequence:1、chapter-cuts/u);
+    assert.match(refused.stdout, /proposal\.js accept/u);
+    assert.deepEqual(["sequence-001.json", "chapter-cuts.json"].map((name) => readFileSync(join(root, "outline", name), "utf8")), before);
+
+    acceptProjectionProposals(root);
+    const written = run(root, ["--chapter", "1", "--write"]);
+    assert.equal(written.status, 0, written.stderr);
+    assert.notDeepEqual(["sequence-001.json", "chapter-cuts.json"].map((name) => readFileSync(join(root, "outline", name), "utf8")), before);
   });
 });

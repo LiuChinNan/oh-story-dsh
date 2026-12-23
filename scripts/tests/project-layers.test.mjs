@@ -1,17 +1,22 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { resolve } from "node:path";
-import { describe, it } from "node:test";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import process from "node:process";
+import { after, describe, it } from "node:test";
 
 /**
  * 分層投影：storyboard 場 → Sequence.Scene（present_ids、戳記）→ ChapterCut（cast、戳記）。
  * 每層只搬來源已有的事實；章級 cast 是各場 present_ids 的聯集，戳記不一致要報錯而不是猜。
+ * --write 走提案門：沒有已接受、且會寫該 target 的提案，就只試算不落盤。
  */
 
 const require = createRequire(import.meta.url);
 const SCRIPTS = resolve("packages/knowledge/oh-story/skills/story-long-write/scripts");
 const PROJECT = require(resolve(SCRIPTS, "project_layers.js"));
+const PROPOSAL = resolve("packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js");
 const jsonSchema = require(resolve("packages/knowledge/oh-story/shared/scripts/json-schema.js"));
 const sharedDir = resolve("packages/knowledge/oh-story/shared/references/data");
 const dataDir = resolve("packages/knowledge/oh-story/skills/story-proposal/references/data");
@@ -135,5 +140,129 @@ describe("projectLayers", () => {
     });
     assert.match(result.errors.join("\n"), /s9/u);
     assert.deepEqual(result.sequence.scenes[0].present_ids, [A]);
+  });
+});
+
+describe("proposal gate for --write", () => {
+  const input = () => ({
+    board: board(),
+    sequence: sequence([scene(), scene({ id: "v1-s2", order: 2, scene_id: "s2" })]),
+    cuts: cuts([cut()]),
+  });
+
+  const roots = [];
+  after(() => {
+    for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  });
+
+  function book() {
+    const root = mkdtempSync(join(tmpdir(), "project-layers-gate-"));
+    roots.push(root);
+    mkdirSync(join(root, "outline"), { recursive: true });
+    return root;
+  }
+
+  const writeInput = (root, over = {}) => {
+    const file = join(root, "input.json");
+    writeFileSync(file, JSON.stringify({
+      ...input(),
+      sequence_path: join(root, "outline", "sequence-001.json"),
+      cuts_path: join(root, "outline", "chapter-cuts.json"),
+      book: root,
+      ...over,
+    }));
+    return file;
+  };
+
+  const runCli = (file, args = ["--input", file, "--write"]) =>
+    spawnSync(process.execPath, [resolve(SCRIPTS, "project_layers.js"), ...args], { encoding: "utf8" });
+
+  const seed = (root) => {
+    const projected = PROJECT.projectLayers(input());
+    writeFileSync(join(root, "outline", "sequence-001.json"), JSON.stringify(projected.sequence, null, 2) + "\n");
+    writeFileSync(join(root, "outline", "chapter-cuts.json"), JSON.stringify(projected.cuts, null, 2) + "\n");
+  };
+
+  /** 走 story-proposal 的正式入口建立提案；不另造第二種帳本格式。 */
+  const decide = (root, items, mode) => {
+    const file = join(root, "proposal-input.json");
+    writeFileSync(file, JSON.stringify({ node: "volume.chapter-outlines", items }));
+    const created = spawnSync(process.execPath, [PROPOSAL, "create", "--book", root, "--input", file], { encoding: "utf8" });
+    if (created.status !== 0) throw new Error(`proposal create 失敗：${created.stderr}`);
+    const id = created.stdout.trim().split("\n").pop();
+    const cli = mode === "reject"
+      ? [PROPOSAL, "reject", "--book", root, "--id", id, "--reason", "先不落盤"]
+      : [PROPOSAL, "accept", "--book", root, "--id", id, "--all"];
+    const done = spawnSync(process.execPath, cli, { encoding: "utf8" });
+    if (done.status !== 0) throw new Error(`proposal ${mode} 失敗：${done.stderr}`);
+    return id;
+  };
+  const replaceItems = (targets) => targets.map((target, index) => ({
+    item_id: `i${index + 1}`, target, op: "replace", after: { note: "投影落盤" },
+  }));
+
+  it("maps output files to their logical targets, ids normalised like targets.js", () => {
+    assert.deepEqual(PROJECT.targetOfOutputFile("outline/sequence-007.json"), { kind: "sequence", id: "7" });
+    assert.deepEqual(PROJECT.targetOfOutputFile("outline/chapter-cuts.json"), { kind: "chapter-cuts", id: null });
+    assert.equal(PROJECT.targetOfOutputFile("outline/seq-custom.json"), null);
+  });
+
+  it("(a) --write without an accepted proposal: exit 1, dry-run printed, files byte-identical", () => {
+    const root = book();
+    seed(root);
+    const before = ["sequence-001.json", "chapter-cuts.json"].map((name) => readFileSync(join(root, "outline", name), "utf8"));
+    const run = runCli(writeInput(root));
+    assert.equal(run.status, 1);
+    const printed = JSON.parse(run.stdout); // 試算結果照樣輸出
+    assert.deepEqual(printed.cuts.cuts[0].cast, [A, B, C]);
+    assert.match(run.stderr, /缺少已接受的提案：sequence:1、chapter-cuts/u);
+    assert.match(run.stderr, /proposal\.js accept/u);
+    assert.match(run.stderr, /重跑 --write/u);
+    assert.deepEqual(["sequence-001.json", "chapter-cuts.json"].map((name) => readFileSync(join(root, "outline", name), "utf8")), before);
+  });
+
+  it("(b) --write with accepted proposals for both targets writes", () => {
+    const root = book();
+    seed(root);
+    // 提案用 sequence:001 的寫法；帳本會正規化成 sequence:1，門也照樣認得。
+    decide(root, replaceItems(["sequence:001", "chapter-cuts"]), "accept");
+    const run = runCli(writeInput(root));
+    assert.equal(run.status, 0, run.stderr);
+    const written = JSON.parse(readFileSync(join(root, "outline", "sequence-001.json"), "utf8"));
+    assert.deepEqual(written.scenes[0].present_ids, [A, B]);
+    assert.deepEqual(JSON.parse(readFileSync(join(root, "outline", "chapter-cuts.json"), "utf8")).cuts[0].cast, [A, B, C]);
+  });
+
+  it("a rejected proposal or a non-writing op does not open the gate", () => {
+    const rejected = book();
+    seed(rejected);
+    decide(rejected, replaceItems(["sequence:1", "chapter-cuts"]), "reject");
+    assert.deepEqual(PROJECT.missingProposalTargets(rejected, [
+      join(rejected, "outline", "sequence-001.json"),
+      join(rejected, "outline", "chapter-cuts.json"),
+    ]), ["sequence:1", "chapter-cuts"]);
+
+    const deleted = book();
+    seed(deleted);
+    decide(deleted, [{ item_id: "i1", target: "sequence:1", op: "delete", after: "" },
+      { item_id: "i2", target: "chapter-cuts", op: "delete", after: "" }], "accept");
+    assert.deepEqual(PROJECT.missingProposalTargets(deleted, [
+      join(deleted, "outline", "sequence-001.json"),
+      join(deleted, "outline", "chapter-cuts.json"),
+    ]), ["sequence:1", "chapter-cuts"]);
+  });
+
+  it("--write without a book root is a usage error, not a silent write", () => {
+    const root = book();
+    seed(root);
+    const file = join(root, "input.json");
+    writeFileSync(file, JSON.stringify({
+      ...input(),
+      sequence_path: join(root, "outline", "sequence-001.json"),
+      cuts_path: join(root, "outline", "chapter-cuts.json"),
+    }));
+    const run = runCli(file);
+    assert.equal(run.status, 2);
+    assert.match(run.stderr, /book/u);
   });
 });

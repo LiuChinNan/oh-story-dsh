@@ -104,6 +104,13 @@ const TARGETS = {
     apply: 'external',
     path: (layout, id) => path.join(layout.root, 'outline', 'sequence-' + pad(Number(id), 3) + '.json'),
   },
+  'chapter-cuts': {
+    singleton: true,
+    // 切點表是一份全書 singleton，和大綱正本一樣由 owning flow（分鏡投影、
+    // project_layers.js／project-storyboard.js）落盤；accept 只記決定，不寫檔。
+    apply: 'external',
+    path: (layout) => path.join(layout.root, 'outline', 'chapter-cuts.json'),
+  },
   'scene-plan': {
     numeric: true,
     // 場景計畫用自己的檔名，不借用 director 的分鏡（outline/storyboard-{NNN}.json）。

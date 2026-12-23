@@ -41,6 +41,7 @@
 - `volume-outline`。
 - `plot-event`。
 - `sequence`。
+- `chapter-cuts`（單例）。
 - `scene-plan`。
 
 正文與追蹤：
@@ -75,13 +76,13 @@
 - `opening.core`：`synopsis`。
 - `opening.book-outline`：`book-outline`。
 - `opening.volume-outline`：`volume-outline`。
-- `opening.chapter-outlines`：`sequence`。
+- `opening.chapter-outlines`：`sequence`、`chapter-cuts`。
 - `opening.settings`：`character`、`faction`、`world`。
 - `opening.rules`：`rules.project`。
 
 ② 卷層：
 
-- `volume.chapter-outlines`：`sequence`。
+- `volume.chapter-outlines`：`sequence`、`chapter-cuts`。
 - `volume.chapter.write`、`volume.chapter.deslop`、`volume.chapter.review`、`volume.chapter.revise`、`volume.chapter.adopt`：`chapter`。
 - `volume.autopilot`：`chapter`。
 - `volume.checkup`：`volume-outline`、`tracking.state`。
@@ -175,7 +176,7 @@ Item：`pending`、`accepted`、`rejected`。
 - 整份候選（`section: null`）只適用於沒有 `document` 的 kind：由 `accept` 整份寫進它的 `path()`。段落式檔案的寫檔路徑（`proposal.js` 與 `proposal-accept.js`）不接受只改正文，報錯「提案必須指定段落，不能只改正文」；文件沒有 `body` 欄位。
 - Schema：`references/data/document.schema.json`。
 - 舊的 `.md` 條目不會被刪除；它是只讀遺產，JSON 是新的寫入目標。
-- 不支援物化：`chapter`（正文是 prose，`accept` 整份寫入 `chapters/第{NNN}章.md`）、`tracking.*`（主帳只由 `tracking_commit.js` 寫）、`plot-event`（事件是卷綱的段落，透過 `volume-outline` 物化；`accept` 寫的是卷綱檔 `outline/volume-{NN}.md`）、外部產物（`sequence`：場景落差是審查發現，不是 tracking 的活狀態，accept 只記決定、不寫檔；`cover`、`export.epub`、`illustration`、`book`、`rules.project`）。這些 kind 的 target 仍可用來提案與接受，只是接受時不落檔：`targets.js` 把它們標成 `apply: "external"`（`tracking.*` 是 `tracking: true`），`proposal-accept.js` 對外部型別只回 `external: true`，`adopt` 則只寫檔案型 target。
+- 不支援物化：`chapter`（正文是 prose，`accept` 整份寫入 `chapters/第{NNN}章.md`）、`tracking.*`（主帳只由 `tracking_commit.js` 寫）、`plot-event`（事件是卷綱的段落，透過 `volume-outline` 物化；`accept` 寫的是卷綱檔 `outline/volume-{NN}.md`）、外部產物（`sequence`：場景落差是審查發現，不是 tracking 的活狀態，accept 只記決定、不寫檔；`chapter-cuts`：切點表由分鏡投影那一層（`project_layers.js`／`project-storyboard.js`）落盤，accept 只記決定、不寫檔；`cover`、`export.epub`、`illustration`、`book`、`rules.project`）。這些 kind 的 target 仍可用來提案與接受，只是接受時不落檔：`targets.js` 把它們標成 `apply: "external"`（`tracking.*` 是 `tracking: true`），`proposal-accept.js` 對外部型別只回 `external: true`，`adopt` 則只寫檔案型 target。
 
 ## 八、JSON 慣例
 - 持久化欄位用 snake_case：`schema_version`、`item_id`、`after_md5`、`created_at`。這與 `tracking/_tracking-state.json` 一致。

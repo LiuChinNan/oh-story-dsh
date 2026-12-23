@@ -17,8 +17,11 @@
  * sequence scene whose id the 分鏡 does not have is reported, not cleared, and mixed stamps are an
  * error rather than a guess.
  *
- * Without --write nothing is written (試算). Writing is idempotent: the second run finds the same
- * bytes, reports `changed: false`, and leaves both files alone.
+ * Without --write nothing is written (試算). Writing is proposal-gated: --write refuses,
+ * exit 1, unless the book's .story/proposals/accepted/ carries accepted items that write
+ * `sequence:<N>` and `chapter-cuts` (the flow in references/flow-storyboard.md §四); an
+ * unchanged replay writes nothing and stays exit 0. Writing is idempotent: the second run
+ * finds the same bytes, reports `changed: false`, and leaves both files alone.
  *
  * Path logic is not duplicated: `storyboardFile` comes from check-storyboard-projection.js, the 正本
  * file comes from `layout.sequenceFile(chapter)` (the same resolver the checker uses), and every
@@ -111,6 +114,22 @@ function projectChapter(layout, chapter, options = {}) {
   const cutsBytes = bytes(result.cuts)
   const changed = sequenceBytes !== fs.readFileSync(sequencePath, 'utf8') || cutsBytes !== fs.readFileSync(cutsPath, 'utf8')
   if (options.write === true && changed) {
+    // Proposal gate (references/flow-storyboard.md §四): a real write needs an
+    // accepted proposal for both the sequence and the cuts. An unchanged replay
+    // writes nothing, so it never needs the gate. The refusal keeps the dry-run
+    // report and names the exact next step.
+    const missing = layerModule.missingProposalTargets(layout.root, [sequencePath, cutsPath])
+    if (missing.length > 0) {
+      const cut = (Array.isArray(result.cuts.cuts) ? result.cuts.cuts : []).find((row) => row.chapter === chapter)
+      return {
+        chapter,
+        ok: false,
+        changed: false,
+        stamp: cut === undefined || cut.storyboard === undefined ? null : cut.storyboard,
+        cast: cut === undefined || cut.cast === undefined ? null : cut.cast,
+        errors: [layerModule.proposalGateMessage(layout.root, missing)],
+      }
+    }
     fs.writeFileSync(sequencePath, sequenceBytes, 'utf8')
     fs.writeFileSync(cutsPath, cutsBytes, 'utf8')
   }

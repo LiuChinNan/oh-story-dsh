@@ -13,14 +13,120 @@
  * Usage:
  *   node project_layers.js --input <file.json> [--write] [--json]
  * The input is { board, sequence, cuts } and, with --write, sequence_path and
- * cuts_path. Exit: 0 = no errors, 1 = projection errors, 2 = usage.
+ * cuts_path. --write is proposal-gated (references/flow-storyboard.md §四): it
+ * also needs book (the book root), and it writes nothing unless the book's
+ * .story/proposals/accepted/ already carries an accepted item that writes each
+ * target being written. Exit: 0 = no errors, 1 = projection errors or the gate
+ * refused, 2 = usage.
  */
 
 'use strict'
 
 const fs = require('fs')
+const path = require('path')
 
 const USAGE = '用法: node project_layers.js --input <file.json> [--write] [--json]\n'
+
+const WRITING_OPS = ['create', 'replace', 'append']
+
+/**
+ * The proposal gate. It reuses story-proposal's own ledger readers:
+ * proposal-ledger.js listProposalFiles/readProposalFile (one JSON file per
+ * proposal under .story/proposals/<status>/, records schema-checked on read),
+ * and targets.js parseTarget/formatTarget for the canonical target form.
+ * They are reached by sibling path, the established cross-skill pattern
+ * (proposal-adopt.js's siblingScript): these skills ship in the same bundle.
+ * The require is lazy so a dry-run never loads the ledger module.
+ * The match: an item covers its logical target when the canonical target
+ * strings agree (parseTarget normalises sequence:001 to sequence:1),
+ * item_status is 'accepted', and op writes the target (create/replace/append;
+ * delete does not).
+ */
+function siblingScript(skill, name) {
+  const file = path.resolve(__dirname, '..', '..', skill, 'scripts', name);
+  if (!fs.existsSync(file)) throw new Error(`找不到 ${skill}/scripts/${name}：${file}（這些技能必須一起部署）`)
+  return require(file)
+}
+
+function proposalLedger() {
+  return siblingScript('story-proposal', 'proposal-ledger.js')
+}
+
+function targetRegistry() {
+  return siblingScript('story-proposal', 'targets.js')
+}
+
+/** Canonical "kind:id" (or kind) for a target object, or null when malformed. */
+function canonicalTarget(registry, target) {
+  try {
+    return registry.formatTarget(registry.parseTarget(registry.formatTarget(target)))
+  } catch {
+    return null // an unparseable item target can match nothing
+  }
+}
+
+/** Canonical target strings covered by accepted, writing proposal items. */
+function acceptedWriteTargets(book) {
+  const covered = new Set()
+  const ledger = proposalLedger()
+  const registry = targetRegistry()
+  for (const file of ledger.listProposalFiles(book, 'accepted')) {
+    let record
+    try {
+      record = ledger.readProposalFile(file)
+    } catch {
+      continue // a record the ledger's own reader rejects is not a decision
+    }
+    for (const item of record.items) {
+      if (item === null || typeof item !== 'object') continue
+      if (item.item_status !== 'accepted' || !WRITING_OPS.includes(item.op)) continue
+      const canonical = canonicalTarget(registry, item.target)
+      if (canonical !== null) covered.add(canonical)
+    }
+  }
+  return covered
+}
+
+/** The logical target a projected output file belongs to, per targets.js path forms. */
+function targetOfOutputFile(file) {
+  const name = path.basename(file)
+  const sequence = /^sequence-(\d+)\.json$/iu.exec(name)
+  if (sequence) return { kind: 'sequence', id: String(Number(sequence[1])) }
+  if (name.toLowerCase() === 'chapter-cuts.json') return { kind: 'chapter-cuts', id: null }
+  return null
+}
+
+/** Which of the output files have no accepted writing proposal; [] means the gate passes. */
+function missingProposalTargets(book, files) {
+  const covered = acceptedWriteTargets(book)
+  const registry = targetRegistry()
+  const missing = []
+  for (const file of files) {
+    const target = targetOfOutputFile(file)
+    if (target === null) {
+      missing.push('（無法從檔名歸屬 target 的輸出檔：' + path.basename(file) + '）')
+      continue
+    }
+    const canonical = canonicalTarget(registry, target) ?? formatTargetFallback(target)
+    if (!covered.has(canonical)) missing.push(canonical)
+  }
+  return missing
+}
+
+function formatTargetFallback(target) {
+  return target.id === null ? target.kind : target.kind + ':' + target.id
+}
+
+/** The exact next step, named in the refusal so the flow can continue without guessing. */
+function proposalGateMessage(book, missing) {
+  const proposal = path.join('.story', 'proposals')
+  return `未寫入：缺少已接受的提案：${missing.join('、')}。`
+    + `下一步：把這些 target 寫成提案 items（op replace）→ `
+    + 'node {story-proposal 根}/scripts/proposal.js create --book ' + path.resolve(book) + ' --input {提案.json}'
+    + '（提案在 ' + path.join(path.resolve(book), proposal) + '/）→ '
+    + 'node {story-proposal 根}/scripts/proposal.js accept --book ' + path.resolve(book) + ' --id {id} --all'
+    + ' → 重跑 --write。'
+}
 
 function stampOf(board) {
   if (board === null || typeof board !== 'object' || Array.isArray(board)) {
@@ -155,6 +261,16 @@ function main(argv) {
       process.stderr.write('--write 需要輸入帶 sequence_path 與 cuts_path\n')
       return 2
     }
+    if (typeof input.book !== 'string' || input.book === '') {
+      process.stderr.write('--write 需要輸入帶 book（書根；已接受提案的帳本在書的 .story/proposals/ 裡）\n')
+      return 2
+    }
+    const missing = missingProposalTargets(input.book, [input.sequence_path, input.cuts_path])
+    if (missing.length > 0) {
+      process.stdout.write(`${JSON.stringify(result, null, 2)}\n`) // the dry-run stays on stdout
+      process.stderr.write(`${proposalGateMessage(input.book, missing)}\n`)
+      return 1
+    }
     fs.writeFileSync(input.sequence_path, `${JSON.stringify(result.sequence, null, 2)}\n`, 'utf8')
     fs.writeFileSync(input.cuts_path, `${JSON.stringify(result.cuts, null, 2)}\n`, 'utf8')
   }
@@ -166,9 +282,14 @@ if (require.main === module) process.exitCode = main(process.argv.slice(2))
 
 module.exports = {
   USAGE,
+  acceptedWriteTargets,
+  missingProposalTargets,
   parseArgs,
   projectCuts,
   projectLayers,
   projectSequence,
+  proposalGateMessage,
+  siblingScript,
   stampOf,
+  targetOfOutputFile,
 }
