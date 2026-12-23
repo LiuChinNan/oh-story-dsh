@@ -22,7 +22,7 @@ Status: Implemented
 
 被否決的替代方案：
 
-- `single_anchor_on_the_composition_root`：把錨點留在 `layout.js`（它确实再匯出該符號）。被否決是因為 AEL 的 anchor 要能「matches no declaration」地驗證宣告存在，指向再匯出等於把錨點綁在代理上，下次改動匯出清單就不會紅。
+- `single_anchor_on_the_composition_root`：把錨點留在 `layout.js`（它確實再匯出該符號）。被否決是因為 AEL 的 anchor 要能「matches no declaration」地驗證宣告存在，指向再匯出等於把錨點綁在代理上，下次改動匯出清單就不會紅。
 - `own_the_sync_script_under_shared_craft_scripts`：`sync-layout-contract.mjs` 讀的是 `shared/scripts/layout.js`，`ael reconcile` 也回報兩者共有 3 個識別符、Jaccard 0.429（無直接 import）。仍選 `knowledge_tooling`：`shared_craft_scripts` 的領土是一條路徑 glob（`packages/knowledge/oh-story/shared/**`），放進來需要 catch-all glob；而該腳本的職責是「產生並檢查衍生文件／產生插件契約模組」，與 `knowledge_tooling` 的 statement 逐字對上。跨邊界的 co-change 是「消費者讀權威」的正常形狀，與其它產生器讀 knowledge 相同。
 - `relax_the_doc_guard`：把兩個紅掉的守衛改成寬鬆比對。被否決：文件沒有錯，錯的是守衛读的來源；放寬會把「來源搬家」變成永久沉默。
 

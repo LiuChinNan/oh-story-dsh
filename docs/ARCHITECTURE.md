@@ -13,6 +13,37 @@
 | Novel craft and specialist personas | Oh Story Skills and Roles maintained in this repository |
 | Creative file tree, editor, Markdown/JSONL preview, and file following | `@oh-story/dsh` Browser contribution |
 
+## Component map
+
+The block below is generated from `.ael/system.k` by `ael inspect --mermaid`. It is the boundary view of the same surfaces the table above names: a solid arrow is a declared `uses`, and a dashed red arrow is a `forbids`, meaning the two components may not reach each other in that direction. The diagram carries no ownership globs, statements, or invariants on purpose; read those with `ael map`, and the rules that apply to one file with `ael contract <path>`.
+
+`scripts/tests/ael-component-map-sync.test.mjs` compares this block with the current output of `ael inspect --mermaid` and fails on any difference. A component, a use, or a forbid therefore cannot change in the documentation without changing `.ael/system.k` first, and the other way round; regenerate here with the same command.
+
+```mermaid
+flowchart LR
+  subgraph group_dsh_5f_plugin_5f_bundle["dsh_plugin_bundle"]
+    cmp_dsh_5f_plugin_5f_bundle["dsh_plugin_bundle"]
+    cmp_creative_5f_workbench["creative_workbench"]
+    cmp_dsh_5f_host_5f_adapter["dsh_host_adapter"]
+  end
+  cmp_knowledge_5f_tooling["knowledge_tooling"]
+  cmp_product_5f_harness["product_harness"]
+  subgraph group_story_5f_knowledge["story_knowledge"]
+    cmp_story_5f_knowledge["story_knowledge"]
+    cmp_shared_5f_craft_5f_scripts["shared_craft_scripts"]
+    cmp_story_5f_skills["story_skills"]
+  end
+  cmp_creative_5f_workbench --> cmp_dsh_5f_host_5f_adapter
+  cmp_product_5f_harness --> cmp_dsh_5f_host_5f_adapter
+  cmp_product_5f_harness --> cmp_knowledge_5f_tooling
+  cmp_creative_5f_workbench -. "forbids" .-> cmp_product_5f_harness
+  cmp_dsh_5f_host_5f_adapter -. "forbids" .-> cmp_creative_5f_workbench
+  cmp_dsh_5f_host_5f_adapter -. "forbids" .-> cmp_product_5f_harness
+  linkStyle 3 stroke:crimson,stroke-dasharray:5 4
+  linkStyle 4 stroke:crimson,stroke-dasharray:5 4
+  linkStyle 5 stroke:crimson,stroke-dasharray:5 4
+```
+
 ## Runtime shape
 
 One plugin process, one browser bundle, and the workspace files. Nothing in this repository runs an agent, a session store, or a model client.
