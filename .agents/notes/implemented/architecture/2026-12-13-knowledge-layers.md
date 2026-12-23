@@ -1,6 +1,6 @@
 # Agent Note: 資訊的兩層（真相與角色認知）統一模型
 
-Status: Proposed
+Status: Implemented（demo round-trip 由製作人裁定跳過，見 Landing）
 
 ## Problem
 
@@ -96,6 +96,7 @@ Status: Proposed
 3. 再改 `tracking-character`、`tracking-state`、`world.reveal`。
 4. `migration-map.json` 記舊名到新名：`reader_knowledge` → `reader_note`、`reveal_status` → `reveal_state`、`belief` → `belief_state`。角色自由文字 `beliefs`／「已知信息」沒有新欄位名：`knowledge_migrate` 把它轉成 `tracking-fact` 加 `tracking-knowledge` 邊，不是 `belief_ids`。
 5. 用 demo 書 round-trip，最後才套真實書稿。
+   - 2026-12-23 製作人裁定跳過：demo fixture 品質不佳、不具代表性，不再撰寫。範圍限第 5 步；理由是省下無效工時。退出條件：第一次套真實書稿時，若 `migration-map.json` 的舊名對不上或 round-trip 不等價，回頭補測再修。
 
 ## Risks
 
