@@ -498,14 +498,6 @@
       ]
     },
     {
-      "file": "scripts/tracking-index.js",
-      "consumers": [
-        "story-import",
-        "story-long-write",
-        "story-review"
-      ]
-    },
-    {
       "file": "scripts/author-memory-contract.js",
       "consumers": [
         "story-long-write",

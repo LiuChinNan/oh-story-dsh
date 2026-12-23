@@ -72,7 +72,6 @@ packages/knowledge/oh-story/skills/*/scripts/tracking-views.js
 packages/knowledge/oh-story/skills/*/scripts/field-block.js
 packages/knowledge/oh-story/skills/*/scripts/tracking-query.js
 packages/knowledge/oh-story/skills/*/scripts/tracking_query.js
-packages/knowledge/oh-story/skills/*/scripts/tracking-index.js
 packages/knowledge/oh-story/skills/*/scripts/author-memory-*.js
 packages/knowledge/oh-story/skills/*/scripts/tracking-transaction.js
 packages/knowledge/oh-story/skills/*/scripts/trigger_log.js
@@ -94,6 +93,3 @@ git_commit_msg
 .claude/
 opencode.json
 opencode_resume_key.sh
-
-# SQLite 讀取索引快取（可棄，JSON 才是正本）：任何書目錄下的 .story/cache 都不進版控
-**/.story/cache/

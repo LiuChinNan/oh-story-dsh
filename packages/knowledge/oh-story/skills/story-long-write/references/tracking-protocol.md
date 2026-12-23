@@ -82,5 +82,3 @@ node {skill 根}/scripts/storyctl.js chapter apply --project {书目录} --chapt
 - 卷纲的「Timeline」节（`flow-opening-plan.md` 的 `template=卷纲`）同用这套字段：事件按故事时间升序逐条，每节标题为自由日期时间串，条目字段为 `objective_fact`／`reader_note`／`reveals`／`characters`。查詢用 `tracking_query.js timeline`。
 - **长跑防漂**：① 核心角色年龄/职级锚进 `identity`，易混人名称谓进 `continuity_risks`；② 换卷定期盘点 `long_term_constraints`（留随迁老配角、未结旧账与当前上限），久未出场的核心角色记进 `continuity_risks` 或退场。
 - 卷纲「Timeline」的两处例外都不进 `timeline_events`：①「未排程事件」小节收录已有事件、尚无日期者，`story_time` 写「待定」，另填 `why_undated` 与 `candidate_windows`，定日后整节移入日期小节；②「卷级事件盘点」节逐条一行列出本卷全部卷级事件与其 `story_time`，是整卷重排的清单，事件名的 `id`、标记与释义由项目的受控词汇表（术语总录）词块承载，本节只投影。
-
-**SQLite 读取索引（可弃快取）**：`tracking_query.js query --kind` 对 raw 条目 kind（`tracking-character`／`tracking-promise`／`tracking-event`／`tracking-faction`／`tracking-world`）优先经 `tracking-index.js` 查询，索引档在书的 `.story/cache/tracking-index.sqlite`（WAL，不进版控，绝不在 `tracking/` 内）。JSON 仍是唯一正本：索引只从 `tracking/_tracking-state.json`（state_revision 加 manifest 行）算指纹判断新鲜度，指纹不符、档案损坏或版本不符就在一个交易内从条目档重建；任何索引错误都回退 JSON 条目路径，写路径永不读索引，Review 账本永不并入它。整个 `.story/cache/` 随时可删，删了不丢任何事实，只会触发一次重建。

@@ -75,8 +75,4 @@ API 與 CLI：
 - 等價證據：同一筆交易走 SQLite 後的 JSON 匯出，與現行 `applyTransaction` 的輸出逐位元組相同。
 - `ael check --strict --depth` 與完整 `pnpm test:scripts`。
 
-## 裁定（2026-12-23）
-
-製作人裁定：SQLite 只當 JSON 之上的索引／快取（放法 B），JSON 仍是權威，只解決查詢速度。單一 JSON 加原子 rename 與 LMDB 留作替代：前者仍是原子性問題的最小解，後者是沒有 SQL 查詢的選項。Review 帳本暫不併入。
-
 來源：`tracking-transaction.js`、`tracking_commit.js`、`tracking-state.js`、`2026-12-23-propose-apply-default.md`、`2026-12-23-adopt-two-step.md`。

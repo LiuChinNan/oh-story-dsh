@@ -20,7 +20,6 @@
 
 const { createQuery, TrackingQueryError } = require('./tracking-query.js');
 const { renderFieldRecords } = require('./field-block.js');
-const { INDEXABLE_KINDS, queryEntries } = require('./tracking-index.js');
 
 function parseArgs(argv) {
   const args = { project: null, chapter: undefined, limit: undefined, json: false, kind: null, id: null, help: false, command: null, positional: [] };
@@ -64,7 +63,6 @@ const USAGE = [
   '  who-knows <factId>',
   '  secrets [characterId]',
   '  query --kind <kind> [--id <id>]',
-  '  （raw 條目 kind：tracking-character｜tracking-promise｜tracking-event｜tracking-faction｜tracking-world 直接輸出條目 JSON，走可棄读的 SQLite 讀取索引）',
 ].join('\n');
 
 function run(args) {
@@ -84,13 +82,6 @@ function run(args) {
     case 'secrets': return first === undefined ? query.secrets() : query.characterSecrets(first);
     case 'query': {
       if (!args.kind) throw new TrackingQueryError('query 需要 --kind');
-      if (INDEXABLE_KINDS.has(args.kind)) {
-        // Raw entry kinds are served through the disposable SQLite index;
-        // queryEntries itself falls back to the JSON entry files on any
-        // index failure, so correctness never depends on the cache. The
-        // record is the entry JSON itself (for --json / raw rendering).
-        return queryEntries(args.project, { kind: args.kind, id: args.id, chapter: args.chapter });
-      }
       return query.query(args.kind, { id: args.id });
     }
     default:
@@ -128,10 +119,7 @@ function main(argv = process.argv.slice(2)) {
     }
     throw error;
   }
-  // Raw entry kinds answer with the entry document itself; there is no
-  // field-record shape for it.
-  const raw = args.command === 'query' && INDEXABLE_KINDS.has(args.kind);
-  process.stdout.write(args.json || raw ? `${JSON.stringify(records, null, 2)}\n` : renderFieldRecords(records));
+  process.stdout.write(args.json ? `${JSON.stringify(records, null, 2)}\n` : renderFieldRecords(records));
   return 0;
 }
 
