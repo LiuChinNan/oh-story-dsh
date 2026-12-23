@@ -344,7 +344,11 @@ async function trackingCheckpointHardIssue(
 async function hasImportSignal(fs: StoryFileSystem, root: string, book: string, signal?: AbortSignal): Promise<boolean> {
   if ((await firstExistingInBook(fs, root, book, IMPORT_MARKER_CANDIDATES, signal)) !== undefined) return true;
   const bookName = book === "" ? lastPathSegment(root) : lastPathSegment(book);
-  return bookName !== "" && await exists(fs, root, `拆文库/${bookName}`, signal);
+  if (bookName === "") return false;
+  for (const directory of STORY_DIRECTORY_FAMILIES.deconstructions) {
+    if (await exists(fs, root, `${directory}/${bookName}`, signal)) return true;
+  }
+  return false;
 }
 
 /**

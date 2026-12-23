@@ -14,7 +14,9 @@ import {
   isPublishRootFile,
   pathExtension,
   safeRelativePath,
-  SHORT_STORY_FILE_SET
+  SHORT_STORY_FILE_FAMILIES,
+  SHORT_STORY_FILE_SET,
+  STORY_DIRECTORY_FAMILIES
 } from "../creative-paths.js";
 import { FILE_MUTATION_TOOLS } from "../plugin-contract.js";
 import { directoryLabel, shortFileLabel } from "./workbench-catalog.js";
@@ -372,17 +374,14 @@ export function preferredWorkbenchFile(
   const matching = files.filter((file) => workbenchModeForPath(file.path) === mode);
   const preferences: readonly ((path: string) => boolean)[] = mode === "story"
     ? [
-        (path) => /^正文\/.*\.md$/u.test(path),
-        (path) => /^[^/]+\/正文\/.*\.md$/u.test(path),
-        (path) => /^正文\.md$/u.test(path),
-        (path) => /^[^/]+\/正文\.md$/u.test(path),
-        (path) => /^小节大纲\.md$/u.test(path),
-        (path) => /^大纲\/.*\.md$/u.test(path),
-        (path) => /^[^/]+\/大纲\/.*\.md$/u.test(path),
+        storyPreference("chapters", /\.md$/u),
+        storyPreference("manuscript"),
+        storyPreference("sections"),
+        storyPreference("outline", /\.md$/u),
         isPublishRootFile,
-        (path) => /^拆文库\/.*\.md$/u.test(path),
-        (path) => /^扫榜\/.*\.md$/u.test(path),
-        (path) => /^封面\/.*\.md$/u.test(path),
+        storyPreference("deconstructions", /\.md$/u),
+        storyPreference("scans", /\.md$/u),
+        storyPreference("covers", /\.md$/u),
         (path) => /\.md$/u.test(path)
       ]
     : [];
@@ -391,6 +390,23 @@ export function preferredWorkbenchFile(
     if (match !== undefined) return match.path;
   }
   return matching[0]?.path;
+}
+
+/** Match a directory or short-file family at the root or under one book prefix. */
+function storyPreference(family: keyof typeof STORY_DIRECTORY_FAMILIES | keyof typeof SHORT_STORY_FILE_FAMILIES, suffix?: RegExp): (path: string) => boolean {
+  const isDirectory = family in STORY_DIRECTORY_FAMILIES;
+  const names: readonly string[] = isDirectory
+    ? STORY_DIRECTORY_FAMILIES[family as keyof typeof STORY_DIRECTORY_FAMILIES]
+    : SHORT_STORY_FILE_FAMILIES[family as keyof typeof SHORT_STORY_FILE_FAMILIES];
+  const alternation = names.map(escapeRegExp).join("|");
+  const middle = isDirectory ? "/.*" : "";
+  const tail = suffix === undefined ? "" : suffix.source;
+  const pattern = new RegExp(`^(?:[^/]+/)?(?:${alternation})${middle}${tail}$`, "u");
+  return (path: string) => pattern.test(path);
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 }
 
 export interface AdjacentStoryChapters {
@@ -412,15 +428,21 @@ function compareChapterPaths(left: string, right: string): number {
 }
 
 /**
- * Find the previous and next `.md` chapter inside the same story `正文/` directory
- * (supports both root `正文/` and multi-book `{书名}/正文/`), sorted with Chinese natural order.
+ * Find the previous and next `.md` chapter inside the same story chapters directory
+ * (`chapters/` or the legacy `正文/`, at the root or under one book prefix), sorted
+ * with Chinese natural order.
  */
+const CHAPTER_DIRECTORY_PATTERN = new RegExp(
+  `^((?:[^/]+/)?(?:${STORY_DIRECTORY_FAMILIES.chapters.map(escapeRegExp).join("|")})/).+\\.md$`,
+  "iu"
+);
+
 export function adjacentStoryChapters(
   files: readonly WorkspaceFilePath[],
   selected?: string
 ): AdjacentStoryChapters {
   if (selected === undefined || selected === "" || workbenchModeForPath(selected) !== "story") return {};
-  const match = /^((?:[^/]+\/)?正文\/).+\.md$/iu.exec(selected);
+  const match = CHAPTER_DIRECTORY_PATTERN.exec(selected);
   if (match === null) return {};
   const prefix = match[1]!;
   const unique = new Set<string>();
