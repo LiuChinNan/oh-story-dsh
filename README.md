@@ -118,7 +118,7 @@ npx -y @deepseek-ai/dsh@0.2.2-rc.5 --profile story --port 3081  # 创作工作�
 
 **已有稿件讨论续写**
 
-> 先读《tracking/context.json》、[chapters/第020章.md] 和相关角色设定，帮我规划下一章的剧情推进。给两个不同的冲突切入方案，分别说明人物动机、阻力以及这场戏打完后的局面变化；先在对话里敲定细纲方向，暂不改文件。
+> 先读《tracking/_tracking-state.json》、[chapters/第020章.md] 和相关角色设定，帮我规划下一章的剧情推进。给两个不同的冲突切入方案，分别说明人物动机、阻力以及这场戏打完后的局面变化；先在对话里敲定细纲方向，暂不改文件。
 
 ## 看看它的输出
 
@@ -126,7 +126,7 @@ npx -y @deepseek-ai/dsh@0.2.2-rc.5 --profile story --port 3081  # 创作工作�
 
 ### 剧情追踪与细纲拦截
 
-动笔写第 21 章前，[`tracking/context.json`](scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网/tracking/context.json) 记录当前剧情位置、下一章承诺与连贯性风险，未回收的伏笔在 `tracking/foreshadow/` 的条目里。这两份档案都是 JSON，就是活状态本身：旧的 `context.md` 视图已退役（`tracking_commit.js` 遇到它就删），人要读就跑 `tracking_query.js context`。下面摘出其中的关键行，按可读形式排版：
+动笔写第 21 章前，剧情位置、下一章承诺与连贯性风险记在 [`tracking/_tracking-state.json`](scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网/tracking/_tracking-state.json) 的 `context` 段，未回收的伏笔在 `tracking/foreshadow/` 的条目里。主力账是 checkpoint，条目档叠在它上面：旧的 `context.md`、`foreshadow.md` 视图已退役（`tracking_commit.js` 遇到就删），人要读就跑 `tracking_query.js context`。下面摘出其中的关键行，按可读形式排版：
 
 ```markdown
 ## 当前位置
