@@ -16,18 +16,17 @@ Vulnerabilities in DeepSeek Harness itself belong to the
 
 ## Trust boundary
 
-`@oh-story/dsh` runs as a Cordis plugin inside a DSH process. DSH owns models, credentials, sandbox policy, tool permissions, and approvals. The plugin opens no network listener of its own and starts no second agent runtime. Host preflight checks only whether media environment variables are set and returns readiness status, never secret values. Media adapters run through the current DSH execution environment.
+`@oh-story/dsh` runs as a Cordis plugin inside a DSH process. DSH owns models, credentials, sandbox policy, tool permissions, and approvals. The plugin opens no network listener of its own and starts no second agent runtime.
 
-The plugin mounts `/oh-story` routes on DSH's existing web server for creative files, read-only media and game previews, plugin config state, and runtime preflight:
+The plugin mounts `/api/oh-story/*` routes on DSH's existing web server: `workspace` for the creative file listing, `file` for reads and versioned writes, `media` for read-only previews, `config` for plugin setting state, and `workbench.css` for the workbench stylesheet. The names are `WORKBENCH_ROUTES` in `packages/dsh-plugin/src/plugin-contract.ts`.
 
-- **Browser trust.** Workspace, file, media, config, and preflight requests enforce Host, `Origin`, and Fetch Metadata checks matching DSH's native API boundary. Only loopback authorities are trusted by default; non-loopback deployments must list each authority in `trustedHosts`, and malformed entries fail plugin loading. Generated-game previews additionally allow isolated document navigation under a trusted Host and apply a restrictive CSP to preview responses.
+- **Browser trust.** Workspace, file, media, and config requests enforce Host, `Origin`, and Fetch Metadata checks matching DSH's native API boundary. Only loopback authorities are trusted by default; non-loopback deployments must list each authority in `trustedHosts`, and malformed entries fail plugin loading.
 - **Session scoping.** Workspace paths come from the DSH Session, never from a request-supplied working directory. Child-Agent Sessions receive no editor route.
-- **Path containment.** Creative file access uses an allowlist of directories and extensions covering the documented novel, short-drama, `game-adaptations`, and `video-recaps` roots. The current Agent's DSH `FileSystem` resolves paths and verifies containment inside its workspace. Workspace game-preview assets are confined to that game's `build/app` directory; media previews are extension-allowlisted and read-only.
+- **Path containment.** Creative file access uses an allowlist of directories and extensions covering the long-form novel layout and the short-story root files; the accepted families are `STORY_DIRECTORY_FAMILIES`, `SHORT_STORY_FILE_FAMILIES`, `SETTINGS_SUBDIRECTORY_FAMILIES`, and `BOOK_FILE_FAMILIES`, generated into `packages/dsh-plugin/src/creative-paths.contract.generated.ts` from the shared layout authority, so the plugin and the craft scripts cannot name different directories. The current Agent's DSH `FileSystem` resolves paths and verifies containment inside its workspace. Media previews are extension-allowlisted and read-only.
 - **Concurrent writes.** Reads return the DSH filesystem's opaque version. Writes pass that version to atomic `replaceIfVersion` under the current Session's sandbox policy, rejecting stale saves instead of overwriting concurrent changes.
 
-## Bundled upstream content
+## Bundled knowledge set
 
-Oh Story's login/CDP rank scrapers and the standalone dashboard servers from Drama Skills and
-`video-recap-skills` are excluded during synchronization, and the build fails if any of them
-reappear in the release bundle. The two scan Skills ship DSH-native instructions that use only
-visible tools and do not bypass captchas, paywalls, or access controls.
+Oh Story is maintained in this repository and is the only bundled knowledge set. `pnpm build` drops the upstream workspace and platform glue that DSH replaces or cannot ship — the standalone dashboard server and its guide, the `story-setup` deployers and reference copies written for other agent hosts, and one ignored local backup — and `scripts/check-oh-story-index.ts` fails when any of them reappears. That list is `ohStoryPlatformGlue` in `scripts/knowledge-assets.ts`, and it is the only exclusion list for the knowledge set.
+
+The rank scrapers are shipped, not excluded: `story-long-scan` and `story-short-scan` run `*-rank-scraper.js` through the bundled `browser-cdp` skill, which drives a Chrome the author has started. They read public listing pages only, and they do not bypass a captcha, a paywall, or an access control on the author's behalf.

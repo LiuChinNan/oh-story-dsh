@@ -174,7 +174,7 @@ Live file following reads streamed tool blocks from `chat.timeline` (including t
 
 - `packages/knowledge/oh-story/manifest.json`: a first-party registry (`schemaVersion` 3, `source: first-party`) listing the 21 Skills, 8 Roles, `bundleVersion` 0.13.0, and `agentsVersion` 50. This set has no upstream sync, no pinned commit, and no neighbouring checkout: skills are edited here, `pnpm assets:index:story` rewrites the registry, and `scripts/check-oh-story-index.ts` fails when the registry, `skills/story/VERSION`, `agents_version`, or the packaging exclusions drift. Author-memory scripts (`packages/knowledge/oh-story/skills/story-long-write/scripts/author_memory_commit.js` and its `story-short-write` copy) stay owned by `story-long-write` and `story-short-write`; `story` routes memory requests there, while standalone `story-review` and `story-deslop` neither read nor write author memory.
 
-Oh Story has no upstream synchronization. Its packaging exclusions (login/CDP rank scrapers and `story-setup` platform deployers, `deploy-*.md`) live in `scripts/knowledge-assets.ts` and are asserted by its index check.
+Oh Story has no upstream synchronization. Its packaging exclusions live in `scripts/knowledge-assets.ts` as `ohStoryPlatformGlue` — the standalone dashboard server and its guide, the `story-setup` deployers and reference copies written for other agent hosts, and one ignored local backup — and `scripts/check-oh-story-index.ts` fails when any of them reappears. The rank scrapers are not excluded: `story-long-scan` and `story-short-scan` run them through the bundled `browser-cdp` skill, so no browser session or credential is opened by the plugin itself (see [`SECURITY.md`](../SECURITY.md)).
 
 ## Product intent and generic Agent integration
 
@@ -206,4 +206,4 @@ The workbench projects the Oh Story contract without becoming a competing source
 
 ## Release boundary
 
-`pnpm build` emits Host and Browser bundles under `packages/dsh-plugin/lib`, copies the bundled Oh Story knowledge set with CommonJS-safe `package.json` boundaries for upstream scripts, and fails if excluded scrapers, standalone dashboards, development React builds, or parallel-runtime markers appear. Generated `lib/` artifacts and release tarballs stay out of Git history.
+`pnpm build` emits Host and Browser bundles under `packages/dsh-plugin/lib`, copies the bundled Oh Story knowledge set with CommonJS-safe `package.json` boundaries for upstream scripts, and fails if anything from `ohStoryPlatformGlue` (the standalone dashboard server and its guide, the `story-setup` deployers and reference copies for other agent hosts), a development React build, or a parallel-runtime marker appears. Generated `lib/` artifacts and release tarballs stay out of Git history.
