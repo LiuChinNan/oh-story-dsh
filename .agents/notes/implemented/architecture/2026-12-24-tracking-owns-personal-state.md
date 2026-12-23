@@ -26,7 +26,7 @@ Status: Implemented
 
 - 既有 fixture 的 personal 檔原本不在 manifest；已用 `personal adopt` 遷移 4 個目錄（antqueen-living-state、antqueen-sub-module-character／simulation／social），其餘有 personal 卻沒有 checkpoint 的 fixture 未動。
 - `sub-book.mjs` 的熵斷言改成：既有 kind 的計數仍是硬斷言，personal 的數目由該 fixture 的檔案數決定且與 manifest 一對一。
-- **尚未完成**：`story-sim.js` 仍直接寫 `tracking/personal/`（`replay --write`、`plan apply` 等）。要真正達成單一寫入者，下一步是把它的寫入改成呼叫 `personal propose` 再 `apply`（或只 propose，讓人決定），這需要先定「自動投影還是人工決定」；本提交只建立了 tracking 端的寫入者、Review 閘與遷移。
+- `story-sim.js` 的三處 personal 寫入（`replay --write`、`derive`、`plan apply`）改成呼叫 `personal propose` 再 `apply`：製作人 2026-12-24 裁定「自動投影」。候選留在帳本，工具立即投影，互動流程不變。這也修掉一個舊不一致：`plan apply` 原本以 `character_slug` 另寫一個檔，留下 x-tag 檔不動；現在一律寫 `<character_id>.json`。
 
 ## Verification
 

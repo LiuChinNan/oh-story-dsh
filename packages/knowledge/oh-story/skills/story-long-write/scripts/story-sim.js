@@ -59,6 +59,36 @@ const { createRng, pick, randInt, shuffle } = require('./story-sim-random.js');
 const { generateNpc } = require('./npc-generator.js');
 const triggerLog = require('./trigger_log.js');
 
+/**
+ * Personal-state writes are owned by tracking (2026-12-24 ruling: tracking is
+ * the only writer of tracking/personal). Auto-projection keeps the interactive
+ * tool's promise that --write writes: the state becomes a Review candidate and
+ * is projected immediately, and the candidate stays in the ledger for later
+ * author decisions. CK3 validation already happened before this point.
+ */
+function commitPersonalStates(statesDir, states) {
+  const list = [...states];
+  if (list.length === 0) return { written: 0 };
+  const book = layoutLib.findBookRoot(statesDir);
+  if (!book) throw new SimError('找不到書根：' + statesDir + '（personal 必須在書的 tracking/personal 下）');
+  const pending = list.filter((state) => {
+    const file = path.join(statesDir, state.character_id + '.json');
+    try {
+      return fs.readFileSync(file, 'utf8') !== JSON.stringify(state, null, 2) + '\n';
+    } catch {
+      return true;
+    }
+  });
+  if (pending.length === 0) return { written: 0 };
+  const digest = crypto.createHash('md5').update(JSON.stringify(pending)).digest('hex').slice(0, 8);
+  const through = Math.max(...pending.map((state) => Number(state.through_chapter) || 0));
+  const trackingCommit = require('./tracking_commit.js');
+  const proposal = trackingCommit.proposePersonal(book, { states: pending }, { transactionId: `p${through}-${digest}` });
+  trackingCommit.requireProjectablePersonalFragments(book, proposal.fragments);
+  trackingCommit.applyPersonalFragments(book, proposal.fragments);
+  return { written: pending.length, transaction_id: proposal.transaction_id };
+}
+
 // 卷綱格子可選的觸發點座標；契約與 trigger-record schema 的 TriggerPoint 一致。
 
 
@@ -386,9 +416,9 @@ function main(argv) {
         if (typeof draft.character_id !== 'string' || !isXTagId(draft.character_id)) {
           throw new SimError('找不到角色狀態檔：' + slug);
         }
-        fsSafe.writeAtomic(path.join(statesDir, draft.character_id + '.json'), JSON.stringify(draft, null, 2) + '\n');
       }
-      process.stdout.write('  已寫回 ' + result.drafts.size + ' 個角色\n');
+      const replayWrite = commitPersonalStates(statesDir, result.drafts.values());
+      process.stdout.write('  已寫回 ' + replayWrite.written + ' 個角色（tracking 提案 ' + (replayWrite.transaction_id ?? '無') + '）\n');
       return 0;
     }
     if (command === 'snapshot') {
@@ -456,14 +486,15 @@ function main(argv) {
       const settingsDir = writeTarget(requiredOption(options, 'settings'), allowOutside(options), '--settings');
       const statesDir = writeTarget(requiredOption(options, 'states'), allowOutside(options), '--states');
       const results = deriveSettings(settingsDir, statesDir, catalog);
-      let written = 0;
+      const changed = [];
       for (const item of results) {
         process.stdout.write('  ' + item.slug + '（' + item.id + '）：' + (item.changes.length ? item.changes.join('、') : '無變更') + '\n');
         if (options.flags['dry-run'] || !item.changes.length) continue;
         if (!isDir(statesDir)) throw new SimError('角色狀態目錄不存在：' + statesDir);
-        fsSafe.writeAtomic(item.target, JSON.stringify(item.person, null, 2) + '\n');
-        written += 1;
+        changed.push(item.person);
       }
+      const deriveWrite = commitPersonalStates(statesDir, changed);
+      const written = deriveWrite.written;
       process.stdout.write('  ' + (options.flags['dry-run'] ? 'dry-run：' : '已更新 ') + written + ' 個角色\n');
       return 0;
     }
@@ -588,9 +619,7 @@ function main(argv) {
           if (patchTouched) process.stdout.write('  派系／世界觀變更（patch，不寫盤）：' + patchTouched + ' 段\n');
           return 0;
         }
-        for (const [slug, draft] of result.drafts) {
-          fsSafe.writeAtomic(path.join(statesDir, slug + '.json'), JSON.stringify(draft, null, 2) + '\n');
-        }
+        const planWrite = commitPersonalStates(statesDir, result.drafts.values());
         for (const slot of plan.slots) {
           if (result.applied.has(slot.index)) slot.slot_status = 'applied';
         }

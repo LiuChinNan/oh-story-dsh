@@ -290,10 +290,11 @@ describe("plan apply writes trigger records on this book", () => {
     const applied = runSim(["plan", "apply", "--file", planFile, "--states", statesDir], book);
     assert.equal(applied.status, 0, applied.stdout + applied.stderr);
     // 兩個格子都套用了效果（無 point 的 slot2 也改了角色狀態）。
-    // 注意：plan apply 以 character_slug 寫檔，原 x-tag 檔名保持不動。
-    const person = JSON.parse(readFileSync(join(statesDir, "asakura-yuma.json"), "utf8"));
+    // plan apply 以 character_id（x-tag）寫回真正的條目檔，不再另造 slug 檔。
+    const person = JSON.parse(readFileSync(join(statesDir, "d14a0345d6a41c15.json"), "utf8"));
     assert.equal(person.stress, 40, "45 -5：無 point 格子的效果也落了盤");
     assert.ok(person.dynamic_traits.some((row) => row.kind === "skill" && row.target_slug === "anchor"), "附 point 格子的效果也落了盤");
+    assert.ok(!existsSync(join(statesDir, "asakura-yuma.json")), "不得另造 slug 檔");
     const envelope = JSON.parse(readFileSync(logFile(book), "utf8"));
     assert.equal(envelope.records.length, 1);
     assert.equal(envelope.records[0].event_slug, "form-audit");

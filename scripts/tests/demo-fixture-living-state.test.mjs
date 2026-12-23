@@ -136,8 +136,10 @@ describe("story-sim faction effects hand off a patch", () => {
     assert.match(applied.stdout, /派系／世界觀變更（patch，不寫盤）：1 段/);
 
     // 個人狀態可以變：through_chapter 單調，不往第 1 章倒退。
-    const person = JSON.parse(readFileSync(join(statesDir, "asakura-yuma.json"), "utf8"));
+    // 檔案名是 character_id 的 x-tag；不得另造 slug 檔。
+    const person = JSON.parse(readFileSync(join(statesDir, "d14a0345d6a41c15.json"), "utf8"));
     assert.equal(person.through_chapter, 7);
+    assert.ok(!existsSync(join(statesDir, "asakura-yuma.json")), "不得另造 slug 檔");
 
     // 但派系活狀態只有 patch：條目檔與 checkpoint manifest 的摘要必須原封不動。
     assert.equal(readFileSync(factionFile(book), "utf8"), factionBefore);
