@@ -11,7 +11,7 @@ const path = require('node:path');
 const layoutCore = require('./layout.js');
 const { cleanBulletLines, exists, isDir, isFile, readText, realOrResolve, stripHtmlComments, trimCap } = require('./writer-prompt-utils.js');
 
-const WORKSPACE_MARKERS = ['.active-book', '长篇', '短篇', '拆文库', 'deconstructions'];
+const WORKSPACE_MARKERS = ['.active-book', '长篇', '短篇', ...layoutCore.WORKSPACE_DIRS.deconstructions];
 
 
 function ancestors(dirPath) {
@@ -60,9 +60,7 @@ function benchmarkSearchRoots(project) {
   const workspaceLayout = layoutCore.resolveWorkspaceLayout(workspace);
   const roots = [
     book.dir('benchmarks'),
-    book.dir('benchmarks'),
-    path.join(path.dirname(project), 'deconstructions'),
-    path.join(path.dirname(project), '拆文库'),
+    ...layoutCore.WORKSPACE_DIRS.deconstructions.map((name) => path.join(path.dirname(project), name)),
   ];
   const workspaceLibrary = workspaceLayout.deconstructions;
   if (!roots.includes(workspaceLibrary)) {
@@ -81,7 +79,9 @@ function extractBenchmarkGuardrails(benchDir, styleText) {
   const parts = [];
   let avoidBlock = extractMarkdownSection(styleText, /^不建议模仿/);
   if (!avoidBlock && benchDir) {
-    const reportText = readText(path.join(benchDir, '拆文报告.md'));
+    const reportText = layoutCore.DECONSTRUCTION_FILES.report
+      .map((name) => readText(path.join(benchDir, name)))
+      .find((text) => text !== null) ?? null;
     avoidBlock = extractMarkdownSection(reportText, /^不建议模仿/);
   }
   const cleanOne = (l) => l.replace(/^[-*+\d.)、\s]+/, '').replace(/[；。;]+$/, '').trim();

@@ -54,7 +54,7 @@ function loadOutlineScenes(project) {
   } catch {
     outlineDir = null
   }
-  const dirs = [outlineDir, path.join(project, 'outline'), path.join(project, '大纲'), path.join(project, '大綱')]
+  const dirs = [outlineDir, ...layoutCore.BOOK_DIRS.outline.map((name) => path.join(project, name))]
     .filter((dir) => typeof dir === 'string')
   const seen = new Set()
   for (const dir of dirs) {

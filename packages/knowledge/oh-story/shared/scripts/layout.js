@@ -213,6 +213,18 @@ function isFile(target) {
   }
 }
 
+/**
+ * The book-level role a directory name plays, in any accepted spelling
+ * (for example 'chapters' for both 'chapters' and '正文'). Callers ask this
+ * instead of comparing against the name arrays themselves.
+ */
+function bookDirectoryRole(name) {
+  for (const [role, names] of Object.entries(BOOK_DIRS)) {
+    if (names.includes(name)) return role;
+  }
+  return undefined;
+}
+
 function readJson(file) {
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -244,8 +256,7 @@ function normalizeConfig(raw, source) {
 }
 
 /** Walk up from the book folder to the workspace that owns .active-book / .story / deconstructions. */
-function findWorkspace(startDir) {
-  let current = path.resolve(startDir);
+function findWorkspace(startDir) {  let current = path.resolve(startDir);
   for (let depth = 0; depth < 8; depth += 1) {
     const parent = path.dirname(current);
     if (parent === current) break;
@@ -555,6 +566,7 @@ module.exports = {
   WORKBENCH_EXTRA_DIRS,
   WORKBENCH_CONTRACT,
   SPEC_NAME_TEMPLATES,
+  bookDirectoryRole,
   resolveDeconstructionLayout,
   resolveBenchmarkLayout,
   findWorkspace,

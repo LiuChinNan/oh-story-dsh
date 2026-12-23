@@ -81,7 +81,7 @@ function parseTableRow(line) {
 function resolveBookRoot(file, projectRoot) {
   if (projectRoot) return path.resolve(projectRoot)
   const parent = path.dirname(path.resolve(file))
-  return ['outline', '大纲', '大綱'].includes(path.basename(parent)) ? path.dirname(parent) : null
+  return layoutCore.bookDirectoryRole(path.basename(parent)) === 'outline' ? path.dirname(parent) : null
 }
 
 function hasExistingChapterProse(file, projectRoot) {

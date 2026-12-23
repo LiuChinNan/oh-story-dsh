@@ -265,6 +265,7 @@
       "consumers": [
         "story-assets",
         "story-bible",
+        "story-deslop",
         "story-illustrate",
         "story-image-prompts",
         "story-import",

@@ -2,11 +2,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const layoutCore = require('./layout.js');
 
 // Book-local only: never inherit an unrelated workspace or another book's choices.
 function loadStyleWhitelist(file) {
   const parent = path.dirname(path.resolve(file));
-  const book = path.basename(parent) === '正文' ? path.dirname(parent) : parent;
+  const book = layoutCore.bookDirectoryRole(path.basename(parent)) === 'chapters' ? path.dirname(parent) : parent;
   try {
     return fs.readFileSync(path.join(book, '.deslop-whitelist'), 'utf8')
       .split(/\r?\n/).map(line => line.trim())
