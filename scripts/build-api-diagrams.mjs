@@ -87,8 +87,8 @@ const NOTES = {
     use: "小說化用：追蹤誰在何時知道、何時公開。",
   },
   "Tracking state": {
-    drama: "主帳是唯一權威：位置、快照、伏筆與時間線都由它派生。",
-    use: "小說化用：續寫與檢查時讀它，不手改派生視圖。",
+    drama: "主帳是 checkpoint：位置、修訂、帳簿與 context 段由它持有，條目檔疊在它上面且優先。",
+    use: "小說化用：續寫與檢查時讀它；條目 JSON 由工具重繪，不手改，人要讀就跑 tracking_query.js context。",
   },
   Proposal: {
     drama: "提案是 AI 與作者之間的契約：先提出，再接受、部分接受或否決，否決理由留下。",

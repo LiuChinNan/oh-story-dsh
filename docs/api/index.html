@@ -2029,8 +2029,8 @@
       <section class="card" id="tracking-state">
         <div class="card-head">
           <h3>Tracking state <span class="count">5 classes · 4 edges</span></h3>
-          <p class="drama"><span class="tag">戲劇讀法</span>主帳是唯一權威：位置、快照、伏筆與時間線都由它派生。</p>
-          <p class="use"><span class="tag">小說化用</span>小說化用：續寫與檢查時讀它，不手改派生視圖。</p>
+          <p class="drama"><span class="tag">戲劇讀法</span>主帳是 checkpoint：位置、修訂、帳簿與 context 段由它持有，條目檔疊在它上面且優先。</p>
+          <p class="use"><span class="tag">小說化用</span>小說化用：續寫與檢查時讀它；條目 JSON 由工具重繪，不手改，人要讀就跑 tracking_query.js context。</p>
         </div>
         <div class="diagram"><pre class="mermaid">classDiagram
   direction LR
