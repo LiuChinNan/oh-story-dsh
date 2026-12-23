@@ -326,7 +326,7 @@ source. See [Dry-run and failure outcomes](RELEASING.md#dry-run-and-failure-outc
 
 | Layer | Command | Coverage |
 | --- | --- | --- |
-| Deterministic quality gate | `pnpm verify` | ESLint, TypeScript, pinned asset hashes/catalogs, DSH boundary audit, unit/component tests, Host/Browser build |
+| Deterministic quality gate | `pnpm verify` | ESLint, TypeScript, pinned asset hashes/catalogs, generated-document freshness (`pnpm docs:check`: API diagrams, kind inventory, adult template, layout contract), DSH boundary audit, unit/component tests, Host/Browser build |
 | Cordis Context contracts | `pnpm test:contract` | Real Context/Fiber/provide/inject topology for cross-scope service access; leaf runtimes remain deterministic fakes |
 | Cross-platform gate | `pnpm verify:portable` | Type, asset, unit, and build checks on macOS and Windows |
 | Packaged DSH integration | `pnpm test:dsh` | Deterministic correctness gate for build, npm tarball, profile installation, official DSH Web startup, Session APIs, skill catalog, workspace routes, Role execution, and Chrome UI |

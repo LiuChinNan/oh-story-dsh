@@ -1,4 +1,4 @@
-<!-- Last synced with README.md: 2026-12-21 -->
+<!-- Last synced with README.md: 2026-12-23 -->
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/zenstory-ai/zenstory/main/apps/web/public/brand/zenstory-ai-mark.svg" alt="ZenStory AI" width="76" height="76">
@@ -120,7 +120,7 @@ npx -y @deepseek-ai/dsh@0.2.2-rc.5 --profile story --port 3081  # 創作工作�
 
 **已有稿件討論續寫**
 
-> 先讀《tracking/context.md》、[chapters/第020章.md] 和相關角色設定，幫我規劃下一章的劇情推進。給兩個不同的衝突切入方案，分別說明人物動機、阻力以及這場戲打完後的局面變化；先在對話裡敲定細綱方向，暫不改檔案。
+> 先讀《tracking/context.json》、[chapters/第020章.md] 和相關角色設定，幫我規劃下一章的劇情推進。給兩個不同的衝突切入方案，分別說明人物動機、阻力以及這場戲打完後的局面變化；先在對話裡敲定細綱方向，暫不改檔案。
 
 ## 看看它的輸出
 
@@ -128,7 +128,7 @@ npx -y @deepseek-ai/dsh@0.2.2-rc.5 --profile story --port 3081  # 創作工作�
 
 ### 劇情追蹤與細綱攔截
 
-動筆寫第 21 章前，[`tracking/context.json`](scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网/tracking/context.json)（工具會渲染成 `context.md`）記錄了目前劇情位置、未回收伏筆與連貫性風險（以下引文為譯文，原檔為簡體）：
+動筆寫第 21 章前，[`tracking/context.json`](scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网/tracking/context.json) 記錄目前劇情位置、下一章承諾與連貫性風險，未回收的伏筆在 `tracking/foreshadow/` 的條目裡。這兩份檔案都是 JSON，就是活狀態本身：舊的 `context.md` 視圖已退役（`tracking_commit.js` 遇到它就刪），人要讀就跑 `tracking_query.js context`。下面摘出其中的關鍵行，按可讀形式排版（以下引文為譯文，原檔為簡體）：
 
 ```markdown
 ## 當前位置
@@ -142,7 +142,7 @@ npx -y @deepseek-ai/dsh@0.2.2-rc.5 --profile story --port 3081  # 創作工作�
 - 第21章尚無細綱，不能直接寫正文。
 ```
 
-若 Agent 跳過細綱直接寫正文，外掛會在寫入前由 pre-execute hook 當場攔截：
+若 Agent 跳過細綱直接寫正文，外掛會在寫入前由 pre-execute hook 當場攔截（訊息原文為簡體，這裡譯成繁體）：
 
 ```text
 Oh Story 阻止寫入第 21 章：未找到對應的 outline/chapter-021.md（舊名 細綱_第021章*.md）。先按 story-long-write 單章流程補建細綱再寫正文。

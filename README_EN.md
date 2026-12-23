@@ -1,4 +1,4 @@
-<!-- Last synced with README.md: 2026-12-21 -->
+<!-- Last synced with README.md: 2026-12-23 -->
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/zenstory-ai/zenstory/main/apps/web/public/brand/zenstory-ai-mark.svg" alt="ZenStory AI" width="76" height="76">
@@ -120,7 +120,7 @@ Copy and adapt any starter prompt below:
 
 **Plan the next chapter of an existing manuscript**
 
-> Read `tracking/context.md`, `[chapters/第020章.md]`, and the relevant character sheets, then plan the next chapter. Propose two distinct conflict angles — what each character wants, what pushes back, and how the situation shifts by the end of the scene. Let's settle the chapter outline in Chat before editing files.
+> Read `tracking/context.json`, `[chapters/第020章.md]`, and the relevant character sheets, then plan the next chapter. Propose two distinct conflict angles — what each character wants, what pushes back, and how the situation shifts by the end of the scene. Let's settle the chapter outline in Chat before editing files.
 
 ## See what it produces
 
@@ -128,7 +128,7 @@ Excerpts below come from the sample workspace in this repository (synced from th
 
 ### Continuity tracking and outline gate
 
-Before chapter 21 is drafted, [`tracking/context.json`](scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网/tracking/context.json) (rendered as `context.md` by the tools) records the current story position, active foreshadowing threads, and continuity risks (translated):
+Before chapter 21 is drafted, [`tracking/context.json`](scripts/demo-fixtures/story/让你管账号，你高燃混剪炸全网/tracking/context.json) records the current story position, the next-chapter commitments, and the continuity risks; the open foreshadowing threads live in the entry files under `tracking/foreshadow/`. Both are JSON and are the living state itself: the old `context.md` view is retired (`tracking_commit.js` deletes it when it finds one), and a human reads the state through `tracking_query.js context`. The excerpt below pulls out the key lines, laid out for reading (translated):
 
 ```markdown
 ## Current position

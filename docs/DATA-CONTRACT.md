@@ -6,7 +6,7 @@
 
 契約管的是**書內產物**：`settings/`、`outline/`、`tracking/`、`.story/` 下的結構化資料。
 
-唯一的 Markdown 產物是**章節正文**（`chapters/` 的散文）。其餘一律 JSON。這條規則寫在 `AGENTS.md` 的「資料與介面契約」。
+唯一的 Markdown 產物是**章節正文**（`chapters/` 的散文）。其餘一律 JSON。這條規則由本契約自己宣告（第八節保留舊 Markdown 的只讀相容）；`AGENTS.md` 已不再重複它。
 
 ## 二、三種名字
 
@@ -45,7 +45,7 @@
 
 歷史例外：`story-sim` 曾用 camelCase 並以 `x-naming-exception` 豁免。現已全部改成 snake_case，`$` 前綴的 Markdown bridge 鍵也改成 `md_*`。目前沒有整份檔的 `x-naming-exception`；只有三條具範圍的 `x-naming-allow`（L004）：`review.module.schema.json` 中 `Candidate`／`Candidate.Accepted`／`Candidate.Rejected`／`Review.Decision` 的 `content`，`snapshot.schema.json` 中 `Snapshot.StateEntry` 的 `value`，以及 `rules.module.schema.json` 中 `Effect.World` 的 `value`，各自寫明範圍與退出條件。
 
-Envelope 例外：`tracking-state`（`tracking/_tracking-state.json`）是外部主帳契約，root 只有 `schema_version` 與既定鍵，沒有 `kind`；讀寫以 `tracking_commit.js` 的驗證為準。
+Envelope 例外：`tracking-checkpoint`（`tracking/_tracking-state.json`，schema 檔名是 `tracking-state.schema.json`）是外部主帳契約，root 只有 `schema_version` 與既定鍵，沒有 `kind`；讀寫以 `tracking_commit.js` 的驗證為準。
 
 ## 四、Core 與 module 的分工
 
@@ -123,8 +123,8 @@ tracking 也走同一條路：`tracking_commit propose` 把一筆章節交易拆
 ## 七、成人向模板
 
 - 書級：`premise.adult_profile`，含 `content_rating`、`audience`、`warnings`、`consent_model`，以及唯一的門檻 `adult_only`。語言沿用書的 `spec_language`，不另存一份。
-- 角色：`character.sexual`，沒有 `adult_only` 旗標，也不在角色層重複年齡門檻；成年邊界由書級 `adult_profile.adult_only` 宣告一次。`sexual` 段落含 `sensitivity`、`cues`、`intimacy_profile_slug`、`notes`，身體在 `body`，全書共用的硬界線記在 `adult_profile.limits`；敏感度與線索每項都記 `awareness`；誰知道是 n-m，記在 `tracking-knowledge`／`tracking-secret`，`fact_id` 用 `sensitivity:<x-tag>/<part>` 或 `cue:<x-tag>/<id>` 定址；跨檔引用一律用 x-tag id，不用檔名或顯示名，逐章經驗記在 `tracking/personal` 的 `history`；`fetish` 走 `dynamic_traits` 的 `fetish` kind。
-- 世界：`world.adult`，含 `legality`、`norms`、`places`、`institutions`；同意年齡不由世界設定調低，工具固定以 18 歲為硬門檻。派閥與世界共用 `Norm`，它的 `scope`（global／faction）自己說明適用範圍，`enforced_by` 記執行者，`maturity`（general／adult）讓成人規範可被過濾，不再由所在文件推斷。
+- 角色：`character.sexual`，沒有 `adult_only` 旗標，也不在角色層重複年齡門檻；成年邊界由書級 `adult_profile.adult_only` 宣告一次。`sexual` 段落含 `sensitivity`、`cues`、`intimacy_profile_slug`、`notes`，身體在 `body`，全書共用的硬界線記在 `adult_profile.limits`；敏感度與線索每項都記 `awareness`；誰知道是 n-m，記在 `tracking-knowledge`／`tracking-secret`，`fact_id` 用 `sensitivity:<x-tag>/<id>` 或 `cue:<x-tag>/<id>` 定址（第二段是那一项的 Slug id，例 `sensitivity:0123456789abcdef/neck`；鑄址函式是 `skills/story-bible/scripts/adult.js` 的 `factAddress(kind, xTag, id)`）；跨檔引用一律用 x-tag id，不用檔名或顯示名，逐章經驗記在 `tracking/personal` 的 `history`；`fetish` 走 `dynamic_traits` 的 `fetish` kind。
+- 世界：成人向的設定是 `world` 的四段，沒有一個叫 `adult` 的容器：`world.legality`（`World.AdultLegality`：裸露、公開性行為、性交易的合法程度）、`world.norms`、`world.places`（`World.AdultPlace`）、`world.institutions`（`World.AdultInstitution`）。`World.AdultLegality` 沒有同意年齡欄位，所以同意年齡不由世界設定調低，工具固定以 18 歲為硬門檻（`story-long-write/scripts/story-sim.js` 的 `ADULT_MINIMUM_AGE`）。派閥與世界共用 `Norm`，它的 `scope`（global／faction）自己說明適用範圍，`enforced_by` 記執行者，`maturity`（general／adult）讓成人規範可被過濾，不再由所在文件推斷。
 - 術語：不另建 kind；成人術語是 story-sim trait catalog 的一員，`group` 以 `adult:` 開頭，`name` 是日文顯示名，`id` 是穩定英文鍵。
 - 節拍與場景：術語與感官記在正本（`sequence`）的 `beats[].intimacy.term_id`／`beats[].intimacy.sensation`；成人向的計畫層提示在 `Sequence.Scene.intimate_plan`，不與記錄混用。這一章誰出場只有切點表（`chapter-cuts`）那一列的 `cast` 一份，不另存第二份名單。記錄層 `Intimacy.Record`（同意、高潮（`orgasm`）、事後照護與警告）仍是 intimacy module 的片段，但它原本挂在章卡上；章卡已移除（計畫見 `.agents/notes/implemented/architecture/2026-12-19-chapter-card-migration.md`），現在是 tracking 章記錄（`tracking-record.schema.json`）的 `intimate` attribute，不另開文件。
 
@@ -149,7 +149,7 @@ Vendor 路徑與每 session 授權見 `docs/OPERATIONS.md`，不在本契約重�
 ## 八、舊名相容
 
 - 讀取時接受舊 Markdown 與舊鍵名；寫入只寫 JSON 與新鍵名。
-- 舊名到新名的對照只有一份：`shared/references/data/migration-map.json`。
+- 舊名到新名的對照有兩份，各管一層，不互相重疊：書內 Markdown 時代的段落與欄位名在 `shared/references/data/migration-map.json`（`outline_migrate.js`、`tracking_migrate.js`、`migration_audit.js`、`knowledge_migrate.js` 都讀它）；story-sim 自己的 27 條 camelCase 鍵在 `skills/story-long-write/scripts/migration.js` 的 `LEGACY_FIELD_NAMES`，只由 `story-sim.js migrate-keys` 使用。兩份的唯一交集是 `schemaVersion` → `schema_version`。
 - `.md` 原檔是只讀遺產，遷移工具不刪除它們。
 
 ## 九、共用資產
@@ -192,7 +192,7 @@ node packages/knowledge/oh-story/skills/story-long-write/scripts/migration_audit
 pnpm verify                                                          # 全部門檻
 ```
 
-`migration_audit` 會列出：沒有 JSON 兄弟的 Markdown、必要段落為空的文件、以及 body 餘量；未交代的 body 會讓它退出 1。
+`migration_audit` 會列出：沒有 JSON 兄弟的 Markdown（`missing`）、JSON 已在但段落結構是空的（`unstructured`）、必要段落未填的文件（`unresolved`）、各 kind 沒人填的選填段落（`optional`），以及每個 kind 的 body 餘量與它的交代理由（沒交代時理由寫 `UNACCOUNTED`），最後印一行 summary。`missing`、`unstructured`、`unresolved`、`body_unaccounted` 任一大於 0 就退出 1。
 
 ## 五之一、知識層：真相、角色認知、讀者展示
 
