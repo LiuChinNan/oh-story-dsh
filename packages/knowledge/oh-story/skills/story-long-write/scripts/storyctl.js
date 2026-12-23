@@ -13,6 +13,7 @@ const path = require('node:path');
 
 const core = require('./wordcount_core.js');
 const tracking = require('./tracking_commit.js');
+const trackingTransaction = require('./tracking-transaction.js');
 
 const {
   MEASUREMENT_SCHEMA,
@@ -31,6 +32,7 @@ const {
   readProjectChapter,
   readUtf8Strict,
   buildProjectWordcountRecord,
+  validateCurrentWordcountRecord,
 } = core;
 
 const CHAPTER_CHECK_SCHEMA = 'story-chapter-check/v1';
@@ -307,9 +309,9 @@ function readJsonObject(filePath, label) {
 }
 
 function chapterWorkDir(project, chapter) {
-  const s = String(chapter);
-  const padded = s.padStart(Math.max(3, s.length), '0');
-  return path.join(path.resolve(String(project)), ...WORK_ROOT, `第${padded}章`);
+  // One layout rule: the tracking module prefers .story/work/ch-NNN and only
+  // falls back to the legacy 第NNN章 directory when that is what exists.
+  return trackingTransaction.chapterWorkDir(project, chapter);
 }
 
 function unlinkSymlink(targetPath) {
@@ -653,11 +655,11 @@ function parseAckArg(raw) {
   return { ruleId, reason };
 }
 
-function chapterCommit(
+function prepareChapterTransaction(
   project,
   chapter,
   inputPath,
-  { acceptCurrentLength, authorRange = null, force = false, acks = [], ackAll = null, allowGap = false }
+  { acceptCurrentLength, authorRange = null, force = false, acks = [], ackAll = null }
 ) {
   const checked = chapterCheck(project, chapter, authorRange);
   if (checked.status === 'tool_unavailable') {
@@ -748,13 +750,15 @@ function chapterCommit(
     'tracking transaction must not provide wordcount'
   );
   document.wordcount = buildProjectWordcountRecord(project, chapter, { resolution, authorRange });
-  const state = trackingCall(tracking.commitThroughReview, project, document, { allowGap });
+  return { checked, document, acknowledgedReviews };
+}
+
+
+function finishChapterTransaction(project, chapter, checked, state) {
   checked.state_revision = state.state_revision;
   checked.tracking_committed = state.last_committed_chapter >= chapter;
   checked.next_chapter_started = state.last_committed_chapter > chapter;
   checked.wordcount = state.wordcount_records[String(chapter)] || null;
-  checked.mode = document.mode;
-  checked.acknowledged_reviews = acknowledgedReviews;
   try {
     checked.work_dir_removed = removeChapterWorkDir(project, chapter);
   } catch (err) {
@@ -762,6 +766,120 @@ function chapterCommit(
     checked.work_dir_cleanup_error = err.message;
   }
   return checked;
+}
+
+
+function chapterCommit(
+  project,
+  chapter,
+  inputPath,
+  { acceptCurrentLength, authorRange = null, force = false, acks = [], ackAll = null, allowGap = false }
+) {
+  const { checked, document, acknowledgedReviews } = prepareChapterTransaction(project, chapter, inputPath, {
+    acceptCurrentLength,
+    authorRange,
+    force,
+    acks,
+    ackAll,
+  });
+  const state = trackingCall(tracking.commitThroughReview, project, document, { allowGap });
+  checked.mode = document.mode;
+  checked.acknowledged_reviews = acknowledgedReviews;
+  return finishChapterTransaction(project, chapter, checked, state);
+}
+
+
+/**
+ * The manual half of the chapter pipeline: turn the chapter transaction into
+ * per-entity Review candidates and keep the fragments (header included) in the
+ * chapter work dir so apply can rebuild the transaction. Nothing in tracking/
+ * changes here, and the work dir survives.
+ */
+function chapterPropose(
+  project,
+  chapter,
+  inputPath,
+  {
+    acceptCurrentLength,
+    authorRange = null,
+    force = false,
+    acks = [],
+    ackAll = null,
+    allowGap = false,
+    fragmentsPath = null,
+  } = {}
+) {
+  const { checked, document, acknowledgedReviews } = prepareChapterTransaction(project, chapter, inputPath, {
+    acceptCurrentLength,
+    authorRange,
+    force,
+    acks,
+    ackAll,
+  });
+  const proposed = trackingCall(trackingTransaction.proposeTransaction, project, document, { allowGap });
+  const state = trackingCall(tracking.loadState, project);
+  const file = fragmentsPath ?? path.join(trackingTransaction.chapterWorkDir(project, chapter), 'fragments.json');
+  const record = {
+    schema_version: 1,
+    transaction_id: proposed.transaction_id,
+    chapter,
+    state_revision: state.state_revision,
+    fragments: [proposed.header, ...proposed.fragments],
+  };
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`, 'utf8');
+  checked.mode = document.mode;
+  checked.transaction_id = proposed.transaction_id;
+  checked.fragments_file = file;
+  checked.proposed = proposed.proposed;
+  checked.acknowledged_reviews = acknowledgedReviews;
+  checked.work_dir_removed = null;
+  return checked;
+}
+
+
+/**
+ * The other half: project the fragments stored by propose. Review is the
+ * authority, so a rejected or hand-edited fragment is refused (not dropped),
+ * and a tracking or body change since propose forces a fresh propose.
+ */
+function chapterApply(project, chapter, { fragmentsPath = null, allowGap = false } = {}) {
+  const file = fragmentsPath ?? path.join(trackingTransaction.chapterWorkDir(project, chapter), 'fragments.json');
+  const record = readJsonObject(file, 'chapter fragments');
+  requireCondition(record.schema_version === 1, 'unsupported chapter fragments record');
+  requireCondition(record.chapter === chapter, 'fragments chapter does not match command');
+  const header = Array.isArray(record.fragments)
+    ? record.fragments.find((fragment) => fragment !== null && typeof fragment === 'object' && fragment.part === 'chapter')
+    : null;
+  requireCondition(header !== undefined && header !== null, 'the chapter fragment is required to rebuild a transaction');
+  const state = trackingCall(tracking.loadState, project);
+  requireCondition(
+    state.state_revision === record.state_revision,
+    `tracking changed since propose（state_revision ${record.state_revision} -> ${state.state_revision}）；請重新 propose`
+  );
+  validateCurrentWordcountRecord(project, chapter, header.shared.wordcount);
+  trackingCall(tracking.requireProjectableFragments, project, record.fragments);
+  const nextState = trackingCall(trackingTransaction.applyTransaction, project, trackingTransaction.joinFragments(record.fragments), {
+    prepared: true,
+    allowGap,
+  });
+  const payload = {
+    schema: CHAPTER_CHECK_SCHEMA,
+    status: 'committed',
+    chapter,
+    transaction_id: record.transaction_id,
+    state_revision: nextState.state_revision,
+    tracking_committed: nextState.last_committed_chapter >= chapter,
+    next_chapter_started: nextState.last_committed_chapter > chapter,
+    wordcount: nextState.wordcount_records[String(chapter)] || null,
+  };
+  try {
+    payload.work_dir_removed = removeChapterWorkDir(project, chapter);
+  } catch (err) {
+    payload.work_dir_removed = null;
+    payload.work_dir_cleanup_error = err.message;
+  }
+  return payload;
 }
 
 function findingLine(row) {
@@ -1013,9 +1131,10 @@ function parseCliArgs(argv) {
     return args;
   }
   if (command === 'chapter') {
-    if (!['check', 'commit', 'accept-current-length'].includes(sub)) {
+    if (!['check', 'commit', 'propose', 'apply', 'accept-current-length'].includes(sub)) {
       throw new CliArgumentError(`invalid chapter command: ${sub}`);
     }
+    const takesDecisionFlags = sub === 'commit' || sub === 'propose' || sub === 'accept-current-length';
     for (let i = 2; i < argv.length; i += 1) {
       const token = argv[i];
       const readVal = (flag) => {
@@ -1037,13 +1156,13 @@ function parseCliArgs(argv) {
         args.fixPunctuation = true;
       } else if (sub === 'check' && token === '--plain') {
         args.plain = true;
-      } else if (sub !== 'check' && token === '--force') {
+      } else if (takesDecisionFlags && token === '--force') {
         args.force = true;
-      } else if (sub !== 'check' && token === '--allow-gap') {
+      } else if (takesDecisionFlags && token === '--allow-gap') {
         args.allowGap = true;
-      } else if (sub !== 'check' && (token === '--ack' || token.startsWith('--ack='))) {
+      } else if (takesDecisionFlags && (token === '--ack' || token.startsWith('--ack='))) {
         args.acks.push(parseAckArg(readVal('--ack')));
-      } else if (sub !== 'check' && (token === '--ack-all' || token.startsWith('--ack-all='))) {
+      } else if (takesDecisionFlags && (token === '--ack-all' || token.startsWith('--ack-all='))) {
         const reason = readVal('--ack-all').trim();
         if (!reason) throw new CliArgumentError('argument --ack-all: reason must be non-empty');
         args.ackAll = reason;
@@ -1053,7 +1172,7 @@ function parseCliArgs(argv) {
     }
     if (args.project === null) throw new CliArgumentError('the following arguments are required: --project');
     if (args.chapter === null) throw new CliArgumentError('the following arguments are required: --chapter');
-    if (sub !== 'check' && args.input === null) {
+    if (sub !== 'check' && sub !== 'apply' && args.input === null) {
       throw new CliArgumentError('the following arguments are required: --input');
     }
     return args;
@@ -1157,6 +1276,8 @@ const USAGE = [
   '  node storyctl.js wordcount checkpoint --file FILE (--target N | --project DIR --chapter N) [--min-chars N --max-chars N]',
   '  node storyctl.js chapter check --project DIR --chapter N [--min-chars N --max-chars N] [--fix-punctuation] [--plain]',
   '  node storyctl.js chapter (commit|accept-current-length) --project DIR --chapter N --input FILE [--min-chars N --max-chars N] [--force] [--allow-gap] [--ack RULE:REASON ...] [--ack-all REASON]',
+  '  node storyctl.js chapter propose --project DIR --chapter N --input FILE [--min-chars N --max-chars N] [--force] [--allow-gap] [--ack RULE:REASON ...] [--ack-all REASON]',
+  '  node storyctl.js chapter apply --project DIR --chapter N [--input FRAGMENTS.json] [--allow-gap]',
 ].join('\n');
 
 function main(argv = process.argv.slice(2)) {
@@ -1192,6 +1313,17 @@ function main(argv = process.argv.slice(2)) {
       if (fixed !== null) {
         result.punctuation_fixed = fixed;
       }
+    } else if (args.subcommand === 'propose') {
+      result = chapterPropose(project, args.chapter, args.input, {
+        acceptCurrentLength: false,
+        authorRange,
+        force: args.force,
+        acks: args.acks,
+        ackAll: args.ackAll,
+        allowGap: args.allowGap,
+      });
+    } else if (args.subcommand === 'apply') {
+      result = chapterApply(project, args.chapter, { fragmentsPath: args.input, allowGap: args.allowGap });
     } else {
       result = chapterCommit(project, args.chapter, args.input, {
         acceptCurrentLength: args.subcommand === 'accept-current-length',
@@ -1246,6 +1378,8 @@ module.exports = {
   checkStatus,
   chapterCheck,
   chapterCommit,
+  chapterPropose,
+  chapterApply,
   plainReport,
   main,
 };

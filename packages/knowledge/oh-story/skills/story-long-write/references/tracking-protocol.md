@@ -42,11 +42,14 @@ node {skill 根}/scripts/tracking_commit.js check  --project {书目录} [--stri
 node {skill 根}/scripts/tracking_commit.js draft  --project {书目录} --chapter {N} [--allow-gap]
 node {skill 根}/scripts/storyctl.js chapter check  --project {书目录} --chapter {N} [--fix-punctuation] [--plain] [--min-chars MIN --max-chars MAX]
 node {skill 根}/scripts/storyctl.js chapter commit --project {书目录} --chapter {N} --input {书目录}/.story/work/ch-{NNN}/tracking.json [--ack <id>:<理由> | --ack-all <理由>] [--allow-gap]
+node {skill 根}/scripts/storyctl.js chapter propose --project {书目录} --chapter {N} --input {书目录}/.story/work/ch-{NNN}/tracking.json [--ack <id>:<理由> | --ack-all <理由>] [--allow-gap]
+node {skill 根}/scripts/storyctl.js chapter apply --project {书目录} --chapter {N} [--input FRAGMENTS.json] [--allow-gap]
 node {skill 根}/scripts/storyctl.js chapter accept-current-length --project {书目录} --chapter {N} --input {书目录}/.story/work/ch-{NNN}/tracking.json [--ack <id>:<理由>] [--force]
 ```
 
 - **`chapter check`**：`ready`（exit 0）/ `review_required`（exit 0，有风格复核项）/ `needs_decision`（exit 0，字数出带，超字附净删区间）/ `blocked`（exit 1，退化或硬伤）/ `invalid`（exit 1）/ `tool_unavailable`（exit 3）。
-- **`chapter commit`**：有未确认 `review_required` 报 `REVIEW_ACK_REQUIRED`，改净或附 `--ack <id>:<理由>` / `--ack-all <理由>`；带外字数可 `--ack length:<理由>` 或走 `accept-current-length`（低于目标一半报 `BELOW_ACCEPT_FLOOR`，仅作者坚持加 `--force`）。提交走 Review：每个受影响实体先成为 `.story/reviews/tracking-<part>/<x-tag>.json` 的候选，随即自动接受并投影主帳；作者之后仍可否决或编辑那笔决定。`tracking_commit.js apply --input` 是已接受片段的唯一投影入口。
+- **`chapter commit`**：一步版。有未确认 `review_required` 报 `REVIEW_ACK_REQUIRED`，改净或附 `--ack <id>:<理由>` / `--ack-all <理由>`；带外字数可 `--ack length:<理由>` 或走 `accept-current-length`（低于目标一半报 `BELOW_ACCEPT_FLOOR`，仅作者坚持加 `--force`）。提交走 Review：每个受影响实体先成为 `.story/reviews/tracking-<part>/<x-tag>.json` 的候选，随即投影主帳（候选不必先接受，reject 是否决）；作者之后仍可否决或编辑那笔决定。`tracking_commit.js apply --input` 是已接受片段的唯一投影入口。
+- **`chapter propose` / `chapter apply`**：兩步版，給要中途審查或否決候選的章節。`propose` 跑完與 `commit` 相同的品質關卡，只把交易變成 Review 候選，並把 header 與實體片段存進 `.story/work/ch-{NNN}/fragments.json`；`tracking/` 不動，`last_committed_chapter` 也不前進。作者（或 `review.js settle`）決定候選後，`apply` 讀 `fragments.json`（或 `--input` 指定的同形檔）投影主帳並清掉工作目錄。`apply` 拒絕三種情況：tracking 的 `state_revision` 或本章正文在 propose 之後變了、片段已被否決、片段與帳本內容不同（手改繞過 Review）。
 - **`check` 漂移**：手改派生视图默认 exit 0 报 `drift_warnings`（微调已提交正文后跑 `draft` 即自动生 `mode=revision`，仅覆盖已有草稿加 `--force`，再 commit 消 `body_md5` 漂移），`--strict` exit 2。遇 `chapter delta N already exists` 删手写记录重跑。
 - **`knowledge_report`**：唯讀投影，回答「第 N 章時誰知道什麼」。它先讀 `_tracking-state.json` 這份 checkpoint，再經 `tracking_commit.js` 的 `overlayEntryFiles` 疊上 `tracking/characters/*.json` 與 `tracking/timeline/*.json` 的條目檔（條目檔是活狀態；條目檔讀不動時會警告並退回主帳）。`node {skill 根}/scripts/knowledge_report.js --book {书目录} [--chapter N] [--json]`；只讀，無法歸戶的條目列在 `unresolved`，不猜。它另外讀 `tracking/facts/*.json`（真相層，`tracking-fact`：命題、真假、關於誰、讀者揭露）與 `tracking/knowledge/*.json`（認知邊，`tracking-knowledge`：持有者、事實、認知程度、來源、時間），輸出每條邊的 `reveal`（`author` 恆為真相、`character` 由認知程度決定、`reader` 只取自事實且不隨持有者複製），並把來源間的矛盾列在 `conflicts`，不替作者選邊。設定層、世界觀與 `tracking-*.json` 文件尚未納入。
 

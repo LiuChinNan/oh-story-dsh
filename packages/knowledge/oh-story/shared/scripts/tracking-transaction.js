@@ -371,6 +371,9 @@ function proposeTransactionLocked(project, document, { transactionId = null, all
       chapter: transaction.chapter,
       state_revision: state.state_revision,
       header,
+      // The caller must keep these to rebuild the transaction at apply time;
+      // the header alone cannot name the entity fragments.
+      fragments: targets.map((target) => target.fragment),
       proposed: targets.map((target) => ({
         file: layout.rel(target.file),
         subject: target.subject,
