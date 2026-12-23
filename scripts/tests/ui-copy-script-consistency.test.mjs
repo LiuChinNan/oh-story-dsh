@@ -30,6 +30,11 @@ const SOURCE_ROOT = "packages/dsh-plugin/src";
  */
 const ALIAS_TABLES = [
   { file: "packages/dsh-plugin/src/creative-paths.ts", lineShape: /^\s*[\w.]+:\s*\[\s*"[a-z]/u },
+  // The alias tables moved: scripts/sync-layout-contract.mjs writes the accepted
+  // directory and file spellings into this generated module, and creative-paths.ts
+  // only re-exports them. Without this entry the guard reads a real alias table as
+  // author-visible copy and reports every legal Traditional spelling as a defect.
+  { file: "packages/dsh-plugin/src/creative-paths.contract.generated.ts", lineShape: /^\s*[\w.]+:\s*\[\s*"[a-z]/u },
 ];
 
 /** Traditional variant → the Simplified form to write. Grows as new copy is found. */
@@ -117,8 +122,17 @@ describe("workbench copy stays in one script", () => {
 
   it("keeps matching book files spelled either way", () => {
     // Regex literals are exempt from the check above precisely for these patterns.
+    // The pattern lists are generated from the shared layout authority, so the
+    // guard reads that file: an older version read client/story-flow-state.ts,
+    // which now imports OH_VOLUME_OUTLINE_PATTERNS instead of spelling them out.
+    const contract = readFileSync(join(SOURCE_ROOT, "creative-paths.contract.generated.ts"), "utf8");
+    assert.match(contract, /卷纲_第/u, "the Simplified volume-outline filename pattern must stay");
+    assert.match(contract, /卷綱_第/u, "the Traditional volume-outline filename pattern must stay");
     const flowState = readFileSync(join(SOURCE_ROOT, "client/story-flow-state.ts"), "utf8");
-    assert.match(flowState, /卷纲_第/u, "the Simplified volume-outline filename pattern must stay");
-    assert.match(flowState, /卷綱_第/u, "the Traditional volume-outline filename pattern must stay");
+    assert.match(
+      flowState,
+      /OH_VOLUME_OUTLINE_PATTERNS/u,
+      "the flow must match book files through the generated pattern list, not its own copy"
+    );
   });
 });
