@@ -99,12 +99,14 @@
   - 型別：#/$defs/Beat.Intimacy：這一拍的親密 profile：尺度、同意與動作的安排。
     - `term_id`（選填）：string, minLength 1
       - 說明：指向 adult-terms 的術語 id。
-- `power`（選填）：$ref oh-story/module/social/v1#/$defs/Relation.Allegiance
+- `politics`（選填）：$ref oh-story/module/social/v1#/$defs/Relation.Politics
   - 說明：這一拍的權力 profile：誰在爭什麼、立場是什麼。
 - `dramaturgy`（選填）：$ref #/$defs/Beat.Dramaturgy
   - 型別：#/$defs/Beat.Dramaturgy：這一拍的戲劇結構：想要什麼、被什麼擋住、是否是反轉點。
     - `is_turn`（選填）：boolean
       - 說明：局面反轉的那一刻：預期被推翻，或權力換手。
+    - `move`（選填）：enum: setup | pressure | turn | reveal | climax | aftermath
+      - 說明：這一拍的戲劇動作：鋪陳、加壓、反轉、揭露、高潮或餘波。
 - `triggers_after`（選填）：array, items $ref oh-story/module/narrative/v1#/$defs/Trigger
   - 說明：這個 beat 之後、下一個 beat 之前要觸發的事件；預設空，缺席等同空清單。
 - `parent_id`（選填）：string, minLength 1

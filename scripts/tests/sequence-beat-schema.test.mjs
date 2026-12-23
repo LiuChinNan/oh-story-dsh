@@ -75,7 +75,7 @@ describe("Sequence beats", () => {
     assert.equal(beatSchema.properties.intimacy.$ref, "#/$defs/Beat.Intimacy");
     assert.equal(beatSchema.properties.term_id, undefined, "term_id 不再掛在 Beat 上");
     assert.equal(beatSchema.dependentRequired, undefined, "舊的 intimacy -> term_id 守衛已搬進 profile");
-    assert.equal(intimacy.allOf[0].$ref, "oh-story/module/intimacy/v1#/$defs/Intimacy.Plan");
+    assert.equal(intimacy.allOf[0].$ref, "oh-story/module/intimacy/v1#/$defs/Intimacy.PlanCore");
     assert.equal(intimacy.properties.term_id.type, "string");
     assert.equal(intimacy.properties.term_id.minLength, 1);
     assert.deepEqual(intimacy.dependentRequired, { sensation: ["term_id"] });

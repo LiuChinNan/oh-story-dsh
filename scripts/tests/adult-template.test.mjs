@@ -129,9 +129,11 @@ describe("adult template: intimacy layers", () => {
   it("keeps the record layer and the plan layer as two separate fragments", () => {
     const intimacy = load("intimacy.module.schema.json");
     const recordFields = Object.keys(intimacy.$defs["Intimacy.Record"].properties);
-    const planFields = Object.keys(intimacy.$defs["Intimacy.Plan"].properties);
+    const planFields = Object.keys(intimacy.$defs["Intimacy.PlanCore"].properties);
     assert.deepEqual(recordFields, ["consent", "warnings", "orgasm", "aftercare", "narrative_function", "direction"]);
-    assert.deepEqual(planFields, ["phase", "sensation", "term_id", "tags", "depiction", "note"]);
+    assert.deepEqual(planFields, ["phase", "sensation", "tags", "depiction", "note"]);
+    assert.deepEqual(intimacy.$defs["Intimacy.Plan"].allOf, [{ $ref: "#/$defs/Intimacy.PlanCore" }]);
+    assert.equal(intimacy.$defs["Intimacy.Plan"].unevaluatedProperties, false);
     // 十個欄位全留，但兩邊不重疊。
     assert.deepEqual(recordFields.filter((name) => planFields.includes(name)), []);
     // 沒有第三種「親密面向」片段：兩層之外不另立欄位。

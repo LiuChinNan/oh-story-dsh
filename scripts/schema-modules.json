@@ -172,6 +172,7 @@
       "Intimacy.Layers",
       "Intimacy.Consent",
       "Intimacy.Plan",
+      "Intimacy.PlanCore",
       "Intimacy.Record",
       "Catalog.IntimacyDocument"
     ],

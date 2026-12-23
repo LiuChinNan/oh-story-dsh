@@ -119,7 +119,7 @@
       "type": "object",
       "allOf": [
         {
-          "$ref": "oh-story/module/intimacy/v1#/$defs/Intimacy.Plan"
+          "$ref": "oh-story/module/intimacy/v1#/$defs/Intimacy.PlanCore"
         }
       ],
       "properties": {
