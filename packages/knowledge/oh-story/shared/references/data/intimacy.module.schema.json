@@ -105,8 +105,8 @@
     },
     "Intimacy.PlanCore": {
       "type": "object",
-      "additionalProperties": true,
-      "description": "成人向計畫層的共用欄位：給 Cut 與 Sequence 的 AI 提示，只寫這一拍要什麼，不寫還沒發生的事。",
+      "x-fragment": true,
+      "description": "成人向計畫層的共用欄位：給 Sequence 的 beat 與 intimate_plan 的 AI 提示，只寫這一拍要什麼，不寫還沒發生的事。它只宣告欄位，不封閉文件；引用它的容器（Intimacy.Plan、Beat.Intimacy）各自用 unevaluatedProperties: false 決定自己的邊界。",
       "properties": {
         "phase": {
           "type": "string",
