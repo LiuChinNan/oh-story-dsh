@@ -165,8 +165,12 @@ function adoptProposal(book, id, { items, transaction: rawTransaction, deviation
     fsSafe.writeAtomic(plan.target, plan.item.after);
   }
 
-  // 2. Tracking. The checkpoint revision is the evidence that it committed.
+  // 2. Tracking, in two steps: propose the per-entity fragments, keep them in
+  // the journal, then project them. The expected revision is checked inside
+  // apply's lock, so the pair is safe against another writer even though the
+  // two steps take separate locks.
   const trackingCommit = siblingScript('story-long-write', 'tracking_commit.js');
+  const trackingTransaction = siblingScript('story-long-write', 'tracking-transaction.js');
   const state = trackingCommit.loadState(root);
   const alreadyApplied = isObject(journal.tracking) && state.state_revision >= journal.tracking.state_revision;
   const recovered = journal.tracking === null
@@ -174,8 +178,26 @@ function adoptProposal(book, id, { items, transaction: rawTransaction, deviation
     && state.state_revision > transaction.expected_state_revision
     && state.last_committed_chapter >= chapter;
   if (!alreadyApplied && !recovered) {
-    const next = trackingCommit.commitThroughReview(root, transaction);
-    journal.tracking = { state_revision: next.state_revision, at: new Date().toISOString() };
+    let proposal = isObject(journal.tracking_proposal) ? journal.tracking_proposal : null;
+    if (proposal === null) {
+      const proposed = trackingTransaction.proposeTransaction(root, transaction);
+      proposal = {
+        transaction_id: proposed.transaction_id,
+        state_revision: proposed.state_revision,
+        header: proposed.header,
+        fragments: proposed.fragments,
+        at: new Date().toISOString(),
+      };
+      journal.tracking_proposal = proposal;
+      writeAdoptJournal(journalFile, journal);
+    }
+    const fragments = [proposal.header, ...proposal.fragments];
+    trackingTransaction.requireProjectableFragments(root, fragments);
+    const next = trackingTransaction.applyTransaction(root, trackingTransaction.joinFragments(fragments), {
+      prepared: true,
+      expectedStateRevision: proposal.state_revision,
+    });
+    journal.tracking = { state_revision: next.state_revision, transaction_id: proposal.transaction_id, at: new Date().toISOString() };
     writeAdoptJournal(journalFile, journal);
   } else if (recovered) {
     journal.tracking = { state_revision: state.state_revision, at: new Date().toISOString(), recovered: true };

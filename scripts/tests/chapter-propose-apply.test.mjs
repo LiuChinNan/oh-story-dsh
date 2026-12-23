@@ -23,6 +23,7 @@ const require = createRequire(import.meta.url);
 const storyctl = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/storyctl.js"));
 const trackingCommit = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking_commit.js"));
 const core = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/wordcount_core.js"));
+const trackingTransaction = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/tracking-transaction.js"));
 const { mintXTag } = require(resolve("packages/knowledge/oh-story/skills/story-long-write/scripts/x-tag.js"));
 const REVIEW_JS = resolve("packages/knowledge/oh-story/skills/story-proposal/scripts/review.js");
 
@@ -183,6 +184,20 @@ describe("storyctl chapter propose and apply", () => {
     storyctl.chapterPropose(book, 1, writeTransaction(book));
     writeFileSync(join(book, "chapters", "第001章_開場.md"), `${BODY}\n多寫一句。\n`, "utf8");
     assert.throws(() => storyctl.chapterApply(book, 1), /wordcount record is stale/u);
+    assert.equal(trackingCommit.loadState(book).last_committed_chapter, 0);
+  }));
+
+  it("the revision guard is checked inside the apply lock, not only before it", () => withBook((book) => {
+    initBook(book);
+    storyctl.chapterPropose(book, 1, writeTransaction(book));
+    const record = readJson(fragmentsFileOf(book));
+    assert.throws(
+      () => trackingCommit.applyTransaction(book, trackingTransaction.joinFragments(record.fragments), {
+        prepared: true,
+        expectedStateRevision: record.state_revision + 1,
+      }),
+      /state_revision 已改變/u
+    );
     assert.equal(trackingCommit.loadState(book).last_committed_chapter, 0);
   }));
 

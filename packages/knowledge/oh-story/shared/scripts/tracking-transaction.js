@@ -118,11 +118,17 @@ function applyTransaction(project, document, options = {}) {
 }
 
 
-function applyTransactionLocked(project, document, { allowGap = false, warningsOut = null, prepared = false } = {}) {
+function applyTransactionLocked(project, document, { allowGap = false, warningsOut = null, prepared = false, expectedStateRevision = null } = {}) {
   const tracking = trackingRoot(project);
   requireNoRetiredTrackingPaths(tracking);
   const state = loadState(project);
   const softWarnings = [];
+  if (expectedStateRevision !== null) {
+    requireCondition(
+      state.state_revision === expectedStateRevision,
+      `state_revision 已改變（提案時 ${expectedStateRevision}，現在 ${state.state_revision}）；請重新 propose`
+    );
+  }
   if (prepared && (document === null || typeof document !== 'object' || Array.isArray(document))) {
     throw new TypeError('prepared transaction 必須是 normalizeTransaction 的輸出');
   }
@@ -387,24 +393,6 @@ function proposeTransactionLocked(project, document, { transactionId = null, all
     header,
     id,
   };
-}
-
-
-/**
- * Commit a transaction through Review in one lock: propose the per-entity
- * fragments, then apply them to tracking. The projection merges accepted and
- * undecided candidates and skips only rejected ones (2026-12-21 ruling), so a
- * candidate does not have to be accepted first: reject is the veto.
- * `applyTransaction` is the low-level writer this path owns; no caller writes
- * tracking from a raw transaction any more.
- */
-function commitThroughReview(project, document, options = {}) {
-  return withProjectWriteLock(project, () => {
-    const proposed = proposeTransactionLocked(project, document, options);
-    const fragments = proposed.targets.map((target) => target.entry.content);
-    const nextState = applyTransactionLocked(project, joinFragments([proposed.header, ...fragments]), { prepared: true });
-    return { ...nextState, transaction_id: proposed.id, proposed: proposed.public.proposed };
-  });
 }
 
 
@@ -1609,4 +1597,4 @@ function writeViews(tracking, views) {
   }
 }
 
-module.exports = { _normalizeTransaction, applyTransaction, commitThroughReview, applyTransactionLocked, chapterRecordName, chapterWorkDir, checkProject, checkpointRecord, deltaPath, draftTransaction, emit, emitWarning, findRetiredTrackingPaths, isDir, joinFragments, requireProjectableFragments, mergeTransaction, normalizeDelta, normalizeTransaction, padChapter, parseChapterRecord, prepareDraftSnapshots, proposeTransaction, rebuildStaleDraft, recordPrefill, recordsDir, recountRevisedChapter, renderCommitments, renderDelta, requireNoRetiredTrackingPaths, resolveViewPath, sleepMs, splitTransaction, warnEmptiedRecord, warnEmptiedSnapshots, warnSizes, withProjectWriteLock, writeViews };
+module.exports = { _normalizeTransaction, applyTransaction, applyTransactionLocked, chapterRecordName, chapterWorkDir, checkProject, checkpointRecord, deltaPath, draftTransaction, emit, emitWarning, findRetiredTrackingPaths, isDir, joinFragments, requireProjectableFragments, mergeTransaction, normalizeDelta, normalizeTransaction, padChapter, parseChapterRecord, prepareDraftSnapshots, proposeTransaction, rebuildStaleDraft, recordPrefill, recordsDir, recountRevisedChapter, renderCommitments, renderDelta, requireNoRetiredTrackingPaths, resolveViewPath, sleepMs, splitTransaction, warnEmptiedRecord, warnEmptiedSnapshots, warnSizes, withProjectWriteLock, writeViews };

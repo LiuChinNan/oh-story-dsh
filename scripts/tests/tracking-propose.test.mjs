@@ -324,39 +324,6 @@ describe("tracking propose: a transaction becomes Review candidates", () => {
   }));
 });
 
-describe("tracking commit through Review: candidates are projected, not accepted", () => {
-  it("writes no decision and produces the same tracking as a direct commit", () => withBook((book) => {
-    initBook(book);
-    const second = mkdtempSync(join(tmpdir(), "tracking-propose-control-"));
-    try {
-      initBook(second);
-      const committed = trackingCommit.commitThroughReview(book, transactionDocument(book));
-      trackingCommit.applyTransaction(second, transactionDocument(second));
-
-      // 主帳前進了，而且與直接 apply 的交易逐位元組相同。
-      assert.equal(committed.last_committed_chapter, 1);
-      assert.equal(committed.state_revision, 1);
-      const actual = treeOf(join(book, "tracking"));
-      const control = treeOf(join(second, "tracking"));
-      assert.deepEqual(Object.keys(actual).sort(), Object.keys(control).sort());
-      for (const rel of Object.keys(control)) {
-        assert.ok(actual[rel].equals(control[rel]), `tracking/${rel} 與直接 commit 不同`);
-      }
-      assert.deepEqual(trackingCommit.checkProject(book, { strict: true }).warnings ?? [], []);
-
-      // 投影就是候選本身：不先寫一筆 accept 決定，accepted 也沒有增加。
-      for (const entity of ENTITIES) {
-        const ledger = readJson(ledgerFileOf(book, entity.part, entity.name));
-        assert.deepEqual(decisionsOf(ledger), {}, "候選直接投影，不需要先接受");
-        assert.equal(listsOf(ledger).candidates.length, 1);
-        assert.equal(listsOf(ledger).accepted.length, 0);
-      }
-    } finally {
-      rmSync(second, { recursive: true, force: true });
-    }
-  }));
-});
-
 describe("tracking apply: Review is the authority over the fragments", () => {
   function settle(book, entity, decision, reason) {
     const run = spawnSync(process.execPath, [

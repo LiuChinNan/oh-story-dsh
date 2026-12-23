@@ -827,6 +827,7 @@ function chapterApply(project, chapter, { fragmentsPath = null, allowGap = false
   const nextState = trackingCall(trackingTransaction.applyTransaction, project, trackingTransaction.joinFragments(record.fragments), {
     prepared: true,
     allowGap,
+    expectedStateRevision: record.state_revision,
   });
   const payload = {
     schema: CHAPTER_CHECK_SCHEMA,
