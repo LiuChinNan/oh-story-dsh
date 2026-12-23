@@ -12,6 +12,8 @@ Status: proposed
 
 `scripts/sync-layout-contract.mjs` 是唯一寫入者：它 require `layout.js`，生成 `packages/dsh-plugin/src/creative-paths.contract.generated.ts`。`creative-paths.ts` 只 import 並 re-export，不再持有字面。`pnpm layout:contract:check` 在漂移時退出 1，`scripts/tests/layout-contract-sync.test.mjs` 把它接進 `pnpm test:scripts`。
 
+第二批把編號檔名也收進來：`layout.js` 新增 `SPEC_NAME_TEMPLATES`（`{n}` 單號、`{a}-{b}` 區間、`digits` 最大位數），生成器輸出 `OH_CHAPTER_OUTLINE_PATTERNS` 與 `OH_VOLUME_OUTLINE_PATTERNS`，`story-flow-state.ts` 改用它們，不再手寫正則。`specName()` 的既有行為本批不動，等驗證穩定後再回頭簡化。
+
 ## Alternatives considered
 
 - 把契約抽成 JSON 並散發到每個 skill 的 `scripts/`：`layout.js` 的副本在各自目錄執行，JSON 也要跟著複製，等於多一份生成物；且要改 `manifest.json` 與 `.gitignore`。收益相同、面積更大，不採。

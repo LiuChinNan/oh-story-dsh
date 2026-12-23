@@ -166,6 +166,30 @@ function pad(value, width) {
   return String(value).padStart(width, '0');
 }
 
+/**
+ * File-name templates for the numbered artifacts. `{n}` is one number, `{a}`-`{b}` a
+ * range; `digits` is the widest accepted number. specName() writes these names and
+ * the DSH plugin generates its parsing regexes from them, so a rename is one edit.
+ */
+const SPEC_NAME_TEMPLATES = Object.freeze({
+  volume: Object.freeze({
+    digits: 3,
+    names: Object.freeze({
+      en: ['volume-{n}.md'],
+      'zh-CN': ['卷纲_第{n}卷.md'],
+      'zh-TW': ['卷綱_第{n}卷.md'],
+    }),
+  }),
+  chapterOutline: Object.freeze({
+    digits: 4,
+    names: Object.freeze({
+      en: ['chapter-{n}.md', 'chapter-{a}-{b}.md'],
+      'zh-CN': ['细纲_第{n}章.md', '细纲_第{a}-{b}章.md'],
+      'zh-TW': ['細綱_第{n}章.md', '細綱_第{a}-{b}章.md'],
+    }),
+  }),
+});
+
 function isDir(target) {
   try {
     return fs.statSync(target).isDirectory();
@@ -532,6 +556,7 @@ module.exports = {
   BENCHMARK_FILES,
   WORKBENCH_EXTRA_DIRS,
   WORKBENCH_CONTRACT,
+  SPEC_NAME_TEMPLATES,
   resolveDeconstructionLayout,
   resolveBenchmarkLayout,
   findWorkspace,

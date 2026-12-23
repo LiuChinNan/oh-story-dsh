@@ -31,3 +31,18 @@ export const BOOK_FILE_FAMILIES = {
   synopsis: ["synopsis.md","全书梗概.md","全書梗概.md"],
   outline: ["outline.md","大纲.md","大綱.md"],
 } as const;
+
+export const OH_CHAPTER_OUTLINE_PATTERNS: readonly RegExp[] = [
+  /^chapter-(\d{1,4})\.md$/u,
+  /^chapter-(\d{1,4})-(\d{1,4})\.md$/u,
+  /^细纲_第(\d{1,4})章\.md$/u,
+  /^细纲_第(\d{1,4})-(\d{1,4})章\.md$/u,
+  /^細綱_第(\d{1,4})章\.md$/u,
+  /^細綱_第(\d{1,4})-(\d{1,4})章\.md$/u,
+];
+
+export const OH_VOLUME_OUTLINE_PATTERNS: readonly RegExp[] = [
+  /^volume-(\d{1,3})\.md$/u,
+  /^卷纲_第(\d{1,3})卷\.md$/u,
+  /^卷綱_第(\d{1,3})卷\.md$/u,
+];

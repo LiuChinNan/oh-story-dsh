@@ -22,6 +22,8 @@
 import type { WorkspaceFile } from "../plugin-contract.js";
 import {
   BOOK_FILE_FAMILIES,
+  OH_CHAPTER_OUTLINE_PATTERNS,
+  OH_VOLUME_OUTLINE_PATTERNS,
   SETTINGS_PREMISE_FILES,
   SETTINGS_SUBDIRECTORY_FAMILIES,
   SHORT_STORY_FILE_SET,
@@ -101,12 +103,6 @@ function parseRange(patterns: readonly RegExp[], name: string): ChapterRange | u
   return undefined;
 }
 
-const OH_CHAPTER_OUTLINE = [
-  /^chapter-(\d{1,4})(?:-(\d{1,4}))?\.md$/u,
-  /^细纲_第(\d{1,4})(?:-(\d{1,4}))?章\.md$/u,
-  /^細綱_第(\d{1,4})(?:-(\d{1,4}))?章\.md$/u
-];
-const OH_VOLUME_OUTLINE = [/^volume-(\d{1,3})\.md$/u, /^卷纲_第(\d{1,3})卷\.md$/u, /^卷綱_第(\d{1,3})卷\.md$/u];
 const OH_CHAPTER_TEXT = /^(?:第)?(\d{1,5})(?:章|[_\-. ])/u;
 
 const OH_SETTINGS = STORY_DIRECTORY_FAMILIES.settings;
@@ -129,10 +125,14 @@ export const OH_STORY_LAYOUT: FlowLayout = {
   synopsis: BOOK_FILE_FAMILIES.synopsis,
   bookOutline: BOOK_FILE_FAMILIES.outline,
   trackingState: TRACKING_STATE_FILE,
-  chapterOutline: (name) => parseRange(OH_CHAPTER_OUTLINE, name),
-  volumeOutline: (name) => parseSingle(OH_VOLUME_OUTLINE[0]!, name)
-    ?? parseSingle(OH_VOLUME_OUTLINE[1]!, name)
-    ?? parseSingle(OH_VOLUME_OUTLINE[2]!, name),
+  chapterOutline: (name) => parseRange(OH_CHAPTER_OUTLINE_PATTERNS, name),
+  volumeOutline: (name) => {
+    for (const pattern of OH_VOLUME_OUTLINE_PATTERNS) {
+      const value = parseSingle(pattern, name);
+      if (value !== undefined) return value;
+    }
+    return undefined;
+  },
   chapterText: (name) => parseSingle(OH_CHAPTER_TEXT, name)
 };
 
