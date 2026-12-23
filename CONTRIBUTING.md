@@ -16,11 +16,22 @@ pnpm install --frozen-lockfile
 测试按开销和外部依赖分为三层：
 
 ```bash
-pnpm verify          # 静态检查、类型、资产完整性、边界、单测与构建
-pnpm test:contract   # 使用真实 Cordis Context/Fiber 验证跨作用域服务契约
-pnpm test:dsh        # 打包并安装到隔离的官方 DSH Web，验证 Session、Skills、Role 与 UI
+pnpm verify          # 靜態檢查、型別、資產完整性、邊界、生成文件新鮮度、單測與構建
+pnpm test:contract   # 使用真實 Cordis Context/Fiber 驗證跨作用域服務契約
+pnpm test:dsh        # 打包並安裝到隔離的官方 DSH Web，驗證 Session、Skills、Role 與 UI
 pnpm verify:release  # 发布门禁：verify + 原生 DSH Web 集成测试（默认 0.2.2-rc.5 与 alpha 0.2.3-alpha.3 两条宿主线）
 ```
+
+### 生成文件
+
+四份文件由工具產生、且進版控。改了它們的來源就要重新產生，否則 `pnpm verify` 裡的 `pnpm docs:check` 會紅（各別的檢查是指令名的 `:check` 形式）：
+
+- `docs/api/index.html`：JSON Schema 的 UML 類別圖，來源是 `packages/knowledge/oh-story` 的 schema，產生指令 `pnpm docs:api`。
+- `docs/reference/kinds.md`：kind 清單，產生指令 `pnpm docs:kinds`。
+- `docs/reference/adult-template.md`：成人內容範本，產生指令 `pnpm docs:adult`。
+- `packages/dsh-plugin/src/creative-paths.contract.generated.ts`：工作台的目錄與檔名族，來源是 `packages/knowledge/oh-story/shared/scripts/layout.js`，產生指令 `pnpm layout:contract`。
+
+`docs/ARCHITECTURE.md` 的「Component map」區塊不是 `docs:check` 的一員，它由 `ael inspect --mermaid` 產生，由 `scripts/tests/ael-component-map-sync.test.mjs` 逐字比對。`scripts/tests/docs-generated-freshness.test.mjs` 則釘住兩件事：`docs:check` 必須涵蓋所有附 `--check` 的文件產生器，`verify` 必須跑 `docs:check`；新增產生器時只要讓它支援 `--check` 並寫出 tracked 的 `docs/` 檔，這條就會要求你接上去。
 
 打包后的原生 DSH 集成测试采用固定桩响应（含 Role 调用），作为代码正确性的发布门禁。真实模型调用受模型、服务端与网络波动影响，不进入常规 Pull Request CI，仅在发布前用于观察官方接口兼容性，可通过一次性环境变量或只存 Key 的临时文件运行：
 

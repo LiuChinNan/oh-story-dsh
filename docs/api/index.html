@@ -121,10 +121,10 @@
             <p class="class-desc">語意 context；3 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
             <dl>
             <div class="field">
-              <dt><code>character</code><span class="type">35 $defs</span></dt>
+              <dt><code>character</code><span class="type">36 $defs</span></dt>
             </div>
             <div class="field">
-              <dt><code>social</code><span class="type">11 $defs</span></dt>
+              <dt><code>social</code><span class="type">12 $defs</span></dt>
             </div>
             <div class="field">
               <dt><code>world</code><span class="type">13 $defs</span></dt>
@@ -136,7 +136,7 @@
             <p class="class-desc">語意 context；1 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
             <dl>
             <div class="field">
-              <dt><code>narrative</code><span class="type">11 $defs</span></dt>
+              <dt><code>narrative</code><span class="type">14 $defs</span></dt>
             </div>
             </dl>
           </article>
@@ -154,7 +154,7 @@
             <p class="class-desc">語意 context；1 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
             <dl>
             <div class="field">
-              <dt><code>intimacy</code><span class="type">7 $defs</span></dt>
+              <dt><code>intimacy</code><span class="type">8 $defs</span></dt>
             </div>
             </dl>
           </article>
@@ -181,7 +181,7 @@
             <p class="class-desc">語意 context；3 個 module。混合 module 的拆分記在 schema-modules.json 的 context_notes。</p>
             <dl>
             <div class="field">
-              <dt><code>kernel</code><span class="type">39 $defs</span></dt>
+              <dt><code>kernel</code><span class="type">40 $defs</span></dt>
             </div>
             <div class="field">
               <dt><code>registry</code><span class="type">1 $defs</span></dt>
@@ -199,7 +199,7 @@
       <h2>core</h2>
       <section class="card" id="core">
         <div class="card-head">
-          <h3>Core <span class="count">15 classes · 1 edges</span></h3>
+          <h3>Core <span class="count">16 classes · 1 edges</span></h3>
           <p class="drama"><span class="tag">戲劇讀法</span>共用的語彙層：事實、信念、段落與拒絕。戲劇上它區分「世界真的是什麼」與「誰以為是什麼」，這是所有衝突的根。</p>
           <p class="use"><span class="tag">小說化用</span>小說化用：當設定、追蹤與提案的共同語言，避免每個檔案各說一套。</p>
         </div>
@@ -252,6 +252,13 @@
     +string dramatic_question
     +string promise
   }
+  class Narration {
+    +string viewpoint_id
+    +enum_first_second_third_ person
+    +enum_past_present_ tense
+    +enum_reliable_unreliable_partial_ reliability
+    +object tenor
+  }
   class Notes {
     +string text
     +string[] open_questions
@@ -282,7 +289,7 @@
   }
   Fact *-- Notes</pre></div>
       <details class="class-details">
-        <summary>類別與欄位說明 <span>15 個類別 · 1 條組成</span></summary>
+        <summary>類別與欄位說明 <span>16 個類別 · 1 條組成</span></summary>
         <div class="class-grid">
           <article class="class">
             <h4>Abilities</h4>
@@ -452,6 +459,32 @@
             <div class="field">
               <dt><code>promise</code><span class="type">string</span></dt>
               <dd>對讀者立下的期待，要有埋下與兌現的位置。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>Narration</h4>
+            <p class="class-desc">一段敘述的視角與可信度；元素用它宣告自己被怎麼說出來。</p>
+            <dl>
+            <div class="field">
+              <dt><code>viewpoint_id</code><span class="type">string</span></dt>
+              <dd>這一場從誰的眼睛看，決定讀者知道什麼。</dd>
+            </div>
+            <div class="field">
+              <dt><code>person</code><span class="type">enum(first|second|third)</span></dt>
+              <dd>人稱：第一、第二或第三，決定敘述者與讀者的距離。</dd>
+            </div>
+            <div class="field">
+              <dt><code>tense</code><span class="type">enum(past|present)</span></dt>
+              <dd>時態：過去或現在，影響敘述的距離。</dd>
+            </div>
+            <div class="field">
+              <dt><code>reliability</code><span class="type">enum(reliable|unreliable|partial)</span></dt>
+              <dd>敘述可不可信：可靠、不可靠，或只揭露一部分。</dd>
+            </div>
+            <div class="field">
+              <dt><code>tenor</code><span class="type">object</span></dt>
+              <dd>說話的對象與方式，補足視角之外的人際距離。</dd>
             </div>
             </dl>
           </article>
