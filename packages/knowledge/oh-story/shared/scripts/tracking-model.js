@@ -578,7 +578,7 @@ function normalizeState(document) {
     new Set([
       'schema_version', 'book_title', 'last_committed_chapter', 'imported_through_chapter',
       'state_revision', 'context', 'characters', 'foreshadow', 'timeline', 'factions', 'world', 'wordcount_records',
-      'skipped_chapters', 'trigger_position', 'manifest',
+      'skipped_chapters', 'trigger_position', 'manifest', 'personal',
     ]),
     'tracking state'
   );
@@ -623,6 +623,9 @@ function normalizeState(document) {
   const timeline = normalizeTimelineState(root.timeline ?? {}, lastChapter);
   const factions = normalizeFactions(root.factions ?? {}, 'tracking state.factions');
   const world = normalizeWorld(root.world ?? {}, 'tracking state.world');
+  // 個人狀態的欄位不由主帳正規化：CK3 語義归 story-sim，條目檔本身就是狀態；
+  // 這裡只保證對映的形狀不破。
+  const personal = normalizePersonalState(root.personal ?? {}, 'tracking state.personal');
   if (lastChapter === 0) {
     requireCondition(Object.keys(foreshadow).length === 0, 'a chapter-0 project cannot have planted foreshadow facts');
     requireCondition(Object.keys(timeline).length === 0, 'a chapter-0 project cannot have established timeline facts');
@@ -648,7 +651,26 @@ function normalizeState(document) {
   }
   const manifest = normalizeManifest(root.manifest);
   if (manifest !== undefined) normalized.manifest = manifest;
+  if (Object.keys(personal).length > 0) normalized.personal = personal;
   if (root.trigger_position !== undefined) normalized.trigger_position = normalizeTriggerPosition(root.trigger_position);
+  return normalized;
+}
+
+
+/**
+ * Person state passes through unnormalized: the entry file itself is the
+ * state and its CK3 semantics belong to story-sim. This only keeps the shape
+ * a mapping of character_id x-tags to JSON objects, so a broken file earns a
+ * clear error instead of a downstream crash.
+ */
+function normalizePersonalState(value, label) {
+  const mapping = asMapping(value, label);
+  const normalized = {};
+  for (const [key, row] of Object.entries(mapping)) {
+    requireCondition(isXTagId(key), `${label}.${key} 的鍵必須是 16 位小寫 x-tag id`);
+    requireCondition(isPlainObject(row), `${label}.${key} 必須是 JSON 物件`);
+    normalized[key] = deepClone(row);
+  }
   return normalized;
 }
 

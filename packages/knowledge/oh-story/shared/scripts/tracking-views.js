@@ -15,7 +15,7 @@ const path = require('node:path');
 const { mintXTag } = require('./x-tag.js');
 
 const { exists, atomicWriteText, writeIfChanged, trackingRoot, statePath, charactersDir, _hooks } = require('./tracking-io.js');
-const { ledgerPayload, entryManifest, loadState } = require('./tracking-state.js');
+const { ledgerPayload, entryManifest, personalManifestRows, loadState } = require('./tracking-state.js');
 const { deepClone } = require('./tracking-model.js');
 const { PROMISE_STATUS, RETIRED_VIEW_FILES, TrackingError } = require('./tracking-commit-utils.js');
 
@@ -204,8 +204,9 @@ function syncViews(project, { apply = false, timeline = null } = {}) {
   if (apply) {
     removeRetiredViews(tracking);
     for (const row of rows) writeIfChanged(path.join(tracking, row.path), views[row.path]);
-    // The manifest must describe what is on disk after a successful sync.
-    const payload = ledgerPayload(state, entryManifest(views));
+    // The manifest must describe what is on disk after a successful sync;
+    // person-state rows are carried unchanged (that lane commits on its own).
+    const payload = ledgerPayload(state, entryManifest(views).concat(personalManifestRows(state.manifest)));
     const current = exists(statePath(project)) ? fs.readFileSync(statePath(project), 'utf8') : null;
     if (current !== payload) _hooks.atomicWriteText(statePath(project), payload);
   }

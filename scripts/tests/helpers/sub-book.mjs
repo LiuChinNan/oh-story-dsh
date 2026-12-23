@@ -142,8 +142,16 @@ export function assertTrackingLedger(fix) {
   assert.equal(state.last_committed_chapter, 13);
   const byKind = {};
   for (const row of state.manifest) byKind[row.kind] = (byKind[row.kind] || 0) + 1;
-  assert.deepEqual(byKind, { "tracking-character": 7, "tracking-event": 19, "tracking-promise": 14 }, "帳本計數就是熵斷言");
-  assert.equal(state.manifest.length, 40);
+  // personal 是另一條寫入車道：它的條目數由該 fixture 的 personal 檔決定，
+  // 但必須與 manifest 一對一，其餘 kind 的熵計數仍是硬斷言。
+  const personalDir = join(fix, "tracking/personal");
+  const personalFiles = existsSync(personalDir) ? readdirSync(personalDir).filter((name) => name.endsWith(".json")) : [];
+  const personalRows = state.manifest.filter((row) => row.kind === "tracking-personal");
+  const expectedByKind = { "tracking-character": 7, "tracking-event": 19, "tracking-promise": 14 };
+  if (personalRows.length) expectedByKind["tracking-personal"] = personalRows.length;
+  assert.deepEqual(byKind, expectedByKind, "帳本計數就是熵斷言");
+  assert.equal(personalRows.length, personalFiles.length, "personal 條目檔與 manifest 一對一");
+  assert.equal(state.manifest.length, 40 + personalRows.length);
   assert.equal(Object.keys(state.wordcount_records).length, 13, "字數帳與逐章記錄是最小健全超集（1..13）");
   assert.deepEqual(state.context.active_character_names.length, 7);
   assert.ok(state.context.active_character_names.includes(MINATSU), "新增角色必须在名冊裡");
@@ -152,6 +160,12 @@ export function assertTrackingLedger(fix) {
   const events = {};
   const promises = {};
   for (const row of state.manifest) {
+    if (row.kind === "tracking-personal") {
+      // 個人狀態有自己的 CK3 schema（由 story-sim 驗），不是通用條目信封。
+      const doc = readJson(fix, "tracking", row.path);
+      assert.equal(doc.character_id, row.id, `${row.path} 的 character_id 必須等於 manifest 登記`);
+      continue;
+    }
     const doc = readJson(fix, "tracking", row.path);
     const schema = row.kind === "tracking-character" ? schemas.trackingCharacter
       : row.kind === "tracking-event" ? schemas.trackingEvent : schemas.trackingPromise;

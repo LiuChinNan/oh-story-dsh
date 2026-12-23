@@ -20,9 +20,24 @@ const { FORESHADOW_STATUSES, FORESHADOW_IMPORTANCE, REVEAL_STATUSES, SNAPSHOT_TE
  * files this checkpoint committed, with their digests.
  */
 function ledgerPayload(state, manifest) {
-  const { characters, foreshadow, timeline, factions, world, ...rest } = state;
+  const { characters, foreshadow, timeline, factions, world, personal, ...rest } = state;
   if (manifest !== undefined) rest.manifest = manifest;
   return jsonPayload(rest);
+}
+
+
+const PERSONAL_PREFIX = 'personal/';
+
+/**
+ * The manifest rows naming person-state entry files. Person state is not
+ * rendered from the ledger — it is committed only by `personal apply` and
+ * adopted by `personal adopt` — so every writer that rebuilds the manifest
+ * from views must carry these rows unchanged.
+ */
+function personalManifestRows(manifest) {
+  if (!Array.isArray(manifest)) return [];
+  return manifest.filter((row) => row !== null && typeof row === 'object'
+    && typeof row.path === 'string' && row.path.startsWith(PERSONAL_PREFIX));
 }
 
 
@@ -190,6 +205,45 @@ function readTrustedEntry(dir, name, expectedMd5) {
 
 
 /**
+ * A person-state file (story-sim Character.State) is the state itself, not a
+ * sections envelope: its identity is the x-tag it is named by. It is trusted
+ * only through the checkpoint manifest — no manifest row, or a digest that
+ * does not match, means not trusted. `personal apply` and `personal adopt`
+ * are the only writers that register these rows.
+ */
+function readTrustedPersonal(dir, name, expectedMd5) {
+  let raw;
+  try {
+    raw = fs.readFileSync(path.join(dir, name));
+  } catch (error) {
+    if (error && error.code === 'ENOENT') return null;
+    throw new TrackingError(`unable to read person state ${name}: ${error.message}`);
+  }
+  if (expectedMd5 === undefined || md5Hex(raw) !== expectedMd5) return null;
+  let document;
+  try {
+    document = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw));
+  } catch (error) {
+    throw new TrackingError(`person state ${name} is not valid JSON: ${error.message}`);
+  }
+  if (!document || typeof document !== 'object' || Array.isArray(document)) {
+    throw new TrackingError(`person state ${name} 必須是 JSON 物件`);
+  }
+  if (document.kind !== undefined && document.kind !== 'tracking-personal') {
+    throw new TrackingError(`person state ${name} 的 kind 不是 tracking-personal：${String(document.kind)}`);
+  }
+  const stem = path.basename(name, '.json');
+  if (typeof document.character_id !== 'string' || document.character_id === '') {
+    throw new TrackingError(`person state ${name} 缺少 character_id`);
+  }
+  if (document.character_id !== stem) {
+    throw new TrackingError(`person state ${name} 的 character_id 與檔名不一致：${document.character_id}`);
+  }
+  return document;
+}
+
+
+/**
  * Trusted entry files win over the ledger. A checkpoint manifest names the
  * exact files and digests it committed; without one, only files carrying
  * origin "tracking-commit" are trusted and legacy migration output is not.
@@ -325,6 +379,21 @@ function overlayEntryFiles(project, document, { allowLegacy = false } = {}) {
   overlaySubjectDir(factionDir, 'factions', asMapping(document.factions ?? {}, 'tracking state.factions'), 'factions');
   const worldDir = trackingLayout(project).dir('tracking.world');
   overlaySubjectDir(worldDir, 'world', asMapping(document.world ?? {}, 'tracking state.world'), 'world');
+
+  // 角色個人狀態（story-sim Character.State）：檔案本身就是狀態，按 x-tag 鍵入
+  // personal 對映。它只經 checkpoint manifest 受信任：沒有 manifest（含 legacy）
+  // 或摘要不符都不載入；身份規則與其他條目同樣是 id 等於檔名莖、kind（若有）
+  // 必須是 tracking-personal。
+  const personal = asMapping(document.personal ?? {}, 'tracking state.personal');
+  const personalDir = trackingLayout(project).dir('tracking.personal');
+  for (const name of entryNames(personalDir)) {
+    const relative = PERSONAL_PREFIX + name;
+    if (manifest === null || !manifest.has(relative)) continue;
+    const entry = readTrustedPersonal(personalDir, name, manifest.get(relative));
+    if (entry === null) continue;
+    personal[entry.character_id] = entry;
+  }
+  document.personal = personal;
 }
 
 
@@ -358,6 +427,7 @@ function checkEntryManifest(project, state, driftWarnings) {
     [path.join(tracking, 'timeline'), 'timeline/'],
     [layout.dir('tracking.factions'), 'factions/'],
     [layout.dir('tracking.world'), 'world/'],
+    [layout.dir('tracking.personal'), PERSONAL_PREFIX],
   ];
   for (const [dir, prefix] of groups) {
     if (!dir) continue;
@@ -433,4 +503,4 @@ function entryShapes(chapter) {
   };
 }
 
-module.exports = { ledgerPayload, entryManifest, entryNames, readTrustedEntry, overlayEntryFiles, loadState, checkEntryManifest, entryShapes, loadFactCatalog, loadBeliefs };
+module.exports = { ledgerPayload, entryManifest, personalManifestRows, entryNames, readTrustedEntry, readTrustedPersonal, overlayEntryFiles, loadState, checkEntryManifest, entryShapes, loadFactCatalog, loadBeliefs };

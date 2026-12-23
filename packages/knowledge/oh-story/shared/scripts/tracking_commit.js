@@ -22,7 +22,7 @@ const { requireCondition, cleanText, readJson, exists, atomicWriteText, tracking
 const { asMapping, asList, asInt, normalizeSnapshot, normalizeSnapshots, normalizeForeshadowChange, normalizeTimelineChange, validateContextInput, normalizeState, beginSoftWarnings, takeSoftWarnings } = require('./tracking-model.js');
 const { ledgerPayload, entryManifest, overlayEntryFiles, loadState, entryShapes } = require('./tracking-state.js');
 const { planViews, renderSnapshotDocument, renderViews, syncViews } = require('./tracking-views.js');
-const { applyTransaction, chapterWorkDir, checkProject, draftTransaction, emit, emitWarning, isDir, joinFragments, requireProjectableFragments, padChapter, prepareDraftSnapshots, proposeTransaction, rebuildStaleDraft, warnSizes, withProjectWriteLock, writeViews } = require('./tracking-transaction.js');
+const { applyTransaction, chapterWorkDir, checkProject, draftTransaction, emit, emitWarning, isDir, joinFragments, requireProjectableFragments, padChapter, prepareDraftSnapshots, proposeTransaction, adoptPersonalFiles, applyPersonalFragments, proposePersonal, requireProjectablePersonalFragments, rebuildStaleDraft, warnSizes, withProjectWriteLock, writeViews } = require('./tracking-transaction.js');
 
 
 
@@ -303,11 +303,21 @@ function parseCliArgs(argv) {
     return { command: 'init-draft', project: null, input: null, chapter: null, out: null, force: false, strict: false, allowGap: false, initExample: true };
   }
   const command = argv[0];
-  if (!['init', 'init-draft', 'propose', 'apply', 'check', 'draft', 'sync-views'].includes(command)) {
+  if (!['init', 'init-draft', 'propose', 'apply', 'check', 'draft', 'sync-views', 'personal'].includes(command)) {
     return { error: `invalid command: ${command}` };
+  }
+  let sub = null;
+  let firstFlag = 1;
+  if (command === 'personal') {
+    sub = argv[1];
+    if (!['propose', 'apply', 'adopt'].includes(sub)) {
+      return { error: `personal 需要 propose／apply／adopt 子命令，收到：${String(sub)}` };
+    }
+    firstFlag = 2;
   }
   const args = {
     command,
+    sub,
     project: null,
     input: null,
     chapter: null,
@@ -320,7 +330,7 @@ function parseCliArgs(argv) {
     apply: false,
     initExample: false,
   };
-  for (let i = 1; i < argv.length; i += 1) {
+  for (let i = firstFlag; i < argv.length; i += 1) {
     const token = argv[i];
     const readVal = (flag) => {
       if (token.includes('=')) return token.slice(token.indexOf('=') + 1);
@@ -334,9 +344,16 @@ function parseCliArgs(argv) {
         args.initExample = true;
       } else if (token === '--project' || token.startsWith('--project=')) {
         args.project = readVal('--project');
-      } else if ((command === 'init' || command === 'propose' || command === 'apply') && (token === '--input' || token.startsWith('--input='))) {
+      } else if (
+        (command === 'init' || command === 'propose' || command === 'apply'
+          || (command === 'personal' && (sub === 'propose' || sub === 'apply')))
+        && (token === '--input' || token.startsWith('--input='))
+      ) {
         args.input = readVal('--input');
-      } else if (command === 'propose' && (token === '--transaction-id' || token.startsWith('--transaction-id='))) {
+      } else if (
+        (command === 'propose' || (command === 'personal' && sub === 'propose'))
+        && (token === '--transaction-id' || token.startsWith('--transaction-id='))
+      ) {
         args.transactionId = readVal('--transaction-id');
       } else if (command === 'draft' && (token === '--chapter' || token.startsWith('--chapter='))) {
         const raw = readVal('--chapter');
@@ -367,7 +384,8 @@ function parseCliArgs(argv) {
     return args;
   }
   if (!args.project) return { error: 'missing required --project' };
-  if ((command === 'init' || command === 'propose' || command === 'apply') && !args.input) {
+  if ((command === 'init' || command === 'propose' || command === 'apply'
+    || (command === 'personal' && (sub === 'propose' || sub === 'apply'))) && !args.input) {
     return { error: 'missing required --input' };
   }
   if (command === 'draft' && args.chapter === null) {
@@ -388,9 +406,15 @@ function main(argv = process.argv.slice(2)) {
         '  draft  --project DIR --chapter N [--out FILE] [--force] [--allow-gap]\n' +
         '  check  --project DIR [--strict]\n' +
         '  sync-views --project DIR [--apply]\n' +
+        '  personal propose --project DIR --input STATES.json [--transaction-id ID]\n' +
+        '  personal apply   --project DIR --input FRAGMENTS.json\n' +
+        '  personal adopt   --project DIR\n' +
         'propose：把一筆交易變成每個實體一筆 Review 候選（.story/reviews/tracking-<part>/<x-tag>.json）。' +
         '它不寫 tracking 的任何檔案，也不動主帳；transaction id 未給時是 <chapter>-r<state_revision>，重複提會被拒。' +
-        '輸出的 header 是交易的共用封套，不進 Review，要留給 apply。\n'
+        '輸出的 header 是交易的共用封套，不進 Review，要留給 apply。\n' +
+        'personal：角色個人狀態（tracking/personal/<x-tag>.json）。propose 把它們變成該角色帳本的候選，' +
+        'apply 只投影 Review 看過且未被否決的片段，adopt 把既有檔案登記進 checkpoint manifest（一次性遷移）。' +
+        'CK3 語意由 story-sim 在 propose 前驗證。\n'
     );
     return 0;
   }
@@ -556,6 +580,26 @@ function main(argv = process.argv.slice(2)) {
         expectedStateRevision,
         warningsOut: warnings,
       });
+    } else if (args.command === 'personal') {
+      if (args.sub === 'propose') {
+        const proposed = proposePersonal(project, readJson(args.input), { transactionId: args.transactionId });
+        emit(JSON.stringify({ ...proposed, warnings }));
+        return 0;
+      }
+      if (args.sub === 'apply') {
+        const input = readJson(args.input);
+        const fragments = Array.isArray(input)
+          ? input
+          : input !== null && typeof input === 'object' && Array.isArray(input.fragments)
+            ? input.fragments
+            : null;
+        requireCondition(fragments !== null, 'personal apply 的輸入必須是片段陣列，或帶 fragments 的 propose 輸出');
+        requireProjectablePersonalFragments(project, fragments);
+        emit(JSON.stringify({ ...applyPersonalFragments(project, fragments), warnings }));
+        return 0;
+      }
+      emit(JSON.stringify({ ...adoptPersonalFiles(project), warnings }));
+      return 0;
     } else {
       result = checkProject(project, {
         strict: args.strict,
@@ -611,6 +655,10 @@ module.exports = {
   initialize,
   applyTransaction,
   requireProjectableFragments,
+  proposePersonal,
+  requireProjectablePersonalFragments,
+  applyPersonalFragments,
+  adoptPersonalFiles,
   checkProject,
   draftTransaction,
   entryManifest,
