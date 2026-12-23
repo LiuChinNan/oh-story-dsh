@@ -175,7 +175,7 @@ const SPEC_NAME_TEMPLATES = Object.freeze({
   volume: Object.freeze({
     digits: 3,
     names: Object.freeze({
-      en: ['volume-{n}.md'],
+      en: ['volume-{n:02}.md'],
       'zh-CN': ['卷纲_第{n}卷.md'],
       'zh-TW': ['卷綱_第{n}卷.md'],
     }),
@@ -183,12 +183,19 @@ const SPEC_NAME_TEMPLATES = Object.freeze({
   chapterOutline: Object.freeze({
     digits: 4,
     names: Object.freeze({
-      en: ['chapter-{n}.md', 'chapter-{a}-{b}.md'],
-      'zh-CN': ['细纲_第{n}章.md', '细纲_第{a}-{b}章.md'],
-      'zh-TW': ['細綱_第{n}章.md', '細綱_第{a}-{b}章.md'],
+      en: ['chapter-{n:03}.md', 'chapter-{a:03}-{b:03}.md'],
+      'zh-CN': ['细纲_第{n:03}章.md', '细纲_第{a:03}-{b:03}章.md'],
+      'zh-TW': ['細綱_第{n:03}章.md', '細綱_第{a:03}-{b:03}章.md'],
     }),
   }),
 });
+
+function fillTemplate(template, values) {
+  return template.replace(/\{([a-z])(?::(\d+))?\}/g, (_, key, width) => {
+    const value = values[key];
+    return width ? pad(value, Number(width)) : String(value);
+  });
+}
 
 function isDir(target) {
   try {
@@ -291,21 +298,12 @@ function readConfig(root, workspace) {
 }
 
 function specName(kind, language, number) {
-  if (kind === 'volume') {
-    if (language === 'en') return 'volume-' + pad(number, 2) + '.md';
-    const stem = language === 'zh-TW' ? '卷綱_第' : '卷纲_第';
-    return stem + String(number) + '卷.md';
-  }
-  if (kind === 'chapterOutline') {
-    if (Array.isArray(number)) {
-      const [first, last] = number;
-      if (language === 'en') return 'chapter-' + pad(first, 3) + '-' + pad(last, 3) + '.md';
-      const stem = language === 'zh-TW' ? '細綱_第' : '细纲_第';
-      return stem + pad(first, 3) + '-' + pad(last, 3) + '章.md';
-    }
-    if (language === 'en') return 'chapter-' + pad(number, 3) + '.md';
-    const stem = language === 'zh-TW' ? '細綱_第' : '细纲_第';
-    return stem + pad(number, 3) + '章.md';
+  const templates = SPEC_NAME_TEMPLATES[kind];
+  if (templates) {
+    const names = templates.names[language] || templates.names.en;
+    return Array.isArray(number)
+      ? fillTemplate(names[1], { a: number[0], b: number[1] })
+      : fillTemplate(names[0], { n: number });
   }
   if (kind === 'record') {
     return language === 'en' ? 'ch-' + pad(number, 3) + '.md' : '第' + pad(number, 3) + '章.md';

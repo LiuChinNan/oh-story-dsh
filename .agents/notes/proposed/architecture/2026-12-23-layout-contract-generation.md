@@ -12,7 +12,7 @@ Status: proposed
 
 `scripts/sync-layout-contract.mjs` 是唯一寫入者：它 require `layout.js`，生成 `packages/dsh-plugin/src/creative-paths.contract.generated.ts`。`creative-paths.ts` 只 import 並 re-export，不再持有字面。`pnpm layout:contract:check` 在漂移時退出 1，`scripts/tests/layout-contract-sync.test.mjs` 把它接進 `pnpm test:scripts`。
 
-第二批把編號檔名也收進來：`layout.js` 新增 `SPEC_NAME_TEMPLATES`（`{n}` 單號、`{a}-{b}` 區間、`digits` 最大位數），生成器輸出 `OH_CHAPTER_OUTLINE_PATTERNS` 與 `OH_VOLUME_OUTLINE_PATTERNS`，`story-flow-state.ts` 改用它們，不再手寫正則。`specName()` 的既有行為本批不動，等驗證穩定後再回頭簡化。
+第二批把編號檔名也收進來：`layout.js` 新增 `SPEC_NAME_TEMPLATES`（`{n}` 單號、`{a}-{b}` 區間、`{n:03}` 補零、`digits` 最大位數），生成器輸出 `OH_CHAPTER_OUTLINE_PATTERNS` 與 `OH_VOLUME_OUTLINE_PATTERNS`，`story-flow-state.ts` 改用它們，不再手寫正則。第三批把 `specName()` 的 volume／chapterOutline 分支改成同一份樣板填值（`fillTemplate`），補零寫在樣板裡，行為由 `creative-layout.test.mjs` 的「writes every spec language with its own padding」鎖住。
 
 ## Alternatives considered
 

@@ -49,8 +49,8 @@ function escapeRegExp(value) {
 function templateToPattern(template, digits) {
   const group = `(\\d{1,${digits}})`;
   return "^" + template
-    .split(/(\{[a-z]\})/u)
-    .map((part) => (/^\{[a-z]\}$/u.test(part) ? group : escapeRegExp(part)))
+    .split(/(\{[a-z](?::\d+)?\})/u)
+    .map((part) => (/^\{[a-z](?::\d+)?\}$/u.test(part) ? group : escapeRegExp(part)))
     .join("") + "$";
 }
 

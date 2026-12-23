@@ -60,6 +60,15 @@ describe("layout resolver", () => {
     assert.equal(book.specLanguage, "zh-CN");
   });
 
+  it("writes every spec language with its own padding", () => {
+    assert.equal(layout.specName("volume", "en", 3), "volume-03.md");
+    assert.equal(layout.specName("volume", "zh-CN", 3), "卷纲_第3卷.md");
+    assert.equal(layout.specName("volume", "zh-TW", 3), "卷綱_第3卷.md");
+    assert.equal(layout.specName("chapterOutline", "en", 7), "chapter-007.md");
+    assert.equal(layout.specName("chapterOutline", "zh-CN", 7), "细纲_第007章.md");
+    assert.equal(layout.specName("chapterOutline", "zh-TW", [1, 10]), "細綱_第001-010章.md");
+  });
+
   it("reads the legacy zh-TW tree without renaming anything", async () => {
     const root = await legacyBook("tw");
     const book = layout.resolveBookLayout(root);
