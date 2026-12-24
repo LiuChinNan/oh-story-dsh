@@ -1,6 +1,6 @@
 # Agent Note: tracking 交易由誰擁有
 
-Status: proposed
+Status: Implemented
 
 ## Problem
 
@@ -76,7 +76,9 @@ Status: proposed
 
 `tracking_commit apply --input FRAGMENTS.json` 已接上：它 join 片段後用 prepared 交易提交，不重新正規化。
 
-尚未實作：把 story-import／story-review 的呼叫端改成候選產生器（它們目前仍直接 `commit`／`applyTransaction`），以及把章工作流程（`storyctl chapter commit`）改走 propose→決定→apply。工作流程的 skill 文件因此還沒寫這條路：它現在不是預設路徑，寫進 `tracking-protocol.md` 會讓寫手以為默认流程變了。
+已落地（2026-12-21 至 2026-12-24）：`2026-12-21-tracking-commit-through-review.md` 讓 `commitThroughReview` 成為 `storyctl chapter commit`、`tracking_commit commit` 與 `proposal-adopt` 的唯一自動入口；`2026-12-23-chapter-propose-apply.md` 補上 `chapter propose`／`apply` 兩步；`2026-12-24-import-per-chapter-tracking.md` 讓 story-import 每章走 `tracking_commit.js propose` → 決定 → `apply`（`import_chapter_tracking.js`，`scripts/tests/import-chapter-tracking.test.mjs` 6 測）；story-review 的 `tracking_commit.js` 也只從 `apply` 呼叫 `applyTransaction`。`2026-12-23-propose-apply-program.md` 收尾後，製作人裁定維持方案 A、不啟用第四階段 B 的全面帳本化。
+
+SQLite 狀態庫方向不在本篇追蹤，由 `.agents/notes/proposed/architecture/2026-12-23-tracking-sqlite-state-store.md` 獨立承載，目前 pending（程式已回滾，`system.k` 與 `ael lock` 均未改）。
 
 ## 第三步的岔路：header 放哪（2026-12-20）
 
@@ -95,3 +97,7 @@ Status: proposed
 - CLI 路徑：`tracking_commit.js propose --project … --input … --json` 輸出 header 與三筆 proposed，且主帳未動。
 
 回退段（上面「已落地」三步）仍由 `scripts/tests/tracking-subjects.test.mjs` 守著；`review.js` 的行為改由 `shared/scripts/review-ledger.js` 提供，`scripts/tests/review-contract.test.mjs` 等 4 檔 99 測試全綠，沒有改任何斷言。AEL 新增 `shared_craft_scripts::propose_tracking_transaction`、`shared_craft_scripts::append_review_entry` 與 `state.review_ledgers`，並把 invariant `review_memory_single_appender` 綁到那两个測試檔（`ael lock` 只多這四筆記錄）。
+
+單一寫入者守門：新增 `scripts/tests/tracking-single-writer.test.mjs`（獨立成檔，不改 `.ael/ael.lock` 已綁定的 verifier），透過 `tracking-io.js#_hooks.atomicWriteText` 計數 checkpoint 寫入，斷言 `proposeTransaction` 為 0、`applyTransaction` 為 1。red-green：在 propose 後注入一次 `_hooks.atomicWriteText(checkpoint, ...)`，該測試變紅（1 fail），移除注入後通過。
+
+來源：`0c78618d`、`6f834576`，以及 2026-12-24 的收尾對帳。

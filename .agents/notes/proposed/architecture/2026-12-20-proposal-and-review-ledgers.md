@@ -62,8 +62,8 @@ Status: proposed
 
 ## Verification
 
-尚未實作。第一個證點是一個 kind 的垂直切片：一實體一文件、一本帳、一個索引、一個投影、Snapshot 只讀自己那一本，並證明投影與現行輸出等價。
+第一個證點（一實體一文件、一本帳、一個索引、一個投影、Snapshot 只讀自己那一本，並證明投影與現行輸出等價）已由 `2026-12-20-tracking-transaction-ownership.md` 的 propose／apply 切片與 `tracking-propose.test.mjs` 的逐位元組等價斷言驗證通過。
 
 ## Landing
 
-2026-12-22 對帳：帳本路徑、卷末摘要、批次 settle、seed、`proposal accept` 走 Review 與 `review_id` 指標都已落地；上方 Verification 的「尚未實作」只指 tracking 的垂直切片。tracking 候選化的待辦統一記在 `2026-12-20-tracking-transaction-ownership.md`，本篇不另追蹤。
+2026-12-22 對帳：帳本路徑、卷末摘要、批次 settle、seed、`proposal accept` 走 Review 與 `review_id` 指標都已落地；上方 Verification 的「尚未實作」只指 tracking 的垂直切片。tracking 候選化已由 `implemented/architecture/2026-12-20-tracking-transaction-ownership.md` 收尾，本篇不另追蹤；SQLite 狀態庫方向由 `proposed/architecture/2026-12-23-tracking-sqlite-state-store.md` 獨立承載，目前 pending。

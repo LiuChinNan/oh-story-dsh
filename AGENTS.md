@@ -76,6 +76,7 @@ Profile 是容器，不是改名工具：把欄位搬進 profile 時，欄位名
 - 文件紀律：假設讀者是第一次接觸專案的工讀生，必須寫到能照表操課；遇缺漏主動推導或補齊上下文。
 - 文件同步：每次 commit 前檢視 `docs/reference/schema-contexts.md` 是否需要更新（module 歸屬、context 成員、邊界現況），改 schema 或 module 歸屬時必須同步；kind 清單改動時同步 `docs/reference/kinds.md`（由 `scripts/build-kind-inventory.mjs` 產生）；名詞換算、分層與類別對照改動時同步 `docs/reference/repo-map.md`。
 - Joern 掃描：修改前先掃描（`node scripts/joern-key-evidence.mjs`；Joern 或 CPG 不在時用既有 LIT dump 加 `--literals`）。每次 commit 後檢視 `scripts/joern-key-evidence.json` 與 `scripts/md-key-aliases.json` 是否需要更新，有改動就同步提交，不留過期證據。指令與 CPG 產生方式見 `scripts/joern-key-evidence.mjs` 檔頭。
+- 程式碼知識圖譜：本專案註冊於 `codebase-memory-mcp`（MCP 伺服器）。理解結構時先用圖譜工具（`search_graph`、`trace_path`、`get_code_snippet`、`query_graph`、`get_architecture`），字面文字、設定值、註解與非程式檔才用 grep 或直接讀檔。引用任何檔案前先對所有證據路徑呼叫一次 `check_index_coverage`；覆蓋部分、跳過、排除或過期時，直接讀取回報的未覆蓋範圍再下結論。`project` 一律用 `list_projects` 的 `root_path` 含本工作目錄的那筆名稱，不要用 repo 或資料夾名。子代理不繼承 MCP 存取：派工時把 project、qualified symbol、路徑、呼叫鏈證據與覆蓋狀態寫進任務內容。
 - 有待確認的時候，先提供 proposal 再問我：已推理的先給結論與理由；proposal 要寫清要確認的事實、每個選項、各自代價與建議，然後才問。這條只管「有待確認」的情況，其餘仍照自動繼續。不要只丟一個問題，也不要在 proposal 之前先問「可以開始嗎」。只有會改動 repo、或不可逆的行動才先確認；禁止宣告要做卻停下：說「直接做」就要在同一回合做完，做不到就改成先給 proposal。
 <!-- rule:confirm-first scope="uncertain-only" precedence="auto-continue" forbid="announce-then-stop,ask-before-proposal" -->
 - 修改原則：只改與需求相關的段落；不順手格式化、不重排、不刪看似未用的內容。舊決策不留標記、直接移除（2026-12-02 製作人裁定：`LEGACY` / `DEPRECATED` / `DONE` 標記制廢除）。歷史存證一律改交 git 歷史（2026-12-06 製作人裁定：檔內變更日誌節廢除，版本化與非版本化檔案一律以 git 歷史與 commit 說明為操作日誌）；對版本化檔案的實質修改應緊接在既有 commit 之上進行，使被移出內容留在 git diff 可尋。
