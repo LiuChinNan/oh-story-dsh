@@ -498,6 +498,16 @@ ael.Decision("shared_scripts_single_source") {
     statement = "shared/ is the only source of craft scripts; only manifest-listed skills may hold a copy, and the copies are checked byte-for-byte."
 }
 
+ael.Decision("mechanical_writes_exempt_from_proposals") {
+    rationale = "Recomputable outputs (derived indexes, migration conversions, punctuation repair, briefs and scraped data) carry no author decision; putting them in the Review queue floods the author's attention, forces auto-accept (which the project rejected in 2026-12-21), and replaces cheap recomputation with stateful decision invalidation. Drift checks and backups cover the risk instead."
+    governs = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
+    rejected_alternatives = {
+        full_ledger_for_mechanical_writes = "Ledgering every mechanical write yields a complete audit trail but floods the candidate queue, dilutes accepted as an authority signal, and makes deterministic regeneration stateful."
+    }
+    title = "Only decisions enter the proposal ledger"
+    statement = "A canonical write goes through propose and apply when it encodes an author decision; recomputable derivatives, migration tools and generated artifacts stay direct and are verified by drift checks."
+}
+
 # ---------------------------------------------------------------------------
 # Operations
 # ---------------------------------------------------------------------------
