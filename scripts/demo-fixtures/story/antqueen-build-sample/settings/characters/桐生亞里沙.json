@@ -1,0 +1,42 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, characters]"
+  },
+  "桐生亞里沙": {
+    "$list": [
+      "現行版本：V5（更新：2026-12-08）",
+      "效力依據：world-setting/09-世界設定書V5.md（現行主檔）十三節 13.6；world-setting/02-核心角色設定.md（角色素材）「桐生 亞里沙」節；world-setting/11-六族派閥表.md 第二節、第六節（氏族線與命名對照）。"
+    ],
+    "本文（現行規格）": {
+      "$list": [
+        "卡規：學制為高中一年、大學四年、職場就業，角色年齡與出場段落依此調整（制度細節見 蟻后的前夜/設定/world/制度.md）；每位核心角色都要通過三項檢查：視覺辨識力、人格反差、關係獨占性；全員成年。",
+        "姓名：<x-tag id=\"38d3ca581ef06138\" type=\"name\" subtype=\"full_name\">桐生亞里沙</x-tag>（きりゅう ありさ），<x-tag id=\"b5931e62585e2f74\" type=\"name\" subtype=\"clan\">隅田氏一族</x-tag>媒體線；非成立人（<x-tag id=\"2794c78c95d62bbc\" type=\"未定\">隅田氏成立人</x-tag>為待角色卡階段命名的新 NPC）。",
+        "視覺辨識力：大波浪長髮、濃妝、永遠有香水味，<x-tag id=\"9b7baf16f2eb2170\" type=\"virus\" subtype=\"version\">蟻后病毒V2</x-tag> 後被體味蓋過；走路有舞台感。[INFERRED]",
+        "身分：主角大學時期的學姐，二十一歲，前國民偶像，傳播系。[INFERRED]",
+        "人格反差：表面高高在上、對誰都冷淡；私底下是第一個跪下來求他的人。[INFERRED]",
+        "語態：表層偶像式甜膩與距離感，裡層交易式坦白。從不說愛，只說條件。[INFERRED]",
+        "追求（舞台）：重新站上舞台。她要被看見，不是被需要。",
+        "手段：媒體、輿論、教團宣傳。",
+        "代價：她什麼都能賣，包括自己。",
+        "與主角的關係現況：掌握舊世界的媒體與金錢，能替他操作輿論、掩蓋紀錄，讓他不被氏族議會注意。他是她唯一不需要表演的觀眾，所以她最怕被他看見真心。[INFERRED]",
+        "她自己的名場面：她在直播裡說出真話，收視率掉了一半，她笑了一整晚。",
+        "名單狀態：名單上（憲章正文）；她要的就是公開，名單公布之夜是她最好的舞台。",
+        "弧線：<x-tag id=\"1d6f0dbbf1c5b842\" type=\"virus\" subtype=\"version\">蟻后病毒V0</x-tag> 靠關係躲進劇團後台避裸；<x-tag id=\"9b7baf16f2eb2170\" type=\"virus\" subtype=\"version\">蟻后病毒V2</x-tag> 後台庇護被撤、被當眾拉回裸露的秩序裡；<x-tag id=\"028d9466862fa5ee\" type=\"virus\" subtype=\"common_name\">授乳之季</x-tag> 用影響力換乳汁；<x-tag id=\"a586a8fac199eed5\" type=\"virus\" subtype=\"version\">蟻后病毒V8</x-tag> 成為<x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>宣傳祭司。[INFERRED]",
+        "氏族：<x-tag id=\"b5931e62585e2f74\" type=\"name\" subtype=\"clan\">隅田氏一族</x-tag>（資訊通訊，河名・隅田川，卷八至卷十之間成立）；氏族制度見 蟻后的前夜/設定/world/制度.md。"
+      ],
+      "$text": [
+        "<!-- x-tag-line:file begin v1 -->"
+      ],
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（10 個開標記）：name:clan, name:full_name, term:institution, virus:version, 未定, virus:common_name"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

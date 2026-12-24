@@ -1,0 +1,230 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, worldview]"
+  },
+  "背景與年表 — 十一次蛻殼": {
+    "Version": {
+      "$list": [
+        "現行版本：V22（更新：2026-12-08）"
+      ]
+    },
+    "Settings global": {
+      "$list": [
+        "效力依據：世界觀層年表檔；年代設定、願望機制與逐年病毒行為以本檔為準，前提依 總綱.md，生理細節依 病毒與改造.md。"
+      ],
+      "二之二、年代設定": {
+        "$list": [
+          "小說內年代架空，但以西元二〇二九年為中病毒那年，方便記憶。",
+          "社會形態是現代社會：手機不離身，直播、社群、訊息群組照常運作。",
+          "病毒消息靠手機傳播，進度靠 app 公布，教典最早是社群截圖。",
+          "完整改造進度見 病毒與改造.md。"
+        ]
+      },
+      "二之三、願望機制與蟻后教": {
+        "$list": [
+          "願望的真相：<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"given_name\">悠真</x-tag>只是開玩笑。他對著<x-tag id=\"09ca4fd2c2dc4b33\" type=\"event\">火流星</x-tag>隨口<x-tag id=\"d2b53a3693779d40\" type=\"event\">許願</x-tag>，沒想過會生效。<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>只是一時興起挑中了他——不是他被選中，是被路過的神順手撿走。",
+          "生效靠時間差與認知差：願望在他不自知的情況下已經生效，等他發現時世界的改造已經啟動，而撤回的對象從頭到尾沒有出現過。",
+          "神學的錯位：<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>不現身、不給教義、不授神職。第一批<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>們把「世界為什麼變成這樣」的解釋權抓在自己手上，深信不移地幫他成立<x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>，讓他當教皇。他唯一的資格是：他是願望的容器。",
+          "前五年的<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>線是邪教的興起：外界看是一小群瘋女人圍著一個男高中生造神；內部看是<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>們各自借他的身分擴張解釋權。教皇沒有行政權，與 制度.md 八節一致：<x-tag id=\"745797d54aa227e9\" type=\"name\" subtype=\"title\">神聖見證人</x-tag>是政治定位，<x-tag id=\"0bd9ee43dc76d99e\" type=\"faith\" subtype=\"office\">蟻后教教皇</x-tag>是宗教頭銜，兩者都掛在他身上。",
+          "寫作紀律：他不是先知，是被架上去的假神。讀者全程知道真相，角色不知道。"
+        ]
+      },
+      "年表：十一次蛻殼": {
+        "$text": [
+          "一年一版，共十一版，對應十一個年份。每一格記錄當時的名字、教典的名字、病毒行為、兩性生理、社會制度、名場面鉤子與市場賣點。正文用當時的名字，卷首以教典引文出現編號名。[KNOWN 為原作，COMPUTED 為推導，INFERRED 為補完]"
+        ],
+        "$list": [
+          "漸進曲線原則：各項改造均為十年 0→100% 漸進、成長曲線各異；年表單年數值為曲線取樣點，不是殘留錯字。",
+          "年度細部狀態的真相源在各卷綱 Year Spec（見 設定/Wiki約定.md），本檔為總覽層。"
+        ]
+      }
+    },
+    "Settings by year": {
+      "Converted 2029": {
+        "$level": 4
+      },
+      "前十年｜二〇二九｜十八歲｜高三｜蟻后病毒V0｜當時叫「脫罩熱」｜教典第一殼「初剝」": {
+        "$list": [
+          "細部：[卷一 年度頁](../../大綱/卷綱_第01卷.md#year-spec)",
+          "病毒行為：四月十七日深夜主角生日，東京上空出現<x-tag id=\"09ca4fd2c2dc4b33\" type=\"event\">火流星</x-tag>群，即入侵的烽火。一個月內全球百分之百感染。<x-tag id=\"1d6f0dbbf1c5b842\" type=\"virus\" subtype=\"version\">蟻后病毒V0</x-tag> 極弱，只分解胸罩與內褲（男女皆有內褲），貼身超過六小時即化開（汗液會加速分解，汗越多溶得越快），被皮膚吸收，無味無痛；分解速度逐週加快，一個月後約一小時即溶，貼著皮膚的外衣也會在接觸處起洞；受壓處（肩、臀、膝、肘）先變半透明再穿孔，越壓越濕越溶，金屬纖維是唯一抗溶材質，但會透明化；分解靠壓與濕，貼緊又出汗的兩處——乳房與下體——先溶，胸罩與內褲先溶、襯衫胸口與裙褲腰際跟著溶，一年內走到全世界的衣服溶光，也買不起；卷一下半起貼合會疊加濃度，把貼著的那一小塊布先溶穿——胯部貼合變成性器直接接觸，胸部貼合（正面抱抱）變成雙乳直接碰胸膛；背面不算。蟻后病毒V0 只分解直接接觸乳房、乳頭與下體的那一層布，中間有隔層時外衣不動、計時轉在隔層上；受壓界定為貼合、束帶、摩擦、手上的重量、互相頂胯與把書本壓在乳房上壓出形狀，坐著與走路不算受壓。[KNOWN]",
+          "女性：乳頭敏感度上升，體味轉濃；羞恥感仍完整。胸部發育在本年到位——九月起全部女性至少到 C，原本就大的往上再長一階。依據：病毒與改造.md 罩杯到位點條。[INFERRED]",
+          "男性：<x-tag id=\"ed87cb97807c3748\" type=\"event\">體溫</x-tag>維持正常（三十七點五上下），沒有發熱倦怠，人卻開始一個接一個倒下；三十歲以上男性開始零星死亡。[KNOWN]",
+          "社會：內衣業崩盤；女生集體抗議；男生網路狂歡；夏天來得特別早；文部科學省拖到第三季才發公告要求各級學校不得要求穿著內衣——此時內衣早已溶光，這紙公告只是追認現實；內衣大廠公開檢驗自證無過、拒絕道歉，政府在其提出反證後才成立對策本部介入；年末全世界的衣服溶光，紡織停工，沒有人買得起，明年第一季世界就全裸了。[INFERRED]",
+          "社會（下半年）：抗議與混亂——家長焦慮、學校各說各話、女生集體抗議，但沒有人把女性鎖在家里（那是第二年衣服全溶之後的事）。政府鎖國鎖城不是防疫（全世界都感染了，沒有國外可言），是壓恐慌與掩飾無能；男性勞動力隨致死潮動搖，經濟開始失血，為明年破產鋪路。[INFERRED]",
+          "名場面：開學典禮第三排，前方整排女同學的制服背後透出乳房的形狀與顏色；隔壁的青梅竹馬沒有穿內衣，上身薄到頂出兩個小點，她整場把課本抱在胸前。[INFERRED]",
+          "賣點：羞恥的起點。衝擊來自差一點就被看見，不是全裸；這一卷必須忍住不給全貌。[INFERRED]",
+          "結拍時窗：卷一的收尾落在二〇二九年末至二〇三〇年一月中旬這一段。本卷只結束在無罩馴化——人們不再指望織料遮蔽，遮這個動作已經沒有語義，而衣服還穿在身上；不遮也不覺得羞恥，世界沒有進入全裸的混亂。全裸的混亂是二〇三〇年的賣點，一發都不進本卷。可用的現實曆錨與全部备选記於 年月日.md 八節。[INFERRED]",
+          "卷尾定格：成人式，二〇三〇年一月十四日，一月第二個週一；邀請對象為滿十八歲起的新成人，主角在場內。依據：年月日.md 八節選用行。",
+          "男凝爽點：無罩世界（薄衫透形、乳頭頂點）；羞恥的起點，本格必須忍住不給全貌。前五年「禁忌感與羞怯、表恥裡無恥」軸的第一格。[COMPUTED]",
+          "女主互動：<x-tag id=\"53302267bdc71241\" type=\"name\" subtype=\"given_name\">実咲</x-tag>＝<x-tag id=\"1d6f0dbbf1c5b842\" type=\"virus\" subtype=\"version\">蟻后病毒V0</x-tag> 抱著課本遮胸，唯一記得他原本是什麼樣的人；<x-tag id=\"9ae78adb3a2e5f91\" type=\"name\" subtype=\"given_name\">冴子</x-tag>＝帶頭抗議穿內衣，學生會長的秩序本能；<x-tag id=\"e8dceb9473d74eb9\" type=\"name\" subtype=\"given_name\">玲奈</x-tag>＝覺得無罩丟臉，陽光系的第一道裂縫；<x-tag id=\"12c17e61b1645c7b\" type=\"name\" subtype=\"full_name\">筑波班導</x-tag>＝崩潰於無罩，並以職權逼他單獨留下。[KNOWN]",
+          "一般女人互動：通勤與校園裡的一般女性先用外套、課本與手臂遮擋，替代貼身物的耳語在群組裡流傳；街頭抗議的女性人群與網路上的男性狂歡互為背景。[INFERRED]"
+        ],
+        "Converted 2030": {}
+      },
+      "前九年｜二〇三〇｜十九歲｜大一｜全裸之日｜當時叫「全裸之日」｜教典第二殼「全裸之日」": {
+        "$list": [
+          "細部：[卷二 年度頁](../../大綱/卷綱_第02卷.md#year-spec)",
+          "病毒行為：<x-tag id=\"78df7a82833717d4\" type=\"virus\" subtype=\"common_name\">全裸之日</x-tag> 對棉、麻、聚酯、羊毛、蠶絲全面生效。穿上身三小時開始分解，六小時完全消失。只剩金屬纖維、皮革與部分橡膠能穿，但會起疹。[KNOWN 方向]",
+          "女性：罩杯再增，平均 D 至 E；<x-tag id=\"ed87cb97807c3748\" type=\"event\">體溫</x-tag>逼近三十九；肌肉線條開始明顯。[COMPUTED]",
+          "男性：<x-tag id=\"ed87cb97807c3748\" type=\"event\">體溫</x-tag>三十九；三十歲男性<x-tag id=\"c969680c9ad17272\" type=\"event\">致死率</x-tag>三成兌現，醫院爆滿；大學宿舍改成臨時病房。[KNOWN]",
+          "社會：蟻后病毒V1 生效後衣服即溶，東亞女性把自己鎖在家里——政府默許、民間自主，學校停課、街上看不到女人；歐美相反，天體主義抬頭。封城拖垮男權經濟，年中破產；下半年男權政府與男性反過來強迫大家一起裸體上班上學，發布<x-tag id=\"ad58b053f7d9e0ad\" type=\"term\" subtype=\"institution\">強制裸露令</x-tag>，男女不遮主軀幹者不得出門工作，遮蔽主軀幹自此違規——沒有衣著自由宣言，被命令裸體就是本年新禁忌的來源；大學廢除著衣規定；百貨服飾樓層改為健身房與乳液專櫃；反對者被媒體叫舊人類。[INFERRED]",
+          "名場面：大一第一堂必修，階梯教室四十具身體同時轉向他。乳房重量、乳暈顏色、大腿內側的濕痕，全在日光燈下無所遁形。他找不到地方放眼睛。[INFERRED]",
+          "賣點：全裸校園的總覽。世界觀展示最重要的一幕，要寫得像導覽一樣詳盡。[INFERRED]",
+          "男凝爽點：全裸校園總覽（階梯教室四十具身體）；罩杯定形至 E；女體多樣性的第一次全景。前五年羞恥軸的定形年，遮蔽徹底失去功能。[COMPUTED]",
+          "女主互動：<x-tag id=\"53302267bdc71241\" type=\"name\" subtype=\"given_name\">実咲</x-tag>＝<x-tag id=\"78df7a82833717d4\" type=\"virus\" subtype=\"common_name\">全裸之日</x-tag> 躲在廁所哭，是最後一個放棄遮掩的人；<x-tag id=\"9ae78adb3a2e5f91\" type=\"name\" subtype=\"given_name\">冴子</x-tag>＝宣布學生會不強制著衣，把秩序重寫成新秩序；<x-tag id=\"e8dceb9473d74eb9\" type=\"name\" subtype=\"given_name\">玲奈</x-tag>＝訓練場上示範運動身體，羞恥最先轉成坦然；<x-tag id=\"12c17e61b1645c7b\" type=\"name\" subtype=\"full_name\">筑波班導</x-tag>＝套裝被吃掉，只剩識別證與手錶。[KNOWN]",
+          "一般女人互動：一般女性在無衣世界重學日常——公共浴場與更衣處取消遮簾，髮型、徽章與站姿成為新的身分語言；年長女性出門前仍會習慣性地摸向不存在的衣領。[INFERRED]"
+        ],
+        "Converted 2031": {}
+      },
+      "前八年｜二〇三一｜二十歲｜大二｜蟻后病毒V2｜當時叫「香汗症」｜教典第三殼「熱」": {
+        "$list": [
+          "細部：[卷三 年度頁](../../大綱/卷綱_第03卷.md#year-spec)",
+          "病毒行為：<x-tag id=\"9b7baf16f2eb2170\" type=\"virus\" subtype=\"version\">蟻后病毒V2</x-tag> 提升<x-tag id=\"ed87cb97807c3748\" type=\"event\">體溫</x-tag>與皮膚敏感度，啟動胸部第一波發育，並使<x-tag id=\"db21e9353af6b08e\" type=\"event\">費洛蒙</x-tag>外放。女性體味成為高濃度訊息素，三公尺內的男性會心跳加速、口乾、無法專注。[INFERRED]",
+          "女性：胸部明顯發育；皮膚對布料與空氣都敏感；<x-tag id=\"ed87cb97807c3748\" type=\"event\">體溫</x-tag>三十九點八；興奮時氣味更濃。[COMPUTED]",
+          "男性：出現強迫性靠近衝動；<x-tag id=\"c969680c9ad17272\" type=\"event\">致死率</x-tag>持續攀升。[COMPUTED]",
+          "社會：大學設通風隔離區與嗅覺休息室，形同虛設；捷運加開男性車廂；保險公司推出<x-tag id=\"db21e9353af6b08e\" type=\"event\">費洛蒙</x-tag>意外險。[INFERRED]",
+          "名場面：圖書館三樓，三個學姐的氣味把他夾在書架前。乳尖幾乎同時抵上他的手臂與背脊，沒有人說話，只有呼吸與紙張摩擦的聲音。[INFERRED]",
+          "賣點：嗅覺描寫。用氣味寫被獵的壓迫感，不只靠視覺。[INFERRED]",
+          "男凝爽點：嗅覺圍獵（圖書館三樓三個學姐）；S 女求歡前期鋪墊（高傲者被自己的氣味推動）；肌肉線條初現。前五年羞恥軸，禁忌從視覺轉入嗅覺與接近。[COMPUTED]",
+          "女主互動：<x-tag id=\"53302267bdc71241\" type=\"name\" subtype=\"given_name\">実咲</x-tag>＝圖書委員的沉默觀察，越躲越近；<x-tag id=\"9ae78adb3a2e5f91\" type=\"name\" subtype=\"given_name\">冴子</x-tag>＝秩序本能轉向女性自保議程，「不能等他們救」第一次被說出；<x-tag id=\"e8dceb9473d74eb9\" type=\"name\" subtype=\"given_name\">玲奈</x-tag>＝學妹在走廊被堵（<x-tag id=\"9b7baf16f2eb2170\" type=\"virus\" subtype=\"version\">蟻后病毒V2</x-tag> 親眼目擊），武力線的動機點火；<x-tag id=\"38d3ca581ef06138\" type=\"name\" subtype=\"given_name\">亞里沙</x-tag>＝避裸的後台庇護被撤，第一個跪下來求他的人格反差埋線；<x-tag id=\"12c17e61b1645c7b\" type=\"name\" subtype=\"full_name\">筑波班導</x-tag>＝丈夫仍住院，用課堂規矩硬撐體面。[KNOWN]",
+          "一般女人互動：<x-tag id=\"db21e9353af6b08e\" type=\"event\">費洛蒙</x-tag>濃度被拿來做通勤管制，第一位照常擠進滿員電車的女大生成為傳閱焦點；一般女性開始在群組裡交換氣味管理與自保情報。[INFERRED]"
+        ],
+        "Converted 2032": {}
+      },
+      "前七年｜二〇三二｜二十一歲｜大三｜筋肉甦醒｜當時叫「筋肉甦醒」｜教典第四殼「筋肉甦醒」": {
+        "$list": [
+          "細部：[卷四 年度頁](../../大綱/卷綱_第04卷.md#year-spec)",
+          "病毒行為：<x-tag id=\"dedd1e57fb0b51db\" type=\"virus\" subtype=\"common_name\">筋肉甦醒</x-tag> 啟動肌肉基因並放大<x-tag id=\"db21e9353af6b08e\" type=\"event\">費洛蒙</x-tag>。女性的力量快速接近男性，但仍未超越；公開親吻與撫摸成為常態。[KNOWN 修訂：接近但未超越]",
+          "女性：肌力大幅提升，行動更快；<x-tag id=\"ed87cb97807c3748\" type=\"event\">體溫</x-tag>三十九點八；求愛衝動開始不受意志控制。[COMPUTED]",
+          "男性：<x-tag id=\"c969680c9ad17272\" type=\"event\">致死率</x-tag>與<x-tag id=\"02631b43da40ba23\" type=\"event\">肌肉流失</x-tag>同時顯現；主角的<x-tag id=\"2ff4659621206a25\" type=\"term\" subtype=\"ability\">金槍不倒</x-tag>第一次被注意到。[COMPUTED]",
+          "社會：大學劃設公開親暱區；保守派分裂；保險套廠商倒閉，因為已無性病；女主動、男被動的畫面開始出現在校園。[INFERRED]",
+          "名場面：走廊轉角，他被學姐拉進空教室。她把他按在門板上，一邊說對不起一邊解開他的皮帶。這是他第一次，也是他第一次發現自己不會軟。[INFERRED]",
+          "賣點：逆向強制的開端。女性主動但帶著罪惡感，這種矛盾是全書最強的張力。[INFERRED]",
+          "男凝爽點：武裝少女開幕（女子武道社、自衛聯盟）；逆向強制的開端（空教室，一邊說對不起一邊解開皮帶）；S 女求歡帶罪惡感的範式年。前五年羞恥軸，身體接觸的禁忌開張。[COMPUTED]",
+          "女主互動：<x-tag id=\"53302267bdc71241\" type=\"name\" subtype=\"given_name\">実咲</x-tag>＝照護網成形，她照顧所有人、不准任何人照顧她；<x-tag id=\"9ae78adb3a2e5f91\" type=\"name\" subtype=\"given_name\">冴子</x-tag>＝自治聯盟的談判桌站上主位；<x-tag id=\"e8dceb9473d74eb9\" type=\"name\" subtype=\"given_name\">玲奈</x-tag>＝武道社核心，<x-tag id=\"dedd1e57fb0b51db\" type=\"virus\" subtype=\"common_name\">筋肉甦醒</x-tag> 在道場第一次主動；<x-tag id=\"12c17e61b1645c7b\" type=\"name\" subtype=\"full_name\">筑波班導</x-tag>＝辦公室鎖門的職權親密（S 女求歡的端莊系樣本）；<x-tag id=\"38d3ca581ef06138\" type=\"name\" subtype=\"given_name\">亞里沙</x-tag>＝用表演經紀關係換情報。[KNOWN]",
+          "一般女人互動：一般女性在公開親暱區與舊校規之間自行拿捏分寸，衝動發作時互為掩護；武道教室與互助小組成為下班後的去處。[INFERRED]"
+        ],
+        "Converted 2033": {}
+      },
+      "前六年｜二〇三三｜二十二歲｜大四｜潮汐之期｜當時叫「潮汐之期」｜教典第五殼「潮汐之期」": {
+        "$list": [
+          "細部：[卷五 年度頁](../../大綱/卷綱_第05卷.md#year-spec)",
+          "病毒行為：<x-tag id=\"129519d7b556dedd\" type=\"virus\" subtype=\"common_name\">潮汐之期</x-tag> 完成生殖改造。<x-tag id=\"e9f8d89f4c828db3\" type=\"event\">月經</x-tag>停止；排卵改為自主控制；性高潮必然排卵；高潮時前額葉暫時關閉，理智喪失三到十分鐘。[KNOWN]",
+          "女性：罩杯穩定於 G 至 H；<x-tag id=\"ed87cb97807c3748\" type=\"event\">體溫</x-tag>逼近四十；肌力尚未追平男性（<x-tag id=\"1aecf508fd0c7cbb\" type=\"virus\" subtype=\"common_name\">胸前乳印</x-tag>〔2035〕追平、<x-tag id=\"5acd21b2ab1b2fb2\" type=\"virus\" subtype=\"version\">蟻后病毒V7</x-tag>〔2036〕超越）；雌獸化第一階段。[KNOWN]",
+          "男性：<x-tag id=\"c969680c9ad17272\" type=\"event\">致死率</x-tag>持續；同屆男生陸續倒下；<x-tag id=\"75808698e918104d\" type=\"event\">精子質量</x-tag>下降。[COMPUTED]",
+          "社會：出生率暴增；新生兒性別比首次確認男四女六；貞操觀崩解；避孕藥停產；婦產科改為排卵門診。[INFERRED]",
+          "名場面：他第一次看見女人高潮後排卵。她在無意識中抽搐，下腹一陣陣收縮，透明液體沿大腿流下。他忽然明白，這不是性，是生殖的展示。[INFERRED]",
+          "賣點：生理奇觀。排卵的視覺化是招牌畫面，要寫得既淫靡又恐怖。[INFERRED]",
+          "男凝爽點：女 S 高潮失神首演（高潮後失神三到十分鐘，醒來不記得）；巨乳最終化（G 至 H，走在路上會晃）；死亡與生殖同框的殘酷奇觀。前五年羞恥軸的最後一格與接縫年。[COMPUTED]",
+          "女主互動：<x-tag id=\"53302267bdc71241\" type=\"name\" subtype=\"given_name\">実咲</x-tag>＝<x-tag id=\"129519d7b556dedd\" type=\"virus\" subtype=\"common_name\">潮汐之期</x-tag> 第一次高潮後失神，羞恥線最徹底的失守；<x-tag id=\"9ae78adb3a2e5f91\" type=\"name\" subtype=\"given_name\">冴子</x-tag>＝第一個用乳汁餵他（<x-tag id=\"028d9466862fa5ee\" type=\"virus\" subtype=\"common_name\">授乳之季</x-tag> 起點的伏線在本格末端預演）；<x-tag id=\"e8dceb9473d74eb9\" type=\"name\" subtype=\"given_name\">玲奈</x-tag>＝武道社轉自衛聯盟，武力線制度化的臨門；<x-tag id=\"12c17e61b1645c7b\" type=\"name\" subtype=\"full_name\">筑波班導</x-tag>＝丈夫病情惡化的倒數；<x-tag id=\"d7906c869345d0ec\" type=\"name\" subtype=\"full_name\">倉科澄</x-tag>＝<x-tag id=\"129519d7b556dedd\" type=\"virus\" subtype=\"common_name\">潮汐之期</x-tag> 發現排卵機制，研究線成形；<x-tag id=\"38d3ca581ef06138\" type=\"name\" subtype=\"given_name\">亞里沙</x-tag>＝用影響力換特權的管道被壓縮。[KNOWN]",
+          "一般女人互動：死亡高峰年的一般女性在生殖展示與訃聞並存的街頭沉默通勤；高潮失神者由身旁的陌生女人自然扶住，互助網的照護成為街頭日常。[INFERRED]"
+        ],
+        "Converted 2034": {}
+      },
+      "前五年｜二〇三四｜二十三歲｜就職第一年｜授乳之季｜當時叫「授乳之季」｜教典第六殼「授乳之季」": {
+        "$list": [
+          "細部：[卷六 年度頁](../../大綱/卷綱_第06卷.md#year-spec)",
+          "病毒行為：<x-tag id=\"028d9466862fa5ee\" type=\"virus\" subtype=\"common_name\">授乳之季</x-tag> 啟動<x-tag id=\"32976a99723fc2ea\" type=\"event\">泌乳</x-tag>。女性開始分<x-tag id=\"32976a99723fc2ea\" type=\"event\">泌乳</x-tag>汁，<x-tag id=\"1aecf508fd0c7cbb\" type=\"virus\" subtype=\"common_name\">胸前乳印</x-tag>（2035）起不分場合，情緒波動、性興奮、進食後皆會溢乳。乳汁含抗病毒抗體，男性飲用可降低<x-tag id=\"c969680c9ad17272\" type=\"event\">致死率</x-tag>約一成五；同一供餵者同日重複飲用，效果逐次半衰，隔日恢復 100%；更換供餵者為不同藥效軸，不相互半衰。[KNOWN]",
+          "女性：乳汁成為資源；乳頭敏感度極高；溢乳的羞恥與快感成為日常。[COMPUTED]",
+          "男性：開始求乳；乳汁成為比交配更穩定的續命手段；公開交配常態化。[KNOWN]",
+          "社會：乳汁成為硬通貨；出現乳汁配給與哺乳權；黑市假乳汁無效；女性用乳汁建立第一套非正式秩序；最後的狂歡進入尾聲。[INFERRED]",
+          "名場面：他入職第一週，女上司把他叫進辦公室，解開襯衫的動作是多餘的，她什麼都沒穿，然後把乳頭塞進他嘴裡。她說：喝。這是我給你的第一口。[INFERRED]",
+          "賣點：權力第一次轉移。乳汁不只是性，是資源、契約與標記的雛形。[INFERRED]",
+          "男凝爽點：乳汁 PLAY 開幕（女上司的第一口）；哺乳室的公開溢乳；<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>習俗的視覺化（C 至 G 分級入校規與公司規章）。後五年「無恥感」軸開幕——乳汁把羞恥制度化。[COMPUTED]",
+          "女主互動：<x-tag id=\"9ae78adb3a2e5f91\" type=\"name\" subtype=\"given_name\">冴子</x-tag>＝第一個用乳汁餵他，權力的開口；<x-tag id=\"e8dceb9473d74eb9\" type=\"name\" subtype=\"given_name\">玲奈</x-tag>＝自衛聯盟轉氏族萌芽期的武力班底；<x-tag id=\"12c17e61b1645c7b\" type=\"name\" subtype=\"full_name\">筑波班導</x-tag>＝<x-tag id=\"028d9466862fa5ee\" type=\"virus\" subtype=\"common_name\">授乳之季</x-tag> 丈夫死於<x-tag id=\"c969680c9ad17272\" type=\"event\">致死率</x-tag>，喪夫後的中繼年，教育線交棒的前奏；<x-tag id=\"d7906c869345d0ec\" type=\"name\" subtype=\"full_name\">倉科澄</x-tag>＝<x-tag id=\"028d9466862fa5ee\" type=\"virus\" subtype=\"common_name\">授乳之季</x-tag> 分離乳汁抗體；<x-tag id=\"38d3ca581ef06138\" type=\"name\" subtype=\"given_name\">亞里沙</x-tag>＝<x-tag id=\"028d9466862fa5ee\" type=\"virus\" subtype=\"common_name\">授乳之季</x-tag> 用影響力換乳汁。[KNOWN]",
+          "一般女人互動：一般女性排隊做<x-tag id=\"32976a99723fc2ea\" type=\"event\">泌乳</x-tag>登記，哺乳室成為職場標配；第一位拒進哺乳室、在校內直接溢乳的女學生成為全城熱議，戴不戴環成為街頭可見的階級選擇。[INFERRED]"
+        ],
+        "Converted 2035": {}
+      },
+      "前四年｜二〇三五｜二十四歲｜胸前乳印｜當時叫「胸前乳印」｜教典第七殼「胸前乳印」": {
+        "$list": [
+          "細部：[卷七 年度頁](../../大綱/卷綱_第07卷.md#year-spec)",
+          "病毒行為：<x-tag id=\"1aecf508fd0c7cbb\" type=\"virus\" subtype=\"common_name\">胸前乳印</x-tag> 使乳汁具備標記功能。被標記者體表留下可辨識的生化痕跡，等同所有權登記。[KNOWN]",
+          "女性：上下級以乳確認；氏族萌芽；校園與職場出現乳派。[COMPUTED] 貞操觀逆轉於本年完成，對齊男性被公開認領——<x-tag id=\"1aecf508fd0c7cbb\" type=\"virus\" subtype=\"common_name\">胸前乳印</x-tag>所有權登記，與力量追平、三源流分立／<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>上路為合力。[KNOWN]",
+          "男性：開始被公開認領；未被標記者出現焦慮與失眠。[INFERRED]",
+          "社會：男性被公開認領成為常態；企業改組為氏族；主角開始被不同女性在身上留下記號，也開始被分配。[INFERRED] 貞操觀逆轉於本年完成，男性被公開認領的制度意義自此定著。[INFERRED]",
+          "名場面：他的男同事排隊等著被認領，一個接一個走進小房間，出來時鎖骨上多了一道<x-tag id=\"1aecf508fd0c7cbb\" type=\"virus\" subtype=\"common_name\">胸前乳印</x-tag>。他站在隊伍外，因為沒有人敢認領他。這一年起，貞操觀的逆轉完成；全城能讓女人絕頂失神的男人，只剩他一個。[INFERRED]",
+          "賣點：男性貞操的崩壞。寫男人被當成資源分配的荒謬與羞辱，同時讓主角的特權形成對比。[INFERRED] 貞操觀逆轉完成與絕頂失神壟斷同在本年生效，主角特權自此有了制度對照組。[INFERRED]",
+          "男凝爽點：認領隊伍（男同事排隊被登記，他站在隊伍外）；<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>的氣息第一次可辨認（像聞得出誰屬於誰）；武裝少女主場（力量追平、女武門）；女女性愛承接（氏族以乳確認上下級）。後五年無恥感與權力反轉的定著年。[COMPUTED] 絕頂失神壟斷生效——力量追平後，能使女性絕頂失神的男性僅剩主角，女女仍可得小高潮、不得絕頂。[KNOWN]",
+          "女主互動：<x-tag id=\"53302267bdc71241\" type=\"name\" subtype=\"given_name\">実咲</x-tag>＝<x-tag id=\"c09a97dbf0845ba6\" type=\"name\" subtype=\"clan\">白山氏</x-tag>照護體系成形的當主候補，與他漸行漸「敬」；<x-tag id=\"9ae78adb3a2e5f91\" type=\"name\" subtype=\"given_name\">冴子</x-tag>＝成為<x-tag id=\"6bebb5e7d27bc52a\" type=\"name\" subtype=\"clan\">江戸氏</x-tag><x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>，她的秩序之年；<x-tag id=\"e8dceb9473d74eb9\" type=\"name\" subtype=\"given_name\">玲奈</x-tag>＝<x-tag id=\"377b7329712364f7\" type=\"name\" subtype=\"clan\">赤城氏</x-tag>武門核心，力量追平後她的壓制首次失效一半；<x-tag id=\"d7906c869345d0ec\" type=\"name\" subtype=\"full_name\">倉科澄</x-tag>＝採樣跨入氏族協作；<x-tag id=\"38d3ca581ef06138\" type=\"name\" subtype=\"given_name\">亞里沙</x-tag>＝媒體開始氏族化；<x-tag id=\"b80085d62298ab91\" type=\"name\" subtype=\"full_name\">賀茂繼承女</x-tag>＝本山權威首次跨境。[KNOWN]",
+          "一般女人互動：一般女性開始以乳確認職場上下級，用<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>的氣息互認歸屬；年末<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>公開升降成為一般家庭也圍觀的公共話題。[INFERRED]"
+        ],
+        "Converted 2036": {}
+      },
+      "前三年｜二〇三六｜二十五歲｜蟻后病毒V7｜當時叫「四十度」｜教典第八殼「灼」": {
+        "$list": [
+          "細部：[卷八 年度頁](../../大綱/卷綱_第08卷.md#year-spec)",
+          "病毒行為：男女力量已於 <x-tag id=\"1aecf508fd0c7cbb\" type=\"virus\" subtype=\"common_name\">胸前乳印</x-tag>（2035）追平，<x-tag id=\"5acd21b2ab1b2fb2\" type=\"virus\" subtype=\"version\">蟻后病毒V7</x-tag> 起女性正式超越。<x-tag id=\"ed87cb97807c3748\" type=\"event\">體溫</x-tag>穩定四十度，男性插入無法使女性高潮。[KNOWN 修訂]",
+          "女性：肌力與耐力超越男性；女女同成為社交禮儀與懷孕必備流程。[KNOWN]",
+          "男性：體力衰退；<x-tag id=\"a26ee29af944c576\" type=\"event\">持續時間</x-tag>已於 <x-tag id=\"1aecf508fd0c7cbb\" type=\"virus\" subtype=\"common_name\">胸前乳印</x-tag>（2035）縮短至平均三分鐘；轉為播種工具。[KNOWN]",
+          "社會：一女配多男成為常態；男性稀缺成為經濟問題；政府補貼生育；男性監護制度草案出爐。[INFERRED]",
+          "名場面：他在體育館讓最難搞的田徑王牌第一次靠男人高潮。她咬著手背，眼淚流下來，說：不可能，你怎麼可能。[INFERRED]",
+          "賣點：主角的不可替代性。全書爽點核心，讀者等到這一卷才徹底滿足。[INFERRED]",
+          "男凝爽點：S 女失守範式（田徑王牌咬著手背哭著說不可能）；女女性愛定著（女女同成為懷孕必備流程）；<x-tag id=\"7e60542a1717573a\" type=\"term\" subtype=\"institution\">血統政治</x-tag>雙鑰浮出（她高潮必排卵、他射精耗體力）。後五年「壓制反差感」的正式開鑼——她壓制得了他，卻只能在他身上絕頂失神。[COMPUTED]",
+          "女主互動：<x-tag id=\"53302267bdc71241\" type=\"name\" subtype=\"given_name\">実咲</x-tag>＝照護網升格<x-tag id=\"c09a97dbf0845ba6\" type=\"name\" subtype=\"clan\">白山氏</x-tag>公務，距離感最遠的一年；<x-tag id=\"5acd21b2ab1b2fb2\" type=\"virus\" subtype=\"version\">蟻后病毒V7</x-tag>『主動要求被標記』掛點本年（標記方向與主體待製作人裁決，照角色卡）；<x-tag id=\"e8dceb9473d74eb9\" type=\"name\" subtype=\"given_name\">玲奈</x-tag>＝<x-tag id=\"5acd21b2ab1b2fb2\" type=\"virus\" subtype=\"version\">蟻后病毒V7</x-tag> 成為他的體育教練，教他怎麼在被使用時不受傷；<x-tag id=\"12c17e61b1645c7b\" type=\"name\" subtype=\"full_name\">筑波班導</x-tag>＝<x-tag id=\"5acd21b2ab1b2fb2\" type=\"virus\" subtype=\"version\">蟻后病毒V7</x-tag> 之後轉任大學講師，講師任內的教化線；<x-tag id=\"d7906c869345d0ec\" type=\"name\" subtype=\"full_name\">倉科澄</x-tag>＝數據化他的唯一性；<x-tag id=\"b80085d62298ab91\" type=\"name\" subtype=\"full_name\">賀茂繼承女</x-tag>＝本山對抗升溫。[KNOWN]",
+          "一般女人互動：一般女性把<x-tag id=\"ed87cb97807c3748\" type=\"event\">體溫</x-tag>四十與「男性插入無效」當成常識討論，女女同進入一般女性的日常；地方氏族的登記造冊走進她們的生活流程。[INFERRED]"
+        ],
+        "Converted 2037": {}
+      },
+      "前二年｜二〇三七｜二十六歲｜蟻后病毒V8｜當時叫「女政府」｜教典第九殼「權」": {
+        "$list": [
+          "細部：[卷九 年度頁](../../大綱/卷綱_第09卷.md#year-spec)",
+          "病毒行為：<x-tag id=\"a586a8fac199eed5\" type=\"virus\" subtype=\"version\">蟻后病毒V8</x-tag> 承接已於 <x-tag id=\"1aecf508fd0c7cbb\" type=\"virus\" subtype=\"common_name\">胸前乳印</x-tag>（2035）完成的貞操觀逆轉，本年為<x-tag id=\"11d652b8ccc317f0\" type=\"event\">被標記渴求</x-tag>的持續與心理深化。男性<x-tag id=\"11d652b8ccc317f0\" type=\"event\">被標記渴求</x-tag>自 <x-tag id=\"5acd21b2ab1b2fb2\" type=\"virus\" subtype=\"version\">蟻后病毒V7</x-tag>（2036）初現，本年持續；女性接管政府、財閥與自衛隊。[KNOWN]",
+          "女性：乳汁標記能力成熟；氏族紋章開始出現在皮膚上。[INFERRED]",
+          "男性：貞操成為美德；主動求歡被視為失德；男員工編入服務班。[KNOWN]",
+          "社會：內閣女性化；男性監護法立法；氏族立法；主角成為各方勢力爭奪的種。[INFERRED]",
+          "名場面：他在簽約桌前被三個氏族的代表同時伸手，三隻手都帶著<x-tag id=\"1aecf508fd0c7cbb\" type=\"virus\" subtype=\"common_name\">胸前乳印</x-tag>。他發現自己不是被選擇，是被議價。[INFERRED]",
+          "賣點：制度化的羞辱。把性別政治寫成合約與人事命令，比肉體描寫更冷。[INFERRED]",
+          "男凝爽點：第一場<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>群交（三位<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>共用他，<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>圍成<x-tag id=\"0b2d1eb58490f677\" type=\"term\" subtype=\"institution\">授乳陣</x-tag>輪流餵，誰先餵第一口都要抽籤）；S 女當道定著（<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>排隊用性綁他）；女女性愛常態化（一般男性退出性市場主角位）。後五年群交與議價的開局。[COMPUTED]",
+          "女主互動：<x-tag id=\"53302267bdc71241\" type=\"name\" subtype=\"given_name\">実咲</x-tag>＝<x-tag id=\"c09a97dbf0845ba6\" type=\"name\" subtype=\"clan\">白山氏</x-tag>在合床前禮制度中選擇不參與競價（「不要他屬於任何人」首次成為政治立場）；<x-tag id=\"9ae78adb3a2e5f91\" type=\"name\" subtype=\"given_name\">冴子</x-tag>＝<x-tag id=\"a586a8fac199eed5\" type=\"virus\" subtype=\"version\">蟻后病毒V8</x-tag> 進入氏族議會，議會<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>、合床前禮的規則設計者；<x-tag id=\"e8dceb9473d74eb9\" type=\"name\" subtype=\"given_name\">玲奈</x-tag>＝武警線的武力籌碼；<x-tag id=\"a586a8fac199eed5\" type=\"virus\" subtype=\"version\">蟻后病毒V8</x-tag> 進入體育界高層（照角色卡，與 大綱 卷九感情線軸補記同步）；<x-tag id=\"12c17e61b1645c7b\" type=\"name\" subtype=\"full_name\">筑波班導</x-tag>＝講師任內淡出講台前的過渡；<x-tag id=\"d7906c869345d0ec\" type=\"name\" subtype=\"full_name\">倉科澄</x-tag>＝體力數據的軍師化；<x-tag id=\"38d3ca581ef06138\" type=\"name\" subtype=\"given_name\">亞里沙</x-tag>＝<x-tag id=\"a586a8fac199eed5\" type=\"virus\" subtype=\"version\">蟻后病毒V8</x-tag> 成為<x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>宣傳祭司，操作輿論之年；<x-tag id=\"b80085d62298ab91\" type=\"name\" subtype=\"full_name\">賀茂繼承女</x-tag>＝政治婚約成立的推算年（提請製作人複核）。[KNOWN]",
+          "一般女人互動：一般女性在女政府體制下換了雇主與身分文件，女女成為她們之間的默認性秩序；對一般男性的鄙視成為街頭可見的態度，男性附屬的遭遇成為日常話題。[INFERRED]"
+        ],
+        "Converted 2038": {}
+      },
+      "前一年｜二〇三八｜二十七歲｜蟻后降臨｜當時叫「蟻后降臨」｜教典第十殼「蟻后降臨」": {
+        "$list": [
+          "細部：[卷十 年度頁](../../大綱/卷綱_第10卷.md#year-spec)",
+          "病毒行為：<x-tag id=\"4fae7eb5e9a52b3f\" type=\"virus\" subtype=\"common_name\">蟻后降臨</x-tag> 是最後一次迭代，病毒進入潛伏穩定期，人體不再發燒，主體改造完成，<x-tag id=\"d66398ec6c1dddc6\" type=\"term\" subtype=\"institution\">授乳循環</x-tag>與<x-tag id=\"11d652b8ccc317f0\" type=\"event\">被標記渴求</x-tag>於本年二段定形。[COMPUTED]",
+          "女性：完全體；乳汁可自主控制；紋章可顯現；貞操新秩序成為制度常識。[COMPUTED]",
+          "男性：完全體；體力約為女性六成；財產化。[KNOWN]",
+          "社會：<x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>國教化；氏族議會取代國會；第二代出生，性別比一比一點五確認；舊秩序最後的殘黨被清算。[INFERRED]",
+          "名場面：他被推舉為見證者。滿場裸體與乳汁的儀式中，只有他胸前空著，因為他不需要被標記，也沒有資格被標記。[INFERRED]",
+          "賣點：主角的孤獨。全書最強的張力不是他得到了什麼，而是他失去了什麼。[INFERRED]",
+          "男凝爽點：<x-tag id=\"039df31a12e918e7\" type=\"term\" subtype=\"institution\">大評定</x-tag>之夜的<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>群交（滿場裸體與乳汁，只有他胸前空著）；<x-tag id=\"d66398ec6c1dddc6\" type=\"term\" subtype=\"institution\">授乳循環</x-tag>二段（乳汁即時轉成體力，邊餵邊戰）；<x-tag id=\"11d652b8ccc317f0\" type=\"event\">被標記渴求</x-tag>二段（男人開始求人認領）。後五年反差感的制度化頂點。[COMPUTED]",
+          "女主互動：<x-tag id=\"53302267bdc71241\" type=\"name\" subtype=\"given_name\">実咲</x-tag>＝名單上第一個名字、位置永遠空著（永不簽的立場公開化）；<x-tag id=\"9ae78adb3a2e5f91\" type=\"name\" subtype=\"given_name\">冴子</x-tag>＝名單制度是她發明的，樣板之夜的主角；<x-tag id=\"e8dceb9473d74eb9\" type=\"name\" subtype=\"given_name\">玲奈</x-tag>＝名單上，第一個自願被標記；<x-tag id=\"12c17e61b1645c7b\" type=\"name\" subtype=\"full_name\">筑波班導</x-tag>＝<x-tag id=\"4fae7eb5e9a52b3f\" type=\"virus\" subtype=\"common_name\">蟻后降臨</x-tag> 退出講台與教職（調和說）；<x-tag id=\"d7906c869345d0ec\" type=\"name\" subtype=\"full_name\">倉科澄</x-tag>＝名單外但在身邊，<x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>首席醫官就任；<x-tag id=\"38d3ca581ef06138\" type=\"name\" subtype=\"given_name\">亞里沙</x-tag>＝名單上，名單公布之夜是她最好的舞台；<x-tag id=\"b80085d62298ab91\" type=\"name\" subtype=\"full_name\">賀茂繼承女</x-tag>＝已嫁、名單空位。[KNOWN]",
+          "一般女人互動：一般女性照<x-tag id=\"039df31a12e918e7\" type=\"term\" subtype=\"institution\">大評定</x-tag>後的新憲章過日子，「授乳序」「效忠戰績」進入日常用語；被牽的男性與男性附屬成為街景，憲章與配給改寫家庭內的分工。[INFERRED]",
+          "政教分離定於二〇三八<x-tag id=\"039df31a12e918e7\" type=\"term\" subtype=\"institution\">大評定</x-tag>：<x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>定為國教，教皇交出行政與氏族仲裁權，只留宗教頭銜。此後各氏族競爭的不再是解釋權本身，而是「誰能替他代言」。"
+        ],
+        "Converted 2039": {}
+      },
+      "元年｜二〇三九｜二十八歲｜蟻后病毒V10｜當時叫「元年」｜教典第十一殼「蟻后」": {
+        "$list": [
+          "細部：[卷十一 年度頁](../../大綱/卷綱_第11卷.md#year-spec)",
+          "病毒行為：<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"version\">蟻后病毒V10</x-tag> 即<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>完全體，不再變化，與人體共生。[KNOWN]",
+          "女性：乳汁確認上下級；可標記男性；氏族社會完成。[KNOWN]",
+          "男性：無<x-tag id=\"c969680c9ad17272\" type=\"event\">致死率</x-tag>的新生代已成年；舊世代成年男性只剩最後一批。[KNOWN 修訂]",
+          "社會：女權氏族社會運轉；貞操觀逆轉；男女比一比一點五；<x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>追認<x-tag id=\"11d1aed8796b3c06\" type=\"event\">前夜</x-tag>十一年為<x-tag id=\"fc4cd17a9d880e10\" type=\"faith\" subtype=\"scripture\">《蛻殼錄》</x-tag>。[KNOWN]",
+          "名場面：年底，他站在澀谷十字路口。滿街裸體、乳汁、紋章、女女牽手與被牽的男性。他忽然想起十八歲生日那晚的願望，發現自己早就忘了當初為什麼要許那個願。[INFERRED]",
+          "賣點：史詩式收束。不是勝利，是見證。故事結束於<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>年底。[KNOWN]",
+          "男凝爽點：<x-tag id=\"9d8cf236557faf83\" type=\"term\" subtype=\"ritual\">朝儀</x-tag>主位之夜（一夜七次高潮，第一個與最後一個高潮的政治答案）；<x-tag id=\"0b2d1eb58490f677\" type=\"term\" subtype=\"institution\">授乳陣</x-tag>從主位排到走廊（被晾在陣外的男性附屬僕役只能看）；澀谷路口收尾。收束卷——性場面最少、收在孤獨，是後五年反差感的終局答案。[COMPUTED]",
+          "女主互動：<x-tag id=\"53302267bdc71241\" type=\"name\" subtype=\"given_name\">実咲</x-tag>＝名單上永久空位；<x-tag id=\"9ae78adb3a2e5f91\" type=\"name\" subtype=\"given_name\">冴子</x-tag>＝<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>成為東京都知事；<x-tag id=\"e8dceb9473d74eb9\" type=\"name\" subtype=\"given_name\">玲奈</x-tag>＝<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>成為國家隊教練；<x-tag id=\"12c17e61b1645c7b\" type=\"name\" subtype=\"full_name\">筑波班導</x-tag>＝以私人身分在主角身邊（名單外，每年教師節留他到最後）；<x-tag id=\"d7906c869345d0ec\" type=\"name\" subtype=\"full_name\">倉科澄</x-tag>＝<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>出版《<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>生物學》，名單外常客；<x-tag id=\"38d3ca581ef06138\" type=\"name\" subtype=\"given_name\">亞里沙</x-tag>＝名單上，代言權之爭的媒體操盤；<x-tag id=\"b80085d62298ab91\" type=\"name\" subtype=\"full_name\">賀茂繼承女</x-tag>＝名單空位，她的椅子從敵對陣營的方向望著這張名單。[KNOWN]",
+          "一般女人互動：一般女性在氏族社會裡照常通勤與納糧，第二代母親教女兒辨認紋章；舊世界的衣服只存在於博物館與記憶裡。[INFERRED]",
+          "教典成文於<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>年底：大群交<x-tag id=\"9d8cf236557faf83\" type=\"term\" subtype=\"ritual\">朝儀</x-tag>之後由<x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>追認彙編。"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file begin v1 -->"
+        ]
+      },
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（186 個開標記）：event, faith:office, faith:scripture, name:clan, name:deity, name:full_name, name:given_name, name:title, term:ability, term:institution, term:object, term:ritual, virus:common_name, virus:version"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, concept]"
+  },
+  "強制裸露令": {
+    "META": {
+      "$list": [
+        "MD5：<x-tag id=\"ad58b053f7d9e0ad\" type=\"term\" subtype=\"institution\">強制裸露令</x-tag>",
+        "分類詞：<x-tag id=\"eb7e0e898c1882b2\" type=\"term\" subtype=\"institution\">男權法律</x-tag>",
+        "Type：term",
+        "Subtype：institution",
+        "中文圖書分類法：無",
+        "Version：V1（更新：2026-12-08）",
+        "Status：見 frontmatter `status`",
+        "階段：無"
+      ]
+    },
+    "發想原文": {
+      "$list": [
+        "v1（收集日 2026-12-08，以下自 world/concept/雜項_發想_20261130-033732.md「Converted 2030」節逐字搬運）：",
+        "二〇三〇年中男權經濟破產，政府發布<x-tag id=\"ad58b053f7d9e0ad\" type=\"term\" subtype=\"institution\">強制裸露令</x-tag>——男女不遮主軀幹者不得出門工作，遮蔽主軀幹自此違規，秩序自此固化。"
+      ]
+    },
+    "生效": {
+      "$list": [
+        "生效時間：2030",
+        "生效條件：無",
+        "取代：無"
+      ]
+    },
+    "失效": {
+      "$list": [
+        "失效時間：無",
+        "失效條件：無",
+        "被取代：無"
+      ]
+    },
+    "效果 Reviewed（AI Read-Only）": {
+      "$list": [
+        "無"
+      ]
+    },
+    "效果 Suggested（AI Read-Write）": {
+      "$list": [
+        "E1 [KNOWN] 出門限制：男女不遮主軀幹者不得出門工作，無性別例外。",
+        "E2 [KNOWN] 違規確立：遮蔽主軀幹自令發布之日成為違規事項。",
+        "E3 [KNOWN] 秩序固化：社會秩序自令發布起以此規則固化。"
+      ],
+      "$text": [
+        "<!-- x-tag-line:file begin v1 -->"
+      ],
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（3 個開標記）：term:institution"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

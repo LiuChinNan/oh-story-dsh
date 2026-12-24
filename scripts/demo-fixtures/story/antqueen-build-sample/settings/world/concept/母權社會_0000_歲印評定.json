@@ -1,0 +1,71 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, concept]"
+  },
+  "歲印評定": {
+    "META": {
+      "$list": [
+        "MD5：<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>",
+        "分類詞：<x-tag id=\"0a401a652979faab\" type=\"term\" subtype=\"institution\">母權社會</x-tag>",
+        "Type：term",
+        "Subtype：institution",
+        "中文圖書分類法：無",
+        "Version：V1（更新：2026-12-09）",
+        "Status：見 frontmatter `status` 欄",
+        "階段：無"
+      ]
+    },
+    "發想原文": {
+      "$list": [
+        "v1 <x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>位階受三要素影響：先天<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>適性、<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>規模、效忠品質。規模決定基礎，品質決定上限。（出處：雜項_發想_20261130-033732.md 六節，行 26）",
+        "v1 G 階須同時具備先天適性與足夠<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>支持，不能靠血統繼承。（出處：雜項_發想_20261130-033732.md 六節，行 27）",
+        "v1 <x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>倒戈可使政治力量立即衰退，但身體位階不會立刻改變。正式降階要等年末的<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>。（出處：雜項_發想_20261130-033732.md 六節，行 28）",
+        "v1 <x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>是一年一次的結算，公開進行。可升、可降、也可以拒絕升階。拒絕升階是很大的表態。（出處：雜項_發想_20261130-033732.md 六節，行 29）",
+        "v1 <x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>之前仍可重新取得效忠挽回位階，所以年末是全年最緊張的時候。（出處：雜項_發想_20261130-033732.md 六節，行 30）",
+        "v1 不建立精確數值公式，寫作時只用「她今年守住了」或「她掉了一級」這種說法。（出處：雜項_發想_20261130-033732.md 六節，行 31）"
+      ]
+    },
+    "生效": {
+      "$list": [
+        "生效時間：未定",
+        "生效條件：無",
+        "取代：無"
+      ]
+    },
+    "失效": {
+      "$list": [
+        "失效時間：無",
+        "失效條件：無",
+        "被取代：無"
+      ]
+    },
+    "效果 Reviewed（AI Read-Only）": {
+      "$list": [
+        "無"
+      ]
+    },
+    "效果 Suggested（AI Read-Write）": {
+      "$list": [
+        "E1 <x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>位階受先天<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>適性、<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>規模、效忠品質三要素影響；規模決定基礎，品質決定上限。[KNOWN]",
+        "E2 G 階須同時具備先天適性與足夠家臣團支持，不能靠血統繼承。[KNOWN]",
+        "E3 家臣團倒戈可使政治力量立即衰退，身體位階不會立刻改變；正式降階要等年末的<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>。[KNOWN]",
+        "E4 歲印評定一年一次、公開進行；可升、可降、也可以拒絕升階，拒絕升階是很大的表態。[KNOWN]",
+        "E5 歲印評定前仍可重新取得效忠挽回位階，年末是全年最緊張的時候。[KNOWN]",
+        "E6 不建立精確數值公式；寫作只用「今年守住了」「掉了一級」這類說法。[KNOWN]"
+      ],
+      "$text": [
+        "<!-- x-tag-line:file begin v1 -->"
+      ],
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（14 個開標記）：name:deity, name:title, term:institution"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

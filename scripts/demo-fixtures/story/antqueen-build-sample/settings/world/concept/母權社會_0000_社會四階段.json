@@ -1,0 +1,68 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, concept]"
+  },
+  "社會四階段": {
+    "META": {
+      "$list": [
+        "MD5：<x-tag id=\"988ba75be8bd1b1f\" type=\"term\" subtype=\"institution\">社會四階段</x-tag>",
+        "分類詞：<x-tag id=\"0a401a652979faab\" type=\"term\" subtype=\"institution\">母權社會</x-tag>",
+        "Type：term",
+        "Subtype：institution",
+        "中文圖書分類法：無",
+        "Version：V1（更新：2026-12-09）",
+        "Status：見 frontmatter `status` 欄",
+        "階段：無"
+      ]
+    },
+    "發想原文": {
+      "$list": [
+        "v1 第一階段，前十年至前八年：裸體日常與羞恥反差。貼身衣物失效、主軀幹遮蔽失效、裸體東京成為日常（出處：雜項_發想_20261130-033732.md 七節，行 35）",
+        "v1 覲見禮（<x-tag id=\"d2dbea6afe8c0455\" type=\"term\" subtype=\"ritual\">露乳禮</x-tag>）：任何人見<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>（<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>）或教皇，須毫無遮蔽露出雙乳以示恭敬；蒙上雙乳表示敵意與大不敬。（出處：雜項_發想_20261130-033732.md 七節，行 36）",
+        "v1 第二階段，前七年至前六年：女性武道與照護地位逆轉。女性建立自衛、互助與醫療組織；男性死亡危機使乳汁成為救命資源。（出處：雜項_發想_20261130-033732.md 七節，行 37）",
+        "v1 第三階段，前五年至前二年：<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>、女性親密聯盟與女貴族。<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>與效忠形成，C 至 G 建立，昔日的武道社與自治會成為<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>與<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>。（出處：雜項_發想_20261130-033732.md 七節，行 38）",
+        "v1 第四階段，前一年至<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>：貞操觀逆轉與跨氏族關係。女性主動追求、多伴侶文化成為常識；主角成為<x-tag id=\"745797d54aa227e9\" type=\"name\" subtype=\"title\">神聖見證人</x-tag>。（出處：雜項_發想_20261130-033732.md 七節，行 39）"
+      ]
+    },
+    "生效": {
+      "$list": [
+        "生效時間：未定",
+        "生效條件：無",
+        "取代：無"
+      ]
+    },
+    "失效": {
+      "$list": [
+        "失效時間：無",
+        "失效條件：無",
+        "被取代：無"
+      ]
+    },
+    "效果 Reviewed（AI Read-Only）": {
+      "$list": [
+        "無"
+      ]
+    },
+    "效果 Suggested（AI Read-Write）": {
+      "$list": [
+        "E1 第一階段（前十年至前八年）：貼身衣物與主軀幹遮蔽失效，裸體東京成為日常，羞恥反差成立。[KNOWN]",
+        "E2 第二階段（前七年至前六年）：女性武道與照護地位逆轉，女性建立自衛、互助與醫療組織；男性死亡危機使乳汁成為救命資源。[KNOWN]",
+        "E3 第三階段（前五年至前二年）：<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>、女性親密聯盟與女貴族形成，<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>與效忠確立，C 至 G 五級建立，武道社與自治會轉為<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>與<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>。[KNOWN]",
+        "E4 第四階段（前一年至<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>）：<x-tag id=\"a850a8476c851959\" type=\"term\" subtype=\"institution\">貞操逆轉</x-tag>與跨氏族關係，女性主動追求、多伴侶文化成為常識，主角成為<x-tag id=\"745797d54aa227e9\" type=\"name\" subtype=\"title\">神聖見證人</x-tag>。[KNOWN]"
+      ],
+      "$text": [
+        "<!-- x-tag-line:file begin v1 -->"
+      ],
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（18 個開標記）：name:title, term:institution, term:object, term:ritual, virus:common_name"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

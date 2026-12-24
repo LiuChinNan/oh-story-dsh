@@ -1,0 +1,67 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, concept]"
+  },
+  "貞操逆轉": {
+    "META": {
+      "$list": [
+        "MD5：<x-tag id=\"a850a8476c851959\" type=\"term\" subtype=\"institution\">貞操逆轉</x-tag>",
+        "分類詞：<x-tag id=\"0a401a652979faab\" type=\"term\" subtype=\"institution\">母權社會</x-tag>",
+        "Type：term",
+        "Subtype：institution",
+        "中文圖書分類法：無",
+        "Version：V1（更新：2026-12-09）",
+        "Status：見 frontmatter `status` 欄",
+        "階段：無"
+      ]
+    },
+    "發想原文": {
+      "$list": [
+        "v1 前五年：男人的力量還大，女人的貞操觀還在，社會是最後的狂歡。（出處：雜項_發想_20261130-033732.md 十一節，行 67）",
+        "v1 中間：力量拉平，男人變少，女人開始主動享受男人。（出處：雜項_發想_20261130-033732.md 十一節，行 68）",
+        "v1 後段：貞操觀完全逆轉，男人被期待專一、被標記、被認領。（出處：雜項_發想_20261130-033732.md 十一節，行 69）",
+        "v1 <x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>成為主流，但不同家庭與氏族仍有不同的私人文化。（出處：雜項_發想_20261130-033732.md 十一節，行 70）"
+      ]
+    },
+    "生效": {
+      "$list": [
+        "生效時間：未定",
+        "生效條件：無",
+        "取代：無"
+      ]
+    },
+    "失效": {
+      "$list": [
+        "失效時間：無",
+        "失效條件：無",
+        "被取代：無"
+      ]
+    },
+    "效果 Reviewed（AI Read-Only）": {
+      "$list": [
+        "無"
+      ]
+    },
+    "效果 Suggested（AI Read-Write）": {
+      "$list": [
+        "E1 前期：男性力量仍大、女性貞操觀仍存，社會處於最後的狂歡。[KNOWN]",
+        "E2 中期：力量拉平、男性人口減少，女性開始主動享受男性。[KNOWN]",
+        "E3 後期：貞操觀完全逆轉，男性被期待專一、被標記、被認領。[KNOWN]",
+        "E4 元年之後：逆轉成為主流，但不同家庭與氏族仍保有各自的私人文化。[KNOWN]"
+      ],
+      "$text": [
+        "<!-- x-tag-line:file begin v1 -->"
+      ],
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（3 個開標記）：term:institution, virus:common_name"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

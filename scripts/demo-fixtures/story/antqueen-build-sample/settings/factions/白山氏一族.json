@@ -1,0 +1,59 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, factions]"
+  },
+  "白山氏一族": {
+    "$list": [
+      "現行版本：V4（更新：2026-12-08）",
+      "效力依據：world-setting/11-六族派閥表.md（六族派閥與成立人命名）；本檔為白山氏一族勢力層現行規格。"
+    ],
+    "本文（現行規格）": {
+      "議席與地格": {
+        "$list": [
+          "<x-tag id=\"c09a97dbf0845ba6\" type=\"name\" subtype=\"clan\">白山氏一族</x-tag>為六族議席之一（友好軸，<x-tag id=\"476f9921cdeec489\" type=\"term\" subtype=\"institution\">大議會</x-tag>本體）；地格：聖山・東京文京白山。"
+        ]
+      },
+      "賜姓立家源流與成立人": {
+        "$list": [
+          "<x-tag id=\"185688563ffb4995\" type=\"term\" subtype=\"institution\">成立人命名制</x-tag>：氏族以成立人（初代<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>）的姓命名，姓是先有的、氏族跟著姓走；成員保有自己的姓，不因入族改姓。氏族成立前的卷一至卷六，直接用她們的本來姓氏。",
+          "命名鏈：地望生出姓，姓掛在人身上，氏族以成立人的姓命名。聽氏族名就知道成立人家的地望，地望即身分證。",
+          "<x-tag id=\"c09a97dbf0845ba6\" type=\"name\" subtype=\"clan\">白山氏</x-tag>成立人：<x-tag id=\"53302267bdc71241\" type=\"name\" subtype=\"full_name\">白山実咲</x-tag>。",
+          "成立時間：與<x-tag id=\"6bebb5e7d27bc52a\" type=\"name\" subtype=\"clan\">江戸氏</x-tag>、<x-tag id=\"377b7329712364f7\" type=\"name\" subtype=\"clan\">赤城氏</x-tag>同為<x-tag id=\"31077a01acd831dc\" type=\"name\" subtype=\"clan\">三源流氏族</x-tag>，卷七分立。",
+          "非成立人：<x-tag id=\"d7906c869345d0ec\" type=\"name\" subtype=\"full_name\">倉科澄</x-tag>（<x-tag id=\"c09a97dbf0845ba6\" type=\"name\" subtype=\"clan\">白山</x-tag>系研究者）。"
+        ]
+      },
+      "家族風格與拿手領域": {
+        "$list": [
+          "領域：醫療照護。",
+          "藥師靈峰白山，落籍東京文京區白山町，舊白銀的白沒有斷，從礦石換成山。",
+          "AV 與 DLsite 圖鑑：看護師、女醫、產科、保母；主軸是母性與溢乳、白衣。",
+          "善意起點：死亡潮裡的醫療互助網。"
+        ]
+      },
+      "家臣團": {
+        "$list": [
+          "<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>：乳市眾（食品與乳業供銷）、藥箱眾（藥局介護）、青海眾（水產物產，原提案收編）。",
+          "<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>、<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>、<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>、<x-tag id=\"7da857e033ba652d\" type=\"term\" subtype=\"institution\">借權之制</x-tag>的機制本體見 蟻后的前夜/設定/world/制度.md。"
+        ]
+      },
+      "名場面方向": {
+        "$list": [
+          "東京唯一的乳市開市，她的初乳標價全場沉默。"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file begin v1 -->"
+        ]
+      },
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（16 個開標記）：name:clan, name:full_name, name:title, term:institution, term:object, term:ritual（未使用）, virus:version（未使用）"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

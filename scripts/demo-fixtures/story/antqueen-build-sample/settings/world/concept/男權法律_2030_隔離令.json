@@ -1,0 +1,63 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, concept]"
+  },
+  "隔離令": {
+    "META": {
+      "$list": [
+        "MD5：<x-tag id=\"9f97c6b55f80690d\" type=\"term\" subtype=\"institution\">隔離令</x-tag>",
+        "分類詞：<x-tag id=\"eb7e0e898c1882b2\" type=\"term\" subtype=\"institution\">男權法律</x-tag>",
+        "Type：term",
+        "Subtype：institution",
+        "中文圖書分類法：無",
+        "Version：V1（更新：2026-12-08）",
+        "Status：見 frontmatter `status`",
+        "階段：無"
+      ]
+    },
+    "發想原文": {
+      "$list": [
+        "v1（收集日 2026-12-08，以下自 world/concept/雜項_發想_20261130-033732.md「Converted 2029」節逐字搬運）：",
+        "二〇二九年下半年封城"
+      ]
+    },
+    "生效": {
+      "$list": [
+        "生效時間：2030-Q2",
+        "生效條件：無",
+        "取代：無"
+      ]
+    },
+    "失效": {
+      "$list": [
+        "失效時間：無",
+        "失效條件：無",
+        "被取代：無"
+      ]
+    },
+    "效果 Reviewed（AI Read-Only）": {
+      "$list": [
+        "無"
+      ]
+    },
+    "效果 Suggested（AI Read-Write）": {
+      "$list": [
+        "E1 [KNOWN] 城市封鎖：城市實施封城，人員進出受到管制。",
+        "E2 [INFERRED] 拖垮經濟：封城期間男權經濟被拖垮，為二〇三〇年中經濟破產鋪路（依世界/背景與年表.md 封城脈絡）。"
+      ],
+      "$text": [
+        "<!-- x-tag-line:file begin v1 -->"
+      ],
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（2 個開標記）：term:institution"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

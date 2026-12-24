@@ -1,0 +1,288 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, worldview]"
+  },
+  "雜項發想（20261130-033732）": {
+    "$list": [
+      "現行版本：V9（更新：2026-12-08）"
+    ],
+    "Settings global": {
+      "$list": [
+        "效力依據：世界觀層制度檔；<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>、<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>、氏族政體、<x-tag id=\"8c08738521811376\" type=\"term\" subtype=\"institution\">男性政治禁令</x-tag>、<x-tag id=\"7da857e033ba652d\" type=\"term\" subtype=\"institution\">借權之制</x-tag>與乳環<x-tag id=\"6701d1ec23a76fb3\" type=\"term\" subtype=\"object\">乳夾之器</x-tag>制度以本檔為準，前提依 總綱.md，生理依 病毒與改造.md；節號五至十二保留原主檔編號。"
+      ],
+      "五、母印之環：乳環與乳夾之器": {
+        "$text": [
+          "<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>不是紋身，是可穿戴的飾品。主軀幹的衣服沒了之後，身分只剩胸前可以掛。完整器型與材質見本檔乳環與<x-tag id=\"6701d1ec23a76fb3\" type=\"term\" subtype=\"object\">乳夾之器</x-tag>節，這裡給制度面。"
+        ],
+        "$list": [
+          "病毒改造乳頭乳暈，組織能與金屬共生；改造後多一個<x-tag id=\"09993ea3bc4aa6ff\" type=\"event\">副泌孔</x-tag>，穿孔走旁邊組織不影響<x-tag id=\"32976a99723fc2ea\" type=\"event\">泌乳</x-tag>。穿環安全、普遍、被視為衛生。",
+          "五級由低到高：<x-tag id=\"f503dc8e3fb593a1\" type=\"term\" subtype=\"object\">C 素環</x-tag>、<x-tag id=\"2ea044088da2203d\" type=\"term\" subtype=\"object\">D 銀環</x-tag>、<x-tag id=\"61117b0a13348265\" type=\"term\" subtype=\"object\">E 金環</x-tag>、<x-tag id=\"51f1c65e692e07ac\" type=\"term\" subtype=\"object\">F 白金垂飾</x-tag>、<x-tag id=\"e45de97a96a76acd\" type=\"term\" subtype=\"object\">G 母主環</x-tag>。判讀看材質、件數、紋樣。",
+          "C 是<x-tag id=\"707f398ec9d68a78\" type=\"term\" subtype=\"ritual\">成年禮</x-tag>，人人都有；D 是自己買的，代表不屬於任何人；E 以上要別人給；F 的垂墜對應麾下人數；G 一族一人，多用隕鐵。",
+          "乳環是永久的地位，<x-tag id=\"6701d1ec23a76fb3\" type=\"term\" subtype=\"object\">乳夾之器</x-tag>是臨時的權力。貝夾日常，木夾儀式，金屬夾懲罰。",
+          "高階環可鎖乳、可導流餵食。鎖乳不得超過一日，這是全世界的默契。",
+          "已析出：world/concept/母權社會_0000_母印之環.md"
+        ]
+      },
+      "六、歲印評定與位階升降": {
+        "$list": [
+          "<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>位階受三要素影響：先天<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>適性、<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>規模、效忠品質。規模決定基礎，品質決定上限。",
+          "G 階須同時具備先天適性與足夠<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>支持，不能靠血統繼承。",
+          "<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>倒戈可使政治力量立即衰退，但身體位階不會立刻改變。正式降階要等年末的<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>。",
+          "<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>是一年一次的結算，公開進行。可升、可降、也可以拒絕升階。拒絕升階是很大的表態。",
+          "<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>之前仍可重新取得效忠挽回位階，所以年末是全年最緊張的時候。",
+          "不建立精確數值公式，寫作時只用「她今年守住了」或「她掉了一級」這種說法。",
+          "已析出：world/concept/母權社會_0000_歲印評定.md"
+        ]
+      },
+      "七、社會四階段": {
+        "$list": [
+          "第一階段，前十年至前八年：裸體日常與羞恥反差。貼身衣物失效、主軀幹遮蔽失效、裸體東京成為日常",
+          "覲見禮（<x-tag id=\"d2dbea6afe8c0455\" type=\"term\" subtype=\"ritual\">露乳禮</x-tag>）：任何人見<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>（<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>）或教皇，須毫無遮蔽露出雙乳以示恭敬；蒙上雙乳表示敵意與大不敬。",
+          "第二階段，前七年至前六年：女性武道與照護地位逆轉。女性建立自衛、互助與醫療組織；男性死亡危機使乳汁成為救命資源。",
+          "第三階段，前五年至前二年：<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>、女性親密聯盟與女貴族。<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>與效忠形成，C 至 G 建立，昔日的武道社與自治會成為<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>與<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>。",
+          "第四階段，前一年至<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>：貞操觀逆轉與跨氏族關係。女性主動追求、多伴侶文化成為常識；主角成為<x-tag id=\"745797d54aa227e9\" type=\"name\" subtype=\"title\">神聖見證人</x-tag>。",
+          "已析出：world/concept/母權社會_0000_社會四階段.md"
+        ]
+      },
+      "八、寡頭共和國": {
+        "$list": [
+          "日本保留現代國家與都市行政的外觀，電車、便利商店、企業、醫院、學校照常運轉。",
+          "但醫療、社區安全、地方資源、企業合作、家庭身分與公共治理逐步由女性氏族掌握。",
+          "<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>不是單一女王專制，是多個母系氏族共治的<x-tag id=\"eeee2b03e8c37a28\" type=\"term\" subtype=\"institution\">寡頭共和國</x-tag>。各氏族既合作也競爭，沒有一個最高統治者。",
+          "各氏族競爭對<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>神意的解釋權。主角被尊為<x-tag id=\"745797d54aa227e9\" type=\"name\" subtype=\"title\">神聖見證人</x-tag>，但沒有行政權。",
+          "已析出：world/concept/母權社會_0000_寡頭共和國.md"
+        ]
+      },
+      "九、男性政治禁令與附屬制度": {
+        "$list": [
+          "前四年，部分地方氏族開始限制男性獨立政治團體的權限。",
+          "前三年至前二年，男性企業、地方自治、醫療保障與氏族管轄權產生多重衝突。",
+          "前一年的<x-tag id=\"039df31a12e918e7\" type=\"term\" subtype=\"institution\">大評定</x-tag>，將規則統一為全國制度：普通男性不得成立獨立政治組織。",
+          "男性仍可經營企業與私人社團，但無法藉此取得獨立<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>政治主權。",
+          "男性不是氏族的物品，但通常缺乏獨立於女性氏族的政治與生物效忠力量。",
+          "<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>是女性專屬：<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>的對象限女性，蟻男不能加入<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>。男性以附屬身分依附氏族——僕役、員工、被認領的伴侶——不計<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>規模、不入授乳序、不入<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>結算。",
+          "接受附屬的理由各不相同：有人為了生存，有人為了家庭，有人為了工作住房醫療，有人出於感情，也有人始終反對。這一點必須寫出來，不能把男性寫成單一群體。",
+          "已析出：world/concept/母權社會_0000_男性政治禁令.md"
+        ]
+      },
+      "十、借權之制": {
+        "$list": [
+          "主角不能行<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>，無法建立<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>。影響力來自聲望、神聖身分、特殊能力與<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>願意給的支持。",
+          "每次<x-tag id=\"7da857e033ba652d\" type=\"term\" subtype=\"institution\">借權之制</x-tag>都要明確授權。日常小事可簡化，重大政治、軍事、醫療與跨氏族<x-tag id=\"7da857e033ba652d\" type=\"term\" subtype=\"institution\">借權之制</x-tag>須有範圍與程序。",
+          "私人關係不等於政治授權。<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>可以喜歡他，仍然拒絕他調動<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>。",
+          "前三年首次正式<x-tag id=\"7da857e033ba652d\" type=\"term\" subtype=\"institution\">借權之制</x-tag>遭敵對<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>拒絕，理由是政治利益與外交責任。",
+          "已析出：world/concept/母權社會_0000_借權之制.md"
+        ]
+      },
+      "十一、貞操逆轉": {
+        "$list": [
+          "前五年：男人的力量還大，女人的貞操觀還在，社會是最後的狂歡。",
+          "中間：力量拉平，男人變少，女人開始主動享受男人。",
+          "後段：貞操觀完全逆轉，男人被期待專一、被標記、被認領。",
+          "<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>成為主流，但不同家庭與氏族仍有不同的私人文化。",
+          "已析出：world/concept/母權社會_0000_貞操逆轉.md"
+        ]
+      },
+      "十二、主角": {
+        "$list": [
+          "十八歲，高三，母胎單身。願望是全世界大奶妹脫光求愛，以及<x-tag id=\"2ff4659621206a25\" type=\"term\" subtype=\"ability\">金槍不倒</x-tag>、誰來都能讓她高潮。",
+          "能力：勃起永不衰退。",
+          "限制：每次射精消耗體力，體力見底時仍能硬，卻撐不到讓對方高潮；恢復唯一的方法是女人餵他乳汁。這條限制是全書最重要的設計，因為每一次親密都必須有人陪。",
+          "代價：男權消失，他必須活著見證。",
+          "身分：<x-tag id=\"0bd9ee43dc76d99e\" type=\"faith\" subtype=\"office\">蟻后教教皇</x-tag>，前五年由第一批<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>擁立。他清楚自己只是許錯了一個玩笑。",
+          "特權：他身邊沒有任何男性。<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>的宅邸可以有男性附屬，他的居所只有女人——從<x-tag id=\"310443c1549fb43d\" type=\"term\" subtype=\"institution\">赤備眾</x-tag>禁衛到廚役僕役全是女性。全日本唯一的男人之家。",
+          "弧線：十八歲的復仇<x-tag id=\"d2b53a3693779d40\" type=\"event\">許願</x-tag>、二十歲的荒淫、二十三歲的權力與依賴、二十六歲的爭奪、二十八歲的孤獨。",
+          "<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>的真正勝利：取得跨氏族私人關係自主權。",
+          "<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>的真正失敗：不能行<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>、不能建<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>、不能把借來的權力變成自己的、不能擺脫乳汁依賴。",
+          "結局：自然老死。這是幕後事實，不上鏡頭：尾聲不寫死亡，主線與尾聲一起結束在<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>，最後一幕是<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>的新世界。他到死都不會看到兒子成年，能力是否傳承是全書的開放結局。",
+          "已析出：characters/淺倉悠真.md（成文設定，非逐字）"
+        ]
+      },
+      "乳環與乳夾之器（器型與配戴細節）": {
+        "$text": [
+          "<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>不是紋身，是可穿戴的飾品。全裸的世界裡，衣服沒有了，身分只剩一個地方可以掛，就是胸前。這一套設計的目的：讓市場要的大奶與制度要的階級同時成立，而且每一件都能寫進床戲。"
+        ],
+        "一、為什麼是乳環": {
+          "$list": [
+            "病毒改造乳頭與乳暈，組織能與金屬長期共生，不排斥、不感染、不影響<x-tag id=\"32976a99723fc2ea\" type=\"event\">泌乳</x-tag>。所以穿環在這個世界是安全的、普遍的、甚至是衛生的。",
+            "全世界主軀幹都不遮蔽之後，身上唯一能長期配戴的東西只剩飾品。項鍊手環在裸體上太容易掉落與被搶，耳環太小看不見。乳環掛在正面，視線自然會到那裡。<x-tag id=\"6d327d5579506c0a\" type=\"event\">金屬透明化</x-tag>使貼身金屬無遮蔽效果：鐵全透、銀八透、金五透、白金三透、隕鐵不透——金屬因此可以配戴而不違規，<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>材質判讀不受影響，胸前環得以存在（<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>的性癖）。",
+            "改造後的乳頭多了一個<x-tag id=\"09993ea3bc4aa6ff\" type=\"event\">副泌孔</x-tag>，穿孔走的是旁邊的組織，不堵<x-tag id=\"32976a99723fc2ea\" type=\"event\">泌乳</x-tag>。這是全世界都能穿環的生理前提。",
+            "所以乳環的地位，等同於舊世界的耳環乘以身份證。便宜的一只幾百日圓，貴的可以傳家。"
+          ]
+        },
+        "二、母印之環五級": {
+          "$text": [
+            "以英文字母排序，C 最低，G 最高。判讀看三件事：材質、件數、紋樣。"
+          ],
+          "$list": [
+            "<x-tag id=\"f503dc8e3fb593a1\" type=\"term\" subtype=\"object\">C 素環</x-tag>。醫用鋼或樹脂，單只，素面。<x-tag id=\"707f398ec9d68a78\" type=\"term\" subtype=\"ritual\">成年禮</x-tag>時由醫療機構代穿，人人都有。地位等同耳洞，沒人會多看一眼。",
+            "<x-tag id=\"2ea044088da2203d\" type=\"term\" subtype=\"object\">D 銀環</x-tag>。鈦或銀，一對，可有一道細刻。自己買的，代表自立，代表不屬於任何人。很多女性刻意停在這一級，不想被誰認領。",
+            "<x-tag id=\"61117b0a13348265\" type=\"term\" subtype=\"object\">E 金環</x-tag>。金，一對，帶家族紋或公司徽。由家族、雇主或伴侶授予，代表有歸屬。",
+            "<x-tag id=\"51f1c65e692e07ac\" type=\"term\" subtype=\"object\">F 白金垂飾</x-tag>。鉑或白金，一對，加垂墜。垂墜的長度與數量對應麾下人數，走路會響。代表被託付。",
+            "<x-tag id=\"e45de97a96a76acd\" type=\"term\" subtype=\"object\">G 母主環</x-tag>。材質極貴，隕鐵、黑玉或活體金屬。結構複雜，多環、橫桿或吊墜，會隨<x-tag id=\"ed87cb97807c3748\" type=\"event\">體溫</x-tag>變色。一族只能有一人戴。隕鐵取自當年那顆<x-tag id=\"09ca4fd2c2dc4b33\" type=\"event\">火流星</x-tag>，象徵直接承接<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>。"
+          ]
+        },
+        "三、乳環的結構": {
+          "$list": [
+            "環體：穿孔的環，日常配戴，可自行更換但需要工具。",
+            "導流槽：中空設計，高階環能把乳汁引到指定位置。C 與 D 沒有這個功能。",
+            "鎖扣：E 以上有，需要對應的鑰匙或體液才能解開。這是「誰能取下你的環」的權力設計。",
+            "銘刻：內側刻授予者的名字或氏族紋。翻開來看就知道這只環是誰給的。",
+            "鈴與鏈：F 與 G 加掛，聲音就是宣告。走在走廊上，所有人先聽到鈴，才看到人。"
+          ]
+        },
+        "四、乳夾之器": {
+          "$text": [
+            "乳環是永久的地位，<x-tag id=\"6701d1ec23a76fb3\" type=\"term\" subtype=\"object\">乳夾之器</x-tag>是臨時的權力。兩者分工明確。"
+          ],
+          "$list": [
+            "貝夾：最溫和，日常裝飾，未婚女性也用。夾在乳暈上，走路時輕輕晃。",
+            "木夾：儀式用。<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>、結盟、認領時夾上，儀式結束取下。象徵暫時的歸屬。",
+            "金屬夾：可調力道，用於懲罰與性事。夾多久、夾多緊、誰來取，全是權力語言。",
+            "夾的位置也有講究：只夾乳頭是親密，夾整個乳暈是宣告，左右不同是挑釁。"
+          ]
+        },
+        "五、鎖乳與導流": {
+          "$text": [
+            "這是整套制度最實用也最危險的兩個功能。"
+          ],
+          "$list": [
+            "鎖乳栓：插入<x-tag id=\"09993ea3bc4aa6ff\" type=\"event\">副泌孔</x-tag>，暫時封住乳汁。<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>可以鎖<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>，伴侶可以鎖對方，主人可以鎖寵物。鎖上之後會脹、會痛、會不自覺地溢出一點。",
+            "解鎖條件由授予者設定：可能是對方的乳環、可能是體液、可能是一句話。這給了很多場景。",
+            "導流管：高階環可接細管，把乳汁導到杯子、導到人口中、導到別人身上。餵食儀式就是這樣來的。",
+            "規矩：鎖乳不得超過一日，這是全世界的默契，也是唯一會被所有人阻止的事。"
+          ]
+        },
+        "六、社會語意": {
+          "$list": [
+            "沒戴：未成年，或拒絕制度的人。後者會被側目，但不違法。2034 年<x-tag id=\"707f398ec9d68a78\" type=\"term\" subtype=\"ritual\">成年禮</x-tag>（C 環）發放前已成年者不適用此判讀。",
+            "戴 C：剛成年。",
+            "戴 D：我自己的。這是最受尊重的一級，因為它代表不需要任何人。",
+            "戴 E：有人要我。",
+            "戴 F：有人託付我。",
+            "戴 G：整個氏族承認我。",
+            "交換乳環等於求婚或結盟。被取下等於降級或放逐。偽造等於<x-tag id=\"967353cc46e8321e\" type=\"term\" subtype=\"ritual\">去標記</x-tag>之刑，會被當眾拆環，傷口留一輩子。",
+            "最尷尬的狀態是「環的等級高於實際地位」。戴著 F 卻沒有<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>，所有人都看得出來。"
+          ]
+        },
+        "七、時間與儀式": {
+          "$list": [
+            "<x-tag id=\"707f398ec9d68a78\" type=\"term\" subtype=\"ritual\">成年禮</x-tag>：十八歲，醫療機構代穿 C 環；<x-tag id=\"32976a99723fc2ea\" type=\"event\">泌乳</x-tag>能力檢測自二〇三四年（授乳之季）起納入成年禮，此前不檢測。",
+            "自立：自己買 D 環換上，沒有儀式，通常是某天早上一個人的決定。",
+            "授環：E 以上由授予者親手換上，旁人在場。換環的過程比環本身更重要。",
+            "年末換環：一年一次，可以升、可以降、可以拒絕。拒絕升階是很大的表態。",
+            "<x-tag id=\"967353cc46e8321e\" type=\"term\" subtype=\"ritual\">去標記</x-tag>：當眾拆環。這是唯一的刑罰，也是最重的。"
+          ]
+        },
+        "八、主角的位置": {
+          "$list": [
+            "他不能授予。男性沒有<x-tag id=\"32976a99723fc2ea\" type=\"event\">泌乳</x-tag>，沒有<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>能力，所以他給不出環。",
+            "但他可以持有。有人會把自己的環交給他保管。那不是氏族效忠，是自願的從屬，制度管不到。",
+            "這是他唯一能「擁有」的東西，也是他跟這套制度唯一的接口。他能收藏，不能冊封。",
+            "傳說：<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>的教典記載他收藏了許多只環，卻沒有寫下任何一個名字。"
+          ]
+        },
+        "九、角色配戴": {
+          "$list": [
+            "一条實咲：E 環，家裡給的。她一直想換回素環，但不敢。",
+            "九条冴子：明明夠格戴 G，卻故意戴 C。她要所有人知道，她的地位不是誰給的。",
+            "白鳥玲奈：D 環，自己買的。她是第一個把環交給主角的人，交的時候什麼都沒說。",
+            "班導：E 環，丈夫給的。丈夫死後她自己換成 D，換的那天在辦公室哭了一晚。",
+            "神崎堇：D 環，但左邊掛了一個研究用的小吊牌，看起來像 F，其實不是。",
+            "<x-tag id=\"38d3ca581ef06138\" type=\"name\" subtype=\"full_name\">桐生亞里沙</x-tag>：F 環，靠關係拿的。垂墜比實際麾下多，這是公開的秘密。"
+          ]
+        },
+        "十、市場賣點": {
+          "$list": [
+            "全裸世界裡唯一的恆常裝飾，視線天然集中，每一場戲都自帶焦點。",
+            "換環、鎖乳、解鎖、夾持、導流餵食，每一個動作都是現成的性場景，不需要另外發明。",
+            "階級一眼可讀，羞辱與反差立刻成立：尺寸大但環低、環高但沒人、戴著別人的環卻想換。",
+            "拆環的痛與血，是全書少數能寫「傷害」而不只是「快感」的地方。"
+          ]
+        },
+        "十一、邊界": {
+          "$list": [
+            "全員成年，穿環與夾持只寫成年人。",
+            "鎖乳一日上限是硬規則，不可為了刺激而打破。",
+            "拆環寫痛，不寫成獎勵。",
+            "已析出：world/concept/母權社會_0000_母印之環.md"
+          ]
+        }
+      },
+      "十三、赤備眾（教皇私人禁衛）": {
+        "$list": [
+          "戰國語彙的赤備即紅甲精銳（武田赤備、井伊赤備），加上紅衛兵屬性：成年女學生自組自裝，紅臂章，狂熱護主。",
+          "不入議席、不入族譜、不<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>——全書唯一一支無印效忠部隊，正好接住教皇不能行<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>的制度洞。",
+          "朝會上不入名冊，但全是她們：維持會場秩序、堵<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>們的車、替教皇開道。",
+          "政治身分曖昧正是張力：各族都需要她們跑腿，又都不想讓她們進名冊；狂熱無印的群眾也是神意解釋權的火藥。",
+          "教皇身邊沒有任何男性：<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>的宅邸裡可以有男性附屬（僕役、員工、被認領的伴侶），教皇的居所沒有——侍候他的從<x-tag id=\"310443c1549fb43d\" type=\"term\" subtype=\"institution\">赤備眾</x-tag>到廚役全是女人。他是全日本唯一一個家裡沒有男人的男人。這是他的特權，也是全書的爽點。",
+          "已析出：world/concept/蟻后教_0000_赤備眾.md"
+        ]
+      },
+      "十四、母女議席": {
+        "$list": [
+          "議席一律由<x-tag id=\"b8c259fb908afe19\" type=\"name\" subtype=\"title\">繼承女</x-tag>（女兒）出席，幕後實力是各族的 G 階老<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>。她們不上桌，是桌邊的點心。",
+          "朝會現場的空間即官能結構：年輕的主位、走動的赤備、坐在陰影裡吃甜點資格的母親輩。他上朝要議的是女兒，散朝被留下來試毒的是母親，母女通吃不是口號，是議會空間長出來的。",
+          "<x-tag id=\"7e60542a1717573a\" type=\"term\" subtype=\"institution\">血統政治</x-tag>直接疊上：繼承序列上，誰的肚皮先生下教皇之子，女兒席與母親席各算一路賭盤。",
+          "待正式化：位階與議席的分離慣例（隱居的女城主制度）在<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>制度裡如何計算。",
+          "已析出：world/concept/母權社會_0000_母女議席.md"
+        ]
+      },
+      "十五、備位與外圍人物": {
+        "$list": [
+          "<x-tag id=\"c5a3ba119aea1de1\" type=\"name\" subtype=\"placeholder\">失勢的 G 階母主</x-tag>：她要的是重新爬回去，所以她會出賣任何人。",
+          "分家的女<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>：她要的是被承認，不是被安排，所以白山氏、江戸氏、赤城氏三源流為她分裂。",
+          "<x-tag id=\"05a7ca5ccd05ac77\" type=\"name\" subtype=\"placeholder\">男性法律學者（備位）</x-tag>：<x-tag id=\"7da857e033ba652d\" type=\"term\" subtype=\"institution\">借權之制</x-tag>法律戰與繼承戰可用。",
+          "<x-tag id=\"5f72cf85b48437c5\" type=\"name\" subtype=\"placeholder\">男性企業家</x-tag>：他要的是影響力，不是權力，所以他活得比多數男人好。",
+          "寫作紀律：任何有名字的角色，出場前先回答她想要什麼。答不出來就刪掉那個名字。",
+          "已析出：world/concept/母權社會_0000_氏族制度.md",
+          "已析出：寫作紀律.md"
+        ]
+      },
+      "十六、校內著衣與備品": {
+        "$list": [
+          "學生身上只有三樣：制服的襯衫、制服的下身（裙或褲）、室內鞋；手上只有一個書包，書包裡放課本與文具。",
+          "體育課另有學校保管的備用體育服，一件上衣一件短褲，洗過再發，尺寸只有大中小；這是校內唯一能借出的衣物。",
+          "學校沒有別的東西：沒有外套、沒有可借的泳衣、沒有毛巾、沒有繃帶與膠帶、沒有別針與配件，也沒有可借的內衣。學生也不得自行帶多餘衣物進校，帶了就是違規被沒收。",
+          "例外只有一條：游泳課的泳裝屬該堂課的規定配備，當天自備自穿，不算多餘衣物、不被沒收，學校不備也不借。泳裝屬貼身織物，照分解階梯六小時必溶——到校就穿在制服裡的那一件，到第二節就开始起毛，第三節半透明，第六小時整件溶睞（速度見 設定/world/病毒與改造.md）。所以游泳課不是例外，是全世界女人第一次在眾人面前把最後一件貼身物弄掉的課堂。",
+          "失去胸罩與內褲之後，學生能用的遮掩只有自己的身體、手臂、姿勢、書包與抱在胸前的課本；課本是上課必需品，所以是唯一被容忍的臨時遮蔽。",
+          "教師保有自身衣物（套裝、實驗衣、資料夾），但同樣沒有多的可以借人；教職員室只有辦公用品。",
+          "寫作紀律：校內場景不得憑空出現道具。要一件東西之前先問它從哪裡來、誰保管、為什麼沒被沒收；答不出來就不要寫。",
+          "已析出：world/concept/男權學園_2029_校服禁令.md",
+          "已析出：world/concept/蟻后病毒v0_2029_補充規則_改造歸織物溶解.md",
+          "已析出：world/concept/蟻后病毒v0_2029_補充規則_三件制.md",
+          "已析出：風紀扣分與勞動服務入 設定/術語總錄.md 風紀台帳詞塊備註"
+        ]
+      }
+    },
+    "Settings by year": {
+      "Converted 2029": {
+        "$level": 4,
+        "$list": [
+          "二〇二九年下半年封城",
+          "已析出：world/concept/男權法律_2030_隔離令.md"
+        ]
+      },
+      "Converted 2030": {
+        "$level": 4,
+        "$list": [
+          "二〇三〇年中男權經濟破產，政府發布<x-tag id=\"ad58b053f7d9e0ad\" type=\"term\" subtype=\"institution\">強制裸露令</x-tag>——男女不遮主軀幹者不得出門工作，遮蔽主軀幹自此違規，秩序自此固化。",
+          "已析出：world/concept/男權法律_2030_強制裸露令.md"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file begin v1 -->"
+        ]
+      },
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（112 個開標記）：event, faith:office, name:deity, name:full_name, name:placeholder, name:title, term:ability, term:institution, term:object, term:ritual, virus:common_name, virus:version（未使用）"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

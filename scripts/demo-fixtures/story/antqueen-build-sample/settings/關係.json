@@ -1,0 +1,114 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, characters]"
+  },
+  "關係": {
+    "$list": [
+      "現行版本：V10（更新：2026-12-08）",
+      "效力依據：world-setting/02-核心角色設定.md（角色素材）；world-setting/09-世界設定書V5.md（現行主檔）十二節、十三節、十三之二節。",
+      "命名門檻：每個能叫出名字的人，要有追求、手段、代價、張力，四項缺一不可，並且要有一件跟主角無關的事在做。沒有的角色就不要給名字。（原 world-setting/09-世界設定書V5.md 十三節導言，2026-11-30 裁決落此）；2026-11-30 審計發現原 09 導言另有『跟主角無關』子句，經裁決補回"
+    ],
+    "本文（現行規格）": {
+      "關係總覽": {
+        "欄位": "A／B、類型、傾向、現狀、起始章、變化節點。起始章待卷一拆章後回填；標「未定」者為尚無現行依據的欄位。人物專檔見 蟻后的前夜/設定/characters/ 同名檔；<x-tag id=\"7cb3733fc6c3a217\" type=\"term\" subtype=\"institution\">元年伴侶名單</x-tag>全文見 <x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-tag>.md。",
+        "$list": [
+          "<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-tag>×<x-tag id=\"53302267bdc71241\" type=\"name\" subtype=\"full_name\">白山実咲</x-tag>",
+          "類型：青梅竹馬，全書情感錨點",
+          "傾向：她暗戀不出口，失守後哭著道歉、隔天裝作沒事；他不主動、不拒絕、不占有，只記錄",
+          "現狀：名單上第一個名字，位置永久空著（不設正宮）；她要他活著，但不要他屬於任何人",
+          "起始章：未定（同校青梅竹馬，卷一前即相識）",
+          "變化節點：<x-tag id=\"1d6f0dbbf1c5b842\" type=\"virus\" subtype=\"version\">蟻后病毒V0</x-tag> 抱著課本遮胸；<x-tag id=\"78df7a82833717d4\" type=\"virus\" subtype=\"common_name\">全裸之日</x-tag> 躲在廁所哭；<x-tag id=\"129519d7b556dedd\" type=\"virus\" subtype=\"common_name\">潮汐之期</x-tag> 第一次高潮後失神；<x-tag id=\"5acd21b2ab1b2fb2\" type=\"virus\" subtype=\"version\">蟻后病毒V7</x-tag> 主動要求被標記；<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>列為名單上的永久空位",
+          "<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-tag>×風紀台帳（制度位，卷一由江戸冴子以學生會長身分兼任記錄）",
+          "類型：紀錄者與被記錄者；她的風紀台帳決定他每一次意外算不算一筆",
+          "傾向：她公事公辦到刻薄，卻在深夜把某一頁塗掉；他從不辯解，只把「每一次都被記住」當成一種被看見",
+          "現狀：卷一由江戸冴子一人兼任制定、執行與記錄；卷一會長室桌下她被看見的那一場，記錄者與被記錄的是同一個人；書記職位卷一不出場，卷六起她與會長在制度內互相牽制的機制再啟",
+          "起始：卷一台帳第一筆（紀錄機制在掃具間、器材室、放學留堂整理量測記錄三段鋪墊）",
+          "變化節點：<x-tag id=\"1d6f0dbbf1c5b842\" type=\"virus\" subtype=\"version\">蟻后病毒V0</x-tag> 登記每一次意外、只記不罰；卷二起紀錄升級為處分",
+          "<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-tag>×<x-tag id=\"9ae78adb3a2e5f91\" type=\"name\" subtype=\"full_name\">江戸冴子</x-tag>",
+          "類型：學生會長與被登記者；她是唯一能給他合法身分的人",
+          "傾向：表層凜然敬語，裡層佔有慾近乎病態的獨占宣告",
+          "現狀：名單上（名單制度是她發明的）",
+          "起始章：未定（同校，卷一前即相識）",
+          "變化節點：<x-tag id=\"1d6f0dbbf1c5b842\" type=\"virus\" subtype=\"version\">蟻后病毒V0</x-tag> 帶頭抗議穿內衣；<x-tag id=\"78df7a82833717d4\" type=\"virus\" subtype=\"common_name\">全裸之日</x-tag> 宣布學生會不強制著衣；<x-tag id=\"028d9466862fa5ee\" type=\"virus\" subtype=\"common_name\">授乳之季</x-tag> 第一個用乳汁餵他；<x-tag id=\"a586a8fac199eed5\" type=\"virus\" subtype=\"version\">蟻后病毒V8</x-tag> 進入氏族議會；<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>成為東京都知事、名列名單上",
+          "<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-tag>×<x-tag id=\"e8dceb9473d74eb9\" type=\"name\" subtype=\"full_name\">赤城玲奈</x-tag>",
+          "類型：體育王牌，唯一在肉體上能與他抗衡者",
+          "傾向：表層爽朗直白，裡層撒嬌式命令；不說喜歡，只說再來一次",
+          "現狀：名單上（第一個自願被標記）",
+          "起始章：未定（同校，卷一前即相識）",
+          "變化節點：<x-tag id=\"1d6f0dbbf1c5b842\" type=\"virus\" subtype=\"version\">蟻后病毒V0</x-tag> 覺得無罩丟臉；<x-tag id=\"dedd1e57fb0b51db\" type=\"virus\" subtype=\"common_name\">筋肉甦醒</x-tag> 在體育館第一次主動；<x-tag id=\"5acd21b2ab1b2fb2\" type=\"virus\" subtype=\"version\">蟻后病毒V7</x-tag> 成為他的體育教練；<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>成為國家隊教練、名列名單上",
+          "<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-tag>×<x-tag id=\"12c17e61b1645c7b\" type=\"name\" subtype=\"full_name\">筑波班導</x-tag>",
+          "類型：高中師生；她掌握成績與升學推薦，是唯一能用制度逼他單獨留下的人",
+          "傾向：表層教師的叮嚀與訓斥，裡層壓低的請求；她從不下令，只問可以嗎",
+          "現狀：名單外但在身邊（每年教師節留他到最後）",
+          "起始章：未定（卷一高中班導）",
+          "變化節點：<x-tag id=\"1d6f0dbbf1c5b842\" type=\"virus\" subtype=\"version\">蟻后病毒V0</x-tag> 崩潰於無罩；<x-tag id=\"78df7a82833717d4\" type=\"virus\" subtype=\"common_name\">全裸之日</x-tag> 第一個在教室外哭；<x-tag id=\"028d9466862fa5ee\" type=\"virus\" subtype=\"common_name\">授乳之季</x-tag> 丈夫死於<x-tag id=\"c969680c9ad17272\" type=\"event\">致死率</x-tag>；<x-tag id=\"5acd21b2ab1b2fb2\" type=\"virus\" subtype=\"version\">蟻后病毒V7</x-tag> 之後轉任大學講師；<x-tag id=\"4fae7eb5e9a52b3f\" type=\"virus\" subtype=\"common_name\">蟻后降臨</x-tag> 退場",
+          "<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-tag>×<x-tag id=\"d7906c869345d0ec\" type=\"name\" subtype=\"full_name\">倉科澄</x-tag>",
+          "類型：大學助教兼研究者（軍師）；他是她唯一無法解釋的樣本",
+          "傾向：表層學術語氣，裡層對數據的飢渴；她想解剖他，他想被當人",
+          "現狀：名單外但在身邊（她不簽名單，她要的是樣本）",
+          "起始章：未定（主角大學時期）",
+          "變化節點：<x-tag id=\"1d6f0dbbf1c5b842\" type=\"virus\" subtype=\"version\">蟻后病毒V0</x-tag> 開始採樣；<x-tag id=\"129519d7b556dedd\" type=\"virus\" subtype=\"common_name\">潮汐之期</x-tag> 發現排卵機制；<x-tag id=\"028d9466862fa5ee\" type=\"virus\" subtype=\"common_name\">授乳之季</x-tag> 分離乳汁抗體；<x-tag id=\"4fae7eb5e9a52b3f\" type=\"virus\" subtype=\"common_name\">蟻后降臨</x-tag> 成為<x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>首席醫官；<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>出版《<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>生物學》",
+          "<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-tag>×<x-tag id=\"38d3ca581ef06138\" type=\"name\" subtype=\"full_name\">桐生亞里沙</x-tag>",
+          "類型：大學學姐、前國民偶像；輿論與掩護的提供者",
+          "傾向：表層偶像式甜膩與距離感，裡層交易式坦白；從不說愛，只說條件",
+          "現狀：名單上（她要的就是公開，名單公布之夜是她最好的舞台）",
+          "起始章：未定（主角大學時期）",
+          "變化節點：<x-tag id=\"1d6f0dbbf1c5b842\" type=\"virus\" subtype=\"version\">蟻后病毒V0</x-tag> 靠關係躲進劇團後台避裸；<x-tag id=\"9b7baf16f2eb2170\" type=\"virus\" subtype=\"version\">蟻后病毒V2</x-tag> 後台庇護被撤、被當眾拉回裸露的秩序裡；<x-tag id=\"028d9466862fa5ee\" type=\"virus\" subtype=\"common_name\">授乳之季</x-tag> 用影響力換乳汁；<x-tag id=\"a586a8fac199eed5\" type=\"virus\" subtype=\"version\">蟻后病毒V8</x-tag> 成為<x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>宣傳祭司",
+          "<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-tag>×賀茂汀",
+          "類型：敵對陣營聯姻軸；她要的是他的象徵價值",
+          "傾向：她可以喜歡他，仍然拒絕他",
+          "現狀：名單空位（她嫁給了不愛的人，而且真的嫁了，她的椅子從敵對陣營的方向望著這張名單）",
+          "起始章：未定（模板句）",
+          "變化節點：婚約成立（她的名場面：在婚約書上簽名，手很穩，一滴墨都沒歪）；<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>名列空位",
+          "<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-tag>×<x-tag id=\"54e0af0892d38dde\" type=\"name\" subtype=\"placeholder\">男死黨</x-tag>",
+          "類型：死黨（主角唯一的朋友，對照線）",
+          "傾向：他羨慕又恨，要主角跟他一起反抗，主角只想活著",
+          "現狀：結局定案——他沒有死，也沒有壞掉，最後被制度收編（見 設定/characters/男死黨.md 結局行）；兩人同班（三年一組）",
+          "起始：卷一河堤那一場（同班同學，三年一組）",
+          "變化節點：他高燒、掉肌肉、被登記、被標記；其父八月倒下、住院、康復出院，沒有早死；去區公所申請政治結社被駁回，最後一卷重新遞件被准",
+          "<x-tag id=\"54e0af0892d38dde\" type=\"name\" subtype=\"placeholder\">男死黨</x-tag>×<x-tag id=\"e8dceb9473d74eb9\" type=\"name\" subtype=\"full_name\">赤城玲奈</x-tag>",
+          "類型：剣道隊的隊員與隊長（男死黨一年級入隊，玲奈是隊長）",
+          "傾向：她以隊長身分管他，他以組織者的身分反過來催她表態",
+          "現狀：卷一他替她把竹刀袋放進社辦那一場；卷一武道館那場她在場邊，他在看台",
+          "起始：卷一社辦竹刀袋那一拍",
+          "變化節點：卷一武道館那場之後，男死黨開始把隊友的體溫數據拿去登記；她准了，這是她第一次站到制度那一邊",
+          "<x-tag id=\"53302267bdc71241\" type=\"name\" subtype=\"full_name\">白山実咲</x-tag>×<x-tag id=\"9ae78adb3a2e5f91\" type=\"name\" subtype=\"full_name\">江戸冴子</x-tag>",
+          "類型：青梅好友（自小同校；卷一不同班——実咲在三年一組，冴子在三年二組）",
+          "傾向：冴子用制度對她，用敬語護她；実咲從不當面反駁她，只在她記他之前把話頭接過去",
+          "現狀：冴子記他的每一筆，実咲都知道；実咲替他瞞的每一次，冴子也都知道",
+          "起始章：未定（模板句）",
+          "變化節點：卷一年終核對把台帳攤在桌上那一場——実咲知道冴子那一本的第一頁寫的是誰的名字"
+        ]
+      },
+      "人際刻度（三度設計）": {
+        "$list": [
+          "主角的人際網照三度排，三度以外一律路人化：無名、一次性、不升格、不進角色卡。",
+          "同班：主角在三年一組，班上具名同學只有白山実咲與男死黨，其餘同班皆路人。",
+          "一度（直接往來）：白山実咲（同班、青梅）、男死黨（同班）、筑波班導（班導）。",
+          "二度（經一度的人連到）：江戸冴子（実咲的青梅好友，三年二組）、赤城玲奈（男死黨的剣道隊隊長，三年二組）、男死黨的父親（經男死黨）。",
+          "三度（經二度的人連到）：剣道隊的隊員與教練（經玲奈、男死黨）、學生會與風紀的其餘幹部（經冴子）、教職員與家長（經筑波）。",
+          "冴子與玲奈同班（三年二組），該班與主角那班合上體育課——這是卷一兩班合上體育課那一場、四個人同場的合法理由。",
+          "新具名角色進場前要寫出他掛在第幾度、由誰連到；寫不出來就降為路人，不給名字。"
+        ]
+      },
+      "關係演變": {
+        "（空節骨架，待寫作期補": "按章節記錄各關係的成立、升級、破裂與修復；每條註明所屬章節與觸發事件。）（模板句）"
+      },
+      "核心衝突關係": {
+        "$text": [
+          "（空節骨架，待寫作期補：列出推動主線的核心衝突關係對，註明衝突軸與雙方籌碼。）（模板句）\n<!-- x-tag-line:file begin v1 -->"
+        ]
+      },
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（56 個開標記）：event, name:deity, name:full_name, name:placeholder, term:institution, virus:common_name, virus:version"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

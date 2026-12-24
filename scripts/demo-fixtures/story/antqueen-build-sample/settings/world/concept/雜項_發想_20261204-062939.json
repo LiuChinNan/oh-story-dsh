@@ -1,0 +1,58 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, concept]"
+  },
+  "雜項發想（20261204-062939）": {
+    "META": {
+      "$list": [
+        "MD5：無",
+        "分類詞：無",
+        "Type：無",
+        "Subtype：無",
+        "Version：V1",
+        "Status：見 frontmatter `status`",
+        "階段：無"
+      ]
+    },
+    "發想原文": {
+      "S1 氏族制度": {
+        "$list": [
+          "<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>位階受三要素影響：先天<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>適性、<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>規模、效忠品質。規模決定基礎，品質決定上限。",
+          "G 階須同時具備先天適性與足夠<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>支持，不能靠血統繼承。",
+          "<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>倒戈可使政治力量立即衰退，但身體位階不會立刻改變。正式降階要等年末的<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>。",
+          "<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>是一年一次的結算，公開進行。可升、可降、也可以拒絕升階。拒絕升階是很大的表態。",
+          "<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>之前仍可重新取得效忠挽回位階，所以年末是全年最緊張的時候。",
+          "不建立精確數值公式，寫作時只用「她今年守住了」或「她掉了一級」這種說法。",
+          "日本保留現代國家與都市行政的外觀，電車、便利商店、企業、醫院、學校照常運轉。",
+          "但醫療、社區安全、地方資源、企業合作、家庭身分與公共治理逐步由女性氏族掌握。",
+          "<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>不是單一女王專制，是多個母系氏族共治的<x-tag id=\"eeee2b03e8c37a28\" type=\"term\" subtype=\"institution\">寡頭共和國</x-tag>。各氏族既合作也競爭，沒有一個最高統治者。",
+          "各氏族競爭對<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>神意的解釋權。主角被尊為<x-tag id=\"745797d54aa227e9\" type=\"name\" subtype=\"title\">神聖見證人</x-tag>，但沒有行政權。"
+        ],
+        "$text": [
+          "以下接續自同檔〈八、寡頭共和國〉："
+        ]
+      },
+      "S2 母女議席": {
+        "$list": [
+          "議席一律由<x-tag id=\"b8c259fb908afe19\" type=\"name\" subtype=\"title\">繼承女</x-tag>（女兒）出席，幕後實力是各族的 G 階老<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>。她們不上桌，是桌邊的點心。",
+          "朝會現場的空間即官能結構：年輕的主位、走動的赤備、坐在陰影裡吃甜點資格的母親輩。他上朝要議的是女兒，散朝被留下來試毒的是母親，母女通吃不是口號，是議會空間長出來的。",
+          "<x-tag id=\"7e60542a1717573a\" type=\"term\" subtype=\"institution\">血統政治</x-tag>直接疊上：繼承序列上，誰的肚皮先生下教皇之子，女兒席與母親席各算一路賭盤。",
+          "待正式化：位階與議席的分離慣例（隱居的女城主制度）在<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>制度裡如何計算。"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file begin v1 -->"
+        ]
+      },
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（16 個開標記）：name:deity, name:title, term:institution, virus:common_name"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

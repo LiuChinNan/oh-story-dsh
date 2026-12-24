@@ -1,0 +1,66 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, concept]"
+  },
+  "授印之儀": {
+    "META": {
+      "$list": [
+        "MD5：<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>",
+        "分類詞：<x-tag id=\"0a401a652979faab\" type=\"term\" subtype=\"institution\">母權社會</x-tag>",
+        "Type：term",
+        "Subtype：ritual",
+        "中文圖書分類法：無",
+        "Version：V1（更新：2026-12-09）",
+        "Status：見 frontmatter `status` 欄",
+        "階段：無"
+      ]
+    },
+    "發想原文": {
+      "$list": [
+        "v1 覲見禮（<x-tag id=\"d2dbea6afe8c0455\" type=\"term\" subtype=\"ritual\">露乳禮</x-tag>）：任何人見<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>（<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>）或教皇，須毫無遮蔽露出雙乳以示恭敬；蒙上雙乳表示敵意與大不敬。（出處：雜項_發想_20261130-033732.md 行 38）",
+        "v1 前三年至前二年，男性企業、地方自治、醫療保障與氏族管轄權產生多重衝突。（出處：雜項_發想_20261130-033732.md 行 55）",
+        "v1 銘刻：內側刻授予者的名字或氏族紋。翻開來看就知道這只環是誰給的。（出處：雜項_發想_20261130-033732.md 行 119）",
+        "v1 戴 G：整個氏族承認我。（出處：雜項_發想_20261130-033732.md 行 147）",
+        "v1 <x-tag id=\"707f398ec9d68a78\" type=\"term\" subtype=\"ritual\">成年禮</x-tag>：十八歲，醫療機構代穿 C 環；<x-tag id=\"32976a99723fc2ea\" type=\"event\">泌乳</x-tag>能力檢測自二〇三四年（授乳之季）起納入成年禮，此前不檢測。（出處：雜項_發想_20261130-033732.md 行 153）"
+      ]
+    },
+    "生效": {
+      "$list": [
+        "生效時間：未定",
+        "生效條件：無",
+        "取代：無"
+      ]
+    },
+    "失效": {
+      "$list": [
+        "失效時間：無",
+        "失效條件：無",
+        "被取代：無"
+      ]
+    },
+    "效果 Reviewed（AI Read-Only）": {
+      "$list": [
+        "無"
+      ]
+    },
+    "效果 Suggested（AI Read-Write）": {
+      "$list": [
+        "E1 <x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>的對象限女性，<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>由授印與效忠形成。[KNOWN]",
+        "E2 E 級以上乳環由授予者親手換上，旁人在場；換環過程重於環本身。[KNOWN]"
+      ],
+      "$text": [
+        "<!-- x-tag-line:file begin v1 -->"
+      ],
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（9 個開標記）：event, name:title, term:institution, term:ritual"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, factions]"
+  },
+  "隅田氏一族": {
+    "$list": [
+      "現行版本：V4（更新：2026-12-08）",
+      "效力依據：world-setting/11-六族派閥表.md（六族派閥與成立人命名）；本檔為隅田氏一族勢力層現行規格。"
+    ],
+    "本文（現行規格）": {
+      "議席與地格": {
+        "$list": [
+          "<x-tag id=\"b5931e62585e2f74\" type=\"name\" subtype=\"clan\">隅田氏一族</x-tag>為六族議席之一（友好軸，<x-tag id=\"476f9921cdeec489\" type=\"term\" subtype=\"institution\">大議會</x-tag>本體）；地格：河名・隅田川。"
+        ]
+      },
+      "賜姓立家源流與成立人": {
+        "$list": [
+          "<x-tag id=\"185688563ffb4995\" type=\"term\" subtype=\"institution\">成立人命名制</x-tag>：氏族以成立人（初代<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>）的姓命名，姓是先有的、氏族跟著姓走；成員保有自己的姓，不因入族改姓。氏族成立前的卷一至卷六，直接用她們的本來姓氏。",
+          "命名鏈：地望生出姓，姓掛在人身上，氏族以成立人的姓命名。聽氏族名就知道成立人家的地望，地望即身分證。",
+          "<x-tag id=\"b5931e62585e2f74\" type=\"name\" subtype=\"clan\">隅田氏</x-tag>成立人：新 NPC，女主播出身，待角色卡階段命名。",
+          "<x-tag id=\"38d3ca581ef06138\" type=\"name\" subtype=\"full_name\">桐生亞里沙</x-tag>為<x-tag id=\"b5931e62585e2f74\" type=\"name\" subtype=\"clan\">隅田</x-tag>系媒體人（桐生是群馬絹織物地望）。",
+          "成立時間：與<x-tag id=\"ccf6ac56d5d671ad\" type=\"name\" subtype=\"clan\">筑波氏</x-tag>、<x-tag id=\"4136a45cf8c4ff5f\" type=\"name\" subtype=\"clan\">豊島氏</x-tag>在卷八至卷十之間陸續成立，具體年份排卷綱時定。"
+        ]
+      },
+      "家族風格與拿手領域": {
+        "$list": [
+          "領域：資訊通訊。",
+          "川面載燈火與傳言，隅田川花火就是全城最快的廣播。",
+          "圖鑑：主播、偶像、記者、氣象主播、深夜直播主；主軸是街頭訪問、潛入取材、鏡頭前羞恥鏡頭後下毒。",
+          "善意起點：病毒進度靠 app 公布，做 app 的人掌握了公布權。"
+        ]
+      },
+      "家臣團": {
+        "$list": [
+          "<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>：筆墨眾（出版印刷）、鏡眾（直播與工程）。",
+          "<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>、<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>、<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>、<x-tag id=\"7da857e033ba652d\" type=\"term\" subtype=\"institution\">借權之制</x-tag>的機制本體見 蟻后的前夜/設定/world/制度.md。"
+        ]
+      },
+      "名場面方向": {
+        "$list": [
+          "<x-tag id=\"9d8cf236557faf83\" type=\"term\" subtype=\"ritual\">朝儀</x-tag>的機位就是她們的議席。"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file begin v1 -->"
+        ]
+      },
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（15 個開標記）：name:clan, name:full_name, name:title, term:institution, term:object, term:ritual, virus:version（未使用）"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, concept]"
+  },
+  "赤備眾（教皇私人禁衛）": {
+    "META": {
+      "$list": [
+        "MD5：<x-tag id=\"310443c1549fb43d\" type=\"term\" subtype=\"institution\">赤備眾</x-tag>",
+        "分類詞：<x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>",
+        "Type：term",
+        "Subtype：institution",
+        "中文圖書分類法：無",
+        "Version：V1（更新：2026-12-07）",
+        "Status：見 frontmatter `status`",
+        "階段：無 欄"
+      ]
+    },
+    "發想原文": {
+      "$list": [
+        "v1（收集日 2026-12-07，以下自 world/制度.md 第十三節逐字搬運）：",
+        "戰國語彙的赤備即紅甲精銳（武田赤備、井伊赤備），加上紅衛兵屬性：成年女學生自組自裝，紅臂章，狂熱護主。",
+        "不入議席、不入族譜、不<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>——全書唯一一支無印效忠部隊，正好接住教皇不能行<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>的制度洞。",
+        "朝會上不入名冊，但全是她們：維持會場秩序、堵<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>們的車、替教皇開道。",
+        "政治身分曖昧正是張力：各族都需要她們跑腿，又都不想讓她們進名冊；狂熱無印的群眾也是神意解釋權的火藥。",
+        "教皇身邊沒有任何男性：<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>的宅邸裡可以有男性附屬（僕役、員工、被認領的伴侶），教皇的居所沒有——侍候他的從<x-tag id=\"310443c1549fb43d\" type=\"term\" subtype=\"institution\">赤備眾</x-tag>到廚役全是女人。他是全日本唯一一個家裡沒有男人的男人。這是他的特權，也是全書的爽點。"
+      ]
+    },
+    "生效": {
+      "$list": [
+        "生效時間：未定",
+        "生效條件：\n`( dependence <x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>#active )`",
+        "取代：無"
+      ]
+    },
+    "失效": {
+      "$list": [
+        "失效時間：未定",
+        "失效條件：未定",
+        "被取代：無"
+      ]
+    },
+    "效果 Reviewed（AI Read-Only）": {
+      "$list": [
+        "無"
+      ]
+    },
+    "效果 Suggested（AI Read-Write）": {
+      "$list": [
+        "E1 [KNOWN] 組成：成年女學生自組自裝，佩紅臂章，狂熱護主；詞面取戰國紅甲精銳（武田赤備、井伊赤備），疊加紅衛兵屬性。",
+        "E2 [KNOWN] 無印效忠：<x-tag id=\"310443c1549fb43d\" type=\"term\" subtype=\"institution\">赤備眾</x-tag>不入議席、不入族譜、不行<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>，為全書唯一一支無印效忠部隊。",
+        "E3 [KNOWN] 制度洞填補：教皇不能行<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>，<x-tag id=\"310443c1549fb43d\" type=\"term\" subtype=\"institution\">赤備眾</x-tag>正好接住<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>留下的授印制度洞。",
+        "E4 [KNOWN] 朝會在場：<x-tag id=\"310443c1549fb43d\" type=\"term\" subtype=\"institution\">赤備眾</x-tag>於朝會不入名冊但全面在場——維持會場秩序、堵<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>們的車、替教皇開道。",
+        "E5 [KNOWN] 政治曖昧：各族都需要赤備眾跑腿，各族又都不想讓赤備眾進名冊；狂熱無印的群眾同時是神意解釋權的火藥。",
+        "E6 [KNOWN] 教皇居所無男性：侍候教皇的從<x-tag id=\"310443c1549fb43d\" type=\"term\" subtype=\"institution\">赤備眾</x-tag>到廚役全是女人；教皇是全日本唯一家中沒有男人的男人，此為教皇特權與全書爽點。",
+        "E7 [INFERRED] 議席外槓桿：<x-tag id=\"310443c1549fb43d\" type=\"term\" subtype=\"institution\">赤備眾</x-tag>是教皇唯一能即時調度的武力來源，動員不依賴氏族議席矩陣，因此教皇在議席之外保有施壓手段。"
+      ],
+      "$text": [
+        "<!-- x-tag-line:file begin v1 -->"
+      ],
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（17 個開標記）：name:title, term:institution, term:ritual"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, glossary]"
+  },
+  "設定索引 — 蟻后的前夜": {
+    "$list": [
+      "定位：現行設定檔清單。開工先讀 story-bible.md 的「當前階段」與「下一步」，再照本清單找檔。",
+      "現行版本：V15（更新：2026-12-09）",
+      "換名對照表（白銀→白山、緋紅→江戸、黑曜→赤城等歷史對照）見 蟻后的前夜/設定/factions/外圍氏族與地格.md 末節「換名對照表（歷史對照）」。",
+      "決策沿革見 story-bible.md 決策日誌。"
+    ],
+    "世界觀（蟻后的前夜/設定/world/）": {
+      "$list": [
+        "蟻后的前夜/設定/world/總綱.md：一句話前提、雙層主題、社會制度摘要與硬性禁令摘要等世界總則。現行版本：V8（更新：2026-12-09）。",
+        "蟻后的前夜/設定/world/背景與年表.md：十一次蛻殼年表（<x-tag id=\"1d6f0dbbf1c5b842\" type=\"virus\" subtype=\"version\">蟻后病毒V0</x-tag> 至 <x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"version\">蟻后病毒V10</x-tag> 十一殼）、年代設定與願望機制。現行版本：V21（更新：2026-12-07）。",
+        "蟻后的前夜/設定/world/病毒與改造.md：病毒生理規則與蟻人亞種改造進度（兩段式、S/A/B/C 分級、年度主打）。現行版本：V25（更新：2026-12-09）。",
+        "蟻后的前夜/設定/world/制度.md：<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>、<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>、氏族政體、<x-tag id=\"8c08738521811376\" type=\"term\" subtype=\"institution\">男性政治禁令</x-tag>、<x-tag id=\"7da857e033ba652d\" type=\"term\" subtype=\"institution\">借權之制</x-tag>、貞操逆轉、主角制度位、乳環與<x-tag id=\"6701d1ec23a76fb3\" type=\"term\" subtype=\"object\">乳夾之器</x-tag>制度、<x-tag id=\"310443c1549fb43d\" type=\"term\" subtype=\"institution\">赤備眾</x-tag>、<x-tag id=\"bf03e9ea85ac7e4c\" type=\"term\" subtype=\"institution\">母女議席</x-tag>、備位與外圍人物。現行版本：V8（更新：2026-12-07）。",
+        "蟻后的前夜/設定/world/年月日.md：日期層真相源——哪年哪月哪天哪個決定生效、效果幾個百分比、規則彼此的交互作用；卷一改動取樣與全書生效簿。現行版本：V12（更新：2026-12-09）。"
+      ]
+    },
+    "勢力（蟻后的前夜/設定/factions/）": {
+      "$list": [
+        "蟻后的前夜/設定/factions/白山氏一族.md：白山氏一族（醫療照護）勢力層規格。現行版本：V2（更新：2026-11-30）。",
+        "蟻后的前夜/設定/factions/江戸氏一族.md：江戸氏一族（行政法律）勢力層規格。現行版本：V2（更新：2026-11-30）。",
+        "蟻后的前夜/設定/factions/赤城氏一族.md：赤城氏一族（軍警武門）勢力層規格。現行版本：V2（更新：2026-11-30）。",
+        "蟻后的前夜/設定/factions/隅田氏一族.md：隅田氏一族（資訊通訊）勢力層規格。現行版本：V2（更新：2026-11-30）。",
+        "蟻后的前夜/設定/factions/豊島氏一族.md：豊島氏一族（金融商業）勢力層規格。現行版本：V2（更新：2026-11-30）。",
+        "蟻后的前夜/設定/factions/筑波氏一族.md：筑波氏一族（教育育兒）勢力層規格。現行版本：V2（更新：2026-11-30）。",
+        "蟻后的前夜/設定/factions/賀茂氏.md：賀茂氏一族（京都敵對軸）勢力層規格。現行版本：V2（更新：2026-11-30）。",
+        "蟻后的前夜/設定/factions/<x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>.md：<x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>（第七勢力不佔席）勢力層規格，含教團不具名、不設 NPC 裁決。現行版本：V2（更新：2026-11-30）。",
+        "蟻后的前夜/設定/factions/外圍氏族與地格.md：地格命名法、<x-tag id=\"12d4df6ecd40f073\" type=\"name\" subtype=\"clan\">浪速氏族</x-tag>、<x-tag id=\"d10c9a9e3891c58a\" type=\"name\" subtype=\"clan\">六道氏族群</x-tag>、<x-tag id=\"31077a01acd831dc\" type=\"name\" subtype=\"clan\">三源流氏族</x-tag>沿革與換名對照表（末節）。現行版本：V2（更新：2026-11-30）。"
+      ]
+    },
+    "角色（蟻后的前夜/設定/characters/）": {
+      "$list": [
+        "蟻后的前夜/設定/characters/<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-tag>.md：主角角色卡，含<x-tag id=\"7cb3733fc6c3a217\" type=\"term\" subtype=\"institution\">元年伴侶名單</x-tag>全文。現行版本：V2（更新：2026-11-30）。",
+        "蟻后的前夜/設定/characters/<x-tag id=\"53302267bdc71241\" type=\"name\" subtype=\"full_name\">白山実咲</x-tag>.md：<x-tag id=\"53302267bdc71241\" type=\"name\" subtype=\"full_name\">白山実咲</x-tag>角色卡（照護線，白山氏成立人）。現行版本：V2（更新：2026-11-30）。",
+        "蟻后的前夜/設定/characters/<x-tag id=\"9ae78adb3a2e5f91\" type=\"name\" subtype=\"full_name\">江戸冴子</x-tag>.md：<x-tag id=\"9ae78adb3a2e5f91\" type=\"name\" subtype=\"full_name\">江戸冴子</x-tag>角色卡（秩序線，江戸氏成立人）。現行版本：V2（更新：2026-11-30）。",
+        "蟻后的前夜/設定/characters/<x-tag id=\"e8dceb9473d74eb9\" type=\"name\" subtype=\"full_name\">赤城玲奈</x-tag>.md：<x-tag id=\"e8dceb9473d74eb9\" type=\"name\" subtype=\"full_name\">赤城玲奈</x-tag>角色卡（武力線，赤城氏成立人）。現行版本：V2（更新：2026-11-30）。",
+        "蟻后的前夜/設定/characters/<x-tag id=\"12c17e61b1645c7b\" type=\"name\" subtype=\"full_name\">筑波班導</x-tag>.md：<x-tag id=\"12c17e61b1645c7b\" type=\"name\" subtype=\"full_name\">筑波班導</x-tag>角色卡（教育線，筑波氏成立人，擬名多恵待裁決）。現行版本：V2（更新：2026-11-30）。",
+        "蟻后的前夜/設定/characters/<x-tag id=\"d7906c869345d0ec\" type=\"name\" subtype=\"full_name\">倉科澄</x-tag>.md：<x-tag id=\"d7906c869345d0ec\" type=\"name\" subtype=\"full_name\">倉科澄</x-tag>角色卡（真相線，白山系研究者，舊名神崎堇）。現行版本：V2（更新：2026-11-30）。",
+        "蟻后的前夜/設定/characters/<x-tag id=\"38d3ca581ef06138\" type=\"name\" subtype=\"full_name\">桐生亞里沙</x-tag>.md：<x-tag id=\"38d3ca581ef06138\" type=\"name\" subtype=\"full_name\">桐生亞里沙</x-tag>角色卡（舞台線，隅田氏媒體線）。現行版本：V2（更新：2026-11-30）。",
+        "蟻后的前夜/設定/characters/賀茂汀.md：賀茂氏<x-tag id=\"b8c259fb908afe19\" type=\"name\" subtype=\"title\">繼承女</x-tag>角色卡（家族線，敵對軸，擬名待裁決）。現行版本：V2（更新：2026-11-30）。",
+        "蟻后的前夜/設定/characters/<x-tag id=\"54e0af0892d38dde\" type=\"name\" subtype=\"placeholder\">男死黨</x-tag>.md：<x-tag id=\"54e0af0892d38dde\" type=\"name\" subtype=\"placeholder\">男死黨</x-tag>角色卡（尊嚴線，無名備位）。現行版本：V2（更新：2026-11-30）。"
+      ]
+    },
+    "跨域與工具（蟻后的前夜/設定/）": {
+      "$list": [
+        "蟻后的前夜/設定/關係.md：角色關係總覽骨架；「關係演變」與「核心衝突關係」留空待寫作期補。現行版本：V4（更新：2026-12-04）。",
+        "蟻后的前夜/設定/題材定位.md：市場定位、標籤、爽點體系、名場面與書寫紀律。現行版本：V14（更新：2026-12-09）。",
+        "蟻后的前夜/設定/術語總錄.md：受控詞彙表，x-tag 標記規格、id-md5 與改名程序的單一驅動清單；含 subtype=\"disposition\"（人物專屬性情與癖向）與七塊情結詞。版本以檔頭「更新」行逐批累記為準（2026-12-04 最新一批）。",
+        "蟻后的前夜/設定/<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>視角機制指南.md：編輯端機制指南（CK3 骨架、戰國詞面；血統、政治、宗教三域與禁令自檢表）。現行版本：V3（更新：2026-12-09）。",
+        "蟻后的前夜/設定/文風.md：動筆前的風格與寫作層規則彙編（正文章法與自檢；全書敘事機關：雙義與誤讀回收）。現行版本：V5（更新：2026-12-09）。",
+        "蟻后的前夜/設定/Wiki約定.md：LLMWiki 式交互連結與分層 SSOT 約定（錨點約定、連結語法、progress 標記用法、月份展開與驗收接入點）。現行版本：V1（2026-11-30）。"
+      ]
+    },
+    "大綱（蟻后的前夜/大綱/）": {
+      "$list": [
+        "蟻后的前夜/大綱/大綱.md：全書卷級結構總表（十一卷壓縮塊；舊 V2「每卷五條細線」本文逐字存證於該檔 git 歷史；全書敘事機關總則真相源在 設定/文風.md）。現行版本：V15（更新：2026-12-09）。",
+        "蟻后的前夜/大綱/卷綱_第01卷.md 至 卷綱_第11卷.md：十一卷逐年卷綱（十一檔，建立：2026-11-30），承接 大綱.md 壓縮塊逐年細部；對位與口徑以 大綱.md 為真相源，各卷本文只留 md5 指標行取值，不重述共用口徑。現行版本：卷一 V37、卷二 V8、卷三 V8、卷四 V7、卷五 V7、卷六 V6、卷七 V7、卷八 V7、卷九 V7、卷十 V7、卷十一 V6（皆更新：2026-12-09）。",
+        "蟻后的前夜/大綱/章綱_第01卷.md：卷一逐章章綱與總則（字數、尺度、金手指、貼合溶穿、受壓界定、兌現章四拍、頂胯條件造法、詐欺敘事寫法）。現行版本：V36（更新：2026-12-04）。",
+        "蟻后的前夜/大綱/細綱_第001章_十八歲的流星.md 至 細綱_第014章_洗髮椅.md：卷一十四章細綱（十四檔，無版本行，逐章回寫；簡體名別名為 symlink，內容與繁體本檔恆同）。"
+      ],
+      "$text": [
+        "<!-- x-tag-line:file begin v1 -->"
+      ],
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（32 個開標記）：name:clan, name:deity, name:full_name, name:placeholder, name:title, term:institution, term:object, virus:version"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

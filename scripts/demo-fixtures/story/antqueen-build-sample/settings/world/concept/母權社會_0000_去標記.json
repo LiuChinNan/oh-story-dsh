@@ -1,0 +1,62 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, concept]"
+  },
+  "去標記": {
+    "META": {
+      "$list": [
+        "MD5：<x-tag id=\"967353cc46e8321e\" type=\"term\" subtype=\"ritual\">去標記</x-tag>",
+        "分類詞：<x-tag id=\"0a401a652979faab\" type=\"term\" subtype=\"institution\">母權社會</x-tag>",
+        "Type：term",
+        "Subtype：ritual",
+        "中文圖書分類法：無",
+        "Version：V1（更新：2026-12-09）",
+        "Status：見 frontmatter `status` 欄",
+        "階段：無"
+      ]
+    },
+    "發想原文": {
+      "$list": [
+        "v1 禁令六：乳汁標記具生化唯一性，無法偽造；偽造者由氏族議會處以<x-tag id=\"967353cc46e8321e\" type=\"term\" subtype=\"ritual\">去標記</x-tag>之刑。（出處：雜項_發想_20261208-032100.md#S1）"
+      ]
+    },
+    "生效": {
+      "$list": [
+        "生效時間：未定",
+        "生效條件：無",
+        "取代：無"
+      ]
+    },
+    "失效": {
+      "$list": [
+        "失效時間：無",
+        "失效條件：無",
+        "被取代：無"
+      ]
+    },
+    "效果 Reviewed（AI Read-Only）": {
+      "$list": [
+        "無"
+      ]
+    },
+    "效果 Suggested（AI Read-Write）": {
+      "$list": [
+        "E1 乳汁標記具生化唯一性，無法偽造。[KNOWN]",
+        "E2 偽造乳汁標記者，由氏族議會處以<x-tag id=\"967353cc46e8321e\" type=\"term\" subtype=\"ritual\">去標記</x-tag>之刑。[KNOWN]"
+      ],
+      "$text": [
+        "<!-- x-tag-line:file begin v1 -->"
+      ],
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（4 個開標記）：term:institution, term:ritual"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

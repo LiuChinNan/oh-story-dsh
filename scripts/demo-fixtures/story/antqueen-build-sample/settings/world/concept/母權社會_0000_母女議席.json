@@ -1,0 +1,66 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, concept]"
+  },
+  "母女議席": {
+    "META": {
+      "$list": [
+        "MD5：<x-tag id=\"bf03e9ea85ac7e4c\" type=\"term\" subtype=\"institution\">母女議席</x-tag>",
+        "分類詞：<x-tag id=\"0a401a652979faab\" type=\"term\" subtype=\"institution\">母權社會</x-tag>",
+        "Type：term",
+        "Subtype：institution",
+        "中文圖書分類法：無",
+        "Version：V1（更新：2026-12-09）",
+        "Status：見 frontmatter `status` 欄",
+        "階段：無"
+      ]
+    },
+    "發想原文": {
+      "$list": [
+        "v1 議席一律由<x-tag id=\"b8c259fb908afe19\" type=\"name\" subtype=\"title\">繼承女</x-tag>（女兒）出席，幕後實力是各族的 G 階老<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>。她們不上桌，是桌邊的點心。（出處：雜項_發想_20261130-033732.md 十四節，行 190）",
+        "v1 朝會現場的空間即官能結構：年輕的主位、走動的赤備、坐在陰影裡吃甜點資格的母親輩。他上朝要議的是女兒，散朝被留下來試毒的是母親，母女通吃不是口號，是議會空間長出來的。（出處：雜項_發想_20261130-033732.md 十四節，行 191）",
+        "v1 <x-tag id=\"7e60542a1717573a\" type=\"term\" subtype=\"institution\">血統政治</x-tag>直接疊上：繼承序列上，誰的肚皮先生下教皇之子，女兒席與母親席各算一路賭盤。（出處：雜項_發想_20261130-033732.md 十四節，行 192）",
+        "v1 待正式化：位階與議席的分離慣例（隱居的女城主制度）在<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>制度裡如何計算。（出處：雜項_發想_20261130-033732.md 十四節，行 193）"
+      ]
+    },
+    "生效": {
+      "$list": [
+        "生效時間：未定",
+        "生效條件：無",
+        "取代：無"
+      ]
+    },
+    "失效": {
+      "$list": [
+        "失效時間：未定",
+        "失效條件：無",
+        "被取代：無"
+      ]
+    },
+    "效果 Reviewed（AI Read-Only）": {
+      "$list": [
+        "無"
+      ]
+    },
+    "效果 Suggested（AI Read-Write）": {
+      "$list": [
+        "E1 議席由<x-tag id=\"b8c259fb908afe19\" type=\"name\" subtype=\"title\">繼承女</x-tag>出席，幕後實力為各族的 G 階<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>。[KNOWN]",
+        "E2 <x-tag id=\"7e60542a1717573a\" type=\"term\" subtype=\"institution\">血統政治</x-tag>疊加於繼承序列：女兒席與母親席各為一路賭盤。[KNOWN]",
+        "E3 位階與議席分離的隱居女城主慣例，尚待在<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>制度中正式化。[KNOWN]"
+      ],
+      "$text": [
+        "<!-- x-tag-line:file begin v1 -->"
+      ],
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（10 個開標記）：name:title, term:institution"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

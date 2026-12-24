@@ -1,0 +1,62 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, concept]"
+  },
+  "血統政治": {
+    "META": {
+      "$list": [
+        "MD5：<x-tag id=\"7e60542a1717573a\" type=\"term\" subtype=\"institution\">血統政治</x-tag>",
+        "分類詞：<x-tag id=\"0a401a652979faab\" type=\"term\" subtype=\"institution\">母權社會</x-tag>",
+        "Type：term",
+        "Subtype：institution",
+        "中文圖書分類法：無",
+        "Version：V1（更新：2026-12-09）",
+        "Status：見 frontmatter `status` 欄",
+        "階段：無"
+      ]
+    },
+    "發想原文": {
+      "$list": [
+        "v1 不入議席、不入族譜、不<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>——全書唯一一支無印效忠部隊，正好接住教皇不能行<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>的制度洞。（出處：雜項_發想_20261130-033732.md 行 192）",
+        "v1 <x-tag id=\"7e60542a1717573a\" type=\"term\" subtype=\"institution\">血統政治</x-tag>直接疊上：繼承序列上，誰的肚皮先生下教皇之子，女兒席與母親席各算一路賭盤。（出處：雜項_發想_20261204-062939.md 行 40）"
+      ]
+    },
+    "生效": {
+      "$list": [
+        "生效時間：未定",
+        "生效條件：無",
+        "取代：無"
+      ]
+    },
+    "失效": {
+      "$list": [
+        "失效時間：無",
+        "失效條件：無",
+        "被取代：無"
+      ]
+    },
+    "效果 Reviewed（AI Read-Only）": {
+      "$list": [
+        "無"
+      ]
+    },
+    "效果 Suggested（AI Read-Write）": {
+      "$list": [
+        "E1 繼承序列上，女兒席與母親席各算一路賭盤，血統與議席同時計分。[KNOWN]"
+      ],
+      "$text": [
+        "<!-- x-tag-line:file begin v1 -->"
+      ],
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（5 個開標記）：term:institution, term:ritual"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

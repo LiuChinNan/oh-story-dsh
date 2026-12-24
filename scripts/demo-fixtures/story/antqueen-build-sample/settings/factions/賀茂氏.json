@@ -1,0 +1,43 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, factions]"
+  },
+  "賀茂氏一族": {
+    "$list": [
+      "現行版本：V4（更新：2026-12-08）",
+      "效力依據：world-setting/11-六族派閥表.md（敵對軸與本山立場）；本檔為賀茂氏一族勢力層現行規格。"
+    ],
+    "本文（現行規格）": {
+      "議席與地格": {
+        "$list": [
+          "<x-tag id=\"7768dc248ce766c0\" type=\"name\" subtype=\"clan\">賀茂氏一族</x-tag>在京都地望，敵對軸。",
+          "不列六族席，以本山身分列席<x-tag id=\"039df31a12e918e7\" type=\"term\" subtype=\"institution\">大評定</x-tag>對抗席。"
+        ]
+      },
+      "敵對姿態": {
+        "$list": [
+          "以神社本山與舊禮法為權威，與議會爭<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>神意的解釋權，主張教典應由本山彙編而非東京。",
+          "09 世界設定書 V5 十三之八的敵對氏族<x-tag id=\"b8c259fb908afe19\" type=\"name\" subtype=\"title\">繼承女</x-tag>歸此。"
+        ]
+      },
+      "賜姓立家源流": {
+        "$list": [
+          "<x-tag id=\"b80085d62298ab91\" type=\"name\" subtype=\"full_name\">賀茂繼承女</x-tag>為非成立人；賀茂本就是京都陰陽道實家，氏族以其家名。"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file begin v1 -->"
+        ]
+      },
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（5 個開標記）：name:clan, name:deity, name:full_name, name:title, term:institution, term:ritual（未使用）, virus:version（未使用）"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

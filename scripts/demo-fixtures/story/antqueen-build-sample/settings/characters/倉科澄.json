@@ -1,0 +1,42 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, characters]"
+  },
+  "倉科澄": {
+    "$list": [
+      "現行版本：V4（更新：2026-12-08）",
+      "效力依據：world-setting/09-世界設定書V5.md（現行主檔）十三節 13.5；world-setting/02-核心角色設定.md（角色素材）「神崎 堇」節；world-setting/11-六族派閥表.md 第六節（非成立人，舊名對照）。"
+    ],
+    "本文（現行規格）": {
+      "$list": [
+        "卡規：學制為高中一年、大學四年、職場就業，角色年齡與出場段落依此調整（制度細節見 蟻后的前夜/設定/world/制度.md）；每位核心角色都要通過三項檢查：視覺辨識力、人格反差、關係獨占性；全員成年。",
+        "姓名：<x-tag id=\"d7906c869345d0ec\" type=\"name\" subtype=\"full_name\">倉科澄</x-tag>（<x-tag id=\"c09a97dbf0845ba6\" type=\"name\" subtype=\"clan\">白山</x-tag>系研究者，舊名神崎堇），非<x-tag id=\"c09a97dbf0845ba6\" type=\"name\" subtype=\"clan\">白山氏</x-tag>成立人。",
+        "視覺辨識力：細框眼鏡、白袍，<x-tag id=\"5acd21b2ab1b2fb2\" type=\"virus\" subtype=\"version\">蟻后病毒V7</x-tag> 後白袍也被吃掉，只剩掛在脖子上的識別證帶；頭髮永遠盤得一絲不苟；總拿著平板。[INFERRED]",
+        "身分：主角大學時期的助教，二十六歲。[INFERRED 成年]",
+        "人格反差：冷靜、理性、把一切數據化；對主角的身體有近乎病態的研究執著，會在交配後記錄恢復曲線。[INFERRED]",
+        "語態：表層學術語氣，裡層對數據的飢渴。她會一邊記錄一邊說出讓人臉紅的觀察。[INFERRED]",
+        "追求（真相）：理解病毒。她要答案，不是安慰。",
+        "手段：採樣、觀測、動物實驗、<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>生物學。",
+        "代價：她把身邊所有人變成數據，包括自己。",
+        "與主角的關係現況：只有她能解釋病毒、預測迭代、給他活下去的醫學情報。她是軍師，也是唯一敢對他說真話的人。他是她唯一無法解釋的樣本，她想解剖他，他想被當人。[INFERRED]",
+        "她自己的名場面：她在論文最後一頁寫下「無法解釋」，然後哭了，哭完隔天照樣採樣。",
+        "名單狀態：名單外但在身邊（不簽憲章的常客）；她不簽名單，她要的是樣本；簽了名單他就成了私人財產，妨礙研究。",
+        "弧線：<x-tag id=\"1d6f0dbbf1c5b842\" type=\"virus\" subtype=\"version\">蟻后病毒V0</x-tag> 開始採樣；<x-tag id=\"129519d7b556dedd\" type=\"virus\" subtype=\"common_name\">潮汐之期</x-tag> 發現排卵機制；<x-tag id=\"028d9466862fa5ee\" type=\"virus\" subtype=\"common_name\">授乳之季</x-tag> 分離乳汁抗體；<x-tag id=\"4fae7eb5e9a52b3f\" type=\"virus\" subtype=\"common_name\">蟻后降臨</x-tag> 成為<x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>首席醫官；<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>出版《<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>生物學》。[INFERRED]",
+        "氏族：<x-tag id=\"c09a97dbf0845ba6\" type=\"name\" subtype=\"clan\">白山氏一族</x-tag>系研究者（氏族制度見 蟻后的前夜/設定/world/制度.md）。"
+      ],
+      "$text": [
+        "<!-- x-tag-line:file begin v1 -->"
+      ],
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（13 個開標記）：name:clan, name:deity, name:full_name, term:institution, virus:common_name, virus:version"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

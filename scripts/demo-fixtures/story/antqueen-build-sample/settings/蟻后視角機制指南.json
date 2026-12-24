@@ -1,0 +1,319 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, glossary]"
+  },
+  "13 蟻后視角機制指南": {
+    "$list": [
+      "定位：編輯端運作指南。以《十字軍之王三》（CK3）的運作機制為設計骨架，以日本戰國的歷史語彙為詞面，整理本書血統、政治、宗教三大域的機制層疊。本檔與其他設定檔同屬編輯端文件，可以明寫 CK3；正文與角色台詞受一節禁則約束。",
+      "「<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>在玩 CK3」是純設計視角，只存在於編輯端：設計者以 CK3 的系統思維驗算規則，世界內沒有任何東西知道自己在被設計。",
+      "現行依據：`設定/world/總綱.md`（九節為全書權威禁令清單，禁令一至十一）、`設定/world/背景與年表.md`、`設定/world/制度.md`（含乳環與<x-tag id=\"6701d1ec23a76fb3\" type=\"term\" subtype=\"object\">乳夾之器</x-tag>制度）、`設定/world/病毒與改造.md`（含改造進度表）、`設定/factions/`各氏族檔、`story-bible.md`（決策日誌至 2026-11-29）、`設定/術語總錄.md`（受控詞彙表，type 建議照其清單）。",
+      "層疊原則：本檔只新增機制詞。凡引用既有術語（<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag> C 至 G、<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>、<x-tag id=\"7da857e033ba652d\" type=\"term\" subtype=\"institution\">借權之制</x-tag>、<x-tag id=\"9aa6a88c14bfcbd4\" type=\"term\" subtype=\"institution\">直吸開關</x-tag>、<x-tag id=\"185688563ffb4995\" type=\"term\" subtype=\"institution\">成立人命名制</x-tag>、六族議會、賀茂敵對軸、教典<x-tag id=\"fc4cd17a9d880e10\" type=\"faith\" subtype=\"scripture\">《蛻殼錄》</x-tag>十一殼、<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>、<x-tag id=\"310443c1549fb43d\" type=\"term\" subtype=\"institution\">赤備眾</x-tag>、<x-tag id=\"bf03e9ea85ac7e4c\" type=\"term\" subtype=\"institution\">母女議席</x-tag>、懷孕雙鑰、<x-tag id=\"7cb3733fc6c3a217\" type=\"term\" subtype=\"institution\">元年伴侶名單</x-tag>等）一律照抄原義，不改名、不重定義、不戰國化既有詞。與 V5 或任一裁決衝突時，本檔讓位並回報。",
+      "裁決遵循（2026-11-29）：已明文廢棄的生殖路線不在本檔任何機制中出現或變體出現；教團不具名、不設神官級具名 NPC，宗教機制全部在「教團無臉孔」前提下運作；體力倒數只訂機制不訂數字，輪次上限留卷綱階段，本檔不代訂；<x-tag id=\"7e60542a1717573a\" type=\"term\" subtype=\"institution\">血統政治</x-tag>雙鑰是既有地基，只深化不改寫。"
+    ],
+    "一、視角宣告與禁則": {
+      "1.1 純設計視角的定義": {
+        "$list": [
+          "編輯端允許：把三大域當作 CK3 的系統來設計與驗算——血統域對應血統特質與聯姻外交，政治域對應封臣契約、把柄（hook）、謀略與評議會，宗教域對應信仰、聖職、異端與虔誠經濟。",
+          "世界內不承認：所有機制在世界內必須能以生理、慣例或神學說出口。檢驗法：一條規則若只能用遊戲詞彙解釋，就沒有設計完；換成世界內的說法寫不出來，就退回重設計。",
+          "<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>的位置：設計層面，<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>是持著這套系統的那一方，三大域規則的制定者；世界內，<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>不現身、不說話、不派使者、不降神諭（設定/world/總綱.md 二節），唯一的介入方式是病毒（設定/world/病毒與改造.md 三節）。兩層不得互相滲漏：編輯端不得讓「她在玩」變成世界內事實，世界內不得出現任何指向「被設計感」的線索。",
+          "雙層翻譯紀律：每一個 CK3 概念落進本書時，必須同時給出世界內的說法（生理的、慣例的或神學的）。本檔三至五節的每一塊都照此給齊。"
+        ]
+      },
+      "1.2 正文與角色台詞禁用語清單": {
+        "$list": [
+          "適用範圍：正文敘述與角色台詞，包括玩笑、醉話、夢境與內心獨白。設定層文件不受此限。",
+          "一律禁用：玩家、NPC、回合、回合制、改版、更新檔、補丁、平衡、削弱與加成（Nerf、Buff 之外語也禁）、DLC、擴充、成就、存檔、讀檔、重開局、新手教學、攻略（遊戲語感）、技能樹、天賦點、經驗值、任務、副本、掉落、抽卡、好感度、數值面板。",
+          "引申義一併禁用：「這一輪」「下一關」「過關」「卡關」「重來」若指涉世界運轉即禁用；指涉單純日常動作（身體上的「再來一次」）不在此限。",
+          "例外與取捨：",
+          "病毒版號（<x-tag id=\"1d6f0dbbf1c5b842\" type=\"virus\" subtype=\"version\">蟻后病毒V0</x-tag> 至 <x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"version\">蟻后病毒V10</x-tag>、「一年一版」、第幾版）是世界內事實（設定/world/背景與年表.md），可用；但禁止與遊戲改版並置隱喻，不得出現「這次更新」一類說法。",
+          "<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>與<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>的位階變動用「升階、降階、守住」，不用「升級、練等」。",
+          "「機制、規則、制度」是中性詞，可用；「遊戲規則、玩法、系統提示」禁用。",
+          "後設邊界：任何角色不得產生「世界像遊戲」的自覺。禁令三（設定/world/總綱.md 九節）：人格不被改造——包括不被遊戲感異化。"
+        ]
+      },
+      "1.3 願望的認知邊界": {
+        "$list": [
+          "唯一知情者：全書之中，「許願會成真」這件事的知情者只有<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>一位。她應許，她知道，其餘所有存在——含主角、実咲、死黨、教團高層與所有氏族——都不知道因果。",
+          "任何人不得提：角色不得追問、不得暗示、不得猜測、不得玩笑「是不是你許的願」；旁白不得替任何角色建立這條連結。実咲是他從小一起長大的青梅竹馬，知道他這一次又許了願、也知道他答過「不能說」，但她不知道這一次許的是什麼，更不知道願望真的生效。",
+          "青梅的知情邊界：她長年跟他一起看流星群、每年都問他許了什麼，這份習慣只作素材存在——她問是因為每年都問，不是因為懷疑；她從不把它跟世界的變化連起來，旁人與旁白也不准替她連。",
+          "主角的時點：他本人也不准提早連起來。蟻后教成立（二〇三四，蟻后病毒V5 授乳之季）之前，他只覺得世界怪、只記得那一晚，不把現實往那句話上想；首次連結在教典第五殼成立那年，年表前一年澀谷十字路口的「忽然想起」是第二次想起，兩者不衝突。",
+          "卷一至卷五的寫法：願望只以「素材」存在——那一晚的氣味、蛋糕的緞帶、蠟燭被風吹熄、他答過一句不能說。不得當章節鉤子反覆使用，不得每章回指。",
+          "敘事層與世界層分離：讀者可以從第一頁就知道（章內允許以讀者視角給出線索），世界內則必須維持全員無知；這兩層不得互相滲漏。",
+          "收束方向：教團成立時把「世界為什麼變成這樣」的解釋權抓在自己手上（設定/world/背景與年表.md 二之三），主角在旁聽著，第一次知道自己是願望的容器，但他不能說、也沒有人會信。"
+        ]
+      }
+    },
+    "二、術語改造原則": {
+      "2.1 兩層詞面": {
+        "$list": [
+          "戰國詞面（開放詞面）：<x-tag id=\"64b64df41b203231\" type=\"term\" subtype=\"institution\">家業繼承</x-tag>、評定、寄親寄子、<x-tag id=\"566314b9cf6c2649\" type=\"term\" subtype=\"ritual\">聯姻結盟</x-tag>、質人、<x-tag id=\"72ec5dffd3501b30\" type=\"term\" subtype=\"practice\">以下犯上</x-tag>、參勤等歷史實在語彙，作為正文可直接取用的時代語感。這一層不佔核心新詞額度、不進六節總清單，但取用時仍須符合世界內事實（例：以「參勤」稱<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>之期的年例與會，不新造另一套<x-tag id=\"9d8cf236557faf83\" type=\"term\" subtype=\"ritual\">朝儀</x-tag>）。",
+          "核心新詞（佔額）：為本書機制新立的名目，每詞一塊，進六節總清單。核心新詞合計不超過十五個；本檔取十四個，餘一個額度備未來增補，增補須過六節自檢。",
+          "異質詞：核心新詞之中，不像日語的<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>族語音譯詞，專用於<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>直轄的少數概念，製造天外感。額度一到兩個，本檔取兩個。",
+          "核心新詞塊欄位固定五項：標準形、戰國詞面說明、CK3 對應機制、在本作的運作、與既有術語的介面。異質詞依其性質換欄位：標準形（讀音）、詞源暗示、CK3 對應機制、在本作的運作與適用場景、與既有術語的介面、濫用禁令。",
+          "新詞分佈：血統域三（<x-tag id=\"64b64df41b203231\" type=\"term\" subtype=\"institution\">家業繼承</x-tag>、<x-tag id=\"23e7fbef8db4c218\" type=\"term\" subtype=\"ritual\">賜姓立家</x-tag>、<x-tag id=\"566314b9cf6c2649\" type=\"term\" subtype=\"ritual\">聯姻結盟</x-tag>），政治域六（<x-tag id=\"c828f8b0101c56d4\" type=\"term\" subtype=\"institution\">合議評定</x-tag>、<x-tag id=\"66b3d8f769fb9e72\" type=\"term\" subtype=\"institution\">年例賦課</x-tag>、<x-tag id=\"302e009450ad4923\" type=\"term\" subtype=\"institution\">乳恩之債</x-tag>、<x-tag id=\"4cc233889870be15\" type=\"term\" subtype=\"practice\">謀略策反</x-tag>、<x-tag id=\"4c4f5c1045abb225\" type=\"term\" subtype=\"institution\">大義名分</x-tag>、<x-tag id=\"72ec5dffd3501b30\" type=\"term\" subtype=\"practice\">以下犯上</x-tag>），宗教域三（<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>、<x-tag id=\"bb1ec5b28d700f6f\" type=\"term\" subtype=\"institution\">香油功德</x-tag>、<x-tag id=\"536abb34f1a522d3\" type=\"term\" subtype=\"ritual\">逐出教門</x-tag>），異質詞二（<x-tag id=\"cabd974c9f3ca7fb\" type=\"term\" subtype=\"doctrine\">クシヴル</x-tag>、<x-tag id=\"6194e48db85f35e1\" type=\"term\" subtype=\"doctrine\">ザヴィル</x-tag>）。",
+          "入錄義務：本檔新詞尚未入 設定/術語總錄.md（本工單僅可寫入本檔）；落檔後照 設定/術語總錄.md 3.1 流程先入總錄、鑄 id-md5，才准在設定層套標記。type 建議見六節總清單。",
+          "書面語基準：戰國詞面以漢字義譯為現代台灣中文書面語（台灣用語、繁體字），假名不進正文；異質詞讀音為唯一例外（2026-11-30 常設規則）。"
+        ]
+      },
+      "2.2 異質詞的功能與第一個詞：クシヴル": {
+        "$list": [
+          "異質詞的功能：留幾個無法翻譯、不像日語的詞，提醒讀者這套規則的來源在天外。數量嚴格限量——天外感靠稀釋才成立。",
+          "標準形：<x-tag id=\"cabd974c9f3ca7fb\" type=\"term\" subtype=\"doctrine\">クシヴル</x-tag>（讀音：ku-shi-vu-ru）。",
+          "詞源暗示：クシ（巢）＋ヴル（刻入），合義「刻進巢裡的律」——<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>直接寫進物種肉身、任何會議無權更改的規則之總稱。詞尾「ヴル」為<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>族語標誌（與異質詞二同源）。",
+          "CK3 對應機制：設計者的硬編碼規則層。編輯端可想像為主控台常數，世界內無人可觸及。",
+          "在本作的運作與適用場景：教典注疏、儀式祝詞、氏族爭執「這條規矩能否變更」時的最終判準。世界內角色只知其神聖不可議；哪些現行規則屬<x-tag id=\"cabd974c9f3ca7fb\" type=\"term\" subtype=\"doctrine\">クシヴル</x-tag>，由編輯端照 設定/world/總綱.md 九節與既有裁決認定（高潮必排卵、乳汁標記唯一性、新生男無<x-tag id=\"c969680c9ad17272\" type=\"event\">致死率</x-tag>、男性不能行<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>、<x-tag id=\"2ff4659621206a25\" type=\"term\" subtype=\"ability\">金槍不倒</x-tag>及其體力上限與乳汁依賴等），不逐條對外公開。",
+          "與既有術語的介面：不改動 設定/world/總綱.md 九節的編號與權威；<x-tag id=\"cabd974c9f3ca7fb\" type=\"term\" subtype=\"doctrine\">クシヴル</x-tag>只是那一類規則在世界內的教名，是層疊不是重定義。",
+          "濫用禁令：一、嚴禁日常對話使用。二、嚴禁以<x-tag id=\"cabd974c9f3ca7fb\" type=\"term\" subtype=\"doctrine\">クシヴル</x-tag>之名替新機制開後門——每想宣告一條規則「屬<x-tag id=\"cabd974c9f3ca7fb\" type=\"term\" subtype=\"doctrine\">クシヴル</x-tag>」，必須先過六節禁令自檢，且不可逆規則的新增權限只在製作人。三、不得讓任何角色宣稱聽懂或轉述<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>的「原話」。"
+        ]
+      },
+      "2.3 異質詞二：ザヴィル": {
+        "$list": [
+          "標準形：<x-tag id=\"6194e48db85f35e1\" type=\"term\" subtype=\"doctrine\">ザヴィル</x-tag>（讀音：za-vi-ru）。",
+          "詞源暗示：ザ（眼）＋ヴィル（垂簾、覆蓋），合義「垂簾之眼」——<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>不現身的注視感。",
+          "CK3 對應機制：觀察者視角本身。編輯端語感是鏡頭，世界內是一種說不出口的皮膚感。",
+          "在本作的運作與適用場景：<x-tag id=\"310443c1549fb43d\" type=\"term\" subtype=\"institution\">赤備眾</x-tag>的口號、教團祝詞、卷九之後的民間歇後語（「在<x-tag id=\"6194e48db85f35e1\" type=\"term\" subtype=\"doctrine\">ザヴィル</x-tag>之下」＝感覺被看著的一年）。只寫「被注視之感」，不寫注視的內容。",
+          "與既有術語的介面：承接 設定/world/總綱.md 二節「不現身、不說話、不派使者、不降神諭」與 設定/world/病毒與改造.md 三節「只降病毒型<x-tag id=\"db21e9353af6b08e\" type=\"event\">費洛蒙</x-tag>」；與<x-tag id=\"310443c1549fb43d\" type=\"term\" subtype=\"institution\">赤備眾</x-tag>（設定/world/制度.md 十三節）的狂熱質地合用。",
+          "濫用禁令：一、禁止寫成溝通——<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>不回話、不下令、不顯聖。二、禁止用於解釋具體事件（「<x-tag id=\"6194e48db85f35e1\" type=\"term\" subtype=\"doctrine\">ザヴィル</x-tag>要她死」一類因果宣稱，違反 設定/world/總綱.md 二節）。三、禁止角色以此自稱受命。"
+        ]
+      }
+    },
+    "三、血統域機制（CK3 血統特質與聯姻外交的戰國化）": {
+      "3.1 本域地基（既有，只深化）": {
+        "$list": [
+          "雙鑰：她高潮必排卵（禁令五）、他射精耗體力；卷八後全日本可孕男性只剩教皇（設定/world/病毒與改造.md 4.7）。本域一切機制是雙鑰的下層建築，不改寫、只深化。",
+          "<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag> C 至 G 作為血統威望階層：<x-tag id=\"f503dc8e3fb593a1\" type=\"term\" subtype=\"object\">C 素環</x-tag>至<x-tag id=\"e45de97a96a76acd\" type=\"term\" subtype=\"object\">G 母主環</x-tag>（設定/world/制度.md 二節），E 以上要別人給——威望來自授予鏈；F 垂飾對應麾下人數，是血統威望的即時讀數；G 一族一人、隕鐵直接承接<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>。CK3 對應：dynasty prestige 與 house rank 的可視化。",
+          "邊界先行：G 階不能靠血統繼承（設定/world/制度.md 六節）。環位與血統是兩套帳，本域新詞不得把兩者縫死。"
+        ]
+      },
+      "3.2 核心新詞：家業繼承": {
+        "$list": [
+          "標準形：<x-tag id=\"64b64df41b203231\" type=\"term\" subtype=\"institution\">家業繼承</x-tag>。",
+          "戰國詞面說明：戰國至近世的<x-tag id=\"64b64df41b203231\" type=\"term\" subtype=\"institution\">家業繼承</x-tag>，家督（當主之位）連同家名與家產一併相續；慣例以隱居讓位確認繼承。",
+          "CK3 對應機制：繼承法與繼承人指定（succession／heir designation）。",
+          "在本作的運作：母系家督。當主位、議席與氏族經營權由母傳女，<x-tag id=\"b8c259fb908afe19\" type=\"name\" subtype=\"title\">繼承女</x-tag>出席議會（設定/world/制度.md 十四節<x-tag id=\"bf03e9ea85ac7e4c\" type=\"term\" subtype=\"institution\">母女議席</x-tag>）。<x-tag id=\"64b64df41b203231\" type=\"term\" subtype=\"institution\">家業繼承</x-tag>傳三樣：當主位、<x-tag id=\"476f9921cdeec489\" type=\"term\" subtype=\"institution\">大議會</x-tag>議席、氏族產業；不傳<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>環位（環位走<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>，設定/world/制度.md 六節），不傳教皇能力（能力待證，設定/world/病毒與改造.md 4.7）。隱居女城主慣例（位階與議席分離）目前待正式化（設定/world/制度.md 十四節），本檔不代訂。",
+          "與既有術語的介面：<x-tag id=\"b8c259fb908afe19\" type=\"name\" subtype=\"title\">繼承女</x-tag>（既有）是<x-tag id=\"64b64df41b203231\" type=\"term\" subtype=\"institution\">家業繼承</x-tag>的候補身分；六族議會（既有）是家督爭議的裁決場；<x-tag id=\"7cb3733fc6c3a217\" type=\"term\" subtype=\"institution\">元年伴侶名單</x-tag>所生子女優先進教皇繼承序列（設定/characters/<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-tag>.md）——那是教皇位的序列，與各<x-tag id=\"64b64df41b203231\" type=\"term\" subtype=\"institution\">家業繼承</x-tag>分帳，不得混同。"
+        ]
+      },
+      "3.3 核心新詞：賜姓立家": {
+        "$list": [
+          "標準形：<x-tag id=\"23e7fbef8db4c218\" type=\"term\" subtype=\"ritual\">賜姓立家</x-tag>。",
+          "戰國詞面說明：主君從己名賜一字予臣下（偏諱）、或承認其新稱苗字，是戰國主從關係的最高恩賞之一。",
+          "CK3 對應機制：創建分家（cadet branch）與頭銜授予。",
+          "在本作的運作：「<x-tag id=\"23e7fbef8db4c218\" type=\"term\" subtype=\"ritual\">賜姓立家</x-tag>＝分家」儀式。一位女性獲六族議會（或受權的 G 階<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>）承認，以自己的姓成立新氏族——<x-tag id=\"185688563ffb4995\" type=\"term\" subtype=\"institution\">成立人命名制</x-tag>（設定/factions/各氏族檔（原 `11` 檔六節））由此獲得程序層：姓本來就是她的（成員不改姓），<x-tag id=\"23e7fbef8db4c218\" type=\"term\" subtype=\"ritual\">賜姓立家</x-tag>承認的不是「給她姓」，而是承認此姓自此成為氏族名。程序四步：申請（載明地望與家業）——評定——授予——<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>首次登錄。本檔不追溯改寫白山、江戸、赤城、筑波、隅田、豊島任何一族的既有成立史，<x-tag id=\"23e7fbef8db4c218\" type=\"term\" subtype=\"ritual\">賜姓立家</x-tag>只為後續新分家提供程序。",
+          "與既有術語的介面：<x-tag id=\"185688563ffb4995\" type=\"term\" subtype=\"institution\">成立人命名制</x-tag>（既有）不動，<x-tag id=\"23e7fbef8db4c218\" type=\"term\" subtype=\"ritual\">賜姓立家</x-tag>是其儀式層；地格命名法（設定/factions/外圍氏族與地格.md（原 `11` 檔一節））決定姓的取材；未經<x-tag id=\"23e7fbef8db4c218\" type=\"term\" subtype=\"ritual\">賜姓立家</x-tag>自稱氏族名者為僭稱，由氏族議會依慣例處置（不動用禁令六的刑罰權）。"
+        ]
+      },
+      "3.4 核心新詞：聯姻結盟": {
+        "$list": [
+          "標準形：<x-tag id=\"566314b9cf6c2649\" type=\"term\" subtype=\"ritual\">聯姻結盟</x-tag>。",
+          "戰國詞面說明：戰國以婚姻與養子締結同盟（婚姻<x-tag id=\"566314b9cf6c2649\" type=\"term\" subtype=\"ritual\">聯姻結盟</x-tag>、養子<x-tag id=\"566314b9cf6c2649\" type=\"term\" subtype=\"ritual\">聯姻結盟</x-tag>），是武士團之間最硬的和平條款。",
+          "CK3 對應機制：<x-tag id=\"566314b9cf6c2649\" type=\"term\" subtype=\"ritual\">聯姻結盟</x-tag>與婚約（marriage alliance／betrothal）。",
+          "在本作的運作：跨氏族的政治婚與養緣。雙鑰之下，<x-tag id=\"566314b9cf6c2649\" type=\"term\" subtype=\"ritual\">聯姻結盟</x-tag>的「效」是可驗證的：合床前禮（V5 卷九制度行）為前禮，成孕與否瞞不住（高潮必排卵，禁令五）。<x-tag id=\"566314b9cf6c2649\" type=\"term\" subtype=\"ritual\">聯姻結盟</x-tag>分三級：口縁（私下往來）、半縁（前禮已行、未成孕）、實縁（已出教皇之子或已互換家督文書）。質（開放詞面）為<x-tag id=\"566314b9cf6c2649\" type=\"term\" subtype=\"ritual\">聯姻結盟</x-tag>的信物慣例：送質的驗真靠乳汁標記的生化唯一性（禁令六），假質送不出去。",
+          "與既有術語的介面：懷孕雙鑰（既有）是<x-tag id=\"566314b9cf6c2649\" type=\"term\" subtype=\"ritual\">聯姻結盟</x-tag>的生效條件；合床前禮（既有）是<x-tag id=\"566314b9cf6c2649\" type=\"term\" subtype=\"ritual\">聯姻結盟</x-tag>的前禮；<x-tag id=\"7cb3733fc6c3a217\" type=\"term\" subtype=\"institution\">元年伴侶名單</x-tag>（既有）是教皇私域憲章，不開放為<x-tag id=\"566314b9cf6c2649\" type=\"term\" subtype=\"ritual\">聯姻結盟</x-tag>標的——氏族不得以名單之名締約（設定/characters/<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-tag>.md：<x-tag id=\"039df31a12e918e7\" type=\"term\" subtype=\"institution\">大評定</x-tag>承認名單為私域）。"
+        ]
+      },
+      "3.5 配種政治局（既有地基的深化，不立新詞）": {
+        "$list": [
+          "雙鑰把生育變成兩黨制：她的一票（高潮＝表態）與他的一票（射精＝授地）。<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>的算式：性結盟可逆、生子不可逆（設定/world/病毒與改造.md 4.7）。",
+          "名分先於權位：孩子不到執政年齡，各家爭的是名分與預期（設定/world/病毒與改造.md 4.7）。編輯端注意：這是「預期市場」，寫競價與表態，不寫權力交接。",
+          "體力是全局稀缺資源：他的每一次射精都是一筆授地（設定/world/病毒與改造.md 4.7），配種政治的現金流。體力倒數只訂機制不訂數字（2026-11-29 裁決）。"
+        ]
+      },
+      "3.6 男性法律學者（備位）在本域的用途（V5 13.9）": {
+        "$list": [
+          "既有裁決：<x-tag id=\"05a7ca5ccd05ac77\" type=\"name\" subtype=\"placeholder\">男性法律學者</x-tag>備位保留，供<x-tag id=\"7da857e033ba652d\" type=\"term\" subtype=\"institution\">借權之制</x-tag>法律戰與繼承戰使用（2026-11-29 裁決；警政位捨棄）。本域用法：起草與檢證<x-tag id=\"64b64df41b203231\" type=\"term\" subtype=\"institution\">家業繼承</x-tag>、<x-tag id=\"23e7fbef8db4c218\" type=\"term\" subtype=\"ritual\">賜姓立家</x-tag>、<x-tag id=\"566314b9cf6c2649\" type=\"term\" subtype=\"ritual\">聯姻結盟</x-tag>的文書；在家督爭議中受雇出任辯護士。",
+          "身分邊界：他是男性附屬或職業人士（設定/world/制度.md 九節附屬制度），可以受雇陳情，沒有議決權；他的意見書只在六族議會採納時生效。不得讓他成為<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團成員</x-tag>、不得讓他<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>（禁令九）。",
+          "寫作用法：繼承戰的程序張力來源——各方都請得起他，但採納權始終在<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>們手上。"
+        ]
+      }
+    },
+    "四、政治域機制（CK3 封臣契約、把柄、謀略與評議會的戰國化）": {
+      "4.1 本域地基（既有，只深化）": {
+        "$list": [
+          "<x-tag id=\"eeee2b03e8c37a28\" type=\"term\" subtype=\"institution\">寡頭共和國</x-tag>：無單一女王，多氏族共治（設定/world/制度.md 八節）；<x-tag id=\"8c08738521811376\" type=\"term\" subtype=\"institution\">男性政治禁令</x-tag>與附屬制度（設定/world/制度.md 九節）；<x-tag id=\"7da857e033ba652d\" type=\"term\" subtype=\"institution\">借權之制</x-tag>（設定/world/制度.md 十節）；<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>女性專屬（設定/world/制度.md 九節）。",
+          "本域兩條鐵律：位階異動只認<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>（設定/world/制度.md 六節）；<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>位階受<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>規模與效忠品質決定（設定/world/制度.md 六節）。"
+        ]
+      },
+      "4.2 核心新詞：合議評定": {
+        "$list": [
+          "標準形：<x-tag id=\"c828f8b0101c56d4\" type=\"term\" subtype=\"institution\">合議評定</x-tag>。",
+          "戰國詞面說明：鎌倉以來合議裁決重事的常設役職體；戰國大名以宿老、奉行組成評定機關輔佐當主。",
+          "CK3 對應機制：評議會（council）與其職位（chancellor、marshal、spymaster、steward、court physician 等）。",
+          "在本作的運作：六族議會（俗稱；現行專名為<x-tag id=\"476f9921cdeec489\" type=\"term\" subtype=\"institution\">大議會</x-tag>，照 設定/術語總錄.md 3.3）之名與議席結構不變。<x-tag id=\"c828f8b0101c56d4\" type=\"term\" subtype=\"institution\">合議評定</x-tag>指其休會期間的常設役職合議，由六族按本業分管：白山醫事、江戸法務、赤城武警、隅田情報、豊島勘定、筑波教化。役職由六族議會分派；可另請技術職（如法律學者備位）列席陳情，無表決權。",
+          "與既有術語的介面：<x-tag id=\"bf03e9ea85ac7e4c\" type=\"term\" subtype=\"institution\">母女議席</x-tag>（既有）照舊——役職掛議席不掛人，議席由<x-tag id=\"b8c259fb908afe19\" type=\"name\" subtype=\"title\">繼承女</x-tag>出席（設定/world/制度.md 十四節）；<x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>為第七勢力不佔席、教皇列席無票（設定/factions/外圍氏族與地格.md（原 `11` 檔七節）），教團以<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>對<x-tag id=\"c828f8b0101c56d4\" type=\"term\" subtype=\"institution\">合議評定</x-tag>供儀式服務（見五節）；<x-tag id=\"310443c1549fb43d\" type=\"term\" subtype=\"institution\">赤備眾</x-tag>不入議席亦不入<x-tag id=\"c828f8b0101c56d4\" type=\"term\" subtype=\"institution\">合議評定</x-tag>（設定/world/制度.md 十三節）。"
+        ]
+      },
+      "4.3 核心新詞：年例賦課": {
+        "$list": [
+          "標準形：<x-tag id=\"66b3d8f769fb9e72\" type=\"term\" subtype=\"institution\">年例賦課</x-tag>。",
+          "戰國詞面說明：中世的賦課總稱（段錢、<x-tag id=\"66b3d8f769fb9e72\" type=\"term\" subtype=\"institution\">年例賦課</x-tag>、夫役），領主對<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>與所領徵集的年例義務。",
+          "CK3 對應機制：封臣契約的義務欄（稅率與兵役），以及契約重訂。",
+          "在本作的運作：各氏族對六族議會的年例義務總目：納乳額、納糧、參勤出席（開放詞面：<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>之期赴東京與會）、出役（武警、醫療、工程）、宿所與驛傳提供。<x-tag id=\"66b3d8f769fb9e72\" type=\"term\" subtype=\"institution\">年例賦課</x-tag>以「氏族契約」形式登載，每年<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>之期重訂一次——重訂就是政治，義務的增減就是當年的輸贏。",
+          "與既有術語的介面：<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>（既有）是結算儀式，<x-tag id=\"66b3d8f769fb9e72\" type=\"term\" subtype=\"institution\">年例賦課</x-tag>是結算的內容物；「納乳納糧」（設定/factions/外圍氏族與地格.md（原 `11` 檔三節）六道附庸條既有語）成為<x-tag id=\"66b3d8f769fb9e72\" type=\"term\" subtype=\"institution\">年例賦課</x-tag>的科目；<x-tag id=\"d10c9a9e3891c58a\" type=\"name\" subtype=\"clan\">六道氏族群</x-tag>與<x-tag id=\"12d4df6ecd40f073\" type=\"name\" subtype=\"clan\">浪速氏族</x-tag>的<x-tag id=\"66b3d8f769fb9e72\" type=\"term\" subtype=\"institution\">年例賦課</x-tag>另載寄親寄子細目（開放詞面：六族為寄親，附庸為寄子）。"
+        ]
+      },
+      "4.4 核心新詞：乳恩之債": {
+        "$list": [
+          "標準形：<x-tag id=\"302e009450ad4923\" type=\"term\" subtype=\"institution\">乳恩之債</x-tag>。",
+          "戰國詞面說明：中世乳母與所育子女（乳母子）之間的政治紐帶，乳母一系常成主君的腹心派閥。",
+          "CK3 對應機制：強把柄（strong hook）。",
+          "在本作的運作：乳汁救命之恩的帳面化。誰的乳汁救過誰的命，就是一筆無法清償的強把柄；因<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>生化唯一性（禁令六），<x-tag id=\"302e009450ad4923\" type=\"term\" subtype=\"institution\">乳恩之債</x-tag>可驗不可偽。<x-tag id=\"302e009450ad4923\" type=\"term\" subtype=\"institution\">乳恩之債</x-tag>的用法：擔保（為<x-tag id=\"7da857e033ba652d\" type=\"term\" subtype=\"institution\">借權之制</x-tag>作保）、請託（求辦事）、赦免（銷帳）；<x-tag id=\"302e009450ad4923\" type=\"term\" subtype=\"institution\">乳恩之債</x-tag>可讓渡、可繼承，是乳汁之外的第二種硬通貨。",
+          "教皇的底層帳（編輯端重點）：他靠乳汁續命（設定/world/病毒與改造.md 4.1），每一口都是<x-tag id=\"302e009450ad4923\" type=\"term\" subtype=\"institution\">乳恩之債</x-tag>——天下對他最有把柄，他對天下無一物可還：他不能行<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>（禁令九），唯一的給付是高潮與體力（雙鑰）與神聖身分。這是底層讀法的帳本，寫作時不必點破，但要時時算得出。",
+          "與既有術語的介面：乳汁救命與治毒（設定/world/病毒與改造.md 4.1 既有）；<x-tag id=\"7da857e033ba652d\" type=\"term\" subtype=\"institution\">借權之制</x-tag>（既有）——<x-tag id=\"302e009450ad4923\" type=\"term\" subtype=\"institution\">乳恩之債</x-tag>是<x-tag id=\"7da857e033ba652d\" type=\"term\" subtype=\"institution\">借權之制</x-tag>最強擔保，但<x-tag id=\"302e009450ad4923\" type=\"term\" subtype=\"institution\">乳恩之債</x-tag>不等於授權：私人關係不等於政治授權（設定/world/制度.md 十節），<x-tag id=\"302e009450ad4923\" type=\"term\" subtype=\"institution\">乳恩之債</x-tag>只能換談判籌碼，不能自動動員<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>；授乳序（既有）是<x-tag id=\"302e009450ad4923\" type=\"term\" subtype=\"institution\">乳恩之債</x-tag>的日常排隊形態。"
+        ]
+      },
+      "4.5 核心新詞：謀略策反": {
+        "$list": [
+          "標準形：<x-tag id=\"4cc233889870be15\" type=\"term\" subtype=\"practice\">謀略策反</x-tag>。",
+          "戰國詞面說明：戰國大名對敵方<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>的懷柔、離間與寢返工作。",
+          "CK3 對應機制：謀略（schemes：sway、murder、seduce、claim throne 等）。",
+          "在本作的運作：允許的<x-tag id=\"4cc233889870be15\" type=\"term\" subtype=\"practice\">謀略策反</x-tag>四類——懷柔（以<x-tag id=\"302e009450ad4923\" type=\"term\" subtype=\"institution\">乳恩之債</x-tag>、環位前景換效忠）、離間（拆寄親寄子與主從紐帶）、密偵（隅田情報線的取材與洩密）、耗勢（引導教皇的體力流向，即以合法求愛消耗他在別處的份額）。<x-tag id=\"4cc233889870be15\" type=\"term\" subtype=\"practice\">謀略策反</x-tag>讀「環」：看銘刻就知道她屬於誰、該找誰談（設定/world/制度.md 三節）。",
+          "邊界：一、肉體裁罰權在氏族議會（<x-tag id=\"967353cc46e8321e\" type=\"term\" subtype=\"ritual\">去標記</x-tag>之刑，禁令六），<x-tag id=\"4cc233889870be15\" type=\"term\" subtype=\"practice\">謀略策反</x-tag>不得私刑。二、任何以「讓她在非自願下高潮」為手段的計畫即停（禁令五、禁令三）。三、<x-tag id=\"4cc233889870be15\" type=\"term\" subtype=\"practice\">謀略策反</x-tag>不得取消 NPC 的追求（禁令十一）——她要走就走。四、對<x-tag id=\"310443c1549fb43d\" type=\"term\" subtype=\"institution\">赤備眾</x-tag>的<x-tag id=\"4cc233889870be15\" type=\"term\" subtype=\"practice\">謀略策反</x-tag>收效存疑：無印效忠者無環可拆（設定/world/制度.md 十三節），她們的忠誠不掛在系統上。",
+          "與既有術語的介面：<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>倒戈（設定/world/制度.md 六節既有）是<x-tag id=\"4cc233889870be15\" type=\"term\" subtype=\"practice\">謀略策反</x-tag>得手的下游；<x-tag id=\"310443c1549fb43d\" type=\"term\" subtype=\"institution\">赤備眾</x-tag>（既有）不可收編；體力期貨（設定/factions/豊島氏一族.md（原 `11` 檔豊島名場面方向），既有）是耗勢類<x-tag id=\"4cc233889870be15\" type=\"term\" subtype=\"practice\">謀略策反</x-tag>的金融形態。"
+        ]
+      },
+      "4.6 核心新詞：大義名分": {
+        "$list": [
+          "標準形：<x-tag id=\"4c4f5c1045abb225\" type=\"term\" subtype=\"institution\">大義名分</x-tag>。",
+          "戰國詞面說明：開戰的正當理由；戰國以朝廷官位、將軍家與舊例先例為名分之源。",
+          "CK3 對應機制：開戰理由（casus belli）。",
+          "在本作的運作：敵對行動的分級許可證，名分不足者動手先輸一半。世界內的名分目錄（開放列舉，可增）：斷乳（乳供給封鎖的制裁權）、押領（產業線接收）、除名（<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>除籍的發動）、討伐（武警行動，赤城線專利）、<x-tag id=\"536abb34f1a522d3\" type=\"term\" subtype=\"ritual\">逐出教門</x-tag>（宗教制裁，見五節，由教團發動）。<x-tag id=\"7768dc248ce766c0\" type=\"name\" subtype=\"clan\">賀茂氏一族</x-tag>（敵對軸，既有）的名分庫最厚：教典彙編權（設定/factions/賀茂氏.md（原 `11` 檔三節）：賀茂主張教典應由本山彙編）、舊禮法、本山權威。",
+          "與既有術語的介面：賀茂敵對軸（既有）以本山身分列席<x-tag id=\"039df31a12e918e7\" type=\"term\" subtype=\"institution\">大評定</x-tag>對抗席（設定/factions/賀茂氏.md（原 `11` 檔三節））；政教分離（2038 <x-tag id=\"039df31a12e918e7\" type=\"term\" subtype=\"institution\">大評定</x-tag>，既有）之後，名分之爭從「解釋權本身」移到「誰能替他代言」（設定/world/背景與年表.md 二之三既有語）；<x-tag id=\"536abb34f1a522d3\" type=\"term\" subtype=\"ritual\">逐出教門</x-tag>（新詞）是名分庫的最新一件。"
+        ]
+      },
+      "4.7 核心新詞：以下犯上": {
+        "$list": [
+          "標準形：<x-tag id=\"72ec5dffd3501b30\" type=\"term\" subtype=\"practice\">以下犯上</x-tag>。",
+          "戰國詞面說明：戰國時代的秩序翻轉——下位者以實力取代上位者，戰國時代的精神標語。",
+          "CK3 對應機制：派閥（claimant faction、independence faction）與謀反。",
+          "在本作的運作，允許範圍：<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>倒戈（既有）、附庸轉寄親（浪速式的兩邊押注，設定/factions/外圍氏族與地格.md（原 `11` 檔三節））、以自有姓申請<x-tag id=\"23e7fbef8db4c218\" type=\"term\" subtype=\"ritual\">賜姓立家</x-tag>自立分家（程序見 3.3）、<x-tag id=\"c828f8b0101c56d4\" type=\"term\" subtype=\"institution\">合議評定</x-tag>內的政策鬥爭、以<x-tag id=\"4cc233889870be15\" type=\"term\" subtype=\"practice\">謀略策反</x-tag>換名分。系統本質：<x-tag id=\"185688563ffb4995\" type=\"term\" subtype=\"institution\">成立人命名制</x-tag>讓「帶著自己的姓走」永遠是合法出口——<x-tag id=\"72ec5dffd3501b30\" type=\"term\" subtype=\"practice\">以下犯上</x-tag>的正路是分家，不是篡位。",
+          "禁令邊界：一、位階異動只認<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>，搶在<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>前自封環位者照偽造論（禁令六；設定/world/制度.md 六節偽造等於<x-tag id=\"967353cc46e8321e\" type=\"term\" subtype=\"ritual\">去標記</x-tag>之刑）。二、男性不得因<x-tag id=\"72ec5dffd3501b30\" type=\"term\" subtype=\"practice\">以下犯上</x-tag>取得政治主權或<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團成員</x-tag>身分（設定/world/制度.md 九節、禁令九）。三、不得推翻<x-tag id=\"039df31a12e918e7\" type=\"term\" subtype=\"institution\">大評定</x-tag>既成裁決（政教分離、<x-tag id=\"7cb3733fc6c3a217\" type=\"term\" subtype=\"institution\">元年伴侶名單</x-tag>憲章）。四、G 階不能靠血統繼承，也不能靠搶（設定/world/制度.md 六節）。",
+          "與既有術語的介面：<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>（既有）是唯一位階出口；<x-tag id=\"23e7fbef8db4c218\" type=\"term\" subtype=\"ritual\">賜姓立家</x-tag>（新詞）是唯一分家出口；<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>倒戈（既有）是<x-tag id=\"72ec5dffd3501b30\" type=\"term\" subtype=\"practice\">以下犯上</x-tag>的日常形態。"
+        ]
+      }
+    },
+    "五、宗教域機制（CK3 信仰、聖職、異端與虔誠經濟的戰國化）": {
+      "5.1 本域地基（既有，只深化）": {
+        "$list": [
+          "<x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>：前五年是邪教興起，第一批<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>們抓了解釋權、擁立教皇（設定/world/背景與年表.md 二之三）；2038 <x-tag id=\"039df31a12e918e7\" type=\"term\" subtype=\"institution\">大評定</x-tag>國教化、政教分離，教皇只留宗教頭銜（既有）。",
+          "教團無臉孔（2026-11-29 裁決）：不具名、不設神官級具名 NPC。本域一切機制在此前提下運作：職務掛職不掛人，制裁與服務都以職名行使。2026-11-30 第二批裁決（縮限解釋）：「不具名、不設 NPC」指不為教團新設神官職 NPC；既有 NPC 以個人資格在教團任職可行（<x-tag id=\"d7906c869345d0ec\" type=\"name\" subtype=\"full_name\">倉科澄</x-tag> <x-tag id=\"4fae7eb5e9a52b3f\" type=\"virus\" subtype=\"version\">蟻后病毒V9</x-tag> 起任首席醫官、<x-tag id=\"38d3ca581ef06138\" type=\"name\" subtype=\"full_name\">桐生亞里沙</x-tag> <x-tag id=\"a586a8fac199eed5\" type=\"virus\" subtype=\"version\">蟻后病毒V8</x-tag> 起任宣傳祭司）。",
+          "教典<x-tag id=\"fc4cd17a9d880e10\" type=\"faith\" subtype=\"scripture\">《蛻殼錄》</x-tag>：十一殼（設定/world/總綱.md 三節），成文於<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>年底，追認制——事件先於教義（設定/world/背景與年表.md 二之三）。"
+        ]
+      },
+      "5.2 教義骨架（以《蛻殼錄》十一殼為經，不立新詞）": {
+        "$list": [
+          "一殼一義：十一殼各對應一條教義解讀，<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>成文時定稿。",
+          "骨架三條：一、蛻殼是恩典——每版吃掉一層舊世界，是神的整理。二、雙層讀法——設定/world/總綱.md 二節的表層與底層，教義自身就要能雙讀（爽文讀法與底層讀法同時成立），這是本書主題的宗教形態。三、追認制——教義永遠是事後追認，<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>不給教義；這條寫進骨架，防止任何角色「替神預言」。",
+          "禁令約束：教義不得違反禁令一至十一；不得出現<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>發言（設定/world/總綱.md 二節）；不得許諾乳汁延壽（設定/world/病毒與改造.md 4.1 乳汁不延壽，2026-11-28 定案）。"
+        ]
+      },
+      "5.3 核心新詞：殼職之任": {
+        "$list": [
+          "標準形：<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>。",
+          "戰國詞面說明：中世寺社的職掌輪番（輪番勤務），職務掛職不掛人。",
+          "CK3 對應機制：聖職體系與宮廷司鐸（court chaplain）的職能拆分——本作以職掌輪替代具名神官。",
+          "在本作的運作：教團的十一個儀式職掌，一一對應十一殼：初剝職掌<x-tag id=\"707f398ec9d68a78\" type=\"term\" subtype=\"ritual\">成年禮</x-tag>與 C 環祝詞、裸職掌公定裸禮、熱職掌<x-tag id=\"db21e9353af6b08e\" type=\"event\">費洛蒙</x-tag>儀禮、肌職掌武門祝詞、潮職掌排卵之儀與產祝、乳職掌乳市開市與授乳序監禮、印職掌<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>之證、灼職掌四十度之禮、權職掌<x-tag id=\"039df31a12e918e7\" type=\"term\" subtype=\"institution\">大評定</x-tag>儀注、后職掌<x-tag id=\"9d8cf236557faf83\" type=\"term\" subtype=\"ritual\">朝儀</x-tag>儀注、<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>職——第十一職不設人，空位即教義：<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>不現身，無人敢代。職掌以<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>為期輪番，卸任即匿，以職名相稱不稱私名——臉孔不外流，這是無臉教團的制度面。",
+          "與既有術語的介面：教團（既有，不具名裁決）是<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>的上層；十一殼（既有）是<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>的名冊；<x-tag id=\"0bd9ee43dc76d99e\" type=\"faith\" subtype=\"office\">蟻后教教皇</x-tag>（既有）是<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>的服務對象——<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>侍奉教皇，不指揮教皇；<x-tag id=\"310443c1549fb43d\" type=\"term\" subtype=\"institution\">赤備眾</x-tag>（既有）掌護衛、<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>掌儀式，兩不相涉；<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>對<x-tag id=\"c828f8b0101c56d4\" type=\"term\" subtype=\"institution\">合議評定</x-tag>供儀式服務、不佔席（設定/factions/外圍氏族與地格.md（原 `11` 檔七節））。",
+          "賀茂的火藥：東京教團以十一殼預設職名，賀茂氏視為竊定教典——教典彙編權之爭（設定/factions/賀茂氏.md（原 `11` 檔三節））由此有了具體標的。"
+        ]
+      },
+      "5.4 核心新詞：香油功德": {
+        "$list": [
+          "標準形：<x-tag id=\"bb1ec5b28d700f6f\" type=\"term\" subtype=\"institution\">香油功德</x-tag>。",
+          "戰國詞面說明：中世寺社的燈油奉納（<x-tag id=\"bb1ec5b28d700f6f\" type=\"term\" subtype=\"institution\">香油功德</x-tag>料），奉納即積功德。",
+          "CK3 對應機制：虔誠（piety）資源。",
+          "在本作的運作：虔誠類資源的通貨名。來源：儀式奉納、起請（開放詞面：向神起誓的誓紙，破誓即罰<x-tag id=\"bb1ec5b28d700f6f\" type=\"term\" subtype=\"institution\">香油功德</x-tag>）、講（開放詞面：平民祈願講的香火）、<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>儀式的謝儀。用途：請儀式（產祝、祝詞、葬法的優位）、請注疏（教典注疏權的競標）、請<x-tag id=\"536abb34f1a522d3\" type=\"term\" subtype=\"ritual\">逐出教門</x-tag>（發動宗教制裁的請求權）。帳面資源，不鑄幣、不設實體燈油。",
+          "虔誠經濟的三不買（禁令約束）：一、買不到生物學——高潮、排卵、標記、體力不在貨架（禁令五、六、八；雙鑰不可交易）。二、買不到階級——環位只認<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>（設定/world/制度.md 六節），<x-tag id=\"bb1ec5b28d700f6f\" type=\"term\" subtype=\"institution\">香油功德</x-tag>不影響結算。三、買不到經文——教典成文靠追認（既有），注疏權可競標、經文權不可買。",
+          "與既有術語的介面：乳汁（既有硬通貨）是物質通貨，<x-tag id=\"bb1ec5b28d700f6f\" type=\"term\" subtype=\"institution\">香油功德</x-tag>是虔誠通貨，兩帳分記、不得互兌——乳汁若能換虔誠，虔誠就能繞過<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>買地位，那條路不通；乳環（設定/world/制度.md）不可用<x-tag id=\"bb1ec5b28d700f6f\" type=\"term\" subtype=\"institution\">香油功德</x-tag>購得。"
+        ]
+      },
+      "5.5 核心新詞：逐出教門": {
+        "$list": [
+          "標準形：<x-tag id=\"536abb34f1a522d3\" type=\"term\" subtype=\"ritual\">逐出教門</x-tag>。",
+          "戰國詞面說明：中世以來的宗教制裁，開除教籍、斷絕宗教服務。",
+          "CK3 對應機制：<x-tag id=\"536abb34f1a522d3\" type=\"term\" subtype=\"ritual\">逐出教門</x-tag>（excommunication）與宗教制裁。",
+          "在本作的運作：教團（經<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>會議）對氏族或個人的宗教制裁：斷儀式服務（不請產祝、不做祝詞）、斷<x-tag id=\"bb1ec5b28d700f6f\" type=\"term\" subtype=\"institution\">香油功德</x-tag>往來。<x-tag id=\"536abb34f1a522d3\" type=\"term\" subtype=\"ritual\">逐出教門</x-tag>是名分（見 4.6），不是刑罰——執行靠氏族自覺與輿論，動武警須另立名分。雙<x-tag id=\"536abb34f1a522d3\" type=\"term\" subtype=\"ritual\">逐出教門</x-tag>常態：賀茂本山對東京教團反制<x-tag id=\"536abb34f1a522d3\" type=\"term\" subtype=\"ritual\">逐出教門</x-tag>，兩個法庭各自開除對方——這是敵對軸的日常宗教形態。",
+          "邊界：一、<x-tag id=\"967353cc46e8321e\" type=\"term\" subtype=\"ritual\">去標記</x-tag>之刑的刑罰權在氏族議會（禁令六），教團不得奪環。二、<x-tag id=\"536abb34f1a522d3\" type=\"term\" subtype=\"ritual\">逐出教門</x-tag>不及於生物學——乳汁照流、標記照驗。三、<x-tag id=\"536abb34f1a522d3\" type=\"term\" subtype=\"ritual\">逐出教門</x-tag>不及於<x-tag id=\"7cb3733fc6c3a217\" type=\"term\" subtype=\"institution\">元年伴侶名單</x-tag>——名單是<x-tag id=\"039df31a12e918e7\" type=\"term\" subtype=\"institution\">大評定</x-tag>承認的私域憲章（設定/characters/<x-tag id=\"5d340a3d81c05266\" type=\"name\" subtype=\"full_name\">淺倉悠真</x-tag>.md），宗教制裁不得伸入。四、<x-tag id=\"536abb34f1a522d3\" type=\"term\" subtype=\"ritual\">逐出教門</x-tag>不及於教皇——<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>侍奉教皇（5.3），無權制裁。",
+          "與既有術語的介面：賀茂敵對軸（既有）是反制<x-tag id=\"536abb34f1a522d3\" type=\"term\" subtype=\"ritual\">逐出教門</x-tag>的主體；異端認定權在教團、刑罰權在氏族議會，兩權分立。"
+        ]
+      },
+      "5.6 神意解釋權與異端、抵抗信仰（不立新詞）": {
+        "$list": [
+          "解釋權競爭：2038 國教化前是解釋權的自由競爭期（各氏族辦講、收<x-tag id=\"bb1ec5b28d700f6f\" type=\"term\" subtype=\"institution\">香油功德</x-tag>、養注疏）；國教化後轉為「誰能替他代言」（設定/world/背景與年表.md 二之三既有語）。代言權的形態：<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>輪的席位影響力、教典注疏權、<x-tag id=\"9d8cf236557faf83\" type=\"term\" subtype=\"ritual\">朝儀</x-tag>儀注（后職）的執筆權。",
+          "異端允許範圍：對教義的異解（例：把乳汁神化過頭的乳母神論、否認<x-tag id=\"11d1aed8796b3c06\" type=\"event\">前夜</x-tag>恩典的無恩論）屬異端——處置止於<x-tag id=\"536abb34f1a522d3\" type=\"term\" subtype=\"ritual\">逐出教門</x-tag>與講的解散，刑罰仍在氏族議會。",
+          "人間抵抗信仰的允許範圍：舊神道、佛教、祖先祭祀以講（開放詞面：平民祈願講）的形式存續，條件三條：有女性氏族擔保人、不入政治議程、不碰乳汁經濟（不收乳、不賣乳、不偽標記）。男性附屬可參加講——講是男性唯一合法的集眾形式；一旦講開始收會費、選講中役員、議氏族政，即越九節紅線，氏族議會解散之。",
+          "禁令約束：抵抗信仰不得提供解藥或避感染主張（病毒無解，設定/world/背景與年表.md）；不得偽造乳汁標記（禁令六）；不得美化<x-tag id=\"c969680c9ad17272\" type=\"event\">致死率</x-tag>（禁令四：男性死亡率是全書沉重的底色）。"
+        ]
+      }
+    },
+    "六、機制間互動與禁令自檢表": {
+      "6.1 三角互動總圖": {
+        "$list": [
+          "血統×政治：<x-tag id=\"566314b9cf6c2649\" type=\"term\" subtype=\"ritual\">聯姻結盟</x-tag>與質是聯姻外交的雙鑰版；<x-tag id=\"302e009450ad4923\" type=\"term\" subtype=\"institution\">乳恩之債</x-tag>是把柄經濟的生化基礎；<x-tag id=\"64b64df41b203231\" type=\"term\" subtype=\"institution\">家業繼承</x-tag>決定議席的傳承、<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>決定環位的結算——兩帳分記，是全書「血統不等於權位」張力的機制根。",
+          "政治×宗教：<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>供儀式、<x-tag id=\"bb1ec5b28d700f6f\" type=\"term\" subtype=\"institution\">香油功德</x-tag>供資源、<x-tag id=\"536abb34f1a522d3\" type=\"term\" subtype=\"ritual\">逐出教門</x-tag>供名分；<x-tag id=\"c828f8b0101c56d4\" type=\"term\" subtype=\"institution\">合議評定</x-tag>控場面，教團控意義。",
+          "宗教×血統：教典血統條款（既有，設定/world/病毒與改造.md 4.7）把教皇職位綁在高潮能力上——宗教為血統背書，血統為宗教供神蹟（每一個「只有他能」的現場）。",
+          "總規則：三域互通，禁令不通融——任何跨域操作都要重過一次自檢。"
+        ]
+      },
+      "6.2 禁令自檢表（新機制寫作前逐條過）": {
+        "$list": [
+          "第一步：列出機制用到的新詞與既有詞。",
+          "第二步：過禁令一至十一（設定/world/總綱.md 九節，權威清單）。特別注意：禁令五（高潮必排卵，不可逆）、禁令六（乳汁標記無法偽造）、禁令八（<x-tag id=\"2ff4659621206a25\" type=\"term\" subtype=\"ability\">金槍不倒</x-tag>不可複製轉讓研究；體力上限與乳汁依賴不可取消）、禁令九（男性不能行<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>）、禁令十一（NPC 的追求不可取消）。",
+          "第三步：過既有裁決——已廢棄的生殖路線不得復活或變體出現；教團不具名不設具名 NPC；體力倒數只訂機制不訂數字（輪次上限留卷綱）；G 階不能繼承；教皇能力是否遺傳，故事內不可驗證（開放結局，設定/world/病毒與改造.md 4.7）——任何新機制不得提供早期驗證手段。",
+          "第四步：過語感禁則（一節 1.2）——把機制寫成一句世界內的話，寫不出就退回。",
+          "第五步：新詞照 設定/術語總錄.md 3.1 流程入總錄、鑄 id-md5 之後，才准在設定層套標記。"
+        ]
+      },
+      "6.3 三角互動場景例（五例）": {
+        "$list": [
+          "例一「假質之盟」（血統×政治）：<x-tag id=\"7768dc248ce766c0\" type=\"name\" subtype=\"clan\">賀茂氏一族</x-tag>向<x-tag id=\"6bebb5e7d27bc52a\" type=\"name\" subtype=\"clan\">江戸氏一族</x-tag>提<x-tag id=\"566314b9cf6c2649\" type=\"term\" subtype=\"ritual\">聯姻結盟</x-tag>，要求送質。有人提議以偽造標記的男子充質充數。——用到：<x-tag id=\"566314b9cf6c2649\" type=\"term\" subtype=\"ritual\">聯姻結盟</x-tag>（新）、質（開放詞面）、乳汁標記（既有）、賀茂敵對軸（既有）。——繞過點：乳汁標記無法偽造（禁令六），此計必須停；改走真質，或以文書擔保（法律學者備位的用武之地，3.6）。",
+          "例二「<x-tag id=\"bb1ec5b28d700f6f\" type=\"term\" subtype=\"institution\">香油功德</x-tag>購高潮」（宗教×血統）：某氏族出重<x-tag id=\"bb1ec5b28d700f6f\" type=\"term\" subtype=\"institution\">香油功德</x-tag>，向<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>請購「<x-tag id=\"9d8cf236557faf83\" type=\"term\" subtype=\"ritual\">朝儀</x-tag>第一高潮的保障服務」。——用到：<x-tag id=\"bb1ec5b28d700f6f\" type=\"term\" subtype=\"institution\">香油功德</x-tag>（新）、<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>（新）、<x-tag id=\"9d8cf236557faf83\" type=\"term\" subtype=\"ritual\">朝儀</x-tag>與授乳序（既有）、雙鑰（既有）。——繞過點：雙鑰不可交易（禁令五高潮必排卵不可逆；禁令八<x-tag id=\"2ff4659621206a25\" type=\"term\" subtype=\"ability\">金槍不倒</x-tag>不可轉讓），虔誠經濟三不買（5.4），必須停；<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>可收<x-tag id=\"bb1ec5b28d700f6f\" type=\"term\" subtype=\"institution\">香油功德</x-tag>辦儀注，不可賣生理結果。",
+          "例三「分家自環」（政治×血統）：F 環<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團成員</x-tag>以<x-tag id=\"72ec5dffd3501b30\" type=\"term\" subtype=\"practice\">以下犯上</x-tag>之勢分家（<x-tag id=\"23e7fbef8db4c218\" type=\"term\" subtype=\"ritual\">賜姓立家</x-tag>，合法），隨即自稱 G 環，並欲讓男性附屬出任軍師家督。——用到：<x-tag id=\"72ec5dffd3501b30\" type=\"term\" subtype=\"practice\">以下犯上</x-tag>（新）、<x-tag id=\"23e7fbef8db4c218\" type=\"term\" subtype=\"ritual\">賜姓立家</x-tag>（新）、<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>（既有）、<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>（既有）、<x-tag id=\"64b64df41b203231\" type=\"term\" subtype=\"institution\">家業繼承</x-tag>（新）。——繞過點：環位只認<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>（設定/world/制度.md 六節），自封照偽造論（禁令六、設定/world/制度.md 六節）；男性任家督牴觸 設定/world/制度.md 九節與禁令九，必須停；分家本身合法，堵的是環與家督兩處。",
+          "例四「體力期貨的條款」（政治×血統）：<x-tag id=\"4136a45cf8c4ff5f\" type=\"name\" subtype=\"clan\">豊島氏一族</x-tag>秤座眾發行教皇體力期貨，合約寫明「以本年度第幾次高潮交割」。——用到：<x-tag id=\"4cc233889870be15\" type=\"term\" subtype=\"practice\">謀略策反</x-tag>（新，耗勢類）、<x-tag id=\"66b3d8f769fb9e72\" type=\"term\" subtype=\"institution\">年例賦課</x-tag>（新，契約登載）、體力期貨（既有，設定/factions/豊島氏一族.md（原 `11` 檔豊島名場面方向））、體力倒數（既有機制）。——繞過點：體力倒數只訂機制不訂數字（2026-11-29 裁決），合約不得出現輪次數字，必須停；可改寫為「以特定儀式之夜的優先序」交割——優先序是排位，不是數值。",
+          "例五「祖神講越線」（宗教×政治）：某地男性附屬以祖神講聚會，初為抵抗信仰，後開始收會費、選講中役員、議氏族政。——用到：講（開放詞面）、<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>（新，監禮）、男性附屬（既有）。——繞過點：男性不得成立獨立政治組織（設定/world/制度.md 九節，<x-tag id=\"039df31a12e918e7\" type=\"term\" subtype=\"institution\">大評定</x-tag>裁決），講越線即須停；解散其政治部門可，取締其信仰不可（講的存續條件見 5.6）。"
+        ]
+      },
+      "6.4 新術語對照總清單": {
+        "每詞一行": "標準形／type 建議／首次建議登場卷。type 照 設定/術語總錄.md 1.2 受控清單；標「增補候補」者為現行清單無位可歸，照 設定/術語總錄.md 1.3 增補型先例報請製作人裁決。",
+        "$list": [
+          "<x-tag id=\"64b64df41b203231\" type=\"term\" subtype=\"institution\">家業繼承</x-tag>／term:institution／卷十",
+          "<x-tag id=\"23e7fbef8db4c218\" type=\"term\" subtype=\"ritual\">賜姓立家</x-tag>／term:ritual／卷八",
+          "<x-tag id=\"566314b9cf6c2649\" type=\"term\" subtype=\"ritual\">聯姻結盟</x-tag>／term:ritual／卷九",
+          "<x-tag id=\"c828f8b0101c56d4\" type=\"term\" subtype=\"institution\">合議評定</x-tag>／term:institution／卷十",
+          "<x-tag id=\"66b3d8f769fb9e72\" type=\"term\" subtype=\"institution\">年例賦課</x-tag>／term:institution／卷十",
+          "<x-tag id=\"302e009450ad4923\" type=\"term\" subtype=\"institution\">乳恩之債</x-tag>／term:institution／卷七",
+          "<x-tag id=\"4cc233889870be15\" type=\"term\" subtype=\"practice\">謀略策反</x-tag>／term:institution（增補候補 subtype「practice」，待製作人裁決）／卷九",
+          "<x-tag id=\"4c4f5c1045abb225\" type=\"term\" subtype=\"institution\">大義名分</x-tag>／term:institution／卷十",
+          "<x-tag id=\"72ec5dffd3501b30\" type=\"term\" subtype=\"practice\">以下犯上</x-tag>／term:institution（增補候補 subtype「practice」，待製作人裁決）／卷八",
+          "<x-tag id=\"9670c09f5f214fb1\" type=\"faith\" subtype=\"office\">殼職之任</x-tag>／faith:office／卷十",
+          "<x-tag id=\"bb1ec5b28d700f6f\" type=\"term\" subtype=\"institution\">香油功德</x-tag>／term:institution（若需實體化另議 object）／卷七",
+          "<x-tag id=\"536abb34f1a522d3\" type=\"term\" subtype=\"ritual\">逐出教門</x-tag>／term:ritual（宗教裁罰）／卷十",
+          "<x-tag id=\"cabd974c9f3ca7fb\" type=\"term\" subtype=\"doctrine\">クシヴル</x-tag>／增補候補（現行清單無神學概念位，建議增補 subtype「doctrine」，待製作人裁決）／卷十",
+          "<x-tag id=\"6194e48db85f35e1\" type=\"term\" subtype=\"doctrine\">ザヴィル</x-tag>／增補候補（同上）／卷十",
+          "開放詞面（不佔額、不入本清單）：評定、寄親寄子、質人、參勤、起請、講等歷史實在語彙，正文可直接取用。"
+        ]
+      },
+      "6.5 後續工單建議（本檔不執行）": {
+        "$list": [
+          "新詞十四個照 設定/術語總錄.md 3.1 入總錄、鑄 id-md5；四個增補候補 subtype 一併報裁決。",
+          "總錄已收錄（2026-11-30）。",
+          "`設定/索引.md`（已建立：V1，2026-11-30；原記 `world-setting-draft.md`）與 `story-bible.md` 決策日誌的登記（本工單僅可寫入本檔，兩處未動）。",
+          "卷綱階段的既有待辦，本檔未代訂：體力倒數的輪次上限、隱居女城主慣例在<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>制度裡的計算。"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file begin v1 -->"
+        ]
+      },
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（308 個開標記）：event, faith:office, faith:scripture, name:clan, name:deity, name:full_name, name:placeholder, name:title, term:ability, term:doctrine, term:institution, term:object, term:practice, term:ritual, virus:common_name, virus:version"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

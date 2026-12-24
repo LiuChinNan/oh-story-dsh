@@ -1,0 +1,36 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, factions]"
+  },
+  "蟻后教": {
+    "$list": [
+      "現行版本：V4（更新：2026-12-08）",
+      "效力依據：world-setting/11-六族派閥表.md（第七勢力條）與 world-setting/09-世界設定書V5.md 十三之九教團條（教團不具名裁決）；本檔為<x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>勢力層現行規格。"
+    ],
+    "本文（現行規格）": {
+      "定位": {
+        "$list": [
+          "<x-tag id=\"f4e2658e772ea468\" type=\"term\" subtype=\"institution\">蟻后教</x-tag>為第七勢力不佔席，本願寺型裁定者，巫女刻板歸教團；教皇列席無票。"
+        ]
+      },
+      "教團不具名、不設 NPC": {
+        "$list": [
+          "教團不具名、不設 NPC：大祭司級人物併入教團背景勢力，一律不具名。「不具名、不設 NPC」指不為教團新設神官職 NPC；既有 NPC 以個人資格在教團任職可行（<x-tag id=\"d7906c869345d0ec\" type=\"name\" subtype=\"full_name\">倉科澄</x-tag> <x-tag id=\"4fae7eb5e9a52b3f\" type=\"virus\" subtype=\"version\">蟻后病毒V9</x-tag> 起任首席醫官、<x-tag id=\"38d3ca581ef06138\" type=\"name\" subtype=\"full_name\">桐生亞里沙</x-tag> <x-tag id=\"a586a8fac199eed5\" type=\"virus\" subtype=\"version\">蟻后病毒V8</x-tag> 起任宣傳祭司）。"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file begin v1 -->"
+        ]
+      },
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（6 個開標記）：name:full_name, term:institution, virus:version"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

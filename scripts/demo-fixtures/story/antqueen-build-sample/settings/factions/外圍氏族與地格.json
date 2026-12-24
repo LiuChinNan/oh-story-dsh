@@ -1,0 +1,62 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, factions]"
+  },
+  "外圍氏族與地格": {
+    "$list": [
+      "現行版本：V4（更新：2026-12-08）",
+      "效力依據：world-setting/11-六族派閥表.md（第一節地格命名法、第三節<x-tag id=\"12d4df6ecd40f073\" type=\"name\" subtype=\"clan\">浪速氏族</x-tag>與<x-tag id=\"d10c9a9e3891c58a\" type=\"name\" subtype=\"clan\">六道氏族群</x-tag>、第六節成立時間、第七節換名對照）；本檔為六族之外氏族與地格總則的現行規格。"
+    ],
+    "本文（現行規格）": {
+      "地格命名法": {
+        "$list": [
+          "命名鏈：地望生出姓，姓掛在人身上，氏族以成立人的姓命名。聽氏族名就知道成立人家的地望，地望即身分證。",
+          "全國氏族按地望分四級：二京（東京、京都）高於一府（大阪）高於六道（東海、東山、北陸、山陽、山陰、南海、西海各道）。",
+          "關東地望是友好軸：六族議席全部來自關東圈地名與關東聖山，是<x-tag id=\"476f9921cdeec489\" type=\"term\" subtype=\"institution\">大議會</x-tag>的本體。",
+          "京都地望是敵對軸：舊權威，以神社本山與舊禮法對抗東京新秩序。",
+          "一府是牆頭草：大阪地望氏族兩邊押注，供應關西財貨。",
+          "六道是附庸：地方小氏族群，族名取道名加國名，不入議席。"
+        ]
+      },
+      "浪速氏族（大阪一府，牆頭草）": {
+        "$list": [
+          "<x-tag id=\"12d4df6ecd40f073\" type=\"name\" subtype=\"clan\">浪速氏族</x-tag>（大阪一府，牆頭草）：供應關西財貨與物流，兩邊押注，議會開會時永遠在議場外談生意。"
+        ]
+      },
+      "六道氏族群（附庸）": {
+        "$list": [
+          "<x-tag id=\"d10c9a9e3891c58a\" type=\"name\" subtype=\"clan\">六道氏族群</x-tag>（附庸）：東海、東山、北陸、山陽、山陰、南海、西海各道的小氏族，族名取道名加國名，向六族納乳納糧，不入議席。"
+        ]
+      },
+      "三源流氏族沿革": {
+        "$list": [
+          "成立時間不在同一年：白山、江戸、赤城為三源流，卷七分立；筑波、隅田、豊島在卷八至卷十之間陸續成立，具體年份排卷綱時定。",
+          "三族合稱改名與換名對照載本檔末節「換名對照表（歷史對照）」；三源流分立的前史已移併本節（分家導火線四行，原 world-setting/09-世界設定書V5.md 十三之九）；失勢的 G 階<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>與分家的女<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團成員</x-tag>等備位條目見 設定/world/制度.md 十五節。",
+          "分家導火線（移併自 V3，該檔將刪）：前七年即加入自衛聯盟的女性<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>，前六年參與男性醫療救援，前五年被發現具優秀<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>適性。",
+          "前四年，她的晉升資格、武門同門身分、醫療責任與地方資源歸屬引發爭議：白山氏重醫療責任、江戸氏重晉升資格、赤城氏重同門忠誠（V3 原文稱白銀重醫療、緋紅重晉升、黑曜重同門）。",
+          "三位領袖對正當組織秩序的理解產生無法妥協的分歧，<x-tag id=\"31077a01acd831dc\" type=\"name\" subtype=\"clan\">三源流氏族</x-tag>正式分立（V3 稱三大氏族正式分立）。",
+          "她的個人願望、最終歸屬與長期命運未定（移併自 V3，該檔將刪）。"
+        ]
+      },
+      "換名對照表（歷史對照）": {
+        "$list": [
+          "換名對照：白銀氏族改<x-tag id=\"c09a97dbf0845ba6\" type=\"name\" subtype=\"clan\">白山氏一族</x-tag>、緋紅氏族改<x-tag id=\"6bebb5e7d27bc52a\" type=\"name\" subtype=\"clan\">江戸氏一族</x-tag>、黑曜氏族改<x-tag id=\"377b7329712364f7\" type=\"name\" subtype=\"clan\">赤城氏一族</x-tag>。舊名不刪，讀到舊名一律照本表對照。三族合稱從三大氏族改為<x-tag id=\"31077a01acd831dc\" type=\"name\" subtype=\"clan\">三源流氏族</x-tag>（<x-tag id=\"c09a97dbf0845ba6\" type=\"name\" subtype=\"clan\">白山氏</x-tag>、<x-tag id=\"6bebb5e7d27bc52a\" type=\"name\" subtype=\"clan\">江戸氏</x-tag>、<x-tag id=\"377b7329712364f7\" type=\"name\" subtype=\"clan\">赤城氏</x-tag>）；2026-11-30 裁決異寫「三源流氏」統一為「<x-tag id=\"31077a01acd831dc\" type=\"name\" subtype=\"clan\">三源流氏族</x-tag>」（12-術語總錄.md <x-tag id=\"31077a01acd831dc\" type=\"name\" subtype=\"clan\">三源流氏族</x-tag>塊）。",
+          "V5 主檔的角色段與卷綱段已同步換名；素材檔（00 至 03）為歷史記錄，照對照表讀；分析檔（04、05）已於 2026-11-29 刪除，差異對照見本檔第七節。"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file begin v1 -->"
+        ]
+      },
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（19 個開標記）：name:clan, name:title, term:institution, term:object, virus:version（未使用）"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

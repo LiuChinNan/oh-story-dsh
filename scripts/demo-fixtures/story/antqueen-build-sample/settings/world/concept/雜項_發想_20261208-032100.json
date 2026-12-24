@@ -1,0 +1,45 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, concept]"
+  },
+  "雜項發想（20261208-032100）": {
+    "META": {
+      "$list": [
+        "MD5：無",
+        "分類詞：無",
+        "Type：無",
+        "Subtype：無",
+        "Version：V2（更新：2026-12-09）",
+        "Status：見 frontmatter `status`",
+        "階段：無"
+      ]
+    },
+    "發想原文": {
+      "S1 禁令六": {
+        "$list": [
+          "禁令六：乳汁標記具生化唯一性，無法偽造；偽造者由氏族議會處以<x-tag id=\"967353cc46e8321e\" type=\"term\" subtype=\"ritual\">去標記</x-tag>之刑。",
+          "已析出：world/concept/母權社會_0000_去標記.md"
+        ]
+      },
+      "S2 禁令九": {
+        "$list": [
+          "禁令九：男性不能行<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>，因此不能建立女性<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>體系；此規則不可被主角的神聖身分打破。",
+          "已析出：world/concept/母權社會_0000_男性政治禁令.md"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file begin v1 -->"
+        ]
+      },
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（3 個開標記）：term:institution, term:ritual"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

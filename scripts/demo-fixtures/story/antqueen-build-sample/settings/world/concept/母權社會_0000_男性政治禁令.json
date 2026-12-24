@@ -1,0 +1,71 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, concept]"
+  },
+  "男性政治禁令": {
+    "META": {
+      "$list": [
+        "MD5：<x-tag id=\"8c08738521811376\" type=\"term\" subtype=\"institution\">男性政治禁令</x-tag>",
+        "分類詞：<x-tag id=\"0a401a652979faab\" type=\"term\" subtype=\"institution\">母權社會</x-tag>",
+        "Type：term",
+        "Subtype：institution",
+        "中文圖書分類法：無",
+        "Version：V2（更新：2026-12-09）",
+        "Status：見 frontmatter `status` 欄",
+        "階段：無"
+      ]
+    },
+    "發想原文": {
+      "$list": [
+        "v1 前四年，部分地方氏族開始限制男性獨立政治團體的權限。（出處：雜項_發想_20261130-033732.md 九節，行 50）",
+        "v1 前三年至前二年，男性企業、地方自治、醫療保障與氏族管轄權產生多重衝突。（出處：雜項_發想_20261130-033732.md 九節，行 51）",
+        "v1 前一年的<x-tag id=\"039df31a12e918e7\" type=\"term\" subtype=\"institution\">大評定</x-tag>，將規則統一為全國制度：普通男性不得成立獨立政治組織。（出處：雜項_發想_20261130-033732.md 九節，行 52）",
+        "v1 男性仍可經營企業與私人社團，但無法藉此取得獨立<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>政治主權。（出處：雜項_發想_20261130-033732.md 九節，行 53）",
+        "v1 男性不是氏族的物品，但通常缺乏獨立於女性氏族的政治與生物效忠力量。（出處：雜項_發想_20261130-033732.md 九節，行 54）",
+        "v1 <x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>是女性專屬：<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>的對象限女性，蟻男不能加入<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>。男性以附屬身分依附氏族——僕役、員工、被認領的伴侶——不計<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>規模、不入授乳序、不入<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>結算。（出處：雜項_發想_20261130-033732.md 九節，行 55）",
+        "v1 接受附屬的理由各不相同：有人為了生存，有人為了家庭，有人為了工作住房醫療，有人出於感情，也有人始終反對。這一點必須寫出來，不能把男性寫成單一群體。（出處：雜項_發想_20261130-033732.md 九節，行 56）",
+        "v2 禁令九：男性不能行<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>，因此不能建立女性<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>體系；此規則不可被主角的神聖身分打破。（出處：雜項_發想_20261208-032100.md#S2）"
+      ]
+    },
+    "生效": {
+      "$list": [
+        "生效時間：未定",
+        "生效條件：無",
+        "取代：無"
+      ]
+    },
+    "失效": {
+      "$list": [
+        "失效時間：無",
+        "失效條件：無",
+        "被取代：無"
+      ]
+    },
+    "效果 Reviewed（AI Read-Only）": {
+      "$list": [
+        "無"
+      ]
+    },
+    "效果 Suggested（AI Read-Write）": {
+      "$list": [
+        "E1 前四年至前一年：地方氏族逐步限制男性獨立政治團體，經歷企業、自治、醫療與管轄權衝突後，由<x-tag id=\"039df31a12e918e7\" type=\"term\" subtype=\"institution\">大評定</x-tag>統一為全國制度，普通男性不得成立獨立政治組織。[KNOWN]",
+        "E2 男性仍可經營企業與私人社團，但無法藉此取得獨立<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>政治主權。[KNOWN]",
+        "E3 <x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>為女性專屬，<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>對象限女性；男性附屬不計家臣團規模、不入授乳序、不入<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>結算。[KNOWN]",
+        "E4 接受附屬的理由各不相同，寫作不得把男性寫成單一群體。[KNOWN]"
+      ],
+      "$text": [
+        "<!-- x-tag-line:file begin v1 -->"
+      ],
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（16 個開標記）：term:institution, term:object, term:ritual"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

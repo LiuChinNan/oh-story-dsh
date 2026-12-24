@@ -1,0 +1,39 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, characters]"
+  },
+  "賀茂汀": {
+    "$list": [
+      "現行版本：V4（更新：2026-12-08）",
+      "效力依據：world-setting/09-世界設定書V5.md（現行主檔）十三節 13.8 與十三之二節；world-setting/11-六族派閥表.md 第三節、第六節。02-核心角色設定.md 無此角色專條。"
+    ],
+    "本文（現行規格）": {
+      "$list": [
+        "卡規：學制為高中一年、大學四年、職場就業，角色年齡與出場段落依此調整（制度細節見 蟻后的前夜/設定/world/制度.md）；每位核心角色都要通過三項檢查：視覺辨識力、人格反差、關係獨占性；全員成年。",
+        "姓名：賀茂汀（擬名，未定案）；現行稱謂<x-tag id=\"b80085d62298ab91\" type=\"name\" subtype=\"full_name\">賀茂繼承女</x-tag>。",
+        "視覺：未定（現行設定檔無此角色視覺描述，待角色卡階段補）。",
+        "身分：<x-tag id=\"7768dc248ce766c0\" type=\"name\" subtype=\"clan\">賀茂氏</x-tag><x-tag id=\"b8c259fb908afe19\" type=\"name\" subtype=\"title\">繼承女</x-tag>，敵對軸核心角色。<x-tag id=\"7768dc248ce766c0\" type=\"name\" subtype=\"clan\">賀茂氏</x-tag>為京都地望氏族，<x-tag id=\"7768dc248ce766c0\" type=\"name\" subtype=\"clan\">賀茂</x-tag>本就是京都陰陽道實家，氏族以其家名；以神社本山與舊禮法為權威，與議會爭<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>神意的解釋權，不列六族席，以本山身分列席<x-tag id=\"039df31a12e918e7\" type=\"term\" subtype=\"institution\">大評定</x-tag>對抗席。",
+        "性格與追求（家族）：追求：保住家族。不是保住自己。",
+        "手段：聯姻、談判、<x-tag id=\"7da857e033ba652d\" type=\"term\" subtype=\"institution\">借權之制</x-tag>、精算。",
+        "代價：她必須嫁給不愛的人，而且她會真的嫁。",
+        "與主角的關係現況：她要的是他的象徵價值。她可以喜歡他，仍然拒絕他。",
+        "她自己的名場面：她在婚約書上簽名，手很穩，一滴墨都沒歪。",
+        "名單狀態：空位（名單上留著、人不來）；她嫁給了不愛的人，而且真的嫁了，她的椅子從敵對陣營的方向望著這張名單。",
+        "氏族：<x-tag id=\"7768dc248ce766c0\" type=\"name\" subtype=\"clan\">賀茂氏一族</x-tag>（京都地望，敵對軸）；氏族制度見 蟻后的前夜/設定/world/制度.md。"
+      ],
+      "$text": [
+        "<!-- x-tag-line:file begin v1 -->"
+      ],
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（9 個開標記）：name:clan, name:deity, name:full_name, name:title, term:institution, virus:version（未使用）"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

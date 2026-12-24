@@ -1,0 +1,58 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, factions]"
+  },
+  "赤城氏一族": {
+    "$list": [
+      "現行版本：V4（更新：2026-12-08）",
+      "效力依據：world-setting/11-六族派閥表.md（六族派閥與成立人命名）；本檔為赤城氏一族勢力層現行規格。"
+    ],
+    "本文（現行規格）": {
+      "議席與地格": {
+        "$list": [
+          "<x-tag id=\"377b7329712364f7\" type=\"name\" subtype=\"clan\">赤城氏一族</x-tag>為六族議席之一（友好軸，<x-tag id=\"476f9921cdeec489\" type=\"term\" subtype=\"institution\">大議會</x-tag>本體）；地格：聖山・上毛赤城。"
+        ]
+      },
+      "賜姓立家源流與成立人": {
+        "$list": [
+          "<x-tag id=\"185688563ffb4995\" type=\"term\" subtype=\"institution\">成立人命名制</x-tag>：氏族以成立人（初代<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>）的姓命名，姓是先有的、氏族跟著姓走；成員保有自己的姓，不因入族改姓。氏族成立前的卷一至卷六，直接用她們的本來姓氏。",
+          "命名鏈：地望生出姓，姓掛在人身上，氏族以成立人的姓命名。聽氏族名就知道成立人家的地望，地望即身分證。",
+          "<x-tag id=\"377b7329712364f7\" type=\"name\" subtype=\"clan\">赤城氏</x-tag>成立人：<x-tag id=\"e8dceb9473d74eb9\" type=\"name\" subtype=\"full_name\">赤城玲奈</x-tag>。",
+          "善意起點：武道社與自衛聯盟，<x-tag id=\"e8dceb9473d74eb9\" type=\"name\" subtype=\"full_name\">赤城玲奈</x-tag>（娘家成田）歸此。",
+          "成立時間：與<x-tag id=\"c09a97dbf0845ba6\" type=\"name\" subtype=\"clan\">白山氏</x-tag>、<x-tag id=\"6bebb5e7d27bc52a\" type=\"name\" subtype=\"clan\">江戸氏</x-tag>同為<x-tag id=\"31077a01acd831dc\" type=\"name\" subtype=\"clan\">三源流氏族</x-tag>，卷七分立。"
+        ]
+      },
+      "家族風格與拿手領域": {
+        "$list": [
+          "領域：軍警武門。",
+          "上毛三山之首。上州民諺「赤城之山若三日不吹風，便是女子的天下」，女天下三個字是這族的天賦註腳。",
+          "圖鑑：婦警、自衛官、格鬥系、ヤンキー與レディース總長；主軸是汗、肌肉線條、制服用臂章與腰帶殘留、嘴硬身體軟。"
+        ]
+      },
+      "家臣團": {
+        "$list": [
+          "<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>：道場眾（武館）、消防眾、警備眾。",
+          "<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>、<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>、<x-tag id=\"f06b5e776d9155fd\" type=\"term\" subtype=\"institution\">歲印評定</x-tag>、<x-tag id=\"7da857e033ba652d\" type=\"term\" subtype=\"institution\">借權之制</x-tag>的機制本體見 蟻后的前夜/設定/world/制度.md。"
+        ]
+      },
+      "名場面方向": {
+        "$list": [
+          "她第一次打斷別人的骨頭，然後在廁所吐了。"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file begin v1 -->"
+        ]
+      },
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（15 個開標記）：name:clan, name:full_name, name:title, term:institution, term:object, term:ritual（未使用）, virus:version（未使用）"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

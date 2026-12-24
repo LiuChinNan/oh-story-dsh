@@ -1,0 +1,63 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, concept]"
+  },
+  "成年禮": {
+    "META": {
+      "$list": [
+        "MD5：<x-tag id=\"707f398ec9d68a78\" type=\"term\" subtype=\"ritual\">成年禮</x-tag>",
+        "分類詞：<x-tag id=\"0a401a652979faab\" type=\"term\" subtype=\"institution\">母權社會</x-tag>",
+        "Type：term",
+        "Subtype：ritual",
+        "中文圖書分類法：無",
+        "Version：V1（更新：2026-12-09）",
+        "Status：見 frontmatter `status` 欄",
+        "階段：無"
+      ]
+    },
+    "發想原文": {
+      "$list": [
+        "v1 全世界主軀幹都不遮蔽之後，身上唯一能長期配戴的東西只剩飾品。項鍊手環在裸體上太容易掉落與被搶，耳環太小看不見。乳環掛在正面，視線自然會到那裡。<x-tag id=\"6d327d5579506c0a\" type=\"event\">金屬透明化</x-tag>使貼身金屬無遮蔽效果：鐵全透、銀八透、金五透、白金三透、隕鐵不透——金屬因此可以配戴而不違規，<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>材質判讀不受影響，胸前環得以存在（<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>的性癖）。（出處：雜項_發想_20261130-033732.md 行 100）",
+        "v1 戴 E：有人要我。（出處：雜項_發想_20261130-033732.md 行 145）"
+      ]
+    },
+    "生效": {
+      "$list": [
+        "生效時間：未定",
+        "生效條件：無",
+        "取代：無"
+      ]
+    },
+    "失效": {
+      "$list": [
+        "失效時間：無",
+        "失效條件：無",
+        "被取代：無"
+      ]
+    },
+    "效果 Reviewed（AI Read-Only）": {
+      "$list": [
+        "無"
+      ]
+    },
+    "效果 Suggested（AI Read-Write）": {
+      "$list": [
+        "E1 十八歲由醫療機構代穿 <x-tag id=\"f503dc8e3fb593a1\" type=\"term\" subtype=\"object\">C 素環</x-tag>。[KNOWN]",
+        "E2 <x-tag id=\"32976a99723fc2ea\" type=\"event\">泌乳</x-tag>能力檢測自二〇三四年（授乳之季）起納入<x-tag id=\"707f398ec9d68a78\" type=\"term\" subtype=\"ritual\">成年禮</x-tag>，此前不檢測。[KNOWN]"
+      ],
+      "$text": [
+        "<!-- x-tag-line:file begin v1 -->"
+      ],
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（8 個開標記）：event, name:deity, term:institution, term:object, term:ritual"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}

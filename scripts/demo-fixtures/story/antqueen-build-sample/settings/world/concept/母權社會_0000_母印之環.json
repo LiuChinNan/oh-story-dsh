@@ -1,0 +1,137 @@
+{
+  "$meta": {
+    "status": "draft",
+    "tags": "[source, concept]"
+  },
+  "母印之環": {
+    "META": {
+      "$list": [
+        "MD5：<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>",
+        "分類詞：<x-tag id=\"0a401a652979faab\" type=\"term\" subtype=\"institution\">母權社會</x-tag>",
+        "Type：term",
+        "Subtype：object",
+        "中文圖書分類法：無",
+        "Version：V1（更新：2026-12-09）",
+        "Status：見 frontmatter `status` 欄",
+        "階段：無"
+      ]
+    },
+    "發想原文": {
+      "$list": [
+        "v1 <x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>不是紋身，是可穿戴的飾品。主軀幹的衣服沒了之後，身分只剩胸前可以掛。完整器型與材質見本檔乳環與<x-tag id=\"6701d1ec23a76fb3\" type=\"term\" subtype=\"object\">乳夾之器</x-tag>節，這裡給制度面。（出處：雜項_發想_20261130-033732.md 第五節，行 16）",
+        "v1 病毒改造乳頭乳暈，組織能與金屬共生；改造後多一個<x-tag id=\"09993ea3bc4aa6ff\" type=\"event\">副泌孔</x-tag>，穿孔走旁邊組織不影響<x-tag id=\"32976a99723fc2ea\" type=\"event\">泌乳</x-tag>。穿環安全、普遍、被視為衛生。（出處：雜項_發想_20261130-033732.md 第五節，行 18）",
+        "v1 五級由低到高：<x-tag id=\"f503dc8e3fb593a1\" type=\"term\" subtype=\"object\">C 素環</x-tag>、<x-tag id=\"2ea044088da2203d\" type=\"term\" subtype=\"object\">D 銀環</x-tag>、<x-tag id=\"61117b0a13348265\" type=\"term\" subtype=\"object\">E 金環</x-tag>、<x-tag id=\"51f1c65e692e07ac\" type=\"term\" subtype=\"object\">F 白金垂飾</x-tag>、<x-tag id=\"e45de97a96a76acd\" type=\"term\" subtype=\"object\">G 母主環</x-tag>。判讀看材質、件數、紋樣。（出處：雜項_發想_20261130-033732.md 第五節，行 19）",
+        "v1 C 是<x-tag id=\"707f398ec9d68a78\" type=\"term\" subtype=\"ritual\">成年禮</x-tag>，人人都有；D 是自己買的，代表不屬於任何人；E 以上要別人給；F 的垂墜對應麾下人數；G 一族一人，多用隕鐵。（出處：雜項_發想_20261130-033732.md 第五節，行 20）",
+        "v1 乳環是永久的地位，<x-tag id=\"6701d1ec23a76fb3\" type=\"term\" subtype=\"object\">乳夾之器</x-tag>是臨時的權力。貝夾日常，木夾儀式，金屬夾懲罰。（出處：雜項_發想_20261130-033732.md 第五節，行 21）",
+        "v1 高階環可鎖乳、可導流餵食。鎖乳不得超過一日，這是全世界的默契。（出處：雜項_發想_20261130-033732.md 第五節，行 22）"
+      ]
+    },
+    "生效": {
+      "$list": [
+        "生效時間：未定",
+        "生效條件：無",
+        "取代：無"
+      ]
+    },
+    "失效": {
+      "$list": [
+        "失效時間：未定",
+        "失效條件：無",
+        "被取代：無"
+      ]
+    },
+    "效果 Reviewed（AI Read-Only）": {
+      "$list": [
+        "無"
+      ]
+    },
+    "效果 Suggested（AI Read-Write）": {
+      "$list": [
+        "E1 <x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>同時承載永久地位與臨時權力兩種標記：乳環為永久地位，<x-tag id=\"6701d1ec23a76fb3\" type=\"term\" subtype=\"object\">乳夾之器</x-tag>為臨時權力。[INFERRED]",
+        "E2 五級由低到高為 <x-tag id=\"f503dc8e3fb593a1\" type=\"term\" subtype=\"object\">C 素環</x-tag>、<x-tag id=\"2ea044088da2203d\" type=\"term\" subtype=\"object\">D 銀環</x-tag>、<x-tag id=\"61117b0a13348265\" type=\"term\" subtype=\"object\">E 金環</x-tag>、<x-tag id=\"51f1c65e692e07ac\" type=\"term\" subtype=\"object\">F 白金垂飾</x-tag>、<x-tag id=\"e45de97a96a76acd\" type=\"term\" subtype=\"object\">G 母主環</x-tag>；判讀看材質、件數、紋樣。[KNOWN]",
+        "E3 <x-tag id=\"f503dc8e3fb593a1\" type=\"term\" subtype=\"object\">C 素環</x-tag>為人人皆有的成年禮；<x-tag id=\"2ea044088da2203d\" type=\"term\" subtype=\"object\">D 銀環</x-tag>代表不屬於任何人；E 級以上須他人授予；F 級垂墜對應麾下人數；G 級一族一人，多用隕鐵。[KNOWN]",
+        "E4 高階乳環可鎖乳、可導流餵食；鎖乳不得超過一日，是全世界的默契。[KNOWN]",
+        "v1 （出處：雜項_發想_20261130-033732.md 乳環與乳夾之器節，行 85-179；以下逐字）\n### 乳環與乳夾之器（器型與配戴細節）",
+        "病毒改造乳頭與乳暈，組織能與金屬長期共生，不排斥、不感染、不影響<x-tag id=\"32976a99723fc2ea\" type=\"event\">泌乳</x-tag>。所以穿環在這個世界是安全的、普遍的、甚至是衛生的。",
+        "全世界主軀幹都不遮蔽之後，身上唯一能長期配戴的東西只剩飾品。項鍊手環在裸體上太容易掉落與被搶，耳環太小看不見。乳環掛在正面，視線自然會到那裡。<x-tag id=\"6d327d5579506c0a\" type=\"event\">金屬透明化</x-tag>使貼身金屬無遮蔽效果：鐵全透、銀八透、金五透、白金三透、隕鐵不透——金屬因此可以配戴而不違規，<x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>材質判讀不受影響，胸前環得以存在（<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>的性癖）。",
+        "改造後的乳頭多了一個<x-tag id=\"09993ea3bc4aa6ff\" type=\"event\">副泌孔</x-tag>，穿孔走的是旁邊的組織，不堵<x-tag id=\"32976a99723fc2ea\" type=\"event\">泌乳</x-tag>。這是全世界都能穿環的生理前提。",
+        "所以乳環的地位，等同於舊世界的耳環乘以身份證。便宜的一只幾百日圓，貴的可以傳家。",
+        "<x-tag id=\"f503dc8e3fb593a1\" type=\"term\" subtype=\"object\">C 素環</x-tag>。醫用鋼或樹脂，單只，素面。<x-tag id=\"707f398ec9d68a78\" type=\"term\" subtype=\"ritual\">成年禮</x-tag>時由醫療機構代穿，人人都有。地位等同耳洞，沒人會多看一眼。",
+        "<x-tag id=\"2ea044088da2203d\" type=\"term\" subtype=\"object\">D 銀環</x-tag>。鈦或銀，一對，可有一道細刻。自己買的，代表自立，代表不屬於任何人。很多女性刻意停在這一級，不想被誰認領。",
+        "<x-tag id=\"61117b0a13348265\" type=\"term\" subtype=\"object\">E 金環</x-tag>。金，一對，帶家族紋或公司徽。由家族、雇主或伴侶授予，代表有歸屬。",
+        "<x-tag id=\"51f1c65e692e07ac\" type=\"term\" subtype=\"object\">F 白金垂飾</x-tag>。鉑或白金，一對，加垂墜。垂墜的長度與數量對應麾下人數，走路會響。代表被託付。",
+        "<x-tag id=\"e45de97a96a76acd\" type=\"term\" subtype=\"object\">G 母主環</x-tag>。材質極貴，隕鐵、黑玉或活體金屬。結構複雜，多環、橫桿或吊墜，會隨<x-tag id=\"ed87cb97807c3748\" type=\"event\">體溫</x-tag>變色。一族只能有一人戴。隕鐵取自當年那顆<x-tag id=\"09ca4fd2c2dc4b33\" type=\"event\">火流星</x-tag>，象徵直接承接<x-tag id=\"7e6ab5af79cf320f\" type=\"name\" subtype=\"deity\">蟻后</x-tag>。",
+        "環體：穿孔的環，日常配戴，可自行更換但需要工具。",
+        "導流槽：中空設計，高階環能把乳汁引到指定位置。C 與 D 沒有這個功能。",
+        "鎖扣：E 以上有，需要對應的鑰匙或體液才能解開。這是「誰能取下你的環」的權力設計。",
+        "銘刻：內側刻授予者的名字或氏族紋。翻開來看就知道這只環是誰給的。",
+        "鈴與鏈：F 與 G 加掛，聲音就是宣告。走在走廊上，所有人先聽到鈴，才看到人。",
+        "貝夾：最溫和，日常裝飾，未婚女性也用。夾在乳暈上，走路時輕輕晃。",
+        "木夾：儀式用。<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>、結盟、認領時夾上，儀式結束取下。象徵暫時的歸屬。",
+        "金屬夾：可調力道，用於懲罰與性事。夾多久、夾多緊、誰來取，全是權力語言。",
+        "夾的位置也有講究：只夾乳頭是親密，夾整個乳暈是宣告，左右不同是挑釁。",
+        "鎖乳栓：插入<x-tag id=\"09993ea3bc4aa6ff\" type=\"event\">副泌孔</x-tag>，暫時封住乳汁。<x-tag id=\"984a3cbda60e463d\" type=\"name\" subtype=\"title\">氏族主母</x-tag>可以鎖<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>，伴侶可以鎖對方，主人可以鎖寵物。鎖上之後會脹、會痛、會不自覺地溢出一點。",
+        "解鎖條件由授予者設定：可能是對方的乳環、可能是體液、可能是一句話。這給了很多場景。",
+        "導流管：高階環可接細管，把乳汁導到杯子、導到人口中、導到別人身上。餵食儀式就是這樣來的。",
+        "規矩：鎖乳不得超過一日，這是全世界的默契，也是唯一會被所有人阻止的事。",
+        "沒戴：未成年，或拒絕制度的人。後者會被側目，但不違法。2034 年<x-tag id=\"707f398ec9d68a78\" type=\"term\" subtype=\"ritual\">成年禮</x-tag>（C 環）發放前已成年者不適用此判讀。",
+        "戴 C：剛成年。",
+        "戴 D：我自己的。這是最受尊重的一級，因為它代表不需要任何人。",
+        "戴 E：有人要我。",
+        "戴 F：有人託付我。",
+        "戴 G：整個氏族承認我。",
+        "交換乳環等於求婚或結盟。被取下等於降級或放逐。偽造等於<x-tag id=\"967353cc46e8321e\" type=\"term\" subtype=\"ritual\">去標記</x-tag>之刑，會被當眾拆環，傷口留一輩子。",
+        "最尷尬的狀態是「環的等級高於實際地位」。戴著 F 卻沒有<x-tag id=\"9dab35a1a2ef8f56\" type=\"term\" subtype=\"institution\">家臣團</x-tag>，所有人都看得出來。",
+        "<x-tag id=\"707f398ec9d68a78\" type=\"term\" subtype=\"ritual\">成年禮</x-tag>：十八歲，醫療機構代穿 C 環；<x-tag id=\"32976a99723fc2ea\" type=\"event\">泌乳</x-tag>能力檢測自二〇三四年（授乳之季）起納入成年禮，此前不檢測。",
+        "自立：自己買 D 環換上，沒有儀式，通常是某天早上一個人的決定。",
+        "授環：E 以上由授予者親手換上，旁人在場。換環的過程比環本身更重要。",
+        "年末換環：一年一次，可以升、可以降、可以拒絕。拒絕升階是很大的表態。",
+        "<x-tag id=\"967353cc46e8321e\" type=\"term\" subtype=\"ritual\">去標記</x-tag>：當眾拆環。這是唯一的刑罰，也是最重的。",
+        "他不能授予。男性沒有<x-tag id=\"32976a99723fc2ea\" type=\"event\">泌乳</x-tag>，沒有<x-tag id=\"9cc26cb90e3b7530\" type=\"term\" subtype=\"ritual\">授印之儀</x-tag>能力，所以他給不出環。",
+        "但他可以持有。有人會把自己的環交給他保管。那不是氏族效忠，是自願的從屬，制度管不到。",
+        "這是他唯一能「擁有」的東西，也是他跟這套制度唯一的接口。他能收藏，不能冊封。",
+        "傳說：<x-tag id=\"9938ddbece0f25f0\" type=\"virus\" subtype=\"common_name\">元年</x-tag>的教典記載他收藏了許多只環，卻沒有寫下任何一個名字。",
+        "一条實咲：E 環，家裡給的。她一直想換回素環，但不敢。",
+        "九条冴子：明明夠格戴 G，卻故意戴 C。她要所有人知道，她的地位不是誰給的。",
+        "白鳥玲奈：D 環，自己買的。她是第一個把環交給主角的人，交的時候什麼都沒說。",
+        "班導：E 環，丈夫給的。丈夫死後她自己換成 D，換的那天在辦公室哭了一晚。",
+        "神崎堇：D 環，但左邊掛了一個研究用的小吊牌，看起來像 F，其實不是。",
+        "<x-tag id=\"38d3ca581ef06138\" type=\"name\" subtype=\"full_name\">桐生亞里沙</x-tag>：F 環，靠關係拿的。垂墜比實際麾下多，這是公開的秘密。",
+        "全裸世界裡唯一的恆常裝飾，視線天然集中，每一場戲都自帶焦點。",
+        "換環、鎖乳、解鎖、夾持、導流餵食，每一個動作都是現成的性場景，不需要另外發明。",
+        "階級一眼可讀，羞辱與反差立刻成立：尺寸大但環低、環高但沒人、戴著別人的環卻想換。",
+        "拆環的痛與血，是全書少數能寫「傷害」而不只是「快感」的地方。",
+        "全員成年，穿環與夾持只寫成年人。",
+        "鎖乳一日上限是硬規則，不可為了刺激而打破。",
+        "拆環寫痛，不寫成獎勵。"
+      ],
+      "$text": [
+        "  <x-tag id=\"841475ffe3cd36db\" type=\"term\" subtype=\"object\">母印之環</x-tag>不是紋身，是可穿戴的飾品。全裸的世界裡，衣服沒有了，身分只剩一個地方可以掛，就是胸前。這一套設計的目的：讓市場要的大奶與制度要的階級同時成立，而且每一件都能寫進床戲。",
+        "  #### 一、為什麼是乳環",
+        "  #### 二、母印之環五級",
+        "  以英文字母排序，C 最低，G 最高。判讀看三件事：材質、件數、紋樣。",
+        "  #### 三、乳環的結構",
+        "  #### 四、乳夾之器",
+        "  乳環是永久的地位，<x-tag id=\"6701d1ec23a76fb3\" type=\"term\" subtype=\"object\">乳夾之器</x-tag>是臨時的權力。兩者分工明確。",
+        "  #### 五、鎖乳與導流",
+        "  這是整套制度最實用也最危險的兩個功能。",
+        "  #### 六、社會語意",
+        "  #### 七、時間與儀式",
+        "  #### 八、主角的位置",
+        "  #### 九、角色配戴",
+        "  #### 十、市場賣點",
+        "  #### 十一、邊界",
+        "<!-- x-tag-line:file begin v1 -->"
+      ],
+      "x-tag tags line（本檔產生節，禁手改）": {
+        "$list": [
+          "產生：`python3 wiki-root/bin/x-tag-line.py`（merge-only，未使用標記、--prune 顯式清除）",
+          "本檔現用組合（53 個開標記）：event, term:institution, term:object, term:ritual, name:deity, name:full_name, name:title, virus:common_name"
+        ],
+        "$text": [
+          "<!-- x-tag-line:file end -->"
+        ]
+      }
+    }
+  }
+}
