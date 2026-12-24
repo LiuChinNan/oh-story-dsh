@@ -42,4 +42,4 @@ Enum 只在驗證器或寫作流程會分支時封閉；作者可擴充的詞彙
 - `pnpm audit:naming` 的每組都在 `docs/reference/schema-name-collisions.md` 有裁定。
 - 每批改名：相關 schema 測試、`pnpm assets:check:shared` 與 `ael check --strict --depth` 綠燈。
 
-來源：`pnpm audit:naming`（2026-12-22）；`.agents/notes/proposed/architecture/2026-12-13-setting-field-naming.md`；`.agents/notes/proposed/architecture/2026-12-22-remaining-schema-name-collisions.md`；`packages/knowledge/oh-story/shared/references/data/` 的 character、social、intimacy、knowledge、narrative schema。
+來源：`pnpm audit:naming`（2026-12-22）；`.agents/notes/implemented/architecture/2026-12-13-setting-field-naming.md`；`.agents/notes/implemented/architecture/2026-12-22-remaining-schema-name-collisions.md`；`packages/knowledge/oh-story/shared/references/data/` 的 character、social、intimacy、knowledge、narrative schema。
