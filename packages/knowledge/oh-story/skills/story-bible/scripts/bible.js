@@ -14,6 +14,11 @@
  * It never edits the setting entries and never merges them. Merging is the
  * author's decision (and a later proposal), because it can lose content.
  *
+ * `structure --apply` is the one command that does rewrite a canonical settings
+ * document, so a write that changes its bytes needs an accepted proposal for that
+ * logical target; the gate and its match rule are in bible-sections.js, and a
+ * refusal writes nothing at all.
+ *
  * CLI:
  *   node bible.js list  --book <dir> [--json]
  *   node bible.js check --book <dir> [--json]

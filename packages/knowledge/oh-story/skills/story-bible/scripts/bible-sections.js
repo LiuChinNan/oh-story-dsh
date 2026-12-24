@@ -574,7 +574,105 @@ function structureDocument(document) {
 }
 
 
-/** Structure migrated JSON documents for the named targets. */
+/* ---------------------------------------------------------------------------
+ * The proposal gate for writing settings.
+ *
+ * `structure --apply` rewrites a canonical settings file (the JSON the rest of
+ * the toolchain reads). Like the volume plan (volume-plan-gate.js) and the
+ * storyboard projection (project_layers.js), a write that changes its bytes is a
+ * decision about the book, so it needs an accepted proposal item covering that
+ * logical target. The gate reuses story-proposal's own readers — the established
+ * sibling-skill pattern: proposal-ledger.js listProposalFiles/readProposalFile
+ * plus targets.js parseTarget/formatTarget. The require is lazy: a dry run never
+ * loads the ledger module.
+ *
+ * The match rule is the same one: the canonical target strings agree,
+ * `item_status` is 'accepted', and the op writes the target (create/replace/
+ * append; a delete op does not open the gate).
+ *
+ * Not gated: a target whose bytes already match what would be written, a target
+ * that is missing or unsupported, and every dry run.
+ * ------------------------------------------------------------------------- */
+
+const WRITING_OPS = ['create', 'replace', 'append'];
+
+/** The story-proposal scripts ship in the same bundle; reach them by sibling path. */
+function siblingScript(skill, name) {
+  const file = path.resolve(__dirname, '..', '..', skill, 'scripts', name);
+  if (!fs.existsSync(file)) {
+    throw new BibleError(`找不到 ${skill}/scripts/${name}：${file}（這些技能必須一起部署）`);
+  }
+  return require(file);
+}
+
+/**
+ * Canonical "kind:id" (or kind) for a target given as a string or a {kind,id}
+ * object, or null when malformed. The registry is the only normaliser: the same
+ * call turns sequence:001 into sequence:1, so an item and a CLI target agree.
+ */
+function canonicalTarget(registry, target) {
+  try {
+    const text = typeof target === 'string' ? target : registry.formatTarget(target);
+    return registry.formatTarget(registry.parseTarget(text));
+  } catch {
+    return null // an unparseable target can match nothing
+  }
+}
+
+/** Canonical target strings covered by accepted, writing proposal items. */
+function acceptedWriteTargets(book) {
+  const covered = new Set();
+  const ledger = siblingScript('story-proposal', 'proposal-ledger.js');
+  const registry = siblingScript('story-proposal', 'targets.js');
+  for (const file of ledger.listProposalFiles(book, 'accepted')) {
+    let record;
+    try {
+      record = ledger.readProposalFile(file);
+    } catch {
+      continue // a record the ledger's own reader rejects is not a decision
+    }
+    for (const item of record.items) {
+      if (item === null || typeof item !== 'object') continue;
+      if (item.item_status !== 'accepted' || !WRITING_OPS.includes(item.op)) continue;
+      const canonical = canonicalTarget(registry, item.target);
+      if (canonical !== null) covered.add(canonical);
+    }
+  }
+  return covered;
+}
+
+/** Which of the targets that would change bytes have no accepted writing proposal; [] opens the gate. */
+function missingProposalTargets(book, targets) {
+  if (targets.length === 0) return [];
+  const registry = siblingScript('story-proposal', 'targets.js');
+  const covered = acceptedWriteTargets(book);
+  const missing = [];
+  for (const raw of targets) {
+    const canonical = canonicalTarget(registry, raw);
+    if (canonical === null) missing.push(String(raw)); // an unaddressable target can be covered by nothing
+    else if (!covered.has(canonical)) missing.push(canonical);
+  }
+  return missing;
+}
+
+/** The exact next step, named in the refusal so the flow can continue without guessing. */
+function proposalGateMessage(book, missing) {
+  const root = path.resolve(book);
+  return `未寫入設定：缺少已接受的提案：${missing.join('、')}。`
+    + '下一步：把這些 target 寫成提案 items（op replace；角色／勢力／世界觀用 node opening.settings，premise／synopsis 用 opening.core）→ '
+    + 'node {story-proposal 根}/scripts/proposal.js create --book ' + root + ' --input {提案.json}'
+    + '（提案在 ' + path.join(root, '.story', 'proposals') + '/）→ '
+    + 'node {story-proposal 根}/scripts/proposal.js accept --book ' + root + ' --id {id} --all'
+    + ' → 重跑原本的 structure --apply 指令。';
+}
+
+
+/**
+ * Structure migrated JSON documents for the named targets. Dry-run by default;
+ * `apply: true` writes, and a write that changes a settings file's bytes needs an
+ * accepted proposal for that logical target (see the gate above). A refusal writes
+ * nothing at all, settings files and Review ledgers alike.
+ */
 function structureSettings(book, options = {}) {
   const root = requireBook(book);
   const layout = layoutModule.resolveBookLayout(root);
@@ -590,6 +688,8 @@ function structureSettings(book, options = {}) {
     'image-prompt-set': 'visual-prompts.json',
   };
   const rows = [];
+  const planned = []; // the settings files whose bytes would change, in target order
+  const linkedDocs = []; // the Review ledgers this run would create, in target order
   for (const raw of targets) {
     const target = String(raw);
     const colon = target.indexOf(':');
@@ -623,9 +723,23 @@ function structureSettings(book, options = {}) {
     if (linked !== null) verifyReviewLedger(layout, linked);
     const text = JSON.stringify(structured, null, 2) + '\n';
     const changed = fs.readFileSync(file, 'utf8') !== text;
-    if (options.apply === true && changed) fsSafe.writeAtomic(file, text);
-    if (options.apply === true && linked !== null) writeReviewLedger(layout, linked);
+    if (options.apply === true) {
+      if (changed) planned.push({ target, file, text });
+      if (linked !== null) linkedDocs.push(linked);
+    }
     rows.push({ target, action: changed ? 'structured' : 'unchanged', path: layout.rel(file) });
+  }
+  // The gate runs before any side effect: a refusal leaves every settings file and
+  // every Review ledger exactly as it was, even when an earlier target was covered.
+  // Only a file whose bytes would change needs a decision; a missing ledger is a
+  // bookkeeping write, so an all-unchanged run stays allowed.
+  if (options.apply === true) {
+    if (planned.length > 0) {
+      const missing = missingProposalTargets(root, planned.map((entry) => entry.target));
+      if (missing.length > 0) throw new BibleError(proposalGateMessage(root, missing));
+      for (const entry of planned) fsSafe.writeAtomic(entry.file, entry.text);
+    }
+    for (const linked of linkedDocs) writeReviewLedger(layout, linked);
   }
   return rows;
 }
@@ -666,4 +780,4 @@ function writeReviewLedger(layout, linked) {
   return reviewLedger.writeReviewLedger(layout, linked, SCHEMA_REFS, BibleError);
 }
 
-module.exports = { headingKey, sectionKey, splitMarkdownSections, sectionText, parseArcLines, parseFourStates, assignField, structureCharacter, bulletLines, tableRows, lookup, structureFaction, structureWorld, structurePremise, structureProseStyle, structureRelationshipMap, structureSynopsis, structureVisualSetting, structureImagePromptSet, structureDocument, structureSettings, assertReviewLedger, attachReviewRef, mintLedgerId, reviewLedgerFile, verifyReviewLedger, writeReviewLedger, MIGRATION_MAP, REVIEW_LINKED_KINDS, SECTION_ALIASES, STRUCTURE_BY_KIND };
+module.exports = { headingKey, sectionKey, splitMarkdownSections, sectionText, parseArcLines, parseFourStates, assignField, structureCharacter, bulletLines, tableRows, lookup, structureFaction, structureWorld, structurePremise, structureProseStyle, structureRelationshipMap, structureSynopsis, structureVisualSetting, structureImagePromptSet, structureDocument, structureSettings, acceptedWriteTargets, missingProposalTargets, proposalGateMessage, WRITING_OPS, assertReviewLedger, attachReviewRef, mintLedgerId, reviewLedgerFile, verifyReviewLedger, writeReviewLedger, MIGRATION_MAP, REVIEW_LINKED_KINDS, SECTION_ALIASES, STRUCTURE_BY_KIND };

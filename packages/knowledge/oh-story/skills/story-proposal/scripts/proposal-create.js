@@ -23,7 +23,7 @@ const NODES = {
   'opening.book-outline': ['book-outline'],
   'opening.volume-outline': ['volume-outline', 'volume-plan'],
   'opening.chapter-outlines': ['sequence', 'chapter-cuts'],
-  'opening.settings': ['character', 'faction', 'world'],
+  'opening.settings': ['character', 'faction', 'world', 'prose-style', 'relationship-map', 'visual-setting', 'image-prompt-set'],
   'opening.rules': ['rules.project'],
   'volume.chapter-outlines': ['sequence', 'chapter-cuts'],
   'volume.sequence-plan': ['sequence'],

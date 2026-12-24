@@ -3,12 +3,15 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { execPath } from "node:process";
+import { spawnSync } from "node:child_process";
 import { describe, it } from "node:test";
 
 const require = createRequire(import.meta.url);
 const scripts = resolve("packages/knowledge/oh-story/skills/story-bible/scripts");
 const bible = require(join(scripts, "bible.js"));
 const { mintXTag } = require(join(scripts, "x-tag.js"));
+const PROPOSAL_SCRIPT = resolve("packages/knowledge/oh-story/skills/story-proposal/scripts/proposal.js");
 
 function makeBook() {
   return mkdtempSync(join(tmpdir(), "bible-"));
@@ -19,6 +22,17 @@ function write(book, rel, text) {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, text, "utf8");
   return file;
+}
+
+/** 走 story-proposal 的正式入口留下一份已接受的提案：structure --apply 需要這個決定。 */
+function acceptProposal(book, items, node = "opening.settings") {
+  const input = write(book, "proposal-input.json", JSON.stringify({ node, items }));
+  const created = spawnSync(execPath, [PROPOSAL_SCRIPT, "create", "--book", book, "--input", input], { encoding: "utf8" });
+  assert.equal(created.status, 0, created.stderr);
+  const id = created.stdout.trim().split("\n").pop();
+  const done = spawnSync(execPath, [PROPOSAL_SCRIPT, "accept", "--book", book, "--id", id, "--all"], { encoding: "utf8" });
+  assert.equal(done.status, 0, done.stderr);
+  return id;
 }
 
 function withBook(run) {
@@ -285,13 +299,21 @@ describe("structure", () => {
     assert.equal(bible.structureSettings(book, { targets: ["character:林晚"] })[0].action, "unchanged");
   }));
   it("structures a JSON document still carrying md_body from the old two-pass output", () => withBook((book) => {
-    write(book, "settings/characters/林晚.json", JSON.stringify({
+    const legacy = JSON.stringify({
       schema_version: 1,
       kind: "character",
       id: mintXTag("characters.id", "林晚"),
       md_body: "## 內在\n護短，害怕被看穿。\n",
       sections: {},
-    }, null, 2) + "\n");
+    }, null, 2) + "\n";
+    write(book, "settings/characters/林晚.json", legacy);
+    // 改寫設定文件的位元組是對這本書的決定：先經 story-proposal 的正式入口接受，
+    // 才准落盤。接受後把那份仍帶 md_body 的舊兩段式輸出放回原位：要驗的是門，
+    // 而已經被投影重寫過的檔從來不會走到這條路。
+    acceptProposal(book, [
+      { item_id: "i1", target: "character:林晚", section: "psyche", op: "replace", after: { summary: "護短，害怕被看穿。" } },
+    ]);
+    write(book, "settings/characters/林晚.json", legacy);
 
     const rows = bible.structureSettings(book, { targets: ["character:林晚"], apply: true });
     assert.deepEqual(rows.map((row) => row.action), ["structured"]);

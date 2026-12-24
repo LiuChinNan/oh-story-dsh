@@ -42,6 +42,9 @@
 - 目前支援 `character`、`faction`、`world`。`character` 的段落是 `logline`、`appearance`、`psyche`、`voice`、`relations`、`arc`、`notes`。
 - 關係只收「名字對得上既有角色檔」的條目；其餘與未對應的標題一律留在 `notes.text`，不丟棄。
 - 前置是 `migrate` 已產生 `<id>.json`；`.md` 仍不改。
+- 提案門（與卷綱的 `volume-plan-gate.js`、分鏡投影的 `project_layers.js` 同一規則）：`--apply` 會改寫正典設定文件，所以凡是位元組真的變動的 target，都要有一份已接受的提案覆蓋它的邏輯 target——`premise`、`synopsis`、`prose-style`、`relationship-map`、`visual-setting`、`image-prompt-set`，或 `character:<id>`／`faction:<id>`／`world:<id>`。比對條件是正規化後的 target 字串相同、`item_status` 是 `accepted`，且 op 是寫入類（`create`／`replace`／`append`；`delete` 不開門）。
+- 任何一個會變動的 target 缺少提案時，整個指令在任何寫入前就被拒絕：設定文件與 Review 帳本一個位元組都不動，stderr 印出下一步（`proposal.js create` → `proposal.js accept` → 重跑 `structure --apply`），退出碼 1。
+- 不受門管：要寫出的位元組與磁碟上既有檔案完全相同的 target（冪等重寫）、`missing`／`unsupported` 的 target，以及所有乾跑。
 
 ## 五、索引格式
 
