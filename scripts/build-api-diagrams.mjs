@@ -219,8 +219,8 @@ function zhOnly(text) {
   return text.split(" / ")[0].trim();
 }
 
-function fieldNote(name, prop) {
-  const entry = glossary[name];
+function fieldNote(fullPath, prop) {
+  const entry = glossary[fullPath];
   if (entry && typeof entry.zh === "string" && entry.zh.trim()) return entry.zh.trim();
   return zhOnly(prop && prop.description);
 }
@@ -231,7 +231,7 @@ function buildDiagram(relative) {
   const details = new Map();
   const edges = new Set();
 
-  const addClass = (name, node) => {
+  const addClass = (name, node, pointer = "") => {
     if (!classes.has(name)) {
       classes.set(name, []);
       details.set(name, {
@@ -244,7 +244,11 @@ function buildDiagram(relative) {
     const fieldsDetail = details.get(name).fields;
     for (const [field, prop] of Object.entries(node.properties ?? {})) {
       fields.push("+" + diagramType(prop) + " " + field);
-      fieldsDetail.push({ name: field, type: typeOf(prop), description: fieldNote(field, prop) });
+      fieldsDetail.push({
+        name: field,
+        type: typeOf(prop),
+        description: fieldNote(schema.$id + "#" + pointer + "/properties/" + field, prop),
+      });
     }
   };
 
@@ -253,7 +257,7 @@ function buildDiagram(relative) {
 
   for (const [name, node] of Object.entries(schema.$defs ?? {})) {
     if (node === null || typeof node !== "object" || node.properties === undefined) continue;
-    addClass(className(name), node);
+    addClass(className(name), node, "/$defs/" + name);
   }
 
   const owners = [[documentName, schema], ...Object.entries(schema.$defs ?? {}).map(([name, node]) => [className(name), node])];

@@ -178,19 +178,40 @@ describe("shared skill envelope", () => {
 });
 
 describe("field glossary", () => {
-  it("keeps every field name that a schema actually uses, and no others", () => {
+  it("keeps one reviewed entry per full JSON key path, in four-layer order", () => {
     const schemas = uniqueSchemas();
     const used = new Set();
-    const visit = (node) => {
-      if (Array.isArray(node)) { node.forEach(visit); return; }
+    const visit = (node, pointer, $id) => {
+      if (Array.isArray(node)) { node.forEach((v, i) => visit(v, pointer + "[" + i + "]", $id)); return; }
       if (node === null || typeof node !== "object") return;
-      for (const [key, child] of Object.entries(node.properties ?? {})) { used.add(key); visit(child); }
-      for (const [key, child] of Object.entries(node)) { if (key !== "properties") visit(child); }
+      for (const [key, child] of Object.entries(node.properties ?? {})) {
+        used.add($id + "#" + pointer + "/properties/" + key);
+        visit(child, pointer + "/properties/" + key, $id);
+      }
+      for (const [name, def] of Object.entries(node.$defs ?? {})) visit(def, "/$defs/" + name, $id);
+      for (const branch of ["allOf", "anyOf", "oneOf", "items"]) {
+        if (node[branch]) visit(node[branch], pointer + "/" + branch, $id);
+      }
     };
-    for (const schema of schemas.values()) visit(schema);
-    const glossary = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/field-glossary.json"), "utf8")).fields;
-    const stale = Object.keys(glossary).filter((name) => !used.has(name)).sort();
-    assert.deepEqual(stale, [], "glossary 有 schema 不再使用的欄位名");
+    for (const [$id, schema] of schemas) visit(schema, "", $id);
+    const glossary = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/field-glossary.json"), "utf8"));
+    assert.equal(glossary.schemaVersion, 2);
+    assert.deepEqual(glossary.layer_order, ["identity", "dramaturgy", "r18", "ck3_shape"]);
+    const entries = Object.entries(glossary.fields ?? {});
+    const stale = entries.map(([key]) => key).filter((key) => !used.has(key)).sort();
+    const missing = [...used].filter((key) => !(key in (glossary.fields ?? {}))).sort();
+    assert.deepEqual(stale, [], "glossary 有 schema 不再使用的完整鍵路徑");
+    assert.deepEqual(missing, [], "glossary 少了 schema 使用的完整鍵路徑");
+    const order = glossary.layer_order;
+    let lastRank = -1;
+    for (const [, entry] of entries) {
+      const rank = order.indexOf(entry.layer);
+      assert.ok(rank >= 0, "未知層級 " + entry.layer);
+      assert.ok(rank >= lastRank, "glossary 條目未按身分 → 戲劇 → R-18 → CK3 形狀排序");
+      assert.equal(typeof entry.zh, "string");
+      assert.ok(entry.zh.length > 0);
+      lastRank = rank;
+    }
   });
 });
 
