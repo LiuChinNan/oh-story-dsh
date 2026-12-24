@@ -305,9 +305,9 @@ ael.State(ref.component("shared_craft_scripts"), "tracking_checkpoint") {
     persistence = "disk"
     access = "owner_only"
     concurrency = "mutex"
-    consistency = "single commit point: entry files are written first, then the checkpoint carrying their manifest; a file whose digest does not match is not trusted"
+    consistency = "single commit point: the chapter delta record, view and personal entry files are written first, then the checkpoint carrying their manifest; a file whose digest does not match is not trusted"
     title = "Tracking checkpoint"
-    statement = "The book's _tracking-state.json: position, state_revision, bookkeeping and the manifest of committed entry files, written only through tracking_commit.js."
+    statement = "The book's _tracking-state.json: position, state_revision, bookkeeping and the manifest of committed entry files (including tracking/personal), written only through tracking_commit.js."
 }
 
 ael.State(ref.component("shared_craft_scripts"), "tracking_entry_files") {
@@ -420,7 +420,7 @@ ael.Invariant("review_memory_single_appender") {
     scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
     title = "Review ledgers have one appender"
     statement = "Review decisions are stored once as a slug-keyed map; the accepted and rejected views, their one-id-space rule and their schema checks are implemented once in shared/scripts/review-ledger.js; the review CLI and tracking propose call it and keep no second copy of that logic."
-    description = "Bound to appendReview in shared/scripts/review-ledger.js and verified by scripts/tests/review-contract.test.mjs and scripts/tests/tracking-propose.test.mjs."
+    description = "Bound to appendReview in shared/scripts/review-ledger.js and verified by scripts/tests/review-contract.test.mjs, scripts/tests/tracking-propose.test.mjs and scripts/tests/tracking-single-writer.test.mjs."
 }
 
 ael.Invariant("canonical_writes_behind_proposals") {
@@ -428,7 +428,7 @@ ael.Invariant("canonical_writes_behind_proposals") {
     scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
     title = "Canonical writes require a decision"
     statement = "Writers that change canonical book documents (prose, tracking state, personal state, outline layers, volume plans, settings) either project an accepted Review/proposal item or refuse before writing; recomputable derivatives and migration tools are exempt."
-    description = "Enforced by the proposal gates in project_layers.js, volume-plan-gate.js, bible-sections.js, reverse-settings.js, storyctl.js and tracking_commit.js; bound to the gate verifiers below."
+    description = "Enforced by the proposal gates in project_layers.js, volume-plan-gate.js, bible-sections.js, reverse-settings.js, storyctl.js and tracking_commit.js; proposeTransaction only appends Review candidates while applyTransaction is the single checkpoint writer (verified by scripts/tests/tracking-single-writer.test.mjs with red-green evidence); bound to the gate verifiers below."
 }
 
 ael.Invariant("punctuation_rules_single_core") {
@@ -726,7 +726,7 @@ ael.Operation(ref.component("shared_craft_scripts"), "lint_book") {
 ael.Operation(ref.component("shared_craft_scripts"), "commit_tracking_transaction") {
     effects = ["io"]
     pre = ["The transaction is JSON matching INPUT_SCHEMA_VERSION and the project layout resolves."]
-    post = ["Under the project write lock, the entry files are written first and the checkpoint carrying their manifest last, with atomic file replacement and a backup.", "A rejected transaction leaves the checkpoint unchanged; warnings are reported without silently dropping data."]
+    post = ["Under the project write lock, the chapter delta record, views and personal entry files are written first and the checkpoint carrying their manifest last, with atomic file replacement and a backup.", "A rejected transaction leaves the checkpoint unchanged; warnings are reported without silently dropping data."]
     errors = {
         InvalidTransaction = "Schema, key, chapter order or foreshadow/timeline reference validation failed; nothing is written.",
         LockTimeout = "The project write lock was not acquired in time; the commit is refused.",
@@ -1031,6 +1031,7 @@ impl.Bind(ref.invariant("punctuation_rules_single_core")) {
 impl.Bind(ref.invariant("canonical_writes_behind_proposals")) {
     verified_by = [
         impl.file("scripts/tests/chapter-propose-apply.test.mjs"),
+        impl.file("scripts/tests/tracking-single-writer.test.mjs"),
         impl.file("scripts/tests/tracking-personal.test.mjs"),
         impl.file("scripts/tests/project-layers.test.mjs"),
         impl.file("scripts/tests/volume-plan-proposal-gate.test.mjs"),
