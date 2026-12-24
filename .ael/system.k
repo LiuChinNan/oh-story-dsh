@@ -942,6 +942,10 @@ impl.Bind(ref.component("shared_craft_scripts").operation("validate_json_schema"
     code = [impl.symbol("validate", file = "packages/knowledge/oh-story/shared/scripts/json-schema.js")]
 }
 
+impl.Bind(ref.component("shared_craft_scripts").operation("normalize_prose_candidate")) {
+    code = [impl.symbol("normalizeJsonTarget", file = "packages/knowledge/oh-story/shared/scripts/normalize-punctuation-json.js")]
+}
+
 impl.Bind(ref.component("story_skills").operation("check_adult_gate")) {
     code = [impl.symbol("adultGate", file = "packages/knowledge/oh-story/skills/story-bible/scripts/adult.js")]
 }
