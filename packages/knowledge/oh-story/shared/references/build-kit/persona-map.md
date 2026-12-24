@@ -23,7 +23,7 @@ build-* skill 的部門 persona 映射，唯一一份。行粒度是 schema 領�
       "status": "new",
       "preset": "not-rostered",
       "builders": ["build-ensemble", "build-character"],
-      "objects": ["Character.Identity", "Character.Body"]
+      "objects": ["Character.Identity", "Character.Body", "Character.BreastDetail", "Character.VulvaDetail"]
     },
     {
       "department": "costume",

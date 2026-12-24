@@ -457,7 +457,7 @@
     },
     "Character.Body": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "description": "角色身體的唯一描述：外觀與成年限定的量測；設定與個人狀態共用同一個型別。",
       "properties": {
         "summary": {
@@ -530,6 +530,72 @@
           "type": "string",
           "minLength": 1,
           "description": "罩杯；有效值由 scales.json 決定。"
+        },
+        "breast_detail": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.BreastDetail",
+          "description": "乳房的恆定形貌：大小、形狀、乳頭與乳暈。只寫常態，不隨時間、衣物、姿勢或興奮改變。"
+        },
+        "vulva_detail": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.VulvaDetail",
+          "description": "外陰部（連會陰與肛門）的恆定形貌：輪廓、恥毛、陰唇、陰蒂、會陰與肛門。只寫常態。"
+        }
+      }
+    },
+    "Character.BreastDetail": {
+      "type": "object",
+      "description": "乳房的恆定形貌：大小、形狀、乳頭與乳暈。只寫常態，不隨時間、衣物、姿勢或興奮改變。",
+      "additionalProperties": true,
+      "properties": {
+        "size": {
+          "type": "string",
+          "description": "乳房的大小與豐滿度；罩杯字母以 bust_cup 為準。"
+        },
+        "shape": {
+          "type": "string",
+          "description": "乳房的形狀與基底：輪廓、基底寬窄與坡度。"
+        },
+        "nipple": {
+          "type": "string",
+          "description": "乳頭的常態外觀：顏色、粗細、長短、軟硬與表面。"
+        },
+        "areola": {
+          "type": "string",
+          "description": "乳暈的常態外觀：寬度、顏色、邊緣形狀與表面顆粒。"
+        }
+      }
+    },
+    "Character.VulvaDetail": {
+      "type": "object",
+      "description": "外陰部（連會陰與肛門）的恆定形貌：輪廓、恥毛、陰唇、陰蒂、會陰與肛門。只寫常態。",
+      "additionalProperties": true,
+      "properties": {
+        "contour": {
+          "type": "string",
+          "description": "外陰整體的輪廓：對稱、對合程度與縫線走向。"
+        },
+        "pubic_hair": {
+          "type": "string",
+          "description": "恥毛的顏色、濃密與分布。"
+        },
+        "labia_majora": {
+          "type": "string",
+          "description": "大陰唇的厚度、顏色、形狀與常態開合。"
+        },
+        "labia_minora": {
+          "type": "string",
+          "description": "小陰唇的厚度、形狀、顏色與是否外露。"
+        },
+        "clitoris": {
+          "type": "string",
+          "description": "陰蒂頭的常態大小、顏色與包皮覆蓋程度。"
+        },
+        "perineum": {
+          "type": "string",
+          "description": "會陰的長短與膚色。"
+        },
+        "anus": {
+          "type": "string",
+          "description": "肛門口的常態大小、顏色與周圍毛髮。"
         }
       }
     },

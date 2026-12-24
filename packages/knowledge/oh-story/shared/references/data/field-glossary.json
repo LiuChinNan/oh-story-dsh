@@ -6518,6 +6518,30 @@
       "layer": "r18",
       "zh": "親密程度與其分層，不是單一分數。"
     },
+    "oh-story/module/character/v1#/$defs/Character.Body/properties/breast_detail": {
+      "layer": "r18",
+      "zh": "乳房的恆定形貌：大小、形狀、乳頭與乳暈。只寫常態，不隨時間、衣物、姿勢或興奮改變。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Body/properties/vulva_detail": {
+      "layer": "r18",
+      "zh": "外陰部（連會陰與肛門）的恆定形貌：輪廓、恥毛、陰唇、陰蒂、會陰與肛門。只寫常態。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.BreastDetail/properties/areola": {
+      "layer": "r18",
+      "zh": "乳暈的常態外觀：寬度、顏色、邊緣形狀與表面顆粒。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.BreastDetail/properties/nipple": {
+      "layer": "r18",
+      "zh": "乳頭的常態外觀：顏色、粗細、長短、軟硬與表面。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.BreastDetail/properties/shape": {
+      "layer": "r18",
+      "zh": "乳房的形狀與基底：輪廓、基底寬窄與坡度。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.BreastDetail/properties/size": {
+      "layer": "r18",
+      "zh": "乳房的大小與豐滿度；罩杯字母以 bust_cup 為準。"
+    },
     "oh-story/module/character/v1#/$defs/Character.Profile/properties/sections/properties/sexual": {
       "layer": "r18",
       "zh": "成人向設定，只描述成年虛構角色的內容，而且永遠是選填段落。"
@@ -6537,6 +6561,34 @@
     "oh-story/module/character/v1#/$defs/Character.Voice/properties/explicitness": {
       "layer": "r18",
       "zh": "聲音表演的露骨程度，例如含蓄、直白或淫語；書的整體分級記在 content_rating。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.VulvaDetail/properties/anus": {
+      "layer": "r18",
+      "zh": "肛門口的常態大小、顏色與周圍毛髮。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.VulvaDetail/properties/clitoris": {
+      "layer": "r18",
+      "zh": "陰蒂頭的常態大小、顏色與包皮覆蓋程度。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.VulvaDetail/properties/contour": {
+      "layer": "r18",
+      "zh": "外陰整體的輪廓：對稱、對合程度與縫線走向。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.VulvaDetail/properties/labia_majora": {
+      "layer": "r18",
+      "zh": "大陰唇的厚度、顏色、形狀與常態開合。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.VulvaDetail/properties/labia_minora": {
+      "layer": "r18",
+      "zh": "小陰唇的厚度、形狀、顏色與是否外露。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.VulvaDetail/properties/perineum": {
+      "layer": "r18",
+      "zh": "會陰的長短與膚色。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.VulvaDetail/properties/pubic_hair": {
+      "layer": "r18",
+      "zh": "恥毛的顏色、濃密與分布。"
     },
     "oh-story/module/character/v1#/$defs/FetishEntry/properties/intensity": {
       "layer": "r18",
