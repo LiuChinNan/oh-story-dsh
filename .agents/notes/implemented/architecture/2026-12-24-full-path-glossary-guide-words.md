@@ -31,7 +31,7 @@ Status: Implemented
 - `node --test scripts/tests/oh-story-schemas.test.mjs scripts/tests/schema-consistency.test.mjs`：16 tests 全綠，含完整路徑雙向與四層排序。
 - `node scripts/build-api-diagrams.mjs --check`：api diagrams OK。
 - `pnpm audit:naming`：report-only 執行完成，synonyms 以完整路徑呈現。
-- `ael check --strict --depth`：89 entities，0 errors，0 warnings，354/354 symbols covered。
+- `ael check --strict --depth`：89 entities，0 errors，0 warnings，361/361 symbols covered（L009 提交後）。
 
 ## Landing
 
@@ -39,4 +39,4 @@ Status: Implemented
 
 後續補上 L009（`scripts/schema-guide-rules.mjs` 與 `scripts/check-oh-story-schemas.mjs`），讓「下一個新鍵仍是 guide word」從審查紀錄變成強制形狀：以 glossary `layer` 對 diff 觸及的完整路徑擋住 `required`、`enum`／`const`／`pattern`／`min*`／`max*` 與封閉純 guide 物件，詞彙層級核對維持 report-only。`--report` 唯讀點出既有位點（口徑：唯一 `$id` 去重後，501 個 required、85 個 enum、226 個 minLength、12 個 const、6 個 pattern、121 個純 guide 物件未開 `additionalProperties: true`；含 skill 副本則共 2962 個位點、7 個詞彙層級提示），留作分批清債，不阻塞新鍵。
 
-來源：`2bc5cd39`、`17c99ce8` 及 L009 提交。
+來源：`2bc5cd39`、`17c99ce8`、`b9db7f57`、`f51cd9a1`。
