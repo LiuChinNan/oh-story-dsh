@@ -120,7 +120,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 ## Phase 4：追踪初始化（仅长篇）
 
-读 [import-tracking.md](references/import-tracking.md)，跑 `scripts/tracking_commit.js init` 一次生成 `tracking/`，`check` 通过后勾进度。
+读 [import-tracking.md](references/import-tracking.md)。默认走**逐章交易**：按拆文摘要逐章反推证据写 `.story/work/import-chapters.json`，先 `scripts/import_chapter_tracking.js --check` 干跑补齐缺证据的章（缺什么点名补什么，不猜不占位），再 `--apply` 逐章 propose→Review→apply 落盘（每章一笔交易、每实体一条 Review 候选，可逐章审），`check` 通过后勾进度。只有合并后终态证据（反推不出每章快照）时，才降级跑 `scripts/tracking_commit.js init`（`last_chapter: N`）一笔生成 `tracking/`。两条路径都必须走脚本，禁手写追踪文件。
 
 ## Phase 5：汇报与激活
 

@@ -35,7 +35,7 @@ Status: Implemented
 
 其餘寫入端刻意不進帳本（A 的判準：輸出可從輸入確定重算）：派生索引 `_index.json` 與 chronicle、migration／import 工具的其他區塊、scrapers、prompt／brief 產生器；`candidate.js` 與 `proposal.js` 本身已是各自格式的候選→接受→套用管線。`tracking/personal/` 全 skills 重掃後，除 tracking_commit／tracking-transaction 外無任何直接寫入。
 
-已完成（2026-12-24）：把 personal 併進章節交易（`personal_snapshots`，`bbee71ab`）。製作人裁定維持 A、不啟用第四階段 B：機械寫入（派生索引、格式遷移、標點修復、brief／scraper）直接寫並以 drift 檢查與備份守護，已記入 AEL 決策 `mechanical_writes_exempt_from_proposals`。匯入 tracking 每章一筆仍在 fixer 車道實作與驗證中，未算完成；尚未做的另有 SQLite 狀態庫方向（提案留在 proposed/，程式已回滾，WIP 在 stash@{0}）。
+已完成（2026-12-24）：把 personal 併進章節交易（`personal_snapshots`，`bbee71ab`）。製作人裁定維持 A、不啟用第四階段 B：機械寫入（派生索引、格式遷移、標點修復、brief／scraper）直接寫並以 drift 檢查與備份守護，已記入 AEL 決策 `mechanical_writes_exempt_from_proposals`。匯入 tracking 每章一筆已完成（`import_chapter_tracking.js`，逐章 propose→apply 並與 baseline 逐位元組等價）；尚未做的只剩 SQLite 狀態庫方向（提案留在 proposed/，程式已回滾，WIP 在 stash@{0}）。
 
 ## Verification
 
