@@ -22,7 +22,11 @@
  *
  * validate/check-state/catalog only read. npc and plan init/regen/edit write
  * the file named by --out/--file (plan writes are atomic). A write target must
- * stay inside the current working directory; --allow-outside lifts that. A volume
+ * stay inside the current working directory; --allow-outside lifts that. An npc
+ * --out inside a book's tracking/personal is a personal state: it goes through
+ * commitPersonalStates (personal propose → apply), the same lane as replay
+ * --write; the file name must be the generated character's x-tag. Any other
+ * npc --out stays a standalone generation file. A volume
  * plan named `volume-{0,}N.events.json` inside a book is a decided artifact:
  * volume-plan-gate.js requires an accepted proposal for `volume-plan:{N}` before
  * any write that would change its bytes (see references/story-sim.md).
@@ -347,7 +351,30 @@ function main(argv) {
       }
       const text = JSON.stringify(state, null, 2) + '\n';
       if (options.values.out) {
-        fs.writeFileSync(writeTarget(options.values.out, allowOutside(options), '--out'), text, 'utf8');
+        const target = writeTarget(options.values.out, allowOutside(options), '--out');
+        // 2026-12-24 ruling: tracking owns tracking/personal. An --out inside a
+        // book's tracking/personal is a personal state, so it commits through
+        // the same propose → apply lane as replay --write, and the file name
+        // must match the generated character. Anything else stays standalone.
+        const parent = path.dirname(target);
+        const insidePersonal = path.basename(parent) === 'personal'
+          && path.basename(path.dirname(parent)) === 'tracking';
+        if (insidePersonal) {
+          if (typeof state.character_id !== 'string' || !isXTagId(state.character_id)) {
+            throw new SimError('npc 生成的 character_id 不是 x-tag：' + String(state.character_id));
+          }
+          if (path.basename(target) !== state.character_id + '.json') {
+            throw new SimError('--out 檔名必須是角色 x-tag 檔：' + state.character_id + '.json（收到的檔名是 ' + path.basename(target) + '）');
+          }
+          // A brand-new generated person has not been through any chapter yet;
+          // the tracking personal lane requires the field (requirePersonStateShape).
+          if (state.through_chapter === undefined) state.through_chapter = 0;
+          const npcWrite = commitPersonalStates(parent, [state]);
+          process.stdout.write('已透過 tracking 提案寫入角色 ' + state.character_id
+            + '（' + state.character_slug + '，tracking 提案 ' + (npcWrite.transaction_id ?? '既有內容未變）') + '\n');
+          return 0;
+        }
+        fs.writeFileSync(target, text, 'utf8');
       } else {
         process.stdout.write(text);
       }

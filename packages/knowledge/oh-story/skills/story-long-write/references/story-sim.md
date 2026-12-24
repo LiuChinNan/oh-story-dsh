@@ -37,6 +37,8 @@ node {skill 根}/scripts/snapshot.js project --file tracking/personal/{x-tag}.js
 
 `snapshot.js project` 只讀不寫：把一份角色狀態投影成卷邊界的通用 Snapshot（subject、volume、chapter、revision 加帶型別的條目），給 `Snapshot-Vol%d-Character` 這類讀模型用。它不回寫追蹤主帳。狀態有 `review_id: review:<id>` 時，它會讀 `.story/reviews/<kind>/<id>.json`，把帳本內嵌成一條 `Review` 唯讀副本；`--review` 可覆寫路徑。帳本不存在或不符合 `Review.Document` 時退出 1，不寫半成品。
 
+`tracking/personal/` 的寫入一律歸 tracking（2026-12-24 製作人裁定）：`npc --out`、`replay --write`、`derive`、`plan apply` 寫到書的 `tracking/personal/` 時，都是先對該角色的 Review 帳本提 `personal` 候選，再立即 `apply` 投影並登記 checkpoint manifest；內容未變就不重複提案。`npc --out` 的檔名必須等於生成角色的 x-tag 檔（`<character_id>.json`），不符就退出 2、不寫任何檔；`tracking/personal` 以外的 `--out` 是獨立生成，直接寫檔，不動 tracking。
+
 ## 從設定投影角色狀態
 
 `settings/characters/<id>.json` 是作者設定，`tracking/personal/<x-tag>.json` 是目前狀態。`derive` 把設定投影成狀態：

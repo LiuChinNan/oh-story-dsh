@@ -27,11 +27,13 @@ Status: Implemented
 - 既有 fixture 的 personal 檔原本不在 manifest；已用 `personal adopt` 遷移 4 個目錄（antqueen-living-state、antqueen-sub-module-character／simulation／social），其餘有 personal 卻沒有 checkpoint 的 fixture 未動。
 - `sub-book.mjs` 的熵斷言改成：既有 kind 的計數仍是硬斷言，personal 的數目由該 fixture 的檔案數決定且與 manifest 一對一。
 - `story-sim.js` 的三處 personal 寫入（`replay --write`、`derive`、`plan apply`）改成呼叫 `personal propose` 再 `apply`：製作人 2026-12-24 裁定「自動投影」。候選留在帳本，工具立即投影，互動流程不變。這也修掉一個舊不一致：`plan apply` 原本以 `character_slug` 另寫一個檔，留下 x-tag 檔不動；現在一律寫 `<character_id>.json`。
+- `story-sim.js npc --out` 是最後一處直接寫入，已接上同一車道：`--out` 解析後落在某書 `tracking/personal/` 裡時，生成的狀態先過 `validatePersonState`，再經 `commitPersonalStates`（propose → apply）落盤；新角色沒有章節歷史，`through_chapter` 補 0（tracking 的 `requirePersonStateShape` 要求這個欄位）。檔名必須等於生成的角色 x-tag，不符（含非 x-tag 檔名）一律 exit 2 拒絕、不寫任何檔、不留帳本；`tracking/personal` 以外的 `--out` 維持獨立生成直接寫檔。冪等：同一個人再生成一次，內容相同就不重複提案。
 
 ## Verification
 
 - `scripts/tests/tracking-personal.test.mjs`：6 pass，涵蓋 propose 不動 tracking、apply 寫檔與 manifest、主帳修訂不動、冪等拒絕、否決拒絕、手改拒絕、未見片段拒絕、adopt 冪等與漂移拒絕。
 - 完整 `pnpm test:scripts`：1616 pass、0 fail。
+- 2026-12-24 補上 `npc --out` 車道：`scripts/tests/story-sim-npc.test.mjs` 加 3 個 CLI 整合測試（經 tracking 落盤＋manifest＋Review 候選、檔名不符拒絕且不寫檔、書外 `--out` 維持直接寫檔），該檔 7 pass；完整 `pnpm test:scripts` 1655 pass、0 fail；`ael check --strict --depth` 0 errors。
 - `ael reconcile`：0 divergence、0 absence；`ael check --strict --depth`：0 errors。
 
 來源：`2026-12-23-propose-apply-program.md`，以及 2026-12-24 的製作人裁定。
