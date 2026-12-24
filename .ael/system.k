@@ -423,6 +423,14 @@ ael.Invariant("review_memory_single_appender") {
     description = "Bound to appendReview in shared/scripts/review-ledger.js and verified by scripts/tests/review-contract.test.mjs and scripts/tests/tracking-propose.test.mjs."
 }
 
+ael.Invariant("canonical_writes_behind_proposals") {
+    category = "consistency"
+    scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
+    title = "Canonical writes require a decision"
+    statement = "Writers that change canonical book documents (prose, tracking state, personal state, outline layers, volume plans, settings) either project an accepted Review/proposal item or refuse before writing; recomputable derivatives and migration tools are exempt."
+    description = "Enforced by the proposal gates in project_layers.js, volume-plan-gate.js, bible-sections.js, reverse-settings.js, storyctl.js and tracking_commit.js; bound to the gate verifiers below."
+}
+
 ael.Invariant("punctuation_rules_single_core") {
     category = "consistency"
     scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
@@ -743,7 +751,7 @@ ael.Operation(ref.component("shared_craft_scripts"), "propose_tracking_transacti
     }
     reads = [ref.component("shared_craft_scripts").state("tracking_checkpoint")]
     writes = [ref.component("shared_craft_scripts").state("review_ledgers")]
-    preserves = [ref.invariant("book_artifacts_validate_or_fail"), ref.invariant("review_memory_single_appender")]
+    preserves = [ref.invariant("book_artifacts_validate_or_fail"), ref.invariant("review_memory_single_appender"), ref.invariant("canonical_writes_behind_proposals")]
     title = "Propose a tracking transaction as Review candidates"
     statement = "Turns one chapter transaction into one Review candidate per entity, so the author decides entity by entity before anything reaches the tracking state; apply later joins the accepted fragments back into the transaction."
 }
@@ -1008,6 +1016,17 @@ impl.Bind(ref.invariant("adult_characters_only")) {
 
 impl.Bind(ref.invariant("punctuation_rules_single_core")) {
     verified_by = [impl.file("scripts/tests/normalize-punctuation-json.test.mjs")]
+}
+
+impl.Bind(ref.invariant("canonical_writes_behind_proposals")) {
+    verified_by = [
+        impl.file("scripts/tests/chapter-propose-apply.test.mjs"),
+        impl.file("scripts/tests/tracking-personal.test.mjs"),
+        impl.file("scripts/tests/project-layers.test.mjs"),
+        impl.file("scripts/tests/volume-plan-proposal-gate.test.mjs"),
+        impl.file("scripts/tests/bible-sections-proposal-gate.test.mjs"),
+        impl.file("scripts/tests/reverse-settings.test.mjs")
+    ]
 }
 
 impl.Bind(ref.invariant("review_memory_single_appender")) {

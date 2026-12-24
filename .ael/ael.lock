@@ -28,6 +28,28 @@
         }
       }
     },
+    "invariant.canonical_writes_behind_proposals": {
+      "verifier_files": {
+        "scripts/tests/bible-sections-proposal-gate.test.mjs": {
+          "content_hash": "c1fc6d885e596f5d59568319485de82e64304984ea2832fc599fc6c800c502e0"
+        },
+        "scripts/tests/chapter-propose-apply.test.mjs": {
+          "content_hash": "256cb5d395efc8d20f9e2f137279774fc566ef724b5df86b002320fc02caa624"
+        },
+        "scripts/tests/project-layers.test.mjs": {
+          "content_hash": "5c0166681ed19eeae016a17741ad0991e7269df2fad1e61320c6e8fa47da4078"
+        },
+        "scripts/tests/reverse-settings.test.mjs": {
+          "content_hash": "3670164666a530e43574690f7fba028a08095acac65c95f170f3a0e0524fefd5"
+        },
+        "scripts/tests/tracking-personal.test.mjs": {
+          "content_hash": "769f9bd6998986c8503b34768633add8cd9dc87d400a1e9798b61b97ecfe5c8e"
+        },
+        "scripts/tests/volume-plan-proposal-gate.test.mjs": {
+          "content_hash": "47f02f3963d05717f2fd5b890d7cd00d26d6202217c8aad2fa8db719e9f44d46"
+        }
+      }
+    },
     "invariant.chapter_extractor_write_fenced": {
       "verifier_files": {
         "packages/dsh-plugin/tests/native-hooks.test.ts": {
