@@ -33,14 +33,13 @@ function inputSchema(skill) {
     $id: "oh-story/" + skill + "-input/v1",
     title: skill + " input",
     type: "object",
-    additionalProperties: false,
+    allOf: [{ $ref: "oh-story/skill-io/v1#/$defs/InputCommon" }],
+    unevaluatedProperties: false,
     required: ["schema_version", "kind", "request"],
     properties: {
       schema_version: { const: 1 },
       kind: { const: skill + "-input" },
       request: { type: "string", minLength: 1 },
-      book: { type: "string" },
-      args: { type: "object" },
     },
   };
 }
@@ -51,16 +50,14 @@ function outputSchema(skill) {
     $id: "oh-story/" + skill + "-output/v1",
     title: skill + " output",
     type: "object",
-    additionalProperties: false,
-    required: ["schema_version", "kind", "status", "summary"],
+    allOf: [{ $ref: "oh-story/skill-io/v1#/$defs/OutputCommon" }],
+    unevaluatedProperties: false,
+    required: ["schema_version", "kind", "run_status", "summary"],
     properties: {
       schema_version: { const: 1 },
       kind: { const: skill + "-output" },
-      status: { enum: ["ok", "needs_input", "pending_accept", "blocked"] },
+      run_status: { enum: ["ok", "needs_input", "pending_accept", "blocked"] },
       summary: { type: "string", minLength: 1 },
-      proposal_id: { type: "string", minLength: 1 },
-      questions: { type: "array", items: { $ref: "oh-story/core/v1#/$defs/Question" } },
-      artifacts: { type: "array", items: { type: "string" } },
     },
   };
 }
@@ -73,8 +70,8 @@ function block(skill) {
     "1. 先把作者的需求整理成 `" + skill + "-input` JSON（schema 在 `references/data/" + skill + "-input.schema.json`）。",
     "2. 缺欄位、型別不對，或值不在 enum 裡時，逐項問作者；不要猜，也不要先做再補。",
     "3. 用 `json-schema.js` 驗證輸入；不通過就停，回報缺什麼。",
-    "4. 完成後只輸出 `" + skill + "-output` JSON（schema 在 `references/data/" + skill + "-output.schema.json`）；需要更多資訊時用 `status: needs_input` 並列 `questions`。",
-    "5. 會改到書的結果（正文或任何 schema state）先寫成 `story-proposal` 提案，`output.proposal_id` 指向它，`status: pending_accept`；只有作者 accept（全部或部分）後才套用，reject 的理由永久保留。state 變更至少包含：角色成長、死亡、轉學或遠行；派閥被消滅或合併；場景或道具被永久破壞或換持有者；秘密被公開或新增知情者。",
+    "4. 完成後只輸出 `" + skill + "-output` JSON（schema 在 `references/data/" + skill + "-output.schema.json`）；需要更多資訊時用 `run_status: needs_input` 並列 `questions`。",
+    "5. 會改到書的結果（正文或任何 schema state）先寫成 `story-proposal` 提案，`output.proposal_id` 指向它，`run_status: pending_accept`；只有作者 accept（全部或部分）後才套用，reject 的理由永久保留。state 變更至少包含：角色成長、死亡、轉學或遠行；派閥被消滅或合併；場景或道具被永久破壞或換持有者；秘密被公開或新增知情者。",
     "6. 不要自己逐字判斷是否改到書：先跑 `node scripts/classify-change.mjs --input <change.json>`，`proposal_required: true` 就一定走提案。",
     "7. 純查詢或分析（不改書）可以直接輸出，不必提案。",
     END,
@@ -93,7 +90,8 @@ function withBlock(text, skill) {
 }
 
 const skills = readdirSync(skillsRoot, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && (entry.name === "story" || entry.name.startsWith("story-")))
+  .filter((entry) => entry.isDirectory()
+    && (entry.name === "story" || entry.name.startsWith("story-") || entry.name.startsWith("build-")))
   .map((entry) => entry.name)
   .sort();
 

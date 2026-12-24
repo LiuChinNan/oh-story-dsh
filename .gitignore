@@ -83,6 +83,10 @@ packages/knowledge/oh-story/skills/*/scripts/wordcount-evaluate.js
 packages/knowledge/oh-story/skills/*/scripts/wordcount-record.js
 packages/knowledge/oh-story/skills/*/scripts/wordcount-project.js
 packages/knowledge/oh-story/skills/*/scripts/x-tag.js
+packages/knowledge/oh-story/skills/*/scripts/key-tree.js
+packages/knowledge/oh-story/skills/*/references/build-kit/persona-map.md
+packages/knowledge/oh-story/skills/*/references/build-kit/grill-flow.md
+packages/knowledge/oh-story/skills/*/references/build-kit/key-tree-walker.md
 
 # Joern CPG working copies (scripts/joern-key-evidence.mjs).
 /workspace/

@@ -9,6 +9,13 @@ const ROLES = "packages/knowledge/oh-story/roles";
 const REQUIRED_CARDS = [
   { file: "casting-director.md", job: "選角統籌", builder: "build-ensemble" },
   { file: "costume-designer.md", job: "服裝設計師", builder: "build-character" },
+  { file: "intimacy-coordinator.md", job: "親密場景協調員", builder: "build-character" },
+  { file: "showrunner.md", job: "監製", builder: "build-faction" },
+  { file: "production-designer.md", job: "美術指導", builder: "build-world" },
+  { file: "props-master.md", job: "道具師", builder: "build-item" },
+  { file: "knowledge-editor.md", job: "劇情統籌", builder: "build-knowledge" },
+  { file: "narrative-modeler.md", job: "敘事資料建模師", builder: "build-simulation" },
+  { file: "script-supervisor.md", job: "場記", builder: "build-tracking" },
 ];
 
 describe("build-kit persona truth source", () => {

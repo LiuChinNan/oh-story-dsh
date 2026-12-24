@@ -51,6 +51,38 @@
       "layer": "identity",
       "zh": "指向獨立審核主帳的邏輯身分，寫成 review:<id>；帳本是另一份文件，放在 .story/reviews/<kind>/<id>.json，用 review.js create/append 寫它。"
     },
+    "oh-story/build-character-input/v1#/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/build-character-input/v1#/properties/schema_version": {
+      "layer": "identity",
+      "zh": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "oh-story/build-character-output/v1#/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/build-character-output/v1#/properties/schema_version": {
+      "layer": "identity",
+      "zh": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "oh-story/build-ensemble-input/v1#/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/build-ensemble-input/v1#/properties/schema_version": {
+      "layer": "identity",
+      "zh": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "oh-story/build-ensemble-output/v1#/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/build-ensemble-output/v1#/properties/schema_version": {
+      "layer": "identity",
+      "zh": "資料契約的版本，讀取端據此判斷相容。"
+    },
     "oh-story/candidate/v1#/properties/id": {
       "layer": "identity",
       "zh": "識別碼，在同一類物件中唯一且穩定。"
@@ -2038,6 +2070,30 @@
     "oh-story/book-outline/v1#/properties/sections/properties/volumes": {
       "layer": "dramaturgy",
       "zh": "卷清單，通常含每卷的範圍與定位。"
+    },
+    "oh-story/build-character-input/v1#/properties/request": {
+      "layer": "dramaturgy",
+      "zh": "作者這次要完成的事，一句話或一段需求。"
+    },
+    "oh-story/build-character-output/v1#/properties/run_status": {
+      "layer": "dramaturgy",
+      "zh": "目前的處置狀態，例如 pending、accepted 或 rejected。"
+    },
+    "oh-story/build-character-output/v1#/properties/summary": {
+      "layer": "dramaturgy",
+      "zh": "短摘述，是可重讀的壓縮，不是原文。"
+    },
+    "oh-story/build-ensemble-input/v1#/properties/request": {
+      "layer": "dramaturgy",
+      "zh": "作者這次要完成的事，一句話或一段需求。"
+    },
+    "oh-story/build-ensemble-output/v1#/properties/run_status": {
+      "layer": "dramaturgy",
+      "zh": "目前的處置狀態，例如 pending、accepted 或 rejected。"
+    },
+    "oh-story/build-ensemble-output/v1#/properties/summary": {
+      "layer": "dramaturgy",
+      "zh": "短摘述，是可重讀的壓縮，不是原文。"
     },
     "oh-story/candidate/v1#/properties/created_at": {
       "layer": "dramaturgy",
