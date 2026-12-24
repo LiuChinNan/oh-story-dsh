@@ -33,4 +33,8 @@ Status: Implemented
 - `pnpm audit:naming`：report-only 執行完成，synonyms 以完整路徑呈現。
 - `ael check --strict --depth`：89 entities，0 errors，0 warnings，354/354 symbols covered。
 
-來源：`aa39ef01` 之後的工作區改動（未提交）。
+## Landing
+
+途徑一（宣告式協定白名單）與容器級 `x-guide` 均已否決並由本筆記取代；本提案結案於 `2bc5cd39`（完整鍵路徑詞彙表與四個消費者）與 `17c99ce8`（AEL 規格同步）。兩份 pending 稽核筆記已移除，History 留於 git。
+
+來源：`2bc5cd39`、`17c99ce8`。
