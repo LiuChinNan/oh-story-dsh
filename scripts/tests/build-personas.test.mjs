@@ -16,6 +16,7 @@ const REQUIRED_CARDS = [
   { file: "knowledge-editor.md", job: "劇情統籌", builder: "build-knowledge" },
   { file: "narrative-modeler.md", job: "敘事資料建模師", builder: "build-simulation" },
   { file: "script-supervisor.md", job: "場記", builder: "build-tracking" },
+  { file: "catalog-registrar.md", job: "資料總管", builder: "build-registry" },
 ];
 
 describe("build-kit persona truth source", () => {

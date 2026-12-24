@@ -25,14 +25,14 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 1. 本 skill 的 `references/build-kit/` 三件（`persona-map.md`、`grill-flow.md`、`key-tree-walker.md`）、`references/data/`（`core.schema.json`、`skill-io.schema.json`、本 skill 的 input/output schema）、`scripts/`（`key-tree.js`、`json-schema.js`、`x-tag.js`）必須齊全；缺任何一件就停止並回報缺什麼。
 2. `persona-map.md` 內 persona-map/v1 區塊可解析；core module 在 `covered_modules`，且 `Premise.*` 已映射到 architect 部門。
-3. 鍵樹會用到的每張 persona 卡（`roles/<card>`）存在；未映射的單例 `$defs` 出現時整段回報 blocked，不得代寫。
+3. 鍵樹會用到的每張 persona 卡（`roles/<card>`）存在；本 builder 範圍縮限為 premise kind，其餘單例 kind（synopsis、prose-style、relationship-map、visual-setting、image-prompt-set）不在本 builder，維持既有 story-architect／story-proposal 流程，未來擴段前由主會話先補映射。
 
 ## 工作流程
 
 1. 把作者需求整理成 `build-setting-singletons-input` JSON（schema 在 `references/data/build-setting-singletons-input.schema.json`）；`args` 可帶 `kind`（預設 `oh-story/premise/v1`）與 `scope`（預設 `/$defs/Premise.Direction`，逐 `$defs` 段落取議程，避免頂層 sections 落入 envelope）。
 2. 跑 `node scripts/key-tree.js --schema <skills/story-proposal/references/data/premise.schema.json 路徑> --scope /$defs/Premise.Direction` 取得 `build-key-tree/v1` 議程；`unreviewed` 非空就停，回報未審查路徑；其餘 `Premise.*` 段落逐段再跑。
 3. 依議程逐段工作：每段先讀 `roles/story-architect.md`（persona-map 的 architect 部門，只讀這一張），再按 `grill-flow.md` 問答（一批一主題、先條件後問題）。
-4. 前提各段（`Premise.Audience`、`Premise.ContentRating`、`Premise.Direction`、`Premise.SellingPoint`、`Premise.Benchmark`、`Premise.AdultProfile`）歸故事架構師；書級 `adult_only` 是唯一成人 gate，不得新增第二 gate；其他單例 kind（synopsis、prose-style 等）的鍵樹段未映射，開工前先由主會話補映射，否則該段 blocked。
+35:4. 前提各段（`Premise.Audience`、`Premise.ContentRating`、`Premise.Direction`、`Premise.SellingPoint`、`Premise.Benchmark`、`Premise.AdultProfile`）歸故事架構師；書級 `adult_only` 是唯一成人 gate，不得新增第二 gate；其他單例 kind 不在本 builder 範圍，維持既有流程。
 5. 逐段把作者答案回填成完整鍵值（引用完整鍵路徑）；未答的段落列入 `questions`，不猜。
 6. 組成候選單例 JSON，跑 `classify-change.mjs`；會改到書就走 `story-proposal` 提案，`run_status: pending_accept`；純查詢可直接輸出。
 7. 只輸出 `build-setting-singletons-output` JSON（schema 在 `references/data/build-setting-singletons-output.schema.json`）。

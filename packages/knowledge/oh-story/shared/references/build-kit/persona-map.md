@@ -6,7 +6,7 @@ build-* skill 的部門 persona 映射，唯一一份。行粒度是 schema 領�
 
 - 每個領域物件只准一個主責部門；其他部門只能以建議身分提供意見，不得直接出鍵值。
 - `identity` 層的路徑（完整鍵路徑 glossary 的 `layer`）不進任何部門的問題池，由 `x-tag.js` mint 自動生成。
-- 本版完整覆蓋全部 11 個 module 與信封；單例 kind 的其餘 `$defs`（synopsis、prose-style、relationship-map、visual-setting、image-prompt-set 等）於對應 builder 開工前補進 architect 部門映射。
+- 本版完整覆蓋全部 11 個 module 與信封；單例 kind 只收 premise（architect 部門），其餘單例 kind（synopsis、prose-style、relationship-map、visual-setting、image-prompt-set）維持既有 story-architect／story-proposal 流程，build-setting-singletons 擴段前先補映射。
 - 卡的狀態：`ready` 已存在於 roles/；`new` 本刀新增；`planned` 尚未起草，該部門的鍵樹段在卡落地前一律回報 blocked，不得自由發揮。
 - 外部 preset（oh-story-personas 名冊、novel-council §11）由它們自己的名冊與產生器重生；`preset` 欄記錄外部收錄現況，缺收錄不是缺卡。
 
@@ -153,9 +153,9 @@ build-* skill 的部門 persona 映射，唯一一份。行粒度是 schema 領�
     },
     {
       "department": "registry-catalog",
-      "persona": "選角資料庫管理",
-      "card": "production-designer.md",
-      "status": "draft",
+      "persona": "資料總管",
+      "card": "catalog-registrar.md",
+      "status": "new",
       "preset": "not-rostered",
       "builders": ["build-registry"],
       "objects": ["Catalog.FactionsDocument", "Catalog.CalendarDocument", "Catalog.PlacesDocument", "Catalog.ItemsDocument", "Catalog.SpeciesDocument", "Catalog.TraitsDocument", "Catalog.SkillsDocument", "Catalog.EventsDocument", "Catalog.DecisionsDocument", "Catalog.DesiresDocument", "Catalog.ScalesDocument", "Catalog.IntimacyDocument"]

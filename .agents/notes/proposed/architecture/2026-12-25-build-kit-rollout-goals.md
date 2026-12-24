@@ -15,7 +15,7 @@ build-kit 第一刀（`2026-12-25-build-kit-persona-departments.md`）已落地 
 - Phase 3（done）：12 個薄殼全數落地——build-character、build-ensemble、build-faction、build-world、build-item、build-knowledge、build-tracking、build-narrative、build-simulation、build-review、build-registry、build-setting-singletons；11 個 module 全入 covered_modules，pending_modules 清空（kernel 的 Notes 與 premise 的 Premise.* 已補進 architect 映射；synopsis 等其餘單例 kind 於 build-setting-singletons 擴段時補映射）。registry-catalog 部門暫掛 production-designer，待製作人裁定。
 - Phase 4（done）：ensemble 端到端形狀測試 `scripts/tests/build-ensemble-e2e.test.mjs`——「書記一家」五成員以 mintUniqueXTag 去重組成多 item proposal-input（character／faction／relation 混排、target 邏輯身分）通過契約驗證；candidate 形狀另驗；antqueen-build-sample 樣本可讀。
 - Phase 5（done）：文件收斂——計數（Skills／Roles／kinds／shared scripts）由 docs-facts 測試逼同步；builder→module→persona 對照以 persona-map 單一承載，不另建第二份文件。
-- Phase 6（待製作人）：六張 draft 卡（showrunner、production-designer、props-master、knowledge-editor、narrative-modeler、script-supervisor）定稿；定稿後 persona-map 狀態 draft → ready。registry-catalog 部門的 persona 裁定與 build-setting-singletons 其餘單例 kind（synopsis、prose-style、relationship-map、visual-setting、image-prompt-set）的映射擴充，一併由製作人排程。
+- Phase 6（2026-12-25 製作人裁定）：六張 draft 卡維持 draft，不定稿（品質驗收隨使用回饋）；registry-catalog 部門採 A 案，新卡 `catalog-registrar.md`（資料總管）單一主責 Catalog.* 登記；build-setting-singletons 縮限 premise，其餘單例 kind 維持既有流程，擴段前先補映射。
 
 ## Alternatives considered
 

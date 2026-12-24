@@ -25,14 +25,14 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 1. 本 skill 的 `references/build-kit/` 三件（`persona-map.md`、`grill-flow.md`、`key-tree-walker.md`）、`references/data/`（`core.schema.json`、`skill-io.schema.json`、本 skill 的 input/output schema）、`scripts/`（`key-tree.js`、`json-schema.js`、`x-tag.js`）必須齊全；缺任何一件就停止並回報缺什麼。
 2. `persona-map.md` 內 persona-map/v1 區塊可解析；registry module 在 `covered_modules`。
-3. 鍵樹會用到的每張 persona 卡（`roles/<card>`）存在；`status: planned` 的部門（含 `Catalog.*` 文件所屬的 registry-catalog 部門，其 persona 待製作人裁定）整段回報 blocked，不得代寫。
+3. 鍵樹會用到的每張 persona 卡（`roles/<card>`）存在；`status: planned` 的部門整段回報 blocked，不得代寫。
 
 ## 工作流程
 
 1. 把作者需求整理成 `build-registry-input` JSON（schema 在 `references/data/build-registry-input.schema.json`）；`args` 可帶 `kind`（預設 `oh-story/module/registry/v1`）與 `scope`（預設 `/$defs/Catalog.Document`）。
 2. 跑 `node scripts/key-tree.js --schema <shared references/data/registry.module.schema.json 路徑> --scope /$defs/Catalog.Document` 取得 `build-key-tree/v1` 議程；`unreviewed` 非空就停，回報未審查路徑。
 3. 依議程逐段工作：每段先讀 `roles/story-explorer.md`（persona-map 的 explorer 部門，只讀這一張），再按 `grill-flow.md` 問答（一批一主題、先條件後問題）。
-4. 登記冊信封與版本（`Catalog.Document`、`Catalog.Envelope`、`Catalog.SchemaVersion`）歸故事資料查詢員；本 builder 查詢為主，登記變更一律經提案；其余 `Catalog.*` 文件（Factions、Calendar、Places、Items 等）屬 registry-catalog 部門，persona 未定即 blocked，不得自由發揮。
+4. 登記冊信封與版本（`Catalog.Document`、`Catalog.Envelope`、`Catalog.SchemaVersion`）歸故事資料查詢員；本 builder 查詢為主，登記變更一律經提案；其余 `Catalog.*` 文件（Factions、Calendar、Places、Items 等）屬 registry-catalog 部門，persona 是資料總管（`roles/catalog-registrar.md`），只落帳與索引，不補寫內容。
 5. 逐段把作者答案回填成完整鍵值（引用完整鍵路徑）；未答的段落列入 `questions`，不猜。
 6. 組成候選登記冊 JSON，跑 `classify-change.mjs`；會改到書就走 `story-proposal` 提案，`run_status: pending_accept`；純查詢可直接輸出。
 7. 只輸出 `build-registry-output` JSON（schema 在 `references/data/build-registry-output.schema.json`）。
