@@ -28,6 +28,7 @@ Status: Implemented
 - `sub-book.mjs` 的熵斷言改成：既有 kind 的計數仍是硬斷言，personal 的數目由該 fixture 的檔案數決定且與 manifest 一對一。
 - `story-sim.js` 的三處 personal 寫入（`replay --write`、`derive`、`plan apply`）改成呼叫 `personal propose` 再 `apply`：製作人 2026-12-24 裁定「自動投影」。候選留在帳本，工具立即投影，互動流程不變。這也修掉一個舊不一致：`plan apply` 原本以 `character_slug` 另寫一個檔，留下 x-tag 檔不動；現在一律寫 `<character_id>.json`。
 - `story-sim.js npc --out` 是最後一處直接寫入，已接上同一車道：`--out` 解析後落在某書 `tracking/personal/` 裡時，生成的狀態先過 `validatePersonState`，再經 `commitPersonalStates`（propose → apply）落盤；新角色沒有章節歷史，`through_chapter` 補 0（tracking 的 `requirePersonStateShape` 要求這個欄位）。檔名必須等於生成的角色 x-tag，不符（含非 x-tag 檔名）一律 exit 2 拒絕、不寫任何檔、不留帳本；`tracking/personal` 以外的 `--out` 維持獨立生成直接寫檔。冪等：同一個人再生成一次，內容相同就不重複提案。
+- 全 skills 再掃描找到的最後一處直接寫入是 `story-long-write/scripts/knowledge_migrate.js`（遷移舊 `secrets` 欄位時 `writeJson` 直寫 personal 檔）。已改成同一車道：遷移前先用 `requirePersonStateShape` 檢查「移除 secrets 後」的內容是否為合法角色狀態（缺 `through_chapter`、`character_id`、`character_slug`、`history` 就整批拒絕、不寫任何檔，工具不憑空補欄位）；`--apply` 時以 `p<through_chapter>-<md5(JSON.stringify(狀態))前8碼>` 為交易 id 走 `proposePersonal → requireProjectablePersonalFragments → applyPersonalFragments`（與 story-sim 的自動投影同政策，同一內容冪等不重複提案），並由 apply 寫出 `<x-tag>.json` 與 checkpoint manifest 行；原檔名不是 x-tag 的，遷移後移除舊名檔。乾跑仍只回報計畫、不寫檔。此後直接寫 `tracking/personal/` 的只剩 tracking_commit.js／tracking-transaction.js。
 
 ## Verification
 
@@ -35,5 +36,6 @@ Status: Implemented
 - 完整 `pnpm test:scripts`：1616 pass、0 fail。
 - 2026-12-24 補上 `npc --out` 車道：`scripts/tests/story-sim-npc.test.mjs` 加 3 個 CLI 整合測試（經 tracking 落盤＋manifest＋Review 候選、檔名不符拒絕且不寫檔、書外 `--out` 維持直接寫檔），該檔 7 pass；完整 `pnpm test:scripts` 1655 pass、0 fail；`ael check --strict --depth` 0 errors。
 - `ael reconcile`：0 divergence、0 absence；`ael check --strict --depth`：0 errors。
+- 2026-12-24 接上 `knowledge_migrate.js`：`scripts/tests/knowledge-migrate.test.mjs` 加「knowledge migrate personal lane」3 個測試（經 Review 落盤＋帳本候選＋manifest 摘要相符、結構檢查不過整批拒絕不寫檔、乾跑不寫檔），該檔 4 pass；完整 `pnpm test:scripts` 1658 pass、0 fail；`node scripts/sync-shared-assets.mjs --check` 與 `ael check --strict --depth`（0 errors）皆綠。
 
 來源：`2026-12-23-propose-apply-program.md`，以及 2026-12-24 的製作人裁定。

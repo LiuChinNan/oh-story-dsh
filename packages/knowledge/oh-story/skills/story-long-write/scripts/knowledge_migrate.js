@@ -21,6 +21,16 @@
  * Dry run by default; --apply writes the new documents and removes the old
  * fields. hidden_from_ids creates no edge: absence already means unaware.
  *
+ * tracking/personal is not written here with writeJson (2026-12-24 ruling:
+ * tracking owns it): a migrated person state goes through the tracking
+ * personal lane, propose → requireProjectablePersonalFragments →
+ * applyPersonalFragments — the same auto-projection story-sim uses — so the
+ * state becomes a Review candidate in the person's ledger and the checkpoint
+ * manifest records it. If the state is not a valid person state once
+ * `secrets` is removed (through_chapter, character_id, character_slug,
+ * history), the run is refused before anything is written: this tool does
+ * not invent those fields.
+ *
  * CLI:
  *   node knowledge_migrate.js --book <bookDir> [--apply] [--json]
  *
@@ -31,6 +41,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const layoutLib = require('./layout.js');
+// tracking/personal has exactly one writer lane (2026-12-24 ruling): the
+// tracking personal flow in tracking-transaction, surfaced through
+// tracking_commit. This migration proposes through it, never writes the file.
+const trackingCommit = require('./tracking_commit.js');
+const { requirePersonStateShape } = require('./tracking-transaction.js');
 
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -79,6 +94,22 @@ function migrate(book, { apply = false } = {}) {
   const tracking = layout.dirs.tracking;
   const created = { facts: [], beliefs: [], skipped: [], removed: [], errors: [] };
   const changedEntries = [];
+
+  // tracking owns tracking/personal (2026-12-24 ruling), so a legacy personal
+  // file may only migrate when its content minus `secrets` is already a valid
+  // person state. Check every file BEFORE anything is written; through_chapter,
+  // character_id, character_slug and history come from the file, never from
+  // this tool inventing fields.
+  for (const doc of readDir(path.join(tracking, 'personal'))) {
+    if (doc.error || !isObject(doc.value) || doc.value.secrets === undefined) continue;
+    const migrated = { ...doc.value };
+    delete migrated.secrets;
+    try {
+      requirePersonStateShape(migrated, `personal/${doc.name}`);
+    } catch (error) {
+      throw new Error(`${doc.file} 移除 secrets 後不是合法的角色狀態，拒絕遷移、不寫任何檔：${error.message}`);
+    }
+  }
 
   const facts = new Map();
   const factUsed = new Set();
@@ -177,8 +208,21 @@ function migrate(book, { apply = false } = {}) {
     }
     if (apply && value.secrets !== undefined) {
       delete value.secrets;
-      writeJson(doc.file, value);
+      // Same lane as story-sim's commitPersonalStates (2026-12-24 ruling:
+      // tracking is the only writer of tracking/personal): propose the
+      // migrated state as a Review candidate in the person's ledger, then let
+      // tracking project it onto tracking/personal/<x-tag>.json and name it
+      // in the checkpoint manifest. This tool never writes the file itself.
+      const through = Number.isInteger(value.through_chapter) ? value.through_chapter : 0;
+      const digest = crypto.createHash('md5').update(JSON.stringify(value)).digest('hex').slice(0, 8);
+      const proposal = trackingCommit.proposePersonal(book, { states: [value] }, { transactionId: `p${through}-${digest}` });
+      trackingCommit.requireProjectablePersonalFragments(book, proposal.fragments);
+      trackingCommit.applyPersonalFragments(book, proposal.fragments);
       created.removed.push({ at: `personal/${doc.name}`, fields: ['secrets'] });
+      if (path.basename(doc.file) !== `${value.character_id}.json`) {
+        fs.rmSync(doc.file);
+        created.removed.push({ at: `personal/${doc.name}`, fields: ['舊檔名（person state 一律以 <x-tag>.json 命名）'] });
+      }
     }
   }
 
