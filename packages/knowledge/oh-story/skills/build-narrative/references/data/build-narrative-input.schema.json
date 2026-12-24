@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/build-narrative-input/v1",
+  "title": "build-narrative input",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "oh-story/skill-io/v1#/$defs/InputCommon"
+    }
+  ],
+  "unevaluatedProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "request"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "kind": {
+      "const": "build-narrative-input",
+      "description": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "request": {
+      "type": "string",
+      "minLength": 1,
+      "description": "作者這次要完成的事，一句話或一段需求。"
+    }
+  }
+}

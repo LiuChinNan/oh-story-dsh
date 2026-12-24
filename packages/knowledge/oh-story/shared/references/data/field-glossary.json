@@ -131,6 +131,86 @@
       "layer": "identity",
       "zh": "資料契約的版本，讀取端據此判斷相容。"
     },
+    "oh-story/build-narrative-input/v1#/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/build-narrative-input/v1#/properties/schema_version": {
+      "layer": "identity",
+      "zh": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "oh-story/build-narrative-output/v1#/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/build-narrative-output/v1#/properties/schema_version": {
+      "layer": "identity",
+      "zh": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "oh-story/build-registry-input/v1#/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/build-registry-input/v1#/properties/schema_version": {
+      "layer": "identity",
+      "zh": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "oh-story/build-registry-output/v1#/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/build-registry-output/v1#/properties/schema_version": {
+      "layer": "identity",
+      "zh": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "oh-story/build-review-input/v1#/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/build-review-input/v1#/properties/schema_version": {
+      "layer": "identity",
+      "zh": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "oh-story/build-review-output/v1#/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/build-review-output/v1#/properties/schema_version": {
+      "layer": "identity",
+      "zh": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "oh-story/build-setting-singletons-input/v1#/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/build-setting-singletons-input/v1#/properties/schema_version": {
+      "layer": "identity",
+      "zh": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "oh-story/build-setting-singletons-output/v1#/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/build-setting-singletons-output/v1#/properties/schema_version": {
+      "layer": "identity",
+      "zh": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "oh-story/build-simulation-input/v1#/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/build-simulation-input/v1#/properties/schema_version": {
+      "layer": "identity",
+      "zh": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "oh-story/build-simulation-output/v1#/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/build-simulation-output/v1#/properties/schema_version": {
+      "layer": "identity",
+      "zh": "資料契約的版本，讀取端據此判斷相容。"
+    },
     "oh-story/build-tracking-input/v1#/properties/kind": {
       "layer": "identity",
       "zh": "物件的類別名，決定它適用哪一份 schema。"
@@ -2208,6 +2288,66 @@
       "zh": "目前的處置狀態，例如 pending、accepted 或 rejected。"
     },
     "oh-story/build-knowledge-output/v1#/properties/summary": {
+      "layer": "dramaturgy",
+      "zh": "短摘述，是可重讀的壓縮，不是原文。"
+    },
+    "oh-story/build-narrative-input/v1#/properties/request": {
+      "layer": "dramaturgy",
+      "zh": "作者這次要完成的事，一句話或一段需求。"
+    },
+    "oh-story/build-narrative-output/v1#/properties/run_status": {
+      "layer": "dramaturgy",
+      "zh": "目前的處置狀態，例如 pending、accepted 或 rejected。"
+    },
+    "oh-story/build-narrative-output/v1#/properties/summary": {
+      "layer": "dramaturgy",
+      "zh": "短摘述，是可重讀的壓縮，不是原文。"
+    },
+    "oh-story/build-registry-input/v1#/properties/request": {
+      "layer": "dramaturgy",
+      "zh": "作者這次要完成的事，一句話或一段需求。"
+    },
+    "oh-story/build-registry-output/v1#/properties/run_status": {
+      "layer": "dramaturgy",
+      "zh": "目前的處置狀態，例如 pending、accepted 或 rejected。"
+    },
+    "oh-story/build-registry-output/v1#/properties/summary": {
+      "layer": "dramaturgy",
+      "zh": "短摘述，是可重讀的壓縮，不是原文。"
+    },
+    "oh-story/build-review-input/v1#/properties/request": {
+      "layer": "dramaturgy",
+      "zh": "作者這次要完成的事，一句話或一段需求。"
+    },
+    "oh-story/build-review-output/v1#/properties/run_status": {
+      "layer": "dramaturgy",
+      "zh": "目前的處置狀態，例如 pending、accepted 或 rejected。"
+    },
+    "oh-story/build-review-output/v1#/properties/summary": {
+      "layer": "dramaturgy",
+      "zh": "短摘述，是可重讀的壓縮，不是原文。"
+    },
+    "oh-story/build-setting-singletons-input/v1#/properties/request": {
+      "layer": "dramaturgy",
+      "zh": "作者這次要完成的事，一句話或一段需求。"
+    },
+    "oh-story/build-setting-singletons-output/v1#/properties/run_status": {
+      "layer": "dramaturgy",
+      "zh": "目前的處置狀態，例如 pending、accepted 或 rejected。"
+    },
+    "oh-story/build-setting-singletons-output/v1#/properties/summary": {
+      "layer": "dramaturgy",
+      "zh": "短摘述，是可重讀的壓縮，不是原文。"
+    },
+    "oh-story/build-simulation-input/v1#/properties/request": {
+      "layer": "dramaturgy",
+      "zh": "作者這次要完成的事，一句話或一段需求。"
+    },
+    "oh-story/build-simulation-output/v1#/properties/run_status": {
+      "layer": "dramaturgy",
+      "zh": "目前的處置狀態，例如 pending、accepted 或 rejected。"
+    },
+    "oh-story/build-simulation-output/v1#/properties/summary": {
       "layer": "dramaturgy",
       "zh": "短摘述，是可重讀的壓縮，不是原文。"
     },

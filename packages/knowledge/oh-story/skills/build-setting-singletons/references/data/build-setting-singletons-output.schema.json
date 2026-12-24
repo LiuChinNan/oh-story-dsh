@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/build-setting-singletons-output/v1",
+  "title": "build-setting-singletons output",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "oh-story/skill-io/v1#/$defs/OutputCommon"
+    }
+  ],
+  "unevaluatedProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "run_status",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "kind": {
+      "const": "build-setting-singletons-output",
+      "description": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "run_status": {
+      "enum": [
+        "ok",
+        "needs_input",
+        "pending_accept",
+        "blocked"
+      ],
+      "description": "目前的處置狀態，例如 pending、accepted 或 rejected。"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "短摘述，是可重讀的壓縮，不是原文。"
+    }
+  }
+}
