@@ -18,6 +18,7 @@ const { assertSchema, documentKind } = require('./proposal-schema.js');
 const { RECORD_SCHEMA, findProposal, listProposals, md5, requireBook, writeProposal } = require('./proposal-ledger.js');
 const { ProposalError, UsageError, isFile, isObject } = require('./support.js');
 const { formatTarget, resolveTarget } = require('./targets.js');
+const { normalizeDocument, loadStyleWhitelist } = require('./normalize-punctuation-core.js');
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
 const BACKUP_DIR = path.join('.story', 'work', 'proposal-backup');
@@ -413,6 +414,17 @@ function acceptProposal(book, id, options = {}) {
     const current = exists ? md5(fs.readFileSync(target, 'utf8')) : null;
     if (current !== item.before_md5) {
       throw new ProposalError('目標已被修改，提案衝突：' + resolved.writeRelative + '（請重新建立提案）');
+    }
+    // apply 前唯讀守門：候選形成時已正規化，手改過的候選在此被擋下，
+    // 沒有任何改寫，候選仍是唯一權威。
+    if (resolved.target?.kind === 'chapter' && item.op !== 'delete' && typeof item.after === 'string' && item.after) {
+      const result = normalizeDocument(item.after, 'keep', loadStyleWhitelist(target));
+      if (result.findings.length > 0) {
+        throw new ProposalError(
+          `正文候選未正規化（${result.findings.length} 處）：${resolved.writeRelative}；`
+          + '先跑 node {shared/scripts 根}/normalize-punctuation-json.js --input <提案.json> --field after 再 accept'
+        );
+      }
     }
     return { item, external: false, resolved, target, exists };
   });

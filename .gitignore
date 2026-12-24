@@ -60,6 +60,8 @@ packages/knowledge/oh-story/skills/*/scripts/layout-resolver.js
 packages/knowledge/oh-story/skills/*/scripts/layout-shape.js
 packages/knowledge/oh-story/skills/*/scripts/review-ledger.js
 packages/knowledge/oh-story/skills/*/scripts/normalize-punctuation.js
+packages/knowledge/oh-story/skills/*/scripts/normalize-punctuation-core.js
+packages/knowledge/oh-story/skills/*/scripts/normalize-punctuation-json.js
 packages/knowledge/oh-story/skills/*/scripts/outline_view.js
 packages/knowledge/oh-story/skills/*/scripts/sim-core.js
 packages/knowledge/oh-story/skills/*/scripts/style-whitelist.js

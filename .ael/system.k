@@ -423,6 +423,14 @@ ael.Invariant("review_memory_single_appender") {
     description = "Bound to appendReview in shared/scripts/review-ledger.js and verified by scripts/tests/review-contract.test.mjs and scripts/tests/tracking-propose.test.mjs."
 }
 
+ael.Invariant("punctuation_rules_single_core") {
+    category = "consistency"
+    scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
+    title = "Punctuation rules have one home"
+    statement = "Markdown and JSON prose normalization call one shared/scripts/normalize-punctuation-core.js; a prose candidate is normalized when it is formed, and apply performs only a read-only check so the candidate stays the authority."
+    description = "Bound to normalizeJsonTarget in shared/scripts/normalize-punctuation-json.js and verified by scripts/tests/normalize-punctuation-json.test.mjs."
+}
+
 ael.Invariant("book_artifacts_validate_or_fail") {
     category = "consistency"
     scope = [ref.component("shared_craft_scripts")]
@@ -762,6 +770,15 @@ ael.Operation(ref.component("shared_craft_scripts"), "validate_json_schema") {
     statement = "Compiles and evaluates the subset of JSON Schema used by book artifact schemas."
 }
 
+ael.Operation(ref.component("shared_craft_scripts"), "normalize_prose_candidate") {
+    effects = ["io"]
+    pre = ["The target is a JSON prose candidate with a string field (after, body or text) and a resolvable book root for the local .deslop-whitelist."]
+    post = ["Candidate formation replaces that field with normalizeDocument's output from shared/scripts/normalize-punctuation-core.js; the Markdown and JSON paths share the same rules.", "Before apply, --check reports findings and refuses an un-normalized candidate without writing a file."]
+    title = "Normalize a prose candidate"
+    statement = "Deterministic punctuation normalization on a JSON prose candidate, with a read-only gate before the candidate is applied."
+    preserves = [ref.invariant("punctuation_rules_single_core"), ref.invariant("book_artifacts_validate_or_fail")]
+}
+
 ael.Operation(ref.component("story_skills"), "check_adult_gate") {
     effects = { forbids = ["io"] }
     post = ["Normalizes the book-level adult declaration to one adult_only field; it resolves no ages and blocks no character or scene."]
@@ -983,6 +1000,10 @@ impl.Bind(ref.invariant("tracking_views_script_owned")) {
 
 impl.Bind(ref.invariant("adult_characters_only")) {
     verified_by = [impl.file("scripts/tests/adult-contract.test.mjs")]
+}
+
+impl.Bind(ref.invariant("punctuation_rules_single_core")) {
+    verified_by = [impl.file("scripts/tests/normalize-punctuation-json.test.mjs")]
 }
 
 impl.Bind(ref.invariant("review_memory_single_appender")) {

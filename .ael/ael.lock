@@ -76,6 +76,13 @@
         }
       }
     },
+    "invariant.punctuation_rules_single_core": {
+      "verifier_files": {
+        "scripts/tests/normalize-punctuation-json.test.mjs": {
+          "content_hash": "c3013e0aaa543cd34aa9ab4a17b0cf68876d2f5970e68593a045d04edfded547"
+        }
+      }
+    },
     "invariant.review_memory_single_appender": {
       "verifier_files": {
         "scripts/tests/review-contract.test.mjs": {

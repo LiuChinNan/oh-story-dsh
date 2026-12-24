@@ -418,6 +418,23 @@
       ]
     },
     {
+      "file": "scripts/normalize-punctuation-core.js",
+      "consumers": [
+        "story-deslop",
+        "story-long-write",
+        "story-proposal",
+        "story-review",
+        "story-short-write"
+      ]
+    },
+    {
+      "file": "scripts/normalize-punctuation-json.js",
+      "consumers": [
+        "story-long-write",
+        "story-proposal"
+      ]
+    },
+    {
       "file": "scripts/outline_view.js",
       "consumers": [
         "story-import",
@@ -429,6 +446,7 @@
       "consumers": [
         "story-deslop",
         "story-long-write",
+        "story-proposal",
         "story-review",
         "story-short-write"
       ]

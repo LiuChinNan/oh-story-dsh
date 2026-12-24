@@ -13,6 +13,7 @@ const { ITEM_ID_RE, RECORD_SCHEMA, contentHash, findProposal, listProposals, md5
 const { ProposalError, isObject } = require('./support.js');
 const { SIMILARITY_THRESHOLD, jaccard, shinglesOf } = require('./similarity.js');
 const { OPS, formatTarget, parseTarget, resolveTarget } = require('./targets.js');
+const { normalizeDocument, loadStyleWhitelist } = require('./normalize-punctuation-core.js');
 
 const SCHEMA_VERSION = 2;
 const INPUT_SCHEMA = loadSchema('proposal-input.schema.json');
@@ -104,14 +105,21 @@ function createProposal(book, input = {}) {
     const before = resolved.writePath !== null && fs.existsSync(resolved.writePath)
       ? md5(fs.readFileSync(resolved.writePath, 'utf8'))
       : null;
-    const afterSha = contentHash(raw.after);
+    // 正文候選在形成時就正規化：規則只有一個家（normalize-punctuation-core.js），
+    // 候選即是將來會落盤的字，apply 不必再改寫它。
+    let after = raw.after;
+    if (target.kind === 'chapter' && typeof after === 'string' && after && raw.op !== 'delete') {
+      const whitelist = loadStyleWhitelist(resolved.writePath ?? path.join(root, 'chapters', 'probe.md'));
+      after = normalizeDocument(after, 'keep', whitelist).output;
+    }
+    const afterSha = contentHash(after);
     const duplicate = rejected.find(({ item }) => formatTarget(item.target) === formatTarget(target)
       && item.after_md5 === afterSha);
     if (duplicate) {
       throw new ProposalError('已否決的提案不要重提：' + formatTarget(target)
         + '（' + duplicate.record.id + '：' + (duplicate.item.rejection?.reason || '') + '）');
     }
-    const afterShingles = shinglesOf(raw.after);
+    const afterShingles = shinglesOf(after);
     let similar = null;
     for (const { record, item } of rejected) {
       if (formatTarget(item.target) !== formatTarget(target)) continue;
@@ -135,7 +143,7 @@ function createProposal(book, input = {}) {
       parent_item_id: raw.parent_item_id === undefined ? null : raw.parent_item_id,
       path_hint: resolved.writeRelative,
       before_md5: before,
-      after: raw.after,
+      after,
       after_md5: afterSha,
       item_status: 'pending',
       rejection: null,
