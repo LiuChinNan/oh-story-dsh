@@ -73,6 +73,16 @@
         }
       }
     },
+    "invariant.entity_ids_are_x_tags": {
+      "verifier_files": {
+        "scripts/tests/audit-schema-naming.test.mjs": {
+          "content_hash": "3be5fdb90013ce9561e144ab8a59661766ab5776606e914f11210e7b3c81d9fd"
+        },
+        "scripts/tests/naming-identity-gate.test.mjs": {
+          "content_hash": "d6a68d68b4e8fac35f46d814bc1b68c3d05ba7b0849f3d7fdfb4849ac45e67c6"
+        }
+      }
+    },
     "invariant.live_mutation_preview_is_conservative": {
       "verifier_files": {
         "packages/dsh-plugin/tests/file-activity.test.ts": {

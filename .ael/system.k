@@ -498,6 +498,17 @@ ael.Decision("shared_scripts_single_source") {
     statement = "shared/ is the only source of craft scripts; only manifest-listed skills may hold a copy, and the copies are checked byte-for-byte."
 }
 
+ael.Decision("domain_representative_names_and_profile_ownership") {
+    rationale = "Profiles are containers, not a renaming tool: moving a field into a profile changes its path, never its name. The most representative noun of its domain wins, so the same word may be reused across domains (stance in politics and voice), while a same-name different-meaning collision inside one parent object is still forbidden. Global uniqueness of property names would force artificial qualifiers onto unrelated domains and invalidate already-settled schemas."
+    governs = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
+    rejected_alternatives = {
+        global_unique_property_names = "Renaming every cross-domain homonym to one global word produces artificial qualifiers and breaks settled contracts; the 2026-12-23 re-audit found zero same-parent collisions across 122 groups, so all stay keep.",
+        abstract_four_domain_profile_tags = "A single set of four abstract profile names would erase the domain's own representative vocabulary and turn profiles into a generic attribute bag."
+    }
+    title = "Domain representative names and same-parent ownership"
+    statement = "Identity outranks semantics: *_id for entities, *_slug for vocabulary, *_ref for logical references. A profile answers which question on this element, keeps the field name unchanged, and may differ per element. Enums are closed only when a validator or writing flow branches; author-extensible vocabulary uses a slug with a catalog instead of other. Derived values are not stored and source prose fields are not split. scripts/schema-modules.json is the sole module ownership authority and docs/reference/schema-contexts.md is only its semantic view."
+}
+
 ael.Decision("mechanical_writes_exempt_from_proposals") {
     rationale = "Recomputable outputs (derived indexes, migration conversions, punctuation repair, briefs and scraped data) carry no author decision; putting them in the Review queue floods the author's attention, forces auto-accept (which the project rejected in 2026-12-21), and replaces cheap recomputation with stateful decision invalidation. Drift checks and backups cover the risk instead."
     governs = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
@@ -1162,5 +1173,12 @@ ael.Invariant("entity_ids_are_x_tags") {
     scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
     title = "Entity ids are x-tags"
     statement = "A story entity (character, faction, place, item, document, chapter) has a 16-hex x-tag id as its canonical identity and a readable slug as its file and display handle; references use *_id for entities and *_slug for vocabulary."
-    description = "Minted by x-tag.js mintXTag from the JSON key path and the slug, recorded once and never re-minted on rename."
+    description = "Minted by x-tag.js mintXTag from the JSON key path and the slug, recorded once and never re-minted on rename. Identity outranks semantics: a suffix must never promise the wrong identity; naming-identity-gate.test.mjs and audit-schema-naming.test.mjs guard this policy with red-green evidence."
+}
+
+impl.Bind(ref.invariant("entity_ids_are_x_tags")) {
+    verified_by = [
+        impl.file("scripts/tests/naming-identity-gate.test.mjs"),
+        impl.file("scripts/tests/audit-schema-naming.test.mjs")
+    ]
 }
