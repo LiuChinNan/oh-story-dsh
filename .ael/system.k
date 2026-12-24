@@ -155,7 +155,7 @@ impl.Bind(ref.component("knowledge_tooling")) {
         impl.glob("scripts/knowledge-assets.ts", "Names the knowledge bundle layout and the packaging exclusions the index check asserts."),
         impl.glob("scripts/asset-sync-utils.ts", "File comparison helpers shared by the registry and shared-copy checks."),
         impl.glob("scripts/sync-shared-assets.mjs", "Checks or applies the shared-script copies declared in shared/manifest.json."),
-        impl.glob("scripts/audit-schema-naming.mjs", "Audits persisted-field naming against the repo's naming rules."),
+        impl.glob("scripts/audit-schema-naming.mjs", "Report-only audit of persisted-field naming against field-glossary.json: collision, synonym, plural, banned and identity passes; a human decides each finding."),
         impl.glob("scripts/audit-schema-overlap.mjs", "Reports overlapping schema definitions that should reuse core objects."),
         impl.glob("scripts/build-kind-inventory.mjs", "Generates and checks the kind inventory document from the schemas."),
         impl.glob("scripts/build-api-diagrams.mjs", "Generates and checks the API diagram documents."),
