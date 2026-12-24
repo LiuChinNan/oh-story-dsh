@@ -1,6 +1,6 @@
 # Agent Note: JSON 只是提示：硬層與軟層
 
-Status: Proposed
+Status: Implemented
 
 ## Problem
 
@@ -34,3 +34,11 @@ HTML5 的類比只用一半：tag 是語意容器，attribute 是只有那個容
 
 - 先產出 required 欄位分類清單（見 `2026-12-19-required-field-classification.md`）。
 - 每批調整都要有 schema 測試與 `ael check --strict --depth` 綠燈，並保留紅綠證據。
+
+## Landing
+
+判準「程式碼會不會拿它分支、對帳或判重」已生效：`implemented/architecture/2026-12-19-paragraph-span-and-chapter-cut.md`、`2026-12-19-chapter-card-migration.md` 引用本判準；`e507e319` 把 `premise.adult_profile.consent_model` 由封閉 enum 放寬為開放字串（無程式讀它，屬 writer 提示層，43 tests 全綠）；`.ael/system.k` 的 `decision.domain_representative_names_and_profile_ownership` 明定「Enum 只在驗證器或寫作流程會分支時封閉」，並新增 `decision.json_is_a_hint_hard_and_soft_layers` 承接本原則。
+
+上方 Verification 的兩份清單移交獨立 pending 車道：`proposed/architecture/2026-12-19-required-field-classification.md`（現行 shared schema 283 個 required 實例）與 `proposed/architecture/2026-12-19-closed-field-relaxation.md`（52 個 enum 定義與 `additionalProperties: false`），不構成本原則的阻塞。
+
+來源：`e507e319`、`implemented/architecture/2026-12-19-paragraph-span-and-chapter-cut.md`、`implemented/architecture/2026-12-19-chapter-card-migration.md`。
