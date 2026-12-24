@@ -333,9 +333,9 @@ ael.State(ref.component("shared_craft_scripts"), "review_ledgers") {
     form = "store"
     persistence = "disk"
     access = "owner_only"
-    consistency = "append-only: the four lists never rewrite or delete an entry, and one id may sit in only one of them"
+    consistency = "append-only: raw inputs and candidates are never rewritten or deleted; decisions is a slug-keyed map so a candidate has at most one decision, and accepted/rejected are views projected by listsOf"
     title = "Review ledgers"
-    statement = "The author's decision memory at .story/reviews/<kind>/<id>.json: raw inputs, candidates, accepted and rejected. A proposed tracking transaction lands here as one candidate per entity, in that entity's own ledger (tracking-character, tracking-faction, tracking-world)."
+    statement = "The author's decision memory at .story/reviews/<kind>/<id>.json: raw inputs, candidates and a decisions map keyed by candidate slug; accepted and rejected are read-only views projected by listsOf, never stored. A proposed tracking transaction lands here as one candidate per entity, in that entity's own ledger (tracking-character, tracking-faction, tracking-world)."
 }
 
 # ---------------------------------------------------------------------------
@@ -740,15 +740,15 @@ ael.Operation(ref.component("shared_craft_scripts"), "commit_tracking_transactio
 
 ael.Operation(ref.component("shared_craft_scripts"), "append_review_entry") {
     effects = { forbids = ["io"] }
-    pre = ["The ledger is an object and the entry names one of the four lists."]
-    post = ["Returns a new ledger with the entry appended; the ledger given is never modified, so a refusal costs nothing.", "One id may appear in only one of the four lists, and the ledger that would be written is validated as a whole before anyone writes it."]
+    pre = ["The ledger is an object and the entry names one of the four append targets (raw-input, candidate, accepted, rejected)."]
+    post = ["Returns a new ledger with the raw input or candidate appended, or one decision stored under decisions[candidate_slug]; the ledger given is never modified, so a refusal costs nothing.", "One id may appear only once across candidates and decision keys, a candidate has at most one decision, and the ledger that would be written is validated as a whole before anyone writes it."]
     errors = {
-        DuplicateId = "That id already sits in one of the four lists; the entry is refused.",
+        DuplicateId = "That id already sits in candidates or decisions, or the candidate already has a decision; the entry is refused.",
         InvalidEntry = "The entry or the resulting ledger fails its schema; nothing is appended."
     }
     preserves = [ref.invariant("review_memory_single_appender")]
     title = "Append one Review entry"
-    statement = "The single list-and-append implementation for a Review ledger: the four lists, the shared id space, the entry schemas and the whole-ledger check live here, and every caller (the review CLI, a proposed tracking transaction) goes through it. It reads no file and writes none; the caller decides when anything lands."
+    statement = "The single append implementation for a Review ledger: raw inputs, candidates, the slug-keyed decisions map, the shared id space, the entry schemas and the whole-ledger check live here, and every caller (the review CLI, a proposed tracking transaction) goes through it. It reads no file and writes none; the caller decides when anything lands."
 }
 
 ael.Operation(ref.component("shared_craft_scripts"), "propose_tracking_transaction") {
