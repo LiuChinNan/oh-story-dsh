@@ -27,9 +27,11 @@
     "story-world-builder"
   ],
   "roles": [
+    "casting-director",
     "chapter-extractor",
     "character-designer",
     "consistency-checker",
+    "costume-designer",
     "narrative-writer",
     "story-architect",
     "story-director",
