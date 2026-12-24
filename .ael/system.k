@@ -149,7 +149,8 @@ impl.Bind(ref.component("knowledge_tooling")) {
         impl.glob("scripts/formal/**", "Formal-model sample checks for the Markdown/JSON data conversion."),
         impl.glob("scripts/check-oh-story-index.ts", "Fails when the skill/role registry, versions or packaging exclusions drift."),
         impl.glob("scripts/index-oh-story-assets.ts", "Rewrites packages/knowledge/oh-story/manifest.json from the skill and role directories."),
-        impl.glob("scripts/check-oh-story-schemas.mjs", "Validates the book-artifact JSON schemas against their contract rules."),
+        impl.glob("scripts/check-oh-story-schemas.mjs", "Validates the book-artifact JSON schemas against L001-L009, including diff-scoped full-key-path guide-word rules."),
+        impl.glob("scripts/schema-guide-rules.mjs", "Loads full-key-path field-glossary.json, computes diff scope, enforces L009 on guide words and reports lexical layer mismatches."),
         impl.glob("scripts/annotate-oh-story-schemas.mjs", "Checks and fills Chinese property descriptions from full-key-path field-glossary.json (schemaVersion 2); never injects enum."),
         impl.glob("scripts/apply-story-io-contract.mjs", "Applies the shared story input/output envelope across skill schemas."),
         impl.glob("scripts/knowledge-assets.ts", "Names the knowledge bundle layout and the packaging exclusions the index check asserts."),
@@ -520,7 +521,7 @@ ael.Decision("json_is_a_hint_hard_and_soft_layers") {
         per_key_consumer_branching = "Asking whether code branches on each creative key presumes a reader that does not exist; the real boundary is whether the whole document is a tool protocol or a guide bundle."
     }
     title = "JSON is a hint for writers, a contract for tools"
-    statement = "Only entries in full-key-path field-glossary.json are reviewed guide words, classified in precedence order identity, dramaturgy, R-18 and CK3 shape; required is a writing agenda, enum and examples are illustrative vocabulary, and schema annotations carry no guide marker. The hard layer (x-tag, Ref and Slug identities, kind and schema_version envelope, cross-file references, digests, tracking state, book-level adult_only gate) keeps required, closed enums, patterns and additionalProperties:false regardless of writer compliance. A broken shape and a drifting story are different errors and validators must report them separately."
+    statement = "Only entries in full-key-path field-glossary.json are reviewed guide words, classified in precedence order identity, dramaturgy, R-18 and CK3 shape; required is a writing agenda, enum and examples are illustrative vocabulary, and schema annotations carry no guide marker. L009 enforces on changed full paths that soft-layer words stay optional, with open vocabulary and additionalProperties:true on pure guide objects, while the lexical layer report stays report-only. The hard layer (x-tag, Ref and Slug identities, kind and schema_version envelope, cross-file references, digests, tracking state, book-level adult_only gate) keeps required, closed enums, patterns and additionalProperties:false regardless of writer compliance. A broken shape and a drifting story are different errors and validators must report them separately."
 }
 
 ael.Decision("proposal_and_review_remain_separate_contexts") {

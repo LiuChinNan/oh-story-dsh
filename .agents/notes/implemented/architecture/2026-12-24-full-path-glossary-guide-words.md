@@ -37,4 +37,6 @@ Status: Implemented
 
 途徑一（宣告式協定白名單）與容器級 `x-guide` 均已否決並由本筆記取代；本提案結案於 `2bc5cd39`（完整鍵路徑詞彙表與四個消費者）與 `17c99ce8`（AEL 規格同步）。兩份 pending 稽核筆記已移除，History 留於 git。
 
-來源：`2bc5cd39`、`17c99ce8`。
+後續補上 L009（`scripts/schema-guide-rules.mjs` 與 `scripts/check-oh-story-schemas.mjs`），讓「下一個新鍵仍是 guide word」從審查紀錄變成強制形狀：以 glossary `layer` 對 diff 觸及的完整路徑擋住 `required`、`enum`／`const`／`pattern`／`min*`／`max*` 與封閉純 guide 物件，詞彙層級核對維持 report-only。`--report` 唯讀點出既有位點（口徑：唯一 `$id` 去重後，501 個 required、85 個 enum、226 個 minLength、12 個 const、6 個 pattern、121 個純 guide 物件未開 `additionalProperties: true`；含 skill 副本則共 2962 個位點、7 個詞彙層級提示），留作分批清債，不阻塞新鍵。
+
+來源：`2bc5cd39`、`17c99ce8` 及 L009 提交。

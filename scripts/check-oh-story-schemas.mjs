@@ -12,13 +12,15 @@
  *   L006 a schema with a `kind` property requires schema_version and kind
  *   L007 every local $ref resolves
  *   L008 every property has a description
+ *   L009 full-key-path guide words stay soft (diff-scoped by --base)
  *
  * Usage:
- *   node scripts/check-oh-story-schemas.mjs [--json] [root]
+ *   node scripts/check-oh-story-schemas.mjs [--json] [--base <rev>] [--report] [--layer-report] [root]
  */
 
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
+import { defaultDiffBase, diffScope, guideFindings, layerMismatches, loadGuideGlossary } from "./schema-guide-rules.mjs";
 
 const BANNED = new Set(["data", "info", "content", "value", "meta", "payload", "manager", "helper"]);
 const PASCAL = /^[A-Z][A-Za-z0-9]*(\.[A-Z][A-Za-z0-9]*)?$/;
@@ -54,7 +56,7 @@ function resolveRef(root, ref) {
 }
 
 /** Lint one parsed schema. Returns [{rule, path, message}]. */
-export function lintSchema(schema, file = "<schema>") {
+export function lintSchema(schema, file = "<schema>", options = {}) {
   const findings = [];
   const add = (rule, path, message) => findings.push({ file, rule, path, message });
   const namingExempt = typeof schema["x-naming-exception"] === "string" && schema["x-naming-exception"].trim() !== "";
@@ -109,10 +111,13 @@ export function lintSchema(schema, file = "<schema>") {
     if (!ref.startsWith("#/")) continue;
     if (!resolveRef(schema, ref)) add("L007", "$", "unresolved $ref: " + ref);
   }
+  if (options.glossary) {
+    findings.push(...guideFindings(schema, file, options.glossary, options.scope ?? null, options.debt ?? null));
+  }
   return findings;
 }
 
-export function lintTree(root) {
+export function lintTree(root, options = {}) {
   const base = resolve(root);
   const files = walk(base).filter((file) => file.endsWith(".schema.json")).sort();
   return files.flatMap((file) => {
@@ -123,19 +128,57 @@ export function lintTree(root) {
     } catch (error) {
       return [{ file: shown, rule: "L000", path: "$", message: "invalid JSON: " + error.message }];
     }
-    return lintSchema(schema, shown);
+    return lintSchema(schema, shown, options);
   });
 }
 
 function main(argv) {
   const json = argv.includes("--json");
-  const rootArg = argv.find((arg) => !arg.startsWith("--"));
+  const report = argv.includes("--report");
+  const layerReport = argv.includes("--layer-report");
+  const baseIndex = argv.indexOf("--base");
+  const baseArg = baseIndex >= 0 ? argv[baseIndex + 1] : undefined;
+  const rootArg = argv.find((arg) => !arg.startsWith("--") && (baseIndex < 0 || arg !== baseArg));
   const root = rootArg ?? "packages/knowledge/oh-story";
-  const findings = lintTree(root);
+  const glossary = loadGuideGlossary();
+
+  if (report) {
+    const debt = [];
+    lintTree(root, { glossary, debt });
+    const counts = {};
+    for (const item of debt) counts[item.rule] = (counts[item.rule] ?? 0) + 1;
+    const mismatches = layerMismatches(glossary);
+    if (json) {
+      process.stdout.write(JSON.stringify({
+        schema: "story-guide-debt/v1",
+        glossary_entries: Object.keys(glossary.fields ?? {}).length,
+        counts,
+        layer_mismatch_count: mismatches.length,
+        layer_mismatches: mismatches,
+        debt,
+      }, null, 2) + "\n");
+    } else {
+      process.stdout.write("guide debt: " + debt.length + " sites, layer mismatches: " + mismatches.length + "\n");
+      for (const item of debt) {
+        process.stdout.write([item.file, item.rule, item.path, item.message].join("  ") + "\n");
+      }
+    }
+    return 0;
+  }
+
+  const base = baseArg ?? defaultDiffBase();
+  let scope = null;
+  try {
+    scope = diffScope(root, base).scope;
+  } catch {
+    if (baseArg) throw new Error("cannot diff against " + base);
+  }
+  const findings = scope ? lintTree(root, { glossary, scope }) : lintTree(root);
+  const extra = layerReport ? { layer_mismatches: layerMismatches(glossary) } : {};
   if (json) {
-    process.stdout.write(JSON.stringify({ schema: "story-schema-lint/v1", ok: findings.length === 0, findings }, null, 2) + "\n");
+    process.stdout.write(JSON.stringify({ schema: "story-schema-lint/v1", base, scoped_paths: scope?.size ?? 0, ok: findings.length === 0, findings, ...extra }, null, 2) + "\n");
   } else if (findings.length === 0) {
-    process.stdout.write("schema lint OK\n");
+    process.stdout.write("schema lint OK (base " + base + ", scoped " + (scope?.size ?? 0) + ")\n");
   } else {
     for (const finding of findings) {
       process.stdout.write([finding.file, finding.rule, finding.path, finding.message].join("  ") + "\n");

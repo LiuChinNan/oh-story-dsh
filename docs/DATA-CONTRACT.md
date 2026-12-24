@@ -174,7 +174,7 @@ Vendor 路徑與每 session 授權見 `docs/OPERATIONS.md`，不在本契約重�
 
 ## 十一、Schema 工具與圖
 
-- `node scripts/check-oh-story-schemas.mjs packages/knowledge/oh-story`：L001–L008。L008 要求每個 property 都有 `description`。
+- `node scripts/check-oh-story-schemas.mjs [--base <rev>] [--report] packages/knowledge/oh-story`：L001–L009。L008 要求每個 property 都有 `description`；L009 由完整鍵路徑 glossary 的 `layer` 驅動，對本次 diff 觸及的路徑擋住 guide word 被加上 `required`、`enum`／`const`／`pattern`／`min*`／`max*` 或封閉的純 guide 物件。`--report` 唯讀列出全樹既有位點與詞彙層級提示，不擋 CI。
 - `field-glossary.json`（`schemaVersion: 2`）：已審查 guide word 的單一來源，键是完整 JSON 鍵路徑（`$id#/<json-pointer>`），每筆記 `layer`、`zh` 與選填 `examples`，條目依身分 → 戲劇 → R-18 → CK3 形狀排序。`annotate-oh-story-schemas.mjs` 依完整路徑把 `zh` 寫進 schema 的 `description`，不注入 enum；`examples` 是給 AI writer 的詞彙範例，不是封閉值域。
 - `node scripts/annotate-oh-story-schemas.mjs --check`：缺完整路徑條目、缺說明或不是中文就退出 1。
 - `node scripts/build-api-diagrams.mjs`：從 schema 產生 `docs/api/index.html` 的 UML 類別圖；`pnpm docs:api:check` 防漂移。
