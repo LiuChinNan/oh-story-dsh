@@ -1,8 +1,10 @@
 # Agent Note: 方案 A 與方案 B 的示範資料
 
-Status: proposed
+Status: Implemented
 
 這份文件是 `2026-12-20-proposal-and-review-ledgers.md` 的具體示範：同一個作者決定，在 A（分工）與 B（收斂）下分別長什麼樣、誰寫它、生成前讀什麼、哪裡會壞。
+
+示範時點：以下 A／B 的 Review JSON 是 2026-12-20 的歷史快照，使用 `accepted`／`rejected` 並列清單。現行 `Review.Document` 只存 `raw_inputs`、`candidates` 與以候選 slug 為鍵的 `decisions` 映射，`accepted`／`rejected` 是 `listsOf` 投影；見 `implemented/architecture/2026-12-20-review-decisions-map.md`，請勿照抄舊形狀。文中「讀取時合併兩個 context 的否決」是建議的緩解，未落地為跨讀實作。
 
 ## 情境
 
@@ -157,3 +159,11 @@ B2（Review 保持 per-subject，只把有對應文件的 target 寫進 Review�
 3. 兩個 context 合併讀取後，實際還剩多少痛？若只是多一個指令，A 的成本很低；若常常同一 target 兩邊都有否決，才值得付 B 的遷移成本。
 
 我的判讀：第 1 題的答案偏向「沒有文件」，第 2 題否決 B1，第 3 題可用讀取時合併解決。所以建議 A，並把「兩個 context 互相讀對方的否決」當下一步，而不是合併儲存。
+
+## Landing
+
+A（分工）已由製作人裁定維持、不啟用第四階段 B 的全面帳本化（`6f834576`），並由 `implemented/architecture/2026-12-20-proposal-and-review-ledgers.md`、`2026-12-20-review-decisions-map.md`、`2026-12-21-review-projection-merges-candidates.md` 落地；`auto_accept` 例外已廢除，卷末摘要與批次 settle 取代逐筆審。B1 的三條代價分析（Snapshot 內嵌全域帳本、subject 失去可驗性、apply 安全欄位仍須留在 proposal 交易）保留作歷史論證，不另做工單。
+
+驗證：`review-contract.test.mjs`、`docs-path-references.test.mjs` 與 `ael check --strict --depth` 綠燈；本篇為歷史示範封存，無程式改動。
+
+來源：`6f834576`、`f7594d99`、`implemented/architecture/2026-12-20-proposal-and-review-ledgers.md`。
