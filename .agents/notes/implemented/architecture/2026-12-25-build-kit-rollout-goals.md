@@ -1,6 +1,6 @@
 # Agent Note: build-* 車道目標（滾動執行清單）
 
-Status: Proposed
+Status: Implemented
 
 ## Problem
 
@@ -22,7 +22,7 @@ build-kit 第一刀（`2026-12-25-build-kit-persona-departments.md`）已落地 
 - 一次排滿 12 組再驗：批次太大，違反每子任務可提交的停損。
 - 不建清單、逐次口頭派工：狀態不可勾選，自動續行無依據。
 
-## Risks
+## Consequences
 
 - 每開一個 module 就要動 persona-map 與 glossary，屬既有權威的正常擴充；若出現映射不了的对象，先回報再補卡，不得硬塞。
 - 六張 draft 卡未定稿前，對應 builder 的輸出品質依賴草稿內容；定稿是 Phase 6 的製作人動作。
@@ -32,3 +32,9 @@ build-kit 第一刀（`2026-12-25-build-kit-persona-departments.md`）已落地 
 - 每子任務的紅綠證據附在各自提交說明；本清單以勾選狀態為準，不另建第二份狀態檔。
 
 來源：`354bd8b8`、`ced6c8b8`、`fcddbce7` 及製作人 2026-12-25 的 auto-continue 指示。
+
+## Landing
+
+清單全部收尾：Phase 1（kit＋ensemble／character＋fixture，`354bd8b8`、`ced6c8b8`、`fcddbce7`）、Phase 2（build-faction，`b156eaa4`）、Phase 3／4／5（其餘八個薄殼、端到端形狀測試、文件計數收斂，`e493f5b1`、`1c98f31d`、`54f1344a`）、Phase 6 三項裁定（draft 維持、資料總管新卡、單例縮限，`4503f194`）。原提案 `2026-12-18-schema-builder-skills.md` 的 12 組 builder 由本清單取代並全部落地；後續品質調整走 persona 卡本身的回饋迴路，不再開新車道。
+
+來源：`354bd8b8` 至 `4503f194` 共九筆提交。
