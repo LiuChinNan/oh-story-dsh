@@ -1172,8 +1172,8 @@ ael.Invariant("entity_ids_are_x_tags") {
     category = "consistency"
     scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
     title = "Entity ids are x-tags"
-    statement = "A story entity (character, faction, place, item, document, chapter) has a 16-hex x-tag id as its canonical identity and a readable slug as its file and display handle; references use *_id for entities and *_slug for vocabulary."
-    description = "Minted by x-tag.js mintXTag from the JSON key path and the slug, recorded once and never re-minted on rename. Identity outranks semantics: a suffix must never promise the wrong identity; naming-identity-gate.test.mjs and audit-schema-naming.test.mjs guard this policy with red-green evidence."
+    statement = "A story entity (character, faction, place, item, document, chapter) has a 16-hex x-tag id as its canonical identity and a readable slug as its file and display handle; references use *_id for entities and *_slug for vocabulary. External keys (tracking snapshots, state, views, entry filenames, Review subjects and proposal targets) are x-tags; a display name is only a human projection from identity.name, never a key, filename or reference."
+    description = "Minted by x-tag.js mintXTag from the JSON key path and the slug, recorded once and never re-minted on rename. tracking-model.js enforces isXTagId in normalizeSnapshots, normalizeSubjectMap, normalizePersonalState and normalizePersonalSnapshots; proposeTransactionLocked uses snapshot keys directly as Review ledger ids without resolving display names. Identity outranks semantics: a suffix must never promise the wrong identity; naming-identity-gate.test.mjs and audit-schema-naming.test.mjs guard this policy with red-green evidence."
 }
 
 impl.Bind(ref.invariant("entity_ids_are_x_tags")) {
