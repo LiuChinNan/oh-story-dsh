@@ -37,7 +37,7 @@
 
 | 工作台 | 內建技能包（隨外掛固定版本打包） | 常用入口 |
 | --- | --- | --- |
-| **小說** | Oh Story 0.13.0 · 24 Skills（本儲存庫直接維護） · 17 Roles | `/story`、`/story-long-write`、`/story-proposal`、`/story-bible`、`/story-review`、`/story-publish` |
+| **小說** | Oh Story 0.13.0 · 26 Skills（本儲存庫直接維護） · 17 Roles | `/story`、`/story-long-write`、`/story-proposal`、`/story-bible`、`/story-review`、`/story-publish` |
 
 > 目前版本 **v0.1.29**，預設搭配 DeepSeek Harness `0.2.2-rc.5`（需 Node.js 24.9+），並已適配 `0.2.3-alpha.3`。版本紀錄與遷移說明見 [CHANGELOG.md](CHANGELOG.md)、[Releases](https://github.com/zenstory-ai/oh-story-dsh/releases) 與[升級問答](#升級到新版本後要做什麼)。
 

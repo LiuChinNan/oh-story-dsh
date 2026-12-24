@@ -70,7 +70,7 @@ flowchart LR
     wb["Workbench: file tree, editor, Markdown/JSONL preview, flow overview"]
   end
 
-  knowledge["packages/knowledge/oh-story: 24 Skills, 17 Roles, shared scripts and schemas"]
+  knowledge["packages/knowledge/oh-story: 26 Skills, 17 Roles, shared scripts and schemas"]
   book["Author workspace files: chapters/*.md plus JSON for settings, outline, tracking, .story"]
 
   sk -->|registers| knowledge
@@ -172,7 +172,7 @@ Live file following reads streamed tool blocks from `chat.timeline` (including t
 
 ## Upstream assets
 
-- `packages/knowledge/oh-story/manifest.json`: a first-party registry (`schemaVersion` 3, `source: first-party`) listing the 24 Skills, 17 Roles, `bundleVersion` 0.13.0, and `agentsVersion` 50. This set has no upstream sync, no pinned commit, and no neighbouring checkout: skills are edited here, `pnpm assets:index:story` rewrites the registry, and `scripts/check-oh-story-index.ts` fails when the registry, `skills/story/VERSION`, `agents_version`, or the packaging exclusions drift. Author-memory scripts (`packages/knowledge/oh-story/skills/story-long-write/scripts/author_memory_commit.js` and its `story-short-write` copy) stay owned by `story-long-write` and `story-short-write`; `story` routes memory requests there, while standalone `story-review` and `story-deslop` neither read nor write author memory.
+- `packages/knowledge/oh-story/manifest.json`: a first-party registry (`schemaVersion` 3, `source: first-party`) listing the 26 Skills, 17 Roles, `bundleVersion` 0.13.0, and `agentsVersion` 50. This set has no upstream sync, no pinned commit, and no neighbouring checkout: skills are edited here, `pnpm assets:index:story` rewrites the registry, and `scripts/check-oh-story-index.ts` fails when the registry, `skills/story/VERSION`, `agents_version`, or the packaging exclusions drift. Author-memory scripts (`packages/knowledge/oh-story/skills/story-long-write/scripts/author_memory_commit.js` and its `story-short-write` copy) stay owned by `story-long-write` and `story-short-write`; `story` routes memory requests there, while standalone `story-review` and `story-deslop` neither read nor write author memory.
 
 Oh Story has no upstream synchronization. Its packaging exclusions live in `scripts/knowledge-assets.ts` as `ohStoryPlatformGlue` — the standalone dashboard server and its guide, the `story-setup` deployers and reference copies written for other agent hosts, and one ignored local backup — and `scripts/check-oh-story-index.ts` fails when any of them reappears. The rank scrapers are not excluded: `story-long-scan` and `story-short-scan` run them through the bundled `browser-cdp` skill, so no browser session or credential is opened by the plugin itself (see [`SECURITY.md`](../SECURITY.md)).
 

@@ -8,6 +8,8 @@
     "build-character",
     "build-ensemble",
     "build-faction",
+    "build-item",
+    "build-world",
     "story",
     "story-assets",
     "story-bible",
