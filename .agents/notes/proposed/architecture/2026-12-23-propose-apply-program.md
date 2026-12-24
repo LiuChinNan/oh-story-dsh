@@ -29,6 +29,14 @@ Status: proposed
 - 每個階段的「權威或派生」判定若不先做，會把派生檔寫成需要審查的真相。
 - 既有測試若把 `--write` 當成寫入端，改動會暴露測試缺口；這正是要看的。
 
+## 現況（2026-12-24 收尾）
+
+已走 propose→apply／Review 的 canonical 寫入：tracking 章節交易、adopt、章工作目錄的 propose／apply、personal state（tracking、story-sim 三處、npc、knowledge_migrate）、大綱投影（sequence、chapter-cuts）、卷綱（`volume-plan`）、設定結構改寫（`bible-sections`）、反向設定（`reverse-settings`）、正文候選標點正規化（形成時正規化＋apply 唯讀守門）。
+
+其餘寫入端刻意不進帳本（A 的判準：輸出可從輸入確定重算）：派生索引 `_index.json` 與 chronicle、migration／import 工具的其他區塊、scrapers、prompt／brief 產生器；`candidate.js` 與 `proposal.js` 本身已是各自格式的候選→接受→套用管線。`tracking/personal/` 全 skills 重掃後，除 tracking_commit／tracking-transaction 外無任何直接寫入。
+
+尚未做的（需另外裁定）：SQLite 状態庫方向（提案留在 proposed/，程式已回滾，WIP 在 stash@{0}）、匯入 tracking 每章一筆（目前只有一筆 baseline）、把 personal 併進章節交易、第四階段 B 的機械寫入全面帳本化。
+
 ## Verification
 
 每階段：聚焦測試 + `ael check --strict --depth` + 一份決策筆記；機械寫入另加紅綠證據（沒有提案時拒絕、有提案時落盤且逐位元組相同）。
