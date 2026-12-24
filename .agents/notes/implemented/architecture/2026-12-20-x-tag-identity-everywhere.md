@@ -1,6 +1,6 @@
 # Agent Note: 對外身分一律 x-tag
 
-Status: proposed
+Status: Implemented
 
 ## Problem
 
@@ -40,8 +40,14 @@ tracking 的對外鍵仍是顯示名：交易 snapshot 以 `character_snapshots.
 - 既有書的資料要一次性改名；同名不同人、改名後的名字都要處理。
 - 中文名對 x-tag 的對照只存在設定文件；缺文件時必須拒絕，不能鑄一個猜的 id。
 - 視圖與測試大量依賴名字，改動面大；分階段可降低一次爆掉的風險。
-- 共享腳本有 16 處以 `portableNameKey` 處理名字，另有視圖與測試；每一處都要決定是改成 x-tag 還是保留給顯示。
+- 共享腳本已無 `portableNameKey(...)` 呼叫（`tracking-model.js:10`、`tracking-transaction.js:17` 只剩未使用的 import）；顯示名由 `identity.name` 查，查不到顯示 x-tag，不猜。
 
 ## Verification
 
-尚未實作。第一個證點是一份 tracking-character-state：snapshot 鍵、entry 檔名、manifest 與視圖全用 x-tag，投影出的顯示名與現在相同，且逐位元組比較只有鍵的差異。
+以 `codebase-memory-mcp` 圖譜（generation `2026-12-24T10:53:57Z`）與現行實作對帳：`tracking-model.js#normalizeSnapshots`（205–213）、`normalizeSubjectMap`（217–225，條目 id 即檔名）、`normalizeFactions`（229）、`normalizeWorld`（234）、`normalizePersonalState`（666–675）、`requirePersonStateShape`（685–710）、`normalizePersonalSnapshots`（718–731）全數以 `isXTagId` 拒絕非 16 位小寫 x-tag 的鍵；`tracking-transaction.js#proposeTransactionLocked`（713–813）直接用快照鍵做帳本 id，不解析顯示名，也不鑄猜的 id；`tracking-views.js:15` 由 `mintXTag` 鑄視圖 id。AEL `entity_ids_are_x_tags` 已綁定 `scripts/tests/naming-identity-gate.test.mjs` 與 `scripts/tests/audit-schema-naming.test.mjs`（red-green 證據見 `b2444114`）。
+
+## Landing
+
+分階段已落地，對應 implemented 決策筆記：`2026-12-14-x-tag-identity-consolidation.md`、`2026-12-15-catalog-x-tag-identity.md`、`2026-12-16-character-x-tag-ids.md`、`2026-12-17-personal-state-keyed-by-x-tag.md`、`2026-12-17-identity-naming-gate.md`、`2026-12-18-participants-and-ref-identity.md`、`2026-12-22-tracking-query-no-md.md`。第 5 階段的 demo fixtures 與文件已於 2026-12-22 重建（`2026-12-20-antqueen-fixtures-rebuild.md`、`2026-12-23-antqueen-2029-trimmed.md`）。
+
+來源：`2026-12-20` 製作人裁定，以及上述 implemented 筆記。
