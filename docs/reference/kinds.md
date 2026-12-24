@@ -3,7 +3,7 @@
 > 本檔由 `node scripts/build-kind-inventory.mjs` 從所有 `*.schema.json` 的 `$id` 產生；不要手改，`--check` 會抓漂移。
 > 家族與用途見 `docs/DATA-CONTRACT.md`。
 
-共 97 個 kind。
+共 99 個 kind。
 
 - `bible`：`skills/story-bible/references/data/bible.schema.json`
 - `bible-output`：`skills/story-bible/references/data/bible-output.schema.json`
@@ -13,6 +13,8 @@
 - `build-character-output`：`skills/build-character/references/data/build-character-output.schema.json`
 - `build-ensemble-input`：`skills/build-ensemble/references/data/build-ensemble-input.schema.json`
 - `build-ensemble-output`：`skills/build-ensemble/references/data/build-ensemble-output.schema.json`
+- `build-faction-input`：`skills/build-faction/references/data/build-faction-input.schema.json`
+- `build-faction-output`：`skills/build-faction/references/data/build-faction-output.schema.json`
 - `candidate`：`skills/story-proposal/references/data/candidate.schema.json`
 - `catalog`：`skills/story-long-write/references/data/story-sim/catalog.schema.json`
 - `chapter-cuts`（4 份副本）：`shared/references/data/chapter-cuts.schema.json` 等 4 份
@@ -21,7 +23,7 @@
 - `chronicle`：`skills/story-long-write/references/data/chronicle.schema.json`
 - `chronicle-projection`：`skills/story-long-write/references/data/chronicle-projection.schema.json`
 - `concept`：`skills/story-concept/references/data/concept.schema.json`
-- `core`（23 份副本）：`shared/references/data/core.schema.json` 等 23 份
+- `core`（24 份副本）：`shared/references/data/core.schema.json` 等 24 份
 - `document`：`skills/story-proposal/references/data/document.schema.json`
 - `faction`：`skills/story-proposal/references/data/faction.schema.json`
 - `image-prompt-set`：`skills/story-proposal/references/data/image-prompt-set.schema.json`
@@ -37,7 +39,7 @@
 - `sequence`：`skills/story-proposal/references/data/sequence.schema.json`
 - `setting-index`：`skills/story-bible/references/data/setting-index.schema.json`
 - `settings-log`：`skills/story-proposal/references/data/settings-log.schema.json`
-- `skill-io`（21 份副本）：`shared/references/data/skill-io.schema.json` 等 21 份
+- `skill-io`（22 份副本）：`shared/references/data/skill-io.schema.json` 等 22 份
 - `snapshot`：`skills/story-proposal/references/data/snapshot.schema.json`
 - `story-assets-input`：`skills/story-assets/references/data/story-assets-input.schema.json`
 - `story-assets-output`：`skills/story-assets/references/data/story-assets-output.schema.json`

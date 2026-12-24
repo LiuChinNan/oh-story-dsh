@@ -5,21 +5,24 @@
       "file": "references/build-kit/grill-flow.md",
       "consumers": [
         "build-character",
-        "build-ensemble"
+        "build-ensemble",
+        "build-faction"
       ]
     },
     {
       "file": "references/build-kit/key-tree-walker.md",
       "consumers": [
         "build-character",
-        "build-ensemble"
+        "build-ensemble",
+        "build-faction"
       ]
     },
     {
       "file": "references/build-kit/persona-map.md",
       "consumers": [
         "build-character",
-        "build-ensemble"
+        "build-ensemble",
+        "build-faction"
       ]
     },
     {
@@ -43,6 +46,7 @@
       "consumers": [
         "build-character",
         "build-ensemble",
+        "build-faction",
         "story",
         "story-assets",
         "story-bible",
@@ -173,6 +177,7 @@
       "consumers": [
         "build-character",
         "build-ensemble",
+        "build-faction",
         "story",
         "story-assets",
         "story-bible",
@@ -389,6 +394,7 @@
       "consumers": [
         "build-character",
         "build-ensemble",
+        "build-faction",
         "story",
         "story-assets",
         "story-bible",
@@ -438,6 +444,7 @@
       "consumers": [
         "build-character",
         "build-ensemble",
+        "build-faction",
         "story-bible",
         "story-import",
         "story-long-write",
@@ -449,7 +456,8 @@
       "file": "scripts/key-tree.js",
       "consumers": [
         "build-character",
-        "build-ensemble"
+        "build-ensemble",
+        "build-faction"
       ]
     },
     {
@@ -690,6 +698,7 @@
       "consumers": [
         "build-character",
         "build-ensemble",
+        "build-faction",
         "story-bible",
         "story-import",
         "story-long-write",

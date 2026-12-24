@@ -6,15 +6,15 @@ build-* skill 的部門 persona 映射，唯一一份。行粒度是 schema 領�
 
 - 每個領域物件只准一個主責部門；其他部門只能以建議身分提供意見，不得直接出鍵值。
 - `identity` 層的路徑（完整鍵路徑 glossary 的 `layer`）不進任何部門的問題池，由 `x-tag.js` mint 自動生成。
-- 本版僅完整覆蓋 character module 與信封；其餘 module 以 `pending_modules` 列出，對應 builder 開工前必須先把該 module 的物件補進映射。
+- 本版完整覆蓋 character、social module 與信封；其餘 module 以 `pending_modules` 列出，對應 builder 開工前必須先把該 module 的物件補進映射。
 - 卡的狀態：`ready` 已存在於 roles/；`new` 本刀新增；`planned` 尚未起草，該部門的鍵樹段在卡落地前一律回報 blocked，不得自由發揮。
 - 外部 preset（oh-story-personas 名冊、novel-council §11）由它們自己的名冊與產生器重生；`preset` 欄記錄外部收錄現況，缺收錄不是缺卡。
 
 ```json persona-map/v1
 {
   "schema": "build-persona-map/v1",
-  "covered_modules": ["character", "core"],
-  "pending_modules": ["social", "world", "registry", "rules", "intimacy", "narrative", "tracking", "review", "simulation", "kernel"],
+  "covered_modules": ["character", "core", "social"],
+  "pending_modules": ["world", "registry", "rules", "intimacy", "narrative", "tracking", "review", "simulation", "kernel"],
   "departments": [
     {
       "department": "casting",
