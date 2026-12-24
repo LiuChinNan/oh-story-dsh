@@ -4,8 +4,6 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { describe, it } from "node:test";
 
-import { lintSchema, lintTree } from "../check-oh-story-schemas.mjs";
-
 const require = createRequire(import.meta.url);
 const keyTreeModule = require(resolve("packages/knowledge/oh-story/shared/scripts/key-tree.js"));
 const { buildKeyTree, loadGlossary, loadPersonaMap } = keyTreeModule;
@@ -60,11 +58,13 @@ describe("build-kit key-tree walker", () => {
   it("reports planned departments as blocked instead of inventing persona", () => {
     const social = JSON.parse(readFileSync(BUNDLE + "/shared/references/data/social.module.schema.json", "utf8"));
     const tree = buildKeyTree({ schema: social, glossary, personaMap });
-    const blockedDepartments = tree.blocked.map((b) => b.department);
-    assert.ok(blockedDepartments.includes("producer"), "Faction 物件應落在 producer 部門");
-    for (const blocked of tree.blocked) {
-      assert.equal(blocked.reason, "planned card not drafted");
-    }
+    assert.ok(tree.departments.some((d) => d.department === "producer"), "Faction 物件應落在 producer 部門");
+    assert.deepEqual(tree.blocked, [], "draft 卡已存在，social module 不應 blocked");
+    const plannedMap = JSON.parse(JSON.stringify(personaMap));
+    const producer = plannedMap.departments.find((d) => d.department === "producer");
+    producer.status = "planned";
+    const blockedTree = buildKeyTree({ schema: social, glossary, personaMap: plannedMap });
+    assert.deepEqual(blockedTree.blocked, [{ department: "producer", card: "showrunner.md", reason: "planned card not drafted" }]);
   });
 
   it("fails loudly on a glossary path that was never reviewed", () => {
