@@ -15,6 +15,7 @@ const { SimError, collect, entryTarget, formatReport, isFile, isInt, isObject, r
 const { parsePartyRef, splitEffectKey } = require('./catalog-validation.js');
 const { createRng, randInt, shuffle } = require('./story-sim-random.js');
 const { clampValue, effectiveTraits, personRank, resolveSkill, resolveTrait, validatePersonState } = require('./person-state.js');
+const { requirePlanWrite } = require('./volume-plan-gate.js');
 
 const POINT_WHERE = ['chapter-enter', 'scene-enter', 'beat', 'scene-leave', 'chapter-leave'];
 
@@ -436,8 +437,24 @@ function editSlot(plan, catalog, options = {}) {
 }
 
 
+/** The bytes writePlan would put on disk; the gate compares against these. */
+function planText(plan) {
+  return JSON.stringify(plan, null, 2) + '\n';
+}
+
+
+/**
+ * Write a volume plan. A canonical volume plan (volume-{0,}N.events.json inside a
+ * book) is a decided artifact: volume-plan-gate.js refuses a byte-changing write
+ * with no accepted proposal, and reports an identical rewrite as no-byte-change,
+ * which writes nothing.
+ */
 function writePlan(file, plan) {
-  fsSafe.writeAtomic(path.resolve(file), JSON.stringify(plan, null, 2) + '\n');
+  const resolved = path.resolve(file);
+  const text = planText(plan);
+  const gate = requirePlanWrite({ file: resolved, plannedContent: text }, (message) => new SimError(message));
+  if (gate.reason === 'no-byte-change') return;
+  fsSafe.writeAtomic(resolved, text);
 }
 
 

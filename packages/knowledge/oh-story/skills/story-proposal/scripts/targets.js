@@ -31,6 +31,29 @@ function chapterPath(layout, number) {
 }
 
 /**
+ * The volume plan file (the 12-slot event schedule the simulation writes).
+ * story-sim.js takes the author's path, so the canonical name is only the
+ * default: an existing `volume-{0,}N.events.json` for that volume wins, the same
+ * read-existing/write-canonical rule chapterPath follows.
+ */
+function volumePlanPath(layout, id) {
+  const dir = layout.dir('outline');
+  const number = Number(id);
+  let names = [];
+  try {
+    names = fs.readdirSync(dir);
+  } catch {
+    names = [];
+  }
+  const matches = names.filter((name) => {
+    const digits = /^volume-(0*\d+)\.events\.json$/iu.exec(name);
+    return digits !== null && Number(digits[1]) === number;
+  });
+  if (matches.length) return path.join(dir, matches.sort((left, right) => left.localeCompare(right))[0]);
+  return path.join(dir, 'volume-' + pad(number, 3) + '.events.json');
+}
+
+/**
  * One entry per target kind. `singleton` targets have no id; `numeric` ids are
  * canonicalised to their integer form; `tracking` targets are owned by
  * tracking_commit.js and can never be written here; `apply: "external"` means
@@ -91,6 +114,14 @@ const TARGETS = {
     numeric: true,
     path: (layout, id) => layout.path('volume', Number(id)),
     document: (layout, id) => path.join(layout.root, 'outline', 'volume-' + pad(Number(id), 2) + '.json'),
+  },
+  // 卷綱（12 格事件表）是正典大綱產物，不是衍生快取：提案只記決定，
+  // 落盤歸 story-sim.js（plan init/regen/edit/apply/accept/reject），
+  // 而那個寫入被這裡的已接受提案擋著（volume-plan-gate.js）。
+  'volume-plan': {
+    numeric: true,
+    apply: 'external',
+    path: (layout, id) => volumePlanPath(layout, id),
   },
   'plot-event': {
     path(layout, id) {

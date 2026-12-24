@@ -321,6 +321,14 @@
         }
       }
     },
+    "operation.shared_craft_scripts::normalize_prose_candidate": {
+      "signatures": {
+        "packages::knowledge::oh-story::shared::scripts::normalize-punctuation-json::normalizeJsonTarget": {
+          "file": "packages/knowledge/oh-story/shared/scripts/normalize-punctuation-json.js",
+          "signature_hash": "38679244f5ec04d36035a908906133169b43bceb51edfb2a8d65e5ae3cae436f"
+        }
+      }
+    },
     "operation.shared_craft_scripts::propose_tracking_transaction": {
       "signatures": {
         "packages::knowledge::oh-story::shared::scripts::tracking-transaction::proposeTransaction": {

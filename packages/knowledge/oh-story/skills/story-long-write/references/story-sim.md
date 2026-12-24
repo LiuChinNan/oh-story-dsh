@@ -12,7 +12,7 @@
 
 - 資料模型：`{skill 根}/references/data/story-sim/`（traits、skills、events、decisions、desires、intimacy-profiles、calendar、factions、places、species、items、scales、character-state.schema.json）。
 - 角色狀態：`tracking/personal/<x-tag>.json`，一個角色一份。
-- 卷綱：作者指定的 JSON 檔，建議 `outline/volume-{NNN}.events.json`。
+- 卷綱：作者指定的 JSON 檔，建議 `outline/volume-{NNN}.events.json`。這份表是正典大綱產物：會改動它的寫入要先有已接受的 `volume-plan:{卷號}` 提案，見下方「卷綱落盤走提案優先」。
 - 名冊有兩個來源，取聯集：`tracking/characters/*.json` 角色條目檔（`story-sim.js` 的 `readRoster()` 列出該目錄所有 `.json` 的檔名），加上 `tracking/_tracking-state.json` 這份 checkpoint 的 `context.active_character_names`。角色活狀態在條目檔，不在主帳：提交後主帳只留位置與帳簿，`character_snapshots` 是舊版初始化輸入（init input），新寫出的主帳不再帶角色快照（`characters` 為字串陣列的舊形仍會被認）。
 - 個人狀態只單向讀這些來源，不回寫。`check-state` 在目錄模式用的就是上面那份名冊：名冊沒列到的角色只給 warning，不改任何檔案。
 
@@ -48,6 +48,23 @@ node {skill 根}/scripts/snapshot.js project --file tracking/personal/{x-tag}.js
 - 投影後每份狀態都用 `validatePersonState` 驗證，錯誤時全部不寫。
 
 `plan brief` 會把 `cast` 角色目前引用到的派閥（種類、影響力、立場、訴求）與場景（地形、屬性、五感）一起併進來，作為排卷綱的輸入。
+
+## 卷綱落盤走提案優先（提案 → 接受 → 重跑）
+
+卷綱（12 格事件表）是正典大綱產物，不是衍生快取，所以會改動它的寫入要先有決定在後面。檔名是 `volume-{0,}N.events.json` 且落在書目錄內時，`plan init`／`plan regen`／`plan edit`／`plan apply`／`plan accept`／`plan reject` 落盤前會在書的 `.story/proposals/accepted/` 裡找已接受、且會寫 `volume-plan:{卷號}` 的提案條目（`op` 是 create/replace/append 才算寫入，delete 不開啟門；卷號按 `targets.js` 的數字規範比對，`volume-01.events.json`、`volume-1.events.json` 與 `volume-plan:01` 都是同一個 `volume-plan:1`）。沒有已接受提案就什麼都不寫，列印下一步並返回非零；`plan apply` 在動角色狀態與觸發記錄之前就整條停。
+
+不受門管：內容與盤上檔完全相同的冪等重寫（位元組沒變就不寫），以及作者自己命名、不是 `volume-{0,}N.events.json` 的工作檔，或不在書目錄內的檔。`plan show`／`plan brief` 與 `plan apply --dry-run` 只讀不寫，照舊不需要提案。
+
+```bash
+# 1) 把這卷的卷綱寫成提案（node 用 volume.next 或 opening.volume-outline）
+node {story-proposal 根}/scripts/proposal.js create --book {書目錄} --input {提案.json}
+# 2) 作者接受決定（accept 只記決定，不落卷綱檔）
+node {story-proposal 根}/scripts/proposal.js accept --book {書目錄} --id {id} --all
+# 3) 重跑原本的 plan 指令，這次才落盤
+node {skill 根}/scripts/story-sim.js plan edit --file outline/volume-001.events.json --slot 6 --event cal-school-festival
+```
+
+要確認門的狀態可以單獨跑 `node {skill 根}/scripts/volume-plan-gate.js --file outline/volume-001.events.json [--book {書目錄}] [--volume N]`（0 = 可以寫，1 = 缺提案，2 = 用法）。提案與 target 的身分規則見 story-proposal 的 `references/target-registry.md`。
 
 ## 註冊表
 

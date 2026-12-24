@@ -22,7 +22,10 @@
  *
  * validate/check-state/catalog only read. npc and plan init/regen/edit write
  * the file named by --out/--file (plan writes are atomic). A write target must
- * stay inside the current working directory; --allow-outside lifts that.
+ * stay inside the current working directory; --allow-outside lifts that. A volume
+ * plan named `volume-{0,}N.events.json` inside a book is a decided artifact:
+ * volume-plan-gate.js requires an accepted proposal for `volume-plan:{N}` before
+ * any write that would change its bytes (see references/story-sim.md).
  *
  * CLI:
  *   node story-sim.js validate [--data <dir>] [--json]
@@ -53,6 +56,7 @@ const { checkSchema, createDataSchemaContext, createSchemaContext } = require('.
 const { bookCatalogDir, loadCatalog, mergeCatalogDocs, mergeCatalogItem, parsePartyRef, splitEffectKey, validateCatalog, validateConditions, validateEffects } = require('./catalog-validation.js');
 const { clampValue, deriveSettings, diffPerson, effectiveTraits, loadPeople, mergeSettingsIntoPerson, personFromSettings, personGrantFacts, personRank, previewChanges, profileRevision, reconcileBook, replayChanges, resolveSkill, resolveTrait, snapshotPerson, validatePersonDir, validatePersonState } = require('./person-state.js');
 const { SLOTS_PER_VOLUME, acceptSlot, applyPlan, buildBrief, editSlot, formatPlan, monthOrder, newVolumePlan, readPlan, regenPlan, rejectSlot, savePlanChecked, scoreCandidate, seedPlanEvents, validatePlan, writeTarget } = require('./volume-plan.js');
+const { requireAcceptedProposal } = require('./volume-plan-gate.js');
 const { LEGACY_FIELD_NAMES, migrateKeys, migrateLegacyKeys, migratePersonStateShapes, migrateSequenceShapes, migrateVolumePlanShapes } = require('./migration.js');
 const { classifyDocumentPath, registryEntries } = require('./documents.js');
 const { createRng, pick, randInt, shuffle } = require('./story-sim-random.js');
@@ -580,6 +584,13 @@ function main(argv) {
         const report = validatePlan(plan, catalog);
         if (report.errors.length) {
           process.stderr.write(formatReport('卷綱有錯誤，先修好再套用', report) + '\n');
+          return 1;
+        }
+        // 卷綱是正典大綱產物：沒有已接受提案就整條指令先停，連角色與觸發記錄都不動。
+        try {
+          requireAcceptedProposal({ file }, (message) => new SimError(message));
+        } catch (error) {
+          process.stderr.write(error.message + '\n');
           return 1;
         }
         // 唯讀載入巨集狀態供派系效果使用；載不到就傳 null，走警告路徑。
