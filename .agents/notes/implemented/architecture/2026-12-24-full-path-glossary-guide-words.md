@@ -22,7 +22,7 @@ Status: Implemented
 
 - 同名不同義（如 `stance` 在政治與聲音）各有自己的完整路徑條目與 `zh`，不再互相覆蓋；synonyms 報告可直接指向具體路徑。
 - 新增或改名 schema 屬性時，`annotate --check` 與 `schema-consistency` 會指出未審查的完整路徑，不再靠裸鍵名猜測。
-- `.ael/system.k` 的 `decision.json_is_a_hint_hard_and_soft_layers` 與 `audit-schema-naming.mjs` 描述需由製作人以 AEL 架構權限更新；本改動依 `.ael/` 唯讀規則不自行改規格。
+- `.ael/system.k` 的 `decision.json_is_a_hint_hard_and_soft_layers`、`annotate-oh-story-schemas.mjs` 與 `audit-schema-naming.mjs` 描述已依製作人授權同步，並以 AEL architect 提交接受規格變更。
 - 四層 `layer` 由明示的字彙規則機械分類，屬初審；逐路徑語義覆核由 `pnpm audit:naming` 的 report-only 報告交人裁定。
 
 ## Verification

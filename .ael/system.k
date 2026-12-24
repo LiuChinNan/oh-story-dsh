@@ -150,12 +150,12 @@ impl.Bind(ref.component("knowledge_tooling")) {
         impl.glob("scripts/check-oh-story-index.ts", "Fails when the skill/role registry, versions or packaging exclusions drift."),
         impl.glob("scripts/index-oh-story-assets.ts", "Rewrites packages/knowledge/oh-story/manifest.json from the skill and role directories."),
         impl.glob("scripts/check-oh-story-schemas.mjs", "Validates the book-artifact JSON schemas against their contract rules."),
-        impl.glob("scripts/annotate-oh-story-schemas.mjs", "Adds the machine-readable contract annotations to the JSON schemas."),
+        impl.glob("scripts/annotate-oh-story-schemas.mjs", "Checks and fills Chinese property descriptions from full-key-path field-glossary.json (schemaVersion 2); never injects enum."),
         impl.glob("scripts/apply-story-io-contract.mjs", "Applies the shared story input/output envelope across skill schemas."),
         impl.glob("scripts/knowledge-assets.ts", "Names the knowledge bundle layout and the packaging exclusions the index check asserts."),
         impl.glob("scripts/asset-sync-utils.ts", "File comparison helpers shared by the registry and shared-copy checks."),
         impl.glob("scripts/sync-shared-assets.mjs", "Checks or applies the shared-script copies declared in shared/manifest.json."),
-        impl.glob("scripts/audit-schema-naming.mjs", "Report-only audit of persisted-field naming against field-glossary.json: collision, synonym, plural, banned and identity passes; a human decides each finding."),
+        impl.glob("scripts/audit-schema-naming.mjs", "Report-only audit of persisted-field naming against full-key-path field-glossary.json: collision, synonym, plural, banned and identity passes; a human decides each finding."),
         impl.glob("scripts/audit-schema-overlap.mjs", "Reports overlapping schema definitions that should reuse core objects."),
         impl.glob("scripts/build-kind-inventory.mjs", "Generates and checks the kind inventory document from the schemas."),
         impl.glob("scripts/build-api-diagrams.mjs", "Generates and checks the API diagram documents."),
@@ -510,16 +510,17 @@ ael.Decision("domain_representative_names_and_profile_ownership") {
 }
 
 ael.Decision("json_is_a_hint_hard_and_soft_layers") {
-    rationale = "AI writers do not always obey JSON and that is normal, not a bug; treating schema completeness as story quality manufactures unread fields and false gates. Tools, the next agent and humans still need verifiable identities and ledgers, so the two kinds of claim are separated by one question: does code branch, reconcile or deduplicate on this field? The HTML5 analogy is used only halfway: tags are semantic containers and global attributes map to shared core fragments, but browser-style error recovery has no reproducible equivalent in an LLM reader."
+    rationale = "AI writers receive the whole creative JSON key:value bundle as a writing brief, not a field-by-field API; no code reads an individual creative key. Treating schema completeness as story quality manufactures unread fields and false gates. Tools, the next agent and humans still need verifiable identities and ledgers, so the two kinds of claim are separated by document role: full-key-path field-glossary.json is the single authority for reviewed guide words, ordered by identity, dramaturgy, R-18 and CK3 shape. The HTML5 analogy is used only halfway: tags are semantic containers and global attributes map to shared core fragments, but browser-style error recovery has no reproducible equivalent in an LLM reader."
     governs = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
     rejected_alternatives = {
         all_strict = "Strict schema everywhere is verifiable but forces writers to fill irrelevant hints and treats normal non-compliance as failure.",
         all_open = "Open schema everywhere frees hints but loses verifiable cross-file references and ledgers.",
         prose_only_without_schema = "Prose alone gives tools no stable keys.",
-        universal_core_scene = "A generic core.Scene acting as a div removes semantic container names; containers must keep meaningful names."
+        universal_core_scene = "A generic core.Scene acting as a div removes semantic container names; containers must keep meaningful names.",
+        per_key_consumer_branching = "Asking whether code branches on each creative key presumes a reader that does not exist; the real boundary is whether the whole document is a tool protocol or a guide bundle."
     }
     title = "JSON is a hint for writers, a contract for tools"
-    statement = "Classify every field by whether code branches, reconciles or deduplicates on it. The hard layer (x-tag, Ref and Slug identities, kind and schema_version envelope, cross-file references, digests, tracking state) keeps required, closed enums, patterns and additionalProperties:false regardless of writer compliance. The soft layer (dramatic fields, normative wording, intimate descriptions, review hints) is optional with open vocabulary whose values are examples, not closed lists. A broken shape and a drifting story are different errors and validators must report them separately."
+    statement = "Only entries in full-key-path field-glossary.json are reviewed guide words, classified in precedence order identity, dramaturgy, R-18 and CK3 shape; required is a writing agenda, enum and examples are illustrative vocabulary, and schema annotations carry no guide marker. The hard layer (x-tag, Ref and Slug identities, kind and schema_version envelope, cross-file references, digests, tracking state, book-level adult_only gate) keeps required, closed enums, patterns and additionalProperties:false regardless of writer compliance. A broken shape and a drifting story are different errors and validators must report them separately."
 }
 
 ael.Decision("proposal_and_review_remain_separate_contexts") {

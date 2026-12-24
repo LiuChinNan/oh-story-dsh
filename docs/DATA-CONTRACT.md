@@ -183,7 +183,7 @@ Vendor 路徑與每 session 授權見 `docs/OPERATIONS.md`，不在本契約重�
 
 ```bash
 node scripts/check-oh-story-schemas.mjs packages/knowledge/oh-story   # schema 命名與形狀
-node scripts/annotate-oh-story-schemas.mjs --check                    # 每個欄位都有雙語說明
+node scripts/annotate-oh-story-schemas.mjs --check                    # 每個完整路徑都有已審查中文說明
 pnpm test:json-schema                                                 # 零依賴驗證器
 pnpm test:schemas                                                    # schema lint 測試
 pnpm test:classify                                                   # 變更分類器
