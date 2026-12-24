@@ -1,6 +1,6 @@
 # Agent Note: tracking 改存 SQLite
 
-Status: proposed
+Status: Rejected
 
 ## Problem
 
@@ -76,3 +76,12 @@ API 與 CLI：
 - `ael check --strict --depth` 與完整 `pnpm test:scripts`。
 
 來源：`tracking-transaction.js`、`tracking_commit.js`、`tracking-state.js`、`2026-12-23-propose-apply-default.md`、`2026-12-23-adopt-two-step.md`。
+
+## Outcome
+
+本提案主張的「SQLite 只當讀取索引／JSON 為權威、committed 的產物是確定性 JSON 匯出」（放法 A／B）已被 2026-12-23 製作人裁定反轉，改由 `proposed/architecture/2026-12-23-tracking-sqlite-state-store.md` 承接：SQLite 是 tracking state 的唯一真相與唯一歷史，提案與 Review 帳本仍是 JSON，舊 JSON 遷移後歸檔。原名與本文留在 git 歷史，方向反轉的來由見新筆記 `:7`。
+
+## Risks
+
+- 若有人依本文的 `tracking_migrate.js --export` 或「DB 進 ignore、git 只看匯出」實作，會與現行裁定衝突，並重新製造 DB 與匯出兩份真相。
+- 本文的放法 B 只解決查詢速度，不解決多檔送出非原子；已在 b3e35f45 回滾的讀取索引即為實例。
