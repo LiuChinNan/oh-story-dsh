@@ -6,7 +6,7 @@
 
 | 工作台 | 内置技能包（随插件固定版本打包） | 常用入口 |
 | --- | --- | --- |
-| **小说** | Oh Story 0.13.0 · 26 Skills（本仓库直接维护） · 17 Roles | `/story`、`/story-long-write`、`/story-proposal`、`/story-bible`、`/story-review`、`/story-publish` |
+| **小说** | Oh Story 0.13.0 · 28 Skills（本仓库直接维护） · 17 Roles | `/story`、`/story-long-write`、`/story-proposal`、`/story-bible`、`/story-review`、`/story-publish` |
 
 ## 安装与启动
 

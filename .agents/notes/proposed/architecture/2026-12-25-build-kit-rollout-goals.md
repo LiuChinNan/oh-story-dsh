@@ -12,7 +12,7 @@ build-kit 第一刀（`2026-12-25-build-kit-persona-departments.md`）已落地 
 
 - Phase 1（done）：persona 真相源九卡；build-kit 三件與 key-tree.js；`antqueen-build-sample` fixture；build-ensemble／build-character 薄殼。
 - Phase 2（done）：build-faction 薄殼（social module 已入 covered_modules；showrunner 卡 draft）。
-- Phase 3（進行中）：build-world 與 build-item 已落地（world module 已入 covered_modules）；其餘薄殼依 persona-map 開工順序——build-knowledge（knowledge module 補進 covered_modules，knowledge-editor）、build-narrative（narrative module，story-director）、build-tracking（tracking module，script-supervisor）、build-simulation（simulation 與 rules module，narrative-modeler）、build-review（review module，consistency-checker）、build-registry（registry module 補映射，story-explorer）、build-setting-singletons（premise 等單例 kind，story-architect）。每個薄殼同批把該 module 補進 persona-map 的 covered_modules，並補齊缺卡（registry-catalog 部門目前暫掛 production-designer，需製作人裁定）。
+- Phase 3（前段 done：build-world、build-item、build-knowledge、build-tracking；world／knowledge／tracking module 已入 covered_modules）：其餘薄殼——build-narrative（narrative module，story-director；親密計畫段的 Intimacy.* 走 intimacy 部門）、build-simulation（simulation 與 rules module，narrative-modeler）、build-review（review module，consistency-checker）、build-registry（registry module，story-explorer；registry-catalog 部門暫掛 production-designer 需製作人裁定）、build-setting-singletons（premise kind 已入 architect 映射；synopsis 等其餘單例 kind 於該 builder 開工前補映射）。
 - Phase 4：ensemble 端到端測試——以 `antqueen-build-sample` fixture 為樣本，對「書記一家」式 prompt 走 grill 結構問題 → 多 item 提案草案（不落盤書內產物），測試只驗議程與提案 JSON 形狀。
 - Phase 5：文件收斂——`docs/reference/builder-map.md`（builder→module→persona 對照）或併入 persona-map；README／ARCHITECTURE 計數隨每個薄殼更新。
 - Phase 6：六張 draft 卡由製作人定稿；定稿後把 persona-map 狀態 draft → ready。

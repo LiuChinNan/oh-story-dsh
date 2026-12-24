@@ -8,6 +8,8 @@
         "build-ensemble",
         "build-faction",
         "build-item",
+        "build-knowledge",
+        "build-tracking",
         "build-world"
       ]
     },
@@ -18,6 +20,8 @@
         "build-ensemble",
         "build-faction",
         "build-item",
+        "build-knowledge",
+        "build-tracking",
         "build-world"
       ]
     },
@@ -28,6 +32,8 @@
         "build-ensemble",
         "build-faction",
         "build-item",
+        "build-knowledge",
+        "build-tracking",
         "build-world"
       ]
     },
@@ -54,6 +60,8 @@
         "build-ensemble",
         "build-faction",
         "build-item",
+        "build-knowledge",
+        "build-tracking",
         "build-world",
         "story",
         "story-assets",
@@ -187,6 +195,8 @@
         "build-ensemble",
         "build-faction",
         "build-item",
+        "build-knowledge",
+        "build-tracking",
         "build-world",
         "story",
         "story-assets",
@@ -406,6 +416,8 @@
         "build-ensemble",
         "build-faction",
         "build-item",
+        "build-knowledge",
+        "build-tracking",
         "build-world",
         "story",
         "story-assets",
@@ -458,6 +470,8 @@
         "build-ensemble",
         "build-faction",
         "build-item",
+        "build-knowledge",
+        "build-tracking",
         "build-world",
         "story-bible",
         "story-import",
@@ -473,6 +487,8 @@
         "build-ensemble",
         "build-faction",
         "build-item",
+        "build-knowledge",
+        "build-tracking",
         "build-world"
       ]
     },
@@ -716,6 +732,8 @@
         "build-ensemble",
         "build-faction",
         "build-item",
+        "build-knowledge",
+        "build-tracking",
         "build-world",
         "story-bible",
         "story-import",

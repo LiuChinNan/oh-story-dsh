@@ -9,6 +9,8 @@
     "build-ensemble",
     "build-faction",
     "build-item",
+    "build-knowledge",
+    "build-tracking",
     "build-world",
     "story",
     "story-assets",
