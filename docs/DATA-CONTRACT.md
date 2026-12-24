@@ -210,4 +210,4 @@ pnpm verify                                                          # 全部門
 
 完整 kind 清單與 schema 位置見 `docs/reference/kinds.md`（由 `scripts/build-kind-inventory.mjs` 產生，`pnpm docs:kinds:check` 防漂移）。
 
-追蹤補充層：`tracking/personal/<x-tag>.json` 是 story-sim 的 `Character.State`（角色個人狀態），一個角色一份。它只單向讀 `_tracking-state.json` 的名冊（`character_snapshots`、`active_character_names`），不回寫主帳；目錄模式的名冊缺角色只報 warning，不改檔案。story-sim 的 catalog（特質、技能、事件、派閥、場景等）是 skill 資產資料，不是書內產物。
+追蹤補充層：`tracking/personal/<x-tag>.json` 是 story-sim 的 `Character.State`（角色個人狀態），一個角色一份。它可隨章節交易以 `personal_snapshots`（鍵為角色 x-tag）一起提案、投影並登記 checkpoint manifest，由 `tracking_commit.js` 唯一寫入；也可經 `tracking_commit.js personal propose`／`apply` 單獨更新。它只單向讀 `_tracking-state.json` 的名冊（`character_snapshots`、`active_character_names`），不回寫主帳；目錄模式的名冊缺角色只報 warning，不改檔案。story-sim 的 catalog（特質、技能、事件、派閥、場景等）是 skill 資產資料，不是書內產物。

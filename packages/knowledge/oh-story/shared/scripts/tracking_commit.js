@@ -414,6 +414,8 @@ function main(argv = process.argv.slice(2)) {
         '輸出的 header 是交易的共用封套，不進 Review，要留給 apply。\n' +
         'personal：角色個人狀態（tracking/personal/<x-tag>.json）。propose 把它們變成該角色帳本的候選，' +
         'apply 只投影 Review 看過且未被否決的片段，adopt 把既有檔案登記進 checkpoint manifest（一次性遷移）。' +
+        '章交易的 personal_snapshots 走同一條路：每份角色狀態是一筆 tracking-personal 候選，' +
+        'apply 時與本章同一個 checkpoint 寫入 tracking/personal 與其 manifest 條目。' +
         'CK3 語意由 story-sim 在 propose 前驗證。\n'
     );
     return 0;

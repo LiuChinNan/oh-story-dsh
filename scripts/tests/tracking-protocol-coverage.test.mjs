@@ -20,7 +20,7 @@ const positionDef = positionNode.$ref === undefined ? positionNode : context.$de
 const positionProps = new Set(Object.keys(positionDef.properties ?? {}));
 
 const INIT_ONLY = ["book_title", "character_snapshots", "foreshadow", "last_chapter", "schema_version", "timeline_events"];
-const COMMIT_ONLY = ["chapter", "chapter_title", "character_snapshots", "delta", "expected_state_revision", "mode", "schema_version"];
+const COMMIT_ONLY = ["chapter", "chapter_title", "character_snapshots", "delta", "expected_state_revision", "mode", "personal_snapshots", "schema_version"];
 
 describe("tracking protocol mirrors the persisted context schema", () => {
   it("uses only declared keys in the context block of both inputs", () => {

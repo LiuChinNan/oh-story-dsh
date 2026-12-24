@@ -675,6 +675,62 @@ function normalizePersonalState(value, label) {
 }
 
 
+/**
+ * Structural + identity checks for one person state (story-sim Character.State);
+ * not the CK3 model. This is the single implementation: the standalone personal
+ * lane, a chapter transaction's personal_snapshots and the migration tools all
+ * go through it, so the same document cannot be legal on one path and refused
+ * on another.
+ */
+function requirePersonStateShape(value, label) {
+  requireCondition(isPlainObject(value), `${label} 必須是 JSON 物件`);
+  requireCondition(
+    isXTagId(value.character_id),
+    `${label}.character_id 必須是 16 位小寫 x-tag id：${String(value.character_id)}`
+  );
+  requireCondition(
+    typeof value.character_slug === 'string' && value.character_slug !== '',
+    `${label}.character_slug 必須是非空字串`
+  );
+  requireCondition(
+    value.schema_version === undefined || value.schema_version === 1,
+    `${label}.schema_version 只能是 1`
+  );
+  requireCondition(
+    Number.isInteger(value.through_chapter) && value.through_chapter >= 0,
+    `${label}.through_chapter 必須是 >= 0 的整數`
+  );
+  requireCondition(Array.isArray(value.history), `${label}.history 必須是陣列`);
+  if (value.review_id !== undefined) {
+    requireCondition(
+      typeof value.review_id === 'string' && /^review:[a-z0-9][a-z0-9-]*$/u.test(value.review_id),
+      `${label}.review_id 必須是 review:<帳本 id>`
+    );
+  }
+}
+
+/**
+ * A transaction's personal_snapshots: person state keyed by the same x-tag that
+ * names the entry file. The map key is the identity, so the document's
+ * character_id must agree with it. Content is passed through unnormalized, like
+ * normalizePersonalState: the entry file itself is the state.
+ */
+function normalizePersonalSnapshots(value, label = 'transaction.personal_snapshots') {
+  const snapshots = asMapping(value, label);
+  const normalized = {};
+  for (const [xTag, rawSnapshot] of Object.entries(snapshots)) {
+    requireCondition(isXTagId(xTag), `${label} key must be an x-tag: ${xTag}`);
+    requirePersonStateShape(rawSnapshot, `${label}.${xTag}`);
+    requireCondition(
+      rawSnapshot.character_id === xTag,
+      `${label}.${xTag} 的鍵與 character_id 不一致：${String(rawSnapshot.character_id)}`
+    );
+    normalized[xTag] = deepClone(rawSnapshot);
+  }
+  return normalized;
+}
+
+
 function normalizeFactionRow(value, label) {
   const row = asMapping(value, label);
   requireKnownKeys(row, FACTION_SECTION_KEYS, label);
@@ -740,4 +796,4 @@ function requireStringArray(value, label) {
   return values;
 }
 
-module.exports = { wordcountValue, asMapping, asList, asInt, asChapter, withAliases, addSoftWarning, lengthHint, normalizeAction, requireKnownKeys, cleanStringList, deepClone, bothBlank, validatePosition, joinedText, asTextList, normalizeSnapshot, normalizeSnapshots, normalizeSubjectMap, normalizeFactions, normalizeWorld, normalizeForeshadowChange, normalizeForeshadowState, normalizeTimelineChange, normalizeTimelineState, validateContextInput, normalizeWordcountRecords, normalizeManifest, normalizeTriggerPosition, normalizeState, normalizeFactionRow, normalizeWorldRow, normalizeFact, normalizeNotes, requireStringArray, beginSoftWarnings, takeSoftWarnings };
+module.exports = { wordcountValue, asMapping, asList, asInt, asChapter, withAliases, addSoftWarning, lengthHint, normalizeAction, requireKnownKeys, cleanStringList, deepClone, bothBlank, validatePosition, joinedText, asTextList, normalizeSnapshot, normalizeSnapshots, normalizeSubjectMap, normalizeFactions, normalizeWorld, normalizeForeshadowChange, normalizeForeshadowState, normalizeTimelineChange, normalizeTimelineState, validateContextInput, normalizeWordcountRecords, normalizeManifest, normalizeTriggerPosition, normalizeState, normalizeFactionRow, normalizeWorldRow, normalizeFact, normalizeNotes, requireStringArray, requirePersonStateShape, normalizePersonalSnapshots, beginSoftWarnings, takeSoftWarnings };

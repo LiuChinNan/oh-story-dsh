@@ -71,6 +71,12 @@ node {skill 根}/scripts/storyctl.js chapter apply --project {书目录} --chapt
       "identity": "身份", "location": "位置", "goal": "目标", "state": "状态",
       "abilities_resources": ["能力/资产"], "relationships": ["关系"], "knowledge": ["已知"], "open_threads": ["未结"]
     }
+  },
+  "personal_snapshots": {
+    "<16 位 x-tag>": {
+      "character_id": "<同一個 x-tag>", "character_slug": "主角名",
+      "through_chapter": 1, "history": []
+    }
   }
 }
 ```
@@ -78,6 +84,7 @@ node {skill 根}/scripts/storyctl.js chapter apply --project {书目录} --chapt
 - `draft` 预填 `expected_state_revision` 并导出快照到 `work/ch-NNN/snapshots/`；`append` 填 `delta` 与变化快照，`revision` 在预填记录上修订（禁交 `retired_characters`）。
 - `context`：`init` 收 6 项；`commit` 收前 4 项（`recent_chapters`/`next_chapter_commitments` 脚本自算，手填 exit 2）。
 - `character_snapshots` 角色须同见 `character_changes`（单句过场配角可免；单章 `delta` 2048–3584B 为非阻断提醒）；`active_character_names` 仅列已有快照者（≤20）。删改约束写 `delta.retired_context_items`，退场写 `delta.retired_characters`（仅 `append`，禁同笔改快照）。
+- `personal_snapshots`（選填）：story-sim 的角色個人狀態，鍵必須是 16 位 x-tag 且等於檔內 `character_id`，另需 `character_slug`、`through_chapter`（>= 0 整數）、`history`（陣列）；有 `review_id` 時須為 `review:<id>`。它與其他實體片段一樣進該角色帳本的 Review 候選，由 `apply` 一次寫入 `tracking/personal/<x-tag>.json` 並登記 manifest。CK3 語意由 story-sim 驗證，tracking 只驗結構與身分。
 - `timeline_events`：`reveal_status` 取 `未揭示|部分揭示|已揭示`，未揭示时 `reveal_chapter` 须为 `null`。
 - 卷纲的「Timeline」节（`flow-opening-plan.md` 的 `template=卷纲`）同用这套字段：事件按故事时间升序逐条，每节标题为自由日期时间串，条目字段为 `objective_fact`／`reader_note`／`reveals`／`characters`。查詢用 `tracking_query.js timeline`。
 - **长跑防漂**：① 核心角色年龄/职级锚进 `identity`，易混人名称谓进 `continuity_risks`；② 换卷定期盘点 `long_term_constraints`（留随迁老配角、未结旧账与当前上限），久未出场的核心角色记进 `continuity_risks` 或退场。

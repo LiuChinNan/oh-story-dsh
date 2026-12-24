@@ -16,7 +16,7 @@ const jsonSchema = require('./json-schema.js');
 const triggerLog = require('./trigger_log.js');
 const { requireCondition, byteSize, charLen, cleanText, safeFileComponent, portableNameKey, jsonPayload, md5Hex, exists, atomicWriteText, writeIfChanged, trackingLayout, trackingRoot, pickIn, charactersDir, statePath, isPlainObject, readJson, _hooks } = require('./tracking-io.js');
 const { isXTagId } = require('./x-tag.js');
-const { wordcountValue, asMapping, asList, asInt, addSoftWarning, requireKnownKeys, cleanStringList, deepClone, normalizeSnapshots, normalizeFactions, normalizeWorld, normalizeForeshadowChange, normalizeTimelineChange, validateContextInput, normalizeState, beginSoftWarnings, takeSoftWarnings } = require('./tracking-model.js');
+const { wordcountValue, asMapping, asList, asInt, addSoftWarning, requireKnownKeys, cleanStringList, deepClone, normalizeSnapshots, normalizeFactions, normalizeWorld, normalizePersonalSnapshots, requirePersonStateShape, normalizeForeshadowChange, normalizeTimelineChange, validateContextInput, normalizeState, beginSoftWarnings, takeSoftWarnings } = require('./tracking-model.js');
 const { ledgerPayload, entryManifest, personalManifestRows, loadState, checkEntryManifest } = require('./tracking-state.js');
 const { removeRetiredViews, renderViews } = require('./tracking-views.js');
 // 追加 Review 候選只有一處實作：Review 帳本的清單規則在 review-ledger.js。
@@ -30,7 +30,7 @@ function _normalizeTransaction(project, state, document, { allowGap = false } = 
     root,
     new Set([
       'schema_version', 'mode', 'chapter', 'chapter_title', 'expected_state_revision',
-      'delta', 'context', 'character_snapshots', 'faction_snapshots', 'world_snapshots', 'wordcount',
+      'delta', 'context', 'character_snapshots', 'faction_snapshots', 'world_snapshots', 'personal_snapshots', 'wordcount',
     ]),
     'transaction'
   );
@@ -76,6 +76,8 @@ function _normalizeTransaction(project, state, document, { allowGap = false } = 
   const throughChapter = mode === 'append' ? Math.max(chapter, last) : last;
   const factionSnapshots = normalizeFactions(root.faction_snapshots ?? {}, 'transaction.faction_snapshots');
   const worldSnapshots = normalizeWorld(root.world_snapshots ?? {}, 'transaction.world_snapshots');
+  // 個人狀態走同一筆交易：結構與身分在這裡驗，CK3 語意仍是 story-sim 的事。
+  const personalSnapshots = normalizePersonalSnapshots(root.personal_snapshots ?? {});
   const delta = normalizeDelta(root.delta, {
     throughChapter,
     snapshots,
@@ -108,6 +110,7 @@ function _normalizeTransaction(project, state, document, { allowGap = false } = 
     snapshots,
     factionSnapshots,
     worldSnapshots,
+    personalSnapshots,
     wordcount,
     skippedChapters,
   };
@@ -152,7 +155,17 @@ function applyTransactionLocked(project, document, { allowGap = false, warningsO
   ]);
   const deltaPayload = renderDelta(transaction.chapter, transaction.title, transaction.delta, coreNames);
   const views = renderViews(nextState);
-  const nextStatePayload = ledgerPayload(nextState, entryManifest(views).concat(personalManifestRows(state.manifest)));
+  // 個人狀態與本章同一個 checkpoint 提交：條目檔的位元組與 manifest 條目都照
+  // personal 車道的寫法產生，所以兩條路徑不會生出兩份不同的 tracking/personal。
+  const personalRows = Object.entries(transaction.personalSnapshots ?? {}).map(
+    ([xTag, snapshot]) => personalEntryRow(xTag, snapshot)
+  );
+  const replacedPersonalPaths = new Set(personalRows.map((row) => row.path));
+  const personalManifest = personalManifestRows(state.manifest)
+    .filter((row) => !replacedPersonalPaths.has(row.path))
+    .concat(personalRows.map(({ path: rowPath, kind, id, md5 }) => ({ path: rowPath, kind, id, md5 })))
+    .sort((left, right) => left.path.localeCompare(right.path));
+  const nextStatePayload = ledgerPayload(nextState, entryManifest(views).concat(personalManifest));
   if (transaction.mode === 'append' && exists(filePath)) {
     requireCondition(
       fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n') === deltaPayload,
@@ -161,6 +174,9 @@ function applyTransactionLocked(project, document, { allowGap = false, warningsO
   }
   writeIfChanged(filePath, deltaPayload);
   writeViews(tracking, views);
+  for (const row of personalRows) {
+    writeIfChanged(path.join(tracking, row.path), row.payload);
+  }
   _hooks.atomicWriteText(statePath(project), nextStatePayload);
   for (const msg of softWarnings) emitWarning(msg, warningsOut);
   warnSizes(views, deltaPayload, warningsOut);
@@ -178,6 +194,11 @@ function applyTransactionLocked(project, document, { allowGap = false, warningsO
  * an entity fragment carries only its snapshot. Partial accept is then a matter
  * of which entity fragments survive: the header must survive for anything to
  * apply.
+ *
+ * A `personal` fragment is named by the person's x-tag and carries that person's
+ * state document; unlike the chapter's own state, it lands in
+ * tracking/personal/<x-tag>.json plus a manifest row when the transaction is
+ * applied, in the same checkpoint.
  */
 function splitTransaction(transaction, { transactionId } = {}) {
   requireCondition(typeof transactionId === 'string' && transactionId !== '', 'transaction id is required');
@@ -196,7 +217,12 @@ function splitTransaction(transaction, { transactionId } = {}) {
     },
   };
   const fragments = [header];
-  for (const [part, table] of [['character', transaction.snapshots], ['faction', transaction.factionSnapshots], ['world', transaction.worldSnapshots]]) {
+  for (const [part, table] of [
+    ['character', transaction.snapshots],
+    ['faction', transaction.factionSnapshots],
+    ['world', transaction.worldSnapshots],
+    ['personal', transaction.personalSnapshots],
+  ]) {
     for (const [name, snapshot] of Object.entries(table ?? {})) {
       fragments.push({ transaction_id: transactionId, part, name, snapshot });
     }
@@ -220,6 +246,7 @@ function joinFragments(fragments) {
   const snapshots = {};
   const factionSnapshots = {};
   const worldSnapshots = {};
+  const personalSnapshots = {};
   for (const fragment of fragments) {
     requireCondition(fragment !== null && typeof fragment === 'object', 'a fragment must be an object');
     requireCondition(fragment.transaction_id === transactionId, 'fragments belong to different transactions');
@@ -227,12 +254,16 @@ function joinFragments(fragments) {
       requireCondition(isDeepStrictEqual(fragment.shared, header.shared), 'chapter fragments disagree on the shared envelope');
       continue;
     }
-    const table = fragment.part === 'character' ? snapshots : fragment.part === 'faction' ? factionSnapshots : fragment.part === 'world' ? worldSnapshots : null;
+    const table = fragment.part === 'character' ? snapshots
+      : fragment.part === 'faction' ? factionSnapshots
+        : fragment.part === 'world' ? worldSnapshots
+          : fragment.part === 'personal' ? personalSnapshots
+            : null;
     requireCondition(table !== null, 'unknown fragment part: ' + String(fragment.part));
     requireCondition(table[fragment.name] === undefined, 'duplicate fragment: ' + fragment.part + ':' + String(fragment.name));
     table[fragment.name] = fragment.snapshot;
   }
-  return { ...header.shared, snapshots, factionSnapshots, worldSnapshots };
+  return { ...header.shared, snapshots, factionSnapshots, worldSnapshots, personalSnapshots };
 }
 
 
@@ -243,6 +274,10 @@ function joinFragments(fragments) {
  * A rejected entry is refused; an accepted or still-pending one is projected
  * with the entry's content. The header is the caller's record of the shared
  * envelope; it is checked for agreement by joinFragments, not stored.
+ *
+ * A `personal` fragment is checked by the same rule against that person's own
+ * ledger — the one the person document links, or the one minted from the x-tag —
+ * not the file named by the fragment. Everything else is identical.
  */
 function requireProjectableFragments(project, fragments) {
   const header = fragments.find((fragment) => fragment !== null && typeof fragment === 'object' && fragment.part === 'chapter');
@@ -252,15 +287,28 @@ function requireProjectableFragments(project, fragments) {
   for (const fragment of fragments) {
     if (fragment === null || typeof fragment !== 'object' || fragment.part === 'chapter') continue;
     const kind = `tracking-${fragment.part}`;
-    const file = reviewLedger.reviewLedgerFile(layout, fragment.name, kind);
-    requireCondition(exists(file), `this fragment has no Review ledger：${layout.rel(file)}（先 propose 再投影）`);
+    let file;
     let ledger;
-    try {
-      ledger = JSON.parse(fs.readFileSync(file, 'utf8'));
-    } catch {
-      throw new TrackingError(`review 帳本不是合法 JSON：${layout.rel(file)}`);
+    if (fragment.part === 'personal') {
+      requireCondition(isPlainObject(fragment.snapshot), `personal 片段缺少 snapshot：${String(fragment.name)}`);
+      requireCondition(
+        fragment.name === fragment.snapshot.character_id,
+        `personal 片段的 name 與 snapshot.character_id 不一致：${String(fragment.name)} ≠ ${String(fragment.snapshot.character_id)}`
+      );
+      const located = resolvePersonalLedger(project, fragment.snapshot);
+      file = located.file;
+      requireCondition(exists(file), `這個角色狀態沒有 Review 帳本：${layout.rel(file)}（先 propose 再投影）`);
+      ledger = loadPersonalLedger(located);
+    } else {
+      file = reviewLedger.reviewLedgerFile(layout, fragment.name, kind);
+      requireCondition(exists(file), `this fragment has no Review ledger：${layout.rel(file)}（先 propose 再投影）`);
+      try {
+        ledger = JSON.parse(fs.readFileSync(file, 'utf8'));
+      } catch {
+        throw new TrackingError(`review 帳本不是合法 JSON：${layout.rel(file)}`);
+      }
+      reviewLedger.validateAgainst('Review.Document', ledger, 'review 帳本');
     }
-    reviewLedger.validateAgainst('Review.Document', ledger, 'review 帳本');
     const candidateId = `${transactionId}-${fragment.part}-${fragment.name}`;
     const decision = reviewLedger.decisionsOf(ledger)[candidateId];
     requireCondition(
@@ -288,40 +336,15 @@ function requireProjectableFragments(project, fragments) {
 // accepted or still-undecided candidates. The ledger is the one the person
 // document already links (`review_id`), so one entity keeps exactly one
 // ledger; only entities without a link get a fresh tracking-personal ledger.
-// Structure and identity are validated here; CK3 semantics stay story-sim's
-// job at propose time (story-sim check-state).
+// Structure and identity are validated by requirePersonStateShape in
+// tracking-model.js — the same check the chapter transaction's
+// personal_snapshots goes through, so one document cannot be legal on one path
+// and refused on another. CK3 semantics stay story-sim's job at propose time
+// (story-sim check-state).
 // ---------------------------------------------------------------------------
 
 const PERSONAL_LEDGER_KIND = 'tracking-personal';
 const PERSONAL_ENTRY_RE = /^[0-9a-f]{16}\.json$/u;
-
-/** Structural + identity checks for a person state; not the CK3 model. */
-function requirePersonStateShape(value, label) {
-  requireCondition(isPlainObject(value), `${label} 必須是 JSON 物件`);
-  requireCondition(
-    isXTagId(value.character_id),
-    `${label}.character_id 必須是 16 位小寫 x-tag id：${String(value.character_id)}`
-  );
-  requireCondition(
-    typeof value.character_slug === 'string' && value.character_slug !== '',
-    `${label}.character_slug 必須是非空字串`
-  );
-  requireCondition(
-    value.schema_version === undefined || value.schema_version === 1,
-    `${label}.schema_version 只能是 1`
-  );
-  requireCondition(
-    Number.isInteger(value.through_chapter) && value.through_chapter >= 0,
-    `${label}.through_chapter 必須是 >= 0 的整數`
-  );
-  requireCondition(Array.isArray(value.history), `${label}.history 必須是陣列`);
-  if (value.review_id !== undefined) {
-    requireCondition(
-      typeof value.review_id === 'string' && /^review:[a-z0-9][a-z0-9-]*$/u.test(value.review_id),
-      `${label}.review_id 必須是 review:<帳本 id>`
-    );
-  }
-}
 
 /** Person state list: a bare array or { states: [...] }. */
 function personStateList(document) {
@@ -332,6 +355,23 @@ function personStateList(document) {
 
 function personalEntryPath(name) {
   return `personal/${name}.json`;
+}
+
+/**
+ * The exact bytes and the exact manifest row one person state earns:
+ * `tracking/personal/<x-tag>.json` plus its `tracking-personal` row. Both the
+ * standalone personal lane and the chapter transaction's apply path use this,
+ * so the two lanes cannot write two different trees for one state.
+ */
+function personalEntryRow(name, snapshot) {
+  const payload = `${JSON.stringify(snapshot, null, 2)}\n`;
+  return {
+    path: personalEntryPath(name),
+    kind: PERSONAL_LEDGER_KIND,
+    id: name,
+    md5: md5Hex(payload),
+    payload,
+  };
 }
 
 /** The candidate id of one person fragment: `<transaction_id>-personal-<x-tag>`. */
@@ -557,10 +597,9 @@ function applyPersonalFragmentsLocked(project, fragments) {
     .map((row) => [row.path, row]));
   const committed = [];
   for (const fragment of fragments) {
-    const relative = personalEntryPath(fragment.name);
-    const payload = `${JSON.stringify(fragment.snapshot, null, 2)}\n`;
-    writeIfChanged(path.join(tracking, relative), payload);
-    rows.set(relative, { path: relative, kind: PERSONAL_LEDGER_KIND, id: fragment.name, md5: md5Hex(payload) });
+    const row = personalEntryRow(fragment.name, fragment.snapshot);
+    writeIfChanged(path.join(tracking, row.path), row.payload);
+    rows.set(row.path, { path: row.path, kind: row.kind, id: row.id, md5: row.md5 });
     committed.push(fragment.name);
   }
   document.manifest = [...rows.values()].sort((left, right) => left.path.localeCompare(right.path));
@@ -659,6 +698,11 @@ function adoptPersonalFilesLocked(project) {
  * 快照鍵已經是 x-tag，不再解析顯示名）。條目 id 是 `<transaction_id>-<part>-<x-tag>`，
  * 三段都是 Slug，同一筆交易重複提不會撞自己以外的帳本。
  *
+ * personal_snapshots 走同一條路：每個角色狀態是一筆 `tracking-personal` 候選，
+ * 但帳本照 personal 車道的規則解析（文件自己連結的 review_id 優先，沒有連結才
+ * 由 x-tag 派生），所以一個角色只有一份帳本。內容是整筆片段
+ * `{ transaction_id, part, name, snapshot }`，apply 逐字核對。
+ *
  * 這個函式不動 tracking 的任何檔案，也不改主帳；只追加 Review 候選。
  * 冪等：同一 transaction_id 已在這些帳本裡時整筆拒絕，一個檔案都不寫。
  */
@@ -686,9 +730,14 @@ function proposeTransactionLocked(project, document, { transactionId = null, all
   for (const fragment of fragments.slice(1)) {
     const kind = `tracking-${fragment.part}`;
     const subject = `${kind}:${fragment.name}`;
-    const file = reviewLedger.reviewLedgerFile(layout, fragment.name, kind);
+    // personal 片段進那個角色自己的帳本：文件連結（review_id）優先，沒有連結才
+    // 由 x-tag 派生一份 tracking-personal 帳本，與 personal 車道同一個解析規則。
+    const located = fragment.part === 'personal' ? resolvePersonalLedger(project, fragment.snapshot) : null;
+    const file = located !== null ? located.file : reviewLedger.reviewLedgerFile(layout, fragment.name, kind);
     let ledger;
-    if (exists(file)) {
+    if (located !== null) {
+      ledger = exists(file) ? loadPersonalLedger(located) : reviewLedger.createLedger(located.ledgerId, located.subject);
+    } else if (exists(file)) {
       try {
         ledger = JSON.parse(fs.readFileSync(file, 'utf8'));
       } catch {
@@ -706,6 +755,7 @@ function proposeTransactionLocked(project, document, { transactionId = null, all
     } else {
       ledger = reviewLedger.createLedger(fragment.name, subject);
     }
+    const entryTarget = located !== null ? located.subject ?? ledger.subject : subject;
     const candidates = reviewLedger.listsOf(ledger).candidates;
     const alreadyAt = candidates.findIndex(
       (entry) => entry !== null && typeof entry === 'object' && entry.content !== null && typeof entry.content === 'object' && entry.content.transaction_id === id
@@ -717,12 +767,12 @@ function proposeTransactionLocked(project, document, { transactionId = null, all
     targets.push({
       fragment,
       file,
-      subject,
+      subject: entryTarget,
       kind,
       ledger,
       entry: {
         id: `${id}-${fragment.part}-${fragment.name}`,
-        target: subject,
+        target: entryTarget,
         created_at: at ?? new Date().toISOString(),
         source: `chapter:${transaction.chapter}`,
         content: { transaction_id: id, part: fragment.part, name: fragment.name, snapshot: fragment.snapshot },
@@ -1124,6 +1174,12 @@ function mergeTransaction(state, transaction) {
   Object.assign(nextState.characters, transaction.snapshots);
   Object.assign(nextState.factions, transaction.factionSnapshots || {});
   Object.assign(nextState.world, transaction.worldSnapshots || {});
+  // 個人狀態的活內容在 tracking/personal 的條目檔裡；主帳對映只是讓回傳的
+  // state 與 loadState 的 overlay 一致，checkpoint 本身不寫它（見 ledgerPayload）。
+  const personalSnapshots = transaction.personalSnapshots || {};
+  if (Object.keys(personalSnapshots).length > 0) {
+    nextState.personal = { ...(nextState.personal || {}), ...personalSnapshots };
+  }
   if (transaction.wordcount !== null) {
     nextState.wordcount_records[String(chapter)] = transaction.wordcount;
   }
