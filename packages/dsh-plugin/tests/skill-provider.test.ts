@@ -161,23 +161,21 @@ describe("Oh Story bundled skill provider", () => {
     await expect(readFile(resolve(analyzeScripts, "manage_analysis_run.js"), "utf8")).resolves.toContain("commit");
     const importSkill = await provider.get(candidates.find((value) => value.name === "story-import")!, {});
     for (const importRule of [
-      "Keep upstream's order: in the long-form structure migration (references/structure-mapping-long.md) Step 2 copies the manuscript into 正文/, Step 10 reverse-builds the 细纲 in batches, and Phase 4 initialises Tracking.",
+      "Keep the Skill's order: in the long-form structure migration (references/structure-mapping-long.md) Step 2 turns each chapter into a story-proposal item (target chapter:{N}, op create) and never writes chapters/ directly; the author accepts it before the proposal projects the chapter.",
       "/story-long-write 写第N章",
       "never offer the author Step 4's choice to install a writing environment with /story-setup",
-      "build_outline_brief.js, outline_view.js --check --strict, tracking_commit.js init and check, check-outline-contract.js with Node",
-      "mirrors the outline gate of upstream proseBlockReason for books with 大纲/ or 追踪/",
-      "open an import window before Step 2 copies any chapter: create .story/work/importing.md in the book directory",
-      "The legacy spelling .story/work/导入中.md is still accepted",
-      "delete it right after Phase 4's tracking_commit.js init and check both succeed",
-      "only holds while 追踪/_tracking-state.json is absent"
+      "build_outline_brief.js, outline_view.js --check --strict, import_chapter_tracking.js --check/--apply, tracking_commit.js init and check, check-outline-contract.js with Node",
+      "Step 10 reverse-builds the 细纲 in batches, and Phase 4 initialises Tracking through the Skill's per-chapter tracking path.",
+      "Keep the Skill's 导入记录.md exactly as the Skill describes."
     ]) expect(importSkill?.content).toContain(importRule);
+    expect(importSkill?.content).not.toContain("open an import window");
     expect(importSkill?.content).not.toContain("before copying that chapter");
     // The order the override names must still be upstream's (Oh Story 0.8.2 split import into references).
     expect(importSkill?.content).toContain("## Phase 4：追踪初始化（仅长篇）");
     expect(importSkill?.content).toContain("写作环境：");
     const importReferences = resolve(skillRoot, "story-import/references");
     const longMapping = await readFile(resolve(importReferences, "structure-mapping-long.md"), "utf8");
-    for (const step of ["2. **正文标准化**", "10. **交接细纲**"]) expect(longMapping).toContain(step);
+    for (const step of ["2. **正文标准化（逐章提案）**", "10. **交接细纲**"]) expect(longMapping).toContain(step);
     const importTracking = await readFile(resolve(importReferences, "import-tracking.md"), "utf8");
     for (const command of ["tracking_commit.js", "init --project", "check --project"]) expect(importTracking).toContain(command);
     const review = await provider.get(candidates.find((value) => value.name === "story-review")!, {});

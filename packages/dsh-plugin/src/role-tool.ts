@@ -122,12 +122,22 @@ async function startRole(runtime: OhStoryRoleSubagents, role: OhStoryRoleName, r
 }
 
 const roleTools: Readonly<Record<OhStoryRoleName, readonly string[]>> = {
+  "casting-director": ["read", "glob", "grep", "write", "edit"],
+  "catalog-registrar": ["read", "glob", "grep", "write", "edit"],
   // Oh Story 0.8.0 lets the extractor write its own batch input file (never
   // bash). native-hooks fences write/edit to {拆文目录}/_analysis_cache/输入-*.md.
   "chapter-extractor": ["read", "glob", "grep", "write", "edit"],
   "character-designer": [OH_STORY_REFERENCE_TOOL_NAME, "read", "glob", "grep", "write", "edit"],
   "consistency-checker": [OH_STORY_REFERENCE_TOOL_NAME, "read", "glob", "grep"],
+  "costume-designer": ["read", "glob", "grep", "write", "edit"],
+  "intimacy-coordinator": ["read", "glob", "grep", "write", "edit"],
+  "knowledge-editor": ["read", "glob", "grep", "write", "edit"],
+  "narrative-modeler": ["read", "glob", "grep", "write", "edit"],
   "narrative-writer": [OH_STORY_REFERENCE_TOOL_NAME, "read", "glob", "grep", "write", "edit", "bash"],
+  "production-designer": ["read", "glob", "grep", "write", "edit"],
+  "props-master": ["read", "glob", "grep", "write", "edit"],
+  "script-supervisor": ["read", "glob", "grep", "write", "edit"],
+  "showrunner": ["read", "glob", "grep", "write", "edit"],
   "story-architect": [OH_STORY_REFERENCE_TOOL_NAME, "read", "glob", "grep", "write", "edit"],
   // The director reads the volume outline and settings, then writes one storyboard file per chapter.
   "story-director": [OH_STORY_REFERENCE_TOOL_NAME, "read", "glob", "grep", "write", "edit"],

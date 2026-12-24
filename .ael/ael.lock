@@ -17,14 +17,14 @@
     "invariant.bundled_reference_pinned": {
       "verifier_files": {
         "packages/dsh-plugin/tests/role-tool.test.ts": {
-          "content_hash": "d479d1d0e056b1e9b252f9ee9180e33a0390a23392a9ec29a53a92cf323689f9"
+          "content_hash": "4df2ff5f57ad2b65c4c0a22e786abffaf3ca49082827a590dbede3e10786f01d"
         }
       }
     },
     "invariant.bundled_skills_validate_before_load": {
       "verifier_files": {
         "packages/dsh-plugin/tests/skill-provider.test.ts": {
-          "content_hash": "1a77ef745d4a399bbfd01f5c04e772f9ed84a3f5ae321144453d2aa944931be1"
+          "content_hash": "4cbef4fa8edd88bab07cd794e714b6992e26669399695957aab0d9d95725e095"
         }
       }
     },
@@ -134,7 +134,7 @@
           "content_hash": "f01e9b629be1795c1cd0495e76e99430b6e2a551445075e9ede28140f7a54803"
         },
         "packages/dsh-plugin/tests/role-tool.test.ts": {
-          "content_hash": "d479d1d0e056b1e9b252f9ee9180e33a0390a23392a9ec29a53a92cf323689f9"
+          "content_hash": "4df2ff5f57ad2b65c4c0a22e786abffaf3ca49082827a590dbede3e10786f01d"
         }
       }
     },

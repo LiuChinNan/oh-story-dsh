@@ -7,7 +7,7 @@ import type {} from "@deepseek-ai/dsh-client-ui-renderer/client";
 import type {} from "@deepseek-ai/dsh-client-ui-session/client";
 import type { PropsRenderSlots, PropsRuntime, PropsStore } from "@deepseek-ai/dsh-client-ui-slots";
 import type { ToolCallViewProps } from "@deepseek-ai/dsh-client-ui-tool/client";
-import { Component, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { isTrackingPath, resolveRelativeSegments } from "../creative-paths.js";
 import type { FlowStep } from "../story-flow.js";
@@ -34,7 +34,8 @@ import {
   type UndispatchedCall,
   type WorkbenchMode
 } from "./file-activity.js";
-import { buildFileTree, filterFileTree, type FileTreeNode } from "./file-tree.js";
+import { buildFileTree, filterFileTree } from "./file-tree.js";
+import { FileTreeNodes } from "./file-tree-view.js";
 import { ConfirmButton } from "./confirm-button.js";
 import { JsonlPreview } from "./jsonl-preview.js";
 import { MarkdownPreview } from "./markdown-preview.js";
@@ -150,63 +151,6 @@ interface ConfigFormsService {
 
 let activeWelcomeGuideController = new WelcomeGuideController();
 
-
-function FileTreeNodes({
-  nodes,
-  depth,
-  expanded,
-  selected,
-  activityPath,
-  dirtyPaths,
-  missingPaths,
-  onToggle,
-  onSelect
-}: {
-  readonly nodes: readonly FileTreeNode[];
-  readonly depth: number;
-  readonly expanded: Readonly<Record<string, boolean>>;
-  readonly selected: string | undefined;
-  readonly activityPath: string | undefined;
-  readonly dirtyPaths: ReadonlySet<string>;
-  readonly missingPaths: ReadonlySet<string>;
-  readonly onToggle: (path: string, open: boolean) => void;
-  readonly onSelect: (path: string) => void;
-}) {
-  return <>{nodes.map((node) => {
-    if (node.kind === "file") {
-      const isDirty = dirtyPaths.has(node.path);
-      const isMissing = missingPaths.has(node.path);
-      return <button
-        type="button"
-        key={node.path}
-        style={{ "--oh-story-indent": `${String(depth * 14)}px` } as CSSProperties}
-        title={isMissing ? `${node.path}（已从工作区移除 · 本地草稿）` : isDirty ? `${node.path}（未保存）` : node.path}
-        aria-label={node.path}
-        data-file-path={node.path}
-        data-agent-target={node.path === activityPath || undefined}
-        data-dirty={isDirty || undefined}
-        data-missing={isMissing || undefined}
-        aria-current={node.path === selected ? "page" : undefined}
-        onClick={() => { onSelect(node.path); }}
-      ><span>{node.name}{isMissing ? "（已删除）" : ""}</span>{isDirty && <i className="oh-story-dirty-dot" title="尚未保存" aria-hidden />}</button>;
-    }
-    const open = selected?.startsWith(`${node.path}/`) === true || expanded[node.path] === true;
-    return <details className="oh-story-file-folder" key={node.path} open={open} onToggle={(event) => { onToggle(node.path, event.currentTarget.open); }}>
-      <summary style={{ "--oh-story-indent": `${String(depth * 14)}px` } as CSSProperties} title={node.path}>{node.name}<span>{node.fileCount}</span></summary>
-      <FileTreeNodes
-        nodes={node.children}
-        depth={depth + 1}
-        expanded={expanded}
-        selected={selected}
-        activityPath={activityPath}
-        dirtyPaths={dirtyPaths}
-        missingPaths={missingPaths}
-        onToggle={onToggle}
-        onSelect={onSelect}
-      />
-    </details>;
-  })}</>;
-}
 
 /** How often the workspace is re-listed while the Session runs; see {@link useWorkspace}. */
 

@@ -3,31 +3,9 @@ import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Context } from "@deepseek-ai/cordis";
-import type { Agent } from "@deepseek-ai/dsh-agent";
-import { FsError, type FileSystem, type FsDirEntry, type FsInfo, type FsTarget, type FsVersion } from "@deepseek-ai/dsh-fs";
+import { FsError, type FsVersion } from "@deepseek-ai/dsh-fs";
 import type {} from "@deepseek-ai/dsh-host-webserver";
-import type { SandboxPolicyService } from "@deepseek-ai/dsh-sandbox-policy";
-import { SessionId } from "@deepseek-ai/dsh-session";
 import type {} from "@deepseek-ai/dsh-typert-registry";
-import {
-  BOOK_MARKER_DIRECTORIES,
-  CREATIVE_DIRECTORIES,
-  creativeRootDirectory,
-  editableCreativePath,
-  isCreativeRootPath,
-  isPublishRootFile,
-  isStoryDirectory,
-  isTrackingStatePath,
-  MAX_BOOK_PREFIX_DEPTH,
-  pathExtension,
-  ROOT_FILES,
-  safeRelativePath,
-  SETTINGS_PREMISE_FILES,
-  SHORT_STORY_FILE_FAMILIES,
-  SHORT_STORY_FILE_SET,
-  SKIPPED_SCAN_DIRECTORIES,
-  STORY_DIRECTORY_FAMILIES
-} from "./creative-paths.js";
 import {
   OH_STORY_API_PREFIX,
   OH_STORY_PLUGIN_NAME,
@@ -41,13 +19,23 @@ import {
   type WorkspacePayload
 } from "./plugin-contract.js";
 import { WorkspaceHttpError } from "./workspace-errors.js";
-import { MEDIA_TYPES, mediaMimeTypeForPath, workspaceMediaResponse } from "./workspace-media.js";
+import { mediaMimeTypeForPath, workspaceMediaResponse } from "./workspace-media.js";
+import {
+  assertCreativePath,
+  creativeTarget,
+  readVersionedFile,
+  requireRegularFile,
+  workspaceRealmForSession,
+  type WorkspaceRealm
+} from "./workspace-fs.js";
+import {
+  listWorkspaceFiles,
+  trackingMetadataError,
+  trackingStatePaths
+} from "./workspace-listing.js";
 
-export { WORKBENCH_CSS_API_PATH };
+export { assertCreativePath, WORKBENCH_CSS_API_PATH };
 export type { WorkspaceFile, WorkspacePayload };
-
-const FILE_LIMIT = 1_000;
-const MAX_WALK_DEPTH = 20;
 
 export interface WorkspaceRouteOptions {
   readonly maxBytes: number;
@@ -68,21 +56,6 @@ interface ConnectionFetchService {
   readonly fetch?: {
     register(route: ConnectionFetchRouteSpec): () => Promise<void> | void;
   } | undefined;
-}
-
-interface WorkspaceRealm {
-  readonly sessionId: string;
-  readonly agent: Agent;
-  readonly fs: FileSystem;
-  readonly sandboxPolicy: SandboxPolicyService;
-  readonly cwd: string;
-  readonly root: FsTarget;
-}
-
-interface ReadFileResult {
-  readonly content: string;
-  readonly bytes: number;
-  readonly version: FsVersion;
 }
 
 function jsonResponse(status: number, value: unknown): Response {
@@ -187,248 +160,10 @@ async function fetchJsonBody(request: Request, maxBytes: number): Promise<Record
   }
 }
 
-export function assertCreativePath(path: string, kind: "text" | "media"): void {
-  if (kind === "text" ? !editableCreativePath(path) : !MEDIA_TYPES.has(pathExtension(path))) {
-    throw new WorkspaceHttpError(415, kind === "text" ? "工作台不支持编辑该文件类型。" : "目标不是受支持的媒体文件。");
-  }
-  if (!safeRelativePath(path) || !isCreativeRootPath(path)) {
-    throw new WorkspaceHttpError(403, "文件路径不在创作工作台中。");
-  }
-}
-
-
-async function workspaceRealmForSession(context: Context, rawId: string, signal?: AbortSignal): Promise<WorkspaceRealm> {
-  if (rawId === "") throw new WorkspaceHttpError(400, "缺少 DSH sessionId。");
-  const lookup = context.typert.lookups.get("agent");
-  if (lookup === undefined) throw new WorkspaceHttpError(503, "DSH Agent lookup 当前不可用。");
-  let agent: Agent | undefined;
-  try {
-    agent = await lookup.resolve(SessionId(rawId)) as Agent | undefined;
-  } catch {
-    throw new WorkspaceHttpError(404, "DSH 会话不可用。");
-  }
-  if (agent === undefined) throw new WorkspaceHttpError(404, "DSH 会话不可用。");
-  if (agent.session.header.parentSession !== undefined || agent.session.header.origin === "subagent") {
-    throw new WorkspaceHttpError(403, "子 Agent 会话不开放创作编辑器。");
-  }
-  const cwd = agent.session.header.cwd;
-  if (cwd === undefined) throw new WorkspaceHttpError(409, "当前 DSH 会话没有工作目录。");
-  const fs = agent.ctx.get("fs");
-  const sandboxPolicy = agent.ctx.get("sandboxPolicy");
-  if (fs === undefined || sandboxPolicy === undefined) throw new WorkspaceHttpError(503, "DSH 文件系统当前不可用。");
-  return { sessionId: rawId, agent, fs, sandboxPolicy, cwd, root: await fs.resolve(cwd, signal === undefined ? undefined : { signal }) };
-}
-
 async function workspaceRealm(context: Context, url: URL, signal?: AbortSignal): Promise<WorkspaceRealm> {
   const rawId = url.searchParams.get("sessionId");
   if (rawId === null) throw new WorkspaceHttpError(400, "缺少 DSH sessionId。");
   return workspaceRealmForSession(context, rawId, signal);
-}
-
-async function creativeTarget(realm: WorkspaceRealm, path: string, kind: "text" | "media" = "text", signal?: AbortSignal): Promise<FsTarget> {
-  assertCreativePath(path, kind);
-  const creativeRootPath = creativeRootDirectory(path);
-  if (creativeRootPath === undefined) throw new WorkspaceHttpError(403, "文件路径不在创作工作台中。");
-  const resolveOpts = signal === undefined ? { cwd: realm.cwd } : { cwd: realm.cwd, signal };
-  const [creativeRoot, target] = await Promise.all([
-    creativeRootPath === "" ? Promise.resolve(realm.root) : realm.fs.resolve(creativeRootPath, resolveOpts),
-    realm.fs.resolve(path, resolveOpts)
-  ]);
-  if (!realm.fs.contains(realm.root, creativeRoot) || !realm.fs.contains(creativeRoot, target)) {
-    throw new WorkspaceHttpError(403, "文件路径离开了创作工作台目录。");
-  }
-  return target;
-}
-
-function requireRegularFile(info: FsInfo | undefined): FsInfo {
-  if (info === undefined) throw new WorkspaceHttpError(404, "文件不存在。");
-  if (info.type !== "file") throw new WorkspaceHttpError(415, "目标不是可编辑的普通文件。");
-  return info;
-}
-
-/** Read bytes and a matching opaque version, retrying if a writer wins the read window. */
-async function readVersionedFile(fs: FileSystem, target: FsTarget, maxBytes: number, signal?: AbortSignal): Promise<ReadFileResult> {
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const before = requireRegularFile(await fs.stat(target, signal));
-    if (before.size !== undefined && before.size > maxBytes) throw new WorkspaceHttpError(413, "文件超过工作台大小限制。");
-    const bytes = await fs.readBytes(target, signal, maxBytes);
-    const after = requireRegularFile(await fs.stat(target, signal));
-    if (before.version !== after.version) continue;
-    let content: string;
-    try {
-      content = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-    } catch {
-      throw new WorkspaceHttpError(415, "文件不是有效的 UTF-8 文本。");
-    }
-    return { content, bytes: bytes.byteLength, version: after.version };
-  }
-  throw new WorkspaceHttpError(409, "文件正在被修改，请重试。");
-}
-
-// Resolve a listed child to a directory target, following symlinks even when the filesystem backend labels listed children by their link type.
-async function directoryEntryTarget(realm: WorkspaceRealm, entry: FsDirEntry, signal?: AbortSignal): Promise<FsTarget | undefined> {
-  if (entry.type === "directory") return entry.target;
-  if (entry.type === "file") return undefined;
-  const info = await realm.fs.stat(entry.target, signal).catch(() => undefined);
-  return info?.type === "directory" ? entry.target : undefined;
-}
-
-async function isNovelBookDirectory(realm: WorkspaceRealm, bookTarget: FsTarget, signal?: AbortSignal): Promise<boolean> {
-  const entries = await realm.fs.listDir(bookTarget, signal).catch(() => []);
-  const linkedDirs = new Map<string, FsTarget>();
-  for (const entry of entries) {
-    if (entry.type === "directory" || entry.type === "file") continue;
-    const target = await directoryEntryTarget(realm, entry, signal);
-    if (target !== undefined) linkedDirs.set(entry.name, target);
-  }
-  const dirs = new Set(entries.filter((entry) => entry.type === "directory").map((entry) => entry.name));
-  for (const name of linkedDirs.keys()) dirs.add(name);
-  const files = new Set(entries.filter((entry) => entry.type === "file").map((entry) => entry.name));
-  const longDirs = BOOK_MARKER_DIRECTORIES;
-  const shortBodies = SHORT_STORY_FILE_FAMILIES.manuscript;
-  if (longDirs.some((name) => dirs.has(name)) || shortBodies.some((name) => files.has(name))) return true;
-  const shortSettings = SHORT_STORY_FILE_FAMILIES.settings;
-  const shortOutlines = SHORT_STORY_FILE_FAMILIES.sections;
-  if (shortSettings.some((name) => files.has(name)) && shortOutlines.some((name) => files.has(name))) return true;
-  const settingsDir = STORY_DIRECTORY_FAMILIES.settings.find((name) => dirs.has(name));
-  if (settingsDir !== undefined) {
-    const settingTarget = entries.find((entry) => entry.type === "directory" && entry.name === settingsDir)?.target;
-    if (settingTarget !== undefined) {
-      const settingEntries = await realm.fs.listDir(settingTarget, signal).catch(() => []);
-      if (settingEntries.some((entry) => entry.type === "file" && SETTINGS_PREMISE_FILES.includes(entry.name))) return true;
-    }
-  }
-  return false;
-}
-
-async function listFiles(realm: WorkspaceRealm, signal?: AbortSignal): Promise<{ readonly files: WorkspaceFile[]; readonly truncated: boolean }> {
-  const files: WorkspaceFile[] = [];
-  const seenFiles = new Set<string>();
-  const visitedDirs = new Set<string>([realm.root.targetKey]);
-  let truncated = false;
-
-  const pushFile = (entry: WorkspaceFile): boolean => {
-    if (seenFiles.has(entry.path)) return true;
-    if (files.length >= FILE_LIMIT) {
-      truncated = true;
-      return false;
-    }
-    seenFiles.add(entry.path);
-    files.push(entry);
-    return true;
-  };
-
-  const walk = async (path: string, directory: FsTarget, depth: number): Promise<void> => {
-    if (truncated || depth > MAX_WALK_DEPTH || visitedDirs.has(directory.targetKey)) return;
-    visitedDirs.add(directory.targetKey);
-    const entries = await realm.fs.listDir(directory, signal);
-    for (const entry of entries) {
-      if (truncated) return;
-      if (entry.name.startsWith(".") || SKIPPED_SCAN_DIRECTORIES.has(entry.name) || !realm.fs.contains(realm.root, entry.target)) continue;
-      const childPath = `${path}/${entry.name}`;
-      const childDirectory = entry.type === "directory" ? entry.target : await directoryEntryTarget(realm, entry, signal);
-      if (childDirectory !== undefined) {
-        await walk(childPath, childDirectory, depth + 1);
-      } else if (entry.type === "file" && (editableCreativePath(childPath) || MEDIA_TYPES.has(pathExtension(entry.name)))) {
-        const info = entry.version === undefined || entry.size === undefined ? await realm.fs.stat(entry.target, signal) : undefined;
-        const version = entry.version ?? info?.version;
-        const mimeType = MEDIA_TYPES.get(pathExtension(entry.name));
-        if (version !== undefined) {
-          if (!pushFile({ path: childPath, bytes: entry.size ?? info?.size ?? 0, version, kind: mimeType === undefined ? "text" : "media", mimeType })) {
-            return;
-          }
-        }
-      }
-    }
-  };
-
-  const resolveOpts = signal === undefined ? { cwd: realm.cwd } : { cwd: realm.cwd, signal };
-  for (const directory of CREATIVE_DIRECTORIES) {
-    if (truncated) break;
-    const target = await realm.fs.resolve(directory, resolveOpts);
-    if (!realm.fs.contains(realm.root, target)) continue;
-    const info = await realm.fs.stat(target, signal);
-    if (info?.type === "directory") await walk(directory, target, 1);
-  }
-
-  // Discover multi-book novel subdirectories ({book}/{story directory}/ etc., plus .active-book up to MAX_BOOK_PREFIX_DEPTH).
-  const bookRoots = new Set<string>();
-  const activeBookRaw = await workspaceText(realm, ".active-book", 4_096, signal).catch(() => undefined);
-  const activeBookLine = activeBookRaw?.split(/\r?\n/u).map((line) => line.trim()).find((line) => line !== "");
-  const activeBook = activeBookLine?.replaceAll("\\", "/").replace(/^(?:\.\/)+/u, "").replace(/\/+$/u, "");
-  if (activeBook !== undefined && activeBook !== "" && safeRelativePath(activeBook)) {
-    const parts = activeBook.split("/");
-    if (
-      parts.length <= MAX_BOOK_PREFIX_DEPTH
-      && !parts.some((segment) => SKIPPED_SCAN_DIRECTORIES.has(segment) || isStoryDirectory(segment))
-    ) {
-      bookRoots.add(activeBook);
-    }
-  }
-  const rootEntries = await realm.fs.listDir(realm.root, signal).catch(() => []);
-  for (const entry of rootEntries) {
-    if (truncated) break;
-    if (entry.name.startsWith(".") || SKIPPED_SCAN_DIRECTORIES.has(entry.name) || !realm.fs.contains(realm.root, entry.target)) continue;
-    if (entry.type === "file" && isPublishRootFile(entry.name)) {
-      const info = entry.version === undefined || entry.size === undefined ? await realm.fs.stat(entry.target, signal) : undefined;
-      const version = entry.version ?? info?.version;
-      if (version !== undefined) pushFile({ path: entry.name, bytes: entry.size ?? info?.size ?? 0, version, kind: "text" });
-    } else if (!isStoryDirectory(entry.name)) {
-      const bookDirectory = entry.type === "directory" ? entry.target : entry.type === "file" ? undefined : await directoryEntryTarget(realm, entry, signal);
-      if (bookDirectory !== undefined && (bookRoots.has(entry.name) || await isNovelBookDirectory(realm, bookDirectory, signal))) {
-        bookRoots.add(entry.name);
-      }
-    }
-  }
-
-  for (const book of [...bookRoots].sort((left, right) => left.localeCompare(right, "zh-Hans-CN"))) {
-    if (truncated) break;
-    const bookTarget = await realm.fs.resolve(book, resolveOpts).catch(() => undefined);
-    if (bookTarget === undefined || !realm.fs.contains(realm.root, bookTarget)) continue;
-    const bookEntries = await realm.fs.listDir(bookTarget, signal).catch(() => []);
-    for (const entry of bookEntries) {
-      if (truncated) break;
-      if (entry.name.startsWith(".") || SKIPPED_SCAN_DIRECTORIES.has(entry.name) || !realm.fs.contains(realm.root, entry.target)) continue;
-      const childPath = `${book}/${entry.name}`;
-      const childDirectory = entry.type === "directory" ? entry.target : entry.type === "file" ? undefined : await directoryEntryTarget(realm, entry, signal);
-      if (childDirectory !== undefined && isStoryDirectory(entry.name)) {
-        await walk(childPath, childDirectory, 2);
-      } else if (entry.type === "file" && (SHORT_STORY_FILE_SET.has(entry.name) || isPublishRootFile(entry.name))) {
-        const info = entry.version === undefined || entry.size === undefined ? await realm.fs.stat(entry.target, signal) : undefined;
-        const version = entry.version ?? info?.version;
-        if (version !== undefined) pushFile({ path: childPath, bytes: entry.size ?? info?.size ?? 0, version, kind: "text" });
-      }
-    }
-  }
-
-  for (const path of ROOT_FILES) {
-    if (truncated) break;
-    const target = await creativeTarget(realm, path, "text", signal).catch(() => undefined);
-    if (target === undefined) continue;
-    const info = await realm.fs.stat(target, signal);
-    if (info?.type === "file") pushFile({ path, bytes: info.size ?? 0, version: info.version, kind: "text" });
-  }
-  return {
-    files: files.sort((left, right) => left.path.localeCompare(right.path, "zh-Hans-CN")),
-    truncated
-  };
-}
-
-async function metadataError(realm: WorkspaceRealm, files: readonly WorkspaceFile[], path: string, maxBytes: number, signal?: AbortSignal): Promise<string | undefined> {
-  if (!files.some((file) => file.path === path)) return undefined;
-  try {
-    const target = await creativeTarget(realm, path, "text", signal);
-    JSON.parse((await readVersionedFile(realm.fs, target, maxBytes, signal)).content);
-    return undefined;
-  } catch (error) {
-    return error instanceof SyntaxError ? `${path} 不是有效的 JSON。` : `${path} 暂时无法读取。`;
-  }
-}
-
-async function workspaceText(realm: WorkspaceRealm, path: string, maxBytes: number, signal?: AbortSignal): Promise<string | undefined> {
-  const target = await realm.fs.resolve(path, signal === undefined ? { cwd: realm.cwd } : { cwd: realm.cwd, signal });
-  if (!realm.fs.contains(realm.root, target) || (await realm.fs.stat(target, signal))?.type !== "file") return undefined;
-  return (await readVersionedFile(realm.fs, target, maxBytes, signal)).content;
 }
 
 function mapFsError(error: unknown): WorkspaceHttpError | undefined {
@@ -504,11 +239,9 @@ async function handleApiFetch(
     }
     if (routeName === WORKBENCH_ROUTES.workspace && request.method === "GET") {
       const realm = await workspaceRealm(context, url, signal);
-      const { files, truncated } = await listFiles(realm, signal);
-      const trackingPaths = files
-        .map((file) => file.path)
-        .filter(isTrackingStatePath);
-      const trackingErrors = await Promise.all(trackingPaths.map((path) => metadataError(realm, files, path, options.maxBytes, signal)));
+      const { files, truncated } = await listWorkspaceFiles(realm, signal);
+      const trackingPaths = trackingStatePaths(files);
+      const trackingErrors = await Promise.all(trackingPaths.map((path) => trackingMetadataError(realm, files, path, options.maxBytes, signal)));
       const metadataErrors = trackingErrors.filter((value): value is string => value !== undefined);
       const payload: WorkspacePayload = {
         cwd: realm.cwd,

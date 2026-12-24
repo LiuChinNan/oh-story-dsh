@@ -4,10 +4,20 @@ import { BUNDLED_REFERENCE_PREFIX, bundledKnowledgePath, OH_STORY_KNOWLEDGE_ROOT
 import { FRONTMATTER } from "./frontmatter.js";
 
 export const OH_STORY_ROLE_NAMES = [
+  "casting-director",
+  "catalog-registrar",
   "chapter-extractor",
   "character-designer",
   "consistency-checker",
+  "costume-designer",
+  "intimacy-coordinator",
+  "knowledge-editor",
+  "narrative-modeler",
   "narrative-writer",
+  "production-designer",
+  "props-master",
+  "script-supervisor",
+  "showrunner",
   "story-architect",
   "story-director",
   "story-explorer",
