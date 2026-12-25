@@ -95,7 +95,8 @@ packages/knowledge/oh-story/skills/*/references/build-kit/key-tree-walker.md
 git_commit_msg
 
 # Local opencode environment
-.opencode/
 .claude/
 opencode.json
 opencode_resume_key.sh
+.agents/skills/
+.opencode/skills/
