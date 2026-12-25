@@ -8,7 +8,10 @@
 const wordcountCore = require('./wordcount_core.js');
 const { isXTagId } = require('./x-tag.js');
 const { portableNameKey, safeFileComponent, byteSize, charLen, cleanText, requireCondition, isPlainObject } = require('./tracking-io.js');
-const { TRACKING_SCHEMA_VERSION, SNAPSHOT_ITEM_MAX_BYTES, ACTIVE_CHARACTER_MAX, FORESHADOW_STATUSES, FORESHADOW_IMPORTANCE, REVEAL_STATUSES, ACTION_ALIASES, FORESHADOW_ACTION_STATUS, FORESHADOW_KEY_ALIASES, TIMELINE_KEY_ALIASES, FORESHADOW_ID, SNAPSHOT_TEXT_FIELDS, SNAPSHOT_LIST_FIELDS, EVENT_ID, TrackingError, FACTION_SECTION_KEYS, WORLD_SECTION_KEYS, FACT_KEYS, NOTES_KEYS } = require('./tracking-commit-utils.js');
+const { TRACKING_SCHEMA_VERSION, SNAPSHOT_ITEM_MAX_BYTES, ACTIVE_CHARACTER_MAX, FORESHADOW_STATUSES, FORESHADOW_IMPORTANCE, REVEAL_STATUSES, ACTION_ALIASES, FORESHADOW_ACTION_STATUS, FORESHADOW_KEY_ALIASES, TIMELINE_KEY_ALIASES, FORESHADOW_ID, SNAPSHOT_TEXT_FIELDS, SNAPSHOT_LIST_FIELDS, EVENT_ID, TrackingError, FACTION_SECTION_KEYS, WORLD_SECTION_KEYS, RELIGION_SECTION_KEYS, FACT_KEYS, NOTES_KEYS } = require('./tracking-commit-utils.js');
+
+const FAITH_STANCE_VALUES = new Set(['unaware', 'astray', 'hostile', 'evil']);
+const RELIGION_STANCE_PAIR = /^([0-9a-f]{16}):([0-9a-f]{16})$/u;
 
 
 function wordcountValue(fn, ...args) {
@@ -232,6 +235,11 @@ function normalizeFactions(value, label) {
 
 function normalizeWorld(value, label) {
   return normalizeSubjectMap(value, label, normalizeWorldRow);
+}
+
+
+function normalizeReligions(value, label) {
+  return normalizeSubjectMap(value, label, normalizeReligionRow);
 }
 
 
@@ -577,7 +585,7 @@ function normalizeState(document) {
     root,
     new Set([
       'schema_version', 'book_title', 'last_committed_chapter', 'imported_through_chapter',
-      'state_revision', 'context', 'characters', 'foreshadow', 'timeline', 'factions', 'world', 'wordcount_records',
+      'state_revision', 'context', 'characters', 'foreshadow', 'timeline', 'factions', 'world', 'religions', 'wordcount_records',
       'skipped_chapters', 'trigger_position', 'manifest', 'personal',
     ]),
     'tracking state'
@@ -623,6 +631,7 @@ function normalizeState(document) {
   const timeline = normalizeTimelineState(root.timeline ?? {}, lastChapter);
   const factions = normalizeFactions(root.factions ?? {}, 'tracking state.factions');
   const world = normalizeWorld(root.world ?? {}, 'tracking state.world');
+  const religions = normalizeReligions(root.religions ?? {}, 'tracking state.religions');
   // 個人狀態的欄位不由主帳正規化：CK3 語義归 story-sim，條目檔本身就是狀態；
   // 這裡只保證對映的形狀不破。
   const personal = normalizePersonalState(root.personal ?? {}, 'tracking state.personal');
@@ -644,6 +653,7 @@ function normalizeState(document) {
     timeline,
     factions,
     world,
+    religions,
     wordcount_records: wordcountRecords,
   };
   if (skippedChapters.length) {
@@ -763,6 +773,52 @@ function normalizeWorldRow(value, label) {
 }
 
 
+function normalizeReligionRow(value, label) {
+  const row = asMapping(value, label);
+  requireKnownKeys(row, RELIGION_SECTION_KEYS, label);
+  const faiths = row.faiths !== undefined ? requireStringArray(row.faiths, `${label}.faiths`) : [];
+  const faithIds = new Set();
+  for (const [index, faithId] of faiths.entries()) {
+    requireCondition(isXTagId(faithId), `${label}.faiths[${index}] must be an x-tag: ${faithId}`);
+    faithIds.add(faithId);
+  }
+  if (row.stance !== undefined) {
+    const stance = asMapping(row.stance, `${label}.stance`);
+    for (const [pair, stanceValue] of Object.entries(stance)) {
+      const match = RELIGION_STANCE_PAIR.exec(pair);
+      requireCondition(match !== null, `${label}.stance key must be a faith id pair: ${pair}`);
+      requireCondition(
+        faithIds.has(match[1]) && faithIds.has(match[2]) && match[1] !== match[2],
+        `${label}.stance key must point to two faith ids of this religion: ${pair}`
+      );
+      requireCondition(
+        FAITH_STANCE_VALUES.has(stanceValue),
+        `${label}.stance[${pair}] must be unaware, astray, hostile or evil: ${String(stanceValue)}`
+      );
+    }
+  }
+  if (row.converted_place_ids !== undefined) {
+    requireStringArray(row.converted_place_ids, `${label}.converted_place_ids`).forEach((placeId, index) => {
+      requireCondition(isXTagId(placeId), `${label}.converted_place_ids[${index}] must be an x-tag: ${placeId}`);
+    });
+  }
+  if (row.offices !== undefined) {
+    const offices = asMapping(row.offices, `${label}.offices`);
+    for (const [office, holder] of Object.entries(offices)) {
+      requireCondition(isXTagId(holder), `${label}.offices.${office} must be an x-tag: ${String(holder)}`);
+    }
+  }
+  if (row.excommunications !== undefined) {
+    requireStringArray(row.excommunications, `${label}.excommunications`).forEach((characterId, index) => {
+      requireCondition(isXTagId(characterId), `${label}.excommunications[${index}] must be an x-tag: ${characterId}`);
+    });
+  }
+  if (row.header !== undefined) asMapping(row.header, `${label}.header`);
+  if (row.notes !== undefined) normalizeNotes(row.notes, `${label}.notes`);
+  return row;
+}
+
+
 function normalizeFact(value, label) {
   const fact = asMapping(value, label);
   requireKnownKeys(fact, FACT_KEYS, label);
@@ -796,4 +852,4 @@ function requireStringArray(value, label) {
   return values;
 }
 
-module.exports = { wordcountValue, asMapping, asList, asInt, asChapter, withAliases, addSoftWarning, lengthHint, normalizeAction, requireKnownKeys, cleanStringList, deepClone, bothBlank, validatePosition, joinedText, asTextList, normalizeSnapshot, normalizeSnapshots, normalizeSubjectMap, normalizeFactions, normalizeWorld, normalizeForeshadowChange, normalizeForeshadowState, normalizeTimelineChange, normalizeTimelineState, validateContextInput, normalizeWordcountRecords, normalizeManifest, normalizeTriggerPosition, normalizeState, normalizeFactionRow, normalizeWorldRow, normalizeFact, normalizeNotes, requireStringArray, requirePersonStateShape, normalizePersonalSnapshots, beginSoftWarnings, takeSoftWarnings };
+module.exports = { wordcountValue, asMapping, asList, asInt, asChapter, withAliases, addSoftWarning, lengthHint, normalizeAction, requireKnownKeys, cleanStringList, deepClone, bothBlank, validatePosition, joinedText, asTextList, normalizeSnapshot, normalizeSnapshots, normalizeSubjectMap, normalizeFactions, normalizeWorld, normalizeReligions, normalizeReligionRow, normalizeForeshadowChange, normalizeForeshadowState, normalizeTimelineChange, normalizeTimelineState, validateContextInput, normalizeWordcountRecords, normalizeManifest, normalizeTriggerPosition, normalizeState, normalizeFactionRow, normalizeWorldRow, normalizeFact, normalizeNotes, requireStringArray, requirePersonStateShape, normalizePersonalSnapshots, beginSoftWarnings, takeSoftWarnings };

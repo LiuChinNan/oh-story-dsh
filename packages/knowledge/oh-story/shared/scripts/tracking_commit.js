@@ -274,7 +274,7 @@ function initializeLocked(project, document, { warningsOut = null } = {}) {
   const views = renderViews(state);
   const statePayload = ledgerPayload(state, entryManifest(views));
   const archived = archiveRetiredTrackingPaths(tracking);
-  for (const sub of ['records', 'characters', 'factions', 'world', 'timeline']) {
+  for (const sub of ['records', 'characters', 'factions', 'world', 'religions', 'timeline']) {
     fs.mkdirSync(path.join(tracking, sub), { recursive: true });
   }
   writeViews(tracking, views);

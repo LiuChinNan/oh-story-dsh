@@ -476,6 +476,14 @@
       ]
     },
     {
+      "file": "scripts/faith-projection.js",
+      "consumers": [
+        "story-import",
+        "story-long-write",
+        "story-review"
+      ]
+    },
+    {
       "file": "scripts/field-block.js",
       "consumers": [
         "story-import",

@@ -861,6 +861,172 @@
         }
       },
       "additionalProperties": true
+    },
+    "Faith.Devotion": {
+      "enum": [
+        "wavering",
+        "observant",
+        "devout",
+        "zealous"
+      ],
+      "description": "信仰篤誠的命名分級；由投影換算，不存原始數字。"
+    },
+    "Faith.Weight": {
+      "type": "integer",
+      "minimum": 20,
+      "maximum": 40,
+      "description": "德行或罪業的基礎加權，20 到 40 的整數。"
+    },
+    "Faith.Scale": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 2,
+      "description": "情境倍率，1 到 2；有效加權是 weight 乘 scale，由投影推導而不儲存。"
+    },
+    "Faith.Entry": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "weight": {
+          "$ref": "oh-story/module/social/v1#/$defs/Faith.Weight",
+          "description": "這條德行或罪業的基礎加權。"
+        },
+        "scale": {
+          "$ref": "oh-story/module/social/v1#/$defs/Faith.Scale",
+          "description": "這條德行或罪業在此角色身上的情境倍率。"
+        },
+        "note": {
+          "type": "string",
+          "description": "這條德行或罪業在場景中的散文指導。"
+        }
+      },
+      "description": "一條德行或罪業的加權與散文指導。"
+    },
+    "Character.Faith": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "faith_id"
+      ],
+      "properties": {
+        "faith_id": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "角色所屬信仰的 x-tag 身分。"
+        },
+        "devotion": {
+          "$ref": "oh-story/module/social/v1#/$defs/Faith.Devotion",
+          "description": "角色對信仰的篤誠分級，是命名而非原始數字。"
+        },
+        "virtue": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "oh-story/module/social/v1#/$defs/Faith.Entry"
+          },
+          "description": "角色累積的德行條目，以德行名為鍵，每條帶加權與倍率。"
+        },
+        "sin": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "oh-story/module/social/v1#/$defs/Faith.Entry"
+          },
+          "description": "角色累積的罪業條目，以罪業名為鍵，每條帶加權與倍率。"
+        }
+      },
+      "description": "角色在信仰上的歸屬與德行／罪業記載；教職持有不存於此，改記在 tracking-religion 的 offices。"
+    },
+    "Religion.Stance": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "oh-story/module/social/v1#/$defs/Faith.StanceValue"
+      },
+      "description": "信仰序對到長期立場的映射；鍵是 <主體信仰 x-tag>:<對象信仰 x-tag>，值為封閉立場。"
+    },
+    "Religion.Document": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "faiths": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/social/v1#/$defs/Religion.Faith"
+          },
+          "description": "這份宗教文件收錄的信仰疊層；逐層用語未覆寫時向上繼承。"
+        },
+        "diction": {
+          "$ref": "oh-story/module/social/v1#/$defs/Religion.Diction",
+          "description": "宗教層的稱謂與用語槽位，信仰層可覆寫。"
+        },
+        "tenets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "宗教層的教義散文清單，信仰層可覆寫。"
+        },
+        "rites": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "宗教層的儀式散文清單，信仰層可覆寫。"
+        },
+        "conditions": {
+          "type": "string",
+          "description": "宗教存續的條件與限制，以散文提供場景指導。"
+        },
+        "notes": {
+          "$ref": "oh-story/core/v1#/$defs/Notes",
+          "description": "作者留下的備註，也是未對應內容的落腳處。"
+        }
+      },
+      "description": "settings/religions 單檔的段落：信仰疊層與宗教層的用語、教義、儀式、條件。"
+    },
+    "Tracking.Religion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "faiths": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/XTagId"
+          },
+          "description": "這份宗教活狀態所含的信仰 x-tag 清單，stance 鍵必須指向其中兩個。"
+        },
+        "stance": {
+          "$ref": "oh-story/module/social/v1#/$defs/Religion.Stance",
+          "description": "信仰序對的長期立場；主體與對象都必須是 faiths 內的信仰。"
+        },
+        "converted_place_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/XTagId"
+          },
+          "description": "已改宗歸屬此宗教的地點 x-tag 清單。"
+        },
+        "offices": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "oh-story/core/v1#/$defs/XTagId"
+          },
+          "description": "宗教職位到現任持有者角色 x-tag 的映射，是教職持有的唯一落點。"
+        },
+        "excommunications": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/XTagId"
+          },
+          "description": "被逐出教門的角色 x-tag 清單。"
+        },
+        "header": {
+          "$ref": "oh-story/module/tracking/v1#/$defs/Tracking.Header",
+          "description": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。"
+        },
+        "notes": {
+          "$ref": "oh-story/core/v1#/$defs/Notes",
+          "description": "作者留下的備註，也是未對應內容的落腳處。"
+        }
+      },
+      "description": "tracking/religions 的活狀態段落：信仰清單、序對立場、改宗地點、教職與逐出教門。"
     }
   }
 }

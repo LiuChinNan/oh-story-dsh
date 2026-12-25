@@ -21,13 +21,13 @@
 2. **Plugin 層**：`packages/dsh-plugin`，只加 Skills、Roles、專案檔案協定與工作台 UI；邊界由 `pnpm dsh:boundary` 看守。
 3. **Skill 層**：`packages/knowledge/oh-story/skills/story-*`。每個 skill 是一個資料夾，含 `SKILL.md`、`references/`、可獨立執行的 scripts。
 4. **契約層**：`shared/references/data/core.schema.json`（不分域的共用型別）＋ 十份 `*.module.schema.json`（帶領域 scope 的型別；`$defs` 歸屬見 `scripts/schema-modules.json`，由 `pnpm check:modules` 驗證），加上各 skill 的 thin 文件 schema（kind 檔只描述文件段落，用 `$ref` 指向 core 與 module）。這是全系統的型別權威；誰拥有哪個 `$defs` 只由歸屬表決定。
-5. **執行層**：`shared/scripts/`（54 支具名腳本，逐份登記在 `shared/manifest.json` 的 assets，由 `pnpm assets:check:shared` 驗證各 skill 副本一致；完整清單與各檔的 consumer 一律以該登記表為準，這裡只列代表性入口：`tracking_commit.js`、`json-schema.js`、`fs-safe.js`、`book_lint.js`、`layout.js`（組合根：名字的來源在同目錄的 `layout-shape.js`，把名字解析成路徑與設定的部分在 `layout-resolver.js`，兩者的出口由 `layout.js` 統一再匯出）、`x-tag.js`、`classify-change.mjs`、`decision.js`、`sim-core.js`、`trigger_log.js`、`wordcount_core.js`）與各 skill 的 script 副本；例如 `adult.js` 屬 `story-bible/scripts/`，不在 shared。
+5. **執行層**：`shared/scripts/`（55 支具名腳本，逐份登記在 `shared/manifest.json` 的 assets，由 `pnpm assets:check:shared` 驗證各 skill 副本一致；完整清單與各檔的 consumer 一律以該登記表為準，這裡只列代表性入口：`tracking_commit.js`、`json-schema.js`、`fs-safe.js`、`book_lint.js`、`layout.js`（組合根：名字的來源在同目錄的 `layout-shape.js`，把名字解析成路徑與設定的部分在 `layout-resolver.js`，兩者的出口由 `layout.js` 統一再匯出）、`x-tag.js`、`classify-change.mjs`、`decision.js`、`sim-core.js`、`trigger_log.js`、`wordcount_core.js`）與各 skill 的 script 副本；例如 `adult.js` 屬 `story-bible/scripts/`，不在 shared。
 6. **資料層**：書目錄。章節正文是 Markdown；settings、tracking、catalog、candidate 都是 JSON。
 
 資料流:
 
 - **寫作**：作者需求 → skill → 大綱／細綱正本與切點表 → 正文 Markdown → 去 AI 味 → 落盤。
-- **追蹤**：章節事件 → `Character.Delta` 或 `Settings.LogEntry` → `tracking_commit.js` 原子寫入 → `_tracking-state.json`（checkpoint：位置、修訂、帳簿與 `context` 段）與 `characters/`、`foreshadow/`、`timeline/`、`factions/`、`world/` 底下的條目 JSON → 人要讀時跑 `tracking_query.js context`。舊的 `context.md`、`foreshadow.md`、`timeline/author-truth.md`、`timeline/reader-known.md` 等 Markdown 視圖已退役，提交器遇到就刪除。
+- **追蹤**：章節事件 → `Character.Delta` 或 `Settings.LogEntry` → `tracking_commit.js` 原子寫入 → `_tracking-state.json`（checkpoint：位置、修訂、帳簿與 `context` 段）與 `characters/`、`foreshadow/`、`timeline/`、`factions/`、`world/`、`religions/` 底下的條目 JSON → 人要讀時跑 `tracking_query.js context`；其「信仰與立場」由 `faith-projection.js` 就 common catalog、同 slug 書級 `settings/religions` 與活狀態 `tracking/religions` 做場景過濾與散文投影。舊的 `context.md`、`foreshadow.md`、`timeline/author-truth.md`、`timeline/reader-known.md` 等 Markdown 視圖已退役，提交器遇到就刪除。
 - **模擬**：`catalog`（trait/skill/event/scale）＋ 角色 State → `story-sim` 解 effects → 更新 State 或排程。
 - **設定**：章節內容 → `ReverseSettings.Draft` → 候選稿（`candidate` 文件，契約 `oh-story/candidate/v1`）→ accept/reject → 正式 settings 與 `accepted_pool`；被否決的候選保留原文與理由，下次生成前注入。
 - **投影**：`Timeline` 由 settings log 聚合；`Character.State` 由 Profile 加 Delta 重播；`Snapshot-Vol%d-*` 是某個 subject 在卷邊界的 State。
@@ -40,7 +40,7 @@
 - Specics → `Species` 與 `Catalog.SpeciesDocument`（都在 `world.module.schema.json`，不在 core）＋ story-sim 的詞彙表 `story-long-write/references/data/story-sim/species.json`。
 - Charactor → `Character.Profile`（canon）與 `Character.State`（投影），兩者在 `character.module.schema.json`。
 - Faction → `Faction`＋`Faction.Role`／`StanceValue`／`Title`（`social.module.schema.json`）；`grants_traits` 是 trait 來源。
-- Religion／Faith／Rite → `Religion.Faith`、`Religion.Diction`、`Faith.StanceValue` 與 `Catalog.ReligionsDocument`（`social.module.schema.json`）＋ story-sim 的內建詞彙表 `story-long-write/references/data/story-sim/religions.json`；rite 與 tenet 以 `rites`、`tenets` 散文清單標註，不另開 kind。
+- Religion／Faith／Rite → `Religion.Faith`、`Religion.Diction`、`Faith.StanceValue`、`Faith.Devotion`、`Faith.Weight`、`Faith.Scale`、`Faith.Entry`、`Character.Faith`、`Religion.Stance`、`Religion.Document`、`Tracking.Religion` 與 `Catalog.ReligionsDocument`（`social.module.schema.json`）＋ story-sim 的內建詞彙表 `story-long-write/references/data/story-sim/religions.json`；書級 `settings/religions/<slug>.json`（`settings-religion`）以 slug 覆寫 common catalog、同 slug 時書級勝且 id 書端重鑄，活狀態在 `tracking/religions/<x-tag>.json`（`tracking-religion`），教職持有只放 tracking 的 `offices`、不進 `Character.Faith`；rite 與 tenet 以 `rites`、`tenets` 散文清單標註，不另開 kind。
 - Culture（敬語社會）／Diction → `Culture`、`Diction`、`Diction.Parameters` 與 `Culture.Document`／`Diction.Document`（`social.module.schema.json`）；關係級說話指南是 `Relation.Edge.speech` 的 `Relation.Speech`（`Speech.Voice`、`Speech.Turn`），個人嗓音層是 `Character.Pragmatics`（`Character.Profile.sections.pragmatics`）。
 - Items (Scene) → `Item` 與 `Place`（`world.module.schema.json`）。
 - Outline-Volume%d → `Volume.Plan` 與 `Volume.Slot`（`narrative.module.schema.json`）；`Volume.Plan` 是事件排程，格數由排程決定，不寫死。

@@ -183,6 +183,9 @@ function renderViews(state) {
   for (const [identifier, row] of Object.entries(state.world ?? {})) {
     views[`world/${identifier}.json`] = renderSubjectDocument('tracking-world', identifier, row, state, { id: identifier, slug: identifier });
   }
+  for (const [identifier, row] of Object.entries(state.religions ?? {})) {
+    views[`religions/${identifier}.json`] = renderSubjectDocument('tracking-religion', identifier, row, state, { id: identifier, slug: identifier });
+  }
   return views;
 }
 

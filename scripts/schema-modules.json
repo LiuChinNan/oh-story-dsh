@@ -133,8 +133,16 @@
       "Norm",
       "Catalog.FactionsDocument",
       "Faith.StanceValue",
+      "Faith.Devotion",
+      "Faith.Weight",
+      "Faith.Scale",
+      "Faith.Entry",
+      "Character.Faith",
       "Religion.Diction",
       "Religion.Faith",
+      "Religion.Stance",
+      "Religion.Document",
+      "Tracking.Religion",
       "Catalog.ReligionsDocument"
     ],
     "world": [

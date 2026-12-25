@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/settings-religion/v1",
+  "title": "settings religion document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "religion_id",
+    "slug",
+    "sections"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "kind": {
+      "const": "religion",
+      "description": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "religion_id": {
+      "$ref": "oh-story/core/v1#/$defs/XTagId",
+      "description": "宗教的 x-tag 身分，是書端覆寫 common catalog 時重鑄的穩定 id。"
+    },
+    "slug": {
+      "$ref": "oh-story/core/v1#/$defs/Slug",
+      "description": "宗教的可讀 slug，也是 settings/religions/<slug>.json 的檔名；與 common catalog 同 slug 時書級勝。"
+    },
+    "sections": {
+      "$ref": "oh-story/module/social/v1#/$defs/Religion.Document",
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
+    }
+  },
+  "$defs": {},
+  "description": "一宗教一檔的書級設定：以 slug 疊加在 common catalog 的 religions.json 背景預設之上，同 slug 時書級覆寫，faith 以 x-tag 供跨檔引用。"
+}

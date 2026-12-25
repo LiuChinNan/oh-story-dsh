@@ -115,6 +115,10 @@
               "$ref": "oh-story/module/character/v1#/$defs/Character.Pragmatics",
               "description": "個人嗓音層：對不同聽者的距離、自稱與稱謂全覽，以及基準語體。"
             },
+            "faith": {
+              "$ref": "oh-story/module/social/v1#/$defs/Character.Faith",
+              "description": "信仰：所屬信仰與德行／罪業記載，教職持有放在 tracking-religion 的 offices。"
+            },
             "relations": {
               "type": "array",
               "items": {

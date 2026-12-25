@@ -14,6 +14,7 @@
 
 const { loadState, loadFactCatalog, loadBeliefs } = require('./tracking-state.js');
 const { trackingRoot } = require('./tracking-io.js');
+const { projectFaithProjection } = require('./faith-projection.js');
 
 class TrackingQueryError extends Error {}
 
@@ -171,6 +172,26 @@ function createQuery(project, { chapter } = {}) {
 
   const characters = () => Object.keys(state.characters ?? {}).sort().map(character);
 
+  const religionRecord = (identifier, sections) => ({
+    title: `religion ${identifier}`,
+    fields: [
+      { label: '信仰清單', value: sections.faiths ?? [] },
+      { label: '信仰序對立場', value: sections.stance ?? {} },
+      { label: '改宗地點', value: sections.converted_place_ids ?? [] },
+      { label: '教職持有', value: sections.offices ?? {} },
+      { label: '逐出教門', value: sections.excommunications ?? [] },
+    ],
+  });
+
+  const religion = (id) => {
+    const key = String(id);
+    const sections = state.religions?.[key];
+    if (!sections) throw missing('religion', key, Object.keys(state.religions ?? {}));
+    return religionRecord(key, sections);
+  };
+
+  const religions = () => Object.keys(state.religions ?? {}).sort().map((key) => religionRecord(key, state.religions[key]));
+
   const context = () => {
     const position = state.context?.position ?? {};
     return {
@@ -187,6 +208,7 @@ function createQuery(project, { chapter } = {}) {
         { label: '近三章速記', value: (state.context?.recent_chapters ?? []).map((item) => `第${item.chapter}章｜${item.summary}`) },
         { label: '下一章承諾', value: state.context?.next_chapter_commitments },
         { label: '連貫性風險', value: state.context?.continuity_risks },
+        { label: '信仰與立場', value: projectFaithProjection(project, state) },
       ],
     };
   };
@@ -301,6 +323,8 @@ function createQuery(project, { chapter } = {}) {
     if (kind === 'open-promises' || kind === 'open-foreshadows') return openPromises();
     if (kind === 'character') return [character(id)];
     if (kind === 'characters') return characters();
+    if (kind === 'tracking-religion' || kind === 'religion') return [religion(id)];
+    if (kind === 'tracking-religions' || kind === 'religions') return religions();
     if (kind === 'context') return [context()];
     throw new TrackingQueryError(`不支援的 kind：${kind}`);
   };
@@ -316,6 +340,8 @@ function createQuery(project, { chapter } = {}) {
     openForeshadows: openPromises,
     character,
     characters,
+    religion,
+    religions,
     context,
     whoKnows,
     secrets,

@@ -16,7 +16,7 @@ const jsonSchema = require('./json-schema.js');
 const triggerLog = require('./trigger_log.js');
 const { requireCondition, byteSize, charLen, cleanText, safeFileComponent, portableNameKey, jsonPayload, md5Hex, exists, atomicWriteText, writeIfChanged, trackingLayout, trackingRoot, pickIn, charactersDir, statePath, isPlainObject, readJson, _hooks } = require('./tracking-io.js');
 const { isXTagId } = require('./x-tag.js');
-const { wordcountValue, asMapping, asList, asInt, addSoftWarning, requireKnownKeys, cleanStringList, deepClone, normalizeSnapshots, normalizeFactions, normalizeWorld, normalizePersonalSnapshots, requirePersonStateShape, normalizeForeshadowChange, normalizeTimelineChange, validateContextInput, normalizeState, beginSoftWarnings, takeSoftWarnings } = require('./tracking-model.js');
+const { wordcountValue, asMapping, asList, asInt, addSoftWarning, requireKnownKeys, cleanStringList, deepClone, normalizeSnapshots, normalizeFactions, normalizeWorld, normalizeReligions, normalizePersonalSnapshots, requirePersonStateShape, normalizeForeshadowChange, normalizeTimelineChange, validateContextInput, normalizeState, beginSoftWarnings, takeSoftWarnings } = require('./tracking-model.js');
 const { ledgerPayload, entryManifest, personalManifestRows, loadState, checkEntryManifest } = require('./tracking-state.js');
 const { removeRetiredViews, renderViews } = require('./tracking-views.js');
 // 追加 Review 候選只有一處實作：Review 帳本的清單規則在 review-ledger.js。
@@ -30,7 +30,7 @@ function _normalizeTransaction(project, state, document, { allowGap = false } = 
     root,
     new Set([
       'schema_version', 'mode', 'chapter', 'chapter_title', 'expected_state_revision',
-      'delta', 'context', 'character_snapshots', 'faction_snapshots', 'world_snapshots', 'personal_snapshots', 'wordcount',
+      'delta', 'context', 'character_snapshots', 'faction_snapshots', 'world_snapshots', 'religion_snapshots', 'personal_snapshots', 'wordcount',
     ]),
     'transaction'
   );
@@ -76,6 +76,7 @@ function _normalizeTransaction(project, state, document, { allowGap = false } = 
   const throughChapter = mode === 'append' ? Math.max(chapter, last) : last;
   const factionSnapshots = normalizeFactions(root.faction_snapshots ?? {}, 'transaction.faction_snapshots');
   const worldSnapshots = normalizeWorld(root.world_snapshots ?? {}, 'transaction.world_snapshots');
+  const religionSnapshots = normalizeReligions(root.religion_snapshots ?? {}, 'transaction.religion_snapshots');
   // 個人狀態走同一筆交易：結構與身分在這裡驗，CK3 語意仍是 story-sim 的事。
   const personalSnapshots = normalizePersonalSnapshots(root.personal_snapshots ?? {});
   const delta = normalizeDelta(root.delta, {
@@ -110,6 +111,7 @@ function _normalizeTransaction(project, state, document, { allowGap = false } = 
     snapshots,
     factionSnapshots,
     worldSnapshots,
+    religionSnapshots,
     personalSnapshots,
     wordcount,
     skippedChapters,
@@ -221,6 +223,7 @@ function splitTransaction(transaction, { transactionId } = {}) {
     ['character', transaction.snapshots],
     ['faction', transaction.factionSnapshots],
     ['world', transaction.worldSnapshots],
+    ['religion', transaction.religionSnapshots],
     ['personal', transaction.personalSnapshots],
   ]) {
     for (const [name, snapshot] of Object.entries(table ?? {})) {
@@ -246,6 +249,7 @@ function joinFragments(fragments) {
   const snapshots = {};
   const factionSnapshots = {};
   const worldSnapshots = {};
+  const religionSnapshots = {};
   const personalSnapshots = {};
   for (const fragment of fragments) {
     requireCondition(fragment !== null && typeof fragment === 'object', 'a fragment must be an object');
@@ -257,13 +261,14 @@ function joinFragments(fragments) {
     const table = fragment.part === 'character' ? snapshots
       : fragment.part === 'faction' ? factionSnapshots
         : fragment.part === 'world' ? worldSnapshots
+        : fragment.part === 'religion' ? religionSnapshots
           : fragment.part === 'personal' ? personalSnapshots
             : null;
     requireCondition(table !== null, 'unknown fragment part: ' + String(fragment.part));
     requireCondition(table[fragment.name] === undefined, 'duplicate fragment: ' + fragment.part + ':' + String(fragment.name));
     table[fragment.name] = fragment.snapshot;
   }
-  return { ...header.shared, snapshots, factionSnapshots, worldSnapshots, personalSnapshots };
+  return { ...header.shared, snapshots, factionSnapshots, worldSnapshots, religionSnapshots, personalSnapshots };
 }
 
 
@@ -694,7 +699,7 @@ function adoptPersonalFilesLocked(project) {
  * 存下來（例如寫成一個片段檔），湊上被接受的實體片段就是 `apply` 的輸入。
  *
  * 每個實體片段進那個實體自己的帳本：subject 是 `tracking-character:<x-tag>`、
- * `tracking-faction:<x-tag>`、`tracking-world:<x-tag>`，檔名就是 x-tag（交易裡的
+ * `tracking-faction:<x-tag>`、`tracking-world:<x-tag>`、`tracking-religion:<x-tag>`，檔名就是 x-tag（交易裡的
  * 快照鍵已經是 x-tag，不再解析顯示名）。條目 id 是 `<transaction_id>-<part>-<x-tag>`，
  * 三段都是 Slug，同一筆交易重複提不會撞自己以外的帳本。
  *
@@ -1174,6 +1179,7 @@ function mergeTransaction(state, transaction) {
   Object.assign(nextState.characters, transaction.snapshots);
   Object.assign(nextState.factions, transaction.factionSnapshots || {});
   Object.assign(nextState.world, transaction.worldSnapshots || {});
+  Object.assign(nextState.religions, transaction.religionSnapshots || {});
   // 個人狀態的活內容在 tracking/personal 的條目檔裡；主帳對映只是讓回傳的
   // state 與 loadState 的 overlay 一致，checkpoint 本身不寫它（見 ledgerPayload）。
   const personalSnapshots = transaction.personalSnapshots || {};
@@ -1575,7 +1581,7 @@ function rebuildStaleDraft(document, existing, append, currentCharacters = []) {
   const notes = [
     `修订号已变：context 按当前状态重建，本章已填的 delta${append ? '、新增与退役的约束、结尾位置' : ''}已合并`,
   ];
-  for (const key of ['delta', 'character_snapshots', 'faction_snapshots', 'world_snapshots']) {
+  for (const key of ['delta', 'character_snapshots', 'faction_snapshots', 'world_snapshots', 'religion_snapshots']) {
     if (isPlainObject(existing[key])) {
       document[key] = existing[key];
     }

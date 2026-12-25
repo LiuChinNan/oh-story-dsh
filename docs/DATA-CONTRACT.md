@@ -58,6 +58,8 @@ Envelope 例外：`tracking-checkpoint`（`tracking/_tracking-state.json`，sche
 
 範例：章快照的語體供應＝`speech_norms`／diction parameters（書級規範）→ 在場角色 `pragmatics`（個人嗓音）→ 該章 edges 的 `Relation.Speech`（配對差異）→ 多人場的 `group_talk`；不在場的關係不進 context。
 
+信仰投影亦走同一條消費路徑：`tracking_query.js context()` 的「信仰與立場」由 `faith-projection.js` 依在場角色與場合過來的三層（common catalog → 同 slug 書級 `settings/religions` → 活狀態 `tracking/religions`）編譯成 guide word 散文；guide word 一律是 schema 的 JSON 路徑或鍵（`Character.Faith.faith_id`、`Character.Faith.virtue`、`Character.Faith.sin`、`Religion.Document.diction`、`Religion.Document.tenets`、`Religion.Document.rites`、`Religion.Document.conditions`、`Religion.Faith.stance`、`Tracking.Religion.stance`、`Tracking.Religion.offices`、`Tracking.Religion.excommunications`、`Tracking.Religion.converted_place_ids`），中文域詞只作描述出現在散文值裡，不當鍵；x-tag、slug、封閉 enum 與 `weight`／`scale` 原始數字只留給 validator，不進 writer 的 context。書端可在 `settings/religions/<slug>.json` 以較短或空的 `tenets`／`rites` 陣列縮減 `observances`，不另設上限。
+
 ## 四、Core 與 module 的分工
 
 不分域的共用定義在 `oh-story/core/v1`（來源 `shared/references/data/core.schema.json`）。下面按用途列出常見的 `$defs`，完整清單以該檔為準：
@@ -71,7 +73,7 @@ Envelope 例外：`tracking-checkpoint`（`tracking/_tracking-state.json`，sche
 帶領域 scope 的型別不在 core，在擁有它的 module schema（源頭都在 `shared/references/data/`，由 `shared/manifest.json` 分發給登記過的 skill 副本）。逐檔實際內容：
 
 - `character.module.schema.json`：`Character.*`（`Character.Profile`、`Character.State`、`Character.Delta`、`Character.Sexual`、`Character.Wish`、`Character.Pragmatics`（個人嗓音層：tenor、deixis、register、target_voice 等，是說話方式的個人基準）等），加上下屬目錄用的 `*Entry` 片段（`AversionEntry`、`ClaimEntry`、`ConditionEntry`、`FactionRoleEntry`、`FetishEntry`、`JobEntry`、`PlaceEntry`、`RegionEntry`、`SkillEntry`、`StudentEntry`）。
-- `social.module.schema.json`：`Faction`、`Faction.Role`、`Faction.State`、`Faction.StanceValue`、`Faction.Title`、`Norm`、`Relation.Document`、`Relation.Edge`、`Relation.Intimacy`、`Relation.Kind`、`Relation.Politics`（一段關係兩端的長期立場與好感）、`Relation.Speech`（一對說話方式的指南：from_voice／to_voice／turn，只寫與個人嗓音不同處）、`Speech.Voice`（politeness、self_name、calls_other、tell、aftercare、sample_line）、`Speech.Turn`（at_chapter、how：語體改口事件）、`Culture`（書級文化：language、dictions）、`Diction`（文化下的一種說話方式規範）、`Diction.Parameters`（address_default、title_gap_keigo、group_bend、when_breaks 等）、`Culture.Document`、`Diction.Document`（settings/cultures、settings/dictions 的單檔文件）、`Catalog.FactionsDocument`、`Faith.StanceValue`、`Religion.Faith`、`Religion.Diction`、`Catalog.ReligionsDocument`。
+- `social.module.schema.json`：`Faction`、`Faction.Role`、`Faction.State`、`Faction.StanceValue`、`Faction.Title`、`Norm`、`Relation.Document`、`Relation.Edge`、`Relation.Intimacy`、`Relation.Kind`、`Relation.Politics`（一段關係兩端的長期立場與好感）、`Relation.Speech`（一對說話方式的指南：from_voice／to_voice／turn，只寫與個人嗓音不同處）、`Speech.Voice`（politeness、self_name、calls_other、tell、aftercare、sample_line）、`Speech.Turn`（at_chapter、how：語體改口事件）、`Culture`（書級文化：language、dictions）、`Diction`（文化下的一種說話方式規範）、`Diction.Parameters`（address_default、title_gap_keigo、group_bend、when_breaks 等）、`Culture.Document`、`Diction.Document`（settings/cultures、settings/dictions 的單檔文件）、`Catalog.FactionsDocument`、`Faith.StanceValue`、`Faith.Devotion`、`Faith.Weight`、`Faith.Scale`、`Faith.Entry`、`Character.Faith`（角色信仰 profile：faith_id、命名分級 devotion、virtue／sin 加權條目；有效加權由投影推導不儲存）、`Religion.Faith`、`Religion.Diction`、`Religion.Stance`（信仰序對到封閉立場）、`Religion.Document`（settings/religions 單檔段落）、`Tracking.Religion`（tracking/religions 活狀態段落）、`Catalog.ReligionsDocument`。
 - `world.module.schema.json`：`Place`、`Item`、`Species`、`Terrain`、`Senses`、`Calendar.Event`、`Month.Window`、`World.Fact`、`World.State`，以及四份世界目錄（`Catalog.SpeciesDocument`、`Catalog.ItemsDocument`、`Catalog.PlacesDocument`、`Catalog.CalendarDocument`）。
 - `narrative.module.schema.json`：`Volume.Plan`、`Volume.Slot`、`Chapter.Ref`、`Chapter.Recent`、`Beat`、`Beat.Intent`、`Beat.Intimacy`（這一拍的成人向節拍：計畫欄位加 adult-terms 術語 id）、`Beat.Dramaturgy`（這一拍的戲劇動作與是否反轉）、`Beat.Rejection`、`Beat.RevealMove`、`Beat.Perspective`（這一拍的視角與揭示安排）、`Promise.Thread`、`Thread`、`Trigger`。
 - `rules.module.schema.json`：`Condition.Grant`、`Condition.GrantAll`、`Condition.GrantAny`、`Condition.GrantNot`、`Condition.Predicate`、`Conditions`、`Effect.Chanced`、`Effect.Value`、`Effect.World`、`Effects`、`State.Targets`。
@@ -100,10 +102,10 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 
 本節是家族的概念圖，不是清單：逐檔完整的 kind 與其 schema 位置由 `pnpm docs:kinds` 產生在 `docs/reference/kinds.md`，那裡才是權威；本節只說明家族的邊界與判斷線索。
 
-- 設定：`character`、`faction`、`world`、`premise`、`synopsis`、`prose-style`、`relationship-map`、`visual-setting`、`image-prompt-set`。
+- 設定：`character`、`faction`、`religion`、`world`、`premise`、`synopsis`、`prose-style`、`relationship-map`、`visual-setting`、`image-prompt-set`。
 - 索引：`setting-index`。
 - 大綱：`book-outline`、`volume-outline`、`sequence`、`chapter-cuts`、`storyboard`、`scene-plan`。
-- 追蹤：`tracking-checkpoint`（外部主帳 `_tracking-state.json`）、`tracking-context`、`tracking-foreshadow`、`tracking-record`、`tracking-character`、`tracking-event`、`tracking-fact`（真相層：命題、真假、關於誰、讀者揭露）、`tracking-knowledge`（認知邊：持有者指向事實）、`tracking-secret`、`tracking-promise`、`tracking-relation`、`tracking-character-state`、`tracking-open-thread`。
+- 追蹤：`tracking-checkpoint`（外部主帳 `_tracking-state.json`）、`tracking-context`、`tracking-foreshadow`、`tracking-record`、`tracking-character`、`tracking-event`、`tracking-fact`（真相層：命題、真假、關於誰、讀者揭露）、`tracking-knowledge`（認知邊：持有者指向事實）、`tracking-secret`、`tracking-promise`、`tracking-relation`、`tracking-character-state`、`tracking-open-thread`、`tracking-religion`（宗教活狀態：信仰清單、序對立場、改宗地點、教職與逐出教門）。
 - 編年史：`topic-chronicle`（每個分類詞一份）、`chronicle`（年月日生效簿）、`chronicle-projection`（日期範圍投影）。
 - 書級狀態：`book-config`、`candidate`、`settings-log`、`proposal`、`snapshot`。
 - Skill I/O：每個 `story*` skill 的 `<skill>-input` 與 `<skill>-output`。
@@ -129,7 +131,7 @@ Kind schema 以外部 `$ref` 重用它們，不各自複製。驗證器 `json-sc
 
 審核帳本是一個獨立的 `Review.Document`：`raw_inputs`、`candidates`、`decisions`。`raw_inputs` 存作者原話（逐字、只追加），候選以 `from_raw_input_ids` 指回它。`decisions` 是以候選 slug 為鍵的映射，值是 `Decision`：`outcome`（accept／reject）、`decided_at`、`target`、`content` 快照、`seq`，否決另有 `reason`。一個候選最多一個決定，是因為鍵在映射裡必然唯一，不是因為有人記得跑檢查；`accepted` 與 `rejected` 是 `decisions` 的視圖，不落盤，`accepted_pool` 再從視圖投影。AI 的唯一寫入點是 `review.js append`／`decide`，已接受的內容只有作者能編輯或撤回。設定文件只存 `review_id`，不內嵌整本帳。條目結構、id 唯一規則與整帳驗證只實作一次，在 `shared/scripts/review-ledger.js`；`review.js` 與 `tracking_commit propose` 都是它的呼叫端，不各自帶一套。
 
-tracking 也走同一條路：`tracking_commit propose` 把一筆章節交易拆成「一個 chapter header ＋ 每實體一個片段」，header 不進 Review（由指令輸出交回呼叫端，留給 `apply` 重建共用封套），每個實體片段成為那個實體自己帳本裡的一筆候選。這類帳本的 kind 是 `tracking-character`、`tracking-faction`、`tracking-world`，subject 是 `tracking-<part>:<x-tag>`，檔名就是快照鍵那個 x-tag（交易裡的快照鍵已經是 x-tag，不再解析顯示名）。transaction id 未指定時是 `<chapter>-r<state_revision>`，指定時由呼叫端給；候選 id 是 `<transaction_id>-<part>-<x-tag>`，三段都是 Slug。候選的 `content` 是 `{transaction_id, part, name, snapshot}`；`volume` 只在書面能算出卷號時才帶，算不出就省略，不猜（主帳只有卷名與卷首章）。同一 transaction id 重複提會被整筆拒絕，任何帳本都不動。作者逐個 accept／reject 後，`apply` 把被接受的片段加 header 重組交易並提交主帳；`propose` 本身不寫 tracking 的任何檔案。
+tracking 也走同一條路：`tracking_commit propose` 把一筆章節交易拆成「一個 chapter header ＋ 每實體一個片段」，header 不進 Review（由指令輸出交回呼叫端，留給 `apply` 重建共用封套），每個實體片段成為那個實體自己帳本裡的一筆候選。這類帳本的 kind 是 `tracking-character`、`tracking-faction`、`tracking-world`、`tracking-religion`，subject 是 `tracking-<part>:<x-tag>`，檔名就是快照鍵那個 x-tag（交易裡的快照鍵已經是 x-tag，不再解析顯示名）。transaction id 未指定時是 `<chapter>-r<state_revision>`，指定時由呼叫端給；候選 id 是 `<transaction_id>-<part>-<x-tag>`，三段都是 Slug。候選的 `content` 是 `{transaction_id, part, name, snapshot}`；`volume` 只在書面能算出卷號時才帶，算不出就省略，不猜（主帳只有卷名與卷首章）。同一 transaction id 重複提會被整筆拒絕，任何帳本都不動。作者逐個 accept／reject 後，`apply` 把被接受的片段加 header 重組交易並提交主帳；`propose` 本身不寫 tracking 的任何檔案。
 
 ## 七、成人向模板
 

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/tracking-religion/v1",
+  "title": "tracking religion state view",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "slug",
+    "sections"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "kind": {
+      "const": "tracking-religion",
+      "description": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "id": {
+      "$ref": "oh-story/core/v1#/$defs/XTagId",
+      "description": "宗教的 x-tag 身分，與 settings/religions 的條目同一個身分；entry 檔名等於它。"
+    },
+    "slug": {
+      "$ref": "oh-story/core/v1#/$defs/Identifier",
+      "description": "可讀 handle；主帳以它為鍵，顯示也用它。"
+    },
+    "origin": {
+      "type": "string",
+      "minLength": 1,
+      "description": "產生這份文件的工具；讀取端只信任 checkpoint manifest 登記的檔案。"
+    },
+    "sections": {
+      "$ref": "oh-story/module/social/v1#/$defs/Tracking.Religion",
+      "description": "一份文件的所有段落，每個可分別接受或否決。"
+    }
+  },
+  "$defs": {},
+  "description": "宗教的活狀態條目：信仰清單、序對立場、改宗地點、教職持有與逐出教門，檔案在 tracking/religions/<x-tag>.json；靜態設定仍在 settings/religions，兩者用同一個 x-tag 相認。"
+}

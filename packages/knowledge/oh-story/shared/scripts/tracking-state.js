@@ -20,7 +20,7 @@ const { FORESHADOW_STATUSES, FORESHADOW_IMPORTANCE, REVEAL_STATUSES, SNAPSHOT_TE
  * files this checkpoint committed, with their digests.
  */
 function ledgerPayload(state, manifest) {
-  const { characters, foreshadow, timeline, factions, world, personal, ...rest } = state;
+  const { characters, foreshadow, timeline, factions, world, religions, personal, ...rest } = state;
   if (manifest !== undefined) rest.manifest = manifest;
   return jsonPayload(rest);
 }
@@ -48,7 +48,7 @@ function personalManifestRows(manifest) {
 function entryManifest(views) {
   const rows = [];
   for (const relative of Object.keys(views).sort()) {
-    if (!/^(?:characters|foreshadow|timeline|factions|world)\/[^/]+\.json$/.test(relative)) continue;
+    if (!/^(?:characters|foreshadow|timeline|factions|world|religions)\/[^/]+\.json$/.test(relative)) continue;
     const document = JSON.parse(views[relative]);
     rows.push({
       path: relative,
@@ -379,6 +379,8 @@ function overlayEntryFiles(project, document, { allowLegacy = false } = {}) {
   overlaySubjectDir(factionDir, 'factions', asMapping(document.factions ?? {}, 'tracking state.factions'), 'factions');
   const worldDir = trackingLayout(project).dir('tracking.world');
   overlaySubjectDir(worldDir, 'world', asMapping(document.world ?? {}, 'tracking state.world'), 'world');
+  const religionsDir = trackingLayout(project).dir('tracking.religions');
+  overlaySubjectDir(religionsDir, 'religions', asMapping(document.religions ?? {}, 'tracking state.religions'), 'religions');
 
   // 角色個人狀態（story-sim Character.State）：檔案本身就是狀態，按 x-tag 鍵入
   // personal 對映。它只經 checkpoint manifest 受信任：沒有 manifest（含 legacy）
@@ -427,6 +429,7 @@ function checkEntryManifest(project, state, driftWarnings) {
     [path.join(tracking, 'timeline'), 'timeline/'],
     [layout.dir('tracking.factions'), 'factions/'],
     [layout.dir('tracking.world'), 'world/'],
+    [layout.dir('tracking.religions'), 'religions/'],
     [layout.dir('tracking.personal'), PERSONAL_PREFIX],
   ];
   for (const [dir, prefix] of groups) {

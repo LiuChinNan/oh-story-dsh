@@ -3,7 +3,7 @@
 > 本檔由 `node scripts/build-kind-inventory.mjs` 從所有 `*.schema.json` 的 `$id` 產生；不要手改，`--check` 會抓漂移。
 > 家族與用途見 `docs/DATA-CONTRACT.md`。
 
-共 119 個 kind。
+共 121 個 kind。
 
 - `bible`：`skills/story-bible/references/data/bible.schema.json`
 - `bible-output`：`skills/story-bible/references/data/bible-output.schema.json`
@@ -59,6 +59,7 @@
 - `sequence`：`skills/story-proposal/references/data/sequence.schema.json`
 - `setting-index`：`skills/story-bible/references/data/setting-index.schema.json`
 - `settings-log`：`skills/story-proposal/references/data/settings-log.schema.json`
+- `settings-religion`：`skills/story-proposal/references/data/settings-religion.schema.json`
 - `skill-io`（31 份副本）：`shared/references/data/skill-io.schema.json` 等 31 份
 - `snapshot`：`skills/story-proposal/references/data/snapshot.schema.json`
 - `story-assets-input`：`skills/story-assets/references/data/story-assets-input.schema.json`
@@ -118,6 +119,7 @@
 - `tracking-promise`：`skills/story-proposal/references/data/tracking-promise.schema.json`
 - `tracking-record`：`skills/story-proposal/references/data/tracking-record.schema.json`
 - `tracking-relation`：`skills/story-proposal/references/data/tracking-relation.schema.json`
+- `tracking-religion`：`skills/story-proposal/references/data/tracking-religion.schema.json`
 - `tracking-secret`：`skills/story-proposal/references/data/tracking-secret.schema.json`
 - `tracking-world`：`skills/story-proposal/references/data/tracking-world.schema.json`
 - `trigger-record`：`skills/story-proposal/references/data/trigger-record.schema.json`
