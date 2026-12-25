@@ -105,7 +105,7 @@ build-* skill 的部門 persona 映射，唯一一份。行粒度是 schema 領�
       "status": "draft",
       "preset": "not-rostered",
       "builders": ["build-faction"],
-      "objects": ["Faction", "Faction.Role", "Faction.StanceValue", "Faction.State", "Faction.Title", "Faction.Title.level", "Norm", "Culture", "Diction", "Diction.Parameters", "Culture.Document", "Diction.Document"]
+      "objects": ["Faction", "Faction.Role", "Faction.StanceValue", "Faction.State", "Title", "Title.tier", "Title.default_register", "Norm", "Culture", "Diction", "Diction.Parameters", "Culture.Document", "Diction.Document"]
     },
     {
       "department": "world-art",

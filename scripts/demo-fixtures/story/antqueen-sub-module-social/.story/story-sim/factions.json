@@ -46,29 +46,7 @@
             }
           ]
         }
-      },
-      "titles": [
-        {
-          "id": "member",
-          "name": "部員",
-          "level": 1,
-          "scope": "faction"
-        },
-        {
-          "id": "captain",
-          "name": "部長",
-          "level": 3,
-          "scope": "faction",
-          "demands": [
-            "排定節目單",
-            "設備交接"
-          ]
-        }
-      ],
-      "hierarchy": [
-        "member",
-        "captain"
-      ]
+      }
     },
     {
       "id": "0a014b295abb0a05",
@@ -106,35 +84,7 @@
             }
           ]
         }
-      },
-      "titles": [
-        {
-          "id": "officer",
-          "name": "幹部",
-          "level": 3,
-          "scope": "faction",
-          "demands": [
-            "會議紀錄要留痕"
-          ]
-        },
-        {
-          "id": "president",
-          "name": "會長",
-          "level": 5,
-          "scope": "global",
-          "grants_traits": [
-            "insight"
-          ],
-          "demands": [
-            "主持週會",
-            "簽核社團經費"
-          ]
-        }
-      ],
-      "hierarchy": [
-        "officer",
-        "president"
-      ]
+      }
     },
     {
       "id": "528b547c87d30c77",
@@ -172,38 +122,7 @@
             }
           ]
         }
-      },
-      "titles": [
-        {
-          "id": "steward",
-          "name": "管事",
-          "level": 2,
-          "scope": "faction"
-        },
-        {
-          "id": "council",
-          "name": "議會席次",
-          "level": 4,
-          "scope": "global"
-        },
-        {
-          "id": "matriarch",
-          "name": "氏族主母",
-          "level": 9,
-          "scope": "global",
-          "grants_traits": [
-            "insight"
-          ],
-          "demands": [
-            "主持氏族議會"
-          ]
-        }
-      ],
-      "hierarchy": [
-        "steward",
-        "council",
-        "matriarch"
-      ]
+      }
     }
   ]
 }

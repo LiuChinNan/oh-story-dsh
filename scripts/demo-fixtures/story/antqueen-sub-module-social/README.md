@@ -33,8 +33,9 @@ F019 埋：推薦書是誰寫的）；第 10 章桌下摸乳與吃乳以一句�
 - 為熵新增：底册的熵集同 `story/antqueen-sub-arc-trim`（角色霧崎千夏 `111526bb4fc393fa`、
   派系放送部 `ea4a85da1a6f122e`、世界觀都市伝説 `69fd286e592ef135`、事件 E023@9→E024@11→
   E025@13、伏筆 F018／F019，id 全部由 `mintXTag` 配發）。本副本另新增：
-  `.story/story-sim/factions.json`（三個派系目錄條目，id 即設定檔的 x-tag；职位 titles 含
-  level 與 scope、hierarchy、grant_conditions）、四條帶 `enforced_by`／`cost`／`scope` 的
+  `.story/story-sim/factions.json`（三個派系目錄條目，id 即設定檔的 x-tag；含 grant_conditions）、
+  `settings/titles/*.json`（七份 x-tag `Title` 正本，帶全域有序 `tier`、`default_register`
+  與 `grants_traits`／`demands`，角色卡以 `sections.title_ids` 持有）、四條帶 `enforced_by`／`cost`／`scope` 的
   派系規範（其中一條 `maturity: "adult"`，由別派系執行的一條是放送部的經費規則）、
   `settings/relationships.json`（六條 `rel-NNNN` 邊）、四張角色卡的 `sections.relations`。
   承接其他 sub-module fixture 的目錄與狀態：traits／skills 目錄承接
@@ -44,8 +45,9 @@ F019 埋：推薦書是誰寫的）；第 10 章桌下摸乳與吃乳以一句�
 
 ## 這個 fixture 示範什麼
 
-- `Faction`／`Faction.Title`：三個派系各有職位階梯（low→high 的 `hierarchy` 與 `titles.level`
-  一致），三檔 `scope: "global"` 職位計入社會格差（學生會會長、江戸氏議會席次與氏族主母）。
+- `Title`（`settings/titles/<slug>.json`）：七份 x-tag 頭銜正本以全域有序 `tier` 排序，
+  由 `default_register` 決定別人對持有者的敬格／平格；角色卡以 `sections.title_ids` 持有，
+  高 tier 勝出，不再有派系內嵌的 `Faction.Title` 或 `hierarchy`。
 - `grant_conditions`：三個派系都把效果與條件文法的 `all`／`any`／`not`／fact 比較用在授予條件上，
   條件引用的 trait／skill 全部解析到內建目錄或本副本疊加的目錄。
 - `Norm`：新增規範都宣告 `scope`、`cost` 與 `enforced_by`（x-tag），成人規範用 `maturity`

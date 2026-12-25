@@ -1194,49 +1194,61 @@ describe("story-sim formula effects", () => {
 });
 
 describe("story-sim faction rank", () => {
-  const faction = {
-    id: "kendo", name: "劍道社",
-    titles: [
-      { id: "member", name: "社員", level: 1, scope: "faction" },
-      { id: "manager", name: "經理", level: 4, scope: "faction" },
-      { id: "captain", name: "主將", level: 5, scope: "global" },
-    ],
-    hierarchy: ["member", "manager", "captain"],
+  const TITLE_IDS = {
+    member: "1111111111111111",
+    manager: "2222222222222222",
+    captain: "3333333333333333",
   };
-  const withFaction = () => ({ ...catalog, factionById: new Map([...catalog.factionById, ["kendo", faction]]) });
+  const titles = [
+    { id: TITLE_IDS.member, slug: "member", name: "社員", tier: 1, default_register: "plain" },
+    { id: TITLE_IDS.manager, slug: "manager", name: "經理", tier: 4, default_register: "keigo" },
+    { id: TITLE_IDS.captain, slug: "captain", name: "主將", tier: 5, default_register: "keigo" },
+  ];
+  const withTitles = (list = titles) => ({
+    ...catalog,
+    titles: list,
+    titleById: new Map(list.map((title) => [title.id, title])),
+    titleBySlug: new Map(list.map((title) => [title.slug, title])),
+  });
   const member = (title) => ({
     ...sim.generateNpc(catalog, { seed: 7, age: 18 }),
-    dynamic_traits: [{ kind: "faction-role", target_id: "kendo", role: "member", title_slug: title }],
+    dynamic_traits: [{ kind: "faction-role", target_id: "kendo", role: "member", title_id: TITLE_IDS[title] }],
   });
 
-  it("counts global titles outside and hierarchy order inside", () => {
-    const rank = sim.personRank(member("captain"), withFaction());
+  it("measures social standing by the highest title tier and flags inversions", () => {
+    const rank = sim.personRank(member("captain"), withTitles());
     assert.equal(rank.global, 5);
-    assert.equal(rank.factions[0].level, 3);
-    assert.equal(rank.factions[0].direction, "outside-high");
+    assert.equal(rank.factions[0].level, 5);
+    assert.equal(rank.factions[0].direction, "aligned");
+    assert.equal(rank.inversions.length, 0);
   });
 
-  it("flags an inside-high inversion", () => {
-    const rank = sim.personRank(member("manager"), withFaction());
-    assert.equal(rank.global, 0);
-    assert.equal(rank.factions[0].direction, "inside-high");
+  it("flags an inversion when one held title outranks another by two or more tiers", () => {
+    const person = {
+      ...member("manager"),
+      dynamic_traits: [
+        ...member("manager").dynamic_traits,
+        { kind: "faction-role", target_id: "kendo", role: "member", title_id: TITLE_IDS.member },
+      ],
+    };
+    const rank = sim.personRank(person, withTitles());
+    assert.equal(rank.global, 4);
     assert.equal(rank.inversions.length, 1);
+    assert.equal(rank.inversions[0].direction, "outside-high");
   });
 
   it("grants title traits through the effective trait list", () => {
-    const titled = { ...faction, titles: [{ ...faction.titles[2], grants_traits: ["brave"] }] };
-    const local = { ...catalog, factionById: new Map([...catalog.factionById, ["kendo", titled]]) };
+    const local = withTitles(titles.map((title) => title.slug === "captain" ? { ...title, grants_traits: ["brave"] } : title));
     const traits = sim.effectiveTraits(member("captain"), local);
     assert.ok(traits.some((item) => item.id === "brave" && item.from.includes("faction:kendo/captain")));
   });
 
-  it("rejects a bad title level, scope or hierarchy id", () => {
-    const bad = { id: "x", name: "X", titles: [{ id: "a", name: "A", level: 0, scope: "nope" }], hierarchy: ["missing"] };
-    const broken = { ...catalog, factions: [bad], factionById: new Map([["x", bad]]) };
+  it("rejects a bad title id, tier or default register", () => {
+    const broken = withTitles([{ id: "a", slug: "a", name: "A", tier: 0, default_register: "nope" }]);
     const messages = sim.validateCatalog(broken).errors.map((item) => item.message).join("\n");
-    assert.match(messages, /level/);
-    assert.match(messages, /scope/);
-    assert.match(messages, /職位不存在/);
+    assert.match(messages, /x-tag/);
+    assert.match(messages, /tier/);
+    assert.match(messages, /default_register/);
   });
 });
 

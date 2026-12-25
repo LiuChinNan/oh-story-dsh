@@ -119,6 +119,13 @@
               "$ref": "oh-story/module/social/v1#/$defs/Character.Faith",
               "description": "信仰：所屬信仰與德行／罪業記載，教職持有放在 tracking-religion 的 offices。"
             },
+            "title_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "oh-story/core/v1#/$defs/XTagId"
+              },
+              "description": "角色持有的 title x-tag 清單，指向 settings/titles；一人多頭銜時由最高 tier 決定別人對持有者的預設語體。"
+            },
             "relations": {
               "type": "array",
               "items": {
@@ -1429,9 +1436,9 @@
           "$ref": "oh-story/module/social/v1#/$defs/Faction.Role",
           "description": "派閥內的角色。"
         },
-        "title_slug": {
-          "$ref": "oh-story/core/v1#/$defs/Slug",
-          "description": "在該派閥擔任的職位 id，對應 faction.titles。"
+        "title_id": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "在該派閥擔任的職位 x-tag，對應 settings/titles 的 Title。"
         },
         "target_id": {
           "$ref": "oh-story/core/v1#/$defs/XTagId",

@@ -149,14 +149,17 @@ describe("registry fixture: the catalog union dispatches by kind", () => {
           assert.ok((entry.grants_traits ?? []).includes(key), `${file}/${entry.id}.grant_conditions.${key} 必須是同一份授予清單的鍵`);
           assert.ok(condition.any || condition.all || condition.not || condition.field, `${key}: 條件必須是 grant 文法`);
         }
-        for (const title of entry.titles ?? []) {
-          for (const slug of title.grants_traits ?? []) assert.ok(traits.has(slug), `${file}/${entry.id}.titles.grants_traits`);
-          if (entry.hierarchy !== undefined) assert.ok(entry.titles.some((t) => t.id === title.id) || entry.hierarchy.includes(title.id), "職位清單要能被 hierarchy 指名");
-        }
-        if (entry.hierarchy !== undefined) {
-          for (const slug of entry.hierarchy) assert.ok(entry.titles.some((t) => t.id === slug), `${file}/${entry.id}.hierarchy.${slug} 必須是已定义的 title`);
-        }
+        assert.equal(entry.titles, undefined, `${file}/${entry.id} 不再內嵌 titles`);
+        assert.equal(entry.hierarchy, undefined, `${file}/${entry.id} 不再內嵌 hierarchy`);
       }
+    }
+    const titleDir = join(FIXTURE, "settings/titles");
+    for (const name of readdirSync(titleDir).filter((n) => n.endsWith(".json"))) {
+      const doc = readJson(FIXTURE, "settings/titles", name);
+      assert.match(doc.id, /^[0-9a-f]{16}$/, `${name}.id 必須是 x-tag`);
+      assert.equal(doc.sections.title.id, doc.id);
+      assert.ok(Number.isInteger(doc.sections.title.tier) && doc.sections.title.tier >= 1, `${name}.tier`);
+      for (const slug of doc.sections.title.grants_traits ?? []) assert.ok(traits.has(slug), `${name}.grants_traits`);
     }
     const eventTags = new Set(all.get("events.json").events.flatMap((e) => e.tags ?? []));
     for (const desire of all.get("desires.json").desires) {

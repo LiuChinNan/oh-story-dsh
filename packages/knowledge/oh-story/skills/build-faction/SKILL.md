@@ -32,7 +32,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 1. 把作者需求整理成 `build-faction-input` JSON（schema 在 `references/data/build-faction-input.schema.json`）；`args` 可帶 `kind`（預設 `oh-story/module/social/v1`）與 `scope`（預設 `/$defs/Faction`）。
 2. 跑 `node scripts/key-tree.js --schema <shared references/data/social.module.schema.json 路徑> --scope /$defs/Faction` 取得 `build-key-tree/v1` 議程；需要規範段時再跑一次 `--scope /$defs/Norm`；`unreviewed` 非空就停，回報未審查路徑。
 3. 依議程逐段工作：每段先讀 `roles/showrunner.md`（persona-map 的 producer 部門，只讀這一張），再按 `grill-flow.md` 問答（一批一主題、先條件後問題）。
-4. 組織本體、職位（`Faction.Role`）、立場值（`Faction.StanceValue`）、狀態（`Faction.State`）、頭銜（`Faction.Title`）與規範（`Norm`）都歸監製；成員身分只引用 cast 的邏輯身分（`character:x`），不深填 `Character.*`。
+4. 組織本體、職位（`Faction.Role`）、立場值（`Faction.StanceValue`）、狀態（`Faction.State`）、頭銜（`Title`，`settings/titles` 的 x-tag 正本）與規範（`Norm`）都歸監製；成員身分只引用 cast 的邏輯身分（`character:x`），不深填 `Character.*`。
 5. 逐段把作者答案回填成完整鍵值（引用完整鍵路徑）；未答的段落列入 `questions`，不猜。
 6. 組成候選組織 JSON，跑 `classify-change.mjs`；會改到書就走 `story-proposal` 提案，`run_status: pending_accept`；純查詢可直接輸出。
 7. 只輸出 `build-faction-output` JSON（schema 在 `references/data/build-faction-output.schema.json`）。

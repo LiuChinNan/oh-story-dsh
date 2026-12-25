@@ -132,7 +132,7 @@ Item：`pending`、`accepted`、`rejected`。
 - `synopsis`：`arc`、`ending`、`threads`、`notes`、`review_id`。
 - `prose-style`：`voice`、`diction`、`rhythm`、`taboos`、`notes`、`review_id`。
 - `relationship-map`：`nodes`、`edges`、`notes`。
-- `character`：`identity`、`dramaturgy`、`psyche`、`voice`、`pragmatics`、`relations`、`notes`、`body`、`sexual`、`outfit`、`init`、`review_id`。
+- `character`：`identity`、`dramaturgy`、`psyche`、`voice`、`pragmatics`、`relations`、`notes`、`body`、`sexual`、`outfit`、`init`、`faith`、`title_ids`、`review_id`。
 - `faction`：`logline`、`identity`、`goals`、`norms`、`stance`、`hierarchy`、`succession`、`claims`、`notes`、`review_id`。
 - `world`：`logline`、`laws`、`cost`、`dramatic_role`、`notes`、`mechanics`、`norms`、`legality`、`institutions`、`places`、`review_id`。
 - `visual-setting`：`characters`、`costumes`、`places`、`props`、`voices`、`locks`、`notes`、`review_id`。

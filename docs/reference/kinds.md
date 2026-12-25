@@ -3,7 +3,7 @@
 > 本檔由 `node scripts/build-kind-inventory.mjs` 從所有 `*.schema.json` 的 `$id` 產生；不要手改，`--check` 會抓漂移。
 > 家族與用途見 `docs/DATA-CONTRACT.md`。
 
-共 121 個 kind。
+共 122 個 kind。
 
 - `bible`：`skills/story-bible/references/data/bible.schema.json`
 - `bible-output`：`skills/story-bible/references/data/bible-output.schema.json`
@@ -55,11 +55,12 @@
 - `proposal-input`：`skills/story-proposal/references/data/proposal-input.schema.json`
 - `prose-style`：`skills/story-proposal/references/data/prose-style.schema.json`
 - `relationship-map`：`skills/story-proposal/references/data/relationship-map.schema.json`
+- `religion`：`skills/story-proposal/references/data/settings-religion.schema.json`
 - `scene-plan`：`skills/story-proposal/references/data/scene-plan.schema.json`
 - `sequence`：`skills/story-proposal/references/data/sequence.schema.json`
 - `setting-index`：`skills/story-bible/references/data/setting-index.schema.json`
 - `settings-log`：`skills/story-proposal/references/data/settings-log.schema.json`
-- `settings-religion`：`skills/story-proposal/references/data/settings-religion.schema.json`
+- `settings-title`：`skills/story-proposal/references/data/settings-title.schema.json`
 - `skill-io`（31 份副本）：`shared/references/data/skill-io.schema.json` 等 31 份
 - `snapshot`：`skills/story-proposal/references/data/snapshot.schema.json`
 - `story-assets-input`：`skills/story-assets/references/data/story-assets-input.schema.json`

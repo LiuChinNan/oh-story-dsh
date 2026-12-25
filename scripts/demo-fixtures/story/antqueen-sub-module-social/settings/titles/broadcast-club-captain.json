@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "title",
+  "id": "1c5306fcf8b907b6",
+  "slug": "broadcast-club-captain",
+  "sections": {
+    "title": {
+      "id": "1c5306fcf8b907b6",
+      "slug": "broadcast-club-captain",
+      "name": "部長",
+      "domain": "occupation",
+      "tier": 3,
+      "default_register": "plain",
+      "demands": [
+        "排定節目單",
+        "設備交接"
+      ]
+    }
+  }
+}

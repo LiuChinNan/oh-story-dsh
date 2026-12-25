@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "kind": "title",
+  "id": "ae591191c452fdcd",
+  "slug": "edo-clan-council",
+  "sections": {
+    "title": {
+      "id": "ae591191c452fdcd",
+      "slug": "edo-clan-council",
+      "name": "議會席次",
+      "domain": "fictional",
+      "tier": 4,
+      "default_register": "keigo"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "kind": "title",
+  "id": "aa4a221d88c269f8",
+  "slug": "edo-clan-matriarch",
+  "sections": {
+    "title": {
+      "id": "aa4a221d88c269f8",
+      "slug": "edo-clan-matriarch",
+      "name": "氏族主母",
+      "domain": "fictional",
+      "tier": 9,
+      "default_register": "keigo",
+      "grants_traits": [
+        "insight"
+      ],
+      "demands": [
+        "主持氏族議會"
+      ]
+    }
+  }
+}

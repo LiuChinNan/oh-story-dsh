@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "kind": "title",
+  "id": "026517ac41d55806",
+  "slug": "student-council-officer",
+  "sections": {
+    "title": {
+      "id": "026517ac41d55806",
+      "slug": "student-council-officer",
+      "name": "幹部",
+      "domain": "occupation",
+      "tier": 3,
+      "default_register": "keigo"
+    }
+  }
+}

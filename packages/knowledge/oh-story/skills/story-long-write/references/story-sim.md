@@ -101,7 +101,7 @@ node {skill 根}/scripts/story-sim.js plan edit --file outline/volume-001.events
 - desires：欲望強度 0..100；事件的標籤會與欲望的 eventTags 對分。
 - intimacy：性欲類型，含四軸（感官、交換、禁忌、展演）與三層（核心、反差、隱藏）；只描述心理傾向，不描述行為。
 - calendar：固定時間事件（校園祭 10 月、文化祭 11 月、修學旅行 5 月、卒業旅行 6 月、期末考 1 月）與可選時間事件（約會、社團活動、全國比賽，各有可排窗口）。
-- factions：派閥（家族、門派、勢力、社團都算）。`id` 是 x-tag，`slug` 是可讀 handle。可帶 kind、leader、members、power、stance、demands 與 pretext（行動名目，對應 CK3 的 casus belli）。`grants_traits` 是成員繼承的特質；`grant_conditions` 以特質 id 為鍵，條件不成立時該特質不授予。`titles` 是職位階梯 `{id, name, level, scope, grants_traits?, demands?}`；`scope` 是 `global`（計入社會格差）或 `faction`（只在派系內有效）。`hierarchy` 是派系優先的職位順序，由低到高；加入派系時照它排序，與外部格差相差兩級以上就是格差反轉。
+- factions：派閥（家族、門派、勢力、社團都算）。`id` 是 x-tag，`slug` 是可讀 handle。可帶 kind、leader、members、power、stance、demands 與 pretext（行動名目，對應 CK3 的 casus belli）。`grants_traits` 是成員繼承的特質；`grant_conditions` 以特質 id 為鍵，條件不成立時該特質不授予。派系不再內嵌 `titles` 或 `hierarchy`：所有職稱／虛構／宗教頭銜都是 `settings/titles/<slug>.json` 的 x-tag `Title`，帶全域有序 `tier`、`default_register`（敬格／平格）與選擇性的 `grants_traits`／`demands`；角色卡以 `sections.title_ids` 持有，`faction-role` 條目以 `title_id` 指向它，最高 tier 決定別人對持有者的預設語體。
 - places：場景與地點的長期記憶，含地形（terrain，鍵名參考 CK3 並改 kebab-case）、屬性（travel_danger、fertility、supply_limit、atmosphere）、五感（sight、sound、smell）與上層地點 `parent_id`。`id` 是 x-tag，`slug` 是可讀 handle。
 - species：種族，例如人類、精靈、獸人、靈體；`grants_traits` 是成員天生繼承的特質 id，`grant_conditions` 可逐項加條件。角色的 `species_slug` 指向它。
 - items：通用道具 `{id, slug, name, category, description?, tags?, integrity?, holder_id?: "character:<slug>" | "faction:<x-tag>", owner_id?: 同上}`；`id` 是 x-tag，`slug` 是可讀 handle。`holder_id` 是現在持有、`owner_id` 是所有權，一律寫成 `Ref` 字串（不再有 `{kind, id}` 物件）：character 用角色的 slug，faction 用派閥的 x-tag。生命週期與備註（`since_chapter`、`until_chapter`、`note`）來自 core 的 `Period` 片段，不在道具檔另開一套欄位。

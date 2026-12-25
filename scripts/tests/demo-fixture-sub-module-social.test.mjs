@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
 import { after, describe, it } from "node:test";
 
 /**
- * The social module on a complete small book: faction catalog entries with title
- * ladders, hierarchy and grant conditions; faction norms with an enforced_by
+ * The social module on a complete small book: faction catalog entries with grant
+ * conditions, x-tag titles in settings/titles and character title_ids; faction norms with an enforced_by
  * x-tag; a relationship-map document whose edges are referenced from the
  * character cards; and the Relation.Kind / Relation.Intimacy vocabulary inside
  * the personal states. Every assertion binds to `oh-story/module/social/v1`;
@@ -73,6 +73,9 @@ const cards = (dir = FIXTURE) =>
     .filter((n) => n.endsWith(".json"))
     .map((n) => readJson(dir, "settings/characters", n));
 const factionDoc = (dir = FIXTURE) => readJson(dir, ".story/story-sim", "factions.json");
+const titleDocs = (dir = FIXTURE) =>
+  readdirSync(join(dir, "settings/titles")).filter((n) => n.endsWith(".json")).sort()
+    .map((n) => readJson(dir, "settings/titles", n));
 const settingsFactions = (dir = FIXTURE) =>
   ["broadcast-club.json", "student-council.json", "江戸氏一族.json"].map((n) => readJson(dir, "settings/factions", n));
 const card = (name, dir = FIXTURE) => readJson(dir, "settings/characters", name);
@@ -92,28 +95,30 @@ describe("social fixture: faction catalog, norms, and a relationship map that bo
     assertBaseBook(FIXTURE, BOOK);
   });
 
-  it("keeps the faction catalog inside the social module fragment", () => {
+  it("keeps the faction catalog and x-tag titles inside the social module fragment", () => {
     const doc = factionDoc();
     assert.deepEqual(validateSocial("Catalog.FactionsDocument", doc), [], "factions 目錄要符合 social 模組的目錄契約");
     assert.equal(doc.factions.length, 3);
     for (const faction of doc.factions) {
       assert.deepEqual(validateSocial("Faction", faction), [], faction.id);
-      const titleIds = faction.titles.map((t) => t.id);
-      assert.equal(new Set(titleIds).size, titleIds.length, `${faction.id} 的職位 id 不可重複`);
-      for (const title of faction.titles) {
-        assert.deepEqual(validateSocial("Faction.Title", title), [], `${faction.id}/${title.id}`);
-        assert.ok(["global", "faction"].includes(title.scope), `${title.id}.scope`);
-      }
-      // hierarchy 只能點名本派系的職位，而且與 level 由低到高一致。
-      for (const id of faction.hierarchy) assert.ok(titleIds.includes(id), `${faction.id}.hierarchy.${id} 必須是 titles 裡的職位`);
-      assert.deepEqual(faction.hierarchy, titleIds.slice().sort((a, b) => faction.titles.find((t) => t.id === a).level - faction.titles.find((t) => t.id === b).level), `${faction.id}.hierarchy 必須與 level 順序一致`);
+      assert.equal(faction.titles, undefined, "派系不再內嵌 titles");
+      assert.equal(faction.hierarchy, undefined, "派系不再內嵌 hierarchy");
     }
-    const globalTitles = doc.factions.flatMap((f) => f.titles.filter((t) => t.scope === "global"));
-    assert.equal(globalTitles.length, 3, "global 職位計入社會格差：會長、議會席次、氏族主母");
-    assert.deepEqual(
-      doc.factions.map((f) => f.titles.length),
-      [2, 2, 3]
-    );
+    const titles = titleDocs();
+    assert.equal(titles.length, 7);
+    const titleIds = titles.map((t) => t.id);
+    assert.equal(new Set(titleIds).size, titleIds.length, "title x-tag 不可重複");
+    for (const t of titles) {
+      assert.deepEqual(validateSocial("Title.Document", t), [], t.slug);
+      assert.deepEqual(validateSocial("Title", t.sections.title), [], t.slug);
+      assert.equal(t.id, t.sections.title.id);
+      assert.equal(t.slug, t.sections.title.slug);
+      assert.ok(Number.isInteger(t.sections.title.tier) && t.sections.title.tier >= 1, `${t.slug}.tier`);
+      assert.ok(["keigo", "plain"].includes(t.sections.title.default_register), `${t.slug}.default_register`);
+    }
+    const held = new Set(cards().flatMap((c) => c.sections.title_ids ?? []));
+    for (const id of held) assert.ok(titleIds.includes(id), `角色卡持有的 title x-tag 必須存在：${id}`);
+    assert.equal(held.size, 7, "七份 title 都有角色持有");
     // 授予條件只能掛在 grants_traits 上，條件裡的每個 fact 都要解析得到。
     const traitIds = new Set([...defaultCatalog("traits.json").traits.map((t) => t.id), ...readJson(CAT, "traits.json").traits.map((t) => t.id)]);
     const skillIds = new Set([...defaultCatalog("skills.json").skills.map((s) => s.id), ...readJson(CAT, "skills.json").skills.map((s) => s.id)]);
@@ -127,6 +132,9 @@ describe("social fixture: faction catalog, norms, and a relationship map that bo
         }
       }
     }
+    for (const t of titles) {
+      for (const id of t.sections.title.grants_traits ?? []) assert.ok(traitIds.has(id), `${t.slug}.grants_traits`);
+    }
     assert.equal(doc.factions.filter((f) => Object.keys(f.grant_conditions ?? {}).length > 0).length, 3, "三個派系都要有可評估的授予條件");
     // 目錄的 id 就是設定檔的 x-tag，不是另外配發的。
     assert.deepEqual(doc.factions.map((f) => f.id), [BROADCAST_CLUB, STUDENT_COUNCIL, EDO_CLAN]);
@@ -137,9 +145,9 @@ describe("social fixture: faction catalog, norms, and a relationship map that bo
     assert.equal(validated.status, 0, validated.stdout + validated.stderr);
     assert.deepEqual(JSON.parse(validated.stdout).errors, [], "story-sim validate 必須接受這份目錄");
     const dir = copyFixture();
-    const broken = factionDoc(dir);
-    broken.factions[0].titles[1].grants_traits = ["not-a-trait"];
-    writeFileSync(join(dir, ".story/story-sim/factions.json"), JSON.stringify(broken, null, 2) + "\n");
+    const broken = titleDocs(dir)[0];
+    broken.sections.title.grants_traits = ["not-a-trait"];
+    writeFileSync(join(dir, "settings/titles", broken.slug + ".json"), JSON.stringify(broken, null, 2) + "\n");
     const bad = runTool(SIM_JS, ["validate", "--book", dir, "--json"]);
     assert.notEqual(bad.status, 0, "未知特質必須被自己的工具擋下");
     assert.match(bad.stdout, /not-a-trait/u);
@@ -296,8 +304,7 @@ describe("social fixture: faction catalog, norms, and a relationship map that bo
   it("counts the social surface so a thinner fixture fails", () => {
     const doc = factionDoc();
     assert.equal(doc.factions.length, 3);
-    assert.deepEqual(doc.factions.map((f) => f.titles.length), [2, 2, 3]);
-    assert.deepEqual(doc.factions.map((f) => f.hierarchy.length), [2, 2, 3]);
+    assert.equal(titleDocs().length, 7);
     assert.equal(doc.factions.reduce((n, f) => n + Object.keys(f.grant_conditions ?? {}).length, 0), 3);
     assert.equal(settingsFactions().reduce((n, d) => n + d.sections.norms.filter((x) => x.enforced_by).length, 0), 4);
     assert.equal(relMap().sections.edges.length, 6);

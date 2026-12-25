@@ -7,86 +7,6 @@
     "ck3_shape"
   ],
   "fields": {
-    "oh-story/module/social/v1#/$defs/Character.Faith/properties/devotion": {
-      "layer": "dramaturgy",
-      "zh": "角色對信仰的篤誠分級，是命名而非原始數字。"
-    },
-    "oh-story/module/social/v1#/$defs/Character.Faith/properties/virtue": {
-      "layer": "dramaturgy",
-      "zh": "角色累積的德行條目，以德行名為鍵，每條帶加權與倍率。"
-    },
-    "oh-story/module/social/v1#/$defs/Character.Faith/properties/sin": {
-      "layer": "dramaturgy",
-      "zh": "角色累積的罪業條目，以罪業名為鍵，每條帶加權與倍率。"
-    },
-    "oh-story/module/social/v1#/$defs/Faith.Entry/properties/note": {
-      "layer": "dramaturgy",
-      "zh": "這條德行或罪業在場景中的散文指導。"
-    },
-    "oh-story/module/social/v1#/$defs/Religion.Document/properties/faiths": {
-      "layer": "dramaturgy",
-      "zh": "這份宗教文件收錄的信仰疊層；逐層用語未覆寫時向上繼承。"
-    },
-    "oh-story/module/social/v1#/$defs/Religion.Document/properties/diction": {
-      "layer": "dramaturgy",
-      "zh": "宗教層的稱謂與用語槽位，信仰層可覆寫。"
-    },
-    "oh-story/module/social/v1#/$defs/Religion.Document/properties/notes": {
-      "layer": "dramaturgy",
-      "zh": "作者留下的備註，也是未對應內容的落腳處。"
-    },
-    "oh-story/module/social/v1#/$defs/Tracking.Religion/properties/faiths": {
-      "layer": "dramaturgy",
-      "zh": "這份宗教活狀態所含的信仰 x-tag 清單，stance 鍵必須指向其中兩個。"
-    },
-    "oh-story/module/social/v1#/$defs/Tracking.Religion/properties/stance": {
-      "layer": "dramaturgy",
-      "zh": "信仰序對的長期立場；主體與對象都必須是 faiths 內的信仰。"
-    },
-    "oh-story/module/social/v1#/$defs/Tracking.Religion/properties/offices": {
-      "layer": "dramaturgy",
-      "zh": "宗教職位到現任持有者角色 x-tag 的映射，是教職持有的唯一落點。"
-    },
-    "oh-story/module/social/v1#/$defs/Tracking.Religion/properties/excommunications": {
-      "layer": "dramaturgy",
-      "zh": "被逐出教門的角色 x-tag 清單。"
-    },
-    "oh-story/module/social/v1#/$defs/Tracking.Religion/properties/header": {
-      "layer": "dramaturgy",
-      "zh": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。"
-    },
-    "oh-story/module/social/v1#/$defs/Tracking.Religion/properties/notes": {
-      "layer": "dramaturgy",
-      "zh": "作者留下的備註，也是未對應內容的落腳處。"
-    },
-    "oh-story/module/character/v1#/$defs/Character.Profile/properties/sections/properties/faith": {
-      "layer": "dramaturgy",
-      "zh": "信仰：所屬信仰與德行／罪業記載，教職持有放在 tracking-religion 的 offices。"
-    },
-    "oh-story/tracking-religion/v1#/properties/origin": {
-      "layer": "dramaturgy",
-      "zh": "來源、出身或產生方式。"
-    },
-    "oh-story/module/social/v1#/$defs/Faith.Entry/properties/weight": {
-      "layer": "ck3_shape",
-      "zh": "這條德行或罪業的基礎加權，20 到 40 的整數。"
-    },
-    "oh-story/module/social/v1#/$defs/Faith.Entry/properties/scale": {
-      "layer": "ck3_shape",
-      "zh": "這條德行或罪業的情境倍率，1 到 2；有效加權由投影推導。"
-    },
-    "oh-story/module/social/v1#/$defs/Religion.Document/properties/tenets": {
-      "layer": "ck3_shape",
-      "zh": "宗教層的教義散文清單，信仰層可覆寫。"
-    },
-    "oh-story/module/social/v1#/$defs/Religion.Document/properties/rites": {
-      "layer": "ck3_shape",
-      "zh": "宗教層的儀式散文清單，信仰層可覆寫。"
-    },
-    "oh-story/module/social/v1#/$defs/Religion.Document/properties/conditions": {
-      "layer": "ck3_shape",
-      "zh": "宗教存續的條件與限制，以散文提供場景指導。"
-    },
     "oh-story/bible-output/v1#/$defs/BibleOutput.IndexOutput/properties/document/properties/kind": {
       "layer": "identity",
       "zh": "物件的類別名，決定它適用哪一份 schema。"
@@ -489,7 +409,7 @@
     },
     "oh-story/faction/v1#/$defs/Faction.Hierarchy/properties/office_ids": {
       "layer": "identity",
-      "zh": "家內職位的 id，例如武裝長、祭司長。"
+      "zh": "家內職位的 x-tag，指向 settings/titles 的 Title，例如武裝長、祭司長。"
     },
     "oh-story/faction/v1#/$defs/Faction.Succession/properties/claim_ids": {
       "layer": "identity",
@@ -767,9 +687,9 @@
       "layer": "identity",
       "zh": "對應 catalog 或自由定義的穩定 id。"
     },
-    "oh-story/module/character/v1#/$defs/FactionRoleEntry/properties/title_slug": {
+    "oh-story/module/character/v1#/$defs/FactionRoleEntry/properties/title_id": {
       "layer": "identity",
-      "zh": "在該派閥擔任的職位 id，對應 faction.titles。"
+      "zh": "在該派閥擔任的職位 x-tag，對應 settings/titles 的 Title。"
     },
     "oh-story/module/character/v1#/$defs/FetishEntry/properties/kind": {
       "layer": "identity",
@@ -1054,10 +974,6 @@
     "oh-story/module/social/v1#/$defs/Diction/properties/id": {
       "layer": "identity",
       "zh": "說話方式的穩定 id。"
-    },
-    "oh-story/module/social/v1#/$defs/Faction.Title/properties/id": {
-      "layer": "identity",
-      "zh": "識別碼，在同一類物件中唯一且穩定。"
     },
     "oh-story/module/social/v1#/$defs/Faction/properties/id": {
       "layer": "identity",
@@ -2163,23 +2079,23 @@
       "layer": "identity",
       "zh": "已改宗歸屬此宗教的地點 x-tag 清單。"
     },
-    "oh-story/settings-religion/v1#/properties/schema_version": {
+    "oh-story/religion/v1#/properties/schema_version": {
       "layer": "identity",
       "zh": "資料契約的版本，讀取端據此判斷相容。"
     },
-    "oh-story/settings-religion/v1#/properties/kind": {
+    "oh-story/religion/v1#/properties/kind": {
       "layer": "identity",
       "zh": "物件的類別名，決定它適用哪一份 schema。"
     },
-    "oh-story/settings-religion/v1#/properties/religion_id": {
+    "oh-story/religion/v1#/properties/religion_id": {
       "layer": "identity",
       "zh": "宗教的 x-tag 身分，是書端覆寫 common catalog 時重鑄的穩定 id。"
     },
-    "oh-story/settings-religion/v1#/properties/slug": {
+    "oh-story/religion/v1#/properties/slug": {
       "layer": "identity",
       "zh": "宗教的可讀 slug，也是 settings/religions/<slug>.json 的檔名。"
     },
-    "oh-story/settings-religion/v1#/properties/sections": {
+    "oh-story/religion/v1#/properties/sections": {
       "layer": "identity",
       "zh": "協定容器：一份文件的所有段落，每個可分別接受或否決。"
     },
@@ -2202,6 +2118,118 @@
     "oh-story/tracking-religion/v1#/properties/sections": {
       "layer": "identity",
       "zh": "協定容器：一份文件的所有段落，每個可分別接受或否決。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Profile/properties/sections/properties/title_ids": {
+      "layer": "identity",
+      "zh": "角色持有的 title x-tag 清單，指向 settings/titles；一人多頭銜時由最高 tier 決定別人對持有者的預設語體。"
+    },
+    "oh-story/module/social/v1#/$defs/Title/properties/id": {
+      "layer": "identity",
+      "zh": "頭銜的 x-tag 身分，是 settings/titles 單檔正本的穩定 id。"
+    },
+    "oh-story/module/social/v1#/$defs/Title/properties/slug": {
+      "layer": "identity",
+      "zh": "頭銜的可讀 slug，對應 settings/titles/<slug>.json 的檔名。"
+    },
+    "oh-story/module/social/v1#/$defs/Title/properties/domain": {
+      "layer": "identity",
+      "zh": "頭銜的來源域，決定它屬於職稱、虛構頭銜還是宗教教職。"
+    },
+    "oh-story/module/social/v1#/$defs/Title/properties/tier": {
+      "layer": "identity",
+      "zh": "全域有序的位階整數，只給 validator 比較；writer 只收命名分級。"
+    },
+    "oh-story/module/social/v1#/$defs/Title/properties/default_register": {
+      "layer": "identity",
+      "zh": "別人對持有者的預設語體；keigo 是敬格，plain 是平格，中文只作 glossary 描述。"
+    },
+    "oh-story/module/social/v1#/$defs/Title.Document/properties/schema_version": {
+      "layer": "identity",
+      "zh": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "oh-story/module/social/v1#/$defs/Title.Document/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/module/social/v1#/$defs/Title.Document/properties/id": {
+      "layer": "identity",
+      "zh": "頭銜的 x-tag 身分，是跨檔引用的穩定 id。"
+    },
+    "oh-story/module/social/v1#/$defs/Title.Document/properties/slug": {
+      "layer": "identity",
+      "zh": "頭銜的可讀 slug，也是 settings/titles/<slug>.json 的檔名。"
+    },
+    "oh-story/module/social/v1#/$defs/Title.Document/properties/sections": {
+      "layer": "identity",
+      "zh": "一份文件的所有段落，每個可分別接受或否決。"
+    },
+    "oh-story/module/social/v1#/$defs/Title.Document/properties/sections/properties/title": {
+      "layer": "identity",
+      "zh": "頭銜單檔正本的段落：tier、default_register 與散文指引。"
+    },
+    "oh-story/settings-title/v1#/allOf[1]/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/module/social/v1#/$defs/Character.Faith/properties/devotion": {
+      "layer": "dramaturgy",
+      "zh": "角色對信仰的篤誠分級，是命名而非原始數字。"
+    },
+    "oh-story/module/social/v1#/$defs/Character.Faith/properties/virtue": {
+      "layer": "dramaturgy",
+      "zh": "角色累積的德行條目，以德行名為鍵，每條帶加權與倍率。"
+    },
+    "oh-story/module/social/v1#/$defs/Character.Faith/properties/sin": {
+      "layer": "dramaturgy",
+      "zh": "角色累積的罪業條目，以罪業名為鍵，每條帶加權與倍率。"
+    },
+    "oh-story/module/social/v1#/$defs/Faith.Entry/properties/note": {
+      "layer": "dramaturgy",
+      "zh": "這條德行或罪業在場景中的散文指導。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Document/properties/faiths": {
+      "layer": "dramaturgy",
+      "zh": "這份宗教文件收錄的信仰疊層；逐層用語未覆寫時向上繼承。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Document/properties/diction": {
+      "layer": "dramaturgy",
+      "zh": "宗教層的稱謂與用語槽位，信仰層可覆寫。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Document/properties/notes": {
+      "layer": "dramaturgy",
+      "zh": "作者留下的備註，也是未對應內容的落腳處。"
+    },
+    "oh-story/module/social/v1#/$defs/Tracking.Religion/properties/faiths": {
+      "layer": "dramaturgy",
+      "zh": "這份宗教活狀態所含的信仰 x-tag 清單，stance 鍵必須指向其中兩個。"
+    },
+    "oh-story/module/social/v1#/$defs/Tracking.Religion/properties/stance": {
+      "layer": "dramaturgy",
+      "zh": "信仰序對的長期立場；主體與對象都必須是 faiths 內的信仰。"
+    },
+    "oh-story/module/social/v1#/$defs/Tracking.Religion/properties/offices": {
+      "layer": "dramaturgy",
+      "zh": "宗教職位到現任持有者角色 x-tag 的映射，是教職持有的唯一落點。"
+    },
+    "oh-story/module/social/v1#/$defs/Tracking.Religion/properties/excommunications": {
+      "layer": "dramaturgy",
+      "zh": "被逐出教門的角色 x-tag 清單。"
+    },
+    "oh-story/module/social/v1#/$defs/Tracking.Religion/properties/header": {
+      "layer": "dramaturgy",
+      "zh": "文件開頭的固定資訊，例如標題、狀態修訂與截至章節。"
+    },
+    "oh-story/module/social/v1#/$defs/Tracking.Religion/properties/notes": {
+      "layer": "dramaturgy",
+      "zh": "作者留下的備註，也是未對應內容的落腳處。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Profile/properties/sections/properties/faith": {
+      "layer": "dramaturgy",
+      "zh": "信仰：所屬信仰與德行／罪業記載，教職持有放在 tracking-religion 的 offices。"
+    },
+    "oh-story/tracking-religion/v1#/properties/origin": {
+      "layer": "dramaturgy",
+      "zh": "來源、出身或產生方式。"
     },
     "oh-story/bible-output/v1#/$defs/BibleOutput.CheckOutput/properties/findings": {
       "layer": "dramaturgy",
@@ -4545,21 +4573,9 @@
       "layer": "dramaturgy",
       "zh": "對某人的立場，會決定他出手幫忙、保持中立還是阻擋。"
     },
-    "oh-story/module/social/v1#/$defs/Faction.Title/properties/demands": {
-      "layer": "dramaturgy",
-      "zh": "這個職位的義務。"
-    },
-    "oh-story/module/social/v1#/$defs/Faction.Title/properties/name": {
-      "layer": "dramaturgy",
-      "zh": "顯示名，是人認得的名字，不是穩定 id。"
-    },
     "oh-story/module/social/v1#/$defs/Faction/properties/demands": {
       "layer": "dramaturgy",
       "zh": "派閥的訴求。"
-    },
-    "oh-story/module/social/v1#/$defs/Faction/properties/hierarchy": {
-      "layer": "dramaturgy",
-      "zh": "誰對誰有權力、權力怎麼繼承，是家門與組織衝突的結構。"
     },
     "oh-story/module/social/v1#/$defs/Faction/properties/name": {
       "layer": "dramaturgy",
@@ -4580,10 +4596,6 @@
     "oh-story/module/social/v1#/$defs/Faction/properties/tags": {
       "layer": "dramaturgy",
       "zh": "標籤，用來分類、搜尋或觸發條件。"
-    },
-    "oh-story/module/social/v1#/$defs/Faction/properties/titles": {
-      "layer": "dramaturgy",
-      "zh": "派閥的職位階梯；加入派系時照 hierarchy 排列。"
     },
     "oh-story/module/social/v1#/$defs/Norm/properties/cost": {
       "layer": "dramaturgy",
@@ -6922,6 +6934,34 @@
       "layer": "dramaturgy",
       "zh": "地點清單，每個地點有自己的私密度與功能。"
     },
+    "oh-story/module/social/v1#/$defs/Diction.Parameters/properties/politeness_default": {
+      "layer": "dramaturgy",
+      "zh": "預設語體：平常對話落在哪一格，以敬格／平格的散文指引撰寫。"
+    },
+    "oh-story/module/social/v1#/$defs/Title/properties/permits_endearment": {
+      "layer": "dramaturgy",
+      "zh": "這個頭銜是否明示准許親密愛稱豁免；未明示時維持 default_register 並投影想叫卻不能叫的格差張力。"
+    },
+    "oh-story/module/social/v1#/$defs/Title/properties/name": {
+      "layer": "dramaturgy",
+      "zh": "頭銜的顯示名，是人認得的名字，不是穩定 id。"
+    },
+    "oh-story/module/social/v1#/$defs/Title/properties/address": {
+      "layer": "dramaturgy",
+      "zh": "別人怎麼稱呼持有者的散文指引，連同語體理由一起寫給 AI writer。"
+    },
+    "oh-story/module/social/v1#/$defs/Title/properties/sample_line": {
+      "layer": "dramaturgy",
+      "zh": "稱呼持有者的實例台詞，用來錨定語體的 few-shot 樣本。"
+    },
+    "oh-story/module/social/v1#/$defs/Title/properties/intimacy_relief": {
+      "layer": "dramaturgy",
+      "zh": "親密關係中的愛稱豁免指引；未准許時寫想叫卻不能叫的格差張力。"
+    },
+    "oh-story/module/social/v1#/$defs/Title/properties/demands": {
+      "layer": "dramaturgy",
+      "zh": "這個頭銜的義務與期待，以散文條列。"
+    },
     "oh-story/knowledge/v1#/$defs/Knowledge.Fact/properties/intimacy": {
       "layer": "r18",
       "zh": "親密程度與其分層，不是單一分數。"
@@ -7101,6 +7141,30 @@
     "oh-story/world/v1#/$defs/World.AdultLegality/properties/public_sex": {
       "layer": "r18",
       "zh": "公開性行為的合法程度。"
+    },
+    "oh-story/module/social/v1#/$defs/Diction.Parameters/properties/intimacy_endearment_at": {
+      "layer": "r18",
+      "zh": "親密指數到哪裡可以改叫愛稱，0 到 100；只有 title 明示 permits_endearment 時才豁免。"
+    },
+    "oh-story/module/social/v1#/$defs/Faith.Entry/properties/weight": {
+      "layer": "ck3_shape",
+      "zh": "這條德行或罪業的基礎加權，20 到 40 的整數。"
+    },
+    "oh-story/module/social/v1#/$defs/Faith.Entry/properties/scale": {
+      "layer": "ck3_shape",
+      "zh": "這條德行或罪業的情境倍率，1 到 2；有效加權由投影推導。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Document/properties/tenets": {
+      "layer": "ck3_shape",
+      "zh": "宗教層的教義散文清單，信仰層可覆寫。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Document/properties/rites": {
+      "layer": "ck3_shape",
+      "zh": "宗教層的儀式散文清單，信仰層可覆寫。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Document/properties/conditions": {
+      "layer": "ck3_shape",
+      "zh": "宗教存續的條件與限制，以散文提供場景指導。"
     },
     "oh-story/chapter-cuts/v1#/$defs/ChapterCut/properties/word_range": {
       "layer": "ck3_shape",
@@ -7298,18 +7362,6 @@
       "layer": "ck3_shape",
       "zh": "一組效果，可能同時改變狀態、資源與關係。"
     },
-    "oh-story/module/social/v1#/$defs/Faction.Title/properties/grants_traits": {
-      "layer": "ck3_shape",
-      "zh": "擔任此職位時繼承的特質。"
-    },
-    "oh-story/module/social/v1#/$defs/Faction.Title/properties/level": {
-      "layer": "ck3_shape",
-      "zh": "層級或等級，語意由所在 schema 決定。"
-    },
-    "oh-story/module/social/v1#/$defs/Faction.Title/properties/scope": {
-      "layer": "ck3_shape",
-      "zh": "適用範圍：這條規則、這個目標或這份設定管到哪裡。"
-    },
     "oh-story/module/social/v1#/$defs/Faction/properties/desires": {
       "layer": "ck3_shape",
       "zh": "角色的欲望清單，通常分表層想要與深層需要。"
@@ -7413,6 +7465,10 @@
     "oh-story/world/v1#/$defs/World.Law/properties/scope": {
       "layer": "ck3_shape",
       "zh": "適用範圍：這條規則、這個目標或這份設定管到哪裡。"
+    },
+    "oh-story/module/social/v1#/$defs/Title/properties/grants_traits": {
+      "layer": "ck3_shape",
+      "zh": "持有這個頭銜時繼承的特質 id；原派系職位授予的特質一併移入。"
     }
   }
 }

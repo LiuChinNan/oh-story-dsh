@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "kind": "title",
+  "id": "402639c50d91f30a",
+  "slug": "broadcast-club-member",
+  "sections": {
+    "title": {
+      "id": "402639c50d91f30a",
+      "slug": "broadcast-club-member",
+      "name": "部員",
+      "domain": "occupation",
+      "tier": 1,
+      "default_register": "plain"
+    }
+  }
+}

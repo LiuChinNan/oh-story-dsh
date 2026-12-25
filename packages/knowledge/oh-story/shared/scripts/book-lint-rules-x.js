@@ -10,6 +10,7 @@ const { NOVEL_STUDIO_NAMES } = require('./book-lint-rules-n.js');
 
 const SPEECH_GATE_RULE = 'X007';
 const RELATION_FILE = 'settings/relationships.json';
+const TITLE_REGISTERS = new Set(['keigo', 'plain']);
 
 
 function checkCrossFile(root, layout, state, chapters, findings) {
@@ -168,7 +169,7 @@ function resolveEndpoint(ref, characters, cultures) {
     : isPlainObject(ref) && nonEmptyString(ref.id)
       ? String(ref.id)
       : '';
-  const fallback = { name: raw || '（未知）', hasDictions: false };
+  const fallback = { name: raw || '（未知）', hasDictions: false, character: null };
   const parsed = splitRef(raw);
   if (!parsed || (parsed.kind !== null && parsed.kind !== 'character')) return fallback;
   const character = characters.get(parsed.id);
@@ -178,25 +179,106 @@ function resolveEndpoint(ref, characters, cultures) {
     ? identity.name
     : nonEmptyString(character.id) ? character.id : fallback.name;
   const cultureRef = identity?.culture;
-  if (!nonEmptyString(cultureRef)) return { name, hasDictions: false };
+  if (!nonEmptyString(cultureRef)) return { name, hasDictions: false, character };
   const parsedCulture = splitRef(cultureRef);
   if (!parsedCulture || (parsedCulture.kind !== null && parsedCulture.kind !== 'culture')) {
-    return { name, hasDictions: false };
+    return { name, hasDictions: false, character };
   }
   const culture = cultures.get(parsedCulture.id);
-  return { name, hasDictions: Boolean(culture) && declaredDictions(culture).length > 0 };
+  return { name, hasDictions: Boolean(culture) && declaredDictions(culture).length > 0, character };
+}
+
+
+function titleKeys(doc) {
+  const body = isPlainObject(doc?.sections?.title) ? doc.sections.title : doc;
+  const keys = [];
+  for (const value of [doc?.id, body?.id, doc?.slug, body?.slug]) {
+    if (nonEmptyString(value)) keys.push(value.trim());
+  }
+  if (nonEmptyString(doc?.file)) keys.push(doc.file.replace(/\.json$/i, ''));
+  return keys;
+}
+
+
+function titleBody(doc) {
+  return isPlainObject(doc?.sections?.title) ? doc.sections.title : doc;
+}
+
+
+function officeEntries(docs) {
+  const entries = [];
+  for (const doc of Array.isArray(docs) ? docs : []) {
+    if (!isPlainObject(doc)) continue;
+    const offices = isPlainObject(doc.sections?.offices) ? doc.sections.offices
+      : isPlainObject(doc.offices) ? doc.offices : null;
+    if (!offices) continue;
+    for (const [titleRef, holderRef] of Object.entries(offices)) {
+      if (nonEmptyString(titleRef) && nonEmptyString(holderRef)) {
+        entries.push([titleRef.trim(), holderRef.trim()]);
+      }
+    }
+  }
+  return entries;
+}
+
+
+function heldTitleIds(character, offices) {
+  const ids = [];
+  const raw = Array.isArray(character?.sections?.title_ids)
+    ? character.sections.title_ids
+    : Array.isArray(character?.title_ids) ? character.title_ids : [];
+  for (const item of raw) if (nonEmptyString(item)) ids.push(item.trim());
+  const keys = new Set(character ? characterKeys(character) : []);
+  for (const [titleRef, holderRef] of offices) {
+    const parsedHolder = splitRef(holderRef);
+    const holderId = parsedHolder && parsedHolder.kind === 'character' ? parsedHolder.id : holderRef;
+    if (keys.has(holderRef) || keys.has(holderId)) ids.push(titleRef);
+  }
+  return [...new Set(ids)];
+}
+
+
+function resolveTitleDefault(endpoint, titles, offices) {
+  const ids = heldTitleIds(endpoint.character, offices);
+  const resolved = [];
+  let unresolved = null;
+  for (const id of ids) {
+    const parsed = splitRef(id);
+    const titleRef = parsed && parsed.kind === 'title' ? parsed.id : id;
+    const doc = titles.get(titleRef);
+    const body = doc ? titleBody(doc) : null;
+    if (!isPlainObject(body) || !Number.isInteger(body.tier) || !TITLE_REGISTERS.has(body.default_register)) {
+      if (unresolved === null) unresolved = id;
+      continue;
+    }
+    resolved.push({
+      id,
+      tier: body.tier,
+      default_register: body.default_register,
+      permits_endearment: body.permits_endearment === true,
+    });
+  }
+  resolved.sort((a, b) => b.tier - a.tier);
+  return { best: resolved[0] ?? null, unresolved };
 }
 
 
 /**
  * X007 speech gate: when either endpoint of a relation edge belongs to a culture
- * that declares dictions, the edge must carry `speech` or a non-empty `speech_exempt`.
- * `docs` = { characters, cultures, dictions, relations }; relations are relation-map
- * documents whose `sections.edges` hold the edge list.
+ * that declares dictions, the edge must resolve a speech profile from one of
+ * three mutually ordered sources: a non-empty per-character `speech` profile,
+ * a non-empty `speech_exempt` reason, or a resolvable title default from an
+ * x-tag title held by either endpoint (`sections.title_ids` or religious
+ * `offices`). The first two are mutually exclusive; `speech` overrides the
+ * title default. `docs` = { characters, cultures, dictions, titles, religions,
+ * relations }; relations are relation-map documents whose `sections.edges`
+ * hold the edge list.
  */
 function checkSpeechGate(docs, findings) {
   const characters = indexByIdentity(docs?.characters, characterKeys);
   const cultures = indexByIdentity(docs?.cultures, cultureKeys);
+  const titles = indexByIdentity(docs?.titles, titleKeys);
+  const offices = officeEntries(docs?.religions);
   const relations = Array.isArray(docs?.relations) ? docs.relations : [];
   for (const relation of relations) {
     if (!isPlainObject(relation)) continue;
@@ -253,6 +335,17 @@ function checkSpeechGate(docs, findings) {
         return;
       }
       if (requiresSpeech) {
+        const fromTitle = resolveTitleDefault(from, titles, offices);
+        const toTitle = resolveTitleDefault(to, titles, offices);
+        const unresolved = fromTitle.unresolved ?? toTitle.unresolved;
+        if (unresolved !== null) {
+          add(` 的 title default 無法解析：${unresolved} 不是具 tier 與 default_register 的 title x-tag`, {
+            missing: ['title_default'],
+            title: unresolved,
+          });
+          return;
+        }
+        if (fromTitle.best || toTitle.best) return;
         const carriers = [from, to].filter((item) => item.hasDictions).map((item) => item.name).join('、');
         add(` 缺少 speech 或 speech_exempt：${carriers} 所屬文化有 diction`, { missing: ['speech', 'speech_exempt'] });
       }
@@ -281,6 +374,11 @@ function checkSpeechGateSettings(root, layout, findings) {
   const characters = readJsonDocuments(root, layout?.dirs?.['settings.Characters'] || path.join(settingsDir, 'characters'));
   const cultures = readJsonDocuments(root, path.join(settingsDir, 'cultures'));
   const dictions = readJsonDocuments(root, path.join(settingsDir, 'dictions'));
+  const titles = readJsonDocuments(root, layout?.dirs?.['settings.titles'] || path.join(settingsDir, 'titles'));
+  const trackingDir = layout?.dirs?.tracking;
+  const religionsDir = layout?.dirs?.['tracking.religions']
+    || (trackingDir ? path.join(trackingDir, 'religions') : null);
+  const religions = religionsDir ? readJsonDocuments(root, religionsDir) : [];
   const relations = [];
   for (const name of fs.readdirSync(settingsDir).sort()) {
     if (!name.endsWith('.json')) continue;
@@ -296,7 +394,7 @@ function checkSpeechGateSettings(root, layout, findings) {
     }
   }
   if (!relations.length) return;
-  checkSpeechGate({ characters, cultures, dictions, relations }, findings);
+  checkSpeechGate({ characters, cultures, dictions, titles, religions, relations }, findings);
 }
 
 

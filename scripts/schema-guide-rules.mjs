@@ -3,6 +3,11 @@
 /**
  * Full-key-path guide-word rules driven solely by field-glossary.json (schemaVersion 2).
  *
+ * This repo produces and consumes the whole JSON key set as guide words: every
+ * key in a schema, settings or tracking document is a guide word consumed as a
+ * complete key:value package by the AI writer; projections reuse the schema's
+ * existing JSON paths or keys, Chinese domain words are descriptions only.
+ *
  * The glossary's `layer` separates identity/protocol paths from creative guide
  * words (dramaturgy, r18, ck3_shape). L009 enforces that a guide word never
  * becomes a hard validation gate; the lexical layer report is report-only.

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "title",
+  "id": "11b8e9eda9571973",
+  "slug": "student-council-president",
+  "sections": {
+    "title": {
+      "id": "11b8e9eda9571973",
+      "slug": "student-council-president",
+      "name": "會長",
+      "domain": "occupation",
+      "tier": 5,
+      "default_register": "keigo",
+      "grants_traits": [
+        "insight"
+      ]
+    }
+  }
+}

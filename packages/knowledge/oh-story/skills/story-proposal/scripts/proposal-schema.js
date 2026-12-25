@@ -28,6 +28,7 @@ const KIND_SCHEMA_FILES = {
   world: 'world.schema.json',
   culture: 'culture.schema.json',
   diction: 'diction.schema.json',
+  title: 'settings-title.schema.json',
   premise: 'premise.schema.json',
   synopsis: 'synopsis.schema.json',
   'prose-style': 'prose-style.schema.json',

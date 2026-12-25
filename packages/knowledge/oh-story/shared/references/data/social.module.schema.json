@@ -331,21 +331,6 @@
           },
           "description": "以特質 id 為鍵的授予條件；沒有條件的特質照常授予，條件不成立時不授予。"
         },
-        "titles": {
-          "type": "array",
-          "items": {
-            "$ref": "oh-story/module/social/v1#/$defs/Faction.Title"
-          },
-          "description": "派閥的職位階梯；加入派系時照 hierarchy 排列。"
-        },
-        "hierarchy": {
-          "type": "array",
-          "items": {
-            "$ref": "oh-story/core/v1#/$defs/Slug"
-          },
-          "uniqueItems": true,
-          "description": "派閥優先的職位順序，由低到高；沒有填時用 titles 的 level 排序。"
-        },
         "slug": {
           "$ref": "oh-story/core/v1#/$defs/Slug",
           "description": "派閥的可讀 slug，用於檔名與顯示。"
@@ -431,52 +416,130 @@
         }
       }
     },
-    "Faction.Title": {
+    "Title.Domain": {
+      "enum": [
+        "occupation",
+        "fictional",
+        "religion"
+      ],
+      "description": "頭銜的來源域：職稱、虛構頭銜或宗教教職；都是 x-tag 實體。"
+    },
+    "Title.Register": {
+      "enum": [
+        "keigo",
+        "plain"
+      ],
+      "description": "別人對頭銜持有者的預設語體：keigo 為敬格，plain 為平格；中文「敬格／平格」只作 glossary 描述。"
+    },
+    "Title": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "id",
-        "name",
-        "level",
-        "scope"
+        "domain",
+        "tier",
+        "default_register"
       ],
-      "description": "派閥內的職位；level 越高越大，scope 決定它算不算入社會格差。",
+      "description": "一個頭銜（職稱、虛構或宗教）的 x-tag 實體；方向是別人對持有者，一人多頭銜時由最高 tier 決定預設語體。",
       "properties": {
         "id": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "頭銜的 x-tag 身分，是 settings/titles 單檔正本的穩定 id。"
+        },
+        "slug": {
           "$ref": "oh-story/core/v1#/$defs/Slug",
-          "description": "職位的穩定 id。"
+          "description": "頭銜的可讀 slug，對應 settings/titles/<slug>.json 的檔名。"
+        },
+        "domain": {
+          "$ref": "oh-story/module/social/v1#/$defs/Title.Domain",
+          "description": "頭銜的來源域，決定它屬於職稱、虛構頭銜還是宗教教職。"
+        },
+        "tier": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "全域有序的位階整數，只給 validator 比較；writer 只收命名分級。"
+        },
+        "default_register": {
+          "$ref": "oh-story/module/social/v1#/$defs/Title.Register",
+          "description": "別人對持有者的預設語體；keigo 是敬格，plain 是平格。"
+        },
+        "permits_endearment": {
+          "type": "boolean",
+          "description": "這個頭銜是否明示准許親密愛稱豁免；未明示時維持 default_register 並投影想叫卻不能叫的格差張力。"
         },
         "name": {
           "type": "string",
-          "minLength": 1,
-          "description": "顯示名，例如 會長、若頭。"
+          "description": "頭銜的顯示名，是人認得的名字，不是穩定 id。"
         },
-        "level": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "位階，越高越大。"
+        "address": {
+          "type": "string",
+          "description": "別人怎麼稱呼持有者的散文指引，連同語體理由一起寫給 AI writer。"
         },
-        "scope": {
-          "enum": [
-            "global",
-            "faction"
-          ],
-          "description": "global 計入社會格差，faction 只在派系內有效。"
+        "sample_line": {
+          "type": "string",
+          "description": "稱呼持有者的實例台詞，用來錨定語體的 few-shot 樣本。"
+        },
+        "intimacy_relief": {
+          "type": "string",
+          "description": "親密關係中的愛稱豁免指引；未准許時寫想叫卻不能叫的格差張力。"
+        },
+        "demands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "這個頭銜的義務與期待，以散文條列。"
         },
         "grants_traits": {
           "type": "array",
           "items": {
             "$ref": "oh-story/core/v1#/$defs/Slug"
           },
-          "description": "擔任此職位時繼承的特質。"
+          "description": "持有這個頭銜時繼承的特質 id；原派系職位授予的特質一併移入。"
+        }
+      }
+    },
+    "Title.Document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "id",
+        "slug",
+        "sections"
+      ],
+      "description": "settings/titles 底下的單檔頭銜正本，kind 為 title。",
+      "properties": {
+        "schema_version": {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.SchemaVersion",
+          "description": "資料契約的版本，讀取端據此判斷相容。"
         },
-        "demands": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
+        "kind": {
+          "const": "title",
+          "description": "物件的類別名，決定它適用哪一份 schema。"
+        },
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "頭銜的 x-tag 身分，是跨檔引用的穩定 id。"
+        },
+        "slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "頭銜的可讀 slug，也是 settings/titles/<slug>.json 的檔名。"
+        },
+        "sections": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "oh-story/module/social/v1#/$defs/Title",
+              "description": "頭銜單檔正本的段落：tier、default_register 與散文指引。"
+            }
           },
-          "description": "這個職位的義務。"
+          "description": "一份文件的所有段落，每個可分別接受或否決。"
         }
       }
     },
@@ -566,6 +629,10 @@
           "type": "string",
           "description": "預設稱謂：平常怎麼叫對方。"
         },
+        "politeness_default": {
+          "type": "string",
+          "description": "預設語體：平常對話落在哪一格，以敬格／平格的散文指引撰寫。"
+        },
         "title_gap_keigo": {
           "type": "string",
           "description": "格差敬語：上下位之間語體怎麼拉開。"
@@ -592,7 +659,11 @@
         },
         "intimacy_relief_at": {
           "type": "number",
-          "description": "親密指數到哪裡可以放掉語體要求，0 到 100。"
+          "description": "親密指數到哪裡可以放掉語體要求，0 到 100；低於此門檻以 title default 為底。"
+        },
+        "intimacy_endearment_at": {
+          "type": "number",
+          "description": "親密指數到哪裡可以改叫愛稱，0 到 100；只有 title 明示 permits_endearment 時才豁免。"
         },
         "nudity_no_exemption": {
           "type": "boolean",
@@ -1008,7 +1079,7 @@
           "additionalProperties": {
             "$ref": "oh-story/core/v1#/$defs/XTagId"
           },
-          "description": "宗教職位到現任持有者角色 x-tag 的映射，是教職持有的唯一落點。"
+          "description": "宗教 title 的 XTagId 到現任持有者角色 XTagId 的映射，是教職持有的唯一落點。"
         },
         "excommunications": {
           "type": "array",

@@ -124,7 +124,7 @@
               <dt><code>character</code><span class="type">39 $defs</span></dt>
             </div>
             <div class="field">
-              <dt><code>social</code><span class="type">32 $defs</span></dt>
+              <dt><code>social</code><span class="type">35 $defs</span></dt>
             </div>
             <div class="field">
               <dt><code>world</code><span class="type">13 $defs</span></dt>
@@ -656,7 +656,7 @@
     +Ref leader_id
     +Ref heir_id
     +Ref[] member_ids
-    +string[] office_ids
+    +XTagId[] office_ids
   }
   class FactionStance {
     +Ref toward
@@ -794,8 +794,8 @@
               <dd>成員的 id 清單，用來指向角色而不複製內容。</dd>
             </div>
             <div class="field">
-              <dt><code>office_ids</code><span class="type">string[]</span></dt>
-              <dd>家內職位的 id，例如武裝長、祭司長。</dd>
+              <dt><code>office_ids</code><span class="type">XTagId[]</span></dt>
+              <dd>家內職位的 x-tag，指向 settings/titles 的 Title，例如武裝長、祭司長。</dd>
             </div>
             </dl>
           </article>

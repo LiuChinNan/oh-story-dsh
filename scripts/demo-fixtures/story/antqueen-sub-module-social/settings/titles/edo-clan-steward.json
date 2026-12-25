@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "kind": "title",
+  "id": "05e5304acb907f23",
+  "slug": "edo-clan-steward",
+  "sections": {
+    "title": {
+      "id": "05e5304acb907f23",
+      "slug": "edo-clan-steward",
+      "name": "管事",
+      "domain": "occupation",
+      "tier": 2,
+      "default_register": "keigo"
+    }
+  }
+}

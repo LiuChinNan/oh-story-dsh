@@ -33,7 +33,7 @@
 - 特質 4（上台不慌、夜行／晨型一對相反特質、看得出入神 `adult:ability`）
 - 技能 2（觀察 1–2 級階梯、主持 1 級）、事件 2（加播一首歌的約定帶 `conditions`
   與兩個選項的效果、保健室的表格）、決策 1、欲望 2、尺度 1（`faction.broadcast_reach`）
-- 派系 2（放送部含 `titles` 職位階梯與 `grant_conditions`、學生會含 `hierarchy`）、
+- 派系 2（放送部含 `grant_conditions`、學生會帶 `demands`）、`settings/titles/*.json` 4 份 x-tag `Title` 正本（`tier`、`default_register`）、
   地點 3（放送室、第三排座位掛在二年三班教室下、二年三班教室）、種族 1（人類）、
   道具 2（練習帶的 `holder_id` 指向放送部的 x-tag、健康檢查表）、
   日曆 2（文化祭 fixed 11 月 3 日、期末考週 `window` 7–7 月）、
@@ -44,7 +44,7 @@
 目錄檔 12 份、每檔恰好命中 `Catalog.Document` 的一個分支；條目數 calendar 2、
 decisions 1、desires 2、events 2、factions 2、intimacy-profiles 2（軸 4）、items 2、
 places 3、scales 1、skills 2、species 1、traits 4。跨目錄參照全部解析得到：
-`opposite`、`grants_traits`、`grant_conditions` 的鍵、`titles`/`hierarchy`、
+`opposite`、`grants_traits`、`grant_conditions` 的鍵、
 `related_traits`、`event_tags`、`desires`、`holder_id`（指向書內設定身分）、
 `parent_id`（地點層級）、`month`/`window`。
 

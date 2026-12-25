@@ -73,6 +73,8 @@ packages/knowledge/oh-story/skills/*/scripts/tracking-state.js
 packages/knowledge/oh-story/skills/*/scripts/tracking-views.js
 packages/knowledge/oh-story/skills/*/scripts/field-block.js
 packages/knowledge/oh-story/skills/*/scripts/tracking-query.js
+packages/knowledge/oh-story/skills/*/scripts/faith-projection.js
+packages/knowledge/oh-story/skills/*/scripts/speech-projection.js
 packages/knowledge/oh-story/skills/*/scripts/tracking_query.js
 packages/knowledge/oh-story/skills/*/scripts/author-memory-*.js
 packages/knowledge/oh-story/skills/*/scripts/tracking-transaction.js

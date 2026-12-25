@@ -71,6 +71,8 @@ Profile 是容器，不是改名工具：把欄位搬進 profile 時，欄位名
 
 ## Schema 的消費者是 AI writer（guide word 紀律）
 
+**本 repo 的產出與消費單位是「整包 JSON 的鍵集合」**：schema、settings、tracking 檔的產出與 writer dump 的消費都以整包 key: value 為單位，整包中的每個 key 都是 guide word，模型看到 key 就要知道該寫什麼；不存在「另外為模型取一套鍵名」的轉換層。身分、slug、原始量測與驗證約束留給 validator，writer 收到的是同一份資料編譯後的散文投影，投影的 guide word 一律沿用 schema 既有的 JSON 路徑或鍵，中文域詞只作描述，兩個消費者分開供應。這條是已定紀律，不再逐案徵詢。
+
 沒有人會指定 json key 來讀：整包 json 的 key: value 直接丟給 AI writer（小說／編劇／AV 場景寫作），不會有程式按欄位名取值後再組 prompt。因此：
 
 - key 是 guide word：模型看到 key 就要知道該寫什麼。命名照「命名的四層決策程序」與 Profile 命名規則；戲劇詞（`want`、`turn`、`tell`）、R-18 詞（`aftercare`、`sensitivity`）優先於工程詞。

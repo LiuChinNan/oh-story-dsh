@@ -26,6 +26,7 @@ export const SETTINGS_SUBDIRECTORY_FAMILIES = {
   world: ["world","世界觀","世界观"],
   cultures: ["cultures"],
   dictions: ["dictions"],
+  titles: ["titles"],
   religions: ["religions"],
 } as const;
 

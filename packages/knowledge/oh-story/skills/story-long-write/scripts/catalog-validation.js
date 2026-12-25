@@ -122,7 +122,19 @@ function bookCatalogDir(bookDir) {
  * Load the catalog, layering per-book documents over the bundled defaults.
  * `layers` are catalog directories; a missing file in a layer is skipped.
  */
-function loadCatalog(dataDir = DEFAULT_DATA_DIR, layers = []) {
+function loadTitles(titleDir) {
+  if (!titleDir || !isDir(titleDir)) return [];
+  return fs.readdirSync(titleDir)
+    .filter((name) => name.endsWith('.json'))
+    .sort()
+    .map((name) => {
+      const doc = readJson(path.join(titleDir, name));
+      const body = isObject(doc?.sections?.title) ? doc.sections.title : {};
+      return { ...body, id: doc?.id ?? body.id, slug: doc?.slug ?? body.slug, file: name };
+    });
+}
+
+function loadCatalog(dataDir = DEFAULT_DATA_DIR, layers = [], titleDir = null) {
   if (!isDir(dataDir)) {
     throw new SimError('資料目錄不存在：' + dataDir);
   }
@@ -171,6 +183,9 @@ function loadCatalog(dataDir = DEFAULT_DATA_DIR, layers = []) {
   catalog.intimacyAxisIds = new Set(catalog.intimacyAxes.map((item) => item.id));
   catalog.calendarIds = new Set(catalog.calendar.map((item) => item.id));
   catalog.factionIds = new Set(catalog.factions.map((item) => item.id));
+  catalog.titles = loadTitles(titleDir);
+  catalog.titleById = new Map(catalog.titles.map((item) => [item.id, item]));
+  catalog.titleBySlug = new Map(catalog.titles.map((item) => [item.slug, item]));
   catalog.placeIds = new Set(catalog.places.map((item) => item.id));
   catalog.itemIds = new Set(catalog.items.map((item) => item.id));
   catalog.speciesById = new Map(catalog.species.map((item) => [item.id, item]));
@@ -652,6 +667,7 @@ function validateCatalog(catalog) {
   validateItems(catalog, errors);
   validateSpecies(catalog, errors);
   validateFactions(catalog, errors);
+  validateTitles(catalog, errors);
   validateReligions(catalog, errors);
   validateScales(catalog, errors);
 
@@ -874,6 +890,23 @@ function validateScales(catalog, errors) {
 }
 
 
+function validateTitles(catalog, errors) {
+  const seen = new Set();
+  for (const title of catalog.titles) {
+    const where = 'titles/' + (title.id || title.file || '?');
+    if (!XTAG_RE.test(String(title.id || ''))) collect(errors, 'schema', where, 'id 必須是 x-tag');
+    if (seen.has(title.id)) collect(errors, 'duplicate', where, '頭銜 id 重複');
+    seen.add(title.id);
+    if (!isInt(title.tier) || title.tier < 1) collect(errors, 'schema', where, 'tier 必須是 >= 1 的整數');
+    if (!['keigo', 'plain'].includes(title.default_register)) {
+      collect(errors, 'schema', where, 'default_register 必須是 keigo 或 plain');
+    }
+    for (const id of title.grants_traits || []) {
+      if (!catalog.traitIds.has(id)) collect(errors, 'unknown-ref', where, '未知特質：' + id);
+    }
+  }
+}
+
 function validateFactions(catalog, errors) {
   for (const faction of catalog.factions) {
     const where = 'factions/' + faction.id;
@@ -884,25 +917,6 @@ function validateFactions(catalog, errors) {
       seen.add(id);
     }
     validateGrantConditions(faction, catalog, where, errors);
-    const titleIds = new Set();
-    for (const title of Array.isArray(faction.titles) ? faction.titles : []) {
-      const titleWhere = where + '.titles/' + (title && title.id ? title.id : '?');
-      if (!isObject(title)) { collect(errors, 'schema', titleWhere, '職位必須是物件'); continue; }
-      if (typeof title.id !== 'string' || !ID_RE.test(title.id)) collect(errors, 'schema', titleWhere, 'id 必須是小寫 id');
-      if (titleIds.has(title.id)) collect(errors, 'duplicate', titleWhere, '職位 id 重複');
-      titleIds.add(title.id);
-      if (!isInt(title.level) || title.level < 1) collect(errors, 'schema', titleWhere, 'level 必須是 >= 1 的整數');
-      if (!['global', 'faction'].includes(title.scope)) collect(errors, 'schema', titleWhere, 'scope 必須是 global 或 faction');
-      for (const id of title.grants_traits || []) {
-        if (!catalog.traitIds.has(id)) collect(errors, 'unknown-ref', titleWhere, '未知特質：' + id);
-      }
-    }
-    const seenTitle = new Set();
-    for (const id of faction.hierarchy || []) {
-      if (!titleIds.has(id)) collect(errors, 'unknown-ref', where + '.hierarchy', '職位不存在：' + id);
-      if (seenTitle.has(id)) collect(errors, 'duplicate', where + '.hierarchy', '職位重複：' + id);
-      seenTitle.add(id);
-    }
   }
 }
 

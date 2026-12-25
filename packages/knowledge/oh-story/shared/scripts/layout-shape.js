@@ -37,6 +37,7 @@ const SUB_DIRS = Object.freeze({
   'settings.world': ['world', '世界觀', '世界观'],
   'settings.cultures': ['cultures'],
   'settings.dictions': ['dictions'],
+  'settings.titles': ['titles'],
   'settings.religions': ['religions'],
   'tracking.records': ['records', '逐章記錄', '逐章记录'],
   'tracking.characters': ['characters', '角色狀態', '角色状态'],
@@ -149,6 +150,7 @@ const WORKBENCH_CONTRACT = Object.freeze({
     world: SUB_DIRS['settings.world'],
     cultures: SUB_DIRS['settings.cultures'],
     dictions: SUB_DIRS['settings.dictions'],
+    titles: SUB_DIRS['settings.titles'],
     religions: SUB_DIRS['settings.religions'],
   }),
   bookFileFamilies: Object.freeze({

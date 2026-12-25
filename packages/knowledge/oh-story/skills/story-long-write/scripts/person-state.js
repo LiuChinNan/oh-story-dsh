@@ -714,17 +714,18 @@ function personGrantFacts(person) {
 }
 
 
-/** The faction title an entry refers to, if any. */
-function factionTitleOf(faction, entry) {
-  if (!faction || !entry || typeof entry.title_slug !== 'string') return null;
-  return (Array.isArray(faction.titles) ? faction.titles : []).find((title) => title.id === entry.title_slug) || null;
+/** The x-tag title an entry refers to, if any. */
+function factionTitleOf(catalog, entry) {
+  if (!catalog || !entry || typeof entry.title_id !== 'string') return null;
+  return catalog.titleById?.get(entry.title_id) || null;
 }
 
 
 /**
- * Rank inside and outside factions. A global-scope title counts toward social
- * standing; a faction-scope title only orders people inside that faction.
- * `inversions` marks where the two orders disagree by two or more levels.
+ * Rank inside and outside factions. Every title is an x-tag entity with a
+ * global ordered `tier`, so social standing is the highest held tier;
+ * `inversions` marks where a faction role's tier disagrees with that standing
+ * by two or more ranks.
  */
 function personRank(person, catalog) {
   const rows = [];
@@ -732,21 +733,17 @@ function personRank(person, catalog) {
   for (const entry of person.dynamic_traits || []) {
     if (!isObject(entry) || entry.kind !== 'faction-role') continue;
     const faction = catalog.factionById.get(entryTarget(entry));
-    const title = factionTitleOf(faction, entry);
-    const order = faction && Array.isArray(faction.hierarchy) && faction.hierarchy.length ? faction.hierarchy : null;
-    const titleLevel = title ? title.level : (ROLE_WEIGHT[entry.role] || 0);
-    const level = title && order && order.includes(title.id) ? order.indexOf(title.id) + 1 : titleLevel;
-    const scope = title ? title.scope : (entry.role === 'leader' ? 'global' : 'faction');
-    if (scope === 'global') global = Math.max(global, titleLevel);
+    const title = factionTitleOf(catalog, entry);
+    const level = title ? title.tier : (ROLE_WEIGHT[entry.role] || 0);
+    global = Math.max(global, level);
     rows.push({
       faction: entry.id,
       name: faction ? faction.name : entry.id,
       role: entry.role,
       title: title ? title.id : null,
       title_name: title ? title.name : null,
-      title_level: titleLevel,
+      title_level: level,
       level,
-      scope,
     });
   }
   const factions = rows.map((row) => {
@@ -783,9 +780,9 @@ function effectiveTraits(person, catalog) {
     for (const id of (faction && faction.grants_traits) || []) {
       if (granted(faction, id)) add(id, 'faction:' + entryTarget(entry));
     }
-    const title = factionTitleOf(faction, entry);
+    const title = factionTitleOf(catalog, entry);
     for (const id of (title && title.grants_traits) || []) {
-      if (granted(faction, id)) add(id, 'faction:' + entryTarget(entry) + '/' + title.id);
+      add(id, 'faction:' + entryTarget(entry) + '/' + (title.slug || title.id));
     }
   }
   return [...sources.entries()].map(([id, from]) => ({

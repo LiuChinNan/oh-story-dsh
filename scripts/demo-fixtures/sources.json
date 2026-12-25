@@ -134,7 +134,7 @@
       "commit": null,
       "sourcePath": "蟻后的前夜",
       "localPath": "story/antqueen-sub-module-social",
-      "trim": "底册同 story/antqueen-sub-arc-trim，範圍第 009–013 章；本副本聚焦 social module：三份帶 titles／hierarchy／grant_conditions 的派系目錄條目（承接 rules fixture 的 traits／skills 目錄）、四條帶 enforced_by／cost／scope 的派系規範、settings/relationships.json 的六條 rel-NNNN 邊與四張角色卡的 sections.relations、個人狀態（承接 character fixture）補上的 Relation.Kind／Relation.Intimacy（承接 intimacy fixture 的親密目錄）。設定索引由 bible.js index --apply 產生；邊與帳本的解析由 bible.js check 斷言真實輸出（見該目錄 README）"
+      "trim": "底册同 story/antqueen-sub-arc-trim，範圍第 009–013 章；本副本聚焦 social module：三份帶 grant_conditions 的派系目錄條目（承接 rules fixture 的 traits／skills 目錄）、settings/titles 的七份 x-tag Title 正本與角色卡 sections.title_ids、四條帶 enforced_by／cost／scope 的派系規範、settings/relationships.json 的六條 rel-NNNN 邊與四張角色卡的 sections.relations、個人狀態（承接 character fixture）補上的 Relation.Kind／Relation.Intimacy（承接 intimacy fixture 的親密目錄）。設定索引由 bible.js index --apply 產生；邊與帳本的解析由 bible.js check 斷言真實輸出（見該目錄 README）"
     },
     {
       "kind": "story",

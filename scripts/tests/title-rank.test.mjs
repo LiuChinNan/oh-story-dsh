@@ -8,18 +8,18 @@ const { highestTitleLevel, rankAtLeast, rankGap, titleLevel } = require(
 );
 
 const head = [
-  { level: 4, scope: 'global' },
-  { level: 2, scope: 'faction' }
+  { tier: 4, default_register: 'keigo' },
+  { tier: 2, default_register: 'plain' }
 ];
-const heir = [{ level: 2, scope: 'global' }];
+const heir = [{ tier: 2, default_register: 'plain' }];
 
-test('counts only globally comparable titles', () => {
-  assert.equal(titleLevel({ level: 4, scope: 'global' }), 4);
-  assert.equal(titleLevel({ level: 9, scope: 'faction' }), null);
-  assert.equal(titleLevel({ scope: 'global' }), null);
+test('reads the global tier of an x-tag title', () => {
+  assert.equal(titleLevel({ tier: 4, default_register: 'keigo' }), 4);
+  assert.equal(titleLevel({ default_register: 'keigo' }), null);
+  assert.equal(titleLevel({ tier: 0 }), null);
 });
 
-test('takes the highest held level', () => {
+test('takes the highest held tier', () => {
   assert.equal(highestTitleLevel(head), 4);
   assert.equal(highestTitleLevel([]), null);
 });

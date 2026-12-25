@@ -253,7 +253,10 @@ function main(argv) {
   }
   const command = options.positional[0];
   try {
-    const catalog = loadCatalog(options.data, resolveCatalogLayers(options));
+    const start = options.values.book || options.values.states || options.values.file
+      || options.values.out || options.values.settings || options.values.changes || options.values.path;
+    const book = !options.values.data && start ? layoutLib.findBookRoot(start) : null;
+    const catalog = loadCatalog(options.data, resolveCatalogLayers(options), book ? path.join(book, 'settings', 'titles') : null);
     if (command === 'migrate-keys') {
       const targets = [];
       if (typeof options.values.book === 'string') {

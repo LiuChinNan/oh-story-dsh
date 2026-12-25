@@ -15,6 +15,7 @@
 const { loadState, loadFactCatalog, loadBeliefs } = require('./tracking-state.js');
 const { trackingRoot } = require('./tracking-io.js');
 const { projectFaithProjection } = require('./faith-projection.js');
+const { projectSpeechRegister } = require('./speech-projection.js');
 
 class TrackingQueryError extends Error {}
 
@@ -209,6 +210,7 @@ function createQuery(project, { chapter } = {}) {
         { label: '下一章承諾', value: state.context?.next_chapter_commitments },
         { label: '連貫性風險', value: state.context?.continuity_risks },
         { label: '信仰與立場', value: projectFaithProjection(project, state) },
+        { label: '語體與格差', value: projectSpeechRegister(project, state) },
       ],
     };
   };
