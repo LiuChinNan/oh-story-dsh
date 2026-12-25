@@ -7,14 +7,35 @@
 
 const { mintXTag } = require('./x-tag.js');
 const { createRng, pick, randInt, shuffle } = require('./story-sim-random.js');
-const { ABILITY_NAMES, ADULT_MINIMUM_AGE, SimError, isAdultTerm, isInt } = require('./story-sim-utils.js');
+const { ABILITY_NAMES, SimError, isAdultTerm, isInt } = require('./story-sim-utils.js');
 
 const NPC_SURNAMES = ['林', '沈', '顧', '蘇', '江', '陸', '白', '陳', '許', '周'];
 const NPC_GIVEN = ['妍', '舟', '澈', '寧', '曦', '遙', '嵐', '祈', '書', '棠', '衡', '雪'];
-const SKIN_TONES = ['白皙', '自然', '小麥', '深色'];
-const HAIR_STYLES = ['黑色長髮', '黑色短髮', '亞麻色中長髮', '棕色捲髮', '銀灰短髮'];
-const EYE_COLORS = ['深褐', '琥珀', '灰藍', '墨黑', '淺栗'];
-const FACE_SHAPES = ['鵝蛋臉', '圓臉', '瓜子臉', '方臉', '長臉'];
+const SKIN_TONES = ['fair', 'light', 'light_beige', 'beige', 'olive', 'tan', 'bronze'];
+const SKIN_TEXTURES = ['smooth', 'fine', 'pored', 'freckled', 'dry', 'dewy'];
+const HAIR_COLORS = ['black', 'dark_brown', 'brown', 'light_brown', 'chestnut', 'auburn', 'blonde', 'gray'];
+const HAIR_LENGTHS = ['short', 'medium', 'long'];
+const HAIR_TEXTURES = ['fine', 'medium', 'coarse', 'wiry'];
+const HAIR_STYLES = ['loose', 'straight', 'wavy', 'curly', 'bob', 'ponytail', 'bun'];
+const IRIS_COLORS = ['dark_brown', 'brown', 'hazel', 'amber', 'green', 'blue', 'gray'];
+const EYE_SHAPES = ['almond', 'round', 'oval', 'hooded', 'upturned', 'downturned'];
+const EYE_SIZES = ['small', 'medium', 'large'];
+const EYELIDS = ['single', 'double', 'hooded'];
+const LASHES = ['sparse', 'short', 'medium', 'long', 'thick', 'curled'];
+const BROW_SHAPES = ['straight', 'arched', 'angled', 'rounded', 'sparse', 'thick'];
+const FACE_SHAPES = ['oval', 'round', 'square', 'heart', 'diamond', 'oblong'];
+const JAWLINES = ['soft', 'defined', 'square', 'pointed', 'round'];
+const CHEEKBONES = ['low', 'moderate', 'prominent', 'wide'];
+const NOSE_SHAPES = ['straight', 'aquiline', 'snub', 'bulbous', 'hooked', 'upturned', 'downturned', 'wide', 'narrow'];
+const LIP_SHAPES = ['thin', 'medium', 'full', 'wide', 'small', 'cupid_bow', 'pouty', 'downturned'];
+const EAR_SHAPES = ['small', 'medium', 'large', 'close_set', 'protruding', 'pointed', 'rounded', 'lobed', 'attached', 'free'];
+const BUILD_FRAMES = ['petite', 'slim', 'lean', 'average', 'athletic', 'muscular', 'curvy', 'stocky', 'broad', 'heavyset', 'willowy', 'lanky'];
+const SHOULDERS = ['narrow', 'average', 'broad', 'sloping', 'square'];
+const CHESTS = ['flat', 'average', 'broad', 'barrel'];
+const WAIST_HIPS = ['straight', 'defined', 'hourglass', 'pear', 'inverted_triangle', 'apple'];
+const MUSCLES = ['low', 'toned', 'athletic', 'muscular', 'soft'];
+const POSTURES = ['upright', 'slouched', 'tense', 'relaxed', 'asymmetric', 'forward_shoulders'];
+const PROPORTIONS = ['balanced', 'long_legged', 'long_torso', 'short_torso', 'broad_ribcage'];
 
 function generateNpc(catalog, options = {}) {
   const seed = isInt(options.seed) ? options.seed : 1;
@@ -69,19 +90,63 @@ function generateNpc(catalog, options = {}) {
   const body = {
     height_cm: randInt(rng, 150, 185),
     weight_kg: randInt(rng, 42, 80),
-    skin: pick(rng, SKIN_TONES),
-    hair: pick(rng, HAIR_STYLES),
-    eyes: pick(rng, EYE_COLORS),
-    face: pick(rng, FACE_SHAPES),
-    build: pick(rng, ['纖細', '勻稱', '結實', '豐腴', '高挑']),
-    voice: pick(rng, ['低沉', '清亮', '沙啞', '溫和', '冷冽']),
+    skin_tone: pick(rng, SKIN_TONES),
+    skin_texture: pick(rng, SKIN_TEXTURES),
+    hair: {
+      color: pick(rng, HAIR_COLORS),
+      density: 'moderate',
+      distribution: 'uniform',
+      trim: 'natural',
+      length: pick(rng, HAIR_LENGTHS),
+      texture: pick(rng, HAIR_TEXTURES),
+      style: pick(rng, HAIR_STYLES),
+    },
+    facial_hair: {
+      color: pick(rng, HAIR_COLORS),
+      density: 'moderate',
+      distribution: 'uniform',
+      trim: 'natural',
+      style: pick(rng, ['clean_shaven', 'stubble', 'moustache', 'goatee', 'short_beard', 'full_beard']),
+    },
+    body_hair: {
+      color: pick(rng, HAIR_COLORS),
+      density: pick(rng, ['sparse', 'moderate', 'dense']),
+      distribution: pick(rng, ['axillary_only', 'sparse_scattered', 'arms_and_legs', 'widespread', 'absent']),
+      trim: 'natural',
+    },
+    eyes: {
+      iris_color: pick(rng, IRIS_COLORS),
+      size: pick(rng, EYE_SIZES),
+      shape: pick(rng, EYE_SHAPES),
+      eyelid: pick(rng, EYELIDS),
+      lashes: pick(rng, LASHES),
+      spacing: 'average',
+      tilt: 'neutral',
+      brow_shape: pick(rng, BROW_SHAPES),
+    },
+    face: {
+      shape: pick(rng, FACE_SHAPES),
+      jawline: pick(rng, JAWLINES),
+      cheekbones: pick(rng, CHEEKBONES),
+      nose_shape: pick(rng, NOSE_SHAPES),
+      lips: pick(rng, LIP_SHAPES),
+      ears: pick(rng, EAR_SHAPES),
+      symmetry: 'symmetric',
+    },
+    build: {
+      frame: pick(rng, BUILD_FRAMES),
+      shoulders: pick(rng, SHOULDERS),
+      chest: pick(rng, CHESTS),
+      waist_hip_shape: pick(rng, WAIST_HIPS),
+      muscle: pick(rng, MUSCLES),
+      posture: pick(rng, POSTURES),
+      proportion: pick(rng, PROPORTIONS),
+    },
     marks: rng() < 0.5 ? [pick(rng, ['左眉疤', '眼角痣', '手腕刺青', '耳後小痣'])] : [],
+    bust_cm: randInt(rng, 72, 100),
+    waist_cm: randInt(rng, 55, 80),
+    hip_cm: randInt(rng, 78, 105),
   };
-  if (age >= ADULT_MINIMUM_AGE) {
-    body.bust_cm = randInt(rng, 72, 100);
-    body.waist_cm = randInt(rng, 55, 80);
-    body.hip_cm = randInt(rng, 78, 105);
-  }
 
   const wishes = [];
   const ownedSkills = new Set(dynamicTraits.filter((entry) => entry.kind === 'skill').map((entry) => entry.target_slug));

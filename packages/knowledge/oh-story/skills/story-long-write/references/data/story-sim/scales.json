@@ -3,8 +3,8 @@
   "kind": "scales",
   "scales": [
     {
-      "id": "bust-cup",
-      "target": "body.bust_cup",
+      "id": "japan-cup",
+      "target": "body.breasts.japan_cup",
       "values": [
         "AA",
         "A",

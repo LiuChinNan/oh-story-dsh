@@ -513,7 +513,7 @@
     "Character.Body": {
       "type": "object",
       "additionalProperties": true,
-      "description": "角色身體的唯一描述：外觀與成年限定的量測；設定與個人狀態共用同一個型別。",
+      "description": "角色身體的靜態檢查表：外觀、量測、皮膚、毛髮、臉、身形與成人形貌；設定與個人狀態共用同一個型別。動態反應與傷病狀態另記在狀態或場面。",
       "properties": {
         "summary": {
           "type": "string",
@@ -530,35 +530,65 @@
           "maximum": 300,
           "description": "體重公斤。"
         },
-        "skin": {
+        "skin_tone": {
           "type": "string",
-          "minLength": 1,
-          "description": "膚色與膚質。"
+          "enum": [
+            "porcelain",
+            "fair",
+            "light",
+            "light_beige",
+            "beige",
+            "olive",
+            "tan",
+            "bronze",
+            "brown",
+            "deep_brown",
+            "deep"
+          ],
+          "description": "膚色深淺；只寫靜態底色，不把曬紅或情緒泛紅寫進來。"
+        },
+        "skin_texture": {
+          "type": "string",
+          "enum": [
+            "smooth",
+            "fine",
+            "pored",
+            "rough",
+            "dry",
+            "oily",
+            "combination",
+            "matte",
+            "dewy",
+            "freckled",
+            "sun_spotted",
+            "scarred",
+            "stretch_marked"
+          ],
+          "description": "皮膚質地與表面狀態；例如平滑、細緻、毛孔可見、粗糙、乾、油、脫屑、日曬斑或疤痕。"
         },
         "hair": {
-          "type": "string",
-          "minLength": 1,
-          "description": "髮型、髮長與髮色。"
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Hair",
+          "description": "頭皮毛髮：髮色、濃密、髮際與頭頂分布、修剪、長度、質地與髮型。"
+        },
+        "facial_hair": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Hair",
+          "description": "臉部毛髮：鬍鬚、髭、鬢角的有無、顏色、濃密、分布與修剪；只寫常態。"
+        },
+        "body_hair": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Hair",
+          "description": "身體毛髮：腋下、胸腹、背、四肢的顏色、濃密、分布與修剪；不含頭皮毛髮、臉部與恥毛。"
         },
         "eyes": {
-          "type": "string",
-          "minLength": 1,
-          "description": "眼睛的顏色或形狀。"
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Eyes",
+          "description": "眼睛：虹膜色、大小、眼型、眼皮、睫毛、眼距、傾斜與眉型。"
         },
         "face": {
-          "type": "string",
-          "minLength": 1,
-          "description": "臉型與五官。"
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Face",
+          "description": "臉部：臉型、下顎線、顴骨、鼻型、唇形、耳型與左右對稱。"
         },
         "build": {
-          "type": "string",
-          "minLength": 1,
-          "description": "身形與體態。"
-        },
-        "voice": {
-          "type": "string",
-          "minLength": 1,
-          "description": "聲音特質。"
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Build",
+          "description": "身形：骨架、肩寬、胸廓、腰臀線、肌肉、姿態與比例。"
         },
         "marks": {
           "type": "array",
@@ -581,76 +611,76 @@
           "$ref": "oh-story/core/v1#/$defs/BodyCm",
           "description": "臀圍公分。"
         },
-        "bust_cup": {
-          "type": "string",
-          "minLength": 1,
-          "description": "罩杯；有效值由 scales.json 決定。"
+        "breasts": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Breasts",
+          "description": "乳房：整體日本罩杯與左右側恆定形貌；breasts.left 與 breasts.right 各自成物件。"
         },
-        "breast_detail": {
-          "$ref": "oh-story/module/character/v1#/$defs/Character.BreastDetail",
-          "description": "乳房的恆定形貌：大小、形狀、乳頭與乳暈。只寫常態，不隨時間、衣物、姿勢或興奮改變。"
-        },
-        "vulva_detail": {
-          "$ref": "oh-story/module/character/v1#/$defs/Character.VulvaDetail",
-          "description": "外陰部（連會陰與肛門）的恆定形貌：輪廓、恥毛、陰唇、陰蒂、會陰與肛門。只寫常態。"
+        "pelvic_region": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.PelvicRegion",
+          "description": "遮蔽區域：恥毛、大陰唇、小陰唇、陰蒂、會陰與肛門；不拆左右。"
         }
       }
     },
     "Character.BreastDetail": {
       "type": "object",
-      "description": "乳房的恆定形貌：大小、形狀、乳頭與乳暈。只寫常態，不隨時間、衣物、姿勢或興奮改變。",
       "additionalProperties": true,
+      "description": "單側乳房的恆定形貌：體積、形狀、前突度、下垂、乳頭與乳暈。",
       "properties": {
-        "size": {
+        "volume": {
           "type": "string",
-          "description": "乳房的大小與豐滿度；罩杯字母以 bust_cup 為準。"
+          "enum": [
+            "flat",
+            "very_small",
+            "small",
+            "moderate",
+            "full",
+            "large",
+            "very_large"
+          ],
+          "description": "單側乳房體積與發育程度；與 japan_cup 是不同量測軸。"
         },
         "shape": {
           "type": "string",
-          "description": "乳房的形狀與基底：輪廓、基底寬窄與坡度。"
+          "enum": [
+            "round",
+            "teardrop",
+            "hemispherical",
+            "conical",
+            "tubular",
+            "elliptical",
+            "wide",
+            "narrow"
+          ],
+          "description": "單側乳房輪廓、基底寬窄與上下極飽滿度。"
+        },
+        "projection": {
+          "type": "string",
+          "enum": [
+            "flat",
+            "slight",
+            "moderate",
+            "prominent",
+            "very_prominent"
+          ],
+          "description": "單側乳房的前突度與挺度基線。"
+        },
+        "ptosis": {
+          "type": "string",
+          "enum": [
+            "none",
+            "mild",
+            "moderate",
+            "severe"
+          ],
+          "description": "單側乳房下垂程度；依乳頭相對下緣位置描述。"
         },
         "nipple": {
-          "type": "string",
-          "description": "乳頭的常態外觀：顏色、粗細、長短、軟硬與表面。"
+          "$ref": "oh-story/module/character/v1#/$defs/Character.NippleDetail",
+          "description": "乳頭恆定形貌。"
         },
         "areola": {
-          "type": "string",
-          "description": "乳暈的常態外觀：寬度、顏色、邊緣形狀與表面顆粒。"
-        }
-      }
-    },
-    "Character.VulvaDetail": {
-      "type": "object",
-      "description": "外陰部（連會陰與肛門）的恆定形貌：輪廓、恥毛、陰唇、陰蒂、會陰與肛門。只寫常態。",
-      "additionalProperties": true,
-      "properties": {
-        "contour": {
-          "type": "string",
-          "description": "外陰整體的輪廓：對稱、對合程度與縫線走向。"
-        },
-        "pubic_hair": {
-          "type": "string",
-          "description": "恥毛的顏色、濃密與分布。"
-        },
-        "labia_majora": {
-          "type": "string",
-          "description": "大陰唇的厚度、顏色、形狀與常態開合。"
-        },
-        "labia_minora": {
-          "type": "string",
-          "description": "小陰唇的厚度、形狀、顏色與是否外露。"
-        },
-        "clitoris": {
-          "type": "string",
-          "description": "陰蒂頭的常態大小、顏色與包皮覆蓋程度。"
-        },
-        "perineum": {
-          "type": "string",
-          "description": "會陰的長短與膚色。"
-        },
-        "anus": {
-          "type": "string",
-          "description": "肛門口的常態大小、顏色與周圍毛髮。"
+          "$ref": "oh-story/module/character/v1#/$defs/Character.AreolaDetail",
+          "description": "乳暈恆定形貌。"
         }
       }
     },
@@ -1671,6 +1701,927 @@
         "intensity"
       ],
       "unevaluatedProperties": false
+    },
+    "Character.Pigment": {
+      "type": "string",
+      "enum": [
+        "skin_tone",
+        "pale_pink",
+        "pink",
+        "rose",
+        "light_brown",
+        "brown",
+        "dark_brown",
+        "purplish",
+        "hyperpigmented",
+        "mottled",
+        "two_tone"
+      ],
+      "description": "黏膜與皮膚色素詞彙：乳頭、乳暈、陰唇、陰蒂與肛門共用。"
+    },
+    "Character.Symmetry": {
+      "type": "string",
+      "enum": [
+        "symmetric",
+        "mild_asymmetry",
+        "marked_asymmetry"
+      ],
+      "description": "左右對稱程度：臉部、大小陰唇與肛門共用。"
+    },
+    "Character.SizeGrade": {
+      "type": "string",
+      "enum": [
+        "tiny",
+        "small",
+        "medium",
+        "large",
+        "very_large"
+      ],
+      "description": "相對大小分級：乳頭直徑與肛門大小共用。"
+    },
+    "Character.Hair": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "共用毛髮形貌：頭皮、臉部、身體與恥毛共用同一組欄位；依部位只填相關欄位，只寫常態。",
+      "properties": {
+        "color": {
+          "type": "string",
+          "enum": [
+            "black",
+            "blue_black",
+            "dark_brown",
+            "brown",
+            "light_brown",
+            "chestnut",
+            "auburn",
+            "red",
+            "strawberry_blonde",
+            "blonde",
+            "platinum",
+            "gray",
+            "silver",
+            "white",
+            "mixed",
+            "pink",
+            "blue",
+            "green",
+            "purple"
+          ],
+          "description": "毛髮顏色；可寫自然色、染色或混合色。"
+        },
+        "density": {
+          "type": "string",
+          "enum": [
+            "very_sparse",
+            "sparse",
+            "moderate",
+            "dense",
+            "very_dense"
+          ],
+          "description": "毛髮密度；從極稀疏到極濃密。"
+        },
+        "distribution": {
+          "type": "string",
+          "enum": [
+            "uniform",
+            "patchy",
+            "scattered",
+            "linear",
+            "central",
+            "bilateral",
+            "asymmetric",
+            "receding_temples",
+            "widow_peak",
+            "crown_thinning",
+            "inverted_triangle",
+            "landing_strip",
+            "upper_only",
+            "lower_only",
+            "absent",
+            "axillary_only",
+            "chest_only",
+            "abdomen_only",
+            "chest_and_abdomen",
+            "back",
+            "arms",
+            "legs",
+            "arms_and_legs",
+            "widespread",
+            "sparse_scattered"
+          ],
+          "description": "毛髮分布形態；頭皮讀髮際與頭頂，體毛讀區域，恥毛讀外形。"
+        },
+        "trim": {
+          "type": "string",
+          "enum": [
+            "natural",
+            "trimmed",
+            "shaped",
+            "shaved",
+            "waxed",
+            "epilated",
+            "stubble"
+          ],
+          "description": "修剪、剃除或脫毛狀態。"
+        },
+        "length": {
+          "type": "string",
+          "enum": [
+            "shaved",
+            "stubble",
+            "very_short",
+            "short",
+            "medium",
+            "long",
+            "very_long"
+          ],
+          "description": "毛髮長度。"
+        },
+        "texture": {
+          "type": "string",
+          "enum": [
+            "fine",
+            "medium",
+            "coarse",
+            "silky",
+            "wiry",
+            "frizzy",
+            "fluffy"
+          ],
+          "description": "毛髮質地與觸感。"
+        },
+        "style": {
+          "type": "string",
+          "enum": [
+            "loose",
+            "straight",
+            "wavy",
+            "curly",
+            "coily",
+            "bob",
+            "pixie",
+            "ponytail",
+            "bun",
+            "braids",
+            "twin_tails",
+            "half_up",
+            "undercut",
+            "shaved_sides",
+            "slicked_back",
+            "messy",
+            "clean_shaven",
+            "stubble",
+            "moustache",
+            "goatee",
+            "sideburns",
+            "short_beard",
+            "full_beard",
+            "long_beard",
+            "patchy_beard",
+            "chin_strap"
+          ],
+          "description": "依部位使用：頭皮髮型、臉部鬍型或局部造型。"
+        }
+      }
+    },
+    "Character.Eyes": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "眼睛的恆定形貌：虹膜顏色、大小、眼型、眼皮、睫毛、眼距、傾斜與眉型。",
+      "properties": {
+        "iris_color": {
+          "type": "string",
+          "enum": [
+            "dark_brown",
+            "brown",
+            "hazel",
+            "amber",
+            "green",
+            "blue",
+            "gray",
+            "violet",
+            "heterochromia"
+          ],
+          "description": "虹膜顏色；可包含異色瞳。"
+        },
+        "size": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ],
+          "description": "眼睛相對大小。"
+        },
+        "shape": {
+          "type": "string",
+          "enum": [
+            "almond",
+            "round",
+            "oval",
+            "upturned",
+            "downturned",
+            "monolid",
+            "hooded",
+            "deep_set",
+            "protruding",
+            "wide_set",
+            "close_set"
+          ],
+          "description": "眼型與位置輪廓。"
+        },
+        "eyelid": {
+          "type": "string",
+          "enum": [
+            "single",
+            "double",
+            "hooded",
+            "puffy",
+            "drooping"
+          ],
+          "description": "眼皮形態。"
+        },
+        "lashes": {
+          "type": "string",
+          "enum": [
+            "sparse",
+            "short",
+            "medium",
+            "long",
+            "thick",
+            "curled"
+          ],
+          "description": "睫毛的濃密、長度與卷翹。"
+        },
+        "spacing": {
+          "type": "string",
+          "enum": [
+            "close",
+            "average",
+            "wide"
+          ],
+          "description": "兩眼間距。"
+        },
+        "tilt": {
+          "type": "string",
+          "enum": [
+            "upturned",
+            "neutral",
+            "downturned"
+          ],
+          "description": "眼尾傾斜方向。"
+        },
+        "brow_shape": {
+          "type": "string",
+          "enum": [
+            "straight",
+            "arched",
+            "angled",
+            "rounded",
+            "sparse",
+            "thick",
+            "bushy"
+          ],
+          "description": "眉型。"
+        }
+      }
+    },
+    "Character.Face": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "臉部的恆定形貌：臉型、下顎、顴骨、鼻型、唇形、耳型與對稱程度。",
+      "properties": {
+        "shape": {
+          "type": "string",
+          "enum": [
+            "oval",
+            "round",
+            "square",
+            "heart",
+            "diamond",
+            "oblong",
+            "triangle",
+            "inverted_triangle"
+          ],
+          "description": "臉型輪廓。"
+        },
+        "jawline": {
+          "type": "string",
+          "enum": [
+            "soft",
+            "defined",
+            "square",
+            "pointed",
+            "receding",
+            "round"
+          ],
+          "description": "下顎線形態。"
+        },
+        "cheekbones": {
+          "type": "string",
+          "enum": [
+            "low",
+            "moderate",
+            "prominent",
+            "wide"
+          ],
+          "description": "顴骨的明顯程度與寬度。"
+        },
+        "nose_shape": {
+          "type": "string",
+          "enum": [
+            "straight",
+            "aquiline",
+            "snub",
+            "bulbous",
+            "hooked",
+            "upturned",
+            "downturned",
+            "wide",
+            "narrow"
+          ],
+          "description": "鼻樑與鼻尖的總體形狀。"
+        },
+        "lips": {
+          "type": "string",
+          "enum": [
+            "thin",
+            "medium",
+            "full",
+            "wide",
+            "small",
+            "cupid_bow",
+            "pouty",
+            "downturned"
+          ],
+          "description": "唇形與厚薄。"
+        },
+        "ears": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large",
+            "close_set",
+            "protruding",
+            "pointed",
+            "rounded",
+            "lobed",
+            "attached",
+            "free"
+          ],
+          "description": "耳型與位置。"
+        },
+        "symmetry": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Symmetry",
+          "description": "臉部左右對稱程度。"
+        }
+      }
+    },
+    "Character.Build": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "身形的恆定形貌：骨架、肩寬、胸廓、腰臀線、肌肉、姿態與比例；量測值另在 height_cm、weight_kg、內衣量測欄。",
+      "properties": {
+        "frame": {
+          "type": "string",
+          "enum": [
+            "petite",
+            "slim",
+            "lean",
+            "average",
+            "athletic",
+            "muscular",
+            "curvy",
+            "stocky",
+            "broad",
+            "heavyset",
+            "willowy",
+            "lanky"
+          ],
+          "description": "骨架與整體身形。"
+        },
+        "shoulders": {
+          "type": "string",
+          "enum": [
+            "narrow",
+            "average",
+            "broad",
+            "sloping",
+            "square"
+          ],
+          "description": "肩線與肩寬。"
+        },
+        "chest": {
+          "type": "string",
+          "enum": [
+            "flat",
+            "average",
+            "broad",
+            "barrel"
+          ],
+          "description": "胸廓外觀。"
+        },
+        "waist_hip_shape": {
+          "type": "string",
+          "enum": [
+            "straight",
+            "defined",
+            "hourglass",
+            "pear",
+            "inverted_triangle",
+            "apple"
+          ],
+          "description": "腰臀比例的外觀分類。"
+        },
+        "muscle": {
+          "type": "string",
+          "enum": [
+            "low",
+            "toned",
+            "athletic",
+            "muscular",
+            "soft"
+          ],
+          "description": "肌肉量與線條。"
+        },
+        "posture": {
+          "type": "string",
+          "enum": [
+            "upright",
+            "slouched",
+            "tense",
+            "relaxed",
+            "asymmetric",
+            "forward_shoulders"
+          ],
+          "description": "靜態姿態。"
+        },
+        "proportion": {
+          "type": "string",
+          "enum": [
+            "balanced",
+            "long_legged",
+            "long_torso",
+            "short_torso",
+            "broad_ribcage"
+          ],
+          "description": "上下身與軀幹比例。"
+        }
+      }
+    },
+    "Character.Breasts": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "乳房的恆定形貌：整體日本罩杯與左右側細節；只寫常態，不寫興奮、充血或敏感度。",
+      "properties": {
+        "japan_cup": {
+          "type": "string",
+          "enum": [
+            "AA",
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F",
+            "G",
+            "H",
+            "I",
+            "J"
+          ],
+          "description": "整體日本罩杯尺寸；值域 AA 到 J；不推導左右體積，也不混用西式罩杯。"
+        },
+        "left": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.BreastDetail",
+          "description": "左側乳房恆定形貌。"
+        },
+        "right": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.BreastDetail",
+          "description": "右側乳房恆定形貌。"
+        }
+      }
+    },
+    "Character.NippleDetail": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "乳頭的恆定形貌：長度、直徑、前突、形狀、顏色、表面與方向。",
+      "properties": {
+        "length": {
+          "type": "string",
+          "enum": [
+            "flat",
+            "short",
+            "medium",
+            "long",
+            "very_long"
+          ],
+          "description": "乳頭長度與突出度。"
+        },
+        "diameter": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.SizeGrade",
+          "description": "乳頭直徑。"
+        },
+        "projection": {
+          "type": "string",
+          "enum": [
+            "inverted",
+            "flat",
+            "slight",
+            "moderate",
+            "prominent"
+          ],
+          "description": "乳頭前突程度或內縮方向。"
+        },
+        "shape": {
+          "type": "string",
+          "enum": [
+            "round",
+            "cylindrical",
+            "conical",
+            "bulbous",
+            "flat",
+            "irregular"
+          ],
+          "description": "乳頭形狀。"
+        },
+        "color": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Pigment",
+          "description": "乳頭顏色與色素沉著。"
+        },
+        "surface": {
+          "type": "string",
+          "enum": [
+            "smooth",
+            "wrinkled",
+            "granular",
+            "papillated",
+            "scarred"
+          ],
+          "description": "乳頭表面紋理。"
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "forward",
+            "upward",
+            "downward",
+            "outward",
+            "inward"
+          ],
+          "description": "乳頭常態方向。"
+        }
+      }
+    },
+    "Character.AreolaDetail": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "乳暈的恆定形貌：直徑、顏色、邊緣、表面與毛髮。",
+      "properties": {
+        "diameter": {
+          "type": "string",
+          "enum": [
+            "tiny",
+            "small",
+            "medium",
+            "large",
+            "very_large",
+            "diffuse"
+          ],
+          "description": "乳暈相對直徑與擴散範圍。"
+        },
+        "color": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Pigment",
+          "description": "乳暈顏色與邊界色素。"
+        },
+        "edge": {
+          "type": "string",
+          "enum": [
+            "sharp",
+            "soft",
+            "gradient",
+            "irregular",
+            "scalloped",
+            "indistinct"
+          ],
+          "description": "乳暈邊界清晰度。"
+        },
+        "surface": {
+          "type": "string",
+          "enum": [
+            "smooth",
+            "granular",
+            "glandular",
+            "wrinkled",
+            "scarred"
+          ],
+          "description": "乳暈表面紋理。"
+        },
+        "hair": {
+          "type": "string",
+          "enum": [
+            "none",
+            "sparse",
+            "moderate",
+            "dense",
+            "coarse"
+          ],
+          "description": "乳暈周圍毛髮的密度。"
+        }
+      }
+    },
+    "Character.PelvicRegion": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "發行遮蔽實務的骨盆區域：恥毛、大陰唇、小陰唇、陰蒂、會陰與肛門；此為收藏範圍，不是單一器官，也不拆左右。",
+      "properties": {
+        "pubic_hair": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Hair",
+          "description": "恥毛：顏色、濃密、分布與修剪；不拆左右。"
+        },
+        "labia_majora": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.LabiaMajora",
+          "description": "大陰唇；單一描述，不拆左右。"
+        },
+        "labia_minora": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.LabiaMinora",
+          "description": "小陰唇；單一描述，不拆左右。"
+        },
+        "clitoris": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.ClitorisDetail",
+          "description": "陰蒂；單一物件。"
+        },
+        "perineum": {
+          "type": "string",
+          "description": "會陰的長短、膚色、紋理與疤痕；單一自由文字。"
+        },
+        "anus": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.AnusDetail",
+          "description": "肛門恆定形貌。"
+        }
+      }
+    },
+    "Character.LabiaMajora": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "大陰唇的恆定形貌；單一描述，不拆左右。",
+      "properties": {
+        "thickness": {
+          "type": "string",
+          "enum": [
+            "thin",
+            "medium",
+            "full",
+            "thick",
+            "redundant"
+          ],
+          "description": "大陰唇厚度。"
+        },
+        "shape": {
+          "type": "string",
+          "enum": [
+            "straight",
+            "rounded",
+            "folded",
+            "pendulous",
+            "puffy",
+            "tapered",
+            "irregular"
+          ],
+          "description": "大陰唇形狀與外觀。"
+        },
+        "color": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Pigment",
+          "description": "大陰唇顏色與色素沉著。"
+        },
+        "closure": {
+          "type": "string",
+          "enum": [
+            "closed",
+            "slightly_open",
+            "parted",
+            "prominent"
+          ],
+          "description": "常態開合程度。"
+        },
+        "texture": {
+          "type": "string",
+          "enum": [
+            "smooth",
+            "wrinkled",
+            "creased",
+            "soft",
+            "firm"
+          ],
+          "description": "大陰唇表面紋理。"
+        },
+        "symmetry": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Symmetry",
+          "description": "大陰唇左右對稱程度（文字描述，不拆鍵）。"
+        }
+      }
+    },
+    "Character.LabiaMinora": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "小陰唇的恆定形貌；單一描述，不拆左右。",
+      "properties": {
+        "thickness": {
+          "type": "string",
+          "enum": [
+            "thin",
+            "medium",
+            "thick"
+          ],
+          "description": "小陰唇厚度。"
+        },
+        "shape": {
+          "type": "string",
+          "enum": [
+            "straight",
+            "wavy",
+            "scalloped",
+            "folded",
+            "tapered",
+            "elongated"
+          ],
+          "description": "小陰唇形狀。"
+        },
+        "color": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Pigment",
+          "description": "小陰唇顏色與色素沉著。"
+        },
+        "protrusion": {
+          "type": "string",
+          "enum": [
+            "hidden",
+            "slightly_protruding",
+            "protruding",
+            "prominent"
+          ],
+          "description": "小陰唇相對大陰唇的外露程度。"
+        },
+        "edge": {
+          "type": "string",
+          "enum": [
+            "smooth",
+            "irregular",
+            "scalloped",
+            "fringed",
+            "notched"
+          ],
+          "description": "小陰唇邊緣形狀。"
+        },
+        "texture": {
+          "type": "string",
+          "enum": [
+            "smooth",
+            "wrinkled",
+            "creased",
+            "soft",
+            "firm"
+          ],
+          "description": "小陰唇表面紋理。"
+        },
+        "symmetry": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Symmetry",
+          "description": "小陰唇左右對稱程度（文字描述，不拆鍵）。"
+        }
+      }
+    },
+    "Character.ClitorisDetail": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "陰蒂的恆定形貌：陰蒂頭大小與形狀、顏色、包皮、外露程度與表面。",
+      "properties": {
+        "glans_size": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large",
+            "prominent"
+          ],
+          "description": "陰蒂頭大小與突出度。"
+        },
+        "glans_shape": {
+          "type": "string",
+          "enum": [
+            "round",
+            "oval",
+            "elongated",
+            "heart_shaped",
+            "indistinct"
+          ],
+          "description": "陰蒂頭形狀。"
+        },
+        "color": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Pigment",
+          "description": "陰蒂頭顏色。"
+        },
+        "hood_length": {
+          "type": "string",
+          "enum": [
+            "short",
+            "medium",
+            "long",
+            "redundant"
+          ],
+          "description": "陰蒂包皮長度。"
+        },
+        "hood_coverage": {
+          "type": "string",
+          "enum": [
+            "fully_covered",
+            "partially_covered",
+            "exposed",
+            "retracted"
+          ],
+          "description": "陰蒂包皮覆蓋程度。"
+        },
+        "exposure": {
+          "type": "string",
+          "enum": [
+            "hidden",
+            "partial",
+            "visible",
+            "prominent"
+          ],
+          "description": "陰蒂頭常態外露程度。"
+        },
+        "texture": {
+          "type": "string",
+          "enum": [
+            "smooth",
+            "wrinkled",
+            "firm",
+            "soft"
+          ],
+          "description": "陰蒂表面紋理。"
+        }
+      }
+    },
+    "Character.AnusDetail": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "肛門的恆定形貌：大小、靜止狀態、顏色、皺褶、毛髮、表面與對稱。",
+      "properties": {
+        "size": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.SizeGrade",
+          "description": "肛門相對大小。"
+        },
+        "resting_state": {
+          "type": "string",
+          "enum": [
+            "tight",
+            "closed",
+            "relaxed",
+            "slightly_open"
+          ],
+          "description": "肛門靜止狀態。"
+        },
+        "color": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Pigment",
+          "description": "肛門顏色與色素沉著。"
+        },
+        "folds": {
+          "type": "string",
+          "enum": [
+            "smooth",
+            "soft_radial",
+            "prominent_radial",
+            "redundant",
+            "tight"
+          ],
+          "description": "肛門皺褶形態。"
+        },
+        "hair": {
+          "type": "string",
+          "enum": [
+            "none",
+            "sparse",
+            "moderate",
+            "dense",
+            "coarse"
+          ],
+          "description": "肛門周圍毛髮密度。"
+        },
+        "texture": {
+          "type": "string",
+          "enum": [
+            "smooth",
+            "wrinkled",
+            "soft",
+            "firm",
+            "scarred"
+          ],
+          "description": "肛門表面紋理。"
+        },
+        "symmetry": {
+          "$ref": "oh-story/module/character/v1#/$defs/Character.Symmetry",
+          "description": "肛門左右對稱程度。"
+        }
+      }
     }
   }
 }

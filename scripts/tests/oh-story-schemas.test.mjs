@@ -52,9 +52,9 @@ describe("L009 full-key-path guide words", () => {
   const withRequired = JSON.parse(JSON.stringify(clean));
   withRequired.properties.sections.required = ["direction"];
 
-  it("fails when a newly edited guide path gains a closed enum", () => {
+  it("allows a newly edited guide path to declare a reviewed enum", () => {
     const findings = lintSchema(withEnum, "premise.schema.json", { glossary, scope });
-    assert.equal(findings.filter((f) => f.rule === "L009" && f.message.includes("enum")).length, 1);
+    assert.equal(findings.filter((f) => f.rule === "L009" && f.message.includes("enum")).length, 0);
   });
 
   it("fails when a newly edited guide path becomes required", () => {

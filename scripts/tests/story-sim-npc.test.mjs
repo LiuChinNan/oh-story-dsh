@@ -43,10 +43,12 @@ describe("npc generation", () => {
     assert.deepEqual(generateNpc(catalog, { seed: 5, age: 18 }), generateNpc(catalog, { seed: 5, age: 18 }));
   });
 
-  it("keeps adult body fields behind the age floor", () => {
+  it("gives every character three measurements regardless of age", () => {
     const minor = generateNpc(catalog, { seed: 5, age: 17 });
     const adult = generateNpc(catalog, { seed: 5, age: 18 });
-    assert.equal(minor.body.bust_cm, undefined);
+    assert.equal(typeof minor.body.bust_cm, "number");
+    assert.equal(typeof minor.body.waist_cm, "number");
+    assert.equal(typeof minor.body.hip_cm, "number");
     assert.equal(typeof adult.body.bust_cm, "number");
   });
 

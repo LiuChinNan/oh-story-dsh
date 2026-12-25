@@ -9,8 +9,9 @@
  * existing JSON paths or keys, Chinese domain words are descriptions only.
  *
  * The glossary's `layer` separates identity/protocol paths from creative guide
- * words (dramaturgy, r18, ck3_shape). L009 enforces that a guide word never
- * becomes a hard validation gate; the lexical layer report is report-only.
+ * words (dramaturgy, r18, ck3_shape). L009 keeps guide words optional and open
+ * containers open, and permits reviewed enum vocabularies on guide values per
+ * the 2026-12-26 producer decision; the lexical layer report is report-only.
  * Exemption: inside a document envelope (declares `kind` + `schema_version`),
  * a required object *container* (e.g. `sections`) is protocol wiring, not a
  * creative guide word, so L009 does not flag it; its contents stay governed.
@@ -27,7 +28,7 @@ import { resolve } from "node:path";
 export const GLOSSARY_PATH = resolve(import.meta.dirname, "..",
   "packages/knowledge/oh-story/shared/references/data/field-glossary.json");
 
-const HARD_KEYWORDS = ["enum", "const", "pattern", "minLength", "minItems", "minimum", "maximum"];
+const HARD_KEYWORDS = ["const", "pattern", "minLength", "minItems", "minimum", "maximum"];
 const IDENTITY_TAIL = new Set(["id", "ids", "ref", "refs", "slug", "slugs"]);
 const IDENTITY_EXACT = new Set(["id", "schema_version", "kind", "md5", "before_md5", "after_md5", "fingerprint", "manifest"]);
 const IDENTITY_DEF = /(^|\.)(XTag\w*|Ref|Slug|SettingsLogId|ChapterMark|Identifier|Catalog\.SchemaVersion)$/;

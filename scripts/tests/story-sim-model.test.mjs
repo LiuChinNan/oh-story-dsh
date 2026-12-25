@@ -468,11 +468,13 @@ describe("story-sim person state files", () => {
     assert.ok(sim.validatePersonState(npc, catalog).errors.some((item) => /sexual 必須是物件/.test(item.message)));
   });
 
-  it("never gives a minor measurements or an intimacy profile", () => {
+  it("gives every character measurements but no intimacy profile to a minor", () => {
     for (let seed = 1; seed <= 30; seed += 1) {
       const npc = sim.generateNpc(catalog, { seed, age: 17 });
       assert.equal(npc.relations.every((relation) => relation.intimacy === undefined), true);
-      assert.equal(npc.body.bust_cm, undefined);
+      assert.equal(typeof npc.body.bust_cm, "number");
+      assert.equal(typeof npc.body.waist_cm, "number");
+      assert.equal(typeof npc.body.hip_cm, "number");
       assert.deepEqual(sim.validatePersonState(npc, catalog).errors, []);
     }
   });
@@ -1162,10 +1164,10 @@ describe("story-sim formula effects", () => {
 
   it("steps a scale value and clamps at both ends", () => {
     const person = hero();
-    person.body = { bust_cup: "B" };
-    assert.equal(run({ "step:bust-cup": 2 }, person).drafts.get("hero").body.bust_cup, "D");
-    assert.equal(run({ "step:bust-cup": 99 }, person).drafts.get("hero").body.bust_cup, "J");
-    assert.equal(run({ "step:bust-cup": -99 }, person).drafts.get("hero").body.bust_cup, "AA");
+    person.body = { breasts: { japan_cup: "B" } };
+    assert.equal(run({ "step:japan-cup": 2 }, person).drafts.get("hero").body.breasts.japan_cup, "D");
+    assert.equal(run({ "step:japan-cup": 99 }, person).drafts.get("hero").body.breasts.japan_cup, "J");
+    assert.equal(run({ "step:japan-cup": -99 }, person).drafts.get("hero").body.breasts.japan_cup, "AA");
   });
 
   it("adds or sets a named ability with no upper bound", () => {

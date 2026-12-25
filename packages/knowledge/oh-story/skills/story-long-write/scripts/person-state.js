@@ -1032,9 +1032,14 @@ function validateBody(body, where, errors) {
   if (body.weight_kg !== undefined && (!isInt(body.weight_kg) || body.weight_kg < 20 || body.weight_kg > 300)) {
     collect(errors, 'schema', where + '.weight_kg', '必須是 20..300 的整數');
   }
-  for (const field of ['skin_tone', 'hair', 'eyes', 'face', 'build', 'voice']) {
+  for (const field of ['skin_tone', 'skin_texture']) {
     if (body[field] !== undefined && (typeof body[field] !== 'string' || !body[field].trim())) {
       collect(errors, 'schema', where + '.' + field, '必須是非空字串');
+    }
+  }
+  for (const field of ['hair', 'facial_hair', 'body_hair', 'eyes', 'face', 'build', 'breasts', 'pelvic_region']) {
+    if (body[field] !== undefined && !isObject(body[field])) {
+      collect(errors, 'schema', where + '.' + field, '必須是物件');
     }
   }
   if (body.marks !== undefined) {
@@ -1046,9 +1051,9 @@ function validateBody(body, where, errors) {
       }
     }
   }
-  for (const field of ['bust_cm', 'waist_cm', 'hip_cm', 'bust_cup']) {
+  for (const field of ['bust_cm', 'waist_cm', 'hip_cm']) {
     if (body[field] === undefined) continue;
-    if (field !== 'bust_cup' && (!isInt(body[field]) || body[field] < 30 || body[field] > 200)) {
+    if (!isInt(body[field]) || body[field] < 30 || body[field] > 200) {
       collect(errors, 'schema', where + '.' + field, '必須是 30..200 的整數');
     }
   }

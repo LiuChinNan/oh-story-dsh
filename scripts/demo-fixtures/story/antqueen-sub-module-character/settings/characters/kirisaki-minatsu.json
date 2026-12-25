@@ -12,7 +12,15 @@
     "body": {
       "summary": "轉學生，十八歲，放送部唯一現役部員；自己架設備、自己寫時間表。",
       "height_cm": 162,
-      "hair": "耳下三公分，自己剪的"
+      "hair": {
+        "color": "black",
+        "density": "moderate",
+        "distribution": "uniform",
+        "trim": "trimmed",
+        "length": "short",
+        "texture": "fine",
+        "style": "bob"
+      }
     },
     "notes": {
       "text": "本具弧（第9章無名的量測卡→第11章複測不合→第13章數字在她自己的卡上對齊）的當事人；由事件 E023–E025 的參與者與狀態推導，作者撰寫，非來源正文、非來源追蹤條目。她的敏感點寫在退學生さいとう的卡上，名字不是她的，身體是她的。"

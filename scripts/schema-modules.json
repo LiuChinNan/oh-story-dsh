@@ -16,13 +16,31 @@
     "review"
   ],
   "contexts": {
-    "fiction": ["character", "social", "world"],
-    "narrative": ["narrative"],
-    "simulation": ["simulation"],
-    "intimacy": ["intimacy"],
-    "tracking": ["tracking"],
-    "review": ["review"],
-    "shared": ["kernel", "registry", "rules"]
+    "fiction": [
+      "character",
+      "social",
+      "world"
+    ],
+    "narrative": [
+      "narrative"
+    ],
+    "simulation": [
+      "simulation"
+    ],
+    "intimacy": [
+      "intimacy"
+    ],
+    "tracking": [
+      "tracking"
+    ],
+    "review": [
+      "review"
+    ],
+    "shared": [
+      "kernel",
+      "registry",
+      "rules"
+    ]
   },
   "ownership": {
     "kernel": [
@@ -84,8 +102,6 @@
       "Character.DynamicTrait",
       "Character.Wish",
       "Character.Body",
-      "Character.BreastDetail",
-      "Character.VulvaDetail",
       "Character.Species",
       "Character.Garment",
       "Character.Outfit",
@@ -109,7 +125,23 @@
       "AversionEntry",
       "PlaceEntry",
       "RegionEntry",
-      "FetishEntry"
+      "FetishEntry",
+      "Character.Hair",
+      "Character.Eyes",
+      "Character.Face",
+      "Character.Build",
+      "Character.Breasts",
+      "Character.BreastDetail",
+      "Character.NippleDetail",
+      "Character.AreolaDetail",
+      "Character.PelvicRegion",
+      "Character.LabiaMajora",
+      "Character.LabiaMinora",
+      "Character.ClitorisDetail",
+      "Character.AnusDetail",
+      "Character.Pigment",
+      "Character.Symmetry",
+      "Character.SizeGrade"
     ],
     "social": [
       "Relation.Kind",

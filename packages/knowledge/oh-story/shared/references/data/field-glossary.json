@@ -898,7 +898,7 @@
     },
     "oh-story/module/character/v1#/$defs/AversionEntry/properties/kind": {
       "layer": "identity",
-      "zh": "物件的類別名，決定它適用哪一份 schema。",
+      "zh": "種類固定是 aversion（deny：不喜歡／拒絕接觸）。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
@@ -919,21 +919,21 @@
     },
     "oh-story/module/character/v1#/$defs/Character.CueEntry/properties/id": {
       "layer": "identity",
-      "zh": "識別碼，在同一類物件中唯一且穩定。",
+      "zh": "線索的穩定 id，讓 knowledge 或 secret 可以指向它。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
     },
     "oh-story/module/character/v1#/$defs/Character.CueEntry/properties/kind": {
       "layer": "identity",
-      "zh": "物件的類別名，決定它適用哪一份 schema。",
+      "zh": "勾起慾望或讓人退縮。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
     },
     "oh-story/module/character/v1#/$defs/Character.Delta/properties/character_id": {
       "layer": "identity",
-      "zh": "角色在設定層的穩定 id，正文與關係都指向它。",
+      "zh": "角色的 x-tag。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
@@ -947,28 +947,28 @@
     },
     "oh-story/module/character/v1#/$defs/Character.Delta/properties/kind": {
       "layer": "identity",
-      "zh": "物件的類別名，決定它適用哪一份 schema。",
+      "zh": "remove 時的條目種類。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
     },
     "oh-story/module/character/v1#/$defs/Character.DeltaLog/properties/kind": {
       "layer": "identity",
-      "zh": "物件的類別名，決定它適用哪一份 schema。",
+      "zh": "文件類別。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
     },
     "oh-story/module/character/v1#/$defs/Character.DeltaLog/properties/schema_version": {
       "layer": "identity",
-      "zh": "資料契約的版本，讀取端據此判斷相容。",
+      "zh": "資料契約的版本。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
     },
     "oh-story/module/character/v1#/$defs/Character.Garment/properties/id": {
       "layer": "identity",
-      "zh": "識別碼，在同一類物件中唯一且穩定。",
+      "zh": "衣著的穩定 id。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
@@ -989,35 +989,35 @@
     },
     "oh-story/module/character/v1#/$defs/Character.HoldingItem/properties/item_id": {
       "layer": "identity",
-      "zh": "清單中某一筆的 id，用來部分接受或部分否決。",
+      "zh": "道具的 x-tag。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
     },
     "oh-story/module/character/v1#/$defs/Character.HoldingResource/properties/id": {
       "layer": "identity",
-      "zh": "識別碼，在同一類物件中唯一且穩定。",
+      "zh": "資源的穩定 id。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
     },
     "oh-story/module/character/v1#/$defs/Character.Identity/properties/slug": {
       "layer": "identity",
-      "zh": "穩定的小寫識別字，用來對應檔名或追蹤身分。",
+      "zh": "追蹤用的穩定 slug；對應個人狀態檔內的可讀 handle。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
     },
     "oh-story/module/character/v1#/$defs/Character.Outfit/properties/id": {
       "layer": "identity",
-      "zh": "識別碼，在同一類物件中唯一且穩定。",
+      "zh": "套裝的穩定 id。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
     },
     "oh-story/module/character/v1#/$defs/Character.Profile/properties/id": {
       "layer": "identity",
-      "zh": "識別碼，在同一類物件中唯一且穩定。",
+      "zh": "角色的 x-tag 身分。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
@@ -1045,7 +1045,7 @@
     },
     "oh-story/module/character/v1#/$defs/Character.SenseEntry/properties/id": {
       "layer": "identity",
-      "zh": "識別碼，在同一類物件中唯一且穩定。",
+      "zh": "部位或刺激來源的 id，例如 neck。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
@@ -1066,14 +1066,14 @@
     },
     "oh-story/module/character/v1#/$defs/Character.State/properties/character_id": {
       "layer": "identity",
-      "zh": "角色在設定層的穩定 id，正文與關係都指向它。",
+      "zh": "角色的實體身分；personal 檔名必須等於它。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
     },
     "oh-story/module/character/v1#/$defs/Character.State/properties/character_slug": {
       "layer": "identity",
-      "zh": "個人狀態所屬角色的 slug；檔名必須與它一致。",
+      "zh": "可讀的搜尋 handle，寫成小寫 slug；不是檔案身分。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
@@ -1094,14 +1094,14 @@
     },
     "oh-story/module/character/v1#/$defs/Character.State/properties/relations/items/properties/alliance/properties/kind": {
       "layer": "identity",
-      "zh": "物件的類別名，決定它適用哪一份 schema。",
+      "zh": "結盟來源或義務種類。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
     },
     "oh-story/module/character/v1#/$defs/Character.State/properties/relations/items/properties/kind": {
       "layer": "identity",
-      "zh": "物件的類別名，決定它適用哪一份 schema。",
+      "zh": "關係種類，決定 attitude 的意義。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
@@ -1157,7 +1157,7 @@
     },
     "oh-story/module/character/v1#/$defs/ClaimEntry/properties/kind": {
       "layer": "identity",
-      "zh": "物件的類別名，決定它適用哪一份 schema。",
+      "zh": "種類固定是 claim。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
@@ -1171,7 +1171,7 @@
     },
     "oh-story/module/character/v1#/$defs/ConditionEntry/properties/kind": {
       "layer": "identity",
-      "zh": "物件的類別名，決定它適用哪一份 schema。",
+      "zh": "種類固定是 condition。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
@@ -1185,7 +1185,7 @@
     },
     "oh-story/module/character/v1#/$defs/FactionRoleEntry/properties/kind": {
       "layer": "identity",
-      "zh": "物件的類別名，決定它適用哪一份 schema。",
+      "zh": "種類固定是 faction-role。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
@@ -1206,7 +1206,7 @@
     },
     "oh-story/module/character/v1#/$defs/FetishEntry/properties/kind": {
       "layer": "identity",
-      "zh": "物件的類別名，決定它適用哪一份 schema。",
+      "zh": "種類固定是 fetish。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
@@ -1227,7 +1227,7 @@
     },
     "oh-story/module/character/v1#/$defs/JobEntry/properties/kind": {
       "layer": "identity",
-      "zh": "物件的類別名，決定它適用哪一份 schema。",
+      "zh": "種類固定是 job。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
@@ -1241,7 +1241,7 @@
     },
     "oh-story/module/character/v1#/$defs/PlaceEntry/properties/kind": {
       "layer": "identity",
-      "zh": "物件的類別名，決定它適用哪一份 schema。",
+      "zh": "種類固定是 place。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
@@ -1255,7 +1255,7 @@
     },
     "oh-story/module/character/v1#/$defs/RegionEntry/properties/kind": {
       "layer": "identity",
-      "zh": "物件的類別名，決定它適用哪一份 schema。",
+      "zh": "種類固定是 region。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
@@ -1269,7 +1269,7 @@
     },
     "oh-story/module/character/v1#/$defs/SkillEntry/properties/kind": {
       "layer": "identity",
-      "zh": "物件的類別名，決定它適用哪一份 schema。",
+      "zh": "種類固定是 skill。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
@@ -1283,7 +1283,7 @@
     },
     "oh-story/module/character/v1#/$defs/StudentEntry/properties/kind": {
       "layer": "identity",
-      "zh": "物件的類別名，決定它適用哪一份 schema。",
+      "zh": "種類固定是 student。",
       "domain": "fiction",
       "persona": null,
       "realism": "identity"
@@ -5865,105 +5865,84 @@
     },
     "oh-story/module/character/v1#/$defs/AversionEntry/properties/reason": {
       "layer": "dramaturgy",
-      "zh": "理由：為什麼這樣決定、這樣標記或這樣排序。",
+      "zh": "為什麼拒絕，寫成一句可演的動機。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
     },
     "oh-story/module/character/v1#/$defs/AversionEntry/properties/severity": {
       "layer": "dramaturgy",
-      "zh": "問題的嚴重度：錯誤要修，警告可評估。",
+      "zh": "厭惡程度 1–5，只影響提示與排序。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
     },
     "oh-story/module/character/v1#/$defs/AversionEntry/properties/target_kind": {
       "layer": "dramaturgy",
-      "zh": "被指向對象的類別，例如角色、派閥或種族；與 target 物件分開。",
+      "zh": "對象是哪一類：角色、特質、技能、派閥、場景或自由概念。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
     },
     "oh-story/module/character/v1#/$defs/Character.Body/properties/build": {
       "layer": "dramaturgy",
-      "zh": "身形與體態。",
+      "zh": "身形：骨架、肩寬、胸廓、腰臀線、肌肉、姿態與比例。",
       "domain": "fiction",
       "persona": "選角統籌",
       "realism": "physical_continuity"
     },
     "oh-story/module/character/v1#/$defs/Character.Body/properties/bust_cm": {
       "layer": "dramaturgy",
-      "zh": "胸圍的公分數值，供需要量測的模板使用。",
-      "domain": "fiction",
-      "persona": "選角統籌",
-      "realism": "physical_continuity"
-    },
-    "oh-story/module/character/v1#/$defs/Character.Body/properties/bust_cup": {
-      "layer": "dramaturgy",
-      "zh": "罩杯；有效值由 scales.json 決定。",
+      "zh": "胸圍公分。",
       "domain": "fiction",
       "persona": "選角統籌",
       "realism": "physical_continuity"
     },
     "oh-story/module/character/v1#/$defs/Character.Body/properties/eyes": {
       "layer": "dramaturgy",
-      "zh": "眼睛的顏色或形狀，是視覺辨識的一部分。",
+      "zh": "眼睛：虹膜色、大小、眼型、眼皮、睫毛、眼距、傾斜與眉型。",
       "domain": "fiction",
       "persona": "選角統籌",
       "realism": "physical_continuity"
     },
     "oh-story/module/character/v1#/$defs/Character.Body/properties/face": {
       "layer": "dramaturgy",
-      "zh": "臉型與五官描述，通常與 eyes、hair 一起用。",
+      "zh": "臉部：臉型、下顎線、顴骨、鼻型、唇形、耳型與左右對稱。",
       "domain": "fiction",
       "persona": "選角統籌",
       "realism": "physical_continuity"
     },
     "oh-story/module/character/v1#/$defs/Character.Body/properties/hair": {
       "layer": "dramaturgy",
-      "zh": "髮型、髮長與髮色，是角色第一眼被認出的特徵。",
+      "zh": "頭皮毛髮：髮色、濃密、髮際與頭頂分布、修剪、長度、質地與髮型。",
       "domain": "fiction",
       "persona": "選角統籌",
       "realism": "physical_continuity"
     },
     "oh-story/module/character/v1#/$defs/Character.Body/properties/height_cm": {
       "layer": "dramaturgy",
-      "zh": "身高公分，是視覺設定裡最穩定的量測。",
+      "zh": "身高公分。",
       "domain": "fiction",
       "persona": "選角統籌",
       "realism": "physical_continuity"
     },
     "oh-story/module/character/v1#/$defs/Character.Body/properties/hip_cm": {
       "layer": "dramaturgy",
-      "zh": "臀圍的公分數值，供需要量測的模板使用。",
+      "zh": "臀圍公分。",
       "domain": "fiction",
       "persona": "選角統籌",
       "realism": "physical_continuity"
     },
     "oh-story/module/character/v1#/$defs/Character.Body/properties/marks": {
       "layer": "dramaturgy",
-      "zh": "角色身上可辨識的標記，例如傷痕、刺青、痣或飾品。",
-      "domain": "fiction",
-      "persona": "選角統籌",
-      "realism": "physical_continuity"
-    },
-    "oh-story/module/character/v1#/$defs/Character.Body/properties/skin": {
-      "layer": "dramaturgy",
-      "zh": "皮膚的顏色與質地。",
+      "zh": "可辨識的特徵，例如疤痕、痣、刺青。",
       "domain": "fiction",
       "persona": "選角統籌",
       "realism": "physical_continuity"
     },
     "oh-story/module/character/v1#/$defs/Character.Body/properties/summary": {
       "layer": "dramaturgy",
-      "zh": "短摘述，是可重讀的壓縮，不是原文。",
-      "domain": "fiction",
-      "persona": "選角統籌",
-      "realism": "physical_continuity"
-    },
-    "oh-story/module/character/v1#/$defs/Character.Body/properties/voice": {
-      "layer": "dramaturgy",
-      "zh": "聲音：語域、口頭習慣、內在與外在的差別。",
+      "zh": "一眼可讀的外觀摘要。",
       "domain": "fiction",
       "persona": "選角統籌",
       "realism": "physical_continuity"
@@ -6005,7 +5984,7 @@
     },
     "oh-story/module/character/v1#/$defs/Character.CueEntry/properties/text": {
       "layer": "dramaturgy",
-      "zh": "文字內容本身，與它的位置或標籤分開。",
+      "zh": "線索原文。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
@@ -6040,7 +6019,7 @@
     },
     "oh-story/module/character/v1#/$defs/Character.CurrentCore/properties/relationships": {
       "layer": "dramaturgy",
-      "zh": "角色之間的關係，應該只在關係圖存一次。",
+      "zh": "角色之間的關係摘要。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
@@ -6054,7 +6033,7 @@
     },
     "oh-story/module/character/v1#/$defs/Character.Delta/properties/chapter": {
       "layer": "dramaturgy",
-      "zh": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。",
+      "zh": "第幾章發生。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
@@ -6068,7 +6047,7 @@
     },
     "oh-story/module/character/v1#/$defs/Character.Delta/properties/reason": {
       "layer": "dramaturgy",
-      "zh": "理由：為什麼這樣決定、這樣標記或這樣排序。",
+      "zh": "為什麼變更，來自章節證據。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
@@ -6089,7 +6068,7 @@
     },
     "oh-story/module/character/v1#/$defs/Character.Dramaturgy/properties/role": {
       "layer": "dramaturgy",
-      "zh": "功能位：這個人在故事或系統裡是做什麼的。",
+      "zh": "角色在群像中的位置；frontmatter 的 role 是它的投影。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
@@ -6117,28 +6096,28 @@
     },
     "oh-story/module/character/v1#/$defs/Character.Garment/properties/name": {
       "layer": "dramaturgy",
-      "zh": "顯示名，是人認得的名字，不是穩定 id。",
+      "zh": "顯示名。",
       "domain": "fiction",
       "persona": "服裝設計師",
       "realism": "physical_continuity"
     },
     "oh-story/module/character/v1#/$defs/Character.HistoryEntry/properties/chapter": {
       "layer": "dramaturgy",
-      "zh": "章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。",
+      "zh": "章號。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "physical_continuity"
     },
     "oh-story/module/character/v1#/$defs/Character.HistoryEntry/properties/note": {
       "layer": "dramaturgy",
-      "zh": "補充說明，不影響結構但會影響解讀。",
+      "zh": "補充說明。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "physical_continuity"
     },
     "oh-story/module/character/v1#/$defs/Character.HoldingItem/properties/note": {
       "layer": "dramaturgy",
-      "zh": "補充說明，不影響結構但會影響解讀。",
+      "zh": "作者補充。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
@@ -6159,14 +6138,14 @@
     },
     "oh-story/module/character/v1#/$defs/Character.HoldingResource/properties/name": {
       "layer": "dramaturgy",
-      "zh": "顯示名，是人認得的名字，不是穩定 id。",
+      "zh": "顯示名。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
     },
     "oh-story/module/character/v1#/$defs/Character.HoldingResource/properties/note": {
       "layer": "dramaturgy",
-      "zh": "補充說明，不影響結構但會影響解讀。",
+      "zh": "作者補充。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
@@ -6208,21 +6187,21 @@
     },
     "oh-story/module/character/v1#/$defs/Character.Identity/properties/species": {
       "layer": "dramaturgy",
-      "zh": "種族，決定可繼承的特質與身體條件。",
+      "zh": "種族與出身，屬身分。",
       "domain": "fiction",
       "persona": "選角統籌",
       "realism": "physical_continuity"
     },
     "oh-story/module/character/v1#/$defs/Character.Init/properties/health": {
       "layer": "dramaturgy",
-      "zh": "角色的身體狀態數值，與 stress 分開記。",
+      "zh": "初始健康。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
     },
     "oh-story/module/character/v1#/$defs/Character.Init/properties/history": {
       "layer": "dramaturgy",
-      "zh": "按時間排列的過往事件，用來解釋現在的狀態而不是取代它。",
+      "zh": "開場前的歷史。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
@@ -6243,21 +6222,21 @@
     },
     "oh-story/module/character/v1#/$defs/Character.Init/properties/life_state": {
       "layer": "dramaturgy",
-      "zh": "角色的存續狀態：在場、轉學、遠行、死亡或退場。",
+      "zh": "初始存續狀態。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
     },
     "oh-story/module/character/v1#/$defs/Character.Init/properties/relationships": {
       "layer": "dramaturgy",
-      "zh": "角色之間的關係，應該只在關係圖存一次。",
+      "zh": "初始關係。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
     },
     "oh-story/module/character/v1#/$defs/Character.Init/properties/stress": {
       "layer": "dramaturgy",
-      "zh": "角色承受的壓力值，和 health 分開記。",
+      "zh": "初始壓力。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
@@ -6278,7 +6257,7 @@
     },
     "oh-story/module/character/v1#/$defs/Character.Outfit/properties/name": {
       "layer": "dramaturgy",
-      "zh": "顯示名，是人認得的名字，不是穩定 id。",
+      "zh": "顯示名。",
       "domain": "fiction",
       "persona": "服裝設計師",
       "realism": "physical_continuity"
@@ -6355,7 +6334,7 @@
     },
     "oh-story/module/character/v1#/$defs/Character.Profile/properties/sections/properties/body": {
       "layer": "dramaturgy",
-      "zh": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。",
+      "zh": "身體：外觀與成年限定的量測，是唯一的身體描述。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
@@ -6495,28 +6474,28 @@
     },
     "oh-story/module/character/v1#/$defs/Character.Psyche/properties/wishes": {
       "layer": "dramaturgy",
-      "zh": "角色渴望得到的具體特質或技能；技能渴望要有目標等級。",
+      "zh": "角色渴望得到的具體特質或技能，用來排劇情。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
     },
     "oh-story/module/character/v1#/$defs/Character.RegisterNote/properties/style": {
       "layer": "dramaturgy",
-      "zh": "文風設定：句長、標點、人稱與禁忌。",
+      "zh": "對這個對象或場合的說話方式。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
     },
     "oh-story/module/character/v1#/$defs/Character.RegisterNote/properties/target": {
       "layer": "dramaturgy",
-      "zh": "變更或檢查的對象，寫成邏輯身分而不是路徑。",
+      "zh": "說話的對象或場合。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
     },
     "oh-story/module/character/v1#/$defs/Character.Sexual/properties/cues": {
       "layer": "dramaturgy",
-      "zh": "勾起或抑制反應的線索，成對讀才有意義。",
+      "zh": "勾起或抑制慾望的線索，每項記本人是否知道，以及誰能察覺。",
       "domain": "fiction",
       "persona": "親密場景協調員",
       "realism": "embodied_consent"
@@ -6544,7 +6523,7 @@
     },
     "oh-story/module/character/v1#/$defs/Character.Species/properties/notes": {
       "layer": "dramaturgy",
-      "zh": "作者留下的備註，也是未對應內容的落腳處。",
+      "zh": "作者補充。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
@@ -6558,7 +6537,7 @@
     },
     "oh-story/module/character/v1#/$defs/Character.State/properties/body": {
       "layer": "dramaturgy",
-      "zh": "還沒有對應段落的原文，保留而不丟棄，等待下一次結構化。",
+      "zh": "目前的身體描述，與角色設定共用同一個型別。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
@@ -6600,7 +6579,7 @@
     },
     "oh-story/module/character/v1#/$defs/Character.State/properties/life_state": {
       "layer": "dramaturgy",
-      "zh": "角色的存續狀態：在場、轉學、遠行、死亡或退場。",
+      "zh": "目前的存續狀態：在場、轉學、遠行、死亡或退場。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
@@ -6656,7 +6635,7 @@
     },
     "oh-story/module/character/v1#/$defs/Character.State/properties/relations/items/properties/attitude": {
       "layer": "dramaturgy",
-      "zh": "對某人的態度：盟友、中立、對手或敵對；外層是 stance，內層不再叫 position。",
+      "zh": "一個群體對某人的長期立場，會影響它提供幫助還是製造阻礙。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
@@ -6677,35 +6656,35 @@
     },
     "oh-story/module/character/v1#/$defs/Character.State/properties/through_chapter": {
       "layer": "dramaturgy",
-      "zh": "資料截至第幾章，之後的章節不算在內。",
+      "zh": "這份 State 重播到第幾章。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
     },
     "oh-story/module/character/v1#/$defs/Character.State/properties/wishes": {
       "layer": "dramaturgy",
-      "zh": "角色渴望得到的具體特質或技能；技能渴望要有目標等級。",
+      "zh": "渴望清單：角色現在還沒有的特質或技能等級。排大綱時先看角色現在有什麼、再看他渴望什麼。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
     },
     "oh-story/module/character/v1#/$defs/Character.Voice/properties/deixis": {
       "layer": "dramaturgy",
-      "zh": "自稱與稱呼的用詞，是角色聲音最容易辨識的一層。",
+      "zh": "自稱與稱呼，是聲音最容易辨識的一層。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
     },
     "oh-story/module/character/v1#/$defs/Character.Voice/properties/deixis/properties/other": {
       "layer": "dramaturgy",
-      "zh": "角色稱呼對方的方式，例如你、您、學長。",
+      "zh": "她怎麼稱呼對方，例如你、您、學長。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
     },
     "oh-story/module/character/v1#/$defs/Character.Voice/properties/deixis/properties/self": {
       "layer": "dramaturgy",
-      "zh": "角色自稱的方式，例如我、人家、本小姐。",
+      "zh": "她怎麼自稱，例如我、人家、本小姐。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
@@ -6719,7 +6698,7 @@
     },
     "oh-story/module/character/v1#/$defs/Character.Voice/properties/register_by_target": {
       "layer": "dramaturgy",
-      "zh": "依對象或場合分開的語域投影，原文表格仍留在 register。",
+      "zh": "依對象或場合分開的語域，原文表格的結構化投影。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
@@ -6740,49 +6719,49 @@
     },
     "oh-story/module/character/v1#/$defs/Character.Wish/properties/priority": {
       "layer": "dramaturgy",
-      "zh": "優先級，決定先處理哪一項。",
+      "zh": "作者排序用的優先度，越高越先排進劇情。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
     },
     "oh-story/module/character/v1#/$defs/Character.Wish/properties/target_kind": {
       "layer": "dramaturgy",
-      "zh": "被指向對象的類別，例如角色、派閥或種族；與 target 物件分開。",
+      "zh": "渴望的對象是特質還是技能。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
     },
     "oh-story/module/character/v1#/$defs/Character.Wish/properties/why": {
       "layer": "dramaturgy",
-      "zh": "為什麼要改：理由比效果更容易被忘記。",
+      "zh": "為什麼想要，寫成一句戲劇動機。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
     },
     "oh-story/module/character/v1#/$defs/ClaimEntry/properties/basis": {
       "layer": "dramaturgy",
-      "zh": "某個主張、判斷或分數所依據的理由。",
+      "zh": "主張的依據：血統、功績、承諾或武力。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
     },
     "oh-story/module/character/v1#/$defs/ClaimEntry/properties/strength": {
       "layer": "dramaturgy",
-      "zh": "強度或力量值，語意由所在段落決定，例如主張強度或身體素質。",
+      "zh": "主張的強度，只影響排序與提示。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
     },
     "oh-story/module/character/v1#/$defs/ConditionEntry/properties/severity": {
       "layer": "dramaturgy",
-      "zh": "問題的嚴重度：錯誤要修，警告可評估。",
+      "zh": "嚴重度 1–5，只影響提示與排序。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
     },
     "oh-story/module/character/v1#/$defs/FactionRoleEntry/properties/role": {
       "layer": "dramaturgy",
-      "zh": "功能位：這個人在故事或系統裡是做什麼的。",
+      "zh": "派閥內的角色。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
@@ -6796,14 +6775,14 @@
     },
     "oh-story/module/character/v1#/$defs/StudentEntry/properties/stage": {
       "layer": "dramaturgy",
-      "zh": "階段或位置，例如開篇、發展、高潮與收束。",
+      "zh": "學校階段。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
     },
     "oh-story/module/character/v1#/$defs/StudentEntry/properties/year": {
       "layer": "dramaturgy",
-      "zh": "年份，與 month、day 一起定位時間。",
+      "zh": "年級；高中只到 3，大學到 4，由驗證器檢查。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "dramatic_causality"
@@ -12143,6 +12122,608 @@
       "persona": "監製",
       "realism": "social_power"
     },
+    "oh-story/module/character/v1#/$defs/Character.Body/properties/skin_tone": {
+      "layer": "dramaturgy",
+      "zh": "膚色深淺；只寫靜態底色，不把曬紅或情緒泛紅寫進來。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Body/properties/skin_texture": {
+      "layer": "dramaturgy",
+      "zh": "皮膚質地與表面狀態；例如平滑、細緻、毛孔可見、粗糙、乾、油、脫屑、日曬斑或疤痕。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Body/properties/facial_hair": {
+      "layer": "dramaturgy",
+      "zh": "臉部毛髮：鬍鬚、髭、鬢角的有無、顏色、濃密、分布與修剪；只寫常態。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Body/properties/body_hair": {
+      "layer": "dramaturgy",
+      "zh": "身體毛髮：腋下、胸腹、背、四肢的顏色、濃密、分布與修剪；不含頭皮毛髮、臉部與恥毛。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Body/properties/breasts": {
+      "layer": "dramaturgy",
+      "zh": "乳房：整體日本罩杯與左右側恆定形貌；breasts.left 與 breasts.right 各自成物件。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Body/properties/pelvic_region": {
+      "layer": "dramaturgy",
+      "zh": "遮蔽區域：恥毛、大陰唇、小陰唇、陰蒂、會陰與肛門；不拆左右。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.BreastDetail/properties/volume": {
+      "layer": "dramaturgy",
+      "zh": "單側乳房體積與發育程度；與 japan_cup 是不同量測軸。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.BreastDetail/properties/projection": {
+      "layer": "dramaturgy",
+      "zh": "單側乳房的前突度與挺度基線。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.BreastDetail/properties/ptosis": {
+      "layer": "dramaturgy",
+      "zh": "單側乳房下垂程度；依乳頭相對下緣位置描述。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Hair/properties/color": {
+      "layer": "dramaturgy",
+      "zh": "毛髮顏色；可寫自然色、染色或混合色。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Hair/properties/density": {
+      "layer": "dramaturgy",
+      "zh": "毛髮密度；從極稀疏到極濃密。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Hair/properties/distribution": {
+      "layer": "dramaturgy",
+      "zh": "毛髮分布形態；頭皮讀髮際與頭頂，體毛讀區域，恥毛讀外形。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Hair/properties/trim": {
+      "layer": "dramaturgy",
+      "zh": "修剪、剃除或脫毛狀態。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Hair/properties/length": {
+      "layer": "dramaturgy",
+      "zh": "毛髮長度。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Hair/properties/texture": {
+      "layer": "dramaturgy",
+      "zh": "毛髮質地與觸感。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Hair/properties/style": {
+      "layer": "dramaturgy",
+      "zh": "依部位使用：頭皮髮型、臉部鬍型或局部造型。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Eyes/properties/iris_color": {
+      "layer": "dramaturgy",
+      "zh": "虹膜顏色；可包含異色瞳。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Eyes/properties/size": {
+      "layer": "dramaturgy",
+      "zh": "眼睛相對大小。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Eyes/properties/shape": {
+      "layer": "dramaturgy",
+      "zh": "眼型與位置輪廓。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Eyes/properties/eyelid": {
+      "layer": "dramaturgy",
+      "zh": "眼皮形態。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Eyes/properties/lashes": {
+      "layer": "dramaturgy",
+      "zh": "睫毛的濃密、長度與卷翹。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Eyes/properties/spacing": {
+      "layer": "dramaturgy",
+      "zh": "兩眼間距。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Eyes/properties/tilt": {
+      "layer": "dramaturgy",
+      "zh": "眼尾傾斜方向。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Eyes/properties/brow_shape": {
+      "layer": "dramaturgy",
+      "zh": "眉型。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Face/properties/shape": {
+      "layer": "dramaturgy",
+      "zh": "臉型輪廓。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Face/properties/jawline": {
+      "layer": "dramaturgy",
+      "zh": "下顎線形態。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Face/properties/cheekbones": {
+      "layer": "dramaturgy",
+      "zh": "顴骨的明顯程度與寬度。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Face/properties/nose_shape": {
+      "layer": "dramaturgy",
+      "zh": "鼻樑與鼻尖的總體形狀。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Face/properties/lips": {
+      "layer": "dramaturgy",
+      "zh": "唇形與厚薄。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Face/properties/ears": {
+      "layer": "dramaturgy",
+      "zh": "耳型與位置。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Face/properties/symmetry": {
+      "layer": "dramaturgy",
+      "zh": "臉部左右對稱程度。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Build/properties/frame": {
+      "layer": "dramaturgy",
+      "zh": "骨架與整體身形。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Build/properties/shoulders": {
+      "layer": "dramaturgy",
+      "zh": "肩線與肩寬。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Build/properties/chest": {
+      "layer": "dramaturgy",
+      "zh": "胸廓外觀。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Build/properties/waist_hip_shape": {
+      "layer": "dramaturgy",
+      "zh": "腰臀比例的外觀分類。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Build/properties/muscle": {
+      "layer": "dramaturgy",
+      "zh": "肌肉量與線條。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Build/properties/posture": {
+      "layer": "dramaturgy",
+      "zh": "靜態姿態。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Build/properties/proportion": {
+      "layer": "dramaturgy",
+      "zh": "上下身與軀幹比例。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Breasts/properties/japan_cup": {
+      "layer": "dramaturgy",
+      "zh": "整體日本罩杯尺寸；值域 AA 到 J；不推導左右體積，也不混用西式罩杯。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Breasts/properties/left": {
+      "layer": "dramaturgy",
+      "zh": "左側乳房恆定形貌。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Breasts/properties/right": {
+      "layer": "dramaturgy",
+      "zh": "右側乳房恆定形貌。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.NippleDetail/properties/length": {
+      "layer": "dramaturgy",
+      "zh": "乳頭長度與突出度。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.NippleDetail/properties/diameter": {
+      "layer": "dramaturgy",
+      "zh": "乳頭直徑。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.NippleDetail/properties/projection": {
+      "layer": "dramaturgy",
+      "zh": "乳頭前突程度或內縮方向。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.NippleDetail/properties/shape": {
+      "layer": "dramaturgy",
+      "zh": "乳頭形狀。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.NippleDetail/properties/color": {
+      "layer": "dramaturgy",
+      "zh": "乳頭顏色與色素沉著。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.NippleDetail/properties/surface": {
+      "layer": "dramaturgy",
+      "zh": "乳頭表面紋理。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.NippleDetail/properties/direction": {
+      "layer": "dramaturgy",
+      "zh": "乳頭常態方向。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.AreolaDetail/properties/diameter": {
+      "layer": "dramaturgy",
+      "zh": "乳暈相對直徑與擴散範圍。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.AreolaDetail/properties/color": {
+      "layer": "dramaturgy",
+      "zh": "乳暈顏色與邊界色素。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.AreolaDetail/properties/edge": {
+      "layer": "dramaturgy",
+      "zh": "乳暈邊界清晰度。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.AreolaDetail/properties/surface": {
+      "layer": "dramaturgy",
+      "zh": "乳暈表面紋理。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.AreolaDetail/properties/hair": {
+      "layer": "dramaturgy",
+      "zh": "乳暈周圍毛髮的密度。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.PelvicRegion/properties/pubic_hair": {
+      "layer": "dramaturgy",
+      "zh": "恥毛：顏色、濃密、分布與修剪；不拆左右。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.PelvicRegion/properties/labia_majora": {
+      "layer": "dramaturgy",
+      "zh": "大陰唇；單一描述，不拆左右。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.PelvicRegion/properties/labia_minora": {
+      "layer": "dramaturgy",
+      "zh": "小陰唇；單一描述，不拆左右。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.PelvicRegion/properties/clitoris": {
+      "layer": "dramaturgy",
+      "zh": "陰蒂；單一物件。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.PelvicRegion/properties/perineum": {
+      "layer": "dramaturgy",
+      "zh": "會陰的長短、膚色、紋理與疤痕；單一自由文字。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.PelvicRegion/properties/anus": {
+      "layer": "dramaturgy",
+      "zh": "肛門恆定形貌。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.LabiaMajora/properties/thickness": {
+      "layer": "dramaturgy",
+      "zh": "大陰唇厚度。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.LabiaMajora/properties/shape": {
+      "layer": "dramaturgy",
+      "zh": "大陰唇形狀與外觀。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.LabiaMajora/properties/color": {
+      "layer": "dramaturgy",
+      "zh": "大陰唇顏色與色素沉著。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.LabiaMajora/properties/closure": {
+      "layer": "dramaturgy",
+      "zh": "常態開合程度。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.LabiaMajora/properties/texture": {
+      "layer": "dramaturgy",
+      "zh": "大陰唇表面紋理。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.LabiaMajora/properties/symmetry": {
+      "layer": "dramaturgy",
+      "zh": "大陰唇左右對稱程度（文字描述，不拆鍵）。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.LabiaMinora/properties/thickness": {
+      "layer": "dramaturgy",
+      "zh": "小陰唇厚度。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.LabiaMinora/properties/shape": {
+      "layer": "dramaturgy",
+      "zh": "小陰唇形狀。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.LabiaMinora/properties/color": {
+      "layer": "dramaturgy",
+      "zh": "小陰唇顏色與色素沉著。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.LabiaMinora/properties/protrusion": {
+      "layer": "dramaturgy",
+      "zh": "小陰唇相對大陰唇的外露程度。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.LabiaMinora/properties/edge": {
+      "layer": "dramaturgy",
+      "zh": "小陰唇邊緣形狀。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.LabiaMinora/properties/texture": {
+      "layer": "dramaturgy",
+      "zh": "小陰唇表面紋理。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.LabiaMinora/properties/symmetry": {
+      "layer": "dramaturgy",
+      "zh": "小陰唇左右對稱程度（文字描述，不拆鍵）。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.ClitorisDetail/properties/glans_size": {
+      "layer": "dramaturgy",
+      "zh": "陰蒂頭大小與突出度。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.ClitorisDetail/properties/glans_shape": {
+      "layer": "dramaturgy",
+      "zh": "陰蒂頭形狀。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.ClitorisDetail/properties/color": {
+      "layer": "dramaturgy",
+      "zh": "陰蒂頭顏色。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.ClitorisDetail/properties/hood_length": {
+      "layer": "dramaturgy",
+      "zh": "陰蒂包皮長度。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.ClitorisDetail/properties/hood_coverage": {
+      "layer": "dramaturgy",
+      "zh": "陰蒂包皮覆蓋程度。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.ClitorisDetail/properties/exposure": {
+      "layer": "dramaturgy",
+      "zh": "陰蒂頭常態外露程度。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.ClitorisDetail/properties/texture": {
+      "layer": "dramaturgy",
+      "zh": "陰蒂表面紋理。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.AnusDetail/properties/size": {
+      "layer": "dramaturgy",
+      "zh": "肛門相對大小。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.AnusDetail/properties/resting_state": {
+      "layer": "dramaturgy",
+      "zh": "肛門靜止狀態。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.AnusDetail/properties/color": {
+      "layer": "dramaturgy",
+      "zh": "肛門顏色與色素沉著。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.AnusDetail/properties/folds": {
+      "layer": "dramaturgy",
+      "zh": "肛門皺褶形態。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.AnusDetail/properties/hair": {
+      "layer": "dramaturgy",
+      "zh": "肛門周圍毛髮密度。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.AnusDetail/properties/texture": {
+      "layer": "dramaturgy",
+      "zh": "肛門表面紋理。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
+    "oh-story/module/character/v1#/$defs/Character.AnusDetail/properties/symmetry": {
+      "layer": "dramaturgy",
+      "zh": "肛門左右對稱程度。",
+      "domain": "fiction",
+      "persona": "選角統籌",
+      "realism": "physical_continuity"
+    },
     "oh-story/knowledge/v1#/$defs/Knowledge.Fact/properties/intimacy": {
       "layer": "r18",
       "zh": "親密程度與其分層，不是單一分數。",
@@ -12150,44 +12731,23 @@
       "persona": "劇情統籌",
       "realism": "asymmetric_information"
     },
-    "oh-story/module/character/v1#/$defs/Character.Body/properties/breast_detail": {
-      "layer": "r18",
-      "zh": "乳房的恆定形貌：大小、形狀、乳頭與乳暈。只寫常態，不隨時間、衣物、姿勢或興奮改變。",
-      "domain": "fiction",
-      "persona": "選角統籌",
-      "realism": "physical_continuity"
-    },
-    "oh-story/module/character/v1#/$defs/Character.Body/properties/vulva_detail": {
-      "layer": "r18",
-      "zh": "外陰部（連會陰與肛門）的恆定形貌：輪廓、恥毛、陰唇、陰蒂、會陰與肛門。只寫常態。",
-      "domain": "fiction",
-      "persona": "選角統籌",
-      "realism": "physical_continuity"
-    },
     "oh-story/module/character/v1#/$defs/Character.BreastDetail/properties/areola": {
       "layer": "r18",
-      "zh": "乳暈的常態外觀：寬度、顏色、邊緣形狀與表面顆粒。",
+      "zh": "乳暈恆定形貌。",
       "domain": "fiction",
       "persona": "選角統籌",
       "realism": "physical_continuity"
     },
     "oh-story/module/character/v1#/$defs/Character.BreastDetail/properties/nipple": {
       "layer": "r18",
-      "zh": "乳頭的常態外觀：顏色、粗細、長短、軟硬與表面。",
+      "zh": "乳頭恆定形貌。",
       "domain": "fiction",
       "persona": "選角統籌",
       "realism": "physical_continuity"
     },
     "oh-story/module/character/v1#/$defs/Character.BreastDetail/properties/shape": {
       "layer": "r18",
-      "zh": "乳房的形狀與基底：輪廓、基底寬窄與坡度。",
-      "domain": "fiction",
-      "persona": "選角統籌",
-      "realism": "physical_continuity"
-    },
-    "oh-story/module/character/v1#/$defs/Character.BreastDetail/properties/size": {
-      "layer": "r18",
-      "zh": "乳房的大小與豐滿度；罩杯字母以 bust_cup 為準。",
+      "zh": "單側乳房輪廓、基底寬窄與上下極飽滿度。",
       "domain": "fiction",
       "persona": "選角統籌",
       "realism": "physical_continuity"
@@ -12201,14 +12761,14 @@
     },
     "oh-story/module/character/v1#/$defs/Character.Sexual/properties/sensitivity": {
       "layer": "r18",
-      "zh": "身體或心理對刺激的敏感度，0 到 100。",
+      "zh": "身體或心理對刺激的敏感度，每項記值、本人是否知道，以及誰能察覺。",
       "domain": "fiction",
       "persona": "親密場景協調員",
       "realism": "embodied_consent"
     },
     "oh-story/module/character/v1#/$defs/Character.State/properties/relations/items/properties/intimacy": {
       "layer": "r18",
-      "zh": "親密程度與其分層，不是單一分數。",
+      "zh": "這段關係裡的親密程度；成年人限定。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
@@ -12227,58 +12787,9 @@
       "persona": "角色設計師",
       "realism": "embodied_consent"
     },
-    "oh-story/module/character/v1#/$defs/Character.VulvaDetail/properties/anus": {
-      "layer": "r18",
-      "zh": "肛門口的常態大小、顏色與周圍毛髮。",
-      "domain": "fiction",
-      "persona": "選角統籌",
-      "realism": "physical_continuity"
-    },
-    "oh-story/module/character/v1#/$defs/Character.VulvaDetail/properties/clitoris": {
-      "layer": "r18",
-      "zh": "陰蒂頭的常態大小、顏色與包皮覆蓋程度。",
-      "domain": "fiction",
-      "persona": "選角統籌",
-      "realism": "physical_continuity"
-    },
-    "oh-story/module/character/v1#/$defs/Character.VulvaDetail/properties/contour": {
-      "layer": "r18",
-      "zh": "外陰整體的輪廓：對稱、對合程度與縫線走向。",
-      "domain": "fiction",
-      "persona": "選角統籌",
-      "realism": "physical_continuity"
-    },
-    "oh-story/module/character/v1#/$defs/Character.VulvaDetail/properties/labia_majora": {
-      "layer": "r18",
-      "zh": "大陰唇的厚度、顏色、形狀與常態開合。",
-      "domain": "fiction",
-      "persona": "選角統籌",
-      "realism": "physical_continuity"
-    },
-    "oh-story/module/character/v1#/$defs/Character.VulvaDetail/properties/labia_minora": {
-      "layer": "r18",
-      "zh": "小陰唇的厚度、形狀、顏色與是否外露。",
-      "domain": "fiction",
-      "persona": "選角統籌",
-      "realism": "physical_continuity"
-    },
-    "oh-story/module/character/v1#/$defs/Character.VulvaDetail/properties/perineum": {
-      "layer": "r18",
-      "zh": "會陰的長短與膚色。",
-      "domain": "fiction",
-      "persona": "選角統籌",
-      "realism": "physical_continuity"
-    },
-    "oh-story/module/character/v1#/$defs/Character.VulvaDetail/properties/pubic_hair": {
-      "layer": "r18",
-      "zh": "恥毛的顏色、濃密與分布。",
-      "domain": "fiction",
-      "persona": "選角統籌",
-      "realism": "physical_continuity"
-    },
     "oh-story/module/character/v1#/$defs/FetishEntry/properties/intensity": {
       "layer": "r18",
-      "zh": "強度，可能是情緒、光線、癖好或刺激，語意由所在段落決定。",
+      "zh": "性癖強度，0 到 100，只影響提示與排序。",
       "domain": "fiction",
       "persona": "親密場景協調員",
       "realism": "embodied_consent"
@@ -12572,21 +13083,21 @@
     },
     "oh-story/module/character/v1#/$defs/Character.Init/properties/abilities": {
       "layer": "ck3_shape",
-      "zh": "角色目前能做的事與會的技藝，是他在衝突中可動用的籌碼，不是願望清單。",
+      "zh": "初始屬性分數。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
     },
     "oh-story/module/character/v1#/$defs/Character.Init/properties/dynamic_traits": {
       "layer": "ck3_shape",
-      "zh": "會獲得、升級或失去的角色修飾，例如技能、狀態、工作、派閥身分、學生身分與所在地。",
+      "zh": "初始的動態修飾。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
     },
     "oh-story/module/character/v1#/$defs/Character.Outfit/properties/condition": {
       "layer": "ck3_shape",
-      "zh": "物件或場景的完好程度：完好、受損或已毀。",
+      "zh": "目前狀態：穿著、收著或損壞。",
       "domain": "fiction",
       "persona": "服裝設計師",
       "realism": "physical_continuity"
@@ -12600,28 +13111,28 @@
     },
     "oh-story/module/character/v1#/$defs/Character.Psyche/properties/dynamic_traits": {
       "layer": "ck3_shape",
-      "zh": "會獲得、升級或失去的角色修飾，例如技能、狀態、工作、派閥身分、學生身分與所在地。",
+      "zh": "角色目前具有、會變動的東西（技能、狀態、工作、派閥身分、學生身分、所在地）；與 static_traits 分開。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
     },
     "oh-story/module/character/v1#/$defs/Character.Psyche/properties/static_traits": {
       "layer": "ck3_shape",
-      "zh": "不太會變的人格特質清單；每項可標自己與別人的知情程度。",
+      "zh": "固定特質清單，可標自己與別人的知情程度；與 dynamic_traits 分開。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
     },
     "oh-story/module/character/v1#/$defs/Character.SenseEntry/properties/level": {
       "layer": "ck3_shape",
-      "zh": "層級或等級，語意由所在 schema 決定。",
+      "zh": "敏感度，0 到 100。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
     },
     "oh-story/module/character/v1#/$defs/Character.State/properties/abilities": {
       "layer": "ck3_shape",
-      "zh": "角色目前能做的事與會的技藝，是他在衝突中可動用的籌碼，不是願望清單。",
+      "zh": "六項預設屬性加上任意具名屬性；只作提示與排序，不做勝負判定。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
@@ -12635,7 +13146,7 @@
     },
     "oh-story/module/character/v1#/$defs/Character.State/properties/dynamic_traits": {
       "layer": "ck3_shape",
-      "zh": "會獲得、升級或失去的角色修飾，例如技能、狀態、工作、派閥身分、學生身分與所在地。",
+      "zh": "會獲得、升級或失去的角色修飾；每筆由 kind 決定。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
@@ -12649,21 +13160,21 @@
     },
     "oh-story/module/character/v1#/$defs/Character.State/properties/static_traits": {
       "layer": "ck3_shape",
-      "zh": "不太會變的人格特質清單；每項可標自己與別人的知情程度。",
+      "zh": "不太會變的人格特質；與 dynamic_traits 分開。每筆可標自己與別人的知情程度。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
     },
     "oh-story/module/character/v1#/$defs/Character.Wish/properties/level": {
       "layer": "ck3_shape",
-      "zh": "層級或等級，語意由所在 schema 決定。",
+      "zh": "技能渴望的目標等級；特質渴望不得有這個欄位。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"
     },
     "oh-story/module/character/v1#/$defs/SkillEntry/properties/level": {
       "layer": "ck3_shape",
-      "zh": "層級或等級，語意由所在 schema 決定。",
+      "zh": "目前等級，必須存在於該技能的 levels。",
       "domain": "fiction",
       "persona": "角色設計師",
       "realism": "simulated_disposition"

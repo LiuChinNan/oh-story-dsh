@@ -12,9 +12,27 @@
       "summary": "身高一八〇、普通長相、細框眼鏡。",
       "height_cm": 180,
       "weight_kg": 63,
-      "hair": "黑色短髮，後頸的線很整齊",
-      "eyes": "細框眼鏡後的單眼",
-      "skin": "偏白，曬後只紅不黑"
+      "skin_tone": "fair",
+      "skin_texture": "matte",
+      "hair": {
+        "color": "black",
+        "density": "moderate",
+        "distribution": "uniform",
+        "trim": "trimmed",
+        "length": "short",
+        "texture": "fine",
+        "style": "bob"
+      },
+      "eyes": {
+        "iris_color": "dark_brown",
+        "size": "medium",
+        "shape": "monolid",
+        "eyelid": "single",
+        "lashes": "sparse",
+        "spacing": "average",
+        "tilt": "neutral",
+        "brow_shape": "straight"
+      }
     },
     "sexual": {
       "sensitivity": [
