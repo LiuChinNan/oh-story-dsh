@@ -69,6 +69,19 @@ Profile 是容器，不是改名工具：把欄位搬進 profile 時，欄位名
 
 參考：`.agents/notes/implemented/architecture/2026-12-22-domain-profile-ownership.md`、`docs/reference/schema-name-collisions.md`。
 
+## Schema 的消費者是 AI writer（guide word 紀律）
+
+沒有人會指定 json key 來讀：整包 json 的 key: value 直接丟給 AI writer（小說／編劇／AV 場景寫作），不會有程式按欄位名取值後再組 prompt。因此：
+
+- key 是 guide word：模型看到 key 就要知道該寫什麼。命名照「命名的四層決策程序」與 Profile 命名規則；戲劇詞（`want`、`turn`、`tell`）、R-18 詞（`aftercare`、`sensitivity`）優先於工程詞。
+- value 是能直接貼進場景指導的散文指令；實例台詞（`sample_line`）這種 few-shot 錨點優先於抽象規則，規則散文只是輔助。
+- slug 與 catalog 不能直接丟給 writer：dump 組裝時要編譯成散文投影（slug 是人類撰稿與驗證的中介，不是模型的輸入）。
+- 衝突判準的半徑是同一個 context window：整包 dump 內，同名 key 不同義就會誤導模型；schema 的同名檢查按此擴大半徑。
+- 派生量測（如 `speech_gap`）只以命名分級與敘述投影供應給 writer，不給原始數字。
+- 驗證器驗的是人與工具；writer 收到的永遠是編譯後的 dump，兩個消費者分開供應。
+
+參考：`docs/DATA-CONTRACT.md`（消費模型與 dump 組裝）、`field-glossary.json` 與 `schema-guide-rules.mjs`（guide word 的單一來源與軟化規則）、`.agents/notes/implemented/architecture/2026-12-25-culture-diction-speech.md`。
+
 ## 共用紀律
 
 - 語言：一律台灣繁體中文，台灣用語與繁體字，不用簡體。

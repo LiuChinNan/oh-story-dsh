@@ -138,6 +138,13 @@
         }
       }
     },
+    "invariant.speech_gate_requires_voice_or_exempt": {
+      "verifier_files": {
+        "scripts/tests/book-lint-speech-gate.test.mjs": {
+          "content_hash": "08aaa516c94be2aab9154de30762fcf57731fc736887c6006d7337e252889fc4"
+        }
+      }
+    },
     "invariant.tracking_state_valid_before_prose": {
       "verifier_files": {
         "packages/dsh-plugin/tests/native-hooks.test.ts": {

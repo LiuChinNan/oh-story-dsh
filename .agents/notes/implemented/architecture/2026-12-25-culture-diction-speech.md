@@ -29,6 +29,7 @@ Status: implemented
 - L009 強制五處讓步（guide 路徑軟化）：`Relation.Speech`／`Speech.Voice`／`Speech.Turn`／`Diction.Parameters`／`Character.Pragmatics` 用 `additionalProperties: true`、不宣告 required／minLength／minimum 範圍（`intimacy_relief_at` 的 0–100 寫在 description）。代價是 schema 不擋未知 guide 鍵，形狀紀律靠 code review 與 glossary。
 - 製作人裁定（2026-12-25，選項三）：L009 引擎加「文件封套容器豁免」——在宣告 `kind` 與 `schema_version` 的封套物件內，被 required 的物件容器（如 `sections`）視為協議接線而非創作 guide，L009 不報；其內容鍵仍受 guide 規則管。`Character.Profile.required` 的 `sections` 已依此恢復，與兄弟文件（`Relation.Document` 等）慣例一致，張力根治。
 - 未完成（下一階段）：每章快照的 `speech_gap` 命名分級 build（照 cultural acceptance 公式：base＝Title.level 差 × 0.5 同 diction 乘數＋attitude／intimacy 調整項→門檻翻轉）、`group_talk`（rank_order／mixed_register／bloc_address）生成、writer dump 分層組裝、demo minibook fixture。止損線：若調整項推不動，退回 diction 單一依據＋手寫格差敘述。
+- AEL 規格同步（2026-12-25）：`.ael/system.k` 新增 `Decision("culture_diction_from_ck3")`（CK3 culture／diction 形狀、keigo_society 為日本文化參考 diction、speech_gap 命名分級量測模型、四個否決項）與 `Invariant("speech_gate_requires_voice_or_exempt")`（X007 語體 gate，scope shared_craft_scripts＋story_skills，兩個 component 的 preserves 已宣告），verifier 綁 `scripts/tests/book-lint-speech-gate.test.mjs` 並入 `ael.lock`（delta 僅此一條）。red-green 新鮮證據：同時變異 shared 源頭與 skill 副本的 `checkSpeechGate` → 12 fail（0 pass）；恢復 → 12 pass。
 - `scripts/joern-key-evidence.mjs` 在本機不可用（`spawnSync joern EACCES`，LIT dump 缺 `--literals` 來源），`joern-key-evidence.json`／`md-key-aliases.json` 本輪未更新。
 
 ## Verification

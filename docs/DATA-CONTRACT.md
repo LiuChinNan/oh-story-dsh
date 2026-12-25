@@ -47,6 +47,17 @@
 
 Envelope 例外：`tracking-checkpoint`（`tracking/_tracking-state.json`，schema 檔名是 `tracking-state.schema.json`）是外部主帳契約，root 只有 `schema_version` 與既定鍵，沒有 `kind`；讀寫以 `tracking_commit.js` 的驗證為準。
 
+## 三之一、消費模型：整包 dump 供應 AI writer
+
+沒有人會指定 json key 來讀：整包 json 的 key: value 直接丟給 AI writer（小說／編劇／AV 場景寫作），不會有程式按欄位名取值後再組 prompt。schema 的兩個消費者因此分開供應：
+
+- key 是 guide word：模型看到 key 就要知道該寫什麼；value 是能直接貼進場景指導的散文指令，實例台詞（`sample_line`）優先於抽象規則。`field-glossary.json` 是 guide word 的單一來源。
+- slug 與 catalog 是人類撰稿與驗證的中介，不是模型的輸入：dump 組裝時把 slug／派生量測（如 `speech_gap`）編譯成命名分級與敘述投影，writer 永遠收散文，不收原始數值或 id。
+- 衝突判準半徑是同一個 context window：整包 dump 內同名 key 不同義就會誤導模型；命名檢查按此半徑設計。
+- validator 驗人與工具；dump 供應 writer。兩者讀同一份 schema，不雙寫。
+
+範例：章快照的語體供應＝`speech_norms`／diction parameters（書級規範）→ 在場角色 `pragmatics`（個人嗓音）→ 該章 edges 的 `Relation.Speech`（配對差異）→ 多人場的 `group_talk`；不在場的關係不進 context。
+
 ## 四、Core 與 module 的分工
 
 不分域的共用定義在 `oh-story/core/v1`（來源 `shared/references/data/core.schema.json`）。下面按用途列出常見的 `$defs`，完整清單以該檔為準：

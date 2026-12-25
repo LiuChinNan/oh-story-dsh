@@ -76,7 +76,7 @@ ael.Component("story_skills") {
     title = "Oh Story Skills"
     statement = "The novel-craft skills themselves: SKILL.md and references plus the standalone Node/Python scripts each skill runs, one directory per skill."
     rationale = "AGENTS.md keeps this set first-party with no upstream sync; the bundle ships skills as directories a new skill can join, so the broad glob belongs here."
-    preserves = [ref.invariant("tracking_views_script_owned"), ref.invariant("adult_characters_only"), ref.invariant("shared_script_copies_match_manifest")]
+    preserves = [ref.invariant("tracking_views_script_owned"), ref.invariant("adult_characters_only"), ref.invariant("speech_gate_requires_voice_or_exempt"), ref.invariant("shared_script_copies_match_manifest"), ref.invariant("book_artifacts_validate_or_fail"), ref.invariant("state_is_a_rebuildable_projection"), ref.invariant("entity_ids_are_x_tags")]
 }
 
 ael.Component("shared_craft_scripts") {
@@ -86,7 +86,7 @@ ael.Component("shared_craft_scripts") {
     statement = "The single source of craft scripts copied into skills, with shared/manifest.json recording which skills may hold a copy."
     rationale = "AGENTS.md '共用紀律' and CONTRIBUTING.md: shared scripts have exactly one source, consumers are declared in the manifest, assets:check:shared compares copies and assets:sync:shared applies them."
     implements = [ref.interface("book_artifact_json")]
-    preserves = [ref.invariant("tracking_views_script_owned"), ref.invariant("adult_characters_only"), ref.invariant("shared_script_copies_match_manifest"), ref.invariant("book_artifacts_validate_or_fail"), ref.invariant("state_is_a_rebuildable_projection"), ref.invariant("entity_ids_are_x_tags")]
+    preserves = [ref.invariant("tracking_views_script_owned"), ref.invariant("adult_characters_only"), ref.invariant("speech_gate_requires_voice_or_exempt"), ref.invariant("shared_script_copies_match_manifest"), ref.invariant("book_artifacts_validate_or_fail"), ref.invariant("state_is_a_rebuildable_projection"), ref.invariant("entity_ids_are_x_tags")]
 }
 
 # ---------------------------------------------------------------------------
@@ -408,6 +408,14 @@ ael.Invariant("adult_characters_only") {
     statement = "An R-18 book declares its adults-only boundary once at the book level (premise.adult_profile.adult_only); no character-level or scene-level gate re-validates it."
 }
 
+ael.Invariant("speech_gate_requires_voice_or_exempt") {
+    category = "consistency"
+    scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
+    title = "Diction cultures require a speech profile"
+    statement = "A relation edge whose endpoints resolve to a culture carrying at least one diction must declare a non-empty speech profile (from_voice or to_voice, at least one side) or a non-empty speech_exempt reason; the two are mutually exclusive; a speech turn needs at_chapter as an integer >= 1 and a non-empty how. The gate is book-lint rule X007 in shared/scripts/book-lint-rules-x.js; it resolves documents directly (root-level or sections-level dictions, bare or culture-prefixed ids, endpoints matched by id, slug, name or filename)."
+    description = "Verified by scripts/tests/book-lint-speech-gate.test.mjs with red-green evidence: 12 cases all failing before the rule existed (checkSpeechGate undefined) and all passing after; a real fixture run with --rules X007 reports zero findings when no culture directory exists."
+}
+
 ael.Invariant("shared_script_copies_match_manifest") {
     category = "consistency"
     scope = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
@@ -522,6 +530,19 @@ ael.Decision("json_is_a_hint_hard_and_soft_layers") {
     }
     title = "JSON is a hint for writers, a contract for tools"
     statement = "Only entries in full-key-path field-glossary.json are reviewed guide words, classified in precedence order identity, dramaturgy, R-18 and CK3 shape; required is a writing agenda, enum and examples are illustrative vocabulary, and schema annotations carry no guide marker. L009 enforces on changed full paths that soft-layer words stay optional, with open vocabulary and additionalProperties:true on pure guide objects, while the lexical layer report stays report-only. The hard layer (x-tag, Ref and Slug identities, kind and schema_version envelope, cross-file references, digests, tracking state, book-level adult_only gate) keeps required, closed enums, patterns and additionalProperties:false regardless of writer compliance. A broken shape and a drifting story are different errors and validators must report them separately."
+}
+
+ael.Decision("culture_diction_from_ck3") {
+    rationale = "CK3's own data files show how a culture carries speech norms: common/culture/cultures/00_japonic.txt defines a culture as a catalog-pointer container with convention slots (name_order_convention, ethos, heritage, language, martial_custom, head_determination, name_list), common/culture/pillars/*.txt define norms as typed entities carrying parameters consumed elsewhere via has_cultural_parameter, common/script_values/00_culture_values.txt plus defines measure cross-entity distance in named acceptance tiers (miniscule 1, minor 2.5, medium 5, major 10, massive 15) with multipliers (CULTURE_ACCEPTANCE_MULT_KNOWS_LANGUAGE = 0.5) and threshold-gated effects, and common/landed_titles/01_japan.txt selects per-relation guide text from scoped triggers over title tiers. The whole JSON bundle is handed to the AI writer as guide words (decision json_is_a_hint_hard_and_soft_layers), so norms are prose parameters, not booleans."
+    governs = [ref.component("shared_craft_scripts"), ref.component("story_skills")]
+    rejected_alternatives = {
+        boolean_keigo_flag = "A keigo_society boolean cannot carry the norm's parameters, cannot vary per culture, and cannot measure N-to-M gaps; it was replaced by culture documents plus diction entities with parameters.",
+        book_level_speech_norms_section = "Putting world_rule/rank_gap_rule/when_breaks in every book duplicates one culture's rules per book; mechanical norms belong to shared diction entities and the dramatic face of a norm stays a world Norm.",
+        character_audience_index_voices = "Per-character audience-keyed voices cannot cross-check pair consistency and leave register drift unbounded in long books; it survives only as a migration staging format folded into Relation.Speech.",
+        stored_rank_gap = "Storing a rank_tier or gap number would violate derived-values-are-not-stored; the gap is projected per chapter from title levels, shared diction and attitude/intimacy."
+    }
+    title = "Culture and diction shape borrowed from CK3"
+    statement = "Speech norms live in a culture document (settings/cultures: id, name, language, dictions) whose diction entries (settings/dictions: typed entities with guide-word parameters address_default, title_gap_keigo, group_bend, group_rule, when_breaks, world_rule, sample_line, intimacy_relief_at, nudity_no_exemption) are the mechanical layer; the dramatic face of the same norm stays a world Norm. The reference setup is a Japanese culture whose dictions include keigo_society (display name only; ids stay English). A book turns the speech gate on by giving its characters that culture; Relation.Speech stores only the delta from the personal pragmatics voice. Speech register between actors is derived, never stored as a rank: base is the title-level gap, halved when both sides share a diction (the analog of CK3's knows-language acceptance multiplier), adjusted by attitude and intimacy, and crossing a named tier threshold flips the register at a turn (at_chapter, how). N-to-M group speech resolves the participant rank order per chapter and bends by the diction's group_bend parameter. Culture, diction and speech_gap values reach the writer only as named tiers and prose projections through the whole-bundle dump."
 }
 
 ael.Decision("proposal_and_review_remain_separate_contexts") {
@@ -1058,6 +1079,10 @@ impl.Bind(ref.invariant("tracking_views_script_owned")) {
 
 impl.Bind(ref.invariant("adult_characters_only")) {
     verified_by = [impl.file("scripts/tests/adult-contract.test.mjs")]
+}
+
+impl.Bind(ref.invariant("speech_gate_requires_voice_or_exempt")) {
+    verified_by = [impl.file("scripts/tests/book-lint-speech-gate.test.mjs")]
 }
 
 impl.Bind(ref.invariant("punctuation_rules_single_core")) {
