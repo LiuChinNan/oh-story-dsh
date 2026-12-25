@@ -24,6 +24,8 @@ export const SETTINGS_SUBDIRECTORY_FAMILIES = {
   characters: ["characters","角色"],
   factions: ["factions","勢力","势力"],
   world: ["world","世界觀","世界观"],
+  cultures: ["cultures"],
+  dictions: ["dictions"],
 } as const;
 
 export const BOOK_FILE_FAMILIES = {

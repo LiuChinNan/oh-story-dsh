@@ -12,7 +12,9 @@
  *   L006 a schema with a `kind` property requires schema_version and kind
  *   L007 every local $ref resolves
  *   L008 every property has a description
- *   L009 full-key-path guide words stay soft (diff-scoped by --base)
+ *   L009 full-key-path guide words stay soft (diff-scoped by --base); inside a
+ *       document envelope, a required object container (e.g. `sections`) is
+ *       protocol wiring and stays exempt
  *
  * Usage:
  *   node scripts/check-oh-story-schemas.mjs [--json] [--base <rev>] [--report] [--layer-report] [root]

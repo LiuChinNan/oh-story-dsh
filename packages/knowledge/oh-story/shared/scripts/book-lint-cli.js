@@ -15,7 +15,7 @@ const { createFindings, filterFindings, summarize, sortFindings, formatText } = 
 const { checkLayoutNames, checkUnknownTopLevel, checkSpecFileNames, checkChapters, checkOutlineNames, checkRecordNames, checkSymlinks, checkWrongParent } = require('./book-lint-rules-n.js');
 const { trackingStatePath, checkTrackingState, checkConfig, checkPersonalStates, checkDerivedViews } = require('./book-lint-rules-j.js');
 const { checkFrontmatter } = require('./book-lint-rules-f.js');
-const { checkCrossFile, checkNovelStudio } = require('./book-lint-rules-x.js');
+const { checkCrossFile, checkNovelStudio, checkSpeechGateSettings } = require('./book-lint-rules-x.js');
 
 const SCHEMA = 'book-lint/v1';
 const SCRIPT_DIR = __dirname;
@@ -23,7 +23,7 @@ const RULE_IDS = [
   'N001', 'N002', 'N003', 'N004', 'N005', 'N006', 'N007', 'N008', 'N009', 'N010', 'N011', 'N012',
   'J001', 'J002', 'J003', 'J004', 'J005', 'J006', 'J007',
   'F001', 'F002', 'F003', 'F004',
-  'X001', 'X002', 'X003', 'X004', 'X005', 'X006',
+  'X001', 'X002', 'X003', 'X004', 'X005', 'X006', 'X007',
   'M001',
 ];
 const RULE_SET = new Set(RULE_IDS);
@@ -122,6 +122,7 @@ function main(argv = process.argv.slice(2)) {
 
   checkFrontmatter(root, layout, findings);
   checkCrossFile(root, layout, state, chapters, findings);
+  checkSpeechGateSettings(root, layout, findings);
   checkNovelStudio(root, findings);
 
   let diff = null;

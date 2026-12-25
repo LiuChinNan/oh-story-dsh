@@ -26,6 +26,8 @@ const KIND_SCHEMA_FILES = {
   character: 'character.schema.json',
   faction: 'faction.schema.json',
   world: 'world.schema.json',
+  culture: 'culture.schema.json',
+  diction: 'diction.schema.json',
   premise: 'premise.schema.json',
   synopsis: 'synopsis.schema.json',
   'prose-style': 'prose-style.schema.json',

@@ -5,8 +5,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { isDir, outlineNumbers, parseVolumeRange, readText, rel } = require('./book-lint-utils.js');
+const { isDir, isPlainObject, outlineNumbers, parseVolumeRange, readJson, readText, rel } = require('./book-lint-utils.js');
 const { NOVEL_STUDIO_NAMES } = require('./book-lint-rules-n.js');
+
+const SPEECH_GATE_RULE = 'X007';
+const RELATION_FILE = 'settings/relationships.json';
 
 
 function checkCrossFile(root, layout, state, chapters, findings) {
@@ -96,6 +99,207 @@ function checkCrossFile(root, layout, state, chapters, findings) {
 }
 
 
+function nonEmptyString(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+
+function splitRef(value) {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const index = trimmed.indexOf(':');
+  if (index > 0) return { kind: trimmed.slice(0, index), id: trimmed.slice(index + 1) };
+  return { kind: null, id: trimmed };
+}
+
+
+function indexByIdentity(docs, keysOf) {
+  const map = new Map();
+  for (const doc of Array.isArray(docs) ? docs : []) {
+    if (!isPlainObject(doc)) continue;
+    for (const key of keysOf(doc)) {
+      if (!map.has(key)) map.set(key, doc);
+    }
+  }
+  return map;
+}
+
+
+function characterKeys(doc) {
+  const identity = doc?.sections?.identity;
+  const keys = [];
+  for (const value of [doc.id, doc.slug, doc.name, identity?.slug, identity?.name]) {
+    if (nonEmptyString(value)) keys.push(value.trim());
+  }
+  if (nonEmptyString(doc.file)) keys.push(doc.file.replace(/\.json$/i, ''));
+  return keys;
+}
+
+
+function cultureKeys(doc) {
+  const identity = doc?.sections?.identity;
+  const keys = [];
+  for (const value of [doc.id, doc.slug, doc.name, identity?.slug, identity?.name]) {
+    if (nonEmptyString(value)) keys.push(value.trim());
+  }
+  if (nonEmptyString(doc.file)) keys.push(doc.file.replace(/\.json$/i, ''));
+  return keys;
+}
+
+
+function declaredDictions(culture) {
+  const raw = Array.isArray(culture?.dictions)
+    ? culture.dictions
+    : Array.isArray(culture?.sections?.dictions)
+      ? culture.sections.dictions
+      : [];
+  return raw.filter((entry) => {
+    if (typeof entry === 'string') return entry.trim().length > 0;
+    if (isPlainObject(entry)) return Object.keys(entry).length > 0;
+    return false;
+  });
+}
+
+
+function resolveEndpoint(ref, characters, cultures) {
+  const raw = typeof ref === 'string'
+    ? ref
+    : isPlainObject(ref) && nonEmptyString(ref.id)
+      ? String(ref.id)
+      : '';
+  const fallback = { name: raw || '（未知）', hasDictions: false };
+  const parsed = splitRef(raw);
+  if (!parsed || (parsed.kind !== null && parsed.kind !== 'character')) return fallback;
+  const character = characters.get(parsed.id);
+  if (!character) return fallback;
+  const identity = isPlainObject(character.sections) ? character.sections.identity : undefined;
+  const name = nonEmptyString(identity?.name)
+    ? identity.name
+    : nonEmptyString(character.id) ? character.id : fallback.name;
+  const cultureRef = identity?.culture;
+  if (!nonEmptyString(cultureRef)) return { name, hasDictions: false };
+  const parsedCulture = splitRef(cultureRef);
+  if (!parsedCulture || (parsedCulture.kind !== null && parsedCulture.kind !== 'culture')) {
+    return { name, hasDictions: false };
+  }
+  const culture = cultures.get(parsedCulture.id);
+  return { name, hasDictions: Boolean(culture) && declaredDictions(culture).length > 0 };
+}
+
+
+/**
+ * X007 speech gate: when either endpoint of a relation edge belongs to a culture
+ * that declares dictions, the edge must carry `speech` or a non-empty `speech_exempt`.
+ * `docs` = { characters, cultures, dictions, relations }; relations are relation-map
+ * documents whose `sections.edges` hold the edge list.
+ */
+function checkSpeechGate(docs, findings) {
+  const characters = indexByIdentity(docs?.characters, characterKeys);
+  const cultures = indexByIdentity(docs?.cultures, cultureKeys);
+  const relations = Array.isArray(docs?.relations) ? docs.relations : [];
+  for (const relation of relations) {
+    if (!isPlainObject(relation)) continue;
+    const edges = Array.isArray(relation.sections?.edges)
+      ? relation.sections.edges
+      : Array.isArray(relation.edges) ? relation.edges : null;
+    if (!edges) continue;
+    const pathLabel = nonEmptyString(relation.path) ? relation.path : RELATION_FILE;
+    edges.forEach((edge, position) => {
+      if (!isPlainObject(edge)) return;
+      const edgeId = nonEmptyString(edge.id) ? edge.id : `#${position + 1}`;
+      const from = resolveEndpoint(edge.from, characters, cultures);
+      const to = resolveEndpoint(edge.to, characters, cultures);
+      const label = `edge ${edgeId}（${from.name} → ${to.name}）`;
+      const requiresSpeech = from.hasDictions || to.hasDictions;
+      const hasSpeech = Object.prototype.hasOwnProperty.call(edge, 'speech') && edge.speech !== undefined;
+      const hasExempt = Object.prototype.hasOwnProperty.call(edge, 'speech_exempt') && edge.speech_exempt !== undefined;
+      const add = (message, extra) => findings.add(SPEECH_GATE_RULE, 'error', pathLabel, `${label}${message}`, {
+        edge_id: edgeId,
+        from: from.name,
+        to: to.name,
+        ...extra,
+      });
+
+      if (hasSpeech && hasExempt) {
+        add(' 的 speech 與 speech_exempt 不可並存', { conflict: ['speech', 'speech_exempt'] });
+        return;
+      }
+      if (hasSpeech) {
+        if (!isPlainObject(edge.speech)) {
+          add(' 的 speech 必須是物件', { field: 'speech' });
+          return;
+        }
+        const voiceOk = [edge.speech.from_voice, edge.speech.to_voice]
+          .some((voice) => isPlainObject(voice) && Object.keys(voice).length > 0);
+        if (!voiceOk) add(' 的 speech 缺 from_voice 或 to_voice 非空物件', { field: 'speech' });
+        if (Object.prototype.hasOwnProperty.call(edge.speech, 'turn') && edge.speech.turn !== undefined) {
+          const turn = edge.speech.turn;
+          if (!isPlainObject(turn)) {
+            add(' 的 speech.turn 必須是物件', { field: 'speech.turn' });
+          } else {
+            if (!Number.isInteger(turn.at_chapter) || turn.at_chapter < 1) {
+              add(' 的 speech.turn.at_chapter 必須是 ≥1 整數', { field: 'speech.turn.at_chapter' });
+            }
+            if (!nonEmptyString(turn.how)) add(' 的 speech.turn 缺 how', { field: 'speech.turn.how' });
+          }
+        }
+        return;
+      }
+      if (hasExempt) {
+        if (!nonEmptyString(edge.speech_exempt)) {
+          add(' 的 speech_exempt 必須是非空字串理由', { field: 'speech_exempt' });
+        }
+        return;
+      }
+      if (requiresSpeech) {
+        const carriers = [from, to].filter((item) => item.hasDictions).map((item) => item.name).join('、');
+        add(` 缺少 speech 或 speech_exempt：${carriers} 所屬文化有 diction`, { missing: ['speech', 'speech_exempt'] });
+      }
+    });
+  }
+}
+
+
+function readJsonDocuments(root, dir) {
+  if (!dir || !isDir(dir)) return [];
+  const docs = [];
+  for (const name of fs.readdirSync(dir).sort()) {
+    if (!name.endsWith('.json') || name.startsWith('_')) continue;
+    const file = path.join(dir, name);
+    const parsed = readJson(file);
+    if (!parsed.ok || !isPlainObject(parsed.value)) continue;
+    docs.push({ ...parsed.value, path: rel(root, file), file: name });
+  }
+  return docs;
+}
+
+
+function checkSpeechGateSettings(root, layout, findings) {
+  const settingsDir = layout?.dirs?.settings;
+  if (!settingsDir || !isDir(settingsDir)) return;
+  const characters = readJsonDocuments(root, layout?.dirs?.['settings.Characters'] || path.join(settingsDir, 'characters'));
+  const cultures = readJsonDocuments(root, path.join(settingsDir, 'cultures'));
+  const dictions = readJsonDocuments(root, path.join(settingsDir, 'dictions'));
+  const relations = [];
+  for (const name of fs.readdirSync(settingsDir).sort()) {
+    if (!name.endsWith('.json')) continue;
+    const file = path.join(settingsDir, name);
+    const parsed = readJson(file);
+    if (!parsed.ok || !isPlainObject(parsed.value)) continue;
+    if (!Array.isArray(parsed.value?.sections?.edges) && !Array.isArray(parsed.value?.edges)) continue;
+    relations.push({ ...parsed.value, path: rel(root, file), file: name });
+  }
+  for (const sub of ['relationships', 'relations']) {
+    for (const doc of readJsonDocuments(root, path.join(settingsDir, sub))) {
+      if (Array.isArray(doc?.sections?.edges) || Array.isArray(doc?.edges)) relations.push(doc);
+    }
+  }
+  if (!relations.length) return;
+  checkSpeechGate({ characters, cultures, dictions, relations }, findings);
+}
+
+
 function checkNovelStudio(root, findings) {
   for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
     if (!NOVEL_STUDIO_NAMES.has(entry.name)) continue;
@@ -103,4 +307,4 @@ function checkNovelStudio(root, findings) {
   }
 }
 
-module.exports = { checkCrossFile, checkNovelStudio };
+module.exports = { checkCrossFile, checkNovelStudio, checkSpeechGate, checkSpeechGateSettings };

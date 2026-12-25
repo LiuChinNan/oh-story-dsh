@@ -6,6 +6,9 @@
  * The glossary's `layer` separates identity/protocol paths from creative guide
  * words (dramaturgy, r18, ck3_shape). L009 enforces that a guide word never
  * becomes a hard validation gate; the lexical layer report is report-only.
+ * Exemption: inside a document envelope (declares `kind` + `schema_version`),
+ * a required object *container* (e.g. `sections`) is protocol wiring, not a
+ * creative guide word, so L009 does not flag it; its contents stay governed.
  *
  * Scope: `diffScope(root, base)` computes which full paths changed since `base`,
  * so L009 protects newly added or edited keys while legacy debt is burned down
@@ -181,6 +184,14 @@ export function guideFindings(schema, file, glossary, scope = null, debt = null)
         if (debt) debt.push(item);
       }
       const required = new Set(node.required ?? []);
+      // Document envelope exemption: inside an envelope (declares kind and
+      // schema_version), a required *container* property is protocol wiring,
+      // not a creative guide word — its contents keep the guide rules. This is
+      // what lets every document def keep `sections` in `required` (the
+      // established envelope convention) without turning a guide word into a
+      // hard validation gate on creative values.
+      const envelope = node.properties.kind !== undefined && node.properties.schema_version !== undefined;
+      const containerProp = (prop) => prop !== null && typeof prop === "object" && prop.properties !== undefined;
       for (const [key, prop] of guideEntries) {
         const fp = fullPathOf($id, pointer, key);
         const inScope = scope === null || scope.has(fp);
@@ -189,7 +200,7 @@ export function guideFindings(schema, file, glossary, scope = null, debt = null)
           if (inScope) findings.push(item);
           if (debt) debt.push(item);
         };
-        if (required.has(key)) add("guide path must not be required");
+        if (required.has(key) && !(envelope && containerProp(prop))) add("guide path must not be required");
         for (const keyword of HARD_KEYWORDS) {
           if (prop && typeof prop === "object" && prop[keyword] !== undefined) {
             add("guide path must not declare " + keyword);

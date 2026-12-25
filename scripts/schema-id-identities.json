@@ -10,6 +10,22 @@
       "identity": "nullable-identifier",
       "reason": "可為 null 的信封或選填 id：沒有目標時就是 null；不是 entity 的 x-tag，也不是詞彙 slug。"
     },
+    "social.module#$.$defs.Culture.id": {
+      "identity": "identifier",
+      "reason": "文化的穩定 id，供角色的 identity.culture 與 diction 解算引用；不是 entity 的 x-tag，也不是詞彙 slug。"
+    },
+    "social.module#$.$defs.Diction.id": {
+      "identity": "identifier",
+      "reason": "說話方式的穩定 id，供 culture.dictions 引用；不是 entity 的 x-tag，也不是詞彙 slug。"
+    },
+    "social.module#$.$defs.Culture.Document.id": {
+      "identity": "identifier",
+      "reason": "settings/cultures 單檔文件的必填 id，與文件內 Culture.id 同值；不是 entity 的 x-tag，也不是詞彙 slug。"
+    },
+    "social.module#$.$defs.Diction.Document.id": {
+      "identity": "identifier",
+      "reason": "settings/dictions 單檔文件的必填 id，與文件內 Diction.id 同值；不是 entity 的 x-tag，也不是詞彙 slug。"
+    },
     "bible-output#$.$defs.BibleOutput.MigrateRow.id": {
       "identity": "identifier",
       "reason": "父文件內的區段鍵；只在該文件內定位，非跨領域身分。"

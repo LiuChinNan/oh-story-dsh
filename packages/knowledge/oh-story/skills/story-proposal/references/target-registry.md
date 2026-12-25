@@ -132,7 +132,7 @@ Item：`pending`、`accepted`、`rejected`。
 - `synopsis`：`arc`、`ending`、`threads`、`notes`、`review_id`。
 - `prose-style`：`voice`、`diction`、`rhythm`、`taboos`、`notes`、`review_id`。
 - `relationship-map`：`nodes`、`edges`、`notes`。
-- `character`：`identity`、`dramaturgy`、`psyche`、`voice`、`relations`、`notes`、`body`、`sexual`、`outfit`、`init`、`review_id`。
+- `character`：`identity`、`dramaturgy`、`psyche`、`voice`、`pragmatics`、`relations`、`notes`、`body`、`sexual`、`outfit`、`init`、`review_id`。
 - `faction`：`logline`、`identity`、`goals`、`norms`、`stance`、`hierarchy`、`succession`、`claims`、`notes`、`review_id`。
 - `world`：`logline`、`laws`、`cost`、`dramatic_role`、`notes`、`mechanics`、`norms`、`legality`、`institutions`、`places`、`review_id`。
 - `visual-setting`：`characters`、`costumes`、`places`、`props`、`voices`、`locks`、`notes`、`review_id`。
@@ -147,7 +147,7 @@ Item：`pending`、`accepted`、`rejected`。
 - `tracking-knowledge`：`statement`、`fact_id`、`notes`、`holder_id`、`learned_at`、`learned_from`、`confidence`、`evidence_refs`、`belief_state`。
 - `tracking-secret`：`fact_id`、`notes`、`stakes`、`status`、`revealed_at_chapter`。
 - `tracking-promise`：`status`、`importance`、`notes`、`updated_at`、`ledger_status`、`summary`、`opened_at`、`due`。
-- `tracking-relation`：`id`、`from`、`to`、`kind`、`dramaturgy`、`intimacy`、`narration`、`politics`、`since_chapter`、`until_chapter`、`note`（Relation.Edge；注意 attitude 與 stance 住在 politics profile 裡面，不是頂層欄位；自由文本關係見 tracking-character-state 的 relationships）。
+- `tracking-relation`：`id`、`from`、`to`、`kind`、`dramaturgy`、`intimacy`、`narration`、`politics`、`speech`、`speech_exempt`、`since_chapter`、`until_chapter`、`note`（Relation.Edge；注意 attitude 與 stance 住在 politics profile 裡面，不是頂層欄位；speech 是一對說話方式的指南，speech_exempt 是豁免理由；自由文本關係見 tracking-character-state 的 relationships）。
 - `tracking-character-state`：`location`、`goal`、`state`、`health`、`stress`、`resources`、`abilities`、`last_seen`。
 - `tracking-open-thread`：`owner`、`status`、`summary`、`opened_at`、`due`。
 - `tracking-faction`：`stance`、`influence`、`resources`、`claims`、`members`、`relations`、`open_threads`、`secrets`、`header`、`notes`。

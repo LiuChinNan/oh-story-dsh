@@ -60,6 +60,10 @@
         "species": {
           "$ref": "oh-story/module/character/v1#/$defs/Character.Species",
           "description": "種族與出身，屬身分。"
+        },
+        "culture": {
+          "type": "string",
+          "description": "所屬文化的 id，指向 settings/cultures 底下 kind 為 culture 的一筆。"
         }
       }
     },
@@ -106,6 +110,10 @@
             "voice": {
               "$ref": "oh-story/module/character/v1#/$defs/Character.Voice",
               "description": "聲音：語域、口頭習慣、內在與外在的差別。"
+            },
+            "pragmatics": {
+              "$ref": "oh-story/module/character/v1#/$defs/Character.Pragmatics",
+              "description": "個人嗓音層：對不同聽者的距離、自稱與稱謂全覽，以及基準語體。"
             },
             "relations": {
               "type": "array",
@@ -359,6 +367,42 @@
         "explicitness": {
           "type": "string",
           "description": "聲音表演的露骨程度，例如含蓄、直白或淫語；書的整體分級記在 content_rating。"
+        }
+      }
+    },
+    "Character.Pragmatics": {
+      "type": "object",
+      "additionalProperties": true,
+      "minProperties": 1,
+      "description": "個人嗓音層：一個人對不同聽者說話的基準方式；關係級的差異寫在 Relation.Speech。",
+      "properties": {
+        "tenor": {
+          "type": "string",
+          "description": "對不同聽者的距離。"
+        },
+        "deixis": {
+          "type": "string",
+          "description": "自稱與稱謂全覽。"
+        },
+        "self_name": {
+          "type": "string",
+          "description": "基準自稱。"
+        },
+        "act": {
+          "type": "string",
+          "description": "說話行為風格。"
+        },
+        "modality": {
+          "type": "string",
+          "description": "語態與情態：肯定、猶豫或試探。"
+        },
+        "register": {
+          "type": "string",
+          "description": "個人基準語體。"
+        },
+        "target_voice": {
+          "type": "string",
+          "description": "抽取管線的原文指令欄位，逐字保真。"
         }
       }
     },

@@ -58,7 +58,8 @@ build-* skill 的部門 persona 映射，唯一一份。行粒度是 schema 領�
         "Character.CueEntry", "Character.Species", "Character.HoldingResource", "Character.HoldingItem",
         "SkillEntry", "ConditionEntry", "JobEntry", "FactionRoleEntry", "StudentEntry",
         "ClaimEntry", "AversionEntry", "PlaceEntry", "RegionEntry",
-        "Relation.Kind", "Relation.Politics", "Relation.Intimacy", "Relation.Edge", "Relation.Document"
+        "Relation.Kind", "Relation.Politics", "Relation.Intimacy", "Relation.Edge", "Relation.Document",
+        "Relation.Speech", "Speech.Voice", "Speech.Turn", "Character.Pragmatics"
       ]
     },
     {
@@ -104,7 +105,7 @@ build-* skill 的部門 persona 映射，唯一一份。行粒度是 schema 領�
       "status": "draft",
       "preset": "not-rostered",
       "builders": ["build-faction"],
-      "objects": ["Faction", "Faction.Role", "Faction.StanceValue", "Faction.State", "Faction.Title", "Faction.Title.level", "Norm"]
+      "objects": ["Faction", "Faction.Role", "Faction.StanceValue", "Faction.State", "Faction.Title", "Faction.Title.level", "Norm", "Culture", "Diction", "Diction.Parameters", "Culture.Document", "Diction.Document"]
     },
     {
       "department": "world-art",

@@ -13,7 +13,7 @@ function createFindings() {
 
 
 function severityOf(rule, strict) {
-  if (rule.startsWith('X') && !['X004', 'X005', 'X006'].includes(rule)) return 'warning';
+  if (rule.startsWith('X') && !['X004', 'X005', 'X006', 'X007'].includes(rule)) return 'warning';
   if (rule.startsWith('F002') || rule === 'M001' || rule === 'N003' || rule === 'N011') return 'warning';
   if (rule === 'N002' || rule === 'N005' || rule === 'N012') return strict ? 'error' : 'warning';
   return 'error';

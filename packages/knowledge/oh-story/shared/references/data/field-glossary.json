@@ -283,6 +283,14 @@
       "layer": "identity",
       "zh": "物件的類別名，決定它適用哪一份 schema。"
     },
+    "oh-story/culture/v1#/allOf[1]/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/diction/v1#/allOf[1]/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
     "oh-story/chronicle-projection/v1#/properties/kind": {
       "layer": "identity",
       "zh": "物件的類別名，決定它適用哪一份 schema。"
@@ -930,6 +938,38 @@
     "oh-story/module/social/v1#/$defs/Catalog.FactionsDocument/properties/kind": {
       "layer": "identity",
       "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/module/social/v1#/$defs/Culture.Document/properties/id": {
+      "layer": "identity",
+      "zh": "文化的穩定 id。"
+    },
+    "oh-story/module/social/v1#/$defs/Culture.Document/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/module/social/v1#/$defs/Culture.Document/properties/schema_version": {
+      "layer": "identity",
+      "zh": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "oh-story/module/social/v1#/$defs/Culture/properties/id": {
+      "layer": "identity",
+      "zh": "文化的穩定 id。"
+    },
+    "oh-story/module/social/v1#/$defs/Diction.Document/properties/id": {
+      "layer": "identity",
+      "zh": "說話方式的穩定 id。"
+    },
+    "oh-story/module/social/v1#/$defs/Diction.Document/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
+    "oh-story/module/social/v1#/$defs/Diction.Document/properties/schema_version": {
+      "layer": "identity",
+      "zh": "資料契約的版本，讀取端據此判斷相容。"
+    },
+    "oh-story/module/social/v1#/$defs/Diction/properties/id": {
+      "layer": "identity",
+      "zh": "說話方式的穩定 id。"
     },
     "oh-story/module/social/v1#/$defs/Faction.Title/properties/id": {
       "layer": "identity",
@@ -3333,6 +3373,10 @@
       "layer": "dramaturgy",
       "zh": "角色在故事當下的年齡，成人向內容以它作為成年判斷。"
     },
+    "oh-story/module/character/v1#/$defs/Character.Identity/properties/culture": {
+      "layer": "dramaturgy",
+      "zh": "所屬文化的 id，指向 settings/cultures 底下 kind 為 culture 的一筆。"
+    },
     "oh-story/module/character/v1#/$defs/Character.Identity/properties/gender": {
       "layer": "dramaturgy",
       "zh": "角色的性別認同，與身體描述分開；不知道就寫 unknown，不猜。"
@@ -3397,6 +3441,34 @@
       "layer": "dramaturgy",
       "zh": "從第幾章開始成立；0 代表開場就有。"
     },
+    "oh-story/module/character/v1#/$defs/Character.Pragmatics/properties/act": {
+      "layer": "dramaturgy",
+      "zh": "說話行為風格。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Pragmatics/properties/deixis": {
+      "layer": "dramaturgy",
+      "zh": "自稱與稱謂全覽。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Pragmatics/properties/modality": {
+      "layer": "dramaturgy",
+      "zh": "語態與情態：肯定、猶豫或試探。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Pragmatics/properties/register": {
+      "layer": "dramaturgy",
+      "zh": "個人基準語體。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Pragmatics/properties/self_name": {
+      "layer": "dramaturgy",
+      "zh": "基準自稱。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Pragmatics/properties/target_voice": {
+      "layer": "dramaturgy",
+      "zh": "抽取管線的原文指令欄位，逐字保真。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Pragmatics/properties/tenor": {
+      "layer": "dramaturgy",
+      "zh": "對不同聽者的距離。"
+    },
     "oh-story/module/character/v1#/$defs/Character.Profile/properties/sections": {
       "layer": "dramaturgy",
       "zh": "一份文件的所有段落，每個可分別接受或否決。"
@@ -3424,6 +3496,10 @@
     "oh-story/module/character/v1#/$defs/Character.Profile/properties/sections/properties/outfit": {
       "layer": "dramaturgy",
       "zh": "穿著清單，依場合與章節。"
+    },
+    "oh-story/module/character/v1#/$defs/Character.Profile/properties/sections/properties/pragmatics": {
+      "layer": "dramaturgy",
+      "zh": "個人嗓音層：對不同聽者的距離、自稱與稱謂全覽，以及基準語體。"
     },
     "oh-story/module/character/v1#/$defs/Character.Profile/properties/sections/properties/psyche": {
       "layer": "dramaturgy",
@@ -4217,6 +4293,82 @@
       "layer": "dramaturgy",
       "zh": "勢力清單，每個勢力有身份、目標、規矩與立場。"
     },
+    "oh-story/module/social/v1#/$defs/Culture.Document/properties/dictions": {
+      "layer": "dramaturgy",
+      "zh": "這個文化使用過的 diction id 清單。"
+    },
+    "oh-story/module/social/v1#/$defs/Culture.Document/properties/language": {
+      "layer": "dramaturgy",
+      "zh": "這個文化使用的語言或語系。"
+    },
+    "oh-story/module/social/v1#/$defs/Culture.Document/properties/name": {
+      "layer": "dramaturgy",
+      "zh": "文化的顯示名，是人認得的名字。"
+    },
+    "oh-story/module/social/v1#/$defs/Culture.Document/properties/parameters": {
+      "layer": "dramaturgy",
+      "zh": "文化層的共同說話參數，形狀參考 Diction.Parameters。"
+    },
+    "oh-story/module/social/v1#/$defs/Culture/properties/dictions": {
+      "layer": "dramaturgy",
+      "zh": "這個文化使用過的 diction id 清單。"
+    },
+    "oh-story/module/social/v1#/$defs/Culture/properties/language": {
+      "layer": "dramaturgy",
+      "zh": "這個文化使用的語言或語系。"
+    },
+    "oh-story/module/social/v1#/$defs/Culture/properties/name": {
+      "layer": "dramaturgy",
+      "zh": "文化的顯示名，是人認得的名字。"
+    },
+    "oh-story/module/social/v1#/$defs/Culture/properties/parameters": {
+      "layer": "dramaturgy",
+      "zh": "文化層的共同說話參數，形狀參考 Diction.Parameters。"
+    },
+    "oh-story/module/social/v1#/$defs/Diction.Document/properties/name": {
+      "layer": "dramaturgy",
+      "zh": "說話方式的顯示名，是人認得的名字。"
+    },
+    "oh-story/module/social/v1#/$defs/Diction.Document/properties/parameters": {
+      "layer": "dramaturgy",
+      "zh": "說話方式的參數指南。"
+    },
+    "oh-story/module/social/v1#/$defs/Diction.Parameters/properties/address_default": {
+      "layer": "dramaturgy",
+      "zh": "預設稱謂：平常怎麼叫對方。"
+    },
+    "oh-story/module/social/v1#/$defs/Diction.Parameters/properties/group_bend": {
+      "layer": "dramaturgy",
+      "zh": "群體偏轉：對內與對外說話怎麼換。"
+    },
+    "oh-story/module/social/v1#/$defs/Diction.Parameters/properties/group_rule": {
+      "layer": "dramaturgy",
+      "zh": "群體規矩：同一群體之間怎麼說話。"
+    },
+    "oh-story/module/social/v1#/$defs/Diction.Parameters/properties/sample_line": {
+      "layer": "dramaturgy",
+      "zh": "實例台詞，是用來錨定語體的 few-shot 樣本。"
+    },
+    "oh-story/module/social/v1#/$defs/Diction.Parameters/properties/title_gap_keigo": {
+      "layer": "dramaturgy",
+      "zh": "格差敬語：上下位之間語體怎麼拉開。"
+    },
+    "oh-story/module/social/v1#/$defs/Diction.Parameters/properties/when_breaks": {
+      "layer": "dramaturgy",
+      "zh": "破功條件：什麼情況下語體會掉。"
+    },
+    "oh-story/module/social/v1#/$defs/Diction.Parameters/properties/world_rule": {
+      "layer": "dramaturgy",
+      "zh": "世界規則：這個世界要求語體到什麼程度。"
+    },
+    "oh-story/module/social/v1#/$defs/Diction/properties/name": {
+      "layer": "dramaturgy",
+      "zh": "說話方式的顯示名，是人認得的名字。"
+    },
+    "oh-story/module/social/v1#/$defs/Diction/properties/parameters": {
+      "layer": "dramaturgy",
+      "zh": "說話方式的參數指南。"
+    },
     "oh-story/module/social/v1#/$defs/Faction.State/properties/claims": {
       "layer": "dramaturgy",
       "zh": "對某個位置或名分提出的主張，每一筆都要有主張者與依據。"
@@ -4341,6 +4493,14 @@
       "layer": "dramaturgy",
       "zh": "權力面：誰在爭什麼、誰能迫使誰；同一字在不同元素各自代表該域的標準義。"
     },
+    "oh-story/module/social/v1#/$defs/Relation.Edge/properties/speech": {
+      "layer": "dramaturgy",
+      "zh": "這段關係的說話指南；只寫與雙方個人嗓音不同的地方。"
+    },
+    "oh-story/module/social/v1#/$defs/Relation.Edge/properties/speech_exempt": {
+      "layer": "dramaturgy",
+      "zh": "豁免語體要求的理由；與 speech 互斥，要寫 speech 時就不填。"
+    },
     "oh-story/module/social/v1#/$defs/Relation.Edge/properties/to": {
       "layer": "dramaturgy",
       "zh": "目標、終點或關係的另一端。"
@@ -4360,6 +4520,50 @@
     "oh-story/module/social/v1#/$defs/Relation.Politics/properties/stance": {
       "layer": "dramaturgy",
       "zh": "對某人的立場，會決定他出手幫忙、保持中立還是阻擋。"
+    },
+    "oh-story/module/social/v1#/$defs/Relation.Speech/properties/from_voice": {
+      "layer": "dramaturgy",
+      "zh": "關係起點那一端說話的方式。"
+    },
+    "oh-story/module/social/v1#/$defs/Relation.Speech/properties/rank_gap": {
+      "layer": "dramaturgy",
+      "zh": "格差敘述投影，通常由章快照工具生成，作者覆寫才填。"
+    },
+    "oh-story/module/social/v1#/$defs/Relation.Speech/properties/to_voice": {
+      "layer": "dramaturgy",
+      "zh": "關係終點那一端說話的方式。"
+    },
+    "oh-story/module/social/v1#/$defs/Relation.Speech/properties/turn": {
+      "layer": "dramaturgy",
+      "zh": "語體從哪一章開始改口，以及改口怎麼發生。"
+    },
+    "oh-story/module/social/v1#/$defs/Speech.Turn/properties/at_chapter": {
+      "layer": "dramaturgy",
+      "zh": "改口發生的章號。"
+    },
+    "oh-story/module/social/v1#/$defs/Speech.Turn/properties/how": {
+      "layer": "dramaturgy",
+      "zh": "改口事件怎麼發生。"
+    },
+    "oh-story/module/social/v1#/$defs/Speech.Voice/properties/calls_other": {
+      "layer": "dramaturgy",
+      "zh": "在這個關係裡怎麼稱呼對方。"
+    },
+    "oh-story/module/social/v1#/$defs/Speech.Voice/properties/politeness": {
+      "layer": "dramaturgy",
+      "zh": "語體等級與戲劇理由。"
+    },
+    "oh-story/module/social/v1#/$defs/Speech.Voice/properties/sample_line": {
+      "layer": "dramaturgy",
+      "zh": "實例台詞，是用來錨定語體的 few-shot 樣本。"
+    },
+    "oh-story/module/social/v1#/$defs/Speech.Voice/properties/self_name": {
+      "layer": "dramaturgy",
+      "zh": "在這個關係裡怎麼自稱。"
+    },
+    "oh-story/module/social/v1#/$defs/Speech.Voice/properties/tell": {
+      "layer": "dramaturgy",
+      "zh": "破功訊號：緊張時語體怎麼掉。"
     },
     "oh-story/module/tracking/v1#/$defs/Settings.LogEntry/properties/date": {
       "layer": "dramaturgy",
@@ -6622,9 +6826,21 @@
       "layer": "r18",
       "zh": "這個模板或場景允許的最低年齡，通常就是十八歲。"
     },
+    "oh-story/module/social/v1#/$defs/Diction.Parameters/properties/intimacy_relief_at": {
+      "layer": "r18",
+      "zh": "親密指數到哪裡可以放掉語體要求，0 到 100。"
+    },
+    "oh-story/module/social/v1#/$defs/Diction.Parameters/properties/nudity_no_exemption": {
+      "layer": "r18",
+      "zh": "裸露時是否也不豁免語體要求。"
+    },
     "oh-story/module/social/v1#/$defs/Relation.Edge/properties/intimacy": {
       "layer": "r18",
       "zh": "親密程度與其分層，不是單一分數。"
+    },
+    "oh-story/module/social/v1#/$defs/Speech.Voice/properties/aftercare": {
+      "layer": "r18",
+      "zh": "R-18 場後回到哪一種語體。"
     },
     "oh-story/module/world/v1#/$defs/Place/properties/attributes/properties/fertility": {
       "layer": "r18",

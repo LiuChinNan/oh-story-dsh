@@ -20,6 +20,88 @@
         }
       }
     },
+    "Relation.Speech": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "一對說話方式的指南；只寫與個人嗓音（pragmatics）不同處。",
+      "properties": {
+        "rank_gap": {
+          "type": "string",
+          "description": "格差敘述投影，通常由章快照工具生成，作者覆寫才填。"
+        },
+        "from_voice": {
+          "$ref": "oh-story/module/social/v1#/$defs/Speech.Voice",
+          "description": "關係起點那一端說話的方式。"
+        },
+        "to_voice": {
+          "$ref": "oh-story/module/social/v1#/$defs/Speech.Voice",
+          "description": "關係終點那一端說話的方式。"
+        },
+        "turn": {
+          "$ref": "oh-story/module/social/v1#/$defs/Speech.Turn",
+          "description": "語體從哪一章開始改口，以及改口怎麼發生。"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "from_voice"
+          ]
+        },
+        {
+          "required": [
+            "to_voice"
+          ]
+        }
+      ]
+    },
+    "Speech.Voice": {
+      "type": "object",
+      "additionalProperties": true,
+      "minProperties": 1,
+      "description": "一個人在一段關係裡的說話方式；只寫與個人嗓音不同處。",
+      "properties": {
+        "politeness": {
+          "type": "string",
+          "description": "語體等級與戲劇理由。"
+        },
+        "self_name": {
+          "type": "string",
+          "description": "在這個關係裡怎麼自稱。"
+        },
+        "calls_other": {
+          "type": "string",
+          "description": "在這個關係裡怎麼稱呼對方。"
+        },
+        "tell": {
+          "type": "string",
+          "description": "破功訊號：緊張時語體怎麼掉。"
+        },
+        "aftercare": {
+          "type": "string",
+          "description": "R-18 場後回到哪一種語體。"
+        },
+        "sample_line": {
+          "type": "string",
+          "description": "實例台詞，是用來錨定語體的 few-shot 樣本。"
+        }
+      }
+    },
+    "Speech.Turn": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "語體改口的事件：哪一章改口，以及怎麼發生。",
+      "properties": {
+        "at_chapter": {
+          "$ref": "oh-story/core/v1#/$defs/ChapterNumber",
+          "description": "改口發生的章號。"
+        },
+        "how": {
+          "type": "string",
+          "description": "改口事件怎麼發生。"
+        }
+      }
+    },
     "Relation.Kind": {
       "enum": [
         "family",
@@ -103,6 +185,14 @@
         "politics": {
           "$ref": "oh-story/module/social/v1#/$defs/Relation.Politics",
           "description": "這段關係的政治面：立場，與好感數值 attitude 分開。"
+        },
+        "speech": {
+          "$ref": "oh-story/module/social/v1#/$defs/Relation.Speech",
+          "description": "這段關係的說話指南；只寫與雙方個人嗓音不同的地方。"
+        },
+        "speech_exempt": {
+          "type": "string",
+          "description": "豁免語體要求的理由；與 speech 互斥，要寫 speech 時就不填。"
         }
       },
       "required": [
@@ -430,6 +520,181 @@
             "adult"
           ],
           "description": "內容成熟度：general 可普遍顯示，adult 讓介面可以過濾成人規範。"
+        }
+      }
+    },
+    "Culture": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "description": "一種文化與它的說話規範；是 diction 的容器。",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "文化的穩定 id。"
+        },
+        "name": {
+          "type": "string",
+          "description": "文化的顯示名，是人認得的名字。"
+        },
+        "language": {
+          "type": "string",
+          "description": "這個文化使用的語言或語系。"
+        },
+        "dictions": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "這個文化使用過的 diction id 清單。"
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "文化層的共同說話參數，形狀參考 Diction.Parameters。"
+        }
+      }
+    },
+    "Diction.Parameters": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "diction 的參數指南；每一項都是寫給 AI writer 的散文，不做硬驗證。",
+      "properties": {
+        "address_default": {
+          "type": "string",
+          "description": "預設稱謂：平常怎麼叫對方。"
+        },
+        "title_gap_keigo": {
+          "type": "string",
+          "description": "格差敬語：上下位之間語體怎麼拉開。"
+        },
+        "group_bend": {
+          "type": "string",
+          "description": "群體偏轉：對內與對外說話怎麼換。"
+        },
+        "group_rule": {
+          "type": "string",
+          "description": "群體規矩：同一群體之間怎麼說話。"
+        },
+        "when_breaks": {
+          "type": "string",
+          "description": "破功條件：什麼情況下語體會掉。"
+        },
+        "world_rule": {
+          "type": "string",
+          "description": "世界規則：這個世界要求語體到什麼程度。"
+        },
+        "sample_line": {
+          "type": "string",
+          "description": "實例台詞，是用來錨定語體的 few-shot 樣本。"
+        },
+        "intimacy_relief_at": {
+          "type": "number",
+          "description": "親密指數到哪裡可以放掉語體要求，0 到 100。"
+        },
+        "nudity_no_exemption": {
+          "type": "boolean",
+          "description": "裸露時是否也不豁免語體要求。"
+        }
+      }
+    },
+    "Diction": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "description": "一種說話方式（diction）的指南：稱謂、格差與破功條件。",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "說話方式的穩定 id。"
+        },
+        "name": {
+          "type": "string",
+          "description": "說話方式的顯示名，是人認得的名字。"
+        },
+        "parameters": {
+          "$ref": "oh-story/module/social/v1#/$defs/Diction.Parameters",
+          "description": "說話方式的參數指南。"
+        }
+      }
+    },
+    "Culture.Document": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "kind",
+        "id"
+      ],
+      "additionalProperties": true,
+      "description": "文化設定文件：settings/cultures 底下的一筆，kind 為 culture。",
+      "properties": {
+        "schema_version": {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.SchemaVersion",
+          "description": "資料契約的版本，讀取端據此判斷相容。"
+        },
+        "kind": {
+          "const": "culture",
+          "description": "物件的類別名，決定它適用哪一份 schema。"
+        },
+        "id": {
+          "type": "string",
+          "description": "文化的穩定 id。"
+        },
+        "name": {
+          "type": "string",
+          "description": "文化的顯示名，是人認得的名字。"
+        },
+        "language": {
+          "type": "string",
+          "description": "這個文化使用的語言或語系。"
+        },
+        "dictions": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "這個文化使用過的 diction id 清單。"
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "文化層的共同說話參數，形狀參考 Diction.Parameters。"
+        }
+      }
+    },
+    "Diction.Document": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "kind",
+        "id"
+      ],
+      "additionalProperties": true,
+      "description": "說話方式設定文件：settings/dictions 底下的一筆，kind 為 diction。",
+      "properties": {
+        "schema_version": {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.SchemaVersion",
+          "description": "資料契約的版本，讀取端據此判斷相容。"
+        },
+        "kind": {
+          "const": "diction",
+          "description": "物件的類別名，決定它適用哪一份 schema。"
+        },
+        "id": {
+          "type": "string",
+          "description": "說話方式的穩定 id。"
+        },
+        "name": {
+          "type": "string",
+          "description": "說話方式的顯示名，是人認得的名字。"
+        },
+        "parameters": {
+          "$ref": "oh-story/module/social/v1#/$defs/Diction.Parameters",
+          "description": "說話方式的參數指南。"
         }
       }
     },

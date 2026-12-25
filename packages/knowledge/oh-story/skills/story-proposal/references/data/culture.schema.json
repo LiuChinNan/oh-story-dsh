@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oh-story/culture/v1",
+  "title": "culture setting document",
+  "allOf": [
+    {
+      "$ref": "oh-story/module/social/v1#/$defs/Culture.Document"
+    },
+    {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "const": "culture",
+          "description": "物件的類別名，決定它適用哪一份 schema。"
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false
+}
