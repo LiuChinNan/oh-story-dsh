@@ -1058,7 +1058,7 @@
         },
         "sexual": {
           "$ref": "oh-story/module/character/v1#/$defs/Character.Sexual",
-          "description": "目前的性設定；讀取時檢查該章年齡。"
+          "description": "目前的性設定；成年邊界由書級 adult_profile.adult_only 唯一宣告，此處不重複年齡檢查。"
         },
         "through_chapter": {
           "$ref": "oh-story/core/v1#/$defs/ChapterNumber",

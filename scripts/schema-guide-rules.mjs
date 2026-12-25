@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* global process */
 /**
- * Full-key-path guide-word rules driven solely by field-glossary.json (schemaVersion 2).
+ * Full-key-path guide-word rules driven solely by field-glossary.json (schemaVersion 3).
  *
  * This repo produces and consumes the whole JSON key set as guide words: every
  * key in a schema, settings or tracking document is a guide word consumed as a
@@ -50,7 +50,7 @@ const CK3_SHAPE = new Set([
 
 export function loadGuideGlossary(path = GLOSSARY_PATH) {
   const glossary = JSON.parse(readFileSync(path, "utf8"));
-  if (glossary.schemaVersion !== 2) throw new Error("field-glossary.json must be schemaVersion 2");
+  if (glossary.schemaVersion !== 3) throw new Error("field-glossary.json must be schemaVersion 3");
   return glossary;
 }
 

@@ -68,7 +68,7 @@ describe("build-kit key-tree walker", () => {
   });
 
   it("fails loudly on a glossary path that was never reviewed", () => {
-    const emptyGlossary = { schemaVersion: 2, layer_order: [], fields: {} };
+    const emptyGlossary = { schemaVersion: 3, layer_order: [], fields: {} };
     const tree = buildKeyTree({ schema, glossary: emptyGlossary, personaMap });
     assert.ok(tree.unreviewed.length > 0, "缺條目的路徑必須整批列出");
   });

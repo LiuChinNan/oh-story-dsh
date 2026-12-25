@@ -6,7 +6,7 @@ build-* skill 的部門 persona 映射，唯一一份。行粒度是 schema 領�
 
 - 每個領域物件只准一個主責部門；其他部門只能以建議身分提供意見，不得直接出鍵值。
 - `identity` 層的路徑（完整鍵路徑 glossary 的 `layer`）不進任何部門的問題池，由 `x-tag.js` mint 自動生成。
-- 本版完整覆蓋全部 11 個 module 與信封；單例 kind 只收 premise（architect 部門），其餘單例 kind（synopsis、prose-style、relationship-map、visual-setting、image-prompt-set）維持既有 story-architect／story-proposal 流程，build-setting-singletons 擴段前先補映射。
+- 本版完整覆蓋全部 11 個 module 與信封，以及 `scripts/schema-modules.json` 的全部 190 個 owned `$defs`；`scripts/tests/guide-word-atlas.test.mjs` 擋住任何漏映射。單例 kind 只收 premise（architect 部門），其餘單例 kind（synopsis、prose-style、relationship-map、visual-setting、image-prompt-set）維持既有 story-architect／story-proposal 流程，build-setting-singletons 擴段前先補映射。
 - 卡的狀態：`ready` 已存在於 roles/；`new` 本刀新增；`planned` 尚未起草，該部門的鍵樹段在卡落地前一律回報 blocked，不得自由發揮。
 - 外部 preset（oh-story-personas 名冊、novel-council §11）由它們自己的名冊與產生器重生；`preset` 欄記錄外部收錄現況，缺收錄不是缺卡。
 
@@ -41,7 +41,7 @@ build-* skill 的部門 persona 映射，唯一一份。行粒度是 schema 領�
       "status": "new",
       "preset": "not-rostered",
       "builders": ["build-character", "build-narrative"],
-      "objects": ["Character.Sexual", "FetishEntry", "Intimacy.Axis", "Intimacy.Profile", "Intimacy.Consent", "Intimacy.Plan", "Intimacy.PlanCore", "Intimacy.Record"]
+      "objects": ["Character.Sexual", "FetishEntry", "Intimacy.Axis", "Intimacy.Layers", "Intimacy.Profile", "Intimacy.Consent", "Intimacy.Plan", "Intimacy.PlanCore", "Intimacy.Record"]
     },
     {
       "department": "character-craft",
@@ -52,7 +52,7 @@ build-* skill 的部門 persona 映射，唯一一份。行粒度是 schema 領�
       "builders": ["build-character", "build-relation"],
       "objects": [
         "Character.Profile", "Character.RegisterNote", "Character.Current", "Character.CurrentCore",
-        "Character.Dramaturgy", "Character.Psyche", "Character.Voice", "Character.StaticTrait",
+        "Character.HistoryEntry", "Character.Dramaturgy", "Character.Psyche", "Character.Voice", "Character.StaticTrait",
         "Character.DynamicTrait", "Character.Wish", "Character.State", "Character.Init",
         "Character.Delta", "Character.DeltaLog", "Character.ComposureStates", "Character.SenseEntry",
         "Character.CueEntry", "Character.Species", "Character.HoldingResource", "Character.HoldingItem",
@@ -105,7 +105,14 @@ build-* skill 的部門 persona 映射，唯一一份。行粒度是 schema 領�
       "status": "draft",
       "preset": "not-rostered",
       "builders": ["build-faction"],
-      "objects": ["Faction", "Faction.Role", "Faction.StanceValue", "Faction.State", "Title", "Title.tier", "Title.default_register", "Norm", "Culture", "Diction", "Diction.Parameters", "Culture.Document", "Diction.Document"]
+      "objects": [
+        "Faction", "Faction.Role", "Faction.StanceValue", "Faction.State", "Title", "Title.tier",
+        "Title.default_register", "Title.Domain", "Title.Register", "Title.Document", "Norm",
+        "Culture", "Diction", "Diction.Parameters", "Culture.Document", "Diction.Document",
+        "Faith.StanceValue", "Faith.Devotion", "Faith.Weight", "Faith.Scale", "Faith.Entry",
+        "Character.Faith", "Religion.Diction", "Religion.Faith", "Religion.Stance",
+        "Religion.Document", "Tracking.Religion", "Catalog.ReligionsDocument"
+      ]
     },
     {
       "department": "world-art",
@@ -114,7 +121,7 @@ build-* skill 的部門 persona 映射，唯一一份。行粒度是 schema 領�
       "status": "draft",
       "preset": "not-rostered",
       "builders": ["build-world", "build-item"],
-      "objects": ["Place", "Terrain", "Senses", "World.State", "World.Fact", "Calendar.Event", "Month.Window"]
+      "objects": ["Place", "Terrain", "Senses", "Species", "World.State", "World.Fact", "Calendar.Event", "Month.Window"]
     },
     {
       "department": "props",

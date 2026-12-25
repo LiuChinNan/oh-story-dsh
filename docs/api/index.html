@@ -63,6 +63,12 @@
   .field dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
   .field dt code { background: none; padding: 0; color: var(--fg); font-weight: 600; }
   .field dd { margin: 0; color: var(--muted); font-size: 13px; }
+  .field dd.atlas { color: var(--accent); font-size: 11px; letter-spacing: .02em; }
+  .taxonomy { max-width: 1240px; margin: 0 auto 28px; padding: 0 24px; }
+  .taxonomy summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent); }
+  .taxonomy ul { margin: 10px 0 0; padding-left: 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .taxonomy li { margin-bottom: 6px; }
+  .taxonomy code { color: var(--fg); }
   .type { color: var(--accent); font-size: 11px; font-family: "SFMono-Regular", Menlo, Consolas, monospace; }
   footer { max-width: 1240px; margin: 0 auto; padding: 0 24px 48px; color: var(--muted); font-size: 13px; }
   @media print {
@@ -96,6 +102,20 @@
       <a href="#skills">skills</a>
     </nav>
   </header>
+  <details class="taxonomy">
+    <summary>Guide word 的 domain／persona／寫實約束（field-glossary.json v3）</summary>
+    <ul>
+      <li><code>identity</code>：誰是誰、指向哪一份檔、哪個版本與哪一筆指紋。 現實裡同一個人不會因為改名或換章就變成另一人；穩定身分讓跨卷、跨檔、跨交易的 continuity 可被質問，而不是靠作者記憶。</li>
+      <li><code>physical_continuity</code>：何時何地、場所地形、感官條件、隨身物、衣著、身體常態與故事時序。 人不能同時在兩地，物品不會凭空出現，衣著與身體也不隨情緒改寫；把這些釘死，鏡頭切換與動作才不會穿幫。</li>
+      <li><code>social_power</code>：誰掌權、誰持有什麼頭銜、何種敬語與稱謂、哪些規範會被誰執行、信仰立場與教職。 真實人際從來不平等；一句稱呼就同時暴露階級、親疏、場合與代價，比十句「他很緊張」更有寫實力。</li>
+      <li><code>asymmetric_information</code>：真相是什麼、誰知道、誰誤信、從何得知、讀者此刻看到哪一層。 每個人的認知都是局部的；誤會、隱瞞、揭露與悲劇都來自真相與信念的落差，而不是作者臨時藏牌。</li>
+      <li><code>embodied_consent</code>：成年角色的身體常態、敏感與線索、同意結構、界線、強度、體位可行性與事後照護。 親密場景的寫實感不來自尺度，而來自身體限制、協商過的界線與事後代價；缺一項就變成作者許願，不是兩人的互動。</li>
+      <li><code>dramatic_causality</code>：誰想要什麼、阻礙與代價是什麼、這一拍的視點、反轉、揭示與承諾如何兌現。 現實事件有動機與後果；把 want／obstacle／turn 拆成可對帳的鍵，情節就不會靠巧合推進。</li>
+      <li><code>simulated_disposition</code>：長期傾向、已練成的技能、慾望、觸發條件與效果加權。 人在壓力下會重複自己的習慣與短板；用封閉的 trigger／effect 語法取代自由形容，行為才有跨章一致的成本。</li>
+      <li><code>auditability</code>：誰提議、誰接受或否決、何時改、依據哪筆交易、哪些投影由主帳重繪。 長篇最怕作者改了設定卻忘了前面；可重建的帳本與否決理由讓「世界現在是什麼」在任何一章都能被質問。</li>
+      <li><code>protocol</code>：信封、身分 mint、驗證結果、提案狀態與工具交接。 這一層不描寫世界，只保證工具不把猜測當成已接受的事實；它支撐寫實，本身不是寫實內容。</li>
+    </ul>
+  </details>
   <main>
     <section id="architecture" class="group">
       <h2>architecture</h2>
@@ -188,6 +208,134 @@
             </div>
             <div class="field">
               <dt><code>rules</code><span class="type">11 $defs</span></dt>
+            </div>
+            </dl>
+          </article>
+        </div>
+      </details>
+      </section>
+      <section class="card" id="guide-word-atlas">
+        <div class="card-head">
+          <h3>Guide word atlas <span class="count">1854 derived guide words · 9 realism classes</span></h3>
+        </div>
+        <div class="diagram"><pre class="mermaid">classDiagram
+  direction LR
+  class GuideWord {
+    +path: full JSON key path
+    +layer: identity|dramaturgy|r18|ck3_shape
+    +zh: reviewed prose
+  }
+  class Domain {
+    +fiction / narrative / simulation
+    +intimacy / tracking / review / shared / protocol
+  }
+  class Persona {
+    +15 industrial departments
+    +null for identity and protocol
+  }
+  class RealismConstraint {
+    +what: real-world status pinned
+    +why: continuity it protects
+  }
+  class Authority {
+    +schema-modules.json
+    +persona-map.md
+    +guide-word-atlas.mjs
+  }
+  GuideWord --&gt; Domain : domain
+  GuideWord --&gt; Persona : persona
+  GuideWord --&gt; RealismConstraint : realism
+  Authority ..&gt; GuideWord : derives and checks</pre></div>
+      <details class="class-details">
+        <summary>推導鏈 <span>5 個類別 · 4 條關係</span></summary>
+        <div class="class-grid">
+          <article class="class">
+            <h4>identity</h4>
+            <p class="class-desc">現實裡同一個人不會因為改名或換章就變成另一人；穩定身分讓跨卷、跨檔、跨交易的 continuity 可被質問，而不是靠作者記憶。</p>
+            <dl>
+            <div class="field">
+              <dt><code>what</code><span class="type">prose</span></dt>
+              <dd>誰是誰、指向哪一份檔、哪個版本與哪一筆指紋。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>physical_continuity</h4>
+            <p class="class-desc">人不能同時在兩地，物品不會凭空出現，衣著與身體也不隨情緒改寫；把這些釘死，鏡頭切換與動作才不會穿幫。</p>
+            <dl>
+            <div class="field">
+              <dt><code>what</code><span class="type">prose</span></dt>
+              <dd>何時何地、場所地形、感官條件、隨身物、衣著、身體常態與故事時序。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>social_power</h4>
+            <p class="class-desc">真實人際從來不平等；一句稱呼就同時暴露階級、親疏、場合與代價，比十句「他很緊張」更有寫實力。</p>
+            <dl>
+            <div class="field">
+              <dt><code>what</code><span class="type">prose</span></dt>
+              <dd>誰掌權、誰持有什麼頭銜、何種敬語與稱謂、哪些規範會被誰執行、信仰立場與教職。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>asymmetric_information</h4>
+            <p class="class-desc">每個人的認知都是局部的；誤會、隱瞞、揭露與悲劇都來自真相與信念的落差，而不是作者臨時藏牌。</p>
+            <dl>
+            <div class="field">
+              <dt><code>what</code><span class="type">prose</span></dt>
+              <dd>真相是什麼、誰知道、誰誤信、從何得知、讀者此刻看到哪一層。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>embodied_consent</h4>
+            <p class="class-desc">親密場景的寫實感不來自尺度，而來自身體限制、協商過的界線與事後代價；缺一項就變成作者許願，不是兩人的互動。</p>
+            <dl>
+            <div class="field">
+              <dt><code>what</code><span class="type">prose</span></dt>
+              <dd>成年角色的身體常態、敏感與線索、同意結構、界線、強度、體位可行性與事後照護。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>dramatic_causality</h4>
+            <p class="class-desc">現實事件有動機與後果；把 want／obstacle／turn 拆成可對帳的鍵，情節就不會靠巧合推進。</p>
+            <dl>
+            <div class="field">
+              <dt><code>what</code><span class="type">prose</span></dt>
+              <dd>誰想要什麼、阻礙與代價是什麼、這一拍的視點、反轉、揭示與承諾如何兌現。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>simulated_disposition</h4>
+            <p class="class-desc">人在壓力下會重複自己的習慣與短板；用封閉的 trigger／effect 語法取代自由形容，行為才有跨章一致的成本。</p>
+            <dl>
+            <div class="field">
+              <dt><code>what</code><span class="type">prose</span></dt>
+              <dd>長期傾向、已練成的技能、慾望、觸發條件與效果加權。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>auditability</h4>
+            <p class="class-desc">長篇最怕作者改了設定卻忘了前面；可重建的帳本與否決理由讓「世界現在是什麼」在任何一章都能被質問。</p>
+            <dl>
+            <div class="field">
+              <dt><code>what</code><span class="type">prose</span></dt>
+              <dd>誰提議、誰接受或否決、何時改、依據哪筆交易、哪些投影由主帳重繪。</dd>
+            </div>
+            </dl>
+          </article>
+          <article class="class">
+            <h4>protocol</h4>
+            <p class="class-desc">這一層不描寫世界，只保證工具不把猜測當成已接受的事實；它支撐寫實，本身不是寫實內容。</p>
+            <dl>
+            <div class="field">
+              <dt><code>what</code><span class="type">prose</span></dt>
+              <dd>信封、身分 mint、驗證結果、提案狀態與工具交接。</dd>
             </div>
             </dl>
           </article>
@@ -298,26 +446,32 @@
             <div class="field">
               <dt><code>social</code><span class="type">AttributeScore</span></dt>
               <dd>社交：說服、談判與維持關係。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>combat</code><span class="type">AttributeScore</span></dt>
               <dd>戰鬥：臨場對抗與身體使用。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>craft</code><span class="type">AttributeScore</span></dt>
               <dd>技藝：製作、操作與組織資源。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>insight</code><span class="type">AttributeScore</span></dt>
               <dd>洞察：情報、布局與看穿人心。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>lore</code><span class="type">AttributeScore</span></dt>
               <dd>學識：知識、研究與推理。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>vigor</code><span class="type">AttributeScore</span></dt>
               <dd>體能：耐力、身手與身體承受力。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -328,14 +482,17 @@
             <div class="field">
               <dt><code>schema_version</code><span class="type">CatalogSchemaVersion</span></dt>
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+              <dd class="atlas">shared · identity</dd>
             </div>
             <div class="field">
               <dt><code>kind</code><span class="type">enum(traits|skills|events|…)</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">shared · identity</dd>
             </div>
             <div class="field">
               <dt><code>remove_id_list</code><span class="type">Identifier[]</span></dt>
               <dd>書內覆蓋層要移除的 id 清單，對 catalog 內所有帶 id 的項目生效；只在合併時使用，不會寫回文件。</dd>
+              <dd class="atlas">shared · 故事資料查詢員 · auditability</dd>
             </div>
             </dl>
           </article>
@@ -346,10 +503,12 @@
             <div class="field">
               <dt><code>chapter</code><span class="type">ChapterNumber</span></dt>
               <dd>章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>story_time</code><span class="type">string</span></dt>
               <dd>故事內的時間，可能與章節順序不同，倒敘時就會分開。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -367,30 +526,37 @@
             <div class="field">
               <dt><code>want</code><span class="type">string</span></dt>
               <dd>角色外顯想要的東西，是 drive 而不是結果。</dd>
+              <dd class="atlas">shared · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>need</code><span class="type">string</span></dt>
               <dd>角色真正需要的內在功課，和他嘴上想要的 want 不同。</dd>
+              <dd class="atlas">shared · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>obstacle</code><span class="type">string</span></dt>
               <dd>阻擋角色達到目標的具體力量，不是抽象的心情。</dd>
+              <dd class="atlas">shared · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>stakes</code><span class="type">string</span></dt>
               <dd>失敗會失去什麼，愈具體愈有壓力。</dd>
+              <dd class="atlas">shared · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>secret</code><span class="type">string</span></dt>
               <dd>角色或作者藏著的事，知道的人名單就是權力。</dd>
+              <dd class="atlas">shared · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>wound</code><span class="type">string</span></dt>
               <dd>角色過去的創傷，是他現在防衛的原因。</dd>
+              <dd class="atlas">shared · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>turn</code><span class="type">string</span></dt>
               <dd>局面反轉的那一刻：預期被推翻，或權力換手。</dd>
+              <dd class="atlas">shared · 分鏡導演 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -401,10 +567,12 @@
             <div class="field">
               <dt><code>fact_id</code><span class="type">string</span></dt>
               <dd>事實的穩定 id，讓知識、秘密與事件互相指向。</dd>
+              <dd class="atlas">shared · identity</dd>
             </div>
             <div class="field">
               <dt><code>notes</code><span class="type">Notes</span></dt>
               <dd>作者留下的備註，也是未對應內容的落腳處。</dd>
+              <dd class="atlas">shared · 劇情統籌 · asymmetric_information</dd>
             </div>
             </dl>
           </article>
@@ -415,18 +583,22 @@
             <div class="field">
               <dt><code>rule</code><span class="type">string</span></dt>
               <dd>一條可檢查的規則，最好寫成能判對錯的形式。</dd>
+              <dd class="atlas">shared · 劇情統籌 · asymmetric_information</dd>
             </div>
             <div class="field">
               <dt><code>severity</code><span class="type">enum(error|warning)</span></dt>
               <dd>問題的嚴重度：錯誤要修，警告可評估。</dd>
+              <dd class="atlas">shared · 劇情統籌 · asymmetric_information</dd>
             </div>
             <div class="field">
               <dt><code>path</code><span class="type">string</span></dt>
               <dd>檔案或資源的位置，相對於書或工作區的根。</dd>
+              <dd class="atlas">shared · 劇情統籌 · asymmetric_information</dd>
             </div>
             <div class="field">
               <dt><code>message</code><span class="type">string</span></dt>
               <dd>給作者或使用者看的說明，通常是人話而不是代碼。</dd>
+              <dd class="atlas">shared · 劇情統籌 · asymmetric_information</dd>
             </div>
             </dl>
           </article>
@@ -437,10 +609,12 @@
             <div class="field">
               <dt><code>awareness</code><span class="type">Awareness</span></dt>
               <dd>自己知不知道這項狀態。</dd>
+              <dd class="atlas">shared · 劇情統籌 · asymmetric_information</dd>
             </div>
             <div class="field">
               <dt><code>visibility</code><span class="type">Visibility</span></dt>
               <dd>別人知不知道這項狀態。</dd>
+              <dd class="atlas">shared · 劇情統籌 · asymmetric_information</dd>
             </div>
             </dl>
           </article>
@@ -451,14 +625,17 @@
             <div class="field">
               <dt><code>text</code><span class="type">string</span></dt>
               <dd>文字內容本身，與它的位置或標籤分開。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>dramatic_question</code><span class="type">string</span></dt>
               <dd>這個角色或故事要回答的戲劇問題，是讀者往後讀的動力。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>promise</code><span class="type">string</span></dt>
               <dd>對讀者立下的期待，要有埋下與兌現的位置。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -469,22 +646,27 @@
             <div class="field">
               <dt><code>viewpoint_id</code><span class="type">string</span></dt>
               <dd>這一場從誰的眼睛看，決定讀者知道什麼。</dd>
+              <dd class="atlas">shared · identity</dd>
             </div>
             <div class="field">
               <dt><code>person</code><span class="type">enum(first|second|third)</span></dt>
               <dd>人稱：第一、第二或第三，決定敘述者與讀者的距離。</dd>
+              <dd class="atlas">shared · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>tense</code><span class="type">enum(past|present)</span></dt>
               <dd>時態：過去或現在，影響敘述的距離。</dd>
+              <dd class="atlas">shared · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>reliability</code><span class="type">enum(reliable|unreliable|partial)</span></dt>
               <dd>敘述可不可信：可靠、不可靠，或只揭露一部分。</dd>
+              <dd class="atlas">shared · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>tenor</code><span class="type">object</span></dt>
               <dd>說話的對象與方式，補足視角之外的人際距離。</dd>
+              <dd class="atlas">shared · 分鏡導演 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -495,10 +677,12 @@
             <div class="field">
               <dt><code>text</code><span class="type">string</span></dt>
               <dd>文字內容本身，與它的位置或標籤分開。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>open_questions</code><span class="type">string[]</span></dt>
               <dd>還沒解決、需要作者回答的問題。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -509,14 +693,17 @@
             <div class="field">
               <dt><code>since_chapter</code><span class="type">ChapterMark</span></dt>
               <dd>從第幾章開始成立；0 代表開場就有。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>until_chapter</code><span class="type">ChapterMark</span></dt>
               <dd>到第幾章結束；沒有填代表仍在生效。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>note</code><span class="type">string</span></dt>
               <dd>補充說明，不影響結構但會影響解讀。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -527,18 +714,22 @@
             <div class="field">
               <dt><code>id</code><span class="type">Slug</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">shared · identity</dd>
             </div>
             <div class="field">
               <dt><code>question</code><span class="type">string</span></dt>
               <dd>一個要問作者的具體問題，附選項與建議。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>options</code><span class="type">string[]</span></dt>
               <dd>多個可選項，讓同一事件有不同走法。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>suggested</code><span class="type">string</span></dt>
               <dd>建議的答案，作者可以接受或改寫。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -549,10 +740,12 @@
             <div class="field">
               <dt><code>reason</code><span class="type">string</span></dt>
               <dd>理由：為什麼這樣決定、這樣標記或這樣排序。</dd>
+              <dd class="atlas">shared · 劇情統籌 · asymmetric_information</dd>
             </div>
             <div class="field">
               <dt><code>at</code><span class="type">string</span></dt>
               <dd>事件或知識發生的位置，通常是章節加上故事時間。</dd>
+              <dd class="atlas">shared · 劇情統籌 · asymmetric_information</dd>
             </div>
             </dl>
           </article>
@@ -563,10 +756,12 @@
             <div class="field">
               <dt><code>storyboard_slug</code><span class="type">Slug</span></dt>
               <dd>來源分鏡的穩定 slug，不是路徑或顯示名。</dd>
+              <dd class="atlas">shared · identity</dd>
             </div>
             <div class="field">
               <dt><code>revision</code><span class="type">integer</span></dt>
               <dd>來源分鏡的版本號；這一格照這個版本生成。</dd>
+              <dd class="atlas">shared · 分鏡導演 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -577,14 +772,17 @@
             <div class="field">
               <dt><code>from</code><span class="type">StoryDate</span></dt>
               <dd>來源、起點或關係的一端。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>to</code><span class="type">StoryDate</span></dt>
               <dd>目標、終點或關係的另一端。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>qualifier</code><span class="type">string</span></dt>
               <dd>原文的模糊限定詞，例如 深夜、下旬、第 1 週。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -684,18 +882,22 @@
             <div class="field">
               <dt><code>schema_version</code><span class="type">literal</span></dt>
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             <div class="field">
               <dt><code>kind</code><span class="type">literal</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             <div class="field">
               <dt><code>id</code><span class="type">XTagId</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             <div class="field">
               <dt><code>sections</code><span class="type">object</span></dt>
               <dd>一份文件的所有段落，每個可分別接受或否決。</dd>
+              <dd class="atlas">fiction · 監製 · social_power</dd>
             </div>
             </dl>
           </article>
@@ -706,18 +908,22 @@
             <div class="field">
               <dt><code>claimant_id</code><span class="type">Ref</span></dt>
               <dd>誰在爭這個位置，通常是女兒、配偶或旁系。</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             <div class="field">
               <dt><code>basis</code><span class="type">string</span></dt>
               <dd>某個主張、判斷或分數所依據的理由。</dd>
+              <dd class="atlas">fiction · 監製 · social_power</dd>
             </div>
             <div class="field">
               <dt><code>strength</code><span class="type">Percent</span></dt>
               <dd>強度或力量值，語意由所在段落決定，例如主張強度或身體素質。</dd>
+              <dd class="atlas">fiction · 監製 · social_power</dd>
             </div>
             <div class="field">
               <dt><code>contested_by</code><span class="type">Ref[]</span></dt>
               <dd>其他也主張同一位置的人，是衝突的對造。</dd>
+              <dd class="atlas">fiction · 監製 · social_power</dd>
             </div>
             </dl>
           </article>
@@ -728,34 +934,42 @@
             <div class="field">
               <dt><code>name</code><span class="type">string</span></dt>
               <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+              <dd class="atlas">fiction · 監製 · social_power</dd>
             </div>
             <div class="field">
               <dt><code>form</code><span class="type">enum(order|house|guild|…)</span></dt>
               <dd>組織的形態，例如家族、公會、教團或議會。</dd>
+              <dd class="atlas">fiction · 監製 · social_power</dd>
             </div>
             <div class="field">
               <dt><code>rank_id</code><span class="type">string</span></dt>
               <dd>爵位／地位 catalog id</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             <div class="field">
               <dt><code>seat_id</code><span class="type">Ref</span></dt>
               <dd>根據地或權力中心的 id，位置的爭奪就是勢力的爭奪。</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             <div class="field">
               <dt><code>motto</code><span class="type">string</span></dt>
               <dd>群體的格言，通常洩露它最在意的東西。</dd>
+              <dd class="atlas">fiction · 監製 · social_power</dd>
             </div>
             <div class="field">
               <dt><code>standing</code><span class="type">enum(active|merged|dissolved)</span></dt>
               <dd>派閥的存續狀態：存在、被合併或解體。</dd>
+              <dd class="atlas">fiction · 監製 · simulated_disposition</dd>
             </div>
             <div class="field">
               <dt><code>merged_into</code><span class="type">Ref</span></dt>
               <dd>被合併進哪個派閥，解體時為空。</dd>
+              <dd class="atlas">fiction · 監製 · social_power</dd>
             </div>
             <div class="field">
               <dt><code>standing_changed_at</code><span class="type">ChapterTime</span></dt>
               <dd>派閥狀態改變的章與故事時間。</dd>
+              <dd class="atlas">fiction · 監製 · social_power</dd>
             </div>
             </dl>
           </article>
@@ -766,14 +980,17 @@
             <div class="field">
               <dt><code>id</code><span class="type">string</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             <div class="field">
               <dt><code>goal</code><span class="type">string</span></dt>
               <dd>這個單位想達成的結果，與動機不同：動機是為什麼，目標是要什麼。</dd>
+              <dd class="atlas">fiction · 監製 · social_power</dd>
             </div>
             <div class="field">
               <dt><code>priority</code><span class="type">any</span></dt>
               <dd>優先級，決定先處理哪一項。</dd>
+              <dd class="atlas">fiction · 監製 · social_power</dd>
             </div>
             </dl>
           </article>
@@ -784,18 +1001,22 @@
             <div class="field">
               <dt><code>leader_id</code><span class="type">Ref</span></dt>
               <dd>現任首領；家門的主母是其中一種 rank</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             <div class="field">
               <dt><code>heir_id</code><span class="type">Ref</span></dt>
               <dd>被指定或被推定繼承的對象，是權力衝突的焦點。</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             <div class="field">
               <dt><code>member_ids</code><span class="type">Ref[]</span></dt>
               <dd>成員的 id 清單，用來指向角色而不複製內容。</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             <div class="field">
               <dt><code>office_ids</code><span class="type">XTagId[]</span></dt>
               <dd>家內職位的 x-tag，指向 settings/titles 的 Title，例如武裝長、祭司長。</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             </dl>
           </article>
@@ -806,14 +1027,17 @@
             <div class="field">
               <dt><code>toward</code><span class="type">Ref</span></dt>
               <dd>態度或行動指向的對象。</dd>
+              <dd class="atlas">fiction · 監製 · social_power</dd>
             </div>
             <div class="field">
               <dt><code>attitude</code><span class="type">FactionStanceValue</span></dt>
               <dd>對某人的態度：盟友、中立、對手或敵對；外層是 stance，內層不再叫 position。</dd>
+              <dd class="atlas">fiction · 監製 · social_power</dd>
             </div>
             <div class="field">
               <dt><code>reason</code><span class="type">string</span></dt>
               <dd>理由：為什麼這樣決定、這樣標記或這樣排序。</dd>
+              <dd class="atlas">fiction · 監製 · social_power</dd>
             </div>
             </dl>
           </article>
@@ -824,14 +1048,17 @@
             <div class="field">
               <dt><code>law</code><span class="type">enum(appointment|seniority|matrilineal_first_female|…)</span></dt>
               <dd>一條規則或繼承法，含生效、失效、階段與效果。</dd>
+              <dd class="atlas">fiction · 監製 · social_power</dd>
             </div>
             <div class="field">
               <dt><code>claim_ids</code><span class="type">string[]</span></dt>
               <dd>指向繼承主張的 id，讓主張本體只存一次。</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             <div class="field">
               <dt><code>rival_ids</code><span class="type">Ref[]</span></dt>
               <dd>競爭同一目標的其他角色 id。</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             </dl>
           </article>
@@ -911,18 +1138,22 @@
             <div class="field">
               <dt><code>schema_version</code><span class="type">literal</span></dt>
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             <div class="field">
               <dt><code>kind</code><span class="type">literal</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             <div class="field">
               <dt><code>id</code><span class="type">XTagId</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             <div class="field">
               <dt><code>sections</code><span class="type">object</span></dt>
               <dd>一份文件的所有段落，每個可分別接受或否決。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             </dl>
           </article>
@@ -933,18 +1164,22 @@
             <div class="field">
               <dt><code>id</code><span class="type">XTagId</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             <div class="field">
               <dt><code>name</code><span class="type">string</span></dt>
               <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             <div class="field">
               <dt><code>notes</code><span class="type">string</span></dt>
               <dd>作者留下的備註，也是未對應內容的落腳處。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             <div class="field">
               <dt><code>type</code><span class="type">string</span></dt>
               <dd>型別名，決定資料怎麼解釋。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             </dl>
           </article>
@@ -955,14 +1190,17 @@
             <div class="field">
               <dt><code>nudity</code><span class="type">enum(banned|restricted|allowed)</span></dt>
               <dd>裸露的合法程度。</dd>
+              <dd class="atlas">fiction · 美術指導 · embodied_consent</dd>
             </div>
             <div class="field">
               <dt><code>public_sex</code><span class="type">enum(banned|restricted|allowed)</span></dt>
               <dd>公開性行為的合法程度。</dd>
+              <dd class="atlas">fiction · 美術指導 · embodied_consent</dd>
             </div>
             <div class="field">
               <dt><code>prostitution</code><span class="type">enum(banned|regulated|allowed)</span></dt>
               <dd>性交易的合法程度。</dd>
+              <dd class="atlas">fiction · 美術指導 · embodied_consent</dd>
             </div>
             </dl>
           </article>
@@ -973,22 +1211,27 @@
             <div class="field">
               <dt><code>id</code><span class="type">XTagId</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             <div class="field">
               <dt><code>name</code><span class="type">string</span></dt>
               <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             <div class="field">
               <dt><code>privacy</code><span class="type">enum(public|semi_private|private)</span></dt>
               <dd>場所或資料的私密程度，影響能發生什麼。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             <div class="field">
               <dt><code>capacity</code><span class="type">integer</span></dt>
               <dd>合理容納人數。</dd>
+              <dd class="atlas">fiction · 美術指導 · simulated_disposition</dd>
             </div>
             <div class="field">
               <dt><code>features</code><span class="type">string[]</span></dt>
               <dd>場所的可利用特徵，例如鎖、鏡子、床。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             </dl>
           </article>
@@ -999,14 +1242,17 @@
             <div class="field">
               <dt><code>price</code><span class="type">string</span></dt>
               <dd>代價是什麼，通常由 payer 承擔。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             <div class="field">
               <dt><code>payer</code><span class="type">string</span></dt>
               <dd>代價由誰承擔，常常不是得到好處的人。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             <div class="field">
               <dt><code>limit</code><span class="type">string</span></dt>
               <dd>不能超過的上限，是硬界線而不是建議。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             </dl>
           </article>
@@ -1017,14 +1263,17 @@
             <div class="field">
               <dt><code>function</code><span class="type">string</span></dt>
               <dd>一個東西在系統或故事裡實際負責什麼。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             <div class="field">
               <dt><code>moves</code><span class="type">string[]</span></dt>
               <dd>戲劇動作清單：每個動作都改變關係或資訊。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             <div class="field">
               <dt><code>payoff</code><span class="type">string</span></dt>
               <dd>對讀者的承諾兌現了什麼，與 setup 成對。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             </dl>
           </article>
@@ -1035,30 +1284,37 @@
             <div class="field">
               <dt><code>id</code><span class="type">XTagId</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             <div class="field">
               <dt><code>statement</code><span class="type">string</span></dt>
               <dd>一句可檢查的陳述，例如世界規則或主張內容。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             <div class="field">
               <dt><code>scope</code><span class="type">string</span></dt>
               <dd>適用範圍：這條規則、這個目標或這份設定管到哪裡。</dd>
+              <dd class="atlas">fiction · 美術指導 · simulated_disposition</dd>
             </div>
             <div class="field">
               <dt><code>active_from</code><span class="type">string</span></dt>
               <dd>這條規則開始生效的故事時間，在它之前規則不存在。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             <div class="field">
               <dt><code>active_until</code><span class="type">string</span></dt>
               <dd>這條規則失效的故事時間，之後它不再約束角色。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             <div class="field">
               <dt><code>phase</code><span class="type">string</span></dt>
               <dd>一個機制或規則的階段，例如可變階段制中的第幾期。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             <div class="field">
               <dt><code>effects</code><span class="type">string[]</span></dt>
               <dd>一組效果，可能同時改變狀態、資源與關係。</dd>
+              <dd class="atlas">fiction · 美術指導 · simulated_disposition</dd>
             </div>
             </dl>
           </article>
@@ -1069,14 +1325,17 @@
             <div class="field">
               <dt><code>id</code><span class="type">XTagId</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">fiction · identity</dd>
             </div>
             <div class="field">
               <dt><code>heading</code><span class="type">string</span></dt>
               <dd>Markdown 標題本身，含原始文字、層級與正規化結果。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             <div class="field">
               <dt><code>text</code><span class="type">string</span></dt>
               <dd>文字內容本身，與它的位置或標籤分開。</dd>
+              <dd class="atlas">fiction · 美術指導 · physical_continuity</dd>
             </div>
             </dl>
           </article>
@@ -1156,18 +1415,22 @@
             <div class="field">
               <dt><code>schema_version</code><span class="type">literal</span></dt>
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+              <dd class="atlas">shared · identity</dd>
             </div>
             <div class="field">
               <dt><code>kind</code><span class="type">literal</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">shared · identity</dd>
             </div>
             <div class="field">
               <dt><code>id</code><span class="type">string_or_null</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">shared · identity</dd>
             </div>
             <div class="field">
               <dt><code>sections</code><span class="type">object</span></dt>
               <dd>一份文件的所有段落，每個可分別接受或否決。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -1178,26 +1441,32 @@
             <div class="field">
               <dt><code>content_rating</code><span class="type">PremiseContentRating</span></dt>
               <dd>內容分級，決定工具是否顯示、是否要求年齡確認。值是有序的：general &lt; r18 &lt; explicit；explicit 隱含 18 禁。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>audience</code><span class="type">PremiseAudience</span></dt>
               <dd>這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>warnings</code><span class="type">string[]</span></dt>
               <dd>要提醒讀者的內容警告，例如尺度、暴力或敏感題材。</dd>
+              <dd class="atlas">shared · 故事架構師 · embodied_consent</dd>
             </div>
             <div class="field">
               <dt><code>limits</code><span class="type">string[]</span></dt>
               <dd>全書共用的硬界線，越過就不是同一個故事；記在 premise 的 adult_profile，不每個角色各存一份。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>consent_model</code><span class="type">string</span></dt>
               <dd>整本書預設的同意模型，用來讓讀者知道會遇到哪種敘事；例如 negotiated、dubious、nonconsent_fiction，值是例子，不是封閉清單。</dd>
+              <dd class="atlas">shared · 故事架構師 · embodied_consent</dd>
             </div>
             <div class="field">
               <dt><code>adult_only</code><span class="type">literal</span></dt>
               <dd>標記這份資料只供成人使用，讓工具與介面可以據此隱藏或加上門檻。</dd>
+              <dd class="atlas">shared · 故事架構師 · embodied_consent</dd>
             </div>
             </dl>
           </article>
@@ -1208,10 +1477,12 @@
             <div class="field">
               <dt><code>work_id</code><span class="type">string</span></dt>
               <dd>作品或對標作品的 id。</dd>
+              <dd class="atlas">shared · identity</dd>
             </div>
             <div class="field">
               <dt><code>why</code><span class="type">string</span></dt>
               <dd>為什麼要改：理由比效果更容易被忘記。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -1222,18 +1493,22 @@
             <div class="field">
               <dt><code>genre</code><span class="type">string</span></dt>
               <dd>作品的類型標籤，決定讀者的期待與要兌現的爽點。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>audience</code><span class="type">PremiseAudience</span></dt>
               <dd>這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>tone</code><span class="type">string</span></dt>
               <dd>整體調性：讀者讀完應該有什麼感覺。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>content_rating</code><span class="type">PremiseContentRating</span></dt>
               <dd>內容分級，決定工具是否顯示、是否要求年齡確認。值是有序的：general &lt; r18 &lt; explicit；explicit 隱含 18 禁。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -1244,10 +1519,12 @@
             <div class="field">
               <dt><code>id</code><span class="type">string</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">shared · identity</dd>
             </div>
             <div class="field">
               <dt><code>point</code><span class="type">string</span></dt>
               <dd>一個要點或論點，通常是短句而不是段落。</dd>
+              <dd class="atlas">shared · 故事架構師 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -1292,26 +1569,32 @@
             <div class="field">
               <dt><code>schema_version</code><span class="type">literal</span></dt>
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+              <dd class="atlas">shared · identity</dd>
             </div>
             <div class="field">
               <dt><code>kind</code><span class="type">literal</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">shared · identity</dd>
             </div>
             <div class="field">
               <dt><code>generated_by</code><span class="type">literal</span></dt>
               <dd>這份產物由哪個程式或技能產生，讓讀者知道能不能重跑。</dd>
+              <dd class="atlas">shared · 資料總管 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>counts</code><span class="type">BibleCounts</span></dt>
               <dd>多組數量的彙總，通常由程式算出而不手寫。</dd>
+              <dd class="atlas">shared · 資料總管 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>entries</code><span class="type">BibleBibleEntry[]</span></dt>
               <dd>一個集合裡的條目，每筆通常有 id 與自己的段落。</dd>
+              <dd class="atlas">shared · 資料總管 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>duplicates</code><span class="type">SettingIndexDuplicate[]</span></dt>
               <dd>疑似同一個實體的多個條目，只列出不合併。</dd>
+              <dd class="atlas">shared · 資料總管 · auditability</dd>
             </div>
             </dl>
           </article>
@@ -1322,18 +1605,22 @@
             <div class="field">
               <dt><code>key</code><span class="type">string</span></dt>
               <dd>資料的鍵名，也是查詢與合併的依據。</dd>
+              <dd class="atlas">shared · 資料總管 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>loose</code><span class="type">boolean</span></dt>
               <dd>只在去掉地名層級詞之後才相同的近似匹配，必須人工確認。</dd>
+              <dd class="atlas">shared · 資料總管 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>suggest</code><span class="type">string</span></dt>
               <dd>建議合併或採用的對象，最終仍由作者決定。</dd>
+              <dd class="atlas">shared · 資料總管 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>members</code><span class="type">SettingIndexDuplicateMember[]</span></dt>
               <dd>一個群體的成員，可能是角色、勢力或職位。</dd>
+              <dd class="atlas">shared · 資料總管 · auditability</dd>
             </div>
             </dl>
           </article>
@@ -1344,10 +1631,12 @@
             <div class="field">
               <dt><code>name</code><span class="type">string</span></dt>
               <dd>顯示名，是人認得的名字，不是穩定 id。</dd>
+              <dd class="atlas">shared · 資料總管 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>path</code><span class="type">string</span></dt>
               <dd>檔案或資源的位置，相對於書或工作區的根。</dd>
+              <dd class="atlas">shared · 資料總管 · auditability</dd>
             </div>
             </dl>
           </article>
@@ -1394,18 +1683,22 @@
             <div class="field">
               <dt><code>schema_version</code><span class="type">literal</span></dt>
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+              <dd class="atlas">narrative · identity</dd>
             </div>
             <div class="field">
               <dt><code>kind</code><span class="type">literal</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">narrative · identity</dd>
             </div>
             <div class="field">
               <dt><code>id</code><span class="type">string_or_null</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">narrative · identity</dd>
             </div>
             <div class="field">
               <dt><code>sections</code><span class="type">object</span></dt>
               <dd>一份文件的所有段落，每個可分別接受或否決。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -1416,14 +1709,17 @@
             <div class="field">
               <dt><code>id</code><span class="type">string</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">narrative · identity</dd>
             </div>
             <div class="field">
               <dt><code>function</code><span class="type">string</span></dt>
               <dd>一個東西在系統或故事裡實際負責什麼。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>text</code><span class="type">string</span></dt>
               <dd>文字內容本身，與它的位置或標籤分開。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -1434,18 +1730,22 @@
             <div class="field">
               <dt><code>number</code><span class="type">integer</span></dt>
               <dd>編號，用於排序或識別一個有序的物件。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>title</code><span class="type">string</span></dt>
               <dd>顯示用的標題，人可以換，但 id 不跟著換。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>premise</code><span class="type">string</span></dt>
               <dd>故事的起點處境：在什麼局面下，誰要什麼，被什麼擋住。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>chapter_range</code><span class="type">string</span></dt>
               <dd>章節範圍，通常是含頭含尾的區間或一份清單。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -1528,18 +1828,22 @@
             <div class="field">
               <dt><code>schema_version</code><span class="type">literal</span></dt>
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+              <dd class="atlas">narrative · identity</dd>
             </div>
             <div class="field">
               <dt><code>kind</code><span class="type">literal</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">narrative · identity</dd>
             </div>
             <div class="field">
               <dt><code>id</code><span class="type">string</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">narrative · identity</dd>
             </div>
             <div class="field">
               <dt><code>sections</code><span class="type">object</span></dt>
               <dd>一份文件的所有段落，每個可分別接受或否決。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -1550,14 +1854,17 @@
             <div class="field">
               <dt><code>stage</code><span class="type">string</span></dt>
               <dd>階段或位置，例如開篇、發展、高潮與收束。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>state</code><span class="type">string</span></dt>
               <dd>目前的狀態，隨事件更新而不是重寫。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>chapters</code><span class="type">string</span></dt>
               <dd>章節範圍或清單，可以是單章、區間或整卷。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -1568,22 +1875,27 @@
             <div class="field">
               <dt><code>chapter</code><span class="type">ChapterNumber</span></dt>
               <dd>章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>role</code><span class="type">string</span></dt>
               <dd>功能位：這個人在故事或系統裡是做什麼的。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>pressure</code><span class="type">integer</span></dt>
               <dd>壓力級，描述這一章推得多緊，不是情緒強度。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>intensity</code><span class="type">integer</span></dt>
               <dd>強度，可能是情緒、光線、癖好或刺激，語意由所在段落決定。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · embodied_consent</dd>
             </div>
             <div class="field">
               <dt><code>note</code><span class="type">string</span></dt>
               <dd>補充說明，不影響結構但會影響解讀。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -1594,14 +1906,17 @@
             <div class="field">
               <dt><code>character_id</code><span class="type">string_or_null</span></dt>
               <dd>角色在設定層的穩定 id，正文與關係都指向它。</dd>
+              <dd class="atlas">narrative · identity</dd>
             </div>
             <div class="field">
               <dt><code>stages</code><span class="type">VolumeOutlineArcStage[]</span></dt>
               <dd>階段清單，通常每段有狀態與章節範圍。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>direction</code><span class="type">string</span></dt>
               <dd>這一卷或這本書要走的方向，是排綱與選事件的判準。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -1612,18 +1927,22 @@
             <div class="field">
               <dt><code>promise_id</code><span class="type">string</span></dt>
               <dd>指向一個承諾的 id，讓伏筆、章綱與追蹤說同一件事。</dd>
+              <dd class="atlas">narrative · identity</dd>
             </div>
             <div class="field">
               <dt><code>summary</code><span class="type">string</span></dt>
               <dd>短摘述，是可重讀的壓縮，不是原文。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>priority</code><span class="type">string</span></dt>
               <dd>優先級，決定先處理哪一項。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>planned_at</code><span class="type">string</span></dt>
               <dd>預定發生的章或時間，與實際發生分開記。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -1634,18 +1953,22 @@
             <div class="field">
               <dt><code>position</code><span class="type">string</span></dt>
               <dd>位置或身分，例如學生會長、宣傳兵或某個座標。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>chapter_ref</code><span class="type">string</span></dt>
               <dd>章號引用，可以是單章、區間或清單。</dd>
+              <dd class="atlas">narrative · identity</dd>
             </div>
             <div class="field">
               <dt><code>plot</code><span class="type">string</span></dt>
               <dd>發生的事，按因果排而不是按時間流水。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>type</code><span class="type">string</span></dt>
               <dd>型別名，決定資料怎麼解釋。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -1656,10 +1979,12 @@
             <div class="field">
               <dt><code>chapters</code><span class="type">string</span></dt>
               <dd>章節範圍或清單，可以是單章、區間或整卷。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>summary</code><span class="type">string</span></dt>
               <dd>短摘述，是可重讀的壓縮，不是原文。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -1670,10 +1995,12 @@
             <div class="field">
               <dt><code>note</code><span class="type">string</span></dt>
               <dd>補充說明，不影響結構但會影響解讀。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>entries</code><span class="type">VolumeOutlineNextVolumeEntry[]</span></dt>
               <dd>一個集合裡的條目，每筆通常有 id 與自己的段落。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -1684,22 +2011,27 @@
             <div class="field">
               <dt><code>cycle</code><span class="type">string</span></dt>
               <dd>一輪爽點的完整循環：壓力、觸發、反應、兌現、再蓄勢。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>chapters</code><span class="type">string</span></dt>
               <dd>章節範圍或清單，可以是單章、區間或整卷。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>trigger</code><span class="type">string</span></dt>
               <dd>觸發條件：什麼情況會讓這個事件或效果啟動。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · simulated_disposition</dd>
             </div>
             <div class="field">
               <dt><code>chain</code><span class="type">string</span></dt>
               <dd>一個動作引發下一個反應的因果鏈，是爽點或情緒的傳導路徑。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>kind</code><span class="type">string</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">narrative · identity</dd>
             </div>
             </dl>
           </article>
@@ -1737,18 +2069,22 @@
             <div class="field">
               <dt><code>schema_version</code><span class="type">literal</span></dt>
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+              <dd class="atlas">narrative · identity</dd>
             </div>
             <div class="field">
               <dt><code>kind</code><span class="type">literal</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">narrative · identity</dd>
             </div>
             <div class="field">
               <dt><code>id</code><span class="type">string</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">narrative · identity</dd>
             </div>
             <div class="field">
               <dt><code>sections</code><span class="type">object</span></dt>
               <dd>一份文件的所有段落，每個可分別接受或否決。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -1759,18 +2095,22 @@
             <div class="field">
               <dt><code>id</code><span class="type">string</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">narrative · identity</dd>
             </div>
             <div class="field">
               <dt><code>chapter</code><span class="type">ChapterNumber</span></dt>
               <dd>章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             <div class="field">
               <dt><code>viewpoint_id</code><span class="type">CharacterRef</span></dt>
               <dd>這一場從誰的眼睛看，決定讀者知道什麼。</dd>
+              <dd class="atlas">narrative · identity</dd>
             </div>
             <div class="field">
               <dt><code>exit</code><span class="type">string</span></dt>
               <dd>角色離開場景的方式或位置，決定下一場怎麼接。</dd>
+              <dd class="atlas">narrative · 分鏡導演 · dramatic_causality</dd>
             </div>
             </dl>
           </article>
@@ -1804,18 +2144,22 @@
             <div class="field">
               <dt><code>schema_version</code><span class="type">literal</span></dt>
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>kind</code><span class="type">literal</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>id</code><span class="type">string</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>sections</code><span class="type">object</span></dt>
               <dd>一份文件的所有段落，每個可分別接受或否決。</dd>
+              <dd class="atlas">tracking · 劇情統籌 · asymmetric_information</dd>
             </div>
             </dl>
           </article>
@@ -1855,26 +2199,32 @@
             <div class="field">
               <dt><code>schema_version</code><span class="type">literal</span></dt>
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>kind</code><span class="type">literal</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>id</code><span class="type">XTagId</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>slug</code><span class="type">Identifier</span></dt>
               <dd>穩定的小寫識別字，用來對應檔名或追蹤身分。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>sections</code><span class="type">object</span></dt>
               <dd>一份文件的所有段落，每個可分別接受或否決。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>origin</code><span class="type">string</span></dt>
               <dd>來源、出身或產生方式。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             </dl>
           </article>
@@ -1885,18 +2235,22 @@
             <div class="field">
               <dt><code>fact_id</code><span class="type">Ref</span></dt>
               <dd>事實的穩定 id，讓知識、秘密與事件互相指向。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>audience</code><span class="type">KnowledgeRevealAudience</span></dt>
               <dd>這本書預設的讀者，決定尺度、稱呼與情緒兌現的方式。</dd>
+              <dd class="atlas">tracking · 場記 · asymmetric_information</dd>
             </div>
             <div class="field">
               <dt><code>holder_id</code><span class="type">Ref</span></dt>
               <dd>相信或持有某件事的主體 id，例如 character:&lt;id&gt; 或 faction:&lt;id&gt;；勢力也能持有認知。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>method</code><span class="type">string</span></dt>
               <dd>達成某個效果所用的方法，與效果分開記。</dd>
+              <dd class="atlas">tracking · 場記 · asymmetric_information</dd>
             </div>
             </dl>
           </article>
@@ -1929,26 +2283,32 @@
             <div class="field">
               <dt><code>schema_version</code><span class="type">literal</span></dt>
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>kind</code><span class="type">literal</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>id</code><span class="type">XTagId</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>slug</code><span class="type">Identifier</span></dt>
               <dd>穩定的小寫識別字，用來對應檔名或追蹤身分。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>origin</code><span class="type">string</span></dt>
               <dd>來源、出身或產生方式。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>sections</code><span class="type">object</span></dt>
               <dd>一份文件的所有段落，每個可分別接受或否決。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             </dl>
           </article>
@@ -1986,18 +2346,22 @@
             <div class="field">
               <dt><code>schema_version</code><span class="type">literal</span></dt>
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>kind</code><span class="type">literal</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>id</code><span class="type">string</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>sections</code><span class="type">object</span></dt>
               <dd>一份文件的所有段落，每個可分別接受或否決。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             </dl>
           </article>
@@ -2008,18 +2372,22 @@
             <div class="field">
               <dt><code>volume</code><span class="type">string</span></dt>
               <dd>卷號，長篇的第二層。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>volume_start_chapter</code><span class="type">integer</span></dt>
               <dd>這一卷從第幾章開始，換卷時一起更新。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>story_time</code><span class="type">string</span></dt>
               <dd>故事內的時間，可能與章節順序不同，倒敘時就會分開。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>scene</code><span class="type">string</span></dt>
               <dd>一個有地點、人物與轉變的場面，是章節下的單位。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             </dl>
           </article>
@@ -2084,42 +2452,52 @@
             <div class="field">
               <dt><code>schema_version</code><span class="type">literal</span></dt>
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>book_title</code><span class="type">string</span></dt>
               <dd>這本書的顯示名，路徑與 id 不用它。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>last_committed_chapter</code><span class="type">integer</span></dt>
               <dd>主帳最後一次提交的章，是耐久進度而不是本次流程進度。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>imported_through_chapter</code><span class="type">integer</span></dt>
               <dd>外部稿件匯入到第幾章，之後的章節才是新寫的。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>state_revision</code><span class="type">integer</span></dt>
               <dd>狀態修訂版號，每次提交加一，用來偵測過期寫入。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>trigger_position</code><span class="type">TrackingStateTriggerPosition</span></dt>
               <dd>這份 checkpoint 代表的觸發日誌尾端位置（chapter, ordinal）。tracking_commit 在 init 與每次 commit 時依 tracking/records/*.triggers.json 的尾端寫入；沒有日誌就是 0/0。sim-core frameAt 用它拒絕回放尾端不同的歷史。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>context</code><span class="type">TrackingStateContext</span></dt>
               <dd>目前的位置、約束、活躍角色與風險，是續寫前最短的狀態摘要。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>wordcount_records</code><span class="type">object</span></dt>
               <dd>逐章字數紀錄，用來觀察節奏與長度漂移。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>skipped_chapters</code><span class="type">integer[]</span></dt>
               <dd>被跳過的章，通常是空號或未寫。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>manifest</code><span class="type">TrackingStateManifestEntry[]</span></dt>
               <dd>這份 checkpoint 提交的條目檔清單與內容 digest。有 manifest 時，只有路徑在清單內且 digest 相符的條目檔才算已提交；沒有 manifest 的舊書才退回 origin 標記。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             </dl>
           </article>
@@ -2130,26 +2508,32 @@
             <div class="field">
               <dt><code>position</code><span class="type">TrackingStatePosition</span></dt>
               <dd>位置或身分，例如學生會長、宣傳兵或某個座標。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>long_term_constraints</code><span class="type">string[]</span></dt>
               <dd>整本書都不能違反的約束，例如世界規則、尺度或角色上限。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>active_character_names</code><span class="type">string[]</span></dt>
               <dd>這一章真正有戲、會改變局面的角色，而不是所有在場的人。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>continuity_risks</code><span class="type">string[]</span></dt>
               <dd>已知會讓前後矛盾的點，通常是名字、年齡、時間或誰在場。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>recent_chapters</code><span class="type">ChapterRecent[]</span></dt>
               <dd>最近幾章的摘要，讓續寫不用重讀全文。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>next_chapter_commitments</code><span class="type">string[]</span></dt>
               <dd>下一章必須接住的承諾，是連續性檢查的第一項。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             </dl>
           </article>
@@ -2160,18 +2544,22 @@
             <div class="field">
               <dt><code>path</code><span class="type">string</span></dt>
               <dd>檔案或資源的位置，相對於書或工作區的根。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>kind</code><span class="type">string</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>id</code><span class="type">string</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             <div class="field">
               <dt><code>md5</code><span class="type">string</span></dt>
               <dd>條目檔內容的 MD5，用來判斷檔案是否已被提交、是否被改動。</dd>
+              <dd class="atlas">tracking · identity</dd>
             </div>
             </dl>
           </article>
@@ -2182,18 +2570,22 @@
             <div class="field">
               <dt><code>volume</code><span class="type">string</span></dt>
               <dd>卷號，長篇的第二層。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>volume_start_chapter</code><span class="type">integer</span></dt>
               <dd>這一卷從第幾章開始，換卷時一起更新。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>story_time</code><span class="type">string</span></dt>
               <dd>故事內的時間，可能與章節順序不同，倒敘時就會分開。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>scene</code><span class="type">string</span></dt>
               <dd>一個有地點、人物與轉變的場面，是章節下的單位。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             </dl>
           </article>
@@ -2204,10 +2596,12 @@
             <div class="field">
               <dt><code>chapter</code><span class="type">integer</span></dt>
               <dd>章號，是寫作順序也是故事時間的主要軸，除非另有 story_time。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>ordinal</code><span class="type">integer</span></dt>
               <dd>該章記錄列的最高 ordinal；0 表示還沒有記錄。</dd>
+              <dd class="atlas">tracking · 場記 · auditability</dd>
             </div>
             </dl>
           </article>
@@ -2273,46 +2667,57 @@
             <div class="field">
               <dt><code>schema_version</code><span class="type">literal</span></dt>
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+              <dd class="atlas">review · identity</dd>
             </div>
             <div class="field">
               <dt><code>kind</code><span class="type">literal</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">review · identity</dd>
             </div>
             <div class="field">
               <dt><code>id</code><span class="type">string</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">review · identity</dd>
             </div>
             <div class="field">
               <dt><code>node</code><span class="type">string</span></dt>
               <dd>圖或文件樹裡的一個節點，身分由所在結構決定。</dd>
+              <dd class="atlas">review · 一致性檢查員 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>attempt</code><span class="type">integer</span></dt>
               <dd>同一個節點被嘗試的次數，用來保留修訂歷程而不是覆蓋它。</dd>
+              <dd class="atlas">review · 一致性檢查員 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>origin</code><span class="type">variant</span></dt>
               <dd>來源、出身或產生方式。</dd>
+              <dd class="atlas">review · 一致性檢查員 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>created_at</code><span class="type">string</span></dt>
               <dd>資料第一次被建立的時間，之後不因修改而變。</dd>
+              <dd class="atlas">review · 一致性檢查員 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>proposal_status</code><span class="type">enum(pending|partial|accepted|…)</span></dt>
               <dd>目前的處置狀態，例如 pending、accepted 或 rejected。</dd>
+              <dd class="atlas">review · 一致性檢查員 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>items</code><span class="type">ProposalProposalItem[]</span></dt>
               <dd>提案或清單中的多筆條目，每一筆都能被單獨決定。</dd>
+              <dd class="atlas">review · 一致性檢查員 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>rejection</code><span class="type">variant</span></dt>
               <dd>被否決的理由與時間，保留下次不再重提。</dd>
+              <dd class="atlas">review · 一致性檢查員 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>supersedes</code><span class="type">variant</span></dt>
               <dd>這一版取代了哪個舊提案或舊版本。</dd>
+              <dd class="atlas">review · 一致性檢查員 · auditability</dd>
             </div>
             </dl>
           </article>
@@ -2323,6 +2728,7 @@
             <div class="field">
               <dt><code>schema</code><span class="type">literal</span></dt>
               <dd>輸出封套的 schema 名，例如 story-proposal/v1。</dd>
+              <dd class="atlas">review · 一致性檢查員 · auditability</dd>
             </div>
             </dl>
           </article>
@@ -2333,58 +2739,72 @@
             <div class="field">
               <dt><code>item_id</code><span class="type">string</span></dt>
               <dd>清單中某一筆的 id，用來部分接受或部分否決。</dd>
+              <dd class="atlas">review · identity</dd>
             </div>
             <div class="field">
               <dt><code>target</code><span class="type">ProposalTarget</span></dt>
               <dd>變更或檢查的對象，寫成邏輯身分而不是路徑。</dd>
+              <dd class="atlas">review · 一致性檢查員 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>section</code><span class="type">variant</span></dt>
               <dd>文件中的一個段落名，也是候選與接受的單位。</dd>
+              <dd class="atlas">review · 一致性檢查員 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>op</code><span class="type">enum(create|replace|append|…)</span></dt>
               <dd>對目標要做的操作：新增、取代、追加或刪除。</dd>
+              <dd class="atlas">review · 一致性檢查員 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>item_type</code><span class="type">enum(change|finding)</span></dt>
               <dd>提案項目的種類：內容變更或審查發現。</dd>
+              <dd class="atlas">review · 一致性檢查員 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>parent_item_id</code><span class="type">variant</span></dt>
               <dd>子項目所屬的父項目 id，用來保留部分接受的層級。</dd>
+              <dd class="atlas">review · identity</dd>
             </div>
             <div class="field">
               <dt><code>path_hint</code><span class="type">variant</span></dt>
               <dd>給人或除錯看的路徑提示，不是身分。</dd>
+              <dd class="atlas">review · 一致性檢查員 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>before_md5</code><span class="type">variant</span></dt>
               <dd>變更前內容的雜湊，若與現況不同就代表有人先改過。</dd>
+              <dd class="atlas">review · identity</dd>
             </div>
             <div class="field">
               <dt><code>after</code><span class="type">any</span></dt>
               <dd>提案的候選值：字串是原文，物件是結構化段落。</dd>
+              <dd class="atlas">review · 一致性檢查員 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>after_md5</code><span class="type">string</span></dt>
               <dd>套用變更後內容的雜湊，用來證明提案真的寫入了什麼。</dd>
+              <dd class="atlas">review · identity</dd>
             </div>
             <div class="field">
               <dt><code>item_status</code><span class="type">enum(pending|accepted|rejected)</span></dt>
               <dd>目前的處置狀態，例如 pending、accepted 或 rejected。</dd>
+              <dd class="atlas">review · 一致性檢查員 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>rejection</code><span class="type">variant</span></dt>
               <dd>被否決的理由與時間，保留下次不再重提。</dd>
+              <dd class="atlas">review · 一致性檢查員 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>accepted_at</code><span class="type">string</span></dt>
               <dd>提案被接受的那一刻，作為現行版本與否決記憶之間的分界時間。</dd>
+              <dd class="atlas">review · 一致性檢查員 · auditability</dd>
             </div>
             <div class="field">
               <dt><code>override</code><span class="type">variant</span></dt>
               <dd>作者決定越過近似否決防線時的理由與時間；沒有越過就是 null。</dd>
+              <dd class="atlas">review · 一致性檢查員 · simulated_disposition</dd>
             </div>
             </dl>
           </article>
@@ -2395,10 +2815,12 @@
             <div class="field">
               <dt><code>kind</code><span class="type">string</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">review · identity</dd>
             </div>
             <div class="field">
               <dt><code>id</code><span class="type">string_or_null</span></dt>
               <dd>識別碼，在同一類物件中唯一且穩定。</dd>
+              <dd class="atlas">review · identity</dd>
             </div>
             </dl>
           </article>
@@ -2431,22 +2853,27 @@
             <div class="field">
               <dt><code>schema_version</code><span class="type">literal</span></dt>
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+              <dd class="atlas">shared · identity</dd>
             </div>
             <div class="field">
               <dt><code>kind</code><span class="type">literal</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">shared · identity</dd>
             </div>
             <div class="field">
               <dt><code>layout</code><span class="type">literal</span></dt>
               <dd>磁碟版面形狀，例如書目錄與工作區的固定結構名。</dd>
+              <dd class="atlas">shared · 故事架構師 · protocol</dd>
             </div>
             <div class="field">
               <dt><code>spec_language</code><span class="type">enum(en|zh-CN|zh-TW)</span></dt>
               <dd>設定、大綱與追蹤內容的敘述語言。</dd>
+              <dd class="atlas">shared · 故事架構師 · protocol</dd>
             </div>
             <div class="field">
               <dt><code>spec_file_names</code><span class="type">enum(en|zh-CN|zh-TW)</span></dt>
               <dd>設定檔名的語言：en、zh-CN 或 zh-TW。</dd>
+              <dd class="atlas">shared · 故事架構師 · protocol</dd>
             </div>
             </dl>
           </article>
@@ -2479,14 +2906,17 @@
             <div class="field">
               <dt><code>schema_version</code><span class="type">literal</span></dt>
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+              <dd class="atlas">protocol · identity</dd>
             </div>
             <div class="field">
               <dt><code>kind</code><span class="type">literal</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">protocol · identity</dd>
             </div>
             <div class="field">
               <dt><code>request</code><span class="type">string</span></dt>
               <dd>作者這次要完成的事，一句話或一段需求。</dd>
+              <dd class="atlas">protocol · protocol</dd>
             </div>
             </dl>
           </article>
@@ -2517,18 +2947,22 @@
             <div class="field">
               <dt><code>schema_version</code><span class="type">literal</span></dt>
               <dd>資料契約的版本，讀取端據此判斷相容。</dd>
+              <dd class="atlas">protocol · identity</dd>
             </div>
             <div class="field">
               <dt><code>kind</code><span class="type">literal</span></dt>
               <dd>物件的類別名，決定它適用哪一份 schema。</dd>
+              <dd class="atlas">protocol · identity</dd>
             </div>
             <div class="field">
               <dt><code>run_status</code><span class="type">enum(ok|needs_input|pending_accept|…)</span></dt>
               <dd>目前的處置狀態，例如 pending、accepted 或 rejected。</dd>
+              <dd class="atlas">protocol · protocol</dd>
             </div>
             <div class="field">
               <dt><code>summary</code><span class="type">string</span></dt>
               <dd>短摘述，是可重讀的壓縮，不是原文。</dd>
+              <dd class="atlas">protocol · protocol</dd>
             </div>
             </dl>
           </article>

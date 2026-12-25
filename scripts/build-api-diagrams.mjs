@@ -18,7 +18,9 @@ import { basename, join, resolve } from "node:path";
 const root = resolve(import.meta.dirname, "..");
 const bundle = join(root, "packages", "knowledge", "oh-story");
 const outFile = join(root, "docs", "api", "index.html");
-const glossary = JSON.parse(readFileSync(join(bundle, "shared", "references", "data", "field-glossary.json"), "utf8")).fields ?? {};
+const glossaryData = JSON.parse(readFileSync(join(bundle, "shared", "references", "data", "field-glossary.json"), "utf8"));
+const glossary = glossaryData.fields ?? {};
+const taxonomy = glossaryData.realism_taxonomy ?? {};
 
 /** One dramaturgy reading and one short novel use per diagram. */
 const NOTES = {
@@ -243,11 +245,14 @@ function buildDiagram(relative) {
     const fields = classes.get(name);
     const fieldsDetail = details.get(name).fields;
     for (const [field, prop] of Object.entries(node.properties ?? {})) {
+      const fullPath = schema.$id + "#" + pointer + "/properties/" + field;
+      const entry = glossary[fullPath];
       fields.push("+" + diagramType(prop) + " " + field);
       fieldsDetail.push({
         name: field,
         type: typeOf(prop),
-        description: fieldNote(schema.$id + "#" + pointer + "/properties/" + field, prop),
+        description: fieldNote(fullPath, prop),
+        atlas: entry ? [entry.domain, entry.persona, entry.realism].filter(Boolean) : [],
       });
     }
   };
@@ -299,6 +304,7 @@ function renderClassDetails(entry) {
       "            <div class=\"field\">",
       "              <dt><code>" + escapeHtml(field.name) + "</code><span class=\"type\">" + escapeHtml(field.type) + "</span></dt>",
       field.description ? "              <dd>" + escapeHtml(field.description) + "</dd>" : "",
+      (field.atlas ?? []).length ? "              <dd class=\"atlas\">" + escapeHtml(field.atlas.join(" · ")) + "</dd>" : "",
       "            </div>",
     ].filter(Boolean).join("\n")).join("\n");
     return [
@@ -413,6 +419,12 @@ function renderHtml(diagrams) {
   .field dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
   .field dt code { background: none; padding: 0; color: var(--fg); font-weight: 600; }
   .field dd { margin: 0; color: var(--muted); font-size: 13px; }
+  .field dd.atlas { color: var(--accent); font-size: 11px; letter-spacing: .02em; }
+  .taxonomy { max-width: 1240px; margin: 0 auto 28px; padding: 0 24px; }
+  .taxonomy summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent); }
+  .taxonomy ul { margin: 10px 0 0; padding-left: 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .taxonomy li { margin-bottom: 6px; }
+  .taxonomy code { color: var(--fg); }
   .type { color: var(--accent); font-size: 11px; font-family: "SFMono-Regular", Menlo, Consolas, monospace; }
   footer { max-width: 1240px; margin: 0 auto; padding: 0 24px 48px; color: var(--muted); font-size: 13px; }
   @media print {
@@ -439,6 +451,12 @@ function renderHtml(diagrams) {
 ${nav}
     </nav>
   </header>
+  <details class="taxonomy">
+    <summary>Guide word 的 domain／persona／寫實約束（field-glossary.json v3）</summary>
+    <ul>
+${Object.entries(taxonomy).map(([key, value]) => "      <li><code>" + escapeHtml(key) + "</code>：" + escapeHtml(value.what) + " " + escapeHtml(value.why) + "</li>").join("\n")}
+    </ul>
+  </details>
   <main>
 ${sections}
   </main>
@@ -457,8 +475,58 @@ ${sections}
 `;
 }
 
+/** UML view of the v3 guide-word derivation chain (single authority, no duplicated prose). */
+function buildAtlasDiagram() {
+  const count = Object.values(glossary).filter((entry) => entry.realism).length;
+  const lines = [
+    "classDiagram",
+    "  direction LR",
+    "  class GuideWord {",
+    "    +path: full JSON key path",
+    "    +layer: identity|dramaturgy|r18|ck3_shape",
+    "    +zh: reviewed prose",
+    "  }",
+    "  class Domain {",
+    "    +fiction / narrative / simulation",
+    "    +intimacy / tracking / review / shared / protocol",
+    "  }",
+    "  class Persona {",
+    "    +15 industrial departments",
+    "    +null for identity and protocol",
+    "  }",
+    "  class RealismConstraint {",
+    "    +what: real-world status pinned",
+    "    +why: continuity it protects",
+    "  }",
+    "  class Authority {",
+    "    +schema-modules.json",
+    "    +persona-map.md",
+    "    +guide-word-atlas.mjs",
+    "  }",
+    "  GuideWord --> Domain : domain",
+    "  GuideWord --> Persona : persona",
+    "  GuideWord --> RealismConstraint : realism",
+    "  Authority ..> GuideWord : derives and checks",
+  ];
+  return {
+    mermaid: lines.join("\n"),
+    classes: 5,
+    edges: 4,
+    countLabel: count + " derived guide words · " + Object.keys(taxonomy).length + " realism classes",
+    detailLabel: "推導鏈",
+    classUnit: "個類別",
+    edgeUnit: "條關係",
+    details: Object.entries(taxonomy).map(([name, value]) => ({
+      name,
+      description: value.why,
+      fields: [{ name: "what", type: "prose", description: value.what }],
+    })),
+  };
+}
+
 const diagrams = [
   { title: "Schema contexts", group: "architecture", ...buildContextDiagram() },
+  { title: "Guide word atlas", group: "architecture", ...buildAtlasDiagram() },
   ...DIAGRAMS.map(([title, group, file]) => ({ title, group, file, ...buildDiagram(file) })),
 ];
 const html = renderHtml(diagrams);

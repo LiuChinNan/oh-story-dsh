@@ -4,7 +4,8 @@
 
 ## 一、context 不是第二個歸屬權威
 
-- module 是 `$defs` 唯一的歸屬單位。目前有十一個 module：kernel、registry、character、social、world、rules、simulation、intimacy、narrative、tracking、review。每個定義恰好一個 owner，登記在 `scripts/schema-modules.json`，由 `scripts/tests/module-ownership.test.mjs` 檢查。
+- module 是 `core.schema.json` 內 `$defs` 唯一的歸屬單位。目前有十一個 module：kernel、registry、character、social、world、rules、simulation、intimacy、narrative、tracking、review。每個定義恰好一個 owner，登記在 `scripts/schema-modules.json`，由 `scripts/tests/module-ownership.test.mjs` 檢查；共 190 個 owned `$defs`。
+- 其餘 95 個 kind 層 `$defs`（例如 `Sequence.Scene`、`ChapterCut`、`KnowledgeReport.BeliefEdge`）由各自 kind schema 持有，不進 module ownership；它們的 domain、persona 與 realism 一併由 `field-glossary.json` v3 與 `scripts/guide-word-atlas.mjs` 決定，主責由 `persona-map.md` 唯一指定。
 - context 是語意邊界，只回答「這個概念在故事上屬於哪一類」。它不是 root class，不參與 schema 檔案的物理位置，也不是第二個歸屬權威。
 - 唯一權威仍是 `scripts/schema-modules.json`。同一檔內的 `contexts` 區只是視圖；任何成員調整都先改 module 歸屬，再看 context 要不要跟著變。
 - 視圖由 `scripts/tests/context-labels.test.mjs` 看守：每個 module 恰好屬於一個 context；跨兩個 context 的 module 必須拆開，不能標兩次名。`pnpm check:modules` 把這支與另兩支 module 測試一起執行。

@@ -66,7 +66,7 @@
         },
         "legality": {
           "$ref": "#/$defs/World.AdultLegality",
-          "description": "法律界線：裸露、公開性行為、性交易與同意年齡。"
+          "description": "法律界線：裸露、公開性行為與性交易的合法程度；同意年齡不由世界設定調低，工具固定以十八歲為硬門檻。"
         },
         "institutions": {
           "type": "array",

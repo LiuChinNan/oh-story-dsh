@@ -4,9 +4,9 @@
  * Check (or fill) Chinese descriptions on every Oh Story JSON Schema property.
  *
  * The full key path glossary is the single source:
- * packages/knowledge/oh-story/shared/references/data/field-glossary.json (schemaVersion 2).
- * Its keys are "$id#/<json-pointer>" and each entry is { layer, zh, examples? },
- * ordered by identity -> dramaturgy -> r18 -> ck3_shape.
+ * packages/knowledge/oh-story/shared/references/data/field-glossary.json (schemaVersion 3).
+ * Its keys are "$id#/<json-pointer>" and each entry is { layer, domain, persona,
+ * realism, zh, examples? }, ordered by identity -> dramaturgy -> r18 -> ck3_shape.
  *
  * This tool never injects `enum`: closed lists are protocol contracts in the
  * schema itself, while glossary `examples` are illustrative guide words for
@@ -30,7 +30,7 @@ const apply = args.has("--apply");
 const check = args.has("--check");
 
 const glossary = JSON.parse(readFileSync(glossaryPath, "utf8"));
-if (glossary.schemaVersion !== 2) throw new Error("field-glossary.json must be schemaVersion 2");
+if (glossary.schemaVersion !== 3) throw new Error("field-glossary.json must be schemaVersion 3");
 const fields = glossary.fields ?? {};
 
 function walk(dir) {

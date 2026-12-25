@@ -195,8 +195,13 @@ describe("field glossary", () => {
     };
     for (const [$id, schema] of schemas) visit(schema, "", $id);
     const glossary = JSON.parse(readFileSync(resolve("packages/knowledge/oh-story/shared/references/data/field-glossary.json"), "utf8"));
-    assert.equal(glossary.schemaVersion, 2);
+    assert.equal(glossary.schemaVersion, 3);
     assert.deepEqual(glossary.layer_order, ["identity", "dramaturgy", "r18", "ck3_shape"]);
+    assert.deepEqual(glossary.domain_order, ["fiction", "narrative", "simulation", "intimacy", "tracking", "review", "shared", "protocol"]);
+    assert.deepEqual(glossary.realism_order, [
+      "identity", "physical_continuity", "social_power", "asymmetric_information",
+      "embodied_consent", "dramatic_causality", "simulated_disposition", "auditability", "protocol",
+    ]);
     const entries = Object.entries(glossary.fields ?? {});
     const stale = entries.map(([key]) => key).filter((key) => !used.has(key)).sort();
     const missing = [...used].filter((key) => !(key in (glossary.fields ?? {}))).sort();

@@ -23,7 +23,7 @@ const GUIDE_LAYERS = new Set(['dramaturgy', 'r18', 'ck3_shape']);
 
 function loadGlossary(glossaryPath = GLOSSARY) {
   const glossary = JSON.parse(fs.readFileSync(glossaryPath, 'utf8'));
-  if (glossary.schemaVersion !== 2) throw new Error('field-glossary.json must be schemaVersion 2');
+  if (glossary.schemaVersion !== 3) throw new Error('field-glossary.json must be schemaVersion 3');
   return glossary;
 }
 
