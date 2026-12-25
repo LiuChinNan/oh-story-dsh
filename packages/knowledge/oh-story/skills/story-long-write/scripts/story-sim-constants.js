@@ -14,6 +14,7 @@ const CATALOG_FILES = {
   intimacy: 'intimacy-profiles.json',
   calendar: 'calendar.json',
   factions: 'factions.json',
+  religions: 'religions.json',
   places: 'places.json',
   items: 'items.json',
   species: 'species.json',

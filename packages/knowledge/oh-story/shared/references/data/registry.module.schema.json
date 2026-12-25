@@ -33,6 +33,9 @@
           "$ref": "oh-story/module/social/v1#/$defs/Catalog.FactionsDocument"
         },
         {
+          "$ref": "oh-story/module/social/v1#/$defs/Catalog.ReligionsDocument"
+        },
+        {
           "$ref": "oh-story/module/world/v1#/$defs/Catalog.PlacesDocument"
         },
         {

@@ -131,7 +131,11 @@
       "Faction.State",
       "Faction.Title",
       "Norm",
-      "Catalog.FactionsDocument"
+      "Catalog.FactionsDocument",
+      "Faith.StanceValue",
+      "Religion.Diction",
+      "Religion.Faith",
+      "Catalog.ReligionsDocument"
     ],
     "world": [
       "Place",

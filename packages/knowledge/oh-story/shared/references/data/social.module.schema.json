@@ -698,6 +698,125 @@
         }
       }
     },
+    "Faith.StanceValue": {
+      "enum": [
+        "unaware",
+        "astray",
+        "hostile",
+        "evil"
+      ],
+      "description": "信仰之間的長期立場；unaware 表示尚未意識到對方，astray 表示視對方為歧途。"
+    },
+    "Religion.Diction": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "信仰的稱謂與用語槽位；每個值都是可直接投進場景指導的散文。",
+      "properties": {
+        "high_god": {
+          "type": "string",
+          "description": "最高神或核心佛號。"
+        },
+        "house_of_worship": {
+          "type": "string",
+          "description": "禮拜與集會場所的稱謂。"
+        },
+        "religious_text": {
+          "type": "string",
+          "description": "教典、誦文或核心宗教文句。"
+        },
+        "religious_head": {
+          "type": "string",
+          "description": "宗教領袖的稱謂。"
+        },
+        "priest_male": {
+          "type": "string",
+          "description": "男性神職人員的稱謂。"
+        },
+        "priest_female": {
+          "type": "string",
+          "description": "女性神職人員的稱謂。"
+        },
+        "devotee": {
+          "type": "string",
+          "description": "信徒的稱謂。"
+        },
+        "divine_realm": {
+          "type": "string",
+          "description": "神聖領域的稱謂。"
+        },
+        "afterlife_positive": {
+          "type": "string",
+          "description": "正面死後歸宿的稱謂。"
+        },
+        "afterlife_negative": {
+          "type": "string",
+          "description": "負面死後歸宿的稱謂。"
+        }
+      }
+    },
+    "Religion.Faith": {
+      "type": "object",
+      "required": [
+        "id",
+        "slug"
+      ],
+      "additionalProperties": false,
+      "description": "宗教 catalog 內的一個信仰；以 x-tag 供跨檔引用，立場與用語供寫作投影。",
+      "properties": {
+        "id": {
+          "$ref": "oh-story/core/v1#/$defs/XTagId",
+          "description": "信仰的 x-tag 身分。"
+        },
+        "name": {
+          "type": "string",
+          "description": "信仰的顯示名，是人認得的名字，不是穩定 id。"
+        },
+        "slug": {
+          "$ref": "oh-story/core/v1#/$defs/Slug",
+          "description": "信仰的可讀 slug，用於檔名與顯示。"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/core/v1#/$defs/Slug"
+          },
+          "description": "標籤，用來分類、搜尋或觸發條件。"
+        },
+        "religion": {
+          "type": "string",
+          "description": "信仰所屬的宗教背景，例如神道或佛教。"
+        },
+        "stance": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "oh-story/module/social/v1#/$defs/Faith.StanceValue"
+          },
+          "description": "對其他信仰的立場；鍵是對方信仰的身分 id，缺席時繼承預設。"
+        },
+        "diction": {
+          "$ref": "oh-story/module/social/v1#/$defs/Religion.Diction",
+          "description": "信仰的神佛、場所、神職與死後世界用語。"
+        },
+        "tenets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "信仰教義的散文清單，每條標出 CK3 rite tenet 對應。"
+        },
+        "rites": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "儀式的散文清單，標出 CK3 rite 名與 tenet 組合。"
+        },
+        "conditions": {
+          "type": "string",
+          "description": "信仰存續的條件與限制，以散文提供場景指導。"
+        }
+      }
+    },
     "Catalog.FactionsDocument": {
       "allOf": [
         {
@@ -720,6 +839,27 @@
       "required": [
         "factions"
       ],
+      "additionalProperties": true
+    },
+    "Catalog.ReligionsDocument": {
+      "allOf": [
+        {
+          "$ref": "oh-story/core/v1#/$defs/Catalog.Envelope"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "religions",
+          "description": "物件的類別名，決定它適用哪一份 schema。"
+        },
+        "religions": {
+          "type": "array",
+          "items": {
+            "$ref": "oh-story/module/social/v1#/$defs/Religion.Faith"
+          },
+          "description": "信仰清單，含跨檔引用的身分、立場、用語與儀式。"
+        }
+      },
       "additionalProperties": true
     }
   }

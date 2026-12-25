@@ -36,6 +36,13 @@ const COST_KEYS = new Set(['chapter']);
 
 const SKILL_GROUPS = new Set(['social', 'combat', 'knowledge', 'survival']);
 
+const FAITH_STANCES = new Set(['unaware', 'astray', 'hostile', 'evil']);
+
+const RELIGION_DICTION_SLOTS = [
+  'high_god', 'house_of_worship', 'religious_text', 'religious_head', 'priest_male',
+  'priest_female', 'devotee', 'divine_realm', 'afterlife_positive', 'afterlife_negative',
+];
+
 const TERRAINS = new Set([
   'plains', 'sea', 'coastal-sea', 'farmlands', 'hills', 'mountains', 'desert', 'desert-mountains',
   'oasis', 'jungle', 'forest', 'taiga', 'wetlands', 'steppe', 'floodplains', 'drylands', 'terraced-hills',
@@ -152,6 +159,7 @@ function loadCatalog(dataDir = DEFAULT_DATA_DIR, layers = []) {
   catalog.intimacy = Array.isArray(docs.intimacy.profiles) ? docs.intimacy.profiles : [];
   catalog.calendar = Array.isArray(docs.calendar.events) ? docs.calendar.events : [];
   catalog.factions = Array.isArray(docs.factions.factions) ? docs.factions.factions : [];
+  catalog.religions = Array.isArray(docs.religions.religions) ? docs.religions.religions : [];
   catalog.places = Array.isArray(docs.places.places) ? docs.places.places : [];
   catalog.items = Array.isArray(docs.items.items) ? docs.items.items : [];
   catalog.species = Array.isArray(docs.species.species) ? docs.species.species : [];
@@ -170,6 +178,8 @@ function loadCatalog(dataDir = DEFAULT_DATA_DIR, layers = []) {
   catalog.calendarById = new Map(catalog.calendar.map((item) => [item.id, item]));
   catalog.factionById = new Map(catalog.factions.map((item) => [item.id, item]));
   catalog.factionBySlug = new Map(catalog.factions.map((item) => [item.slug, item]));
+  catalog.religionIds = new Set(catalog.religions.map((item) => item.id));
+  catalog.religionBySlug = new Map(catalog.religions.map((item) => [item.slug, item]));
   return catalog;
 }
 
@@ -629,6 +639,7 @@ function validateCatalog(catalog) {
   checkUniqueIds(catalog.places, 'places', errors);
   checkUniqueIds(catalog.items, 'items', errors);
   checkUniqueIds(catalog.species, 'species', errors);
+  checkUniqueIds(catalog.religions, 'religions', errors);
 
   validateTraits(catalog, errors, warnings);
   validateSkills(catalog, errors);
@@ -641,6 +652,7 @@ function validateCatalog(catalog) {
   validateItems(catalog, errors);
   validateSpecies(catalog, errors);
   validateFactions(catalog, errors);
+  validateReligions(catalog, errors);
   validateScales(catalog, errors);
 
   const used = referencedIds(catalog);
@@ -808,6 +820,44 @@ function validateSpecies(catalog, errors) {
 }
 
 
+function validateReligions(catalog, errors) {
+  for (const religion of catalog.religions) {
+    const where = 'religions/' + religion.id;
+    if (typeof religion.id !== 'string' || !XTAG_RE.test(religion.id)) {
+      collect(errors, 'schema', where, 'id 必須是 16 碼 x-tag');
+    }
+    if (typeof religion.slug !== 'string' || !SLUG_RE.test(religion.slug)) {
+      collect(errors, 'schema', where, 'slug 必須是小寫 slug');
+    }
+    if (religion.stance !== undefined) {
+      if (!isObject(religion.stance)) {
+        collect(errors, 'schema', where + '.stance', '必須是物件');
+      } else {
+        for (const [faithId, stance] of Object.entries(religion.stance)) {
+          if (!catalog.religionIds.has(faithId) || faithId === religion.id) {
+            collect(errors, 'unknown-ref', where + '.stance', 'stance 鍵必須指向本 catalog 內其他信仰：' + faithId);
+          }
+          if (!FAITH_STANCES.has(stance)) {
+            collect(errors, 'schema', where + '.stance', '未知 stance：' + stance);
+          }
+        }
+      }
+    }
+    if (religion.diction !== undefined) {
+      if (!isObject(religion.diction)) {
+        collect(errors, 'schema', where + '.diction', '必須是物件');
+      } else {
+        for (const slot of RELIGION_DICTION_SLOTS) {
+          if (religion.diction[slot] !== undefined && typeof religion.diction[slot] !== 'string') {
+            collect(errors, 'schema', where + '.diction.' + slot, '必須是字串');
+          }
+        }
+      }
+    }
+  }
+}
+
+
 function validateScales(catalog, errors) {
   for (const scale of catalog.scales) {
     const where = 'scales/' + scale.id;
@@ -885,4 +935,5 @@ module.exports = {
   validateSpecies,
   validateScales,
   validateFactions,
+  validateReligions,
 };

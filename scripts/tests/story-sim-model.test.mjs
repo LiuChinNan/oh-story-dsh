@@ -80,7 +80,7 @@ describe("story-sim catalog schema", () => {
     assert.equal(envelope.note.type, "string");
     assert.deepEqual(
       [...envelope.kind.enum].sort(),
-      ["calendar", "decisions", "desires", "events", "factions", "intimacy-profiles", "items", "places", "scales", "skills", "species", "traits"],
+      ["calendar", "decisions", "desires", "events", "factions", "intimacy-profiles", "items", "places", "religions", "scales", "skills", "species", "traits"],
     );
     assert.equal(envelope.kind.enum.length, Object.keys(sim.CATALOG_FILES).length);
   });
@@ -137,6 +137,64 @@ describe("story-sim catalog schema", () => {
     assert.ok(report.errors.some(
       (item) => item.where === "factions.json.factions[0]" && /缺少必填欄位：name/.test(item.message),
     ));
+  });
+});
+
+describe("story-sim religions catalog", () => {
+  it("ships religions.json as a bundled catalog document", () => {
+    assert.ok(existsSync(join(dataDir, "religions.json")), "缺少內建 religions.json");
+  });
+
+  it("passes story-sim validate with the bundled data directory", () => {
+    const result = runSim(["validate", "--data", dataDir, "--json"]);
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    assert.deepEqual(JSON.parse(result.stdout).errors, []);
+  });
+
+  it("loads the four bundled faiths and their id and slug lookups", () => {
+    const religions = catalog.religions ?? [];
+    assert.deepEqual(religions.map((item) => item.name), ["神社本山", "浄土真宗", "真言宗", "曹洞宗"]);
+    assert.equal(catalog.religionIds?.size, 4);
+    for (const religion of religions) {
+      assert.equal(catalog.religionBySlug?.get(religion.slug), religion);
+    }
+  });
+
+  it("uses only known faith ids and the closed stance enum", () => {
+    const religions = catalog.religions ?? [];
+    assert.equal(religions.length, 4);
+    for (const religion of religions) {
+      for (const [faithId, stance] of Object.entries(religion.stance ?? {})) {
+        assert.ok(religions.some((other) => other.id === faithId && other.id !== religion.id), "未知或自身 stance 鍵：" + faithId);
+        assert.ok(["unaware", "astray", "hostile", "evil"].includes(stance), "未知 stance：" + stance);
+      }
+    }
+  });
+
+  it("rejects a stance key that does not reference another bundled faith", () => {
+    const religions = (catalog.religions ?? []).map((item, index) => index === 0
+      ? { ...item, stance: { ...item.stance, "0000000000000000": "astray" } }
+      : item);
+    const broken = {
+      ...catalog,
+      religions,
+      docs: { ...catalog.docs, religions: { ...catalog.docs.religions, religions } },
+    };
+    const report = sim.validateCatalog(broken);
+    assert.ok(report.errors.some((item) => item.code === "unknown-ref" && item.where.endsWith(".stance")));
+  });
+
+  it("rejects a non-string diction slot", () => {
+    const religions = (catalog.religions ?? []).map((item, index) => index === 0
+      ? { ...item, diction: { ...item.diction, high_god: 1 } }
+      : item);
+    const broken = {
+      ...catalog,
+      religions,
+      docs: { ...catalog.docs, religions: { ...catalog.docs.religions, religions } },
+    };
+    const report = sim.validateCatalog(broken);
+    assert.ok(report.errors.some((item) => item.code === "schema" && (item.where ?? "").includes("diction.high_god")));
   });
 });
 

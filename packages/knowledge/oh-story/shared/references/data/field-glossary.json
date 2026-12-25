@@ -939,6 +939,10 @@
       "layer": "identity",
       "zh": "物件的類別名，決定它適用哪一份 schema。"
     },
+    "oh-story/module/social/v1#/$defs/Catalog.ReligionsDocument/properties/kind": {
+      "layer": "identity",
+      "zh": "物件的類別名，決定它適用哪一份 schema。"
+    },
     "oh-story/module/social/v1#/$defs/Culture.Document/properties/id": {
       "layer": "identity",
       "zh": "文化的穩定 id。"
@@ -1014,6 +1018,14 @@
     "oh-story/module/social/v1#/$defs/Relation.Intimacy/properties/intimacy_profile_slug": {
       "layer": "identity",
       "zh": "親密 profile id，對應 intimacy-profiles.json。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Faith/properties/id": {
+      "layer": "identity",
+      "zh": "信仰的 x-tag 身分，供角色與立場序對跨檔引用。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Faith/properties/slug": {
+      "layer": "identity",
+      "zh": "信仰的可讀 slug，用於檔名與顯示。"
     },
     "oh-story/module/tracking/v1#/$defs/Settings.LogEntry/properties/id": {
       "layer": "identity",
@@ -4293,6 +4305,10 @@
       "layer": "dramaturgy",
       "zh": "勢力清單，每個勢力有身份、目標、規矩與立場。"
     },
+    "oh-story/module/social/v1#/$defs/Catalog.ReligionsDocument/properties/religions": {
+      "layer": "dramaturgy",
+      "zh": "信仰清單，每個信仰有身分、立場、用語與儀式。"
+    },
     "oh-story/module/social/v1#/$defs/Culture.Document/properties/dictions": {
       "layer": "dramaturgy",
       "zh": "這個文化使用過的 diction id 清單。"
@@ -4536,6 +4552,66 @@
     "oh-story/module/social/v1#/$defs/Relation.Speech/properties/turn": {
       "layer": "dramaturgy",
       "zh": "語體從哪一章開始改口，以及改口怎麼發生。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Diction/properties/afterlife_negative": {
+      "layer": "dramaturgy",
+      "zh": "負面死後歸宿的稱謂，以散文直接指導場景語氣。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Diction/properties/afterlife_positive": {
+      "layer": "dramaturgy",
+      "zh": "正面死後歸宿的稱謂，以散文直接指導場景語氣。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Diction/properties/devotee": {
+      "layer": "dramaturgy",
+      "zh": "信徒的稱謂，以及他們在講中如何集眾。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Diction/properties/divine_realm": {
+      "layer": "dramaturgy",
+      "zh": "神聖領域的稱謂。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Diction/properties/high_god": {
+      "layer": "dramaturgy",
+      "zh": "最高神或核心佛號的稱謂，拼音與漢字並列。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Diction/properties/house_of_worship": {
+      "layer": "dramaturgy",
+      "zh": "禮拜與集會場所的稱謂。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Diction/properties/priest_female": {
+      "layer": "dramaturgy",
+      "zh": "女性神職人員的稱謂。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Diction/properties/priest_male": {
+      "layer": "dramaturgy",
+      "zh": "男性神職人員的稱謂。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Diction/properties/religious_head": {
+      "layer": "dramaturgy",
+      "zh": "宗教領袖的稱謂。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Diction/properties/religious_text": {
+      "layer": "dramaturgy",
+      "zh": "教典、誦文或核心宗教文句的稱謂。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Faith/properties/diction": {
+      "layer": "dramaturgy",
+      "zh": "信仰的神佛、場所、神職與死後世界用語，每槽都是可直接貼進場景指導的散文。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Faith/properties/name": {
+      "layer": "dramaturgy",
+      "zh": "信仰的顯示名，是人認得的名字，不是穩定 id。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Faith/properties/religion": {
+      "layer": "dramaturgy",
+      "zh": "信仰所屬的宗教背景，例如神道或佛教，以散文提供場景指導。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Faith/properties/stance": {
+      "layer": "dramaturgy",
+      "zh": "對其他信仰的長期立場，鍵是對方信仰的 x-tag；缺席者繼承預設。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Faith/properties/tags": {
+      "layer": "dramaturgy",
+      "zh": "標籤，用來分類、搜尋或觸發場景條件。"
     },
     "oh-story/module/social/v1#/$defs/Speech.Turn/properties/at_chapter": {
       "layer": "dramaturgy",
@@ -7125,6 +7201,18 @@
     "oh-story/module/social/v1#/$defs/Relation.Intimacy/properties/level": {
       "layer": "ck3_shape",
       "zh": "層級或等級，語意由所在 schema 決定。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Faith/properties/conditions": {
+      "layer": "ck3_shape",
+      "zh": "信仰存續的條件與限制，以散文提供場景指導。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Faith/properties/rites": {
+      "layer": "ck3_shape",
+      "zh": "儀式的散文清單，標出 CK3 rite 名與 tenet 組合。"
+    },
+    "oh-story/module/social/v1#/$defs/Religion.Faith/properties/tenets": {
+      "layer": "ck3_shape",
+      "zh": "信仰教義的散文清單，每條標出 CK3 rite tenet 對應。"
     },
     "oh-story/module/tracking/v1#/$defs/Settings.LogEntry/properties/effect": {
       "layer": "ck3_shape",

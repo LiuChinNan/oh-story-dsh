@@ -40,7 +40,7 @@ const CK3_SHAPE = new Set([
   "targets", "scale", "scales", "decision", "decisions", "desire", "desires",
   "succession", "standing", "slot", "slots", "capacity", "cooldown", "range",
   "level", "levels", "attributes", "abilities", "traits", "skills", "trait",
-  "skill", "apply", "applied", "override",
+  "skill", "apply", "applied", "override", "rite", "rites", "tenet", "tenets",
 ]);
 
 export function loadGuideGlossary(path = GLOSSARY_PATH) {

@@ -1,0 +1,153 @@
+{
+  "kind": "religions",
+  "schema_version": 1,
+  "religions": [
+    {
+      "id": "9391285e895116c5",
+      "name": "神社本山",
+      "slug": "jinja-honzan",
+      "tags": [
+        "shinto",
+        "old-faith"
+      ],
+      "religion": "神道（Shinto）：以神社本山與舊禮法為權威，供奉 Amaterasu（天照大神）。",
+      "stance": {
+        "1640b20d541f8f02": "astray",
+        "4feef88cef6f7069": "astray",
+        "9f99b95166dd82f2": "astray"
+      },
+      "diction": {
+        "high_god": "Amaterasu（天照大神）：神社本山所奉的最高神，場景中以此尊號稱呼，不混用他宗佛號。",
+        "house_of_worship": "神社：禮拜與集會場所，夏越大祓與茅の輪在此展開。",
+        "religious_text": "記紀：教典所依；神社本山主張教典應由本山彙編而非東京。",
+        "religious_head": "宮司：神社的最高神職，承本山與舊禮法的權威。",
+        "priest_male": "宮司為首的神社神職：男性神職朗讀祝詞、主持祭儀。",
+        "priest_female": "巫女：女性神職，在神社奉仕並參與祭儀。",
+        "devotee": "以講形式集眾的信眾；女性氏族擔保人支持講的存續，講是男性唯一合法的集眾形式。",
+        "divine_realm": "高天原：神聖領域，Amaterasu（天照大神）所居。",
+        "afterlife_positive": "底稿未列正面死後歸宿；場景不另造專名，以不入黄泉的消極表述帶過。",
+        "afterlife_negative": "黄泉：負面死後歸宿，與高天原相對。"
+      },
+      "tenets": [
+        "舊禮法與權威基礎：賀茂氏一族以神社本山與舊禮法為權威（CK3 對應：無獨立 rite，標 establishment）。",
+        "教典彙編主張：神社本山主張教典應由本山彙編而非東京（CK3 對應：無獨立 rite，標 establishment）。",
+        "講是男性唯一合法的集眾形式（CK3 對應：無獨立 rite，標 establishment）。",
+        "祝詞：儀式祝詞與教團祝詞的既有用語（CK3 對應：無獨立 rite，標 establishment）。"
+      ],
+      "rites": [
+        "夏越大祓與茅の輪：神社本山的儀式與器物 diction；CK3 對應＝無獨立 rite，標 establishment。",
+        "祝詞：祭儀中的朗讀 diction，只收錄既有語，不新增劇情；CK3 對應＝無獨立 rite，標 establishment。",
+        "本山觸動點：體溫四十與女女必備流程觸動神社本山神道立場；只收錄製作人指示所引既有語，不新增劇情（CK3 對應＝無獨立 rite，標 establishment）。"
+      ],
+      "conditions": "講存續三條件：舊神道以講形式存續，須有女性氏族擔保人、不入政治議程、不碰乳汁經濟（不收乳、不賣乳、不偽標記）。講是男性唯一合法的集眾形式。"
+    },
+    {
+      "id": "1640b20d541f8f02",
+      "name": "浄土真宗",
+      "slug": "jodo-shinshu",
+      "tags": [
+        "buddhism",
+        "old-faith"
+      ],
+      "religion": "佛教（Buddhism）：浄土真宗，講存續三條件下的既有信仰，以 Amida（阿彌陀佛）與 Tariki Hongan（他力本願）為核心。",
+      "stance": {
+        "9391285e895116c5": "astray",
+        "4feef88cef6f7069": "astray",
+        "9f99b95166dd82f2": "astray"
+      },
+      "diction": {
+        "high_god": "Amida（阿彌陀佛）：佛陀 diction，核心佛號。",
+        "house_of_worship": "寺院與講的集會處：以講形式存續，場所跟隨講而不入政治議程。",
+        "religious_text": "Namu Amida Butsu（南無阿彌陀佛）：念佛 diction，亦為核心誦文。",
+        "religious_head": "底稿未列宗教領袖專名；場景不另造職銜，以講的主持者稱之。",
+        "priest_male": "底稿未列男性神職專名；場景不另造職銜。",
+        "priest_female": "底稿未列女性神職專名；場景不另造職銜。",
+        "devotee": "以講形式集眾的念佛者；女性氏族擔保人支持講的存續。",
+        "divine_realm": "Jodo（浄土）：正報 diction，念佛所願生的國土。",
+        "afterlife_positive": "Jodo（浄土）：往生的去處，以 Tariki Hongan（他力本願）承接。",
+        "afterlife_negative": "底稿未列負面死後歸宿；場景不另造地獄名相。"
+      },
+      "tenets": [
+        "Tariki Hongan（他力本願）：教義 diction；CK3 tenet 對應＝bhakti。",
+        "Namu Amida Butsu（南無阿彌陀佛）：念佛 diction；CK3 tenet 對應＝bhakti＋ritual_celebrations。",
+        "Jodo（浄土）：正報 diction；CK3 tenet 對應＝pure_land。"
+      ],
+      "rites": [
+        "sukhavati：CK3 rite 名，tenet 組合＝bhakti＋ritual_celebrations＋pure_land；以念佛 Namu Amida Butsu（南無阿彌陀佛）與往生 Jodo（浄土）為儀式主軸。"
+      ],
+      "conditions": "以講形式存續須有女性氏族擔保人、不入政治議程、不碰乳汁經濟（不收乳、不賣乳、不偽標記）。"
+    },
+    {
+      "id": "4feef88cef6f7069",
+      "name": "真言宗",
+      "slug": "shingon-shu",
+      "tags": [
+        "buddhism",
+        "old-faith"
+      ],
+      "religion": "佛教（Buddhism）：真言宗，講存續三條件下的既有信仰，以 Goma（護摩）、Shingon（真言）、Kaji（加持）為儀式語彙。",
+      "stance": {
+        "9391285e895116c5": "astray",
+        "1640b20d541f8f02": "astray",
+        "9f99b95166dd82f2": "astray"
+      },
+      "diction": {
+        "high_god": "底稿未列最高神或核心佛號；場景以 Goma（護摩）、Shingon（真言）、Kaji（加持）錨定，不另造尊名。",
+        "house_of_worship": "寺院與講的集會處：真言宗具山岳性，講是男性唯一合法的集眾形式。",
+        "religious_text": "Shingon（真言）：密語 diction，修法時持誦。",
+        "religious_head": "底稿未列宗教領袖專名；場景不另造職銜。",
+        "priest_male": "底稿未列男性神職專名；由講的主持者與修法者擔任，不另造職銜。",
+        "priest_female": "底稿未列女性神職專名；場景不另造職銜。",
+        "devotee": "以講形式集眾的信眾；講是男性唯一合法的集眾形式。",
+        "divine_realm": "底稿未列神聖領域專名；場景不另造界名。",
+        "afterlife_positive": "底稿未列正面死後歸宿；場景不另造名相。",
+        "afterlife_negative": "底稿未列負面死後歸宿；場景不另造名相。"
+      },
+      "tenets": [
+        "Shingon（真言）：密語 diction；CK3 tenet 對應＝esotericism。",
+        "Kaji（加持）：儀禮 diction；CK3 tenet 對應＝ritual_celebrations。",
+        "山岳性接修験：戲點候選，信心 LOW，未經審核；CK3 tenet 對應＝esotericism。"
+      ],
+      "rites": [
+        "Goma（護摩）：儀式 diction；CK3 rite＝mantrayana，tenet 組合＝esotericism＋ritual_celebrations。"
+      ],
+      "conditions": "以講形式存續須有女性氏族擔保人、不入政治議程、不碰乳汁經濟（不收乳、不賣乳、不偽標記）。"
+    },
+    {
+      "id": "9f99b95166dd82f2",
+      "name": "曹洞宗",
+      "slug": "soto-shu",
+      "tags": [
+        "buddhism",
+        "old-faith"
+      ],
+      "religion": "佛教（Buddhism）：曹洞宗，講存續三條件下的既有信仰，以 Zazen（座禪）、Mushin（無心）、Shikantaza（只管打坐）為修行語彙。",
+      "stance": {
+        "9391285e895116c5": "astray",
+        "1640b20d541f8f02": "astray",
+        "4feef88cef6f7069": "astray"
+      },
+      "diction": {
+        "high_god": "底稿未列最高神或核心佛號；場景以 Zazen（座禪）、Mushin（無心）、Shikantaza（只管打坐）錨定，不另造尊名。",
+        "house_of_worship": "寺院與講的集會處：講是男性唯一合法的集眾形式，也是講制度的靜默抵抗介面（戲點候選，信心 LOW，未經審核）。",
+        "religious_text": "底稿未列教典專名；場景不另造經名，以 Shikantaza（只管打坐）的坐禪法為誦習主軸。",
+        "religious_head": "底稿未列宗教領袖專名；場景不另造職銜。",
+        "priest_male": "底稿未列男性神職專名；場景不另造職銜。",
+        "priest_female": "底稿未列女性神職專名；場景不另造職銜。",
+        "devotee": "以講形式集眾的坐禪者；講是男性唯一合法的集眾形式。",
+        "divine_realm": "底稿未列神聖領域專名；以 Mushin（無心）的心境代替界名。",
+        "afterlife_positive": "底稿未列正面死後歸宿；場景不另造名相。",
+        "afterlife_negative": "底稿未列負面死後歸宿；場景不另造名相。"
+      },
+      "tenets": [
+        "Zazen（座禪）：修行 diction；CK3 tenet 對應＝asceticism。",
+        "Mushin（無心）：心境 diction；CK3 tenet 對應＝no_mind。",
+        "Shikantaza（只管打坐）：坐禪法 diction；CK3 tenet 對應＝asceticism＋no_mind。"
+      ],
+      "rites": [
+        "dhyana：CK3 rite 名，tenet 組合＝asceticism＋no_mind；以 Zazen（座禪）與 Shikantaza（只管打坐）為儀式主軸。"
+      ],
+      "conditions": "以講形式存續須有女性氏族擔保人、不入政治議程、不碰乳汁經濟（不收乳、不賣乳、不偽標記）。集眾介面：講是男性唯一合法的集眾形式。"
+    }
+  ]
+}

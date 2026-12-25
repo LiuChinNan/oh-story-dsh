@@ -40,6 +40,7 @@
 - Specics → `Species` 與 `Catalog.SpeciesDocument`（都在 `world.module.schema.json`，不在 core）＋ story-sim 的詞彙表 `story-long-write/references/data/story-sim/species.json`。
 - Charactor → `Character.Profile`（canon）與 `Character.State`（投影），兩者在 `character.module.schema.json`。
 - Faction → `Faction`＋`Faction.Role`／`StanceValue`／`Title`（`social.module.schema.json`）；`grants_traits` 是 trait 來源。
+- Religion／Faith／Rite → `Religion.Faith`、`Religion.Diction`、`Faith.StanceValue` 與 `Catalog.ReligionsDocument`（`social.module.schema.json`）＋ story-sim 的內建詞彙表 `story-long-write/references/data/story-sim/religions.json`；rite 與 tenet 以 `rites`、`tenets` 散文清單標註，不另開 kind。
 - Culture（敬語社會）／Diction → `Culture`、`Diction`、`Diction.Parameters` 與 `Culture.Document`／`Diction.Document`（`social.module.schema.json`）；關係級說話指南是 `Relation.Edge.speech` 的 `Relation.Speech`（`Speech.Voice`、`Speech.Turn`），個人嗓音層是 `Character.Pragmatics`（`Character.Profile.sections.pragmatics`）。
 - Items (Scene) → `Item` 與 `Place`（`world.module.schema.json`）。
 - Outline-Volume%d → `Volume.Plan` 與 `Volume.Slot`（`narrative.module.schema.json`）；`Volume.Plan` 是事件排程，格數由排程決定，不寫死。
